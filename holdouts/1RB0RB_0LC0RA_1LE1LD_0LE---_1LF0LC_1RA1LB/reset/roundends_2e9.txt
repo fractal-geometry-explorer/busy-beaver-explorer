@@ -1,0 +1,8 @@
+479 pop_g (proved)
+229 low digit 1, separators on the right
+194 low2b (proved)
+192 low digit (1,2)
+128 transfer (proved)
+90 low digit (0,0)
+74 low digit (0,2)
+5 left not in digit form

@@ -87,8 +87,8 @@ Observed, not proved (C simulation from blank tape; `a` = `10`, `aK` = `(10)^K`)
   `a^k 1000`, `a^k 1100`, `a^k 0100` (values 0, 1, 2) with a width k >= 0 of their own; the low digit cycles 0, 1, 2 and
   carries left, and an all-2 counter rolls over to all 0 with one more digit, as BEC's `find3ary.py` found. 92% of the
   687,597 marker events of a run from blank tape (15 minutes of C simulation) parse this way; the rest are mid-carry or mid-reset.
-- **Rounds.** When x reaches 0 the marker runs into the counter; the counter is rewritten into all-0 digits of new
-  widths (`100 a2 00 a13 00 a37 1[B]` at step 10,189), and the next round starts with x about the old y.
+- **Rounds.** When x reaches 0 the marker runs into the counter, and what happens depends on the low digit; see
+  the next section (an earlier version of this note said the counter is always reset to all-0 digits, which is wrong).
 - **Right of the head** the tape is always `H (A S)* A` then blanks, with `A = (10)^k`, k >= 1, `S` in {`0`, `1`,
   `11`} and `H` one of 11 short words (`''`, `0`, `00`, `000`, `001`, `0011`, `01`, `011`, `1`, `11`, `111`): every
   configuration of the first 10^8 steps (`c/rwords.c`), and every one of 100 runs restarted from real configurations
@@ -108,8 +108,92 @@ and the counter together, which is the arithmetic of the rounds, not a token gra
 (three transitions away: A1, B1, F1) ports. It does not: that lemma is about B-calls that return in E and letters
 `1 x 1^(2j-1) 0` of a doubling gear, and here B1 = `0RA` and F1 = `1LB` give a sweep counter with no such calls.
 
+## The whole machine as a pass and a carry automaton (14 December 2026, part 3)
+
+Every time this machine is in state C, the cell to its right is 0, because C is entered only by `B0` and `E1`, which
+write 0 and move left. So the run alternates between two phases, and [`busycoq/G13Rules.v`](busycoq/G13Rules.v) proves
+every rule of both for arbitrary surrounding tape:
+
+- **A phase** (`a_01`, `a_11`, `a_00`, `a_10`). A and B move right two cells at a time, turning `01` into `10` and
+  `11` into `00`, until the second cell of a pair is 0. Then the machine is in state C with a 0 to its right.
+- **C phase, the carry automaton.** Read the tape leftwards from the head. The word there matches exactly one of nine
+  suffixes (`reset/carryrules.py` finds the list by exhaustive search):
+  - `000`, `1100` and `11001` rewrite a few cells and go back to the A phase (`c_000`, `c_1100`, `c_11001`).
+  - `10`, `0001`, `101`, `0100` and `01001` rewrite a few cells and give a C configuration further left
+    (`c_10`, `c_0001`, `c_101`, `c_0100`, `c_01001`).
+  - `11` halts (`c_11`).
+
+So **the machine halts exactly when a carry meets `11`**, and the digit counter below is one family of tapes on which
+these rules act. The "shifted-grid carries" of the round ends are these same rules read one cell off the digit grid.
+For example, the low digit `(0,0)` at a round end is removed by `a_00`, `c_0001` and `c_10`. The carry then reads the
+next digit's tail shifted by one cell: `1000` continues with `c_0001`, `1100` stops with `c_11001`, and `0100`
+continues with `c_01001`.
+
+**Toward a closed set (not found).** The carry moves left and rewrites only a few cells near the head, so the
+set of left words from which it halts is regular. `reset/carryhalt.py` lists its minimal members: 379 words up to
+14 cells, all of which begin with `11` (`11`, `1110`, `11101`, `110001`, `110100`, ...). So a carry can halt only on
+a `11` that is already on the tape, and only if it reaches that `11` at the right offset. The tape does contain
+`11`: in the tails `1100` and in the separators. In the first 3·10^6 steps, 735,314 carries start. 186,780 have no
+`11` to their left, and 513,980 are 20 cells or more from the nearest one. Of the rest, nearly all are an even
+number of cells from it (about 3,200 to 4,300 for each even distance from 2 to 18), and odd distances occur only 60
+to 114 times each. These are the off-grid stretches. A closed set that proves non-halting must therefore track the
+offset (parity) of each `11` relative to where carries start. Two earlier results say that no regular set of the
+kinds tried does this:
+- The generic regular searches already swept over this machine found none (FAR learners, `armc` up to 3·10^6 states,
+  WFAR, `tokfar`, `blkfar`; see `tools/far/README.md` and `tools/wfar/README.md`).
+- `far/reswap.cpp` above shows that a set which leaves the sea lengths free contains halting tapes.
+
+So the offset seems to depend on the sea lengths, and the likely route is a non-regular invariant: the digit counter
+with its odd defect words, closed under the two phases and proved by induction like `carry`.
+
+**Round ends with a 1 low digit and a separator on the right** follow three short patterns. They were checked by
+simulation on several digit lists, not proved. In each, the digit `(k,1)` becomes `(k-1,0)` followed by a lone `0`
+(an odd-length word, which is what shifts the grid), and the right sea up to the separator moves left:
+- With separator `0`, the separator becomes the new marker.
+- With `1`, the marker stays and the separator becomes `1011`.
+- With `11`, the whole right side moves left.
+
+## Rule lemmas and the round end (14 December 2026, part 2)
+
+[`busycoq/G13Rules.v`](busycoq/G13Rules.v) proves the counter's rules for every digit list, every sea length and
+(except `transfer`) every right side (Coq 8.20.1 on busycoq BB6 at 1db1e73, `sh busycoq/check.sh /path/to/busycoq`, a
+few seconds; `Print Assumptions` gives "Closed under the global context" for all four theorems). Write `Kg ds x R` for
+the tape `100`, the digits `ds`, `(10)^x`, head in A, `00`, then `R`:
+
+- `sweep_g`: `Kg ds (1+x) R ->+ Kg (inc ds) x (10 R)`. One bounce at the marker, a pass left over the sea, the carry
+  (`inc0`, `inc1`, or `mark`, a pass over the digit's own width and the carry into the next digit, then `unmark`; an
+  all-2 counter rolls over at the top with `roll`), and a pass back right.
+- `pop_g`: `Kg ((1+k,0)::ds) 0 R ->+ Kg (inc ds) k (101010 R)`. A round that ends on a 0 low digit of width k >= 1
+  removes that digit, increments the rest, and starts a round of length k.
+- `low2b`: `Kg ((2+k,2)::ds) 0 R ->+ Kg (inc (inc ds)) k (10111010 R)`. A round that ends on a 2 low digit of width
+  at least 2 removes it, adds 2 to the rest, starts a round of length k, and leaves the separator `111` on the right.
+  (`low2` is the first half of this for any width.)
+- `transfer`: `Kg (L <* 1100) 0 ((10)^(1+y)) ->+ L <* 100 <* (10)^(1+y) {A}> 001`. A round that ends on a 1 low
+  digit, with only sea on the right, moves the whole right sea to the left. The `100` left behind looks like the top word.
+
+**Which round ends these cover.** `reset/bounces.c` prints the bounces near each round end, and `reset/roundends.py`
+sorts the 1,391 round ends of the first 2·10^9 steps from blank tape
+([`reset/roundends_2e9.txt`](reset/roundends_2e9.txt)): `pop_g` 479, `low2b` 194, `transfer` 128 (801 proved),
+then 229 with a 1 low digit and separators on the right, 192 with low digit `(1,2)`, 90 with `(0,0)`, 74 with `(0,2)`
+and 5 others.
+
+**Where the new widths come from.** In the proved cases the widths of the remaining digits do not change: a digit is
+removed and its width becomes the next round's length. The widths change only in the other cases. In the three traced so far, the carry leaves the digit grid. After `low2` (low digit `(0,2)`), the head reaches the counter in state B instead of in the carry state,
+so the carry starts one cell to the left of a digit boundary. After `(1,2)` the head arrives in state D. After `transfer`
+the leftover `100` puts the next carries next to a word that is not a digit. The cases `(0,0)` and 1 low digit with
+separators are not traced yet. A carry that starts off the digit grid
+reads the digits shifted by one cell. That shifted reading is the "converting region": it rewrites the digits it
+passes, and what it writes depends on the digits it meets. The table of 365 excursions
+([`reset/excursions_2e9.txt`](reset/excursions_2e9.txt), `reset/excursions.py`) shows the effect. x + y is kept in all
+but 3, and the digit part grows by 2 + 4j cells (6 cells 131 times, 10 cells 128, 14 cells 65, 18 cells 25, 2 cells 13,
+other 3). The new widths are not a simple function of the old ones: `1c 5b 2b 8c` (most significant first, a/b/c =
+value 0/1/2) becomes the single wide digit `1a 26b`, while `0c 1c 2c 8c` becomes `1a 2a 5a 8a`. A rule for the new widths
+needs lemmas for the carry on the shifted grid. These would be the next step: carry rules on the shifted digit words,
+with the same kind of proof as `carry`.
+
 ## Later
 
+- Use the carry automaton to find which tapes can bring a carry to `11`: a regular set closed under the two phases would prove non-halting.
 - Decode the left counter exactly and compare with `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---`.
 - Accelerate the sweeps of a round to run far beyond 10^15.
 - BECv1 and IndBEC (5 December 2026): BECv1 fails at its binary carry rules (`HL2`, `HL4`, `HE0`) for this table, and no

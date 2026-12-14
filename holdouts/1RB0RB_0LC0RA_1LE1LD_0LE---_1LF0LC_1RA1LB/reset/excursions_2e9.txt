@@ -1,0 +1,365 @@
+0b                                       y=2     -> 1a                                       x=1     y=2    lenD 4->6  x2+y2-y=1
+1b                                       y=3     -> 1a 1a                                    x=2     y=2    lenD 6->12  x2+y2-y=1
+1a 1c                                    y=4     -> 1a 1a 4a                                 x=0     y=6    lenD 12->24  x2+y2-y=2
+1b 1b                                    y=12    -> 1a 1b 1c                                 x=0     y=13   lenD 12->18  x2+y2-y=1
+1a 1b 1c                                 y=13    -> 1a 1a 4a                                 x=0     y=18   lenD 18->24  x2+y2-y=5
+1b 1b                                    y=24    -> 1b 1c 1c                                 x=0     y=25   lenD 12->18  x2+y2-y=1
+1b 1c 1c                                 y=25    -> 1a 7a                                    x=20    y=6    lenD 18->24  x2+y2-y=1
+0b 1a 7c                                 y=26    -> 1a 5a 7a                                 x=21    y=6    lenD 28->38  x2+y2-y=1
+0a 1b 5c                                 y=36    -> 1a 12b                                   x=36    y=1    lenD 24->34  x2+y2-y=1
+0a 0a 1a 12b                             y=37    -> 1a 2c 1a 12a                             x=0     y=38   lenD 42->48  x2+y2-y=1
+1c 2b                                    y=55    -> 1a 5a                                    x=48    y=8    lenD 14->20  x2+y2-y=1
+0b 0b                                    y=66    -> 1a 2a                                    x=65    y=2    lenD 8->14  x2+y2-y=1
+0b 0a 1a 2c                              y=67    -> 1b 2c 1b 2c                              x=0     y=68   lenD 22->28  x2+y2-y=1
+1b 2c 1b 2c                              y=68    -> 0a 1c 5a 5a                              x=0     y=69   lenD 28->38  x2+y2-y=1
+0b 1a 5c                                 y=76    -> 1a 5a 5b                                 x=76    y=1    lenD 24->34  x2+y2-y=1
+0b 1c 5b 5c                              y=77    -> 1a 2a 15b                                x=77    y=1    lenD 38->48  x2+y2-y=1
+0a 0a 1b 2c                              y=95    -> 1a 2a 5b                                 x=95    y=1    lenD 22->28  x2+y2-y=1
+0a 0a 1a 2b                              y=103   -> 1a 5a 2a                                 x=96    y=8    lenD 22->28  x2+y2-y=1
+0c 1c 5b                                 y=108   -> 1a 2a 8a                                 x=107   y=2    lenD 24->34  x2+y2-y=1
+0c 1c 2c 8c                              y=109   -> 1a 2a 5a 8a                              x=104   y=6    lenD 38->48  x2+y2-y=1
+0a 1a 2c 5b 8c                           y=110   -> 1b 1a 2c 15a                             x=0     y=111  lenD 52->54  x2+y2-y=1
+1c 1c 2c                                 y=128   -> 0c 1c 4c 2a                              x=0     y=129  lenD 20->30  x2+y2-y=1
+0a 0a 1a 4b                              y=133   -> 1a 2a 7a                                 x=132   y=2    lenD 26->32  x2+y2-y=1
+0a 0c 1b                                 y=147   -> 1a 2a 1a                                 x=146   y=2    lenD 14->20  x2+y2-y=1
+0a 0b 1b 2a 1c                           y=148   -> 1a 2a 1a 2a 1a                           x=143   y=6    lenD 28->34  x2+y2-y=1
+1b 2c 1a 2c 1c                           y=149   -> 0a 0a 1c 5a 8a                           x=0     y=150  lenD 34->48  x2+y2-y=1
+0a 0b 1b 5c                              y=160   -> 1a 2a 8a                                 x=155   y=6    lenD 28->34  x2+y2-y=1
+0a 0b 1c 2a 8c                           y=161   -> 0a 1c 2b 5a 8a                           x=0     y=162  lenD 42->52  x2+y2-y=1
+0b 1a 2a 5c                              y=172   -> 1a 9a 5b                                 x=172   y=1    lenD 32->42  x2+y2-y=1
+0a 0c 1b 9a 5c                           y=173   -> 1a 0a 3a 9a 5b                           x=173   y=1    lenD 50->56  x2+y2-y=1
+0a 1b 0b                                 y=197   -> 1a 3a                                    x=190   y=8    lenD 14->16  x2+y2-y=1
+0a 0c 0c 1a 3b                           y=198   -> 0a 0c 1b 5c 3c                           x=0     y=199  lenD 28->38  x2+y2-y=1
+0a 0c 1b 5c 3c                           y=199   -> 1b 2b 1c 5a 3c                           x=0     y=200  lenD 38->44  x2+y2-y=1
+1b 2b 1c 5a 3c                           y=200   -> 0a 1b 5c 1b 10a                          x=0     y=201  lenD 44->54  x2+y2-y=1
+0a 1c 5c 1c                              y=213   -> 1a 5a 8b                                 x=213   y=1    lenD 30->40  x2+y2-y=1
+0b 0a 1c 5c 8b                           y=214   -> 1a 0a 3a 15a                             x=207   y=8    lenD 48->54  x2+y2-y=1
+0c 1b 0b                                 y=237   -> 1a 7a                                    x=236   y=2    lenD 14->24  x2+y2-y=1
+0b 0b 0b 1a 7c                           y=238   -> 0b 0a 1b 3c 7c                           x=0     y=239  lenD 36->42  x2+y2-y=1
+0b 0a 1b 3c 7c                           y=239   -> 0b 0a 1c 1a 12a                          x=0     y=240  lenD 42->48  x2+y2-y=1
+0b 0c 1b                                 y=257   -> 0b 0b 0c 1b 1b                           x=0     y=258  lenD 14->24  x2+y2-y=1
+0b 0b 0c 1b 1b                           y=258   -> 1c 1b 1a 1c 1c                           x=0     y=259  lenD 24->30  x2+y2-y=1
+1c 1b 1a 1c 1c                           y=259   -> 0b 1b 4b 1c 4c                           x=0     y=260  lenD 30->40  x2+y2-y=1
+0b 1b 4b 1c 4c                           y=260   -> 1a 5a 4a 7a                              x=255   y=6    lenD 40->50  x2+y2-y=1
+0c 1b 5a 4c                              y=270   -> 1a 2a 8a 4a                              x=265   y=6    lenD 36->46  x2+y2-y=1
+0c 1a 2c 8b 4b                           y=271   -> 1c 5b 2a 8b 4a                           x=0     y=272  lenD 50->60  x2+y2-y=1
+1c 5b 2b 8c                              y=278   -> 1a 26b                                   x=278   y=1    lenD 48->62  x2+y2-y=1
+0c 0c 0c 1c                              y=307   -> 1a 9b                                    x=307   y=1    lenD 18->28  x2+y2-y=1
+0c 0b 0a 1a 9c                           y=308   -> 0b 0c 0b 1c 12a                          x=0     y=309  lenD 40->46  x2+y2-y=1
+0c 0a 0c 1c                              y=323   -> 0c 0b 0a 1b 3a                           x=0     y=324  lenD 18->28  x2+y2-y=1
+0c 0b 0b 1b                              y=329   -> 0c 1c 0c 2c 1b                           x=0     y=330  lenD 18->28  x2+y2-y=1
+0c 1c 0c 2c 1b                           y=330   -> 0a 1a 5c 0b 2b 1c                        x=0     y=331  lenD 28->42  x2+y2-y=1
+0a 1a 5c 0b 2b 1c                        y=331   -> 1a 18a 1b                                x=331   y=1    lenD 42->52  x2+y2-y=1
+0c 0c 1a 18c 1c                          y=332   -> 0a 1a 1c 1a 1b 21a                       x=0     y=333  lenD 60->74  x2+y2-y=1
+0a 1b 1b 1b 1b                           y=356   -> 0a 1a 3b 1a 1c 1b                        x=0     y=357  lenD 28->38  x2+y2-y=1
+0a 1a 3b 1a 1c 1b                        y=357   -> 1a 1c 6b 1a 1c 1c                        x=0     y=359  lenD 38->46  x2+y2-y=2
+1a 1c 6b 1a 1c 1c                        y=359   -> 1c 4b 6b 1a 4a                           x=0     y=360  lenD 46->52  x2+y2-y=1
+1c 4b 6c 1b                              y=366   -> 1b 1b 4c 6b 1c                           x=0     y=367  lenD 40->46  x2+y2-y=1
+1b 1b 4c 6b 1c                           y=367   -> 1b 4c 4b 6c 1c                           x=0     y=368  lenD 46->52  x2+y2-y=1
+1b 4c 4b 6c 1c                           y=368   -> 1b 1c 4c 4a 9a                           x=0     y=369  lenD 52->58  x2+y2-y=1
+0a 1c                                    y=395   -> 1a 1a                                    x=390   y=6    lenD 10->12  x2+y2-y=1
+0a 0a 0b 0a 1c                           y=399   -> 1a 6a 1a                                 x=394   y=6    lenD 22->28  x2+y2-y=1
+0a 0a 0b 1b 6c 1b                        y=400   -> 0a 1b 0a 3a 6b 1a                        x=0     y=401  lenD 40->46  x2+y2-y=1
+0a 1b 0a 3a 6c                           y=404   -> 0a 0a 1b 1a 0a 11a                       x=0     y=405  lenD 40->50  x2+y2-y=1
+0a 0a 1c 1a 0c                           y=418   -> 1a 2a 6b                                 x=418   y=1    lenD 24->30  x2+y2-y=1
+0a 0a 0c 1b 2b 6c                        y=419   -> 0a 1b 0a 3c 2a 6a                        x=0     y=420  lenD 42->48  x2+y2-y=1
+0a 1c 0c                                 y=437   -> 0a 0a 0c 1b 1c 0a                        x=0     y=438  lenD 14->28  x2+y2-y=1
+0a 0b 1a 0c 3b                           y=444   -> 1a 2a 3a 3a                              x=437   y=8    lenD 28->34  x2+y2-y=1
+0a 0b 1b 2a 3b 3c                        y=445   -> 0a 1c 2a 1b 7c 3c                        x=0     y=446  lenD 42->52  x2+y2-y=1
+0a 1c 2a 1b 7c 3c                        y=446   -> 1c 1b 2c 10c 3a                          x=0     y=447  lenD 52->54  x2+y2-y=1
+1c 1c 2a 10c                             y=452   -> 0a 0a 1c 1b 5c 10a                       x=0     y=453  lenD 44->58  x2+y2-y=1
+0a 0b 1c 1b                              y=472   -> 1a 2a 1a 1a                              x=471   y=2    lenD 20->26  x2+y2-y=1
+0a 0b 1c 2b 1c                           y=476   -> 0a 1c 2c 1a 2a 1a                        x=0     y=477  lenD 28->38  x2+y2-y=1
+0a 1c 2c 1a 2b                           y=480   -> 0a 1a 1a 2b 1b 2c                        x=0     y=481  lenD 32->38  x2+y2-y=1
+0a 1a 1a 2b 1b 2c                        y=481   -> 0a 0b 0b 1a 1b 12c                       x=0     y=482  lenD 38->52  x2+y2-y=1
+0a 0b 0b 1a 1b 12c                       y=482   -> 1b 1b 1c 1a 1a 12a                       x=0     y=483  lenD 52->58  x2+y2-y=1
+1b 1c 1a 1c                              y=500   -> 1a 3a 1a 1a 1a                           x=495   y=6    lenD 24->34  x2+y2-y=1
+0b 1a 3a 1b 1b                           y=504   -> 1a 13a 1a                                x=497   y=8    lenD 32->42  x2+y2-y=1
+0a 0b 0c 1b 13a 1c                       y=505   -> 0a 0b 1a 5c 13b 1c                       x=0     y=506  lenD 54->64  x2+y2-y=1
+0a 0b 1a 5c 13b 1c                       y=506   -> 0a 1c 2b 1a 20b 1a                       x=0     y=507  lenD 64->74  x2+y2-y=1
+0a 1c 2b 1a 20c                          y=510   -> 1a 9a 1a 20b                             x=510   y=1    lenD 68->78  x2+y2-y=1
+0a 0c 1a 9c 1c 20b                       y=511   -> 1a 0a 3a 9a 23a                          x=504   y=8    lenD 86->92  x2+y2-y=1
+0b 1b 0a 3a 9c                           y=537   -> 1a 23b                                   x=537   y=1    lenD 46->56  x2+y2-y=1
+0a 0c 0a 0b 1c 23b                       y=538   -> 1a 2a 0a 0a 26a                          x=531   y=8    lenD 72->78  x2+y2-y=1
+0b 1b 2b 0b 0c                           y=567   -> 1a 10a 1a                                x=562   y=6    lenD 26->36  x2+y2-y=1
+0a 0c 0b 1c 10b 1b                       y=568   -> 0a 1b 2c 1c 10b 1a                       x=0     y=569  lenD 48->54  x2+y2-y=1
+0a 1b 2c 1c 10c                          y=572   -> 0a 0c 1a 1b 2a 13a                       x=0     y=573  lenD 48->58  x2+y2-y=1
+0a 0c 1b 1c 2b                           y=588   -> 1a 2a 8a                                 x=581   y=8    lenD 28->34  x2+y2-y=1
+0a 0c 0c 1b 2b 8c                        y=589   -> 0a 0c 0c 1a 2b 15c                       x=0     y=590  lenD 46->60  x2+y2-y=1
+0a 0c 0c 1a 2b 15c                       y=590   -> 0a 0c 1b 2c 5a 15a                       x=0     y=591  lenD 60->70  x2+y2-y=1
+0b 0b 1b                                 y=619   -> 0b 0a 0a 1c 2a 1a                        x=0     y=620  lenD 14->32  x2+y2-y=1
+0b 0a 0a 1c 2b                           y=623   -> 0b 0a 0a 1b 2a 5b                        x=0     y=624  lenD 26->40  x2+y2-y=1
+0b 0a 0a 1b 2a 5b                        y=624   -> 0a 0c 1c 2c 5b 5c                        x=0     y=625  lenD 40->50  x2+y2-y=1
+0a 0c 1c 2c 5b 5c                        y=625   -> 0b 0a 1b 2a 1c 16c                       x=0     y=626  lenD 50->64  x2+y2-y=1
+0b 0a 1b 2a 1c 16c                       y=626   -> 0b 1a 2c 1b 2a 19a                       x=0     y=627  lenD 64->74  x2+y2-y=1
+0b 1b 2b 1b 2b                           y=648   -> 1a 9a 1a 2a                              x=647   y=2    lenD 32->42  x2+y2-y=1
+0b 0a 1c 9c 1c 2c                        y=649   -> 1a 0a 0a 15a 2a                          x=644   y=6    lenD 50->56  x2+y2-y=1
+0b 1b 0c 0c 15b 2c                       y=650   -> 1a 7a 21b                                x=650   y=1    lenD 60->70  x2+y2-y=1
+0b 0b 0b 1b 7b                           y=674   -> 0b 0a 0b 1c 3a 7b                        x=0     y=675  lenD 36->46  x2+y2-y=1
+0b 0a 0b 1c 3a 7b                        y=675   -> 0b 0b 1a 2a 3a 12c                       x=0     y=676  lenD 46->60  x2+y2-y=1
+0b 0b 1a 2a 3a 12c                       y=676   -> 1a 0a 7a 17a                             x=671   y=6    lenD 60->66  x2+y2-y=1
+0b 0b 1a 0c 7b 17c                       y=677   -> 1a 0a 3a 28b                             x=677   y=1    lenD 74->80  x2+y2-y=1
+0b 0c 1b 0a 3c                           y=708   -> 1a 0a 3a 5b                              x=708   y=1    lenD 28->34  x2+y2-y=1
+0b 0b 1c 0a 3c 5b                        y=709   -> 1a 0a 5a 10a                             x=708   y=2    lenD 42->48  x2+y2-y=1
+0b 0b 0c 1b 0b                           y=737   -> 0b 0b 0b 0b 1c 5b                        x=0     y=738  lenD 22->36  x2+y2-y=1
+0b 0b 0b 0b 1c 5b                        y=738   -> 0b 0b 1a 1b 1a 8c                        x=0     y=739  lenD 36->46  x2+y2-y=1
+0b 0b 1a 1b 1a 8c                        y=739   -> 1c 2a 1a 1c 1a 8c                        x=0     y=740  lenD 46->52  x2+y2-y=1
+1c 2a 1a 1c 1a 8c                        y=740   -> 1a 5b 1a 1b 1b 8a                        x=0     y=741  lenD 52->58  x2+y2-y=1
+1a 5b 1b 1c                              y=754   -> 0b 1b 1a 5c 1c 1c                        x=0     y=755  lenD 32->42  x2+y2-y=1
+0b 1b 1a 5c 1c 1c                        y=755   -> 1a 8a 5a 4a                              x=750   y=6    lenD 42->52  x2+y2-y=1
+0b 0c 1b 8a 5c                           y=762   -> 0a 1a 0a 0a 1b 8c 5b                     x=0     y=763  lenD 48->58  x2+y2-y=1
+0a 1a 0a 0a 1b 8c 5b                     y=763   -> 0b 0b 1b 5b 1c 15a                       x=0     y=764  lenD 58->68  x2+y2-y=1
+0b 0c 1a 5a 1c                           y=781   -> 0c 1a 0b 3a 5a 1c                        x=0     y=782  lenD 34->44  x2+y2-y=1
+0c 1a 0b 3a 5a 1c                        y=782   -> 1a 7a 3a 5a 1a                           x=705   y=78   lenD 44->54  x2+y2-y=1
+0b 1c 7c 3a 5c                           y=786   -> 1a 2a 1a 12a 5b                          x=786   y=1    lenD 52->62  x2+y2-y=1
+0c 1a 2c 1a 12b 5b                       y=787   -> 0b 1c 5c 5b 12b 5a                       x=0     y=788  lenD 66->80  x2+y2-y=1
+0a 0b 1c                                 y=823   -> 1a 2a 1b                                 x=823   y=1    lenD 14->20  x2+y2-y=1
+0b 0c 0c 1b 2b 1c                        y=824   -> 0b 0b 1c 0c 5c 1a                        x=0     y=825  lenD 32->38  x2+y2-y=1
+0b 0c 1b 0c                              y=835   -> 0c 0a 1a 1a 1c 1c                        x=0     y=836  lenD 18->32  x2+y2-y=1
+0c 0a 1a 1a 1c 1c                        y=836   -> 0c 1b 0a 3b 1a 4a                        x=0     y=837  lenD 32->42  x2+y2-y=1
+0c 1b 0a 3c 1b                           y=843   -> 1a 5a 5a 1a                              x=842   y=2    lenD 30->40  x2+y2-y=1
+0c 0a 1b 5a 5b 1c                        y=844   -> 1b 0a 0a 1c 5a 5c 1c                     x=0     y=845  lenD 48->54  x2+y2-y=1
+1b 0a 0a 1c 5a 5c 1c                     y=845   -> 0c 0a 1a 1b 2b 18a                       x=0     y=846  lenD 54->68  x2+y2-y=1
+0c 0a 1c 1b 2b                           y=866   -> 1a 0a 0a 4a 2a                           x=865   y=2    lenD 28->34  x2+y2-y=1
+0c 1b 0c 0a 4a 2b                        y=867   -> 1a 5a 8a 2a                              x=860   y=8    lenD 38->48  x2+y2-y=1
+0c 0a 1b 5c 8b 2c                        y=868   -> 0c 1b 0b 0b 8b 12c                       x=0     y=869  lenD 56->66  x2+y2-y=1
+0c 1b 0b 0b 8b 12c                       y=869   -> 1a 5a 0a 10a 12a                         x=864   y=6    lenD 66->76  x2+y2-y=1
+0a 0a 1a 5a 0c                           y=896   -> 1a 2a 1a 7b                              x=896   y=1    lenD 32->38  x2+y2-y=1
+0c 0b 1b 2b                              y=909   -> 1a 0a 0a 1a 2a                           x=908   y=2    lenD 22->28  x2+y2-y=1
+0c 1c 0a 0b 1c 2c                        y=910   -> 1a 5a 2a 1a 2a                           x=905   y=6    lenD 32->42  x2+y2-y=1
+0c 1c 5a 2b 1b 2c                        y=911   -> 1a 2a 1a 16b                             x=911   y=1    lenD 46->56  x2+y2-y=1
+0c 0b 1c 2b 1c                           y=930   -> 0a 1a 0c 0a 1c 2b 1b                     x=0     y=931  lenD 28->38  x2+y2-y=1
+0a 1a 0c 0a 1c 2b 1b                     y=931   -> 0c 1a 3b 0a 5c 1a                        x=0     y=932  lenD 38->44  x2+y2-y=1
+0a 0a 1b                                 y=949   -> 1a 5a                                    x=948   y=2    lenD 14->20  x2+y2-y=1
+0c 0b 0b 0c                              y=960   -> 1a 0a 1a 1a                              x=955   y=6    lenD 16->22  x2+y2-y=1
+0c 0b 1c 0b 1a 1b                        y=961   -> 1a 0a 0a 1a 0a 4a                        x=960   y=2    lenD 30->36  x2+y2-y=1
+0a 1b 0a 0b                              y=973   -> 0c 0b 0b 1b 3a 0a                        x=0     y=974  lenD 18->32  x2+y2-y=1
+0c 0b 0c 1b                              y=981   -> 0c 0b 0a 0b 1c 1c                        x=0     y=982  lenD 18->28  x2+y2-y=1
+0c 0b 0a 0b 1c 1c                        y=982   -> 1a 0a 2a 6a                              x=977   y=6    lenD 28->34  x2+y2-y=1
+0c 0c 1a 0a 2b 6c                        y=983   -> 0a 1a 0c 0c 1b 4c 6a                     x=0     y=984  lenD 42->52  x2+y2-y=1
+0a 1b 0a 0a 1a 4c                        y=992   -> 0c 1a 3c 0c 1c 4a                        x=0     y=993  lenD 36->42  x2+y2-y=1
+0c 1b 3a 0c                              y=1002  -> 1a 5a 5a                                 x=997   y=6    lenD 24->34  x2+y2-y=1
+0c 0b 0c 1c 5c 5b                        y=1003  -> 1a 23a                                   x=1002  y=2    lenD 46->56  x2+y2-y=1
+0c 0c 0c 0c                              y=1032  -> 1a 0a 0a 0a 0b                           x=1032  y=1    lenD 16->22  x2+y2-y=1
+0a 0a 1a 0c 0a 0c 0b                     y=1033  -> 0a 0a 1a 0a 3a 1b 1a                     x=0     y=1034  lenD 30->40  x2+y2-y=1
+0a 0a 1a 0a 3a 1c                        y=1037  -> 0a 0a 1a 0a 3a 3c 1a                     x=0     y=1038  lenD 34->44  x2+y2-y=1
+0a 0a 1a 0b 3b                           y=1046  -> 1a 5a 5a                                 x=1039  y=8    lenD 28->34  x2+y2-y=1
+0c 0c 0b 1b 5b 5b                        y=1047  -> 0c 0c 1c 9a 5a 5c                        x=0     y=1048  lenD 46->64  x2+y2-y=1
+0c 0c 1c 9a 5a 5c                        y=1048  -> 0a 0a 1a 0a 3a 16b 5c                    x=0     y=1049  lenD 64->78  x2+y2-y=1
+0a 0a 1a 0a 3a 16b 5c                    y=1049  -> 1a 2a 33b                                x=1049  y=1    lenD 78->84  x2+y2-y=1
+0a 0a 0a 0c 1b 2c                        y=1085  -> 1a 6a 5a                                 x=1080  y=6    lenD 30->36  x2+y2-y=1
+0a 0a 0a 0a 1b 6c                        y=1093  -> 1a 6a 1a 6a                              x=1088  y=6    lenD 38->44  x2+y2-y=1
+0a 0a 0a 1b 6a 1c 6c                     y=1094  -> 0a 0a 1a 0c 3b 9c 6a                     x=0     y=1095  lenD 56->66  x2+y2-y=1
+0a 0a 1b 0a 3a 9c                        y=1103  -> 1a 2a 19b                                x=1103  y=1    lenD 50->56  x2+y2-y=1
+0a 0a 0b 0a 1c                           y=1129  -> 1a 6a 1a                                 x=1124  y=6    lenD 22->28  x2+y2-y=1
+0a 0a 0a 0b 1b 6c 1c                     y=1130  -> 0a 0a 0a 1c 6a 1c 9a                     x=0     y=1131  lenD 44->62  x2+y2-y=1
+0a 0a 0b 1a 6a 1c                        y=1142  -> 0a 0a 1b 0b 3a 6b 1a                     x=0     y=1143  lenD 40->50  x2+y2-y=1
+0a 0a 1b 0b 3a 6c                        y=1146  -> 1a 2a 16b                                x=1146  y=1    lenD 44->50  x2+y2-y=1
+0a 0a 0a 0c 1b 2b 16b                    y=1147  -> 0a 0a 1b 6a 1b 2c 16a                    x=0     y=1148  lenD 66->80  x2+y2-y=1
+0a 0a 1c 6b                              y=1173  -> 1a 2a 1a 6a                              x=1166  y=8    lenD 30->36  x2+y2-y=1
+0a 0a 0b 1b 2a 1b 6c                     y=1174  -> 0a 0a 1b 0c 7a 1c 6c                     x=0     y=1175  lenD 48->58  x2+y2-y=1
+0a 0a 1b 0c 7a 1c 6c                     y=1175  -> 1a 2a 3a 10a 6a                          x=1158  y=18   lenD 58->64  x2+y2-y=1
+0a 0a 1c 2b 3b 10c                       y=1184  -> 1a 2a 1a 2a 3a 10a                       x=1167  y=18   lenD 56->62  x2+y2-y=1
+0a 1c 2a 1a 2b                           y=1202  -> 0a 0a 0a 1c 1b 5c 2b                     x=0     y=1203  lenD 32->46  x2+y2-y=1
+0a 0a 0a 1c 1b 5c 2b                     y=1203  -> 0a 1b 0b 0c 1b 1c 9c                     x=0     y=1204  lenD 46->52  x2+y2-y=1
+0a 1b 0b 0c 1b 1c 9c                     y=1204  -> 1c 2a 1a 1b 1c 9c                        x=0     y=1205  lenD 52->54  x2+y2-y=1
+1c 2a 1a 1b 1c 9c                        y=1205  -> 1c 5a 1c 1c 1a 9a                        x=0     y=1206  lenD 54->60  x2+y2-y=1
+1c 5b 1c                                 y=1223  -> 0a 0a 0b 1a 1c 5a 1a                     x=0     y=1224  lenD 26->44  x2+y2-y=1
+0a 0a 0b 1a 1c 5b                        y=1227  -> 1a 0a 13a                                x=1220  y=8    lenD 38->40  x2+y2-y=1
+0a 0a 0b 0c 1a 0b 13c                    y=1228  -> 0a 1b 3c 1a 0b 1b 13c                    x=0     y=1229  lenD 56->66  x2+y2-y=1
+0a 1b 3c 1a 0b 1b 13c                    y=1229  -> 1a 0a 1a 6a 3a 13b                       x=1229  y=1    lenD 66->72  x2+y2-y=1
+0b 1a 0b                                 y=1261  -> 0a 0a 0c 0a 1a 1a 0a                     x=0     y=1262  lenD 14->32  x2+y2-y=1
+0a 0a 0c 0a 1b                           y=1267  -> 1a 4a 3a                                 x=1266  y=2    lenD 22->28  x2+y2-y=1
+0a 0a 0c 0b 1a 4c                        y=1273  -> 1a 4a 0a 1a 4a                           x=1268  y=6    lenD 34->40  x2+y2-y=1
+0a 0b 1a 4b 0c 1c 4c                     y=1274  -> 0a 1c 2a 1a 4a 0c 7a                     x=0     y=1275  lenD 48->58  x2+y2-y=1
+0a 1c 2b 1c                              y=1292  -> 0a 0a 0c 1a 1a 2c 1a                     x=0     y=1293  lenD 24->38  x2+y2-y=1
+0a 0a 0c 1c                              y=1303  -> 1a 0a 3a                                 x=1298  y=6    lenD 18->20  x2+y2-y=1
+0a 0a 0c 0c 1a 0a 3c                     y=1304  -> 1a 4a 0a 1a 5a                           x=1299  y=6    lenD 36->42  x2+y2-y=1
+0a 0b 0a 1a 2b 1b 4c                     y=1318  -> 0a 0b 1a 1c 1c 8b 4c                     x=0     y=1319  lenD 44->58  x2+y2-y=1
+0a 0b 1a 1c 1c 8b 4c                     y=1319  -> 0a 0a 0c 1b 9c 8c 4a                     x=0     y=1320  lenD 58->72  x2+y2-y=1
+0a 0c 0a 1c                              y=1347  -> 0a 0b 0a 1b 1b 1a 1b                     x=0     y=1348  lenD 18->36  x2+y2-y=1
+0a 0b 0a 1b 1b 1a 1b                     y=1348  -> 0a 0b 1a 4c 1c 1c 4a                     x=0     y=1349  lenD 36->50  x2+y2-y=1
+0a 0b 1b 4a 1c                           y=1358  -> 0a 0b 1b 2b 1b 4b 1a                     x=0     y=1359  lenD 32->46  x2+y2-y=1
+0a 0b 1b 2b 1b 4c                        y=1362  -> 0a 0b 1b 2b 1c 5b 4b                     x=0     y=1363  lenD 40->54  x2+y2-y=1
+0a 0b 1b 2b 1c 5b 4b                     y=1363  -> 0a 1c 2a 1c 5b 5c 4a                     x=0     y=1364  lenD 54->64  x2+y2-y=1
+0a 1c 2b 1b 5c                           y=1377  -> 0a 0b 0a 1a 1a 2b 8b                     x=0     y=1378  lenD 38->52  x2+y2-y=1
+0a 0b 0a 1a 1a 2b 8b                     y=1378  -> 0a 1b 0c 3a 1b 2a 8a                     x=0     y=1379  lenD 52->58  x2+y2-y=1
+0a 1b 0c 3b 1a 2c                        y=1389  -> 0a 1a 1c 0a 3b 1b 2b                     x=0     y=1390  lenD 38->44  x2+y2-y=1
+0a 1a 1c 0a 3b 1b 2b                     y=1390  -> 0a 0b 1a 1a 8b 1b 2a                     x=0     y=1391  lenD 44->54  x2+y2-y=1
+0a 0c 1b                                 y=1411  -> 1a 2a 1a                                 x=1410  y=2    lenD 14->20  x2+y2-y=1
+0a 0b 0b 0c                              y=1422  -> 1a 3a 1a                                 x=1417  y=6    lenD 16->22  x2+y2-y=1
+0a 0b 0b 0a 1b 3b 1b                     y=1423  -> 0a 0b 1b 3c 1b 6b 1a                     x=0     y=1424  lenD 38->52  x2+y2-y=1
+0a 0b 1b 3c 1b 6c                        y=1427  -> 0a 1c 2b 1c 3a 1a 6a                     x=0     y=1428  lenD 46->56  x2+y2-y=1
+0b 1a 2b                                 y=1447  -> 0a 0b 0b 0a 1c 1a 2a                     x=0     y=1448  lenD 18->36  x2+y2-y=1
+0a 0b 0b 0a 1c 1c                        y=1452  -> 0a 0b 0b 1c 3a 1b 4b                     x=0     y=1453  lenD 28->46  x2+y2-y=1
+0a 0b 0b 1c 3a 1b 4b                     y=1453  -> 1b 1b 1b 1c 3c 1c 4a                     x=0     y=1454  lenD 46->52  x2+y2-y=1
+1b 1b 1c 1a 3c                           y=1463  -> 1a 3a 1a 1a 6a                           x=1458  y=6    lenD 34->44  x2+y2-y=1
+0a 0c 1a 3c                              y=1478  -> 1a 2a 6a                                 x=1473  y=6    lenD 24->30  x2+y2-y=1
+0a 0b 0c 0a 1a 2c                        y=1487  -> 0a 0b 1c 3b 1b 1b 2a                     x=0     y=1488  lenD 30->44  x2+y2-y=1
+0b 0b                                    y=1506  -> 1a 2a                                    x=1505  y=2    lenD 8->14  x2+y2-y=1
+0a 0b 0c 0a 0b 1a 2c                     y=1507  -> 0a 1c 1c 1b 2c 1b 2c                     x=0     y=1508  lenD 34->44  x2+y2-y=1
+0a 1c 1c 1b 2c 1b 2c                     y=1508  -> 1a 0a 4a 5a 5a                           x=1485  y=24   lenD 44->50  x2+y2-y=1
+0a 0c 1a 0b 4b 5c                        y=1516  -> 0a 0c 1a 1a 1c 1c 11c                    x=0     y=1517  lenD 44->58  x2+y2-y=1
+0a 0c 1a 1a 1c 1c 11c                    y=1517  -> 0a 0b 0c 1a 3a 7a 11a                    x=0     y=1518  lenD 58->72  x2+y2-y=1
+0a 0b 0c 1b 3a 7c                        y=1531  -> 0a 1c 1c 1a 1b 3b 7c                     x=0     y=1532  lenD 46->56  x2+y2-y=1
+0a 1c 1c 1a 1b 3b 7c                     y=1532  -> 1a 0a 4a 9a 7a                           x=1515  y=18   lenD 56->62  x2+y2-y=1
+0a 0c 1a 0c 4c 9c                        y=1542  -> 0a 0b 0c 1c 2b 9b 9b                     x=0     y=1543  lenD 52->70  x2+y2-y=1
+0a 0b 0c 1c 2b 9b 9b                     y=1543  -> 0a 1c 1c 1a 1a 2c 20a                    x=0     y=1544  lenD 70->80  x2+y2-y=1
+0a 1c 1c 1c 1b 2b                        y=1566  -> 1a 0a 4a 4a 2a                           x=1547  y=20   lenD 36->42  x2+y2-y=1
+0a 0c 1b 0a 4a 4c 2c                     y=1567  -> 1b 1c 1a 1b 4a 4b 2c                     x=0     y=1568  lenD 50->56  x2+y2-y=1
+1b 1c 1a 1b 4a 4b 2c                     y=1568  -> 0a 0c 1b 3a 1b 10b 8a                    x=0     y=1569  lenD 56->74  x2+y2-y=1
+0a 0c 1c 3b 1c                           y=1591  -> 0a 0c 1a 2c 1c 3c 1c                     x=0     y=1592  lenD 30->44  x2+y2-y=1
+0a 0c 1a 2c 1c 3c 1c                     y=1592  -> 0a 0c 0a 1b 2b 5a 9a                     x=0     y=1593  lenD 44->62  x2+y2-y=1
+0a 0c 0a 0b 0b 0c 1b                     y=1623  -> 0a 0c 1b 2c 3b 1a 1c                     x=0     y=1624  lenD 30->44  x2+y2-y=1
+0a 0c 1b 2c 3b 1a 1c                     y=1624  -> 0a 1c 2c 5a 3a 1c 1c                     x=0     y=1625  lenD 44->54  x2+y2-y=1
+0a 1c 2c 5a 3a 1c 1c                     y=1625  -> 1a 9a 10a 4b                             x=1625  y=1    lenD 54->64  x2+y2-y=1
+0b 0a 0c 1b                              y=1655  -> 0a 0c 0a 0c 1b 2c 1b                     x=0     y=1656  lenD 18->36  x2+y2-y=1
+0a 0c 0a 0c 1b 2c 1b                     y=1656  -> 0a 0c 1c 2a 2b 5c 1c                     x=0     y=1657  lenD 36->50  x2+y2-y=1
+0a 0c 1c 2a 2b 5c 1c                     y=1657  -> 0a 0c 1b 2c 1a 6b 8c                     x=0     y=1658  lenD 50->64  x2+y2-y=1
+0a 0c 1b 2c 1a 6b 8c                     y=1658  -> 0a 0c 0b 1a 2c 1b 23a                    x=0     y=1659  lenD 64->82  x2+y2-y=1
+0a 0c 0c 1a 2c                           y=1687  -> 0a 0c 0b 0a 1c 5b 2c                     x=0     y=1688  lenD 26->44  x2+y2-y=1
+0a 0c 0b 0a 1c 5b 2c                     y=1688  -> 1a 2a 0a 3a 9b                           x=1688  y=1    lenD 44->50  x2+y2-y=1
+0b 0a 1a 2a 0b 3c                        y=1700  -> 0a 0c 1c 2a 1c 4b 3a                     x=0     y=1701  lenD 36->50  x2+y2-y=1
+0a 0c 1c 2b 1a 4b                        y=1706  -> 0a 0c 0b 1c 2b 1b 11b                    x=0     y=1707  lenD 40->58  x2+y2-y=1
+0a 0c 0b 1c 2b 1b 11b                    y=1707  -> 0a 0c 1b 5a 2a 1b 11c                    x=0     y=1708  lenD 58->68  x2+y2-y=1
+0a 0c 1b 5a 2a 1b 11c                    y=1708  -> 0a 0c 1c 2a 1b 9c 14c                    x=0     y=1709  lenD 68->82  x2+y2-y=1
+0a 0c 1c 2a 1b 9c 14c                    y=1709  -> 1b 2c 1a 2a 1a 9b 14a                    x=0     y=1710  lenD 82->88  x2+y2-y=1
+1b 2c 1b 2b 1c                           y=1737  -> 0a 0c 0b 1b 5c 5a 1b                     x=0     y=1738  lenD 34->52  x2+y2-y=1
+0a 0c 0b 1b 5c 5a 1b                     y=1738  -> 0a 0c 0b 1b 5b 5b 8a                     x=0     y=1739  lenD 52->66  x2+y2-y=1
+0b 0a 0c                                 y=1766  -> 1a 2a                                    x=1761  y=6    lenD 12->14  x2+y2-y=1
+0a 0c 0c 0b 0a 1b                        y=1771  -> 0b 0a 1a 1a 0c 1a 3a                     x=0     y=1772  lenD 26->40  x2+y2-y=1
+0b 0a 1a 1b 0b                           y=1780  -> 0a 0c 0c 0b 1a 3a 3a                     x=0     y=1781  lenD 24->42  x2+y2-y=1
+0a 0c 0c 0c 1b                           y=1791  -> 1a 2a 0a 0a 1a                           x=1790  y=2    lenD 22->28  x2+y2-y=1
+0b 0a 1b 2a 0a 0c 1c                     y=1792  -> 0b 1a 2c 1a 2a 0b 3c                     x=0     y=1793  lenD 36->46  x2+y2-y=1
+0b 1a 2c 1a 2a 0b 3c                     y=1793  -> 1a 12a 4a 3a                             x=1788  y=6    lenD 46->56  x2+y2-y=1
+0b 0a 0a 1a 12b 4c                       y=1799  -> 0a 0c 1b 2b 1a 12a 4a                    x=0     y=1800  lenD 58->68  x2+y2-y=1
+0a 0c 1b 2b 1b 12b                       y=1806  -> 0b 0a 0a 1a 2a 1b 19c                    x=0     y=1807  lenD 56->74  x2+y2-y=1
+0b 0a 0a 1a 2a 1b 19c                    y=1807  -> 0a 0c 1c 2a 5a 1c 19c                    x=0     y=1808  lenD 74->84  x2+y2-y=1
+0a 0c 1c 2a 5a 1c 19c                    y=1808  -> 0b 1a 2c 1a 2b 5a 22a                    x=0     y=1809  lenD 84->94  x2+y2-y=1
+0b 1a 2c 1c 2c 5b                        y=1833  -> 1a 9a 12a                                x=1832  y=2    lenD 46->56  x2+y2-y=1
+0b 0a 0a 0a 1c 9b 12c                    y=1834  -> 0a 1c 1a 1b 1c 9a 12c                    x=0     y=1835  lenD 72->78  x2+y2-y=1
+0a 1c 1a 1b 1c 9a 12c                    y=1835  -> 1a 0a 4a 1a 26a                          x=1830  y=6    lenD 78->84  x2+y2-y=1
+0b 0a 0a 0c 1a 2b 1c                     y=1876  -> 0b 1b 2b 0b 3b 2b 1c                     x=0     y=1877  lenD 36->46  x2+y2-y=1
+0b 1b 2b 0b 3b 2b 1c                     y=1877  -> 1a 9a 0a 7a 1b                           x=1877  y=1    lenD 46->56  x2+y2-y=1
+0c 0c                                    y=1906  -> 1a 0a 0b                                 x=1906  y=1    lenD 8->14  x2+y2-y=1
+0b 0a 0b 0a 1b 0c 0c                     y=1907  -> 0b 0a 1a 4b 0c 1a 0a                     x=0     y=1908  lenD 30->40  x2+y2-y=1
+0b 0a 0b 1b 2a 1a 4c                     y=1916  -> 0a 1c 2c 1b 2a 1b 4a                     x=0     y=1917  lenD 44->50  x2+y2-y=1
+0a 1c 2c 1b 2b 1c                        y=1923  -> 0a 0c 1c 1c 2b 5c 1b                     x=0     y=1924  lenD 38->48  x2+y2-y=1
+0a 0c 1c 1c 2b 5c 1b                     y=1924  -> 0b 0a 1c 2a 1a 12c 1a                    x=0     y=1925  lenD 48->62  x2+y2-y=1
+0b 0b 1a 2b 1b                           y=1942  -> 0b 0a 1c 2a 1a 2a 1a                     x=0     y=1943  lenD 28->42  x2+y2-y=1
+0b 0a 1c 2a 1a 2b                        y=1946  -> 0b 0a 1c 2a 1a 5b 2b                     x=0     y=1947  lenD 36->50  x2+y2-y=1
+0b 0a 1c 2a 1a 5b 2b                     y=1947  -> 1b 2c 1b 2a 1a 5a 2c                     x=0     y=1948  lenD 50->56  x2+y2-y=1
+1b 2c 1b 2a 1a 5a 2c                     y=1948  -> 0a 1c 5b 5a 1a 5b 2c                     x=0     y=1949  lenD 56->66  x2+y2-y=1
+0a 1c 5b 5a 1a 5b 2c                     y=1949  -> 1a 5a 5a 19a                             x=1944  y=6    lenD 66->76  x2+y2-y=1
+0b 0a 0c 1c 5a 5b                        y=1971  -> 0b 0a 1a 2b 1a 5a 5c                     x=0     y=1972  lenD 46->56  x2+y2-y=1
+0b 0a 1a 2b 1a 5a 5c                     y=1972  -> 0b 1b 2b 1a 2b 8a 5c                     x=0     y=1973  lenD 56->66  x2+y2-y=1
+0b 1b 2b 1a 2b 8a 5c                     y=1973  -> 1a 9a 1a 2a 8a 5a                        x=1902  y=72   lenD 66->76  x2+y2-y=1
+0b 1c 9a 1b 2c                           y=1991  -> 1a 2a 1a 9a 5b                           x=1991  y=1    lenD 46->56  x2+y2-y=1
+0b 0b 1b 2c 1b                           y=2010  -> 1a 0a 7a 1a                              x=2009  y=2    lenD 28->34  x2+y2-y=1
+0b 0a 0c 1c 0b 7a 1c                     y=2011  -> 0b 0a 1a 2c 3b 7c 1c                     x=0     y=2012  lenD 46->56  x2+y2-y=1
+0b 0a 1a 2c 3b 7c 1c                     y=2012  -> 0b 0a 1c 2c 1c 2c 15a                    x=0     y=2013  lenD 56->70  x2+y2-y=1
+0b 0b 1a 2b 1b 2c                        y=2030  -> 1a 0a 14b                                x=2030  y=1    lenD 36->42  x2+y2-y=1
+0b 0b 0a 0a 1c 0b                        y=2047  -> 0b 0a 1c 2a 0c 0b 1a                     x=0     y=2048  lenD 26->36  x2+y2-y=1
+0b 0a 1c 2a 0c 0c                        y=2051  -> 0b 0b 1a 2b 1b 4a 0a                     x=0     y=2052  lenD 30->44  x2+y2-y=1
+0b 0b 1a 2c 1c                           y=2060  -> 1a 0a 10b                                x=2060  y=1    lenD 28->34  x2+y2-y=1
+0b 0b 0a 0b 1b 0b                        y=2073  -> 0b 0b 0a 1b 2a 2a 3c                     x=0     y=2074  lenD 26->44  x2+y2-y=1
+0b 0b 0a 1b 2a 2a 3c                     y=2074  -> 0b 0a 0c 1b 2c 1c 11c                    x=0     y=2075  lenD 44->58  x2+y2-y=1
+0b 0a 0c 1b 2c 1c 11c                    y=2075  -> 0b 0a 1b 2c 1c 5a 11a                    x=0     y=2076  lenD 58->68  x2+y2-y=1
+0b 0a 1c 2a 1c 5c                        y=2089  -> 0b 1b 2c 1a 2a 1b 5c                     x=0     y=2090  lenD 42->52  x2+y2-y=1
+0b 1b 2c 1a 2a 1b 5c                     y=2090  -> 1a 9a 15a                                x=2085  y=6    lenD 52->62  x2+y2-y=1
+0b 0b 0a 0c 1c 9c                        y=2108  -> 0b 0b 1b 1b 1a 3b 9a                     x=0     y=2109  lenD 44->58  x2+y2-y=1
+0b 0b 1b 1c 1a 3b                        y=2120  -> 1a 0a 9a 3a                              x=2119  y=2    lenD 36->42  x2+y2-y=1
+0b 0b 0b 1a 0b 9b 3b                     y=2121  -> 0b 0b 0a 0b 1b 5b 14c                    x=0     y=2122  lenD 54->68  x2+y2-y=1
+0b 0b 0a 0b 1b 5b 14c                    y=2122  -> 0b 0a 1c 1b 1b 1c 21c                    x=0     y=2123  lenD 68->78  x2+y2-y=1
+0b 0a 1c 1b 1b 1c 21c                    y=2123  -> 0b 1b 2c 1b 1c 4a 21a                    x=0     y=2124  lenD 78->88  x2+y2-y=1
+0b 1c 2a 1c 1b                           y=2153  -> 1a 9a 1a 1a                              x=2134  y=20   lenD 30->40  x2+y2-y=1
+0b 0b 0b 1b 9a 1a 1b                     y=2154  -> 0b 0b 0a 1b 0b 12b 4c                    x=0     y=2155  lenD 52->62  x2+y2-y=1
+0b 0b 0a 1b 0b 12b 4c                    y=2155  -> 1c 1a 1c 1b 0c 12b 4c                    x=0     y=2156  lenD 62->68  x2+y2-y=1
+1c 1a 1c 1b 0c 12b 4c                    y=2156  -> 0b 0b 1a 4b 1c 17c 4a                    x=0     y=2157  lenD 68->82  x2+y2-y=1
+0c 0a 1b                                 y=2191  -> 1a 0a 3a                                 x=2190  y=2    lenD 14->20  x2+y2-y=1
+0b 0b 0b 0c 1b 0b                        y=2197  -> 0b 0b 0b 1c 1c 1a 5a                     x=0     y=2198  lenD 26->44  x2+y2-y=1
+0b 0b 0c 1a 1a 1c                        y=2205  -> 0b 0b 0b 0b 1b 6b 1b                     x=0     y=2206  lenD 30->44  x2+y2-y=1
+0b 0b 0b 0b 1b 6b 1b                     y=2206  -> 0b 0b 1a 1a 1c 9b 1a                     x=0     y=2207  lenD 44->54  x2+y2-y=1
+0b 0b 1a 1a 1c 9c                        y=2210  -> 0b 1c 2a 1b 1a 1c 9a                     x=0     y=2211  lenD 48->58  x2+y2-y=1
+0b 1c 2a 1c 1a 1c                        y=2222  -> 1a 9a 1a 1a 1a                           x=2163  y=60   lenD 36->46  x2+y2-y=1
+0b 0b 1c 9c 1a 1c                        y=2226  -> 1a 0a 0a 1a 9a 1a 1a                     x=2221  y=6    lenD 48->54  x2+y2-y=1
+0a 1a 0a 0a 1b 9a 1c 1b                  y=2227  -> 0b 0b 1a 5b 12c 1b 1a                    x=0     y=2228  lenD 58->68  x2+y2-y=1
+0b 0b 1a 5b 12c 1c                       y=2231  -> 1a 0a 0a 8a 15b                          x=2231  y=1    lenD 62->68  x2+y2-y=1
+0b 0b 0c 0b 1c 0b 3c                     y=2264  -> 1c 1b 1a 0c 1c 0a 3a                     x=0     y=2265  lenD 36->42  x2+y2-y=1
+1c 1b 1b 0b                              y=2275  -> 0b 0b 0c 0b 1b 4c 3a                     x=0     y=2276  lenD 22->44  x2+y2-y=1
+0b 0b 0c 0b 1c 4c                        y=2281  -> 0b 0c 1a 1b 1a 0c 7c                     x=0     y=2282  lenD 34->48  x2+y2-y=1
+0b 0c 1a 1b 1a 0c 7c                     y=2282  -> 1a 0a 3a 15b                             x=2282  y=1    lenD 48->54  x2+y2-y=1
+0b 0c 0a 1c 0a 3c                        y=2300  -> 0b 0b 0c 0c 1a 0c 8a                     x=0     y=2301  lenD 32->46  x2+y2-y=1
+0b 0c 0a 0a 1a 0b                        y=2311  -> 0b 0b 0c 0c 1b 5c 0a                     x=0     y=2312  lenD 26->40  x2+y2-y=1
+0b 0b 0c 0c 1c 2a 8c                     y=2315  -> 0b 0b 0c 1b 2c 5b 8a                     x=0     y=2316  lenD 50->60  x2+y2-y=1
+0b 0c 0a 1b 2b                           y=2333  -> 0b 0c 1a 1c 1c 1a 2b                     x=0     y=2334  lenD 26->40  x2+y2-y=1
+0b 0c 1a 1c 1c 1a 2b                     y=2334  -> 1a 0a 3a 4a 1a 2a                        x=2327  y=8    lenD 40->46  x2+y2-y=1
+0c 1a 0b 3c 4a 1b 2c                     y=2335  -> 1a 5a 11a 5b                             x=2335  y=1    lenD 50->60  x2+y2-y=1
+0b 0c 0a 1c 5b 11b 5c                    y=2336  -> 0b 0b 1b 0a 1b 5c 18a                    x=0     y=2337  lenD 72->78  x2+y2-y=1
+0b 0b 1b 0c 1b 5c                        y=2357  -> 0b 0c 0a 1a 1b 0a 8a                     x=0     y=2358  lenD 38->48  x2+y2-y=1
+0b 0c 0a 1b 1a 0c                        y=2368  -> 0b 0c 1b 1b 1a 1a 3c                     x=0     y=2369  lenD 28->42  x2+y2-y=1
+0b 0c 1b 1b 1a 1a 3c                     y=2369  -> 1a 0a 3a 1a 1a 6b                        x=2369  y=1    lenD 42->48  x2+y2-y=1
+0c 1a 0c 3b 1b 1b                        y=2378  -> 1a 7a 3a 1a 1a                           x=2299  y=80   lenD 36->46  x2+y2-y=1
+0b 0c 1b 7b 3a 1b 1b                     y=2379  -> 1a 0a 0a 1a 7a 6a 1a                     x=2354  y=26   lenD 54->60  x2+y2-y=1
+0a 1a 0a 0c 1a 7a 6b 1c                  y=2380  -> 0b 0c 0a 1c 3a 20b 1c                    x=0     y=2381  lenD 64->78  x2+y2-y=1
+0b 0c 0a 1c 3a 20b 1c                    y=2381  -> 0b 1a 0a 1b 3a 20c 1a                    x=0     y=2382  lenD 78->80  x2+y2-y=1
+0b 1b 0a 1c                              y=2412  -> 1a 0a 3a 1a                              x=2407  y=6    lenD 20->26  x2+y2-y=1
+0b 0c 0b 1c 0a 3b 1b                     y=2413  -> 0b 1a 0c 1c 0a 3b 1a                     x=0     y=2414  lenD 38->40  x2+y2-y=1
+0b 1a 0c 1c 0a 3c                        y=2417  -> 1a 0a 3a 8a                              x=2412  y=6    lenD 34->40  x2+y2-y=1
+0b 0c 0c 1a 0a 3c                        y=2428  -> 0b 0c 0a 1c 0c 1a 5c                     x=0     y=2429  lenD 32->42  x2+y2-y=1
+0b 0c 0a 1c 0c 1a 5c                     y=2429  -> 1c 1b 1a 1c 0b 1a 5a                     x=0     y=2430  lenD 42->48  x2+y2-y=1
+1c 1b 1a 1c 0c 1c                        y=2437  -> 0b 0c 0b 1b 4a 1c 6c                     x=0     y=2438  lenD 34->52  x2+y2-y=1
+0b 0c 0b 1b 4a 1c 6c                     y=2438  -> 0b 0c 0a 1c 0c 10a 6a                    x=0     y=2439  lenD 52->62  x2+y2-y=1
+0b 0c 0c 1a 0c                           y=2459  -> 1a 0a 7b                                 x=2459  y=1    lenD 22->28  x2+y2-y=1
+0b 0c 0c 0a 1c 0c                        y=2469  -> 0c 1a 1a 0b 1c 1b 0b                     x=0     y=2470  lenD 26->36  x2+y2-y=1
+0c 1a 1a 0b 1c 1b 0b                     y=2470  -> 1a 8a 8a                                 x=2463  y=8    lenD 36->46  x2+y2-y=1
+0b 0c 0c 0b 1a 8b                        y=2481  -> 1a 0a 7a 8a                              x=2474  y=8    lenD 42->48  x2+y2-y=1
+0b 0c 0c 1b 0b 7c 8c                     y=2482  -> 0b 0b 1c 0c 3a 7a 8c                     x=0     y=2483  lenD 60->66  x2+y2-y=1
+0b 0b 1c 0c 3a 7a 8c                     y=2483  -> 0c 1a 1b 1c 1a 12a 8a                    x=0     y=2484  lenD 66->76  x2+y2-y=1
+0c 1a 1b 1c 1c 12c                       y=2494  -> 1a 5a 4a 1a 12a                          x=2477  y=18   lenD 56->66  x2+y2-y=1
+0c 0a 1a 5b 4c 1a 12c                    y=2495  -> 0c 1b 0a 0b 1b 11c 15a                   x=0     y=2496  lenD 74->84  x2+y2-y=1
+0c 1b 0b 0a 1a 11c                       y=2513  -> 1a 6a 1a 1a 11a                          x=2442  y=72   lenD 50->60  x2+y2-y=1
+0c 0c 1b                                 y=2541  -> 1a 0a 0a 1a                              x=2540  y=2    lenD 14->20  x2+y2-y=1
+0c 0a 0a 1b 0a 0a 1c                     y=2542  -> 0b 0c 1a 0b 3c 0c 1c                     x=0     y=2543  lenD 32->38  x2+y2-y=1
+0b 0c 1a 0b 3c 0c 1c                     y=2543  -> 0c 0a 1a 1c 1a 1c 8a                     x=0     y=2544  lenD 38->52  x2+y2-y=1
+0c 0a 1b 1a 1a 1b                        y=2554  -> 0c 0a 1b 0a 3c 1a 4a                     x=0     y=2555  lenD 32->46  x2+y2-y=1
+0c 0a 1b 0b 3a 1b                        y=2561  -> 0b 0c 0c 1b 0b 1c 6b                     x=0     y=2562  lenD 34->44  x2+y2-y=1
+0b 0c 0c 1b 0b 1c 6b                     y=2562  -> 1a 0a 5a 3a 6a                           x=2555  y=8    lenD 44->50  x2+y2-y=1
+0c 0a 1b 0b 5b 3c 6c                     y=2563  -> 1a 0a 0a 3a 10a 6b                       x=2563  y=1    lenD 58->64  x2+y2-y=1
+0c 1b 0b 0b 3c 10c 6c                    y=2564  -> 1a 5a 2a 3a 10a 6b                       x=2564  y=1    lenD 68->78  x2+y2-y=1
+0a 0b 1c                                 y=2601  -> 1a 2a 1b                                 x=2601  y=1    lenD 14->20  x2+y2-y=1
+0c 0a 0a 0c 1b 2a 1b                     y=2602  -> 1a 0a 4a 8a                              x=2595  y=8    lenD 36->42  x2+y2-y=1
+0c 0a 0b 1c 0b                           y=2619  -> 1a 0a 4a 1a                              x=2618  y=2    lenD 22->28  x2+y2-y=1
+0c 0a 0b 1a 0c 4c 1c                     y=2620  -> 1a 0a 4a 1a 7a                           x=2615  y=6    lenD 40->46  x2+y2-y=1
+0c 0a 1c 0a 4c 1b 7c                     y=2621  -> 1a 0a 0a 3a 4a 1a 7b                     x=2621  y=1    lenD 54->60  x2+y2-y=1
+0a 1a 0b 0c 3b 4c 1c                     y=2631  -> 0c 0a 0a 1c 3a 0c 12b                    x=0     y=2632  lenD 46->60  x2+y2-y=1
+0c 0a 0a 1c 3a 0c 12b                    y=2632  -> 0c 0a 0a 0b 1b 10c 12a                   x=0     y=2633  lenD 60->74  x2+y2-y=1
+0c 0a 0a 0c 1c 10c                       y=2647  -> 0c 0a 1c 0b 1b 1b 13c                    x=0     y=2648  lenD 46->60  x2+y2-y=1
+0c 0a 1c 0b 1b 1b 13c                    y=2648  -> 0b 0c 1a 1b 0b 4b 13a                    x=0     y=2649  lenD 60->66  x2+y2-y=1
+0b 0c 1a 1c 0c 4c                        y=2664  -> 0c 0a 0a 1b 1c 1b 6b                     x=0     y=2665  lenD 36->46  x2+y2-y=1
+0c 0a 0a 1b 1c 1b 6b                     y=2665  -> 1a 0a 2a 4a 9a                           x=2664  y=2    lenD 46->52  x2+y2-y=1
+0c 0b 1b 0b                              y=2687  -> 1a 0a 0a 3a                              x=2686  y=2    lenD 18->24  x2+y2-y=1
+0c 0a 0c 1a 0b 0b 3b                     y=2688  -> 0c 0a 0b 0a 1c 5b 5c                     x=0     y=2689  lenD 36->50  x2+y2-y=1
+0c 0a 0b 0a 1c 5b 5c                     y=2689  -> 0c 0b 1a 0a 1a 1a 15c                    x=0     y=2690  lenD 50->64  x2+y2-y=1
+0c 0b 1a 0a 1a 1a 15c                    y=2690  -> 0c 0a 0b 0a 1c 1b 23a                    x=0     y=2691  lenD 64->78  x2+y2-y=1
+0c 0a 0c 0a 1c                           y=2719  -> 0c 0b 1a 0b 1a 1b 1c                     x=0     y=2720  lenD 22->36  x2+y2-y=1
+0c 0b 1a 0b 1a 1b 1c                     y=2720  -> 0a 1c 1c 0c 1a 1b 1a                     x=0     y=2721  lenD 36->38  x2+y2-y=1
+0a 1c 1c 0c 1a 1c                        y=2724  -> 1a 0a 4a 0a 1a 1a                        x=2719  y=6    lenD 32->38  x2+y2-y=1
+0c 1c 0a 4b 0c 1a 1b                     y=2725  -> 0c 0b 1a 5b 0a 4c 6a                     x=0     y=2726  lenD 42->60  x2+y2-y=1
+0c 0b 1a 5b 0c 4c                        y=2734  -> 1a 0a 0a 16a                             x=2729  y=6    lenD 44->50  x2+y2-y=1
+0c 0a 0c 1c 0a 0a 16c                    y=2735  -> 0c 1b 0c 2c 2c 1b 16a                    x=0     y=2736  lenD 62->72  x2+y2-y=1
+0c 1c 0a 2b 2b 1c                        y=2754  -> 0c 0a 0c 1c 0b 11a 1b                    x=0     y=2755  lenD 36->54  x2+y2-y=1
+0c 0a 0c 1c 0b 11a 1b                    y=2755  -> 0c 0a 0c 0a 0b 1a 19a                    x=0     y=2756  lenD 54->68  x2+y2-y=1
+0c 0a 0c 0c 0b 1b                        y=2777  -> 0c 1c 0a 1b 0c 1c 1b                     x=0     y=2778  lenD 26->36  x2+y2-y=1
+0c 1c 0a 1b 0c 1c 1b                     y=2778  -> 0c 0a 1a 1b 1c 3b 1c                     x=0     y=2779  lenD 36->42  x2+y2-y=1
+0c 0a 1a 1b 1c 3b 1c                     y=2779  -> 0b 0c 1c 1a 4c 3c 1c                     x=0     y=2780  lenD 42->48  x2+y2-y=1
+0b 0c 1c 1a 4c 3c 1c                     y=2780  -> 0c 0a 0c 0b 1b 1a 15a                    x=0     y=2781  lenD 48->62  x2+y2-y=1
+0c 0b 0a 0a 1b                           y=2801  -> 0c 0a 0c 0c 0c 1b 5b                     x=0     y=2802  lenD 22->40  x2+y2-y=1
+0c 0a 0c 0c 0c 1b 5b                     y=2802  -> 0a 1a 0c 2b 0b 0a 1a 5c                  x=0     y=2803  lenD 40->50  x2+y2-y=1
+0a 1a 0c 2b 0b 0a 1a 5c                  y=2803  -> 0b 1c 3b 3c 1c 1b 5c                     x=0     y=2804  lenD 50->56  x2+y2-y=1
+0b 1c 3b 3c 1c 1b 5c                     y=2804  -> 1a 5a 3a 3a 1a 8a                        x=2733  y=72   lenD 56->66  x2+y2-y=1
+0c 1c 5b 3a 3a 1b                        y=2815  -> 1a 2a 1a 5a 11a                          x=2814  y=2    lenD 50->60  x2+y2-y=1
+0c 0b 1c 2a 1b 5b                        y=2829  -> 0a 1a 0c 0b 1a 2c 1a 5c                  x=0     y=2830  lenD 42->52  x2+y2-y=1
+0a 1a 0c 0b 1a 2c 1a 5c                  y=2830  -> 1b 3c 0b 1c 2a 1b 5c                     x=0     y=2831  lenD 52->54  x2+y2-y=1
+1b 3c 0b 1c 2a 1b 5c                     y=2831  -> 0c 0b 0a 1a 1c 8c 12a                    x=0     y=2832  lenD 54->72  x2+y2-y=1
+0c 0b 0a 1c 1a 8c                        y=2846  -> 0c 0a 0a 1a 1b 1b 8a                     x=0     y=2847  lenD 44->50  x2+y2-y=1
