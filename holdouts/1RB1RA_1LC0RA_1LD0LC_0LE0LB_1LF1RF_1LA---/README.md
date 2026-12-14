@@ -147,14 +147,10 @@ incoming head was in C at the pair, so the returning head meets the `000` in D.
 **At the real merges** (`tools/defectgas/twovisit_real.py` on the table above). The one real arrival in the turning phase (step 102,826,933) comes back to hc+4 in C, the incoming state, and meets the `000` in D (safe). In the 18 swapped arrivals (state C put on a tape where the real head was in B), E2 comes back in B 12 times: 10 then meet the `000` in C and halt, 1 halts a step earlier and 1 leaves no `000`; it comes back in C once (safe) and leaves the saved tape 5 times.
 
 **Synthetic merges with a consistent history** (`tools/defectgas/twovisit_synth.py`, seed 1, 3,000 placements of 1 to
-5 defects within 90 cells; the head starts far away, crosses them and reaches the pair in C, so every excursion is
-short of its origin): 889 come back after one reflection in the incoming state, all safe. The 48 that come back shifted after one reflection all have a defect 6 cells from the pair, inside the comparison window, and none halts. The 19 halts all come back shifted after 3 or more reflections (seed 2 with all three defect lengths, 6,000 placements: 49 halts, all after 3 or more reflections).
+5 defects within 90 cells; the head starts far away, crosses them and reaches the pair in C, and its starting point is its origin): 889 come back after one reflection in the incoming state, all safe. The 48 that come back shifted after one reflection all have a defect 6 cells from the pair, inside the comparison window, and none halts. **Correction (fourth pass):** every halt here, on all three machines, comes from an excursion that runs back to the head's starting point, that is, to its origin (`twovisit_synth.py` now reports this; seed 3, 8,000 placements: 59, 54 and 59 halts, all reaching the origin, and no halt among the excursions that stay short of it, whatever their number of reflections). The "3 or more reflections" counted the reflection at the origin.
 
-**Where this leaves a proof.** A halt needs the excursion from the merge either to run past the incoming head's
-origin, or to bounce at least three times among the defects beside the pair. In every real arrival in the turning phase
-so far it did neither. Two lemmas would close this machine: the retrace law for single-reflection excursions (a statement about
-pass and reflect collisions of the particle table), and a reason why the gas never builds a three-bounce trap within
-reach of a primed pair.
+**Where this leaves a proof.** A halt needs the excursion from the merge to run back to the origin of the head that
+made the `000` (see the fourth pass below). In every real arrival in the turning phase so far it stayed short of it.
 
 ```sh
 g++ -O2 -o retrace tools/defectgas/retrace.cpp
@@ -195,6 +191,30 @@ the retrace law. **Not covered:** clusters that are not in the census list, and 
 
 ```sh
 python3 tools/defectgas/genretrace.py 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- L holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/retrace_words.txt holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/lean/Retrace.lean H…   # namespace as in Machine.lean
+```
+
+## No three-bounce trap: the open case is the origin (14 December 2026, fourth pass)
+
+**Traps.** Every arrangement of one or two defects within 48 cells beside a primed pair, with the head crossing them
+and arriving in the turning phase (`tools/defectgas/twodefect_traps.py`), gives the same 132 halting arrangements on
+all three machines: a `00` at a distance from the pair that is a multiple of 4 and a `11` or `1111` beyond it at
+distance 3 mod 4. In every one of them the halt comes only after the excursion runs back to where the head started its
+travel, its origin; none halts with the excursion short of it. So there is no three-bounce trap to exclude: the
+reflections counted before included the one at the origin.
+
+**The chain at a pair.** A primed pair is made by an off-rhythm head (state B) turning at the pair with a 1 next to it.
+The excursion that follows brings the next head to that cell. By the retrace law, if that excursion turns round short of
+the off-rhythm head's origin, the next head arrives in B too, and B is the phase that makes no `000` at all
+(`tools/defectgas/xchain.py`). To 10^8 steps there are 7 such chains and the next head always arrives in B: 4 excursions turn round short of the off-rhythm head's origin, and 3 turn at the origin's own cluster (2 cells past the origin) and still come back in B.
+
+**So a halt needs two things in a row:** the excursion after the off-rhythm turn runs past that head's origin (so the
+next head can arrive in the turning phase C), and the excursion after the turn that makes the `000` runs back to its
+own head's origin. Both are about reaching an origin, where the head turns at the cluster that sent the head out: what
+is still needed is a rule for that second reflection at the same cluster.
+
+```sh
+python3 tools/defectgas/twodefect_traps.py 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- C L 48 | head -1
+python3 tools/defectgas/xchain.py 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- L 100000000
 ```
 
 ## Evidence and how to reproduce

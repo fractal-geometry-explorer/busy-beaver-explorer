@@ -35,7 +35,9 @@ back, or halts.
 | `mergeclosure.py` | the merging-pair table from `mergetable.py`: outcome per phase, the runs of equal cells beside the pair, how many neighbourhoods are new per decade, and whether k cells fix the outcome |
 | `retrace.cpp` | the retrace law: every turn of a travelling head, the state of the next head back at the same cell, split by reflections and by whether the excursion passed the head's origin (sum with `retrace_sum.py`) |
 | `twovisit_real.py` | each real arrival at the primed pair, put in the turning phase: the state its excursion comes back in versus the incoming state |
-| `twovisit_synth.py` | synthetic merges with a consistent history (the head crosses random defects first and arrives in the turning phase): which excursions come back shifted, and which halt |
+| `twovisit_synth.py` | synthetic merges with a consistent history (the head crosses random defects first and arrives in the turning phase): which excursions come back shifted, which halt, and whether the excursion reached the head's origin |
 | `genretrace.py` | the retrace law one word at a time: reflection and pass lemmas for every word in a list and every pair of phases (table), and their Lean window rules (`lean/Retrace.lean`, `rfl`) |
+| `twodefect_traps.py` | every arrangement of one or two defects beside a primed pair: which halt, and whether the halt comes after the excursion reached the head's origin |
+| `xchain.py` | the real chain at a pair: each off-rhythm turn at the pair with a 1 next to it, its head's origin, how far the next excursion went, and the state of the next head there |
 
 Words in `census.py` output are written left to right on the tape, whatever the direction of the head.
