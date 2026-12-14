@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "lemma",
+ "title": "Defect-gas bouncers: the retrace law split into one-word reflection and pass lemmas, checked for every census word (Lean, rfl)",
+ "text": "For 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA, 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- and 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF, the retrace law (a head whose excursion turns round once, short of its origin, comes back in the incoming state) is reduced to two lemmas about one defect word: a fast head that turns once at the word sends back a head in the slow head's state, and a word crossed three times returns that state. Both hold with no exception for every word the slow head meets in the 10^10-step census (22, 46 and 26 words) in every pair of phases: 171, 378 and 213 reflections and 6, 15 and 6 passes. New lean/Retrace.lean in each machine (118, 262 and 146 cases as window rules, all rfl). The chaining along an excursion is argued in the README, for clusters from the census list at least 4 clean cells apart; clusters outside the list are not covered.",
+ "rests": "kernel Lean (rfl window rules) for each one-word case; the chaining is a written argument",
+ "machines": [
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF"
+ ]
+}

@@ -1,0 +1,49 @@
+# 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---: one-defect lemmas of the retrace law (window: compare at cell -2); words as the slow-moving head sees them, left to right
+00               origin 3, pass-then-turns 6, reflect-same 3, right-mover turns and leaves 3, right-mover turns at the first head's origin 3
+000              first head HALT 4, origin 3, reflect-same 3
+00100            origin 3, pass-then-turns 6, reflect-same 3, right-mover turns and leaves 3, turns 2 times-same 3
+001001011        origin 3, pass-then-turns 3, right-mover turns and leaves 9, turns 4 times-same 3
+001011           origin 3, pass-then-turns 3, right-mover turns and leaves 9, turns 4 times-shifted 3
+0010110100       origin 3, right-mover turns and leaves 12, turns 2 times-same 3
+001011011        origin 4, pass-then-turns 9, turns 2 times-same 3
+0010111          origin 3, pass-then-turns 3, right-mover turns and leaves 9, right-mover turns at the first head's origin 3
+00101111         origin 3, right-mover turns and leaves 12, turns 5 times-shifted 3
+001011110100     origin 3, right-mover turns and leaves 12, turns 4 times-shifted 3
+0010111101001011 origin 3, right-mover turns and leaves 12, turns 8 times-shifted 3
+00101111010010111 origin 3, right-mover turns and leaves 15
+00101111011      origin 4, right-mover turns and leaves 9, turns 4 times-shifted 3
+0011             first head HALT 1, origin 3, reflect-same 12
+00111            origin 3, pass-then-turns 3, reflect-same 12
+001111           origin 3, reflect-same 15
+0011110100       origin 3, reflect-same 15
+11               origin 3, pass-then-turns 3, reflect-same 12
+1100             origin 6, reflect-same 3, right-mover turns and leaves 3
+110100           origin 3, reflect-same 15
+1101001011       origin 3, reflect-same 15
+110100101111     origin 3, reflect-same 15
+11011            origin 4, pass-then-turns 9, right-mover turns at the first head's origin 3
+11011011         origin 7, right-mover turns and leaves 3
+110111           origin 3, pass-same 9, reflect-same 3, right-mover turns and leaves 3
+1101111          origin 3, pass-then-turns 3, reflect-same 12
+11011110100      origin 3, reflect-same 15
+110111101001011  origin 3, reflect-same 15
+1101111011       origin 4, pass-then-turns 9, right-mover turns at the first head's origin 3
+111              origin 2, pass-same 6, reflect-same 12
+1111             origin 3, reflect-same 15
+111100           origin 6, reflect-same 6
+1111001011       origin 7, reflect-same 3
+11110100         origin 3, reflect-same 15
+111101001011     origin 3, reflect-same 15
+1111010010111    origin 3, reflect-same 15
+11110100101111   origin 3, reflect-same 15
+1111010011       first head HALT 1, origin 3, reflect-same 12
+1111011          origin 4, reflect-same 12
+1111011011       origin 7, reflect-same 3
+111101111        origin 3, reflect-same 15
+1111011110100    origin 3, reflect-same 15
+11110111101001011 origin 3, reflect-same 15
+111101111011     origin 4, reflect-same 12
+11111            origin 3, reflect-same 15
+111111           origin 3, reflect-same 15
+# total: first head HALT 6, origin 161, pass-same 15, pass-then-turns 57, reflect-same 378, right-mover turns and leaves 114, right-mover turns at the first head's origin 12, turns 2 times-same 9, turns 4 times-same 3, turns 4 times-shifted 9, turns 5 times-shifted 3, turns 8 times-shifted 3
+# wrote holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/lean/Retrace.lean: 262 cases

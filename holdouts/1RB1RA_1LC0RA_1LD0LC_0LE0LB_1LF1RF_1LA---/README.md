@@ -163,6 +163,40 @@ python3 tools/defectgas/twovisit_real.py 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA-
 python3 tools/defectgas/twovisit_synth.py 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- C 4 L 1 3000 13
 ```
 
+## The retrace law from the collision table (14 December 2026)
+
+The retrace law of the previous section, split into lemmas about one defect word at a time
+(`tools/defectgas/genretrace.py`, table [`retrace_lemmas.txt`](retrace_lemmas.txt), Lean `lean/Retrace.lean`).
+For a word w met by the slow-moving head, put w alone in the `10` background; a head travelling the slow way crosses
+it from far off in each of its phases, then a head travelling the fast way arrives in each of its alignments.
+
+- **Reflection lemma.** If the first head passes w and the second turns exactly once and comes back, the head
+  coming back is at cell -2 (two cells beyond w) in the same state as the first head was there.
+- **Pass lemma.** If the first head passes w, the second passes without turning, and a third head starts beyond w
+  in the state the first head had there and crosses without turning, it is at cell -2 in the first head's state.
+
+For all 46 words the slow head meets in the census to 10^10 steps ([`retrace_words.txt`](retrace_words.txt)) and
+every pair of phases, there is no exception: 378 reflections and 15 passes (only `111` and `110111` let a fast head through
+without turning), all in the same state. The other cases are outside the law: the first head halts or turns at w
+(then w is the dangerous collision of the particle table, or the head's origin), the fast head turns more than once,
+it turns where the first head started (that is the origin), or the third head turns back. `lean/Retrace.lean`
+states each case used (262 cases, 534 theorems) as window rules proved by `rfl`: the first head's crossing up to
+cell -2, its travel on, and the second (and third) head's run back to cell -2, ending in the same state.
+
+**Chaining (argued here, not in Lean).** Take an excursion with one reflection that turns round short of the head's
+origin, and suppose every cluster between the turn and the reflection point is one of these words, with at least 4
+clean cells between clusters (the census splits clusters at 4). Going out from the reflecting word towards the turn,
+the reflection lemma gives the same state two cells past the reflecting word; between words both heads travel the
+same clean background (a crossing each way restores the `10` pattern, checked in the pass lemma), so equal states
+stay equal; and the pass lemma carries the equality across each word in between. A fast head that reflects never goes
+more than 1 cell past the far end of the word, and the slow head never comes back once it is 2 cells past it, so
+words 4 clean cells apart do not interfere. So the returning head reaches the turn in the incoming state, which is
+the retrace law. **Not covered:** clusters that are not in the census list, and clusters closer than 4 clean cells.
+
+```sh
+python3 tools/defectgas/genretrace.py 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- L holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/retrace_words.txt holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/lean/Retrace.lean H…   # namespace as in Machine.lean
+```
+
 ## Evidence and how to reproduce
 
 ```sh
