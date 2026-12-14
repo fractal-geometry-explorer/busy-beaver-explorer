@@ -13,7 +13,7 @@ bbchallenge id 124869. One of the six-state holdouts whose halting from blank ta
 
 ## Status
 
-Open. Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `C> 0 1`, four contexts that lead to it and 7 shift rules (`lean/Rules.lean`, kernel); the converse, every configuration that halts 1, 2 or 3 steps later (`lean/HaltPred.lean`, kernel). On the token machine (`lean/Tokens.lean`, kernel): the parity law can break only through one shape, a defect followed by a lone 1 and a finite gap; the irregular lengths move as conserved charges (section "The charge life cycle"), so the law is one race between charges and rare lone 1s. C: no halt in 20,000,000,000 steps; the gap-parity law (below) holds in 3·10^9 steps.
+Open. Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `C> 0 1`, four contexts that lead to it and 7 shift rules (`lean/Rules.lean`, kernel); the converse, every configuration that halts 1, 2 or 3 steps later (`lean/HaltPred.lean`, kernel). On the token machine (`lean/Tokens.lean`, kernel): the parity law can break only through one shape, a defect followed by a lone 1 and a finite gap; the irregular lengths move as conserved charges (section "The charge life cycle"), so the law is one race between charges and rare lone 1s. Scars planted at real defect events reach that shape about 1% of the time and then halt on the real machine, so the race is not won by structure (section "Planted scars"). C: no halt in 20,000,000,000 steps; the gap-parity law (below) holds in 3·10^9 steps.
 
 ## What it does
 
@@ -59,6 +59,7 @@ Automata tried (none closes):
 - `py/charge_life.py`: the token rules as arithmetic (`check N`) and the charge tracker (`run N`), section "The charge life cycle".
 - `py/charge_closure.py`: the closed set over charge skeletons, `python3 py/charge_closure.py 8 2 10 2000`.
 - `lean/Tokens.lean`: the token machine, `good_step`, `good_no_halt` and the charge table (`ch_*`).
+- `c/plant.c`: the token machine in C with scar planting, `./plant 1.3e11 2e8 dump.txt` (about 25 minutes); `py/plant_tapes.py dump.txt` turns the planted configurations that reached Danger into tapes and `c/tmfrom.c` runs them on the machine, `./tmfrom 20000000000 < tapes.txt` (section "Planted scars").
 - `py/parity_ctl.py`: the closed-language explorer of "The parity law", `python3 py/parity_ctl.py WL WR`.
 - `c/far.c`: the finite-automata-reduction search, `./far M 7` and `./far M 7 m` (shared by the batch).
 - The near-miss counts come from `c/ctxcount.c` and `c/forbid.c` in
@@ -196,18 +197,43 @@ generic tokens between them counted 1 or "2 or more", seeded with 2,000 real mac
 seen) without reaching Danger, an odd gap or a halt, but it does not saturate: the skeletons keep growing (79,930
 successors cut at 10 items). The abstraction does not count the visits a scar has left, so it is not expected to close.
 
+## Planted scars (14 December)
+
+Brainstorm item 19 asked to turn the life-cycle table into a closure proof. The race turns out not to be won by
+structure. `c/plant.c` is the token machine in C (the arithmetic rules above, with the TM step costs; it reproduces
+the scar births of the 2·10^10 run at steps 137,524, 72,148,456 and 5,052,416,949). At every real event where S
+stands at a defect (k >= 2, 0) followed by a chain (k2 >= 3, z2 finite), it copies the configuration, sets k2 = 2
+(so the defect annihilates there and leaves a scar (1, z2), as a real birth does) and follows the copy until the
+scar closes or Danger. `./plant 1.3e11 2e8 dump.txt` (about 25 minutes):
+
+- The real run to 1.3·10^11 macro steps, **2,014,990,151,678 steps**: no Danger, no halt (token rules, which were
+  checked against the tape to 3·10^8 steps). No scar is born after step 5,052,416,949.
+- 1,043 planted scars: 1,014 closed, **11 reached Danger**, 18 still open after 2·10^8 macro steps. Danger came
+  13 to 5,181 macro steps after planting when a third charge sat next to the birth (usually an even defect chain),
+  and 41,623 to 33,971,805 macro steps after planting when a charge had to travel to a long-lived scar. Where no
+  other charge was next to the birth, 2 of 1,011 planted scars reached Danger.
+- **10 of the 11 planted configurations halt on the real machine** (`py/plant_tapes.py` turns them into tapes,
+  `c/tmfrom.c` runs them in state C at the head), 2,444 to 1,191,114,144 steps later. The 11th planted a gap of 0
+  (a `1 1 1`, not Danger proper) and runs 2·10^10 steps without halting. Each planted configuration is a real one
+  (at steps 137,272 to 186,284,397,328) with one alternation `1 (0 1)^(k2-1)` right of the head cut to `1 0 1`.
+
+So a reachable configuration and a halting one can differ by a few deleted `0 1` pairs at the moment a defect
+passes. A closed set that excludes the halting ones would have to know where every charge is relative to every
+scar, so no local or regular invariant (CTL, n-gram, charge skeleton) is expected to prove the law. An n-gram
+closure over charge skeletons (windows of 2 and 3 items, project notes) indeed keeps growing without a fixpoint.
+The parity law holds in the run because scar births are rare and thinning (3 by 5·10^9 steps, none in the next
+factor of 400) and each one carries a hazard of about 1%.
+
 ## Next steps
 
-The parity law now rests on one race (above): a charge must not come to rest directly left of a scar while the scar
-is still open. Two ways to prove it:
-- bound the births: a charge is born only when the head pops past the left end, and the left end is reached ever
-  more rarely (the tape grows logarithmically); show that between the birth of a scar (two charges annihilating at a
-  2-chain) and its closing (at most (z-2)/4 visits) no third charge can arrive, using the travel times in the table;
-- or a closed set over charge skeletons that also records, for each scar, how many visits it has left, and for the
-  generic stretch to its left whether a charge can cross it in that many visits.
-Then prove the token rules from the Turing machine in Lean with `bbtools.symtm` (lengths as variables), which would
-join `Tok.good_step` to the machine. Thread notes and tools: project folder `parity-law/` (NOTES sections 10 to 14)
-and `lifecycle/` (section 15).
+The planted scars (above) show that the race between charges and scars is not won by structure, so the two routes
+of 9 December (bound the births, or a closed set with a visits-left counter per scar) would need the exact
+position of every charge. What can still be measured: whether scar births go on at all (a longer token run with
+`c/plant.c`, with the longrun tool), and the hazard of births that look like the real ones (two of the three real
+births came 14 and 22 macro steps after a defect whose chain k was even, a charge cluster). If births stop, the
+machine never halts but no proof is in sight; if they go on at a rate like log t with a hazard near 1%, it halts at
+an astronomically late time. Thread notes and tools: project folders `parity-law/`, `lifecycle/` and
+`planted-scars/`.
 
 ## Pages
 
