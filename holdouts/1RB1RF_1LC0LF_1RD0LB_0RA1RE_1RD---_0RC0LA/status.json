@@ -173,6 +173,12 @@
    "where": "<code>py/slot_farwin.py</code>, <code>py/slot_chainrun.py</code>, <code>lean/Slot.lean</code>, <code>py/slot_nearwin.py</code>, <code>py/slot_deepclose.py</code>, <code>lean/NearEnd.lean</code>, <code>lean/FarEnd.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Every move of an overflow excursion is a Lean theorem",
+   "text": "An overflow excursion is the counter with the converted old tape right of the groups instead of the blank. Its end moves (from a return, or an E-turn at the groups' end, to the next carry start) fall into 26 families, each a symbolic run for any number k of converted blocks <code>010010</code> and any surrounding tape; the overflow itself is two more such runs. <code>xpass</code> composes them with the proved pass core into one pass on pairs (groups, old tape), nested overflows included, and <code>xpass_sound</code> proves that the machine reaches every frame it computes (kernel; axioms <code>propext</code>, <code>Quot.sound</code>). Its Python twin agrees with the macro model on all 5,909 passes of the real excursion of step 874,896,317 and on about 350,000 passes of 150 sampled overflow tapes (undefined 7 times, at one rare shape at the blank end of an old tape). So the halting question is now a question about <code>xpass</code> alone; a closed set of (groups, old tape) pairs is what remains.",
+   "where": "<code>lean/ExcursionRaw.lean</code>, <code>lean/Excursion.lean</code>, <code>lean/ExcursionFam.lean</code>, <code>lean/XPass.lean</code>, <code>py/excursion_moves.py</code>, <code>py/xpass.py</code>"
+  },
+  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same tapes at another pace, whatever the states, as 1 other holdout (listed on the explainer page).",
