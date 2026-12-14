@@ -261,6 +261,17 @@ J=/mnt/project-files/jobs/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE----oacc-to-1e19
 python3 holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/py/drain_forecast.py $J/00000107-3f1ddbbf/state.txt $J/00000109-3f1ddbbf/state.txt
 ```
 
+## The next collapses, by arithmetic (14 December 2026)
+
+A drain law of the shared counter gives every collapse ahead of this machine's top digits. Plain digit j loses exactly
+6·3^j blocks per top-level period. Started from this machine's state at 10^641, the law reproduces the run's state
+at 10^1901.8 digit for digit, through the collapse at 10^1817. From 10^1901.8, the next collapse is not the top digit
+(the 9 December fit put that near 10^780000). It is the digit at place 7, after 23,637 periods, near 10^7500 steps,
+with 1.3x10^10 blocks beside it. Next come place 3 (margin 2,620,973) and place 1 (margin 13,151,292). That is
+beyond an exact run, but no collapse among the 120 top digits has a margin below 2.6 million blocks. Probes on the
+twin run `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` found that even margins of 0 to 6 blocks do not halt. Details are in the
+section of 14 December of the [shared README](../1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/README.md#past-the-next-collapse-of-the-top-digits-and-every-later-one-by-arithmetic-14-december-2026).
+
 ## Pages
 
 - [`pages/holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/explainer.html`](../../pages/holdouts/1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/explainer.html)

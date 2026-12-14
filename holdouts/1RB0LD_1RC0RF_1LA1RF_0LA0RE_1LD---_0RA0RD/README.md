@@ -297,6 +297,78 @@ Reproduce (in this folder):
     python3 py/tie_lean.py --check && . /etc/profile.d/lean.sh && lean/check.sh
     ../1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD/lean/check.sh && ../1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---/lean/check.sh
 
+## Past the next collapse of the top digits, and every later one by arithmetic (14 December 2026)
+
+**Result.** The 9 December forecast for `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` (c3) looked only at the top
+digit. The second digit runs out much sooner. The exact run went on from 10^640 and **passed that collapse at
+7.2081x10^1584 steps without a halt**. It reached 1.1076x10^2000 steps. A drain-law model of the top digits predicted
+the collapse and its margin to within one block. Run on c3 and on `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---`
+(c4), the model gives every collapse ahead of today's top digits. None has a margin below 130,000 blocks.
+Probes with margins of 0 to 6 blocks did not halt either. Halting stays open for both.
+
+**The drain law** (`py/cmargins.py`). Read the tape at the start of a top-level period, when the far end's wall
+pattern recurs. Plain digit j, counted from the top (j = 0), then loses exactly 6·3^j blocks per period. This holds for
+every digit of both machines. It was checked by comparing two consecutive period starts on all 200 top digits. In
+b1/b2 (`holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/margins.py`, whose model this is) the top digit drains
+differently; here it obeys the same law. So a_j / (6·3^j) is digit j's remaining lifetime in periods, and the smallest
+lifetime runs out first. The top digit running out is a far-end collapse: every newer digit moves up one place. Any
+other digit k running out is a middle collapse. Its margin is the run of digit k-1 at that moment, and digits k-1 and
+k+1 merge.
+
+**Checked against 1,260 decades of c4's own run.** `python3 py/cmargins.py check data/cmargins_c4_1e641.txt
+data/cmargins_c4_1e1901.txt` starts the model from c4's state at 10^641.3. It passes a middle collapse at place 43
+and the far-end collapse of 10^1817. After 5,345.1 periods it gives digits 1 to 41 of the run's state at
+10^1901.8 exactly. The top digit agrees to within one block. Below place 41 every digit is off by
+exactly 6·3^(j-42) blocks: the merge at place 43 took 6 blocks. Nothing else differs.
+
+**c3's collapse, exactly as forecast.** From c3's state at 10^640.4, the model puts the first collapse among the top
+digits at place 1 after 3,989.4 periods, with margin 130,843.3. The exact run (`py/lr_oacc.py c3 2000`, a new job of
+the long-run tool seeded with the 10^640 checkpoint) got there at 7.2081x10^1584 steps. Its far end read
+`[0]b1_2 [130844]O [0]O [18571253]T [16915082]T ...`, then `[0]b1_2 [18702098]Z [16915082]Z ...`: the top digit
+(130,844 blocks) and the third (18,571,253) merged into one digit with one block more. The 9 December forecast,
+near 10^6900, assumed only the top digit drains. The run then went on to 1.1076x10^2000 steps with 2,095 digits, no halt.
+The first sample past each power of 10 is in `data/c3_oacc_decades_1e2000.txt`.
+`python3 py/cmargins.py check data/cmargins_c3_1e640.txt data/cmargins_c3_1e2000.txt` runs the model on to the
+run's state at 10^2001.1 (5,765.9 periods, through the collapses at places 52 and 1). It gives digits 1 to 49 exactly.
+The top digit is 3 blocks off, because the merge at place 1 added a block. Below place 49 the shift is 6·3^(j-50) blocks:
+the merge at place 52 took 6 blocks, as in c4.
+
+**What comes next** (`python3 py/cmargins.py itinerary FILE 120`). A period is 0.237 decades of steps on average: c3 took 944 decades for
+3,989 periods, and c4 1,260 decades for 5,346 periods.
+
+| machine | next collapses among the top digits | smallest margin among the tracked digits |
+|---|---|---|
+| `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` | from 10^2001.1: place 2 at period 417,396 (near 10^101000 steps; margin 9,369,981); place 21 at 463,506 (4.4x10^16); place 1 at 1,796,969 (7,909,623) | 7,909,623 (130,844 for the collapse passed) |
+| `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` | from 10^1901.8: place 7 at period 23,637 (near 10^7500 steps; margin 1.3x10^10); place 3 at 349,010 (2,620,973); place 1 at 918,101 (13,151,292) | 2,620,973 |
+
+The first far-end collapse comes after 2.5x10^9 periods (c3) and 1.3x10^10 periods (c4). The new top digit then has
+at least 3.7x10^10 and 1.4x10^12 blocks. Each list covers the 120 top digits until the deepest of them runs out. Digits
+born later never change the drains of older ones.
+
+**Small margins do not halt here.** In b1/b2 a collapse can halt when the run beside it has 5 blocks or fewer. Here
+`py/cprobe.py` took c3's state at 10^640, set the top digit to 1 to 8 blocks and the second to 8, 10, 14 or 17
+blocks, and ran the exact model through the collapse. 29 of 30 probes ran out of the small digits with margins of
+0 to 6 blocks. Each time the small digits merged into the 18,786,7xx-block third digit, and the usual far-end
+cycle went on. No sweep halted. One probe (top 6, second 14) was stopped by a time limit inside a long sweep before
+its collapse. The table is `data/c3_small_margin_probes.txt`. So this counter's top region absorbs a collapse even
+at margin 0, at least next to a large digit. How the machine could halt is still not known (section "Halting
+condition").
+
+**Not covered.** c4's next collapse is thousands of decades past its 10^1900 checkpoint, too far for an exact run at
+today's speed (c3's run took 2.2 hours for 1,360 decades, at 670 to 2,100 digits). The two T71 machines
+`1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---` and `1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---` run a different
+counter. Their own accelerator (`py/lean.py` of that folder) gains about one decade per 60 hours, and their next
+collapses are near 10^350 and 10^1318. They are covered by their arithmetic itinerary of 5 December and by both
+parity probes of the far-end collapse (4 and 7 December), not by an exact run. Porting `py/oacc.py`'s closed-form
+jumps to their counter rule would be the way to reach them.
+
+    python3 py/cmargins.py check data/cmargins_c4_1e641.txt data/cmargins_c4_1e1901.txt
+    python3 py/cmargins.py check data/cmargins_c3_1e640.txt data/cmargins_c3_1e2000.txt
+    python3 py/cmargins.py itinerary data/cmargins_c3_1e2000.txt 120
+    python3 py/cmargins.py itinerary data/cmargins_c4_1e1901.txt 120
+    python3 py/cmargins.py snap c3 STATE.txt OUT.txt        # from any lr_oacc.py checkpoint
+    python3 py/cprobe.py py c3 STATE.txt 4 8 350 50         # one small-margin probe
+
 ## What is proved, and how firmly
 
 | level | claim | where |

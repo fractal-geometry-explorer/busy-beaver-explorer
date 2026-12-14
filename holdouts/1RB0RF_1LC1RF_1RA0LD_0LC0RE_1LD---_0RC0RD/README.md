@@ -173,6 +173,21 @@ of 10 is in `data/c3_oacc_decades_1e640.txt` of that folder. This replaces the r
 **Next (a fit, not a proof).** The top digit holds 154,792 blocks at 10^640 and loses about 24 per power of 10,
 so the next top-digit collapse is near 10^6900.
 
+## Past the second digit's collapse, to 1.1076x10^2000 steps (14 December 2026)
+
+The 9 December forecast (near 10^6900) looked only at the top digit. The second digit drains three times faster and
+ran out first. The exact run went on from 10^640 under the long-run tool and **passed that collapse at 7.2081x10^1584
+steps without a halt**. The far end read `[0]b1_2 [130844]O [0]O [18571253]T ...`, then `[0]b1_2 [18702098]Z ...`:
+the top digit and the third merged. The run reached **1.1076x10^2000 steps** (2,095 digits), the new best bound.
+
+A drain law predicted this collapse from the 10^640 state to within one block of its margin (130,843.3 against
+130,844). Plain digit j loses exactly 6·3^j blocks per top-level period. The same law, checked over 1,260 decades of
+`1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---`, gives the next collapses ahead: place 2 after about 417,000 more periods
+(near 10^101000 steps, margin 9.4 million blocks), then place 1 again (margin 7.9 million). From 10^2001 on, no
+collapse of the 120 top digits has a margin below 7.9 million blocks. Run on to the 10^2001 state, the law gives
+its digits 1 to 49 exactly. Probes with margins of 0 to 6 blocks did not halt either. Details, scripts and data are in
+the section of 14 December of the [shared README](../1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/README.md#past-the-next-collapse-of-the-top-digits-and-every-later-one-by-arithmetic-14-december-2026).
+
 ## Pages
 
 - [`pages/holdouts/1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD/explainer.html`](../../pages/holdouts/1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD/explainer.html)
