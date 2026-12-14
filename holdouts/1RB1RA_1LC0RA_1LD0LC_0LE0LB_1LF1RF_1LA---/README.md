@@ -252,6 +252,47 @@ python3 tools/defectgas/secondreflect.py 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA-
 python3 tools/defectgas/gaschain.py 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- L holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/retrace_word_counts.txt 5 40 12000 1 B C
 ```
 
+## Keeping `111` out of the turning head's path (14 December 2026, sixth pass)
+
+The trap in the section above needs a `111` between the pre-primed cluster and the head that will turn there, at
+the moment that head sets out. Three facts make that a question about one moment only.
+
+**One crossing from the right erases a `111`.** A left-moving head that crosses a lone `111` in the background never
+leaves it behind: in all 8 states and phases it either passes and leaves clean background (2), passes and leaves a
+`000` (4), or is sent back and leaves clean background (2). A right-moving head passes in all 4 phases and only moves
+the `111` one cell (`tools/defectgas/crossword.py`; the same 8 + 4 outcomes on all three machines). There is only one
+head, so a `111` lasts exactly until the head next crosses its cell going left. That crossing is the turning head's own
+travel to the cluster, and by the time of the turn the `111` is already gone. This is why the turn moment itself never shows one.
+
+**The real run never has one in the path.** To 10^10 steps there are 346 off-rhythm turns, 335 of them within 40 cells of the left wall and 11 in the gas. For none of them was there a `111` between
+the pair and the head's origin (8 cells of the origin left out, where the head's own turn makes a passing `111`) when the
+head set out (`tools/defectgas/xpath.c`). Tape snapshots every 10^6 steps (10,000 of them, about 110,000 cells
+each, `tools/defectgas/clustersnap.c`) never show a `111` within 20 cells after a `001111` on any of the three machines.
+Every `001111` seen in the snapshots (5,175 sightings) is within 40 cells of the left wall, where the wall gadget keeps one.
+
+**What a proof still needs.** A `111` in the path has to be made after the head last crossed that cell going left,
+and before it next does. Lasting `111`s are rare: about 81 per 10^9 steps on `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---`,
+most made by a head in the off-rhythm state B that cuts a `1111` from the right and turns. And as long as the `111` stands, the
+head stays to its right. So the open step is a local one: show that the `1111` a head cuts in this way is never 4 to 13
+cells after a pre-primed cluster. On `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` that is mostly a statement about the
+wall gadget, where nearly all clusters are.
+
+**Where the local argument stops.** The cluster is not built by the turning head: in all 352 turns its cells were
+last changed before the head set out (`tools/defectgas/xpath.c` prints this too). A cut happens when the head reaches
+the right end of a `1111` from the right in one phase. That phase is set by what the head crossed further right, not
+by anything near the cluster, so a small window around the cluster cannot exclude the cut. What would have to be
+excluded instead is a `1111` 4 to 13 cells after a cluster, and that does occur: on
+`1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` the snapshots show the wall gadget `001111` followed by `1111`s at 3 and 10
+cells (step 23,000,000, and a 15-cell one at step 1,000,000). In the run to 10^10 steps the heads always reach them in a non-cutting phase. So the
+remaining step is a statement about the phase of the heads that reach the frozen wall gadget, which is the "outermost
+wall" question under For later. It is not a local lemma, and this thread stops here.
+
+```sh
+python3 tools/defectgas/crossword.py 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- L 111
+gcc -O2 -o /tmp/xpath tools/defectgas/xpath.c && /tmp/xpath 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- L 10000000000 B
+gcc -O2 -o /tmp/clustersnap tools/defectgas/clustersnap.c && /tmp/clustersnap 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- L 10000000000 1000000
+```
+
 ## Evidence and how to reproduce
 
 ```sh

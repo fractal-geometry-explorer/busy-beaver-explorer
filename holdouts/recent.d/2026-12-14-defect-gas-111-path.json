@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "computation",
+ "title": "Defect-gas bouncers: a 111 is erased by the next leftward crossing, and no turning head to 10^10 steps had one in its path",
+ "text": "For 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA, 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- and 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF. A left-moving head crossing a lone 111 always erases it (8 of 8 states and phases; it leaves clean background or a 000), so a 111 lasts only until the single head next crosses it going left. The second-reflection trap therefore needs a 111 in the turning head's path when it sets out. None of the 352 off-rhythm turns to 10^10 steps (2, 346 and 4) had one, and 10,000 tape snapshots never show a 111 within 20 cells after a 001111 cluster. On 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- nearly all clusters sit at the left-wall gadget. This does not close locally. The cut depends on the phase of the arriving head, which is set further right, and a 1111 does sit 3 and 10 cells after the wall gadget's 001111 on 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---. So the remaining step is the phase of heads reaching the frozen wall gadget.",
+ "rests": "computation (local crossing lemma, real-run scans)",
+ "machines": [
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF"
+ ]
+}

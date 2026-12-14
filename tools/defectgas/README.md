@@ -42,5 +42,8 @@ back, or halts.
 | `doublereflect.py` | a second fast head meeting what a reflected fast head left behind: is it sent back once, and in the same state as the first? |
 | `secondreflect.py` | pre-primed cluster `001111`, a gap, one middle word, a gap and a reflector word: which layouts halt before the head is back where it started |
 | `gaschain.py` | random gas drawn with census hit counts beside a pre-primed cluster: the visits at the pair after the off-rhythm turn, and which halt |
+| `crossword.py` | a lone head crossing one word in the background from each side, every state and phase: what the word becomes |
+| `xpath.c` | every off-rhythm turn at a pre-primed cluster in the real run, and any `111` that lay in the turning head's path when it set out |
+| `clustersnap.c` | tape snapshots: `001111` clusters, `1111` and `111` words, and `111`/`1111` words 4 to 20 cells after a cluster |
 
 Words in `census.py` output are written left to right on the tape, whatever the direction of the head.
