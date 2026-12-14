@@ -43,3 +43,22 @@ meeting produces the D-reads-1 boundary, the list never halts.
 
 - `leftrec.c`: prints the tape at every K-th new leftmost cell.
 - `runs.py`: writes a tape as run lengths of a given word (here 111010), with any other cells as literals.
+
+## Front meetings (second pass, 14 December 2026)
+
+Counting fronts (any cell word other than the plain separator `1`, left of the right-end tail) at every 20th left
+record to 3·10^9 steps: there are always between 0 and 6, mostly 2 to 4 (counts over 3,560 samples: 0: 236,
+1: 239, 2: 890, 3: 1,340, 4: 713, 5: 134, 6: 8). New fronts are born at the left reservoir, and fronts are lost
+when one catches another, so the number stays bounded while the list grows.
+
+A front can catch the one ahead because the fronts do not all advance on every left record: a front deep in the
+list is reached by fewer sweeps. One meeting, between 2.85·10^9 and 2.95·10^9 steps:
+
+    ... 63 1 63 1  7 [F1] 26 1 39 [F2] 6 1 7 1 7 ...          F1 doubles 31s into 63s, F2 doubles 7s into 15s
+    ... 63 1 63 1 63 [F1] 10 1 13 1 12 [F2] 7 1 7 ...         F1 has caught up with F2
+    ... 63 1 87 1 27 1 29 1 30 1 31 1 18 1 14 1 15 1 15 ... 15 1 11 [F] 7 1 7 ...
+
+After the meeting one front is left. It goes on doubling the 7s into 15s. Behind it stands a short stretch of
+off-sequence runs (87, 27, 29, 30, 18, 14), which later fronts double like any other run. No meeting in this run
+brought D onto a 1. The meeting is the step a proof still has to cover: it would need the finitely many ways two
+front phases can overlap.

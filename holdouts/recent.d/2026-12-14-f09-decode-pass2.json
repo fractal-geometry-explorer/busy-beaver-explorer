@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "structure",
+ "title": "F09 decode pass: frozen segments born at the left (149506 and the twins 111009/13552), a nested sweep (180739), front meetings (23160)",
+ "text": "Observed in simulation, not proved. 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC: the tape is a list of frozen segments x^S (x = 1110) separated by 10110, with S about 70, 1,939, 4,345 and 25,426 (to 3e10 steps). New segments are born at the left, and a 00 marker crosses them without changing their sizes. The twins 1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF and 1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF: the left block (10101001)^n is not reset. New blocks start at the left and the old ones mostly stay (sizes 46, 73, 148, 349, 994, 2,476 for 111009). 1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD: one trip in four reaches the right end, and that trip is a bouncer itself (shrinking back-swings, then a crawl of 8 cells forward and 6 back). 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC: 0 to 6 doubling fronts at any time; when two meet they merge into one, leaving a few off-sequence runs.",
+ "rests": "simulation only (heuristic)",
+ "machines": ["1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC","1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF","1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF","1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD","1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"]
+}
