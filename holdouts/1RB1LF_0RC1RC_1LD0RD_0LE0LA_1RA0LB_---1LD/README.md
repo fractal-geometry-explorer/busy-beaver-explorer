@@ -160,7 +160,7 @@ in Lean".
 
 From cycle 4 of this start (cycle 2 of the twin's start A) on, the overflow vectors of the list map are the same as
 the twin's, except that the last timer here is 62 words larger (`./vcycle 2` against `./vcycle 6`, 40 cycles, in the
-twin's folder). The open statement for both, "no overflow with a run of 8 or more", turns out to be a question about
+twin's folder). The open statement for both, "no overflow with a run of 12 or more" since the run-8 and run-10 law of the same day (`lean/EightLaw.lean` in the twin's folder), turns out to be a question about
 the residues of the real orbit's timers, not a property of block lists: see the twin's README, section "The open
 statement is a residue coincidence, not a structural lemma (14 December 2026)".
 

@@ -22,7 +22,7 @@
   "outlook": "unlikely",
   "route": "proof",
   "target": "coin",
-  "model": "Proved in Lean to halt exactly when 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE started in state B halts, and that table's Lean list map covers both starts: no halt if the map from [1, 1] never meets an overflow with a run of 8 or more. From cycle 4 on this start follows the same timer vectors as start A (cycle 2 on), with the last timer 62 words larger, so the same residue coincidence decides both.",
+  "model": "Proved in Lean to halt exactly when 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE started in state B halts, and that table's Lean list map covers both starts: no halt if the map from [1, 1] never meets an overflow with a run of 12 or more. From cycle 4 on this start follows the same timer vectors as start A (cycle 2 on), with the last timer 62 words larger, so the same residue coincidence decides both.",
   "proof": "A proof has to follow the residues the real orbit gives its timers at every refill (an orbit question); see the twin's README, section of 14 December.",
   "basis": "Reused from the twin 1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE (residue analysis of 14 December; LEMMA_ODDS.md class V, was S); this machine's status claims 'It is the twin, started in state B' and the forecast from 3.10*10^89 steps.",
   "confidence": "medium"
