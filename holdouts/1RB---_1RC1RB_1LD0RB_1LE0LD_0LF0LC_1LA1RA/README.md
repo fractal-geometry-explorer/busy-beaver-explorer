@@ -104,6 +104,35 @@ the machine from each saved tape once with the real phase and once with the othe
   on its excursion (in the dangerous phase 21 of 30 times when that distance is 0 mod 4, 12 of 810 when it is 2 mod 4), not
   exactly.
 
+## Merging-pair table to 10^11 steps (14 December 2026)
+
+Every interior merge of the first 10^11 steps, saved with 1,500 cells on each side (`tools/defectgas/merges.cpp`),
+run again from the saved tape in every phase of the travel rhythm (`tools/defectgas/mergetable.py`) and tabulated
+with the defects beside the pair (`tools/defectgas/mergeclosure.py`): [`merge_table_1e11.txt`](merge_table_1e11.txt).
+
+All 9 interior merges come before step 4.85·10^9; there were none from there to 10^11, and no halt.
+The dangerous configuration (the pair with a 0 under the arriving head, `0011` then `0`) was reached twice. Both
+times the same cell had first seen an off-rhythm head (state C on `0011` then `1`) that wrote the 0 and turned back
+(120 and 19,957,448 steps before). The two arrivals were in state C (no `000`) and state D (the turning phase:
+step 681,374,780, `000` reached again in state E, safe). Swapping the first into state D on the same tape: the head
+goes more than 1,500 cells away before coming back (unresolved).
+
+**No closed set of neighbourhoods.** Neighbourhoods (the runs of equal cells within k cells on each side of the pair,
+with the arriving state) do not repeat: at 32 cells or more all 9 are different, and the 3 merges after 10^9 steps each brought a new one. So no finite list of shapes beside a merging pair closes up by
+10^11 steps. Short windows do not fix the outcome either: in the turning phase, one window of 32 cells around the
+pair occurs with two different outcomes; 64 cells are needed before the observed windows fix it.
+
+**What this changes.** A proof cannot tabulate shapes; it has to follow one pair through two visits: the off-rhythm
+turn at `0011` with a 1 next to it, and the next head to arrive at that cell. The statement to prove is that this head
+never arrives in state D with a `000` it then reaches in state D.
+
+```sh
+g++ -O2 -o merges tools/defectgas/merges.cpp
+./merges 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA 100000000000 0011 L 1500 > m.txt                 # about 11 minutes
+python3 tools/defectgas/mergetable.py 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA m.txt L > rows.jsonl
+python3 tools/defectgas/mergeclosure.py rows.jsonl                     # = merge_table_1e11.txt
+```
+
 ## Evidence and how to reproduce
 
 ```sh

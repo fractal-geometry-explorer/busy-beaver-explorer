@@ -1,0 +1,23 @@
+# step  arrival(state, head cell)  outcome per phase (* = real)  |  fast-side defects  |  slow-side defects (offset from the pair, within 64)
+47720 D [1]  D*: no000, E: no000  |  18:11  |  7:00 23:11 26:111 29:blank
+145427045 C [1]  C*(off-rhythm): no000, D: no000, E: no000  |  59:00  |  15:00 20:00 44:11 59:11
+145427165 C [0]  C*: no000, D: out  |  0:00 60:11  |  15:00 20:00 44:11 59:11
+152563006 D [1]  D*: no000, E: no000  |  37:0000  |  27:00 60:00
+661417332 C [1]  C*(off-rhythm): no000, D: no000, E: no000  |  54:11 58:0000  |  22:11 31:11
+681374780 D [0]  C: no000, D*: returns E safe  |  0:00 53:00 62:00  |  22:11 31:11
+3083537737 D [1]  D*: no000, E: no000  |  21:0000 36:00 50:11  |  19:00 27:11 44:1111 53:11
+3702444599 D [1]  D*: no000, E: no000  |  37:0000 44:00  |  18:11 40:00 52:11
+4848395538 D [1]  D*: no000, E: no000  |  53:0000  |  18:11 27:11 38:11 48:00
+
+# distinct neighbourhoods (state, head cell, defects within k on both sides); new ones by decade of steps
+k=8: 5 of 9  new by decade {'1e4': 1, '1e8': 4}
+k=16: 6 of 9  new by decade {'1e4': 1, '1e8': 5}
+k=32: 9 of 9  new by decade {'1e4': 1, '1e8': 5, '1e9': 3}
+k=64: 9 of 9  new by decade {'1e4': 1, '1e8': 5, '1e9': 3}
+k=128: 9 of 9  new by decade {'1e4': 1, '1e8': 5, '1e9': 3}
+
+# turning phase at the dangerous configuration: do the defects within k cells fix the outcome?
+k=8: 2 windows, 1 with two outcomes
+k=16: 2 windows, 1 with two outcomes
+k=32: 2 windows, 1 with two outcomes
+k=64: 4 windows, 0 with two outcomes

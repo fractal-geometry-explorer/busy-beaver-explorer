@@ -102,6 +102,34 @@ the machine from each saved tape once with the real phase and once with the othe
   on its excursion (in the dangerous phase 21 of 30 times when that distance is 0 mod 4, 12 of 810 when it is 2 mod 4), not
   exactly.
 
+## Merging-pair table to 10^11 steps (14 December 2026)
+
+Every interior merge of the first 10^11 steps, saved with 1,500 cells on each side (`tools/defectgas/merges.cpp`),
+run again from the saved tape in every phase of the travel rhythm (`tools/defectgas/mergetable.py`) and tabulated
+with the defects beside the pair (`tools/defectgas/mergeclosure.py`): [`merge_table_1e11.txt`](merge_table_1e11.txt).
+
+11 interior merges, no halt. The dangerous configuration (a 0 under the arriving head, then `1100`) was
+reached 5 times, and every time the same cell had first seen an off-rhythm head in state A on `1` then `1100`, which
+wrote the 0 and turned back (48 to 1,102 steps earlier). 2 arrivals were in the turning phase B (steps 57,803 and
+186,771; the `000` was reached again in state C, safe) and 3 in state A, which leaves no `000`. Swapping those 3 into
+state B on the same tapes: **2 halt** (steps 2,194,823,990 and 87,335,530,900) and 1 is unresolved.
+
+**No closed set of neighbourhoods.** Neighbourhoods (the runs of equal cells within k cells on each side of the pair,
+with the arriving state) do not repeat: at 64 cells all 11 are different, and the 3 merges after 10^10 steps each brought a new one. So no finite list of shapes beside a merging pair closes up by
+10^11 steps. Short windows do not fix the outcome either: in the turning phase, one window of 8 to 32 cells around the
+pair occurs with two different outcomes; 64 cells are needed before the observed windows fix it.
+
+**What this changes.** A proof cannot tabulate shapes; it has to follow one pair through two visits: the off-rhythm
+turn at `1100` with a 1 next to it, and the next head to arrive at that cell. The statement to prove is that this head
+never arrives in state B with a `000` it then reaches in state B.
+
+```sh
+g++ -O2 -o merges tools/defectgas/merges.cpp
+./merges 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF 100000000000 1100 R 1500 > m.txt                 # about 11 minutes
+python3 tools/defectgas/mergetable.py 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF m.txt R > rows.jsonl
+python3 tools/defectgas/mergeclosure.py rows.jsonl                     # = merge_table_1e11.txt
+```
+
 ## Evidence and how to reproduce
 
 ```sh

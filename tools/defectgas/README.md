@@ -31,5 +31,7 @@ back, or halts.
 | `merges.cpp` | saves the real tape (300 cells each side) at every merge: a head arriving next to the pair `0011` moving left (`1100` moving right for the mirror) |
 | `mergecf.py` | reruns each saved merge with the head in each phase of the travel rhythm and follows the `000` it leaves: halts, safe return, or unresolved |
 | `mergesynth.py` | synthetic merges with random defects at a chosen distance beyond the pair; the head crosses them first, as in the run |
+| `mergetable.py` | merges saved by `merges.cpp` (1,500 cells each side): reruns each in every phase of the travel rhythm, follows the `000`, records the turns and the return state (JSON lines) |
+| `mergeclosure.py` | the merging-pair table from `mergetable.py`: outcome per phase, the runs of equal cells beside the pair, how many neighbourhoods are new per decade, and whether k cells fix the outcome |
 
 Words in `census.py` output are written left to right on the tape, whatever the direction of the head.
