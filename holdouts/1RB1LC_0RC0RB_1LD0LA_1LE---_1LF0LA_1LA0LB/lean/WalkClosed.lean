@@ -174,7 +174,7 @@ theorem W_corr (n : Nat) (N : List Bool) (w : Option (Nat × Bool × Nat)) :
     split at HW
     · rename_i o ho
       rcases stepW_corr n _ h X lv vv R mode flag borrow p d o hC ho with
-        ⟨R', mode', flag', borrow', p', d', pre2, ⟨S0, hS0, hv1, hC'⟩, hwalk, hR, hlen, hlt⟩ |
+        ⟨R', mode', flag', borrow', p', d', pre2, ⟨S0, hS0, hv1, hC'⟩, hwalk, hR, hlen, hlt, -⟩ |
         ⟨i, δ, pre2, hwalk, hS, hlv, hvv, hR, hlen, hlt⟩
       · rw [hS0] at HW
         simp only [W] at HW
