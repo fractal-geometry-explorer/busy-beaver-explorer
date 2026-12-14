@@ -240,6 +240,23 @@ the climb's exact counter arithmetic.
 - **What is left for non-halting:** to show that the side conditions hold in every round, which is arithmetic on
   the packet family, and that the predicted packet again has that shape.
 
+### The steady level law and the three first-overflow identities (14 December 2026, thread "Finish the lone-top counter proof")
+
+- Write the counter after an overflow at length n as deficit `u = 4^n - J` (J the partial count left over). At a
+  level whose rounds are steady, the A round (length n) and the B round (length n-1) run in lockstep:
+  `u_1 = 10n + 51`, `u_(i+1) = 16 u_i + 27 - 6n`, and B's counts are `J_i = (u_i - 2n + 9)/4`, so `J_1 = 2n_B + 17`.
+  A pushes the block `2*4^n + 6u_i + 10`, B pushes `2*4^n - 6J_i + 10`; each round reads exactly the blocks the
+  other pushed. This gives the three identities of the 8 December notes: B's first overflow `I' = 2n + 17`, A's
+  first overflow `x1 = 12n + 84`, and B's last gap `2y0_B - 2n_B + 1`. Checked against every overflow of rounds
+  1..700 (0 mismatches; scripts and derivations in the project notes `lone-top-identities/NOTES.md`).
+- **`busycoq/parametric/LevelLaw.v`** (in `check_parametric.sh`, no axioms) proves the law on `Round.Run`:
+  `step` (an even marker then one overflow, block `2*4^(a+2) + 6u + 10` whatever the next deficit), `chain` (a
+  list of steps), and `a_gap` / `b_gap` / `firsts` (each round's gaps are the other round's blocks; the first
+  values above).
+- **Still open:** the phases that are not steady (a level filling up, the two passes after it fills, the birth
+  of a new level). In rounds 11..700 every overflow there has margin at least 208,037,417 above `2n + 5`, so
+  the plan is size bounds rather than exact laws.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/explainer.html)
