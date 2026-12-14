@@ -438,6 +438,22 @@ the blank tape come back as the final descent.
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
 
+**The tree-automaton route (14 December, later still).** It fails in its finite-state form, for two reasons.
+
+- *Weights cannot do it.* On threefold images the inner weight Ψ reaches 3.5 and Ψ + P reaches 6.5
+  (`py/descent_weights.py 13`), yet every one of these words survives. Losses fall only on tokens with the wrong
+  parity, so a bound has to know the parities.
+- *The parities need unbounded registers.* A closing token's parity is the parity of g(w) for the subtree it closes,
+  and g(V w K) = ⌈g(w)/2⌉, g(V w Q) = ⌊g(w)/2⌋ + 1, with g adding over siblings. Getting g mod 2 at nesting depth d
+  needs g mod 2^d below it. A bounded automaton would need g to stay small, and it does not, even on the machine's
+  own orbit. `py/descent_gmax.py` gives the largest g over rounds 5 to 45: 1, 2, 4, 6, 4, 7, 6, 9, 10, 11, 11. It
+  grows roughly like the logarithm of the word length (26,198 tokens at round 45). Threefold images of short start
+  words already reach g = 7.
+
+So a proof of the three-round conjecture cannot be a finite tree automaton on (g, γ mod 2^k, modes). It would need an
+argument that controls the low bits of g arithmetically, the same kind of statement as the open point of the parked
+round-map work. The route is closed here.
+
 **Halting.** The only halting transition is F on 1. F is entered only from E on 1 (0LF), and E only from C on 1 (0LE): the machine halts exactly when C reads a 1 with two 1s to its left, `1 1 C>1`. A normal tick cannot halt (it is proved to reach its end), so a halt can only come
 at a phase end. In the round view, a halt needs a round whose C-calls die out before the last V or Q of the word
 (above). This happens only if Λ(u_r) ≥ 2 for some round word, or if the word stops being balanced. Open: whether that ever happens.
@@ -486,6 +502,7 @@ Open.
 - `py/gen_tokens.py > lean/Tokens.lean`: the one-call rules in Lean.
 - `py/closedset.py counter N` / `staircase N` / `frozen N` / `perturb N` / `random N` / `sawtooth R`: the closed-set search ([CLOSEDSET.md](CLOSEDSET.md)).
 - `py/qweight.py law N` / `random N` / `images L` / `orbits N R`: the Q-weight law, the survival test W_K + P < 1, and which round words die.
+- `py/descent_weights.py L` / `py/descent_gmax.py L`: Ψ, P and δ_end by depth; the largest subtree register g on images and on the run.
 - `py/descent_stats.py L` / `py/descent_factors.py L k SEED N`: δ_end by depth and by number of gains; the factor-language test.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim

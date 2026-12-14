@@ -75,9 +75,27 @@ candidate.
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
 
+## Tree-automaton route (same day)
+
+**The tree-automaton route (14 December, later still).** It fails in its finite-state form, for two reasons.
+
+- *Weights cannot do it.* On threefold images the inner weight Ψ reaches 3.5 and Ψ + P reaches 6.5
+  (`py/descent_weights.py 13`), yet every one of these words survives. Losses fall only on tokens with the wrong
+  parity, so a bound has to know the parities.
+- *The parities need unbounded registers.* A closing token's parity is the parity of g(w) for the subtree it closes,
+  and g(V w K) = ⌈g(w)/2⌉, g(V w Q) = ⌊g(w)/2⌋ + 1, with g adding over siblings. Getting g mod 2 at nesting depth d
+  needs g mod 2^d below it. A bounded automaton would need g to stay small, and it does not, even on the machine's
+  own orbit. `py/descent_gmax.py` gives the largest g over rounds 5 to 45: 1, 2, 4, 6, 4, 7, 6, 9, 10, 11, 11. It
+  grows roughly like the logarithm of the word length (26,198 tokens at round 45). Threefold images of short start
+  words already reach g = 7.
+
+So a proof of the three-round conjecture cannot be a finite tree automaton on (g, γ mod 2^k, modes). It would need an
+argument that controls the low bits of g arithmetically, the same kind of statement as the open point of the parked
+round-map work. The route is closed here.
+
 ## Next
 
-1. Classify the bottoms of dying words, of their preimages, and of their preimages' preimages, exhaustively up to
+1. (Closed: see the two sections above.) Classify the bottoms of dying words, of their preimages, and of their preimages' preimages, exhaustively up to
    17 tokens, and look for three nested finite classes D_0 ⊇ next⁻¹-closure ... with D_3 empty. A proof by a finite
    check on the bottom k tokens plus the existing token laws would then go to Lean next to `Round.lean`.
 2. If the classes need counts, state them with the deficit δ and the subtree registers g and γ of the README.
