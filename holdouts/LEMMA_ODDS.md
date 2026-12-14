@@ -111,11 +111,11 @@ statement's "back to the same steady form".
 list of 1 to 4 blocks with small words (117,116 lists), 12,372 targeted run-outs and random lists, and 65,000 random
 counter tapes: no halt. Coarser languages leak (30 of 20,000 random no-00 words halt; learned n-gram languages leak
 0.5 to 2% of rounds). Was **S** on the list form. **V** since 14 December (README section of that date, `py/residues.py`): the open
-statement is now "no overflow with a run of 12 or more" (EightLaw.lean, 14 December), and each timer's residue mod its decrement D(j) = 2·4^j is
+statement is now "no overflow with a run of 16 or more" (EightLaw.lean, 14 December, runs 8 to 14; a run 12 or 14 halts only next to another run of 10 or more), and each timer's residue mod its decrement D(j) = 2·4^j is
 fixed between refills and decides whether its run-out leaves a −1 timer. Lists of runs 2 and 4 with two, four or six
 adjacent timers at residue D − 1 give a run 8, 12 or 16 in one cycle, and the machine halts from the run 16;
 2,000 perturbed real vectors give 43 overflows with a run 6 in at most 28,000 cycles and no run of 8. So the lemma holds for the
-real orbit by its residues, a coincidence of four (for the statement) or six (for a halt) neighbouring timers.
+real orbit by its residues, a coincidence of six neighbouring timers (for the statement and for a halt).
 
 **The parity law of the 0-runs** (1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE). New run (`pump.c` restricted to this
 machine's own grammar, results/parity_pump.jsonl): one block of 1s, one gap of 0s or one alternation changed by a

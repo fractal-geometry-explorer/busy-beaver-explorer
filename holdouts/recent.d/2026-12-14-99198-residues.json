@@ -2,9 +2,9 @@
  "date": "2026-12-14",
  "prs": [],
  "kind": "analysis",
- "title": "The base-4 timer twins: Lean overflow law for runs 8 and 10, and the remaining lemma is a residue coincidence",
- "text": "Both twins reduced in Lean to: the list map never meets an overflow with an even run of 8 or more. Now runs 8 and 10 are proved too (<code>lean/EightLaw.lean</code>: two or three blocks of a single 1 send the sweep back into the swept part and merge one run), so the open case is a run of 12 or more, four adjacent timers on their last pass in one cycle. That case is an orbit question: each cycle lowers the timer at place j by exactly 2·4<sup>j</sup>, so its residue is fixed between refills and decides a last-pass run-out. Lists of runs 2 and 4 with adjacent timers at that residue give runs 8, 12 and 16 after one cycle, and the machine halts from the run 16; 2,000 perturbed real vectors give 43 runs of 6 and none of 8. Lemma odds move from S to V.",
- "rests": "Lean kernel (EightLaw.lean, axioms propext and Quot.sound) for the run-8 and run-10 law; computation (c/vcycle.c and a direct run of the machine) for the residue analysis",
+ "title": "The base-4 timer twins' overflow lemma is a residue coincidence of the real orbit, not a structural lemma",
+ "text": "Both twins reduce in Lean to: the list map never meets an overflow with an even run of 8 or more. Each cycle lowers the timer at place j by exactly 2·4<sup>j</sup>, so its residue is fixed between refills and decides whether its run-out leaves a −1 timer. Lists of runs 2 and 4 with adjacent timers at the last-pass residue give runs 8, 12 and 16 after one cycle, and the machine halts from the run 16; 2,000 perturbed real vectors give 43 overflows with a run 6 in at most 28,000 cycles and none of 8. The lemma-odds class moves from S to V. In 40 exact cycles no timer of the real run has reached the last-pass residue.",
+ "rests": "computation: c/vcycle.c (the Lean list map) and a direct run of the machine for the halt from the constructed run 16",
  "machines": [
   "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE",
   "1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD"
