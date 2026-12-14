@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "lean",
+ "title": "The rebuild map of a second up/down counter is proved in Lean",
+ "text": "For 1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC--- <code>rebuild_complete</code> proves that from every V = 0 moment with |N| &le; n + 1 whose walk stops below the top pair, the machine reaches the next V = 0 moment (n + c, 2<sup>n+c</sup> + (N &gt;&gt; j) &minus; &delta;) of the closed map of <code>py/map.py</code>, c = (5j + 1)/2, and keeps the bound. The walk reads the pairs of (N &gt;&gt; 1) + 1, so the map's borrow becomes one carry at the start; six step families, an induction over the pairs and the final phase of ticks. So every rebuild of the 10<sup>8</sup>-rebuild map run is a theorem; what is left is an invariant that keeps walks below the top.",
+ "rests": "Lean 4 kernel (standard axioms)",
+ "machines": [
+  "1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---"
+ ]
+}
