@@ -334,6 +334,46 @@ python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/drift_events.py da
 python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/drift_events.py top 19 1.09e6 1500 # about 2 minutes
 ```
 
+## Event engine to the next top digit (14 December 2026)
+
+**Trusted, bounded: no halt in the first 1.29·10^5723 steps** (exact step count in `data/event_run_16500.json`),
+up from 5.32·10^323. The run passes the forecast's next top digit exactly: the left-edge run is used up at cycle
+15,807 after the 2.88·10^90 state (forecast of 21 November: 15,803), at about 10^5490 steps, and the next run,
+1,564,733, becomes the top. No merger in the run comes near the halting arm.
+
+- **Method** (`py/event_engine.py`, `py/event_driver.py`, `py/event_hunt.py`). A *plain* sweep is one whose carry
+  reaches only digits S0..S3 with run at least 1. Over N plain sweeps the digits are base-4 addition, a digit's run
+  drops by one at each of its S1→S2 steps, the last run grows by N, and the steps are
+  `20 + 8·last + Σ_chain (8·run + 10)` per sweep, so N plain sweeps (the PR 83/89 odometer jump) are one
+  closed-form update, steps included. The next non-plain sweep (a carry reaching a run-0 digit, a wall that is not
+  S0..S3, or the left end) is found in closed form from each digit's position, phase and run, and is done as one
+  exact `digits.py` sweep. A long carry chain of big-run S3 digits is cut out of that sweep's window and put back;
+  what a cut digit becomes and costs is read off two extra symbolic sweeps with one such digit put back.
+  `event_driver.py` also jumps local cycles that repeat with a constant run drift (none occur on this machine).
+- **Checks.** From the sample at 3·10^7 steps the engine reaches the 16 November state at 2.88·10^90 steps
+  (`py/state_2.88e90.json`, made by `macro4.py twin`) in about 1 s, with the same digits, last run and step count
+  (`event_hunt.py cross m1`); it agrees with plain `digits.py` sweeps at every landing point (`test m1 50`:
+  50 landing points, 0 mismatches); random long-chain windows give the same sweep cut and uncut.
+- **Run** (longrun job `1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC----next-top-digit`, 56 minutes): 16,500 overflow
+  cycles after 2.88·10^90 steps, 101,570 exact events, 4,754 digits at the end (top
+  `[0]S [1564039]S0 [2272541]S0 [2983959]S0 ...`). Top events: the left-edge run 218 used up at cycle 218
+  (10^161 steps), the run 5,888 at cycle 815 (10^344), a merge at index 18 at cycle 1,006, the left-edge run at
+  cycle 15,807 (10^5490). The forecast's cycle numbers count overflows from a slightly different point; the order
+  and kind of the events agree.
+- **The halting arm.** By the merger table a halt needs a carry into an S1 of run 0 whose left neighbour is S1 (K = 1)
+  while the right neighbour's run is at most 2. The run has 939 such mergers; the smallest right-neighbour run
+  is about 10^43 (at 10^95.7 steps, just after the start), and they grow with depth. The other carries into an S1 of
+  run 0: 9,491 after S3, 9,493 after the left-end S, 3,300 after S2, 447 after S0.
+- **Why the next one is out of reach.** The new top run 1,564,733 loses one per cycle, so the next top digit is
+  about 1.56·10^6 cycles away, near 10^560000 steps, with about 5·10^5 digits: beyond an exact run on one core
+  (each event costs time in proportion to the number of digits). The top-part forecast covers it instead.
+
+```sh
+python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/event_hunt.py cross m1     # about 1 s
+python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/event_hunt.py test m1 50   # about 20 s
+python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/event_hunt.py run m1 1000 600  # top events, ~1 min
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/explainer.html`](../../pages/holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/explainer.html)
