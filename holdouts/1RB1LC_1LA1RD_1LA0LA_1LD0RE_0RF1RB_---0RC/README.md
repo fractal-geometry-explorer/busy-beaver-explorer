@@ -87,7 +87,7 @@ halts exactly when F reaches the blank region at the right (`halt_at_edge`, `hal
 
 **Proved in Lean with `native_decide`**: no halt in 10^7 steps (`blank_runs_native`).
 
-**Computed** (Python, `tools/py/chain2`, exact, checked against C as above; C++ port from 5.4·10^152): no halt in 4.66·10^602 steps; restructures at about 2.119·10^12, 2.948·10^15, 5.354·10^23, 7.508·10^31, 5.912·10^38, 3.983·10^47, 6.717·10^67, 2.796·10^88, 5.539·10^122, 3.258·10^163, 2.467·10^201, 1.874·10^295, 4.196·10^377 and 3.280·10^525 steps.
+**Computed** (Python, `tools/py/chain2`, exact, checked against C as above; C++ port from 5.4·10^152): no halt in 6.70·10^1235 steps; restructures at about 2.119·10^12, 2.948·10^15, 5.354·10^23, 7.508·10^31, 5.912·10^38, 3.983·10^47, 6.717·10^67, 2.796·10^88, 5.539·10^122, 3.258·10^163, 2.467·10^201, 1.874·10^295, 4.196·10^377, 3.280·10^525, 4.355·10^694, 1.230·10^946 and 6.708·10^1235 steps.
 
 **Computed** (trusted C): no halt in 10^11 steps (`tools/c/tmrun.c`; 423 cells, 339 ones). All 179 overflow moments
 of the run (C at the left end on `0 1 0`) have the shape `(1 0)^z W` with W of odd blocks.
@@ -132,6 +132,11 @@ with the left end growing in a sweep. There is no halt. The restructure took abo
 a search, so the engine slowed to about 20 events an hour. Most of that time went into hashing large powers (see
 `tools/py/chain2/README.md`, *Faster rope hashing*). With faster hashing the restructure finished on 13 December,
 and the run went on to **4.66·10^602 steps** (no halt).
+
+On 14 December a direct failure search (`--fastsearch`) and a small cap on the left-side work per event
+(`--evcap`) carried the run through the right-end visits at 4.355·10^694, 1.230·10^946 and **6.708·10^1235** steps,
+with no halt (see `tools/py/chain2/README.md`). The exponents of successive visits grow by factors of 1.28 to 1.39.
+
 The events below 2.1848·10^525 were computed with the old hash. They agree with plain simulation wherever that
 was checked, and the stall at 2.18·10^525 is the first sign of a collision, but they have not been recomputed
 with the fixed hash.
@@ -141,7 +146,7 @@ gives no speed-up. It is kept for reference.
 
 ## How far it was run
 
-Exact accelerated run (`tools/py/chain2/chain2.py`, from 5.4·10^152 its C++ port `chain2x.cpp`): 4.66·10^602 steps, no halt.
+Exact accelerated run (`tools/py/chain2/chain2.py`, from 5.4·10^152 its C++ port `chain2x.cpp`): 6.70·10^1235 steps, no halt.
 
 Direct C simulation to 10^11 steps (the 11th restructure at 75,515,153,373). No accelerated run: the per-overflow
 change of W is known only by simulation, which costs as many steps as the overflow itself.

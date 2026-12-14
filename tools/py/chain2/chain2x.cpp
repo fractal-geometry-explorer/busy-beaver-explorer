@@ -49,7 +49,7 @@ typedef unsigned __int128 u128;
 #endif
 
 static long probe_depth_max = 400;
-static std::string dump_dir_arg; static bool search_undo_arg = false;   // --probedepth
+static std::string dump_dir_arg; static bool search_undo_arg = false; static bool fast_search_arg = false;   // --probedepth
 static void fatal(const char* m) { fprintf(stderr, "FATAL: %s\n", m); fflush(stderr); _exit(3); }
 
 // ---------------------------------------------------------------- fixed-width big unsigned
@@ -573,6 +573,9 @@ struct Side {
     void excursion(size_t k, u8 c, int q0, u8& cout, u32& rout, U& steps);
     void process(size_t k, u8 c, u32 r, u8& cout, u32& rout, U& steps);
     U run(u32 r, std::vector<u8>& out);   // throws Trouble
+    int lf(size_t k, u8& c, u32 r, U& off);                        // fast search: offset of the first failing symbol
+    bool lo_out(size_t k, u8 c, u32 r, U x, U& off);                // fast search: input symbol whose output holds x
+    int find_fail_prefix(u32 r0, U& p);                             // 0 = no failure, 1 = p found, -1 = give up
     size_t bytes() const { size_t b = 0; for (auto& m : memo) b += m.bytes() + sizeof(m); return b; }
 };
 
@@ -715,6 +718,7 @@ struct Engine {
     u32 J = 0, top = 0;
     long early_streak = 0, hint_used = 0;
     std::string dump_dir; long ndump = 0; bool search_undo = false;
+    bool fast_search = false; long fs_ok = 0, fs_fallback = 0, fs_iters = 0;
     long rho_fix = 0, rho_fixes = 0, rho_guesses = 0, fix_streak = 0, rho_window = -1, rho_refreshed = 0, rho_cycles = 0,
          dummy_fix_ = 0; std::unordered_set<u64> fixes_seen; long dummy2_ = 0, mm_repeat = 0, mm_last_k = -1; int mm_last_q0 = -1, mm_last_q = -1;
     bool guess_r = false;
@@ -1021,6 +1025,22 @@ struct Engine {
         else { lo = U(0); hi = key.len; g = U(1); phase = 0; }
         auto cb = [&]() { if (on_search) { SearchHint s = key; s.lo = lo; s.hi = hi; s.g = g; s.phase = phase; on_search(s); } };
         std::vector<u8> tmp;
+        if (fast_search) {
+            // locate the failing symbol directly (see Side::find_fail_prefix); falls back to the bisection below
+            U pc = use ? hi : key.len; bool done = false;
+            for (int it = 0; it < 200; it++) {
+                Rs().learned.clear();
+                U pf; int rc;
+                try { rc = Rs().find_fail_prefix(pc == key.len ? rp : R().prefix(rp, pc), pf); }
+                catch (Trouble&) { rc = -1; }
+                if (rc == 0) { lo = hi = pc; done = true; fs_ok++; fs_iters += it + 1; break; }
+                if (rc < 0) { fs_fallback++; break; }
+                if (search_undo) Rs().undo_learned();
+                if (!(pf < pc)) { fs_fallback++; break; }
+                pc = pf; hi = pc; lo = U(0); phase = 1; cb();
+            }
+            if (done) phase = 1;
+        }
         while (phase == 0 && g < hi) {
             Rs().learned.clear();
             try { Rs().run(R().prefix(rp, g), tmp); lo = g; g.shl1(); Rs().learned.clear(); }
@@ -1346,6 +1366,103 @@ U Side::run(u32 r, std::vector<u8>& out) {
     return total;
 }
 
+static U udivmod(U a, const U& b, U& rem) { U q; divmod(a, b, q, rem); return q; }
+
+// --fastsearch: instead of a gallop/bisect over prefix(rp, g), locate the failing symbol directly. The right side is a
+// chain of streaming transducers (block k maps each input symbol to a contiguous output segment), so the largest
+// prefix that runs cleanly ends at the block-0 symbol whose output chain reaches the first failing symbol.
+int Side::lf(size_t k, u8& c, u32 r, U& off) {
+    Ropes& R = e->R();
+    if (r == 0) return 0;
+    try { u8 c2; u32 o; U t; process(k, c, r, c2, o, t); c = c2; off += R.len(r); return 0; }
+    catch (Trouble&) {}
+    u8 kd = R.nd[r].kind;
+    if (kd == K_SYM) return 1;
+    if (kd == K_CAT) {
+        u32 a = R.nd[r].a, bb = R.nd[r].b;
+        int x = lf(k, c, a, off); if (x) return x;
+        x = lf(k, c, bb, off); if (x) return x;
+        return -1;
+    }
+    u32 x = R.nd[r].a; U n = R.n(r);
+    int seen[256]; for (int i = 0; i < 256; i++) seen[i] = -1;
+    seen[c] = 0; u64 i = 0;
+    while (U(i) < n) {
+        int z = lf(k, c, x, off); if (z) return z;
+        i++;
+        if (U(i) == n) break;
+        if (seen[c] >= 0 || i > 300) return -1;   // the cycle repeats without failing: inconsistent
+        seen[c] = (int)i;
+    }
+    return -1;
+}
+
+bool Side::lo_out(size_t k, u8 c, u32 r, U x, U& off) {
+    Ropes& R = e->R();
+    while (true) {
+        u8 kd = R.nd[r].kind;
+        if (kd == K_SYM) return true;
+        if (kd == K_CAT) {
+            u32 a = R.nd[r].a, bb = R.nd[r].b;
+            u8 c1; u32 o1; U t1; process(k, c, a, c1, o1, t1);
+            U L1 = R.len(o1);
+            if (x < L1) { r = a; continue; }
+            x -= L1; off += R.len(a); c = c1; r = bb; continue;
+        }
+        u32 xn = R.nd[r].a; U n = R.n(r); U lx = R.len(xn);
+        int seen[256]; for (int i = 0; i < 256; i++) seen[i] = -1;
+        seen[c] = 0; std::vector<U> lens; std::vector<u8> cs{c};
+        u8 cur = c; u64 i = 0; bool found = false;
+        while (U(i) < n) {
+            u8 c2; u32 o; U tt; process(k, cur, xn, c2, o, tt);
+            U L = R.len(o);
+            if (x < L) { c = cur; r = xn; found = true; break; }
+            x -= L; off += lx; lens.push_back(L); i++; cur = c2;
+            if (U(i) == n) return false;
+            if (seen[cur] >= 0) {
+                u64 mu = seen[cur], lam = i - mu;
+                U Lc; for (u64 z = mu; z < mu + lam; z++) Lc += lens[z];
+                U rem; U qq = udivmod(x, Lc, rem);
+                U reps = n - U(i); U full = reps; full.divsmall(lam);
+                if (qq >= full + U(1)) return false;
+                x = rem; off += qq * U(lam) * lx; i += 0;
+                // continue through the cycle from state cur (= state after mu reps) until x falls in a rep
+                for (u64 z = 0; z < lam + 1; z++) {
+                    u8 c3; u32 o3; U t3; process(k, cur, xn, c3, o3, t3);
+                    U L3 = R.len(o3);
+                    if (x < L3) { c = cur; r = xn; found = true; break; }
+                    x -= L3; off += lx; cur = c3;
+                }
+                if (!found) return false;
+                break;
+            }
+            seen[cur] = (int)i; cs.push_back(cur);
+        }
+        if (!found) return false;
+    }
+}
+
+int Side::find_fail_prefix(u32 r0, U& p) {
+    std::vector<u8> out = blocks; std::vector<u32> ins; std::vector<u8> cin; size_t k = 0; u32 r = r0;
+    while (r) {
+        ensure(k);
+        if (k >= out.size()) out.push_back(0);
+        ins.push_back(r); cin.push_back(out[k]);
+        u8 c; u32 o; U st;
+        try { process(k, out[k], r, c, o, st); }
+        catch (Trouble&) {
+            u8 cc = cin[k]; U off;
+            if (lf(k, cc, r, off) != 1) return -1;
+            U x = off;
+            for (long j = (long)k - 1; j >= 0; j--) { U oi; if (!lo_out((size_t)j, cin[j], ins[j], x, oi)) return -1; x = oi; }
+            p = x; return 1;
+        }
+        out[k] = c; r = o; k++;
+        if (k > 2000000) return -1;
+    }
+    return 0;
+}
+
 static std::string rle(const Tape& tp, long h, int q) {
     long lo = std::min(tp.mn(), h), hi = std::max(tp.mx(), h);
     std::string out; long x = lo; bool first = true;
@@ -1441,6 +1558,7 @@ static void report(const char* tag) {
     fprintf(stdout, "[%s %.0fs] t=%s events=%zu J=%u hint=%ld oracles=%ld exc=%ld rhochg=%ld flushes=%ld drops=%ld/%ld gcs=%ld(%.0fs) ropes=%zu nodes=%zu memo=%zu rss=%.2fGB",
             tag, now() - t_start, fmt_g(e.t).c_str(), e.events.size(), e.J, e.hint_used, e.oracles, e.excursions, e.rho_changes, e.flushes, e.memo_drops, e.rs_drops, e.gcs, e.gc_s,
             e.tb ? e.R().size() : 0, e.tb ? e.tb->ninfo.size() : 0, e.tb ? e.tb->memo.size() : 0, rss_bytes() / 1e9);
+    if (e.fast_search) fprintf(stdout, " fs=%ld/%ld/%ld", e.fs_ok, e.fs_fallback, e.fs_iters);
     if (e.tb) {
         size_t rs = 0, rsn = 0; for (auto& m : e.Rs().memo) { rs += m.bytes(); rsn += m.size(); }
         size_t cb = 0; for (auto& c : e.cache) if (c.second != e.tb) { cb += c.second->R.bytes() + c.second->memo.bytes() + c.second->ninfo.bytes(); for (auto& m : c.second->Rs->memo) cb += m.bytes(); }
@@ -1515,6 +1633,7 @@ static bool load_state(Engine& e, bool& warm) {
     return true;
 }
 
+static char** g_argv = nullptr;
 static int main2() {
     t_start = now();
     std::string mm = A.mir ? mirror(A.machine) : A.machine;
@@ -1529,7 +1648,7 @@ static int main2() {
     e->hard_mem = (long)(A.hardmem > 0 ? A.hardmem : 1.3 * memcap);
     e->gc_mem = (long)(A.gcmem > 0 ? A.gcmem : 0.8 * (double)e->hard_mem);
     e->gc_keep = A.gckeep; e->gc_every = A.gcevery;
-    e->piv_win = A.pivwin; e->ev_cap = (long)A.evcap; e->rho_fix = A.rhofix; e->dump_dir = dump_dir_arg; e->search_undo = search_undo_arg; probe_depth_max = A.probedepth;
+    e->piv_win = A.pivwin; e->ev_cap = (long)A.evcap; e->rho_fix = A.rhofix; e->dump_dir = dump_dir_arg; e->search_undo = search_undo_arg; e->fast_search = fast_search_arg; probe_depth_max = A.probedepth;
     e->rs_mem = (long)(A.rsmem > 0 ? A.rsmem : 0.85 * (double)e->hard_mem);
     if (!A.fixb.empty()) { e->has_fixb = true; e->fixb = atol(A.fixb.c_str()); }
     e->log_gc = [&](const char* s) { fputs(s, stdout); fflush(stdout); };
@@ -1548,6 +1667,18 @@ static int main2() {
     e->on_search = [&](const SearchHint& h) {
         saved_search = h;
         if (now() - last_save > SAVE_S) { save(); last_save = now(); }
+        // ropes cannot be flushed in the middle of a failure search, and a long search can outgrow the machine:
+        // save (the checkpoint keeps the search bounds) and restart this process in place, which resumes the
+        // search with fresh tables
+        if (e->hard_mem > 0 && g_argv && rss_bytes() > 0.9 * (double)e->hard_mem) {
+            const char* c = getenv("CHAIN_REEXEC"); int n = c ? atoi(c) : 0;
+            if (n < 200) {
+                save();
+                fprintf(stdout, "search memory %.2f GB: saved, restarting in place (%d; phase %d, g %d bits, hi-lo %d bits)\n", rss_bytes() / 1e9, n + 1, h.phase, h.g.bits(), (h.hi - h.lo).bits()); fflush(stdout);
+                std::string v = std::to_string(n + 1); setenv("CHAIN_REEXEC", v.c_str(), 1);
+                execv("/proc/self/exe", g_argv);
+            }
+        }
         if (now() - last_report > A.report) { report("search"); last_report = now(); }
     };
     // the memory-cap flush needs the old Side (its rho); do it properly here
@@ -1590,6 +1721,7 @@ static int main2() {
 static void* thr(void* p) { *(int*)p = main2(); return nullptr; }
 
 int main(int argc, char** argv) {
+    g_argv = argv;
     if (argc < 2) { fprintf(stderr, "usage: chain2x MACHINE [options]\n"); return 2; }
     A.machine = argv[1];
     for (int i = 2; i < argc; i++) {
@@ -1611,6 +1743,7 @@ int main(int argc, char** argv) {
         else if (a == "--rhofix") A.rhofix = atol(nx().c_str());
         else if (a == "--dumpdir") dump_dir_arg = nx();
         else if (a == "--searchundo") search_undo_arg = true;
+        else if (a == "--fastsearch") fast_search_arg = true;
         else if (a == "--probedepth") A.probedepth = atol(nx().c_str());
         else if (a == "--pivwin") A.pivwin = atol(nx().c_str());
         else if (a == "--gcevery") A.gcevery = atol(nx().c_str());
