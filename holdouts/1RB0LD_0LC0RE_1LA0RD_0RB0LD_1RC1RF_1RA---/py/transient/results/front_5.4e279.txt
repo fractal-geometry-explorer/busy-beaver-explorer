@@ -1,0 +1,11 @@
+$ python3 front.py front 0 472   # PREOV = preov_5.4e279.txt
+    7  abs   shorter than the next chain as cut at the head  e.g. [53, 228, 267, 294, 375]
+   12  abs   longer than the next chain as cut at the head  e.g. [19, 35, 44, 215, 232]
+   24  abs   same length  e.g. [21, 30, 113, 116, 131]
+  166  brk   shorter than the next chain as cut at the head  e.g. [8, 13, 16, 18, 20]
+  114  brk   longer than the next chain as cut at the head  e.g. [9, 10, 14, 15, 22]
+  124  brk   refilled chain + one digit, exact  e.g. [4, 5, 6, 7, 11]
+    1  brk   refilled chain + one digit, last 16 cells differ  e.g. [286]
+    1  brk   refilled chain + one digit, last 19 cells differ  e.g. [38]
+    6  brk   refilled chain + one digit, last 4 cells differ  e.g. [70, 191, 217, 221, 225]
+    4  brk   refilled chain + one digit, last 8 cells differ  e.g. [48, 270, 313, 339]

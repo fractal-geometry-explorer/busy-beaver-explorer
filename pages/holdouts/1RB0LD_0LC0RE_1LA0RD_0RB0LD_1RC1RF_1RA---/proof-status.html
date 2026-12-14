@@ -179,6 +179,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The far end of the chain is one long run of digits 1 at every overflow (the top run). For each of the three ways the break comes back through k such digits (d2 digits under an A-call answered B, d1 digits answered C, d0 digits in front of the end <code>1 0</code>), the run comes back as k digits 0 of the break's protocol, and then takes any n &lt; 2<sup>k</sup> calls in that protocol without one reaching the tape beyond it, for every k and every tape beyond. Axioms <code>propext</code>, <code>Quot.sound</code>.</p>
         <p class="where"><code>reset_d0</code>, <code>reset_d1</code>, <code>reset_d2</code>, <code>reset_d2_gen</code>, <code>zeros_room</code>, <code>lean/Reset.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The overflow of a whole chain</h3>
+        <p>For a chain of Q0 rows (digits 1000/1010 and t blocks 110) in front of a top run of k digits 1 and the end 1 0, the function <code>casc</code> follows the overflow region by region with a 14-entry break table. Whenever it returns a result, the chain takes the computed number of normal Q0 calls and the next one either breaks with answer D, F or C or is absorbed, leaving exactly the re-typed table chain (plus at most one junction <code>110</code>) that <code>casc</code> lists; and it always returns a result when k &ge; 4t + 2. All 464 overflows of the run to 5.41&middot;10<sup>279</sup> meet that bound (smallest margin 3) and match it cell for cell (computed).</p>
+        <p class="where"><code>ovf</code>, <code>ovf_long</code>, <code>casc_room</code>, <code>lean/Break.lean</code>, <code>lean/Ovf.lean</code>, <code>lean/Room.lean</code>, <code>py/transient/break_lean.py</code>, <code>py/transient/casc.py</code>, <code>py/transient/results/casc_5.4e279.txt</code></p>
+      </div>
+      <div class="card">
+        <h3>A refilled chain reads back as an overflow chain</h3>
+        <p>After an overflow, counting fills the re-typed table chain back up. Read from the far end with four pending states (nothing, <code>1</code>, <code>10</code>, <code>101</code>), the filled chain is the same tape as a chain of Q0 digits and <code>110</code> blocks (<code>rr_cells</code>), and when the overflow was absorbed, an overflow followed by the refill takes the chain from the overflow shape with top run k to the overflow shape with top run k<sub>2</sub>, two cells further out (<code>cycle_abs</code>). In the run (computed, 459 pairs of consecutive overflows) the far end moves by exactly 2 cells every time and the refilled, re-read chain matches the next overflow's chain except for a short front at the engine (median 6 cells), which the transient writes. Still open: that front, the breaks that reach the engine, and a top-run bound that survives every overflow.</p>
+        <p class="where"><code>rr_cells</code>, <code>refill</code>, <code>cycle_abs</code>, <code>lean/Reread.lean</code>, <code>py/transient/refill.py</code>, <code>py/transient/results/refill_5.4e279.txt</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

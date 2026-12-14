@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "proof",
+ "title": "1RB0LD_0LC0RE: the overflow of a whole chain, and the chain coming back, in Lean",
+ "text": "New lean/Break.lean, lean/Ovf.lean, lean/Room.lean and lean/Reread.lean (kernel) for 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---. When an overflow's break travels back from the top run to the engine, each region on the carry path (a digit 1 or a 110 block with 0, 1 or 2 calls already made) re-types by one of 14 table entries, generated and proved by symbolic simulation. The theorem ovf_long: for every chain of Q0 rows with t blocks 110 in front of a top run of k >= 4t + 2 digits 1, the chain takes the computed number of normal calls and the next one breaks with D, F or C or is absorbed, leaving exactly the re-typed table chain (plus at most one junction) that casc lists. All 464 overflows of the run to 5.41e279 pass and match cell for cell; 8 of them are absorbed at a junction. lean/Reread.lean: a refilled re-typed chain reads back as an overflow chain two cells further out (rr_cells), and an absorbed overflow followed by the refill returns the chain to the overflow shape (cycle_abs); in all 459 pairs of consecutive overflows the far end moves by 2 and the chains agree except a short front at the engine (median 6 cells), which stays open.",
+ "rests": "kernel (Lean, no native_decide) for the theorem; computed (Python port of casc) for the run's 464 overflows",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
+ ]
+}
