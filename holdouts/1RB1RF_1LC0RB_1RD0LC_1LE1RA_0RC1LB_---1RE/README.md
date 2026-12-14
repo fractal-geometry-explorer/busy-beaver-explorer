@@ -113,7 +113,39 @@ gcc -O2 -o kw kw.c && ./kw 20000000000 | grep -v '^odd' | tail -n +2 > kw.txt   
 python3 model.py             # replays every round with the laws: ok 247 of 247
 python3 far.py 2500          # model run, about 12 min
 python3 collect.py && python3 sat.py 6 600      # k-gram saturation (finds the end meeting)
+python3 gen.py 200 BinDblRound.v   # rewrites ../../busycoq/BinDblRound.v (28 laws)
+python3 bwalk.py 1700        # right-end counter length per round (writes bwalk.txt), about 25 min
 ```
+
+## The laws in Coq, and the right end (14 December 2026, later)
+
+**The laws are Coq theorems.** [`busycoq/BinDblRound.v`](busycoq/BinDblRound.v) (written by
+`py/roundmodel/gen.py`) states the two call kinds as busycoq hubs: `cV` enters X in A, `cP` enters X in C with
+`110` on its left (the port), and both return in C one cell left of X. Each of the 28 laws (all a model run to
+round 1,000 uses, the four gear laws included) is one `segRLs` fact, "this call on this word prefix leaves this
+prefix and passes these calls on to the rest, in order", or, at the right end, one `sideRLs` fact over the blank
+tape. busycoq's bounded checkers prove each one (`small`, `edge`). The lemma `round` says `K Z ->+ K Z'` whenever a
+port call takes `Z` to `Z'`, where `K Z = 0inf C> 0 1110 Z`. Everything compiles in under a second against busycoq
+BB6 1db1e73 and is closed under the global context (`sh busycoq/check.sh /path/to/busycoq`). What is still missing
+is the invariant: a set of words, closed under the round, on which the port never meets `0110`.
+
+**The right end is a counter that the port nibbles.** The word ends in a block B of pure digits (`000`/`010`)
+followed by `01`. B is a binary counter, least significant digit on the left: calls arriving from the left add to
+it (`V(0 X) = 1 X`, `V(1 X) = 0 V(X)`, `V(01|end) = 0 01`). The port, which passes doublers and transparent letters,
+reaches B's low end in most rounds and eats a few digits there (`P(0 X) = [0] o X`, `P(1 1 X) = o D V(V(X))`, ...).
+After round 102 no port reached the end word and every call that did found `01` (`py/roundmodel/endseq.py`). In a
+model run of 1,705 rounds (`py/roundmodel/bwalk.py`), the port never got more than 7 digits into B after round 150,
+B lost at most 10 digits in one round, and the smallest |B| in each window of 150 rounds was 5, 22, 35, 56, 75, 79,
+84, 103, 112, 123, 149 (|B| = 160 at round 1,705). The last time B was short (2 digits) was round 103.
+
+**Why a local invariant cannot finish it.** B's length is about the base-2 logarithm of the number of calls that
+reach it each round, and that number is set by the whole middle: every doubler on the way doubles the calls and
+every digit halves them (`V^k` on a digit leaves `k/2` rounded). A halt needs |B| to fall to about 2, so a proof
+must bound "doublers minus digits" along the middle from below in every round. Windows of letters (the k-gram
+saturation above) and the right end's own state cannot see that count. The margin looks like a random walk with
+upward drift, as for the probabilistic cryptids. A proof would need either a structural reason that the middle
+keeps enough doublers ahead of its digits, or a bound on how far a port can get into a digit block together with a
+lower bound on the calls that reach it.
 
 ## For later
 

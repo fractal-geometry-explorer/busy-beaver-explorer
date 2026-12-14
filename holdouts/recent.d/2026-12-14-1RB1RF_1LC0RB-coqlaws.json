@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE: the 28 round laws are Coq theorems; the right end is a counter the port nibbles",
+ "text": "Each of the 28 round laws of 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE is now a busycoq segRLs or sideRLs fact, proved by busycoq's bounded checkers, together with a lemma that a port call on Z gives one round (busycoq/BinDblRound.v, under a second, closed). At the right end the word is a binary counter of pure digits, least significant digit first, that the port eats from its low end: in 1,705 model rounds the port never got more than 7 digits into it after round 150, and it grew to 160 digits. A proof needs a lower bound on the calls that feed it, which depends on the whole middle; open.",
+ "rests": "Coq (laws and round lemma); heuristic (right-end margin)",
+ "machines": [
+  "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE"
+ ]
+}

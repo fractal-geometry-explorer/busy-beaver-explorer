@@ -90,7 +90,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> No halt in the first 10<sup>10</sup> steps (C simulator); the macro configuration and its rules are not yet known.</p>
-      <p><b>New, 14 December 2026.</b> The round is decoded. At each return to the left end the tape is <code>0inf C&gt; 0 1110 Z</code>, and one round is one call on <code>110 Z</code>, the shape of busycoq's Long49 proof. Z is a word over a doubler <code>1110</code>, a transparent <code>01110</code> and a binary digit <code>000</code>/<code>010</code>, with a few fragments. 28 local laws, each a bounded run with the rest of the tape left open, replay all 247 rounds of the real run to 2&middot;10<sup>10</sup> steps exactly (trusted computation, not yet in Lean or Coq), and the law model runs on to round 2,500 with no halt. Only the port can halt, and only on a damaged doubler <code>0110</code>; inside the tape such a doubler sits behind a digit 0 that stops ports, so a halt needs the port to reach the right end while it is in a rare transient (5 port arrivals and 2,722 call arrivals at the end in 1,500 rounds). A regular invariant over windows of 6 letters does not rule that meeting out. See the README section "The round as a letter system".</p>
+      <p><b>New, 14 December 2026.</b> The round is decoded. At each return to the left end the tape is <code>0inf C&gt; 0 1110 Z</code>, and one round is one call on <code>110 Z</code>, the shape of busycoq's Long49 proof. Z is a word over a doubler <code>1110</code>, a transparent <code>01110</code> and a binary digit <code>000</code>/<code>010</code>, with a few fragments. 28 local laws, each a bounded run with the rest of the tape left open, replay all 247 rounds of the real run to 2&middot;10<sup>10</sup> steps exactly (each law is now a Coq theorem, and so is the step from a port call to a round), and the law model runs on to round 2,500 with no halt. Only the port can halt, and only on a damaged doubler <code>0110</code>; inside the tape such a doubler sits behind a digit 0 that stops ports, so a halt needs the port to reach the right end while it is in a rare transient (5 port arrivals and 2,722 call arrivals at the end in 1,500 rounds). At the right end the word is a binary counter that the port nibbles from its low end; the counter grew to 160 digits by round 1,705 and the port never got more than 7 digits into it, but a proof needs a lower bound on the calls that feed it, which depends on the whole middle. See the README section "The round as a letter system".</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -122,6 +122,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The 28 round laws and the round lemma are Coq theorems</h3>
+        <p>Each law is a busycoq <code>segRLs</code> (or, at the right end, <code>sideRLs</code>) fact about one call on a word prefix, proved by busycoq's bounded checkers; the lemma <code>round</code> says <code>K Z -&gt;+ K Z'</code> whenever a port call takes Z to Z', with <code>K Z = 0inf C&gt; 0 1110 Z</code>. Closed under the global context. Still needed for a proof: an invariant on the words on which the port never meets <code>0110</code>.</p>
+        <p class="where"><code>busycoq/BinDblRound.v</code> (<code>sh busycoq/check.sh BUSYCOQ</code>, busycoq BB6 1db1e73, Coq 8.20.1)</p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -194,8 +199,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>A halt needs a port to meet a damaged doubler at the right end</h3>
-        <p>Only the port P halts, and only on 0110; a k-gram saturation of the laws (windows up to 6) leaves only meetings at the right end, which the run makes rarely and has never made.</p>
-        <p class="where"><code>py/roundmodel/sat.py</code>, <code>py/roundmodel/endlog.py</code></p>
+        <p>Only the port P halts, and only on 0110. A k-gram saturation of the laws (windows up to 6) leaves only meetings at the right end. There the word ends in a binary counter of pure digits that the port nibbles from its low end: in a 1,705-round model run the port never got more than 7 digits into it after round 150, while the counter grew to 160 digits. Keeping it long enough needs a lower bound on the calls that reach it, which depends on the whole middle.</p>
+        <p class="where"><code>py/roundmodel/sat.py</code>, <code>py/roundmodel/endseq.py</code>, <code>py/roundmodel/bwalk.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
