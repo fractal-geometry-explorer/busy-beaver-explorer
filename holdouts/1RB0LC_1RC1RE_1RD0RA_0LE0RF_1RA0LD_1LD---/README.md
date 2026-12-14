@@ -205,12 +205,30 @@ Write a left-pass start as `0^∞ 1^r [digits] D> 0 S`, and the **stream** `S` (
 5. Exhaustive: every nested run started at `r = 6j+6` (j ≤ 2) with first digit 1 and up to 5 more digits from
    {1, 3, 5} (1,092 runs) ends back in the outer phase, with no halt; inside them all digits are odd only in phase X.
 
-What is still missing for a proof: `par` alone is too weak (the stream model with a nested run allowed wherever
-`par` = 0 halts in 11 of 400 random walks, e.g. at a merger head `D_3 D_0 o` reached from `D_1 o A_3` with `par` = 0).
-The real constraint is a race inside each nested run between its inner counter, which starts from a few zeros and
-overflows into the leftmost block, and the passed words it consumes two sweeps per word; an invariant has to bound
-the inner digits in terms of the stream position. Then 1.–2. (as symtm rules, like `lean/InnerRules.lean`) and the
-closure of the stream language under them would finish the induction on depth.
+6. **Depth 1 is settled by parity** (given 1.–2.): there the stream is `D_1 o A_1 · words · D_0 o`, its heads are
+   Y, stoppers, U, V and P, and the appended lists fix `par` per head (Y, U, V: 1; stoppers: 0). So inside a nested
+   run that is not itself nested, all digits are odd only at a stopper head (or back at P).
+7. **Depth 2 and deeper.** A nested run freezes the stopper head `F = D_(3p+1)` it started at, so the stream becomes
+   `D_1 o A_1 · words · F · …`. When the active stopper `D_1` reaches `F` it turns into `D_1 o A_(3p)` and then a
+   **merger** head `D_(3p)` with `par` = 0, where parity no longer forbids an overflow. It can happen: from
+   `1^12 | 1 1 1 1 1` in front of `D_4 D_0 o` (built by hand) the inner counter is all odd at the merger head
+   `D_3 D_0 o` with `r = 18`, and a nested run starts there (no halt in 5·10⁷ steps; `py/stream/`). In real runs it does not:
+   2,000 random nested starts × 10⁸ steps (`py/stream/aocamp.py`) give about 1,800 all-odd states, all at stopper
+   heads, 243 of them deeper nested runs, no halt.
+8. **The race, in the all-1 case** (`py/stream/inner.py`, exact for the inner counter while every passed digit is 1):
+   a nested run started at `r = 6j+6` begins from `2j+1` zeros at `r = 3`; it carries once at inner sweep
+   `2^(j+1) − 1` and is next all odd at sweep `3·2^(j+1) − 1`, at a stopper head, with `r = 6j+12` and `9·2^j − 2`
+   digits, **all 1** (checked for j ≤ 4). So it nests again (it passes one digit per two sweeps, and its frozen head is
+   still `18·2^j − 3` sweeps away), from the same kind of state one step up in `j`, and so on: with only 1s passed,
+   nested runs never end and never reach a frozen head (no halt either). A run can only end when passed digits 3, 5, …
+   (which append `1 0^(2q)`) reset the low inner digits often enough; in the first nested run from blank tape (digits
+   `1 3 1 1 1 1 1 3 1^2686`, `r = 12`) they do, and it has no inner nested run.
+
+What is still missing for a proof: the general form of 8., an invariant on the inner digits at the moment the active
+stopper reaches a frozen head (the merger head of 7. must never be all odd), with passed digits other than 1 (which
+append `1 0^(2q)` and reset the low digits); then 1.–2. as symtm rules (like `lean/InnerRules.lean`) and the closure
+of the stream language under them would finish the induction on depth. `par` alone is too weak: the stream model with
+a nested run wherever `par` = 0 halts in 11 of 400 random walks.
 
 <!-- related machines: written by holdouts/related.py -->
 

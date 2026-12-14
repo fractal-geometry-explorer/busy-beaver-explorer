@@ -29,7 +29,7 @@ for _ in range(N):
     t0,hc=build(dups)
     for s in range(6):
       for j in range(4):
-        t=list(t0); p=len(t)-12+j; st=s; ok=True; inc={}
+        t=list(t0); p=len(t)-12+j; st=s; ok=True; inc={}; start=p
         for n in range(20000):
             tr=T[(st,t[p])]
             if tr is None or tr[1]!=-1 and n<12: ok=False; break
@@ -38,13 +38,13 @@ for _ in range(N):
             if p==hc or p<=1: break
         if not ok or p!=hc or st!=Tn: continue
         # E2
-        refl=0; ld=-1; started=False; out=None
+        refl=0; ld=-1; started=False; out=None; reach=p
         for n in range(200000):
             tr=T[(st,t[p])]
             if tr is None: out='HALT during excursion'; break
             w,d,ns=tr
             if d!=ld and d==-1 and started: refl+=1
-            ld=d; t[p]=w; p+=d; st=ns
+            ld=d; t[p]=w; p+=d; st=ns; reach=max(reach,p)
             if p>hc+K+2: started=True
             if started and d==-1 and p==hc+K:
                 law='same' if st==inc[hc+K] else 'shifted'
@@ -57,6 +57,7 @@ for _ in range(N):
                     if p<hc-8 or p<=1: res="passes left"; break
                 out=f'returns {law} (reflections {min(refl,3)}) then {res}'; break
             if p>len(t)-3 or p<=1: out="leaves"; break
+        out=f'{out} | excursion {"reaches the origin" if reach>=start-1 else "short of the origin"}'
         C[out]+=1
         if out and 'HALT' in out and (len(ex)<4 or 'reflections 1' in out): ex.append((dups,s,j,out))
 for k,v in C.most_common(): print(v,k)

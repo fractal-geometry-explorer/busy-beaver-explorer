@@ -1,0 +1,5 @@
+  459  far end moved by 2
+   43  re-read: 0 cells left at the head
+  416  re-read: 2 cells left at the head
+cells of the next overflow chain not predicted by fill + re-read (counted from the engine end): max 3887, median 6, mean 29.4
+unpredicted cells: 90%: 56, 99%: 216, >100: 17 of 459

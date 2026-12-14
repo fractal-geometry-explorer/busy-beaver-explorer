@@ -82,6 +82,34 @@ Where the first halving comes from can be seen in the run. Between phase changes
 
 So two phases multiply the counts by about 1.25, counts fall by a factor of about 5 every two levels, and they alternate small and big between phases. Observed, not proved; no Lean rule yet. No decision.
 
+## Block accelerator and phase-change lists (14 December 2026)
+
+`py/blockrun.py` runs the machine exactly on a run-length coded tape. It jumps over a whole level with the proved
+`crossA` / `crossC` of `lean/Levels.lean`, and over any other run of equal words when one copy, simulated cell by
+cell, is entered and left in the same state (so every copy behaves the same). Everything else is simulated step by
+step. The one word that needed the second kind is a pair of level-(j+1) blocks caught by the turning head,
+`1^(6j+3) 0 110 110 (10)^(3j+4)`, and its rotations. Its cost grows like the square root of the step count:
+10^10 steps take about 90 s. Its tape at 10^10 steps (and at 10^8, 10^9) is equal, cell for cell, to that of a direct
+simulation.
+
+`python3 py/blockrun.py 1e12 --log data/phases.jsonl` logs the tape at every phase change. `data/phases.jsonl`
+holds the 55 phase changes up to step 928,783,576,679 (the run went on to step 1,000,001,087,744 in 23 minutes without a halt). `py/phasemap.py` splits each list into levels:
+
+```
+380,356,589,873  [] 0:18335  [5] 1:30166  [1 11] 2:3666  [15] 3:6035  [7 1 21] 4:737  [7 1 29] 5:1203  [1 35] 6:146 ...
+```
+
+(`[...]` are the short blocks in front of a level, `j:c` is c blocks of length 6j+1). Over all 53 consecutive
+pairs, every level gets floor(c_j / 2) or one block less: c'_(j+1) = floor(c_j / 2) − e with e = 0 in 270 and e = 1
+in 117 of the 387 comparisons. The halving map above is therefore exact up to one bit per level. That bit is set by the
+short blocks between the levels, and their rule is not decoded yet. Halting needs C to read 0 with `1 0` to its
+right (then D1, F0). In the first 10^9 steps C reads 0 before a 1 17,430 times, and every time the cell after is
+also 1: it is the head of a unit `110 (10)^(3j)`. Changing one short block to an even length in a phase-change
+tape (9 tries) did not make the machine halt within the next 3·10^8 steps.
+
+For a much deeper run, see `holdouts/REDUCED_EQUIVALENCE_SCREEN.md`: busycoq PR 82's engine, ported to this table
+(`OD2.v`), runs 33,554,432 fast steps without a halt, to a tape of about 10^262 cells.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/explainer.html`](../../pages/holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/explainer.html)
@@ -92,6 +120,8 @@ So two phases multiply the counts by about 1.25, counts fall by a factor of abou
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/check.sh
 gcc -O2 -o /tmp/tmrun tools/c/tmrun.c && /tmp/tmrun 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA 100000000000     # running 100000000000 195666
+python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/blockrun.py --check 3e6     # block accelerator against a direct run
+python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/phasemap.py                 # levels at the logged phase changes
 ```
 
 <!-- related machines: written by holdouts/related.py -->

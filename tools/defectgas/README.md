@@ -35,6 +35,15 @@ back, or halts.
 | `mergeclosure.py` | the merging-pair table from `mergetable.py`: outcome per phase, the runs of equal cells beside the pair, how many neighbourhoods are new per decade, and whether k cells fix the outcome |
 | `retrace.cpp` | the retrace law: every turn of a travelling head, the state of the next head back at the same cell, split by reflections and by whether the excursion passed the head's origin (sum with `retrace_sum.py`) |
 | `twovisit_real.py` | each real arrival at the primed pair, put in the turning phase: the state its excursion comes back in versus the incoming state |
-| `twovisit_synth.py` | synthetic merges with a consistent history (the head crosses random defects first and arrives in the turning phase): which excursions come back shifted, and which halt |
+| `twovisit_synth.py` | synthetic merges with a consistent history (the head crosses random defects first and arrives in the turning phase): which excursions come back shifted, which halt, and whether the excursion reached the head's origin |
+| `genretrace.py` | the retrace law one word at a time: reflection and pass lemmas for every word in a list and every pair of phases (table), and their Lean window rules (`lean/Retrace.lean`, `rfl`) |
+| `twodefect_traps.py` | every arrangement of one or two defects beside a primed pair: which halt, and whether the halt comes after the excursion reached the head's origin |
+| `xchain.py` | the real chain at a pair: each off-rhythm turn at the pair with a 1 next to it, its head's origin, how far the next excursion went, and the state of the next head there |
+| `doublereflect.py` | a second fast head meeting what a reflected fast head left behind: is it sent back once, and in the same state as the first? |
+| `secondreflect.py` | pre-primed cluster `001111`, a gap, one middle word, a gap and a reflector word: which layouts halt before the head is back where it started |
+| `gaschain.py` | random gas drawn with census hit counts beside a pre-primed cluster: the visits at the pair after the off-rhythm turn, and which halt |
+| `crossword.py` | a lone head crossing one word in the background from each side, every state and phase: what the word becomes |
+| `xpath.c` | every off-rhythm turn at a pre-primed cluster in the real run, and any `111` that lay in the turning head's path when it set out |
+| `clustersnap.c` | tape snapshots: `001111` clusters, `1111` and `111` words, and `111`/`1111` words 4 to 20 cells after a cluster |
 
 Words in `census.py` output are written left to right on the tape, whatever the direction of the head.

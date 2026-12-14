@@ -118,14 +118,14 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 ### Every overflow cycle lands on another block list
 
-**Condition.** At every overflow of the list map from the start list ([1, 2, 1] for the first machine, [1, 1] for its twin), every run is 2, 4 or 6: a statement about lists of numbers with no Turing machine left in it.
+**Condition.** At every overflow of the list map from the start list ([1, 2, 1] for the first machine, [1, 1] for its twin), every run is at most 14, and an overflow with a run 12 or 14 is not one of the halting ones (where the sweep finds no odd run): a statement about lists of numbers with no Turing machine left in it.
 
 **Machines (2).**
 
 - [1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE](1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/)
 - [1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD](1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD/)
 
-**Proved.** Counter rounds, the E-chain to the halting transition and the bouncer (Lean). Kernel, 7 and 8 December (lean/OverflowLaw.lean, lean/SixLaw.lean, lean/Cycle.lean of the first machine): the overflow law for runs 2, 4 and 6, never_halts_of_listmap (blank tape reaches the list [1, 2, 1] at step 20; the machine never halts if the list map never meets an overflow with a run of 8 or more) and never_halts_B_of_listmap (the same from [1, 1], which by the twin's lean/Twin.lean is the twin's question).
+**Proved.** Counter rounds, the E-chain to the halting transition and the bouncer (Lean). Kernel, 7 and 8 December (lean/OverflowLaw.lean, lean/SixLaw.lean, lean/Cycle.lean of the first machine): the overflow law for runs 2, 4 and 6, never_halts_of_listmap (blank tape reaches the list [1, 2, 1] at step 20; the machine never halts if the list map never meets an overflow with a run of 8 or more) and never_halts_B_of_listmap (the same from [1, 1], which by the twin's lean/Twin.lean is the twin's question). Kernel, 14 December (lean/EightLaw.lean): the overflow law for runs 8 to 14, so the open case is a run of 16 or more or a halting run 12 or 14.
 
 **Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 

@@ -152,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC 2 1000000000000000 run.ck 300</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>13</sup> steps (memoised chunks)</h3>
+        <p>The exact simulator <code>holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/c/chunkrun.c</code> (16-cell chunks whose transitions (state, entry side, content) are computed once by single steps and memoised; checked against its own single-step mode), run under the checkpointed long-run job <code>1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC-chunkrun-1e13</code>, ran 10,000,000,000,000 steps from blank tape without a halt (14 December 2026): 104,389 ones, 191,984 cells between the outermost nonempty chunks, tape hash 972214e0a1caee94. The visited width grows like the step count to the power 0.39 (fitted exponent 0.389 from 10<sup>10</sup> to 10<sup>11</sup> steps), so no generic run-length or word-level accelerator does better than this constant-factor engine on it (item 49 of the 14 December list).</p>
+        <p class="where"><code>gcc -O2 -o chunkrun holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/c/chunkrun.c &amp;&amp; ./chunkrun 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC 1e13</code>; longrun job <code>1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC-chunkrun-1e13</code> (final checkpoint 00000010-c4005363)</p>
+      </div>
+      <div class="card">
         <h3>The queue law</h3>
         <p>From one visit of the left end to the next the first block disappears, the second becomes the first with 8 more ones and every later block gains 6 ones: 69,068 checks in the first 3&middot;10<sup>9</sup> steps, no exception.</p>
         <p class="where"><code>py/queue.py</code></p>

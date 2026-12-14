@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "computation",
+ "title": "Defect-gas bouncers: no three-bounce trap; every synthetic halt needs an excursion back to the head's origin",
+ "text": "For 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA, 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- and 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF. All arrangements of one or two defects beside a primed pair give the same 132 halting arrangements on the three machines (a 00 at a multiple of 4 from the pair, a 11 or 1111 beyond it at 3 mod 4), and each halts only after the excursion runs back to the head's origin; random synthetic merges agree (59, 54 and 59 halts, all reaching the origin). This corrects the earlier reading that halts need a three-bounce trap. At a pair, the retrace law also fixes the first visit: when the excursion after the off-rhythm turn stays short of that head's origin, the next head arrives in the off-rhythm state, which makes no 000 (all 8 real chains checked in 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- and 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA; the two turning-phase arrivals of 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF came after excursions far past the origin). A halt needs two excursions in a row that reach an origin; the open question is the second reflection at the cluster that sent the head out.",
+ "rests": "computation (exhaustive synthetic arrangements, plain simulation)",
+ "machines": [
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF"
+ ]
+}

@@ -149,20 +149,150 @@ incoming head was in D at the pair, so the returning head meets the `000` in E.
 **At the real merges** (`tools/defectgas/twovisit_real.py` on the table above). The one real arrival in the turning phase (step 681,374,780) comes back to cell hc+8 in D, the incoming state, and meets the `000` in E (safe).
 
 **Synthetic merges with a consistent history** (`tools/defectgas/twovisit_synth.py`, seed 1, 3,000 placements of 1 to
-5 defects within 90 cells; the head starts far away, crosses them and reaches the pair in D, so every excursion is
-short of its origin): 834 come back after one reflection in the incoming state, all safe. The 65 that come back shifted after one reflection all have a defect within 10 cells of the pair, inside the comparison window; one of them halts (defects at 4 and 7). The other 16 halts all come back shifted after 3 or more reflections.
+5 defects within 90 cells; the head starts far away, crosses them and reaches the pair in D, and its starting point is its origin): 834 come back after one reflection in the incoming state, all safe. The 65 that come back shifted after one reflection all have a defect within 10 cells of the pair, inside the comparison window; one of them halts (defects at 4 and 7). **Correction (fourth pass):** every halt here, on all three machines, comes from an excursion that runs back to the head's starting point, that is, to its origin (`twovisit_synth.py` now reports this; seed 3, 8,000 placements: 59, 54 and 59 halts, all reaching the origin, and no halt among the excursions that stay short of it, whatever their number of reflections). The "3 or more reflections" counted the reflection at the origin.
 
-**Where this leaves a proof.** A halt needs the excursion from the merge either to run past the incoming head's
-origin, or to bounce at least three times among the defects beside the pair. In every real arrival in the turning phase
-so far it did neither. Two lemmas would close this machine: the retrace law for single-reflection excursions (a statement about
-pass and reflect collisions of the particle table), and a reason why the gas never builds a three-bounce trap within
-reach of a primed pair.
+**Where this leaves a proof.** A halt needs the excursion from the merge to run back to the origin of the head that
+made the `000` (see the fourth pass below). In every real arrival in the turning phase so far it stayed short of it.
 
 ```sh
 g++ -O2 -o retrace tools/defectgas/retrace.cpp
 ./retrace 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA 10000000000 8 L > r.txt && python3 tools/defectgas/retrace_sum.py r.txt   # about 2 minutes
 python3 tools/defectgas/twovisit_real.py 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA rows.jsonl L D 8      # rows.jsonl from mergetable.py
 python3 tools/defectgas/twovisit_synth.py 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA D 8 L 1 3000 13
+```
+
+## The retrace law from the collision table (14 December 2026)
+
+The retrace law of the previous section, split into lemmas about one defect word at a time
+(`tools/defectgas/genretrace.py`, table [`retrace_lemmas.txt`](retrace_lemmas.txt), Lean `lean/Retrace.lean`).
+For a word w met by the slow-moving head, put w alone in the `10` background; a head travelling the slow way crosses
+it from far off in each of its phases, then a head travelling the fast way arrives in each of its alignments.
+
+- **Reflection lemma.** If the first head passes w and the second turns exactly once and comes back, the head
+  coming back is at cell -2 (two cells beyond w) in the same state as the first head was there.
+- **Pass lemma.** If the first head passes w, the second passes without turning, and a third head starts beyond w
+  in the state the first head had there and crosses without turning, it is at cell -2 in the first head's state.
+
+For all 22 words the slow head meets in the census to 10^10 steps ([`retrace_words.txt`](retrace_words.txt)) and
+every pair of phases, there is no exception: 171 reflections and 6 passes (only `111` let a fast head through
+without turning), all in the same state. The other cases are outside the law: the first head halts or turns at w
+(then w is the dangerous collision of the particle table, or the head's origin), the fast head turns more than once,
+it turns where the first head started (that is the origin), or the third head turns back. `lean/Retrace.lean`
+states each case used (118 cases, 240 theorems) as window rules proved by `rfl`: the first head's crossing up to
+cell -2, its travel on, and the second (and third) head's run back to cell -2, ending in the same state.
+
+**Chaining (argued here, not in Lean).** Take an excursion with one reflection that turns round short of the head's
+origin, and suppose every cluster between the turn and the reflection point is one of these words, with at least 4
+clean cells between clusters (the census splits clusters at 4). Going out from the reflecting word towards the turn,
+the reflection lemma gives the same state two cells past the reflecting word; between words both heads travel the
+same clean background (a crossing each way restores the `10` pattern, checked in the pass lemma), so equal states
+stay equal; and the pass lemma carries the equality across each word in between. A fast head that reflects never goes
+more than 1 cell past the far end of the word, and the slow head never comes back once it is 2 cells past it, so
+words 4 clean cells apart do not interfere. So the returning head reaches the turn in the incoming state, which is
+the retrace law. **Not covered:** clusters that are not in the census list, and clusters closer than 4 clean cells.
+
+```sh
+python3 tools/defectgas/genretrace.py 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA L holdouts/1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA/retrace_words.txt holdouts/1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA/lean/Retrace.lean H…   # namespace as in Machine.lean
+```
+
+## No three-bounce trap: the open case is the origin (14 December 2026, fourth pass)
+
+**Traps.** Every arrangement of one or two defects within 48 cells beside a primed pair, with the head crossing them
+and arriving in the turning phase (`tools/defectgas/twodefect_traps.py`), gives the same 132 halting arrangements on
+all three machines: a `00` at a distance from the pair that is a multiple of 4 and a `11` or `1111` beyond it at
+distance 3 mod 4. In every one of them the halt comes only after the excursion runs back to where the head started its
+travel, its origin; none halts with the excursion short of it. So there is no three-bounce trap to exclude: the
+reflections counted before included the one at the origin.
+
+**The chain at a pair.** A primed pair is made by an off-rhythm head (state C) turning at the pair with a 1 next to it.
+The excursion that follows brings the next head to that cell. By the retrace law, if that excursion turns round short of
+the off-rhythm head's origin, the next head arrives in C too, and C is the phase that makes no `000` at all
+(`tools/defectgas/xchain.py`). To 2·10^8 steps there is one such chain (step 145,427,044): the excursion turns round 40 cells short of the off-rhythm head's origin, and the next head arrives in C, as the law says.
+
+**So a halt needs two things in a row:** the excursion after the off-rhythm turn runs past that head's origin (so the
+next head can arrive in the turning phase D), and the excursion after the turn that makes the `000` runs back to its
+own head's origin. Both are about reaching an origin, where the head turns at the cluster that sent the head out: what
+is still needed is a rule for that second reflection at the same cluster.
+
+```sh
+python3 tools/defectgas/twodefect_traps.py 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA D L 48 | head -1
+python3 tools/defectgas/xchain.py 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA L 200000000
+```
+
+## The second reflection at the cluster that sent the head out (14 December 2026, fifth pass)
+
+The open case above is a head that turns a second time at the cluster it started from.
+
+**A second reflection usually shifts the phase.** When a fast head is sent back by a word and a second fast head later
+meets what the first one left, the second one is also sent back once in 106 of the 221 cases (first head sent back once, every phase of the second) on
+`1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---`, and in 91 of those it comes back in a different state from the first
+(`tools/defectgas/doublereflect.py`, all 54 words the fast head meets in the census). So the retrace law does not carry
+over to a second reflection, and a proof cannot simply chain it.
+
+**But the gas does not build the trap.** The trap needs a word between the pre-primed cluster `001111` and the
+reflector that the excursions dissolve. Put the cluster, a gap g1, one census word, a gap g2 and a reflector word on the
+tape, and let a head turn at the cluster as the off-rhythm head C (`tools/defectgas/secondreflect.py`). Of the 46
+words the slow head meets in the census, only `111` gives a halt that comes before the head is back where it started.
+It does so for g1 = 4, 5, 8, 9, 12 or 13 and for reflectors `00100`, `001111`, `111100`, `111111` (and `0011110100` or
+`11100`) at fixed g2 residues: the excursions cross `111` left, right, left, right, it is gone, and the next head
+arrives in the turning phase D. The same layout halts on all three machines (900, 900 and 660 cases; the mirror's
+reversed word list has different reflectors). With census frequencies instead, random gas of 1 to 5 words with gaps of
+4 to 40 cells (`tools/defectgas/gaschain.py`, 12,000 samples) gives no halt short of the start; the one halt in each
+run comes after the excursion reached the head's start, and every arrival in the turning phase had the next excursion
+turn short of the one before.
+
+**The real run.** `111` is rare: 158 of the 1,990,204 words the slow head meets in the census to 10^10 steps
+(`holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/retrace_word_counts.txt`). None of the 2 off-rhythm turns in the merging-pair table to 10^11 steps has a `111`
+within 64 cells on either side; the table's only two `111` entries (on `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` and
+`1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---`) are ordinary arrivals. So the second reflection is dangerous in exactly
+one known layout, and what a proof still needs is an invariant that keeps `111` (or what it becomes) out of the 16 cells
+beside a pre-primed cluster.
+
+```sh
+python3 tools/defectgas/doublereflect.py 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- L holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/doublereflect_words.txt | head -6
+python3 tools/defectgas/secondreflect.py 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA L holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/retrace_word_counts.txt 111 C | tail -2
+python3 tools/defectgas/gaschain.py 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA L holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/retrace_word_counts.txt 5 40 12000 1 C D
+```
+
+## Keeping `111` out of the turning head's path (14 December 2026, sixth pass)
+
+The trap in the section above needs a `111` between the pre-primed cluster and the head that will turn there, at
+the moment that head sets out. Three facts make that a question about one moment only.
+
+**One crossing from the right erases a `111`.** A left-moving head that crosses a lone `111` in the background never
+leaves it behind: in all 8 states and phases it either passes and leaves clean background (2), passes and leaves a
+`000` (4), or is sent back and leaves clean background (2). A right-moving head passes in all 4 phases and only moves
+the `111` one cell (`tools/defectgas/crossword.py`; the same 8 + 4 outcomes on all three machines). There is only one
+head, so a `111` lasts exactly until the head next crosses its cell going left. That crossing is the turning head's own
+travel to the cluster, and by the time of the turn the `111` is already gone. This is why the turn moment itself never shows one.
+
+**The real run never has one in the path.** To 10^10 steps there are 2 off-rhythm turns, both far from the wall (713 and 455 cells). For none of them was there a `111` between
+the pair and the head's origin (8 cells of the origin left out, where the head's own turn makes a passing `111`) when the
+head set out (`tools/defectgas/xpath.c`). Tape snapshots every 10^6 steps (10,000 of them, about 110,000 cells
+each, `tools/defectgas/clustersnap.c`) never show a `111` within 20 cells after a `001111` on any of the three machines.
+No `001111` cluster is ever on the tape in the snapshots: on this machine it only exists for the few steps of a turn.
+
+**What a proof still needs.** A `111` in the path has to be made after the head last crossed that cell going left,
+and before it next does. Lasting `111`s are rare: about 81 per 10^9 steps on `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---`,
+most made by a head in the off-rhythm state B that cuts a `1111` from the right and turns. And as long as the `111` stands, the
+head stays to its right. So the open step is a local one: show that the `1111` a head cuts in this way is never 4 to 13
+cells after a pre-primed cluster. On `1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` that is mostly a statement about the
+wall gadget, where nearly all clusters are.
+
+**Where the local argument stops.** The cluster is not built by the turning head: in all 352 turns its cells were
+last changed before the head set out (`tools/defectgas/xpath.c` prints this too). A cut happens when the head reaches
+the right end of a `1111` from the right in one phase. That phase is set by what the head crossed further right, not
+by anything near the cluster, so a small window around the cluster cannot exclude the cut. What would have to be
+excluded instead is a `1111` 4 to 13 cells after a cluster, and that does occur: on
+`1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---` the snapshots show the wall gadget `001111` followed by `1111`s at 3 and 10
+cells (step 23,000,000, and a 15-cell one at step 1,000,000). In the run to 10^10 steps the heads always reach them in a non-cutting phase. So the
+remaining step is a statement about the phase of the heads that reach the frozen wall gadget, which is the "outermost
+wall" question under For later. It is not a local lemma, and this thread stops here.
+
+```sh
+python3 tools/defectgas/crossword.py 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA L 111
+gcc -O2 -o /tmp/xpath tools/defectgas/xpath.c && /tmp/xpath 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA L 10000000000 C
+gcc -O2 -o /tmp/clustersnap tools/defectgas/clustersnap.c && /tmp/clustersnap 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA L 10000000000 1000000
 ```
 
 ## Evidence and how to reproduce

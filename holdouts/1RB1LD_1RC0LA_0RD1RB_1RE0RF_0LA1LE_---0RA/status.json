@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 14 December 2026.",
  "verdict": [
   "<b>Open.</b> The tape is a block <code>(100)^n</code> followed by blocks of ones separated by <code>00</code>, almost all of length 6j+1 (7, 13, 19, ...) and grouped by length: a counter with one digit per length, rewritten as the head sweeps the tape. The rule of one sweep has not been extracted, so there is no map to iterate and no heuristic. Direct simulation: no halt in 10<sup>11</sup> steps."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "14 December 2026",
   "log10_p_ever": null,
   "p_ever": "no model yet",
   "p_hunt": "unknown",
   "outlook": "unknown",
   "route": "decode",
   "target": "unknown",
-  "model": "A counter with one digit per block length and an observed halving map between levels; the rule of one sweep is not extracted and no halting mechanism is located. Notably its left turns match, for 90 turns, those of 1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---, which busycoq PR 82 proves halts.",
+  "model": "A counter with one digit per block length. At each phase change level j+1 receives floor(c_j/2) or one block less (observed at 55 phase changes to 9.3*10^11 steps), and level 0 about 2.5 times level 1; the bit is set by short blocks between levels whose rule is not decoded, so no halting set is named. It follows the run of 1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---, which busycoq PR 82 proves halts, but runs on past that machine's halt (PR 82's engine ported to this table: no halt in 33,554,432 fast steps, tape about 10^262 cells).",
   "proof": "No random model yet.",
-  "basis": "none: status claims 'The halving map (observed)' and 'Same turning points as the halting 1RB0LE_...'",
+  "basis": "status claims 'The halving map is exact up to one block per level' and 'No halt in the first 10^12 steps (block accelerator)'; holdouts/REDUCED_EQUIVALENCE_SCREEN.md for the PR 82 engine run",
   "confidence": "low"
  },
  "claims": [
@@ -65,6 +65,12 @@
    "where": "<code>tools/c/tmrun.c</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>12</sup> steps (block accelerator)",
+   "text": "<code>py/blockrun.py</code> runs the machine on a run-length coded tape. It jumps over whole levels with the proved <code>crossA</code>/<code>crossC</code>, and over any other run of equal words when one copy, simulated cell by cell, is entered and left in the same state. Every other step is simulated one at a time, so the run is exact, step count included. Its tape equals that of a direct simulation at 10<sup>8</sup>, 10<sup>9</sup> and 10<sup>10</sup> steps. It reached step 1,000,001,087,744 without a halt in 23 minutes.",
+   "where": "<code>python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/blockrun.py 1e12</code>"
+  },
+  {
    "level": "heuristic",
    "title": "No halt in the first 3.07&times;10<sup>14</sup> steps of an accelerated run",
    "text": "Observed, not proved: the accelerated simulator <code>rsim.py</code> ran 3.07&times;10<sup>14</sup> steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 6 checkpoints, the last at 1.01&times;10<sup>10</sup> steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 1,600 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.",
@@ -83,9 +89,15 @@
    "where": "<code>python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/levels.py</code>"
   },
   {
+   "level": "heuristic",
+   "title": "The halving map is exact up to one block per level",
+   "text": "At all 55 phase changes logged by the block accelerator up to 9.3&middot;10<sup>11</sup> steps (<code>data/phases.jsonl</code>), the new count on level j+1 is floor(c<sub>j</sub>/2) or one less: 270 and 117 times among the 387 comparisons on levels j &ge; 1. Which one is decided by the short blocks between the levels, whose rule is not decoded. A halt needs C to read 0 with <code>1 0</code> to its right. In the first 10<sup>9</sup> steps C reads 0 before a 1 17,430 times, and every time the next cell is also 1: it is the head of a converted unit <code>110 (10)<sup>3j</sup></code>. Observed, not proved.",
+   "where": "<code>python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/phasemap.py</code>"
+  },
+  {
    "level": "open",
    "title": "The counter's rule",
-   "text": "How one sweep changes the block multiplicities and the <code>(100)</code> block; see the README's For later.",
+   "text": "Which of floor(c/2) and floor(c/2) &minus; 1 each level receives at a phase change (set by the short blocks between levels), and what the short blocks become; with that, the map could be iterated and a halting set named. See the README's sections on the map and the block accelerator.",
    "where": ""
   },
   {

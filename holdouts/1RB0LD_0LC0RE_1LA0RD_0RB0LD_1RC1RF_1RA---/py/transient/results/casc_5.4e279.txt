@@ -1,0 +1,20 @@
+$ python3 casc.py run 0 472   # PREOV = preov_5.4e279.txt
+    44  abs: casc result, m and tape match
+   420  brk D: casc result, m and tape match
+   464  k >= 4 * (number of 110) + 2
+     7  no engine start
+     1  no outcome in 3e6 steps
+smallest k - (4 * (number of 110) + 2): 3 (overflow 13, k = 25, 5 multipliers)
+
+$ python3 casc.py random 1 4000
+   783  abs: machine agrees
+   115  brk C: machine agrees
+  2625  brk D: machine agrees
+   275  brk F: machine agrees
+   202  casc none
+
+$ python3 casc.py room 2 20000
+  4226  abs: machine agrees
+   573  brk C: machine agrees
+ 13673  brk D: machine agrees
+  1528  brk F: machine agrees

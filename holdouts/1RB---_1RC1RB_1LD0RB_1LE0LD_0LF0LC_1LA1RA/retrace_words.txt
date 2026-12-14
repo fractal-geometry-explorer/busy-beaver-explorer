@@ -1,0 +1,23 @@
+# words the slow-moving head meets in the census to 10^10 steps (tools/defectgas/census.py, clusters split by 4 clean cells)
+00
+000
+00100
+001011
+001011011
+00101111
+00101111011
+0011
+001111
+11
+1100
+110100
+11011
+1101111
+111
+1111
+111100
+11110100
+1111011
+1111011011
+111101111
+11111

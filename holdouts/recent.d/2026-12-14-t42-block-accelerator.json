@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA: exact block accelerator to 10^12 steps; the halving map is exact up to one block per level",
+ "text": "A run-length engine that jumps over levels with the proved crossA/crossC and over other runs of equal words by a one-copy check (py/blockrun.py, equal to a direct run at 10^10 steps) reaches 10^12 steps without a halt in 23 minutes. Its log of the 55 phase changes up to 9.3&middot;10<sup>11</sup> steps shows that level j+1 receives floor(c<sub>j</sub>/2) or one block less, set by the short blocks between levels (py/phasemap.py). A halt needs a converted unit that starts <code>10</code>; in 10<sup>9</sup> steps all 17,430 near misses found <code>11</code>.",
+ "rests": "computation (exact accelerated run); the one-bit rule is observed",
+ "machines": [
+  "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA"
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "computation",
+ "title": "Defect-gas bouncers: the second reflection at the origin cluster is dangerous only with a 111 beside the pair, which the real gas never has there",
+ "text": "For 1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA, 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- and 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF. A second reflection at the same word usually comes back in a different state (91 of 106 single second reflections on 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---), so the retrace law cannot simply be chained. Of the 46 words the slow head meets in the census, only 111, placed 4 to 13 cells from a pre-primed cluster 001111 with a reflector beyond, gives a halt before the head is back where it started; the same layout halts on all three machines. Random gas drawn with census frequencies (12,000 samples per machine) gives no such halt, 111 is 158 of 1,990,204 census words, and none of the 26 off-rhythm turns in the merging-pair tables to 10^11 steps has a 111 within 64 cells. Still open: an invariant that keeps 111 away from a pre-primed cluster.",
+ "rests": "computation (exhaustive synthetic layouts, random synthetic gas, real-run tables)",
+ "machines": [
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF"
+ ]
+}

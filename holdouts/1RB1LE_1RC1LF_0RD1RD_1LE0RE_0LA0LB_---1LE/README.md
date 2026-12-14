@@ -533,7 +533,7 @@ python3 py/listmap.py                          # both overflow laws against the 
 ## The open statement is a residue coincidence, not a structural lemma (14 December 2026)
 
 **Result (computed; the list map's first cycle is the Lean-proved one).** The open statement of `lean/Cycle.lean`
-("the list map never reaches an overflow with an even run of 8 or more") is not a property of block lists that a
+("the list map never reaches an overflow with an even run of 8 or more", now 16 or more, two sections on) is not a property of block lists that a
 local invariant could prove: lists of runs 2 and 4 that look like the real ones reach a run 8, 12 or 16 in one
 cycle, and from the run 16 the machine halts. What keeps the real run safe is the residues of its timers, which
 the real orbit sets and nothing in the list form controls. The lemma-odds class moves from S to V.
@@ -570,11 +570,9 @@ happened either, which agrees with `py/ovfwatch.py`.
 
 **What this means for a proof.** Any proof of the statement has to follow the residues of the real orbit's timers
 through every refill (the affine refill rules of 8 December, with their period 4 in the run-out value), for all
-time. That is an orbit question of the Collatz kind. The extension that is still mechanical is the Lean overflow
-law for runs 8 to 14 (they come back to the left end in every case computed): it would move the open statement
-from "no run of 8 or more" to "no halting run", that is six adjacent last-pass run-outs. That law is harder than
-SixLaw: from two adjacent single-1 blocks on, the sweep turns right again (`E> (110)^v ...`, a split on v) and
-rewrites the already swept tape on its right, so the lemmas need the shape of the next groups as well.
+time. That is an orbit question of the Collatz kind. The part that is still mechanical is the Lean overflow law for
+longer runs; runs 8 to 14 are now done (next section), so the open statement is "no run of 16 or more" (plus a
+rare halting case of runs 12 and 14, below).
 
 ```sh
 cd holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE
@@ -582,6 +580,57 @@ gcc -O2 -o vcycle c/vcycle.c
 python3 py/residues.py staircase           # the table above, seconds
 MAXC=40 ./vcycle 6 > /tmp/vA.txt && python3 py/residues.py closest /tmp/vA.txt     # 5 s
 python3 py/residues.py census 2000         # about 30 minutes on 4 cores
+```
+
+## Runs of 8 to 14 in Lean: the open case is now an overflow with a run of 16 or more (14 December 2026)
+
+**Result (kernel-checked, axioms `propext` and `Quot.sound` only).** `lean/EightLaw.lean` proves the overflow law for
+left-end visits whose runs are 2, 4, ..., 14 (`overflow_law_runs8`), and `lean/Cycle.lean` now uses it: `stepL x`
+is `ovfF8 x` when every run is one of these. `ovfF8` is now `Option`-valued: with a run 12 or 14 the machine can halt
+inside the overflow (below), and then it is `none`. So `never_halts_of_listmap` and `never_halts_B_of_listmap` now
+say: **if the list map from `[1, 2, 1]` (from `[1, 1]` for 1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD) never reaches
+an overflow with an even run of 16 or more, nor one of the halting overflows with a run 12 or 14, the machine never
+halts.** In the timer view a run 16 needs six adjacent timers that run out on the last pass of the same cycle (two,
+for the run 8 that was open this morning). Runs 8 and 10 came first; runs 12 and 14 the same day.
+
+How it works. A run 8 (10) closes the current block of ones like a run 4 and leaves two (three) blocks of a single 1
+behind it. Unlike one such block (`SixLaw.lean`), two or three of them make the sweep turn right again, into the
+part of the tape it has already rewritten. That part always starts `(110)^V 1 0 1` (every piece the sweep writes
+does, and so does the end after the last block), and the detour rewrites exactly that start to `(011)^V`; nothing
+further right is read. On runs this is `mrg`: the first run 1 after the leading runs 2 merges with the run after it.
+With `Shp r` for "r is 2^V, then 1, then a run of at least 1",
+
+- `midTwoL w r = 2^w ++ [1, 2, 2, 1] ++ mrg r` (two blocks 1, run 8),
+- `midThreeL w r = 2^w ++ [1, 2, 2, 2] ++ tailF (mrg r)` (three blocks 1, run 10),
+
+and every output of the sweep satisfies `Shp` again (`shp_mid`), so the sweep is an induction over the groups
+(`sweep8`) as before. Twelve generated lemmas (`py/eightlaw_lean.py`, `bbtools.symtm`: an inner and a first block, the
+swept part with V = 0 and with V = v + 1, and the case after a last block 2) carry the machine steps. `py/listmap.py`
+has the same `ovfF8` and agrees with the machine on 3,000 random tapes of runs 2 to 10 (and on 4,000 more with runs 8
+and 10 next to each other, at the ends, and next to runs 6).
+
+Runs 12 and 14. With four or five blocks 1 the detour reads past `(110)^V 1 0 1`, but in a way the round law
+already describes: after the merge it lowers the first run of the swept part by one and then moves right exactly like
+a round's forward pass, up to the first odd run, and comes back. On runs,
+
+- `midFourL w r = (scanF (lower (mrg r))).map (fun y => 2^w ++ [1, 2, 2, 2, 2, 1] ++ y)` (run 12),
+- `midFiveL w r = (scanF (lower (mrg r))).map (fun y => 2^w ++ [1, 2, 2, 2, 2, 2] ++ tailF y)` (run 14),
+
+where `lower` takes one from the first run. Twenty-eight more generated lemmas (`py/eightlaw_lean.py 45`) cover the
+cases: the swept part starts with a run 2 (the lowered run is 1), the lowered run is odd, or it is even and the head
+goes on (`Fwd`), through the round's `scan_law`, and back (`Ret`); `via_scan` joins the three. If the swept part has
+no odd run after lowering, the head leaves the tape in state C and the machine halts at the next `F` on a 0; the map
+gives `none` there and Lean claims nothing. That needs a run 14 with another run of 10 or more right before it: among
+all lists of up to four runs from 2 to 14 it happens for 20, the smallest `[12, 14, 2]` and `[14, 14, 2]`. The
+Python model (same `ovfF8`, `None` for a halt) agrees with the machine on 6,000 random tapes of runs 2 to 14 with at
+least one run 12 or 14 in half of them (329 halt), and the Lean `ovfF8`, evaluated with `#eval`, agrees with the
+Python one on 750 more (41 halt).
+
+```sh
+python3 py/eightlaw_lean.py > /tmp/eight.lean      # regenerates the twelve run-8 and run-10 sweep lemmas
+python3 py/eightlaw_lean.py 45 > /tmp/eight45.lean # the twenty-eight run-12 and run-14 lemmas
+python3 py/listmap.py                              # the overflow laws against the machine, under a second
+. /etc/profile.d/lean.sh && lean/check.sh       # ALL CHECKED
 ```
 
 ## Pages

@@ -17,13 +17,13 @@
  "halting_odds": {
   "asof": "14 December 2026",
   "log10_p_ever": null,
-  "p_ever": "unknown: each meeting of the first wall with a frozen wall is a coin that halts with about 27% (the share of frozen walls in phase 01); 3 meetings so far, all harmless; if meetings recur forever as independent coins it halts with probability 1, if a hidden phase law exists never",
-  "p_hunt": "small: no meeting between bounce 7.3·10^11 and 2.4·10^16 (about 2·10^32 steps)",
+  "p_ever": "small: halting needs an exposed frozen wall in phase 01; none in about 200 exposures of the real run to 6.5·10^20 bounces, and 1 in 2,664 exposures of perturbed runs, so the phase law is nearly exact; not quantified beyond that",
+  "p_hunt": "small: no 01 exposure up to 6.5·10^20 bounces (9.1·10^40 steps)",
   "outlook": "unlikely",
   "route": "proof",
   "target": "coin",
-  "model": "Separators move like particles on a lattice of 10s. The machine halts exactly when the first wall runs into a frozen wall in phase 01 (random tests: 1,367 of 1,408 such meetings halt; meetings with a 00 wall are harmless). Meetings need two collisions in one bounce; the real run had 3 (bounces 19,686, 7.24·10^11, 7.27·10^11), all into 00 walls.",
-  "proof": "No closed shape: shortening one real block from 9 to 7 makes the run halt, so a proof must show that the orbit never brings the first wall to a frozen 01 wall (an argument about coincidences of collisions, or a phase law that the three meetings so far would agree with).",
+  "model": "Separators move like particles on a lattice of 10s. The machine halts when the first wall runs into a frozen wall in phase 01; it can only run into an exposed one (right behind another wall). Exposed walls are in phase 00 in all ~200 cases of the real run and in 2,663 of 2,664 cases of perturbed runs.",
+  "proof": "No coarse closed shape (a two-cell change halts). A proof would show the near-law exactly: the relation between lengths that makes an exposed frozen wall be in phase 00 on the real orbit.",
   "basis": "Status claims 'Halting needs a wall to run into a frozen 01 wall', 'Three wall meetings so far, all harmless', 'A two-cell change to the real tape halts'.",
   "confidence": "low"
  },
@@ -114,9 +114,9 @@
   },
   {
    "level": "heuristic",
-   "title": "Three wall meetings so far, all harmless",
-   "text": "Observed, not proved: a separator-level simulator (the bounce map computed by the machine on a tape with long blocks shortened, plus jumps over two-bounce periods; equal to the plain machine in every token and step count at 290 checkpoints up to 10<sup>11</sup> steps) finds the first wall meeting the next wall at bounces 19,686, 7.24&middot;10<sup>11</sup> and 7.27&middot;10<sup>11</sup> (steps 3.4&middot;10<sup>8</sup>, 5.6075&middot;10<sup>23</sup>, 5.6076&middot;10<sup>23</sup>), each after two collisions in the same bounce, all into <code>00</code> walls; no other up to 2.4&middot;10<sup>16</sup> bounces. About 27% of frozen walls are in phase <code>01</code>.",
-   "where": "<code>c/psim.cpp</code>"
+   "title": "Every wall met or exposed so far is in phase 00",
+   "text": "Observed, not proved: a separator-level simulator (the bounce map computed by the machine on a tape with long blocks shortened, plus jumps over two-bounce periods; equal to the plain machine in every token and step count at 290 checkpoints up to 10<sup>11</sup> steps) finds the first wall meeting the next wall at bounces 19,686, 7.24&middot;10<sup>11</sup> and 7.27&middot;10<sup>11</sup> (steps 3.4&middot;10<sup>8</sup>, 5.6075&middot;10<sup>23</sup>, 5.6076&middot;10<sup>23</sup>), each after two collisions in the same bounce, all into <code>00</code> walls; no other up to 2.4&middot;10<sup>16</sup> bounces. About 27% of frozen walls are in phase <code>01</code>. Continued to 6.5&middot;10<sup>20</sup> bounces (9.1&middot;10<sup>40</sup> steps) with <code>c/wallmeet.cpp</code>: about 200 frozen walls became exposed (right behind another wall, the only kind a wall can meet) or were met, all in phase <code>00</code>. In 92 perturbed runs (one block changed by &plusmn;1, &plusmn;2 or &plusmn;4, 10<sup>12</sup> bounces each) 2,663 exposures were <code>00</code> and 1 was <code>01</code>, and that run halted: the phase law is nearly exact even off the real orbit, but its reason is not known.",
+   "where": "<code>c/psim.cpp</code>, <code>c/wallmeet.cpp</code>, <code>py/pexp.py</code>"
   },
   {
    "level": "trusted",

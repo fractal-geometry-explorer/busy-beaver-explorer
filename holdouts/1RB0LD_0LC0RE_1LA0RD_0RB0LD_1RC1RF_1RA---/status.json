@@ -161,6 +161,18 @@
    "where": "<code>reset_d0</code>, <code>reset_d1</code>, <code>reset_d2</code>, <code>reset_d2_gen</code>, <code>zeros_room</code>, <code>lean/Reset.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The overflow of a whole chain",
+   "text": "For a chain of Q0 rows (digits 1000/1010 and t blocks 110) in front of a top run of k digits 1 and the end 1 0, the function <code>casc</code> follows the overflow region by region with a 14-entry break table. Whenever it returns a result, the chain takes the computed number of normal Q0 calls and the next one either breaks with answer D, F or C or is absorbed, leaving exactly the re-typed table chain (plus at most one junction <code>110</code>) that <code>casc</code> lists; and it always returns a result when k &ge; 4t + 2. All 464 overflows of the run to 5.41&middot;10<sup>279</sup> meet that bound (smallest margin 3) and match it cell for cell (computed).",
+   "where": "<code>ovf</code>, <code>ovf_long</code>, <code>casc_room</code>, <code>lean/Break.lean</code>, <code>lean/Ovf.lean</code>, <code>lean/Room.lean</code>, <code>py/transient/break_lean.py</code>, <code>py/transient/casc.py</code>, <code>py/transient/results/casc_5.4e279.txt</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A refilled chain reads back as an overflow chain",
+   "text": "After an overflow, counting fills the re-typed table chain back up. Read from the far end with four pending states (nothing, <code>1</code>, <code>10</code>, <code>101</code>), the filled chain is the same tape as a chain of Q0 digits and <code>110</code> blocks (<code>rr_cells</code>), and when the overflow was absorbed, an overflow followed by the refill takes the chain from the overflow shape with top run k to the overflow shape with top run k<sub>2</sub>, two cells further out (<code>cycle_abs</code>). In the run (computed, 459 pairs of consecutive overflows) the far end moves by exactly 2 cells every time and the refilled, re-read chain matches the next overflow's chain except for a short front at the engine (median 6 cells), which the transient writes. Still open: that front, the breaks that reach the engine, and a top-run bound that survives every overflow.",
+   "where": "<code>rr_cells</code>, <code>refill</code>, <code>cycle_abs</code>, <code>lean/Reread.lean</code>, <code>py/transient/refill.py</code>, <code>py/transient/results/refill_5.4e279.txt</code>"
+  },
+  {
    "level": "trusted",
    "title": "The top run grows by about one digit per overflow and is reset every time",
    "text": "At all 471 overflows to 5.41&middot;10<sup>279</sup> steps the top run has at least (number of the overflow) + 11 digits, 552 at the last; after each overflow it is back as digits 0 (the word <code>0010</code> and its rotations), at least k &minus; 2 of them. At 55 of the 56 long P2s the P2 comes 39 to 17,314 steps after the cascade is back at the engine.",
