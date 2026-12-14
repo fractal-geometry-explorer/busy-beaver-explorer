@@ -66,6 +66,55 @@ four letter laws are proved for every number of calls in busycoq style
 not yet in Lean). This is the shape of busycoq's Long49 proof (doublers in front of binary digits, priced by a weight
 per letter). Still unknown: the round, that is what sends calls into this zone from the left end.
 
+## The round as a letter system (14 December 2026)
+
+This continues the section above. Write the letters as `D = 1110` (doubler), `o = 01110` (transparent), and
+`0 = 000`, `1 = 010` (binary digit). Let `V(X)` be one call into X: the head enters X's first cell in A and comes
+back one cell to its left in C. Let `P(X)` be one call into `110 X`, a port, like Long49's "insert `10`, then call".
+
+**The round.** At each return to the left end the tape is `0inf C> 0 1110 Z`. One round, from one such return to
+the next, is exactly `Z -> P(Z)`: one call on `110 Z` (the left end grows 3 cells). From blank tape the first such
+tape comes at step 53, with `Z = 1110 000 01`.
+
+**The laws.** The four gear laws `V(D X) = D V(V(X))`, `V(o X) = o V(X)`, `V(0 X) = 1 X` and `V(1 X) = 0 V(X)`, plus
+24 more found by symbolic runs (each a bounded run of the machine with the rest X opaque), are all a run of 2,500
+rounds ever uses ([`py/roundmodel/laws.txt`](py/roundmodel/laws.txt)). For example:
+
+```
+P(D X) = D V(P(V(X)))      P(o X) = o V(P(X))      P(0 X) = [0] o X
+P(1 1 X) = o D V(V(X))     P(1 0 1 X) = o 0 [0110] X     V([0110] X) = D V(V(X))
+```
+
+The fragments are `[0]`, `[01]`, `[0110]` (a doubler with its first 1 erased) and the end words `01`, `001`, `011`,
+`0111`.
+
+**Checked.** `py/roundmodel/model.py` applies the laws to letter words, with V^k on a doubler or a digit done at
+once. It reproduces all 247 left-end tapes of the real run to 2·10^10 steps exactly (`kw.c` writes them). Run on,
+it reaches round 2,500 with no halt and no law outside the 28 (word length 4,593 letters). By the trend of the
+real run, that is far past 10^40 steps (a rough extrapolation).
+
+**Where a halt can come from.** Only a port can halt: `V` halts on no word of up to two letters or fragments followed by an end word or an
+opaque rest, and every halting case found is `P` reading `0110` (the fragment `[0110]`, or
+`[011]` / `[001]` at the end after one more call). So the machine halts exactly if, in some round, a port reaches a
+damaged doubler before a call repairs it (`V([0110] X) = D V(V(X))`). Inside the tape `[0110]` is born behind a
+digit 0, which stops ports (`P(0 X) = [0] o X`). At the right end the transient end words `001` and `011` exist
+only briefly: in 1,500 rounds the ports reached the end 5 times and the calls reached the end word 2,722 times
+(`py/roundmodel/endlog.py`).
+
+**Not a proof yet.** A regular invariant over windows of up to 6 tokens (`py/roundmodel/sat.py`, a k-gram
+saturation of the laws) still allows a port to reach `1 001|end` or `011|end`: in that over-approximation the end
+transient and a port can meet. Whether they ever do in the real run depends on the counts, as for the other counter
+holdouts. The next step is a Long49-style invariant that tracks the right end's phase, or a busycoq proof of the
+laws (each is a bounded run, so `small` checks it) to make the round model a theorem.
+
+```sh
+cd py/roundmodel
+gcc -O2 -o kw kw.c && ./kw 20000000000 | grep -v '^odd' | tail -n +2 > kw.txt    # left-end tapes, 80 s
+python3 model.py             # replays every round with the laws: ok 247 of 247
+python3 far.py 2500          # model run, about 12 min
+python3 collect.py && python3 sat.py 6 600      # k-gram saturation (finds the end meeting)
+```
+
 ## For later
 
 Not known: which words are digits, the carry rule, and whether a carry can ever produce `1 1 1 F>0`. A first

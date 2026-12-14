@@ -84,12 +84,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. This page records what is established about it, sorted by what each result rests on. Only a first analysis has been done: the macro rules are not yet known.</p>
     <p>The tape is blocks of 1s, mostly <code>1^3</code> on the left and <code>1^3</code> or <code>1^4</code> on the right, separated by one, two or more 0s. Both ends grow like the logarithm of the step count.</p>
-    <p class="asof">Status as of 9 November 2026.</p>
+    <p class="asof">Status as of 14 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> No halt in the first 10<sup>10</sup> steps (C simulator); the macro configuration and its rules are not yet known.</p>
+      <p><b>New, 14 December 2026.</b> The round is decoded. At each return to the left end the tape is <code>0inf C&gt; 0 1110 Z</code>, and one round is one call on <code>110 Z</code>, the shape of busycoq's Long49 proof. Z is a word over a doubler <code>1110</code>, a transparent <code>01110</code> and a binary digit <code>000</code>/<code>010</code>, with a few fragments. 28 local laws, each a bounded run with the rest of the tape left open, replay all 247 rounds of the real run to 2&middot;10<sup>10</sup> steps exactly (trusted computation, not yet in Lean or Coq), and the law model runs on to round 2,500 with no halt. Only the port can halt, and only on a damaged doubler <code>0110</code>; inside the tape such a doubler sits behind a digit 0 that stops ports, so a halt needs the port to reach the right end while it is in a rare transient (5 port arrivals and 2,722 call arrivals at the end in 1,500 rounds). A regular invariant over windows of 6 letters does not rule that meeting out. See the README section "The round as a letter system".</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -163,6 +164,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At the 8 records between 2.7&middot;10<sup>8</sup> and 1.8&middot;10<sup>10</sup> steps (first new leftmost or rightmost cell after each threshold 10<sup>6</sup>&middot;4^k) the tape has 1,302 to 2,058 visited cells and compresses to 97 to 132 level-2 tokens (repeats of a word of at most 40 cells, then repeats of groups of such tokens).</p>
         <p class="where"><code>python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/screen/screen.py 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE</code>, saved in <code>screen.json</code> next to it</p>
       </div>
+      <div class="card">
+        <h3>The round is one port call; 28 laws replay the run</h3>
+        <p>At each return to the left end the tape is 0inf C&gt; 0 1110 Z and the next one is 0inf C&gt; 0 1110 P(Z), where P(Z) is one call on 110 Z. 28 laws on the letters 1110, 01110, 000, 010 and a few fragments, each a bounded symbolic run, reproduce all 247 rounds to 2&middot;10<sup>10</sup> steps; the law model runs 2,500 rounds without a halt.</p>
+        <p class="where"><code>py/roundmodel/model.py</code>, <code>py/roundmodel/laws.txt</code>, README (The round as a letter system)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -185,6 +191,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Proposed family: F06, block-list counters</h3>
         <p>The tape is short: 1,302 visited cells at 2.7&middot;10<sup>8</sup> steps, 1,551 at 10<sup>9</sup>, 1,935 at 4.1&middot;10<sup>9</sup> and 2,058 at 1.8&middot;10<sup>10</sup>. Both ends grow like the logarithm of the step count, which is the mark of a counter, not of a bouncer. The tape is runs of 1s of length 3 (some 6 or 9) separated by one, two or five 0s, with stretches of the words <code>01110</code> and <code>10011</code> of up to 70 copies; about 100 to 130 level-2 tokens, in proportion to the length. Nothing is periodic on a large scale. Among the three families offered it is F06 (a counter); by its shape it would sit better with the counters on a logarithmic tape (F02 or F03).</p>
         <p class="where">the README, section &ldquo;Family screen&rdquo;</p>
+      </div>
+      <div class="card">
+        <h3>A halt needs a port to meet a damaged doubler at the right end</h3>
+        <p>Only the port P halts, and only on 0110; a k-gram saturation of the laws (windows up to 6) leaves only meetings at the right end, which the run makes rarely and has never made.</p>
+        <p class="where"><code>py/roundmodel/sat.py</code>, <code>py/roundmodel/endlog.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
