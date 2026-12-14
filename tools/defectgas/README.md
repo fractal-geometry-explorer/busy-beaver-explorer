@@ -39,5 +39,8 @@ back, or halts.
 | `genretrace.py` | the retrace law one word at a time: reflection and pass lemmas for every word in a list and every pair of phases (table), and their Lean window rules (`lean/Retrace.lean`, `rfl`) |
 | `twodefect_traps.py` | every arrangement of one or two defects beside a primed pair: which halt, and whether the halt comes after the excursion reached the head's origin |
 | `xchain.py` | the real chain at a pair: each off-rhythm turn at the pair with a 1 next to it, its head's origin, how far the next excursion went, and the state of the next head there |
+| `doublereflect.py` | a second fast head meeting what a reflected fast head left behind: is it sent back once, and in the same state as the first? |
+| `secondreflect.py` | pre-primed cluster `001111`, a gap, one middle word, a gap and a reflector word: which layouts halt before the head is back where it started |
+| `gaschain.py` | random gas drawn with census hit counts beside a pre-primed cluster: the visits at the pair after the off-rhythm turn, and which halt |
 
 Words in `census.py` output are written left to right on the tape, whatever the direction of the head.

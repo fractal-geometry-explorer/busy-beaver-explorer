@@ -216,6 +216,41 @@ python3 tools/defectgas/twodefect_traps.py 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1L
 python3 tools/defectgas/xchain.py 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF R 300000
 ```
 
+## The second reflection at the cluster that sent the head out (14 December 2026, fifth pass)
+
+The open case above is a head that turns a second time at the cluster it started from (this machine is the mirror image, so the tools run it with `R` and with the words reversed; left and right below are as in the mirrored picture).
+
+**A second reflection usually shifts the phase.** When a fast head is sent back by a word and a second fast head later
+meets what the first one left, the second one is also sent back once in 106 of the 221 cases (first head sent back once, every phase of the second) on
+`1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---`, and in 91 of those it comes back in a different state from the first
+(`tools/defectgas/doublereflect.py`, all 54 words the fast head meets in the census). So the retrace law does not carry
+over to a second reflection, and a proof cannot simply chain it.
+
+**But the gas does not build the trap.** The trap needs a word between the pre-primed cluster `001111` and the
+reflector that the excursions dissolve. Put the cluster, a gap g1, one census word, a gap g2 and a reflector word on the
+tape, and let a head turn at the cluster as the off-rhythm head A (`tools/defectgas/secondreflect.py`). Of the 46
+words the slow head meets in the census, only `111` gives a halt that comes before the head is back where it started.
+It does so for g1 = 4, 5, 8, 9, 12 or 13 and for reflectors `00100`, `001111`, `111100`, `111111` (and `0011110100` or
+`11100`) at fixed g2 residues: the excursions cross `111` left, right, left, right, it is gone, and the next head
+arrives in the turning phase B. The same layout halts on all three machines (900, 900 and 660 cases; the mirror's
+reversed word list has different reflectors). With census frequencies instead, random gas of 1 to 5 words with gaps of
+4 to 40 cells (`tools/defectgas/gaschain.py`, 12,000 samples) gives no halt short of the start; the one halt in each
+run comes after the excursion reached the head's start, and every arrival in the turning phase had the next excursion
+turn short of the one before.
+
+**The real run.** `111` is rare: 158 of the 1,990,204 words the slow head meets in the census to 10^10 steps
+(`holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/retrace_word_counts.txt`). None of the 5 off-rhythm turns in the merging-pair table to 10^11 steps has a `111`
+within 64 cells on either side; the table's only two `111` entries (on `1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA` and
+`1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---`) are ordinary arrivals. So the second reflection is dangerous in exactly
+one known layout, and what a proof still needs is an invariant that keeps `111` (or what it becomes) out of the 16 cells
+beside a pre-primed cluster.
+
+```sh
+python3 tools/defectgas/doublereflect.py 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- L holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/doublereflect_words.txt | head -6
+python3 tools/defectgas/secondreflect.py 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF R holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/retrace_word_counts.txt 111 A rev | tail -2
+python3 tools/defectgas/gaschain.py 1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF R holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/retrace_word_counts.txt 5 40 12000 1 A B rev
+```
+
 ## Evidence and how to reproduce
 
 ```sh
