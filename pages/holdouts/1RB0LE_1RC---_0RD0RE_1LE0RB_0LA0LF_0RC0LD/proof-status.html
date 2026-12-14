@@ -148,6 +148,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>halts_iff_lines</code>: the machine halts from blank tape if and only if its run reaches <code>A(P, 3P &minus; 16)</code> or <code>B(P, 3P &minus; 24)</code> for some odd P &ge; 21 (A and B as above, written as explicit configurations). A replay certificate (185 classes, 6,294 leaves of split trees, 45 cycle rules, written by <code>py/replay/explore.py</code>) is checked in Lean: a verified symbolic executor with several free counts runs every leaf, the split trees are checked to cover every value, and the arrival from blank tape is one executor run. The soundness theorems are checked by the kernel; the evaluation of the checks is <code>native_decide</code>, so it also trusts Lean&rsquo;s compiler.</p>
         <p class="where"><code>halts_iff_lines</code>, <code>lean/Lines.lean</code>; <code>halts_iff_pre</code>, <code>lean/Replay.lean</code>; <code>halts_iff_of_checks</code>, <code>lean/Pieces.lean</code>; certificate <code>py/replay/cert.json.gz</code></p>
       </div>
+      <div class="card">
+        <h3>Halting as an orbit of an explicit map on numbers</h3>
+        <p><code>halts_iff_orbit</code>: the machine halts from blank tape if and only if the orbit of the node (0, [35]) under <code>nextN cls</code> meets class 147 (the halting shape H(P)). <code>nextN</code> is a function on (class number, counts): it walks the split tree of the replay certificate down to the leaf that holds the counts and returns the next node, plain arithmetic with no tapes. Its soundness (each application is a run of the machine of at least one step) and the reduction are checked by the kernel; the certificate checks are <code>native_decide</code>.</p>
+        <p class="where"><code>halts_iff_orbit</code>, <code>lean/Orbit.lean</code> (generic part <code>lean/OrbitCore.lean</code>)</p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>6</sup> nodes of the orbit</h3>
+        <p>The first 10<sup>6</sup> nodes of that orbit are defined and none is in class 147, so the run from blank tape reaches its 10<sup>6</sup>-th node without halting. There the counts have 243 and 2,031 digits (the same size as the Python node map reports at that node, far beyond the 10<sup>111</sup> steps of the earlier sample).</p>
+        <p class="where"><code>no_halt_1e6</code>, <code>reach_node_1e6</code>, <code>lean/Orbit.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">

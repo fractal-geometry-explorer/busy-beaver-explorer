@@ -98,6 +98,26 @@ What it rests on: the mirror and the soundness theorems are checked by the kerne
 `native_decide`, so they also trust Lean's compiler (`#print axioms halts_iff`: `propext`, `Classical.choice`,
 `Quot.sound` and the `native_decide` axioms of the checks). The whole check takes about a minute.
 
+## Halting as an orbit of an explicit map (14 December 2026)
+
+`H163738.halts_iff_orbit` (`lean/Orbit.lean`; `native_decide` for the certificate checks, kernel for the rest):
+
+    HaltsFromBlank ↔ ∃ k x, H163738M.orbit H163738M.cls (0, [21]) k = some x ∧ x.1 = 6285
+
+`nextN cls` (`lean/OrbitCore.lean`, the file of 1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD with its namespace changed)
+is a function on nodes (class number, counts) of the 7,030-class mirror certificate: it walks the class's split tree
+to the leaf that holds the counts and returns the next node, plain arithmetic with no tapes. The kernel proves it
+never fails on the checked certificate and that each application is a run of at least one step, so the mirror run
+halts if and only if the orbit of the arrival node `(0, [21])` meets class 6285 (the shape H), and the mirror
+theorem carries that over to this machine.
+
+Also proved by evaluation: `no_halt_1e7`, the first 10^7 nodes of the orbit are defined and none is in class 6285,
+and `reach_node_1e7`. This certificate has no cycle rules, so a node is a small step of the block-count process
+(counts of 5 or 6 digits after 10^7 nodes); the far run of `pqmap.py orbit` (3.9·10^361 nodes, cycles jumped) is
+still programs only.
+
+No invariant that decides the question was found (see "No congruence keeps the run off the line" below).
+
 ## No congruence keeps the run off the line (22 November 2026)
 
 With `pqmap.py` of `holdouts/1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/py/closure/` (see its `PQMAP.md`): composing

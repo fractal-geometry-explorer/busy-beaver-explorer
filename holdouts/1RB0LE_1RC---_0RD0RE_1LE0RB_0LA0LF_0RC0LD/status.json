@@ -107,6 +107,18 @@
    "where": "<code>halts_iff_lines</code>, <code>lean/Lines.lean</code>; <code>halts_iff_pre</code>, <code>lean/Replay.lean</code>; <code>halts_iff_of_checks</code>, <code>lean/Pieces.lean</code>; certificate <code>py/replay/cert.json.gz</code>"
   },
   {
+   "level": "native",
+   "title": "Halting as an orbit of an explicit map on numbers",
+   "text": "<code>halts_iff_orbit</code>: the machine halts from blank tape if and only if the orbit of the node (0, [35]) under <code>nextN cls</code> meets class 147 (the halting shape H(P)). <code>nextN</code> is a function on (class number, counts): it walks the split tree of the replay certificate down to the leaf that holds the counts and returns the next node, plain arithmetic with no tapes. Its soundness (each application is a run of the machine of at least one step) and the reduction are checked by the kernel; the certificate checks are <code>native_decide</code>.",
+   "where": "<code>halts_iff_orbit</code>, <code>lean/Orbit.lean</code> (generic part <code>lean/OrbitCore.lean</code>)"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>6</sup> nodes of the orbit",
+   "text": "The first 10<sup>6</sup> nodes of that orbit are defined and none is in class 147, so the run from blank tape reaches its 10<sup>6</sup>-th node without halting. There the counts have 243 and 2,031 digits (the same size as the Python node map reports at that node, far beyond the 10<sup>111</sup> steps of the earlier sample).",
+   "where": "<code>no_halt_1e6</code>, <code>reach_node_1e6</code>, <code>lean/Orbit.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "The certificates agree with a plain simulator",
    "text": "Every piece is run at its smallest member and at a random member on a plain step-by-step simulator, and the tape at the next node is compared cell by cell; random members of every class are also checked to lie in exactly one piece. Parity certificate: 4,539 piece runs and 713 class points, 0 problems. Mod 8 certificate: 4,476 and 1,702, 0 problems. Plain runs of the lines: H(P) halts for P = 21, 23, 25, 31, 51, 101; A(P, 3P&minus;16) halts for P = 27, 29, 41, 101 and B(P, 3P&minus;24) for P = 29, 31, 45, while the neighbours with Q two larger or two smaller do not halt in 3&middot;10<sup>6</sup> steps.",

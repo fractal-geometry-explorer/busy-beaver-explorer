@@ -101,6 +101,18 @@
    "where": "<code>halts_iff</code>, <code>halts_iff_Hn</code>, <code>lean/Final.lean</code>; <code>halts_iff_pre</code>, <code>lean/Replay.lean</code>; certificate <code>py/replay/cert.json.gz</code>"
   },
   {
+   "level": "native",
+   "title": "Halting as an orbit of an explicit map on numbers",
+   "text": "<code>halts_iff_orbit</code>: the machine halts from blank tape if and only if the orbit of the node (0, [21]) under <code>nextN cls</code> (the node map of the 7,030-class mirror certificate) meets class 6285, the one halting shape. <code>nextN</code> walks the certificate's split tree down to the leaf that holds the counts and returns the next node, plain arithmetic with no tapes. Its soundness, the reduction and the mirror are checked by the kernel; the certificate checks are <code>native_decide</code>.",
+   "where": "<code>H163738.halts_iff_orbit</code>, <code>lean/Orbit.lean</code> (generic part <code>lean/OrbitCore.lean</code>)"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>7</sup> nodes of the orbit",
+   "text": "The first 10<sup>7</sup> nodes of that orbit are defined and none is in class 6285, so the mirror run reaches its 10<sup>7</sup>-th node without halting. This certificate has no cycle rules, so its nodes are small steps (counts of 5 to 6 digits there).",
+   "where": "<code>no_halt_1e7</code>, <code>reach_node_1e7</code>, <code>lean/Orbit.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "H is reached on the line Q = 3M &minus; 1",
    "text": "A backward search in the certificate finds a ladder: in the shape <code>Y(P,M,Q) = F&gt; 00001101 (1000)^P 1011 (1000)^M 1010100001 (1000)^Q 101000000101</code> (and three more shapes of the same cycle) each turn takes one block from M and three from Q, and the ladder ends in H exactly when Q = 3M &minus; 1, whatever P is. Plain runs confirm it on examples: Y(21,3,8), Y(21,8,23), Y(23,8,23), Y(33,12,35) and Y(21,22,65) halt, and with Q one or two off the line they do not halt in 3&middot;10<sup>6</sup> steps. The backward search does not terminate, so the complete set of tapes that lead to H is not written down.",

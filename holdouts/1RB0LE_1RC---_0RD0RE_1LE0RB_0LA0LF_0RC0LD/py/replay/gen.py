@@ -321,7 +321,7 @@ if [ -z "$LEANLIB" ]; then LEANLIB="$(dirname "$(command -v "$LEAN")")/../lib/le
 export LEAN_PATH="$LEANLIB:../../../tools/lean/out:$(pwd)/out"
 JOBS=${JOBS:-$(nproc)}
 ls Check*.lean | xargs -P "$JOBS" -I{} sh -c 'echo "== {}"; $0 {} -o out/$(basename {} .lean).olean' "$LEAN"
-for f in Replay Lines; do echo "== $f.lean"; $LEAN $f.lean -o out/$f.olean; done
+for f in Replay Lines OrbitCore Orbit; do echo "== $f.lean"; $LEAN $f.lean -o out/$f.olean; done
 echo "ALL CHECKED"
 """ % nch])
     os.chmod(os.path.join(LEAN, 'check.sh'), 0o755)
