@@ -1,0 +1,3689 @@
+{
+ "_source": "google-deepmind/cryptids at b4d84c3 (13 Dec 2026): BusyBeaver/BB6/blog/data/bb6_frontier.json (snapshot 2026-12-07 19:25 UTC) and BusyBeaver/BB6/Hardness.lean. Quoted, not checked here; see holdouts/DEEPMIND_MAPPING_BLOG.md. class = their formal reduction class (defKey) as shown on the blog chart; family = their behaviour label; log10_reach = their log10 of cumulative simulated steps (method not stated); hardness = their heuristic verdict, trigger and shield from Hardness.lean.",
+ "meta": {
+  "snapshot_utc": "2026-12-07 19:25:10 UTC",
+  "active_608_count": 608,
+  "decided_count": 111,
+  "decided_halt": 38,
+  "decided_non_halt": 73,
+  "total_focus": 497
+ },
+ "machines": {
+  "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC": {
+   "class": "fixed_arity",
+   "family": "Hydra / Antihydra",
+   "log10_reach": 5164.69,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 1.89,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 9.98,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC": {
+   "class": "stack",
+   "family": "2nd-Order Stride-k Digit-Stack",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 9.7,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 660.59,
+   "collatz": true,
+   "e1_size": 6
+  },
+  "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB": {
+   "class": "odometer",
+   "family": "Mixed-Radix & Base-2 Odometer-Word",
+   "log10_reach": 1035.63,
+   "collatz": true,
+   "e1_size": 20
+  },
+  "1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC": {
+   "class": "stack",
+   "family": "Halving Tower (2-Adic Stack)",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 76.05,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 87868.18,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 102.53,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 44.05,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 279.17,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 28090.4,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 55.71,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 4329.87,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 37.62,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.92,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 189.19,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB": {
+   "class": "segmented",
+   "family": "2nd-Order Stride-k Digit-Stack",
+   "log10_reach": 8.17,
+   "collatz": false,
+   "e1_size": 2,
+   "hardness": {
+    "verdict": "probviously non-halting (wiki cryptid)",
+    "trigger": "era-recursive",
+    "shield": "none",
+    "hazard": "not quantified; perturbed all-even seeds halt in Era 2/3 (bottom extension recurrence)"
+   }
+  },
+  "1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.72,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 86.22,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 19.05,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF": {
+   "class": "stack",
+   "family": "Quadratic / Exponential Stack-Ladder",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 75.2,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 134.36,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 62.11,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 5028.7,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 853.14,
+   "collatz": true,
+   "e1_size": 25
+  },
+  "1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---": {
+   "class": "fixed_arity",
+   "family": "Lucy's Moonlight",
+   "log10_reach": 10.35,
+   "collatz": true,
+   "e1_size": 2
+  },
+  "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA": {
+   "class": "fixed_arity",
+   "family": "Hydra / Antihydra",
+   "log10_reach": 202134.5,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 18.9,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 5826.22,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1.2,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1.15,
+   "collatz": false,
+   "e1_size": 7
+  },
+  "1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 1067.92,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 973.36,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 56.37,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB": {
+   "class": "segmented",
+   "family": "2nd-Order Stride-k Digit-Stack",
+   "log10_reach": 10093.95,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA": {
+   "class": "fixed_arity",
+   "family": "Lucy's Moonlight",
+   "log10_reach": 11.06,
+   "collatz": true,
+   "e1_size": 2
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---": {
+   "class": "segmented",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 74.15,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 0.99,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA": {
+   "class": "fixed_arity",
+   "family": "Tetrational Hydra-Reset (Racheline / ShiftOv6)",
+   "log10_reach": 7201.25,
+   "collatz": true,
+   "e1_size": 4,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "EQ",
+    "shield": "none",
+    "hazard": "$P(\\text{halt}) \\approx 10^{-380.6}$"
+   }
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 63.82,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 301.44,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 83.69,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA": {
+   "class": "stack",
+   "family": "Halving Tower (2-Adic Stack)",
+   "log10_reach": 8.8,
+   "collatz": false,
+   "e1_size": 2,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "POW",
+    "shield": "partial",
+    "hazard": "E1 Group 39 with `1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF` (same table, different seed); not separately measured"
+   }
+  },
+  "1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 146.73,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA": {
+   "class": "segmented",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 9822.07,
+   "collatz": true,
+   "e1_size": 1,
+   "hardness": {
+    "verdict": "probviously halting",
+    "trigger": "RES",
+    "shield": "none",
+    "hazard": "community estimate, not re-measured here: per empty-left-side reset, probability $\\approx 3^{-80}$\u2013$3^{-87}$ of entering one of the $2^{13}\\cdot 3^{15}$ shortest halting residue sequences (length 107\u2013110, Racheline); @-d's breadth-first search over $\\approx 235{,}000$ right-side words found a halting path of length 108 and the halting residue class $A(3^{108}k + 1975700577069254261393123959451562008800234946348086, \\varepsilon)$"
+   }
+  },
+  "1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF": {
+   "class": "odometer",
+   "family": "Mixed-Radix & Base-2 Odometer-Word",
+   "log10_reach": 343.66,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 397.11,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1421.19,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 980.43,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 515.84,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 58.29,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD": {
+   "class": "segmented",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 9365.86,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 617.46,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 62.55,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE": {
+   "class": "fixed_arity",
+   "family": "Tetrational Hydra-Reset (Racheline / ShiftOv6)",
+   "log10_reach": 128563.34,
+   "collatz": true,
+   "e1_size": 3
+  },
+  "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 31.97,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 33043.53,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 2.28,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 66.56,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 62.08,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 306.71,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2027.74,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE": {
+   "class": "fixed_arity",
+   "family": "Single-Base Exponential Cascade",
+   "log10_reach": 9.51,
+   "collatz": true,
+   "e1_size": 1,
+   "hardness": {
+    "verdict": null,
+    "trigger": "EQ",
+    "shield": null,
+    "hazard": "not re-measured in our dossiers"
+   }
+  },
+  "1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 476.75,
+   "collatz": true,
+   "e1_size": 53
+  },
+  "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 38.61,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 109289.53,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 19834.28,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 31.7,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC": {
+   "class": "fixed_arity",
+   "family": "Counter6",
+   "log10_reach": 72118.87,
+   "collatz": true,
+   "e1_size": 16
+  },
+  "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.35,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC": {
+   "class": "segmented",
+   "family": "2nd-Order Stride-k Digit-Stack",
+   "log10_reach": 9746.55,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA": {
+   "class": "stack",
+   "family": "Halving Tower (2-Adic Stack)",
+   "log10_reach": 8.57,
+   "collatz": false,
+   "e1_size": 1,
+   "hardness": {
+    "verdict": "probviously non-halting (weak race)",
+    "trigger": "EQ",
+    "shield": "partial",
+    "hazard": "232 depth-two visits in $10^7$ steps, $a\\in\\lbrace 3,4,7,9,11,15 \\rbrace$ on 8 of them ($a=1$ halts); $\\approx2$ expected halts, 0 observed"
+   }
+  },
+  "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD": {
+   "class": "fixed_arity",
+   "family": "Counter6",
+   "log10_reach": 38608.59,
+   "collatz": true,
+   "e1_size": 2
+  },
+  "1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA": {
+   "class": "segmented",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 35.37,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 10.1,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 60.66,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 3.27,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 22.56,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---": {
+   "class": "segmented",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 99.47,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 300.28,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 7.37,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD": {
+   "class": "fixed_arity",
+   "family": "Counter6",
+   "log10_reach": 4428.89,
+   "collatz": true,
+   "e1_size": 2
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 63.46,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 175.82,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---": {
+   "class": "odometer",
+   "family": "Mixed-Radix & Base-2 Odometer-Word",
+   "log10_reach": 40.2,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 29.76,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---": {
+   "class": "odometer",
+   "family": "Mixed-Radix & Base-2 Odometer-Word",
+   "log10_reach": 357.33,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 3.68,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD": {
+   "class": "fixed_arity",
+   "family": "Single-Base Exponential Cascade",
+   "log10_reach": 3561.67,
+   "collatz": true,
+   "e1_size": 1,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "EQ",
+    "shield": "none",
+    "hazard": "$P(\\text{halt}) \\approx 4.4\\times10^{-207}$"
+   }
+  },
+  "1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 74.99,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC": {
+   "class": "open_ended",
+   "family": null,
+   "log10_reach": 3.16,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---": {
+   "class": "odometer",
+   "family": "Mixed-Radix & Base-2 Odometer-Word",
+   "log10_reach": 2497.7,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 21.94,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 22.04,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 50313.9,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE": {
+   "class": "fixed_arity",
+   "family": "Space Needle",
+   "log10_reach": 71740.05,
+   "collatz": true,
+   "e1_size": 2
+  },
+  "1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 30.71,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 3.33,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 3766.37,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 147.01,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 4447.59,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 12.93,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE": {
+   "class": "fixed_arity",
+   "family": "Single-Base Exponential Cascade",
+   "log10_reach": 10.92,
+   "collatz": true,
+   "e1_size": 6,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "EQ",
+    "shield": "leaky",
+    "hazard": "$P(\\text{halt}) \\approx 6\\times10^{-5}$, hazard $\\propto 1/T$ squared by the shield to $\\sum t^{-2} < \\infty$"
+   }
+  },
+  "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA": {
+   "class": "fixed_arity",
+   "family": "Single-Base Exponential Cascade",
+   "log10_reach": 4913.51,
+   "collatz": true,
+   "e1_size": 2,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "EQ",
+    "shield": "none",
+    "hazard": "$P(\\text{halt}) \\approx 1.6\\times10^{-31}$ after 200 eras, geometric tail"
+   }
+  },
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.0,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 9.75,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC": {
+   "class": "segmented",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 8.27,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF": {
+   "class": "odometer",
+   "family": "Mixed-Radix & Base-2 Odometer-Word",
+   "log10_reach": 762.64,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 10.06,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---": {
+   "class": "odometer",
+   "family": "Mixed-Radix & Base-2 Odometer-Word",
+   "log10_reach": 3865.2,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 76.2,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 141.06,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 5479.5,
+   "collatz": true,
+   "e1_size": 2
+  },
+  "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 764.16,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 61.84,
+   "collatz": false,
+   "e1_size": 5
+  },
+  "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 265.57,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 359.02,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 1081.39,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 29.46,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 8.79,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF": {
+   "class": "stack",
+   "family": "Halving Tower (2-Adic Stack)",
+   "log10_reach": 5.99,
+   "collatz": false,
+   "e1_size": 6,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "POW",
+    "shield": "partial",
+    "hazard": "as `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF`; E3 macro twin of `1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF`"
+   }
+  },
+  "1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE": {
+   "class": "stack",
+   "family": "Halving Tower (2-Adic Stack)",
+   "log10_reach": 337.93,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 288.19,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 5.42,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 246.04,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 50.58,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 2.68,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 45.89,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 265.87,
+   "collatz": true,
+   "e1_size": 32
+  },
+  "1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 282.84,
+   "collatz": true,
+   "e1_size": 2
+  },
+  "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD": {
+   "class": "segmented",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 7577.18,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 6.22,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 78.43,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 33.23,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 66.17,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 6
+  },
+  "1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 4.36,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 549.15,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 62037.28,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---": {
+   "class": "stack",
+   "family": "Halving Tower (2-Adic Stack)",
+   "log10_reach": 2.41,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB": {
+   "class": "fixed_arity",
+   "family": "Tetrational Hydra-Reset (Racheline / ShiftOv6)",
+   "log10_reach": 99527.9,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB": {
+   "class": "fixed_arity",
+   "family": "Hydra / Antihydra",
+   "log10_reach": 80993.82,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 83.12,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 10286.11,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA": {
+   "class": "segmented",
+   "family": "Quadratic / Exponential Stack-Ladder",
+   "log10_reach": 12.26,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1.63,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE": {
+   "class": "fixed_arity",
+   "family": "Lucy's Moonlight",
+   "log10_reach": 10177.91,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 16.99,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 120.03,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC": {
+   "class": "fixed_arity",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 9.68,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.72,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 5.21,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 75.78,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 9.68,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 706654.98,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 58728.72,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC": {
+   "class": "fixed_arity",
+   "family": "Space Needle",
+   "log10_reach": 4593.96,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 91.98,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 65.39,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 2.5,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.27,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 8924.37,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.19,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 295.08,
+   "collatz": true,
+   "e1_size": 16
+  },
+  "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 7364.54,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 425.28,
+   "collatz": false,
+   "e1_size": 6
+  },
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1.21,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---": {
+   "class": "segmented",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 9092.8,
+   "collatz": true,
+   "e1_size": 1,
+   "hardness": {
+    "verdict": "probviously halting",
+    "trigger": "as",
+    "shield": null,
+    "hazard": "as `1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA` (community estimate)"
+   }
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---": {
+   "class": "transducer",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 100.6,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 209.5,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.91,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---": {
+   "class": "transducer",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 115.68,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 19.01,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 123.8,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---": {
+   "class": "segmented",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 115.88,
+   "collatz": false,
+   "e1_size": 5
+  },
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 500.44,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 11.33,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 754.48,
+   "collatz": true,
+   "e1_size": 4
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 68.85,
+   "collatz": true,
+   "e1_size": 26
+  },
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.1,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.9,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 85.81,
+   "collatz": true,
+   "e1_size": 4
+  },
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 138.36,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 60.71,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD": {
+   "class": "open_ended",
+   "family": null,
+   "log10_reach": 66.63,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---": {
+   "class": "open_ended",
+   "family": null,
+   "log10_reach": 2248.15,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 6998.97,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 4.6,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 48.96,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 5410.93,
+   "collatz": true,
+   "e1_size": 4
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 696.7,
+   "collatz": true,
+   "e1_size": 9
+  },
+  "1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 90.64,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA": {
+   "class": "fixed_arity",
+   "family": "Tetrational Hydra-Reset (Racheline / ShiftOv6)",
+   "log10_reach": 15070.4,
+   "collatz": true,
+   "e1_size": 2,
+   "hardness": {
+    "verdict": "undecided type",
+    "trigger": "RES",
+    "shield": "none",
+    "hazard": "from $S_6(N_7)$: $P(\\mathrm{HALT}) = 6.80\\%$ vs. $P(\\text{translated cycler } R_1(n)\\mapsto R_1(n+5)) = 93.20\\%$, decided at step $\\sim 10^{771}$"
+   }
+  },
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 573.56,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---": {
+   "class": "segmented",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 83.7,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 58.62,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1.09,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 15627.37,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 254.33,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 7.43,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 2469.02,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 62.16,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1.17,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 93.9,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 64.56,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE": {
+   "class": "fixed_arity",
+   "family": "Single-Base Exponential Cascade",
+   "log10_reach": 10.81,
+   "collatz": true,
+   "e1_size": 3,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "EQ",
+    "shield": "leaky",
+    "hazard": "$P(\\text{halt}) \\approx 1.2\\times10^{-4}$ ($\\propto 1/T$)"
+   }
+  },
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 8367.75,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 110.91,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 61.52,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2485.27,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 632.94,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1831.38,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_1LC1LD_1LD0LB_1RE0RF_---1RD_1RA1RB": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 11.1,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 111.69,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 33.3,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 2.96,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 65.47,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 17.28,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 6
+  },
+  "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 276.96,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC": {
+   "class": "segmented",
+   "family": "Quadratic / Exponential Stack-Ladder",
+   "log10_reach": 32.94,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA": {
+   "class": "fixed_arity",
+   "family": "Tetrational Hydra-Reset (Racheline / ShiftOv6)",
+   "log10_reach": 57048.0,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 5.38,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 188.11,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.69,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RA_1LC0RD_---0LD_1LE1LF_1RA1LB_1RC0LD": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 1.11,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---": {
+   "class": "open_ended",
+   "family": null,
+   "log10_reach": 5458.51,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 3.09,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.21,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 9.18,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 3.53,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 8.36,
+   "collatz": false,
+   "e1_size": 1,
+   "hardness": {
+    "verdict": "probviously non-halting (clean race)",
+    "trigger": "POW",
+    "shield": "partial",
+    "hazard": "318 bottom reaches in $10^7$ steps ($29\\to73\\to204$ per decade), $x$ spread over $10^3$\u2013$10^4$; residual hazard $\\approx0.2$; near-misses $251, 513, 514, 61, 132$"
+   }
+  },
+  "1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 81274.96,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 58.6,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 3303.04,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 0.79,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 50921.81,
+   "collatz": true,
+   "e1_size": 2
+  },
+  "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 116.0,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---": {
+   "class": "odometer",
+   "family": "Mixed-Radix & Base-2 Odometer-Word",
+   "log10_reach": 657.41,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.02,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 573.34,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 104.87,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 4.12,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 71.4,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB": {
+   "class": "fixed_arity",
+   "family": "Hydra / Antihydra",
+   "log10_reach": 38315.28,
+   "collatz": true,
+   "e1_size": 2
+  },
+  "1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB": {
+   "class": "segmented",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 8.22,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 2.61,
+   "collatz": false,
+   "e1_size": 15
+  },
+  "1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE": {
+   "class": "fixed_arity",
+   "family": "Lucy's Moonlight",
+   "log10_reach": 40748.86,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 32.13,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 1.31,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE": {
+   "class": "fixed_arity",
+   "family": "Tetrational Hydra-Reset (Racheline / ShiftOv6)",
+   "log10_reach": 19378.27,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 95227.97,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 38.45,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 403.82,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC": {
+   "class": "fixed_arity",
+   "family": "Hydra / Antihydra",
+   "log10_reach": 74707.1,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 533.92,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1.21,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 853.84,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 0.83,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 44488.84,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 78.35,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 60.13,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 64.32,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 434.49,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 18.93,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 998.66,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 61.02,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 61.76,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 8.2,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 90.29,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 1687.04,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 8.46,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 60.7,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 59.13,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 1264.12,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD": {
+   "class": "fixed_arity",
+   "family": "Single-Base Exponential Cascade",
+   "log10_reach": 11.53,
+   "collatz": true,
+   "e1_size": 1,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "EQ",
+    "shield": "partial",
+    "hazard": "$P(\\text{halt}) \\lesssim 10^{-5}$ per era"
+   }
+  },
+  "1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 126.76,
+   "collatz": false,
+   "e1_size": 8
+  },
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 438.74,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 16421.15,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 42.68,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 2.87,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 105.14,
+   "collatz": false,
+   "e1_size": 6
+  },
+  "1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 3357.87,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.49,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---": {
+   "class": "segmented",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 109.59,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 1.07,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD": {
+   "class": "stack",
+   "family": "Halving Tower (2-Adic Stack)",
+   "log10_reach": 14.91,
+   "collatz": false,
+   "e1_size": 1,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "POW",
+    "shield": "partial",
+    "hazard": "as `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF`/`1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB`"
+   }
+  },
+  "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 6.03,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 14555.76,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 10.2,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD": {
+   "class": "fixed_arity",
+   "family": "Space Needle",
+   "log10_reach": 80300.97,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB": {
+   "class": "open_ended",
+   "family": null,
+   "log10_reach": 11.98,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---": {
+   "class": "segmented",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 40442.92,
+   "collatz": true,
+   "e1_size": 1,
+   "hardness": {
+    "verdict": null,
+    "trigger": "as",
+    "shield": null,
+    "hazard": "as `1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA` (community estimate)"
+   }
+  },
+  "1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 28.53,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 547.49,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 378.25,
+   "collatz": true,
+   "e1_size": 2
+  },
+  "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 42.49,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---": {
+   "class": "segmented",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 62177.13,
+   "collatz": true,
+   "e1_size": 2,
+   "hardness": {
+    "verdict": null,
+    "trigger": "as",
+    "shield": null,
+    "hazard": "as `1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA` (community estimate)"
+   }
+  },
+  "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---": {
+   "class": "open_ended",
+   "family": null,
+   "log10_reach": 6.36,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 9.16,
+   "collatz": false,
+   "e1_size": 6
+  },
+  "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 191.81,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 0.91,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE": {
+   "class": "fixed_arity",
+   "family": "Space Needle",
+   "log10_reach": 29510.89,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 1.18,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 17.61,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 5.61,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB": {
+   "class": "stack",
+   "family": "Halving Tower (2-Adic Stack)",
+   "log10_reach": 13.83,
+   "collatz": true,
+   "e1_size": 2
+  },
+  "1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 7144.0,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 0.74,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 3.44,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---": {
+   "class": "odometer",
+   "family": "Mixed-Radix & Base-2 Odometer-Word",
+   "log10_reach": 67.3,
+   "collatz": false,
+   "e1_size": 9
+  },
+  "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 1006.76,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC": {
+   "class": "fixed_arity",
+   "family": "Single-Base Exponential Cascade",
+   "log10_reach": 901.15,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE": {
+   "class": "fixed_arity",
+   "family": "Single-Base Exponential Cascade",
+   "log10_reach": 10.96,
+   "collatz": true,
+   "e1_size": 2,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "EQ",
+    "shield": "leaky",
+    "hazard": "$P(\\text{halt}) \\approx 1.2\\times10^{-4}$ ($\\propto 1/T$)"
+   }
+  },
+  "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 22.08,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 64.87,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 706745.46,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 28.65,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---": {
+   "class": "transducer",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 112.26,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 6229.1,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 63.51,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 617.84,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 117784.61,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 52.79,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF": {
+   "class": "fixed_arity",
+   "family": "Tetrational Hydra-Reset (Racheline / ShiftOv6)",
+   "log10_reach": 83658.77,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 16.21,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 119.26,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF": {
+   "class": "stack",
+   "family": "Halving Tower (2-Adic Stack)",
+   "log10_reach": 11.35,
+   "collatz": false,
+   "e1_size": 9,
+   "hardness": {
+    "verdict": "probviously non-halting, slowly critical",
+    "trigger": "POW",
+    "shield": "partial",
+    "hazard": "846 exposures in $10^7$ steps ($14\\to35\\to90\\to275$ fresh starts per decade), $\\approx0.05$ expected halts per decade; near-misses $4,13,61,65,252,513,1020,1027$"
+   }
+  },
+  "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 19.09,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---": {
+   "class": "open_ended",
+   "family": null,
+   "log10_reach": 5736.43,
+   "collatz": true,
+   "e1_size": 2
+  },
+  "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 73384.89,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 93580.52,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1.79,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 76.37,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 3859.82,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---": {
+   "class": "odometer",
+   "family": "Mixed-Radix & Base-2 Odometer-Word",
+   "log10_reach": 1457.65,
+   "collatz": true,
+   "e1_size": 3
+  },
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 138.73,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 65.5,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 130.12,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 1.28,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 59.5,
+   "collatz": false,
+   "e1_size": 8
+  },
+  "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 1581.97,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 871.92,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 105152.79,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1.55,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 29792.73,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 308.63,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 9.25,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 1.31,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 41.86,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 332.07,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 51.94,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 3.45,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---": {
+   "class": "odometer",
+   "family": "Mixed-Radix & Base-2 Odometer-Word",
+   "log10_reach": 753.5,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 92.25,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 4380.73,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA": {
+   "class": "fixed_arity",
+   "family": "Space Needle",
+   "log10_reach": 86544.04,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 10.95,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 221.27,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 29.02,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 28.53,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB": {
+   "class": "fixed_arity",
+   "family": "Single-Base Exponential Cascade",
+   "log10_reach": 5303.54,
+   "collatz": true,
+   "e1_size": 1,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "EQ",
+    "shield": "partial",
+    "hazard": "$P(\\text{halt}) \\approx 1.7\\times10^{-3422}$ after 23,083 cascades"
+   }
+  },
+  "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 176.16,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 906.22,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC": {
+   "class": "segmented",
+   "family": "Quadratic / Exponential Stack-Ladder",
+   "log10_reach": 32.35,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 384.01,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 1.52,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA": {
+   "class": "fixed_arity",
+   "family": "Single-Base Exponential Cascade",
+   "log10_reach": 242.79,
+   "collatz": true,
+   "e1_size": 3,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "EQ",
+    "shield": "full",
+    "hazard": "$P(\\text{halt}) < 10^{-73}$; $756/756$ entries into $H_{\\text{mid}}$ have odd $a_H$"
+   }
+  },
+  "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 188.35,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 428.37,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB": {
+   "class": "stack",
+   "family": "Quadratic / Exponential Stack-Ladder",
+   "log10_reach": 1260.6,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 34106.17,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 2.63,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC": {
+   "class": "fixed_arity",
+   "family": "Space Needle",
+   "log10_reach": 5869.56,
+   "collatz": true,
+   "e1_size": 2
+  },
+  "1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1796807.75,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 65.4,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 57.61,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE": {
+   "class": "fixed_arity",
+   "family": "Single-Base Exponential Cascade",
+   "log10_reach": 10.81,
+   "collatz": true,
+   "e1_size": 2,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "EQ",
+    "shield": "partial",
+    "hazard": "$P(\\text{halt}) \\lesssim 10^{-6}$ (convergent $\\sum m^{-2}$ tail)"
+   }
+  },
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 11.21,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 140.57,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA": {
+   "class": "stack",
+   "family": "Halving Tower (2-Adic Stack)",
+   "log10_reach": 9.71,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA": {
+   "class": "odometer",
+   "family": "Mixed-Radix & Base-2 Odometer-Word",
+   "log10_reach": 1428.64,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1.68,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.12,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 7.07,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 1745.24,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB": {
+   "class": "stack",
+   "family": "Quadratic / Exponential Stack-Ladder",
+   "log10_reach": 273.5,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF": {
+   "class": "stack",
+   "family": "Halving Tower (2-Adic Stack)",
+   "log10_reach": 21.1,
+   "collatz": false,
+   "e1_size": 8,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "POW",
+    "shield": "partial",
+    "hazard": "as `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF` (same sandpile law); E3 macro twin of `1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF`; busycoq `Eqv_*` merges `1RB0LE_0RC1RB_1LC1RD_1RF0LA_0RD1LE_1RB---` into this class"
+   }
+  },
+  "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF": {
+   "class": "segmented",
+   "family": "Halving Tower (2-Adic Stack)",
+   "log10_reach": 20.13,
+   "collatz": false,
+   "e1_size": 2,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "POW",
+    "shield": "partial",
+    "hazard": "21 exposures in $3\\times10^6$ steps ($1292\\to646\\to323$, $94000\\to\\dots\\to5875$), odd parts $\\ge323$; negligible residual hazard, no invariant known"
+   }
+  },
+  "1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---": {
+   "class": "fixed_arity",
+   "family": "Hydra / Antihydra",
+   "log10_reach": 83918.06,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 78.96,
+   "collatz": false,
+   "e1_size": 6
+  },
+  "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.38,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB": {
+   "class": "fixed_arity",
+   "family": "Space Needle",
+   "log10_reach": 51911.56,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.71,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 55.27,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 20.38,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 104812.55,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB": {
+   "class": "stack",
+   "family": "2nd-Order Stride-k Digit-Stack",
+   "log10_reach": 2595.75,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF": {
+   "class": "segmented",
+   "family": "Quadratic / Exponential Stack-Ladder",
+   "log10_reach": 23.77,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD": {
+   "class": "segmented",
+   "family": "Quadratic / Exponential Stack-Ladder",
+   "log10_reach": 12.39,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 152.29,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 43.22,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB": {
+   "class": "stack",
+   "family": "Halving Tower (2-Adic Stack)",
+   "log10_reach": 17.88,
+   "collatz": false,
+   "e1_size": 4,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "POW",
+    "shield": "partial",
+    "hazard": "as `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF`"
+   }
+  },
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 59.32,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 17.01,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---": {
+   "class": "odometer",
+   "family": "Mixed-Radix & Base-2 Odometer-Word",
+   "log10_reach": 49.17,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 38.37,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 38.76,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD": {
+   "class": "fixed_arity",
+   "family": "Single-Base Exponential Cascade",
+   "log10_reach": 10.97,
+   "collatz": true,
+   "e1_size": 1,
+   "hardness": {
+    "verdict": null,
+    "trigger": "EQ",
+    "shield": null,
+    "hazard": "not re-measured in our dossiers"
+   }
+  },
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1520887.93,
+   "collatz": false,
+   "e1_size": 5
+  },
+  "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1.46,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD": {
+   "class": "fixed_arity",
+   "family": "Single-Base Exponential Cascade",
+   "log10_reach": 35188.56,
+   "collatz": true,
+   "e1_size": 1,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "EQ",
+    "shield": "none",
+    "hazard": "$P(\\text{halt}) < 10^{-600}$ (2,001 bits in 6,444 steps)"
+   }
+  },
+  "1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE": {
+   "class": "fixed_arity",
+   "family": "Space Needle",
+   "log10_reach": 10.15,
+   "collatz": true,
+   "e1_size": 2
+  },
+  "1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 60.7,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 4996.36,
+   "collatz": false,
+   "e1_size": 6
+  },
+  "1RB0RE_1LC1RD_1LA0LC_0RA1RF_1RD0LB_1RA---": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 6062.04,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 44.24,
+   "collatz": true,
+   "e1_size": 2
+  },
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 532.58,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 11.81,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 9.47,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE": {
+   "class": "fixed_arity",
+   "family": "Tetrational Hydra-Reset (Racheline / ShiftOv6)",
+   "log10_reach": 184637.73,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---": {
+   "class": "odometer",
+   "family": "Mixed-Radix & Base-2 Odometer-Word",
+   "log10_reach": 617.14,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1.88,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1.22,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 62.88,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC": {
+   "class": "stack",
+   "family": "2nd-Order Stride-k Digit-Stack",
+   "log10_reach": 8.66,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC": {
+   "class": "segmented",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 7653.98,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA": {
+   "class": "segmented",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 29.15,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 120.35,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1.72,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA": {
+   "class": "word_run",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 20.2,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE": {
+   "class": "fixed_arity",
+   "family": "Single-Base Exponential Cascade",
+   "log10_reach": 38867.34,
+   "collatz": true,
+   "e1_size": 1,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "EQ",
+    "shield": "none",
+    "hazard": "$P(\\text{halt}) \\approx 8.6\\times10^{-34}$ after 200 eras"
+   }
+  },
+  "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 293.55,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 60.88,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 52116.19,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 158.47,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 11.38,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 4613.86,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 50190.45,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 249.04,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1185365.38,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1125544.34,
+   "collatz": false,
+   "e1_size": 5
+  },
+  "1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 13855.02,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 5.89,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 176.48,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---": {
+   "class": "segmented",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 112.15,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 19.55,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA": {
+   "class": "fixed_arity",
+   "family": "Single-Base Exponential Cascade",
+   "log10_reach": 6785.39,
+   "collatz": true,
+   "e1_size": 1,
+   "hardness": {
+    "verdict": "probviously non-halting",
+    "trigger": "EQ",
+    "shield": "partial",
+    "hazard": "$P(\\text{halt}) \\approx 10^{-294}$ after 1,253 cascades"
+   }
+  },
+  "1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA": {
+   "class": "fixed_arity",
+   "family": "Lucy's Moonlight",
+   "log10_reach": 77836.55,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 67.77,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_---0LD": {
+   "class": "stack",
+   "family": "Halving Tower (2-Adic Stack)",
+   "log10_reach": 10.36,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE": {
+   "class": "fixed_arity",
+   "family": "Lucy's Moonlight",
+   "log10_reach": 108737.81,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---": {
+   "class": "transducer",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 104.35,
+   "collatz": false,
+   "e1_size": 4
+  },
+  "1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 57.32,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 184.79,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2408.76,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---": {
+   "class": "segmented",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 101.42,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 61.0,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 2.39,
+   "collatz": false,
+   "e1_size": 6
+  },
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---": {
+   "class": "segmented",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 111.47,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---": {
+   "class": "odometer",
+   "family": "Mixed-Radix & Base-2 Odometer-Word",
+   "log10_reach": 59.1,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2.61,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 1.61,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 180.61,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA": {
+   "class": "fixed_arity",
+   "family": "Hydra / Antihydra",
+   "log10_reach": 50119.8,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 60.48,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 15.93,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 46.86,
+   "collatz": false,
+   "e1_size": 3
+  },
+  "1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA": {
+   "class": "stack",
+   "family": "Unary-Binary Bounded Stack Counter",
+   "log10_reach": 7485.87,
+   "collatz": true,
+   "e1_size": 2
+  },
+  "1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 66565.65,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": 554.34,
+   "collatz": true,
+   "e1_size": 1
+  },
+  "1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 2321.18,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 1241.78,
+   "collatz": false,
+   "e1_size": 2
+  },
+  "1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 475.62,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB": {
+   "class": "segmented",
+   "family": "Segmented Multi-Region Half-Tape",
+   "log10_reach": 441.95,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD": {
+   "class": "one_sided_word_stack",
+   "family": "Bidirectional Multi-Bit Word-Stack Transducer",
+   "log10_reach": null,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC": {
+   "class": "stack",
+   "family": "Interleaved Multi-Separator Pair-Stack",
+   "log10_reach": 4.94,
+   "collatz": false,
+   "e1_size": 1
+  },
+  "1RB0LF_1RC1RA_0RD0RB_1LE---_0LA1LE_1RD1LA": {
+   "decided_in_their_snapshot": true,
+   "hardness": {
+    "verdict": "HALTS",
+    "trigger": "EQ",
+    "shield": "none"
+   }
+  },
+  "1RB1LA_0RC1RD_1LC0LA_1LE1RE_0RB0LF_---0LD": {
+   "decided_in_their_snapshot": true,
+   "hardness": {
+    "verdict": "HALTS",
+    "trigger": "POW",
+    "shield": "partial",
+    "hazard": "$3.3\\times10^7$ gate visits in $8.4\\times10^{14}$ hub steps, 0 hits vs. $\\approx6$ expected; the halt occurs after $5.59\\times10^8$ accelerated steps and $2.19\\times10^8$ empty-stack returns ($\\approx0.8$ decades beyond the dossier)"
+   }
+  }
+ }
+}

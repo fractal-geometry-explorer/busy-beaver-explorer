@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA: every move of an overflow excursion is proved in Lean, composed into one pass on (groups, old tape)",
+ "text": "The end moves of an overflow excursion fall into 26 families (symbolic runs for any number of converted blocks), plus two overflow moves; all are generated and proved in Lean. <code>xpass</code> composes them with the proved pass core into one pass on pairs (groups, converted old tape), nested overflows included, and <code>xpass_sound</code> proves the machine reaches every frame it computes. The Python twin matches the macro model on all 5,909 passes of the real excursion of step 874,896,317 and on about 350,000 sampled passes. The halting question is now a question about <code>xpass</code> alone; a closed set of such pairs is what remains.",
+ "rests": "Lean kernel (axioms propext, Quot.sound); Python twin vs macro model (computation)",
+ "machines": [
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA"
+ ]
+}
