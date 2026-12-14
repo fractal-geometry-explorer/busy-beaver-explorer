@@ -139,6 +139,13 @@ Brainstorm item 16 of 14 December; the full section is in the README of
   so an invariant must exclude them.
 - NGramCPS, RepWL, a run-length token n-gram closure and `dfa_ctl` with learned side automata all fail. Status: open.
 
+## The trio is the R03 cursor core started in C (14 December 2026)
+
+Mirrored and renamed (A, B, C to C, A, B), this table is one of the R03 cursor-core tables, started in state C. The R03
+ten rules hold here, and the run is the cursor system from another first tape. Details, the round-start `1111`
+counts and the check `py/as_r03.py` are in the README of
+[`1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---`](../1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/README.md).
+
 ## Pages
 
 - [`pages/holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---/explainer.html`](../../pages/holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---/explainer.html)

@@ -185,6 +185,43 @@ gcc -O2 -o wfuzz holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/c/wfuzz.c &&
 python3 holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/py/stall_check.py
 ```
 
+## The trio is the R03 cursor core started in C (14 December 2026)
+
+Renaming our states A, B, C to C, A, B and exchanging left and right turns the three tables into
+`1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---` (37843, the R03 cursor core), `..._1RD1LF_0LA---` and `..._1LC1LF_0LA---`
+(for E0 = 1LC, 1LD, 1RA here). The renaming was already listed under related machines. What is new is that the R03 decode
+applies to these runs: the ten rules of
+[`1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/lean/Rules.lean`](../1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/README.md)
+are statements about every tape of 37843's table, so they hold for this machine (E0 = 1LC) too, in our coordinates.
+In particular it halts exactly when R03 state A (our B) reads a 1 with `1101` next to it on the side of the tape's
+growing end (R03's left). The other two machines correspond to the two R03 relatives, which the item-20 threads
+decoded as the same system with one rule changed. Our runs start the core from state C, so they are the cursor system
+from another first tape. `py/as_r03.py lockstep` checks
+the renaming step by step for 3·10^5 steps. `py/as_r03.py events V N` prints the R03 event tapes. Here they are for 1LC:
+
+    1  ->  | 1  ->  "11" 3 "10" 1  ->  5 "10" 1  ->  ...  ->  5 | 3 | 1 "110" 1 | 1 | 1 | 1  ->  ...
+
+These are runs `(01)^n`, separators `00110` and cursors, as in 37843. Our right end is R03's left end, where its
+rounds start, and our E0 reads (on fresh cells) are the rounds in which that left end moves out by a cell. The three
+E0 variants differ only there.
+
+**`1111` at a round start** (R03's necessary condition for a halt) in the first 3·10^9 steps (`c/ev1111.c`):
+
+| machine here | R03 table, from C | events | events with `1111` |
+|---|---|---|---|
+| E0 = 1LC | `..._1RB1LF_0LA---` | 111,132 | 0 |
+| E0 = 1LD | `..._1RD1LF_0LA---` | 103,063 | 2 (steps 58,789 and 58,791) |
+| E0 = 1RA | `..._1LC1LF_0LA---` | 101,785 | 4 (steps 9,919 to 574,369) |
+
+At step 9,919 the 1RA run shows R03's route to a halt early: `71 | 1 "1110" 3 | 11 | 1 "1" | 1 | 1`. A cursor has
+reached a stalled `| 1 "110"` and made `1110`. A run follows, not a separator, so it moves on, as in 37843 at step
+2·10^10.
+
+So one proof for this table would cover nine holdouts: three E0 variants times three starts. They are the three
+machines here, the three R03 cursor-core machines `1RB0LC_..._0LA---` (start A), and the three
+`1RB0RC_1LC0LD_1RA0LB_1LE0RA_..._0LC---` (the third start). Each R03 statement proved for all tapes carries over. The
+halting route found today (item 20, the stall halt) shows that such a proof must use the first tape.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/explainer.html`](../../pages/holdouts/1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---/explainer.html)
