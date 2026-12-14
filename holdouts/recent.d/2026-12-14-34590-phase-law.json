@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE: walls a wall can run into are frozen in phase 00 (all ~200 to 9.1·10^40 steps)",
+ "text": "Follow-up of the wall-meets-wall result. A faster separator-level simulator (GMP, longrun checkpoints) ran to 6.5&middot;10<sup>20</sup> bounces: every frozen wall exposed to a wall meeting was in phase <code>00</code>, the harmless phase. Perturbed runs show the same near-law (2,663 of 2,664 exposures), so the coin model's 27% per meeting was far too high; the reason for the law is open.",
+ "rests": "computation (simulation)",
+ "machines": [
+  "1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE"
+ ]
+}

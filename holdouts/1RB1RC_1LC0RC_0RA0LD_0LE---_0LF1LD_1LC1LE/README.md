@@ -130,6 +130,27 @@ T = 3) close only with 41,339 and 196,812 halting abstract configurations.
 frozen wall in phase `01`, i.e. that the coincidence above never lines up with a `01` wall. This puts the machine in
 hazard class H, like the three (1110)^n particle machines.
 
+## Phase law for exposed walls (14 December 2026, later)
+
+A wall can only run into a frozen wall that sits right behind another wall, with no single separator in between
+(call that frozen wall *exposed*). `c/wallmeet.cpp` is `c/psim.cpp` with arbitrary-size integers, earlier jumps (as
+soon as no block shorter than 3 changes; same tokens and step counts at every checkpoint up to 10^11 steps and the same
+tape at 10^14 bounces as before, 6 times faster), checkpoints for the longrun tool, and an `EXPOSE` line each time a
+frozen wall becomes exposed. Run as the longrun job `1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE-wallmeet2`:
+
+* Up to 6.5·10^20 bounces (9.1·10^40 steps, as far as `py/accel.py` went) every exposed frozen wall was in phase
+  `00`: about 200 exposures and meetings, none in phase `01`. Walls frozen behind a single separator are `01` about
+  40 % of the time, so this is not chance.
+* It is nearly a law of the dynamics, not only of this orbit: in 92 runs from real tapes with one block changed by
+  ±1, ±2 or ±4 (`py/pexp.py`, 10^12 bounces each) there were 2,663 exposures in phase `00` and 1 in phase `01`, and that
+  run halted (block 9 between two frozen `00` walls shortened to 5 at bounce 2,050; an `01` wall is exposed at bounce
+  259,142,186 and the machine halts 95 bounces later).
+* So the hazard per meeting is far below the 27 % of the coin model: in perturbed runs about 1 exposure in 2,700 is
+  `01`. A proof would need the reason: a relation between exact lengths, set up when a wall freezes and when the
+  triple merge (a separator catching the first wall in the bounce in which the wall reaches the next single) exposes
+  the wall behind, that forces phase `00`. A newly formed wall is always `00` at birth; parities of the gaps around it
+  do not decide the phase of the wall frozen behind it (3·10^6 bounces checked), so the relation is not a simple parity.
+
 ## Accelerated run (13 November 2026)
 
 Observed, not proved: the accelerated simulator `rsim.py` ran 5.60x10^23 steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 6 checkpoints, the last at 1.09x10^10 steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 7,120 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.
@@ -151,6 +172,7 @@ python3 holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/py/accel.py 1RB1RC_1L
 gcc -O2 -I tools/c -o tapehash holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/c/tapehash.c && ./tapehash 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE <the step counts accel.py printed>
 g++ -O2 -std=c++17 -o psim holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/c/psim.cpp && ./psim 1e14   # wall meetings to 10^14 bounces, 90 s
 gcc -O2 -o pert holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/c/pert.c && ./pert 100774289 18 -2 300000000   # halts
+g++ -O2 -std=c++17 -o wallmeet holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/c/wallmeet.cpp -lgmpxx -lgmp && env THR=-2 MC=6 ./wallmeet 1e20   # needs libgmp-dev
 (cd holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/py && python3 wwmeet.py && python3 pword_closure.py 5 8 2 1)
 gcc -O2 -I tools/c -o seppos holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/c/seppos.c && ./seppos 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE 300000000 0 > sp.txt && python3 holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/py/spcheck.py sp.txt
 ```
