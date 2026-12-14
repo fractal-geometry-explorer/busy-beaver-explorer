@@ -252,10 +252,26 @@ the climb's exact counter arithmetic.
 - **`busycoq/parametric/LevelLaw.v`** (in `check_parametric.sh`, no axioms) proves the law on `Round.Run`:
   `step` (an even marker then one overflow, block `2*4^(a+2) + 6u + 10` whatever the next deficit), `chain` (a
   list of steps), and `a_gap` / `b_gap` / `firsts` (each round's gaps are the other round's blocks; the first
-  values above).
-- **Still open:** the phases that are not steady (a level filling up, the two passes after it fills, the birth
-  of a new level). In rounds 11..700 every overflow there has margin at least 208,037,417 above `2n + 5`, so
-  the plan is size bounds rather than exact laws.
+  values above), and `uA_end` (for n >= 6 no A entry lands in the window `(4^n - 2n - 5, 4^n]`, so a steady list
+  always ends cleanly: a congruence mod 144).
+- **How a level fills, and what that leaves open.** Levels have A-sizes `n_(j+1) = 2n_j + 2` (7, 16, 34, 70,
+  142, 286, 574, ...). While the level below is steady, a new level fills at size `N' = 2n+1` (levels 3, 4, 6;
+  level 5 fills at `2n` by a variant with the same algebra). Every filling pass follows one generic step: from
+  deficit `e`, reading the other pass type's block `2X + 6w + 10` (`X = 4^N'`) gives `u' = 4e - 3w`; `u' < 0` ends
+  the round, `u' > X` ends the pass, otherwise it is an overflow. The first entry comes from the lead, whose
+  landings obey `y' = -3y + D(n, m)` with `D` explicit from the steady law below. `py/level_sim.py` is this model
+  with formulas only; it reproduces every pass of the exact round model at level 4 (rounds 284..684, through the
+  shrinking passes when the level below fills) and level 6 (rounds 3052..9964), and the round model's own checks
+  pass in every round up to 10,000.
+- **Open (the remaining gap):** Round.v asks every overflow for `I >= 2n+5`. Real-machine tests (round model with
+  that bound removed against plain simulation) show the true condition is a constant. With a long next gap,
+  `I >= 4` gives exactly the model's packet, `I = 3` and `I = 1` are harmless (`I = 1` moves 27 cells between two
+  gaps), and `I = 2` corrupts the packet; the machine then halts in the next round. In the filling model `J = I`
+  is 5 mod 9 on A passes and 2 mod 9 on B passes, so the one real risk is a B-pass step value equal to `4^N' - 2`
+  exactly. These values are explicit integers, but they look 3-adically random (`v3(J - 2)` is geometric), so
+  ruling this out is a Diophantine statement of the same kind as for the Collatz-like holdouts. Heuristically a
+  hit has probability below `10^-80`. Proving non-halting along this route needs that statement, an overflow
+  lemma for small `I`, the births of new levels and the choice between the two filling variants.
 
 ## Pages
 
