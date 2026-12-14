@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 22 November 2026.",
+ "asof": "Status as of 14 December 2026.",
  "verdict": [
   "<b>Open, and probably never halting.</b> From step 18 the run is the orbit of an explicit map on (tail, n). The tail is 1, X<sub>k</sub>, Y<sub>k</sub> or Z<sub>k</sub>, and n is multiplied by 3/2 or 9/8 per pass. <b>The map is proved in Lean's kernel</b> for every tail and every n, except Z<sub>k</sub> with n &lt; 12k+12, the only place where a halt can come from. <b>That region is now mapped in Lean as well</b>: from Z<sub>k</sub> with n &lt; 12k+12 the machine halts in the pass exactly when k is odd and n = 12k+9, and otherwise reaches a next E-event with an explicit tail, which is in general a new word (a block followed by a short end word). Lean also checks the orbit: the first 3,000 passes from blank tape stay in the proved region (kernel; no halt in the first 10<sup>450</sup> steps), and so do the first 10<sup>5</sup> (native_decide; 10<sup>16000</sup> steps). The closest approach to the bad region was at pass 28 (n = 3,989, k = 5), still 55 times above the bound. <b>The exits of the region are closed for k &lt; 20</b> (native): each of the 2,502 starts halts (7 do) or reaches a tail of the map again within 12 passes, so halting is exactly the orbit of the extended map up to region starts with k &ge; 20. A non-halting proof would need a bound on k in terms of n along the whole orbit, which is a Collatz-type question."
  ],
@@ -110,6 +110,12 @@
    "title": "10<sup>6</sup> passes inside the region where the map applies: the margins",
    "text": "Iterating the map from (1, 0) with exact big integers: 10<sup>6</sup> passes, all covered by the map, so no halt. n then has 80,583 digits; the index k never exceeded 2,972. Of the 38,053 Z-events the tightest is still n/(12k+12) = 55 (pass 28, n = 3,989, k = 5); after pass 70 the ratio is above 10<sup>6</sup>, and in each later block of 2.5&middot;10<sup>5</sup> passes it is above 10<sup>20000</sup>. The share of Z-events with k &ge; K is 23% for K = 10, 0.8% for K = 100 and 0.02% for K = 1000 (8 events), none for K = 3000. A longer run, 7.4&middot;10<sup>6</sup> passes so far of a planned 10<sup>7</sup> (n then has 594,529 digits; 283,259 Z-events), gives the same picture: the largest index is k = 22,853, at a Z-event between passes 1.4&middot;10<sup>6</sup> and 1.5&middot;10<sup>6</sup>, when n had about 112,000 digits.",
    "where": "<code>py/margins.py 1e6</code>, <code>py/margins.py 1e7</code>, <code>py/emap.py far 100000</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "3&middot;10<sup>7</sup> passes of the hybrid orbit: no stuck node",
+   "text": "The orbit of the map from (1, 0) with exact big integers, 3&middot;10<sup>7</sup> passes (300 times <code>orbit_100k</code>): it never meets a region start, so the hybrid run of <code>halts_iff_hybrid_kernel</code> is this orbit and does not halt in that stretch. n then has 2,411,287 digits (roughly 10<sup>4,800,000</sup> steps, an estimate from the n&sup2; growth, not summed). Largest index k = 43,343; the smallest n/(12k+12) at a Z-event is above 2<sup>267,689</sup> for passes 10<sup>6</sup> to 10<sup>7</sup> and above 2<sup>2,668,967</sup> after that.",
+   "where": "<code>py/hybrid_far.py</code> (longrun job <code>1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD-hybrid-far</code>, 14 December 2026)"
   },
   {
    "level": "trusted",

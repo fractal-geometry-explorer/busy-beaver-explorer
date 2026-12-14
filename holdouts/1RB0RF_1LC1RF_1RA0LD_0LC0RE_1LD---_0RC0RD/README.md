@@ -87,6 +87,14 @@ copies per cycle counted from the end.
   definitions (`bounce_lean`) on the first 2,979.
 - `py/model.py far` (many bounces per step: ternary-counter jumps, checked against single bounces for 3·10^7
   bounces, and periodic extrapolation, each one re-run over one period at the far end): no halt and no stuck pattern in 870 s, about 10^89 bounces; the list grows to 371 entries, the first blocks to about 90 digits.
+- **The hybrid model far (14 December, brainstorm-50-dec14 item 31).** `halts_iff_hybrid` falls back to machine steps
+  only where the gap counter is `stuck`, so how far the counter alone goes says how far the hybrid run is the counter.
+  `py/hybrid_far.py` (ternary jumps and single bounces, both exact; no extrapolation): **no stuck pattern and no halt in
+  the first 623,571,450 bounces** (101,767,938 jumps, 26 minutes), 20,000 times the 30,000 bounces of
+  `model_runs_native`; the list then has 35 entries, the largest block 150,354,901 gaps 3. `py/model.py far` run for
+  1,600 s: no stuck pattern and no halt to about 10^106 bounces (list of 439 entries, first blocks of 105 digits;
+  heuristic, since its extrapolations are only re-checked over one period). So no stuck node has been met by any
+  run of the model.
 
 ## Why the rules were not completed (12 November)
 
