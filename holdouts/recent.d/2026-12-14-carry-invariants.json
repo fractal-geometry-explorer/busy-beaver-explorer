@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "screen",
+ "title": "A mechanical search for #152-style integer-carry invariants finds the PR's invariant shape on #152 from scratch; 19 of the 76 regular/blocked machines have a carry system, none decided",
+ "text": "Brainstorm item 28 (<code>holdouts/recent-proofs/carry-invariants-dec14.md</code>). A screen of the 59 target-regular and 17 blocked machines finds 19 with closed visit letters of ratio above and below 1 covering their real half-tapes, 25 with only trivial ratios and 32 with no visit system. The carry transducer is derived from the machine table alone (it reproduces #152's letters 1100, 0110, 0010). An invariant fitter (fixed prefix, fixed suffix, one affine register, start value solved from the epochs) recovers #152's 1,296-letter prefix and the PR's register shape; the published invariant passes its closure stress test. New: the ten two-word-sweeper and related machines carry 3 visits per 2 through 7-cell words such as 0010110, a Collatz-like regime.",
+ "rests": "computation (screen, random closure tests); no proof",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---",
+  "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---",
+  "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE",
+  "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---"
+ ]
+}
