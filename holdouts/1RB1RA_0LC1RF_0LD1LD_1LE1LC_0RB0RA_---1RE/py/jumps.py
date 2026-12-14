@@ -62,6 +62,9 @@ def main():
     print('smallest remnant r: %d; smallest log2(r/F): %.1f; sum over jumps of 1/r: %.3g' % (
         min(rems), min(rem.bit_length() - F.bit_length() for _, F, rem, _, _, _ in LOG), sum(1 / rem for rem in rems)))
     print('smallest skipped block: %s' % min(mn for *_, mn, _ in LOG if mn is not None))
+    # congruence screen: a halt needs r = 1; does any modulus m <= 200 keep every remnant off the class of 1?
+    avoid = [m for m in range(2, 201) if all(rem % m != 1 for rem in rems)]
+    print('moduli m <= 200 with no remnant = 1 mod m: %s' % (avoid or 'none'))
 
 
 if __name__ == '__main__':

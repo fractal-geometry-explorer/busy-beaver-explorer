@@ -97,7 +97,9 @@ so this sum is far below 10^−100 for the jumps after 10^2000 steps.
 
 This also says what a proof would have to do: show that x − z0/2 − 1 is never 1 (and the other two shapes never occur)
 along the orbit, for lengths with thousands of digits that the rule builds from earlier ones by 4v + 3, sums and
-halvings. No congruence forbids it (the remnant takes every residue mod 8), and no inequality keeps r large (r/F
+halvings. No congruence forbids it (the remnant takes every residue mod 8, and for every modulus m up to 100 some of
+the 358 remnants are 1 mod m; the first moduli missing that class, 109, 139, 165, 173, 177, are what chance gives
+for 358 samples), and no inequality keeps r large (r/F
 comes within 2^−9). This looks as hard as a Collatz-type question; the size-and-parity invariants tried so far are
 too coarse (below).
 
