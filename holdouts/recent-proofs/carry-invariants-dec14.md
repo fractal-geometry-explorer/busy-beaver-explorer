@@ -84,3 +84,44 @@ and 17 `blocked` machines of [`HALTING_ODDS.md`](../HALTING_ODDS.md). Tools are 
 published invariant as positive control), `probe.py` and `probe.jsonl` (transducer against the real run). Build:
 `gcc -O2 -o snap snap.c -lm`; run from the folder: `python3 cscreen.py TM`, `python3 carrymap.py TM F B R|L`,
 `python3 run152.py 26 3 1500`, `python3 control152.py`, `python3 probe.py TM F B R|L STEPS`.
+
+## Follow-up, same day: is the two-word sweepers' chain grammar closed under a change of era?
+
+The coordinator asked for the epoch map of the two-word sweepers' overflow of R, then a closure prover. The epoch
+map already exists in computable form. Inside an era the chain law (`lean/Layers.lean` of
+`1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---`) jumps to the last event. A change of era is one event that can be
+run cell by cell (`wordchain.py jump`). So the closure question can be asked directly: does every era-end chain in the
+grammar `Z d W1 c U1 a d ... Wm c Um` reach a full event in the grammar again, without halting? Tools are in
+[`tools/carry-invariants/era/`](tools/carry-invariants/era/). Everything here is for
+`1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---`. Everything is computed, and none of it is proved.
+
+1. **The grammar alone is not an invariant** (`erasweep.py`, `sweep32k.jsonl.gz`). Take random words (1 to 3 pairs,
+   widths up to 4) and a random N of 1 to 6 base-3 digits, jump to the era's last event by the chain law, and run the
+   change of era. Of 32,000 such chains, 29,116 return to the grammar at once, 2,457 after a few full events outside
+   it, and 378 stay outside it for 200 events (all of them one-pair chains with an empty W1). **49 halt.** One
+   checked with a plain simulator: from `N=16(3) Z1(1) W0(0) U0(3)` the machine halts in F after 445 steps.
+2. **Every halt needs N to start, from its lowest base-3 digit, with `0^a 1 2^b 1` and b ≥ 1.** That is exactly the
+   block a change of era with d > 0 eats (rule R2 of the README: d = a + b + 2), with the digit after the zeros
+   equal to 1 and the closing digit equal to 1. No other N pattern halted in 32,000 runs. Among targeted samples
+   with this N (`target.py`, `targeted6k.jsonl.gz`: 6,000 chains), 199 halt. All of them are changes in which the wave
+   comes back to the event cell in state A (the d > 0 kind of rule R3), but so are 4,373 that do not halt. So R3's
+   state does not decide it. Nor do the N digits above the block.
+3. **The chain decides it, and long chains protect.** Among those samples the halt rate falls with the width of Z
+   (6.7%, 6.6%, 3.5%, 0.7% for widths 1 to 4) and with the number of pairs (6.9%, 3.2%, 1.9% for 1 to 3 pairs).
+   It is higher when W1 or U1 is empty.
+4. **The real run is protected** (`perturb.py`). The real run meets the dangerous N block at 23 of its 295 era ends
+   in 300 eras (`wordchain.py jump 300`) and never halts. In the 75 real era ends 5 to 79, forcing N's lowest digits
+   to each block `0^a 1 2^b 1` with a = 0..2 and b = 1..3 gives 654 changes of era. Every one returns to the grammar, and
+   none halts.
+
+**What this means for a proof.** An invariant for this machine cannot be the chain grammar plus N, because the grammar
+has halting members. It has to tie N's lowest digits to the left part of the chain (Z, W1, U1 and their widths), or
+show that the real chains never take the short shapes in which the dangerous block can halt. The next step is to
+decode the d > 0 change of era on the halting samples (`trace.py` prints the last steps), which gives the exact chain
+condition. Once that is known, a constrained-Horn-clause search is worth trying. It was not started here, because
+without that condition there is nothing to give it.
+
+Files (`tools/carry-invariants/era/`): `erasweep.py` (random era-end chains, change of era run cell by cell),
+`target.py` (chains with the dangerous N, with phases and wave states), `perturb.py` (real era ends with N
+changed), `trace.py`, `arrive.py`, `feat.py`, `npat.py`, and the data `sweep32k.jsonl.gz`, `targeted6k.jsonl.gz`.
+Run from that folder; they import `wordchain.py` and `erachange.py` from the 0LB machine's `py/`.
