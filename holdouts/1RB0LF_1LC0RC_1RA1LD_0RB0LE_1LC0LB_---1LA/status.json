@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 November 2026.",
+ "asof": "Status as of 14 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine is a base-4 counter of walls in a sea of <code>110</code>, incremented from the right end. Lean proves one sweep for every carry chain (any length), the two kinds of merger, the walk of T after an overflow and steps of the top's cycle; an exact digit simulator, checked against the direct run to 2&middot;10<sup>9</sup> steps, ran to 8.6&middot;10<sup>15</sup> steps without a halt or an unknown event; accelerated by symbolic macros (16 November), to 3.55&middot;10<sup>38</sup> steps. A closed set of digit configurations is not yet assembled."
+  "<b>The question is open.</b> The machine is a base-4 counter of walls in a sea of <code>110</code>, incremented from the right end. Lean proves one sweep for every carry chain (any length), the two kinds of merger, the walk of T after an overflow and steps of the top's cycle; an exact digit simulator, checked against the direct run to 2&middot;10<sup>9</sup> steps, ran to 8.6&middot;10<sup>15</sup> steps without a halt or an unknown event; accelerated by symbolic macros (16 November), to 3.55&middot;10<sup>38</sup> steps; by an exact event engine (14 December), to 6.40&middot;10<sup>996</sup> steps. A closed set of digit configurations is not yet assembled."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -123,6 +123,12 @@
    "title": "No halt in the first 2.08&times;10<sup>227</sup> steps (region-memo accelerator, 4.5 hours)",
    "text": "The same region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> (mirrored table, blocks of 6 cells, exact, step count included) ran from blank tape for 16,200 seconds in one uninterrupted run (24 November 2026) and reached step 2.08&times;10<sup>227</sup> without a halt, past the 20-minute bound of 6.97&times;10<sup>153</sup>. Note: the accelerator must not be resumed after its time limit (its Budget exception can leave the tape half-updated); chunked runs resumed that way reported false halts, which is why this is one run. This is a bounded run and says nothing about later steps.",
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA 6 16200 mirror</code>; <code>holdouts/1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA/data/regaccel_16200s.json</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 6.40&times;10<sup>996</sup> steps (event engine, 14 December 2026)",
+   "text": "The digit model run by an event engine: N plain sweeps are one closed-form update (base-4 addition, the run rules and a step formula), every other sweep an exact <code>digits.py</code> sweep, and local small-run cycles are jumped when they repeat with a constant drift. From 3&middot;10<sup>7</sup> steps it reproduces the 4.79&middot;10<sup>63</sup> state of <code>cmacro.py</code> exactly (digits, last run, step count). From there it ran 11,053 overflow cycles and passed the first top-level event of the forecast at cycle 10,968, as predicted (the run at index 5 used up, ordinary W0/W2 merges only), with no halt and no new wall.",
+   "where": "<code>py/event_engine.py</code>, <code>../1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/event_hunt.py</code>, <code>data/event_run_11053.json</code>; README section &ldquo;Event engine past the first forecast top event&rdquo;"
   },
   {
    "level": "heuristic",

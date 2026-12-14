@@ -26,7 +26,10 @@ When the carry out of R comes from the last item `11 [Q] 01 [R]`, with Q = 1^w (
 or R empty, followed by blank cells, the visit of that item in B (the `11` row with nested visits F→C, A→E, B→C
 of `MWave.lean`) comes back out in A, and the item is left as `10 1 1 0^w` shifted (`cross_end_R1`, `cross_end_R0`).
 Read by digits: `10 11 [0^w] 01 [R]`, i.e. Q cleared and the whole item moved two cells right.  This is the short
-end at which most returns without a D1 happen; the theorems hold for every w. -/
+end at which most returns without a D1 happen; the theorems hold for every w.
+
+A middle item `11 [1^w] 01 [1^m] 10` (phases (1, 1)) is crossed the same way when the next item comes back out in A
+(`cross_mid`), so a whole run of such items in front of the short end is crossed (`cross_run`, `cross_run_R1`). -/
 
 namespace H55410M
 
@@ -92,6 +95,69 @@ theorem cross_end_R0 (w : Nat) (x : Tape) :
         | w + 1 => app [true, false, false] (rep w [false, true, false, false]
             (app [false, true, false, true, false, false] x)))))) :=
   cross_end w (S := app [false, false, false, false] x) e_A_R0
+
+/-! ## A run of middle items with all ones, crossed by the return -/
+
+/-- The words P = 1^m and the block 10 of a middle item, after its 01, visited in A, when the next item, visited in
+B, comes back out in A: out in E, P cleared. -/
+def tailOut : Nat → Tape → Tape
+  | 0, Y' => cons false (cons true Y')
+  | m + 1, Y' => app [false, true, true, false] (rep m [false, false, true, false] (cons false (cons false Y')))
+
+theorem pB (m : Nat) {Y Y' : Tape} (hY : Vis .B Y .A Y') :
+    Vis .B (rep m [true, false, true, false] (cons true (cons false Y))) .C
+      (rep m [false, false, true, false] (cons false (cons false Y'))) := by
+  induction m with
+  | zero => exact w_b10_B_10_BA_C hY
+  | succ m ih => exact w_p_B_1010_BC_C ih
+
+theorem mid_tail (m : Nat) {Y Y' : Tape} (hY : Vis .B Y .A Y') :
+    Vis .A (cons false (cons true (rep m [true, false, true, false] (cons true (cons false Y))))) .E
+      (cons false (cons true (tailOut m Y'))) := by
+  cases m with
+  | zero => exact w_b01_A_01_EC_AD_E (w_b10_E_10_BA_C hY) w_b01_A_00_D
+  | succ m => exact w_b01_A_01_EC_AD_E (w_p_E_1010_BC_C (pB m hY)) w_p_A_0010_D
+
+/-- The tape `cross_end` leaves, from the tape `S''` its visit of `01 S` leaves. -/
+def crossOut (w : Nat) (S'' : Tape) : Tape :=
+  cons true (cons false (cons true (match w with
+    | 0 => S''
+    | w + 1 => app [true, false, false] (rep w [false, true, false, false] (cons false S'')))))
+
+/-- A middle item `11 [1^w] 01 [1^m] 10` in front of `Y`. -/
+def itemT (w m : Nat) (Y : Tape) : Tape :=
+  cons true (cons true (rep w [false, true, false, true]
+    (cons false (cons true (rep m [true, false, true, false] (cons true (cons false Y)))))))
+
+/-- **A middle item with Q = 1^w and P = 1^m** (phases (1, 1)), visited in B at its 11, when the next item comes
+back out in A: out in A as well. -/
+theorem cross_mid (w m : Nat) {Y Y' : Tape} (hY : Vis .B Y .A Y') :
+    Vis .B (itemT w m Y) .A (crossOut w (cons true (tailOut m Y'))) :=
+  cross_end w (mid_tail m hY)
+
+/-- A run of such items in front of `E`. -/
+def runT : List (Nat × Nat) → Tape → Tape
+  | [], E => E
+  | (w, m) :: its, E => itemT w m (runT its E)
+
+def runOut : List (Nat × Nat) → Tape → Tape
+  | [], E' => E'
+  | (w, m) :: its, E' => crossOut w (cons true (tailOut m (runOut its E')))
+
+/-- **A run of all-ones items** is crossed by the return, from the last one back to the first, whenever what
+follows them is: every visit in B comes back out in A. -/
+theorem cross_run (its : List (Nat × Nat)) {E E' : Tape} (hE : Vis .B E .A E') :
+    Vis .B (runT its E) .A (runOut its E') := by
+  induction its with
+  | nil => exact hE
+  | cons wm its ih => exact cross_mid wm.1 wm.2 ih
+
+/-- **All ones up to a short end**: items `11 [1^w] 01 [1^m] 10`, then a last item `11 [1^v] 01 [1]` and blank
+cells: the visit in B at the first 11 comes back out in A. -/
+theorem cross_run_R1 (its : List (Nat × Nat)) (v : Nat) (x : Tape) :
+    ∃ Z, Vis .B (runT its (app [true, true] (rep v [false, true, false, true]
+      (app [false, true, true, false, true, false, false, false, false, false] x)))) .A Z :=
+  ⟨_, cross_run its (cross_end_R1 v x)⟩
 """)
 out.append("end H55410M\n")
 sys.stdout.write("\n".join(out))

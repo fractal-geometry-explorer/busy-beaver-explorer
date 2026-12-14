@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "bound",
+ "title": "The sea-of-110 base-4 wall counter passes its first forecast top event exactly: no halt in 6.40·10^996 steps",
+ "text": "The event engine of 1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---, with jumps over local small-run cycles, ran 1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA from its 4.79·10^63 state (reproduced exactly from 3·10^7 steps) for 11,053 overflow cycles, to 6.40·10^996 steps (previous bound 2.08·10^227). At cycle 10,968, as the 21 November forecast said, the run at index 5 is used up; the merges are the two catalogued kinds, with no new wall and no halt. The next top digit (the left-edge run) is about 1.8·10^6 cycles away, out of reach of an exact run.",
+ "rests": "computation (trusted): digits.py symbolic sweeps plus closed-form plain sweeps and verified period jumps, cross-checked against the cmacro.py state and plain sweeps",
+ "machines": [
+  "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA"
+ ]
+}

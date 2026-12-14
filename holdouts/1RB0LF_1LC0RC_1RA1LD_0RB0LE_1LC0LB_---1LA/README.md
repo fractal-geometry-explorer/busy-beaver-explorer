@@ -220,6 +220,39 @@ exactly what makes the sum constant. The run of x is odd exactly when x is W0.
 - In the deep states Q is mostly 13 (14 of 28 triples at 3.55·10^38, 38 of 50 at 4.79·10^63, `py/invariant.py
   states`), so most coming merges are W0 [0]W1 with w in W3.
 
+## Event engine past the first forecast top event (14 December 2026)
+
+**Trusted, bounded: no halt in the first 6.40·10^996 steps** (exact count in `data/event_run_11053.json`), up from
+2.08·10^227. The run passes the first top-level event of the 21 November forecast exactly where it was predicted:
+at overflow cycle **10,968** after the 4.79·10^63 state, near 10^997 steps, the run 11,231,167 at index 5 is used
+up and the digits around it merge. Every merge is one of the two catalogued kinds (`W0 [0]W1`, `W2 [0]W1`); no new
+wall and no halt.
+
+- **Method**: the event engine of the twin (`py/event_engine.py` here, driver and CLI in
+  `../1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/event_hunt.py`; see the twin's README section "Event engine to
+  the next top digit"). Here a plain sweep reaches only digits W0..W3 with run at least 4; over N of them a digit's
+  run changes by −1, −2, 0, +3 at its own steps 0→1, 1→2, 2→3, 3→0 and by −2 at its left neighbour's steps 1→2 and
+  3→0, the last run grows by 2 per sweep and loses 2 at the bottom digit's steps 1→2 and 3→0, and one sweep costs
+  `11·last + (65 if the stop is W1 else 37) + Σ_chain (11·run + 50)` steps. This machine keeps small-run digit
+  pairs that cycle locally for a long time (for example `[r]W1 [2]W1 → [r]W3 [1]W0 → ...`, the left run falling by 2
+  per round), so the driver also jumps such cycles: when the reduced state (walls, runs below 64, parities) repeats
+  three times with the same run drift, sweep count and second difference of steps, the cycle is applied K times
+  at once while every falling run stays above 64.
+- **Checks**: from the sample at 3·10^7 steps the engine reaches the 4.79·10^63 state of `cmacro.py`
+  (`py/state_4.79e63.json`) with the same digits, last run and step count in about 10 s (`event_hunt.py cross m2`,
+  55,321 exact events, 181 period jumps); it agrees with plain `digits.py` sweeps at 3,000 landing points
+  (`event_hunt.py test m2 3000`), with and without period jumps.
+- **Run** (longrun job `1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA-next-top-digit`, about 5 hours): 11,053 overflow
+  cycles after 4.79·10^63 steps, 5.49·10^6 exact events, 3,190 period jumps, 806 digits at the end (top
+  `[0]W0 [0]U [7176753]U [418977349]U ...`, the left-edge run 7,220,965 down by 4 per cycle as forecast).
+- **Next top digit**: the left-edge run is used up near cycle 1.8·10^6 (forecast 1,805,240), near 10^157000 steps:
+  far beyond an exact run (the engine slows with the number of digits); the forecast covers it.
+
+```sh
+python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/event_hunt.py cross m2        # about 10 s
+python3 holdouts/1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/py/event_hunt.py test m2 3000    # about 30 s
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA/explainer.html`](../../pages/holdouts/1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA/explainer.html)
