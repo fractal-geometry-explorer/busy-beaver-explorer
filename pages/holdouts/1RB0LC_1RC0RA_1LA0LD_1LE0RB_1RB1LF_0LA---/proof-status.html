@@ -150,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>For all m, a and every tape R on the right: <code>m+2 | a "0" 1 | 1 "110" R</code> becomes <code>m+1 | a+5 "10" 1 "110" R</code>, then <code>a+2 "00" 1 "110" R</code>, then <code>m+1 | a+2 | 1 "1110" R</code> (the tape holds 1111), and a moving 1110 walks on as <code>| 4 "10" R</code>.</p>
         <p class="where"><code>odd_zero</code>, <code>odd_ten</code>, <code>odd_meet</code>, <code>move_1110</code>, <code>lean/OddArrival.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A stalled 1110 that halts</h3>
+        <p>The odd arrival 2 | a "0" 1 | 1 "110" (| 1)^(k+1) with a first run of exactly 2 pairs stalls the 1110 and halts, for every length (a of the right parity). So "the odd arrival cannot meet a stalled 1110" is not a local fact; a proof must exclude a 110 before a separator, or a budget of 2 at an odd arrival, in the run from blank tape.</p>
+        <p class="where"><code>lean/StallHalt.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

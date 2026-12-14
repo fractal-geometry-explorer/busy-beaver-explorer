@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "proof",
+ "title": "R03 cursor core: a stalled 1110 can halt, so no local no-stall lemma exists (all six machines, Lean)",
+ "text": "Leads item 20 asked to prove that the odd arrival can never meet a stalled 1110 in the six cursor-core machines. Lean (kernel, lean/StallHalt.lean in each folder) proves the opposite as a local fact: an odd arrival 2 | a \"0\" 1 | 1 \"110\" (| 1)^(k+1) whose first run is exactly 2 pairs stalls the 1110 and halts, for every length. A scan of first runs 0..7 shows this is the only budget that does it. Closing the machines now needs a size statement about the run from blank tape (no 110 before a separator, or no odd arrival with budget 2); all six stay open.",
+ "rests": "Lean kernel (symtm-generated rules plus an induction for the walk)",
+ "machines": [
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---",
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---",
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---",
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---",
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---",
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---"
+ ]
+}
