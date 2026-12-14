@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "tool",
+ "title": "A shared gear library (Gears.v) for busycoq proofs of Long49-type machines",
+ "text": "The gear lemmas of busycoq's SOC_Long49b.v (gear, gear_one, pair_digit, gear_pair, turns, check_gear) now sit in one file, Gears.v, that works for any machine, with shortcuts for doublers and digits. GearLetters.v restates the letter laws of 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC and 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE on it, one line per letter. Kept in this repository until a proof we send upstream needs it. No decision.",
+ "rests": "Coq 8.20.1 against busycoq BB6 1db1e73, closed under the global context",
+ "machines": [
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC",
+  "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE"
+ ]
+}

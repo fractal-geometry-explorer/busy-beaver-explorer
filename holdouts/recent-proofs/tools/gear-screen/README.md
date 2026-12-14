@@ -50,13 +50,26 @@ mkdir -p sk; xargs -P4 -I{} sh -c './skel {} 30000000 > sk/{}.txt' < all.txt    
 python3 skmatch.py > results/skeleton-pairs.txt
 ```
 
-## 3. `TernGears.v`
+## 3. `Gears.v` and `GearLetters.v` (shared gear library)
 
-The gear laws of the best new letter system, in busycoq: the table `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC`
-(three open holdouts are this table from different starts). It copies `gear`, `gear_one` and `turns` from
-`SOC_Long49b.v` and proves, each in one line with `check_gear`:
-`gT : gear h h 3 1 tern` (ternary digit `0110 -> 0010 -> 1110 -> 0110`, one call passed per turn),
-`gP : gear h h 2 2 pair2` (`00110 <-> 11110`, two calls per turn), `gD` (doubler `110110`), `gR`
-(transparent `1100`), their k-call forms `digit3`, `twice`, `pass`, `half`, and `blank_end`.
-Compile inside busycoq's `verify/` (Coq 8.20.1): `coqc -Q . BusyCoq TernGears.v` after building
-`Individual62.vo` and `Longitudinal.vo`; under 1 s.
+`Gears.v` is the gear machinery of busycoq's `SOC_Long49b.v` (`gear`, `gear_one`, `pair_digit`, `gear_pair`, `turns`,
+`check_gear`), moved unchanged into one file that works for any machine (`Context {tm:TM}`), plus `fixed` (a
+one-phase gear: doubler or transparent letter) and `digit` (k calls on a digit pass k/n). Use it in local proofs
+instead of copying the lemmas. It is kept here, not upstream, until a proof we send upstream needs it; a prepared
+upstream version (which also makes `SOC_Long49b.v` import it) is in the project files, `busycoq-submit/gears/`.
+
+`GearLetters.v` restates `TernGears.v` and `BinDblGears.v` (kept below, since pages link to them) on top of `Gears.v`, one `check_gear` line per letter:
+- `Tern`: the table `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` (three open holdouts are this table from
+  different starts). Ternary digit `0110 -> 0010 -> 1110` (`gT`, `digit3`), two-phase letter `00110 <-> 11110`
+  passing two calls per turn (`gP`, `half`), doubler `110110` (`twice`), transparent `1100` (`pass`), `blank_end`.
+- `BinDbl`: `1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE`. Binary digit `000 / 010` (`gB`, `bin`), doubler `1110`,
+  transparent `01110`, `blank_end`.
+
+Compile inside busycoq's `verify/` at BB6 `1db1e73` (Coq 8.20.1), after building `Individual62.vo` and
+`Longitudinal.vo`: `coqc -Q . BusyCoq Gears.v && coqc -Q . BusyCoq GearLetters.v` (under 1 s each).
+`Print Assumptions` of `Tern.digit3` and `BinDbl.bin`: closed under the global context.
+
+## 4. `TernGears.v`, `BinDblGears.v` (13 December, standalone)
+
+The first versions of the two letter files, each with its own copy of the gear lemmas from `SOC_Long49b.v`. Same laws
+as `GearLetters.v`; they compile without `Gears.v`.
