@@ -16,16 +16,16 @@
   "<b>Family F05.</b> One of 40 holdouts on the same five-state core; the family's exact block-list map runs this machine for 3.3&middot;10<sup>200</sup> steps without a halt."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "14 December 2026",
   "log10_p_ever": null,
-  "p_ever": "small: the closest approaches recede (smallest drift 895,196 after step 10^20 and 1,221,612 after step 10^100)",
+  "p_ever": "small: the closest approaches recede; the shallow front, followed to left-end event 10^49.6, makes no new drift below 5,245,838 after event 10^4, and drift sizes there grow with the elapsed time (heuristic chance 2·10^-6)",
   "p_hunt": "negligible",
   "outlook": "unlikely",
   "route": "proof",
   "target": "receding",
-  "model": "A halt needs two wall mergers close together, which needs a drift b(i+1) - 5*b(i) near 0 when a block runs out; drifts are sums and differences of growing blocks, and the smallest one seen grows with the run.",
-  "proof": "Approaches to the halting configuration die out as the numbers grow; a size or monotonicity lemma is the natural route.",
-  "basis": "status claim 'Halting would need two exceptional events close together' (smallest drift 895,196 after step 10^20 and 1,221,612 after step 10^100); family F05 rows of the same five-state core carry target blocked or receding in their status.json (for example 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---)",
+  "model": "A halt needs a drift b(i+1) - 5*b(i) within about 10 of 0 when a block runs out. The smallest drift is a frozen block-1 drift until block 1 runs out; each time it does, the whole list moves one place left and shallow lifetimes grow about fivefold, so front drifts grow like the elapsed number of left-end events. New drifts are near-sums of two neighbouring drifts, which can nearly cancel (to 6·10^-6 of their size).",
+  "proof": "No monotone margin potential: the smallest drift falls at some merges and merge sums cancel to small fractions. A proof needs an arithmetic reason that merge sums never come within 10 of 0.",
+  "basis": "status claim 'Halting would need two exceptional events close together' (smallest drift 895,196 after step 10^20 and 1,221,612 after step 10^100); family F05 rows of the same five-state core carry target blocked or receding in their status.json (for example 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---); shallow-front run of 14 December 2026 (py/front.py, data/front.json)",
   "confidence": "low"
  },
  "claims": [
@@ -117,6 +117,12 @@
    "title": "n-gram CPS fails",
    "text": "The n-gram closed position set decider of the Coq-BB5 paper finds a (spurious) path to the halt for windows of 3 to 7 cells with or without history, and for the lead machine of the family up to 40 cells: windows cannot tell how the walls are spaced.",
    "where": "<code>tools/c/ngramcps.c</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The shallow front: no halt to left-end event 10<sup>49.6</sup>, drifts growing with time",
+   "text": "Following the first 150 blocks of the block list at left-end event 2,500 (clean rounds jumped in closed form, every other event on the family's exact map; checked against the exact map to event 2,500 and across four truncation depths), the shallow blocks run out one by one and each time block 1 does, the list moves one place left. No halt and no F-event reading 1 occurs in the followed prefix up to left-end event 10<sup>49.6</sup>. Every new drift made there after event 10<sup>4</sup> is at least 5,245,838 in size, and the drifts at the front grow like the number of elapsed left-end events; but merge sums still cancel to small fractions of their size, so this is no monotone potential and no proof.",
+   "where": "<code>py/front.py</code>, <code>data/front.json</code> (brainstorm item 11 of 14 December 2026)"
   },
   {
    "level": "open",

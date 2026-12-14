@@ -105,6 +105,35 @@ The (D1, F0) variants and their machines (runs marked with the same letter had t
 
 <!-- end F05 -->
 
+## The shallow front and the search for a margin potential (14 December 2026)
+
+Brainstorm item 11 of 14 December asked for a potential that grows with the drift, since this machine's closest
+approaches recede. Result: the receding has a clear mechanism, the shallow *front*, followed here to left-end event
+10^55.9; but no potential can be monotone, because the drifts made at merges still cancel to small fractions of
+their size. All of this is trusted computation, not proof.
+
+- **The receding figure is one frozen drift.** The smallest |b(i+1) - 5·b(i)| quoted in the odds row is
+  10,405,806 (block 1, frozen from left-end event 85 on). Clean rounds keep every drift fixed, so the figure stays until block 1 or 2 runs out; it is not
+  a trend over many drifts.
+- **The front.** Following only the first 150 blocks of the list at left-end event 2,500 (`py/front.py` in the folder of `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---`; clean rounds
+  jumped in closed form, every other event on the exact map; checked against the exact map to event 2,500 and
+  across truncation depths 30, 60, 100 and 150), the shallow blocks run out one by one. Each time block 1 runs out
+  (28 times up to event 10^55.9), every block to its right moves one place left, where it loses five
+  times less per round, so the next shallow merge comes several times later. The run reaches left-end event
+  10^55.9 (far beyond the 10^4 events of the exact runs) with no halt and no F-event reading 1 in the prefix.
+- **The drifts at the front grow with time.** The smallest |drift| of the prefix is about the number of elapsed
+  left-end events times a factor between 10^1.6 and 10^7.0 after event 10^5. Every new drift made at the front after event 10^4
+  is at least 221,595,690 (made at left-end event 32,245); the heuristic chance that any of them landed in the halting window (sum of
+  10/|d|) is about 8·10^-8.
+- **But no potential is monotone.** The smallest drift does fall at some merges (at event 10^47.93 the smallest drift fell from 3.1·10^50 to 1.4·10^50), and the new drift at a
+  merge is a near-sum of the two drifts around the block that ran out: the closest ones cancel to 2.6·10^-3 (block 2, event 10^7.0) and 4.2·10^-3 (block 3, event 10^31.5) of the
+  larger drift. A potential that grows at every merge would have to exclude such a cancellation coming within 10
+  of 0, which is the halting question itself (the fifth and sixth passes of the family reached the same point:
+  no residue and no size ordering keeps the sum out of the window).
+
+So the target `receding` stays: the margin grows like the elapsed time at the front, which makes a halt there very
+unlikely, but a proof needs an arithmetic reason that the merge sums never nearly cancel. Data: `data/front.json`.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---/explainer.html`](../../pages/holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---/explainer.html)

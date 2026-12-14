@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "computation",
+ "title": "The F05-core receding pair: the shallow front followed to left-end event 10^50 to 10^56, but no monotone margin potential",
+ "text": "Brainstorm item 11. For 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB--- and 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---, the 'receding' closest approach was one frozen block-1 drift (1,221,612 and 10,405,806). A shallow-prefix accelerator (clean rounds jumped in closed form, every other event on the exact map; checked against the exact map to event 2,500 and across four truncation depths) follows the first 150 blocks to left-end event 10^49.6 and 10^55.9: no halt, front drifts growing like the elapsed number of events, no new drift below 5,245,838 and 221,595,690 after event 10^4. But merge sums still cancel to 6&middot;10<sup>-6</sup> and 2.6&middot;10<sup>-3</sup> of their size and the smallest drift falls at some merges, so no margin potential is monotone; the question stays a cancellation question.",
+ "rests": "computation (trusted): the family's exact block-list map (fastdeep.py) plus a truncated-prefix accelerator",
+ "machines": [
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---",
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---"
+ ]
+}
