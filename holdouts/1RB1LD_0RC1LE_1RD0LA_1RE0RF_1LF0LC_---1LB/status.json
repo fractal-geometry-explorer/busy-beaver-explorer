@@ -59,6 +59,12 @@
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB 6 1000000000000000 run.ck 300</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 3.80&middot;10<sup>17</sup> steps (variable-word sweep run)",
+   "text": "<code>tools/c/wordrun.cpp</code> simulates the machine exactly on a tape of variable-length words (here the 7-cell rotations of b = 1<sup>6</sup>0, next to 6-cell words and single cells), so runs of b and of c = 1<sup>5</sup>0 sit side by side, which no fixed-block macro machine allows. A run is crossed in one macro step when one copy returns the head in the same state, or when the moving defect of a round (a few cells Z between a run u<sup>k</sup> behind the head and the run w<sup>n</sup> ahead) is shown on a finite window to turn u<sup>d</sup> Z w into u<sup>d+1</sup> Z in the same state, which then holds at every copy. Its tape equals a plain run's at 1,091 snapshots to 3&middot;10<sup>9</sup> steps (<code>tools/c/wordcheck.c</code>), and it has the same number of 1s (644,556) as <code>holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/c/chunkrun.c</code> at step 300,001,032,299. Run under the longrun job <code>1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB-wordrun</code>: 379,940,210,132,428,084 steps from blank tape without a halt (120,950,095,872 macro steps, 17 tokens at the end).",
+   "where": "<code>g++ -O2 -o wordrun tools/c/wordrun.cpp &amp;&amp; ./wordrun 1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB 1e20 0111111,1111110,1111101,1111011,1110111,1101111,1011111</code>; longrun job <code>1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB-wordrun</code> (checkpoint 00000021-304a707b)"
+  },
+  {
    "level": "heuristic",
    "title": "Growth shape: exp/sqrt",
    "text": "Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.498). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.07).",

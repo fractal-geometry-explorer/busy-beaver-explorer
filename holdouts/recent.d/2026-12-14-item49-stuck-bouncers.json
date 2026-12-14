@@ -1,0 +1,22 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "progress",
+ "title": "The bouncers no accelerator passed 10^11: a variable-word accelerator takes the Collatz-like machine to 3.8·10^17 steps, and ten more run exactly to 10^13",
+ "text": "Item 49 of the 14 December list (the 24 still-open machines on which rleaccel_auto stalled below 10^11). Why they stall: parsed into periodic runs, 17 of the 24 tapes give only 3 to 7 cells per token at 10^9 steps (rule-102 running XORs, unary lists), so no run-length or word-level macro machine can beat a fast exact engine on them. The width of the visited tape grows like t^0.5 for 18 machines (a bouncer: one sweep per new cell) and like t^0.32 to t^0.41 for six counter-like ones. New tool tools/c/wordrun.cpp: an exact simulator on a tape of variable-length words (7-cell and 6-cell words side by side, which fixed-block tools cannot do), whose jumps cross a whole run when one copy returns the same state, or move the defect of a round across a run when a finite window shows u^d Z w becoming u^(d+1) Z; tools/c/wordcheck.c compares it cell for cell with a plain run (no difference on six holdouts). On 1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB it runs 379,940,210,132,428,084 steps without a halt (was 1.32·10^11); on the other 23 it gains nothing. The 16-cell chunk engine chunkrun.c, under longrun jobs, ran ten more machines from 10^10 to 10^12 to 10^13 steps without a halt. Going further needs decoded models; notes in project files accel51/item49/ITEM49.md.",
+ "rests": "trusted runs: tools/c/wordrun.cpp (checked cell for cell against plain simulation by tools/c/wordcheck.c), chunkrun.c (checked against its single-step mode)",
+ "machines": [
+  "1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD",
+  "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---",
+  "1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---",
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---",
+  "1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD",
+  "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA",
+  "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---",
+  "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB",
+  "1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA",
+  "1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB",
+  "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC",
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB"
+ ]
+}
