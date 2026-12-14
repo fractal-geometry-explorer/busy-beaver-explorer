@@ -419,6 +419,25 @@ themselves. Dying images have W_Q between 0.62 and 0.99 and W_K + P between 1.16
 die end in `…KQKKQ`, `…VKQQQ` or `…VVKQ`, so the defect sits at the bottom of the word, where the calls written on
 the blank tape come back as the final descent.
 
+**Attempt at a proof (14 December, later).** Three things were learned.
+
+- *The conjecture is a closed-set statement.* next(Im³) ⊆ Im⁴ ⊆ Im³, where Im^d is the set of d-fold images of
+  Dyck-prefix words. So the conjecture says that Im³ is a closed set on which the map is defined. It names a closed set
+  but does not describe it, and a proof has to describe it. That is the open point of CLOSEDSET.md again, with an
+  explicit target.
+- *Local descriptions do not work.* Take the words all of whose factors of length k (with end markers) occur in
+  threefold images (`py/descent_factors.py L k SEED N`). For k = 4, 6 and 8, random words of that language still die
+  (16 of 9,736, 34 of 4,811 and 4 of 2,186). The reason is that the parities of the call counts are not local.
+- *Margins by depth* (`py/descent_stats.py 13`, all start words of up to 13 tokens). The largest δ_end is 0.984 at
+  depth 1 and 0.953 at depth 2. At depth 3 it is 0.625, and at depths 4 and 5 it is 1/2. Splitting δ_end into the part
+  before the last V and the final descent: the descent costs at most 1/2, because its tokens sit at height 1 or more.
+  The worst depth-3 word, `VVVKQVVQVKVKVQQVVQ`, has an inner part of exactly 1/2, from four losses of 1/8 at height 2.
+  So no split bound closes. The count of gains does not separate the depths either: depth-3 words with no gain
+  reach 0.625.
+
+What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
+g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
+
 **Halting.** The only halting transition is F on 1. F is entered only from E on 1 (0LF), and E only from C on 1 (0LE): the machine halts exactly when C reads a 1 with two 1s to its left, `1 1 C>1`. A normal tick cannot halt (it is proved to reach its end), so a halt can only come
 at a phase end. In the round view, a halt needs a round whose C-calls die out before the last V or Q of the word
 (above). This happens only if Λ(u_r) ≥ 2 for some round word, or if the word stops being balanced. Open: whether that ever happens.
@@ -467,6 +486,7 @@ Open.
 - `py/gen_tokens.py > lean/Tokens.lean`: the one-call rules in Lean.
 - `py/closedset.py counter N` / `staircase N` / `frozen N` / `perturb N` / `random N` / `sawtooth R`: the closed-set search ([CLOSEDSET.md](CLOSEDSET.md)).
 - `py/qweight.py law N` / `random N` / `images L` / `orbits N R`: the Q-weight law, the survival test W_K + P < 1, and which round words die.
+- `py/descent_stats.py L` / `py/descent_factors.py L k SEED N`: δ_end by depth and by number of gains; the factor-language test.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim
   "Λ < 2 gives a next round" on random words, the token and height laws of the map, the survival margin, the subtree laws of the two registers, and the monotonicity of the inner weight Ψ.

@@ -54,6 +54,27 @@ So the defect sits at the bottom of the word, where the calls written on the bla
 descent. The README's earlier "dangerous bottom case" (no gain before the trailing Q block) is the natural first
 candidate.
 
+## Attempt at a proof (same day)
+
+**Attempt at a proof (14 December, later).** Three things were learned.
+
+- *The conjecture is a closed-set statement.* next(Im³) ⊆ Im⁴ ⊆ Im³, where Im^d is the set of d-fold images of
+  Dyck-prefix words. So the conjecture says that Im³ is a closed set on which the map is defined. It names a closed set
+  but does not describe it, and a proof has to describe it. That is the open point of [`CLOSEDSET.md`](../1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/CLOSEDSET.md) again, with an
+  explicit target.
+- *Local descriptions do not work.* Take the words all of whose factors of length k (with end markers) occur in
+  threefold images (`py/descent_factors.py L k SEED N`). For k = 4, 6 and 8, random words of that language still die
+  (16 of 9,736, 34 of 4,811 and 4 of 2,186). The reason is that the parities of the call counts are not local.
+- *Margins by depth* (`py/descent_stats.py 13`, all start words of up to 13 tokens). The largest δ_end is 0.984 at
+  depth 1 and 0.953 at depth 2. At depth 3 it is 0.625, and at depths 4 and 5 it is 1/2. Splitting δ_end into the part
+  before the last V and the final descent: the descent costs at most 1/2, because its tokens sit at height 1 or more.
+  The worst depth-3 word, `VVVKQVVQVKVKVQQVVQ`, has an inner part of exactly 1/2, from four losses of 1/8 at height 2.
+  So no split bound closes. The count of gains does not separate the depths either: depth-3 words with no gain
+  reach 0.625.
+
+What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
+g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
+
 ## Next
 
 1. Classify the bottoms of dying words, of their preimages, and of their preimages' preimages, exhaustively up to
