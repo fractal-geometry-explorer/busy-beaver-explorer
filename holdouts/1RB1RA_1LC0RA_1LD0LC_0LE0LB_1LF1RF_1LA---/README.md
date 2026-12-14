@@ -131,6 +131,38 @@ python3 tools/defectgas/mergetable.py 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- 
 python3 tools/defectgas/mergeclosure.py rows.jsonl                     # = merge_table_1e11.txt
 ```
 
+## Two visits at a merging pair: the retrace law (14 December 2026)
+
+The merge that can halt is a head arriving at the primed pair in the turning phase C: it turns,
+leaving `000`, and its excursion E2 brings a head back to the `000`. A head reaching the `000` in C halts
+(`Particles.lean`); in D it turns back.
+
+**Retrace law (measured).** When a travelling head turns back and its excursion turns round again *before* reaching
+the cell where that head began its travel (its origin), the head that comes back is in the same state, cell for cell,
+as the head that went in. In the first 10^10 steps (`tools/defectgas/retrace.cpp`, compared 4 cells from the
+turn) this held in all 261,559 single-reflection excursions short of the origin, and in all but 47 of 90,861 two-reflection ones. Excursions
+that run past the origin come back in either state. At a merge, coming back in the incoming state is safe: the
+incoming head was in C at the pair, so the returning head meets the `000` in D.
+
+**At the real merges** (`tools/defectgas/twovisit_real.py` on the table above). The one real arrival in the turning phase (step 102,826,933) comes back to hc+4 in C, the incoming state, and meets the `000` in D (safe). In the 18 swapped arrivals (state C put on a tape where the real head was in B), E2 comes back in B 12 times: 10 then meet the `000` in C and halt, 1 halts a step earlier and 1 leaves no `000`; it comes back in C once (safe) and leaves the saved tape 5 times.
+
+**Synthetic merges with a consistent history** (`tools/defectgas/twovisit_synth.py`, seed 1, 3,000 placements of 1 to
+5 defects within 90 cells; the head starts far away, crosses them and reaches the pair in C, so every excursion is
+short of its origin): 889 come back after one reflection in the incoming state, all safe. The 48 that come back shifted after one reflection all have a defect 6 cells from the pair, inside the comparison window, and none halts. The 19 halts all come back shifted after 3 or more reflections (seed 2 with all three defect lengths, 6,000 placements: 49 halts, all after 3 or more reflections).
+
+**Where this leaves a proof.** A halt needs the excursion from the merge either to run past the incoming head's
+origin, or to bounce at least three times among the defects beside the pair. In every real arrival in the turning phase
+so far it did neither. Two lemmas would close this machine: the retrace law for single-reflection excursions (a statement about
+pass and reflect collisions of the particle table), and a reason why the gas never builds a three-bounce trap within
+reach of a primed pair.
+
+```sh
+g++ -O2 -o retrace tools/defectgas/retrace.cpp
+./retrace 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- 10000000000 4 L > r.txt && python3 tools/defectgas/retrace_sum.py r.txt   # about 2 minutes
+python3 tools/defectgas/twovisit_real.py 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- rows.jsonl L C 4      # rows.jsonl from mergetable.py
+python3 tools/defectgas/twovisit_synth.py 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- C 4 L 1 3000 13
+```
+
 ## Evidence and how to reproduce
 
 ```sh

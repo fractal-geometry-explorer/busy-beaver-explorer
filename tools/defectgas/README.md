@@ -33,5 +33,8 @@ back, or halts.
 | `mergesynth.py` | synthetic merges with random defects at a chosen distance beyond the pair; the head crosses them first, as in the run |
 | `mergetable.py` | merges saved by `merges.cpp` (1,500 cells each side): reruns each in every phase of the travel rhythm, follows the `000`, records the turns and the return state (JSON lines) |
 | `mergeclosure.py` | the merging-pair table from `mergetable.py`: outcome per phase, the runs of equal cells beside the pair, how many neighbourhoods are new per decade, and whether k cells fix the outcome |
+| `retrace.cpp` | the retrace law: every turn of a travelling head, the state of the next head back at the same cell, split by reflections and by whether the excursion passed the head's origin (sum with `retrace_sum.py`) |
+| `twovisit_real.py` | each real arrival at the primed pair, put in the turning phase: the state its excursion comes back in versus the incoming state |
+| `twovisit_synth.py` | synthetic merges with a consistent history (the head crosses random defects first and arrives in the turning phase): which excursions come back shifted, and which halt |
 
 Words in `census.py` output are written left to right on the tape, whatever the direction of the head.
