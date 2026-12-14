@@ -6,3 +6,7 @@
 
 `tm.py` (machine, tape builder), `lp.py` (reading a left-pass start), `emap.py` (`E`: one sweep on the stream),
 `stok.py` (stream tokens `D_n`, `H_n`, `A_n`, `o`).  See "Toward the nested-run lemma" in the machine's README.
+
+    gcc -O2 -o allodd allodd.c && python3 aocamp.py 2 2000 100000000   # kinds of head at every all-odd state
+    python3 inner.py                # inner counter from 2j+1 zeros, all passed digits 1: its all-odd sweeps
+`deep.c` prints every left-pass start with its digits and stream tokens (`./deep r digits T maxsteps`).
