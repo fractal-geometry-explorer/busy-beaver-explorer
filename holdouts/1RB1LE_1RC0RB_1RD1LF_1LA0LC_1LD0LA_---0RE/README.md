@@ -17,9 +17,11 @@ Family: **Up/down two counters with resets (G12 family 3b)**, with [`1RB1LC_0RC0
 
 Tick configuration `U 0 D>H V`, U in 3-cell digits (`000` = 0, `100` = 1), V in pairs (ticks proved, `lean/Rules.lean`; whole phases, `lean/Phase.lean`). At V = 0 the tape is clean and the macro state is (H, n, N) with H = `0110101 a 1 b 1`. a = 0: copy, N -> N + 2^(n+1), n -> n + 1, a := 1. a = 1: eat s digits (s even, by the walk in `py/map.py`), n -> n' = n + 3s/2 + 1, N -> 2^n' + (N >> s) − δ, new flags either way. Macro run: 293 rebuilds, ~10^465 steps, no halt. The copy and eat steps are now written in closed form (`py/closed.py`, checked against the exact rebuild, not proved): δ is a sum of terms collected along the walk (formulas in the file's header), the new flags are read off the stopping pair and the digit after it, and b is a borrow pending on the counter (R is Q with a borrow pending). With this map the run goes through 10^8 macro steps (V has 510,093,834 digits, more than 10^153,000,000 steps) without a halt; the longest walk reads 750 digits.
 
+The rebuild is proved in Lean (`rebuild_complete`, `lean/RebuildComplete.lean`): an eat step's reading fills a block A with ones, and a crossing, chosen by the parity of |A| and the next digits of the counter, either ends at a junction or starts the next block (88 symbolic lemmas in `lean/Cross1.lean` and `lean/Cross2.lean`, wrappers for any block length in `lean/CrossW.lean`, the induction `rd_reach` in `lean/ReadWalk.lean`, the last ticks `jphase` in `lean/JunctionPhase.lean`). It applies wherever the reading ends at least three digits below the top, which holds at every one of the first 10^8 macro steps from blank tape (`py/rd14.py fast`), and its map agrees with `py/closed.py` on every state compared (`py/lean_eval_check.py`, `py/rd14.py random`).
+
 ## For later
 
-1. Prove the closed macro map of `py/closed.py` (δ and the new flags of an eat step as functions of the digits read) in Lean on top of `lean/Phase.lean`, as for the sibling [`1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---`](../1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---). No rebuild rule of this machine is in Lean yet.
+1. Done (14 December 2026): `rebuild_complete` (`lean/RebuildComplete.lean`) proves the copy and eat steps in Lean as a reading `rd` of the counter's digits, wherever the reading ends at least three digits below the top; `py/rd14.py fast` checks that this covers the first 10^8 macro steps from blank tape. Left open: a proof in Lean that `mac` equals the closed formulas of `py/closed.py` (now checked numerically), and a proved run of `mac` itself.
 2. Non-halting needs an invariant of the block stack; see the sibling's README for what was tried and why the wall invariant of busycoq PRs #57/#58 does not carry over.
 3. busycoq `Eqv_v3.v` TM411 ties this machine to `1RB1LE_1RC0RB_1RD0LF_1LA0LC_1LD0LA_---1RB`: a proof for either settles both.
 
@@ -57,13 +59,7 @@ Tick configuration `U 0 D>H V`, U in 3-cell digits (`000` = 0, `100` = 1), V in 
 
 ```sh
 . /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
-holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/lean/check.sh          # Machine, Blank, Rules (ticks), Phase
-python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/map.py check 100 40       # copy/eat shape of the macro map, random 40-digit counters (90 s)
-python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/map.py small 9            # the same for every 9-digit counter
-python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF1RA_1LA1LC/py/gen_phase.py 1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE > holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/lean/Phase.lean
-python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/map.py check 100 40       # copy/eat shape of the macro map, random 40-digit counters (90 s)
-python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/map.py small 9            # the same for every 9-digit counter
-python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF1RA_1LA1LC/py/gen_phase.py 1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE > holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/lean/Phase.lean
+holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/lean/check.sh          # Machine, Blank, Rules (ticks), Phase, the rebuild (Junction ... RebuildComplete), 2 min
 python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/map.py check 100 40       # copy/eat shape of the macro map, random 40-digit counters (90 s)
 python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/map.py small 9            # the same for every 9-digit counter
 python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF1RA_1LA1LC/py/gen_phase.py 1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE > holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/lean/Phase.lean
@@ -73,4 +69,10 @@ python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/rebuild_stats.py 1
 python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/closed.py check 12          # the closed macro map against the exact rebuild, all classes with s <= 12 (3 min)
 python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/closed.py blank 280         # and the first 279 macro steps from blank tape (several minutes)
 python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/closed.py run 100000000     # 10^8 macro steps of the map, statistics of s (2 min)
+python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/gen_cross.py      # the 88 crossing lemmas: writes lean/Cross1.lean, lean/Cross2.lean and py/cross_manifest.json
+python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/gen_crossw.py > holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/lean/CrossW.lean
+python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/gen_junction.py > holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/lean/Junction.lean
+python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/lean_eval_check.py 300 300 1   # Lean's mac against the closed form, by #eval (after check.sh, 7 min)
+python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/rd14.py random 20000 80 1      # the Python copy of mac against the closed form
+python3 holdouts/1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE/py/rd14.py fast 100000000         # mac is defined at every step of the run from blank tape (13 min)
 ```

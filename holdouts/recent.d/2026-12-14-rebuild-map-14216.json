@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "lean",
+ "title": "The copy and eat steps of 1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE proved in Lean",
+ "text": "<code>rebuild_complete</code> proves that from every V = 0 moment where the Lean reading <code>mac</code> of the counter ends at least three digits below its top, the machine reaches the next V = 0 moment that <code>mac</code> gives. The reading fills a block with ones, then a crossing chosen by the block's parity and the next digits ends at a junction or starts the next block (88 symbolic crossing lemmas, 19 wrappers for blocks of any length, an induction carrying the value of V, and the final ticks). <code>mac</code> agrees with the closed formulas of <code>py/closed.py</code> on every state compared (Lean <code>#eval</code> on 600 states, a Python copy on 25,000 more) and is defined at every one of the first 10<sup>8</sup> macro steps from blank tape. The same port of the closed rebuild map as for 1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---.",
+ "rests": "Lean kernel (rebuild_complete, standard axioms); coverage of the run and agreement with the closed formulas computed (trusted)",
+ "machines": [
+  "1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE"
+ ]
+}
