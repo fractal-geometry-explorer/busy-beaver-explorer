@@ -78,3 +78,10 @@ smallest odd part of a carry past the end is still 3, after 2.8·10^10 carries p
 The gain over engine.py on the big-number maps is 2 to 4 times in depth per wall-clock hour, as `bench.py`
 predicted. These are cost-per-step limited (each step touches millions of bits), so a further 10× in depth would
 take roughly 100× the time; the runs are stopped here rather than given more of the shared budget.
+
+## Background queue (14 December 2026)
+
+The maps above are now all in one low-priority longrun job, `orbit-board-huntq`, with the other orbit-tier maps of
+`holdouts/ONE_LEMMA_AWAY.md` that have a module: 19 maps in all. The job resumes each map from the checkpoints listed
+here. It rotates 900 s slices across them, two at a time under `nice 19`. See [`huntq/README.md`](huntq/README.md)
+for what is queued, what is left out and why, and how to read its depth table.
