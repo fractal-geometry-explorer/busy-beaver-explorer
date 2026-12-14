@@ -130,7 +130,80 @@ Qed.
 Lemma firsts n: jB (S n) 0 = 2 * n + 17 /\ uA (S n) 0 = 4 * jB (S n) 0 + 2 * S n - 9.
 Proof. rewrite jB_first. cbn [uA]. lia. Qed.
 
+(* the A list ends cleanly: no u_i lands in the window (4^n - 2n - 5, 4^n] where the overflow would have I < 2n+5 *)
+Lemma uA_closed n i: (15 * Z.of_nat (uA n i) = (144 * Z.of_nat n + 792) * 16 ^ Z.of_nat i + 6 * Z.of_nat n - 27)%Z.
+Proof.
+  induction i as [|i IH]; [cbn [uA]; rewrite Z.pow_0_r; lia|].
+  pose proof (uA_big n i). cbn [uA]. rewrite Nat2Z.inj_succ, Z.pow_succ_r by lia.
+  rewrite Nat2Z.inj_sub by lia. lia.
+Qed.
+
+Lemma m144 k: (15 * 4 ^ Z.of_nat (S (S k)) mod 144 = 96)%Z.
+Proof.
+  induction k as [|k IH]; [reflexivity|].
+  rewrite (Nat2Z.inj_succ (S (S k))), Z.pow_succ_r by lia.
+  replace (15 * (4 * 4 ^ Z.of_nat (S (S k))))%Z with (4 * (15 * 4 ^ Z.of_nat (S (S k))))%Z by ring.
+  rewrite Z.mul_mod, IH by lia. reflexivity.
+Qed.
+
+Lemma p16 i: (1 + 15 * Z.of_nat i <= 16 ^ Z.of_nat i)%Z.
+Proof.
+  induction i as [|i IH]; [cbn; lia|]. rewrite Nat2Z.inj_succ, Z.pow_succ_r by lia. lia.
+Qed.
+
+Lemma p4 k: (192 * Z.of_nat (3 + k) - 512 <= 4 ^ Z.of_nat (3 + k))%Z.
+Proof.
+  induction k as [|k IH]; [cbn; lia|].
+  replace (3 + S k) with (S (3 + k)) by lia. rewrite Nat2Z.inj_succ, Z.pow_succ_r by lia. lia.
+Qed.
+
+Lemma uA_end n i: 6 <= n -> ~ (4 ^ n - (2 * n + 5) < uA n i /\ uA n i <= 4 ^ n).
+Proof.
+  intros Hn [H1 H2]. pose proof (uA_closed n i) as Hc. pose proof (pow_nat n) as Hp.
+  assert (Hb: 2 * n + 5 <= 4 ^ n).
+  { replace n with (3 + (n - 3)) by lia. pose proof (p4 (n - 3)). rewrite <- pow_nat in H. lia. }
+  assert (Hw: (- 30 * Z.of_nat n - 75 < 15 * Z.of_nat (uA n i) - 15 * 4 ^ Z.of_nat n <= 0)%Z) by lia.
+  clear H1 H2 Hb. rewrite Hc in Hw.
+  assert (H16: (16 ^ Z.of_nat i = 4 ^ Z.of_nat (2 * i))%Z)
+    by (rewrite Nat2Z.inj_mul, Z.pow_mul_r by lia; reflexivity).
+  destruct (Nat.le_gt_cases n (2 * i)) as [Hle|Hgt].
+  - (* 16^i >= 4^n *)
+    assert (Hge: (4 ^ Z.of_nat n <= 16 ^ Z.of_nat i)%Z).
+    { rewrite H16. apply Z.pow_le_mono_r; lia. }
+    assert (0 < 4 ^ Z.of_nat n)%Z by (apply Z.pow_pos_nonneg; lia).
+    assert (((144 * Z.of_nat n + 792) * 4 ^ Z.of_nat n <= (144 * Z.of_nat n + 792) * 16 ^ Z.of_nat i)%Z)
+      by (apply Z.mul_le_mono_nonneg_l; lia).
+    assert (0 <= Z.of_nat n * 4 ^ Z.of_nat n)%Z by (apply Z.mul_nonneg_nonneg; lia). lia.
+  - set (k := n - 2 * i).
+    assert (HQ: (4 ^ Z.of_nat n = 16 ^ Z.of_nat i * 4 ^ Z.of_nat k)%Z).
+    { rewrite H16, <- Z.pow_add_r by lia. f_equal. lia. }
+    rewrite HQ in Hw. set (P := (16 ^ Z.of_nat i)%Z) in *. set (R := (4 ^ Z.of_nat k)%Z) in *.
+    assert (HP: (1 + 15 * Z.of_nat i <= P)%Z) by apply p16.
+    destruct k as [|[|k']] eqn:Ek; [lia| |].
+    + (* k = 1: d > 0 *) assert (R = 4)%Z by (subst R; reflexivity). rewrite H in Hw.
+      assert (0 <= Z.of_nat n * P)%Z by (apply Z.mul_nonneg_nonneg; lia). lia.
+    + pose proof (m144 k') as Hm. fold R in Hm.
+      assert (Hd: exists t, (144 * Z.of_nat n + 792 - 15 * R = 144 * t + 120)%Z).
+      { exists (Z.of_nat n + 4 - (15 * R) / 144)%Z. pose proof (Z.div_mod (15 * R) 144). lia. }
+      destruct Hd as [t Ht].
+      replace ((144 * Z.of_nat n + 792) * P + 6 * Z.of_nat n - 27 - 15 * (P * R))%Z
+        with ((144 * Z.of_nat n + 792 - 15 * R) * P + 6 * Z.of_nat n - 27)%Z in Hw by ring.
+      rewrite Ht in Hw.
+      assert (Ht1: (t <= -1)%Z).
+      { destruct (Z_lt_le_dec t 0) as [|Ht0]; [lia|].
+        assert (0 <= (144 * t + 120) * P)%Z by (apply Z.mul_nonneg_nonneg; lia). lia. }
+      assert (((144 * t + 120) * P <= (-24) * P)%Z) by (apply Z.mul_le_mono_nonneg_r; lia).
+      assert (((144 * t + 120) * P <= (144 * t + 120) * 1)%Z) by (apply Z.mul_le_mono_nonpos_l; lia).
+      assert (H24: (24 * P < 36 * Z.of_nat n + 48)%Z) by lia.
+      assert (HR: (15 * R < 180 * Z.of_nat n + 840)%Z) by lia.
+      assert (Hn2: n = 2 * i + S (S k')) by lia.
+      destruct k' as [|k''].
+      * (* k = 2 *) subst R. cbn in HR. lia.
+      * pose proof (p4 k'') as H4. replace (3 + k'') with (S (S (S k''))) in H4 by lia. fold R in H4. lia.
+Qed.
+
 End LevelLaw.
 Print Assumptions LevelLaw.chain.
 Print Assumptions LevelLaw.a_gap.
 Print Assumptions LevelLaw.b_gap.
+Print Assumptions LevelLaw.uA_end.

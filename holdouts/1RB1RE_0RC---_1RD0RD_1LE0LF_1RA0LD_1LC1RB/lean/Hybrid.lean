@@ -396,12 +396,13 @@ def backOnF : Nat → HS → Bool
 
 /-- Eleven uncovered nodes, one of each kind that fresh runs inside gaps of 1 to 1,500 zeros meet: a left end next
 to `0^g 1` with g = 0, 3, 4; an odd sweep at `0 1` followed by gaps 0, 2, 4; a parity tail at gaps 0 and 1; a
-drain at two blocks with no gap; an odd sweep at a last pair followed by two blocks with no gap.  For each, `F` is
+drain at two blocks with no gap; an odd sweep at a last pair followed by three blocks with no gaps (the case of two
+such blocks is a rule of `F` since 14 December, `r_g2`).  For each, `F` is
 stuck and the hybrid run is back at a node where `F` is defined within 2,200 moves (58 to 2,125 machine steps). -/
 theorem reenter_examples :
     [Node.t 3 [(3, 0)], .t 3 [(4, 0)], .t 3 [(0, 0)], .d 15 3 [(1, 0), (0, 0)], .p 33 30 [(0, 0)],
       .d 32 0 [(2, 31), (0, 0)], .d 35 27 [(1, 0), (2, 0)], .d 35 27 [(1, 0), (4, 0)],
-      .d 15 3 [(1, 1), (0, 1), (0, 4)], .d 12 0 [(2, 61), (0, 1)], .p 391 141 [(1, 0)]].all
+      .d 15 3 [(1, 1), (0, 1), (0, 1), (0, 4)], .d 12 0 [(2, 61), (0, 1)], .p 391 141 [(1, 0)]].all
       (fun n => F n == .stuck && backOnF 2200 (.node n)) = true := by
   decide +kernel
 

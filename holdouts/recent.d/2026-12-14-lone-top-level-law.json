@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "partial",
+ "title": "Lone-top counter: steady level law proved in Coq; non-halting reduces to one exact non-coincidence (no step value equals 4^N' - 2)",
+ "text": "For 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA, <code>busycoq/parametric/LevelLaw.v</code> proves the steady level law on Round.Run (each round reads the blocks the other pushed; u_1 = 10n+51, J_1 = 2n_B+17; no steady entry lands in the danger window, by a congruence mod 144). The filling of new levels follows one generic step u' = 4e - 3w (<code>py/level_sim.py</code>, exact on every pass of levels 4 and 6 of the round model; the round model's checks pass through round 10,000). Real-machine tests show that the overflow side condition is really a constant: only I = 2 breaks the packet, and the machine then halts. Step values are 5 mod 9 (A passes) or 2 mod 9 (B passes), so non-halting along this route reduces to: no B-pass step value equals 4^N' - 2 exactly. The values look 3-adically random, so this is a Diophantine statement; heuristically it is true with probability above 1 - 10^-80.",
+ "rests": "Coq 8.18.0 on busycoq 69c20cb (LevelLaw.v); computation for the filling model",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA"
+ ]
+}

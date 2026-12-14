@@ -245,6 +245,18 @@ undefined at 8, 9, 8 and 13 of those phases (first at phase 42,416,675 for this 
 1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---), every time a tail `1^j 2 1 1 3` with two ones left over, which the
 local run takes to PS(2k + 3, [2j + 6, 1, 1, 1, 1]). The tail stays at most 41 cells and 16 blocks.
 
+**Extended to 3·10^9 phases (14 December 2026).** `py/deep2.py` continues the four orbits from the 3·10^8
+checkpoints to 3·10^9 phases, results in `py/deep_3e9.json`. It keeps only M mod 3^(3·10^9 − phase), which by
+`orbG_shift` (`lean/Adic.lean`) is all the later phases depend on, so the stored number stops growing at about
+2.2·10^9 bits and shrinks to nothing at the target. (The run cannot be continued past 3·10^9 for the same reason.)
+On 2·10^6 phases from the 3·10^8 checkpoint it agrees with `py/deep.py` on the full M: same tail, same statistics.
+None of the four orbits halts or meets a failed local run. The old `phi` is undefined at 101 phases of this orbit
+(99, 101 and 81 for the twins), always a tail `1^j 2 1 1 3` and once `1^8 2 1 1 1 1` (two ones fewer), all run by
+the checked local run. The tail stays at most 45 cells and 19 blocks. Each orbit took about 1.5 hours on one core.
+This is 10 times the earlier depth. 100 times was the target in the brainstorm list, but the stored number would
+peak at about 5 GB per orbit, too big to checkpoint. With the model's hazard of 1.19·10^-38 per phase (below), the
+chance that any of the four orbits halts in these 2.7·10^9 phases each was about 10^-28, so the run is a consistency check, not a hunt with odds.
+
 ### What exactly is open: the base-3 digits of 9 (9 December 2026)
 
 `lean/Adic.lean` (by hand, kernel) takes the halts-iff one step further and shows what kind of question is left.
@@ -319,6 +331,8 @@ phases). Neither a halt nor a proof of non-halting is in reach with known method
   of 0..4 run locally.
 - `py/localrun.py` (half a minute): the window simulator `lrun`; every tail of up to 6 blocks of 0..5 with 0, 1 or 2
   ones left over, run locally: how the runs leave the window, and the longest.
+- `py/deep2.py ORBIT SEED_DIR TARGET [BLOCK]` (14 December 2026; 3·10^8 to 3·10^9 phases: about 1.5 hours):
+  continues a `deep.py` checkpoint to TARGET keeping only M mod 3^(TARGET − phase); results in `py/deep_3e9.json`.
 - `py/deep.py ORBIT PHASES [BLOCK]` (3·10^8 phases: about 10 minutes, 2 GB; needs gmpy2): the orbits of `phiG` by
   divide and conquer on the low base-3 digits; ORBIT is 103424, 17454, 58362 or 104936.
 - `py/orbitstats.py` (9 December 2026): `check` (the block-level phase map equals `py/phig.py` on 23,328 pairs,

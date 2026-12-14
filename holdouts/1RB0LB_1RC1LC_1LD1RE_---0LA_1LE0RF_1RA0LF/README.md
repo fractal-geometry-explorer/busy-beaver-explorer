@@ -25,6 +25,10 @@ block count n grows in long cycles, by about 50 per cycle (16, 65, 33, 82, 133, 
 also drops when a cycle restructures the boundary), and the stretch behind it changes only near its left end. The
 halt is D0, reached only if the head reads a 0 in state D, which has not happened in 10^9 steps.
 
+## Decode (14 December 2026)
+
+See [the decode notes](../1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/decode/NOTES.md): the block next to the left end is not reset. From time to time a new block starts at the left with n = 3, and the old one stays in the list behind it (observed).
+
 ## For later
 
 Find the cycle: what one long cycle does to n and to the boundary words; then whether the stretch behind is a

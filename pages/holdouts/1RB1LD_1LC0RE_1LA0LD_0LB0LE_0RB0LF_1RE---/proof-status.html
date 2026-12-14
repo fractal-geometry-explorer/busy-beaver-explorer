@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 14 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -224,9 +224,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Block i, counted back from the timer, loses about (2/3)&middot;3<sup>-i</sup> per tick, and walls hold borrows back, so the far end is reached exponentially rarely. Halting is only possible at an event, once the far end has changed shape.</p>
       </div>
       <div class="card">
-        <h3>The next top-digit collapse</h3>
-        <p>At 10<sup>1900</sup> steps the top digit holds 18,659,914 blocks and loses about 24 per power of 10, so it runs out near 10<sup>780000</sup> steps. A fit of the drain, not a proof; the previous fit (near 10<sup>1870</sup>, from 10<sup>640</sup>) was met at 10<sup>1817</sup>.</p>
-        <p class="where"><code>holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/c4_oacc_decades_1e1900.txt</code></p>
+        <h3>The collapses ahead, by a drain law</h3>
+        <p>Plain digit j (from the top) loses exactly 6&middot;3<sup>j</sup> blocks per top-level period. Started from the state at 10<sup>641</sup>, this law gives the run's state at 10<sup>1901.8</sup> digit for digit (digits 1 to 41 exact; below the merge at place 43 a shift of 6 blocks), through the collapse at 10<sup>1817</sup>. From 10<sup>1901.8</sup> the next collapse is the digit at place 7, after 23,637 periods (near 10<sup>7500</sup> steps), with 1.3&times;10<sup>10</sup> blocks beside it, then place 3 (margin 2,620,973) and place 1 (13,151,292); no collapse of the 120 top digits has a margin below 2.6 million. Probes on the twin run 1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD with margins of 0 to 6 blocks did not halt. Arithmetic on the law, not a proof; the merge constants are left out.</p>
+        <p class="where"><code>python3 holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/py/cmargins.py check holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/cmargins_c4_1e641.txt holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/cmargins_c4_1e1901.txt</code>, <code>... itinerary holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/data/cmargins_c4_1e1901.txt 120</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

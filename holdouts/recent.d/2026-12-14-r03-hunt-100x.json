@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "computation",
+ "title": "The six R03 cursor-core holdouts run 100 times further: no halt to 3.0·10^15 to 4.9·10^18 steps",
+ "text": "A faster exact block-list hunter (<code>py/hunt6.py</code> in the folder of 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---: cached chain, extrapolated <code>| 1</code> tail rounds, verified block-crossing jumps) ran the six tables of the cursor core past 100 times the 9 December depth: 1RB0LC_..._1RB1LF_0LA--- to 6.1·10^15 steps, _1LC1LF_0LA--- to 3.0·10^15, _1RD1LF_0LA--- to 4.9·10^18, and the renamed tables 1RB0RC_..._1RA1LF_0LC---, _1LB1LF_0LC---, _1RD1LF_0LC--- to 3.8·10^15, 3.1·10^15 and 4.1·10^15. No halt, no new 1111, and no \"110\" ever directly before a separator, so the known route to a halt never starts. The new simulator agrees with the old one round for round on all checkpoints.",
+ "rests": "computation (accelerated simulation; jumps checked on explicit periods, not proved)",
+ "machines": [
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---",
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---",
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---",
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---",
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---",
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---"
+ ]
+}

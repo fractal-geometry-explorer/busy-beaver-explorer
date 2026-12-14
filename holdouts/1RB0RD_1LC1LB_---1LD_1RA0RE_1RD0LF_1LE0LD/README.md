@@ -28,6 +28,10 @@ The machine halts when it reads a 0 in state C (C0 is the halting transition). C
 cycles (P,P) (Q,P) (P,Q) (Q,Q) (P,aP) (Q,aP), with n going up by 7 per cycle; in 10^9 steps 981 transitions follow it
 (164 cycles), and 4 at the start do not; the last n is 1151. The rest of the tape W changes too and has no map yet.
 
+## Decode (14 December 2026)
+
+See [decode/NOTES.md](decode/NOTES.md): one trip in four reaches the right end. That trip is itself a bouncer: shrinking back-swings, then a crawl of 8 cells forward and 6 back (observed).
+
 ## Status
 
 Open. Lean (`lean/Blank.lean`): the halting configurations, no halt in 10^4 steps (kernel) and 10^7 (`native_decide`). C: no halt in 10^9 steps. Lean (`lean/Rules.lean`, kernel): the shift rules `shiftD`, `shiftA` (over `(10)^n`, leaving `(01)^n`) and `shiftE` (over `(01)^n`, leaving `(10)^n`), for every n and any surrounding tapes. Trusted: the left-end six-step counter (`py/leftcounter.py`). The full map is not found.

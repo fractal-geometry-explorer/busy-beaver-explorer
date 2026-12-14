@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "run",
+ "title": "The nested ternary counter 1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD passes its next collapse at 7.2x10^1584 steps and runs to 1.1x10^2000; a drain law gives every collapse ahead",
+ "text": "The exact digit-model run of 1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD went on from 10^640 and passed the collapse of its second digit at 7.2081x10^1584 steps (margin 130,844 blocks), reaching 1.1076x10^2000 steps with no halt. The 9 December forecast (10^6900) had looked at the top digit only. A drain law (plain digit j loses 6&middot;3^j blocks per top-level period) predicted that margin to within one block and reproduces 1,260 decades of 1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---'s run digit for digit. Ahead: no collapse of either machine's 120 top digits has a margin below 2.6 million blocks; 1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---'s next one is near 10^7500 steps. Probes with margins of 0 to 6 blocks did not halt (<code>holdouts/1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/README.md</code>, section of 14 December).",
+ "rests": "computation (exact symbolic sweeps with closed-form jumps, py/oacc.py); arithmetic on the drain law (py/cmargins.py)",
+ "machines": [
+  "1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD",
+  "1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---"
+ ]
+}

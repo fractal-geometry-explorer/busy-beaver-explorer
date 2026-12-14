@@ -76,8 +76,9 @@ block with a single 0, `mkT`). Proved (kernel, standard axioms):
 - `F_sem`: a move to a node is a run of at least one step; a move to `halt` is a halting configuration;
 - `halts_of_orbit`, `not_halts_of_orbit`, and the main theorem `halts_iff_of_no_stuck`: **if the orbit of the start
   `d 1 0 []` never gets stuck, the machine halts from blank tape iff the orbit reaches `halt`**;
-- `orbit_kernel` (20,000 nodes, kernel) and `orbit_native` (3·10<sup>7</sup> nodes, compiled): no halt and no stuck
-  node. Node 3·10<sup>7</sup> is D(7,667,001, 2,848,404) next to `0 (10)^7,629,577 1`. Adding up the step counts
+- `orbit_kernel` (20,000 nodes, kernel) and `orbit_native` (1.2·10<sup>8</sup> nodes, compiled, since 14 December;
+  3·10<sup>7</sup> before): no halt and no stuck node. Node 3·10<sup>7</sup> is D(7,667,001, 2,848,404) next to
+  `0 (10)^7,629,577 1`; node 1.2·10<sup>8</sup> is D(2,619,809, 853,254) next to `0 (10)^1,738,643 1 (10)^31,954,565 1`. Adding up the step counts
   of the rules along the orbit (a Python copy of `F`, which agrees with Lean's evaluation) gives at least
   5.2·10<sup>14</sup> steps for these nodes, far past the 10<sup>12</sup> of `py/drain.py`.
 
@@ -85,7 +86,7 @@ block with a single 0, `mkT`). Proved (kernel, standard axioms):
 is defined and a single machine step (on the configuration written out as two lists) where it is `stuck`.
 **`halts_iff_hybrid`: the machine halts from blank tape iff the hybrid orbit of `d 1 0 []` reaches `halt`, with no
 hypothesis**; `hrun_of_orbit`: while the orbit of `F` is not stuck the hybrid orbit is the orbit of `F` (so for the
-first 3·10<sup>7</sup> nodes, by `orbit_native`). The fallback explains nothing about the uncovered nodes.
+first 1.2·10<sup>8</sup> nodes, by `orbit_native`). The fallback explains nothing about the uncovered nodes.
 
 **Re-entry (10 December).** The fallback of `lean/Hybrid.lean` now reads the configuration back as a node after
 every machine step (`decode`, checked against the written-out configuration by `tools/lean/TM/Hybrid.lean`), so after
@@ -97,12 +98,23 @@ sweeps at `0 1` followed by gaps 0, 2, 4, parity tails at gaps 0 to 4, drains at
 one went back to a node within 10^6 steps (`py/drain.py`'s `nxt`). `reenter_examples` (kernel) follows eleven of
 them, one per kind of first gap, back to a node where `F` is defined (58 to 2,125 steps).
 
-**The orbit does get stuck (14 December).** `lean/Stuck.lean` (compiled evaluation, `orbit_stuck`): after
+**The orbit did get stuck, once, and that case is now a rule (14 December).** With the rules of 13 December, after
 98,042,679 moves (5,225,974,828,081,948 machine steps) the orbit of `F` is at D(147935, 309537) next to
 `0 (10) 1 (10)^4011337 1 (10)^31460450 1`, an odd sweep about to use up its last pair with two blocks right after
-it and no gap between them, and `F` is stuck there (`orbit 98042680 = .stuck`). So the hypothesis of
-`halts_iff_of_no_stuck` is false, and from that node on only `halts_iff_hybrid` applies. See "The hybrid run, far"
-below for what the machine does there and how often it happens.
+it and no gap between them, and `F` was stuck there. See "The hybrid run, far" below for how often the run meets it
+(20,944 times in 4.45·10<sup>36</sup> steps, the only uncovered kind it meets). The machine there moves as if the
+first two blocks were c + 2 more pairs, and five new cases of `F` say so: `r_g2`, `r_g1`, `r_g1'`, `r_g0`, `r_g0'`
+in `lean/Chain.lean`, from the kernel-checked rules `f_r1_d2`, `f_r1_1`, `f_r1_0` (`lean/Fallback.lean`, written by
+`py/chain_rules.py`). `lean/Stuck.lean` now evaluates the old stuck node to its successor
+D(147933, 4320879) next to `0 (10)^31460448 1` (`F_stuckNode`), and `orbit_native` passes it (1.2·10<sup>8</sup> nodes).
+
+`py/orbitF.py` is an exact Python copy of the new `F` that makes repeated sweeps k at a time (the node count stays
+exact; it agrees with Lean's evaluation of `orbit` at nodes 3·10<sup>7</sup>, 98,042,680 and 1.2·10<sup>8</sup>).
+It follows the orbit to **2.7·10<sup>20</sup> nodes with no stuck node and no halt**; in the first 10<sup>20</sup>
+nodes the new case `r_g2` is used 46,452 times and `r_g1`, `r_g0` never. Of the 17 kinds of uncovered node that fresh
+runs in random gaps meet, this is the only one the real orbit has reached. So the hypothesis of
+`halts_iff_of_no_stuck` holds as far as the orbit has been followed, but nothing rules out another uncovered node
+later: whether the run makes such an environment depends on the same gap sizes as the halting question.
 
 Before that: on 3,000 random small nodes the machine agrees with `F` wherever `F` has
 a rule (2,124 nodes), and from the 876 nodes without a rule it always reaches another node of the three shapes (or
@@ -159,18 +171,21 @@ Brainstorm-50-dec14 item 31: push `halts_iff_hybrid`'s run far and count how oft
   gaps, the largest of 8.3·10<sup>17</sup> cells. (The run stopped there by choice; 64-bit counts would overflow near
   10<sup>38</sup> steps. The block rules of the mirror machine already reach 10<sup>4213</sup> steps, see below.)
 - Excluding stuck nodes for good therefore needs more rules (for this node: an odd sweep whose last pair is followed
-  by blocks with no gaps), not an invariant: the orbit really meets them.
+  by blocks with no gaps), not an invariant: the orbit really meets them. That rule was added the same day (`r_g2`
+  and four companions, see "The orbit did get stuck" above); `c/hybrid_far.cpp` and `py/fref.py` transcribe `F` as it
+  was before it, so in their counts this node is still a fallback.
 
 ## Status
 
 Open (Collatz-like). Proved in Lean (kernel): the halting configurations, no halt in 10^4 steps (10^7 native), all
 the rules above for every size and every tape around them (`lean/Macro.lean`, generated by `py/macro_rules.py`), the
 ternary step (`lean/Ternary.lean`), the iterated sweeps and both ways of halting (`lean/Halt.lean`). The rules
-chained into one map, `F` (`lean/Chain.lean`, with four more rules in `lean/Fallback.lean`): if its orbit never
-reaches a case no rule covers, the machine halts iff the orbit reaches `halt`; its first 3·10<sup>7</sup> nodes are
+chained into one map, `F` (`lean/Chain.lean`, with seven more rules in `lean/Fallback.lean`): if its orbit never
+reaches a case no rule covers, the machine halts iff the orbit reaches `halt`; its first 1.2·10<sup>8</sup> nodes are
 evaluated (2·10<sup>4</sup> by the kernel) with no halt and no such case, at least 5.2·10<sup>14</sup> steps (that
-sum by a script); but the orbit is stuck at move 98,042,680 (`lean/Stuck.lean`), so beyond that only the hybrid
-reduction `halts_iff_hybrid` applies. Not in Lean: the list of halting gap sizes, and the claim that the gaps made
+sum by a script). The one uncovered node the orbit met (move 98,042,680, `lean/Stuck.lean`) is covered since
+14 December, and a Python copy of `F` follows the orbit to 2.7·10<sup>20</sup> nodes with no other; beyond what has
+been followed, the hypothesis is open and only the hybrid reduction `halts_iff_hybrid` holds unconditionally. Not in Lean: the list of halting gap sizes, and the claim that the gaps made
 by the run avoid it. CTL with windows of 2-5 cells and NGramCPS (widths 2-8,
 history and LRU variants) fail, as they must: a halting configuration of the shape above has only short-range
 patterns that occur in the run.

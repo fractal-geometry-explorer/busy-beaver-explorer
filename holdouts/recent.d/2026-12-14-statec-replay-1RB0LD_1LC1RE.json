@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "progress",
+ "title": "The predicted state-C halt of 1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB is out of reach of exact replay",
+ "text": "DeepMind's table reduces this machine to a state-C start. The 9 December jump to a predicted halt began off the true orbit and assumed the near end settles. An exact engine following the true orbit shows the near end keeps growing (long runs about 440 to 1,383, top count 10^262 to 10^838 within about 20,000 far-end units), so replay to the predicted event about 4·10^7 units away is infeasible. The far blocks follow the countdown law exactly, through one exact far-end event. The halt stays unconfirmed.",
+ "rests": "exact engine checked against a plain simulator and DeepMind's engine (simulation)",
+ "machines": [
+  "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB"
+ ]
+}

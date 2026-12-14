@@ -23,6 +23,10 @@ many (579 -> 9 and 3766 -> 4336 by step 2,075,216,540); the first segment gains 
 `x^70 00 x^13`). The right side gains one cell per record, records about 1.5 times apart (3.0e8, 4.9e8, 7.6e8,
 1.11e9, 1.61e9, 2.41e9).
 
+## Decode (14 December 2026)
+
+See [decode/NOTES.md](decode/NOTES.md): a list of frozen segments x^S separated by `10110`, with S about 70, 1,939, 4,345 and 25,426. New segments are born at the left, and a `00` marker travels through the list without changing the segments' sizes (observed to 3·10^10 steps).
+
 ## Lean
 
 `lean/Rules.lean` (from `py/rules.py`): twelve shift rules over 2- and 4-cell words, found by a symbolic search,

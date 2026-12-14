@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "bound",
+ "title": "An exact event engine runs the sea-of-100 base-4 wall counter past its next top digit: no halt in 1.29·10^5723 steps",
+ "text": "For 1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC--- the digit model is now run event to event: N plain sweeps are one closed-form update (base-4 addition, the run rules and a step formula), every other sweep an exact <code>digits.py</code> sweep. It reproduces the 2.88·10^90 state of the macro run exactly in about a second, then ran 16,500 overflow cycles to 1.29·10^5723 steps (previous bound 5.32·10^323), past the next top digit: the left-edge run is used up at cycle 15,807 (forecast 15,803), near 10^5490 steps. None of its 939 mergers after an S1, the only kind that can halt, comes near: the smallest right-neighbour run is about 10^43, against at most 2 needed. The same engine (with period jumps for local cycles) reproduces the 4.79·10^63 state of the sea-of-110 twin 1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA exactly.",
+ "rests": "computation (trusted): digits.py symbolic sweeps plus closed-form plain sweeps, cross-checked against the 16 November macro run and against plain sweeps",
+ "machines": [
+  "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---",
+  "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA"
+ ]
+}

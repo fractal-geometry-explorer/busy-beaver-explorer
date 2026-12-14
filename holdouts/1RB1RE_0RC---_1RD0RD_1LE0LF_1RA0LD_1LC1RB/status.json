@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 14 December 2026.",
  "verdict": [
-  "<b>The question is open, and Collatz-like.</b> The machine is a single drain mechanism used at every scale, and every rule of it is proved in Lean for all sizes and chained into one map, together with the two ways it can halt: a drain that ends exactly three cells short of the block on its right. At the top level that cannot happen; inside the gaps the run makes it happens for a sparse set of gap sizes (3, 29, 75, 115, 289, &hellip;), and whether the run ever makes a gap of such a size is a question about its own counter. Since 12 November there is also a reduction with nothing assumed: the machine halts from blank tape if and only if a <em>hybrid</em> map halts, which is the chained map wherever its rules apply and plain machine steps on the nodes they do not cover (<code>halts_iff_hybrid</code>). That fallback is needed: the chained map is stuck for the first time at move 98,042,680, a node the copy of the run inside every large gap meets again (Lean checks the first time)."
+  "<b>The question is open, and Collatz-like.</b> The machine is a single drain mechanism used at every scale, and every rule of it is proved in Lean for all sizes and chained into one map, together with the two ways it can halt: a drain that ends exactly three cells short of the block on its right. At the top level that cannot happen; inside the gaps the run makes it happens for a sparse set of gap sizes (3, 29, 75, 115, 289, &hellip;), and whether the run ever makes a gap of such a size is a question about its own counter. Since 12 November there is also a reduction with nothing assumed: the machine halts from blank tape if and only if a <em>hybrid</em> map halts, which is the chained map wherever its rules apply and plain machine steps on the nodes they do not cover (<code>halts_iff_hybrid</code>). The chained map was stuck for the first time at move 98,042,680, a node the copy of the run inside every large gap meets again; since 14 December five more cases cover that node (Lean), and the orbit has been followed to 2.7&middot;10<sup>20</sup> moves with no other uncovered node."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -108,27 +108,33 @@
   },
   {
    "level": "native",
-   "title": "The orbit of <code>F</code> gets stuck at move 98,042,680",
-   "text": "After 98,042,679 moves (5,225,974,828,081,948 machine steps) the orbit is at D(147935, 309537) next to <code>0 (10) 1 (10)^4011337 1 (10)^31460450 1</code>: an odd sweep about to use up its last pair, with two blocks right after it and no gap between them, a case <code>F</code> has no rule for. Lean evaluates the 98,042,679 moves by compiled code (<code>orbit_98042679</code>) and the stuck move in the kernel (<code>F_stuckNode</code>, <code>orbit_stuck</code>). So the uncovered nodes are not only a gap in the proof: the run meets them, and only the hybrid reduction applies beyond this node.",
-   "where": "<code>lean/Stuck.lean</code> (14 December 2026)"
+   "title": "The orbit of <code>F</code> got stuck at move 98,042,680; that node is now covered",
+   "text": "After 98,042,679 moves (5,225,974,828,081,948 machine steps) the orbit is at D(147935, 309537) next to <code>0 (10) 1 (10)^4011337 1 (10)^31460450 1</code>: an odd sweep about to use up its last pair, with two blocks right after it and no gap between them, a case <code>F</code> had no rule for until 14 December. Lean evaluates the 98,042,679 moves by compiled code (<code>orbit_98042679</code>). The machine there moves as if the first two blocks were c + 2 more pairs; five new cases of <code>F</code> (<code>r_g2</code>, <code>r_g1</code>, <code>r_g1'</code>, <code>r_g0</code>, <code>r_g0'</code>, from the kernel-checked rules <code>f_r1_d2</code>, <code>f_r1_1</code>, <code>f_r1_0</code>) cover it, and the next move goes to D(147933, 4320879) next to <code>0 (10)^31460448 1</code> (<code>F_stuckNode</code>, <code>orbit_after_stuckNode</code>, kernel).",
+   "where": "<code>lean/Stuck.lean</code>, <code>lean/Fallback.lean</code>, <code>lean/Chain.lean</code> (14 December 2026)"
   },
   {
    "level": "native",
-   "title": "The first 3&middot;10<sup>7</sup> macro moves",
-   "text": "The same for 30,000,000 nodes, evaluated by compiled code. The last one is D(7,667,001, 2,848,404) next to a block <code>0 (10)^7,629,577 1</code>. Every rule of the map that occurs in the run is used, including all four rules next to a block with no gap.",
+   "title": "The first 1.2&middot;10<sup>8</sup> macro moves",
+   "text": "The same for 120,000,000 nodes, evaluated by compiled code (30,000,000 before 14 December). Node 3&middot;10<sup>7</sup> is D(7,667,001, 2,848,404) next to a block <code>0 (10)^7,629,577 1</code>; node 1.2&middot;10<sup>8</sup> is D(2,619,809, 853,254) next to <code>0 (10)^1,738,643 1 (10)^31,954,565 1</code>. Node 98,042,679 needs the cases added on 14 December.",
    "where": "<code>orbit_native</code>, <code>lean/Chain.lean</code>"
   },
   {
    "level": "kernel",
    "title": "With nothing assumed: halting is halting of the hybrid map",
-   "text": "The map <code>F</code> has a rule for every node the run has met; on any other node it answers <code>stuck</code>, and the earlier main theorem (<code>halts_iff_of_no_stuck</code>) assumes that never happens. The <b>hybrid map</b> <code>hstep</code> is defined on every state: it is <code>F</code> where <code>F</code> is defined, and otherwise it continues with single steps of the machine itself, on the configuration written out cell by cell. Proved: each move of the hybrid map is a run of the machine of at least one step, its <code>halt</code> is a halting configuration, and therefore, in plain words, <b>the machine halts from blank tape if and only if the hybrid orbit of the start node D(1,0) reaches <code>halt</code></b> (<code>halts_iff_hybrid</code>). Nothing is assumed. Also proved: as long as the orbit of <code>F</code> is not stuck, the hybrid orbit is exactly the orbit of <code>F</code> (<code>hrun_of_orbit</code>), which with <code>orbit_native</code> covers the first 3&middot;10<sup>7</sup> nodes. What this does <em>not</em> give: any understanding of the uncovered nodes. After one, the hybrid map simply is the machine. The theorem removes the hypothesis from the statement, not the question whether an uncovered node is ever reached.",
+   "text": "The map <code>F</code> has a rule for every node the run has met; on any other node it answers <code>stuck</code>, and the earlier main theorem (<code>halts_iff_of_no_stuck</code>) assumes that never happens. The <b>hybrid map</b> <code>hstep</code> is defined on every state: it is <code>F</code> where <code>F</code> is defined, and otherwise it continues with single steps of the machine itself, on the configuration written out cell by cell. Proved: each move of the hybrid map is a run of the machine of at least one step, its <code>halt</code> is a halting configuration, and therefore, in plain words, <b>the machine halts from blank tape if and only if the hybrid orbit of the start node D(1,0) reaches <code>halt</code></b> (<code>halts_iff_hybrid</code>). Nothing is assumed. Also proved: as long as the orbit of <code>F</code> is not stuck, the hybrid orbit is exactly the orbit of <code>F</code> (<code>hrun_of_orbit</code>), which with <code>orbit_native</code> covers the first 1.2&middot;10<sup>8</sup> nodes. What this does <em>not</em> give: any understanding of the uncovered nodes. After one, the hybrid map simply is the machine. The theorem removes the hypothesis from the statement, not the question whether an uncovered node is ever reached.",
    "where": "<code>halts_iff_hybrid</code>, <code>hstep_next</code>, <code>hstep_halt</code>, <code>hrun_of_orbit</code>, <code>toF_cfg</code>, <code>lean/Hybrid.lean</code>"
   },
   {
    "level": "trusted",
-   "title": "The hybrid run to 4.45&middot;10<sup>36</sup> steps: stuck 20,944 times, always at the same node",
+   "title": "The hybrid run to 4.45&middot;10<sup>36</sup> steps: stuck 20,944 times, always at the same node (the one now covered)",
    "text": "A fast copy of the hybrid map (<code>F</code> with repeated sweeps in bulk, and machine steps read back as nodes where <code>F</code> is stuck) runs from blank tape to 4.45&middot;10<sup>36</sup> steps without a halt. <code>F</code> is stuck 20,944 times, every time at the node of <code>lean/Stuck.lean</code>, reached again by the copy of the run that restarts inside each large gap; the machine leaves it in 4,491,350 steps and the run is back on <code>F</code>. Checked: a second transcription of <code>F</code> agrees with the first; the step count of each case of <code>F</code> is measured on the machine; 1,900 random runs of 40 moves (fallback included) are found on the machine at the printed step counts.",
    "where": "<code>c/hybrid_far.cpp</code>, <code>py/fref.py</code>, <code>py/fit_steps.py</code>, <code>py/trace_check.py</code> (14 December 2026)"
+  },
+  {
+   "level": "trusted",
+   "title": "The orbit of the map with the new cases, followed to 2.7&middot;10<sup>20</sup> moves",
+   "text": "An exact Python copy of <code>F</code> with the cases of 14 December, making repeated sweeps many at a time (<code>py/orbitF.py</code>; it agrees with Lean&rsquo;s evaluation of the orbit at moves 3&middot;10<sup>7</sup>, 98,042,680 and 1.2&middot;10<sup>8</sup>), follows the orbit to 2.7&middot;10<sup>20</sup> moves with no stuck node and no halt. In the first 10<sup>20</sup> moves the new case <code>r_g2</code> is used 46,452 times, <code>r_g1</code> and <code>r_g0</code> never. Of the 17 kinds of uncovered node that fresh runs in random gaps meet, the real orbit has reached only this one. This does not rule out another uncovered node later.",
+   "where": "<code>py/orbitF.py</code> (14 December 2026)"
   },
   {
    "level": "heuristic",
@@ -221,7 +227,7 @@
    },
    {
     "level": "native",
-    "value": "3&middot;10<sup>7</sup> moves",
+    "value": "1.2&middot;10<sup>8</sup> moves",
     "text": "of the map, Lean-checked with no halt (at least 5&middot;10<sup>14</sup> machine steps)."
    }
   ],
@@ -277,7 +283,7 @@
      "<p>The three shapes and the environment are Lean data: a node is <code>d A B e</code>, <code>p A B e</code> or <code>t n e</code>, where e is the list of blocks <code>(g, c)</code> = <code>0^g (10)^c 1</code>. One function <code>F</code> makes one macro move: a sweep, an odd sweep, an absorbed block, the end of a drain, a parity tail, a left-end phase, or one of four rules for a block that follows another with no gap (the cases the macro simulator used to run cell by cell). It returns the next node, <code>halt</code> (the two halting cases), or <code>stuck</code> (a small case no rule covers).</p>",
      "<pre>d A B ((1,c+2)::e)  &rarr;  d (A&minus;2) (B+3) ((1,c)::e)        odd sweep (A &ge; 3)\nd 2 B ((g+1,c)::e)  &rarr;  d 1 0 ((1,B+1)::(g,c)::e)      new block, fresh start\nt (n+1) ((0,y+1)::e) &rarr; d (2n+1) 0 ((1,y)::e)        ternary round starts\np A B ((g+3,c)::e)  &rarr;  d 1 0 ((A+1,B+2)::(g,c)::e)   B odd: block wiped into a gap\nd A B ((1,0)::(3,c)::e)  &rarr;  halt</pre>",
      "<p>Lean proves each move from the rules for every size (<code>F_sem</code>), and so: if the orbit of the start never gets stuck, the machine halts from blank tape exactly when the orbit reaches <code>halt</code>. The first 30 million moves are evaluated in Lean (20,000 by the kernel): no halt and no stuck node, and the drain is then D(7,667,001, 2,848,404) next to a block of 7,629,577 pairs, at least 5&middot;10<sup>14</sup> steps into the run. What remains is a question about one explicit orbit, which is where the Collatz-like difficulty lives.</p>",
-     "<p><b>What is assumed.</b> The map has a rule for every node the run has met, not for every node one can write down. The main theorem <code>halts_iff_of_no_stuck</code> says: <em>if</em> the orbit never meets a node without a rule, the machine halts exactly when the orbit reaches <code>halt</code>. A second theorem, <code>halts_iff_hybrid</code>, assumes nothing: it completes the map by letting it fall back to plain machine steps on a node without a rule, and says that the machine halts exactly when this completed map reaches <code>halt</code>. The fallback has not been used in the first 3&middot;10<sup>7</sup> nodes.</p>"
+     "<p><b>What is assumed.</b> The map has a rule for every node the run has met, not for every node one can write down. The main theorem <code>halts_iff_of_no_stuck</code> says: <em>if</em> the orbit never meets a node without a rule, the machine halts exactly when the orbit reaches <code>halt</code>. A second theorem, <code>halts_iff_hybrid</code>, assumes nothing: it completes the map by letting it fall back to plain machine steps on a node without a rule, and says that the machine halts exactly when this completed map reaches <code>halt</code>. With the cases added on 14 December the fallback is not used in the first 1.2&middot;10<sup>8</sup> nodes (Lean) or 2.7&middot;10<sup>20</sup> nodes (a Python copy of the map); before them it was needed once per copy of the run, at node 98,042,679.</p>"
     ]
    },
    {

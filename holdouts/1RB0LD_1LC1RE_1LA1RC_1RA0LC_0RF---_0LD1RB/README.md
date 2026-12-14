@@ -81,6 +81,22 @@ No halt in the first 5.30x10^19 steps: the macro simulator `holdouts/1RB0LB_1RC0
 from blank tape to step 53,075,697,817,764,149,403. It is exact, and at this block size it agrees with the
 direct simulator after 2,000,071,532 steps (`python3 holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/py/deep.py run 240`, then `verify`).
 
+## The state-C start (DeepMind's cryptids table)
+
+DeepMind's Lean table says this machine halts iff `1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA` halts from state C.
+An exploration on 9 December jumped about 5 million far-end cycles to a predicted halting event, but it started
+from a state that had drifted off the true orbit and assumed the near end of the tape settles after each event.
+
+**Observed only (14 December)**: an exact engine (two-stack run-length tape, DeepMind's side-call batch applied in
+one closed-form step) followed the true orbit from its checkpoint about 2.87 million commands in. It matched a plain
+simulator for 3 million steps on reduced configurations and DeepMind's own engine on 40 consecutive batches. On the
+true orbit the near end does not settle: within about 20,000 far-end units the number of long runs grew from about
+440 to 1,383 and the largest run count from about 10^262 to 10^838, so each unit costs more than the last and an
+exact replay to the predicted event (about 4·10^7 units) is out of reach. The far blocks follow the countdown law
+exactly (the k-th block from the far end loses 4^(k-1) per unit) and stayed on it through one exact far-end event,
+when the nearest block ran out and the next one took over at rate 4. The predicted halt is neither confirmed nor
+refuted.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/explainer.html`](../../pages/holdouts/1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/explainer.html)
