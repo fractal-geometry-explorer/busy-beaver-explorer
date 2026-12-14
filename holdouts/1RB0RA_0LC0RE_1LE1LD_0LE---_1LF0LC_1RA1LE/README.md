@@ -196,6 +196,23 @@ word, are clean. In random words the first unclean answer is always at the end o
 of the tick and the position in it at the overflow, up to 2^(j+1)) must be halved down to at most 3 before the last
 `2-` letter, in every phase.
 
+**The cleanup engine.** Model the right side of a letter by R(k): it answers its first k B-calls E and then C, and
+after that answers E-calls F, C, F, C, … and A-calls F. `py/letters/trans.py` runs one letter against R(k) and the
+cleanup of value v coming from the left. The value it passes on, τ_{j,c}(v), depends only on the size j and the
+class c = k mod 2^(j−1). Each τ_{j,c} has the form v ↦ P·⌊(v + a)/b⌋ + q with P and b powers of 2
+(`py/letters/fit.py`, `fit_tables.txt` for j ≤ 6). For example, τ_1(v) = ⌊v/2⌋ + 1 always. Classes 0 and
+2^(j−1) − 1 multiply v by about 2^(j−2); the other classes multiply by less, or divide by up to 2^(j−2). With k_i the
+exact capacity N(R_i) of the suffix after letter i, the chain v_{i+1} = τ_{j_i, k_i}(v_i) reproduces every measured
+cleanup value: in all 8 phases of the run from step 968 to 6.7·10^8 and in 109 clean random words with letters up
+to size 4 (`py/letters/chain.py`). The cleanup is therefore a composition of floor-affine maps chosen by the
+residues of the same mixed-radix counter that times the phase. The front fits the same scheme: with n the number of B-calls before the C and j the tick
+level (2^j ≤ n/2 + 1 < 2^(j+1)), the value at boundary 0 is v0 = τ_{j−1, (n+1) mod 2^(j−2)} applied to the A-form
+`c f a a a`, in all 65 test cases with j ≤ 9. So the cleanup is a loop. The left edge feeds `c f a a a` into the
+clock block, which acts as a letter of size j − 1. Every letter maps the value on by its τ. In every test the phase was clean
+when the end received `c f a a a` again, and its first unclean answer came from the end when it received more. The invariant to find is that this composed map, with classes given by
+the counter, fixes `c f a a a` in every phase. That needs τ_{s,c} in closed form for every s; the values
+τ_{s,c}(`c f a a a`) for s ≤ 7 show a recursive block structure in the bits of c (`py/letters/f4_table.txt`).
+
 **What this means for a PR 48-style proof.** The normal part (B-calls through letters, the clock) is now proved for
 every letter size. What PR 48's proof does not have to handle, and this machine does, is the overflow: the C, E
 and A calls, the objects `1101`, `0101`, `011101`, `010101`, … they create, and the stack rebuild at the front.
@@ -208,7 +225,7 @@ call type, with every answer of the calls it makes), `visits.py LOG10` and `pars
 `ncheck.py T` (B-calls of a phase against N(W)), `pend2.py T1 T2`, `xseq.py T1 T2`, `post.py T1 T2` (crossings
 at the letter boundaries during a phase end), `events.py T1 T2` (every call into every letter), and the C loggers
 `evc.c STEPS` (call events of every phase) and `sigc.c STEPS [WORD 1]` with `sigan.py` (cleanup values at every
-boundary; with a word, one phase from that word).
+boundary; with a word, one phase from that word), `trans.py` / `fit.py` / `chain.py` (the cleanup engine).
 
 <!-- related machines: written by holdouts/related.py -->
 
