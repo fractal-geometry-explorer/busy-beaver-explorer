@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "page",
+ "title": "The one-lemma board refreshed: 202 of the 470 open holdouts, 10 new entries",
+ "text": "<a href=\"https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/ONE_LEMMA_AWAY.md\">ONE_LEMMA_AWAY.md</a> now includes the results of 9 to 13 December. The phase orbit of the 1RB0RE_1LC0RA table is now a halts-iff with no condition, and the three same-table twins have joined that entry. The twin-timer lemma now needs only no even run of 8 or more, since runs of 6 are harmless. The rule-102 entry is narrowed to five particle collisions away from the end. The Z_k orbit of 1RB---_1LC0LD is a halts-iff with no hypothesis. The Sierpinski slow machine joins the Pascal lemma, and 1RB0LF_1LC1RC joins the one-visit defect entry through busycoq's Eqv_Long45. There are new entries for the defect-gas collisions (four machines), the 1010-sea GoodPair, the 10/3 stack map with its nested remnant (four), the zone-safe 4/3 round map, the clock-and-word phase maps (four), the two-stack token map, the 33-rule chunk model, the nested counter's round templates, the hole-wandering blocks (three), and the Long49-shaped lead of the gear screen.",
+ "rests": "hand-curated from recent.d and status.json; holdouts/one_lemma_board.py checks every name against the open list",
+ "machines": []
+}
