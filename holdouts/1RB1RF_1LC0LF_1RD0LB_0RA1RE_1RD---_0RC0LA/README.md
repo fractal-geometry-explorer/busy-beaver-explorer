@@ -276,7 +276,8 @@ An overflow is a carry that runs through every group up to the leftmost group `1
   - `step_inv`: the tape "window of `R`, nonempty D part, far part of `RF`" stays so under every pass (the D part may become empty in principle; the run never shows it).
   - 22,600 of the 22,619 B-at-the-right moments of the run to 3·10^9 steps have this form. The other 19 are the first 1,133 steps, before the counter is long (`py/slot_invcheck.py`).
   - So, from any such tape, every overflow has slot 2.5 or 2.6.
-  - What is not yet proved: that the tape after an excursion has this form again (sampled), and that the D part stays nonempty.
+  - **14 December: the D part may be empty.** When it is, the window sits right on the far part and the tape is one of the finitely many lists "window of `R`, far part of `RF`" (21 × 14). `emptyOK` / `R_empty_ok` (by `decide`) checks all of them, so `inv_step` keeps the invariant "window of `R`, any (possibly empty) D part, far part of `RF`" under every defined pass, and `inv_overflow` gives slot 2.5 or 2.6 at every overflow from it (a carry that stops at a group of the window or the D part always turns, `pass_some_of_stop`). `inv_iter`: from such a tape, any number of passes either stays in the invariant or reaches an overflow, from a tape of the invariant, with slot 2.5 or 2.6. Kernel apart from `Classical.choice` (via `near_inv`).
+  - What is not yet proved: that the tape after an excursion has this form again (sampled). Together with `inv_iter`, that is the whole between-overflow half of the conjecture below; the excursions themselves remain.
 - **Simulated: every excursion start with a deep body in D**, for the 4 left forms × all 125 three-group body prefixes. The far 4 groups settle by pass 15 and do not depend on the tail. They give 18 far windows, and the far-window closure from those has 78 states, all with slot 2.5 or 2.6.
 
 Conjecture: from the real start, the machine halts iff some overflow has a slot other than 2.5 or 2.6, and it never does, because the deep body stays in D. A proof still needs three things:
@@ -323,7 +324,7 @@ applies whole sweeps symbolically, so that the run can go beyond 10^11.
 - `py/slot_farwin.py` (seeds `py/slot_farwin_seeds.txt`), `py/slot_chainrun.py`: the slot under the leftmost 1.4.
 - `py/slot_nearwin.py` (seeds `py/slot_nearwin_seeds.txt`), `py/slot_deepclose.py`: the deep body stays in D.
 - `lean/NearEnd.lean`, `py/slot_leanwin.py` (seeds `py/slot_leanwin_seeds.txt`): the near-end invariant `near_inv` and the list `R`.
-- `lean/FarEnd.lean`, `py/slot_farcanon.py` (seeds `py/slot_farcanon_seeds.txt`, closure `py/slot_RF.txt`), `py/slot_farD.py`, `py/slot_invcheck.py` (uses `py/slot_R.txt`, `py/slot_RF.txt`): the far part and `step_inv`.
+- `lean/FarEnd.lean`, `py/slot_farcanon.py` (seeds `py/slot_farcanon_seeds.txt`, closure `py/slot_RF.txt`), `py/slot_farD.py`, `py/slot_invcheck.py` (uses `py/slot_R.txt`, `py/slot_RF.txt`): the far part, `step_inv`, and `inv_step` / `inv_overflow` / `inv_iter` (any deep part, 14 December).
 - `py/shape_screen.py`: the shape screen (random counter words, and tapes of the run with runs and digits
   scrambled), run with `tools/c/batchrun.c`.
 
