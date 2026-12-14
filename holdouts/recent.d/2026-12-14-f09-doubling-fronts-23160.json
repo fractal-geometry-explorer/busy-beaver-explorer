@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "decode",
+ "title": "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC: doubling fronts over a list of runs (observed)",
+ "text": "Seen at its left records, the tape is a list of runs of 111010 separated by single 1s, crossed by a few fronts. A front takes one copy from the run ahead every two records and adds two to the run behind, so it turns a run of length m into 2m+1 (sometimes 2m). Starting from runs of 1, this gives the 2^k−1 lengths, and the off-sequence runs (11, 23, ..., 1534) keep doubling. Fronts on longer runs move more slowly, so in the bulk they spread apart. A decision now needs the front cycle as rules, the right-end birth rule and the rule for a front meeting. Simulated to 3·10^9 steps without a halt.",
+ "rests": "simulation only (heuristic)",
+ "machines": ["1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"]
+}

@@ -100,6 +100,18 @@ K = 100, 0.04% for K = 1000). The chance of some phase reaching k ≈ n/12 is th
 about 10⁻⁵ at the end of direct simulation and negligible after that. The tightest Z-event of the orbit is at pass 28
 (n = 3989, k = 5), with n/(12k+12) = 55; after pass 70 the ratio is above 10⁶.
 
+**The hybrid orbit, far (14 December 2026, brainstorm-50-dec14 item 31).** `halts_iff_hybrid_kernel` falls back to
+machine steps only at region starts, so the orbit of the map is the hybrid run for as long as it meets none.
+`py/hybrid_far.py` (the map of `py/emap.py` with gmpy2, run under longrun) follows it for **3·10<sup>7</sup> passes,
+300 times the 10<sup>5</sup> of `orbit_100k`: no region start (no stuck node), so no halt.** n then has 2,411,287
+digits (by the n² growth of the step count, as at 10<sup>5</sup> passes, roughly 10<sup>4,800,000</sup> steps; an
+estimate, not summed). There were 1,150,468 Z-events and 2,360,894 returns to tail `1`; the largest index is
+still k = 43,343 (passes 10<sup>6</sup> to 10<sup>7</sup>; at most 27,245 after 10<sup>7</sup>). The tightest Z-event
+is still pass 28; the smallest n/(12k+12) is above 2<sup>26,782</sup> for passes 10<sup>5</sup> to 10<sup>6</sup>, above
+2<sup>267,689</sup> for 10<sup>6</sup> to 10<sup>7</sup> and above 2<sup>2,668,967</sup> for 10<sup>7</sup> to
+3·10<sup>7</sup>,: k stays tiny next to n, so a halt is as far away as before. Job
+`1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD-hybrid-far` (about 70 minutes, one core).
+
 ## What is proved
 
 | level | result | where |

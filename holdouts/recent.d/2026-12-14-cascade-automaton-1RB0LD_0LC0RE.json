@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "finding",
+ "title": "1RB0LD_0LC0RE: the overflow cascade of every chain the run has is a 6-state machine (computed)",
+ "text": "New py/transient/cascade_auto.py treats the tape left of the head of 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- as a transducer from calls to answers and builds the overflow cascade row by row from the blank end. Read one cell further out, the run's chain at all 465 cleanly parsed overflows is a Q0 chain of d0-type digits and x3 blocks with 10 at the blank end. Chains of that shape with at least two digits before the end give only 6 behaviours (130 states, 12 edges), none halting or calling the far end a second time; every chain of the 19 re-typing rows gives 2,017, also without a halt. All 465 cascades of the run fit the predicted behaviour, and the far end is reached once per cascade. A Lean proof of the reset for every chain shape now means proving 12 finite edges.",
+ "rests": "computed (Python), checked against the 465 overflows of the run to 5.41e279",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
+ ]
+}

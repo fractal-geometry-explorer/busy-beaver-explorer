@@ -30,6 +30,10 @@ Interior run lengths are 2^k - 1 in 259,121 of 260,035 samples (heuristic). Equa
 Open. Kernel: halting configurations, no halt in 10^4 steps (10^7 native), the five crossing rules. Halting needs D
 to read a 1 (D is entered from C0 at a run boundary). CTL (K = 2..5) and NGramCPS (widths 2-8, -H, -U) fail.
 
+## Decode (14 December 2026)
+
+See [decode/NOTES.md](decode/NOTES.md): the runs are doubled by fronts (m to 2m+1), one front per level, slower fronts on longer runs (observed, not proved).
+
 ## For later
 
 1. Prove the turn-around moves at run boundaries (`1`, `1^3 0`, the reservoir) as symtm rules.

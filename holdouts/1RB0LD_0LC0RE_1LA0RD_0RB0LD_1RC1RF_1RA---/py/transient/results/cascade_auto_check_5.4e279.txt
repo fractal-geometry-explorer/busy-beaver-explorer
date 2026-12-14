@@ -1,0 +1,10 @@
+# PREOV=preov_5.4e279.txt python3 cascade_auto.py check 0 472
+     1  far end reached 0 times
+   464  far end reached 1 times
+     7  no engine start
+    36  post-cascade in family
+   421  post-cascade in family + 10 at the engine
+     8  post-cascade other
+   465  pre in family
+   465  top run >= 2 digits
+   465  transcript ok

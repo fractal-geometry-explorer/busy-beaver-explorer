@@ -97,7 +97,14 @@ sweeps at `0 1` followed by gaps 0, 2, 4, parity tails at gaps 0 to 4, drains at
 one went back to a node within 10^6 steps (`py/drain.py`'s `nxt`). `reenter_examples` (kernel) follows eleven of
 them, one per kind of first gap, back to a node where `F` is defined (58 to 2,125 steps).
 
-Not proved: that the orbit never gets stuck. On 3,000 random small nodes the machine agrees with `F` wherever `F` has
+**The orbit does get stuck (14 December).** `lean/Stuck.lean` (compiled evaluation, `orbit_stuck`): after
+98,042,679 moves (5,225,974,828,081,948 machine steps) the orbit of `F` is at D(147935, 309537) next to
+`0 (10) 1 (10)^4011337 1 (10)^31460450 1`, an odd sweep about to use up its last pair with two blocks right after
+it and no gap between them, and `F` is stuck there (`orbit 98042680 = .stuck`). So the hypothesis of
+`halts_iff_of_no_stuck` is false, and from that node on only `halts_iff_hybrid` applies. See "The hybrid run, far"
+below for what the machine does there and how often it happens.
+
+Before that: on 3,000 random small nodes the machine agrees with `F` wherever `F` has
 a rule (2,124 nodes), and from the 876 nodes without a rule it always reaches another node of the three shapes (or
 halts, 5 times): the map could be completed by more rules, but the uncovered nodes fall into several hundred classes. The stuck cases are small environments (a block right after a block
 in a few configurations, a T next to three or four 0s, and so on) that the orbit has not met so far.
@@ -127,6 +134,33 @@ list (the large ones are beyond the scan, but the run went past the first two wi
 looks unlikely but nothing rules it out: deciding it means knowing two sequences produced by the same counter, which
 is a Collatz-like question.
 
+## The hybrid run, far (14 December 2026)
+
+Brainstorm-50-dec14 item 31: push `halts_iff_hybrid`'s run far and count how often `F` is stuck.
+
+- `c/hybrid_far.cpp` runs the hybrid map: `F` (a transcription of `lean/Chain.lean`, repeated sweeps applied in bulk,
+  node and step counts as for single moves), and where `F` is stuck, machine steps on the written-out tape, read back
+  as a node the way `lean/Hybrid.lean`'s `decode` does. Three extra moves finish a sweep that the read-back caught in
+  the middle (a drain next to a block at gap 0: `walk`, `walk_end`, `walk_odd`, 4, 4 and 12 steps); they are not rules
+  of `F`, and in Lean these nodes are covered by the machine-step fallback.
+- Checks: `py/fref.py` is a second transcription of `F` (with the machine and `decode`); `py/fit_steps.py` measures
+  the step count of each of the 29 cases of `F` on the machine (linear in the node's numbers, exact on 40 runs each);
+  `py/trace_check.py` runs `hybrid_far --trace` from 1,900 random small nodes (40 moves each, stuck nodes, the extra
+  moves and the fallback included) and finds every node it prints on the machine at the step count it prints.
+  Both transcriptions give node 3·10<sup>7</sup> = D(7,667,001, 2,848,404) next to `0 (10)^7,629,577 1`, as Lean does.
+- **The first stuck node** is the one of `lean/Stuck.lean` (move 98,042,680, step 5,225,974,828,081,948). The
+  machine leaves it in 4,491,350 steps: the drain eats both blocks as one (an odd sweep at a block with no gap), and
+  the run is back on `F` in the middle of the next sweep.
+- **It comes back in every copy.** A gap the run makes restarts the run from scratch inside it, and the copy meets
+  the same node with the same numbers when the gap is large enough (the node spans about 7·10<sup>7</sup> cells).
+  Longrun job `1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB-hybrid-far`, about an hour of one core: **no halt in the first
+  4.45·10<sup>36</sup> steps of the hybrid run; `F` was stuck 20,944 times, every time at this node** (no other kind of
+  stuck node), and each time the machine was back on `F` after 4,491,350 steps. By then the run had made 2,984,535
+  gaps, the largest of 8.3·10<sup>17</sup> cells. (The run stopped there by choice; 64-bit counts would overflow near
+  10<sup>38</sup> steps. The block rules of the mirror machine already reach 10<sup>4213</sup> steps, see below.)
+- Excluding stuck nodes for good therefore needs more rules (for this node: an odd sweep whose last pair is followed
+  by blocks with no gaps), not an invariant: the orbit really meets them.
+
 ## Status
 
 Open (Collatz-like). Proved in Lean (kernel): the halting configurations, no halt in 10^4 steps (10^7 native), all
@@ -135,8 +169,9 @@ ternary step (`lean/Ternary.lean`), the iterated sweeps and both ways of halting
 chained into one map, `F` (`lean/Chain.lean`, with four more rules in `lean/Fallback.lean`): if its orbit never
 reaches a case no rule covers, the machine halts iff the orbit reaches `halt`; its first 3·10<sup>7</sup> nodes are
 evaluated (2·10<sup>4</sup> by the kernel) with no halt and no such case, at least 5.2·10<sup>14</sup> steps (that
-sum by a script). Not in Lean: that the orbit never gets stuck, the list of halting gap sizes, and the claim that the
-gaps made by the run avoid it. CTL with windows of 2-5 cells and NGramCPS (widths 2-8,
+sum by a script); but the orbit is stuck at move 98,042,680 (`lean/Stuck.lean`), so beyond that only the hybrid
+reduction `halts_iff_hybrid` applies. Not in Lean: the list of halting gap sizes, and the claim that the gaps made
+by the run avoid it. CTL with windows of 2-5 cells and NGramCPS (widths 2-8,
 history and LRU variants) fail, as they must: a halting configuration of the shape above has only short-range
 patterns that occur in the run.
 

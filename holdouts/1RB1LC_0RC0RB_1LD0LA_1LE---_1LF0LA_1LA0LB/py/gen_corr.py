@@ -187,6 +187,7 @@ def target(t, fi, s, rem):
 def simulate(t, fi, items, tail, st):
     steps = []
     terms = []
+    chain = []
     s = dict(st)
     for j, it in enumerate(items):
         if it[0] == 'prun':
@@ -217,14 +218,16 @@ def simulate(t, fi, items, tail, st):
                 terms.append(('S', k, c))
                 delta = f"({s['d']}) * 2 ^ (5 * ({k} + 1)) + termStop ({k}) {lb(c)}"
                 steps.append((j + 1, 'lit', None))
-                return steps, ('stop', p2, c, delta), terms
+                return steps, ('stop', p2, c, delta), terms, chain
             terms.append(('O', k))
+            chain.append((s['d'], s['p'], k, f"termO ({k})", 'termO_lt _'))
             s = dict(mode='O' if v == 0 else 'Q', flag=s['flag'] if v == 0 else 'false', borrow=(v == 0), k='0',
                      p=p2, d=f"({s['d']}) * 2 ^ (5 * ({k} + 1)) + termO ({k})")
         else:
             if s['flag'] not in ('true', 'false'):
                 raise Skip('symbolic flag in Q')
             terms.append(('Q', s['flag'], k, v))
+            chain.append((s['d'], s['p'], k, f"termQ {s['flag']} ({k}) {v}", 'termQ_lt _ _ _'))
             s = dict(mode='Q' if v == 0 else 'O', flag='true' if v == 0 else s['flag'], borrow=True, k='0', p=p2,
                      d=f"({s['d']}) * 2 ^ (5 * ({k} + 1)) + termQ {s['flag']} ({k}) {v}")
         steps.append((j + 1, 'lit', dict(s)))
@@ -234,7 +237,7 @@ def simulate(t, fi, items, tail, st):
         rem = [('lit', x) for x2 in rest_items for x in x2[1:]] + tail
         res = target(t, fi, s, rem)
         if res:
-            return steps, ('next', s, res, rest_items), terms
+            return steps, ('next', s, res, rest_items), terms, chain
     raise Skip('walk did not reach a corresponding state')
 
 
@@ -321,7 +324,7 @@ def lemma(t, fi, cls, beta):
     flag0 = {'a': 'false', 'b': 'true'}.get(cls, 'flag')
     borrow0 = {'a': False, 'b': True, 'c': beta, 'd': True, 'e': False}[cls]
     st0 = dict(mode=mode0, flag=flag0, borrow=borrow0, k='0', p='p', d='d')
-    steps, end, terms = simulate(t, fi, items, tail, st0)
+    steps, end, terms, chain = simulate(t, fi, items, tail, st0)
     stop = end[0] == 'stop'
     tag = cls + ('' if beta is None else ('1' if beta else '0'))
     name = f"cs_{nm}_{tag}"
@@ -464,7 +467,7 @@ def lemma(t, fi, cls, beta):
         L.append(f"{i2}generalize {LV1} = lv1 at key hlv ⊢")
         L.append(f"{i2}generalize {VV1} = vv1 at key hm1 ⊢")
         L.append(f"{i2}left")
-        L.append(f"{i2}refine ⟨{RPT}, .{s1['mode']}, {s1['flag']}, {lb(s1['borrow'])}, {P1}, {s1['d']}, {PRE}, ?_, ?_, ?_, ?_, by omega⟩")
+        L.append(f"{i2}refine ⟨{RPT}, .{s1['mode']}, {s1['flag']}, {lb(s1['borrow'])}, {P1}, {s1['d']}, {PRE}, ?_, ?_, ?_, ?_, by omega, ?_⟩")
         S1tail = lbits(t['suf1'][1:])
         L.append(f"{i2}· refine ⟨{S1tail}, rfl, hm1, 2 ^ lv1 - (vv1 - 1), ?_⟩")
         L.append(f"{i2}  dsimp only")
@@ -481,11 +484,37 @@ def lemma(t, fi, cls, beta):
         L += calc_lines(items, tail, False, st0, steps, i2 + '  ')
         L.append(f"{i2}· {rw_R}")
         L.append(f"{i2}· simp only [{LEN}]; omega")
+        L.append(f"{i2}· intro hd h0")
+        for n_, (dp, pp, k, T_, lt) in enumerate(chain):
+            prev = 'hd' if n_ == 0 else f'b{n_ - 1}'
+            z = 'h0' if n_ == 0 else '(by intro h; omega)'
+            L.append(f"{i2}  have b{n_} := step_lt ({dp}) ({T_}) ({k}) ({pp}) {prev} {z} ({lt})")
+        L.append(f"{i2}  exact b{len(chain) - 1}")
     L.append(f"{ind}next => cases H")
     if fi['has_s']:
         L.append(f"    next => cases H")
     L.append(f"  next => cases H")
     L.append("")
+    # the map side alone, for the converse: the walk over the family's pattern
+    RPAT = tok_text(Rx)
+    margs = ('(r : Nat) ' if fi['has_r'] else '') + ('(s : Nat) (Z : List Bool)' if fi['has_s'] else '(Y : List Bool)') + \
+        (' (flag : Bool)' if cls in ('c', 'd', 'e') else '') + ' (p d : Nat)'
+    if stop:
+        TGT = f"some ({end[1]}, {lb(end[2])}, {end[3]})"
+    else:
+        s1, (tcls, Rp) = end[1], end[2]
+        TGT = f"walkAux (pairsOf ({tok_text(Rp)})) .{s1['mode']} {s1['flag']} {lb(s1['borrow'])} 0 ({s1['p']}) ({s1['d']})"
+    M_ = [f"theorem mp_{nm}_{tag} {margs} :",
+          f"    walkAux (pairsOf ({RPAT})) .{mode0} {flag0} {lb(borrow0)} 0 p d = {TGT} := by"]
+    if split:
+        M_.append(f"  have hP : pairsOf ({RPAT}) = {P} := by")
+        M_.append(f"    rw [{rw_split[2:]}] <;> simp only [{PAIRS}]")
+    else:
+        M_.append(f"  have hP : pairsOf ({RPAT}) = {P} := by simp only [{PAIRS}]")
+    M_.append("  rw [hP]")
+    M_ += calc_lines(items, tail, stop, st0, steps, '  ')
+    M_.append("")
+    L = M_ + L
     nargs = 9 + (cls == 'e')
     if cls == 'b':
         nargs = 8
@@ -554,7 +583,7 @@ set_option linter.deprecated false
 
 namespace H49767
 open TM
-open H49767Delta (Mode walkAux walk termO termQ termStop pv lower)
+open H49767Delta (Mode walkAux walk termO termQ termStop pv lower step_lt termO_lt termQ_lt)
 
 local notation "rf" => List.replicate
 

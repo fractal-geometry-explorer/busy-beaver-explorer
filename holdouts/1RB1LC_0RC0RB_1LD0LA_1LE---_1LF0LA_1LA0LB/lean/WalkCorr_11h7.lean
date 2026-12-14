@@ -10,7 +10,7 @@ set_option linter.deprecated false
 
 namespace H49767
 open TM
-open H49767Delta (Mode walkAux walk termO termQ termStop pv lower)
+open H49767Delta (Mode walkAux walk termO termQ termStop pv lower step_lt termO_lt termQ_lt)
 
 local notation "rf" => List.replicate
 

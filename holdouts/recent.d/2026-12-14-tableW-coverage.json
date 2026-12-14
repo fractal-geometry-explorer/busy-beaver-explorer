@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "negative",
+ "title": "Table W (PR 93's table with its halt moved): coverage of the 44 proved rules is not a local check",
+ "text": "For the four starts of PR 93's table W, the open point was that the engine's macro rules cover everything away from the left end. Closed tape languages, a macro-level closure checker over PR 93's 36 rule schemata, saturation under the rules and pushdowns with one side exact all fail to close (<code>holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF/coverage/</code>). The reason is structural: each <code>111</code> on the left side drives one call into the D-list, so what the left end meets is set by the whole counter; a proof needs a call lemma for every right side of the D-list grammar. Calls on 2,800 small right sides, run concretely, all return without a halt.",
+ "rests": "computation (Python checkers, concrete runs); no new Lean",
+ "machines": [
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF",
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF",
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF",
+  "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF"
+ ]
+}

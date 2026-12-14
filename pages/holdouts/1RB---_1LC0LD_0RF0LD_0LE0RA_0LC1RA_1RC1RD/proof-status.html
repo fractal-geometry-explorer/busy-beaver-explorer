@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 22 November 2026.</p>
+    <p class="asof">Status as of 14 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -190,6 +190,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>10<sup>6</sup> passes inside the region where the map applies: the margins</h3>
         <p>Iterating the map from (1, 0) with exact big integers: 10<sup>6</sup> passes, all covered by the map, so no halt. n then has 80,583 digits; the index k never exceeded 2,972. Of the 38,053 Z-events the tightest is still n/(12k+12) = 55 (pass 28, n = 3,989, k = 5); after pass 70 the ratio is above 10<sup>6</sup>, and in each later block of 2.5&middot;10<sup>5</sup> passes it is above 10<sup>20000</sup>. The share of Z-events with k &ge; K is 23% for K = 10, 0.8% for K = 100 and 0.02% for K = 1000 (8 events), none for K = 3000. A longer run, 7.4&middot;10<sup>6</sup> passes so far of a planned 10<sup>7</sup> (n then has 594,529 digits; 283,259 Z-events), gives the same picture: the largest index is k = 22,853, at a Z-event between passes 1.4&middot;10<sup>6</sup> and 1.5&middot;10<sup>6</sup>, when n had about 112,000 digits.</p>
         <p class="where"><code>py/margins.py 1e6</code>, <code>py/margins.py 1e7</code>, <code>py/emap.py far 100000</code></p>
+      </div>
+      <div class="card">
+        <h3>3&middot;10<sup>7</sup> passes of the hybrid orbit: no stuck node</h3>
+        <p>The orbit of the map from (1, 0) with exact big integers, 3&middot;10<sup>7</sup> passes (300 times <code>orbit_100k</code>): it never meets a region start, so the hybrid run of <code>halts_iff_hybrid_kernel</code> is this orbit and does not halt in that stretch. n then has 2,411,287 digits (roughly 10<sup>4,800,000</sup> steps, an estimate from the n&sup2; growth, not summed). Largest index k = 43,343; the smallest n/(12k+12) at a Z-event is above 2<sup>267,689</sup> for passes 10<sup>6</sup> to 10<sup>7</sup> and above 2<sup>2,668,967</sup> after that.</p>
+        <p class="where"><code>py/hybrid_far.py</code> (longrun job <code>1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD-hybrid-far</code>, 14 December 2026)</p>
       </div>
       <div class="card">
         <h3>The region families against direct simulation, and what comes after</h3>

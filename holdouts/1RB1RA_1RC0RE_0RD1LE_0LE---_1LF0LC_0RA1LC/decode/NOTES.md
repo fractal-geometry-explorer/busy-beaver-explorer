@@ -1,0 +1,45 @@
+# Doubling fronts over a list of runs (F09 decode, 14 December 2026)
+
+Everything here is read off simulation from blank tape to 3·10^9 steps (no halt). Nothing is proved.
+
+## The list
+
+Write s = `111010`. At each new leftmost cell (state F) the tape is a list of runs s^m separated by a single `1`,
+with a reservoir at the far left and a tail of runs of length 1 at the right end. A few places in the list are
+not a plain `1` separator: these are **fronts** (cell words `10`, `1010`, `1110`, `11101`, `1110 1 10`, which
+cycle with the phase of the front).
+
+    ./leftrec 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC 3000000000 2000 | python3 runs.py 111010
+
+## The front law (observed)
+
+A front sits between a run it is building (left, length x) and a run it is consuming (right, length y). Every two
+left records it takes one copy of s from y and adds two to x. When y reaches 0 the front steps over the separator
+and starts on the next run with x = 0 or 1. So a front passing a run of length m leaves a run of length
+**2m + 1** (sometimes 2m) behind it. Example, steps 4,709,861 to 4,775,593:
+
+    54 [front] 3   ->  56 [front] 2  ->  58 [front] 1  ->  60 [front] 0  ->  61 ...
+    then on the next run 31:  1 [front] 30  ->  3 [front] 29 -> 5 [front] 28 -> 7 [front] 27 -> ...   (ends at 63)
+
+Starting from runs of 1 at the right end, repeated passes give 3, 7, 15, 31, ..., which is why most runs have
+length 2^k − 1 (at 2.9·10^9 steps: 109 runs of 7, 13 of 63, 6 of 127, 2 of 1023). A run that once got +0 instead
+of +1 stays off that sequence and keeps doubling: 11 → 23 → 47 → 95 → 191 → 383 → 767 → 1534; 63 → 126;
+6 → 13 → 27 → 55. So each run is a binary number written by the fronts that crossed it, one digit per front.
+
+The fronts form a ladder of levels: the front working on runs of length about 2^k advances one run per about 2^(k+1)
+left records, half as fast as the front ahead of it, which runs on runs half as long. In the bulk the gap between two
+fronts should therefore grow, not shrink. Where fronts do meet is at the right end (where new runs of 1 come in and the
+first fronts are born) and when a slow front is overtaken by a newly born one; at 2.89·10^9 steps one such meeting
+left `13 1 12 11101 7`, which the law above does not cover.
+
+## Halting
+
+Halting needs D to read a 1, and D is entered only from C reading 0 at a run boundary. The fronts' cycle of words is
+where C meets such boundaries. A decision needs: (1) the exact front cycle as symtm rules (one front step = two
+left records), (2) the rule at the right end, where fronts are born, (3) the rule when two fronts meet. If no front
+meeting produces the D-reads-1 boundary, the list never halts.
+
+## Scripts
+
+- `leftrec.c`: prints the tape at every K-th new leftmost cell.
+- `runs.py`: writes a tape as run lengths of a given word (here 111010), with any other cells as literals.

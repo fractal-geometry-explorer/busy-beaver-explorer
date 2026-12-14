@@ -1,0 +1,861 @@
+chains (t0|t1)* t0 t2 on blank: 24 objects, 637 states, 8 levels, bad answers {'NEXT': 82}
+O0 answers Q0, 18 states
+    0   D->B1
+    1   C->D2,E0
+    10  A->B9  D->B14
+    11  C->D10
+    12  C->
+    13  D->B15
+    14  C->D16
+    15  C->D17
+    16  D->B14
+    17  A->B9
+    2   A->B3  C->D4  D->B5
+    3   A->NEXT  C->D6  D->NEXT
+    4   A->B7  C->NEXT  D->B8
+    5   A->B7  C->D8  D->B6
+    6   A->B9  C->D10  D->B11
+    7   A->  C->D10  D->
+    8   A->B9  C->  D->B12
+    9   A->B9,D13
+O1 answers Q0, 15 states
+    0   D->B1
+    1   C->D2,E0
+    10  D->B12
+    11  C->D13
+    12  C->D14
+    13  D->B11
+    14  A->B7
+    2   A->B3  C->D4  D->B4
+    3   A->D5  C->D5  D->D5
+    4   A->B6  C->D5  D->B5
+    5   A->B7  C->D8  D->B9
+    6   A->B7,D10  C->D8
+    7   A->B7,D10
+    8   A->B7  D->B11
+    9   C->D8
+O2 answers Q0, 22 states
+    0   D->B1
+    1   C->B2,C3,D4,F3
+    10  A->B13  C->D14  D->B15
+    11  A->B13  C->  D->B16
+    12  A->  C->D14  D->
+    13  A->B13,D17
+    14  A->B13  D->B18
+    15  C->D14
+    16  C->
+    17  D->B19
+    18  C->D20
+    19  C->D21
+    2   C->E0
+    20  D->B18
+    21  A->B13
+    3   A->C5  C->D6  D->C5
+    4   A->B7  C->NEXT  D->B8
+    5   A->C9  C->D6  D->C9
+    6   A->B9  C->E10  D->B6
+    7   A->NEXT  C->D11  D->NEXT
+    8   A->B12  C->NEXT  D->B11
+    9   A->C9  D->C9
+O3 answers Q0, 20 states
+    0   D->B1
+    1   C->B2,C3,D4,F3
+    10  A->B12  C->D13  D->B14
+    11  A->B12,D15  C->D13
+    12  A->B12,D15
+    13  A->B12  D->B16
+    14  C->D13
+    15  D->B17
+    16  C->D18
+    17  C->D19
+    18  D->B16
+    19  A->B12
+    2   C->E0
+    3   A->C5  C->D6  D->C5
+    4   A->B7  C->D8  D->B8
+    5   A->C9  C->D6  D->C9
+    6   A->B9  C->E10  D->B6
+    7   A->D10  C->D10  D->D10
+    8   A->B11  C->D10  D->B10
+    9   A->C9  D->C9
+O4 answers Q0, 22 states
+    0   D->B1
+    1   C->D2,D3,E0
+    10  A->  C->D14  D->
+    11  A->B13  C->  D->B16
+    12  A->B13,D17  C->D14
+    13  A->B13,D17
+    14  A->B13  D->B18
+    15  C->D14
+    16  C->
+    17  D->B19
+    18  C->D20
+    19  C->D21
+    2   A->B4  C->D5  D->B6
+    20  D->B18
+    21  A->B13
+    3   A->B7  C->D8  D->B8
+    4   A->NEXT  C->D9  D->NEXT
+    5   A->B10  C->NEXT  D->B11
+    6   A->B10  C->D11  D->B9
+    7   A->D9  C->D9  D->D9
+    8   A->B12  C->D9  D->B9
+    9   A->B13  C->D14  D->B15
+O5 answers Q0, 30 states
+    0   D->B1
+    1   C->B2,C3,C4,D5,E6,F3
+    10  A->B15  C->E17  D->B17
+    11  A->NEXT  C->D18  D->NEXT
+    12  A->B19  C->NEXT  D->B18
+    13  C->B20,E6
+    14  A->B21  C->E6  D->B13
+    15  A->C15  D->C15
+    16  A->B21  C->D22  D->B23
+    17  C->E6  D->B13
+    18  A->B21  C->  D->B24
+    19  A->  C->D22  D->
+    2   C->E0
+    20  C->E6
+    21  A->B21,D25
+    22  A->B21  D->B26
+    23  C->D22
+    24  C->
+    25  D->B27
+    26  C->D28
+    27  C->D29
+    28  D->B26
+    29  A->B21
+    3   A->C7  C->D8  D->C7
+    4   A->C9  C->D10  D->C9
+    5   A->B11  C->NEXT  D->B12
+    6   D->B13
+    7   A->NEXT  C->D14  D->NEXT
+    8   A->B15  C->E16  D->B8
+    9   A->C15  C->D17  D->C15
+O6 answers Q0, 27 states
+    0   D->B1
+    1   C->B2,C3,C4,D5,E6,F3
+    10  A->B14  C->E16  D->B16
+    11  A->D15  C->D15  D->D15
+    12  A->B17  C->D15  D->B15
+    13  C->B18,E6
+    14  A->C14  D->C14
+    15  A->B19  C->D20  D->B21
+    16  C->E6  D->B13
+    17  A->B19,D22  C->D20
+    18  C->E6
+    19  A->B19,D22
+    2   C->E0
+    20  A->B19  D->B23
+    21  C->D20
+    22  D->B24
+    23  C->D25
+    24  C->D26
+    25  D->B23
+    26  A->B19
+    3   A->C7  C->D8  D->C7
+    4   A->C9  C->D10  D->C9
+    5   A->B11  C->D12  D->B12
+    6   D->B13
+    7   A->C14  C->D8  D->C14
+    8   A->B14  C->E15  D->B8
+    9   A->C14  C->D16  D->C14
+O7 answers Q0, 26 states
+    0   D->B1
+    1   C->B2,C3,D4,D5,F3
+    10  A->D13  C->D13  D->D13
+    11  A->B16  C->D13  D->B13
+    12  A->C12  D->C12
+    13  A->B17  C->D18  D->B19
+    14  A->B17  C->  D->B20
+    15  A->  C->D18  D->
+    16  A->B17,D21  C->D18
+    17  A->B17,D21
+    18  A->B17  D->B22
+    19  C->D18
+    2   C->E0
+    20  C->
+    21  D->B23
+    22  C->D24
+    23  C->D25
+    24  D->B22
+    25  A->B17
+    3   A->C6  C->D7  D->C6
+    4   A->B8  C->NEXT  D->B9
+    5   A->B10  C->D11  D->B11
+    6   A->C12  C->D7  D->C12
+    7   A->B12  C->E13  D->B7
+    8   A->NEXT  C->D14  D->NEXT
+    9   A->B15  C->NEXT  D->B14
+O8 answers Q0, 25 states
+    0   D->B1
+    1   C->D2,D3,E0,E4,NEXT
+    10  C->B15,E4
+    11  A->B16  C->D17  D->B18
+    12  A->  C->D17  D->
+    13  A->B16  C->  D->B19
+    14  A->B16,D20  C->D17
+    15  C->E4
+    16  A->B16,D20
+    17  A->B16  D->B21
+    18  C->D17
+    19  C->
+    2   A->B5  C->D6  D->B7
+    20  D->B22
+    21  C->D23
+    22  C->D24
+    23  D->B21
+    24  A->B16
+    3   A->B8  C->D9  D->B9
+    4   D->B10
+    5   A->NEXT  C->D11  D->NEXT
+    6   A->B12  C->NEXT  D->B13
+    7   A->B12  C->D13  D->B11
+    8   A->D11  C->D11  D->D11
+    9   A->B14  C->D11  D->B11
+O9 answers Q0, 31 states
+    0   D->B1
+    1   C->B2,B3,C4,C5,D6,E7,E8,F4,NEXT
+    10  A->B18  C->E19  D->B10
+    11  A->C18  C->D20  D->C18
+    12  A->B18  C->E20  D->B20
+    13  A->NEXT  C->D21  D->NEXT
+    14  A->B22  C->NEXT  D->B21
+    15  C->B2,E7
+    16  C->
+    17  A->B23  C->E7  D->B15
+    18  A->C18  D->C18
+    19  A->B23  C->D24  D->B25
+    2   C->E7
+    20  C->E7  D->B15
+    21  A->B23  C->  D->B16
+    22  A->  C->D24  D->
+    23  A->B23,D26
+    24  A->B23  D->B27
+    25  C->D24
+    26  D->B28
+    27  C->D29
+    28  C->D30
+    29  D->B27
+    3   C->E0
+    30  A->B23
+    4   A->C9  C->D10  D->C9
+    5   A->C11  C->D12  D->C11
+    6   A->B13  C->NEXT  D->B14
+    7   D->B15
+    8   D->B16
+    9   A->NEXT  C->D17  D->NEXT
+O10 answers Q0, 18 states
+    0   D->B1
+    1   C->D2,E0,E3
+    10  A->B10,D13
+    11  A->B10  D->B14
+    12  C->D11
+    13  D->B15
+    14  C->D16
+    15  C->D17
+    16  D->B14
+    17  A->B10
+    2   A->B4  C->D5  D->B5
+    3   D->B6
+    4   A->D7  C->D7  D->D7
+    5   A->B8  C->D7  D->B7
+    6   C->B9,E3
+    7   A->B10  C->D11  D->B12
+    8   A->B10,D13  C->D11
+    9   C->E3
+O11 answers Q0, 27 states
+    0   D->B1
+    1   C->B2,B3,C4,C5,D6,E7,F4
+    10  A->C15  C->D17  D->C15
+    11  A->B15  C->E17  D->B17
+    12  A->D16  C->D16  D->D16
+    13  A->B18  C->D16  D->B16
+    14  C->B2,E7
+    15  A->C15  D->C15
+    16  A->B19  C->D20  D->B21
+    17  C->E7  D->B14
+    18  A->B19,D22  C->D20
+    19  A->B19,D22
+    2   C->E7
+    20  A->B19  D->B23
+    21  C->D20
+    22  D->B24
+    23  C->D25
+    24  C->D26
+    25  D->B23
+    26  A->B19
+    3   C->E0
+    4   A->C8  C->D9  D->C8
+    5   A->C10  C->D11  D->C10
+    6   A->B12  C->D13  D->B13
+    7   D->B14
+    8   A->C15  C->D9  D->C15
+    9   A->B15  C->E16  D->B9
+O12 answers Q0, 36 states
+    0   D->B1
+    1   C->B2,C3,C4,C5,D6,D7,E8,F3,F4
+    10  A->B20  C->E21  D->B10
+    11  A->C20  C->D10  D->C20
+    12  A->C20  C->D22  D->C20
+    13  A->B20  C->E22  D->B22
+    14  A->D21  C->D21  D->D21
+    15  A->B23  C->D21  D->B21
+    16  A->NEXT  C->D24  D->NEXT
+    17  A->B25  C->NEXT  D->B24
+    18  C->B26,E8
+    19  A->B27  C->E8  D->B18
+    2   C->E0
+    20  A->C20  D->C20
+    21  A->B27  C->D28  D->B29
+    22  C->E8  D->B18
+    23  A->B27,D30  C->D28
+    24  A->B27  C->  D->B31
+    25  A->  C->D28  D->
+    26  C->E8
+    27  A->B27,D30
+    28  A->B27  D->B32
+    29  C->D28
+    3   A->C9  C->D10  D->C9
+    30  D->B33
+    31  C->
+    32  C->D34
+    33  C->D35
+    34  D->B32
+    35  A->B27
+    4   A->C11  C->D10  D->C11
+    5   A->C12  C->D13  D->C12
+    6   A->B14  C->D15  D->B15
+    7   A->B16  C->NEXT  D->B17
+    8   D->B18
+    9   A->NEXT  C->D19  D->NEXT
+O13 answers Q0, 18 states
+    0   D->B1
+    1   C->D2,E0,E3,NEXT
+    10  A->B10,D13
+    11  A->B10  D->B14
+    12  C->D11
+    13  D->B15
+    14  C->D16
+    15  C->D17
+    16  D->B14
+    17  A->B10
+    2   A->B4  C->D5  D->B5
+    3   D->B6
+    4   A->D7  C->D7  D->D7
+    5   A->B8  C->D7  D->B7
+    6   C->B9,E3
+    7   A->B10  C->D11  D->B12
+    8   A->B10,D13  C->D11
+    9   C->E3
+O14 answers Q0, 29 states
+    0   D->B1
+    1   C->B2,B3,C4,D5,D6,F4,NEXT
+    10  A->NEXT  C->D17  D->NEXT
+    11  A->B18  C->NEXT  D->B17
+    12  A->D16  C->D16  D->D16
+    13  A->B19  C->D16  D->B16
+    14  C->B2,E7
+    15  A->C15  D->C15
+    16  A->B20  C->D21  D->B22
+    17  A->B20  C->  D->B23
+    18  A->  C->D21  D->
+    19  A->B20,D24  C->D21
+    2   C->E7
+    20  A->B20,D24
+    21  A->B20  D->B25
+    22  C->D21
+    23  C->
+    24  D->B26
+    25  C->D27
+    26  C->D28
+    27  D->B25
+    28  A->B20
+    3   C->E0
+    4   A->C8  C->D9  D->C8
+    5   A->B10  C->NEXT  D->B11
+    6   A->B12  C->D13  D->B13
+    7   D->B14
+    8   A->C15  C->D9  D->C15
+    9   A->B15  C->E16  D->B9
+O15 answers Q0, 23 states
+    0   D->B1
+    1   C->B2,B3,C4,D5,F4
+    10  A->B14  C->D13  D->B13
+    11  C->B2,E6
+    12  A->C12  D->C12
+    13  A->B15  C->D16  D->B17
+    14  A->B15,D18  C->D16
+    15  A->B15,D18
+    16  A->B15  D->B19
+    17  C->D16
+    18  D->B20
+    19  C->D21
+    2   C->E6
+    20  C->D22
+    21  D->B19
+    22  A->B15
+    3   C->E0
+    4   A->C7  C->D8  D->C7
+    5   A->B9  C->D10  D->B10
+    6   D->B11
+    7   A->C12  C->D8  D->C12
+    8   A->B12  C->E13  D->B8
+    9   A->D13  C->D13  D->D13
+O16 answers Q0, 25 states
+    0   D->B1
+    1   C->D2,D3,E0,E4,NEXT
+    10  C->B15,E4
+    11  A->B16  C->D17  D->B18
+    12  A->B16,D19  C->D17
+    13  A->  C->D17  D->
+    14  A->B16  C->  D->B20
+    15  C->E4
+    16  A->B16,D19
+    17  A->B16  D->B21
+    18  C->D17
+    19  D->B22
+    2   A->B5  C->D6  D->B6
+    20  C->
+    21  C->D23
+    22  C->D24
+    23  D->B21
+    24  A->B16
+    3   A->B7  C->D8  D->B9
+    4   D->B10
+    5   A->D11  C->D11  D->D11
+    6   A->B12  C->D11  D->B11
+    7   A->NEXT  C->D11  D->NEXT
+    8   A->B13  C->NEXT  D->B14
+    9   A->B13  C->D14  D->B11
+O17 answers Q0, 37 states
+    0   D->B1
+    1   C->B2,B3,C4,C5,C6,D7,D8,E10,E9,F4,F5,NEXT
+    10  D->B21
+    11  A->C22  C->D12  D->C22
+    12  A->B22  C->E23  D->B12
+    13  A->NEXT  C->D24  D->NEXT
+    14  A->C22  C->D25  D->C22
+    15  A->B22  C->E25  D->B25
+    16  A->D23  C->D23  D->D23
+    17  A->B26  C->D23  D->B23
+    18  A->NEXT  C->D27  D->NEXT
+    19  A->B28  C->NEXT  D->B27
+    2   C->E9
+    20  C->B2,E9
+    21  C->
+    22  A->C22  D->C22
+    23  A->B29  C->D30  D->B31
+    24  A->B29  C->E9  D->B20
+    25  C->E9  D->B20
+    26  A->B29,D32  C->D30
+    27  A->B29  C->  D->B21
+    28  A->  C->D30  D->
+    29  A->B29,D32
+    3   C->E0
+    30  A->B29  D->B33
+    31  C->D30
+    32  D->B34
+    33  C->D35
+    34  C->D36
+    35  D->B33
+    36  A->B29
+    4   A->C11  C->D12  D->C11
+    5   A->C13  C->D12  D->C13
+    6   A->C14  C->D15  D->C14
+    7   A->B16  C->D17  D->B17
+    8   A->B18  C->NEXT  D->B19
+    9   D->B20
+O18 answers Q0, 23 states
+    0   D->B1
+    1   C->B2,B3,C4,D5,F4,NEXT
+    10  A->B14  C->D13  D->B13
+    11  C->B2,E6
+    12  A->C12  D->C12
+    13  A->B15  C->D16  D->B17
+    14  A->B15,D18  C->D16
+    15  A->B15,D18
+    16  A->B15  D->B19
+    17  C->D16
+    18  D->B20
+    19  C->D21
+    2   C->E6
+    20  C->D22
+    21  D->B19
+    22  A->B15
+    3   C->E0
+    4   A->C7  C->D8  D->C7
+    5   A->B9  C->D10  D->B10
+    6   D->B11
+    7   A->C12  C->D8  D->C12
+    8   A->B12  C->E13  D->B8
+    9   A->D13  C->D13  D->D13
+O19 answers Q0, 36 states
+    0   D->B1
+    1   C->B2,B3,C4,C5,C6,D7,D8,E9,F4,F5,NEXT
+    10  A->NEXT  C->D20  D->NEXT
+    11  A->B21  C->E22  D->B11
+    12  A->C21  C->D11  D->C21
+    13  A->C21  C->D23  D->C21
+    14  A->B21  C->E23  D->B23
+    15  A->NEXT  C->D24  D->NEXT
+    16  A->B25  C->NEXT  D->B24
+    17  A->D22  C->D22  D->D22
+    18  A->B26  C->D22  D->B22
+    19  C->B2,E9
+    2   C->E9
+    20  A->B27  C->E9  D->B19
+    21  A->C21  D->C21
+    22  A->B27  C->D28  D->B29
+    23  C->E9  D->B19
+    24  A->B27  C->  D->B30
+    25  A->  C->D28  D->
+    26  A->B27,D31  C->D28
+    27  A->B27,D31
+    28  A->B27  D->B32
+    29  C->D28
+    3   C->E0
+    30  C->
+    31  D->B33
+    32  C->D34
+    33  C->D35
+    34  D->B32
+    35  A->B27
+    4   A->C10  C->D11  D->C10
+    5   A->C12  C->D11  D->C12
+    6   A->C13  C->D14  D->C13
+    7   A->B15  C->NEXT  D->B16
+    8   A->B17  C->D18  D->B18
+    9   D->B19
+O20 answers Q0, 29 states
+    0   D->B1
+    1   C->B2,B3,C4,D5,D6,F4,NEXT
+    10  A->D16  C->D16  D->D16
+    11  A->B17  C->D16  D->B16
+    12  A->NEXT  C->D18  D->NEXT
+    13  A->B19  C->NEXT  D->B18
+    14  C->B2,E7
+    15  A->C15  D->C15
+    16  A->B20  C->D21  D->B22
+    17  A->B20,D23  C->D21
+    18  A->B20  C->  D->B24
+    19  A->  C->D21  D->
+    2   C->E7
+    20  A->B20,D23
+    21  A->B20  D->B25
+    22  C->D21
+    23  D->B26
+    24  C->
+    25  C->D27
+    26  C->D28
+    27  D->B25
+    28  A->B20
+    3   C->E0
+    4   A->C8  C->D9  D->C8
+    5   A->B10  C->D11  D->B11
+    6   A->B12  C->NEXT  D->B13
+    7   D->B14
+    8   A->C15  C->D9  D->C15
+    9   A->B15  C->E16  D->B9
+O21 answers Q0, 27 states
+    0   D->B1
+    1   C->B2,B3,C4,C5,D6,E7,F4,NEXT
+    10  A->C15  C->D17  D->C15
+    11  A->B15  C->E17  D->B17
+    12  A->D16  C->D16  D->D16
+    13  A->B18  C->D16  D->B16
+    14  C->B2,E7
+    15  A->C15  D->C15
+    16  A->B19  C->D20  D->B21
+    17  C->E7  D->B14
+    18  A->B19,D22  C->D20
+    19  A->B19,D22
+    2   C->E7
+    20  A->B19  D->B23
+    21  C->D20
+    22  D->B24
+    23  C->D25
+    24  C->D26
+    25  D->B23
+    26  A->B19
+    3   C->E0
+    4   A->C8  C->D9  D->C8
+    5   A->C10  C->D11  D->C10
+    6   A->B12  C->D13  D->B13
+    7   D->B14
+    8   A->C15  C->D9  D->C15
+    9   A->B15  C->E16  D->B9
+O22 answers Q0, 37 states
+    0   D->B1
+    1   C->B2,B3,C4,C5,C6,D7,D8,E10,E9,F4,F5,NEXT
+    10  D->B21
+    11  A->NEXT  C->D22  D->NEXT
+    12  A->B23  C->E24  D->B12
+    13  A->C23  C->D12  D->C23
+    14  A->C23  C->D25  D->C23
+    15  A->B23  C->E25  D->B25
+    16  A->NEXT  C->D26  D->NEXT
+    17  A->B27  C->NEXT  D->B26
+    18  A->D24  C->D24  D->D24
+    19  A->B28  C->D24  D->B24
+    2   C->E9
+    20  C->B2,E9
+    21  C->
+    22  A->B29  C->E9  D->B20
+    23  A->C23  D->C23
+    24  A->B29  C->D30  D->B31
+    25  C->E9  D->B20
+    26  A->B29  C->  D->B21
+    27  A->  C->D30  D->
+    28  A->B29,D32  C->D30
+    29  A->B29,D32
+    3   C->E0
+    30  A->B29  D->B33
+    31  C->D30
+    32  D->B34
+    33  C->D35
+    34  C->D36
+    35  D->B33
+    36  A->B29
+    4   A->C11  C->D12  D->C11
+    5   A->C13  C->D12  D->C13
+    6   A->C14  C->D15  D->C14
+    7   A->B16  C->NEXT  D->B17
+    8   A->B18  C->D19  D->B19
+    9   D->B20
+O23 answers Q0, 36 states
+    0   D->B1
+    1   C->B2,B3,C4,C5,C6,D7,D8,E9,F4,F5,NEXT
+    10  A->C20  C->D11  D->C20
+    11  A->B20  C->E21  D->B11
+    12  A->NEXT  C->D22  D->NEXT
+    13  A->C20  C->D23  D->C20
+    14  A->B20  C->E23  D->B23
+    15  A->D21  C->D21  D->D21
+    16  A->B24  C->D21  D->B21
+    17  A->NEXT  C->D25  D->NEXT
+    18  A->B26  C->NEXT  D->B25
+    19  C->B2,E9
+    2   C->E9
+    20  A->C20  D->C20
+    21  A->B27  C->D28  D->B29
+    22  A->B27  C->E9  D->B19
+    23  C->E9  D->B19
+    24  A->B27,D30  C->D28
+    25  A->B27  C->  D->B31
+    26  A->  C->D28  D->
+    27  A->B27,D30
+    28  A->B27  D->B32
+    29  C->D28
+    3   C->E0
+    30  D->B33
+    31  C->
+    32  C->D34
+    33  C->D35
+    34  D->B32
+    35  A->B27
+    4   A->C10  C->D11  D->C10
+    5   A->C12  C->D11  D->C12
+    6   A->C13  C->D14  D->C13
+    7   A->B15  C->D16  D->B16
+    8   A->B17  C->NEXT  D->B18
+    9   D->B19
+edges (row over object -> object):
+   t0 over O0 -> O1
+   t1 over O0 -> O2
+   t0 over O1 -> O1
+   t1 over O1 -> O3
+   t0 over O2 -> O4
+   t1 over O2 -> O5
+   t0 over O3 -> O1
+   t1 over O3 -> O6
+   t0 over O4 -> O1
+   t1 over O4 -> O7
+   t0 over O5 -> O8
+   t1 over O5 -> O9
+   t0 over O6 -> O10
+   t1 over O6 -> O11
+   t0 over O7 -> O4
+   t1 over O7 -> O12
+   t0 over O8 -> O13
+   t1 over O8 -> O14
+   t0 over O9 -> O8
+   t1 over O9 -> O9
+   t0 over O10 -> O10
+   t1 over O10 -> O15
+   t0 over O11 -> O10
+   t1 over O11 -> O11
+   t0 over O12 -> O16
+   t1 over O12 -> O17
+   t0 over O13 -> O13
+   t1 over O13 -> O18
+   t0 over O14 -> O8
+   t1 over O14 -> O19
+   t0 over O15 -> O10
+   t1 over O15 -> O11
+   t0 over O16 -> O13
+   t1 over O16 -> O20
+   t0 over O17 -> O16
+   t1 over O17 -> O17
+   t0 over O18 -> O13
+   t1 over O18 -> O21
+   t0 over O19 -> O8
+   t1 over O19 -> O22
+   t0 over O20 -> O16
+   t1 over O20 -> O23
+   t0 over O21 -> O13
+   t1 over O21 -> O21
+   t0 over O22 -> O8
+   t1 over O22 -> O22
+   t0 over O23 -> O16
+   t1 over O23 -> O17
+chains (t0|t1)* t0 t0 t2 on blank: 6 objects, 130 states, 5 levels, bad answers {}
+O0 answers Q0, 15 states
+    0   D->B1
+    1   C->D2,E0
+    10  D->B12
+    11  C->D13
+    12  C->D14
+    13  D->B11
+    14  A->B7
+    2   A->B3  C->D4  D->B4
+    3   A->D5  C->D5  D->D5
+    4   A->B6  C->D5  D->B5
+    5   A->B7  C->D8  D->B9
+    6   A->B7,D10  C->D8
+    7   A->B7,D10
+    8   A->B7  D->B11
+    9   C->D8
+O1 answers Q0, 20 states
+    0   D->B1
+    1   C->B2,C3,D4,F3
+    10  A->B12  C->D13  D->B14
+    11  A->B12,D15  C->D13
+    12  A->B12,D15
+    13  A->B12  D->B16
+    14  C->D13
+    15  D->B17
+    16  C->D18
+    17  C->D19
+    18  D->B16
+    19  A->B12
+    2   C->E0
+    3   A->C5  C->D6  D->C5
+    4   A->B7  C->D8  D->B8
+    5   A->C9  C->D6  D->C9
+    6   A->B9  C->E10  D->B6
+    7   A->D10  C->D10  D->D10
+    8   A->B11  C->D10  D->B10
+    9   A->C9  D->C9
+O2 answers Q0, 27 states
+    0   D->B1
+    1   C->B2,C3,C4,D5,E6,F3
+    10  A->B14  C->E16  D->B16
+    11  A->D15  C->D15  D->D15
+    12  A->B17  C->D15  D->B15
+    13  C->B18,E6
+    14  A->C14  D->C14
+    15  A->B19  C->D20  D->B21
+    16  C->E6  D->B13
+    17  A->B19,D22  C->D20
+    18  C->E6
+    19  A->B19,D22
+    2   C->E0
+    20  A->B19  D->B23
+    21  C->D20
+    22  D->B24
+    23  C->D25
+    24  C->D26
+    25  D->B23
+    26  A->B19
+    3   A->C7  C->D8  D->C7
+    4   A->C9  C->D10  D->C9
+    5   A->B11  C->D12  D->B12
+    6   D->B13
+    7   A->C14  C->D8  D->C14
+    8   A->B14  C->E15  D->B8
+    9   A->C14  C->D16  D->C14
+O3 answers Q0, 18 states
+    0   D->B1
+    1   C->D2,E0,E3
+    10  A->B10,D13
+    11  A->B10  D->B14
+    12  C->D11
+    13  D->B15
+    14  C->D16
+    15  C->D17
+    16  D->B14
+    17  A->B10
+    2   A->B4  C->D5  D->B5
+    3   D->B6
+    4   A->D7  C->D7  D->D7
+    5   A->B8  C->D7  D->B7
+    6   C->B9,E3
+    7   A->B10  C->D11  D->B12
+    8   A->B10,D13  C->D11
+    9   C->E3
+O4 answers Q0, 27 states
+    0   D->B1
+    1   C->B2,B3,C4,C5,D6,E7,F4
+    10  A->C15  C->D17  D->C15
+    11  A->B15  C->E17  D->B17
+    12  A->D16  C->D16  D->D16
+    13  A->B18  C->D16  D->B16
+    14  C->B2,E7
+    15  A->C15  D->C15
+    16  A->B19  C->D20  D->B21
+    17  C->E7  D->B14
+    18  A->B19,D22  C->D20
+    19  A->B19,D22
+    2   C->E7
+    20  A->B19  D->B23
+    21  C->D20
+    22  D->B24
+    23  C->D25
+    24  C->D26
+    25  D->B23
+    26  A->B19
+    3   C->E0
+    4   A->C8  C->D9  D->C8
+    5   A->C10  C->D11  D->C10
+    6   A->B12  C->D13  D->B13
+    7   D->B14
+    8   A->C15  C->D9  D->C15
+    9   A->B15  C->E16  D->B9
+O5 answers Q0, 23 states
+    0   D->B1
+    1   C->B2,B3,C4,D5,F4
+    10  A->B14  C->D13  D->B13
+    11  C->B2,E6
+    12  A->C12  D->C12
+    13  A->B15  C->D16  D->B17
+    14  A->B15,D18  C->D16
+    15  A->B15,D18
+    16  A->B15  D->B19
+    17  C->D16
+    18  D->B20
+    19  C->D21
+    2   C->E6
+    20  C->D22
+    21  D->B19
+    22  A->B15
+    3   C->E0
+    4   A->C7  C->D8  D->C7
+    5   A->B9  C->D10  D->B10
+    6   D->B11
+    7   A->C12  C->D8  D->C12
+    8   A->B12  C->E13  D->B8
+    9   A->D13  C->D13  D->D13
+edges (row over object -> object):
+   t0 over O0 -> O0
+   t1 over O0 -> O1
+   t0 over O1 -> O0
+   t1 over O1 -> O2
+   t0 over O2 -> O3
+   t1 over O2 -> O4
+   t0 over O3 -> O3
+   t1 over O3 -> O5
+   t0 over O4 -> O3
+   t1 over O4 -> O4
+   t0 over O5 -> O3
+   t1 over O5 -> O4

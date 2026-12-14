@@ -10,10 +10,20 @@ set_option linter.deprecated false
 
 namespace H49767
 open TM
-open H49767Delta (Mode walkAux walk termO termQ termStop pv lower)
+open H49767Delta (Mode walkAux walk termO termQ termStop pv lower step_lt termO_lt termQ_lt)
 
 local notation "rf" => List.replicate
 
+
+theorem mp_001h7_e_b (r : Nat) (Y : List Bool) (p d : Nat) :
+    walkAux (pairsOf (rf (2 * r + 2) false ++ ([true, false] ++ (Y)))) .Q true true 0 p d = walkAux (pairsOf (Y)) .Q true true 0 (p + (0 + 1 + r) + 1) ((d) * 2 ^ (5 * (0 + 1 + r + 1)) + termQ true (0 + 1 + r) 0) := by
+  have hP : pairsOf (rf (2 * r + 2) false ++ ([true, false] ++ (Y))) = (false, false) :: (rf r (false, false) ++ ((true, false) :: (pairsOf (Y)))) := by
+    rw [show rf (2 * r + 2) false = rf 2 false ++ (rf (2 * r) false ++ rf 0 false) from rf_split3 r 2 0 false] <;> simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append, pairsOf, pairsOf_rf, pairsOf_cons1, List.headD_cons, List.tail_cons]
+  rw [hP]
+  calc walkAux ((false, false) :: (rf r (false, false) ++ ((true, false) :: (pairsOf (Y))))) .Q true true (0) (p) (d)
+      _ = walkAux (rf r (false, false) ++ ((true, false) :: (pairsOf (Y)))) .Q true true (0 + 1) (p) (d) := rfl
+      _ = walkAux ((true, false) :: (pairsOf (Y))) .Q true true (0 + 1 + r) (p) (d) := walkAux_skip00 _ _ _ _ _ _ _
+      _ = _ := rfl
 
 theorem cs_001h7_e_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
     (hT : vv + D = 2 ^ lv) (hl : lv + 1 = n + 5 * p) (hD : 16 * D = d + 32)
@@ -54,7 +64,7 @@ theorem cs_001h7_e_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
       generalize (rf (5 * r + 8) true ++ [false, false]).length + (lv + 0) = lv1 at key hlv ⊢
       generalize val (rf (5 * r + 8) true ++ [false, false]) + 2 ^ (rf (5 * r + 8) true ++ [false, false]).length * W = vv1 at key hm1 ⊢
       left
-      refine ⟨Y, .Q, true, true, p + (0 + 1 + r) + 1, (d) * 2 ^ (5 * (0 + 1 + r + 1)) + termQ true (0 + 1 + r) 0, rf (2 * r + 2) false ++ ([true, false]), ?_, ?_, ?_, ?_, by omega⟩
+      refine ⟨Y, .Q, true, true, p + (0 + 1 + r) + 1, (d) * 2 ^ (5 * (0 + 1 + r + 1)) + termQ true (0 + 1 + r) 0, rf (2 * r + 2) false ++ ([true, false]), ?_, ?_, ?_, ?_, by omega, ?_⟩
       · refine ⟨[false, false], rfl, hm1, 2 ^ lv1 - (vv1 - 1), ?_⟩
         dsimp only
         refine ⟨by omega, ?_⟩
@@ -66,6 +76,9 @@ theorem cs_001h7_e_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
             _ = _ := rfl
       · rw [hX] <;> simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append]
       · simp only [List.length_append, List.length_replicate, List.length_cons, List.length_nil]; omega
+      · intro hd h0
+        have b0 := step_lt (d) (termQ true (0 + 1 + r) 0) (0 + 1 + r) (p) hd h0 (termQ_lt _ _ _)
+        exact b0
     next => cases H
   next => cases H
 
@@ -85,6 +98,16 @@ theorem corr_001h7_e : CorrStep f_001h7_e := by
     · (unfold f_001h7_e at H; rw [if_neg (by decide)] at H; cases H)
     · (unfold f_001h7_e at H; rw [if_neg (by decide)] at H; cases H)
   · (unfold f_001h7_e at H; rw [if_neg (by decide)] at H; cases H)
+
+theorem mp_001h7_o0_b (r : Nat) (Y : List Bool) (p d : Nat) :
+    walkAux (pairsOf (rf (2 * r + 3) false ++ ([true, false] ++ (Y)))) .Q true true 0 p d = walkAux (pairsOf ([false] ++ (Y))) .O true true 0 (p + (0 + 1 + r) + 1) ((d) * 2 ^ (5 * (0 + 1 + r + 1)) + termQ true (0 + 1 + r) 1) := by
+  have hP : pairsOf (rf (2 * r + 3) false ++ ([true, false] ++ (Y))) = (false, false) :: (rf r (false, false) ++ ((false, true) :: (pairsOf ([false] ++ (Y))))) := by
+    rw [show rf (2 * r + 3) false = rf 2 false ++ (rf (2 * r) false ++ rf 1 false) from rf_split3 r 2 1 false] <;> simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append, pairsOf, pairsOf_rf, pairsOf_cons1, List.headD_cons, List.tail_cons]
+  rw [hP]
+  calc walkAux ((false, false) :: (rf r (false, false) ++ ((false, true) :: (pairsOf ([false] ++ (Y)))))) .Q true true (0) (p) (d)
+      _ = walkAux (rf r (false, false) ++ ((false, true) :: (pairsOf ([false] ++ (Y))))) .Q true true (0 + 1) (p) (d) := rfl
+      _ = walkAux ((false, true) :: (pairsOf ([false] ++ (Y)))) .Q true true (0 + 1 + r) (p) (d) := walkAux_skip00 _ _ _ _ _ _ _
+      _ = _ := rfl
 
 theorem cs_001h7_o0_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
     (hT : vv + D = 2 ^ lv) (hl : lv + 1 = n + 5 * p) (hD : 16 * D = d + 32)
@@ -125,7 +148,7 @@ theorem cs_001h7_o0_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
       generalize (rf (5 * r + 10) true ++ [false, false]).length + (lv + 0) = lv1 at key hlv ⊢
       generalize val (rf (5 * r + 10) true ++ [false, false]) + 2 ^ (rf (5 * r + 10) true ++ [false, false]).length * W = vv1 at key hm1 ⊢
       left
-      refine ⟨[false] ++ (Y), .O, true, true, p + (0 + 1 + r) + 1, (d) * 2 ^ (5 * (0 + 1 + r + 1)) + termQ true (0 + 1 + r) 1, rf (2 * r + 3) false ++ ([true]), ?_, ?_, ?_, ?_, by omega⟩
+      refine ⟨[false] ++ (Y), .O, true, true, p + (0 + 1 + r) + 1, (d) * 2 ^ (5 * (0 + 1 + r + 1)) + termQ true (0 + 1 + r) 1, rf (2 * r + 3) false ++ ([true]), ?_, ?_, ?_, ?_, by omega, ?_⟩
       · refine ⟨[false, false, false], rfl, hm1, 2 ^ lv1 - (vv1 - 1), ?_⟩
         dsimp only
         refine ⟨by omega, ?_⟩
@@ -137,6 +160,9 @@ theorem cs_001h7_o0_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
             _ = _ := rfl
       · rw [hX] <;> simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append]
       · simp only [List.length_append, List.length_replicate, List.length_cons, List.length_nil]; omega
+      · intro hd h0
+        have b0 := step_lt (d) (termQ true (0 + 1 + r) 1) (0 + 1 + r) (p) hd h0 (termQ_lt _ _ _)
+        exact b0
     next => cases H
   next => cases H
 
@@ -156,6 +182,16 @@ theorem corr_001h7_o0 : CorrStep f_001h7_o0 := by
     · (unfold f_001h7_o0 at H; rw [if_neg (by decide)] at H; cases H)
     · (unfold f_001h7_o0 at H; rw [if_neg (by decide)] at H; cases H)
   · (unfold f_001h7_o0 at H; rw [if_neg (by decide)] at H; cases H)
+
+theorem mp_001h7_o1_b (r : Nat) (Y : List Bool) (p d : Nat) :
+    walkAux (pairsOf (rf (2 * r + 3) false ++ ([true, true] ++ (Y)))) .Q true true 0 p d = walkAux (pairsOf ([true] ++ (Y))) .O true true 0 (p + (0 + 1 + r) + 1) ((d) * 2 ^ (5 * (0 + 1 + r + 1)) + termQ true (0 + 1 + r) 1) := by
+  have hP : pairsOf (rf (2 * r + 3) false ++ ([true, true] ++ (Y))) = (false, false) :: (rf r (false, false) ++ ((false, true) :: (pairsOf ([true] ++ (Y))))) := by
+    rw [show rf (2 * r + 3) false = rf 2 false ++ (rf (2 * r) false ++ rf 1 false) from rf_split3 r 2 1 false] <;> simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append, pairsOf, pairsOf_rf, pairsOf_cons1, List.headD_cons, List.tail_cons]
+  rw [hP]
+  calc walkAux ((false, false) :: (rf r (false, false) ++ ((false, true) :: (pairsOf ([true] ++ (Y)))))) .Q true true (0) (p) (d)
+      _ = walkAux (rf r (false, false) ++ ((false, true) :: (pairsOf ([true] ++ (Y))))) .Q true true (0 + 1) (p) (d) := rfl
+      _ = walkAux ((false, true) :: (pairsOf ([true] ++ (Y)))) .Q true true (0 + 1 + r) (p) (d) := walkAux_skip00 _ _ _ _ _ _ _
+      _ = _ := rfl
 
 theorem cs_001h7_o1_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
     (hT : vv + D = 2 ^ lv) (hl : lv + 1 = n + 5 * p) (hD : 16 * D = d + 32)
@@ -196,7 +232,7 @@ theorem cs_001h7_o1_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
       generalize ([false] ++ rf (5 * r + 9) true ++ [false, false]).length + (lv + 0) = lv1 at key hlv ⊢
       generalize val ([false] ++ rf (5 * r + 9) true ++ [false, false]) + 2 ^ ([false] ++ rf (5 * r + 9) true ++ [false, false]).length * W = vv1 at key hm1 ⊢
       left
-      refine ⟨[true] ++ (Y), .O, true, true, p + (0 + 1 + r) + 1, (d) * 2 ^ (5 * (0 + 1 + r + 1)) + termQ true (0 + 1 + r) 1, rf (2 * r + 3) false ++ ([true]), ?_, ?_, ?_, ?_, by omega⟩
+      refine ⟨[true] ++ (Y), .O, true, true, p + (0 + 1 + r) + 1, (d) * 2 ^ (5 * (0 + 1 + r + 1)) + termQ true (0 + 1 + r) 1, rf (2 * r + 3) false ++ ([true]), ?_, ?_, ?_, ?_, by omega, ?_⟩
       · refine ⟨[false, false, true], rfl, hm1, 2 ^ lv1 - (vv1 - 1), ?_⟩
         dsimp only
         refine ⟨by omega, ?_⟩
@@ -208,6 +244,9 @@ theorem cs_001h7_o1_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
             _ = _ := rfl
       · rw [hX] <;> simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append]
       · simp only [List.length_append, List.length_replicate, List.length_cons, List.length_nil]; omega
+      · intro hd h0
+        have b0 := step_lt (d) (termQ true (0 + 1 + r) 1) (0 + 1 + r) (p) hd h0 (termQ_lt _ _ _)
+        exact b0
     next => cases H
   next => cases H
 
@@ -227,6 +266,16 @@ theorem corr_001h7_o1 : CorrStep f_001h7_o1 := by
     · (unfold f_001h7_o1 at H; rw [if_neg (by decide)] at H; cases H)
     · (unfold f_001h7_o1 at H; rw [if_neg (by decide)] at H; cases H)
   · (unfold f_001h7_o1 at H; rw [if_neg (by decide)] at H; cases H)
+
+theorem mp_001h7_e0_b (r : Nat) (Y : List Bool) (p d : Nat) :
+    walkAux (pairsOf (rf (2 * r + 2) false ++ ([true, true, false] ++ (Y)))) .Q true true 0 p d = walkAux (pairsOf ([false] ++ (Y))) .O true true 0 (p + (0 + 1 + r) + 1) ((d) * 2 ^ (5 * (0 + 1 + r + 1)) + termQ true (0 + 1 + r) 2) := by
+  have hP : pairsOf (rf (2 * r + 2) false ++ ([true, true, false] ++ (Y))) = (false, false) :: (rf r (false, false) ++ ((true, true) :: (pairsOf ([false] ++ (Y))))) := by
+    rw [show rf (2 * r + 2) false = rf 2 false ++ (rf (2 * r) false ++ rf 0 false) from rf_split3 r 2 0 false] <;> simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append, pairsOf, pairsOf_rf, pairsOf_cons1, List.headD_cons, List.tail_cons]
+  rw [hP]
+  calc walkAux ((false, false) :: (rf r (false, false) ++ ((true, true) :: (pairsOf ([false] ++ (Y)))))) .Q true true (0) (p) (d)
+      _ = walkAux (rf r (false, false) ++ ((true, true) :: (pairsOf ([false] ++ (Y))))) .Q true true (0 + 1) (p) (d) := rfl
+      _ = walkAux ((true, true) :: (pairsOf ([false] ++ (Y)))) .Q true true (0 + 1 + r) (p) (d) := walkAux_skip00 _ _ _ _ _ _ _
+      _ = _ := rfl
 
 theorem cs_001h7_e0_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
     (hT : vv + D = 2 ^ lv) (hl : lv + 1 = n + 5 * p) (hD : 16 * D = d + 32)
@@ -267,7 +316,7 @@ theorem cs_001h7_e0_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
       generalize ([false, false] ++ rf (5 * r + 8) true ++ [false, false]).length + (lv + 0) = lv1 at key hlv ⊢
       generalize val ([false, false] ++ rf (5 * r + 8) true ++ [false, false]) + 2 ^ ([false, false] ++ rf (5 * r + 8) true ++ [false, false]).length * W = vv1 at key hm1 ⊢
       left
-      refine ⟨[false] ++ (Y), .O, true, true, p + (0 + 1 + r) + 1, (d) * 2 ^ (5 * (0 + 1 + r + 1)) + termQ true (0 + 1 + r) 2, rf (2 * r + 2) false ++ ([true, true]), ?_, ?_, ?_, ?_, by omega⟩
+      refine ⟨[false] ++ (Y), .O, true, true, p + (0 + 1 + r) + 1, (d) * 2 ^ (5 * (0 + 1 + r + 1)) + termQ true (0 + 1 + r) 2, rf (2 * r + 2) false ++ ([true, true]), ?_, ?_, ?_, ?_, by omega, ?_⟩
       · refine ⟨[false, false, false], rfl, hm1, 2 ^ lv1 - (vv1 - 1), ?_⟩
         dsimp only
         refine ⟨by omega, ?_⟩
@@ -279,6 +328,9 @@ theorem cs_001h7_e0_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
             _ = _ := rfl
       · rw [hX] <;> simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append]
       · simp only [List.length_append, List.length_replicate, List.length_cons, List.length_nil]; omega
+      · intro hd h0
+        have b0 := step_lt (d) (termQ true (0 + 1 + r) 2) (0 + 1 + r) (p) hd h0 (termQ_lt _ _ _)
+        exact b0
     next => cases H
   next => cases H
 
@@ -298,6 +350,16 @@ theorem corr_001h7_e0 : CorrStep f_001h7_e0 := by
     · (unfold f_001h7_e0 at H; rw [if_neg (by decide)] at H; cases H)
     · (unfold f_001h7_e0 at H; rw [if_neg (by decide)] at H; cases H)
   · (unfold f_001h7_e0 at H; rw [if_neg (by decide)] at H; cases H)
+
+theorem mp_001h7_e1_b (r : Nat) (Y : List Bool) (p d : Nat) :
+    walkAux (pairsOf (rf (2 * r + 2) false ++ ([true, true, true] ++ (Y)))) .Q true true 0 p d = walkAux (pairsOf ([true] ++ (Y))) .O true true 0 (p + (0 + 1 + r) + 1) ((d) * 2 ^ (5 * (0 + 1 + r + 1)) + termQ true (0 + 1 + r) 2) := by
+  have hP : pairsOf (rf (2 * r + 2) false ++ ([true, true, true] ++ (Y))) = (false, false) :: (rf r (false, false) ++ ((true, true) :: (pairsOf ([true] ++ (Y))))) := by
+    rw [show rf (2 * r + 2) false = rf 2 false ++ (rf (2 * r) false ++ rf 0 false) from rf_split3 r 2 0 false] <;> simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append, pairsOf, pairsOf_rf, pairsOf_cons1, List.headD_cons, List.tail_cons]
+  rw [hP]
+  calc walkAux ((false, false) :: (rf r (false, false) ++ ((true, true) :: (pairsOf ([true] ++ (Y)))))) .Q true true (0) (p) (d)
+      _ = walkAux (rf r (false, false) ++ ((true, true) :: (pairsOf ([true] ++ (Y))))) .Q true true (0 + 1) (p) (d) := rfl
+      _ = walkAux ((true, true) :: (pairsOf ([true] ++ (Y)))) .Q true true (0 + 1 + r) (p) (d) := walkAux_skip00 _ _ _ _ _ _ _
+      _ = _ := rfl
 
 theorem cs_001h7_e1_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
     (hT : vv + D = 2 ^ lv) (hl : lv + 1 = n + 5 * p) (hD : 16 * D = d + 32)
@@ -338,7 +400,7 @@ theorem cs_001h7_e1_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
       generalize ([true, true, false] ++ rf (5 * r + 7) true ++ [false, false]).length + (lv + 0) = lv1 at key hlv ⊢
       generalize val ([true, true, false] ++ rf (5 * r + 7) true ++ [false, false]) + 2 ^ ([true, true, false] ++ rf (5 * r + 7) true ++ [false, false]).length * W = vv1 at key hm1 ⊢
       left
-      refine ⟨[true] ++ (Y), .O, true, true, p + (0 + 1 + r) + 1, (d) * 2 ^ (5 * (0 + 1 + r + 1)) + termQ true (0 + 1 + r) 2, rf (2 * r + 2) false ++ ([true, true]), ?_, ?_, ?_, ?_, by omega⟩
+      refine ⟨[true] ++ (Y), .O, true, true, p + (0 + 1 + r) + 1, (d) * 2 ^ (5 * (0 + 1 + r + 1)) + termQ true (0 + 1 + r) 2, rf (2 * r + 2) false ++ ([true, true]), ?_, ?_, ?_, ?_, by omega, ?_⟩
       · refine ⟨[false, false, true], rfl, hm1, 2 ^ lv1 - (vv1 - 1), ?_⟩
         dsimp only
         refine ⟨by omega, ?_⟩
@@ -350,6 +412,9 @@ theorem cs_001h7_e1_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
             _ = _ := rfl
       · rw [hX] <;> simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append]
       · simp only [List.length_append, List.length_replicate, List.length_cons, List.length_nil]; omega
+      · intro hd h0
+        have b0 := step_lt (d) (termQ true (0 + 1 + r) 2) (0 + 1 + r) (p) hd h0 (termQ_lt _ _ _)
+        exact b0
     next => cases H
   next => cases H
 
@@ -369,6 +434,13 @@ theorem corr_001h7_e1 : CorrStep f_001h7_e1 := by
     · (unfold f_001h7_e1 at H; rw [if_neg (by decide)] at H; cases H)
     · (unfold f_001h7_e1 at H; rw [if_neg (by decide)] at H; cases H)
   · (unfold f_001h7_e1 at H; rw [if_neg (by decide)] at H; cases H)
+
+theorem mp_001h7_01_b (Y : List Bool) (p d : Nat) :
+    walkAux (pairsOf ([true, false] ++ (Y))) .Q true true 0 p d = walkAux (pairsOf (Y)) .Q true true 0 (p + (0) + 1) ((d) * 2 ^ (5 * (0 + 1)) + termQ true (0) 0) := by
+  have hP : pairsOf ([true, false] ++ (Y)) = (true, false) :: (pairsOf (Y)) := by simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append, pairsOf, pairsOf_rf, pairsOf_cons1, List.headD_cons, List.tail_cons]
+  rw [hP]
+  calc walkAux ((true, false) :: (pairsOf (Y))) .Q true true (0) (p) (d)
+      _ = _ := rfl
 
 theorem cs_001h7_01_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
     (hT : vv + D = 2 ^ lv) (hl : lv + 1 = n + 5 * p) (hD : 16 * D = d + 32)
@@ -405,7 +477,7 @@ theorem cs_001h7_01_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
       generalize ([true, true, true, false, false]).length + (lv + 0) = lv1 at key hlv ⊢
       generalize val ([true, true, true, false, false]) + 2 ^ ([true, true, true, false, false]).length * W = vv1 at key hm1 ⊢
       left
-      refine ⟨Y, .Q, true, true, p + (0) + 1, (d) * 2 ^ (5 * (0 + 1)) + termQ true (0) 0, [true, false], ?_, ?_, ?_, ?_, by omega⟩
+      refine ⟨Y, .Q, true, true, p + (0) + 1, (d) * 2 ^ (5 * (0 + 1)) + termQ true (0) 0, [true, false], ?_, ?_, ?_, ?_, by omega, ?_⟩
       · refine ⟨[false, false], rfl, hm1, 2 ^ lv1 - (vv1 - 1), ?_⟩
         dsimp only
         refine ⟨by omega, ?_⟩
@@ -415,6 +487,9 @@ theorem cs_001h7_01_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
             _ = _ := rfl
       · rw [hX] <;> simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append]
       · simp only [List.length_append, List.length_replicate, List.length_cons, List.length_nil]; omega
+      · intro hd h0
+        have b0 := step_lt (d) (termQ true (0) 0) (0) (p) hd h0 (termQ_lt _ _ _)
+        exact b0
     next => cases H
   next => cases H
 
@@ -434,6 +509,13 @@ theorem corr_001h7_01 : CorrStep f_001h7_01 := by
     · (unfold f_001h7_01 at H; rw [if_neg (by decide)] at H; cases H)
     · (unfold f_001h7_01 at H; rw [if_neg (by decide)] at H; cases H)
   · (unfold f_001h7_01 at H; rw [if_neg (by decide)] at H; cases H)
+
+theorem mp_001h7_010_b (Y : List Bool) (p d : Nat) :
+    walkAux (pairsOf ([false, true, false] ++ (Y))) .Q true true 0 p d = walkAux (pairsOf ([false] ++ (Y))) .O true true 0 (p + (0) + 1) ((d) * 2 ^ (5 * (0 + 1)) + termQ true (0) 1) := by
+  have hP : pairsOf ([false, true, false] ++ (Y)) = (false, true) :: (pairsOf ([false] ++ (Y))) := by simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append, pairsOf, pairsOf_rf, pairsOf_cons1, List.headD_cons, List.tail_cons]
+  rw [hP]
+  calc walkAux ((false, true) :: (pairsOf ([false] ++ (Y)))) .Q true true (0) (p) (d)
+      _ = _ := rfl
 
 theorem cs_001h7_010_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
     (hT : vv + D = 2 ^ lv) (hl : lv + 1 = n + 5 * p) (hD : 16 * D = d + 32)
@@ -470,7 +552,7 @@ theorem cs_001h7_010_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
       generalize ([true, true, true, true, true, false, false]).length + (lv + 0) = lv1 at key hlv ⊢
       generalize val ([true, true, true, true, true, false, false]) + 2 ^ ([true, true, true, true, true, false, false]).length * W = vv1 at key hm1 ⊢
       left
-      refine ⟨[false] ++ (Y), .O, true, true, p + (0) + 1, (d) * 2 ^ (5 * (0 + 1)) + termQ true (0) 1, [false, true], ?_, ?_, ?_, ?_, by omega⟩
+      refine ⟨[false] ++ (Y), .O, true, true, p + (0) + 1, (d) * 2 ^ (5 * (0 + 1)) + termQ true (0) 1, [false, true], ?_, ?_, ?_, ?_, by omega, ?_⟩
       · refine ⟨[false, false, false], rfl, hm1, 2 ^ lv1 - (vv1 - 1), ?_⟩
         dsimp only
         refine ⟨by omega, ?_⟩
@@ -480,6 +562,9 @@ theorem cs_001h7_010_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
             _ = _ := rfl
       · rw [hX] <;> simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append]
       · simp only [List.length_append, List.length_replicate, List.length_cons, List.length_nil]; omega
+      · intro hd h0
+        have b0 := step_lt (d) (termQ true (0) 1) (0) (p) hd h0 (termQ_lt _ _ _)
+        exact b0
     next => cases H
   next => cases H
 
@@ -499,6 +584,13 @@ theorem corr_001h7_010 : CorrStep f_001h7_010 := by
     · (unfold f_001h7_010 at H; rw [if_neg (by decide)] at H; cases H)
     · (unfold f_001h7_010 at H; rw [if_neg (by decide)] at H; cases H)
   · (unfold f_001h7_010 at H; rw [if_neg (by decide)] at H; cases H)
+
+theorem mp_001h7_110_b (Y : List Bool) (p d : Nat) :
+    walkAux (pairsOf ([false, true, true] ++ (Y))) .Q true true 0 p d = walkAux (pairsOf ([true] ++ (Y))) .O true true 0 (p + (0) + 1) ((d) * 2 ^ (5 * (0 + 1)) + termQ true (0) 1) := by
+  have hP : pairsOf ([false, true, true] ++ (Y)) = (false, true) :: (pairsOf ([true] ++ (Y))) := by simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append, pairsOf, pairsOf_rf, pairsOf_cons1, List.headD_cons, List.tail_cons]
+  rw [hP]
+  calc walkAux ((false, true) :: (pairsOf ([true] ++ (Y)))) .Q true true (0) (p) (d)
+      _ = _ := rfl
 
 theorem cs_001h7_110_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
     (hT : vv + D = 2 ^ lv) (hl : lv + 1 = n + 5 * p) (hD : 16 * D = d + 32)
@@ -535,7 +627,7 @@ theorem cs_001h7_110_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
       generalize ([false, true, true, true, true, false, false]).length + (lv + 0) = lv1 at key hlv ⊢
       generalize val ([false, true, true, true, true, false, false]) + 2 ^ ([false, true, true, true, true, false, false]).length * W = vv1 at key hm1 ⊢
       left
-      refine ⟨[true] ++ (Y), .O, true, true, p + (0) + 1, (d) * 2 ^ (5 * (0 + 1)) + termQ true (0) 1, [false, true], ?_, ?_, ?_, ?_, by omega⟩
+      refine ⟨[true] ++ (Y), .O, true, true, p + (0) + 1, (d) * 2 ^ (5 * (0 + 1)) + termQ true (0) 1, [false, true], ?_, ?_, ?_, ?_, by omega, ?_⟩
       · refine ⟨[false, false, true], rfl, hm1, 2 ^ lv1 - (vv1 - 1), ?_⟩
         dsimp only
         refine ⟨by omega, ?_⟩
@@ -545,6 +637,9 @@ theorem cs_001h7_110_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
             _ = _ := rfl
       · rw [hX] <;> simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append]
       · simp only [List.length_append, List.length_replicate, List.length_cons, List.length_nil]; omega
+      · intro hd h0
+        have b0 := step_lt (d) (termQ true (0) 1) (0) (p) hd h0 (termQ_lt _ _ _)
+        exact b0
     next => cases H
   next => cases H
 
@@ -564,6 +659,13 @@ theorem corr_001h7_110 : CorrStep f_001h7_110 := by
     · (unfold f_001h7_110 at H; rw [if_neg (by decide)] at H; cases H)
     · (unfold f_001h7_110 at H; rw [if_neg (by decide)] at H; cases H)
   · (unfold f_001h7_110 at H; rw [if_neg (by decide)] at H; cases H)
+
+theorem mp_001h7_011_b (Y : List Bool) (p d : Nat) :
+    walkAux (pairsOf ([true, true, false] ++ (Y))) .Q true true 0 p d = walkAux (pairsOf ([false] ++ (Y))) .O true true 0 (p + (0) + 1) ((d) * 2 ^ (5 * (0 + 1)) + termQ true (0) 2) := by
+  have hP : pairsOf ([true, true, false] ++ (Y)) = (true, true) :: (pairsOf ([false] ++ (Y))) := by simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append, pairsOf, pairsOf_rf, pairsOf_cons1, List.headD_cons, List.tail_cons]
+  rw [hP]
+  calc walkAux ((true, true) :: (pairsOf ([false] ++ (Y)))) .Q true true (0) (p) (d)
+      _ = _ := rfl
 
 theorem cs_001h7_011_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
     (hT : vv + D = 2 ^ lv) (hl : lv + 1 = n + 5 * p) (hD : 16 * D = d + 32)
@@ -600,7 +702,7 @@ theorem cs_001h7_011_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
       generalize ([false, false, true, true, true, false, false]).length + (lv + 0) = lv1 at key hlv ⊢
       generalize val ([false, false, true, true, true, false, false]) + 2 ^ ([false, false, true, true, true, false, false]).length * W = vv1 at key hm1 ⊢
       left
-      refine ⟨[false] ++ (Y), .O, true, true, p + (0) + 1, (d) * 2 ^ (5 * (0 + 1)) + termQ true (0) 2, [true, true], ?_, ?_, ?_, ?_, by omega⟩
+      refine ⟨[false] ++ (Y), .O, true, true, p + (0) + 1, (d) * 2 ^ (5 * (0 + 1)) + termQ true (0) 2, [true, true], ?_, ?_, ?_, ?_, by omega, ?_⟩
       · refine ⟨[false, false, false], rfl, hm1, 2 ^ lv1 - (vv1 - 1), ?_⟩
         dsimp only
         refine ⟨by omega, ?_⟩
@@ -610,6 +712,9 @@ theorem cs_001h7_011_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
             _ = _ := rfl
       · rw [hX] <;> simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append]
       · simp only [List.length_append, List.length_replicate, List.length_cons, List.length_nil]; omega
+      · intro hd h0
+        have b0 := step_lt (d) (termQ true (0) 2) (0) (p) hd h0 (termQ_lt _ _ _)
+        exact b0
     next => cases H
   next => cases H
 
@@ -629,6 +734,13 @@ theorem corr_001h7_011 : CorrStep f_001h7_011 := by
     · (unfold f_001h7_011 at H; rw [if_neg (by decide)] at H; cases H)
     · (unfold f_001h7_011 at H; rw [if_neg (by decide)] at H; cases H)
   · (unfold f_001h7_011 at H; rw [if_neg (by decide)] at H; cases H)
+
+theorem mp_001h7_111_b (Y : List Bool) (p d : Nat) :
+    walkAux (pairsOf ([true, true, true] ++ (Y))) .Q true true 0 p d = walkAux (pairsOf ([true] ++ (Y))) .O true true 0 (p + (0) + 1) ((d) * 2 ^ (5 * (0 + 1)) + termQ true (0) 2) := by
+  have hP : pairsOf ([true, true, true] ++ (Y)) = (true, true) :: (pairsOf ([true] ++ (Y))) := by simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append, pairsOf, pairsOf_rf, pairsOf_cons1, List.headD_cons, List.tail_cons]
+  rw [hP]
+  calc walkAux ((true, true) :: (pairsOf ([true] ++ (Y)))) .Q true true (0) (p) (d)
+      _ = _ := rfl
 
 theorem cs_001h7_111_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
     (hT : vv + D = 2 ^ lv) (hl : lv + 1 = n + 5 * p) (hD : 16 * D = d + 32)
@@ -665,7 +777,7 @@ theorem cs_001h7_111_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
       generalize ([true, true, false, true, true, false, false]).length + (lv + 0) = lv1 at key hlv ⊢
       generalize val ([true, true, false, true, true, false, false]) + 2 ^ ([true, true, false, true, true, false, false]).length * W = vv1 at key hm1 ⊢
       left
-      refine ⟨[true] ++ (Y), .O, true, true, p + (0) + 1, (d) * 2 ^ (5 * (0 + 1)) + termQ true (0) 2, [true, true], ?_, ?_, ?_, ?_, by omega⟩
+      refine ⟨[true] ++ (Y), .O, true, true, p + (0) + 1, (d) * 2 ^ (5 * (0 + 1)) + termQ true (0) 2, [true, true], ?_, ?_, ?_, ?_, by omega, ?_⟩
       · refine ⟨[false, false, true], rfl, hm1, 2 ^ lv1 - (vv1 - 1), ?_⟩
         dsimp only
         refine ⟨by omega, ?_⟩
@@ -675,6 +787,9 @@ theorem cs_001h7_111_b (n lv vv : Nat) (X : List Bool) (p d D : Nat) (o : Out)
             _ = _ := rfl
       · rw [hX] <;> simp only [List.replicate_succ, List.replicate_zero, List.cons_append, List.nil_append, List.append_assoc, List.append_nil, List.singleton_append]
       · simp only [List.length_append, List.length_replicate, List.length_cons, List.length_nil]; omega
+      · intro hd h0
+        have b0 := step_lt (d) (termQ true (0) 2) (0) (p) hd h0 (termQ_lt _ _ _)
+        exact b0
     next => cases H
   next => cases H
 

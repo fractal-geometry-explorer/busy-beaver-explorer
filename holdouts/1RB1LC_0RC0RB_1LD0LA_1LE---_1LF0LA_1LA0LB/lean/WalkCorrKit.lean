@@ -116,7 +116,8 @@ map's result. -/
 def MapNext (n : Nat) (o : Out) (R : List Bool) (mode : Mode) (flag borrow : Bool) (p d : Nat) : Prop :=
   (∃ R' mode' flag' borrow' p' d' pre, CorrPre n o R' mode' flag' borrow' p' d' ∧
      walkAux (pairsOf R) mode flag borrow 0 p d = walkAux (pairsOf R') mode' flag' borrow' 0 p' d' ∧
-     R = pre ++ R' ∧ pre.length = 2 * (p' - p) ∧ p < p') ∨
+     R = pre ++ R' ∧ pre.length = 2 * (p' - p) ∧ p < p' ∧
+     (d < 2 ^ (7 * p + 4) → (p = 0 → d = 0) → d' < 2 ^ (7 * p' + 4))) ∨
   (∃ i δ pre, walkAux (pairsOf R) mode flag borrow 0 p d = some (i, o.2.1, δ) ∧ o.1 = [] ∧
      o.2.2.2.1 = n + 5 * i + 3 ∧ o.2.2.2.2 + δ = 2 ^ (n + 5 * i + 3) ∧ R = pre ++ o.2.2.1 ∧
      pre.length = 2 * (i - p) + 1 ∧ p < i)

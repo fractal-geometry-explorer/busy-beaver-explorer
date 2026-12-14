@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "computation",
+ "title": "Merging-pair table of the three G10 defect-gas bouncers to 10^11 steps: no closed set of neighbourhoods; the dangerous pair is always primed by an off-rhythm turn",
+ "text": "Every interior merge of the first 10^11 steps (9, 75 and 11 merges, no halt) was rerun from the saved tape in each phase and tabulated with the defects beside the pair (merge_table_1e11.txt in each machine folder). Neighbourhoods never repeat: in 1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA--- all 25 merges between 10^10 and 10^11 steps brought a new one, and windows up to 16 to 32 cells occur with both a safe and a halting outcome, so no finite set of shapes closes up. New structure: the configuration that can make a dangerous 000 (the pair with a 0 next to it) appeared 26 times, always at a cell where an off-rhythm head had just turned at the pair with a 1 next to it. The real next arrival was in the phase that makes no 000 22 times and in the turning phase 4 times, each of those safe; swapped into the turning phase on the real tapes, 13 of 22 halt. A proof has to follow one pair through these two visits.",
+ "rests": "computation (plain simulation to 10^11 steps, reruns from saved 3,001-cell tapes)",
+ "machines": [
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA",
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---",
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF"
+ ]
+}

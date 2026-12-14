@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 14 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -180,6 +180,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 118,944 cells have been visited and 35,562 of them hold a 1.</p>
         <p class="where"><code>holdouts/triage.json</code></p>
+      </div>
+      <div class="card">
+        <h3>... and for the first 623,571,450 bounces (exact run of the model)</h3>
+        <p>The gap counter run with exact ternary jumps and single bounces, no extrapolation: no stuck pattern and no halt in the first 623,571,450 bounces (26 minutes), so the hybrid model is the plain gap counter at least that far. The extrapolated run of <code>py/model.py far</code> meets no stuck pattern either, to about 10<sup>106</sup> bounces.</p>
+        <p class="where"><code>py/hybrid_far.py</code>, <code>py/model.py far</code> (14 December 2026)</p>
       </div>
       <div class="card">
         <h3>The model is the machine's run, bounce by bounce</h3>
