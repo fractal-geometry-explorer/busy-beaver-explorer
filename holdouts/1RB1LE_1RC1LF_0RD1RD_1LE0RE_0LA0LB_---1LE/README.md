@@ -530,6 +530,60 @@ python3 py/sixlaw_lean.py > /tmp/six.lean      # regenerates the four sweep lemm
 python3 py/listmap.py                          # both overflow laws against the machine, under a second
 ```
 
+## The open statement is a residue coincidence, not a structural lemma (14 December 2026)
+
+**Result (computed; the list map's first cycle is the Lean-proved one).** The open statement of `lean/Cycle.lean`
+("the list map never reaches an overflow with an even run of 8 or more") is not a property of block lists that a
+local invariant could prove: lists of runs 2 and 4 that look like the real ones reach a run 8, 12 or 16 in one
+cycle, and from the run 16 the machine halts. What keeps the real run safe is the residues of its timers, which
+the real orbit sets and nothing in the list form controls. The lemma-odds class moves from S to V.
+
+**Why the residues decide.** In the timer view a cycle without run-outs subtracts D(j) from the timer at place j
+(D(0) = 3, D(j) = 2·4^j), so the residue of that timer mod D(j) does not change between two refills. It is fixed
+when the timer is refilled, and it decides then whether the run-out will be on the last pass of a cycle (residue
+D(j) − 1), which leaves a −1 timer, a run 6, at the next overflow (README, 8 December). Adjacent timers at residue
+D − 1 that run out in the same cycle leave adjacent −1 timers, that is one long run:
+
+| overflow vector (place 0 last) | timers at D − 1 | next overflow | then |
+|---|---|---|---|
+| `300000 100000 50000 127 31 7000 3001` | places 2, 3 | run 8 | outside the proved law |
+| `300000 100000 511 127 31 7 3001` | places 1 to 4 | run 12 | outside the proved law |
+| `900000 300000 100000 8191 2047 511 127 31 7 3001` | places 1 to 6 | run 16 (`... 67232 −1 −1 −1 −1 −1 −1 2998`) | the machine halts (direct simulation of the 2,712,026-run tape) |
+
+The first cycle of each row starts from runs 2 and 4 only, so it is the Lean list map (`ovfF` and the round law),
+run by `c/vcycle.c`; the halt is a direct run of the machine (`listmap.tm_next`) from the left-end visit with the run 16.
+So a halt needs six adjacent timers whose residues are all D − 1 and which run out in the same cycle, and a run 8
+needs two. Nothing couples the residues of neighbouring timers to prevent this: any residues can be put in by hand,
+and the decrement of each timer does not depend on its neighbours' residues.
+
+**Perturbation census** (`py/residues.py census`, the list map's own model, as in LEMMA_ODDS.md): 2,000 copies of the
+real vectors of cycles 14 to 26 from blank tape, one entry or all entries redrawn in [0, 2v + 8], up to 14 cycles
+each: 42 copies met an overflow with a run 6 (43 overflows in at most 28,000 cycles), none a run of 8 or more, none
+halted. Runs of 6 come at about one per 650 cycles or more often; a run 8 needs two such coincidences in neighbouring places in one cycle, a halt six.
+That is the class V pattern (a coincidence whose chance falls fast with size), not S.
+
+**The real run so far** (`py/residues.py closest`, 40 cycles of `./vcycle 6` and `./vcycle 2`; the two starts follow
+the same vectors from cycle 2 of start A and cycle 4 of start B on, except that the last timer of B is 62 words larger): the closest any inner
+timer came to residue D − 1 is 4 below at place 1 (19 mod 8), 2 below at place 2 (189 mod 32), 13 at place 3, 9 at
+place 4, and at least 351 at places 5 to 11. No timer of the real run has yet been at D − 1, so no run 6 has
+happened either, which agrees with `py/ovfwatch.py`.
+
+**What this means for a proof.** Any proof of the statement has to follow the residues of the real orbit's timers
+through every refill (the affine refill rules of 8 December, with their period 4 in the run-out value), for all
+time. That is an orbit question of the Collatz kind. The extension that is still mechanical is the Lean overflow
+law for runs 8 to 14 (they come back to the left end in every case computed): it would move the open statement
+from "no run of 8 or more" to "no halting run", that is six adjacent last-pass run-outs. That law is harder than
+SixLaw: from two adjacent single-1 blocks on, the sweep turns right again (`E> (110)^v ...`, a split on v) and
+rewrites the already swept tape on its right, so the lemmas need the shape of the next groups as well.
+
+```sh
+cd holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE
+gcc -O2 -o vcycle c/vcycle.c
+python3 py/residues.py staircase           # the table above, seconds
+MAXC=40 ./vcycle 6 > /tmp/vA.txt && python3 py/residues.py closest /tmp/vA.txt     # 5 s
+python3 py/residues.py census 2000         # about 30 minutes on 4 cores
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/explainer.html`](../../pages/holdouts/1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/explainer.html)

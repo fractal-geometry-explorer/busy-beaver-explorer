@@ -13,9 +13,9 @@ machine is the model case: its perturbed list orbits fail at 0.5 to 1% per cross
 
 | class | what the perturbations show | lemmas |
 |---|---|---|
-| **S** structural | perturbed runs of the lemma's own model never fail | rule-102 end layer (6 machines), five halt windows (2, with one junction), overflow-cycle block lists, cursors with an even gap, carry after a long P2, collision cascade (growing margin) |
+| **S** structural | perturbed runs of the lemma's own model never fail | rule-102 end layer (6 machines), five halt windows (2, with one junction), cursors with an even gap, carry after a long P2, collision cascade (growing margin) |
 | **H** hazard | perturbed runs fail at a measurable rate per event; the real run survives by its orbit | Pascal list machine (4), carry signatures (2), charged pair, parity law of the 0-runs (large changes only) |
-| **V** vanishing hazard | failure needs a coincidence whose chance falls fast with size; a probabilistic non-halter | lone 1 in the rule-102 bulk, phase orbit, zone front (catch-up must match a growing margin), Pascal bulk 303 copy bits (2), collision cascades (6: one round counter value per size loses) |
+| **V** vanishing hazard | failure needs a coincidence whose chance falls fast with size; a probabilistic non-halter | lone 1 in the rule-102 bulk, phase orbit, overflow-cycle block lists (2, was S until 14 December), zone front (catch-up must match a growing margin), Pascal bulk 303 copy bits (2), collision cascades (6: one round counter value per size loses) |
 | **M** mixed | huge margin in the run, but the model is not closed on generic inputs | round map potential below 2 |
 | **F** false or moved | the statement fails, or a thread moved it out of the tier | B-overflow transients (false at w = 36), defect in one visit (moved to orbit tier), block rules (moved), inside 000 (moved), F05 plan (moved) |
 | — | no odds: a certificate question | DeepMind's rules from the other start |
@@ -109,7 +109,12 @@ statement's "back to the same steady form".
 **Every overflow cycle lands on another block list** (1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE). Perturbed: every
 list of 1 to 4 blocks with small words (117,116 lists), 12,372 targeted run-outs and random lists, and 65,000 random
 counter tapes: no halt. Coarser languages leak (30 of 20,000 random no-00 words halt; learned n-gram languages leak
-0.5 to 2% of rounds). **S** on the list form: a universal statement about lists, as the board suspects.
+0.5 to 2% of rounds). Was **S** on the list form. **V** since 14 December (README section of that date, `py/residues.py`): the open
+statement is now "no overflow with a run of 8 or more", and each timer's residue mod its decrement D(j) = 2·4^j is
+fixed between refills and decides whether its run-out leaves a −1 timer. Lists of runs 2 and 4 with two, four or six
+adjacent timers at residue D − 1 give a run 8, 12 or 16 in one cycle, and the machine halts from the run 16;
+2,000 perturbed real vectors give 43 overflows with a run 6 in at most 28,000 cycles and no run of 8. So the lemma holds for the
+real orbit by its residues, a coincidence of two (for the statement) or six (for a halt) neighbouring timers.
 
 **The parity law of the 0-runs** (1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE). New run (`pump.c` restricted to this
 machine's own grammar, results/parity_pump.jsonl): one block of 1s, one gap of 0s or one alternation changed by a

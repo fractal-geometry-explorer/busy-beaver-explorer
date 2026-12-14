@@ -43,7 +43,7 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 | [The Pascal list machine never fails](#the-pascal-list-machine-never-fails) | 5 | H |
 | [DeepMind's rules, run from the other start](#deepminds-rules-run-from-the-other-start) | 1 | C |
 | [Every carry comes back with a good signature](#every-carry-comes-back-with-a-good-signature) | 2 | H |
-| [Every overflow cycle lands on another block list](#every-overflow-cycle-lands-on-another-block-list) | 2 | S |
+| [Every overflow cycle lands on another block list](#every-overflow-cycle-lands-on-another-block-list) | 2 | V |
 | [The parity law of the 0-runs](#the-parity-law-of-the-0-runs) | 1 | H |
 | [No cursor stalls as a 1110 before a separator](#no-cursor-stalls-as-a-1110-before-a-separator) | 1 | · |
 | [No round's cascade halts at the word's right end](#no-rounds-cascade-halts-at-the-words-right-end) | 3 | · |
@@ -118,20 +118,20 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 ### Every overflow cycle lands on another block list
 
-**Condition.** At every overflow of the list map from the start list ([1, 2, 1] for the first machine, [1, 1] for its twin), no run is an even run of 8 or more (two adjacent timers running out on the last pass of the same cycle): a statement about lists of numbers with no Turing machine left in it.
+**Condition.** At every overflow of the list map from the start list ([1, 2, 1] for the first machine, [1, 1] for its twin), every run is 2, 4 or 6: a statement about lists of numbers with no Turing machine left in it.
 
 **Machines (2).**
 
 - [1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE](1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/)
 - [1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD](1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD/)
 
-**Proved.** Counter rounds, the E-chain to the halting transition and the bouncer (Lean). New 7 December, kernel (lean/OverflowLaw.lean, lean/Cycle.lean of the first machine): overflow_law_runs (an overflow from runs 2 and 4 gives the next left-end visit ovfF x), never_halts_of_listmap (blank tape reaches the list [1, 2, 1] at step 20; the machine never halts if the list map never meets an overflow with a run of 6 or more) and never_halts_B_of_listmap (the same from [1, 1], which by the twin's lean/Twin.lean is the twin's question). New 8 December, lean/SixLaw.lean (kernel): the overflow law also holds for runs of 6, and the list map of lean/Cycle.lean uses it, so only an even run of 8 or more can halt.
+**Proved.** Counter rounds, the E-chain to the halting transition and the bouncer (Lean). Kernel, 7 and 8 December (lean/OverflowLaw.lean, lean/SixLaw.lean, lean/Cycle.lean of the first machine): the overflow law for runs 2, 4 and 6, never_halts_of_listmap (blank tape reaches the list [1, 2, 1] at step 20; the machine never halts if the list map never meets an overflow with a run of 8 or more) and never_halts_B_of_listmap (the same from [1, 1], which by the twin's lean/Twin.lean is the twin's question).
 
-**Lemma odds.** class S (structural: perturbed runs of the lemma's own model never fail).
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
-**Evidence.** 255 overflows to 4.7·10^73 steps from start A and 228 to 5.4·10^68 steps from start B (py/ovfwatch.py), every one with runs 2 and 4 only. Perturbed: every list of 1 to 4 blocks with small words (117,116 lists), 12,372 targeted run-outs and 65,000 random counter tapes: no halt. An overflow with a run of 6 does not halt: every all-even visit of up to 5 runs from 2 to 12 comes back to the left end, and the smallest one-pass halt found is the overflow 16 2 (8 Dec).
+**Evidence.** 255 overflows to 4.7·10^73 steps from start A and 228 to 5.4·10^68 steps from start B (py/ovfwatch.py), every one with runs 2 and 4 only; in 40 exact cycles no inner timer came within 2 of the last-pass residue. Perturbed (14 December, py/residues.py): lists of runs 2 and 4 whose adjacent timers sit at residue D − 1 give runs 8, 12 and 16 in one cycle, and the machine halts from the run 16; 2,000 perturbed real vectors give 43 overflows with a run 6 in at most 28,000 cycles and no run of 8. An overflow with a run of 6 does not halt: every all-even visit of up to 5 runs from 2 to 12 comes back to the left end (8 Dec).
 
-**Note.** The twin 1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD (this table started in B) joined the entry on 8 December, through the same list map. Proving the statement means showing that two adjacent timers never run out on the last pass of one cycle; a run of 6 (one timer at place j running out holding 2·4^j − 1) is now harmless.
+**Note.** The twin 1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD (this table started in B) joined the entry on 8 December, through the same list map. Since 14 December the statement is known to be an orbit question: each timer's residue mod its decrement is fixed between refills and decides a last-pass run-out, so a proof has to follow the residues of the real orbit (class V, was S).
 
 ### The parity law of the 0-runs
 
@@ -1409,9 +1409,9 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB](1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/) | Closure with the leaf-versus-block bit (nearly) | · |
 | [1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD](1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/) | Epoch maps that halt when m runs out (orbit) | · |
 | [1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC](1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/) | DeepMind's map reaches A(a, a) (orbit) | · |
-| [1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE](1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/) | Every overflow cycle lands on another block list (lemma) | S |
+| [1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE](1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/) | Every overflow cycle lands on another block list (lemma) | V |
 | [1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE](1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE/) | E(x, 0) or E(x, 1) (orbit) | · |
-| [1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD](1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD/) | Every overflow cycle lands on another block list (lemma) | S |
+| [1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD](1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD/) | Every overflow cycle lands on another block list (lemma) | V |
 | [1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA](1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD](1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD/) | A 4/3 round map reaches a halting tail (orbit) | V |
 | [1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---](1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/) | The F05 plan (base-5 marker counter) (orbit) | F |
