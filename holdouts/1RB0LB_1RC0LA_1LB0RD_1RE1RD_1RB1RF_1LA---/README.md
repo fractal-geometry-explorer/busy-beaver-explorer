@@ -747,6 +747,42 @@ The digit that became the oldest lost 7 (K = 1) or 16 (K = 3) blocks on the way,
 smallest run next to any carry was the new oldest digit's 2,569 blocks, so no step came near a halt. The jobs were
 stopped after 21 and 25 arrivals.
 
+## Uncapped jumps: from 2x10^261 to 5x10^262 in one chunk (14 December 2026)
+
+Result: **the long runs go on again, about 40 times faster than before.** Both reached 5.03x10^262 steps in their
+first 110-minute chunk (b1 from 2.6x10^261, the twin from 2.0x10^261), with no halt. Before, a decade took about 60
+hours of one core.
+
+**Why the runs were slow.** `max_jump` in `py/lean.py` doubles the number of periods until the jump is not allowed.
+A loop guard stopped the doubling at 2^400 periods, and every jump then took 2^401 - 1 periods (the logs show 1,689
+equal jumps in a row). The true limit, the carry out of the counter U, was about 7.6x10^124 periods at 2x10^261, so
+each capped jump did about 1/25,000 of a counter cycle. The guard is now 3^(digits of U + 1) / E, past any carry out
+of U. Splitting a jump of K periods into two jumps of K1 and K - K1 periods gives the same state and steps (checked on
+20 random splits of jumps up to the true limit at 2x10^261).
+
+**The carry through every digit.** At the end of a counter cycle the whole counter is T, and the carry out runs
+through all 270 digits to the far end. `py/digits.py` took 190 s for that one symbolic sweep. `py/lean.py` now hands
+any sweep whose carry chain has at least `LSPLICE` = 40 T digits to `splice` of the new `py/boacc.py`: it sweeps a
+few short cuts of the chain and checks that they agree before filling in the rest. It took 0.01 s and gave the same
+state and step count as the full sweep.
+
+**What is slow now.** After each such carry the low system leaves its cycle and is learned again (Brent's search):
+at 5.58x10^261 that took about 12.5 million sweeps, about 80 minutes, for the twin's period of 4,257,468 sweeps.
+Then 44 jumps took both machines to 5.03x10^262. So a counter cycle is about one decade here, and costs about one
+learn. At that rate the twin's forecast far-end collapse near 10^350 is about 5 to 6 days of one core away.
+
+**`py/boacc.py`.** It is the exact accelerator of the c folder (`oacc.py`) ported to this folder's counter rule
+(measured, and checked on random blocks: `boacc.py rule`), with closed-form jumps of the 36-sweep gadget loop at the
+bottom (checked against plain sweeps: `boacc.py test`). It jumps about 94% of the sweeps, but that alone does not move
+the step count, because the low system is a nested counter whose levels drain and re-form. Its splice is what
+`lean.py` uses.
+
+**Smaller cache files.** The learned periods are saved with their step bases as differences in an int64 array:
+the cache of three periods went from 296 MB to 158 MB, and old cache files still load.
+
+The jobs `1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA----lean-run` and
+`1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC----lean-run3` of the long-run tool run on from these checkpoints.
+
 ## The other stop rules, in Lean for every carry length (25 November 2026)
 
 `lean/Chain.lean` covered the sweeps whose carry stops on a Z or an O digit after a top T digit with at least one

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "run",
+ "title": "The collapse pair 1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA--- and 1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC--- run again, about 40 times faster: 5.0x10^262 steps, no halt",
+ "text": "The lean accelerator of the pair had capped every jump at 2^400 periods of the low system, about 1/25,000 of a counter cycle, so the runs needed 60 hours per decade and were stopped on 4 December near 2x10^261. With the cap lifted, and the carry through all 270 digits done by a checked chain splice (0.01 s instead of 190 s), both machines reached 5.03x10^262 steps in one 110-minute chunk with no halt. A counter cycle is now about one decade and costs one relearn of the low system's period (about 80 minutes); the twin's forecast collapse near 10^350 is days away, not months (<code>holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/README.md</code>, section of 14 December).",
+ "rests": "computation (py/lean.py: exact sweeps, learned periods of the low system, closed-form jumps)",
+ "machines": [
+  "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---",
+  "1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---"
+ ]
+}
