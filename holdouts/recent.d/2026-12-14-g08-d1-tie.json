@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "reduction",
+ "title": "The G08 D1 pair halts together unless 1 D>1 ever occurs",
+ "text": "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE and 1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE differ only in D1, which both runs read often, so they are not step-for-step twins. But from <code>0 D&gt;1</code> one machine's three steps end where the other's one step does. Lean (kernel only) proves that either run avoids <code>1 D&gt;1</code> exactly when the other does, and that then the two halt together. Neither run meets <code>1 D&gt;1</code> in 2&middot;10<sup>9</sup> steps. With the end layers already one Lean model, the pair needs one proof that also excludes <code>1 D&gt;1</code>, not two.",
+ "rests": "Lean 4 kernel (lean/D1Tie.lean); C simulation for the 2*10^9-step observation",
+ "machines": [
+  "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE",
+  "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE"
+ ]
+}
