@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 import build_pages  # noqa: E402
 import build_overview  # noqa: E402
 
-ASOF = "21 November 2026"
+ASOF = "14 December 2026"
 
 # The ladder: what is left before the machine is decided. Base scores are on a 0-100 scale.
 STAGES = {
@@ -145,13 +145,6 @@ OVERRIDES = {
 
 # The recommended attacks, each a group of machines one piece of work would settle. 'pick' selects members.
 ATTACKS = [
-    dict(key="pr60", title="Finish compiling busycoq PR 60",
-         pick=lambda r: r["stage"] == "outside",
-         route="halt", work="compute",
-         what="Two complete Rocq halting proofs (credited to Yeyito on the bbchallenge wiki). The framework files compile and sample jobs pass; what is left "
-              "is about 555 core-hours of native_compute jobs, now running in shards. A finished run moves both machines "
-              "to decided.",
-         need="Core-hours (a large machine would finish it in days)."),
     dict(key="vampire", title="Prove the reported vampire-family halts",
          pick=lambda r: r["stage"] == "reported",
          route="halt", work="compute",
@@ -160,20 +153,10 @@ ATTACKS = [
               "list the contexts up to the halt (one long orbit.c run per orbit), and a chunked 2-adic check written "
               "in Lean with a soundness proof, evaluated by native_decide.",
          need="One large-memory machine for the orbit runs (the numbers reach 7·10^11 bits) and the Lean evaluation."),
-    dict(key="pascal", title="Close the Pascal machines' last two cases",
-         pick=lambda r: r["m"] in ("1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF", "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF",
-                                   "1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB", "1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---",
-                                   "1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF"),
-         route="nonhalt", work="lean",
-         what="Lean proves a bounce is a row of Pascal's triangle mod 2 and covers every right turn except an even head "
-              "block meeting a walled zone and the crossing phase. Closing those makes the observed 2-cell-letter "
-              "invariant a theorem: the two same-start machines never halt, the two mirrored starts follow by porting, "
-              "and the slowed-down twin needs one more no-break argument.",
-         need=""),
     dict(key="r02", title="Automaton search on the clock-and-word maps (R02)",
          pick=lambda r: r["fam"] == "R02",
          route="nonhalt", work="search",
-         what="The clock lemma is in Lean for six tables. Left is one finite-state question per machine: a regular "
+         what="The clock lemma is in Lean for every R02 machine on the six shared tables, and the exact accelerated simulator runs them all (no halt past 10^162 steps). Left is one finite-state question per machine: a regular "
               "language of words that the word map P keeps and that never triggers the halting rebuild. A SAT search on "
               "the word alone is far smaller than the whole-tape search that failed.",
          need="Solver time (many CPU-hours of SAT, easy to parallelise)."),
@@ -199,13 +182,6 @@ ATTACKS = [
               "of one-bit cells. A bound on the speed of the front (measured: 3.3 cells per doubling) would give huge "
               "no-halt bounds; deciding needs a new idea about the old zone once the front reaches it.",
          need=""),
-    dict(key="xor", title="Rule 102 machine: no danger pattern",
-         pick=lambda r: r["m"] == "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB",
-         route="nonhalt", work="lean",
-         what="The round trip, the jump and its clock are in Lean, and so is which gaps can reach the danger pattern: under "
-              "shielded sweeps the rows of Pascal's triangle mod 2, at the next jump one rest per jump length (mask L). "
-              "Left: control the words that enter the gap at the wall between jumps, and show no new bulk 10 is born.",
-         need=""),
     dict(key="r07", title="Rebuild maps and the wall invariant (R07)",
          pick=lambda r: r["fam"] == "R07",
          route="either", work="lean",
@@ -213,14 +189,75 @@ ATTACKS = [
               "not proved); prove them in Lean and extend the PR 57/58 wall invariant to rebuilds that read only part of "
               "the counter. What remains after that is a number-theoretic inequality.",
          need=""),
-    dict(key="doublers", title="Binary counters with doublers: the irregular band",
-         pick=lambda r: r["m"] in ("1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF", "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---"),
-         route="nonhalt", work="research",
-         what="Lean proves both never halt if from round 9 on each round's defect needs at most one visit. The defect "
-              "dies where the conserved value is irregular; the exact top layers stop every defect on cut tapes, but the "
-              "induction that would make them a floor does not close. What is left is about irregular digits.",
-         need=""),
 ]
+
+
+# One-lemma board tiers (one_lemma_away.json), most useful first.
+TIER_ORDER = ["lemma", "pair", "nearly", "orbit"]
+TIER_BONUS = {"lemma": 4, "pair": 2, "nearly": 1, "orbit": 0}
+# Lemma-odds class of a board entry (LEMMA_ODDS.md): S structural, H hazard, V vanishing hazard, M mixed, F false/moved.
+CLASS_BONUS = {"S": 3, "M": 1, "H": 0, "V": -1, "F": -2}
+
+# halting_odds of status.json (tools/halting-odds/README.md): route and target -> score adjustment.
+ODDS_ROUTE_ADJ = {"verify": 15, "hunt": 4, "neither": -6, "proof": 0, "model": 0, "decode": 0}
+# Targets where a structural proof is plausible gain; exact coincidences, drifting walks and coin-type halts lose.
+ODDS_TARGET_ADJ = {"regular": 3, "blocked": 3, "receding": 2, "power": 2, "word": 0, "unknown": 0,
+                   "exact": -3, "walk": -3, "coin": -6}
+
+
+def closer(a, b):
+    """The rung closer to a decision."""
+    return a if ORDER.index(a) <= ORDER.index(b) else b
+
+
+def short(t, n=300):
+    t = re.sub(r"\s+", " ", strip(t or ""))
+    return t if len(t) <= n else t[:n - 4].rsplit(" ", 1)[0] + " ..."
+
+
+def board_by_machine():
+    """Each machine's best entry on the one-lemma board (one_lemma_away.json)."""
+    b = load("holdouts/one_lemma_away.json")
+    parked = {t for it in load("holdouts/parked.json")["items"] for t in it.get("board", [])}
+    best = {}
+    for e in b["entries"]:
+        if e["title"] in parked:
+            continue
+        for m in e["machines"]:
+            if m not in best or TIER_ORDER.index(e["tier"]) < TIER_ORDER.index(best[m]["tier"]):
+                best[m] = e
+    return best, b.get("asof", "")
+
+
+def board_next(e):
+    t = e["title"].rstrip(".")
+    if e["tier"] == "lemma":
+        return f"Prove the board's lemma \u201c{t}\u201d: {short(e.get('condition'), 360)}"
+    if e["tier"] == "pair":
+        return f"Prove the pairing condition \u201c{t}\u201d, which makes two open questions one"
+    if e["tier"] == "nearly":
+        return f"Write the missing piece \u201c{t}\u201d as a precise statement and prove the reduction to it"
+    return (f"Orbit question \u201c{t}\u201d: only a halt found by computation or a new number-theoretic idea "
+            "settles it (one-lemma board, orbit tier)")
+
+
+def parked_by_machine(rows):
+    """Map machine -> parked item (parked.json) for every row it covers."""
+    p = load("holdouts/parked.json")
+    out = {}
+    # Most specific first: named machines, then table sets, then whole families.
+    tests = [lambda r, it: r["m"] in it.get("machines", []),
+             lambda r, it: bool(r["set"]) and r["set"] in it.get("sets", []),
+             lambda r, it: r["fam"] in it.get("families", [])]
+    for test in tests:
+        for it in p["items"]:
+            for r in rows:
+                if r["m"] in out or not test(r, it):
+                    continue
+                if it.get("except") == "hunt-on-proved-map" and r["stage"] == "hunt" and r["map"] == "iff":
+                    continue
+                out[r["m"]] = it
+    return out, p
 
 
 GENERIC_NEXT = {
@@ -300,6 +337,7 @@ def rank():
     collatz = {x["m"]: x for x in load("tools/collatz/triage.json")}
     numth = {x["m"]: x for x in load("tools/number-theory/ranking.json")}
 
+    board, board_asof = board_by_machine()
     undecided = [r for r in rows if r["st"] in ("open", "cryptid", "pr")]
     und_set = {}
     for r in undecided:
@@ -362,8 +400,36 @@ def rank():
             stage, route, work = o["stage"], o["route"], o["work"]
             why, nxt = o.get("why", why), o.get("next", nxt)
 
+        # The one-lemma board is the freshest record of what is left: its tier moves the rung and its entry
+        # replaces older next-step text.
+        be = board.get(M)
+        bonus = 0
+        if be:
+            tier = be["tier"]
+            if tier == "lemma":
+                stage, route, work = closer(stage, "finite"), "nonhalt", "lean"
+            elif tier == "nearly":
+                stage = closer(stage, "model")
+            elif tier == "orbit" and stage in ("gap", "finite", "model", "decode"):
+                stage, work = "number", ("compute" if work == "compute" else "research")
+            bonus += TIER_BONUS[tier] + CLASS_BONUS.get(str(be.get("odds") or ""), 0)
+            why = f"One-lemma board, {tier} tier ({board_asof}): {be['title'].rstrip('.')}. {short(be.get('condition'), 320)}"
+            nxt = board_next(be)
+
+        # Halting odds (status.json): a halt hunt that pays moves the machine up, coin-type halts out of reach down.
+        od = s.get("halting_odds") or {}
+        if od.get("route") == "hunt" and r["mt"] == 1 and stage in ("model", "number", "cryptid", "decode"):
+            stage, route, work = "hunt", "halt", "compute"
+        if od.get("route") == "verify":
+            stage, route, work = closer(stage, "reported"), "halt", "compute"
+        bonus += ODDS_ROUTE_ADJ.get(od.get("route"), 0)
+        if od.get("route") in ("proof", "model", None):
+            bonus += ODDS_TARGET_ADJ.get(od.get("target"), 0)
+
         if not nxt:
             nxt = readme_next(r["f"]) or ""
+        if not nxt and od.get("proof") and od.get("route") in ("proof", "model"):
+            nxt = short(od["proof"], 360)
         if not nxt:
             nxt = fam_info.get("short") or GENERIC_NEXT.get(stage, GENERIC_NEXT["decode"])
         nxt = nxt.rstrip(".") + "."
@@ -385,7 +451,7 @@ def rank():
         penalty = 3 if crypt and stage not in ("outside", "reported", "cryptid") else 0
         mates = len(und_set.get(set_of.get(M, ""), [])) if set_of.get(M) else 1
         together = 2 if mates >= 4 else (1 if mates >= 2 else 0)
-        score = round(max(1, min(99, base + progress + together - penalty)), 1)
+        score = round(max(1, min(99, base + progress + together - penalty + bonus)), 1)
 
         out.append({
             "m": M, "id": r["id"], "fam": fam, "famname": fam_info.get("name", ""), "set": set_of.get(M, ""),
@@ -393,21 +459,46 @@ def rank():
             "kernel": kern, "map": ["", "iff", "conditional"][r["mt"]], "bound": r["bl"],
             "cryptid": crypt, "name": r["n"], "tc": r["tc"], "why": why, "next": nxt,
             "x": r["x"], "p": r["p"], "folder": r["f"],
-            "odds": s.get("halting_odds"),
+            "odds": s.get("halting_odds"), "tier": be["tier"] if be else "",
+            "board": be["title"] if be else "", "adj": bonus,
         })
 
-    out.sort(key=lambda x: (-x["score"], ORDER.index(x["stage"]), x["m"]))
+    pk, _ = parked_by_machine(out)
+    for x in out:
+        it = pk.get(x["m"])
+        x["parked"] = it["key"] if it else ""
+        x["parked_title"] = it["title"] if it else ""
+    # Parked machines keep their score but rank after every active one: the rank is the order of recommendation.
+    out.sort(key=lambda x: (bool(x["parked"]), -x["score"], ORDER.index(x["stage"]), x["m"]))
     for i, x in enumerate(out, 1):
         x["rank"] = i
 
     attacks = []
     for a in ATTACKS:
-        ms = [x for x in out if a["pick"](x)]
-        attacks.append({"key": a["key"], "title": a["title"], "route": a["route"], "work": a["work"],
-                        "what": a["what"], "need": a["need"], "machines": [x["m"] for x in ms],
-                        "best": min((x["rank"] for x in ms), default=None)})
-    attacks.sort(key=lambda a: (a["best"] or 10**6, -len(a["machines"])))
-    return out, attacks
+        attacks.append(dict(a, pick=None, sel=[x for x in out if a["pick"](x)]))
+    # Every lemma, pair and nearly entry of the one-lemma board is an attack of its own.
+    seen = set()
+    for x in out:
+        be = board.get(x["m"])
+        if not be or be["tier"] == "orbit" or be["title"] in seen:
+            continue
+        seen.add(be["title"])
+        attacks.append(dict(key="board:" + be["title"], title=be["title"].rstrip("."),
+                            route="nonhalt" if be["tier"] == "lemma" else "either", work="lean",
+                            what=f"One-lemma board, {be['tier']} tier. {short(be.get('condition'), 420)}", need="",
+                            sel=[y for y in out if board.get(y["m"]) is be]))
+    res = []
+    for a in attacks:
+        ms = a["sel"]
+        if not ms:
+            continue  # settled since the attack was written
+        active = [x for x in ms if not x["parked"]]
+        res.append({"key": a["key"], "title": a["title"], "route": a["route"], "work": a["work"],
+                    "what": a["what"], "need": a["need"], "machines": [x["m"] for x in ms],
+                    "parked": "" if active else ms[0]["parked_title"],
+                    "best": min((x["rank"] for x in (active or ms)), default=None)})
+    res.sort(key=lambda a: (bool(a["parked"]), a["best"] or 10**6, -len(a["machines"])))
+    return out, res
 
 
 ODDS_ROUTE = {"verify": "certify the halt found", "hunt": "a halt hunt pays", "neither": "probably halts, out of reach",
@@ -456,25 +547,46 @@ def write_md(out, attacks):
          "halts-iff map, a Lean no-halt bound past 10^7 steps) and up to 2 for undecided machines on the same table set "
          "(one proof often carries over). Cryptids off the halting route lose 3. The rung comes from the machine's "
          "family (`families.json`), the Collatz triage bucket (`tools/collatz/triage.json`), the number-theory tier "
-         "(`tools/number-theory/ranking.json`) and, for 15 machines, a judgement read from their README after the "
-         "latest pull requests (`OVERRIDES` in `rank.py`).", "",
+         "(`tools/number-theory/ranking.json`) and, for a few machines, a judgement read from their README "
+         "(`OVERRIDES` in `rank.py`).", "",
+         "Two newer records then adjust it. The [one-lemma board](ONE_LEMMA_AWAY.md) (`one_lemma_away.json`) is the "
+         "freshest statement of what is left: a machine in its lemma tier moves to at least *finite* and gains 4, pair "
+         "2, nearly 1; the lemma-odds class of the entry adds 3 (S) down to -2 (F); an orbit-tier entry moves the "
+         "machine to *Collatz-type*. The board entry also replaces older next-step text. The `halting_odds` field of "
+         "each `status.json` ([HALTING_ODDS.md](HALTING_ODDS.md)) adds 4 for a halt hunt that pays (and moves a "
+         "proved halts-iff map to the *halt hunt* rung), 15 for a halt to certify, -6 for a likely halt out of reach, "
+         "and for proof routes +3 (targets `regular`, `blocked`), +2 (`receding`, `power`), -3 (`exact`, `walk`) or "
+         "-6 (`coin`).", "",
+         "Parked work ([`parked.json`](parked.json)) keeps its score but ranks after every active machine, and parked "
+         "attacks are left out of the top 10.", "",
          "| rung | base | machines | meaning |", "|---|---:|---:|---|"]
     for k, (b, label, mean) in STAGES.items():
         L.append(f"| {label} | {b} | {c.get(k, 0)} | {mean} |")
     L += ["", "## Top 10 recommended attacks", "",
-          "Each attack is one piece of work that would settle the machines listed with it. Ordered by the best-ranked "
-          "machine it settles, then by how many it settles.", ""]
-    for i, a in enumerate(attacks, 1):
+          "Each attack is one piece of work that would settle the machines listed with it: the hand-written family "
+          "attacks of `rank.py` and every lemma, pair and nearly entry of the one-lemma board. Ordered by the "
+          "best-ranked active machine it settles, then by how many it settles. Parked attacks are listed after.", ""]
+    for i, a in enumerate([a for a in attacks if not a["parked"]][:10], 1):
         L.append(f"{i}. **{a['title']}** ({len(a['machines'])} machine{'s' if len(a['machines']) != 1 else ''}, "
                  f"{ROUTE[a['route']]}, {WORK[a['work']]}). {a['what']}" + (f" *Resource:* {a['need']}" if a["need"] else ""))
         for m in a["machines"]:
             L.append(f"   - [`{m}`]({m}/README.md)" if os.path.isdir(os.path.join(HERE, m)) else f"   - `{m}`")
-    L += ["", "## The 40 closest machines", "", "| rank | machine | score | what is left | route | next step |",
+    pk = load("holdouts/parked.json")
+    L += ["", f"## Parked ({pk['asof']})", "", "Work deliberately not pursued for now, from [`parked.json`](parked.json). "
+          "Its machines stay in the ranking, after the active ones.", "",
+          "| parked work | since | machines here | parked attacks |", "|---|---|---:|---|"]
+    for it in pk["items"]:
+        n = sum(1 for x in out if x["parked"] == it["key"])
+        pa = "; ".join([a["title"] for a in attacks if a["parked"] == it["title"]] + it.get("board", []))
+        L.append(f"| {it['title']} | {it['since']} | {n} | {pa} |")
+    active = [x for x in out if not x["parked"]]
+    L += ["", "## The 40 closest active machines", "", "| rank | machine | score | what is left | route | next step |",
           "|---:|---|---:|---|---|---|"]
-    for x in out[:40]:
+    for x in active[:40]:
         L.append(f"| {x['rank']} | `{x['m']}` | {x['score']} | {STAGES[x['stage']][1]} | {ROUTE[x['route']]} | "
                  f"{x['next'].replace('|', '/')} |")
-    L += ["", f"The other {len(out) - 40} are in the page and in `ranking.json`.", ""]
+    L += ["", f"The other {len(out) - 40} (of them {len(out) - len(active)} parked) are in the page and in "
+          "`ranking.json`.", ""]
     L += odds_md(out)
     with open(os.path.join(HERE, "RANKING.md"), "w") as f:
         f.write("\n".join(L))
@@ -516,15 +628,16 @@ BODY = r"""
  <p>Every one of the __N__ holdouts still undecided here (__ASOF__), ranked by how close it is to a decision and what
  the next concrete step is, so new compute and proof work goes to the likeliest wins. A machine's score starts from
  what is left to do (the rungs below) and gains up to 10 points for work already proved in Lean and 2 for undecided
- machines on the same table, which one proof often settles together. The score is a judgement computed from what the
- repository records, <b>not a probability and not a result</b>.</p>
+ machines on the same table, which one proof often settles together; the <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/ONE_LEMMA_AWAY.md">one-lemma
+ board</a> tier and each machine's halting odds then move it up or down, and parked work ranks after every active
+ machine. The score is a judgement computed from what the repository records, <b>not a probability and not a result</b>.</p>
  <p>See also the <a href="families.html">families</a>, the <a href="collatz-family.html">Collatz triage</a>, the
  <a href="number-theory.html">number-theory bucket</a> and the <a href="index.html">holdout map</a>.</p>
 </header>
 
 <section class="panel">
  <h2>Top 10 recommended attacks</h2>
- <p>Each card is one piece of work that would settle the machines listed on it.</p>
+ <p>Each card is one piece of work that would settle the machines listed on it. Parked work is left out.</p>
  <div class="attacks" id="attacks"></div>
 </section>
 
@@ -539,6 +652,7 @@ BODY = r"""
   <input type="search" id="q" placeholder="Search a machine, id, family or step" aria-label="search the ranking">
   <select id="fs" aria-label="what is left"><option value="">every rung</option></select>
   <select id="fr" aria-label="route"><option value="">any route</option><option value="halt">halting</option><option value="nonhalt">non-halting</option><option value="either">either</option></select>
+  <select id="fp" aria-label="parked"><option value="">active and parked</option><option value="a">active only</option><option value="p">parked only</option></select>
   <button class="chip" id="whytog" aria-pressed="true">show why</button>
  </div>
  <p class="cols">Click a column heading to sort. "Proved" counts kernel-checked Lean claims; "same table" is the number of
@@ -551,7 +665,8 @@ BODY = r"""
 </section>
 
 <footer>Generated by <code>holdouts/rank.py</code> from the index rows, every <code>status.json</code>,
-<code>holdouts/families.json</code>, <code>tools/collatz/triage.json</code> and <code>tools/number-theory/ranking.json</code>;
+<code>holdouts/families.json</code>, <code>holdouts/one_lemma_away.json</code>, <code>holdouts/parked.json</code>,
+<code>tools/collatz/triage.json</code> and <code>tools/number-theory/ranking.json</code>;
 the method is in <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/RANKING.md">holdouts/RANKING.md</a>.
 Source: <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer">github.com/fractal-geometry-explorer/busy-beaver-explorer</a>.</footer>
 </main>
@@ -565,7 +680,7 @@ const SN = Object.fromEntries(D.stages.map(s => [s[0], s[2]]));
 const SM = Object.fromEntries(D.stages.map(s => [s[0], s[3]]));
 const byM = Object.fromEntries(D.rows.map(r => [r.m, r]));
 function scColor(v) { const t = Math.max(0, Math.min(1, v / 95)); return `hsl(${Math.round(215 - 75 * t)} ${Math.round(35 + 30 * t)}% ${Math.round(46 - 10 * t)}%)`; }
-$("attacks").innerHTML = D.attacks.map((a, i) => `<div class="att"><h3><b>${i + 1}</b>${esc(a.title)}</h3>
+$("attacks").innerHTML = D.attacks.filter(a => !a.parked).slice(0, 10).map((a, i) => `<div class="att"><h3><b>${i + 1}</b>${esc(a.title)}</h3>
  <p class="rs">${a.machines.length} machine${a.machines.length === 1 ? "" : "s"} · ${esc(D.route[a.route])} · ${esc(D.work[a.work])}</p>
  <p>${esc(a.what)}</p>${a.need ? `<p class="rs"><b>Resource:</b> ${esc(a.need)}</p>` : ""}
  <details><summary>machines</summary><div class="ml">${a.machines.map(m => `<a href="${esc(byM[m].x)}">${esc(m)}</a>`).join("")}</div></details></div>`).join("");
@@ -577,13 +692,14 @@ for (const [k, , l] of D.stages) $("fs").insertAdjacentHTML("beforeend", `<optio
 let sortK = "rank", sortD = 1, q = "";
 const key = (r, k) => k === "stage" ? ORDER.indexOf(r.stage) : r[k];
 function table() {
-  const fs = $("fs").value, fr = $("fr").value;
+  const fs = $("fs").value, fr = $("fr").value, fp = $("fp").value;
   const vs = D.rows.filter(r => (!fs || r.stage === fs) && (!fr || r.route === fr) &&
+    (!fp || (fp === "p") === !!r.parked) &&
     (!q || (r.m + " " + r.id + " " + r.fam + " " + r.next + " " + r.name).toLowerCase().includes(q)))
     .sort((a, b) => { const x = key(a, sortK), y = key(b, sortK); return x < y ? -sortD : x > y ? sortD : a.rank - b.rank; });
   $("tbl").querySelector("tbody").innerHTML = vs.map(r => `<tr><td class="n">${r.rank}</td>
    <td class="m"><a href="${esc(r.x)}">${esc(r.m)}</a>${r.name ? `<br><b>${esc(r.name)}</b>` : ""}<br><span class="cols">bbchallenge ${r.id}</span></td>
-   <td class="n"><span class="sc" style="background:${scColor(r.score)}">${r.score}</span></td>
+   <td class="n"><span class="sc" style="background:${scColor(r.score)}">${r.score}</span>${r.parked ? `<br><span class="cols" title="${esc(r.parked_title)}">parked</span>` : ""}</td>
    <td title="${esc(SM[r.stage])}">${esc(SN[r.stage])}</td><td>${esc(D.route[r.route])}</td><td>${esc(D.work[r.work])}</td>
    <td title="${esc(r.famname)}">${esc(r.fam)}</td><td class="n">${r.kernel}${r.map ? `<br><span class="cols">map ${esc(r.map)}</span>` : ""}</td>
    <td class="n">${r.mates}</td><td class="nx">${esc(r.next)}</td><td class="wy">${esc(r.why)}</td></tr>`).join("");
@@ -592,7 +708,7 @@ function table() {
 }
 for (const th of document.querySelectorAll("th")) th.onclick = () => { const k = th.dataset.k; sortD = sortK === k ? -sortD : (["score", "kernel", "mates"].includes(k) ? -1 : 1); sortK = k; table(); };
 $("q").oninput = e => { q = e.target.value.trim().toLowerCase(); table(); };
-$("fs").onchange = table; $("fr").onchange = table;
+$("fs").onchange = table; $("fr").onchange = table; $("fp").onchange = table;
 $("whytog").onclick = () => { const on = $("whytog").getAttribute("aria-pressed") !== "true"; $("whytog").setAttribute("aria-pressed", on); $("tw").classList.toggle("hide-why", !on); };
 table();
 </script>
@@ -605,7 +721,8 @@ def write_page(out, attacks):
     data = {"stages": [[k, b, l, m] for k, (b, l, m) in STAGES.items()], "route": ROUTE, "work": WORK,
             "attacks": attacks,
             "rows": [{k: x[k] for k in ("rank", "m", "id", "score", "stage", "route", "work", "fam", "famname",
-                                        "kernel", "map", "mates", "next", "why", "name", "x")} for x in out]}
+                                        "kernel", "map", "mates", "next", "why", "name", "x", "parked",
+                                        "parked_title")} for x in out]}
     head = (build_overview.HEAD.replace("__TITLE__", "Holdouts closest to solved")
             .replace("__DESC__", "The undecided BB(6) holdouts ranked by how close each is to a decision, with the next concrete step for each and the top recommended attacks.")
             .replace("__CSS__", CSS))
