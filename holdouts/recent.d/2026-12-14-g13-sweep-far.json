@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "decode",
+ "title": "The G13 sweep counter decoded further; a FAR certificate from its token grammar does not exist in the forms tried",
+ "text": "For 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB: each sweep crosses the whole sea to the marker and back and adds one to a ternary odometer whose digits a^k 1000 / a^k 1100 / a^k 0100 have widths of their own; right of the head the tape always parses as H (A S)* A with three separators, also in runs restarted with perturbed sea lengths (none halted). busycoq's FAR closure with DFAs built from this grammar (both sides, up to 1,226 states) never closes, and replacing the right part by class-mates at random times makes the machine halt in some runs, so a certificate needs the coupling of marker and counter. The clock lemma of the T45 table does not port.",
+ "rests": "computation (C simulation, FAR closure of tools/far/farclosure.h)",
+ "machines": [
+  "1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB"
+ ]
+}
