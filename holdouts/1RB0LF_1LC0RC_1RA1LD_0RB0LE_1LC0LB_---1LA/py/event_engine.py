@@ -25,15 +25,70 @@ RMIN=4      # an arrival at a digit with run < RMIN is done exactly
 LMIN=8
 OWN=[-1,-2,0,3]
 
+# ---- digits.py's Spec.sweep, unchanged except that only the window and 3 digits above it are re-canonicalised
+#      (the digits further up are untouched and already canonical; the parse is greedy left to right and looks at
+#      most 3 blocks ahead, so it cannot reach the changed cells from there).
+from bbtools import symtm as _symtm
+def _sweep(s, state, carry):
+    ctx0,digits,last,end=state
+    n=len(digits)
+    j=0
+    while j<n and digits[n-1-j][0] in carry: j+=1
+    w=min(n,j+1)
+    while True:
+        vis=digits[n-w:]; usepre=(w==n)
+        env={}; rd=[]
+        for i,(sh,k) in enumerate(vis):
+            (b,v),e=s.absrun(k,'v%d'%i); rd.append((sh,b,v))
+            if e: env[e[0]]=e[1]
+        (lb,lv),e=s.absrun(last,'z')
+        if e: env[e[0]]=e[1]
+        key=(usepre, tuple((sh,b if v is None else ('big',b)) for sh,b,v in rd), (lb if lv is None else ('big',lb)), end)
+        if key in s.memo: res=s.memo[key]; s.stats['hit']+=1
+        else:
+            s.stats['sym']+=1
+            c=s.build(not usepre, rd, (lb,lv), end)
+            try:
+                c=_symtm.run(s.m,c,s.sample,max_moves=50000,rotate=True)
+                vs=[v for _,_,v in rd if v]+([lv] if lv else [])
+                it=s.interpret(c,vs)
+                res=('ok',it) if it else ('unparsed',c)
+            except _symtm.TouchContext: res=('touch',)
+            except _symtm.Halted as e: res=('halt',str(e))
+            except _symtm.NeedSplit as e: res=('split',str(e))
+            except RuntimeError as e: res=('limit',str(e))
+            s.memo[key]=res
+        if res[0] in ('touch','unparsed') and w<n: w+=1; continue
+        if res[0]!='ok': return res+(key,)
+        nctx,ndigs,nlast,nend,steps=res[1]
+        ev=lambda l: l[0]+sum(a*env[v] for v,a in l[1].items())
+        b0=max(0,n-w-3)
+        newd=digits[:b0]+s.canon_digits(digits[b0:n-w]+[(sh,ev(l)) for sh,l in ndigs])
+        st=steps.k+sum(a*env.get(v,0) for v,a in steps.c.items())
+        return ('ok',(ctx0 and nctx, newd, ev(nlast), nend), st)
+import types as _types
+S.sweep=_types.MethodType(lambda s, state, carry=('S3',): _sweep(s, state, carry), S)
+
+_FL={}
+
 def first_low(r, p, py):
-    """index t (1-based) of the first arrival at which the run (before it) is < RMIN; py None: left neighbour
-    not standard (then only until x's first 3->0, after which the left neighbour is reached: return that t+1
-    at most)."""
+    """index t (1-based) of the first arrival at which the run (before it) is < RMIN.  py: phase of the left
+    neighbour, None if it is not standard (then at most up to x's first 3->0, after which that neighbour is reached).
+    With a standard left neighbour 16 arrivals change the run by exactly -4 and restore both phases, and within
+    them the run dips at most 7 below its value at their start, so whole blocks of 16 are skipped while the run
+    stays at least RMIN+8."""
+    t0=0
+    if py is not None and r>=RMIN+12:
+        c=(r-RMIN-8)//4
+        t0=16*c; r-=4*c
+    k=(r,p,py); v=_FL.get(k)
+    if v is None:
+        v=_FL[k]=_first_low(r,p,py)
+    return t0+v
+
+def _first_low(r, p, py):
     t=1; run=r; q=p; qy=py
-    if py is not None and r>RMIN+24:
-        c=(r-RMIN-24)//4
-        t+=16*c; run-=4*c
-    for _ in range(200):
+    for _ in range(400):
         if run<RMIN: return t
         ph=q%4
         run+=OWN[ph]
