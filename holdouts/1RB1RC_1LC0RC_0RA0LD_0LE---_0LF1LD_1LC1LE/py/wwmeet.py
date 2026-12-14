@@ -1,0 +1,27 @@
+"""Walls meeting walls: random active regions, then a first wall (00 or 01) at a gap of 1 to 6 from a frozen wall
+(00 or 01), then a random frozen tail; 40 bounces of the exact bounce map (psim.py). Prints how each case ends,
+with the separator formed when the walls meet (0000 or 0001).
+
+usage: python3 wwmeet.py
+"""
+import random,collections
+from psim import bounce
+random.seed(7); R=collections.Counter(); ex={}
+for t in range(3000):
+    act=['0']
+    for i in range(random.randint(1,5)): act+=[random.randint(6,40),'0']
+    act=act[:-1]
+    w1=random.choice(['00','01']); g=random.randint(1,6); w2=random.choice(['00','01'])
+    tail=[]
+    for i in range(random.randint(0,4)): tail+=[random.choice(['0','0','00','01']),random.randint(3,30)]
+    toks=act+[w1,g,w2,random.randint(3,30)]+tail
+    met=None
+    for b in range(40):
+        out,_,_=bounce(toks)
+        if out=='HALT': R[(w2,'halt',met)]+=1; break
+        if met is None:
+            for x in out:
+                if isinstance(x,str) and len(x)>=4: met=x
+        toks=out
+    else: R[(w2,'ok',met)]+=1
+for k,v in sorted(R.items(),key=str): print(k,v)

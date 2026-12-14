@@ -87,7 +87,48 @@ allow halts next to rows of blocks of length 1.
 * The perturbation experiment suggests an invariant on the order and spacing of separators rather than on exact
   lengths. A closed language over letters (`py/tctl.py`) with a smarter alphabet (separators and walls as letters,
   block lengths only as 1, 2, >= 3) and windows that see the left end may close; K = 8 letters needs a faster search
-  than the Python one.
+  than the Python one. *Tried on 14 December 2026: it cannot close with coarse block lengths; see "Walls meeting
+  walls" below.*
+
+## Walls meeting walls (14 December 2026)
+
+**How it halts.** The halt needs one event: the first wall, eating its way right, reaches the *next wall* with no
+single separator in between, and that wall was frozen in phase `01`. The two walls merge into `0001`, which the next
+bounce turns into `0 a 1` (a lone `1` after a block of length 1), and the next left sweep that reaches it stops in D on
+a 1. A frozen wall in phase `00` merges with the first wall into `0000`, which becomes an ordinary wall: no harm. The
+phase of the first wall itself does not matter. In random tests (`py/wwmeet.py`: random active blocks, a first wall at
+gap 1 to 6 from a frozen wall, random frozen tail, 40 bounces of the exact bounce map) 1,367 of 1,408 meetings with a
+`01` wall halt; in the other 41 the `0 a 1` debris is frozen behind a new wall before a sweep comes back. 1,478 of
+1,499 meetings with a `00` wall end harmlessly; the 21 others meet a `01` wall later.
+
+**The real run meets walls, and has been lucky.** A wall reaches the next wall only after a coincidence: the moving
+separator next to the first wall catches it in the same bounce in which the wall reaches the single separator after
+it, and the three merge into a wall that sits right before a frozen wall. `c/psim.cpp` simulates the run at the level
+of separators: the bounce map is computed by the machine itself on a tape where every block longer than 12 is
+shortened to 12 (sweeps never write inside a block, so blocks are followed by position), and two-bounce periods with
+the same structure are jumped over. It agrees with the plain machine in every token and in the step count at 290
+checkpoints up to 10^11 steps (`c/psim.cpp 558000 FILE`, with FILE the C-bounce tapes printed by a plain simulator) and
+at all 19,128 bounces of the first 3·10^8 steps (`py/psim.py`). Up to 10^14 bounces (3.5·10^27 steps) the first wall
+met the next wall 3 times: at bounce 19,686 (step 3.4·10^8) and at bounces 7.24·10^11 and 7.27·10^11 (steps
+5.6075·10^23 and 5.6076·10^23). All three frozen walls were in phase `00`. The same run continued to 2.4·10^16 bounces
+without another meeting. Frozen walls in general are in phase `01` about 27 % of the time (every 7th bounce of the
+first 2·10^10 steps), so three harmless meetings in a row is not yet evidence of a law.
+
+**No coarse invariant exists.** Changing one block of the real tape by two `a`s is enough to halt: at the bounce at
+step 100,774,289, shortening the 18th block from 9 to 7 `a`s makes the machine halt 286,863,009 steps later
+(`c/pert.c`; the halt is confirmed by a second, plain simulator started from the dumped tape). The perturbed run's
+first wall eats a frozen gap down to `01 1 01` and halts through `0001`. Of 185 such one-block changes (by -2, -1, +1
+or +2, at steps 10^6 to 10^8, each run for 3·10^8 more steps) this is the only halt. So any set of tapes that contains
+the real tape at that bounce and cannot tell a block of 9 from one of 7 contains a halting run: closed languages over
+particle words with block lengths "exact below T, then >= T" (T <= 7), or with lengths mod 2, cannot work. The search
+confirms it: `py/pword_closure.py` (n-grams of particle words, n = 3 to 6, T = 4, 8 or 16, lengths mod 1, 2 or 4,
+letters marked active or frozen) meets a halting word within 7 to 21 rounds every time, always through a first wall
+that meets a frozen `01` wall; letter windows at the cell level (a C++ port of `py/tctl.py`, K = 6 and 7 letters,
+T = 3) close only with 41,339 and 196,812 halting abstract configurations.
+
+**What a proof would need.** An argument about the orbit, not a closed shape: that the first wall never reaches a
+frozen wall in phase `01`, i.e. that the coincidence above never lines up with a `01` wall. This puts the machine in
+hazard class H, like the three (1110)^n particle machines.
 
 ## Accelerated run (13 November 2026)
 
@@ -108,6 +149,9 @@ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB
 . /etc/profile.d/lean.sh && holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/lean/check.sh
 python3 holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/py/accel.py 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE 2 L 6e10 --hash 1e9 2e10 5e10
 gcc -O2 -I tools/c -o tapehash holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/c/tapehash.c && ./tapehash 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE <the step counts accel.py printed>
+g++ -O2 -std=c++17 -o psim holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/c/psim.cpp && ./psim 1e14   # wall meetings to 10^14 bounces, 90 s
+gcc -O2 -o pert holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/c/pert.c && ./pert 100774289 18 -2 300000000   # halts
+(cd holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/py && python3 wwmeet.py && python3 pword_closure.py 5 8 2 1)
 gcc -O2 -I tools/c -o seppos holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/c/seppos.c && ./seppos 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE 300000000 0 > sp.txt && python3 holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/py/spcheck.py sp.txt
 ```
 

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE halts only if a wall runs into a frozen 01 wall; no closed shape can rule it out",
+ "text": "Brainstorm item 18 of 14 December. N-gram closures of the separator words (n up to 6, several length classes) all reach a halting word, and a two-cell change to one block of the real tape makes the run halt 2.9&middot;10<sup>8</sup> steps later, so the target <code>regular</code> is out of reach. The halting event is the first wall reaching a frozen wall in phase <code>01</code>; a new separator-level simulator (exact against the plain machine to 10<sup>11</sup> steps) finds three such meetings up to 10<sup>14</sup> bounces (3.5&middot;10<sup>27</sup> steps), all with <code>00</code> walls, and none more up to 2.4&middot;10<sup>16</sup> bounces. Hazard class H.",
+ "rests": "computation (simulation, random tests)",
+ "machines": [
+  "1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE"
+ ]
+}

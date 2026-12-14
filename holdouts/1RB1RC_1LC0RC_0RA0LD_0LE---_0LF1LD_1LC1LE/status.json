@@ -12,19 +12,19 @@
  ],
  "asof": "Status as of 13 November 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is a lattice of <code>10</code>s cut by separators; the head bounces between the left end and the first <em>wall</em> (two separators side by side). Lean proves whole bounces for every list of blocks; collisions between separators are described from simulation only, and nothing yet rules out the short-block pattern that halts."
+  "<b>The question is open.</b> The tape is a lattice of <code>10</code>s cut by separators; the head bounces between the left end and the first <em>wall</em> (two separators side by side). Lean proves whole bounces for every list of blocks; collisions between separators are described from simulation only, and nothing yet rules out the short-block pattern that halts. New 14 December 2026: the halt needs the first wall to run into a wall frozen in phase <code>01</code>; the run has met a frozen wall three times, each a <code>00</code> wall, and shortening one real block by two cells already makes it halt, so no closed shape can prove it."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "14 December 2026",
   "log10_p_ever": null,
-  "p_ever": "small (structural, not quantified)",
-  "p_hunt": "small",
+  "p_ever": "unknown: each meeting of the first wall with a frozen wall is a coin that halts with about 27% (the share of frozen walls in phase 01); 3 meetings so far, all harmless; if meetings recur forever as independent coins it halts with probability 1, if a hidden phase law exists never",
+  "p_hunt": "small: no meeting between bounce 7.3·10^11 and 2.4·10^16 (about 2·10^32 steps)",
   "outlook": "unlikely",
   "route": "proof",
-  "target": "regular",
-  "model": "Separators move like particles on a lattice of 10s and collide; a halt needs a block of length 1 or 2 in the wrong place. Random tapes of the run's shape with all blocks at least 3 never halt (1,600 trials) and changing one real block gives no halt (40 trials); short blocks appear only near the left end and in collisions.",
-  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "Status claims 'Halting needs short blocks', 'Whole bounces, for every list of blocks' (Lean), 'Collisions' (observed).",
+  "target": "coin",
+  "model": "Separators move like particles on a lattice of 10s. The machine halts exactly when the first wall runs into a frozen wall in phase 01 (random tests: 1,367 of 1,408 such meetings halt; meetings with a 00 wall are harmless). Meetings need two collisions in one bounce; the real run had 3 (bounces 19,686, 7.24·10^11, 7.27·10^11), all into 00 walls.",
+  "proof": "No closed shape: shortening one real block from 9 to 7 makes the run halt, so a proof must show that the orbit never brings the first wall to a frozen 01 wall (an argument about coincidences of collisions, or a phase law that the three meetings so far would agree with).",
+  "basis": "Status claims 'Halting needs a wall to run into a frozen 01 wall', 'Three wall meetings so far, all harmless', 'A two-cell change to the real tape halts'.",
   "confidence": "low"
  },
  "claims": [
@@ -103,8 +103,26 @@
   {
    "level": "open",
    "title": "Closed tape languages",
-   "text": "Windows of up to 10 cells do not close without halting (from 9 on, the right automaton takes every window). Windows of up to 6 <em>letters</em> (cells and runs of <code>10</code> of length 1, 2 or &ge; 3) close, but allow halts next to rows of blocks of length 1.",
-   "where": "<code>bbtools.ctl</code>, <code>py/tctl.py</code>"
+   "text": "Windows of up to 10 cells do not close without halting (from 9 on, the right automaton takes every window). Windows of up to 6 <em>letters</em> (cells and runs of <code>10</code> of length 1, 2 or &ge; 3) close, but allow halts next to rows of blocks of length 1. On 14 December 2026 n-grams of whole particle words (separators as letters, block lengths exact below 4, 8 or 16, then by residue mod 1, 2 or 4, active and frozen letters marked; n = 3 to 6) did not close either: every search met a halting word within 7 to 21 rounds. No coarse language can close, see the next claim.",
+   "where": "<code>bbtools.ctl</code>, <code>py/tctl.py</code>, <code>py/pword_closure.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Halting needs a wall to run into a frozen 01 wall",
+   "text": "Observed in random tests, not proved: the halt comes when the first wall reaches the next wall with no single separator in between and that wall was frozen in phase <code>01</code>; they merge into <code>0001</code>, which leaves a lone 1 that stops the next left sweep. Into a frozen <code>00</code> wall the merge is harmless. Of 1,408 random meetings with a <code>01</code> wall 1,367 halt within 40 bounces (the rest leave the debris frozen); of 1,499 with a <code>00</code> wall 1,478 end harmlessly (the rest meet a <code>01</code> wall later).",
+   "where": "<code>py/wwmeet.py</code>, <code>py/psim.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Three wall meetings so far, all harmless",
+   "text": "Observed, not proved: a separator-level simulator (the bounce map computed by the machine on a tape with long blocks shortened, plus jumps over two-bounce periods; equal to the plain machine in every token and step count at 290 checkpoints up to 10<sup>11</sup> steps) finds the first wall meeting the next wall at bounces 19,686, 7.24&middot;10<sup>11</sup> and 7.27&middot;10<sup>11</sup> (steps 3.4&middot;10<sup>8</sup>, 5.6075&middot;10<sup>23</sup>, 5.6076&middot;10<sup>23</sup>), each after two collisions in the same bounce, all into <code>00</code> walls; no other up to 2.4&middot;10<sup>16</sup> bounces. About 27% of frozen walls are in phase <code>01</code>.",
+   "where": "<code>c/psim.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A two-cell change to the real tape halts",
+   "text": "At the bounce at step 100,774,289, shortening the 18th block from 9 to 7 copies of <code>10</code> makes the machine halt 286,863,009 steps later, through a wall meeting a frozen <code>01</code> wall (C simulator, confirmed by a second plain simulator from the dumped tape). So no closed set that cannot tell a block of 9 from one of 7 excludes halting: a proof must follow the orbit. 1 of 185 one-block changes by &plusmn;1 or &plusmn;2 halted within 3&middot;10<sup>8</sup> steps.",
+   "where": "<code>c/pert.c</code>"
   },
   {
    "level": "open",
