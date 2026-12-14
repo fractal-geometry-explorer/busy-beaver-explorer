@@ -1,4 +1,4 @@
-"""Write ../lean/Fallback.lean: four more drain rules of 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB, for the cases
+"""Write ../lean/Fallback.lean: seven more drain rules of 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB, for the cases
 where `py/drain.py` falls back to running cell by cell (a block right after a block with no gap, `0 1 (10)^c 1`
 and so on).  Proved for every value of the counts and every tape around them by bbtools.symtm (Lean checks the
 traces).  `lean/Chain.lean` uses them in the map F.
@@ -29,6 +29,13 @@ RULES = [
      "0^inf 1^a 1 1 0 C> 0 0 0 (1010)^k 1 0 1 (10)^c 1 R",
      "The same with an even number of pairs: D(A+3,2k) -> D(A+2,0) with blocks `0 0 (10)^(2k+1) 1` and `(10)^c 1` "
      "in front of the rest."),
+    ("f_r1_d2", "L 1 1 1 (01)^b 0 C> 0 0 1 0 1 (10)^c 1 (10)^d+2 1 R", "L 1 (01)^b+c+5 0 C> 0 0 (10)^d 1 R",
+     "A drain at `0 (10) 1`, `(10)^c 1` and `(10)^(d+2) 1` with no gaps between them (first met by the orbit from "
+     "blank tape at node 98,042,679): D(A+3,B) -> D(A+1,B+c+5) next to `0 (10)^d 1`."),
+    ("f_r1_1", "L 1 1 1 (01)^b 0 C> 0 0 1 0 1 (10)^c 1 1 0 1 0 R", "L 1 (01)^b+c+5 0 C> 0 0 R",
+     "The same with a last block `(10) 1` followed by a 0: D(A+3,B) -> D(A+1,B+c+5), the three blocks used up."),
+    ("f_r1_0", "L 1 1 1 (01)^b 0 C> 0 0 1 0 1 (10)^c 1 1 0 0 0 0 0 R", "L 1 (01)^b+c+5 1 1 1 0 C> 0 R",
+     "The same with a last block `1` followed by five 0s: D(A+3,B) -> P(A+1,B+c+5)."),
 ]
 
 

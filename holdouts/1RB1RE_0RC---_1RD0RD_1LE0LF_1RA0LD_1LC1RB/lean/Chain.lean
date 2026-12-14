@@ -15,7 +15,9 @@ with `Z = envT e`. `F` makes one macro move: one sweep, one odd sweep, an absorb
 parity tail, or a left-end phase; each case is a rule of `Macro.lean`/`Halt.lean`/`Fallback.lean` restated here.
 Outputs are put in a normal form (`canon`: a block `0 (10)^c 1` right after another block is merged into it; `mkT`:
 the left-end phase absorbs a first block with one 0). Some small environments are not covered by any rule here; `F`
-returns `stuck` there. The orbit from blank tape meets none of them in its first 3·10^7 nodes (`orbit_native`).
+returns `stuck` there. The orbit from blank tape meets none of them in its first 1.2·10^8 nodes (`orbit_native`); its
+first uncovered node under the rules before 14 December was node 98,042,679 (a drain at three blocks with no gaps,
+now `r_g2`).
 
 Main results:
 * `F_sem`: `F n = next n'` → the machine goes from `n` to `n'` in at least one step; `F n = halt` → it halts;
@@ -287,6 +289,27 @@ theorem r_f2e (a k c : Nat) (e : List (Nat × Nat)) :
     Reach (Node.d (a + 3) (2 * k) ((1, 0) :: (0, c + 1) :: e)).cfg (Node.d (a + 2) 0 ((2, 2 * k + 1) :: (0, c) :: e)).cfg := by
   rule f_oe0z_even a c k (envT e)
 
+/-! ## A drain at three blocks with no gaps (`Fallback.lean`, `f_r1_*`)
+
+The orbit from blank tape first meets this case at node 98,042,679: D(147935, 309537) next to
+`0 (10) 1 (10)^4011337 1 (10)^31460450 1`. The drain moves as if the first two blocks were `c + 2` more pairs. -/
+
+theorem r_g2 (a b c d : Nat) (e : List (Nat × Nat)) :
+    Reach (Node.d (a + 3) b ((1, 1) :: (0, c) :: (0, d + 2) :: e)).cfg (Node.d (a + 1) (b + c + 5) ((1, d) :: e)).cfg := by
+  rule f_r1_d2 b c d (rep a [true] blank) (envT e)
+theorem r_g1 (a b c g c' : Nat) (e : List (Nat × Nat)) :
+    Reach (Node.d (a + 3) b ((1, 1) :: (0, c) :: (0, 1) :: (g + 1, c') :: e)).cfg
+      (Node.d (a + 1) (b + c + 5) ((g + 1, c') :: e)).cfg := by
+  rule f_r1_1 b c (rep a [true] blank) (rep g [false] (rep c' [true, false] (cons true (envT e))))
+theorem r_g1' (a b c : Nat) : Reach (Node.d (a + 3) b [(1, 1), (0, c), (0, 1)]).cfg (Node.d (a + 1) (b + c + 5) []).cfg := by
+  rule f_r1_1 b c (rep a [true] blank) blank
+theorem r_g0 (a b c g c' : Nat) (e : List (Nat × Nat)) :
+    Reach (Node.d (a + 3) b ((1, 1) :: (0, c) :: (0, 0) :: (g + 5, c') :: e)).cfg
+      (Node.p (a + 1) (b + c + 5) ((g, c') :: e)).cfg := by
+  rule f_r1_0 b c (rep a [true] blank) (rep g [false] (rep c' [true, false] (cons true (envT e))))
+theorem r_g0' (a b c : Nat) : Reach (Node.d (a + 3) b [(1, 1), (0, c), (0, 0)]).cfg (Node.p (a + 1) (b + c + 5) []).cfg := by
+  rule f_r1_0 b c (rep a [true] blank) blank
+
 /-! ## Normal forms of nodes -/
 
 /-- The left-end phase, with the first blocks that have a gap of one 0 absorbed:
@@ -331,6 +354,11 @@ def F : Node → Res
   | .d (a + 3) b ((1, 1) :: (g + 1, c) :: e) => .next (.d (a + 1) (b + 3) ((g + 1, c) :: e))
   | .d (a + 3) b [(1, 1), (0, c)] => .next (.d (a + 1) (b + c + 4) [])
   | .d (a + 3) b ((1, 1) :: (0, c) :: (g + 1, c') :: e) => .next (.d (a + 1) (b + c + 4) ((g, c') :: e))
+  | .d (a + 3) b ((1, 1) :: (0, c) :: (0, d + 2) :: e) => .next (.d (a + 1) (b + c + 5) ((1, d) :: e))
+  | .d (a + 3) b [(1, 1), (0, c), (0, 1)] => .next (.d (a + 1) (b + c + 5) [])
+  | .d (a + 3) b ((1, 1) :: (0, c) :: (0, 1) :: (g + 1, c') :: e) => .next (.d (a + 1) (b + c + 5) ((g + 1, c') :: e))
+  | .d (a + 3) b [(1, 1), (0, c), (0, 0)] => .next (.p (a + 1) (b + c + 5) [])
+  | .d (a + 3) b ((1, 1) :: (0, c) :: (0, 0) :: (g + 5, c') :: e) => .next (.p (a + 1) (b + c + 5) ((g, c') :: e))
   | .d (a + 3) b [(1, 0)] => .next (.p (a + 1) (b + 3) [])
   | .d (a + 3) b ((1, 0) :: (g + 5, c) :: e) => .next (.p (a + 1) (b + 3) ((g, c) :: e))
   | .d (_ + 3) _ ((1, 0) :: (3, _) :: _) => .halt
@@ -385,6 +413,11 @@ theorem F_sem (n : Node) : FSem n.cfg (F n) := by
   · next a b g c e => exact r_oe1 a b g c e
   · next a b c => exact r_f1' a b c
   · next a b c g c' e => exact r_f1 a b c g c' e
+  · next a b c d e => exact r_g2 a b c d e
+  · next a b c => exact r_g1' a b c
+  · next a b c g c' e => exact r_g1 a b c g c' e
+  · next a b c => exact r_g0' a b c
+  · next a b c g c' e => exact r_g0 a b c g c' e
   · next a b => exact r_oe0' a b
   · next a b g c e => exact r_oe0 a b g c e
   · next a b c e => exact r_tail_halt a b c e
@@ -556,8 +589,9 @@ set_option maxRecDepth 100000 in
 theorem orbit_kernel : ∀ k ≤ 20000, ∃ n, orbit k = .next n :=
   fun _ hk => orbit_next_of_le hk (by decide +kernel)
 
-/-- The first 30,000,000 nodes of the orbit are covered by `F` and do not halt (compiled evaluation). -/
-theorem orbit_native : ∀ k ≤ 30000000, ∃ n, orbit k = .next n :=
+/-- The first 120,000,000 nodes of the orbit are covered by `F` and do not halt (compiled evaluation; node 98,042,679
+needs the rules `r_g*` added on 14 December). -/
+theorem orbit_native : ∀ k ≤ 120000000, ∃ n, orbit k = .next n :=
   fun _ hk => orbit_next_of_le hk (by native_decide)
 
 end H8002

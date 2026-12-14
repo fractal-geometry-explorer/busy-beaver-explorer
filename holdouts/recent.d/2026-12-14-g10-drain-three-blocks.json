@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "lemma",
+ "title": "The one stuck node of 1RB1RE_0RC---_1RD0RD's drain map is now a rule (Lean); no stuck node to 2.7·10^20 moves",
+ "text": "The chained map F of 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB was stuck at node 98,042,679 of its orbit from blank tape (lean/Stuck.lean, item 31): a drain at three blocks with no gaps, D(147,935, 309,537) next to 0 (10) 1 (10)^4,011,337 1 (10)^31,460,450 1, met again by every copy of the run in a large gap. Of the 17 kinds of uncovered node met by fresh runs in random gaps, this is the only one the real orbit has reached. New kernel Lean: three symtm rules (f_r1_d2, f_r1_1, f_r1_0) and five cases of F (r_g2, r_g1, r_g1', r_g0, r_g0'): the drain moves as if the first two blocks were c + 2 more pairs. lean/Stuck.lean now evaluates that node to its successor, orbit_native covers 1.2·10^8 nodes, and an exact accelerated Python copy of F (py/orbitF.py, agreeing with Lean at nodes 3·10^7, 98,042,680 and 1.2·10^8) follows the orbit to 2.7·10^20 nodes with no stuck node and no halt. The halting question is unchanged (Collatz-like, odds below 10^-1000).",
+ "rests": "kernel Lean (propext, Quot.sound) for the rules; compiled evaluation for 1.2·10^8 nodes; Python for the longer orbit",
+ "machines": [
+  "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB"
+ ]
+}
