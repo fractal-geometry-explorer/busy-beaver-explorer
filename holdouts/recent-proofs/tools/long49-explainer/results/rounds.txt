@@ -1,0 +1,11 @@
+894 42 31/4 7.750000 t t t t d1 d0 x4
+2344 59 339/32 10.593750 t t t t t a1 d0 d1 d0 x4
+9100 81 887/64 13.859375 t t t t t t t d1 t d1 a1 d0 d0 d1 d1 x3
+26712 108 891/64 13.921875 t t t t t t t t d1 t d1 t d1 d0 d0 t d1 a0 d1 d0 d1 x3
+78062 130 665/64 10.390625 t t t t t t t t t d1 t d1 t a1 d0 t d1 a1 d1 d0 d0 d1 d1 d0 x4
+525446 162 57853/4096 14.124268 t t t t t t t t t t d1 t d1 t t d1 t t d1 t t d1 a0 d1 d1 d1 d1 d1 d1 d1 d1 d1 d1 x3
+2551828 194 257499/32768 7.858246 t t t t t t t t t t t d1 t d1 t t d1 t t d1 t t d1 t t a1 d0 d1 d0 d0 d0 d1 d0 d1 d1 d1 d0 d0 d0 x4
+10797816 221 517103/65536 7.890366 t t t t t t t t t t t t d1 t d1 t t d1 t t d1 t t d1 t t t d1 t d1 a1 d0 d0 d0 d1 d1 d0 d1 d1 d1 d1 d1 d0 d0 d0 x4
+33588338 248 1035085/131072 7.897072 t t t t t t t t t t t t t d1 t d1 t t d1 t t d1 t t d1 t t t d1 t d1 t d1 d0 t a1 d0 d1 d0 d1 d1 d0 d0 d0 d0 d0 d0 d0 d1 d0 d0 x4
+110107192 265 11123295/1048576 10.608001 t t t t t t t t t t t t t t d1 t d1 t t d1 t t d1 t t d1 t t t d1 t d1 t a1 t a1 d0 d1 d1 d1 d1 d0 d0 d1 d0 d1 d1 d1 d0 d0 d0 d0 d0 d1 x4
+1192041904 302 121563319/16777216 7.245738 t t t t t t t t t t t t t t t d1 t d1 t t d1 t t d1 t t d1 t t t d1 t d1 t t t t t d1 t a1 d0 d0 d1 d1 d0 d1 d1 d1 d1 d0 d1 d0 d1 d1 d0 d0 d0 d1 d0 d0 d0 d0 x4
