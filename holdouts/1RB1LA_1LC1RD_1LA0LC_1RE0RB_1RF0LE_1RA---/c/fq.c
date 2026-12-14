@@ -22,7 +22,9 @@
 
    usage: fq L X ROUNDS [EVERY] [CHECK]
      EVERY: progress line on stderr every EVERY rounds (0: none)
-     CHECK=1: print "t L X mod (2^61-1)" every round, for comparison with py/F25.py */
+     CHECK=1: print "t L X mod (2^61-1)" every round, for comparison with py/F25.py
+     CHECK=2: print "L t ones low64" every round (low64: the 64 lowest bits of X), for
+              py/seedmerge.py, which looks for a state shared by the orbits of two starts */
 #include <stdio.h>
 #include <stdlib.h>
 #include <stdint.h>
@@ -101,7 +103,8 @@ int main(int argc,char**argv){
     int Xodd = (hi>lo) && qget(lo);
     if(t>=7 && Xodd){ long mk = cnt[(lo+1)&1]; if(minmark<0||mk<minmark){minmark=mk;minmark_t=t;} if(mk<64) hist[mk]++; { int dd=0; long tt=t; while(tt>=10){tt/=10;dd++;} if(decmin[dd]<0||mk<decmin[dd]) decmin[dd]=mk; } if(t>=100 && (double)mk/t<minratio){minratio=(double)mk/t; minratio_t=t;} }
     if(Xodd) nodd++; else neven++;
-    if(CHECK){ printf("%ld %ld %llu\n",t,L,(unsigned long long)xmod()); }
+    if(CHECK==1){ printf("%ld %ld %llu\n",t,L,(unsigned long long)xmod()); }
+    if(CHECK==2){ unsigned long long w=0; for(int b=0;b<64&&lo+b<hi;b++) if(qget(lo+b)) w|=1ULL<<b; printf("%ld %ld %ld %llu\n",L,t,ones,w); }
     if(EVERY && t%EVERY==0){ fprintf(stderr,"t=%ld L=%ld ones=%ld mark=%ld minmark=%ld@%ld odd=%ld even=%ld\n",t,L,ones,Xodd?cnt[(lo+1)&1]:-1,minmark,minmark_t,nodd,neven); }
     long Lnew;
     /* special case X == 2^L */
