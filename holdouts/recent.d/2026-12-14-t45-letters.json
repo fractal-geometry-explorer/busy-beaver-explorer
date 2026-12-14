@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "progress",
+ "title": "The clock table of 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE in busycoq PR 48's call view: letters proved in Lean for every size",
+ "text": "Read as in busycoq PR 48 (letters that pass calls), the word of this clock machine is a sequence of letters 1 x 1^(2j-1) 0. A B-call into a letter in phase 1 is absorbed; in phase 0 it passes 2^(j-1) B-calls on. Lean (lean/Letters.lean, kernel) proves this for every j and every word, from the clock theorem: the clock block is itself such a letter. At every visit of the left end to 4·10^127 steps the word is letters (sizes 1 to 7) plus an end of at most 69 cells, and a word is a mixed-radix counter. Its exact capacity, counting overflow (a letter whose last passed call returns C becomes 1^(2j)01 and takes one more call), gives the number of left-end visits in each phase exactly: the bit length of the capacity, in all 22 phases from step 968 to 10^104. After a phase end the cleanup is a third counter: each size-1 letter halves the value it receives and keeps its low binary digit; the end of the word holds a fourth counter that drops by one each phase. Random letter words can halt at the left front, so a PR 48-style invariant must restrict the word; finding that shape is the next step.",
+ "rests": "Lean kernel (Letters.lean); py/letters scripts (simulation)",
+ "machines": [
+  "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE",
+  "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---",
+  "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---"
+ ]
+}
