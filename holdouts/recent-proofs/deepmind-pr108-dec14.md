@@ -79,5 +79,8 @@ a smaller question than the one our pages state now.
 2. Try the SMT-found weighted-automaton ranking function (point 3 of the summary) on our own stalled "the inner
    sweep always ends" lemmas. Our ARMC and CEGAR tools already search for automata; adding integer weights per
    (state, symbol) and asking the solver for a non-increasing potential is a small step.
+   **Done 14 December:** `tools/weighted-ranking/` (LP instead of Z3; rediscovers a potential for INT16 at
+   DeepMind's size, k = 2). On the tail excursions of `1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD` it finds none
+   for k up to 5: the LP's certificate is a cycle of local steps with zero total change. See its README.
 3. When PR 108 merges, the watch thread records the seven reductions; the trio's pages should then say that phase
    termination and the right-word invariant are proved in Lean.
