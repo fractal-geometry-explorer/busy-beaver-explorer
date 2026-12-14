@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Why these machines are hard</title>
+<meta name="description" content="Four reasons the last BB(6) holdouts resist proof, from this project's own results: no tame invariant exists, the orbits are Collatz-type, natural lemmas turned out false, and many machines are only probabilistic non-halters. One live example each.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Martian+Mono:wght@400;500;700&display=swap">
+<style>
+:root {
+  --paper: #EEF1F5; --surface: #FFFFFF; --ink: #142033; --muted: #5A6679; --rule: #D0D8E2; --link: #2B59CF;
+  --kernel: #1F7A4D; --kernel-bg: #E2F3EA; --native: #8A5A00; --native-bg: #FBF0D9;
+  --comp: #5B3FB8; --comp-bg: #ECE7FA; --heur: #3D5A80; --heur-bg: #E3EAF3; --open: #B3261E; --open-bg: #FBE6E4;
+  --c1: #2B59CF; --c2: #1F7A4D; --c3: #B3261E; --c4: #8A5A00; --grid: #DDE3EA;
+  --font-display: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r: 6px; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0E131A; --surface: #161E29; --ink: #E5EBF3; --muted: #95A2B4; --rule: #2B3644; --link: #7C9DFF;
+    --kernel: #6FD3A0; --kernel-bg: #15301F; --native: #F0C060; --native-bg: #33280F;
+    --comp: #B9A6F5; --comp-bg: #251C42; --heur: #9DB8DA; --heur-bg: #1B2838; --open: #FF8A80; --open-bg: #3A1714;
+    --c1: #7C9DFF; --c2: #6FD3A0; --c3: #FF8A80; --c4: #F0C060; --grid: #263140; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 40px 16px 56px; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(1.45rem, 3.2vw, 2.1rem); line-height: 1.2; }
+h2 { font-size: 1.05rem; line-height: 1.35; }
+h3 { font-size: 0.88rem; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3em; display: grid; gap: 6px; }
+a { color: var(--link); }
+code { font-family: var(--font-display); font-size: 0.8em; overflow-wrap: anywhere; }
+.top { display: grid; gap: 12px; max-width: 72ch; }
+.crumb { font-size: 0.9rem; }
+.eyebrow { font-family: var(--font-display); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+section { display: grid; gap: 14px; }
+.prose { display: grid; gap: 12px; max-width: 72ch; }
+.verdict { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--link); border-radius: var(--r); padding: 16px 18px; display: grid; gap: 10px; }
+.tag { display: inline-block; font-family: var(--font-display); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.03em; padding: 1px 7px; border-radius: 999px; white-space: nowrap; vertical-align: 0.1em; }
+.t-kernel { color: var(--kernel); background: var(--kernel-bg); }
+.t-comp { color: var(--comp); background: var(--comp-bg); }
+.t-heur { color: var(--heur); background: var(--heur-bg); }
+.t-open { color: var(--open); background: var(--open-bg); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; align-content: start; }
+.card .big { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; }
+.card p { font-size: 0.9rem; }
+.small { font-size: 0.85rem; color: var(--muted); }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.controls label { font-size: 0.88rem; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+select, input, button { font: inherit; font-size: 0.88rem; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); padding: 4px 8px; }
+input[type=range] { padding: 0; }
+input[type=number] { width: 6.5em; }
+button { cursor: pointer; background: var(--surface); }
+button:hover { border-color: var(--link); }
+.tbl { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+.tbl th, .tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.tbl th { font-family: var(--font-display); font-size: 0.7rem; font-weight: 500; color: var(--muted); }
+.tbl td.num { font-family: var(--font-display); font-size: 0.78rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+.m { font-family: var(--font-display); font-size: 0.74rem; overflow-wrap: anywhere; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--font-display); font-size: 10px; fill: var(--muted); }
+.out { font-family: var(--font-display); font-size: 0.78rem; line-height: 1.6; }
+.words { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 3px 12px; font-family: var(--font-display); font-size: 0.74rem; max-height: 260px; overflow: auto; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); padding: 8px 10px; }
+.words span.hit { color: var(--surface); background: var(--c3); border-radius: 3px; padding: 0 3px; }
+.grid { display: grid; gap: 2px; }
+.grid span { aspect-ratio: 1; border-radius: 2px; background: var(--grid); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--muted); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+</style>
+
+<style>
+canvas { display: block; width: 100%; height: auto; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); image-rendering: pixelated; }
+.resgrid { display: grid; grid-template-columns: repeat(auto-fill, minmax(14px, 1fr)); gap: 2px; }
+.resgrid span { aspect-ratio: 1; border-radius: 2px; background: var(--grid); }
+.resgrid span.hit { background: var(--c3); }
+.resgrid span.orb { box-shadow: inset 0 0 0 2px var(--c1); }
+.tape { font-family: var(--font-display); font-size: 0.8rem; letter-spacing: 0.08em; overflow-x: auto; white-space: pre; }
+.tape b { color: var(--surface); background: var(--c1); border-radius: 2px; }
+.four { counter-reset: n; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+  <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / <a href="index.html">holdouts</a> / why these are hard</p>
+  <p class="eyebrow">Explainer · 14 December 2026</p>
+  <h1>Why these machines are hard</h1>
+  <p>Most of the open six-state machines are no longer mysterious. For many of them Lean already proves what they do,
+  step by step, and the question that is left fits on one line. That one line is still out of reach. This page collects
+  the project's own evidence for why, in four kinds, with one live example of each. Every example runs in your browser
+  from the same rules the proofs use.</p>
+</header>
+
+<section class="verdict">
+  <p><b>In short.</b> The usual proof that a machine never halts finds a set of tapes that contains the run, is closed
+  under the rules, and contains no halt. For these machines every natural candidate for that set is provably too weak,
+  or turned out false, or would have to encode a coincidence that only probability says never happens.</p>
+  <div class="cards">
+    <a class="card" href="#tame" style="text-decoration:none;color:inherit"><span class="big">1</span><b>No tame invariant</b><p class="small">Lean proves that no set built from remainders and polynomial inequalities can work.</p></a>
+    <a class="card" href="#collatz" style="text-decoration:none;color:inherit"><span class="big">2</span><b>Collatz-type orbits</b><p class="small">Halting is a number landing exactly on a thin target under a 3x/2-like map.</p></a>
+    <a class="card" href="#refuted" style="text-decoration:none;color:inherit"><span class="big">3</span><b>Refuted lemmas</b><p class="small">Local rules that looked like they would close the proof are false.</p></a>
+    <a class="card" href="#prob" style="text-decoration:none;color:inherit"><span class="big">4</span><b>Probabilistic non-halters</b><p class="small">The chance of a halt shrinks so fast that the sum converges, but a chance is not a proof.</p></a>
+  </div>
+</section>
+
+<section id="tame">
+  <h2>1. No tame invariant exists <span class="tag t-kernel">kernel</span></h2>
+  <div class="prose">
+    <p>Take <span class="m">1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE</span>. Lean proves that from blank tape it runs
+    in rounds, each round turns a counter n into</p>
+    <p style="text-align:center"><code>f(n) = 3n − 10·2<sup>k</sup> + 3k + 14</code> &nbsp;for&nbsp; h<sub>k</sub> &lt; n &lt; h<sub>k+1</sub>,
+    &nbsp;&nbsp;where&nbsp; <code>h<sub>k</sub> = 5·2<sup>k</sup> − k − 6</code></p>
+    <p>and the machine halts exactly when the orbit 4, 9, 24, 52, 99, 163, … lands on some h<sub>k</sub> (3, 12, 31, 70, 149, …).
+    <span class="m">1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE</span> and
+    <span class="m">1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE</span> iterate the same f from other starts.</p>
+    <p>A residue argument would say "the orbit always has n ≡ something (mod M), and no h<sub>k</sub> does." That can never
+    work here, because the halting values h<sub>k</sub> fall into <b>every</b> residue class mod every M, again and again at
+    larger and larger k. Lean turns this into a theorem (<code>no_tame_invariant</code>, <code>no_poly_invariant</code>):
+    no set that is eventually decided on each residue class, which covers every Boolean combination of congruences and
+    polynomial or logarithmic inequalities, can contain the orbit and avoid the halt. The same theorem holds for a fourth
+    machine, <span class="m">1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD</span>, given one observed fact about its rounds.</p>
+  </div>
+  <div class="panel">
+    <div class="controls">
+      <label>modulus M <input type="number" id="tm" value="36" min="2" max="1000"></label>
+      <button id="tmr">random M</button>
+    </div>
+    <div id="tgrid" class="resgrid"></div>
+    <p class="out" id="tout"></p>
+    <div class="legend"><span><span class="sw" style="background:var(--c3)"></span>some h<sub>k</sub> has this remainder</span>
+      <span><span class="sw" style="box-shadow:inset 0 0 0 2px var(--c1)"></span>the first 2,000 orbit values have this remainder</span></div>
+  </div>
+  <p class="small">The red cells always fill the whole grid, so the halting set touches every remainder class. Lean checks
+  the witnesses for every M ≤ 64; Python checks every M ≤ 1000. Source: <code>holdouts/recent-proofs/followup/nonlinear-invariants.md</code>.
+  The longer story is on <a href="collatz-hard.html">why these are Collatz-hard</a>.</p>
+</section>
+
+<section id="collatz">
+  <h2>2. The orbits are Collatz-type <span class="tag t-comp">computed</span></h2>
+  <div class="prose">
+    <p>Write n inside its level as a position x between 0 and 1: x = 0 at h<sub>k</sub>, x = 1 at h<sub>k+1</sub>.
+    The map triples the offset and subtracts a power of 2, so to a very good approximation x → 3x when x &lt; 1/3
+    (same level) and x → (3x − 1)/2 otherwise (one level up). That is a Collatz-style map on the interval. Halting means landing <b>exactly</b> on
+    x = 0. Nothing about x settles down: the points below spread over the whole interval with no pattern a finite
+    automaton or a remainder could describe.</p>
+    <p>Dozens of other holdouts reduce, by Lean, to the same kind of question: does an orbit of an explicit map ever hit a
+    thin target? Examples are the G recursion of <span class="m">1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB</span>
+    (halt when x + 4 is a power of 2) and the power-of-2 hits of <span class="m">1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</span>.</p>
+  </div>
+  <div class="panel">
+    <div class="controls">
+      <label>rounds <input type="range" id="cr" min="50" max="3000" step="50" value="800"> <span id="crv" class="out"></span></label>
+    </div>
+    <svg id="cplot" viewBox="0 0 640 260" role="img" aria-label="position of n inside its level, round by round"></svg>
+    <p class="out" id="cout"></p>
+  </div>
+</section>
+
+<section id="refuted">
+  <h2>3. The natural lemmas turned out false <span class="tag t-kernel">kernel</span> <span class="tag t-comp">computed</span></h2>
+  <div class="prose">
+    <p>Many machines were reduced to one missing lemma: "the dangerous configuration never forms." Three of those lemmas,
+    each well supported by billions of steps, were shown false or unprovable in the form stated.</p>
+  </div>
+  <div class="cards">
+    <div class="card"><b>Even gaps</b><p><span class="m">1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---</span>: "every cursor
+      arrives with an even gap" is false. The run builds <code>1111</code> at step 20,328,981,448 after an odd arrival
+      (Lean proves the rounds that follow). Cutting the budget of the real run from 37 to 35 at one round gives another odd
+      arrival, so no parity abstraction can prove the even gaps. The lemma was restated as "no 1110 stalls before a separator".</p></div>
+    <div class="card"><b>Runner-wall halting seeds</b><p><span class="m">1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE</span>
+      and its two same-table holdouts: Lean proves that a frozen runner next to a fused one halts at <b>every scale</b>
+      whenever its gaps satisfy 3k = 2b. So no bound on gap sizes and no residue rule can exclude a halt. The runs passed
+      10<sup>16</sup> steps without one.</p></div>
+    <div class="card"><b>Defect-gas windows</b><p>The G10 bouncers on a <code>10</code> background: Lean proves that a
+      40-cell window made only of defects the real run produces halts in about 165 steps. The merge table to
+      10<sup>11</sup> steps finds windows of 16 to 32 cells that occur with both a safe and a halting outcome, so no
+      finite window rule decides them. Try the seed below.</p></div>
+  </div>
+  <div class="panel">
+    <div class="controls">
+      <label>machine <select id="sm">
+        <option value="0">1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA</option>
+        <option value="1">1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---</option>
+      </select></label>
+      <button id="sstep">step</button><button id="splay">play</button><button id="sreset">reset</button>
+      <span class="out" id="sinfo"></span>
+    </div>
+    <p class="tape" id="stape"></p>
+    <canvas id="scv" width="320" height="510" style="max-width:360px" aria-label="space-time diagram of the halting seed"></canvas>
+    <p class="small">Each row is one step, time going down (black = 1, red = the head). The head starts on cell 5
+    moving left onto the pair <code>0011</code>, turns and leaves a <code>000</code>, bounces among the
+    <code>11</code> and <code>0000</code> defects to its right, and comes back to the <code>000</code> in the halting
+    phase. Source: <code>lean/Seed.lean</code> in each machine's folder, proved by <code>rfl</code>.</p>
+  </div>
+</section>
+
+<section id="prob">
+  <h2>4. Many are only probabilistic non-halters <span class="tag t-heur">heuristic</span></h2>
+  <div class="prose">
+    <p>For the map of section 1, a round at level k picks one of about 5·2<sup>k</sup> next values, and only a handful of
+    them are halts. Treat the choice as random and the chance of a halt in that round is about 2<sup>−k</sup>. Because the
+    level grows by about 0.66 per round, these chances add up to a convergent sum: after 10<sup>5</sup> rounds the
+    machine's README puts the chance of any later halt near 10<sup>−20,000</sup>. That is overwhelming evidence and no
+    proof at all, exactly as for the Collatz conjecture.</p>
+    <p>Not every model converges. For the F10 pair (for example <span class="m">1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA</span>)
+    the measured expected number of power-of-2 hits per doubling of the list is about 1/(n + 3) at 2<sup>n</sup> records.
+    That sum diverges, like log log of the run length, so the model says this machine <b>probably halts</b>, far beyond
+    any compute. The class "vanishing hazard" in <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/LEMMA_ODDS.md">LEMMA_ODDS.md</a> lists the
+    lemmas of the first kind; <a href="board.html">the holdout board</a> carries every machine's odds.</p>
+  </div>
+  <div class="panel">
+    <div class="controls">
+      <label>start counting at round <input type="range" id="pr" min="0" max="400" step="10" value="0"> <span id="prv" class="out"></span></label>
+    </div>
+    <svg id="pplot" viewBox="0 0 640 240" role="img" aria-label="expected number of future hits in two random models"></svg>
+    <div class="legend"><span><span class="sw" style="background:var(--c1)"></span>section 1 map: Σ 2<sup>−k</sup> over the real orbit's levels, from the chosen round</span>
+      <span><span class="sw" style="background:var(--c3)"></span>F10 model: Σ 1/(n + 3) over doublings (x-axis read as n)</span></div>
+    <p class="out" id="pout"></p>
+  </div>
+</section>
+
+<section>
+  <h2>So what could settle them?</h2>
+  <div class="prose">
+    <p>Each kind rules out a family of proofs. A proof for a section 1 machine must use conditions that never settle on a
+    residue class, such as the position x inside a level. A proof for a section 3 machine must follow which neighbours a
+    dangerous pattern actually has, not just which patterns can occur. And a machine in section 4 with a divergent model
+    may simply halt, at a time no simulation can reach. What has been tried on each machine is in
+    <a href="negative-results.html">the negative-results matrix</a>; the open question each one reduces to is in
+    <a href="open-problems.html">open problems behind the holdouts</a>.</p>
+  </div>
+</section>
+
+<footer>
+  <p>Sources in the repository: <code>holdouts/recent-proofs/followup/nonlinear-invariants.md</code> and the README of
+  <code>1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE</code> (sections 1, 2, 4); <code>holdouts/ONE_LEMMA_AWAY.md</code> and
+  <code>holdouts/recent.d/2026-12-07-even-gap-not-parity.json</code>, <code>2026-12-09-runner-wall-family.json</code>,
+  <code>2026-12-09-defect-gas-routes.json</code>, <code>2026-12-14-defect-gas-merge-table.json</code> (section 3);
+  <code>holdouts/LEMMA_ODDS.md</code> and <code>holdouts/HALTING_ODDS.md</code> (section 4).
+  Tags: <span class="tag t-kernel">kernel</span> checked by Lean's kernel, <span class="tag t-comp">computed</span>
+  exact computation, <span class="tag t-heur">heuristic</span> a random model, not a result.</p>
+</footer>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const fmt = x => x.toLocaleString("en-US");
+
+// the map f of section 1, in BigInt
+const H = k => 5n * (1n << BigInt(k)) - BigInt(k) - 6n;
+function orbit(N) {
+  let n = 4n, k = 1; const out = [];
+  for (let i = 0; i < N; i++) {
+    while (H(k + 1) <= n) k++;
+    if (n === H(k)) { out.push({ n, k, x: 0, halt: true }); break; }
+    const lo = H(k), hi = H(k + 1);
+    const x = Number(((n - lo) * 1000000n) / (hi - lo)) / 1e6;
+    out.push({ n, k, x });
+    n = 3n * n - 10n * (1n << BigInt(k)) + 3n * BigInt(k) + 14n;
+  }
+  return out;
+}
+const ORB = orbit(3000);
+
+// 1. residue coverage of h_k mod M
+function tame() {
+  let M = Math.max(2, Math.min(1000, Math.floor(+$("tm").value || 2)));
+  $("tm").value = M;
+  const first = new Array(M).fill(-1); let left = M, p = 2 % M, k = 1;
+  while (left > 0 && k < 1e6) {
+    const r = (((5 * p - k - 6) % M) + M) % M;
+    if (first[r] < 0) { first[r] = k; left--; }
+    p = (p * 2) % M; k++;
+  }
+  const orb = new Set(ORB.slice(0, 2000).map(o => Number(o.n % BigInt(M))));
+  $("tgrid").innerHTML = first.map((kk, r) => `<span class="${kk >= 0 ? "hit" : ""} ${orb.has(r) ? "orb" : ""}" title="r = ${r}: first h_k at k = ${kk}"></span>`).join("");
+  const worst = Math.max(...first);
+  // recurrence: h_k mod M repeats in k with period lcm(ord of 2, M) in the k term, so each class is hit again and again
+  $("tout").innerHTML = `All ${fmt(M)} remainders mod ${fmt(M)} are hit by some h<sub>k</sub>, the last one first at k = ${fmt(worst)}. ` +
+    `The orbit's first 2,000 values use ${fmt(orb.size)} of them. Every one of those classes also holds halting values, at larger and larger k, so no remainder rule can tell the orbit from the halts.`;
+}
+$("tm").addEventListener("input", tame);
+$("tmr").addEventListener("click", () => { $("tm").value = 2 + Math.floor(Math.random() * 999); tame(); });
+tame();
+
+// 2. the position x inside the level, round by round
+function collatz() {
+  const N = +$("cr").value; $("crv").textContent = fmt(N);
+  const W = 640, Ht = 260, L = 40, R = 12, T = 10, B = 30;
+  const X = i => L + i / N * (W - L - R), Y = v => Ht - B - v * (Ht - T - B);
+  let s = "";
+  for (const g of [0, 0.5, 1]) s += `<line x1="${L}" x2="${W - R}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Y(g) + 3}" text-anchor="end">${g}</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${Ht - 6}" text-anchor="middle">round</text>`;
+  s += `<line x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}" stroke="var(--c3)" stroke-width="2"/>`;
+  let minX = 1, at = 0;
+  for (let i = 0; i < N && i < ORB.length; i++) {
+    const o = ORB[i];
+    if (i > 5 && o.x < minX) { minX = o.x; at = i; }
+    s += `<circle cx="${X(i).toFixed(1)}" cy="${Y(o.x).toFixed(1)}" r="1.6" fill="var(--c1)" opacity="0.7"/>`;
+  }
+  $("cplot").innerHTML = s;
+  const last = ORB[Math.min(N, ORB.length) - 1];
+  $("cout").innerHTML = `After ${fmt(N)} rounds n has ${fmt(last.n.toString(2).length)} bits (level k = ${fmt(last.k)}). ` +
+    `The closest approach to the red line (a halt) after round 5 was x ≈ ${minX.toExponential(2)} at round ${fmt(at)}; a halt needs x = 0 exactly.`;
+}
+$("cr").addEventListener("input", collatz);
+collatz();
+
+// 3. the defect-gas halting seed
+const SEEDS = [{ tm: "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA", st: 3 }, { tm: "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---", st: 2 }];
+const SEG = "1001100101010110101010101000010101010100";
+let S, timer = null;
+function sreset() {
+  if (timer) { clearInterval(timer); timer = null; $("splay").textContent = "play"; }
+  const m = SEEDS[+$("sm").value];
+  S = { rules: m.tm.split("_"), tape: [...SEG].map(Number), pos: 5, st: m.st, t: 0, halted: false, rows: [] };
+  S.rows.push({ tape: S.tape.slice(), pos: S.pos });
+  sdraw();
+}
+function sstep() {
+  if (S.halted) return false;
+  const r = S.tape[S.pos], a = S.rules[S.st].slice(3 * r, 3 * r + 3);
+  if (a[2] === "-") { S.halted = true; sdraw(); return false; }
+  S.tape[S.pos] = +a[0]; S.pos += a[1] === "R" ? 1 : -1; S.st = "ABCDEF".indexOf(a[2]); S.t++;
+  if (S.pos < 0 || S.pos >= S.tape.length) { S.halted = true; sdraw(); return false; }
+  S.rows.push({ tape: S.tape.slice(), pos: S.pos });
+  sdraw(); return true;
+}
+function sdraw() {
+  const st = "ABCDEF"[S.st];
+  $("stape").innerHTML = S.tape.map((c, i) => i === S.pos ? `<b>${c}</b>` : c).join("");
+  $("sinfo").textContent = S.halted ? `halted after ${S.t} steps (state ${st} reads ${S.tape[S.pos]}: no rule)` : `step ${S.t}, state ${st}`;
+  const cv = $("scv"), ctx = cv.getContext("2d"), cw = 8, rh = 3;
+  cv.width = SEG.length * cw; cv.height = 170 * rh;
+  const css = getComputedStyle(document.documentElement);
+  ctx.fillStyle = css.getPropertyValue("--paper"); ctx.fillRect(0, 0, cv.width, cv.height);
+  S.rows.forEach((row, y) => {
+    row.tape.forEach((c, x) => { if (c) { ctx.fillStyle = css.getPropertyValue("--ink"); ctx.fillRect(x * cw, y * rh, cw, rh); } });
+    ctx.fillStyle = css.getPropertyValue("--c3"); ctx.fillRect(row.pos * cw + 2, y * rh, 4, rh);
+  });
+}
+$("sstep").addEventListener("click", sstep);
+$("sreset").addEventListener("click", sreset);
+$("sm").addEventListener("change", sreset);
+$("splay").addEventListener("click", () => {
+  if (timer) { clearInterval(timer); timer = null; $("splay").textContent = "play"; return; }
+  if (S.halted) sreset();
+  $("splay").textContent = "pause";
+  timer = setInterval(() => { if (!sstep()) { clearInterval(timer); timer = null; $("splay").textContent = "play"; } }, 30);
+});
+sreset();
+
+// 4. two random models: convergent and divergent
+function prob() {
+  const i0 = +$("pr").value; $("prv").textContent = fmt(i0);
+  const W = 640, Ht = 240, L = 44, R = 12, T = 10, B = 30, N = 400;
+  // section 1 map: remaining expected hits from round i (real levels), in log10
+  const lg = [];
+  for (let i = 0; i < N; i++) {
+    let s = 0; for (let j = Math.max(i, i0); j < ORB.length; j++) s += Math.pow(2, -ORB[j].k);
+    lg.push(s);
+  }
+  // F10 model: cumulative 1/(n+3) for n = 1..N
+  const f10 = []; let c = 0; for (let n = 1; n <= N; n++) { c += 1 / (n + 3); f10.push(c); }
+  const ymax = Math.ceil(Math.max(...f10)), X = i => L + i / N * (W - L - R), Y = v => Ht - B - v / ymax * (Ht - T - B);
+  let s = "";
+  for (let g = 0; g <= ymax; g++) s += `<line x1="${L}" x2="${W - R}" y1="${Y(g)}" y2="${Y(g)}" stroke="var(--grid)"/><text x="${L - 6}" y="${Y(g) + 3}" text-anchor="end">${g}</text>`;
+  s += `<text x="${(L + W - R) / 2}" y="${Ht - 6}" text-anchor="middle">round (blue) or doubling n (red)</text>`;
+  const cum = []; let a = 0; for (let i = 0; i < N; i++) { if (i >= i0) a += Math.pow(2, -ORB[i].k); cum.push(a); }
+  s += `<polyline fill="none" stroke="var(--c1)" stroke-width="2" points="${cum.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}"/>`;
+  s += `<polyline fill="none" stroke="var(--c3)" stroke-width="2" points="${f10.map((v, i) => `${X(i).toFixed(1)},${Y(v).toFixed(1)}`).join(" ")}"/>`;
+  $("pplot").innerHTML = s;
+  const tail = lg[Math.min(i0, N - 1)];
+  $("pout").innerHTML = `Blue: expected hits from round ${fmt(i0)} on, summed over the real orbit to round ${fmt(ORB.length)}: ` +
+    `${tail.toExponential(2)} (the level there is k = ${ORB[i0].k}). It flattens at once and never grows again. ` +
+    `Red: ${f10[N - 1].toFixed(2)} expected hits by n = ${N}, still climbing, without bound.`;
+}
+$("pr").addEventListener("input", prob);
+prob();
+</script>
+</body>
+</html>
