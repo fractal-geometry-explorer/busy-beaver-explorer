@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "screen",
+ "title": "The 30 F11 decode machines grouped by sea type; first decodes of the 01-sea defect gases, the T27 table and the T54 left end",
+ "text": "A sea detector (<code>tools/seas/</code>) reads each machine's tape at the head's turns and finds six groups (<code>holdouts/F11_SEAS.md</code>): a 01 sea with a dilute defect gas (5), 01 rewritten into 001101 (3), seas built on 0111 (8), a period-5 sea (1), a period-9 sea with a large irregular zone (4) and no sea at all (9). The G10 defect-gas toolkit runs unchanged on group A; in 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE the 173,968 rightward meetings with an 11 wall in 10^9 steps all come in the safe phase. In the T27 table the head bounces between the left end and an absorber block 1^k that eats its neighbour domain one word per round, so domain lengths act as registers. In the T54 sweep map the left-end base calls are triples (e, m, j) whose alignment shift depends only on (e, m).",
+ "rests": "computation (runs to 10^9 steps); no new Lean",
+ "machines": [
+  "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
+  "1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA",
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB",
+  "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---",
+  "1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC"
+ ]
+}

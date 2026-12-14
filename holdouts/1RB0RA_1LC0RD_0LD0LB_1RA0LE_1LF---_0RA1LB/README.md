@@ -123,3 +123,8 @@ of: C with 1 two left, 1 left, 0 under the head.
    units. The units look like frozen copies of the first-regime marker, so the right description may be a
    counter-like system on the pairs (a, b).
 3. Only then is there a chance of an invariant that keeps D away from `11`.
+
+## A defect gas on `10` (14 December 2026)
+
+The G10 defect-gas toolkit (`tools/defectgas/`) runs on this machine unchanged. Its 10^9-step collision census and
+the walls that can halt are in `../F11_SEAS.md`, group A.
