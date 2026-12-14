@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "lemma",
+ "title": "Every overflow of 1RB0LD_0LC0RE resets the chain's top run to zeros, with room 2^k − 1 (Lean)",
+ "text": "Most of the room of the counter chain of 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- sits in one long run of digits at its far end, the top run. At all 471 overflows to 5.41e279 steps it is all 1s just before the overflow, with at least (overflow number + 11) digits, and all 0s just after. New kernel Lean (lean/Reset.lean): for each of the three ways the overflow's break comes back through k such digits, they come back as k zero digits of the break's protocol, which then absorb any number of calls below 2^k without one reaching the tape beyond. Still open for the long-P2 lemma: that the regions between the engine and the top run pass few enough calls on before the next long P2 (in the run it comes 39 to 17,314 steps after the cascade).",
+ "rests": "kernel Lean (propext, Quot.sound) for the reset rules; computed for the top-run lengths and timing",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
+ ]
+}

@@ -583,13 +583,49 @@ there (d ≤ 17 here), fewer with x2 blocks. What a proof still needs:
   end. Next: the engine's answer to a Q0d chain, which starts the out-of-step cell on the right, and the far end's
   answers to the sweeps.
 
+## The overflow resets the top run (14 December)
+
+**Where the room comes from.** Read from the left end, the chain at every overflow starts with one long run of a
+single digit word, the *top run*, and all its digits are 1, because the overflow carry is about to pass through it.
+It is the most significant counter of the tape, and it grows: at all 471 overflows to 5.41·10^279 steps it has at least
+(number of the overflow) + 11 digits, 552 at the last one (`py/toprun.py`, `py/transient/results/toprun_5.4e279.txt`).
+At the long P2s logged to 5.4·10^279 it is the long run of zero digits at the far end of the region list
+(`d2 0`^501 and a top `d2 1`, `d0 0`^522, ...), which is what makes the room of the chain so large.
+
+**What an overflow does to it (computed).** `py/toprun_after.py` runs each of the 471 overflows until the head is
+back at its start cell: the top run is back as digits 0 every time (the word `0010` and its rotations), as many as
+before up to the word at either end of the run (at least k − 2). So after overflow number i the top run alone can
+take more than 2^(i+9) calls before it carries.
+
+**Lean, kernel only (`lean/Reset.lean`; axioms `propext`, `Quot.sound`).** The three ways the break comes back
+through a top run of `k` digits 1, each followed by the room of the run it leaves:
+
+- `reset_d2` / `reset_d2_gen`: `k` d2 digits 1 whose far side answers the overflow's A-call in B (the blank end,
+  `far_end_d2`, or any region that does) come back as `k` d1 digits 0, which then take any `n < 2^k` Q1 calls
+  without one reaching the far side;
+- `reset_d1`: `k` d1 digits 1 whose far side answers in C come back as `k` d2 digits 0, room `2^k − 1` Q2 calls;
+- `reset_d0`: `k` d0 digits 1 in front of the end `1 0` (`break_digits`) come back as `k` broken digits `0010`,
+  room `2^k − 1` Q0d calls.
+
+The room statements are `tchain_n` of `ReChain.lean` on a run of zero digits (`zeros_room`).
+
+**What this leaves of the open lemma.** The long-P2 lemma needs the +3 of every long P2 to stop before the far end.
+With the top run reset at each overflow, that splits into: (a) a general statement that every overflow's carry path
+ends in such a top run and the break reaches it in one of the three ways above (the cascade below it, region by
+region, is not yet a theorem for every chain); (b) a bound on the calls that pass *through* the regions between the
+engine and the top run before the next long P2. For (b) the timing is short: at 55 of the 56 long P2s of the run
+to 5.41·10^279 (one overflow tape did not start at the engine) the P2 comes 39 to 17,314 steps after the cascade
+is back at the engine, against a top run of 17 digits or more (more than 1.3·10^5 calls) at the first of
+them (`py/transient/lp2_after.py`, `py/transient/results/lp2_after_5.4e279.txt`); and at those long P2s the room
+of the whole chain was measured at 1.000000 of the same chain with every digit 0 (above).
+
 ## Status
 
 Open. Between overflows the run is three counters and a fixed 3-cell engine, in Lean for every size
 (`lean/Engine.lean`, `counting`); every long P2 seen comes in an overflow's transient, with the chain empty. An
 overflow is a break cascade from the left end back to the engine (runs of digits in Lean, `lean/Cascade.lean`), and
 53 of 56 long P2s are a carry into the one right-counter cell it leaves out of step. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
-(`lean/Rules.lean`), the event rules of the first regime for all sizes (`lean/Events.lean`), and where it can halt: exactly from `B> 1 1 1`, two steps before (`lean/HaltPred.lean`); a halt needs a long P2 window first (`lean/No111.lean`), and one whose +3 carries through the whole chain of counters to its left (`lean/LongP2.lean`, `lean/Chain.lean`); past the chain's far end a blank end absorbs one call and a `1 0` end halts (`lean/Overflow.lean`). `native_decide`: 10^7
+(`lean/Rules.lean`), the event rules of the first regime for all sizes (`lean/Events.lean`), and where it can halt: exactly from `B> 1 1 1`, two steps before (`lean/HaltPred.lean`); a halt needs a long P2 window first (`lean/No111.lean`), and one whose +3 carries through the whole chain of counters to its left (`lean/LongP2.lean`, `lean/Chain.lean`); past the chain's far end a blank end absorbs one call and a `1 0` end halts (`lean/Overflow.lean`); an overflow leaves the chain's top run of k digits as k digits 0 with room 2^k − 1 (`lean/Reset.lean`). `native_decide`: 10^7
 steps. C: no halt in 4·10^11 steps. Exact block-cycle accelerator (checked against C): no halt in 3.02·10^119 steps,
 704 near-misses, all `1 1 0` (`py/blockjump/`).
 
@@ -631,6 +667,8 @@ statement about the junk, and halting asks whether a sweep ever finds `1 1 1`.
   word does for every answer from its left, `py/transient/cascade.py` writes `lean/Cascade.lean`;
   `py/transient/harvest.py` + `cascade_facts.py` the region calls of the cascades and `lean/CascadeFacts.lean`,
   `py/transient/rharvest.py` + `right_facts.py` the right-side calls and `lean/RightFacts.lean`, `py/transient/synth.py` random all-ones chains, `py/transient/heal.py` the re-typing test, `py/transient/retype.py` writes `lean/ReType.lean`, `py/transient/table.py` the re-typing table, `py/transient/table_lean.py` writes `lean/ReTable.lean`, `py/transient/rechain.py` writes `lean/ReChain.lean`, `py/transient/heal_table.py` checks the run against the table, `py/transient/sweeps.py` the calls that sweep to the blank end, `py/transient/lp2back.py` how the head comes back to each window.
+- `py/toprun.py preov.txt` the top run at each overflow, `py/toprun_after.py preov.txt` the top run after it;
+  `PREOV=preov.txt python3 py/transient/lp2_after.py` the steps from each cascade's return to its long P2.
 - `c/w111kinds.c STEPS`: every `1 1 1` window by kind; `c/p2.c STEPS`: every P2 window and how the head comes back;
   `py/blockjump/lrjob111.py`: the accelerator as a `longrun` job with the P2 logger.
 - `py/blockjump/run.py TMAX LOG [START]`: the block-cycle accelerator (a `J` line per jump, a `T` line with the
