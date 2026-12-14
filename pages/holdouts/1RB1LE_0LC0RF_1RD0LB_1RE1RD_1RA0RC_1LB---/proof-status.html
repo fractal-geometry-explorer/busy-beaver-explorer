@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 December 2026.</p>
+    <p class="asof">Status as of 14 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a list of numbers in unary (blocks of 4k+3 ones) that each round trip rewrites. The rewrite is now decoded and proved in Lean: in 4-cell letters (s = <code>0111</code>, c = <code>1111</code>) a round trip replaces the word by its running XOR, so backwards in time the list evolves by the XOR cellular automaton rule 102. The layer of a few groups at the right end, where a halt would have to come from, is now decoded too: it runs as its own small machine that learns one bit from the bulk per round trip, the same model for all six machines of the two tables, and its only halting pattern (an even group followed by a touching 1) is proved in Lean. Open: an invariant of the reachable tails that excludes that pattern. No halt in 10<sup>10</sup> steps.</p>
+      <p><b>The question is open.</b> The tape is a list of numbers in unary (blocks of 4k+3 ones) that each round trip rewrites. The rewrite is now decoded and proved in Lean: in 4-cell letters (s = <code>0111</code>, c = <code>1111</code>) a round trip replaces the word by its running XOR, so backwards in time the list evolves by the XOR cellular automaton rule 102. The layer of a few groups at the right end, where a halt would have to come from, is now decoded too: it runs as its own small machine that learns one bit from the bulk per round trip, the same model for all six machines of the two tables, and its only halting pattern (an even group followed by a touching 1) is proved in Lean. Open: an invariant of the reachable tails that excludes that pattern. No halt in 10<sup>10</sup> steps. Halting is now reduced in Lean to one statement about the right end alone (<code>EndSafe</code>, <code>lean/EndReduce.lean</code>): if every right end the end layer can reach with a free bit from the bulk makes a clean visit, the machine never halts.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -154,6 +154,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A fuse survives two passes of the bulk</h3>
         <p>In letters (s = 1), a stretch of odd groups is a fuse (every group 3 mod 4) exactly when no s stands at an odd position. One pass of the bulk swaps the odd-position letters with the XOR of each aligned pair and takes a prefix XOR of the latter, so two passes act on the odd-position letters by a prefix XOR: a fuse at the front of a stretch keeps its length after two passes from a first slot, and turns into the opposite pattern from a second slot. This is the rule-102 form of the Pascal depth of 1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB; it does not bound fuses (their lengths behind even groups halve like a fair coin in 100,000 tails reached with every parity input).</p>
         <p class="where"><code>odds_two_passes</code>, <code>fuse_two_passes</code>, <code>odds_groups3</code>, <code>lean/Fuse.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Halting reduced to one statement about the right end</h3>
+        <p>If every right end reachable from the run's with a free bit from the bulk at every round trip makes a clean visit (<code>EndSafe</code>), the machine never halts. A checkpoint is the left end, a bulk of 4-cell letters that keeps its length for ever, the head in B on a 0, then the right end; the run is at one at step 137. The leftward sweep, the turn at the left end and the rightward sweep (state E or A by the running XOR) are proved letter by letter for every bulk of two or more letters, and the visit to the right end is a bounded window run that never looks at the bulk; its exit (in C, the pending letter's image in front) is one step into the next leftward sweep. So the whole question is the open statement <code>EndSafe</code> about the right end alone, which is the end-layer model with the bit free. The checkpoints agree with the run for its first 300 round trips.</p>
+        <p class="where"><code>endSafe_never_halts</code>, <code>lean/EndReduce.lean</code> (written by <code>py/endreduce.py</code> of 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---)</p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -272,7 +277,9 @@ python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endlayer.py check 
 python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endlaws.py check 30000   # the recursive laws of the round trip against G
 python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endlaws.py cover 100000   # the laws alone on the tails reached from the start
 python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/fuses.py stats 300000   # particles, 1_0 births and fuses on all six machines
-python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endrules.py write   # rewrites the EndRules.lean / EndMirror.lean files of all six machines</code></pre>
+python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endrules.py write   # rewrites the EndRules.lean / EndMirror.lean files of all six machines
+python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endreduce.py | diff - holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/lean/EndReduce.lean   # EndReduce.lean is current; &#x27;write&#x27; writes all three
+python3 holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/py/endreduce.py check 300   # the checkpoints of EndReduce.lean against the runs of the trio</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

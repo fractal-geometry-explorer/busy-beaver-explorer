@@ -337,6 +337,52 @@ A fixpoint with no halt would be a checkable certificate. None was found:
 
 So stretches have to be tracked by their XOR structure, not by any finite summary of fronts and ends.
 
+## Halting reduced to the right end (`lean/EndReduce.lean`, 14 December 2026)
+
+A proved reduction, kernel only, of the halting question to one statement about the right end of the tape
+(`EndSafe`), in which the whole rest of the tape is replaced by one free bit per round trip. This turns the "one named
+piece missing" of `ONE_LEMMA_AWAY.md` into a precise statement with a proved reduction, for this machine and the two
+other machines of the trio, 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- (this table started in another state) and
+1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- (the same tapes at another pace). All three files are written by
+`py/endreduce.py write`.
+
+**Checkpoints.** `K w u`: the left end `0^inf 1 1`, then the *bulk*, a word `w` of the 4-cell letters s = `0111`,
+c = `1111`, then the head in B on a `0`, then cells `u` and blank tape. The bulk keeps its length for ever (the run is
+at `K [s, s] u0` with `u0 = 1 0 1 1` at step 137); everything else, including all the regular groups the right end
+emits, is in `u`.
+
+**One round trip** (`round`), for any bulk of two or more letters:
+
+- the leftward sweep is letter by letter: s becomes `0 0 1 0`, c becomes `1 0 1 0` (`lsweep`, 6 and 8 steps);
+- the turn at the left end and the first two letters are one rule (`start`), and the rightward sweep is one rule per
+  letter and state (`mstep`, four cases): the state is E when the running XOR (with carry `true`) is s and A when it
+  is c; the letter just behind the head is always written as s first, and changed to c by the next letter when the
+  state is A (`msweep`);
+- the head arrives at `1 0 u` in E or A with the bulk's last letter pending (`0111` on its left). The *visit* to the
+  right end, `Visit u c u'`, is `TM.MR.lrun` on the window (pending letter | `1 0 u` and some blank cells): a bounded
+  run that never looks left of the pending letter. It must leave on the left in C with the pending letter's image in
+  front (`0 0 0 1 0 u'` after E, `0 1 0 1 0 u'` after A).
+
+That exit is one step into the leftward sweep of the next round trip, one letter in (`back`): so the next checkpoint
+is `K o u'`, with the new bulk `o` of the same length (it is the running XOR of `w`, which the proof does not need).
+That checkpoint is not itself on the run, but the run passes the configuration 7 or 9 steps after it, which is enough
+(`never_of_meet`).
+
+**What is left.** `Reach` is the set of right ends reachable from `u0` when the bit of every round trip (the state in
+which the head arrives) is free; `EndSafe` says that every `u` in `Reach` makes a `Visit` in both states, and
+`endSafe_never_halts : EndSafe → ¬ HaltsFromBlank`. A visit is the machine itself on a finite window, so `EndSafe` is
+the end-layer model of "The right-end layer" above, run without moving the leading pairs of odd groups into the bulk
+(the tails there are the ends of the `u` here) and with the bit free. It is not proved; a proof of it decides all three
+machines. Evidence: the checkpoints agree with the real runs for the first 300 round trips of each machine
+(`endreduce.py check 300`), every visit had the required form on 30,001 model tails in both states, and on 20 walks
+of 500 round trips with random bits per machine (10,000 visits each, right ends up to about 2,050 cells, `endreduce.py walk 20 500 7`), together with the 1,500,000 tails
+of `endlaws.py bfs` above.
+
+The `pdsexit` route of brainstorm-50-dec14 item 13 (a pushdown run with the bulk as an opaque stack) is what this
+does without the tool: the visit is a window run whose only unknown is the bit, so no pushdown abstraction is needed
+for the reduction. For `EndSafe` itself a pushdown or regular abstraction would have to keep the right end exact, and
+the attempts above show that finite abstractions of it either leak or do not close.
+
 ## Halting
 
 F1 is the only halting transition; F is entered only by B1 (write 0, move right), so the machine halts exactly when B reads a 1 followed by a

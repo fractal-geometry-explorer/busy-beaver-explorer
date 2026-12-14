@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "reduction",
+ "title": "Halting of the rule-102 G09 trio reduced in Lean to one statement about the right end",
+ "text": "For 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---, 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- and 1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---, <code>lean/EndReduce.lean</code> (kernel only, one generator) proves <code>EndSafe → ¬ HaltsFromBlank</code>. The bulk is a word of 4-cell letters of fixed length, swept letter by letter (leftward sweep, the turn at the left end and the rightward sweep in the state of the running XOR); the visit to the right end is a bounded window run that never looks at the bulk. <code>EndSafe</code> says that every right end reachable with a free bit per round trip makes a clean visit: the end-layer model, now a precise statement with a proved reduction. It is not proved.",
+ "rests": "Lean kernel (propext, Classical.choice, Quot.sound); the checkpoints also checked against the runs for 300 round trips",
+ "machines": [
+  "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---",
+  "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
+  "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---"
+ ]
+}
