@@ -148,6 +148,27 @@ on a full round) ran this machine 1.0·10^16 steps from blank tape (109,452,515 
 As for 37843 (`py/core.py halts E0` in the 37843 folder, `scan.py halts` on each table: 143,290 tapes, a word of up
 to 10 cells between run and separator contexts), every round that halts starts from a tape holding `1111`.
 
+## The block-list hunt, 100 times further (14 December 2026)
+
+**No halt to 4.94·10^18 steps** (round 1,357,854,587; observed, not proved), up from 1.0·10^16 in the 9 December hunt.
+No round start held `1111`; the only cell words seen directly before a separator were `"0"`, `"1"` and `"11"`. So the run never had a `"110"` or
+`"1110"` directly before a separator, which every known route to a halt needs (a stalled `| 1 "1110" |`). The run
+was resumed from the 9 December checkpoint.
+
+The hunter is `../1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/py/hunt6.py` (simulator `../1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/py/skip6.py`), the 9 December `hunt.py` with these changes, which keep
+the same rounds: the leading chain `m | x1 | ... | xk` and its per-round step cost are cached instead of rescanned;
+only the tape near the first cursor is kept in the working list; when the head runs to the end of the tape, a round
+over K units `| 1` is run with 16, 17 and 18 units and extrapolated (the first such round of every chunk is also run
+in full and compared); and a **block-crossing jump**: when the first cursor crosses a periodic stretch `C V V ... V`
+and leaves a periodic stretch behind (for instance `"0" (3 | 11 |)^21785` leaving `(| 33 | 17)^n`), three periods
+with the same local window, the same round count and the same loss d of the first run give the inserted block W, the
+removed block V and the step costs; a fourth period is run explicitly and must match the prediction (tape, first
+run, `| 1` count, steps); then n periods are applied at once, keeping at least two blocks V and a first run of at
+least 64 + d. Only blocks W made of separators and runs of at least 2 are jumped. `../1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/py/validate.py` compares the new
+simulator with the 9 December one from a checkpoint (the same tape, `| 1` count and step count after 300 to 2,000
+rounds, with and without a block jump; it agreed on all five checkpoints), and `../1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/py/verify6.py` repeats that on
+every restored checkpoint of the long runs (longrun jobs `1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA----cursor-hunt-100x` in the project files).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
