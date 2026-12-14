@@ -45,10 +45,10 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 | [Every carry comes back with a good signature](#every-carry-comes-back-with-a-good-signature) | 2 | H |
 | [Every overflow cycle lands on another block list](#every-overflow-cycle-lands-on-another-block-list) | 2 | V |
 | [The parity law of the 0-runs](#the-parity-law-of-the-0-runs) | 1 | H |
-| [No cursor stalls as a 1110 before a separator](#no-cursor-stalls-as-a-1110-before-a-separator) | 1 | · |
-| [No round's cascade halts at the word's right end](#no-rounds-cascade-halts-at-the-words-right-end) | 3 | · |
+| [No cursor stalls as a 1110 before a separator](#no-cursor-stalls-as-a-1110-before-a-separator) | 1 | V |
+| [No round's cascade halts at the word's right end](#no-rounds-cascade-halts-at-the-words-right-end) | 3 | H |
 | [The Pascal bulk never sends 303 copy bits in a row](#the-pascal-bulk-never-sends-303-copy-bits-in-a-row) | 2 | V |
-| [Every change of stage returns to the stage layout](#every-change-of-stage-returns-to-the-stage-layout) | 9 | · |
+| [Every change of stage returns to the stage layout](#every-change-of-stage-returns-to-the-stage-layout) | 9 | S |
 | [The head never meets the dangerous block in the bouncing phase](#the-head-never-meets-the-dangerous-block-in-the-bouncing-phase) | 4 | · |
 
 ### A long P2 never carries through every counter level
@@ -155,6 +155,8 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Proved.** Ten rewriting rules between visits of A and the halting shape (Lean); a collision can halt (the tape m+2 | a+2 "0" 1 "1110" | halts, Lean); the rounds of an odd arrival at a stalled | 1 "110", which make | 1 "1110" (lean/OddArrival.lean). That every halt goes through a stalled 1110 before a separator rests on one-round scans, not on Lean.
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** The one odd arrival in the run (round 134,330) left a run of 3 after the 1110, which walked on. No 110 or 1110 has stood directly before a separator to 1.7·10^13 steps (accelerated, observed); no halt in 10^11 steps (C). A halt needs a 110 before a separator, an odd arrival there and a budget ending in one exact round (8 Dec).
 
 **Note.** Five R03 holdouts (1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---, 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---, 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---, 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---, 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---) are this cursor system with one rule changed, the birth of a new cursor (9 December, Core.lean and CoreSeps.lean in their folders); they are not listed because no reduction to this condition is proved for them.
@@ -170,6 +172,8 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 - [1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---](1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---/)
 
 **Proved.** The visit law and, for 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---, that the machine halts exactly when some round's cascade halts there (Lean); for the two 0LB machines the word computation is the machine (Lean). New 9 December: for 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- too, the visit law on words with exact counts is proved to be the machine (Word.lean, Deficit.lean, kernel; first 2,000 rounds by native_decide).
+
+**Lemma odds.** class H (hazard: perturbed runs fail at a measurable rate per event; the real run survives by its orbit).
 
 **Evidence.** No halt to round 4,000,000 and 12,000,000 (accelerated); the three PR 59 machines with the same first rules halt at round 161,211. The 1LD machine's word and the 0LB machines' word differ after their first 1011 event (round 161,211) and are identical again by round 200,000 (pipelined deficit engine, 9 Dec); blockjump takes a visit-law machine to 10^92 steps (10 Dec).
 
@@ -206,6 +210,8 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Proved.** not_halts_of_stage_changes in each machine's lean/StageReduction.lean, from the stage law chain_event of its table (kernel). For 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- through lean/MStage.lean and the mirror lemmas of lean/MirrorStage.lean (7 December 2026); for the other eight in lean/Stage.lean (9 December 2026): the E1 = 0RE siblings share the file of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---, the E1 = 0RA siblings and the relabelled relative 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA use left rows in a normalized form (LInc), and 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- also gets the chain law (lean/Layers.lean).
 
+**Lemma odds.** class S (structural: perturbed runs of the lemma's own model never fail).
+
 **Evidence.** Each run followed far with no halt and no event outside the layout that did not come back to it: 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- 365 stages, about 10^280 events (py/mstagerun.py); the stage followers and era jumpers of the family reach 10^283 to 10^927 events on the others (their READMEs). The sibling's StageTrans.lean proves several kinds of change of stage on a wide chain (leads-50-20261207 item 20).
 
 ### The head never meets the dangerous block in the bouncing phase
@@ -231,7 +237,7 @@ One condition makes two open questions one. Proving it does not decide either ma
 
 | entry | machines | lemma odds |
 |---|---|---|
-| [F05 twin windows: ten pairs](#f05-twin-windows-ten-pairs) | 20 | · |
+| [F05 twin windows: ten pairs](#f05-twin-windows-ten-pairs) | 20 | H |
 | [GoodPair: the 1010-sea mirror pair](#goodpair-the-1010-sea-mirror-pair) | 2 | · |
 
 ### F05 twin windows: ten pairs
@@ -262,6 +268,8 @@ One condition makes two open questions one. Proving it does not decide either ma
 - [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---/)
 
 **Proved.** TM.halt_together through each pair's lean/Twin.lean (kernel).
+
+**Lemma odds.** class H (hazard: perturbed runs fail at a measurable rate per event; the real run survives by its orbit).
 
 **Evidence.** Every F-event of the family to 10^200 steps is inside both windows.
 
@@ -301,46 +309,46 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 | [The 3-adic phase orbit never reaches a halt](#the-3-adic-phase-orbit-never-reaches-a-halt) | 4 | V |
 | [The zone never reaches the right end](#the-zone-never-reaches-the-right-end) | 1 | V |
 | [The F05 plan (base-5 marker counter)](#the-f05-plan-base-5-marker-counter) | 42 | F |
-| [RoundGood: six start-twin pairs](#roundgood-six-start-twin-pairs) | 12 | · |
-| [Antihydra](#antihydra) | 1 | · |
-| [N is a power of two at a super step](#n-is-a-power-of-two-at-a-super-step) | 1 | · |
-| [A Euclid coincidence](#a-euclid-coincidence) | 1 | · |
-| [A carry of value 2^t - 1 or 2^t - 2 at the end](#a-carry-of-value-2t---1-or-2t---2-at-the-end) | 3 | · |
-| [The orbit of 4 lands on 5·2^k - k - 6](#the-orbit-of-4-lands-on-52k---k---6) | 1 | · |
-| [A power of two reaches the left end](#a-power-of-two-reaches-the-left-end) | 1 | · |
-| [The recursion G meets G(4) before G(6)](#the-recursion-g-meets-g4-before-g6) | 1 | · |
-| [DeepMind's map visits m = 3b + 1](#deepminds-map-visits-m--3b--1) | 1 | · |
-| [A zigzag starts on a halting row](#a-zigzag-starts-on-a-halting-row) | 1 | · |
-| [n + 2 a power of two](#n--2-a-power-of-two) | 1 | · |
-| [p + 3 a power of two](#p--3-a-power-of-two) | 1 | · |
-| [F10's halving map reaches a critical frame](#f10s-halving-map-reaches-a-critical-frame) | 5 | · |
-| [Unary blocks used up together](#unary-blocks-used-up-together) | 3 | · |
-| [A term D_k is a power of two](#a-term-d_k-is-a-power-of-two) | 1 | · |
-| [A phase ends in the halting residue](#a-phase-ends-in-the-halting-residue) | 1 | · |
-| [The two binary counters reach a corner](#the-two-binary-counters-reach-a-corner) | 4 | · |
-| [The fold map reaches a halt](#the-fold-map-reaches-a-halt) | 2 | · |
-| [The remainder m_j is 0](#the-remainder-m_j-is-0) | 1 | · |
-| [The base 31/10 walk runs out at the wrong place](#the-base-3110-walk-runs-out-at-the-wrong-place) | 1 | · |
-| [A halting odd pool without a bracket](#a-halting-odd-pool-without-a-bracket) | 1 | · |
-| [A reset with 2u = v](#a-reset-with-2u--v) | 1 | · |
-| [The orbit of 1 hits a threshold](#the-orbit-of-1-hits-a-threshold) | 1 | · |
-| [A doubling leaves exactly one pair](#a-doubling-leaves-exactly-one-pair) | 1 | · |
-| [Q = 3M - 1, or Q = 3P - 16 / 3P - 24](#q--3m---1-or-q--3p---16--3p---24) | 2 | · |
-| [An overflow lands on (d, M, 2^(d+1) + 1)](#an-overflow-lands-on-d-m-2d1--1) | 1 | · |
-| [A near-power-of-2 chain](#a-near-power-of-2-chain) | 1 | · |
-| [Z_k with k odd and n = 12k + 9](#z_k-with-k-odd-and-n--12k--9) | 1 | · |
-| [The counter a runs out](#the-counter-a-runs-out) | 1 | · |
-| [The wall counter y returns to 0 off a multiple of 3](#the-wall-counter-y-returns-to-0-off-a-multiple-of-3) | 1 | · |
-| [Three- and four-counter budgets](#three--and-four-counter-budgets) | 2 | · |
+| [RoundGood: six start-twin pairs](#roundgood-six-start-twin-pairs) | 12 | V |
+| [Antihydra](#antihydra) | 1 | V |
+| [N is a power of two at a super step](#n-is-a-power-of-two-at-a-super-step) | 1 | V |
+| [A Euclid coincidence](#a-euclid-coincidence) | 1 | V |
+| [A carry of value 2^t - 1 or 2^t - 2 at the end](#a-carry-of-value-2t---1-or-2t---2-at-the-end) | 3 | V |
+| [The orbit of 4 lands on 5·2^k - k - 6](#the-orbit-of-4-lands-on-52k---k---6) | 1 | V |
+| [A power of two reaches the left end](#a-power-of-two-reaches-the-left-end) | 1 | V |
+| [The recursion G meets G(4) before G(6)](#the-recursion-g-meets-g4-before-g6) | 1 | V |
+| [DeepMind's map visits m = 3b + 1](#deepminds-map-visits-m--3b--1) | 1 | V |
+| [A zigzag starts on a halting row](#a-zigzag-starts-on-a-halting-row) | 1 | V |
+| [n + 2 a power of two](#n--2-a-power-of-two) | 1 | V |
+| [p + 3 a power of two](#p--3-a-power-of-two) | 1 | V |
+| [F10's halving map reaches a critical frame](#f10s-halving-map-reaches-a-critical-frame) | 5 | V |
+| [Unary blocks used up together](#unary-blocks-used-up-together) | 3 | V |
+| [A term D_k is a power of two](#a-term-d_k-is-a-power-of-two) | 1 | V |
+| [A phase ends in the halting residue](#a-phase-ends-in-the-halting-residue) | 1 | H |
+| [The two binary counters reach a corner](#the-two-binary-counters-reach-a-corner) | 4 | V |
+| [The fold map reaches a halt](#the-fold-map-reaches-a-halt) | 2 | V |
+| [The remainder m_j is 0](#the-remainder-m_j-is-0) | 1 | V |
+| [The base 31/10 walk runs out at the wrong place](#the-base-3110-walk-runs-out-at-the-wrong-place) | 1 | H |
+| [A halting odd pool without a bracket](#a-halting-odd-pool-without-a-bracket) | 1 | V |
+| [A reset with 2u = v](#a-reset-with-2u--v) | 1 | V |
+| [The orbit of 1 hits a threshold](#the-orbit-of-1-hits-a-threshold) | 1 | V |
+| [A doubling leaves exactly one pair](#a-doubling-leaves-exactly-one-pair) | 1 | V |
+| [Q = 3M - 1, or Q = 3P - 16 / 3P - 24](#q--3m---1-or-q--3p---16--3p---24) | 2 | V |
+| [An overflow lands on (d, M, 2^(d+1) + 1)](#an-overflow-lands-on-d-m-2d1--1) | 1 | V |
+| [A near-power-of-2 chain](#a-near-power-of-2-chain) | 1 | V |
+| [Z_k with k odd and n = 12k + 9](#z_k-with-k-odd-and-n--12k--9) | 1 | V |
+| [The counter a runs out](#the-counter-a-runs-out) | 1 | V |
+| [The wall counter y returns to 0 off a multiple of 3](#the-wall-counter-y-returns-to-0-off-a-multiple-of-3) | 1 | V |
+| [Three- and four-counter budgets](#three--and-four-counter-budgets) | 2 | H |
 | [Small reductions to a two- or three-number orbit](#small-reductions-to-a-two--or-three-number-orbit) | 14 | · |
-| [E(x, 0) or E(x, 1)](#ex-0-or-ex-1) | 4 | · |
-| [Every run even](#every-run-even) | 1 | · |
-| [Event maps with a counter run-out](#event-maps-with-a-counter-run-out) | 7 | · |
-| [Epoch maps that halt when m runs out](#epoch-maps-that-halt-when-m-runs-out) | 3 | · |
-| [A push run starts at a + 3 = 2^m](#a-push-run-starts-at-a--3--2m) | 1 | · |
-| [A first block reaches 1](#a-first-block-reaches-1) | 1 | · |
-| [DeepMind's map reaches A(a, a)](#deepminds-map-reaches-aa-a) | 1 | · |
-| [Base-5 wall counters: two mergers close together](#base-5-wall-counters-two-mergers-close-together) | 2 | · |
+| [E(x, 0) or E(x, 1)](#ex-0-or-ex-1) | 4 | V |
+| [Every run even](#every-run-even) | 1 | V |
+| [Event maps with a counter run-out](#event-maps-with-a-counter-run-out) | 7 | H |
+| [Epoch maps that halt when m runs out](#epoch-maps-that-halt-when-m-runs-out) | 3 | H |
+| [A push run starts at a + 3 = 2^m](#a-push-run-starts-at-a--3--2m) | 1 | V |
+| [A first block reaches 1](#a-first-block-reaches-1) | 1 | V |
+| [DeepMind's map reaches A(a, a)](#deepminds-map-reaches-aa-a) | 1 | V |
+| [Base-5 wall counters: two mergers close together](#base-5-wall-counters-two-mergers-close-together) | 2 | H |
 | [The stack map reaches a small uncovered case](#the-stack-map-reaches-a-small-uncovered-case) | 4 | V |
 | [A 4/3 round map reaches a halting tail](#a-43-round-map-reaches-a-halting-tail) | 1 | V |
 | [The clock-and-word phase map reaches a halt](#the-clock-and-word-phase-map-reaches-a-halt) | 4 | · |
@@ -589,6 +597,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** halt_together in each pair's lean/StartTwin.lean (kernel): under RoundGood the start-A and start-C machine halt together.
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** All six start-A runs to 10^1000 steps (2,500 to 3,000 left-end events each): the first block changed only at block-2 run-outs. 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA--- came close (6 to 4 near 10^475, then 73,256,598 near 10^983). Heuristic parting odds under uniform residues: about 0.5 for the 0RA--- pair (first block 6), 10^-20 or less for the four pairs whose first block is now 304 or more.
 
 **Note.** Listed in consecutive pairs (start A, start C). Moved from the pair tier on 7 December: block 2 mod 18 and the first block are made at merges, so RoundGood is a global, Collatz-like condition, not a local lemma (proving it would merge each pair, not decide it). The seventh pair, 1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC--- with 1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---, parts at left-end event 983 (about 2.3·10^335 steps) and does not re-couple under a shifted relation, so it is dropped: the two are separate questions again (both remain under the F05 plan).
@@ -603,6 +613,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** Halting is equivalent to the Antihydra walk (kernel, both directions).
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 ### N is a power of two at a super step
 
 **Condition.** N = 10 + Σ p_l·2^(m-l) (the blocks read as binary digits) is a power of two at some super step of the orbit from (1, 6).
@@ -610,6 +622,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 **Machine.** [1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB](../bb6-1RB1RA_1RC1LB/)
 
 **Proved.** The super step and the halts-iff (Lean, kernel).
+
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
 **Evidence.** No halt in 2.7·10^49 steps (cycle-skipping, computed); 4.4·10^37 checked by the kernel.
 
@@ -620,6 +634,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 **Machine.** [1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA](1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA/)
 
 **Proved.** halts_iff_coincidence (kernel); no congruence modulo any M ≤ 10,000 excludes it.
+
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
 **Evidence.** No halt in 10^10000 steps.
 
@@ -635,6 +651,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** HaltsFromBlank ↔ ∃ k, iter k = none for the digit map (kernel, each machine). The first two halt together in Coq too: Eqv_CarryWaveShort.v on busycoq BB6 (maintainer's commit 20f5933, 9 December).
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Note.** The first two run the same digit map from [26, 13, 9, 6]; the third is its mirror with odd and even exchanged.
 
 **Work list.** leads-50-20261206 item 13.
@@ -647,6 +665,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** The macro step from 21 symbolic rules and the halts-iff (kernel).
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** 2,000 map steps by native_decide (10^798 steps), 10^5 in Python; chance of a later halt about 10^-20,000.
 
 ### A power of two reaches the left end
@@ -657,6 +677,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** halts_iff, mstep_halt_iff, wall_chain, wall_odd (kernel). It has the halting question of the carry-wave pair of the entry above (H141594.halts_iff_iter, kernel, 8 December); in Coq, Eqv_CarryWaveShort.v on busycoq BB6 (20f5933) ties the three.
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** 10^11 sweeps (1.95·10^22 steps): 17 sweeps reached the left end, carrying 3, 3, 7, ..., 10,931,368,378.
 
 ### The recursion G meets G(4) before G(6)
@@ -666,6 +688,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 **Machine.** [1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB](1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/)
 
 **Proved.** The round map and both endings (Lean).
+
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
 **Evidence.** 6,448 rounds (n has 4,632,977 bits); a 2-adic invariant of G would decide it (work-list item 5).
 
@@ -679,6 +703,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** Halts iff DeepMind's map stops, and that is exactly m = 3b + 1 (kernel, core Lean).
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** 1.81·10^24 map steps (9.16·10^36 machine steps); came within 1 of the line several times. Continued to 10^13 walls (9 Dec): 2.0·10^26 map steps, 1.07·10^40 machine steps, sizes about 8·10^13, no m = 3b + 1; 3,992,715 consecutive map states agree with direct simulation.
 
 ### A zigzag starts on a halting row
@@ -688,6 +714,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 **Machine.** [1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD](1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/)
 
 **Proved.** halts_iff_row (lean/Close.lean, kernel).
+
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
 **Evidence.** 2.0·10^34 steps (closed pass map in C). A halt hunt runs in its own thread.
 
@@ -699,6 +727,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** halts_iff, f_none_iff (kernel).
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** 200,000 passes in exact arithmetic; chance of a halt about 2^-80,000.
 
 ### p + 3 a power of two
@@ -708,6 +738,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 **Machine.** [1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE](1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/)
 
 **Proved.** The whole map with step counts and the halts-iff (kernel).
+
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
 **Evidence.** No halt before 2^2073 steps (kernel), 2^80181 (compiled).
 
@@ -725,6 +757,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** Each machine halts iff its block map reaches a critical frame (kernel); the last two follow the one map F10.nxt and halt together.
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** 10^8 frames in Lean (native), 10^10 in C. Deeper (9 to 12 December): the map of 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC to 6.1·10^13 steps with no wall chain from a power of two; the F10 list map of the last two to 2^34 records (1.7·10^10) with no stop frame, its halting model diverging only like log log.
 
 **Note.** Four questions for five machines.
@@ -741,6 +775,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** Halts iff the orbit of G halts (kernel, each machine).
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** 10^9 applications (1.5·10^24 steps) for the first two, 2·10^10 (2.6·10^27 steps) for the third. Continued to 5.0·10^13 applications for the first two (about 1.3·10^38 steps) and 6.2·10^13 for the third (5.7·10^37 steps), no halt (12 Dec).
 
 ### A term D_k is a power of two
@@ -751,6 +787,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** halts_iff_pow2 (kernel).
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** 3·10^6 terms (C); the 2-adic valuation stays at most 24.
 
 ### A phase ends in the halting residue
@@ -760,6 +798,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 **Machine.** [1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA](1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA/)
 
 **Proved.** The phase step, the resets and halts_iff from (4, 4, 3) (Lean).
+
+**Lemma odds.** class H (hazard: perturbed runs fail at a measurable rate per event; the real run survives by its orbit).
 
 **Evidence.** Phases 0 to 2 evaluated; phase 3 ends after about 10^203 steps on the residue of a 10^101-digit number. Probably halting (chance 1/4 per phase).
 
@@ -776,6 +816,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** halts_iff_corner and halts_iff_r5_match (Coq, and Lean for the model); halts_iff_next and halts_iff_pair (Lean, DeepMind's segmented reduction); M1c_needs_unmarked and M1d_needs_unmarked (Coq, one direction). The first two in busycoq BB6 itself since 9 December: Eqv_SOC23PairsShort.v (maintainer's commit 20f5933), one shift-overflow counter model shared with the F03 pair.
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** 400,000 model rounds (L up to 1.32·10^8) at least 0.47·L bits away; DeepMind's Lean map next (halts_iff_next) run 452,558 rounds (L = 147,997,757) on the GMP engine with no halt; 10^9 rounds for the last two.
 
 **Note.** Three questions for four machines: the first two are one Coq statement.
@@ -791,6 +833,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** The rules for every size and the halts-iff (Lean, each machine).
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** No halt before 10^1000003 and 10^13179 steps.
 
 ### The remainder m_j is 0
@@ -800,6 +844,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 **Machine.** [1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE](1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/)
 
 **Proved.** halts_iff in lean/Orbit.lean (kernel).
+
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
 **Evidence.** 10^6 rounds; chance of a halt below 10^-200000.
 
@@ -811,6 +857,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** The whole first level with exact step counts and the halting criterion (Lean).
 
+**Lemma odds.** class H (hazard: perturbed runs fail at a measurable rate per event; the real run survives by its orbit).
+
 **Evidence.** 10^8 exact steps of the orbit look like random digits.
 
 ### A halting odd pool without a bracket
@@ -820,6 +868,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 **Machine.** [1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE](1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/)
 
 **Proved.** Both layers (kernel).
+
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
 **Evidence.** 10^11 operations (about 10^31 steps), 18 bracket-free odd pools, none halting; chance about 10^-11.
 
@@ -831,6 +881,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** The halts-iff for the exact map and from blank tape (kernel).
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** 10^11 operations, 54 resets, none halting; chance about 10^-10.
 
 ### The orbit of 1 hits a threshold
@@ -841,6 +893,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** Halts iff the orbit reaches none (kernel, no native_decide).
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** 1,250,000 iterations (n has about 833,000 bits).
 
 ### A doubling leaves exactly one pair
@@ -850,6 +904,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 **Machine.** [1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB](1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/)
 
 **Proved.** The map and the halts-iff (kernel).
+
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
 **Evidence.** 8,598 epochs (more than 10^3100 steps).
 
@@ -864,6 +920,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** halts_iff and halts_iff_lines by replay certificates (native_decide); the first is the second's table mirrored and started in D.
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** No hit in about 10^95 and 10^111 steps (accelerated, exact).
 
 **Note.** One table, two starts: two questions.
@@ -876,6 +934,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** halts_iff_stuck, halts_iff_family, halts_iff_lands (kernel).
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 ### A near-power-of-2 chain
 
 **Condition.** A chain of C steps from (x, m, 0) satisfies x + k + 1 = (m+7)(2^(k+1) - 1)/2 for some k.
@@ -884,6 +944,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** halts_iff for the orbit of (7, 1, 0) and the chain lemma (kernel).
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 ### Z_k with k odd and n = 12k + 9
 
 **Condition.** The orbit of the (tail, n) map from blank tape meets Z_k with k odd and n = 12k + 9; region starts with k ≥ 20, where the map is stuck, are run step by step to the next E-event, where the map takes over again.
@@ -891,6 +953,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 **Machine.** [1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD](1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/)
 
 **Proved.** halts_iff_hybrid in lean/Hybrid.lean (10 December, kernel, no hypothesis; tools/lean/TM/Hybrid.lean); before, halts_iff_blank held only up to region starts with k ≥ 20 (lean/ExitMap.lean).
+
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
 **Evidence.** 3,000 passes in the kernel stay in the proved region.
 
@@ -904,6 +968,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** The map from E(4, 124) and halts iff DeepMind's map stops (core Lean).
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** 20,000 map steps; a drifts up by 3 per step (chance of a halt about 10^-28,000), the same kind of question as Antihydra.
 
 ### The wall counter y returns to 0 off a multiple of 3
@@ -913,6 +979,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 **Machine.** [1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---](1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/)
 
 **Proved.** not_halts_of_orbit (kernel); DeepMind's halts-iff cited.
+
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
 **Evidence.** 10^6 macro steps; y only grew, to 2,999,377.
 
@@ -926,6 +994,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 - [1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE](1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/)
 
 **Proved.** Halts iff the map halts (kernel), with an invariant that the orbit never takes the uncovered cases.
+
+**Lemma odds.** class H (hazard: perturbed runs fail at a measurable rate per event; the real run survives by its orbit).
 
 **Evidence.** Four budgets survived each; the next has about 2^1479 pairs, and a 399,947-bit number of pairs.
 
@@ -967,6 +1037,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** halts_iff (kernel, each machine).
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Note.** Four tables with the same shape of map; four questions.
 
 ### Every run even
@@ -976,6 +1048,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 **Machine.** [1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA](1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/)
 
 **Proved.** halts_iff (kernel).
+
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
 **Evidence.** 10^7 epochs (more than 10^3,521,825 steps).
 
@@ -995,6 +1069,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** A halts-iff for each (kernel).
 
+**Lemma odds.** class H (hazard: perturbed runs fail at a measurable rate per event; the real run survives by its orbit).
+
 **Note.** 1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF has its own thread (the 2^44 event map).
 
 ### Epoch maps that halt when m runs out
@@ -1009,6 +1085,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** Halts iff DeepMind's map stops (core Lean here for the first and third; DeepMind's own Lean for the second).
 
+**Lemma odds.** class H (hazard: perturbed runs fail at a measurable rate per event; the real run survives by its orbit).
+
 **Evidence.** Exact runs through 3, 3 and 28 epochs; heuristically each epoch halts with chance 1/5, 1/3, and the third about 10^-4 overall.
 
 ### A push run starts at a + 3 = 2^m
@@ -1019,6 +1097,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** halts_iff in lean/Orbit.lean (kernel): every round of the map for all sizes (push, the sweep over the stack in pairs with its four ends), small shapes stepped raw.
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** 6,841,280 rounds on the GMP engine (numbers of 1,873,174 bits, more than 10^563,000 machine steps), no halt and no raw step.
 
 ### A first block reaches 1
@@ -1028,6 +1108,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 **Machine.** [1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA](1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/)
 
 **Proved.** halts_iff in lean/Map.lean (kernel): every phase of the round for every size (round start, carry sweep with its small-block cases and the borrow, stopped sweep, drains of a whole group for any number of blocks, return), small shapes stepped raw.
+
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
 **Evidence.** 6,934,011 rounds on the GMP engine (numbers of 2,183,637 bits), no halt and no raw step.
 
@@ -1041,6 +1123,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Proved.** deepmind_halts_iff in lean/DMMap.lean (kernel, core Lean).
 
+**Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
+
 **Evidence.** 3·10^9 iterations of the map from A(2, 0), no A(a, a); the counters end at 1,357 and 2,198 bits.
 
 ### Base-5 wall counters: two mergers close together
@@ -1053,6 +1137,8 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 - [1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---](1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/)
 
 **Proved.** The sweep for every carry chain and every edge event seen (Lean). For the sibling table 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD--- Lean proves ten of the twelve single-merger rules (6 December). No halts-iff onto the merger condition is proved yet. New 9 December, for 1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---: births and mergers give their new neighbour pairs a K and a drift by a fixed rule (Lean, abstract digit model); a halt needs a death after an S1 with drift 2, 6 or 10.
+
+**Lemma odds.** class H (hazard: perturbed runs fail at a measurable rate per event; the real run survives by its orbit).
 
 **Evidence.** Symbolic runs of every merger of two walls (36 shape pairs) on the five 1RB0RC_1LC0RD_0LD0LC_1RE0LA_* wall counters: harmless when the next gap is at least 4 blocks and the left gap at least 12; below that mergers do halt, and random ordinary wall tapes halt too, always through two mergers close together. Following every dangerous pair of 1RB1LA_0LC0RE through an exact run to 1.49·10^90 steps, the closest approach was a drift of 74,718, near 10^15 steps, and the gaps grow with the run (9 Dec).
 
@@ -1141,9 +1227,9 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | entry | machines | lemma odds |
 |---|---|---|
 | [The rule-102 end layer never makes its halting pattern](#the-rule-102-end-layer-never-makes-its-halting-pattern) | 6 | S |
-| [Translated counters: the higher level](#translated-counters-the-higher-level) | 3 | · |
-| [Closure with the leaf-versus-block bit](#closure-with-the-leaf-versus-block-bit) | 1 | · |
-| [Two global events](#two-global-events) | 1 | · |
+| [Translated counters: the higher level](#translated-counters-the-higher-level) | 3 | H |
+| [Closure with the leaf-versus-block bit](#closure-with-the-leaf-versus-block-bit) | 1 | C |
+| [Two global events](#two-global-events) | 1 | S |
 | [Nested counter: a closed set of round templates](#nested-counter-a-closed-set-of-round-templates) | 1 | · |
 | [Hole-wandering blocks: no block shrinks to length 0](#hole-wandering-blocks-no-block-shrinks-to-length-0) | 3 | · |
 | [A Long49-style counter behind doublers](#a-long49-style-counter-behind-doublers) | 1 | · |
@@ -1183,6 +1269,8 @@ One named missing piece, but not yet a precise statement with a proved reduction
 
 **Proved.** The halting configuration (Lean); the lower counter is Coq-proved upstream.
 
+**Lemma odds.** class H (hazard: perturbed runs fail at a measurable rate per event; the real run survives by its orbit).
+
 **Work list.** leads-50-20261206 items 6, 7.
 
 ### Closure with the leaf-versus-block bit
@@ -1193,6 +1281,8 @@ One named missing piece, but not yet a precise statement with a proved reduction
 
 **Proved.** The round rule and 180 stretch rules (Lean).
 
+**Lemma odds.** class C (no odds: a certificate question, nothing to perturb).
+
 **Work list.** leads-50-20261206 item 9.
 
 ### Two global events
@@ -1202,6 +1292,8 @@ One named missing piece, but not yet a precise statement with a proved reduction
 **Machine.** [1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC](1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/)
 
 **Proved.** Every macro move and both sweeps (Lean).
+
+**Lemma odds.** class S (structural: perturbed runs of the lemma's own model never fail).
 
 ### Nested counter: a closed set of round templates
 
@@ -1261,85 +1353,85 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE](1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
 | [1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE](1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
 | [1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA](1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA/) | The 3-adic phase orbit never reaches a halt (orbit) | V |
-| [1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD](1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/) | Z_k with k odd and n = 12k + 9 (orbit) | · |
-| [1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA](1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA/) | Every change of stage returns to the stage layout (lemma) | · |
-| [1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD](1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/) | An overflow lands on (d, M, 2^(d+1) + 1) (orbit) | · |
-| [1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD](1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/) | A near-power-of-2 chain (orbit) | · |
+| [1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD](1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/) | Z_k with k odd and n = 12k + 9 (orbit) | V |
+| [1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA](1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA/) | Every change of stage returns to the stage layout (lemma) | S |
+| [1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD](1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/) | An overflow lands on (d, M, 2^(d+1) + 1) (orbit) | V |
+| [1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD](1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/) | A near-power-of-2 chain (orbit) | V |
 | [1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA](1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA/) | The head never meets the dangerous block in the bouncing phase (lemma) | · |
 | [1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD](1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/) | The stack map reaches a small uncovered case (orbit) | V |
 | [1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF](1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/) | The clock-and-word phase map reaches a halt (orbit) | · |
 | [1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA](1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/) | Hole-wandering blocks: no block shrinks to length 0 (nearly) | · |
 | [1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE](1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE/) | Hole-wandering blocks: no block shrinks to length 0 (nearly) | · |
 | [1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB](1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB/) | Hole-wandering blocks: no block shrinks to length 0 (nearly) | · |
-| [1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA](1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/) | Translated counters: the higher level (nearly) | · |
-| [1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA](1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/) | Translated counters: the higher level (nearly) | · |
+| [1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA](1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/) | Translated counters: the higher level (nearly) | H |
+| [1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA](1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/) | Translated counters: the higher level (nearly) | H |
 | [1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD](1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD/) | The clock-and-word phase map reaches a halt (orbit) | · |
 | [1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE](1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE/) | The parity law of the 0-runs (lemma) | H |
-| [1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---](1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/) | No round's cascade halts at the word's right end (lemma) | · |
-| [1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---](1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---/) | No round's cascade halts at the word's right end (lemma) | · |
-| [1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB](1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB/) | The counter a runs out (orbit) | · |
-| [1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA](1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA/) | Three- and four-counter budgets (orbit) | · |
-| [1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA](1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA/) | A Euclid coincidence (orbit) | · |
+| [1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---](1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/) | No round's cascade halts at the word's right end (lemma) | H |
+| [1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---](1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---/) | No round's cascade halts at the word's right end (lemma) | H |
+| [1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB](1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB/) | The counter a runs out (orbit) | V |
+| [1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA](1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA/) | Three- and four-counter budgets (orbit) | H |
+| [1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA](1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA/) | A Euclid coincidence (orbit) | V |
 | [1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---](1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---/) | The F05 plan (base-5 marker counter) (orbit) | F |
 | [1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---](1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---/) | The F05 plan (base-5 marker counter) (orbit) | F |
-| [1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---](1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
-| [1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---](1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, · |
-| [1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---](1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, · |
-| [1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---](1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
-| [1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---](1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
-| [1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---](1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit); F05 twin windows: ten pairs (pair) | F, ·, · |
+| [1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---](1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
+| [1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---](1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, V |
+| [1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---](1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, V |
+| [1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---](1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
+| [1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---](1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
+| [1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---](1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit); F05 twin windows: ten pairs (pair) | F, V, H |
 | [1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---](1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---/) | The F05 plan (base-5 marker counter) (orbit) | F |
-| [1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---](1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, · |
-| [1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---](1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
-| [1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---](1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, · |
-| [1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---](1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
-| [1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---](1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit); F05 twin windows: ten pairs (pair) | F, ·, · |
-| [1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---](1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
+| [1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---](1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, V |
+| [1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---](1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
+| [1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---](1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, V |
+| [1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---](1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
+| [1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---](1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit); F05 twin windows: ten pairs (pair) | F, V, H |
+| [1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---](1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
 | [1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---](1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---/) | The F05 plan (base-5 marker counter) (orbit) | F |
-| [1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---](1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, · |
-| [1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---](1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, · |
+| [1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---](1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, V |
+| [1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---](1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, V |
 | [1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---](1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---/) | The F05 plan (base-5 marker counter) (orbit) | F |
-| [1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---](1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
-| [1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---](1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, · |
+| [1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---](1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
+| [1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---](1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, V |
 | [1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---](1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---/) | The F05 plan (base-5 marker counter) (orbit) | F |
-| [1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---](1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit); F05 twin windows: ten pairs (pair) | F, ·, · |
-| [1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---](1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
-| [1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---](1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, · |
-| [1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---](1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
-| [1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---](1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
-| [1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---](1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
-| [1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---](1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, · |
+| [1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---](1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit); F05 twin windows: ten pairs (pair) | F, V, H |
+| [1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---](1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
+| [1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---](1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, V |
+| [1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---](1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
+| [1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---](1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
+| [1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---](1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
+| [1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---](1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, V |
 | [1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---](1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/) | The clock-and-word phase map reaches a halt (orbit) | · |
-| [1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE](1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/) | Three- and four-counter budgets (orbit) | · |
-| [1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD](1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/) | A carry of value 2^t - 1 or 2^t - 2 at the end (orbit) | · |
-| [1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/) | No cursor stalls as a 1110 before a separator (lemma) | · |
+| [1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE](1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/) | Three- and four-counter budgets (orbit) | H |
+| [1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD](1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/) | A carry of value 2^t - 1 or 2^t - 2 at the end (orbit) | V |
+| [1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/) | No cursor stalls as a 1110 before a separator (lemma) | V |
 | [1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---](1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---/) | The 3-adic phase orbit never reaches a halt (orbit) | V |
 | [1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---](1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/) | A long P2 never carries through every counter level (lemma) | S |
-| [1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---](1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---/) | Every change of stage returns to the stage layout (lemma) | · |
-| [1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA](1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/) | Q = 3M - 1, or Q = 3P - 16 / 3P - 24 (orbit) | · |
+| [1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---](1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---/) | Every change of stage returns to the stage layout (lemma) | S |
+| [1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA](1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA/) | Q = 3M - 1, or Q = 3P - 16 / 3P - 24 (orbit) | V |
 | [1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---](1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---/) | The stack map reaches a small uncovered case (orbit) | V |
-| [1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE](1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/) | The orbit of 4 lands on 5·2^k - k - 6 (orbit) | · |
-| [1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF](1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/) | A power of two reaches the left end (orbit) | · |
+| [1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE](1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/) | The orbit of 4 lands on 5·2^k - k - 6 (orbit) | V |
+| [1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF](1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/) | A power of two reaches the left end (orbit) | V |
 | [1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB](1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/) | DeepMind's rules, run from the other start (lemma) | C |
 | [1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE](1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/) | Small reductions to a two- or three-number orbit (orbit) | · |
-| [1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---](1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/) | The wall counter y returns to 0 off a multiple of 3 (orbit) | · |
+| [1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---](1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/) | The wall counter y returns to 0 off a multiple of 3 (orbit) | V |
 | [1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF](1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/) | Each round's defect dies within one visit (orbit) | V |
 | [1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---](1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/) | Small reductions to a two- or three-number orbit (orbit) | · |
-| [1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB](1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/) | The recursion G meets G(4) before G(6) (orbit) | · |
-| [1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---](1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---/) | Every change of stage returns to the stage layout (lemma) | · |
-| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/) | Every change of stage returns to the stage layout (lemma) | · |
-| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---/) | Every change of stage returns to the stage layout (lemma) | · |
-| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---/) | Every change of stage returns to the stage layout (lemma) | · |
-| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---/) | Every change of stage returns to the stage layout (lemma) | · |
-| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---/) | Every change of stage returns to the stage layout (lemma) | · |
-| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---/) | Every change of stage returns to the stage layout (lemma) | · |
-| [1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---](1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/) | DeepMind's map visits m = 3b + 1 (orbit) | · |
-| [1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD](1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/) | Q = 3M - 1, or Q = 3P - 16 / 3P - 24 (orbit) | · |
+| [1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB](1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/) | The recursion G meets G(4) before G(6) (orbit) | V |
+| [1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---](1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---/) | Every change of stage returns to the stage layout (lemma) | S |
+| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/) | Every change of stage returns to the stage layout (lemma) | S |
+| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---/) | Every change of stage returns to the stage layout (lemma) | S |
+| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---/) | Every change of stage returns to the stage layout (lemma) | S |
+| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---/) | Every change of stage returns to the stage layout (lemma) | S |
+| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---/) | Every change of stage returns to the stage layout (lemma) | S |
+| [1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---](1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---/) | Every change of stage returns to the stage layout (lemma) | S |
+| [1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---](1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/) | DeepMind's map visits m = 3b + 1 (orbit) | V |
+| [1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD](1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/) | Q = 3M - 1, or Q = 3P - 16 / 3P - 24 (orbit) | V |
 | [1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---](1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
 | [1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF](1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/) | The Pascal list machine never fails (lemma) | H |
 | [1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---](1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/) | Every carry comes back with a good signature (lemma) | H |
 | [1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF](1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF/) | GoodPair: the 1010-sea mirror pair (pair) | · |
-| [1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA](1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA/) | Base-5 wall counters: two mergers close together (orbit) | · |
+| [1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA](1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA/) | Base-5 wall counters: two mergers close together (orbit) | H |
 | [1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA](1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---](1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---/) | Each round's defect dies within one visit (orbit) | V |
 | [1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF](1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF/) | The head never meets the dangerous block in the bouncing phase (lemma) | · |
@@ -1352,22 +1444,22 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB](1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE](1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE/) | No block of zeros gets a halting size (orbit) | F |
 | [1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC](1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC/) | Small reductions to a two- or three-number orbit (orbit) | · |
-| [1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA](1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/) | F10's halving map reaches a critical frame (orbit) | · |
+| [1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA](1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/) | F10's halving map reaches a critical frame (orbit) | V |
 | [1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD](1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD/) | The Pascal bulk never sends 303 copy bits in a row (lemma) | V |
-| [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
+| [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
 | [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---/) | The F05 plan (base-5 marker counter) (orbit) | F |
 | [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---/) | The F05 plan (base-5 marker counter) (orbit) | F |
-| [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
+| [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
 | [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---/) | The F05 plan (base-5 marker counter) (orbit) | F |
 | [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---/) | The F05 plan (base-5 marker counter) (orbit) | F |
-| [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
+| [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
 | [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---/) | The F05 plan (base-5 marker counter) (orbit) | F |
-| [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
-| [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
-| [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, · |
-| [1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD](1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/) | A zigzag starts on a halting row (orbit) | · |
+| [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
+| [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
+| [1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---](1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
+| [1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD](1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/) | A zigzag starts on a halting row (orbit) | V |
 | [1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA](1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA/) | Small reductions to a two- or three-number orbit (orbit) | · |
-| [1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC](1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC/) | Event maps with a counter run-out (orbit) | · |
+| [1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC](1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC/) | Event maps with a counter run-out (orbit) | H |
 | [1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---](1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
 | [1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF](1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/) | The Pascal list machine never fails (lemma) | H |
 | [1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE](1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/) | No inside 000 in the (1110)^n particle system (orbit) | H |
@@ -1376,86 +1468,86 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB](1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF](1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF/) | The Pascal list machine never fails (lemma) | H |
 | [1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA](1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/) | The zone never reaches the right end (orbit) | V |
-| [1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA](1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/) | A push run starts at a + 3 = 2^m (orbit) | · |
+| [1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA](1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/) | A push run starts at a + 3 = 2^m (orbit) | V |
 | [1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD](1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/) | No block of zeros gets a halting size (orbit) | F |
 | [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) | V |
 | [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) | V |
 | [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) | V |
-| [1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB](1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/) | n + 2 a power of two (orbit) | · |
-| [1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE](1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/) | p + 3 a power of two (orbit) | · |
-| [1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---](1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/) | Base-5 wall counters: two mergers close together (orbit) | · |
-| [1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA](1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/) | F10's halving map reaches a critical frame (orbit) | · |
-| [1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC](1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC/) | F10's halving map reaches a critical frame (orbit) | · |
-| [1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB](1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB/) | Unary blocks used up together (orbit) | · |
-| [1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB](1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB/) | Unary blocks used up together (orbit) | · |
-| [1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD](1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/) | A term D_k is a power of two (orbit) | · |
-| [1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA](1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA/) | A phase ends in the halting residue (orbit) | · |
-| [1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/) | The two binary counters reach a corner (orbit) | · |
-| [1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---/) | The two binary counters reach a corner (orbit) | · |
-| [1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/) | The two binary counters reach a corner (orbit) | · |
-| [1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---/) | The two binary counters reach a corner (orbit) | · |
+| [1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB](1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/) | n + 2 a power of two (orbit) | V |
+| [1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE](1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/) | p + 3 a power of two (orbit) | V |
+| [1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---](1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/) | Base-5 wall counters: two mergers close together (orbit) | H |
+| [1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA](1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/) | F10's halving map reaches a critical frame (orbit) | V |
+| [1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC](1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC/) | F10's halving map reaches a critical frame (orbit) | V |
+| [1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB](1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB/) | Unary blocks used up together (orbit) | V |
+| [1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB](1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB/) | Unary blocks used up together (orbit) | V |
+| [1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD](1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/) | A term D_k is a power of two (orbit) | V |
+| [1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA](1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA/) | A phase ends in the halting residue (orbit) | H |
+| [1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/) | The two binary counters reach a corner (orbit) | V |
+| [1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---/) | The two binary counters reach a corner (orbit) | V |
+| [1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/) | The two binary counters reach a corner (orbit) | V |
+| [1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---/) | The two binary counters reach a corner (orbit) | V |
 | [1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---](1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/) | Nested counter: a closed set of round templates (nearly) | · |
 | [1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB](1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/) | No lone 1 is born in the rule-102 bulk (orbit) | V |
-| [1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB](1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB/) | The fold map reaches a halt (orbit) | · |
-| [1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE](1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/) | The remainder m_j is 0 (orbit) | · |
-| [1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA](1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA/) | The base 31/10 walk runs out at the wrong place (orbit) | · |
-| [1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---](1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---/) | No round's cascade halts at the word's right end (lemma) | · |
-| [1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF](1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF/) | Event maps with a counter run-out (orbit) | · |
-| [1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB](1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB/) | The fold map reaches a halt (orbit) | · |
+| [1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB](1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB/) | The fold map reaches a halt (orbit) | V |
+| [1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE](1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/) | The remainder m_j is 0 (orbit) | V |
+| [1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA](1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA/) | The base 31/10 walk runs out at the wrong place (orbit) | H |
+| [1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---](1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---/) | No round's cascade halts at the word's right end (lemma) | H |
+| [1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF](1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF/) | Event maps with a counter run-out (orbit) | H |
+| [1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB](1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB/) | The fold map reaches a halt (orbit) | V |
 | [1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD](1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC](1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/) | Small reductions to a two- or three-number orbit (orbit) | · |
-| [1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE](1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE/) | Epoch maps that halt when m runs out (orbit) | · |
+| [1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE](1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE/) | Epoch maps that halt when m runs out (orbit) | H |
 | [1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---](1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
-| [1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB](1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/) | Closure with the leaf-versus-block bit (nearly) | · |
-| [1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD](1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/) | Epoch maps that halt when m runs out (orbit) | · |
-| [1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC](1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/) | DeepMind's map reaches A(a, a) (orbit) | · |
+| [1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB](1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/) | Closure with the leaf-versus-block bit (nearly) | C |
+| [1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD](1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/) | Epoch maps that halt when m runs out (orbit) | H |
+| [1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC](1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/) | DeepMind's map reaches A(a, a) (orbit) | V |
 | [1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE](1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/) | Every overflow cycle lands on another block list (lemma) | V |
-| [1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE](1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE/) | E(x, 0) or E(x, 1) (orbit) | · |
+| [1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE](1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE/) | E(x, 0) or E(x, 1) (orbit) | V |
 | [1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD](1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD/) | Every overflow cycle lands on another block list (lemma) | V |
 | [1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA](1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD](1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD/) | A 4/3 round map reaches a halting tail (orbit) | V |
 | [1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---](1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/) | The F05 plan (base-5 marker counter) (orbit) | F |
-| [1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE](1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/) | A halting odd pool without a bracket (orbit) | · |
+| [1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE](1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/) | A halting odd pool without a bracket (orbit) | V |
 | [1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---](1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---/) | No inside 000 in the (1110)^n particle system (orbit) | H |
-| [1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC](1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/) | A reset with 2u = v (orbit) | · |
-| [1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA](1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/) | Antihydra (orbit) | · |
-| [1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC](1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/) | Epoch maps that halt when m runs out (orbit) | · |
+| [1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC](1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/) | A reset with 2u = v (orbit) | V |
+| [1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA](1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA/) | Antihydra (orbit) | V |
+| [1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC](1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC/) | Epoch maps that halt when m runs out (orbit) | H |
 | [1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---](1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/) | The head never meets the dangerous block in the bouncing phase (lemma) | · |
-| [1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB](1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB/) | F10's halving map reaches a critical frame (orbit) | · |
-| [1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF](1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/) | A carry of value 2^t - 1 or 2^t - 2 at the end (orbit) | · |
+| [1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB](1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB/) | F10's halving map reaches a critical frame (orbit) | V |
+| [1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF](1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/) | A carry of value 2^t - 1 or 2^t - 2 at the end (orbit) | V |
 | [1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB](1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB/) | The Pascal list machine never fails (lemma) | H |
-| [1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA](1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA/) | Unary blocks used up together (orbit) | · |
+| [1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA](1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA/) | Unary blocks used up together (orbit) | V |
 | [1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---](1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
-| [1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB](../bb6-1RB1RA_1RC1LB/) | N is a power of two at a super step (orbit) | · |
+| [1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB](../bb6-1RB1RA_1RC1LB/) | N is a power of two at a super step (orbit) | V |
 | [1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE](1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/) | Small reductions to a two- or three-number orbit (orbit) | · |
-| [1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF](1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF/) | A carry of value 2^t - 1 or 2^t - 2 at the end (orbit) | · |
+| [1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF](1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF/) | A carry of value 2^t - 1 or 2^t - 2 at the end (orbit) | V |
 | [1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD](1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA](1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA/) | Small reductions to a two- or three-number orbit (orbit) | · |
-| [1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE](1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE/) | E(x, 0) or E(x, 1) (orbit) | · |
-| [1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE](1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE/) | E(x, 0) or E(x, 1) (orbit) | · |
-| [1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE](1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE/) | E(x, 0) or E(x, 1) (orbit) | · |
+| [1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE](1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE/) | E(x, 0) or E(x, 1) (orbit) | V |
+| [1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE](1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE/) | E(x, 0) or E(x, 1) (orbit) | V |
+| [1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE](1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE/) | E(x, 0) or E(x, 1) (orbit) | V |
 | [1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF](1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF/) | The token map stops at a parity defect (orbit) | · |
 | [1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC](1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC/) | The Pascal bulk never sends 303 copy bits in a row (lemma) | V |
 | [1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---](1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---/) | The 3-adic phase orbit never reaches a halt (orbit) | V |
-| [1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE](1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/) | F10's halving map reaches a critical frame (orbit) | · |
-| [1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC](1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/) | Event maps with a counter run-out (orbit) | · |
+| [1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE](1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/) | F10's halving map reaches a critical frame (orbit) | V |
+| [1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC](1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/) | Event maps with a counter run-out (orbit) | H |
 | [1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB](1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB/) | No block of zeros gets a halting size (orbit) | F |
 | [1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---](1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/) | The stack map reaches a small uncovered case (orbit) | V |
 | [1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE](1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/) | Small reductions to a two- or three-number orbit (orbit) | · |
-| [1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE](1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/) | The orbit of 1 hits a threshold (orbit) | · |
+| [1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE](1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE/) | The orbit of 1 hits a threshold (orbit) | V |
 | [1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---](1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/) | The 33-rule chunk model never gets stuck (orbit) | · |
-| [1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC](1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC/) | Event maps with a counter run-out (orbit) | · |
-| [1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA](1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/) | Every run even (orbit) | · |
-| [1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA](1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/) | A first block reaches 1 (orbit) | · |
-| [1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC](1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/) | Two global events (nearly) | · |
-| [1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE](1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/) | Event maps with a counter run-out (orbit) | · |
+| [1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC](1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC/) | Event maps with a counter run-out (orbit) | H |
+| [1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA](1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/) | Every run even (orbit) | V |
+| [1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA](1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/) | A first block reaches 1 (orbit) | V |
+| [1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC](1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/) | Two global events (nearly) | S |
+| [1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE](1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/) | Event maps with a counter run-out (orbit) | H |
 | [1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC](1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC/) | No inside 000 in the (1110)^n particle system (orbit) | H |
-| [1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC](1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/) | Translated counters: the higher level (nearly) | · |
-| [1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB](1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/) | A doubling leaves exactly one pair (orbit) | · |
+| [1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC](1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/) | Translated counters: the higher level (nearly) | H |
+| [1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB](1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/) | A doubling leaves exactly one pair (orbit) | V |
 | [1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE](1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE/) | A Long49-style counter behind doublers (nearly) | · |
 | [1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---](1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/) | No charge left by a front merge ever halts the counter (orbit) | H |
-| [1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC](1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/) | Event maps with a counter run-out (orbit) | · |
-| [1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD](1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/) | Event maps with a counter run-out (orbit) | · |
+| [1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC](1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/) | Event maps with a counter run-out (orbit) | H |
+| [1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD](1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/) | Event maps with a counter run-out (orbit) | H |
 | [1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---](1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---/) | No anomaly with a gap 3q pending, and no word-end collision with too much fuel (orbit) | V |
 | [1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---](1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) | V |
 | [1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---](1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) | V |
