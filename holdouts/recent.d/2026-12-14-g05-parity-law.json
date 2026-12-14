@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "partial",
+ "title": "G05 nested runs: the counter's parity law is proved in Lean; a nested run started inside another one is consumed by the same stream rules",
+ "text": "Toward the nested-run lemma for 1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD--- (and 1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---, the same table). <code>lean/Parity.lean</code> (kernel) proves that every counter sweep flips <code>par</code> (is the last digit that is not 1 a 0?) and that all digits can be odd after a sweep only if <code>par</code> held before it. In simulation, the sweeps act on the cells right of the head (the stream) by a map that does not depend on the digits; a nested run prepends the passed digits to the stream, and a deeper nested run's frozen head is consumed by the same rules, so the run goes on to the outer end. Every depth-1 nested run with up to 6 digits from {1,3,5} ends. The proof is not closed: parity alone is too weak to rule out nested runs at merger heads, and the remaining step is a bound on the inner counter in terms of the stream position.",
+ "rests": "kernel (parity law); simulation (stream map, exhaustive small nested runs)",
+ "machines": [
+  "1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---",
+  "1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---"
+ ]
+}

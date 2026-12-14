@@ -150,6 +150,7 @@ phase with a last digit other than 1, which the nested runs seen so far do not p
 | `lean/Reduce.lean` | `nextR_pos`, `not_halts_of_runR`, `halts_imp_uncovered` | kernel (on `reach_B`, native) |
 | `lean/InnerRules.lean` | the end pieces of inner sweeps and the start of a nested run (`py/gen_inner.py`) | kernel |
 | `lean/Inner.lean` | `core_zero`, `core_even`, `inner_X_*`, `inner_Y_*`, `nest_sweep` | kernel |
+| `lean/Parity.lean` | the parity law of the counter: `next_flip`, `run_par`, `run_overflow` | kernel |
 
 `lean/check.sh` checks all of them (about 6 minutes, most of it `Nested.lean` and `RunLong.lean`).
 
@@ -180,6 +181,36 @@ configuration. A closed invariant on macro configurations would have to describe
 nested runs; generic closed tape languages (cell windows up to 6, and run-length windows) fail early because they
 lose the block lengths mod 3. A direct cell simulation of the next nested run is out of reach (it is not due before
 10¹⁹ steps).
+
+### Toward the nested-run lemma (brainstorm item 12, partial)
+
+Write a left-pass start as `0^∞ 1^r [digits] D> 0 S`, and the **stream** `S` (the cells right of the head) in tokens
+`D_n = 0 0 (1 0)^n`, `H_n = 0 (1 0)^n`, `A_n = (1 0)^n`, `o = 1`. Outer phase: `S = D_0 o`; inner phases X, Y:
+`D_(i+1) R`, `D_1 o A_(i+1) R`; a passed digit `2k+1` is the word `D_(3k+2)`. Seen in simulation (`py/stream/`, heuristic):
+
+1. Every sweep that does not start a nested run changes `S` by a map `E(S)` that does not depend on `r` or the digits,
+   and appends to the digits a short list that depends only on `S` (core sweeps and all four left-end events alike;
+   11,344 sweeps, no exception). The right pass turns leading words back into digits and stops at the first
+   non-word: `D_1 o A_k R → D_k R` (appends `1`), stopper `D_(3q+1) D_m R → D_1 o A_(m-1) R` (`1 0^(2q)`), merger
+   `D_(3q+3) D_m R → D_(m+1) R` (`1 0^(2q+1)`), and end rules `D_(3q) D_0 o → D_1 o → A_1 o → D_0 o`.
+2. A nested run **prepends** to the stream: `S' = D_1 o A_1 · words(digits after the first) · S`.
+   So a nested run inside a nested run does not return to the head it froze: the same rules simply consume that head
+   as one more token, and the run goes on to the outer end (checked on the depth-2 runs found below).
+3. With nested runs allowed only at stopper heads and at the outer phase, the stream model never halts in random walks
+   (120,000 sweeps, 20,285 nested runs). Allowed also in phase Y it halts (`D_1` meets a frozen `D_1 o A_1`).
+4. **Parity law** (`lean/Parity.lean`, kernel): with `par w` = "the last digit that is not 1 is a 0", every counter
+   sweep flips `par`, and all digits are odd after a sweep only if `par` held before it (`next_flip`, `run_par`,
+   `run_overflow`). On the stream model (not in Lean), the appended lists of 1. give `par` = 1 at every Y and U state, so no
+   inner counter is ever all odd there: no nested run starts in phase Y (also seen: never in 480 runs × 2·10⁶ steps).
+5. Exhaustive: every nested run started at `r = 6j+6` (j ≤ 2) with first digit 1 and up to 5 more digits from
+   {1, 3, 5} (1,092 runs) ends back in the outer phase, with no halt; inside them all digits are odd only in phase X.
+
+What is still missing for a proof: `par` alone is too weak (the stream model with a nested run allowed wherever
+`par` = 0 halts in 11 of 400 random walks, e.g. at a merger head `D_3 D_0 o` reached from `D_1 o A_3` with `par` = 0).
+The real constraint is a race inside each nested run between its inner counter, which starts from a few zeros and
+overflows into the leftmost block, and the passed words it consumes two sweeps per word; an invariant has to bound
+the inner digits in terms of the stream position. Then 1.–2. (as symtm rules, like `lean/InnerRules.lean`) and the
+closure of the stream language under them would finish the induction on depth.
 
 <!-- related machines: written by holdouts/related.py -->
 
