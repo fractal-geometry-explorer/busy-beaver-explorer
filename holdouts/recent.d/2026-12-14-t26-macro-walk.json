@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "structure",
+ "title": "The F07 T26 trio decoded: a Collatz-type walk on the last counter that drifts upward",
+ "text": "The events between sweeps of 1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC follow an exact macro map (<code>py/macro.py</code>): a push or continue of the last counter C with fair-coin odds, C times about 5/2 or C over about 2. The map reproduces every batch of the exact accelerated run to 3&middot;10<sup>16</sup> steps from all three start states of the table (the siblings 1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA and 1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB), and its frozen segments match the tape of rsim at 10<sup>100</sup> steps. Only C = 14 or 34 halts, so the chance of a halt is about 10<sup>-35</sup> after 10<sup>200</sup> steps.",
+ "rests": "observation (macro map checked against exact runs; not proved)",
+ "machines": [
+  "1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC",
+  "1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA",
+  "1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB"
+ ]
+}

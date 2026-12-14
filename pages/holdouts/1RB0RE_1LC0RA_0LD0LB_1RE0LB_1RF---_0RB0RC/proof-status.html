@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 13 November 2026.</p>
+    <p class="asof">Status as of 14 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a list of nested counters (segments of ones and of <code>10</code>s). Both kinds of sweep of the last segment are proved in Lean for every size. An exact accelerated run built on them finds no halt in the first 1.4&middot;10<sup>16</sup> steps. The events between batches of sweeps, where a segment runs out and the one before it ticks, are read off the simulation.</p>
+      <p><b>The question is open, and the machine very probably never halts.</b> The tape is a list of nested counters (segments of ones and of <code>10</code>s); both kinds of sweep are proved in Lean for every size. The events between batches of sweeps follow an exact macro map (read off the simulation, not proved): after a short prefix the run is a Collatz-type walk on the size C of the last counter, which grows like the square root of the step count. The machine can halt only when C comes back to a small value (14 or 34); the walk drifts upward, so the chance of that is about 10<sup>-35</sup> by 10<sup>200</sup> steps and falls further as C grows.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -170,6 +170,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>LOG=1 c/accel.c</code>, <code>README.md</code></p>
       </div>
       <div class="card">
+        <h3>Macro map: a Collatz-type walk</h3>
+        <p>Write <code>x.p</code> for the token <code>1^(x+1) 0 (10)^p 0</code>. After each batch of sweeps the tape is a frozen prefix, an active token X.y, a companion a.b and a tail, either <code>0.c</code> (P) or <code>h.C 0.0 0.(C/2&minus;3)</code> (Q). The companion counts down (a,b) to (a&minus;4,b+2) and refills when a&lt;4 (the active token ticks). In Q the run continues (C grows to about 5C/2) when h has the right value, and otherwise pushes: the active token freezes, a new one of length about 2C starts, and C drops to about C/2. <code>py/macro.py</code> implements this map; <code>py/macro_check.py</code> checks that from batch 8 (step 204,008) it reproduces every later batch of the exact run <code>c/segs.c</code> up to 3&middot;10<sup>16</sup> steps (71 batches, 16 pushes, 28 continues), and <code>py/rsim_compare.py</code> finds the predicted frozen segments in the tape of <code>rsim.py</code> at 10<sup>100</sup> steps (11,430 of 11,475 runs equal; the rest are the active end). The map halts only from small tails: of all Q tails with C&le;40, only C=14 and C=34 with h=2 halt (<code>py/small_halts.py</code>). Pushes and continues behave like fair coins (<code>py/walk.py</code>), so log C drifts up by about 0.16 bits per event (half of log2 2.5 minus 1). Observed, not proved.</p>
+        <p class="where"><code>py/macro.py</code>, <code>py/macro_check.py</code>, <code>py/rsim_compare.py</code>, <code>py/small_halts.py</code>, <code>py/walk.py</code>, <code>c/segs.c</code>, <code>README.md</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 6.70&times;10<sup>523</sup> steps of an accelerated run</h3>
         <p>Observed, not proved: the accelerated simulator <code>rsim.py</code> ran 6.70&times;10<sup>523</sup> steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 6 checkpoints, the last at 1.38&times;10<sup>10</sup> steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 8,682 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.</p>
         <p class="where"><code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code></p>
@@ -179,7 +184,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. It halts only if the nested counters ever produce a shape that leads to E reading 1; which shapes do is not known.</p>
+        <p>Not known. Under the macro map it halts only if the last counter C falls back to 14 or 34 with the right parity; the walk drifts upward and no such fall is known to be impossible.</p>
       </div>
     </div>
   </section>
@@ -188,7 +193,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC 1000000000
-gcc -O2 -o accel holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/accel.c &amp;&amp; ./accel 1e16</code></pre>
+gcc -O2 -o accel holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/accel.c &amp;&amp; ./accel 1e16
+gcc -O2 -o /tmp/segs_98520 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/segs.c &amp;&amp; python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/macro_check.py 3e16</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/status.json</code>; edit that file and rebuild rather than editing this page.</p>
