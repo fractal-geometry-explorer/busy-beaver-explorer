@@ -440,7 +440,7 @@ hypothesis. With more pairs right of the first pair (`first_pair_in` in `lean/Fi
 cross the other pairs, and the zone's three right turns are hypotheses; the new wall is `(B + 2, q + 3, p)` with `p`
 the next pair's first block. In the census, 37 walls are born at a zone's first pair: 13 with first block 0, all
 covered and matching (7 `first_pair_edge`, 6 `first_pair_in`), and 24 with the first pair at -1 inside a young zone
-that has no pairs yet (the right end's blocks follow the wall directly), not yet in Lean.
+that has no pairs yet (the right end's blocks follow the wall directly), all covered by `young` (14 December, below).
 
 ```sh
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_firstpair.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/FirstPair.lean
@@ -484,13 +484,27 @@ laps and its turns at the wall and the right end and reaches the first anchor of
 `8B + 18a + 14b + 16c + 4m + 355` steps, with `(10)^(c+8) 1` and blank tape right of it. Census: 9 of the 24 births at
 the first block of a young zone have three blocks there (20,439,559, 388,676,153 and 1,615,041,690; 24,553,495,
 392,790,089 and 1,619,155,626; 722,478,378; 731,953,064; 1,997,539,864), and all 9 match in the first anchor and the
-step count. The other 15 have 5 to 13 blocks; there the zone runs more laps over the right-end blocks before the
-birth, and a symbolic run with five blocks needs a case split on the first block, so they need a lemma by induction
-over the blocks (not written).
+step count.
+
+**The same birth for any number of blocks** (`young` in `lean/YoungList.lean`, `py/gen_younglist.py`). After the
+first two blocks, the young zone's blocks read in pairs: `0 (01)^(x+2) 0 (01)^(y+4)`, any number of them, then
+`0 (01)^(e+5) 0` and blank tape. From the anchor the machine makes two laps over these *young pairs*: four passes
+(rightward in F, leftward in B, rightward in A, leftward in B), each acting on every pair the same way (`pair_Y1` to
+`pair_Y4`, generated runs, and `passR`/`passL` over any list by induction), with two turns at the right end that also
+take the last pair (`yrturn1_gen`, `yrturn2_gen`) and two at the wall (`ylturn1_gen`, then `yfinal_gen` to the new
+anchor). What one pass leaves is what the next reads after a fixed shift word (`glue12`, `glue34`). The end is the
+first anchor `(B+4, a+4, b+3)` of the new wall, as for three blocks, and every young pair `(x, y)` has become the
+pass-R2 pair `(x+1, y+1)` of the new zone (`inL_R2`), followed by `(10)^(e+8) 1` and blank tape. With no young pairs
+this is `young3`; `young` holds for every list, no hypothesis (kernel, axioms `propext` and `Quot.sound`). Census: all
+24 walls born at the first block of a young zone before step 2·10^10 fit it (3, 5, 7, 9, 11, 13 and 21 blocks; every
+block meets its offset, the smallest being 722,455,663's blocks 51, 5, 3, 4, 6), and all 24 have the predicted first
+anchor `(B_enc + 1, first block + 1, second block - 2)`. Of the census births at a zone's first pair and at -2, only
+the two at -2 of other shapes are left.
 
 ```sh
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_badedge.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/BadEdge.lean
 python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_young.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/Young.lean
+python3 holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/py/gen_younglist.py holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/YoungList.lean
 . /etc/profile.d/lean.sh && holdouts/1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---/lean/check.sh
 ```
 

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "study",
+ "title": "Hydra point: an independent check of the halting bit needs a second full run; small sizes agree",
+ "text": "Feasibility study for checking Yeyito's parity of H^m(10) (<code>holdouts/1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF/INDEPENDENT_CHECK.md</code>). No shortcut is known, and any halving run holds about 5 TB at one stage, so a check is a second full run: about $300 and 4 days rerunning Yeyito's engine on one AWS i8ge.48xlarge, or 2 to 3 weeks of work for a new engine. An independent 70-line GMP implementation agrees with Yeyito's engine, rebuilt here, up to 2^32 + 33 steps, including its disk mode and certificate. The published release lets outsiders re-check only 1 of the 16 certificate segments and none of the 15 recorded high limbs, and one wrong low bit in a high limb would flip the answer.",
+ "rests": "computation (small sizes); reading of Yeyito's checker and release",
+ "machines": [
+  "1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF"
+ ]
+}

@@ -77,6 +77,18 @@ Observed, not proved: the accelerated simulator `rsim.py` ran more than 10^4119 
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA 400
 ```
 
+## Macro map of the related table (14 December 2026)
+
+This machine is the table of [1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC](../1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/README.md) started in state E. That machine's
+README decodes the events between sweeps into an exact macro map: a Collatz-type walk on the size C of the last
+counter, which grows about 5/2 times or shrinks about 2 times with equal odds and halts only from C = 14 or 34.
+Started in E, the same batch simulator and macro map agree on every batch from batch 7 (step 17,201) to
+3*10^16 steps (93 batches, 24 pushes, 34 continues), so this run is the same walk with a different frozen prefix.
+Observed, not proved. Under the walk model the chance of a halt after 10^200 steps is about 10^-35.
+
+    gcc -O2 -o /tmp/segs_98520 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/segs.c
+    python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/macro_check.py 3e16 E
+
 ## Pages
 
 - [`pages/holdouts/1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA/explainer.html`](../../pages/holdouts/1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA/explainer.html)

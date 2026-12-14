@@ -55,7 +55,12 @@ The event cycle is read off the simulation; it is not yet a proved macro rule.
 
 ## Status
 
-**Open.** The machine is a hierarchy of counters: a segment ticks once each time the segment after it is used up, and the last one is ticked by the sweeps. It can halt only when the head, working on a segment, meets a configuration that leads to the halting transition (E reading 1); which segment shapes do that is not known. A precise rule for one tick of each segment (in terms of x, y and the shapes of short segments) would turn this into a question about a nested counter, the step before deciding it.
+**Open, and very probably never halts; deciding it is a Collatz-type problem.** The run is decoded (14 December 2026,
+below): the tape is a list of frozen segments and one active segment, and everything that happens is a map on one
+number, the length c of the tail. The map multiplies c by about 5/2 or halves it, chosen by a parity that the map keeps
+mixing, and small tails do halt. So the machine halts if and only if this walk ever comes back down to a small tail.
+It drifts upward and the tail is already enormous, so the chance is tiny (about 10^-29 after 2,000 events, about
+10^-35 at 10^200 steps), but no known method rules it out, as for Antihydra.
 
 ## Proved in Lean
 
@@ -99,6 +104,56 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 6.70x10^523 steps 
 
 ```sh
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC 400
+```
+
+## Macro map: a Collatz-type walk (14 December 2026)
+
+Observed, not proved: an exact map, checked against every batch of the exact run (`c/segs.c`) to 3·10^16 steps and
+against the whole tape of `rsim` at 10^100 and 10^280 steps. Thread "Decode F07's chaotic bells" (brainstorm-50-dec14
+item 37).
+
+**Tokens.** Write `x.p` for `1^(x+1) 0 (10)^p 0`. After every batch of proved sweeps (A at the right end on blank)
+the tape is
+
+    frozen pairs  X_1.y_1 a_1.b_1  ...  X_n.y_n a_n.b_n     never touched again
+    active        X.y a.b                                 a segment and its companion
+    tail          P state:  0.c          or     Q state:  h.C 0.0 0.(C/2 - 3)   (h = 0 or 2, C even)
+
+The run alternates P and Q states. The companion is a small counter: each step moves four of its ones into two
+`10`s, `(a, b) -> (a - 4, b + 2)`; when it has fewer than four ones it is refilled from its pairs and the active segment
+ticks (`y + 2`, `X - 4`): `(2, b) -> (2b - 2, 3)`, `(0, b) -> (2b - 4, 2)`. For example, from `X.8 0.3` the companion
+goes 2.2, 2.3, 4.3, 0.5, 6.2, 2.4, 6.3, 2.5, 8.3, 4.5, 0.7, 10.2, ... (y = 10, 12, 14, 14, 16, 16, 18, ...).
+
+* **P to Q:** the companion steps; C = c + 1 or c + 2, whichever is even, and h tells which (on a normal step c odd
+  gives h = 2, on a refill c even does).
+* **Q to P (continue)**, when h = 2 (or h = 0 if the companion has no ones): the companion steps and c = 5C/2 + 1
+  (normal step) or 5C/2 - 1 (refill).
+* **Q, push** otherwise: the active pair freezes in the shape the step would have given it, and a new active segment
+  `X' = 2C - 16` (normal), `2C - 18` or `2C - 14` (refill from a = 2 or a = 0) starts at `X'.8 0.3` in a Q state whose
+  tail is about C/2 (C/2 - 3 or C/2 - 4, or C/2 - 2 or C/2 - 3 when a = 0), with h set by C mod 4.
+
+`py/macro.py` is the map; from the run's batch at step 204,008 (`397.8 0.3 0.100 0.0 0.47`) it reproduces every
+later batch. The same map runs the two same-table siblings (`py/macro_check.py 3e16 E`, `... D`), from steps 17,201
+and 260,579.
+
+**Halting.** A push halves the tail; small tails halt: the new-segment state with h = 2 and C = 14 halts after 4,869
+steps, C = 34 after 6,501 (it pushes to C = 14), and no other C up to 40 halts within 10^8 steps (`py/small_halts.py`).
+Along the run the pushes and continues come like fair coin flips (`py/walk.py`: 30,021 pushes and 29,979 continues in
+60,000 Q events, continue runs geometric, at most 13 pushes in a row). A fair walk with steps +log(5/2) and -log 2
+drifts upward and falls by a factor F with probability about F^-0.349, so the run halts after a point where the tail is
+C with probability about (C/34)^-0.349. The tail has 100 digits at 10^200 steps (`rsim`; the tape grows like the
+square root of the step count), so the chance left is about 10^-35 there, and about 10^-3,700 after the 8.2·10^21,040
+steps already run if the tail keeps growing like the square root of the step count. This is an Antihydra-type situation: the map is decoded, and the open question is about the
+parity sequence of a 5/2 map.
+
+The engines of the same day do not reach further: `chain2x` (both orientations, 90 s) stops near 7·10^8 steps and
+`sweeplist` breaks or stalls below 3·10^6 (`/mnt/project-files/f07-decode/`).
+
+```sh
+python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/macro_check.py 3e16 A    # also E, D: the siblings
+python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/rsim_compare.py 100      # whole tape at 10^100 steps
+python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/small_halts.py 40 1e8
+python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/walk.py 60000
 ```
 
 ## Pages

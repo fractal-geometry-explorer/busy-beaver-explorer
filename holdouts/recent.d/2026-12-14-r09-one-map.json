@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "screen",
+ "title": "R09: the six word-and-counter machines do not share one map beyond the F03 pair",
+ "text": "Each machine of 1RB?RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_?--- already has its own Lean one-map reduction. Run cell by cell from the same configurations, the macro maps of the four machines outside the F03 pair agree on 36 of 48 anomalies but only 34 of 102 collisions, and their orbits share no configuration in 60 transients (the F03 pair shares all 60). So R09 holds five separate halting questions, not one (<code>holdouts/recent-proofs/r09-one-map-dec14.md</code>).",
+ "rests": "computation (accelerated simulator with transients run cell by cell)",
+ "machines": [
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---",
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---",
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---",
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---"
+ ]
+}

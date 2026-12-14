@@ -1062,7 +1062,8 @@ td.fm{white-space:nowrap;font-family:var(--mono);font-size:.75rem}
  <a href="negative-results.html">what has been tried on each machine</a> (every sweep, its parameters and outcome).
  The <a href="board.html">holdout board</a> puts every open machine's question, halting odds and last change in one
  filterable table, and <a href="collatz-hard.html">why these are Collatz-hard</a> explains why remainders cannot settle
- the orbit questions.</p>
+ the orbit questions. <a href="long49-gears.html">Long49-type proofs</a> shows, on the machines themselves, how busycoq
+ proves a counter never halts with gears, doublers and a price on the half-tape, and which open machines share that shape.</p>
 </header>
 
 <section class="panel">

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "measurement",
+ "title": "Planted scars halt: the parity law of 1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE is not structural",
+ "text": "Brainstorm item 19 (turn the irregular-token life cycle into a closure proof) ends without a proof and with a reason why none of that kind should exist. A C version of the token machine runs 2,014,990,151,678 steps with no halt and finds real scar births only at steps 137,524, 72,148,456 and 5,052,416,949. Planting a scar at each of the 1,043 real defect events (one alternation right of the head cut to <code>1 0 1</code>) reaches the halting shape Danger 11 times, and 10 of those 11 configurations halt on the real machine. So reachable and halting configurations differ by a few deleted <code>0 1</code> pairs, and the law holds only because scar births are rare; target set to receding.",
+ "rests": "computation (c/plant.c, c/tmfrom.c)",
+ "machines": [
+  "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE"
+ ]
+}

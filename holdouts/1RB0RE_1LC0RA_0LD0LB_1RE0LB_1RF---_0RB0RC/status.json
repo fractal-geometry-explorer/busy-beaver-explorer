@@ -10,22 +10,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 14 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is a list of nested counters (segments of ones and of <code>10</code>s). Both kinds of sweep of the last segment are proved in Lean for every size. An exact accelerated run built on them finds no halt in the first 1.4&middot;10<sup>16</sup> steps. The events between batches of sweeps, where a segment runs out and the one before it ticks, are read off the simulation."
+  "<b>The question is open, and the machine very probably never halts.</b> The tape is a list of nested counters (segments of ones and of <code>10</code>s); both kinds of sweep are proved in Lean for every size. The events between batches of sweeps follow an exact macro map (read off the simulation, not proved): after a short prefix the run is a Collatz-type walk on the size C of the last counter, which grows like the square root of the step count. The machine can halt only when C comes back to a small value (14 or 34); the walk drifts upward, so the chance of that is about 10<sup>-35</sup> by 10<sup>200</sup> steps and falls further as C grows."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
+  "asof": "14 December 2026",
+  "log10_p_ever": -35,
+  "p_ever": "about 10^-35 (walk model, counted from 10^200 steps)",
   "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "Nested counters of 1s and 10s with proved sweeps; which segment shapes lead to E reading 1 is not known, so no halting set and no random element are named.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'A hierarchy of counters' (heuristic) and 'Does it halt from blank tape?'; no halt to 8.2*10^21,040 steps (region-memo accelerator)",
-  "confidence": "low"
+  "outlook": "probably never halts",
+  "route": "proof",
+  "target": "walk",
+  "model": "Macro map of the batches (py/macro.py): each event of the last counter C is a push or a continue with about equal odds, set by residues of C; a continue multiplies C by about 5/2, a push divides it by about 2. Halts only from a few small tails (C=14 or 34 with the right parity, py/small_halts.py).",
+  "proof": "Random-walk model: log C takes steps log 2.5 and -log 2 with probability 1/2 each; the chance of ever falling from C to 34 is about (C/34)^-0.349. With C about 10^100 near 10^200 steps this gives about 10^-35.",
+  "basis": "status claim 'Macro map: a Collatz-type walk' (heuristic, checked against segs.c to 3*10^16 steps and rsim run lengths to 10^100); 60,000 simulated walk events (py/walk.py): 30,021 pushes, 29,979 continues",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -78,6 +78,12 @@
   },
   {
    "level": "heuristic",
+   "title": "Macro map: a Collatz-type walk",
+   "text": "Write <code>x.p</code> for the token <code>1^(x+1) 0 (10)^p 0</code>. After each batch of sweeps the tape is a frozen prefix, an active token X.y, a companion a.b and a tail, either <code>0.c</code> (P) or <code>h.C 0.0 0.(C/2&minus;3)</code> (Q). The companion counts down (a,b) to (a&minus;4,b+2) and refills when a&lt;4 (the active token ticks). In Q the run continues (C grows to about 5C/2) when h has the right value, and otherwise pushes: the active token freezes, a new one of length about 2C starts, and C drops to about C/2. <code>py/macro.py</code> implements this map; <code>py/macro_check.py</code> checks that from batch 8 (step 204,008) it reproduces every later batch of the exact run <code>c/segs.c</code> up to 3&middot;10<sup>16</sup> steps (71 batches, 16 pushes, 28 continues), and <code>py/rsim_compare.py</code> finds the predicted frozen segments in the tape of <code>rsim.py</code> at 10<sup>100</sup> steps (11,430 of 11,475 runs equal; the rest are the active end). The map halts only from small tails: of all Q tails with C&le;40, only C=14 and C=34 with h=2 halt (<code>py/small_halts.py</code>). Pushes and continues behave like fair coins (<code>py/walk.py</code>), so log C drifts up by about 0.16 bits per event (half of log2 2.5 minus 1). Observed, not proved.",
+   "where": "<code>py/macro.py</code>, <code>py/macro_check.py</code>, <code>py/rsim_compare.py</code>, <code>py/small_halts.py</code>, <code>py/walk.py</code>, <code>c/segs.c</code>, <code>README.md</code>"
+  },
+  {
+   "level": "heuristic",
    "title": "No halt in the first 6.70&times;10<sup>523</sup> steps of an accelerated run",
    "text": "Observed, not proved: the accelerated simulator <code>rsim.py</code> ran 6.70&times;10<sup>523</sup> steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 6 checkpoints, the last at 1.38&times;10<sup>10</sup> steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 8,682 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.",
    "where": "<code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code>"
@@ -85,7 +91,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. It halts only if the nested counters ever produce a shape that leads to E reading 1; which shapes do is not known.",
+   "text": "Not known. Under the macro map it halts only if the last counter C falls back to 14 or 34 with the right parity; the walk drifts upward and no such fall is known to be impossible.",
    "where": ""
   },
   {
@@ -99,7 +105,8 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC 1000000000",
-  "gcc -O2 -o accel holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/accel.c && ./accel 1e16"
+  "gcc -O2 -o accel holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/accel.c && ./accel 1e16",
+  "gcc -O2 -o /tmp/segs_98520 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/c/segs.c && python3 holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/py/macro_check.py 3e16"
  ],
  "explainer": {
   "lede": "Nobody knows. The tape of this machine is a list of counters, each a block of ones followed by a block of <code>10</code>s. The head wears the last one down four ones at a time. When it is used up, the counter before it ticks once and a new, longer last counter is built, like the digits of an odometer.",
@@ -173,6 +180,6 @@
   ]
  },
  "family": "nested counters",
- "summary": "Nested counters of 1s and 10s ticked by sweeps that are proved in Lean; an exact accelerated run finds no halt in the first 1.4·10^16 steps. Deepest run so far: no halt in 8.20&middot;10<sup>21,040</sup> steps (region-memo accelerator).",
+ "summary": "Nested counters of 1s and 10s ticked by sweeps that are proved in Lean; the events between sweeps follow a Collatz-type walk that drifts upward (observed), so halting looks very unlikely. Deepest run so far: no halt in 8.20&middot;10<sup>21,040</sup> steps (region-memo accelerator).",
  "decision": "open"
 }

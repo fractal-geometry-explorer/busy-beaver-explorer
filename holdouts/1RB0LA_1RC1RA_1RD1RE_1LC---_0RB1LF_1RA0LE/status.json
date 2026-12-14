@@ -12,22 +12,22 @@
   "<p>Seen when the head reaches a new cell on the right, the tape is often a list of numbers m written as blocks <code>1^(4m+2) 0</code>: two more than a multiple of four ones, each followed by a single 0. In the run of 2·10<sup>10</sup> steps 57 of the 143 new right cells reached in state D have exactly this form. The numbers range from 0 to about 10 with no evident order, and the last block grows by one 1 at each new right cell (four new cells per visit, in states A, B, C, D). The left end is short and changes little.</p>",
   "<p>The head works in sweeps. Moving right in states A and B (or E, B, C) it turns the alternation <code>1 0 1 0 1</code> back into solid blocks; moving left in E and F it turns a solid block into an alternation <code>1 0 1 0 ...</code>, and A erases runs of 1s. Between sweeps the tape left of the head is a list of blocks <code>0 1^a</code> of even length (mostly 2 mod 4) and right of the head a list of alternations <code>1 (0 1)^k</code> separated by gaps <code>0^(4j+2)</code>, with a few irregular cells at the two ends. The halt needs a right-moving A or B to land at the start of a gap of the wrong length: a gap of length 3 in front of A, or 2 in front of B.</p>"
  ],
- "asof": "2026-12-09",
+ "asof": "2026-12-14",
  "verdict": [
-  "<b>The question is open.</b> The machine halts exactly from <code>C&gt; 0 1</code> (both directions proved in Lean); the moves before it are fixed, so it halts exactly when, moving right, B meets <code>0 0 1</code> or A meets <code>0 0 0 1</code> (the runs from these to the halt are proved in Lean; that there is no other way in rests on the table: Lean lists every configuration two steps before a halt, <code>B&gt; 0 0 1</code> and <code>0 D&gt; 0</code>, and the second cannot occur because D is entered only from C, which writes a 1 and moves right). Counting every time the head moves right from a 1 onto a 0 over 3·10<sup>9</sup> steps: A always finds a single 0 or a run of 0s of even length, B a single 0 or a run of odd length (293 million and 145 million times). Halting is a break of this parity law, which nothing has broken; no proof of the law has been found. Since 9 December the law is reduced to one race on the token machine (Lean, <code>lean/Tokens.lean</code>): the irregular lengths behave as conserved charges born only at the left end, and a halt needs a charge to arrive next to a rare lone 1 (a scar) before the head closes it."
+  "<b>The question is open.</b> The machine halts exactly from <code>C&gt; 0 1</code> (both directions proved in Lean); the moves before it are fixed, so it halts exactly when, moving right, B meets <code>0 0 1</code> or A meets <code>0 0 0 1</code> (the runs from these to the halt are proved in Lean; that there is no other way in rests on the table: Lean lists every configuration two steps before a halt, <code>B&gt; 0 0 1</code> and <code>0 D&gt; 0</code>, and the second cannot occur because D is entered only from C, which writes a 1 and moves right). Counting every time the head moves right from a 1 onto a 0 over 3·10<sup>9</sup> steps: A always finds a single 0 or a run of 0s of even length, B a single 0 or a run of odd length (293 million and 145 million times). Halting is a break of this parity law, which nothing has broken; no proof of the law has been found. Since 9 December the law is reduced to one race on the token machine (Lean, <code>lean/Tokens.lean</code>): the irregular lengths behave as conserved charges born only at the left end, and a halt needs a charge to arrive next to a rare lone 1 (a scar) before the head closes it. On 14 December the race turned out not to be won by structure: scars planted at real defect events (one alternation right of the head cut short) reach that shape about 1% of the time, and 10 of the 11 that did then halt on the real machine. The law holds in the run because scar births are rare (3 by 5&middot;10<sup>9</sup> steps, none up to 2&middot;10<sup>12</sup>)."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "14 December 2026",
   "log10_p_ever": null,
-  "p_ever": "small, not quantified: a halt needs a break of the gap-parity law, never seen",
+  "p_ever": "unknown: about 1 if scar births go on at a rate like log t with the planted hazard of about 1% each; 0 if they stop (none since step 5.1*10^9, up to 2.0*10^12)",
   "p_hunt": "negligible",
-  "outlook": "unlikely",
+  "outlook": "unknown",
   "route": "proof",
-  "target": "regular",
-  "model": "A halt needs A to meet an odd gap or B an even one; over 3*10^9 steps A met 387 million gaps and B 145 million, always of the right parity, and by hand the law follows from three local facts about blocks and gaps. LEMMA_ODDS class H for large changes only: residue-keeping perturbations (+-4, +-12 cells) never halt (0 of 800), but +60 copies halt 14 of 200.",
-  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "Claims 'The gap-parity law' (c/gaps.c), 'No parity closed language from these grammars'; holdouts/LEMMA_ODDS.md 'The parity law of the 0-runs' (class H for large changes, robust for small ones). No random element, so no number.",
-  "confidence": "medium"
+  "target": "receding",
+  "model": "A halt needs Danger (a defect pushed next to a scar, an interior lone 1). Scars are born only when two charges annihilate at a chain of 2: at steps 137,524, 72,148,456 and 5,052,416,949, none after that up to 2.0*10^12 steps (token run). Scars planted at 1,043 real defect events reach Danger 11 times (about 1%; 2 of 1,011 with no third charge nearby), and 10 of those 11 configurations halt on the real machine.",
+  "proof": "No local or regular invariant can work: a reachable configuration and a halting one differ by a few deleted 0 1 pairs in one alternation at the moment a defect passes. A proof must bound where the charges are when a scar is born, i.e. control the left end's history.",
+  "basis": "Claims 'The gap-parity law' (c/gaps.c) and 'Planted scars lead to halting configurations' (c/plant.c, c/tmfrom.c); README section 'Planted scars'.",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -167,6 +167,12 @@
    "title": "Does it halt from blank tape?",
    "text": "Does a charge ever come to rest directly left of a scar before the scar is closed? The parity law, and so non-halting, is equivalent to this never happening (given the token replay). <b>Next step (9 December 2026).</b> Bound the race: a third charge would have to be born at the left end and travel to the scar within the at most (z&minus;2)/4 visits the scar survives; use the travel times of the life-cycle table, or add to the skeleton closure a count of the visits each scar has left. Then link <code>Tok.step</code> to the machine with symbolic rules in Lean.",
    "where": ""
+  },
+  {
+   "level": "trusted",
+   "title": "Planted scars lead to halting configurations",
+   "text": "<code>c/plant.c</code> runs the token machine (the arithmetic rules) to 1.3&middot;10<sup>11</sup> stops, 2,014,990,151,678 steps, with no Danger and no halt; real scars are born only at steps 137,524, 72,148,456 and 5,052,416,949. At each of the 1,043 real events where a defect meets a chain of 3 or more ones with a finite gap, it plants a scar by cutting that chain to 2 ones (so the defect annihilates there, as in a real scar birth) and follows the copy: 1,014 scars close, 11 reach Danger, 18 are still open after 2&middot;10<sup>8</sup> stops. Ten of the 11 planted configurations halt on the real machine (<code>c/tmfrom.c</code>), 2,444 to 1,191,114,144 steps later. So the parity law is not a structural fact: a real configuration with one alternation right of the head shortened by a few <code>0 1</code> pairs halts.",
+   "where": "<code>c/plant.c</code>: <code>./plant 1.3e11 2e8 dump.txt</code>; <code>py/plant_tapes.py</code>, <code>c/tmfrom.c</code>; README \"Planted scars\""
   }
  ],
  "check": [

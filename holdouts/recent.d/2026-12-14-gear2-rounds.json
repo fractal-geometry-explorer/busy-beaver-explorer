@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "decode",
+ "title": "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD decoded as Long49b's frame with a base-3/2 digit: no halt in 10^4809 steps",
+ "text": "Each round the machine inserts 10 in front of its tape and makes one call through it (the frame of busycoq's SOC_Long49b), checked against a plain simulation for 21 rounds. The word is read in letters: a doubler 1010, a radix-3 digit 100/010/110 passing 2 calls per turn (base 3/2), an absorber 0, and short-lived ports; a call halts only at 1111, 10111 or a port followed by 111/0111. An exact round simulator that applies doublers and digits in closed form runs 8,000 rounds with no halt, past 10^4809 steps (was 10^11).",
+ "rests": "computation (exact accelerated simulation, cross-checked with a plain run)",
+ "machines": [
+  "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD"
+ ]
+}

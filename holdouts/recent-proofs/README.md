@@ -27,6 +27,8 @@ with our folders, and a screen of the open holdouts for transfer (script in [`to
 
 **Update, 13 December 2026:** busycoq `SOC_Long49b.v` decides the Long49 sibling we named as the best port target (6,593 lines; its new tool is the `gear`, a digit of any radix proved from one step per phase and composed into mixed-radix towers), and `Eqv_Long45.v` ties two holdouts in 69 lines through one 12-rule stack machine with complementary frames. No other open machine runs that stack machine. See [`outside-proofs-dec13.md`](outside-proofs-dec13.md).
 
+**Explainer, 14 December 2026:** [`pages/holdouts/long49-gears.html`](../../pages/holdouts/long49-gears.html) shows both proofs step by step on the machines (letters as gears, the Long49b gear tower, Long49's price checked on every round to step 1.2·10^9) and lists the gear screen's 20 open machines. Built by [`tools/long49-explainer/`](tools/long49-explainer/README.md).
+
 **Survey, 26 November 2026:** [`technique-survey-nov26.md`](technique-survey-nov26.md) classifies every technique
 that has decided a holdout, lists what failed and on which machines, and ranks eight new techniques to try.
 

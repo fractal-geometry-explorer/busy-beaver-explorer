@@ -37,7 +37,7 @@ increment rule of this base-3/2 numeration is not decoded yet.
 
 ## Status
 
-Open. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
+Open. Exact accelerated run (`py/rounds.py`): no halt in the first 10^4809 steps. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
 (`lean/Rules.lean`). `native_decide`: 10^7 steps. C: no halt in 10^11 steps.
 
 ## Next steps
@@ -46,6 +46,60 @@ Read consecutive events at cell 108 (state E) as words `1^d 0` and find the rewr
 the carry of a base-3/2 counter: three units in, two out). 
 Find the digit values of `10`/`110`/`1110` and the carry rule of the right counter, and what a left-end visit does to
 it; then state the Collatz-like map, if that is what it is.
+
+## Third round (14 December 2026): the round map, and an exact simulator to 10^4809 steps
+
+**The run is one call stack, renewed each round.** At the start of every round the tape is
+`0^inf 1 0 1 0 1 F> w_k 0^inf` (first at step 14, with `w_0` empty). A *call* starts in `F` with `01` on its left
+and ends when the head steps left of those two cells, in `A`, with `00` there. 25 steps later the next round
+starts, two cells further left, with
+
+    w_{k+1} = 10 · Phi(w_k),        Phi(w) = the word after one call on w.
+
+This is exactly the frame of busycoq's `SOC_Long49b.v` (module `SOC20`: "a full round inserts 10 before a single
+service"; its lemma `by_rounds` reduces non-halting to a `Good` predicate preserved by `run 1 (bp *> r)`, with
+`bp = [1;0]`). The hub is the one the 13 December gear screen found (`F01 -> A00`, 79% of calls parse).
+Checked against a plain simulation: all 21 rounds up to step 1.37·10^10 agree in word and start step.
+
+**Letters.** A call on a word is computed letter by letter (busycoq's `segRLs` with the hub `(F, <01)` /
+`(A, 00)`): one call on a letter `l` followed by anything turns `l` into `l'` and passes `j` calls on.
+
+| letter | one call | role |
+|---|---|---|
+| `1010` | `1010`, passes 2 | doubler (Long49's `t`) |
+| `100` -> `010` -> `110` -> `100` | passes 1, 0, 1 | radix-3 digit passing 2 calls per turn: **base 3/2** |
+| `0` | `1`, passes 0 | absorber: takes one call and joins the next block |
+| `1011(011)^m 010` | `1010 110 (010)^m`, passes 1 | port (a carry through m digits in phase `110`) |
+| `1011(011)^m 0010` | passes 4 (m = 0) or 2 | port |
+| `111(011)^m 010`, `1110(110)^m 010` | passes 1, 2 | ports opened when an absorber meets `110` |
+
+A call halts only at the halting letters `1111`, `10111`, and a port followed by `111` or `0111`
+(`1110111`, `10110111`, `11100111`, `101100111`, ...). Round words never contained `111` in the first 1,000 rounds; it appears only inside a
+call, when an absorber `0` takes a call in front of `110`.
+
+**The tape at round 1000** (18,227 cells): about 7,300 cells of doublers in long runs of `10`, separated by single
+`0`s, then about 10,000 cells of base-3/2 digits. Read as runs of `10`, the front is
+`5 . 1660 . 164 . 65 . 27 . 446 . 907 . ...`: the first run stays at 5, and some separators move right by one
+`10` per round (run 2 grows 1460, 1560, 1660, 1760 at rounds 800 to 1100 while run 3 shrinks 364, 264, 164, 64)
+while others stay put, so the doubler zone is a particle system of moving and fixed separators. The front gains
+about 2 doublers per round, so each round sends about 4 times as many calls into the digits, and the digit zone
+grows by log_{3/2} 4 ≈ 3.4 digits per round. The word grows by 18.26 cells per round and each round takes about
+4.0 times as many steps as the one before.
+
+**Exact accelerated run.** `py/rounds.py` applies gear letters to any number of calls at once (closed form) and
+ports one call at a time; everything else is the machine itself. 8,000 rounds take 12 minutes: **no halt in the
+first 10^4809 steps** (round 8,000 ends at step 10^4809.86; the word then has 146,009 cells). Port letters stay
+short: 31,420 of the 38,474 port uses are 7 cells long (mostly `1011010`), and the longest port is 32 cells (round 5,575).
+
+**Status of a proof.** The `SOC20` frame carries over unchanged (`init`, `round`, `by_rounds`), and `1010` is
+Long49's doubler. What is new is the digit (radix 3, passes 1, 0, 1, so not a `gear` in `SOC_Long49b`'s sense,
+which passes only at the wrap; an affine pass count `floor((i+p+1)/3) + floor((i+p)/3)` is needed), the absorber
+`0`, and port families with unbounded m. A Long49-type proof would need a `Good` predicate saying that no
+absorber is ever called in front of `110` when the port it opens is followed by `0111`/`111`. Whether a price
+(a weight on letters that pays for every port) exists is open; the near-miss record is in the halting odds.
+
+Scripts: `python3 py/rounds.py check` (rounds 0 to 14 against a plain simulation, 13 s),
+`python3 py/rounds.py run 1000 100`.
 
 ## Scripts
 

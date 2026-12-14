@@ -72,6 +72,42 @@ gcc -O2 -o mrun holdouts/1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB/c/mrun.c && .
 gcc -O2 -I tools/c -o sstat holdouts/1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB/c/sstat.c && ./sstat 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB 100000000
 ```
 
+## Sweeps, digits and a FAR attempt (14 December 2026)
+
+Observed, not proved (C simulation from blank tape; `a` = `10`, `aK` = `(10)^K`). Snapshots 97 steps apart near step 4·10^6:
+
+    B:  a1 0 a2 00 a2 00 a1 1 a1 0 a2 00 a21 0 a1 0 a53 1 [B]  a236 0 a44
+    E:  a1 0 a2 00 a2 00 a1 1 a1 0 a2 00 a21 0 a1 0 a283  [E] 1 a5 0 a45
+    B:  a1 0 a2 00 a2 00 a1 1 a1 0 a1 1 a1 0 a22 00 a7 1 [B]  a281 0 a45
+
+- **Sweeps.** The tape is a counter, a sea `a^x`, a marker `0` and a sea `a^y`. The head runs A/B to the right across the
+  whole sea to the marker and C/E back to the counter; each such sweep moves the marker one pair left (x - 1, y + 1) and
+  adds one to the counter.
+- **Digits.** Read at the moments B bounces at the marker, the counter is `100` followed by digits
+  `a^k 1000`, `a^k 1100`, `a^k 0100` (values 0, 1, 2) with a width k >= 0 of their own; the low digit cycles 0, 1, 2 and
+  carries left, and an all-2 counter rolls over to all 0 with one more digit, as BEC's `find3ary.py` found. 92% of the
+  687,597 marker events of a run from blank tape (15 minutes of C simulation) parse this way; the rest are mid-carry or mid-reset.
+- **Rounds.** When x reaches 0 the marker runs into the counter; the counter is rewritten into all-0 digits of new
+  widths (`100 a2 00 a13 00 a37 1[B]` at step 10,189), and the next round starts with x about the old y.
+- **Right of the head** the tape is always `H (A S)* A` then blanks, with `A = (10)^k`, k >= 1, `S` in {`0`, `1`,
+  `11`} and `H` one of 11 short words (`''`, `0`, `00`, `000`, `001`, `0011`, `01`, `011`, `1`, `11`, `111`): every
+  configuration of the first 10^8 steps (`c/rwords.c`), and every one of 100 runs restarted from real configurations
+  with the sea lengths changed by up to 3 on both sides (`far/perturb.cpp`). None of 300 such perturbed runs halted
+  within 2·10^7 steps.
+
+**FAR does not close with this grammar** (busycoq's FAR: the left of the head exact, the right abstracted by a DFA;
+`far/mkdfa5.py`, `far/chk.cpp`). Every variant tried fails within a few thousand events: the grammar as is; with sea
+lengths counted exactly up to 32; with the number of separators counted up to 16; with the right word exact up to 16
+cells; and the mirrored version on the left words (`H (A S)* A T`, 10 separators). The reason is visible without FAR:
+FAR may replace the right part by any word of the same DFA class whenever the head moves right, and
+`far/reswap.cpp` shows that doing this at random times (every ~50 steps) makes the machine leave the grammar in 153 of 200
+runs with the 13-state DFA and halt in 18 of 1,000 runs with a 210-state refinement. So a FAR certificate needs a DFA that ties the marker
+and the counter together, which is the arithmetic of the rounds, not a token grammar.
+
+**Not the T45 clock.** Brainstorm item 24 asked whether the clock lemma of `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE`
+(three transitions away: A1, B1, F1) ports. It does not: that lemma is about B-calls that return in E and letters
+`1 x 1^(2j-1) 0` of a doubling gear, and here B1 = `0RA` and F1 = `1LB` give a sweep counter with no such calls.
+
 ## Later
 
 - Decode the left counter exactly and compare with `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---`.

@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Long49-type proofs: gears, doublers and a price on the half-tape</title>
+<meta name="description" content="How busycoq's Long49.v and SOC_Long49b.v prove two BB(6) holdouts never halt: side calls into the right half-tape, letters that act as gears and doublers, gear towers, and a rational price that each round keeps at most 32. With a call lab, a round-by-round price checker running Long49 in the browser, and the 20 open machines the gear screen found with the same architecture.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400&family=Martian+Mono:wght@400;500;700&display=swap">
+<style>
+:root {
+  --paper: #EEF1F5; --surface: #FFFFFF; --ink: #142033; --muted: #5A6679; --rule: #D0D8E2; --link: #2B59CF;
+  --kernel: #1F7A4D; --kernel-bg: #E2F3EA; --native: #8A5A00; --native-bg: #FBF0D9;
+  --comp: #5B3FB8; --comp-bg: #ECE7FA; --heur: #3D5A80; --heur-bg: #E3EAF3; --open: #B3261E; --open-bg: #FBE6E4;
+  --c1: #2B59CF; --c2: #1F7A4D; --c3: #B3261E; --c4: #8A5A00; --grid: #DDE3EA;
+  --font-display: "Martian Mono", ui-monospace, "SFMono-Regular", Menlo, Consolas, monospace;
+  --font-body: "Atkinson Hyperlegible", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --r: 6px; color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --paper: #0E131A; --surface: #161E29; --ink: #E5EBF3; --muted: #95A2B4; --rule: #2B3644; --link: #7C9DFF;
+    --kernel: #6FD3A0; --kernel-bg: #15301F; --native: #F0C060; --native-bg: #33280F;
+    --comp: #B9A6F5; --comp-bg: #251C42; --heur: #9DB8DA; --heur-bg: #1B2838; --open: #FF8A80; --open-bg: #3A1714;
+    --c1: #7C9DFF; --c2: #6FD3A0; --c3: #FF8A80; --c4: #F0C060; --grid: #263140; color-scheme: dark;
+  }
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--paper); color: var(--ink); font-family: var(--font-body); font-size: 16px; line-height: 1.6; }
+.wrap { max-width: 920px; margin: 0 auto; padding: 40px 16px 56px; display: grid; gap: 40px; }
+h1, h2, h3 { font-family: var(--font-display); margin: 0; letter-spacing: -0.01em; text-wrap: balance; }
+h1 { font-size: clamp(1.45rem, 3.2vw, 2.1rem); line-height: 1.2; }
+h2 { font-size: 1.05rem; line-height: 1.35; }
+h3 { font-size: 0.88rem; }
+p, ul, ol { margin: 0; }
+ul, ol { padding-left: 1.3em; display: grid; gap: 6px; }
+a { color: var(--link); }
+code { font-family: var(--font-display); font-size: 0.8em; overflow-wrap: anywhere; }
+.top { display: grid; gap: 12px; max-width: 72ch; }
+.crumb { font-size: 0.9rem; }
+.eyebrow { font-family: var(--font-display); font-size: 0.7rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+section { display: grid; gap: 14px; }
+.prose { display: grid; gap: 12px; max-width: 72ch; }
+.verdict { background: var(--surface); border: 1px solid var(--rule); border-left: 4px solid var(--link); border-radius: var(--r); padding: 16px 18px; display: grid; gap: 10px; }
+.tag { display: inline-block; font-family: var(--font-display); font-size: 0.66rem; font-weight: 500; letter-spacing: 0.03em; padding: 1px 7px; border-radius: 999px; white-space: nowrap; vertical-align: 0.1em; }
+.t-kernel { color: var(--kernel); background: var(--kernel-bg); }
+.t-comp { color: var(--comp); background: var(--comp-bg); }
+.t-heur { color: var(--heur); background: var(--heur-bg); }
+.t-open { color: var(--open); background: var(--open-bg); }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; }
+.card { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 12px 14px; display: grid; gap: 4px; align-content: start; }
+.card .big { font-family: var(--font-display); font-size: 1.25rem; font-weight: 700; }
+.card p { font-size: 0.9rem; }
+.small { font-size: 0.85rem; color: var(--muted); }
+.panel { background: var(--surface); border: 1px solid var(--rule); border-radius: var(--r); padding: 16px; display: grid; gap: 12px; min-width: 0; }
+.controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
+.controls label { font-size: 0.88rem; color: var(--muted); display: inline-flex; gap: 6px; align-items: center; }
+select, input, button { font: inherit; font-size: 0.88rem; color: var(--ink); background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); padding: 4px 8px; }
+input[type=range] { padding: 0; }
+input[type=number] { width: 6.5em; }
+button { cursor: pointer; background: var(--surface); }
+button:hover { border-color: var(--link); }
+.tbl { border-collapse: collapse; width: 100%; font-size: 0.88rem; }
+.tbl th, .tbl td { text-align: left; padding: 6px 8px; border-bottom: 1px solid var(--rule); vertical-align: top; }
+.tbl th { font-family: var(--font-display); font-size: 0.7rem; font-weight: 500; color: var(--muted); }
+.tbl td.num { font-family: var(--font-display); font-size: 0.78rem; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.scroll { overflow-x: auto; }
+.m { font-family: var(--font-display); font-size: 0.74rem; overflow-wrap: anywhere; }
+svg { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--font-display); font-size: 10px; fill: var(--muted); }
+.out { font-family: var(--font-display); font-size: 0.78rem; line-height: 1.6; }
+.words { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 3px 12px; font-family: var(--font-display); font-size: 0.74rem; max-height: 260px; overflow: auto; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); padding: 8px 10px; }
+.words span.hit { color: var(--surface); background: var(--c3); border-radius: 3px; padding: 0 3px; }
+.grid { display: grid; gap: 2px; }
+.grid span { aspect-ratio: 1; border-radius: 2px; background: var(--grid); }
+.legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 0.85rem; color: var(--muted); }
+.sw { display: inline-block; width: 10px; height: 10px; border-radius: 2px; vertical-align: -1px; margin-right: 5px; }
+footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+</style>
+<style>
+.chips { display: flex; flex-wrap: wrap; gap: 4px; align-items: flex-start; }
+.chip { display: inline-grid; gap: 1px; justify-items: center; font-family: var(--font-display); font-size: 0.72rem; border-radius: 4px; padding: 2px 5px; border: 1px solid var(--rule); background: var(--paper); }
+.chip b { font-weight: 700; font-size: 0.7rem; }
+.chip .bits { font-size: 0.62rem; color: var(--muted); }
+.chip .pr { font-size: 0.62rem; }
+.k-t { border-color: var(--c1); color: var(--c1); }
+.k-d { border-color: var(--c2); color: var(--c2); }
+.k-a { border-color: var(--c4); color: var(--c4); }
+.k-x { border-color: var(--comp); color: var(--comp); }
+.k-e { border-color: var(--c3); color: var(--c3); }
+.k-end { border-style: dashed; color: var(--muted); }
+.log { font-family: var(--font-display); font-size: 0.74rem; line-height: 1.55; max-height: 260px; overflow: auto; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); padding: 8px 10px; white-space: pre-wrap; }
+.ok { color: var(--kernel); } .bad { color: var(--open); }
+.pill { font-family: var(--font-display); font-size: 0.74rem; padding: 2px 8px; border-radius: 999px; background: var(--paper); border: 1px solid var(--rule); }
+.formula { font-family: var(--font-display); font-size: 0.8rem; background: var(--paper); border: 1px solid var(--rule); border-radius: var(--r); padding: 10px 12px; overflow-x: auto; white-space: pre; line-height: 1.55; }
+.lettertbl td:first-child { white-space: nowrap; }
+input.wide { width: 100%; font-family: var(--font-display); font-size: 0.78rem; }
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top">
+  <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / <a href="index.html">holdouts</a> / Long49-type proofs</p>
+  <p class="eyebrow">Explainer · 14 December 2026</p>
+  <h1>Long49-type proofs: gears, doublers and a price on the half-tape</h1>
+  <p>Two BB(6) holdouts were proved never to halt in December 2026 by the maintainer of
+  <a href="https://github.com/ccz181078/busycoq/tree/BB6">busycoq</a>:
+  <code>1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---</code> ("Long49", file <code>Long49.v</code>) and its sibling
+  <code>1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---</code> ("Long49b", <code>SOC_Long49b.v</code>). Both proofs read the
+  right half of the tape as a word made of a few letters, find what each letter does to the calls that pass through
+  it, and then put a <b>price</b> on the whole word that one round of the machine can never push above a fixed bound.
+  This page shows each of those steps on the real machines, in your browser, and lists the 20 open holdouts that a
+  screen found to be built the same way.</p>
+</header>
+
+<section class="verdict">
+  <p><b>In short.</b> Each round, the machine sends one "call" into the right half-tape. A letter like
+  <code>t = 1010</code> passes every incoming call on as <b>two</b> (a doubler). A digit like <code>d0 = 01010</code> /
+  <code>d1 = 11010</code> passes on only <b>one call for every two</b> (a binary digit that carries). Calls come in
+  from the left, get doubled and halved letter by letter, and reach the right end, which grows. The proof gives each
+  letter an affine price (a doubler halves the price of what follows, a digit doubles it and adds a constant) and
+  shows that one round keeps the price of the whole tape at most 32. A bounded price means the tape always parses,
+  so the machine never reaches its one halting transition.</p>
+  <ul>
+    <li><span class="tag t-kernel">Coq</span> <code>Long49.v</code> (2,872 lines, busycoq BB6 <code>b9846f0</code>) and
+    <code>SOC_Long49b.v</code> (6,593 lines, <code>38e75fb</code>) both compile here with Coq 8.20.1.</li>
+    <li><span class="tag t-comp">computed</span> The panels below run the machines in your browser. The price panel
+    re-implements <code>Long49.v</code>'s grammar <code>Fit</code> and checks real rounds against the bound.</li>
+    <li><span class="tag t-heur">screen</span> 20 open machines have a hub with doublers and digits under which more
+    than half of the real right half-tapes parse. None is a Long49 machine as is; one is a fresh lead.</li>
+  </ul>
+</section>
+
+<section>
+  <h2>1. Rounds and side calls</h2>
+  <div class="prose">
+    <p>Run Long49 from a blank tape and watch the head. Every so often it comes back to the far left in state C with
+    blank tape on its left and the two cells <code>1 0</code> on its right. Coq calls this a <b>ready</b>
+    configuration, <code>ready r</code>, where <code>r</code> is everything right of that <code>10</code>. From there the
+    machine walks right, does its work on <code>r</code>, and comes back to the next ready configuration. That is one
+    <b>round</b>. The proof shows that every round ends, and that the next <code>r</code> again has the right shape.</p>
+    <p>The work inside a round is organised as nested <b>side calls</b> (<code>sideRLs</code> in busycoq's
+    <code>Longitudinal.v</code>). A call enters a stretch of tape from the left in state B, with <code>01</code> just
+    left of the head, and returns, leaving that stretch, in state C with <code>10</code> just left of the stretch. In
+    between, the head may run off the right end of the stretch in state B with <code>01</code> on its left: that is a
+    call <i>passed on</i> to whatever lies further right, and it comes back the same way. One round of Long49 is
+    exactly one call on <code>10 r</code> (Coq lemma <code>round</code>). Coq writes <code>seg k j u v</code> for
+    "k calls into the word u pass j calls on and leave v".</p>
+    <p>So to understand a round, it is enough to know, for each small word, how many calls it passes on and what it
+    turns into. Those are the letter laws. Each is proved for every k by running one or two calls on a computer inside
+    Coq and adding them up (<code>flow</code> and <code>segRLs_addmul_v2</code>).</p>
+  </div>
+</section>
+
+<section>
+  <h2>2. Letters are gears</h2>
+  <div class="prose">
+    <p>Send calls into a word and watch it. The right end of the word is treated as an opaque rest: when the head
+    runs into it in the call state, that is counted as one passed call and answered at once. Each word below is a
+    <b>gear</b> in the sense of <code>SOC_Long49b.v</code>: a cycle of n phase words where one call moves one phase,
+    and a full turn passes b calls on. A doubler is a gear with one phase that passes 2 calls per call; a binary digit
+    has two phases and passes 1 call per turn, so it halves the flow.</p>
+  </div>
+  <div class="panel">
+    <div class="controls">
+      <label>machine <select id="labTm"></select></label>
+      <span class="small" id="labHub"></span>
+    </div>
+    <div class="scroll"><table class="tbl lettertbl" id="gearTbl"></table></div>
+    <p class="small">Each row is computed now, in your browser, by running one call at a time on the first phase word
+    until the word comes back. "Passes per turn" counts the calls that reach the opaque rest during one full turn.</p>
+    <h3>Call lab</h3>
+    <div class="controls">
+      <input class="wide" id="labWord" spellcheck="false" aria-label="word, letters separated by spaces">
+    </div>
+    <div class="controls" id="labLetters"></div>
+    <div class="controls">
+      <button id="labOne">send 1 call</button><button id="labTen">send 10 calls</button>
+      <label><input type="checkbox" id="labBlank"> rest is blank tape (for end words)</label>
+      <button id="labReset">reset</button>
+    </div>
+    <div class="chips" id="labChips"></div>
+    <div class="log" id="labLog"></div>
+  </div>
+</section>
+
+<section>
+  <h2>3. Towers of gears: the Long49b counter</h2>
+  <div class="prose">
+    <p>Long49b differs from Long49 in two transitions. That changes one local behaviour: a call that meets
+    <code>1100 1</code> not followed by <code>010</code> returns quickly instead of making a nested call. As a result its
+    tapes hold a word Long49's grammar has no case for. The maintainer's answer was a second kind of call (entering in
+    state A instead of B) and two new letters: a 4-phase box <code>X</code> (<code>xb0 = 0100010</code>,
+    <code>xb1 = 1100010</code>, <code>xb2 = 0100110</code>, <code>xb3 = 1100110</code>) that turns 4 B-calls into one
+    A-call, and 2-phase A-digits <code>e0 = 0010</code>, <code>e1 = 0110</code>.</p>
+    <p>The lemma <code>gear_pair</code> says: a gear of radix n that passes one call per turn, followed by a gear of
+    radix m, behaves as a single gear of radix n·m. So the word <code>xb0 e0 e0 … e0 10</code> with m copies of
+    <code>e0</code> is one digit of radix 4·2<sup>m</sup> (Coq: <code>gM : gear h h (4*2^m) (mult b) (M m b)</code>, proved
+    in three lines). Try it: every call below is run on the real Long49b table.</p>
+  </div>
+  <div class="panel">
+    <div class="controls">
+      <label>m (number of e digits) <input type="number" id="towM" min="0" max="6" value="2"></label>
+      <label>base <select id="towB"><option value="0">10 (passes 1 per turn)</option><option value="1">d0 (passes 2 per turn)</option></select></label>
+      <button id="towOne">send 1 call</button><button id="towTurn">send a full turn</button><button id="towReset">reset</button>
+    </div>
+    <div class="chips" id="towChips"></div>
+    <p class="out" id="towOut"></p>
+  </div>
+</section>
+
+<section>
+  <h2>4. The price on the half-tape</h2>
+  <div class="prose">
+    <p>Letter laws say what happens to one letter. The hard part is the whole tape: calls cascade through a tower of
+    doublers, digits overflow, the right end grows, and new letters appear. A counter proof would have to say exactly
+    when carries reach the end. <code>Long49.v</code> avoids that. It defines a grammar <code>Fit</code> that reads the
+    right half-tape letter by letter from the right end, and gives every parse a rational <b>price</b>:</p>
+  </div>
+  <div class="formula">end words (u0, x3, x4, x5, …)   price 3 (x5 above level 0: 6; a1 cap: 59/4; a long binary end n: 7·(n−4))
+t  x                            price(x) / 2                       a doubler: twice the calls, half the price
+d  x   (digit, bit i)           4 + bump(i) + 2·price(x)            a digit: half the calls, twice the price
+a  x   (relay, bit i)           21/2 + bump(i) + price(x) + extra   bump = 0 for a 0 bit, 7 for a 1 bit
+Good r  ⇔  r = t t x  with  Fit x  and  price(x) ≤ 32</div>
+  <div class="prose">
+    <p>Each rule also carries side conditions: a height h (doublers seen minus digits seen), a flag for the previous
+    letter (after a <code>t</code>, a digit must have bit 1), and whether a relay has been seen. The closing theorem is
+    proved by induction on the parse, not on time: when a round's call passes one letter, one lemma per grammar rule
+    (<code>pass_T</code>, <code>pass_D</code>, …) bounds the new price by the old one, using inequalities like
+    <code>Cost.P</code> and <code>Cost.C</code>, and <code>Cost.top</code> closes it: an old price at most 32 gives a new
+    price at most 32. All of it is linear arithmetic over the rationals (<code>lra</code>).</p>
+    <p>Why should a bounded price mean anything? A doubler in front makes everything behind it see twice the calls, so
+    the suffix behind a doubler must be cheap. A digit only lets half of its calls through, so what is behind it may
+    cost twice as much. The price is a weighted measure of how close the tape is to a flood of calls that the right
+    end could not absorb. Staying at most 32 means it never gets there.</p>
+  </div>
+  <div class="panel">
+    <div class="controls">
+      <button id="rNext">run to the next round</button><button id="rMany">run 4 more rounds</button>
+      <span class="pill" id="rSteps">step 0</span>
+    </div>
+    <p class="small">The machine <code>1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---</code> runs in your browser from a
+    blank tape. At every ready configuration the right half-tape r is parsed with a port of <code>Fit</code>, and the
+    cheapest parse is shown. The first two <code>t</code>s are the fixed prefix that <code>Good</code> asks for; the number under every other letter is the price of the tape from that letter to the right end, so the first number is the price that must stay at most 32. Coq's start configuration is the round at
+    step 894 (<code>init : c0 -[tm]->* ready start</code>); earlier rounds are shown for context. Rounds take about 4
+    times as many steps each time, so the later ones take a few seconds.</p>
+    <div id="rChart"></div>
+    <div id="rList" style="display:grid;gap:10px"></div>
+    <h3>Price a tape of your own</h3>
+    <div class="controls"><input class="wide" id="pIn" spellcheck="false" value="1010 1010 1010 1010 11010 01010 01010 01010 100101" aria-label="right half-tape r, bits"></div>
+    <div class="chips" id="pChips"></div>
+    <p class="out" id="pOut"></p>
+  </div>
+  <p class="small">The port takes the least price over all parses the grammar allows (the side conditions h, previous
+  letter and relay flag are kept). It finds a parse with price at most 32 at every round from the start configuration
+  to step 1.2·10<sup>9</sup> (see the note below). It checks what the invariant claims on real tapes; it is not the
+  proof, which covers every round.</p>
+</section>
+
+<section>
+  <h2>5. From Long49 to Long49b, and what it cost</h2>
+  <div class="prose">
+    <p>On 12 December we put Long49b's table into <code>Long49.v</code>: 217 of its 222 lemmas compiled unchanged. The
+    five that failed were the seed, one nested-call rule (<code>nested</code>, used by <code>Qa</code>) and three rules at
+    the right end. We guessed a port would take "a few hundred new lines". The maintainer's proof on 13 December took
+    6,593 lines, 2.3 times Long49. The one failing local rule did not just add a grammar case: it put a new kind of
+    digit on the tape, with its own radix and its own call type, and that needed a new invariant.</p>
+    <p><code>SOC_Long49b.v</code> keeps Long49's frame (the same letters, <code>round</code>, <code>Num</code>,
+    <code>cap</code>) and adds: gears and <code>gear_pair</code> (section 3); a tape summarised as normal letters plus a
+    <b>port</b>, the place where an insertion is still being absorbed (<code>PortClosure</code>); a five-state parser
+    that turns each letter's action into a recipe whose budget, structure, price and phase are bounded separately; and
+    <b>affine certificates</b>, which carry each quantity as <code>base + dx·x + dy·y</code> in two free inputs and check
+    inequalities on the coefficients instead of on sampled values.</p>
+    <p>The lesson we took for estimates: when a near-port fails in only a few lemmas, first check whether the failing
+    rule creates a new letter with its own radix. That predicts how much new invariant is needed.</p>
+  </div>
+</section>
+
+<section>
+  <h2>6. The gear screen: who else is built this way?</h2>
+  <div class="prose">
+    <p>Long49's exact letters occur, with its hub, only in Long49 and Long49b. So neither file ports as is. But the
+    architecture (a hub, a doubler, digit gears) is common. The gear screen (13 December) tries every hub of every
+    holdout (enter in state q<sub>i</sub> with up to 2 fixed cells on the left, return in q<sub>o</sub>), computes the
+    one-call map on all words up to 9 cells, keeps hubs that have both a doubler and a digit, and then parses the real
+    run's right half-tape at those hub calls. "parsed" is the fraction of sampled calls where all but 10 cells parse.
+    Calibration: Long49 scores 0.87, Long49b 1.00.</p>
+  </div>
+  <div class="panel">
+    <div class="scroll"><table class="tbl" id="screenTbl"></table></div>
+    <p class="small">The 20 open machines with at least half of their calls parsed, plus the two decided calibration
+    machines, from <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/recent-proofs/tools/gear-screen/results/ranking.txt">results/ranking.txt</a>.
+    Letters: <code>w×c pass p</code> is a gear of c phase words passing p calls per turn (c = 1 and p = 2 is a doubler,
+    c = 1 and p = 1 a transparent letter). Click a hub to load that machine into the call lab above.</p>
+  </div>
+  <div class="prose">
+    <p><b>Best new lead.</b> <code>1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE</code> (G12, little prior work): its right
+    half-tape is a binary counter behind doublers (digit <code>000</code> / <code>010</code>, doubler
+    <code>1110</code>, transparent <code>01110</code>, end <code>01</code>), and 98.8% of 7.4 million hub calls in
+    10<sup>8</sup> steps parse completely. Its letter laws are proved in busycoq style in <code>BinDblGears.v</code>. What
+    is missing is the round: what sends calls into the letter zone from the left end. Then Long49's price may carry
+    over. The ternary table (three starts of <code>1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC</code>) has the only open
+    radix-3 gear (<code>TernGears.v</code>), but it does not touch the hard part of those machines.</p>
+  </div>
+</section>
+
+<section>
+  <h2>7. Sources</h2>
+  <ul>
+    <li><a href="https://github.com/ccz181078/busycoq/blob/BB6/verify/Long49.v"><code>verify/Long49.v</code></a> and
+    <a href="https://github.com/ccz181078/busycoq/blob/BB6/verify/SOC_Long49b.v"><code>verify/SOC_Long49b.v</code></a>
+    on busycoq's BB6 branch. Compiled here with Coq 8.20.1: Long49 closed; SOC_Long49b closed in 167 s.</li>
+    <li>Our notes: <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/recent-proofs/outside-proofs-dec12b.md">what Long49 teaches, and the port test</a>,
+    <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/recent-proofs/outside-proofs-dec13.md">gears, ports and affine certificates</a>,
+    <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/recent-proofs/gear-screen-dec13.md">the gear screen</a>.</li>
+    <li>Gear laws for other tables, one <code>check_gear</code> line each:
+    <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/recent-proofs/tools/gear-screen/BinDblGears.v"><code>BinDblGears.v</code></a>,
+    <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/recent-proofs/tools/gear-screen/TernGears.v"><code>TernGears.v</code></a>.</li>
+    <li>This page is built by
+    <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/tree/main/holdouts/recent-proofs/tools/long49-explainer"><code>tools/long49-explainer/build.py</code></a>;
+    the price port is <code>fit.js</code> there, checked against a Python port on every round to 1.2·10<sup>9</sup> steps.</li>
+    <li>Machine pages: <a href="1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---/explainer.html">Long49</a>,
+    <a href="1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---/explainer.html">Long49b</a>,
+    <a href="1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE/explainer.html">the binary-doubler lead</a>.</li>
+  </ul>
+</section>
+
+<footer>
+  <p>Part of the <a href="index.html">BB(6) holdouts</a> pages. Machine names are in the standard text format; states
+  are A to F, <code>---</code> is the halting transition.</p>
+</footer>
+</main>
+<script>
+// Long49's price (busycoq verify/Long49.v, Module Layout, Inductive Fit), as a memoised parser.
+// fitGood(r) -> null if r is not t t x with a Fit parse, else {a, toks:[{w,label,a}]} with the least price.
+const L49 = (() => {
+  const T = "1010", U0 = "100101", BP = "10";
+  const capCache = ["100101"];
+  function cap(j) { while (capCache.length <= j) capCache.push(BP + "01010" + "01010" + capCache[capCache.length - 1]); return capCache[j]; }
+  const afterT = u => u === "T1" || u === "T2";
+  const pushT = u => afterT(u) ? "T2" : "T1";
+  const bump = bit => bit === "0" ? 0 : 7;
+  const extra = b => b ? 0 : 5 / 4;
+  function capIndex(s) { // j with s == cap(j), or -1
+    for (let j = 0; ; j++) { const c = cap(j); if (c.length > s.length) return -1; if (c.length === s.length) return c === s ? j : -1; }
+  }
+  function isLast3(s) { return s === "1" || (s.startsWith("11010") && capIndex(s.slice(5)) >= 0); }
+  function lastPre(s, pre) { return s.startsWith(pre) && capIndex(s.slice(pre.length)) >= 0; }
+  function make(x) {
+    const memoN = new Map(), memoF = new Map();
+    function num(pos) { // array of [i,n]
+      if (memoN.has(pos)) return memoN.get(pos);
+      const res = [], rest = x.slice(pos);
+      if (rest === "1") res.push([0, 3]);
+      if (rest === "0101") res.push([0, 4]);
+      if (rest === "1101") res.push([0, 5]);
+      const j = capIndex(rest); if (j >= 0) res.push([j + 1, 1]);
+      const w = x.slice(pos, pos + 5);
+      if (w === "01010") for (const [i, m] of num(pos + 5)) res.push([i, 2 * m]);
+      if (w === "11010") for (const [i, m] of num(pos + 5)) res.push([i, 2 * m + 1]);
+      memoN.set(pos, res); return res;
+    }
+    function fit(s, u, h, pos) {
+      const key = s + u + h + "," + pos;
+      if (memoF.has(key)) return memoF.get(key);
+      const best = {};
+      const put = (b, a, tok, next) => { if (!(b in best) || a < best[b].a) best[b] = { a, tok, next }; };
+      const rest = x.slice(pos);
+      if (rest.startsWith(T) && (!s || (h >= 1 && (!afterT(u) || h >= 3)))) {
+        const r = fit(s, pushT(u), h + 1, pos + 4);
+        for (const b in r) put(b === "true", r[b].a / 2, ["t", T], r[b]);
+      }
+      if (rest.length >= 5 && rest.slice(1, 5) === "1010") {
+        const bit = rest[0];
+        if (!(afterT(u) && bit === "0")) { const r = fit(s, "PD", h - 1, pos + 5); for (const b in r) put(b === "true", 4 + bump(bit) + 2 * r[b].a, ["d" + bit, rest.slice(0, 5)], r[b]); }
+      }
+      if (rest.length >= 8 && rest.slice(1, 8) === "1001010") {
+        const bit = rest[0];
+        if (!(afterT(u) && bit === "0") && (!s || h >= 1)) { const r = fit(true, "PN", h, pos + 8); for (const b in r) put(true, 21 / 2 + bump(bit) + r[b].a + extra(b === "true"), ["a" + bit, rest.slice(0, 8)], r[b]); }
+      }
+      const end = (a, label) => put(false, a, [label, rest], null);
+      if (rest === U0) end(3, "end u0");
+      if (isLast3(rest)) end(3, "end x3");
+      if (rest === "0101" || (lastPre(rest, "0101001010") && !afterT(u))) end(3, "end x4");
+      if (rest === "1101") end(3, "end x5"); else if (lastPre(rest, "1101001010")) end(6, "end x5");
+      if (u === "PD" && h >= 0 && rest.startsWith(BP) && (rest.slice(2) === "1101" || lastPre(rest.slice(2), "1101001010"))) end(3, "end 10 x5");
+      if (u === "PD" && h >= 1 && rest.startsWith(BP + "01010") && isLast3(rest.slice(7))) end(3, "end 10 d0 x3");
+      if (h >= 2 && rest === "11") end(3, "end o1");
+      if (u === "PD" && h >= 2 && rest === "01001") end(3, "end o2");
+      if (h >= 2 && rest === "11001") end(3, "end o3");
+      if (h >= 1 && rest.startsWith("11001010") && capIndex(rest.slice(8)) >= 0) put(true, 59 / 4, ["end a1 cap", rest], null);
+      if (afterT(u)) for (const [i, n] of num(pos)) if (n >= 6 && n % 2 === 0) {
+        const k = (n - 6) / 2;
+        if ((i === 0 || u === "T2") && !(s && h === 2 && k !== 0)) put(false, 7 * (2 + 2 * k), ["end number " + n, rest], null);
+      }
+      memoF.set(key, best); return best;
+    }
+    return fit;
+  }
+  function fitGood(r) {
+    if (!r.startsWith(T + T)) return null;
+    const res = make(r.slice(8))(false, "T2", 2, 0);
+    let bestN = null;
+    for (const b in res) if (!bestN || res[b].a < bestN.a) bestN = res[b];
+    if (!bestN) return null;
+    const toks = [{ w: T, label: "t", a: null }, { w: T, label: "t", a: null }];
+    for (let n = bestN; n; n = n.next) toks.push({ label: n.tok[0], w: n.tok[1], a: n.a });
+    return { a: bestN.a, toks };
+  }
+  return { fitGood, cap };
+})();
+if (typeof module !== "undefined") module.exports = L49;
+const ROWS = [{"full": 1.0, "cov": 1.0, "st": "nonh", "tm": "1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---", "mir": "m0", "hub": "B1->C0", "letters": [{"c": 1, "p": 2, "w": ["1010"]}, {"c": 2, "p": 1, "w": ["0100", "1100"]}, {"c": 2, "p": 1, "w": ["01010", "11010"]}]}, {"full": 0.97, "cov": 0.99, "st": "open", "tm": "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC", "mir": "m0", "hub": "A1->B0", "letters": [{"c": 1, "p": 1, "w": ["1100"]}, {"c": 3, "p": 1, "w": ["0010", "1110", "0110"]}, {"c": 2, "p": 2, "w": ["00110", "11110"]}, {"c": 1, "p": 2, "w": ["110110"]}]}, {"full": 0.97, "cov": 0.94, "st": "open", "tm": "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---", "mir": "m0", "hub": "A0->C1", "letters": [{"c": 1, "p": 2, "w": ["11"]}, {"c": 2, "p": 1, "w": ["0111", "0101"]}]}, {"full": 0.97, "cov": 0.99, "st": "open", "tm": "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD", "mir": "m0", "hub": "B1->C0", "letters": [{"c": 1, "p": 1, "w": ["1100"]}, {"c": 3, "p": 1, "w": ["0010", "1110", "0110"]}, {"c": 2, "p": 2, "w": ["00110", "11110"]}, {"c": 1, "p": 2, "w": ["110110"]}]}, {"full": 0.93, "cov": 0.95, "st": "open", "tm": "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE", "mir": "m0", "hub": "C1->D0", "letters": [{"c": 1, "p": 1, "w": ["1100"]}, {"c": 3, "p": 1, "w": ["0010", "1110", "0110"]}, {"c": 2, "p": 2, "w": ["00110", "11110"]}, {"c": 1, "p": 2, "w": ["110110"]}]}, {"full": 0.93, "cov": 1.01, "st": "open", "tm": "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE", "mir": "m0", "hub": "A->C", "letters": [{"c": 2, "p": 1, "w": ["000", "010"]}, {"c": 1, "p": 2, "w": ["1110"]}, {"c": 1, "p": 1, "w": ["01110"]}]}, {"full": 0.88, "cov": 0.96, "st": "open", "tm": "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---", "mir": "m0", "hub": "C0->A0", "letters": [{"c": 2, "p": 1, "w": ["000", "100"]}, {"c": 1, "p": 2, "w": ["1010"]}]}, {"full": 0.87, "cov": 0.81, "st": "nonh", "tm": "1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---", "mir": "m0", "hub": "B01->C10", "letters": [{"c": 1, "p": 2, "w": ["1010"]}, {"c": 2, "p": 1, "w": ["01010", "11010"]}, {"c": 2, "p": 2, "w": ["01001010", "11001010"]}]}, {"full": 0.79, "cov": 0.83, "st": "open", "tm": "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD", "mir": "m0", "hub": "F01->A00", "letters": [{"c": 3, "p": 2, "w": ["100", "010", "110"]}, {"c": 1, "p": 2, "w": ["1010"]}]}, {"full": 0.76, "cov": 0.85, "st": "open", "tm": "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---", "mir": "m0", "hub": "C11->D00", "letters": [{"c": 2, "p": 1, "w": ["00", "10"]}, {"c": 1, "p": 2, "w": ["1100"]}]}, {"full": 0.75, "cov": 0.84, "st": "open", "tm": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---", "mir": "m0", "hub": "C1->D0", "letters": [{"c": 2, "p": 1, "w": ["00", "10"]}, {"c": 1, "p": 2, "w": ["1100"]}]}, {"full": 0.75, "cov": 0.81, "st": "open", "tm": "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---", "mir": "m0", "hub": "B11->C00", "letters": [{"c": 2, "p": 1, "w": ["00", "10"]}, {"c": 1, "p": 2, "w": ["1100"]}]}, {"full": 0.75, "cov": 0.84, "st": "open", "tm": "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---", "mir": "m0", "hub": "B1->C0", "letters": [{"c": 2, "p": 1, "w": ["00", "10"]}, {"c": 1, "p": 2, "w": ["1100"]}]}, {"full": 0.71, "cov": 0.77, "st": "open", "tm": "1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF", "mir": "m0", "hub": "C01->A10", "letters": [{"c": 2, "p": 1, "w": ["000", "100"]}, {"c": 1, "p": 2, "w": ["1010"]}]}, {"full": 0.6, "cov": 0.6, "st": "open", "tm": "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF", "mir": "m0", "hub": "B01->A10", "letters": [{"c": 1, "p": 2, "w": ["010"]}, {"c": 2, "p": 1, "w": ["0010", "1010"]}]}, {"full": 0.6, "cov": 0.66, "st": "open", "tm": "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---", "mir": "m0", "hub": "B01->E00", "letters": [{"c": 2, "p": 1, "w": ["000", "100"]}, {"c": 1, "p": 2, "w": ["1010"]}]}, {"full": 0.58, "cov": 0.69, "st": "open", "tm": "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---", "mir": "m0", "hub": "D00->C11", "letters": [{"c": 1, "p": 2, "w": ["11"]}, {"c": 2, "p": 1, "w": ["0111", "0101"]}]}, {"full": 0.52, "cov": 0.59, "st": "open", "tm": "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---", "mir": "m0", "hub": "C0->A0", "letters": [{"c": 2, "p": 1, "w": ["000", "100"]}, {"c": 1, "p": 2, "w": ["1010"]}]}, {"full": 0.52, "cov": 0.59, "st": "open", "tm": "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---", "mir": "m0", "hub": "C0->A0", "letters": [{"c": 2, "p": 1, "w": ["000", "100"]}, {"c": 1, "p": 2, "w": ["1010"]}]}, {"full": 0.51, "cov": 0.54, "st": "open", "tm": "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA", "mir": "m0", "hub": "D01->B10", "letters": [{"c": 3, "p": 1, "w": ["100", "010", "110"]}, {"c": 1, "p": 2, "w": ["1010"]}]}, {"full": 0.5, "cov": 0.54, "st": "open", "tm": "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---", "mir": "m0", "hub": "C01->A10", "letters": [{"c": 3, "p": 1, "w": ["100", "010", "110"]}, {"c": 1, "p": 2, "w": ["1010"]}]}, {"full": 0.5, "cov": 0.52, "st": "open", "tm": "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---", "mir": "m0", "hub": "C01->A10", "letters": [{"c": 3, "p": 1, "w": ["100", "010", "110"]}, {"c": 1, "p": 2, "w": ["1010"]}]}];
+
+// ---------- machine core ----------
+function parseTM(s) {
+  const T = [];
+  s.split("_").forEach((g, q) => { for (let b = 0; b < 2; b++) { const c = g.slice(3 * b, 3 * b + 3); T[2 * q + b] = c[2] === "-" ? null : [+c[0], c[1] === "R" ? 1 : -1, c.charCodeAt(2) - 65]; } });
+  return T;
+}
+const bits = s => s.replace(/[^01]/g, "").split("").map(Number);
+// One call on word w. hubs: [{n, q, pre:[..]}]; ret: {q, post:[..]}. Returns {w:[..], pass:{n:count}} or {err}.
+function oneCall(T, w, hubs, ret, inName, blank) {
+  const hin = hubs.find(h => h.n === inName), pl = hin.pre.length;
+  const c = hin.pre.concat(w); let h = pl, s = hin.q; const pass = {}; hubs.forEach(x => pass[x.n] = 0);
+  for (let it = 0; it < 2e6; it++) {
+    if (h >= c.length) {
+      if (blank) { c.push(0); continue; }
+      const hit = hubs.find(x => x.q === s && c.slice(c.length - x.pre.length).join("") === x.pre.join(""));
+      if (!hit) return { err: "ran into the rest in state " + "ABCDEF"[s] + " without a hub" };
+      c.splice(c.length - ret.post.length, ret.post.length, ...ret.post); pass[hit.n]++; h = c.length - ret.post.length - 1; s = ret.q; continue;
+    }
+    if (h < 0) {
+      if (s !== ret.q || c.slice(0, ret.post.length).join("") !== ret.post.join("")) return { err: "left the word in state " + "ABCDEF"[s] + " without the return pattern" };
+      let out = c.slice(ret.post.length);
+      if (blank) { while (out.length > w.length && out[out.length - 1] === 0) out.pop(); }
+      return { w: out, pass };
+    }
+    const tr = T[2 * s + c[h]];
+    if (!tr) return { err: "halted" };
+    c[h] = tr[0]; h += tr[1]; s = tr[2];
+  }
+  return { err: "no return within 2,000,000 steps" };
+}
+
+// ---------- letter systems ----------
+const LAB = {
+  long49: { name: "Long49", tm: "1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---", hubs: [{ n: "B", q: 1, pre: [0, 1] }], ret: { q: 2, post: [1, 0] },
+    hubText: "call enters in B with 01 on its left, returns in C leaving 10 (Long49.v: hR = (B,<[0;1]), hL = (C,[1;0]))",
+    letters: [["t", "1010", "B"], ["d0", "01010", "B"], ["d1", "11010", "B"], ["a0", "01001010", "B"], ["a1", "11001010", "B"]],
+    extra: [["10", "10"], ["010", "010"], ["u0", "100101"], ["x3", "1"], ["x4", "0101"], ["x5", "1101"]], start: "t d0 d1 a0" },
+  long49b: { name: "Long49b", tm: "1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---", hubs: [{ n: "B", q: 1, pre: [0, 1] }, { n: "A", q: 0, pre: [0, 1] }], ret: { q: 3, post: [1, 0] },
+    hubText: "B-calls enter in B with 01 on the left, A-calls in A with 01; both return in D leaving 10 (SOC_Long49b.v: h and ha)",
+    letters: [["t", "1010", "B"], ["d0", "01010", "B"], ["a0", "01001010", "B"], ["xb0", "0100010", "B"], ["e0", "0010", "A"], ["10", "10", "A"]],
+    extra: [["d1", "11010"], ["a1", "11001010"], ["xb1", "1100010"], ["xb2", "0100110"], ["xb3", "1100110"], ["e1", "0110"]], start: "xb0 e0 10" },
+  bindbl: { name: "binary-doubler lead", tm: "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE", hubs: [{ n: "A", q: 0, pre: [] }], ret: { q: 2, pre: [], post: [] },
+    hubText: "call enters in A with nothing fixed on its left, returns in C one cell further left (BinDblGears.v)",
+    letters: [["dbl", "1110", "A"], ["tr", "01110", "A"], ["b0", "000", "A"]], extra: [["b1", "010"], ["end", "01"]], start: "dbl b0 b0" },
+  tern: { name: "ternary table", tm: "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC", hubs: [{ n: "A", q: 0, pre: [1] }], ret: { q: 1, post: [0] },
+    hubText: "call enters in A with 1 on its left, returns in B leaving 0 (TernGears.v)",
+    letters: [["D", "110110", "A"], ["R", "1100", "A"], ["T", "0110", "A"], ["P", "00110", "A"]], extra: [["0010", "0010"], ["1110", "1110"], ["11110", "11110"]], start: "D T T" },
+};
+const NAMES = {}; // bits -> letter name, per system
+for (const k in LAB) { NAMES[k] = {}; for (const [n, w] of LAB[k].letters.concat(LAB[k].extra)) NAMES[k][w] = n; }
+function kindOf(name) {
+  if (/^t$|^dbl$|^D$/.test(name)) return "k-t";
+  if (/^d[01]$|^b[01]$|^T$|^0010$|^1110$/.test(name)) return "k-d";
+  if (/^a[01]$|^P$|^11110$/.test(name)) return "k-a";
+  if (/^xb/.test(name)) return "k-x";
+  if (/^e[01]$/.test(name)) return "k-e";
+  return "k-end";
+}
+function chip(name, w, pr) {
+  const el = document.createElement("span"); el.className = "chip " + kindOf(name);
+  el.innerHTML = "<b>" + name + "</b><span class='bits'>" + w + "</span>" + (pr != null ? "<span class='pr'>" + pr + "</span>" : "");
+  return el;
+}
+// gear orbit of a phase word
+function orbit(sys, w0, hubName) {
+  const T = parseTM(sys.tm); let w = bits(w0); const phases = [w.join("")]; let passTot = {}; sys.hubs.forEach(h => passTot[h.n] = 0);
+  const steps = [];
+  for (let i = 0; i < 16; i++) {
+    const r = oneCall(T, w, sys.hubs, sys.ret, hubName, false);
+    if (r.err) return { err: r.err, phases, steps };
+    steps.push(r.pass); for (const n in r.pass) passTot[n] += r.pass[n];
+    w = r.w; const s = w.join("");
+    if (s === phases[0]) return { phases, passTot, steps };
+    if (phases.includes(s)) return { err: "enters a cycle not through its first phase", phases, steps };
+    phases.push(s);
+  }
+  return { err: "no cycle within 16 calls", phases, steps };
+}
+const fmtPass = p => Object.entries(p).filter(([, v]) => v).map(([n, v]) => v + " " + n + "-call" + (v > 1 ? "s" : "")).join(" + ") || "0";
+
+// ---------- section 2: lab ----------
+const labTm = document.getElementById("labTm");
+for (const k in LAB) { const o = document.createElement("option"); o.value = k; o.textContent = LAB[k].name + " · " + LAB[k].tm; labTm.appendChild(o); }
+let labState = null;
+function labLoad(key, word) {
+  const sys = LAB[key]; labTm.value = key;
+  document.getElementById("labHub").textContent = sys.hubText;
+  const tb = document.getElementById("gearTbl");
+  tb.innerHTML = "<tr><th>letter</th><th>phase words (one call each)</th><th>calls in</th><th>radix</th><th>passes per turn</th><th>reads as</th></tr>";
+  for (const [n, w, hub] of sys.letters) {
+    const o = orbit(sys, w, hub); const tr = document.createElement("tr");
+    let kind = "";
+    if (!o.err) { const tot = Object.values(o.passTot).reduce((a, b) => a + b, 0); const r = o.phases.length;
+      const outHub = Object.keys(o.passTot).find(n => o.passTot[n]);
+      kind = r === 1 ? (tot === 2 ? "doubler" : tot === 1 ? (outHub !== hub ? "turns each " + hub + "-call into a " + outHub + "-call" : "transparent") : "")
+        : tot === 1 ? "digit of radix " + r : (r === 2 && tot === 2 ? "relay: passes the even part of its calls" : r + "-phase letter passing " + tot); }
+    tr.innerHTML = "<td class='m'>" + n + "</td><td class='m'>" + o.phases.map((p, i) => p + (o.steps[i] && Object.values(o.steps[i]).some(v => v) ? " <span class='small'>(" + fmtPass(o.steps[i]) + ")</span>" : "")).join(" → ") + (o.err ? "" : " → " + o.phases[0]) + "</td><td class='num'>" + hub + "</td><td class='num'>" + (o.err ? "" : o.phases.length) + "</td><td class='num'>" + (o.err ? "<span class='bad'>" + o.err + "</span>" : fmtPass(o.passTot)) + "</td><td>" + kind + "</td>";
+    tb.appendChild(tr);
+  }
+  const lb = document.getElementById("labLetters"); lb.innerHTML = "<span class='small'>append:</span>";
+  for (const [n, w] of sys.letters.concat(sys.extra)) { const b = document.createElement("button"); b.textContent = n; b.title = w; b.onclick = () => { document.getElementById("labWord").value += " " + n; labReset(); }; lb.appendChild(b); }
+  document.getElementById("labWord").value = word || sys.start; labReset();
+}
+function labTokens() {
+  const key = labTm.value, sys = LAB[key], toks = [];
+  for (const tk of document.getElementById("labWord").value.trim().split(/\s+/).filter(Boolean)) {
+    const m = sys.letters.concat(sys.extra).find(([n]) => n === tk);
+    if (m) toks.push([tk, m[1]]); else if (/^[01]+$/.test(tk)) toks.push([NAMES[key][tk] || tk, tk]);
+  }
+  return toks;
+}
+function labReset() {
+  const toks = labTokens(); labState = { lens: toks.map(t => t[1].length), w: bits(toks.map(t => t[1]).join("")), calls: 0, pass: {} };
+  document.getElementById("labLog").textContent = ""; labShow();
+}
+function labShow() {
+  const key = labTm.value, el = document.getElementById("labChips"); el.innerHTML = "";
+  const s = labState.w.join(""); let i = 0;
+  if (labState.lens.reduce((a, b) => a + b, 0) === s.length) { for (const L of labState.lens) { const p = s.slice(i, i + L); el.appendChild(chip(NAMES[key][p] || "?", p)); i += L; } }
+  else el.appendChild(chip("word", s));
+}
+function labSend(k) {
+  const sys = LAB[labTm.value], T = parseTM(sys.tm), blank = document.getElementById("labBlank").checked, log = document.getElementById("labLog");
+  for (let i = 0; i < k; i++) {
+    const r = oneCall(T, labState.w, sys.hubs, sys.ret, sys.hubs[0].n, blank);
+    if (r.err) { log.textContent += "call " + (labState.calls + 1) + ": " + r.err + "\n"; break; }
+    labState.calls++; labState.w = r.w; for (const n in r.pass) labState.pass[n] = (labState.pass[n] || 0) + r.pass[n];
+    log.textContent += "call " + labState.calls + ": " + r.w.join("") + (Object.values(r.pass).some(v => v) ? "   passed " + fmtPass(r.pass) : "") + "\n";
+  }
+  log.textContent += "  total after " + labState.calls + " calls: passed " + fmtPass(labState.pass) + "\n";
+  log.scrollTop = log.scrollHeight; labShow();
+}
+labTm.onchange = () => labLoad(labTm.value);
+document.getElementById("labOne").onclick = () => labSend(1);
+document.getElementById("labTen").onclick = () => labSend(10);
+document.getElementById("labReset").onclick = labReset;
+document.getElementById("labWord").onchange = labReset;
+labLoad("long49");
+
+// ---------- section 3: tower ----------
+let tow = null;
+function towReset() {
+  const m = Math.max(0, Math.min(6, +document.getElementById("towM").value || 0)), b = document.getElementById("towB").value === "1";
+  tow = { m, b, w: bits("0100010" + "0010".repeat(m) + (b ? "01010" : "10")), calls: 0, passed: 0 }; towShow("");
+}
+function towDecode() {
+  const s = tow.w.join(""), xb = ["0100010", "1100010", "0100110", "1100110"].indexOf(s.slice(0, 7));
+  let v = xb, ok = xb >= 0;
+  for (let i = 0; i < tow.m; i++) { const e = s.slice(7 + 4 * i, 11 + 4 * i); if (e === "0110") v += 4 * 2 ** i; else if (e !== "0010") ok = false; }
+  return ok ? v : null;
+}
+function towShow(msg) {
+  const el = document.getElementById("towChips"); el.innerHTML = ""; const s = tow.w.join("");
+  el.appendChild(chip(NAMES.long49b[s.slice(0, 7)] || "?", s.slice(0, 7)));
+  for (let i = 0; i < tow.m; i++) { const e = s.slice(7 + 4 * i, 11 + 4 * i); el.appendChild(chip(NAMES.long49b[e] || "?", e)); }
+  const base = s.slice(7 + 4 * tow.m); el.appendChild(chip(NAMES.long49b[base] || "base", base));
+  const R = 4 * 2 ** tow.m, v = towDecode(), mult = tow.b ? 2 : 1;
+  const want = tow.calls % R, wantPass = Math.floor(tow.calls / R) * mult;
+  document.getElementById("towOut").innerHTML = msg + "radix 4·2<sup>" + tow.m + "</sup> = " + R + ". Calls sent: " + tow.calls +
+    ". Phase read off the tape: " + (v == null ? "?" : v) + " (calls mod " + R + " = " + want + "). B-calls passed on: " + tow.passed +
+    " (gM predicts ⌊" + tow.calls + "/" + R + "⌋·" + mult + " = " + wantPass + ") " +
+    (v === want && tow.passed === wantPass ? "<span class='ok'>agrees</span>" : "<span class='bad'>differs</span>");
+}
+function towSend(k) {
+  const sys = LAB.long49b, T = parseTM(sys.tm);
+  for (let i = 0; i < k; i++) {
+    const r = oneCall(T, tow.w, sys.hubs, sys.ret, "B", false);
+    if (r.err) { towShow("<span class='bad'>" + r.err + "</span>. "); return; }
+    tow.w = r.w; tow.calls++; tow.passed += r.pass.B;
+  }
+  towShow("");
+}
+document.getElementById("towOne").onclick = () => towSend(1);
+document.getElementById("towTurn").onclick = () => towSend(4 * 2 ** tow.m);
+document.getElementById("towReset").onclick = towReset;
+document.getElementById("towM").onchange = towReset; document.getElementById("towB").onchange = towReset;
+towReset();
+
+// ---------- section 4: rounds and price ----------
+const fmtQ = a => { // dyadic rational to a short exact string
+  if (Number.isInteger(a)) return String(a);
+  let d = 1; while (!Number.isInteger(a * d) && d < 2 ** 40) d *= 2;
+  return (a * d) + "/" + d;
+};
+function priceChips(el, g) {
+  el.innerHTML = "";
+  for (const t of g.toks) { const name = t.label.replace(/^end /, ""); el.appendChild(chip(name, t.w.length > 24 ? t.w.slice(0, 22) + "…" : t.w, t.a == null ? null : fmtQ(t.a))); }
+}
+const R49 = { T: parseTM(LAB.long49.tm), N: 1 << 16, tape: null, p: 0, q: 0, lo: 0, hi: 0, n: 0, rounds: [] };
+R49.tape = new Uint8Array(R49.N); R49.p = R49.lo = R49.hi = R49.N >> 1;
+let r49Busy = false;
+function r49Run(target, done) {
+  if (r49Busy) return; r49Busy = true;
+  const S = R49, T = S.T, tape = S.tape;
+  const W = [], M = [], Q = []; for (let i = 0; i < 12; i++) { const t = T[i]; W[i] = t ? t[0] : 0; M[i] = t ? t[1] : 0; Q[i] = t ? t[2] : -1; }
+  function chunk() {
+    let p = S.p, q = S.q, lo = S.lo, hi = S.hi, n = S.n; const stop = n + 20e6;
+    while (n < stop) {
+      if (q === 2 && tape[p + 1] === 1 && tape[p + 2] === 0) {
+        let clean = true; for (let i = lo; i <= p; i++) if (tape[i]) { clean = false; break; }
+        if (clean) {
+          let e = hi; while (e > p + 2 && !tape[e]) e--;
+          let r = ""; for (let i = p + 3; i <= e; i++) r += tape[i];
+          S.rounds.push({ n, r }); if (S.rounds.length >= target) { n = n; break; }
+        }
+      }
+      const i = 2 * q + tape[p]; if (Q[i] < 0) { S.halted = true; break; }
+      tape[p] = W[i]; p += M[i]; q = Q[i]; n++;
+      if (p < lo) lo = p; if (p > hi) hi = p;
+    }
+    // step past the ready configuration so the next search finds a new one
+    Object.assign(S, { p, q, lo, hi, n });
+    document.getElementById("rSteps").textContent = "step " + n.toLocaleString("en-US");
+    if (S.rounds.length >= target || S.halted) {
+      if (S.rounds.length >= target) { const i = 2 * S.q + tape[S.p]; tape[S.p] = W[i]; S.p += M[i]; S.q = Q[i]; S.n++; }
+      r49Busy = false; done();
+    } else setTimeout(chunk, 0);
+  }
+  chunk();
+}
+function r49Render() {
+  const list = document.getElementById("rList"); list.innerHTML = "";
+  const pts = [];
+  for (let k = R49.rounds.length - 1; k >= 0; k--) {
+    const { n, r } = R49.rounds[k]; const g = L49.fitGood(r);
+    const box = document.createElement("div"); box.className = "panel"; box.style.padding = "10px";
+    const head = document.createElement("p"); head.className = "out";
+    head.innerHTML = "round " + (k + 1) + " at step " + n.toLocaleString("en-US") + " · " + r.length + (r.length === 1 ? " cell · " : " cells · ") +
+      (g ? "price " + fmtQ(g.a) + " (" + g.a.toFixed(3) + ") " + (g.a <= 32 ? "<span class='ok'>≤ 32, Good</span>" : "<span class='bad'>> 32</span>") : "<span class='bad'>no parse</span>") +
+      (n < 894 ? " <span class='small'>(before Coq's start configuration)</span>" : "");
+    box.appendChild(head);
+    if (g) { const c = document.createElement("div"); c.className = "chips"; priceChips(c, g); box.appendChild(c); }
+    list.appendChild(box);
+  }
+  for (let k = 0; k < R49.rounds.length; k++) { const g = L49.fitGood(R49.rounds[k].r); pts.push(g ? g.a : null); }
+  // chart
+  const w = 640, h = 150, pad = 30, n = pts.length, ymax = 34;
+  const x = i => pad + (n <= 1 ? 0 : i * (w - pad - 10) / (n - 1)), y = v => h - 20 - v * (h - 30) / ymax;
+  let svg = "<svg viewBox='0 0 " + w + " " + h + "' role='img' aria-label='price at each round'>";
+  svg += "<line x1='" + pad + "' x2='" + (w - 10) + "' y1='" + y(32) + "' y2='" + y(32) + "' stroke='var(--open)' stroke-dasharray='4 3'/><text x='" + (w - 60) + "' y='" + (y(32) - 4) + "'>bound 32</text>";
+  for (const v of [0, 8, 16, 24]) svg += "<line x1='" + pad + "' x2='" + (w - 10) + "' y1='" + y(v) + "' y2='" + y(v) + "' stroke='var(--grid)'/><text x='4' y='" + (y(v) + 3) + "'>" + v + "</text>";
+  pts.forEach((v, i) => { if (v != null) svg += "<circle cx='" + x(i) + "' cy='" + y(v) + "' r='3.5' fill='" + (R49.rounds[i].n < 894 ? "var(--muted)" : "var(--c1)") + "'><title>round " + (i + 1) + ": " + v + "</title></circle>"; });
+  svg += "<text x='" + pad + "' y='" + (h - 4) + "'>round 1</text><text x='" + (w - 70) + "' y='" + (h - 4) + "'>round " + n + "</text></svg>";
+  document.getElementById("rChart").innerHTML = n ? svg : "";
+}
+document.getElementById("rNext").onclick = () => r49Run(R49.rounds.length + 1, r49Render);
+document.getElementById("rMany").onclick = () => r49Run(R49.rounds.length + 4, r49Render);
+r49Run(8, r49Render);
+function priceOwn() {
+  const r = document.getElementById("pIn").value.replace(/[^01]/g, "").replace(/0+$/, "");
+  const g = L49.fitGood(r), el = document.getElementById("pChips");
+  if (!g) { el.innerHTML = ""; document.getElementById("pOut").innerHTML = "<span class='bad'>no parse</span>: the word must start with t t (10101010) and parse in Fit."; return; }
+  priceChips(el, g);
+  document.getElementById("pOut").innerHTML = "least price " + fmtQ(g.a) + " = " + g.a + " " + (g.a <= 32 ? "<span class='ok'>≤ 32: Good</span>" : "<span class='bad'>above 32</span>");
+}
+document.getElementById("pIn").oninput = priceOwn; priceOwn();
+
+// ---------- section 6: screen table ----------
+(function () {
+  const tb = document.getElementById("screenTbl");
+  tb.innerHTML = "<tr><th>parsed</th><th>machine</th><th>hub</th><th>letters</th><th>status</th></tr>";
+  for (const r of ROWS) {
+    const tr = document.createElement("tr");
+    const lets = r.letters.map(l => l.w.join("/") + (l.c === 1 ? (l.p === 2 ? " doubler" : l.p === 1 ? " transparent" : " pass " + l.p) : " ×" + l.c + " pass " + l.p)).join("; ");
+    const st = r.st === "open" ? "<span class='tag t-open'>open</span>" : "<span class='tag t-kernel'>decided</span>";
+    tr.innerHTML = "<td class='num'>" + r.full.toFixed(2) + "</td><td class='m'><a href='" + r.tm + "/explainer.html'>" + r.tm + "</a></td><td class='num'><button data-tm='" + r.tm + "' data-hub='" + r.hub + "'>" + r.hub + "</button></td><td class='m'>" + lets + "</td><td>" + st + "</td>";
+    tb.appendChild(tr);
+  }
+  tb.addEventListener("click", ev => {
+    const b = ev.target.closest("button[data-hub]"); if (!b) return;
+    const m = b.dataset.hub.match(/^([A-F])([01]*)->([A-F])([01]*)$/); const tm = b.dataset.tm;
+    const row = ROWS.find(r => r.tm === tm && r.hub === b.dataset.hub);
+    const key = "screen";
+    LAB[key] = { name: "screen: " + tm.slice(0, 13) + "…", tm, hubs: [{ n: m[1], q: m[1].charCodeAt(0) - 65, pre: bits(m[2]) }], ret: { q: m[3].charCodeAt(0) - 65, post: bits(m[4]) },
+      hubText: "call enters in " + m[1] + (m[2] ? " with " + m[2] + " on its left" : "") + ", returns in " + m[3] + (m[4] ? " leaving " + m[4] : "") + " (the screen's best hub)",
+      letters: row.letters.map((l, i) => [l.w[0], l.w[0], m[1]]), extra: [], start: row.letters.map(l => l.w[0]).join(" ") };
+    NAMES[key] = {}; for (const l of row.letters) for (const w of l.w) NAMES[key][w] = w;
+    if (![...labTm.options].some(o => o.value === key)) { const o = document.createElement("option"); o.value = key; labTm.appendChild(o); }
+    [...labTm.options].find(o => o.value === key).textContent = LAB[key].name;
+    labLoad(key); document.getElementById("labTm").scrollIntoView({ behavior: "smooth", block: "center" });
+  });
+})();
+</script>
+</body>
+</html>

@@ -96,6 +96,11 @@ formal proof is the computation of one bit, which rests on a probabilistic certi
   `P 459271258863231 3 5` (the wiki's `B(m)` is `P(m - 4, 3, 5)`).
 - Not checked here: the computation itself (not repeated), and the 15 recorded 64-bit high limbs, which the
   certificate does not cover (their PROOF.md section 5). A second independent run would cost about 4 days and $300.
+- Feasibility of an independent check (14 December 2026, [`INDEPENDENT_CHECK.md`](INDEPENDENT_CHECK.md)): no shortcut is
+  known, and it needs a second full run, which project machines cannot do (about 5 TB of live numbers). An independent
+  70-line implementation (`c/hydra_indep.c`) agrees with Yeyito's rebuilt engine up to 2^32 + 33 steps. The published
+  release lets outsiders re-check only 1 of the 16 certificate segments and none of the 15 high limbs, and one wrong
+  low bit in a high limb flips the answer.
 - The halt comes at the end of epoch 4, after a number of steps whose digit count has about 2*10^13 digits.
 
 Before the outside result (8 November 2026):

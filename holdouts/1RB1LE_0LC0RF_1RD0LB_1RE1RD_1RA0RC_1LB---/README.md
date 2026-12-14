@@ -376,7 +376,20 @@ the end-layer model of "The right-end layer" above, run without moving the leadi
 machines. Evidence: the checkpoints agree with the real runs for the first 300 round trips of each machine
 (`endreduce.py check 300`), every visit had the required form on 30,001 model tails in both states, and on 20 walks
 of 500 round trips with random bits per machine (10,000 visits each, right ends up to about 2,050 cells, `endreduce.py walk 20 500 7`), together with the 1,500,000 tails
-of `endlaws.py bfs` above.
+of `endlaws.py bfs` above. `c/endwalk.c` runs the same walks in C (it gives the same right end as `endreduce.py` after
+400 visits on a dumped bit sequence): 30 walks of 6,000 round trips per machine, 540,000 visits in all, right ends up
+to about 24,000 cells, no halt and no visit of the wrong form (`endwalk MACHINE EAC D 1011 30 6000 2`, with `BCE A
+10100101 30 6000 3` and `4` for the two other machines).
+
+**`EndSafe` cannot rule out `1 D>1` of the G08 pair.** The G08 machines 1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE and
+1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE halt together if either run avoids `1 D>1` (their `lean/D1Tie.lean`). They
+are this table mirrored, so in the trio's orientation the configuration is D (A in the two other machines) reading
+a 1 with a 1 on its right. The right-end system with free bits reaches it: `endwalk` finds it in 1 of 180,000 visits
+of this machine (round trip 2,823 of a walk) and in 3 of 180,000 of 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---, and the
+real runs of 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- and 1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- reach it at
+the right end at steps 307,395,491 and 320,502,323 (`...1 1 0 1 A>1 1 0^inf` in the first; this machine's run does not in its
+first 10^9 steps). So a proof of `EndSafe`, which allows every bit sequence, says nothing about `1 D>1`; for the
+G08 pair it would have to use the bits their own bulk actually delivers.
 
 The `pdsexit` route of brainstorm-50-dec14 item 13 (a pushdown run with the bulk as an opaque stack) is what this
 does without the tool: the visit is a window run whose only unknown is the bit, so no pushdown abstraction is needed

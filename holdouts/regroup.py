@@ -241,12 +241,14 @@ FAMILIES = [
          mechanism="Six machines are one table with A1, F0 or the start changed (plus a separator counter one "
                    "transition away, `1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD`): a binary counter applies a word "
                    "map phi twice per step, and anomalies and collision cascades rewrite the word.",
-         known="For `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---` every macro step is proved in Lean as one map on "
-               "word-and-counter configurations, and Lean proves the machine never halts if that map never fails; it "
-               "does not fail in 10^8 macro steps.",
-         technique="Port the one-map reduction to the five siblings (same table, so the rules carry over), then look "
-                   "for an invariant of the map. A failure found by running the map would be a halting proof for all "
-                   "members with the same run.",
+         known="Each of the six has its own complete macro map in Lean (`lean/Full.lean`, `lean/XMap.lean`) and a proof "
+               "that it never halts if that map never fails, plus a race invariant that leaves one Collatz-like "
+               "coincidence. `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---` and `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` "
+               "share one map (`halts_iff_pair`); the other four maps differ on most collisions and their orbits share no"
+               " configuration (`recent-proofs/r09-one-map-dec14.md`, 14 December 2026), so they are four more separate "
+               "questions.",
+         technique="Look for an invariant of each map that excludes its exceptional configuration (`ONE_LEMMA_AWAY.md`). A "
+                   "failure found by running a map would be a halting proof for that machine (both machines of the F03 pair).",
          odds="medium-low: the race looks Collatz-like, but the reduction already exists."),
     dict(id="R10", name="Visit laws on streams (busycoq PR 59 family)",
          sets=["1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---", "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---",
@@ -322,7 +324,7 @@ SHORT = {
     "R06": "retarget the PR 93 engine and run to the halt (halting only)",
     "R07": "prove the closed rebuild maps; extend the PR 57/58 wall invariant",
     "R08": "Lean leftmost-zone reduction, then a two-zone model",
-    "R09": "port the one-map reduction to the siblings; invariant of the map",
+    "R09": "invariant of each machine's map (five separate questions)",
     "R10": "accelerated visit-law runs (PRs 55 and 59 compiled: four decided)",
     "R11": "exact macro simulators to the first top-level overflow",
     "R12": "decode the middle first",

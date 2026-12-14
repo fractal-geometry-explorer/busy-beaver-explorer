@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "page",
+ "title": "An explainer for Long49-type proofs: gears, doublers and a price on the half-tape",
+ "text": "A new page, <code>long49-gears.html</code>, walks through busycoq's <code>Long49.v</code> and <code>SOC_Long49b.v</code> on the machines themselves: rounds as side calls, letters as gears (a call lab that computes each letter's phases and passed calls on Long49, Long49b, the binary-doubler lead 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE and the ternary table), the Long49b counter as one digit of radix 4·2^m, and Long49's price. A port of the grammar <code>Fit</code> prices every round of Long49 run in the browser; from Coq's start configuration to step 1.2·10^9 (11 rounds) every tape parses with price at most 32 (largest about 14.1). The gear screen's 20 open machines are listed with their hubs, each loadable into the call lab.",
+ "rests": "page and checks (check_rounds.py in Python with exact fractions, check_fit.js compares the page's port round by round); the proofs are busycoq's",
+ "machines": [
+  "1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---",
+  "1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---",
+  "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE"
+ ]
+}
