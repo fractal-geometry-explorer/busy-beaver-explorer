@@ -31,6 +31,8 @@ with our folders, and a screen of the open holdouts for transfer (script in [`to
 
 **Update, 14 December 2026:** DeepMind's cryptids PR 108 adds Lean reductions (not verdicts) for seven open machines. The schemas alone say little (random configurations pass them by halting), but the three same-table machines get an exact 18-rule rewriting system whose inner phase is proved to terminate by a Z3-found weighted-automaton potential, so their question becomes the sequence of wall events. See [`deepmind-pr108-dec14.md`](deepmind-pr108-dec14.md).
 
+**Update, 14 December 2026 (second):** DeepMind's cryptids PR 109 adds 19 one-sided word-stack reductions (not verdicts), with the same schema as PR 68. The 19 files cover 10 tables; 13 of the reductions are plain run-length codes with no automaton, and every same-table relation among them is already on our pages ([`deepmind-pr109-dec14.md`](deepmind-pr109-dec14.md)).
+
 **Survey, 26 November 2026:** [`technique-survey-nov26.md`](technique-survey-nov26.md) classifies every technique
 that has decided a holdout, lists what failed and on which machines, and ranks eight new techniques to try.
 
