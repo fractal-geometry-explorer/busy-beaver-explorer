@@ -38,7 +38,7 @@ Each family now also shows three things read from today's files:
 | - | **[F02](#f02-clock-and-word-and-two-counter-shift-overflow-counters-rest-12-machines)** Clock-and-word and two-counter shift-overflow counters (rest) | 12 | model 1 · proof 6 · decode 5 | orbit 2 | 2 on 5 | no shared technique found | |
 | - | **[F03](#f03-binary-counters-with-markers-epochs-and-resets-rest-8-machines)** Binary counters with markers, epochs and resets (rest) | 8 | proof 2 · decode 6 | - | 1 on 2 | no shared technique found | |
 | - | **[F06](#f06-other-block-list-countdown-counters-skelet-1-like-rest-19-machines)** Other block-list countdown counters (Skelet 1-like) (rest) | 19 | model 4 · proof 5 · decode 10 | lemma 1 | 2 on 2 | no shared technique found | |
-| - | **[F07](#f07-chaotic-bells-over-block-lists-rest-22-machines)** Chaotic bells over block lists (rest) | 22 | model 1 · proof 5 · decode 16 | nearly 1 | 1 on 1 | no shared technique found | |
+| - | **[F07](#f07-chaotic-bells-over-block-lists-rest-22-machines)** Chaotic bells over block lists (rest) | 22 | model 1 · proof 8 · decode 13 | nearly 1 | 1 on 1 | no shared technique found | |
 | - | **[F08](#f08-counter-beside-a-chaotic-edge-or-wall-rest-30-machines)** Counter beside a chaotic edge or wall (rest) | 30 | hunt 1 · neither 4 · model 4 · proof 10 · decode 10 | lemma 5 · orbit 1 · nearly 3 | 3 on 6 | no shared technique found | |
 | - | **[F09](#f09-bouncers-over-lists-of-counters-rest-10-machines)** Bouncers over lists of counters (rest) | 10 | decode 10 | nearly 1 | 1 on 1 | no shared technique found | |
 | - | **[F10](#f10-block-splitting-mess-machines-rest-39-machines)** Block-splitting 'mess' machines (rest) | 39 | neither 8 · model 4 · proof 10 · decode 14 | orbit 16 · nearly 3 | 5 on 11 | no shared technique found | |
@@ -46,7 +46,7 @@ Each family now also shows three things read from today's files:
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
-In all: routes hunt 9 · neither 44 · model 42 · proof 215 · decode 157 · none 5; on the board 189 (lemma 31 · pair 22 · orbit 120 · nearly 16); 94 machines have a thread.
+In all: routes hunt 9 · neither 44 · model 42 · proof 218 · decode 154 · none 5; on the board 189 (lemma 31 · pair 22 · orbit 120 · nearly 16); 94 machines have a thread.
 
 ## Recommended next attacks
 
@@ -56,7 +56,7 @@ Read from the columns above (9 December 2026); these point at gaps, they are not
 - **Cheap machines with no thread:** 34 machines are on the `lemma` or `pair` tier of the board or on route `verify` or `hunt` and have no thread (F11 2, R01 20, R05 3, R12 3, R15 6); they are listed in the next section.
 - **Halt hunts:** 9 machines are on route `verify` or `hunt`; 5 of them have a thread.
 - **Structural lemmas:** 31 machines are on the `lemma` tier; 21 of them have a thread.
-- **Decode first:** 157 machines have no random model yet (route `decode`), 42 of them with a thread; the residual F families hold most of them.
+- **Decode first:** 154 machines have no random model yet (route `decode`), 42 of them with a thread; the residual F families hold most of them.
 
 ## Cheap machines with no thread
 
@@ -690,16 +690,16 @@ No technique shared by several of these is in sight; they are listed so that eve
 
 ### F07 Chaotic bells over block lists (rest) (22 machines)
 
-**Now (9 December 2026).** Routes: model 1 · proof 5 · decode 16. Board: nearly 1. Threads: Tie the 1010-sea mirror pair.
+**Now (9 December 2026).** Routes: model 1 · proof 8 · decode 13. Board: nearly 1. Threads: Tie the 1010-sea mirror pair.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
 | [`1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC`](1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/README.md) | open | Monotone list | T25 (3) | F07 | decode | - |  |
 | [`1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB`](1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB/README.md) | open | Monotone list | T25 (3) | F07 | decode | - |  |
 | [`1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---`](1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/README.md) | open | Monotone list | T25 (3) | F07 | decode | - |  |
-| [`1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA`](1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA/README.md) | open | Chaotic Bell Class 2 | T26 (3) | F07 | decode | - |  |
-| [`1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB`](1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB/README.md) | open | Chaotic Bell Class 2 | T26 (3) | F07 | decode | - |  |
-| [`1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC`](1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/README.md) | open | Chaotic Bell Class 2 | T26 (3) | F07 | decode | - |  |
+| [`1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA`](1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA/README.md) | open | Chaotic Bell Class 2 | T26 (3) | F07 | proof | - |  |
+| [`1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB`](1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB/README.md) | open | Chaotic Bell Class 2 | T26 (3) | F07 | proof | - |  |
+| [`1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC`](1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/README.md) | open | Chaotic Bell Class 2 | T26 (3) | F07 | proof | - |  |
 | [`1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---`](1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/README.md) | open | Chaotic Bell Class 3 | T33 (3) | F07 | decode | - |  |
 | [`1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---`](1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---/README.md) | open | Chaotic Bell Class 3 | T33 (3) | F07 | decode | - |  |
 | [`1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---`](1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/README.md) | open | Chaotic Bell Class 3 | T33 (3) | F07 | decode | nearly |  |
