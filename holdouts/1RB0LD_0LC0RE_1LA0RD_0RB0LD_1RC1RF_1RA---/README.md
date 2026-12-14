@@ -581,7 +581,9 @@ there (d ≤ 17 here), fewer with x2 blocks. What a proof still needs:
   break (`end_a`), not a fifth protocol. They occur in 89 overflows, at most 16 in one overflow. So every first
   out-of-protocol answer in the run is either a call of a fitting table chain (`tchain_n`) or a sweep to the blank
   end. Next: the engine's answer to a Q0d chain, which starts the out-of-step cell on the right, and the far end's
-  answers to the sweeps.
+  answers to the sweeps. (14 December: each of these 613 is the region's own carry call, the one that went to the
+  far end and started the overflow. The far end is reached only once per cascade; see "The cascade as a finite
+  automaton".)
 
 ## The overflow resets the top run (14 December)
 
@@ -619,13 +621,44 @@ is back at the engine, against a top run of 17 digits or more (more than 1.3·10
 them (`py/transient/lp2_after.py`, `py/transient/results/lp2_after_5.4e279.txt`); and at those long P2s the room
 of the whole chain was measured at 1.000000 of the same chain with every digit 0 (above).
 
+## The cascade as a finite automaton (14 December)
+
+`py/transient/cascade_auto.py` treats the tape left of the head as a transducer: calls in (the head steps onto it
+from the right in A, C or D), answers out (the state it comes back in). A region of the re-typing table in front of
+such a transducer gives a new one. Before the break the front makes only protocol calls and the region's digit
+value is left open (either value at every call). After the break the result is exact for 3 calls, any of A, C, D,
+and then states that answer like a protocol become that protocol. The far end is blank tape, exact until its first
+answer outside the caller's protocol. A later call into it is left open (`NEXT`): that is the next overflow.
+
+- **Every chain of the 19 rows on blank tape** (`cascade_auto.py all`): the closure has 2,017 behaviours, 15
+  levels deep, and none halts. 5,417 transitions are `NEXT`: on short chains a cascade can reach the far end a
+  second time.
+- **The run's chains are one simple family.** Read one cell further out, the run's chain is a Q0 chain of
+  only three rows: `10` (a Q0 digit 1 over Q0d) at the blank end, then d0-type digits `1000` / `1010` and x3 blocks
+  `110`. All 465 overflows with a clean engine start have this shape from the engine to the blank end. The d2, d1,
+  X and P regions are this chain read with other cell boundaries.
+- **That family closes small** (`cascade_auto.py family`, `results/cascade_auto_family.txt`). With at least two
+  digits between the `10` and the first block, i.e. chains `(t0|t1)* t0 t0 t2`, there are 6 behaviours with 130
+  states, 12 edges (row in front of behaviour gives behaviour), no halt and no second call into the far end.
+  With only one digit there it takes 24 behaviours, and the far end can be called again. In the run that stretch
+  has at least 11 digits.
+- **The run fits it** (`cascade_auto.py check`, `results/cascade_auto_check_5.4e279.txt`). For all 465 overflows
+  the chain's exchanges with the engine, from the call that overflows until 20,000 steps after the cascade, are
+  accepted by the predicted behaviour. The far end is reached exactly once in each of the 464 cascades (the last
+  tape has no overflow). After the cascade the tape is back in the family in 36, and in the family with one extra
+  `10` next to the engine in 421 (the 2 cells the engine has not taken back yet); 8 are still mid-cascade there.
+
+So the break cascade of every chain the run can have is a 6-state machine over the chain's rows. A Lean proof of
+the reset for every chain shape is a proof of these 12 edges, each a finite simulation of one row in front of one
+behaviour.
+
 ## Status
 
 Open. Between overflows the run is three counters and a fixed 3-cell engine, in Lean for every size
 (`lean/Engine.lean`, `counting`); every long P2 seen comes in an overflow's transient, with the chain empty. An
 overflow is a break cascade from the left end back to the engine (runs of digits in Lean, `lean/Cascade.lean`), and
 53 of 56 long P2s are a carry into the one right-counter cell it leaves out of step. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
-(`lean/Rules.lean`), the event rules of the first regime for all sizes (`lean/Events.lean`), and where it can halt: exactly from `B> 1 1 1`, two steps before (`lean/HaltPred.lean`); a halt needs a long P2 window first (`lean/No111.lean`), and one whose +3 carries through the whole chain of counters to its left (`lean/LongP2.lean`, `lean/Chain.lean`); past the chain's far end a blank end absorbs one call and a `1 0` end halts (`lean/Overflow.lean`); an overflow leaves the chain's top run of k digits as k digits 0 with room 2^k − 1 (`lean/Reset.lean`). `native_decide`: 10^7
+(`lean/Rules.lean`), the event rules of the first regime for all sizes (`lean/Events.lean`), and where it can halt: exactly from `B> 1 1 1`, two steps before (`lean/HaltPred.lean`); a halt needs a long P2 window first (`lean/No111.lean`), and one whose +3 carries through the whole chain of counters to its left (`lean/LongP2.lean`, `lean/Chain.lean`); past the chain's far end a blank end absorbs one call and a `1 0` end halts (`lean/Overflow.lean`); an overflow leaves the chain's top run of k digits as k digits 0 with room 2^k − 1 (`lean/Reset.lean`). Computed: the cascade of every chain the run has is a 6-state machine over the chain's rows (`py/transient/cascade_auto.py`). `native_decide`: 10^7
 steps. C: no halt in 4·10^11 steps. Exact block-cycle accelerator (checked against C): no halt in 3.02·10^119 steps,
 704 near-misses, all `1 1 0` (`py/blockjump/`).
 
@@ -669,6 +702,8 @@ statement about the junk, and halting asks whether a sweep ever finds `1 1 1`.
   `py/transient/rharvest.py` + `right_facts.py` the right-side calls and `lean/RightFacts.lean`, `py/transient/synth.py` random all-ones chains, `py/transient/heal.py` the re-typing test, `py/transient/retype.py` writes `lean/ReType.lean`, `py/transient/table.py` the re-typing table, `py/transient/table_lean.py` writes `lean/ReTable.lean`, `py/transient/rechain.py` writes `lean/ReChain.lean`, `py/transient/heal_table.py` checks the run against the table, `py/transient/sweeps.py` the calls that sweep to the blank end, `py/transient/lp2back.py` how the head comes back to each window.
 - `py/toprun.py preov.txt` the top run at each overflow, `py/toprun_after.py preov.txt` the top run after it;
   `PREOV=preov.txt python3 py/transient/lp2_after.py` the steps from each cascade's return to its long P2.
+- `python3 py/transient/cascade_auto.py family|all` the cascade as finite transducers over table chains;
+  `PREOV=preov.txt python3 py/transient/cascade_auto.py check 0 472` checks the run against them.
 - `c/w111kinds.c STEPS`: every `1 1 1` window by kind; `c/p2.c STEPS`: every P2 window and how the head comes back;
   `py/blockjump/lrjob111.py`: the accelerator as a `longrun` job with the P2 logger.
 - `py/blockjump/run.py TMAX LOG [START]`: the block-cycle accelerator (a `J` line per jump, a `T` line with the
