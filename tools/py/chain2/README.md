@@ -115,3 +115,24 @@ values, faster:
 From the same checkpoint, the faster engine did 35 events in 8 minutes against 9, with byte-identical event lists.
 In the live run, the restructure went from about 20 to 100-200 events an hour and finished. What remains slow in
 such a restructure is the failure search: about 300 trials per event over ropes of about 2^1660 cells.
+
+## Direct failure search and the event cap (14 December 2026)
+
+Two changes took 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC from 4.36·10^694 to 6.71·10^1235 steps:
+
+* `--fastsearch` replaces the gallop/bisect over prefixes of the left output with one pass. The right side is a
+  chain of streaming transducers, so block k maps each input symbol to a contiguous output segment.
+  `Side::find_fail_prefix` runs the chain once. At the first block that throws, `lf` descends the rope to the first
+  failing symbol, using memo hits and following at most one state cycle through a power node. `lo_out` then maps
+  that offset back through the blocks below, using output lengths and a divmod over the power's cycle. The engine
+  rechecks the prefix and iterates if an earlier block fails first. Any inconsistency falls back to the old
+  bisection. From a 15,631-event checkpoint every search resolved in two chain runs, and all 15,935 events shared
+  with the old engine were byte-identical.
+* `--evcap N` already abandoned an event after N new left oracles and re-chose the pivot. Inside the sweep after
+  the visit at 1.23·10^946, one event needed a single left oracle about 400 counter levels deep. The highest
+  completed level rose by one about every 6.6·10^7 oracles, and nothing in one event can be checkpointed. With
+  the old cap of 10^9 it looked like a hang. A small cap moves the run on. Six-minute tests from 1.10·10^1197
+  gave 23 events at N = 5·10^6, 65 at 10^6 and 90 at 2·10^5. The live run uses 2·10^5, and normal events need
+  about 10^4 oracles.
+
+Build with `-DNW=256` (numbers up to about 10^4932) for runs past 10^2400.

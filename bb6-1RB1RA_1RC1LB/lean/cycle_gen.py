@@ -412,7 +412,7 @@ def write_run(levels, K, passes):
     if last.get("last"):
         src, T_end = "orbit_end", last["t"]
     else:
-        src, T_end = f"⟨_, (lvl{last['k']}).1⟩", last["t"]
+        src, T_end = f"(lvl{last['k']}).1", last["t"]   # a bare ⟨_, …⟩ has no expected type here (fails with PASSES=0)
     body.append(f"/-- **No halt in the first {T_end} steps** ({T_end:.1e}), checked by Lean's kernel alone. -/\n"
                 f"theorem blank_runs_cycles : ∃ c, steps {T_end} init = some c :=\n"
                 f"  runs_of_orbitT _ (by obtain ⟨j, h⟩ := {src}; exact ⟨j, h⟩) (Nat.le_refl _)\n")

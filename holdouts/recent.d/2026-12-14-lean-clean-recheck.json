@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "lean",
+ "title": "Every Lean folder rebuilt from scratch: all 611 check.sh folders pass, one generator bug fixed",
+ "text": "All 611 lean/check.sh folders were compiled and checked again at main a2ae6b0e with Lean 4.34.0, in a fresh container with the shared build cache off. All pass, with no sorry and no error. 89 of the 90 extra machine scripts (check_big.sh, check_far.sh, check_end.sh, check_return62.sh and others) also pass. The one real break was check_cycles.sh in the folder bb6-1RB1RA_1RC1LB when run without passes (PASSES=0): cycle_gen.py wrote an untyped anonymous constructor into blank_runs_cycles. The committed CycleRun.lean takes the other branch and was never affected; the generator is fixed. Notes: 1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA needs 13.7 GB at peak, and 2,640 warnings (mostly deprecated if_pos/if_neg names) will need work before a toolchain upgrade. Details in holdouts/LEAN_RECHECK.md.",
+ "rests": "compiled and checked by Lean 4.34.0 from source, no build cache",
+ "machines": []
+}
