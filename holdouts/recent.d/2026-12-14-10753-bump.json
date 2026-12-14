@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "reduction",
+ "title": "1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA: halting reduces to one local event, 11 D>0 0110, never seen in 10^10 steps",
+ "text": "On DeepMind's proved stack stepper for this machine (ported to Python, agreeing with the machine step for step), the right stack stays made of items (a,0) and (0,1) except when a D step with a (0,m), m >= 1, on the left meets a (0,1) on the right; only that bump can lead to the halting doorway. In tape terms the event is D on a 0 with 11 on its left and 0110 on its right: in 10^10 steps it never occurs (the nearest right contexts are 0101, 0100 and 0000). Closed-set searches on the stack alphabet (windows up to 6 items, or 3 tokens with background runs compressed) and a backward search from the event do not close; a proof needs a two-sided sweep invariant.",
+ "rests": "computation; the reduction lemma by inspection of DeepMind's gstep (cryptids, Lean) and a random check",
+ "machines": ["1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA"]
+}

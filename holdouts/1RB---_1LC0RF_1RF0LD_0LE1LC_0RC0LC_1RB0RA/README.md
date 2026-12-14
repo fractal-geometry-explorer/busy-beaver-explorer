@@ -87,6 +87,34 @@ question is whether a right block of three 1s ever reaches the head in mode D. T
 counts here: the stack is a long list of small entries, so a sweep costs time linear in the tape, and the runs
 above are plain (memoised) simulation.
 
+## Halting reduces to one event (14 December 2026)
+
+DeepMind's macro stepper `gstep` (above; ported in `py/gstep.py`, which agrees with the machine step for step: the first
+14,827 macro configurations all occur, in order, in the first 60,000 steps) works on two stacks of items
+(a, m) = `0^(a+1) 1^(m+1)`. It returns no successor only when the right stack's top item is (0, m) with m ≥ 2.
+
+**Lemma (by inspection of `gstep`; also checked on 296,887 random configurations).** Call the right stack *good* if
+every item is (a, 0) or (0, 1). From a good right stack, every `gstep` keeps it good and has a successor, except one
+case: mode D with left top (0, m), m ≥ 1, and right top (0, 1). There `bump3` turns the (0, 1) into (3, 1), and a
+later right move makes (1, 1) and then (0, 2), the halting doorway. A synthetic test shows that this chain does reach
+the doorway: from D with left `(0,1) (0,0)^20` and right `(0,1) (0,0)^20`, after 97 macro steps. The proof of the
+lemma: the only operations on the right stack are pushes of (0, 0), (0, w+1) made from (1, w), (d−2, w) made from (d, w),
+and `bump3`. With w = 0 the first three keep the stack good, and `bump3` keeps it good unless the top is (0, 1).
+
+So **the machine never halts if, whenever it is in D on a 0 with at least two 1s on its left, the right side does
+not read `0 1 1 0`**. That is the single event `11 D>0 0110`. In the run it never happens: in 10^10 steps, D on a 0 with
+`11` on its left sees `0101` on its right 2,735,227 times, `0100` 16,660 times and `0000` 1,857 times, and `0110` never
+(`c/bumpwatch.c`). This is sharper than the doorway count above. The right block of three 1s needs this event first.
+
+**Closed-set searches that fail.** None of these finds a closed set. An n-gram closed-position search on the stack
+alphabet, with joint windows on both sides and items capped, fails for windows of 2 to 6 items. The same search with
+each run of (0, 0) items compressed to one token (its length 1, 2, 3, or larger even or odd) fails for windows of 2
+and 3 tokens. A backward search from the event over prefix patterns does not close: its size grows about fivefold
+per item of context. Each failure is a spurious joint context, for example D with left top (1, 0) and right
+`(0,0) (1,0)`. Then a pa1 turn gives F with left top (0, 1) facing a right (1, 0), and the next D step bumps a (0, 1).
+In the real run two non-(0, 0) items are never adjacent on either stack, but the window abstractions lose that across
+long runs of (0, 0). A proof needs a two-sided, sweep-level invariant.
+
 ## A defect gas on `10` (14 December 2026)
 
 The G10 defect-gas toolkit (`tools/defectgas/`) runs on this machine unchanged. Its 10^9-step collision census and
