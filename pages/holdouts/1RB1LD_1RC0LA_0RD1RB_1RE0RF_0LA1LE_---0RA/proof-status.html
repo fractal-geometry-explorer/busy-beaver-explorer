@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 7 December 2026.</p>
+    <p class="asof">Status as of 14 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -152,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tools/c/tmrun.c</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>12</sup> steps (block accelerator)</h3>
+        <p><code>py/blockrun.py</code> runs the machine on a run-length coded tape. It jumps over whole levels with the proved <code>crossA</code>/<code>crossC</code>, and over any other run of equal words when one copy, simulated cell by cell, is entered and left in the same state. Every other step is simulated one at a time, so the run is exact, step count included. Its tape equals that of a direct simulation at 10<sup>8</sup>, 10<sup>9</sup> and 10<sup>10</sup> steps. It reached step 1,000,001,087,744 without a halt in 23 minutes.</p>
+        <p class="where"><code>python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/blockrun.py 1e12</code></p>
+      </div>
+      <div class="card">
         <h3>Same turning points as the halting 1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---</h3>
         <p>For the last 90 left turns of a 3·10<sup>10</sup>-step run, the leftmost cell reached at each turn is exactly that of <a href="../1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---/explainer.html"><code>1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---</code></a>, which busycoq PR 82 proves halts. So this machine seems to follow that machine's run; whether it stops where that one stops depends on the transitions in which they differ. PR 82's engine is the natural tool to follow it there. Observed, not proved.</p>
         <p class="where"><code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code></p>
@@ -179,12 +184,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The tape is a reservoir of 1-blocks, then levels of blocks 1<sup>6j+1</sup> 00, each level headed by a block of 6j&minus;1. The head reaches the right end only at phase changes. There the new count on level j+1 is half the old count on level j, within &minus;3 and +1 on levels 2 to 6 at all 41 phase changes from 2.4&middot;10<sup>6</sup> to 1.67&middot;10<sup>10</sup> steps; level 1 takes half of level 0 within 6, and the new level 0 is between 1.6 and 2.94 times the old level 1 (2.4 to 2.7 at most changes). Two phases multiply the counts by about 1.25. Where the first halving comes from can be seen in the run: between phase changes the head works in cycles of about 6,000 steps (near 6.5&middot;10<sup>6</sup> steps), and each cycle takes two blocks from the reservoir and adds one block of 7 to level 1 (from 6.50&middot;10<sup>6</sup> to 6.59&middot;10<sup>6</sup> steps the reservoir went from 193 to 155 blocks and level 1 from 26 to 45 blocks). Inside a cycle the head bounces between the reservoir and a point inside a higher level that moves from cycle to cycle, rewriting the levels it crosses (the kernel claim above). Not proved, no decision.</p>
         <p class="where"><code>python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/levels.py</code></p>
       </div>
+      <div class="card">
+        <h3>The halving map is exact up to one block per level</h3>
+        <p>At all 55 phase changes logged by the block accelerator up to 9.3&middot;10<sup>11</sup> steps (<code>data/phases.jsonl</code>), the new count on level j+1 is floor(c<sub>j</sub>/2) or one less: 270 and 117 times among the 387 comparisons on levels j &ge; 1. Which one is decided by the short blocks between the levels, whose rule is not decoded. A halt needs C to read 0 with <code>1 0</code> to its right. In the first 10<sup>9</sup> steps C reads 0 before a 1 17,430 times, and every time the next cell is also 1: it is the head of a converted unit <code>110 (10)<sup>3j</sup></code>. Observed, not proved.</p>
+        <p class="where"><code>python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/phasemap.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>The counter's rule</h3>
-        <p>How one sweep changes the block multiplicities and the <code>(100)</code> block; see the README's For later.</p>
+        <p>Which of floor(c/2) and floor(c/2) &minus; 1 each level receives at a phase change (set by the short blocks between levels), and what the short blocks become; with that, the map could be iterated and a halting set named. See the README's sections on the map and the block accelerator.</p>
       </div>
     </div>
   </section>
