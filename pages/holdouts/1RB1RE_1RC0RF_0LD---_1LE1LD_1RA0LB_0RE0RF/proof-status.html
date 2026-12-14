@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 22 November 2026.</p>
+    <p class="asof">Status as of 14 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -176,6 +176,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Every unbatched step of PR 93's engine through 30,442,000 fast steps: nine shapes, none near a halt but one</h3>
         <p><code>engine/rawlog.ml</code> logs every raw step of the engine from blank tape. Through fast step 30,442,000 there are 65 raw stretches of nine shapes, and the run from the 30.4M checkpoint to 47,000,000 fast steps shows no other shape. Every D step reading 0 in them comes right after B1 = <code>0RD</code>, which leaves a 0 beside it, so it cannot halt. The only step on the leftward route to the halt is <code>C&lt;0</code> in the event where PR 93's own machine halts (its F1, 9 times to 30.4M); there the cell after the two 0s is always a 1, so the route stops one 0 short. No halt in 47,000,000 fast steps.</p>
         <p class="where"><code>engine/rawlog.ml</code>; README, <em>The raw steps, classified</em></p>
+      </div>
+      <div class="card">
+        <h3>Coverage of PR 93's rules is not a local check (14 December 2026)</h3>
+        <p>Showing that PR 93's 44 proved rules cover every configuration away from the left end was tried with closed tape languages (windows to K = 9), a macro-level closure checker over the 36 rule schemata with languages built from the engine's word shapes, saturation of those languages under the rules, and pushdowns with one side kept exactly. None closes. The best one (left side exact, right side as an automaton of D-blocks) follows the real run for 97 steps and then reads a 1 where the real right side is blank, and builds a spurious gap of 0s at the left end from there. Each <code>111</code> on the left drives one call into the right side (PR 93's <code>loopL</code>, <code>loopJ</code>), so what the left end meets depends on the whole D-list counter: a coverage proof needs a call lemma for every right side of the D-list grammar. Run concretely, calls on all 2,800 right sides of up to 4 words from {D0..D4, 10, 1} return (2,646 in B, 150 in C, 4 in F) and none halts.</p>
+        <p class="where"><code>holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF/coverage/</code> (README section <i>Coverage of the macro rules</i>)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

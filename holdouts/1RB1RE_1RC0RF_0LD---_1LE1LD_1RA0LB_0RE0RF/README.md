@@ -218,6 +218,47 @@ a proof.
 (`0RE1LC`, `0RE1RF`, `0RA1LD`, `0RA1RF`, `0RD1RF`, `0LB1LF`) change the step that W uses for T3's E1, which every
 start of W takes within its first 462 steps (370 here); their runs part from W's right away and PR 93's engine says nothing about them.
 
+## Coverage of the macro rules (14 December 2026)
+
+Item 5 of the 14 December list asked to show that PR 93's 44 proved rules cover everything away from the left end,
+so that the two Lean near-miss lemmas would decide the four starts of W. That did not work, and the attempts show why:
+**coverage is not a local statement here.** Which right sides the head meets when it comes back to the left end is
+decided by the whole D-list counter, so a coverage proof needs an invariant of that counter, which is most of a full
+proof. Tools: `coverage/` (see its README). Everything below is computation, not proof.
+
+**PR 93's own structure (from its lemmas).** In PR 93's frame each block `111` on the left side drives one *call* into
+the right side: `loopL`, `loopJ`, `returnP_L` turn `CfgL ((10)^(1+b) (111)^k l) r` into `CfgL ((10)^(1+b) l) s` when
+`calls k r s`, where `call r s` means `CfgR l r` reaches `CfgL l s` for every `l`. PR 93 proves calls only for a few
+right-side shapes (D-powers, the blank end, collisions, defects 0 and 1); its engine computes the rest. So the left end
+is a small program issuing calls, and what it sees at the left end is whatever the calls leave behind.
+
+**Calls on small right sides (trusted).** `coverage/concall.py` runs `CfgR l r` concretely for all 2,800 right sides of
+up to 4 words from {D0, ..., D4, `10`, `1`}: 2,646 return as `CfgL` (state B with a 1 beside it), 150 (those starting
+with `10`) return in state C reading a 1, 4 return in F; none halts or runs past 200,000 steps.
+
+**Regular invariants with the two sides independent: all fail.**
+
+- Windows (bbtools.ctl) on the real machine: K = 5 and 6 close but allow the halt; K = 7 finds no closed set in 100 rounds (nor do K = 8, 9 for W).
+- Macro level, sides as automata from the engine's word shapes (`macro.py`, `gcheck.py`): the shapes of starts B and C
+  (3,000,000 fast steps each: 165 left shapes, 68 right shapes once word counts and D-runs are collapsed) are not closed
+  under the rules (many of the 36 rules map some allowed side outside), and coverage leaves pairs such as `CfgR` with
+  `r = 10 (11)...` and `CfgJ` with a blank or one-cell left side. Run abstractly from there, a spurious halt appears.
+- Saturation from the engine's fast step 7 under the 36 rules (`sat.py`): without widening the automata grow about
+  1.7 times per round and their pre-periods grow (they record exact counter values); widening by k-round Moore
+  classes collapses a side to all words for k up to 10 and still grows for k = 14 and 20.
+- Pushdown with one side exact (`pdsN.py`, blank end as the wall): with the left side exact and the right side as the
+  35-state automaton of the right shapes, K = 5, one halt and 15 invariant breaks are reachable. `pdstrace.py` follows
+  the shortest one: it is the real run of W from fast step 7 for 97 steps, then A pops a 1 where the real right side
+  has blank tape. The automaton state after the cells the head pushed cannot tell "blank beyond" from "the list goes
+  on", and from that leak the abstraction builds a 5-cell gap of 0s at the left end, which leads to the halt. With the
+  right side exact and the left side as an automaton the same happens with the roles swapped (384 halts at K = 3).
+
+Every independent-sides abstraction loses the same thing: the coupling between the left end and the counter's state
+at the moment a call returns. The next step that could work is the one PR 93's engine already takes implicitly: a
+grammar of the D-list (digit runs `DF`/`DB` with `10` separators) together with a *call lemma for every right side of
+that grammar* (what `doCallsD` computes), proved once for symbolic digits. With that, the left end becomes a finite
+problem and the near-miss lemmas finish it. That is a multi-day formalisation, not a coverage check.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF/explainer.html`](../../pages/holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF/explainer.html)
