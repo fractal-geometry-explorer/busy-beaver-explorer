@@ -393,6 +393,32 @@ not show it. The two measurements below say where the sets that the map keeps ca
 So the open point can now be stated as: **W_K(u_r) + P(u_r) < 1 for every round r.** In the run, the Ks and the
 peaks weigh 2.0157·2^(−a) in every round from 10 to 30.
 
+**Deaths happen only in the first two rounds (14 December 2026).** busycoq #156 proves non-halting in reverse: a
+halt would give a finite certificate, and the certificate is ruled out by descent. Here the certificate of a halt is
+a finite orbit u_0, ..., u_r of the round map whose last word dies (has no next round). So the reverse question is how
+far back a death can reach: from an arbitrary start word w, at which round d can next^d(w) die?
+`py/descent.py` measured it.
+
+- All 4,480,813 Dyck-prefix words over V, K, Q of 1 to 17 tokens, 7 rounds each (`descent.py exhaustive 17 6`,
+  about 7 minutes on 4 cores): 200,671 die at once, 4,048 after one round, 95 after two, and **none after three or
+  more**. The 95 late deaths all have a = 2 or 3, for example
+  `VVKVVVKQVKVKVVQVKVVKQVVKQKKQ`.
+- 16,000 random words of up to 90 tokens, 8 rounds each: deaths only at rounds 0 and 1.
+- Hill-climbing on the start word, maximizing the deficit δ_end after d rounds (`descent.py hill d ...`):
+  deaths after 2 rounds are found easily, but after 3 rounds the largest δ_end found is 0.742 (560 restarts),
+  and after 4 or 5 rounds it is exactly 1/2 (240 restarts each). A word dies when δ_end ≥ 1.
+
+**Conjecture (three-round descent).** For every word w that never goes below height 0 (a Dyck prefix, the words tested above), if
+next^3(w) is defined then next^4(w) is defined. Every round word from round 1 on is such a word (round 0, `VKQ`, is not).
+Equivalently, no word that is the image of an image of an image dies. With `nonhalt_of_rounds` and the computed
+rounds 0 to 61 this would prove that the machine never halts, and the same for its three siblings, which reach a
+round word within 34 steps. It is a statement with no counts and no orbit in it, the shape a descent proves: a death
+needs a local defect, a preimage of a word with that defect has a weaker defect, and after two steps back no defect
+is left. The data also suggest a margin, δ_end ≤ 1/2 on every fourfold image. Not yet found: the defect classes
+themselves. Dying images have W_Q between 0.62 and 0.99 and W_K + P between 1.16 and 6.5, and twofold images that
+die end in `…KQKKQ`, `…VKQQQ` or `…VVKQ`, so the defect sits at the bottom of the word, where the calls written on
+the blank tape come back as the final descent.
+
 **Halting.** The only halting transition is F on 1. F is entered only from E on 1 (0LF), and E only from C on 1 (0LE): the machine halts exactly when C reads a 1 with two 1s to its left, `1 1 C>1`. A normal tick cannot halt (it is proved to reach its end), so a halt can only come
 at a phase end. In the round view, a halt needs a round whose C-calls die out before the last V or Q of the word
 (above). This happens only if Λ(u_r) ≥ 2 for some round word, or if the word stops being balanced. Open: whether that ever happens.
@@ -425,6 +451,8 @@ Open.
   254,324 tokens, without halting).
 - Trusted computation: `py/potential.py`, the potential σ ≥ 2 − Λ at every token of rounds 0 to 47, Λ < 2 on each
   round word, and the round defined on 3,000 random balanced words with Λ < 2.
+- Trusted computation: `py/descent.py`, deaths of the round map only at rounds 0, 1 and 2 after any start word of at most
+  17 tokens (exhaustive, 7 rounds each); the three-round descent conjecture.
 - Trusted computation: `py/qweight.py`, the Q-weight law W_Q(next(u)) = 1 − G(u) (exact, rounds 0 to 29 and 100,000
   random words), the bound δ_end ≤ (W_Q + W_K + P)/2, and so the survival test W_K + P < 1 on round words.
 - ngramcps (widths 2–6), `bbtools.ctl` and `bbtools.invariants` (earlier batch runs): nothing.
@@ -439,6 +467,7 @@ Open.
 - `py/gen_tokens.py > lean/Tokens.lean`: the one-call rules in Lean.
 - `py/closedset.py counter N` / `staircase N` / `frozen N` / `perturb N` / `random N` / `sawtooth R`: the closed-set search ([CLOSEDSET.md](CLOSEDSET.md)).
 - `py/qweight.py law N` / `random N` / `images L` / `orbits N R`: the Q-weight law, the survival test W_K + P < 1, and which round words die.
+- `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim
   "Λ < 2 gives a next round" on random words, the token and height laws of the map, the survival margin, the subtree laws of the two registers, and the monotonicity of the inner weight Ψ.
 - `python3 holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- tmcheck 2e10` — compare with `tmrun` at every visit (a few minutes).
@@ -451,6 +480,8 @@ The round is proved in Lean for every word (`round_step`), so non-halting is now
 (`nonhalt_of_rounds`). By the potential above, it is enough that every round word is balanced, starts with V and
 has Λ(u) < 2. Left:
 
+0. (14 December) Prove the three-round descent above: find the defect a dying word must have, and show that it
+   cannot survive three preimages. That alone closes this machine and its three siblings.
 1. A set of words that the round map keeps, inside {balanced, starts with V, Λ < 2}. The run suggests a frozen head
    `V^a s V^8 s V^9 s V^15 ...` (s alternating K and Q, a growing by one every two rounds), with the rest of the
    path far above height a and a straight final descent. Random words of the plain shape are not kept, so the set

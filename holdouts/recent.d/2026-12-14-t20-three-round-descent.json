@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-14",
+ "prs": [],
+ "kind": "structure",
+ "title": "T20: the round map's deaths happen only in the first two rounds",
+ "text": "busycoq #156 proves non-halting in reverse: a halt gives a finite certificate, which descent rules out. For the four machines on the table of 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- the certificate is a finite orbit of the round map ending in a word with no next round. Starting the map from every one of the 4,480,813 words of up to 17 tokens, deaths happen at round 0, 1 or 2 and never later (7 rounds each, <code>py/descent.py</code>); random and hill-climbed words agree. Conjecture: no threefold image of a Dyck-prefix word dies (every round word from round 1 on is one). With the Lean theorem <code>nonhalt_of_rounds</code> this would settle all four machines. The defect a dying word carries is not yet described.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---",
+  "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---",
+  "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---",
+  "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---"
+ ]
+}

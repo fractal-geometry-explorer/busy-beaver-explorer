@@ -165,6 +165,8 @@ much shorter `Sk1Class1_M5_Binary.v` form.
 1. Port Long49 to `1RB0RD_1LC1RE_1LD0LC_0LE0LC_0RA0RF_1RA---`, starting from the 5 failing lemmas listed above. *Done upstream on 13 December: busycoq's `SOC_Long49b.v`, 6,593 lines, far more than our estimate; see [`outside-proofs-dec13.md`](outside-proofs-dec13.md).*
 2. Retry our stalled visit/return proofs (the 7 visit-carry machines with letter schemes {11, 1010, 1011} / {00, 01})
    with #156's reversal: derive a finite certificate from a halt, then rule it out by descent, instead of proving
-   that calls return.
+   that calls return. *Tried on 14 December: on these machines the calls are already handled for every word, and the
+   open part is an orbit question. On the T20 four, deaths of the round map happen only in the first two rounds from any
+   start word tested, which gives a descent-shaped conjecture; see [`descent-156-visit-carry-dec14.md`](descent-156-visit-carry-dec14.md).*
 3. Write the Sk1 engine port for `1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB` against `Sk1Class1_M5_Binary.v`
    rather than #146.
