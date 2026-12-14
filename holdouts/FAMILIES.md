@@ -27,7 +27,7 @@ Each family now also shows three things read from today's files:
 | 6 | **[R06](#r06-neighbours-of-deepminds-pr-93-tables-the-t3-and-t4-engine-11-machines)** Neighbours of DeepMind's PR 93 tables (the T3 and T4 engine) | 11 | model 1 · proof 2 · decode 8 | - | 2 on 11 | retarget the PR 93 engine and run to the halt (halting only) | medium |
 | 7 | **[R07](#r07-updown-counters-and-two-binary-counters-with-rebuilds-9-machines)** Up/down counters and two binary counters with rebuilds | 9 | model 1 · proof 7 · decode 1 | orbit 4 | 1 on 1 | prove the closed rebuild maps; extend the PR 57/58 wall invariant | medium |
 | 8 | **[R08](#r08-reservoir-counters-a-chaotic-zone-eats-a-reservoir-behind-a-growing-block-10-machines)** Reservoir counters: a chaotic zone eats a reservoir behind a growing block | 10 | neither 5 · model 3 · proof 1 · decode 1 | - | 1 on 1 | Lean leftmost-zone reduction, then a two-zone model | medium for the four, low for the rest |
-| 9 | **[R09](#r09-word-map-phi-with-a-counter-one-table-a-race-between-word-and-collisions-7-machines)** Word map phi with a counter: one table, a race between word and collisions | 7 | proof 7 | orbit 7 | none | port the one-map reduction to the siblings; invariant of the map | medium-low |
+| 9 | **[R09](#r09-word-map-phi-with-a-counter-one-table-a-race-between-word-and-collisions-7-machines)** Word map phi with a counter: one table, a race between word and collisions | 7 | proof 7 | orbit 7 | none | invariant of each machine's map (five separate questions) | medium-low |
 | 10 | **[R10](#r10-visit-laws-on-streams-busycoq-pr-59-family-3-machines)** Visit laws on streams (busycoq PR 59 family) | 3 | proof 3 | lemma 3 | 1 on 3 | accelerated visit-law runs (PRs 55 and 59 compiled: four decided) | low to medium |
 | 11 | **[R11](#r11-nested-ternary-counters-draining-odometers-7-machines)** Nested ternary counters (draining odometers) | 7 | neither 1 · model 2 · proof 2 · decode 2 | orbit 1 | 1 on 4 | exact macro simulators to the first top-level overflow | medium for halts |
 | 12 | **[R12](#r12-two-word-sweepers-base-3-and-binary-counters-side-by-side-11-machines)** Two-word sweepers: base-3 and binary counters side by side | 11 | proof 10 · decode 1 | lemma 10 | 2 on 8 | decode the middle first | low |
@@ -350,9 +350,9 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 
 **Mechanism.** Six machines are one table with A1, F0 or the start changed (plus a separator counter one transition away, `1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD`): a binary counter applies a word map phi twice per step, and anomalies and collision cascades rewrite the word.
 
-**Known (21 November 2026).** For `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---` every macro step is proved in Lean as one map on word-and-counter configurations, and Lean proves the machine never halts if that map never fails; it does not fail in 10^8 macro steps.
+**Known (21 November 2026).** Each of the six has its own complete macro map in Lean (`lean/Full.lean`, `lean/XMap.lean`) and a proof that it never halts if that map never fails, plus a race invariant that leaves one Collatz-like coincidence. `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---` and `1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---` share one map (`halts_iff_pair`); the other four maps differ on most collisions and their orbits share no configuration (`recent-proofs/r09-one-map-dec14.md`, 14 December 2026), so they are four more separate questions.
 
-**Technique.** Port the one-map reduction to the five siblings (same table, so the rules carry over), then look for an invariant of the map. A failure found by running the map would be a halting proof for all members with the same run.
+**Technique.** Look for an invariant of each map that excludes its exceptional configuration (`ONE_LEMMA_AWAY.md`). A failure found by running a map would be a halting proof for that machine (both machines of the F03 pair).
 
 **Odds.** medium-low: the race looks Collatz-like, but the reduction already exists.
 
