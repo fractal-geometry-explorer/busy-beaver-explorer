@@ -660,6 +660,37 @@ python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_unnest.py hold
 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
 ```
 
+## One-block moments in Lean (15 December 2026)
+
+**Short answer.** The rule for a one-block moment is now a theorem: `bottom_odd` and `bottom_even` in
+`lean/Bottom.lean` (kernel, axioms `propext` and `Quot.sound`). With the four transfer events above, every event that
+`block_sim.py rule` checks is now a theorem for the parameters seen, except the boundary cases listed below. The
+invariant on the whole tape is still open, so this is not yet a proof that the machine never halts.
+
+**What the theorems say.** At a one-block moment the tape is `0^inf 1` and one block `M[G + 1, h, g + 1, rest]`
+(top gap first), with the head at the right end. Every bounce sweeps the whole block. At the left end the head turns
+in 9 steps (`res_turn_gen`) and leaves a new mover with one pair at the bottom of the block, and on the way back the
+top gap loses a pair (`res_step`, `res_drain`). With one pair left, `res_f1` and `res_f0` (as `bounce_f1`,
+`bounce_f0` of a nesting, with the left end in place of Q) make `h` the background of Q's walk, and `nest_tail_odd`
+or `nest_tail_even` starts the transfer. For odd `h` this is `M[g + 1, rest ..] 0 4 M[2h]` and for even `h` it is
+`M[g, rest ..] 0 3 M[2h + 3]`, in both cases with `G + 2` new one-pair movers at the bottom. At bounce 27,348 the
+block `M[1551 563 891 ..]` gives `M[891 ..] 0 4 M[1126]` at bounce 29,465, as `bottom_odd` says.
+
+**What is left.** These cases are not covered:
+
+* starts where the fuel ends with the gap, `f = c + 1`: 2 cases to 1.88·10^12 steps, at bounces 100 and 10,769;
+* the other boundary fuels between a drain (`f ≤ c - 2`) and a copy (`f ≥ c + 3` or `c + 4`), none of which occurs;
+* `h = 1` and a right block of two movers at a nesting;
+* the level changes in the first 1,000 bounces.
+
+Beyond these cases, the open step is the whole-tape invariant: a description of the tape that these theorems carry
+from one event to the next.
+
+```sh
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_bottom.py holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/Bottom.lean
+holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html`](../../pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html)

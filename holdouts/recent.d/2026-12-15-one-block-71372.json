@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-15",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: the rebuild's one-block moments in Lean",
+ "text": "Toward exhaustiveness for brainstorm item 6. <code>bottom_odd</code>, <code>bottom_even</code> (<code>lean/Bottom.lean</code>): at a one-block moment the top gap drains into the reservoir, one pair and one new one-pair mover per bounce, and then the next gap h becomes Q's walk and a transfer starts (S1 with fuel 2h, or S0 with 2h+3). Matches the block simulator at bounce 27,348. Kernel, axioms propext and Quot.sound. Open: the boundary fuels f = c+1 (2 cases) and the whole-tape invariant.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---"
+ ]
+}
