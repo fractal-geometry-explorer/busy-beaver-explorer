@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE</p>
     <p class="stand cryptid"><b>Open: reduced to a number problem (a cryptid)</b><span>Lean proves that the machine halts from blank tape if and only if the block-list rule <code>sweep</code>, iterated from the list [1], ever fails (in the run that means a jump whose remnant block x &minus; z<sub>0</sub>/2 &minus; 1 is 1, or one of two similar coincidences of block lengths) (<code>halts_iff</code>, <code>lean/HaltIff.lean</code>). Nobody knows how to settle that question. The ledger below says what each part rests on.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Its tape is a list of blocks of 1s, and Lean now proves that the machine is exactly a simple rule on that list: a carry walks left through the blocks, turning each block of length v into one of length 4v + 3, paid for by the last block, which is refilled from the blocks before it. A halt needs a block of length one in a place the carry skips, and in 10<sup>4000</sup> steps that never happens.</p>
-    <p class="asof">Status as of 4 December 2026.</p>
+    <p class="asof">Status as of 15 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and it is now exactly a question about a list of numbers.</b> Lean proves, for every block list, that one sweep of the machine does what the rule <code>sweep</code> says, and that the machine halts from blank tape <em>if and only if</em> the orbit of the list [1] under that rule fails (<code>halts_iff</code>). An exact accelerated run of the rule (checked against the machine) reaches 10<sup>4000</sup> steps with no halt. A failure can only happen at a <em>jump</em>, and only if three block lengths satisfy an exact equation (for example x = z0/2 + 2); in the run they never come close, and nothing found so far rules the coincidence out, so the machine is very likely non-halting but a proof looks Collatz-hard: a cryptid.</p>
+      <p><b>The question is open, and it is now exactly a question about a list of numbers.</b> Lean proves, for every block list, that one sweep of the machine does what the rule <code>sweep</code> says, and that the machine halts from blank tape <em>if and only if</em> the orbit of the list [1] under that rule fails (<code>halts_iff</code>). An exact accelerated run of the rule (checked against the machine) reaches 10<sup>4000</sup> steps with no halt. Lean proves that a failure can only happen right after a <em>jump</em> (<code>halts_iff_jump</code>), and only if three block lengths satisfy an exact equation (for example x = z0/2 + 2); in the run they never come close, and nothing found so far rules the coincidence out, so the machine is very likely non-halting but a proof looks Collatz-hard: a cryptid.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -149,6 +149,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The sweep rules</h3>
         <p>With z the last block, y, x, w before it, at the right end in B: z odd: (y, z) → (y − 1, z + 2); z even ≥ 4, y even: (x, y, z) → (x − 1, y + 4, z − 2); z even ≥ 4, y odd ≥ 3, x even: (w, x, y, z) → (w − 1, x + 4, y + 2, z − 2); for every length and every tape to the left. Proved from symbolic traces (shift rules, <code>rfl</code>, <code>omega</code>).</p>
         <p class="where"><code>lean/Rules.lean</code> (from <code>py/rules.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>A halt can only come right after a jump</h3>
+        <p>Call a list safe (<code>Inv</code>) if its next sweep cannot fail: the last block z is odd, or the odd blocks left of z all have length at least 3 up to an even block that is not an empty block after an empty one. Theorem <code>inv_step</code>: from every safe list, <code>sweep</code> is defined and gives a safe list again, except at a <em>jump</em>, where z is empty and the even carry stands next to it; then the carry becomes the new fuel and the block it was eating keeps the remnant x. Theorem <code>halts_iff_jump</code>: the machine halts from blank tape <b>if and only if</b> the orbit reaches a jump whose remnant list is not safe: x = 1; or x = 0 with an empty block or the left end before it; or x odd and a block of length 1, or no even block, before the next even block. So the heuristic's three halting coincidences are proved to be the only ways to halt.</p>
+        <p class="where"><code>inv_step</code>, <code>halts_iff_jump</code>, <code>lean/JumpIff.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -214,7 +219,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. A proof needs an invariant of <code>sweep</code> (a set of block lists containing [1], closed under the rule, with no halting shape). Since a halt is an exact equation between block lengths with thousands of digits, such an invariant would have to pin down the values of the large blocks, not just their sizes and parities; this looks as hard as a Collatz-type question. Plain parity-and-size abstractions are too coarse (e.g. [2, 4, 2] &rarr; [1, 8, 0] &rarr; [10] halts).</p>
+        <p>Not known. By <code>halts_iff_jump</code> the question is exactly whether a jump of the orbit ever leaves a remnant list that fails <code>ScanOK</code> (remnant 1, or one of two similar exact shapes). Since that is an exact equation between block lengths with thousands of digits, a proof would have to pin down the values of the large blocks, not just their sizes and parities; this looks as hard as a Collatz-type question. No congruence modulo m &le; 100 rules out remnant 1 (<code>py/jumps.py</code>).</p>
         <p class="where">README, next steps</p>
       </div>
     </div>
