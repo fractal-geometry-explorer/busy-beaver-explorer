@@ -29,7 +29,7 @@ Read by digits: `10 11 [0^w] 01 [R]`, i.e. Q cleared and the whole item moved tw
 end at which most returns without a D1 happen; the theorems hold for every w.
 
 A middle item `11 [1^w] 01 [1^m] 10` (phases (1, 1)) is crossed the same way when the next item comes back out in A
-(`cross_mid`), so a whole run of such items in front of the short end is crossed (`cross_run`, `cross_run_R1`). -/
+(`cross_mid`), so a whole run of such items in front of the short end is crossed (`cross_run`, `cross_run_R1`).\n\nAn item with phases (3, 1), whose 11 the unit's first visit has already turned to `01`, is visited in A and\ncomes back out in D, leaving `00` (`cross31`, `cross31_mid`, `cross31_R1`, `cross31_R0`). -/
 
 namespace H55410M
 
@@ -158,6 +158,36 @@ theorem cross_run_R1 (its : List (Nat × Nat)) (v : Nat) (x : Tape) :
     ∃ Z, Vis .B (runT its (app [true, true] (rep v [false, true, false, true]
       (app [false, true, true, false, true, false, false, false, false, false] x)))) .A Z :=
   ⟨_, cross_run its (cross_end_R1 v x)⟩
+
+/-! ## An item with phases (3, 1): its 11 already turned to 01, crossed in A, out in D -/
+
+/-- **Phases (3, 1)**: the first visit of the unit has left the item's 11 as `01`; the return visits it in A,
+crosses Q = 1^w as in `qwave` and comes back out in D, leaving `00`. -/
+theorem cross31 (w : Nat) {S S' : Tape} (hA : Vis .A (cons false (cons true S)) .E S') :
+    Vis .A (cons false (cons true (rep w [false, true, false, true] (cons false (cons true S))))) .D
+      (cons false (cons false (rep w [false, true, false, false] S'))) :=
+  w_b11_A_01_EC_AE_D (qE w S) (qwave w hA)
+
+/-- A middle item `01 [1^w] 01 [1^m] 10` with phases (3, 1), the next item coming back out in A. -/
+theorem cross31_mid (w m : Nat) {Y Y' : Tape} (hY : Vis .B Y .A Y') :
+    Vis .A (cons false (cons true (rep w [false, true, false, true]
+        (cons false (cons true (rep m [true, false, true, false] (cons true (cons false Y)))))))) .D
+      (cons false (cons false (rep w [false, true, false, false] (cons false (cons true (tailOut m Y')))))) :=
+  cross31 w (mid_tail m hY)
+
+/-- The last item with phases (3, 1), R = 1, then blank cells. -/
+theorem cross31_R1 (w : Nat) (x : Tape) :
+    Vis .A (cons false (cons true (rep w [false, true, false, true]
+        (app [false, true, true, false, true, false, false, false, false, false] x)))) .D
+      (cons false (cons false (rep w [false, true, false, false]
+        (app [false, true, false, true, true, false, true, false, false, false] x)))) :=
+  cross31 w (S := app [true, false, true, false, false, false, false, false] x) e_A_R1
+
+/-- The last item with phases (3, 1), R empty, then blank cells. -/
+theorem cross31_R0 (w : Nat) (x : Tape) :
+    Vis .A (cons false (cons true (rep w [false, true, false, true] (app [false, true, false, false, false, false] x)))) .D
+      (cons false (cons false (rep w [false, true, false, false] (app [false, true, false, true, false, false] x)))) :=
+  cross31 w (S := app [false, false, false, false] x) e_A_R0
 """)
 out.append("end H55410M\n")
 sys.stdout.write("\n".join(out))
