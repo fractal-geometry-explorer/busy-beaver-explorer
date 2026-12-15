@@ -36,7 +36,7 @@ See [decode/NOTES.md](decode/NOTES.md): the runs are doubled by fronts (m to 2m+
 
 ## Proved trips over run lists (14 December 2026)
 
-`lean/Trips.lean` (kernel): 12 consecutive trips of the head over a tape of run lists of ANY length around one front, including the front taking copies and a full trip to the right end. See [decode/NOTES.md](decode/NOTES.md) for the statement and the lemma still needed to close the cycle.
+`lean/Trips.lean` (kernel): 25 consecutive trips of the head over a tape of run lists of ANY length around one front, including the front taking copies and a full trip to the right end. `lean/Recut.lean` (kernel): the list re-cut lemma. See [decode/NOTES.md](decode/NOTES.md): the left part and the front repeat every 10 trips, but the right end carries a second front, so a proof has to be built region by region.
 
 ## For later
 

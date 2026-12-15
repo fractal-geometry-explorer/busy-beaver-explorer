@@ -460,6 +460,14 @@ def run(m, cfg, stop, max_moves=100000, cross=True, trace=None, rotate=False):
 B = {0: "false", 1: "true"}
 
 
+def _cons(cells, tail):
+    """`cons c1 (cons c2 (... (tail)))`: the cells nearest the head first."""
+    out = f"({tail})"
+    for c in reversed(cells):
+        out = f"(cons {B[c]} {out})"
+    return out
+
+
 def _word(w):
     return "[" + ", ".join(B[x] for x in w) + "]"
 
@@ -603,8 +611,13 @@ def prove(m, name, start, end, nsteps=None, doc=None, max_moves=100000, cross=Tr
                              f".{STATES[a.state]}⟩ := fun _ _ => rfl")
                 Lt = left_term(a.left[:len(a.left) - len(x.u)])
                 Rt = right_term(a.right[1:])
+                # the crossing for a generic count n first, then instantiated: applying `cross_r` at a count like
+                # `a + 8` directly makes the kernel unfold the count (exponential in the constant)
+                q_ = STATES[a.state]
+                lines.append(f"  have g{i} : ∀ (n : Nat) (L R : Tape), steps (n * {x.s}) ⟨{_cons(u_, 'L')}, rep n {_word(w_)} R, "
+                             f".{q_}⟩ = some ⟨{_cons(u_, f'rep n {_word(v_)} L')}, R, .{q_}⟩ := fun n => cross_r trans c{i} n")
                 lines.append(f"  have h{i} : steps (({x.k.lean()}) * {x.s}) {cfg_term(a)} = some {cfg_term(b)} :=")
-                lines.append(f"    cross_r trans c{i} ({x.k.lean()}) ({Lt}) ({Rt})")
+                lines.append(f"    g{i} ({x.k.lean()}) ({Lt}) ({Rt})")
             else:
                 w_ = tuple(reversed(x.w))
                 lines.append(f"  have c{i} : ∀ L R : Tape, steps {x.s} ⟨app {_word(w_)} L, app {_word(x.u)} R, "
@@ -612,8 +625,11 @@ def prove(m, name, start, end, nsteps=None, doc=None, max_moves=100000, cross=Tr
                              f".{STATES[a.state]}⟩ := fun _ _ => rfl")
                 Lt = left_term(a.left[:-1])
                 Rt = right_term(a.right[len(x.u):])
+                q_ = STATES[a.state]
+                lines.append(f"  have g{i} : ∀ (n : Nat) (L R : Tape), steps (n * {x.s}) ⟨rep n {_word(w_)} L, {_cons(x.u, 'R')}, "
+                             f".{q_}⟩ = some ⟨L, {_cons(x.u, f'rep n {_word(x.v)} R')}, .{q_}⟩ := fun n => cross_l trans c{i} n")
                 lines.append(f"  have h{i} : steps (({x.k.lean()}) * {x.s}) {cfg_term(a)} = some {cfg_term(b)} :=")
-                lines.append(f"    cross_l trans c{i} ({x.k.lean()}) ({Lt}) ({Rt})")
+                lines.append(f"    g{i} ({x.k.lean()}) ({Lt}) ({Rt})")
             counts.append(f"({x.k.lean()}) * {x.s}")
         hs.append(f"h{i}")
     if not hs:
