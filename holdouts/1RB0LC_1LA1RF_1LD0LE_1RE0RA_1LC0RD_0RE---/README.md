@@ -607,6 +607,59 @@ python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_drain.py holdo
 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
 ```
 
+## Nesting in Lean (15 December 2026)
+
+**Short answer.** Nesting is now a theorem: the six `nest_*` theorems in `lean/Nest.lean` (kernel, axioms `propext` and
+`Quot.sound`) give the README's nesting rule for every fuel, every left block and every right block in which the
+next mover has at least two pairs and another mover follows it. With the copy and the drain end, three of the
+rebuild's events are theorems. Un-nesting, the level changes at the reservoir and the invariant on the whole tape are
+still open, so this is not yet a proof that the machine never halts.
+
+**What the theorems say.** A transfer `M[c ..] 0 n0 M[f, h, g, rest]` with fuel `f < c` runs out of fuel while the
+right block has more movers. Traced on a direct simulation of `M[20 ..] 0 4 M[6, 3, 7, 5]`:
+
+1. `walkm` and `bounce0m` (and `bounce1m` for odd fuel) bring the fuel mover down to one pair, and `bounce_f1`
+   empties it;
+2. `bounce_f0` is an ordinary bounce at Q, but at the right end the empty fuel mover disappears and the mover `h`
+   becomes the background of Q's walk. Q and its run stay behind, frozen: `1` after even fuel and `0` after odd fuel,
+   with run `n0 + 3f + 3` and the left block's top gap `c - f - 1`;
+3. Q walks over the `h` pairs (`bounce1`, `walk`);
+4. one bounce (`restart_odd_gen`, `restart_even_gen`) starts the new transfer on the right block's next mover `g`.
+   For odd `h` it is `M[g, rest ..] 0 4 M[2h]` (S1), and for even `h` it is `M[g - 1, rest ..] 0 3 M[2h + 3]` (S0).
+
+`nest_even_odd`, `nest_even_even`, `nest_odd_odd`, `nest_odd_even`, `nest_one_odd` and `nest_one_even` cover even fuel,
+odd fuel from 3 and fuel 1, each with odd and even `h`. The frozen part is `w0 (movers rest (rep run (cons bit (rep
+(c - f - 1) L))))`, which is the new transfer's tape below its left block. Not covered: `h = 1` and a right block
+with only two movers. In the 11 nestings that `block_sim.py rule 1.3e6` checks, `h` is between 124 and 59,073 and
+there is always a mover `g`; one of them has fuel 1 (bounce 1,862).
+
+**Un-nesting.** After a nesting the old transfer stays frozen below the new level as `rep r [true, false] (cons bit
+(rep m [true, false] (w0 Y)))`: its run `r`, its Q (`bit`) and its left block's top gap `m`. When the new level copies
+its last gap, the gap below it is the frozen run. `copy_even_any` and `copy_odd_any` in `lean/Unnest.lean` are the copy
+theorems with any tape below the next gap, so the last copy of a level ends at the transfer start on the frozen run.
+The frozen run is then copied like a gap, and four theorems give its end (kernel, axioms `propext` and `Quot.sound`):
+
+* `unnest_own1`, `unnest_own0` (even remainder): the run becomes a gap of its own at the far end of the right block,
+  `3r + 4` from S1 or `3r` from S0, and the old transfer goes on, in S2 on `M[m ..]` after a frozen `1` and in S0 on
+  `M[m + 1 ..]` after a frozen `0`;
+* `unnest_join1`, `unnest_join0` (odd remainder): the run, Q, the frozen bit and `m` become one gap at the far end of
+  the right block (`m + 3r + 5 + 2 bit` from S1, `m + 3r + 1 + 2 bit` from S0), and the old left block's other movers
+  follow it, so the two levels are one block. With a frozen `0` this needs no step at all: Q, the `0` and the gaps on
+  both sides already read as one gap.
+
+These are the README's un-nesting rule with its two outcomes. Checked on a direct simulation of `M[7 ..] 0 4 M[40]`
+over a frozen `1` and `m = 13`: run 25 gives `M[11 ..] 0 2 M[5, 29, 75]` and run 24 gives one block
+`M[6, 29, 88, 6 ..]`, as the theorems say. With the copy, the drain end and nesting, all four events of a transfer
+are now theorems for the parameters seen in the run. What is still open is the one-block moments, the reservoir's
+level changes and the whole-tape invariant (the order in which these events follow each other) and the rare cases left
+out above (`h = 1`, a right block of two movers at a nesting, fuel `c + 2` or `c + 3` at the end of a copy).
+
+```sh
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_nest.py holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/Nest.lean
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_unnest.py holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/Unnest.lean
+holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html`](../../pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html)

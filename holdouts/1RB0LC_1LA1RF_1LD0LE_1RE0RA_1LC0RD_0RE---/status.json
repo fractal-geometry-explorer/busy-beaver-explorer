@@ -145,7 +145,7 @@
   {
    "level": "heuristic",
    "title": "A rebuild triples gaps, gap by gap",
-   "text": "On a stack of single cells, runs of pairs and blocks of movers (exact against direct simulation to 1.1&times;10<sup>11</sup> steps), a rebuild copies the gaps of one block into the next by a three-state transducer: an even gap g gives 3g+4, odd gaps give 3g+8 and 3g by turns. When the fuel runs out in the middle of a gap the transfer starts again on the rest of it or nests one level deeper, and an inner level that has copied its last gap un-nests; from one block the next copy starts by the same rule as a nesting. To 1.88&times;10<sup>12</sup> steps all 16,270 events checked are as predicted; 5 level changes at the reservoir and 2 boundary cases are not covered. The stretch is the kernel lemma <code>walkm</code>, and the copy of one gap and the drain end are now theorems (next claims); nesting and un-nesting are not. A finite abstraction of the stack does not close.",
+   "text": "On a stack of single cells, runs of pairs and blocks of movers (exact against direct simulation to 1.1&times;10<sup>11</sup> steps), a rebuild copies the gaps of one block into the next by a three-state transducer: an even gap g gives 3g+4, odd gaps give 3g+8 and 3g by turns. When the fuel runs out in the middle of a gap the transfer starts again on the rest of it or nests one level deeper, and an inner level that has copied its last gap un-nests; from one block the next copy starts by the same rule as a nesting. To 1.88&times;10<sup>12</sup> steps all 16,270 events checked are as predicted; 5 level changes at the reservoir and 2 boundary cases are not covered. The stretch is the kernel lemma <code>walkm</code>, and the copy of one gap, the drain end, nesting and un-nesting are now theorems (next claims); the whole-tape invariant is not. A finite abstraction of the stack does not close.",
    "where": "<code>py/block_sim.py</code>, <code>py/block_search.py</code>, README"
   },
   {
@@ -159,6 +159,18 @@
    "title": "The drain end: a transfer that runs out of fuel",
    "text": "When the fuel f is smaller than the gap, the transfer runs out inside the gap: walkm to one pair of fuel, two bounces that dissolve the fuel mover, Q's walk back through its run, and one bounce that makes that run the new fuel mover. drain_even (f = 2k+2, run n0 = 2b+2): M[x+2k+5 ..] 0 n0 M[f] reaches M[x ..] 0 2 M[4b+12k+23], the gap f+3 shorter and the fuel 2n_e+7 with n_e = n0+3f; drain_odd (f = 2k+3, n0 = 2b+3): M[x ..] 0 3 M[4b+12k+30], the gap f+2 shorter and the fuel 2n_e+6. These are the README's drain rules for even fuel from S1 and S2 and odd fuel from S0, for every gap, fuel and block. In the other two parities (the fuel running out a second time in the same gap) merge_odd and merge_even: the rest of the gap, Q and the run merge into the left block's top mover, M[4b+12k+x+32 ..] or M[4b+12k+x+30 ..] with no right block; once to 1.88&times;10<sup>12</sup> steps, at bounce 27,348, where the tape becomes one block with top gap 1551 as predicted.",
    "where": "<code>drain_even</code>, <code>drain_odd</code>, <code>merge_odd</code>, <code>merge_even</code> in <code>lean/Drain.lean</code> (<code>py/gen_drain.py</code>); axioms <code>propext</code>, <code>Quot.sound</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Nesting: a transfer that runs out of fuel with more movers on its right",
+   "text": "A transfer M[c ..] 0 n0 M[f, h, g, rest] with fuel f < c empties its fuel mover; the next bounce freezes Q and its run (bit 1 after even fuel, 0 after odd, run n0+3f+3, the left block's top gap c-f-1) and makes the mover h the background of Q's walk, and after the walk one bounce starts the new transfer on the next mover: M[g, rest ..] 0 4 M[2h] for odd h, M[g-1, rest ..] 0 3 M[2h+3] for even h. This is the README's nesting rule, for every fuel, left block and right block with h at least 2 (odd h at least 3) and a mover g; h = 1 and a right block of two movers are not covered. In the 11 nestings checked to 1.88&times;10<sup>12</sup> steps h is at least 124.",
+   "where": "<code>nest_even_odd</code>, <code>nest_even_even</code>, <code>nest_odd_odd</code>, <code>nest_odd_even</code>, <code>nest_one_odd</code>, <code>nest_one_even</code> in <code>lean/Nest.lean</code> (<code>py/gen_nest.py</code>); axioms <code>propext</code>, <code>Quot.sound</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Un-nesting: the frozen run is copied like a gap",
+   "text": "After a nesting the old transfer stays frozen (run r, bit, left gap m). The new level's last copy ends at the transfer start on the frozen run (copy_even_any, copy_odd_any: the copy theorems with any tape below the next gap), and the run is copied like a gap: with an even remainder it becomes a gap of its own, 3r+4 from S1 or 3r from S0, and the old transfer goes on in S2 (bit 1) or S0 (bit 0); with an odd remainder the run, Q, the bit and m become one gap m+3r+5+2bit (S1) or m+3r+1+2bit (S0) followed by the old left block: one block. These are the README's un-nesting rule, for every run, gap and block.",
+   "where": "<code>unnest_own1</code>, <code>unnest_own0</code>, <code>unnest_join1</code>, <code>unnest_join0</code>, <code>copy_even_any</code>, <code>copy_odd_any</code> in <code>lean/Unnest.lean</code> (<code>py/gen_unnest.py</code>); axioms <code>propext</code>, <code>Quot.sound</code>"
   },
   {
    "level": "heuristic",
