@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-15",
+ "prs": [],
+ "kind": "negative",
+ "title": "Table W: a 10 D_n on the right side starts a nested copy of the machine, so call lemmas cannot be finite",
+ "text": "Only a <code>10</code> followed by D0 or D1 gives a local call (PR 93's two defect lemmas). After <code>10 D_n</code> with n at least 2, the ones of D_n become left-side words three at a time and each group drives one call into the tail: a nested run of the whole machine with <code>10</code> as its left end. Calls on D and <code>10</code> words of at most 6 tokens all return without a halt, but right sides with a lone <code>1</code> can halt (factor <code>10 D0 1 10</code>). A proof needs a recursive model of the nested runs, not a regular right-side grammar (<code>holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF/coverage/calls/</code>).",
+ "rests": "computation (engine log, concrete runs); no new Lean",
+ "machines": [
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF",
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF",
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF",
+  "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF"
+ ]
+}

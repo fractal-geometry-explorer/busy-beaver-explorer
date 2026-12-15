@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 14 December 2026.</p>
+    <p class="asof">Status as of 15 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -181,6 +181,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Coverage of PR 93's rules is not a local check (14 December 2026)</h3>
         <p>Showing that PR 93's 44 proved rules cover every configuration away from the left end was tried with closed tape languages (windows to K = 9), a macro-level closure checker over the 36 rule schemata with languages built from the engine's word shapes, saturation of those languages under the rules, and pushdowns with one side kept exactly. None closes. The best one (left side exact, right side as an automaton of D-blocks) follows the real run for 97 steps and then reads a 1 where the real right side is blank, and builds a spurious gap of 0s at the left end from there. Each <code>111</code> on the left drives one call into the right side (PR 93's <code>loopL</code>, <code>loopJ</code>), so what the left end meets depends on the whole D-list counter: a coverage proof needs a call lemma for every right side of the D-list grammar. Run concretely, calls on all 2,800 right sides of up to 4 words from {D0..D4, 10, 1} return (2,646 in B, 150 in C, 4 in F) and none halts.</p>
         <p class="where"><code>holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF/coverage/</code> (README section <i>Coverage of the macro rules</i>)</p>
+      </div>
+      <div class="card">
+        <h3>Calls into the D-list: a 10 D_n starts a nested copy of the machine (15 December 2026)</h3>
+        <p>Run concretely on the real machine, a call is local when the first 10 is followed by D0 or D1 (PR 93's two defect lemmas, tail untouched). When it is followed by D_n with n at least 2, the ones of D_n are turned three at a time into left-side words and each group drives one call into the tail: a nested run of the whole machine with 10 as its left end. Calls on D and 10 words of at most 6 tokens all return in state B or C, but outputs can contain a lone 1, and right sides with a lone 1 can halt (factor 10 D0 1 10). So no finite set of call rules with a regular right-side grammar covers the run; a proof needs a recursive model of the nested runs.</p>
+        <p class="where"><code>holdouts/1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF/coverage/calls/</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
