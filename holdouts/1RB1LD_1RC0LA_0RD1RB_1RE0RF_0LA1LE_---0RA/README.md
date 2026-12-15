@@ -111,6 +111,19 @@ right (then D1, F0). In the first 10^9 steps C reads 0 before a 1 17,430 times, 
 also 1: it is the head of a unit `110 (10)^(3j)`. Changing one short block to an even length in a phase-change
 tape (9 tries) did not make the machine halt within the next 3·10^8 steps.
 
+**The bit is a carry (15 December 2026, observed).** `py/carry.py` samples the level counts each time the head
+crosses the reservoir (to 2·10^10 steps, 215 level passes). The left pass pairs levels off from the top down, two
+blocks per sample, and the new count on level j+1 is the number of samples in which level j lost blocks. A level's
+pass starts by losing 1 block when a carry comes in from the level above and 2 when none does, and it ends by losing
+3 (a carry goes out) or 4. The pass ends with 3 exactly when count + carry in is odd (64, 45, 56, 49 passes in the
+four cases, one exception). Between two levels the carry passes unchanged when 1, 2 or 4 short blocks (header
+included) lie between them (37, 28, 52 cases), and it flips when 3 or 5 do (50 and 3 cases, no exception). So the
+correction e is a carry running down the levels, like a binary decrement with the junk blocks as a mask. Changing
+one level's count by ±1 in a phase-change tape flips the bits of the levels below it, and ±2 changes nothing.
+Still missing for an iterable map: the counts at the start of the pass differ by one block from the phase-change
+counts in 35 of 288 cases (the pre-pass rewrites headers and junk), the carry into the top level, and how the
+short blocks evolve from phase to phase.
+
 For a much deeper run, see `holdouts/REDUCED_EQUIVALENCE_SCREEN.md`: busycoq PR 82's engine, ported to this table
 (`OD2.v`), runs 33,554,432 fast steps without a halt, to a tape of about 10^262 cells.
 

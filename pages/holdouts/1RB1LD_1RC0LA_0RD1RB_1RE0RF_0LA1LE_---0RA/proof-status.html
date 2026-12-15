@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 14 December 2026.</p>
+    <p class="asof">Status as of 15 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -189,12 +189,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At all 55 phase changes logged by the block accelerator up to 9.3&middot;10<sup>11</sup> steps (<code>data/phases.jsonl</code>), the new count on level j+1 is floor(c<sub>j</sub>/2) or one less: 270 and 117 times among the 387 comparisons on levels j &ge; 1. Which one it is depends on more than the level itself: neither its count mod 4, nor the short blocks next to it, nor any three of these with residues of neighbouring levels and the reservoir decide it (at least 45 conflicts in 288 comparisons, <code>py/bitscreen.py</code>). A halt needs C to read 0 with <code>1 0</code> to its right. In the first 10<sup>9</sup> steps C reads 0 before a 1 17,430 times, and every time the next cell is also 1: it is the head of a converted unit <code>110 (10)<sup>3j</sup></code>. Observed, not proved.</p>
         <p class="where"><code>python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/phasemap.py</code></p>
       </div>
+      <div class="card">
+        <h3>The one-block correction is a carry down the levels</h3>
+        <p>In the left pass of a phase the levels are paired off from the top down. A level's pass starts by losing 1 block if a carry comes in from the level above and 2 if not, and ends by losing 3 (carry out) or 4; carry out = (count + carry in) mod 2 in 214 of 215 passes to 2&middot;10<sup>10</sup> steps. Between consecutive levels the carry is unchanged when 1, 2 or 4 short blocks (header included) lie between them (117 cases) and flips when 3 or 5 do (53 cases), without exception. Changing one level's count by &plusmn;1 in a logged tape flips the corrections of the levels below it; &plusmn;2 changes nothing. Observed, not proved.</p>
+        <p class="where"><code>python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/carry.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>The counter's rule</h3>
-        <p>Which of floor(c/2) and floor(c/2) &minus; 1 each level receives at a phase change. It is not set by the level's own residue or by the short blocks next to it, but by how the bottom-up rebuild of the levels lines up with the reservoir; with that rule, the map could be iterated and a halting set named.</p>
+        <p>Which of floor(c/2) and floor(c/2) &minus; 1 each level receives at a phase change. Observed: it is a carry running down the levels during the left pass, flipped by 3 or 5 short blocks between two levels (claim above). Not yet decoded: the one-block bookkeeping between phase-change counts and pass-start counts (35 of 288 cases), the carry into the top level, and how the short blocks evolve from phase to phase. With those, the map could be iterated and a halting set named.</p>
       </div>
     </div>
   </section>

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 14 December 2026.",
+ "asof": "Status as of 15 December 2026.",
  "verdict": [
   "<b>Open.</b> The tape is a block <code>(100)^n</code> followed by blocks of ones separated by <code>00</code>, almost all of length 6j+1 (7, 13, 19, ...) and grouped by length: a counter with one digit per length, rewritten as the head sweeps the tape. The rule of one sweep has not been extracted, so there is no map to iterate and no heuristic. Direct simulation: no halt in 10<sup>11</sup> steps."
  ],
@@ -95,9 +95,15 @@
    "where": "<code>python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/phasemap.py</code>"
   },
   {
+   "level": "heuristic",
+   "title": "The one-block correction is a carry down the levels",
+   "text": "In the left pass of a phase the levels are paired off from the top down. A level's pass starts by losing 1 block if a carry comes in from the level above and 2 if not, and ends by losing 3 (carry out) or 4; carry out = (count + carry in) mod 2 in 214 of 215 passes to 2&middot;10<sup>10</sup> steps. Between consecutive levels the carry is unchanged when 1, 2 or 4 short blocks (header included) lie between them (117 cases) and flips when 3 or 5 do (53 cases), without exception. Changing one level's count by &plusmn;1 in a logged tape flips the corrections of the levels below it; &plusmn;2 changes nothing. Observed, not proved.",
+   "where": "<code>python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/carry.py</code>"
+  },
+  {
    "level": "open",
    "title": "The counter's rule",
-   "text": "Which of floor(c/2) and floor(c/2) &minus; 1 each level receives at a phase change. It is not set by the level's own residue or by the short blocks next to it, but by how the bottom-up rebuild of the levels lines up with the reservoir; with that rule, the map could be iterated and a halting set named.",
+   "text": "Which of floor(c/2) and floor(c/2) &minus; 1 each level receives at a phase change. Observed: it is a carry running down the levels during the left pass, flipped by 3 or 5 short blocks between two levels (claim above). Not yet decoded: the one-block bookkeeping between phase-change counts and pass-start counts (35 of 288 cases), the carry into the top level, and how the short blocks evolve from phase to phase. With those, the map could be iterated and a halting set named.",
    "where": ""
   },
   {
