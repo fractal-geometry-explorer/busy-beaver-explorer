@@ -48,11 +48,33 @@ Results: `extra_results.tsv` (10.3 core-hours).
 - **Not machine checks** (helpers under `tools/` and `scripts/`, listed because they call lean): the DeepMind builds need
   Mathlib from cache.mathlib.org, which the checking container could not reach; `check_native.sh`, `rsim_sweep.sh`, `orbits.sh`,
   `wordrun/build.sh` need arguments or a prior build. Not failures of any proof.
-- **Not run:** `holdouts/check_all.sh` (repeats the main pass), and the multi-hour scripts: `check_orbit.sh`
-  (3 to 9 CPU-h), `check_bound.sh` (15.5 h), the two `check_halt.sh` (3 h each), the sibling `check_big.sh` of
-  `1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---` (2.7 h), `check_kernel.sh` (3 CPU-h), the vampire `run.sh` (256 GB).
+- **Not run:** `holdouts/check_all.sh` (repeats the main pass).
+
+## The multi-hour scripts (15 December 2026, main at `a1105763`)
+Same setup, run in chunks of under 2 hours. Six of the seven pass:
+
+| script | result | time |
+|---|---|---|
+| sibling `check_big.sh` of `1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---` | passes; `never_halts_kernel`: propext, Classical.choice, Quot.sound | 21 min |
+| `check_halt.sh` of `1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA0RE_1RE---` | **was broken**, passes with the fix below (HALT CHECKED) | 72 min |
+| `check_halt.sh` of `1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA1RB_1RE---` | **was broken**, passes with the fix below (HALT CHECKED) | 73 min |
+| `bb6-1RB1RA_1RC1LB/lean/check_orbit.sh kernel` | passes; `blank_runs_1_4e16`: propext, Classical.choice, Quot.sound | 30 min (4 cores) |
+| `bb6-1RB1RA_1RC1LB/lean/check_orbit.sh native` | **was broken**, passes with the fix below | about 100 min (4 cores, over two chunks) |
+| `check_kernel.sh` of `1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA` | passes; `nonhalt_kernel`: propext, Quot.sound | 67 min (4 cores) |
+
+**The rot:** these three scripts compile the shared TM library to C for `native_decide` from a hard-coded list of
+modules (`Basic Fin CTL ListFrame`, or `TM/Basic TM/Fin TM`). Since the library gained `TM.Sync` and later modules,
+`TM.lean` imports them, so the shared object lacked their initializers and Lean stopped at
+`undefined symbol: initialize_TM_Sync`: every segment failed. Fix: the same module list that `tools/lean/check_native.sh`
+uses. `check_orbit.sh` also gets `RESUME=1` (skip chunks already checked), like `check_cycles.sh`.
+
+Not rerun: `check_bound.sh` of `1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA` (one Lean process of about 15.5 hours, longer
+than the run chunks allow; it uses `tools/lean/check_native.sh`, which has the current module list) and the vampire
+`run.sh` (256 GB of memory).
 
 ## Gaps that remain
 - 15 Lean files have no check script at all: `bb6-holdout/lock/*.lean` (8, except `lean_maps/`), `crosscheck/deep/lean`,
   and files under three `py/` folders.
-- The multi-hour scripts above were not rerun.
+- Any other script with its own hard-coded list of TM modules will break the same way when the library grows.
+  `tools/lean/sweep/rsim_sweep.sh` and `crosscheck/deep/lean/build.sh` have such lists (they stop at `TM.RSim` and do
+  not compile `TM.lean`, so they are fine for now).
