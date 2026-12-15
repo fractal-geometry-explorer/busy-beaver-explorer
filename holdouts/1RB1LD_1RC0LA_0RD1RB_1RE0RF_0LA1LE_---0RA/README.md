@@ -156,6 +156,11 @@ fast steps each:
   tables. The table sizes were 47, 81 and 79 at round 96 and 49, 92 and 90 at round 197, so they are close to
   closed. A logged phase change sometimes spans two rounds.
 
+The tables do not reach the top end. `engine/topend.py` counts levels with 0 or 1 blocks as levels too and rebuilds
+the three tables over all levels. Inside the tape they stay almost deterministic, but at the top two levels about 2/3
+of the 341 cases fall under keys with two outcomes, nearly all where the level above is empty or skipped. The top end
+depends on more than the gap and parities, probably on the pending calls of the top raw episode.
+
 Halting needs a raw (cell-by-cell) step, because the macro rules are proved for this table (PR 813). Raw steps only
 happen at the top end and at the reservoir end once the reservoir is empty. The table halts only when B reads 0 with
 0, 1, 0 to its left, that is when C reads 0 with 1 then 0 next. Over 33,554,432 fast steps (a tape of about 10^262

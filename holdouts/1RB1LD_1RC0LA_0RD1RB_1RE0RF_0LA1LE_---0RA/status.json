@@ -115,7 +115,7 @@
   {
    "level": "open",
    "title": "The ends of the tape",
-   "text": "The round map at the two ends is not in the tables yet. At the bottom, the new level 1 and the new reservoir come from the calls paid by the returns. At the top, new levels and the top words appear. The top end and the empty reservoir are also the only places where the engine steps cell by cell, so they are the only places a halt could happen. With both ends added, the round map could be iterated by itself, and the halting question would become a question about the contexts those ends produce.",
+   "text": "The round map at the two ends is not in the tables yet. Counting levels with 0 or 1 blocks as levels too does not close the top: over 3,657 level cases in 457 rounds the tables stay almost deterministic inside the tape, but at the top two levels about 2/3 of the 341 cases (232 eaten, 229 loss, 118 gap) fall under keys with two outcomes, nearly all where the level above is empty or skipped (<code>engine/topend.py</code>). So the top needs more context than the gap and parities, probably the pending calls of the top raw episode. At the bottom, the new level 1 and the new reservoir come from the calls paid by the returns. At the top, new levels and the top words appear. The top end and the empty reservoir are also the only places where the engine steps cell by cell, so they are the only places a halt could happen. With both ends added, the round map could be iterated by itself, and the halting question would become a question about the contexts those ends produce.",
    "where": ""
   },
   {
