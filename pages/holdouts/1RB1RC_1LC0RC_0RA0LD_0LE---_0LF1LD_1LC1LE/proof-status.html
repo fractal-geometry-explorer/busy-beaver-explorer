@@ -204,6 +204,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Observed, not proved: a separator-level simulator (the bounce map computed by the machine on a tape with long blocks shortened, plus jumps over two-bounce periods; equal to the plain machine in every token and step count at 290 checkpoints up to 10<sup>11</sup> steps) finds the first wall meeting the next wall at bounces 19,686, 7.24&middot;10<sup>11</sup> and 7.27&middot;10<sup>11</sup> (steps 3.4&middot;10<sup>8</sup>, 5.6075&middot;10<sup>23</sup>, 5.6076&middot;10<sup>23</sup>), each after two collisions in the same bounce, all into <code>00</code> walls; no other up to 2.4&middot;10<sup>16</sup> bounces. About 27% of frozen walls are in phase <code>01</code>. Continued to 6.5&middot;10<sup>20</sup> bounces (9.1&middot;10<sup>40</sup> steps) with <code>c/wallmeet.cpp</code>: about 200 frozen walls became exposed (right behind another wall, the only kind a wall can meet) or were met, all in phase <code>00</code>. In 92 perturbed runs (one block changed by &plusmn;1, &plusmn;2 or &plusmn;4, 10<sup>12</sup> bounces each) 2,663 exposures were <code>00</code> and 1 was <code>01</code>, and that run halted: the phase law is nearly exact even off the real orbit, but its reason is not known.</p>
         <p class="where"><code>c/psim.cpp</code>, <code>c/wallmeet.cpp</code>, <code>py/pexp.py</code></p>
       </div>
+      <div class="card">
+        <h3>The 00 phase is half structure, half luck</h3>
+        <p>Observed, not proved: newborn walls are in phase <code>00</code> and only the first wall changes phase, so a wall that was never first is <code>00</code>; 161 of the 168 exposures up to 6&middot;10<sup>20</sup> bounces are of such walls (two collisions in one bounce). The other 7 are triple merges in front of a wall that had been first (2 distinct, 5 recurrences), all <code>00</code>. A triple merge happens exactly when the new wall's gaps satisfy x = y + 1, which does not depend on the phase; in perturbed runs 10 of 56 triple-merge exposures were <code>01</code>, and each of those runs halted. So there is no exact phase law to prove.</p>
+        <p class="where"><code>c/wallmeet.cpp</code>, <code>py/pexp.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

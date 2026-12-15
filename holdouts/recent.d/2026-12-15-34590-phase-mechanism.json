@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-15",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE: the 00 phase of exposed walls is half structure, half luck",
+ "text": "Walls exposed by two collisions in one bounce are always <code>00</code> (newborn walls are <code>00</code> and only the first wall changes phase): 161 of 168 exposures to 6&middot;10<sup>20</sup> bounces. The other route, a triple merge in front of an older wall (exactly when x = y + 1), exposes <code>01</code> walls in about 1 of 6 cases off the real orbit, and each such run halts. The real run had 2 distinct triple merges, both <code>00</code>. No exact law to prove; still hazard class H.",
+ "rests": "computation (simulation)",
+ "machines": [
+  "1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE"
+ ]
+}
