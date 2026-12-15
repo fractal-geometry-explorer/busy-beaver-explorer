@@ -1,0 +1,30 @@
+   24450  CALL req=1 def=true  … D0 D0 |   ⇒  h1 → … D* D0 D0 | 
+   15388  SWEEP D3
+   14704  CALL req=1 def=true  D3 | 10 Dn D2 10 …  ⇒  NONE
+   14662  CALL req=n def=true  D3 | 10^2 D3 DF D0^n  ⇒  NONE
+    7932  CALL req=3 def=true  … D0 D0 |   ⇒  h3 → … D* D0 D0 | 
+    7924  CALL req=2 def=true  … D0 D0 |   ⇒  h2 → … D* D0 D0 | 
+    7349  CALL req=2 def=true  D1 | 10 D0 D1 DF …  ⇒  h1 → D2 D3 | 10 DF D0^n
+    7315  CALL req=1 def=true  D2 D3 | 10 DF D0^n  ⇒  h1 → D2 Dn D2 | 10 DF D0^n
+    5355  CALL req=n def=false  … D3 D2 | 10 D0^n  ⇒  hn → … D3 D3 D2 | 10 D0^n
+    3112  SWEEP … D3 D2
+    2036  CALL req=1 def=true  … D3 D2 | 10  ⇒  NONE
+    1903  CALL req=1 def=true  … D3 D2 | 10 D0  ⇒  NONE
+    1728  CALL req=2 def=true  … D3 D2 | 10 D0^n  ⇒  h2 → … D3 D3 D2 | 10 D0^n
+    1583  CALL req=1 def=true  D2 | 10 D0^n  ⇒  h1 → D3 D2 | 10 D0^n
+    1294  CALL req=n def=true  … D3 D2 | 10 D0^n  ⇒  hn → … D3 D3 D2 | 10 D0^n
+    1059  CALL req=n def=true  … D0 D0 |   ⇒  hn → … D* D0 D0 | 
+    1057  CALL req=3 def=true  … D3 D2 | 10 D0^n  ⇒  h3 → … D3 D3 D2 | 10 D0^n
+     968  CALL req=1 def=true  … D3 D2 | 10 D0^n  ⇒  h1 → … D3 D3 D2 | 10 D0^n
+     959  SWEEP Dn
+     728  CALL req=n def=false  … D0 D1 | 10 D0^n  ⇒  hn → … D3 D3 D2 | 10 D0^n
+     500  SWEEP D1
+     434  CALL req=n def=false  … D3 D2 | 10 D0^n  ⇒  hn → … D3 D3 D2 | 10 D0^3
+     432  CALL req=2 def=true  … D3 D2 | 10  ⇒  NONE
+     429  CALL req=3 def=true  … D3 D2 | 10  ⇒  NONE
+     423  CALL req=n def=false  … D3 D2 | 10 D0^n  ⇒  hn → … D3 D3 D2 | 10
+     410  CALL req=3 def=true  … D3 D2 | 10 D0  ⇒  NONE
+     403  CALL req=n def=false  … D3 D2 | 10 D0^n  ⇒  hn → … D3 D3 D2 | 10 D0^2
+     399  CALL req=n def=false  … D3 D2 | 10 D0^n  ⇒  hn → … D3 D3 D2 | 10 D0
+     398  CALL req=2 def=true  … D3 D2 | 10 D0  ⇒  NONE
+     390  CALL req=1 def=true  D2 Dn | 10 DF D0^n  ⇒  NONE

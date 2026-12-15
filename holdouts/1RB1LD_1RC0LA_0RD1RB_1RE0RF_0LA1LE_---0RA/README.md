@@ -101,11 +101,76 @@ holds the 55 phase changes up to step 928,783,576,679 (the run went on to step 1
 
 (`[...]` are the short blocks in front of a level, `j:c` is c blocks of length 6j+1). Over all 53 consecutive
 pairs, every level gets floor(c_j / 2) or one block less: c'_(j+1) = floor(c_j / 2) − e with e = 0 in 270 and e = 1
-in 117 of the 387 comparisons. The halving map above is therefore exact up to one bit per level. That bit is set by the
-short blocks between the levels, and their rule is not decoded yet. Halting needs C to read 0 with `1 0` to its
+in 117 of the 387 comparisons. The halving map above is therefore exact up to one bit per level. The bit is not local. It is not fixed by the level's own count mod 4, by the short blocks next to it, or by any
+three of these together with the parities and residues of the neighbouring levels and the reservoir. `py/bitscreen.py`
+makes 288 comparisons away from the top levels, and every choice of up to three features leaves at least 45 conflicts. Within a phase, the run first rewrites the
+levels from the top down, then rebuilds them from the bottom up out of the reservoir. Level j+1 is filled while
+level j is drained, so the lost block comes from how that refill lines up with the reservoir's own cycle
+(15 December 2026). The rule is not decoded. Halting needs C to read 0 with `1 0` to its
 right (then D1, F0). In the first 10^9 steps C reads 0 before a 1 17,430 times, and every time the cell after is
 also 1: it is the head of a unit `110 (10)^(3j)`. Changing one short block to an even length in a phase-change
 tape (9 tries) did not make the machine halt within the next 3·10^8 steps.
+
+**The bit is a carry (15 December 2026, observed).** `py/carry.py` samples the level counts each time the head
+crosses the reservoir (to 2·10^10 steps, 215 level passes). The left pass pairs levels off from the top down, two
+blocks per sample, and the new count on level j+1 is the number of samples in which level j lost blocks. A level's
+pass starts by losing 1 block when a carry comes in from the level above and 2 when none does, and it ends by losing
+3 (a carry goes out) or 4. The pass ends with 3 exactly when count + carry in is odd (64, 45, 56, 49 passes in the
+four cases, one exception). Between two levels the carry passes unchanged when 1, 2 or 4 short blocks (header
+included) lie between them (37, 28, 52 cases), and it flips when 3 or 5 do (50 and 3 cases, no exception). So the
+correction e is a carry running down the levels, like a binary decrement with the junk blocks as a mask. Changing
+one level's count by ±1 in a phase-change tape flips the bits of the levels below it, and ±2 changes nothing.
+Still missing for an iterable map: the counts at the start of the pass differ by one block from the phase-change
+counts in 35 of 288 cases (the pre-pass rewrites headers and junk), the carry into the top level, and how the
+short blocks evolve from phase to phase.
+
+**A phase in PR 82's rules (15 December 2026).** busycoq PR 82's fast engine, ported to this table (`engine/OD2.v`),
+is a symbolic model of the whole phase. `engine/build.sh` compiles it with Coq 8.20 and extracts it to OCaml.
+`engine/rules` then labels every fast step with the PR 82 rule it applies. Mirrored, a block 1^(2n+1) 00 is PR 82's
+`D_word n`: level j is D(3j), its header D(3j−1), the reservoir D(0). The engine's tape, each time the head is at the
+top end, is exactly the phase-change tape of `data/phases.jsonl`. The run is a sequence of rounds of about 100 to 300
+fast steps each:
+
+- The sweep goes from the top end down to the reservoir. `pairsR` turns each level's D(3j)^x into
+  PL(3j−2)^⌊x/2⌋. The defect rules handle a single word followed by another: `rule_defect2D` eats the next word,
+  and `rule_defect0D` and `rule_defect1D` turn back up. So a leftover word just above a level eats that level's first
+  block; this is the one-block difference between a phase-change count and the count the sweep pairs.
+- The return goes from the reservoir back up. `returnsP_J` turns PL^k into k blocks D(3j+3) of the next level.
+  `returnsP_L` turns PL^k into k−1 blocks and one header D(3j+2). Each block costs 2j−1 calls. A call first turns two
+  reservoir blocks into one level-1 block (`calls_collision`). Once the reservoir is empty, a call adds two reservoir
+  blocks at the blank end instead (`calls_blank`). In state J, a word S(n) comes back as D(n+1) (`rule_leftJ`): this
+  is the carry.
+- The round map is local. `engine/roundmap.py` reads the rule log up to fast step 300,000: 457 rounds, levels up
+  to 64, counts up to about 10^22. It writes the words between level j and level j−1 (the gap below level j) as a
+  header D(3j−1) or D(3j−2), small words D(0) to D(4), and larger words X whose values move by fixed steps. Three
+  tables then decide everything inside the tape:
+  - The blocks of level j eaten in the sweep follow from the gap above it and the parity of x_{j+1}. This is the
+    top-down carry. The table has 49 keys over 13,674 cases.
+  - ⌊x_j/2⌋ minus the new count of level j+1 follows from the parities of x_j and x_{j+1} and the gap above level
+    j. The table has 94 keys over 13,547 cases.
+  - The next round's gap below level j+1 follows from the gap below level j and the parities of x_j and x_{j−1}.
+    The table has 91 keys over 13,406 cases.
+
+  No key ever has two outcomes. Tables learned from the first 197 rounds predict every later case whose key they
+  have seen: 11,119, 11,019 and 10,941 cases. Only 22 or 23 cases fall under one new key in each of the two last
+  tables. The table sizes were 47, 81 and 79 at round 96 and 49, 92 and 90 at round 197, so they are close to
+  closed. A logged phase change sometimes spans two rounds.
+
+The tables do not reach the top end. `engine/topend.py` counts levels with 0 or 1 blocks as levels too and rebuilds
+the three tables over all levels. Inside the tape they stay almost deterministic, but at the top two levels about 2/3
+of the 341 cases fall under keys with two outcomes, nearly all where the level above is empty or skipped. The top end
+depends on more than the gap and parities, probably on the pending calls of the top raw episode.
+
+Halting needs a raw (cell-by-cell) step, because the macro rules are proved for this table (PR 813). Raw steps only
+happen at the top end and at the reservoir end once the reservoir is empty. The table halts only when B reads 0 with
+0, 1, 0 to its left, that is when C reads 0 with 1 then 0 next. Over 33,554,432 fast steps (a tape of about 10^262
+cells), `engine/nearmiss` finds 2,979 raw steps where C reads 0 with a 1 next. Every time, the deciding third cell is
+the first cell of an S0 word (2,974 times, mostly the reservoir refill `1001 S0 S2 S3^n`) or of a `1101` run (5 times).
+That second context is exactly where PR 82's partner halts: its engine stops at fast step 2,160,351 in the same
+context, with the same top word D612. The extra 1 this table carries next to the head puts a 1 in the critical cell.
+Changing the top three words by ±1 or ±2 at 7,612 starts of raw stretches gave no halt within 3,000 fast steps. These
+are observations, not proofs. The composed engine's soundness for this table is not proved; it was checked against
+direct simulation up to 9.2 million steps.
 
 For a much deeper run, see `holdouts/REDUCED_EQUIVALENCE_SCREEN.md`: busycoq PR 82's engine, ported to this table
 (`OD2.v`), runs 33,554,432 fast steps without a halt, to a tape of about 10^262 cells.

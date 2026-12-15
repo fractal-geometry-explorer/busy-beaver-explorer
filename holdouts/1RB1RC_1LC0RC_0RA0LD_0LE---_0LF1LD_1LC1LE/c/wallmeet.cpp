@@ -1,6 +1,7 @@
 // wallmeet: c/psim.cpp with GMP integers, jumps as soon as no block shorter than 3 changes (THR=-2, MC=6), longrun
 // checkpoints in $LR_CKPT, and EXPOSE events (a frozen wall newly sitting right behind another wall, with its phase).
 // See README, "Phase law for exposed walls". usage: env THR=-2 MC=6 ./wallmeet 1e40
+// EXPOSE lines say "never" (the exposed wall was never the first wall) or "wasfirst".
 // psim.cpp: particle-level simulator (C++ port of psim.py) for 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE.
 // Token list at C-bounces: blocks (lengths, __int128) and separators (short 0/1 strings). Bounce map by running the TM
 // on a compressed tape (blocks longer than M shortened to M), block interiors tracked by position; jumps over 2-bounce
@@ -57,7 +58,7 @@ int main(int argc,char**argv){
   map<long long,string> chk; map<long long,long long> chkst; if(argc>2){ ifstream f(argv[2]); string ln; while(getline(f,ln)){ auto c=ln.find(':'); if(c==string::npos) continue; istringstream ss(ln); long long st,cb; ss>>st>>cb; chk[cb]=ln.substr(c+1); chkst[cb]=st; } }
   vector<Tok> cur={{false,0,"0"},{true,1,""},{false,0,"00"},{true,1,""}}, prev, prev2, nxt; int hist=0;
   L nb=1, pc1=0, pc2=0; L TS_=5; bool havePrev=false; long long st; long long checked=0, nonjump=0, jumps=0;
-  vector<string> events; deque<string> ring; set<size_t> prevE; map<string,long long> expC; vector<string> evlog; map<string,long long> odd; vector<string> ww; map<string,long long> near;
+  vector<string> events; deque<string> ring; set<size_t> prevE, wasfirst; map<string,long long> expC; vector<string> evlog; map<string,long long> odd; vector<string> ww; map<string,long long> near;
   // step count: exact for non-jump bounces is not tracked through jumps; we report bounces only.
   const char* CK=getenv("LR_CKPT"); time_t lastck=time(0);
   auto save=[&](){ if(!CK) return; string d=CK; { FILE*f=fopen((d+"/state.tmp").c_str(),"w"); fprintf(f,"%s %s %lld %lld\n",nb.get_str().c_str(),TS_.get_str().c_str(),nonjump,jumps); for(auto&x:cur) fprintf(f,"%s ",x.blk? x.n.get_str().c_str() : ("."+x.s).c_str()); fprintf(f,"\n"); fclose(f);} 
@@ -74,9 +75,10 @@ int main(int argc,char**argv){
     prev2=prev; prev=cur; cur=nxt; hist++;
     // exposures: frozen wall directly behind a real wall (00/01), keyed by token distance from the right end
     { size_t fw=0; for(size_t i=1;i<cur.size();i++) if(!cur[i].blk && cur[i].s!="0"){fw=i;break;}
+      if(fw){ size_t fk=cur.size()-fw; set<size_t> nw; for(auto k:wasfirst) if(k<fk) nw.insert(k); nw.insert(fk); wasfirst.swap(nw);} else wasfirst.clear();
       set<size_t> E; if(fw){ size_t pv=fw; for(size_t i=fw+1;i<cur.size();i++) if(!cur[i].blk){ const string&x=cur[i].s;
           if((x=="00"||x=="01") && (cur[pv].s=="00"||cur[pv].s=="01")){ size_t key=cur.size()-i; E.insert(key);
-            if(!prevE.count(key)){ expC[x]++; char buf[64]; snprintf(buf,64,"%.4Le",LD(TS_)); string e="EXPOSE "+x+" step "+string(buf)+" bounce "+i128(nb)+" :"+show(vector<Tok>(cur.begin()+max(0,(int)pv-4),cur.begin()+min(cur.size(),i+3))); events.push_back(e); fprintf(stdout,"%s\n",e.c_str()); fflush(stdout);} }
+            if(!prevE.count(key)){ expC[x]++; char buf[64]; snprintf(buf,64,"%.4Le",LD(TS_)); string e="EXPOSE "+x+(wasfirst.count(key)?" wasfirst":" never")+" step "+string(buf)+" bounce "+i128(nb)+" :"+show(vector<Tok>(cur.begin()+max(0,(int)pv-4),cur.begin()+min(cur.size(),i+3))); events.push_back(e); fprintf(stdout,"%s\n",e.c_str()); fflush(stdout);} }
           pv=i; } }
       prevE.swap(E); }
     // log

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-15",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: the rebuild's drain end in Lean (a transfer that runs out of fuel)",
+ "text": "Toward exhaustiveness for brainstorm item 6. <code>drain_even</code>, <code>drain_odd</code>, <code>merge_odd</code> and <code>merge_even</code> (<code>lean/Drain.lean</code>): a transfer whose fuel runs out inside the gap either reaches the next transfer start on the rest of the gap (the gap f+3 or f+2 shorter, the fuel 2n_e+7 or 2n_e+6: the README's drain rules) or, when the parities differ (the fuel running out a second time in the gap), merges the rest of the gap, Q and the run into the left block's top mover. The one merge to 1.88&times;10<sup>12</sup> steps (bounce 27,348) gives the predicted top gap 1551. Kernel, axioms propext and Quot.sound. Nesting, un-nesting and the whole-tape invariant are still open.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---"
+ ]
+}

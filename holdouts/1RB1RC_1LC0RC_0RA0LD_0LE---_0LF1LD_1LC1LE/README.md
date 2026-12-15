@@ -151,6 +151,32 @@ frozen wall becomes exposed. Run as the longrun job `1RB1RC_1LC0RC_0RA0LD_0LE---
   the wall behind, that forces phase `00`. A newly formed wall is always `00` at birth; parities of the gaps around it
   do not decide the phase of the wall frozen behind it (3·10^6 bounces checked), so the relation is not a simple parity.
 
+## Why the exposed walls are 00 (15 December 2026)
+
+Half of the phase law is structural, the other half is luck.
+
+**The structural half.** A wall is born in phase `00` when a moving separator meets a fixed one, and only the first
+wall changes phase (frozen walls are not visited). So a wall that has never been the first wall is in phase `00`. When
+two pairs of separators with equal gaps collide in the same bounce (common, since all shrinking gaps shrink by one per
+bounce), two newborn walls end up side by side: the frozen one is exposed and is in phase `00`. In the real run, 161
+of the 168 exposures up to 6·10^20 bounces (8.8·10^40 steps) are of this kind (`c/wallmeet.cpp` now tags each
+exposure `never` or `wasfirst`). These are simulation facts; the collision rules are not in Lean yet.
+
+**The other half.** A wall that has been first (`00` or `01` when it froze) can only be exposed by a triple merge: the
+wall born in front of it reaches the single separator before it in the same bounce in which the moving separator
+behind catches it. In a local scan (new wall at gap x behind a moving separator and y in front of the single, 3 <= x, y
+<= 13, both phases of the frozen wall) this happens exactly when x = y + 1, whatever the frozen wall's phase. At such
+births in the first 3·10^6 bounces of the real run x - y is spread widely (x - y = 1 in about 2 %), with no visible
+link to the phase. In perturbed runs (`py/pexp.py`, 320 runs from real tapes with one block changed by ±1 to ±4,
+10^10 bounces each) 10 of 56 triple-merge exposures were `01`, every one of those runs halted, and no run halted any
+other way. The real run had 7 triple-merge exposures up to 6·10^20 bounces, all `00`: two distinct ones (bounces
+7.24·10^11 and 7.27·10^11) and 5 recurrences of the second one's surroundings at about 2·10^20 bounces, where the run
+rebuilds the same stretch of tape.
+
+So there is no exact law to prove: a halt needs a triple merge in front of a wall frozen in phase `01`, which happened
+in about 1 of 6 triple merges off the real orbit. The real orbit has had very few distinct triple merges, so it has not
+had many chances. Still hazard class H; the hazard is now located precisely, but not ruled out.
+
 ## Accelerated run (13 November 2026)
 
 Observed, not proved: the accelerated simulator `rsim.py` ran 5.60x10^23 steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 6 checkpoints, the last at 1.09x10^10 steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 7,120 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.

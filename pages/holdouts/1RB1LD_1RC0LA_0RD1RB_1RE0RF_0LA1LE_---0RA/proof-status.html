@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 14 December 2026.</p>
+    <p class="asof">Status as of 15 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open.</b> The tape is a block <code>(100)^n</code> followed by blocks of ones separated by <code>00</code>, almost all of length 6j+1 (7, 13, 19, ...) and grouped by length: a counter with one digit per length, rewritten as the head sweeps the tape. The rule of one sweep has not been extracted, so there is no map to iterate and no heuristic. Direct simulation: no halt in 10<sup>11</sup> steps.</p>
+      <p><b>Open.</b> The tape is a reservoir of <code>100</code> blocks followed by levels of blocks 1<sup>6j+1</sup>00, a counter with one digit per level. busycoq PR 82's rules run it as rounds that halve each level into the next. Inside the tape, the round map is three local tables, observed to 300,000 fast steps. A halt could only come from a cell-by-cell step at either end of the tape, and every near miss seen, out to a tape of about 10<sup>262</sup> cells, is blocked. Direct simulation: no halt in 10<sup>12</sup> steps (block accelerator).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -186,15 +186,30 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The halving map is exact up to one block per level</h3>
-        <p>At all 55 phase changes logged by the block accelerator up to 9.3&middot;10<sup>11</sup> steps (<code>data/phases.jsonl</code>), the new count on level j+1 is floor(c<sub>j</sub>/2) or one less: 270 and 117 times among the 387 comparisons on levels j &ge; 1. Which one is decided by the short blocks between the levels, whose rule is not decoded. A halt needs C to read 0 with <code>1 0</code> to its right. In the first 10<sup>9</sup> steps C reads 0 before a 1 17,430 times, and every time the next cell is also 1: it is the head of a converted unit <code>110 (10)<sup>3j</sup></code>. Observed, not proved.</p>
+        <p>At all 55 phase changes logged by the block accelerator up to 9.3&middot;10<sup>11</sup> steps (<code>data/phases.jsonl</code>), the new count on level j+1 is floor(c<sub>j</sub>/2) or one less: 270 and 117 times among the 387 comparisons on levels j &ge; 1. Which one it is depends on more than the level itself: neither its count mod 4, nor the short blocks next to it, nor any three of these with residues of neighbouring levels and the reservoir decide it (at least 45 conflicts in 288 comparisons, <code>py/bitscreen.py</code>). A halt needs C to read 0 with <code>1 0</code> to its right. In the first 10<sup>9</sup> steps C reads 0 before a 1 17,430 times, and every time the next cell is also 1: it is the head of a converted unit <code>110 (10)<sup>3j</sup></code>. Observed, not proved.</p>
         <p class="where"><code>python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/phasemap.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The one-block correction is a carry down the levels</h3>
+        <p>In the left pass of a phase the levels are paired off from the top down. A level's pass starts by losing 1 block if a carry comes in from the level above and 2 if not, and ends by losing 3 (carry out) or 4; carry out = (count + carry in) mod 2 in 214 of 215 passes to 2&middot;10<sup>10</sup> steps. Between consecutive levels the carry is unchanged when 1, 2 or 4 short blocks (header included) lie between them (117 cases) and flips when 3 or 5 do (53 cases), without exception. Changing one level's count by &plusmn;1 in a logged tape flips the corrections of the levels below it; &plusmn;2 changes nothing. Observed, not proved.</p>
+        <p class="where"><code>python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/carry.py</code></p>
+      </div>
+      <div class="card">
+        <h3>Halts can only come from two contexts, and both are blocked</h3>
+        <p>PR 82's engine (<code>engine/OD2.v</code>) runs this machine as a sequence of rounds: a sweep that pairs each level (<code>pairsR</code>, defect rules) and a return that turns the pairs into blocks of the next level (<code>returnsP_L/J</code>, paid by calls on the reservoir). Its tapes at the top end are the logged phase-change tapes. The macro rules are proved for this table, so a halt needs a raw step. The table halts only when C reads 0 with 1 then 0 next. To 33,554,432 fast steps (tape about 10<sup>262</sup> cells) there are 2,979 raw steps with C reading 0 and a 1 next. In all of them the next cell is the first cell of an S0 word (2,974) or of a <code>1101</code> run (5). The second context is the one where PR 82's halting partner stops (fast step 2,160,351, same top word D612); here the extra 1 next to the head blocks it. The engine's soundness for this table is not proved (checked against direct simulation to 9.2&middot;10<sup>6</sup> steps).</p>
+        <p class="where"><code>sh holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/engine/build.sh BUSYCOQ/verify; engine/nearmiss 33554432</code></p>
+      </div>
+      <div class="card">
+        <h3>The round map is three local tables</h3>
+        <p>In PR 82's rules each round pairs every level in a sweep and returns the pairs as the next level. Writing the words between two levels as a header plus small words and a few larger words whose values move by fixed steps, three tables decide the map inside the tape: the blocks a level loses to the sweep (from the gap above it and the parity of the level above: the top-down carry), the one-block correction of the halving (from the two parities and the gap above), and the next gap (from the gap below and the two parities). To 300,000 fast steps (457 rounds, levels up to 64, counts up to about 10<sup>22</sup>) the tables have 49, 94 and 91 keys, no key has two outcomes, and tables learned on the first 197 rounds predict every later case with a seen key (about 11,000 each; 22 and 23 cases fall under one new key). Not yet included: the two ends of the tape (level 1 from the reservoir, new levels at the top). Observed, not proved.</p>
+        <p class="where"><code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/engine/rules 300000 full &gt; log.txt; python3 engine/roundmap.py log.txt --train 197</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
-        <h3>The counter's rule</h3>
-        <p>Which of floor(c/2) and floor(c/2) &minus; 1 each level receives at a phase change (set by the short blocks between levels), and what the short blocks become; with that, the map could be iterated and a halting set named. See the README's sections on the map and the block accelerator.</p>
+        <h3>The ends of the tape</h3>
+        <p>The round map at the two ends is not in the tables yet. Counting levels with 0 or 1 blocks as levels too does not close the top: over 3,657 level cases in 457 rounds the tables stay almost deterministic inside the tape, but at the top two levels about 2/3 of the 341 cases (232 eaten, 229 loss, 118 gap) fall under keys with two outcomes, nearly all where the level above is empty or skipped (<code>engine/topend.py</code>). So the top needs more context than the gap and parities, probably the pending calls of the top raw episode. At the bottom, the new level 1 and the new reservoir come from the calls paid by the returns. At the top, new levels and the top words appear. The top end and the empty reservoir are also the only places where the engine steps cell by cell, so they are the only places a halt could happen. With both ends added, the round map could be iterated by itself, and the halting question would become a question about the contexts those ends produce.</p>
       </div>
     </div>
   </section>

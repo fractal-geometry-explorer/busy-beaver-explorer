@@ -134,6 +134,7 @@ def gcross(w,st,side):
     return res
 PMIN=6
 EDGE=None
+HOOK=None   # called as HOOK(t, L, R) after every crossA over the reservoir (level 0)
 CCACHE={}
 def compress_any(S, minlen=60, maxp=200, minrep=3, limit=20000):
     r=S.r; e=0; cl=[]
@@ -181,6 +182,7 @@ def run(maxsteps, report=None, ce=300, init=None):
                     R.pop(); R.pop()
                     compress_any(R); R.pushrun(bk(j),c); R.push(0); R.push(1)
                     t+=c*(30*j+5); macros+=1; pos-=c*len(w)
+                    if HOOK and j==0: HOOK(t,L,R)
                     continue
         elif st==2: # C
             if L.peek(1)==[1]:

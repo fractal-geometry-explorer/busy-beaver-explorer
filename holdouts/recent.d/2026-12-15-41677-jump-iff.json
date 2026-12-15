@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-15",
+ "prs": [],
+ "kind": "reduction",
+ "title": "1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE: Lean proves a halt can only come right after a jump",
+ "text": "<code>lean/JumpIff.lean</code> (kernel): a list whose next sweep is safe stays safe under <code>sweep</code> except at a jump (fuel used up next to the even carry), and the machine halts from blank tape if and only if the block-list orbit reaches a jump whose remnant list is unsafe (remnant 1, an empty remnant after an empty block, or an odd remnant followed by a 1 or by no even block before the next even block). The three heuristic halting coincidences are now proved to be the only ways to halt; whether one ever occurs stays open (Collatz-hard). A congruence screen of the 358 jump remnants up to 10^2000 steps finds no modulus up to 100 that rules out remnant 1.",
+ "rests": "Lean kernel (halts_iff_jump; axioms propext, Classical.choice, Quot.sound)",
+ "machines": [
+  "1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE"
+ ]
+}

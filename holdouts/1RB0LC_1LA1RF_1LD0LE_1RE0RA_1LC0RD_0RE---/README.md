@@ -538,6 +538,159 @@ python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_kinds.py 74   
 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                      # ALL CHECKED
 ```
 
+## The copy of one gap in Lean (15 December 2026)
+
+**Short answer.** The transducer table of the rebuild is now a theorem: `copy_even` and `copy_odd` in
+`lean/Copy.lean` (kernel, axioms `propext` and `Quot.sound`) give all six rows, for every gap, fuel and block. This
+is the first of the two missing pieces named above ("every event of a rebuild as a theorem"): the copy of one gap.
+Drain ends, nesting, un-nesting and the level changes at the reservoir are still observed rules only, and the
+invariant on the whole tape is still open, so this is not yet a proof that the machine never halts.
+
+**What the theorems say.** A transfer start `M[c ..] 0 (a+2) M[f ..]` is `Cfgm false c (a+2) (f :: rest) (w0 (mv (x+1) Z))`:
+the left block's top gap `c`, Q (a `0`), the run, and the right block with fuel `f`; the left block's next gap is
+`x + 1`. Traced bounce by bounce, a copy is `walkm` over the gap and then a few bounces in which the left block's top
+mover, with Q and the run, becomes a mover of the right block at its far end:
+
+* `copy_even` (`c = 2k`, fuel `n + 2k + 3`): `walkm`, then two `bounce_gen` with the turns `turnA_gen` and
+  `turnB_gen`; the next start is `M[x+1 ..] 0 4`, the new gap `a + 6k + 2`, the fuel `n + 1`;
+* `copy_odd` (`c = 2k + 1`, fuel `n + 2k + 5`): `walkm`, `bounce0m`, then three `bounce_gen` with `turnC_gen`,
+  `turnD_gen`, `turnE_gen`; the next start is `M[x ..] 0 3` (one pair of the next gap taken), the new gap
+  `a + 6k + 9`, the fuel `n + 1`.
+
+With `a = 2` the start is S1 (`n0 = 4`), with `a = 1` S0 (`n0 = 3`, `c = g - 1`), with `a = 0` S2 (`n0 = 2`). Putting
+in `g`: S1 even `3g + 4` to S1, S1 odd `3g + 8` to S0, S0 odd `3g` to S1, S0 even `3g + 4` to S0, S2 even `3g + 2` to S1,
+S2 odd `3g + 6` to S0, and the fuel drops by `c + 2` into S1 and `c + 3` into S0, which is the table and the fuel rule
+above. The two turns after `walkm` were found on the transfer at bounce 4,859 (step 25,826,597, gap 4, then gap 3) and
+the five turns are generated runs of `bbtools.symtm`. Not covered: fuel `c + 2` (`c` even) or `c + 3` (`c` odd),
+where the last bounce of the copy meets a one-pair fuel gap.
+
+```sh
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_copy.py holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/Copy.lean
+holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
+```
+
+## The drain end in Lean (15 December 2026)
+
+**Short answer.** The drain end of a transfer is now a theorem in all four parity cases: `drain_even`, `drain_odd`,
+`merge_odd` and `merge_even` in `lean/Drain.lean` (kernel, axioms `propext` and `Quot.sound`). With the copy above, two
+of the rebuild's events are theorems. Nesting, un-nesting, the level changes at the reservoir and the invariant on the
+whole tape are still open, so this is not yet a proof that the machine never halts.
+
+**What the theorems say.** When the fuel `f` is smaller than the gap, the transfer runs out of fuel inside the gap.
+Traced at bounce 620 (step 985,671, gap 131, fuel 54), the end has four phases: `walkm` runs the transfer down to one
+pair of fuel; two bounces (`dissolve_gen`) dissolve the fuel mover, so that its run becomes the background of Q's walk;
+Q walks back through the run (`bounce1`, `walk`); and one bounce (`refuel_gen`) turns that run into the new fuel mover.
+
+* `drain_even` (`f = 2k + 2`, run `n0 = 2b + 2`): `M[x + 2k + 5 ..] 0 n0 M[f]` becomes `M[x ..] 0 2 M[4b + 12k + 23]`,
+  the gap `f + 3` shorter, the next start in S2 with fuel `2 n_e + 7` (`n_e = n0 + 3f`);
+* `drain_odd` (`f = 2k + 3`, run `n0 = 2b + 3`): `M[x + 2k + 5 ..] 0 n0 M[f]` becomes `M[x ..] 0 3 M[4b + 12k + 30]`,
+  the gap `f + 2` shorter, the next start in S0 with fuel `2 n_e + 6`. Traced at bounce 26,975 (gap 1159, fuel 11);
+  it has one more bounce before the dissolve, and the run it leaves ends in a `0` (`dissolve_odd_gen`, `refuel_odd_gen`).
+
+With `b = 1` (S1) and `b = 0` (S2) `drain_even` is the drain rule above for even fuel, and with `b = 0` (S0) `drain_odd`
+is the rule for odd fuel. In the other two cases (S1 or S2 with odd fuel, S0 with even fuel) Q's walk back ends one pair
+short, and one more bounce merges the rest of the gap, Q and the run into the left block's top mover, with no right
+block left:
+
+* `merge_odd` (`f = 2k + 3`, run `n0 = 2b + 2`): `M[x + 2k + 5 ..] 0 n0 M[f]` becomes `M[4b + 12k + x + 32 ..]`;
+* `merge_even` (`f = 2k + 2`, run `n0 = 2b + 3`): it becomes `M[4b + 12k + x + 30 ..]`.
+
+A drain leaves fuel of the other parity (`2 n_e + 7` after even fuel, `2 n_e + 6` after odd), so a merge is what
+happens when the fuel runs out a second time in the same gap. `block_sim.py rule 1.3e6` has 7 fuel run-outs with one
+fuel mover: 5 from S1 with even fuel and 1 from S0 with odd fuel (drains), and 1 merge, at bounce 27,028 (S0, gap
+1146, fuel 78, just after a drain). `merge_even` with `b = 0`, `k = 38`, `x = 1065` gives the top gap 1551, and the
+block simulator has `M[1551 563 891 563 ..]` at bounce 27,348 (step 1,793,906,775), the third moment at which the
+tape is one block. The six runs are generated by `bbtools.symtm`.
+
+```sh
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_drain.py holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/Drain.lean
+holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
+```
+
+## Nesting in Lean (15 December 2026)
+
+**Short answer.** Nesting is now a theorem: the six `nest_*` theorems in `lean/Nest.lean` (kernel, axioms `propext` and
+`Quot.sound`) give the README's nesting rule for every fuel, every left block and every right block in which the
+next mover has at least two pairs and another mover follows it. With the copy and the drain end, three of the
+rebuild's events are theorems. Un-nesting, the level changes at the reservoir and the invariant on the whole tape are
+still open, so this is not yet a proof that the machine never halts.
+
+**What the theorems say.** A transfer `M[c ..] 0 n0 M[f, h, g, rest]` with fuel `f < c` runs out of fuel while the
+right block has more movers. Traced on a direct simulation of `M[20 ..] 0 4 M[6, 3, 7, 5]`:
+
+1. `walkm` and `bounce0m` (and `bounce1m` for odd fuel) bring the fuel mover down to one pair, and `bounce_f1`
+   empties it;
+2. `bounce_f0` is an ordinary bounce at Q, but at the right end the empty fuel mover disappears and the mover `h`
+   becomes the background of Q's walk. Q and its run stay behind, frozen: `1` after even fuel and `0` after odd fuel,
+   with run `n0 + 3f + 3` and the left block's top gap `c - f - 1`;
+3. Q walks over the `h` pairs (`bounce1`, `walk`);
+4. one bounce (`restart_odd_gen`, `restart_even_gen`) starts the new transfer on the right block's next mover `g`.
+   For odd `h` it is `M[g, rest ..] 0 4 M[2h]` (S1), and for even `h` it is `M[g - 1, rest ..] 0 3 M[2h + 3]` (S0).
+
+`nest_even_odd`, `nest_even_even`, `nest_odd_odd`, `nest_odd_even`, `nest_one_odd` and `nest_one_even` cover even fuel,
+odd fuel from 3 and fuel 1, each with odd and even `h`. The frozen part is `w0 (movers rest (rep run (cons bit (rep
+(c - f - 1) L))))`, which is the new transfer's tape below its left block. Not covered: `h = 1` and a right block
+with only two movers. In the 11 nestings that `block_sim.py rule 1.3e6` checks, `h` is between 124 and 59,073 and
+there is always a mover `g`; one of them has fuel 1 (bounce 1,862).
+
+**Un-nesting.** After a nesting the old transfer stays frozen below the new level as `rep r [true, false] (cons bit
+(rep m [true, false] (w0 Y)))`: its run `r`, its Q (`bit`) and its left block's top gap `m`. When the new level copies
+its last gap, the gap below it is the frozen run. `copy_even_any` and `copy_odd_any` in `lean/Unnest.lean` are the copy
+theorems with any tape below the next gap, so the last copy of a level ends at the transfer start on the frozen run.
+The frozen run is then copied like a gap, and four theorems give its end (kernel, axioms `propext` and `Quot.sound`):
+
+* `unnest_own1`, `unnest_own0` (even remainder): the run becomes a gap of its own at the far end of the right block,
+  `3r + 4` from S1 or `3r` from S0, and the old transfer goes on, in S2 on `M[m ..]` after a frozen `1` and in S0 on
+  `M[m + 1 ..]` after a frozen `0`;
+* `unnest_join1`, `unnest_join0` (odd remainder): the run, Q, the frozen bit and `m` become one gap at the far end of
+  the right block (`m + 3r + 5 + 2 bit` from S1, `m + 3r + 1 + 2 bit` from S0), and the old left block's other movers
+  follow it, so the two levels are one block. With a frozen `0` this needs no step at all: Q, the `0` and the gaps on
+  both sides already read as one gap.
+
+These are the README's un-nesting rule with its two outcomes. Checked on a direct simulation of `M[7 ..] 0 4 M[40]`
+over a frozen `1` and `m = 13`: run 25 gives `M[11 ..] 0 2 M[5, 29, 75]` and run 24 gives one block
+`M[6, 29, 88, 6 ..]`, as the theorems say. With the copy, the drain end and nesting, all four events of a transfer
+are now theorems for the parameters seen in the run. What is still open is the one-block moments, the reservoir's
+level changes and the whole-tape invariant (the order in which these events follow each other) and the rare cases left
+out above (`h = 1`, a right block of two movers at a nesting, fuel `c + 2` or `c + 3` at the end of a copy).
+
+```sh
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_nest.py holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/Nest.lean
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_unnest.py holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/Unnest.lean
+holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
+```
+
+## One-block moments in Lean (15 December 2026)
+
+**Short answer.** The rule for a one-block moment is now a theorem: `bottom_odd` and `bottom_even` in
+`lean/Bottom.lean` (kernel, axioms `propext` and `Quot.sound`). With the four transfer events above, every event that
+`block_sim.py rule` checks is now a theorem for the parameters seen, except the boundary cases listed below. The
+invariant on the whole tape is still open, so this is not yet a proof that the machine never halts.
+
+**What the theorems say.** At a one-block moment the tape is `0^inf 1` and one block `M[G + 1, h, g + 1, rest]`
+(top gap first), with the head at the right end. Every bounce sweeps the whole block. At the left end the head turns
+in 9 steps (`res_turn_gen`) and leaves a new mover with one pair at the bottom of the block, and on the way back the
+top gap loses a pair (`res_step`, `res_drain`). With one pair left, `res_f1` and `res_f0` (as `bounce_f1`,
+`bounce_f0` of a nesting, with the left end in place of Q) make `h` the background of Q's walk, and `nest_tail_odd`
+or `nest_tail_even` starts the transfer. For odd `h` this is `M[g + 1, rest ..] 0 4 M[2h]` and for even `h` it is
+`M[g, rest ..] 0 3 M[2h + 3]`, in both cases with `G + 2` new one-pair movers at the bottom. At bounce 27,348 the
+block `M[1551 563 891 ..]` gives `M[891 ..] 0 4 M[1126]` at bounce 29,465, as `bottom_odd` says.
+
+**What is left.** These cases are not covered:
+
+* starts where the fuel ends with the gap, `f = c + 1`: 2 cases to 1.88·10^12 steps, at bounces 100 and 10,769;
+* the other boundary fuels between a drain (`f ≤ c - 2`) and a copy (`f ≥ c + 3` or `c + 4`), none of which occurs;
+* `h = 1` and a right block of two movers at a nesting;
+* the level changes in the first 1,000 bounces.
+
+Beyond these cases, the open step is the whole-tape invariant: a description of the tape that these theorems carry
+from one event to the next.
+
+```sh
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_bottom.py holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/Bottom.lean
+holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html`](../../pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html)

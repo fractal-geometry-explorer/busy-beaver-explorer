@@ -114,6 +114,16 @@ fuel is large whenever the carry is close to the front.
 * **Lean (kernel)**: `lean/HaltIff.lean`: `sweep_none_halts` (where the rule fails, the machine halts) and `halts_iff`
   (halts from blank tape if and only if the orbit of `[1]` fails): the machine is a cryptid, its halting is the
   list problem above.
+* **Lean (kernel)**: `lean/JumpIff.lean`: **a halt can only come right after a jump.** `inv_step`: on every list
+  whose next sweep is safe (`Inv`: z odd, or the odd blocks left of z are at least 3 up to an even block that is not
+  an empty block after an empty one), `sweep` is defined and its result is again safe, except at a jump
+  `0 :: e :: (x+1) :: rest` (nearest block first, e even: the fuel is used up while the carry stands next to it),
+  whose result is `(e+2) :: x :: rest`. `halts_iff_jump`: the machine halts from blank tape **if and only if** the
+  orbit reaches a jump whose remnant list `x :: rest` is not a safe scan (`¬ ScanOK`): x = 1; or x = 0 with an empty
+  block or the left end before it; or x odd and, scanning on to the front, a block of length 1 before the first even
+  block, no even block at all, or an empty first even block after an empty one. Here x is the remnant r of the jump
+  section above. So the three halting shapes of the README's heuristic are exactly the halting shapes, proved for
+  every list; what is left open is only whether the orbit ever meets one of them at a jump.
 * **Lean (kernel)**: `lean/Rules.lean` (from `py/rules.py`): the earlier per-case sweep rules for the last four
   blocks and `halt_case` (the local halting pattern), now special cases of `visit`.
 * **Lean**: `lean/Blank.lean`: the halting configurations; no halt in 10^4 steps (kernel), 10^7 (`native_decide`).
@@ -127,17 +137,17 @@ fuel is large whenever the carry is close to the front.
 * **Trusted**: `py/jumps.py`: the jump remnant r = x − z0/2 − 1 at each of the 358 jumps up to 10^2000 steps
   (smallest 583, r/F ≥ 2^−9, sum of 1/r 0.003).
 * **Heuristic**: the jump argument above: a halt needs r = 1 (or one of two similar exact coincidences).
-* **Open**: an invariant of `sweep` that excludes the halting shapes; equivalently, that the coincidences above never
-  occur.
+* **Open**: that no jump of the orbit has a remnant list that fails `ScanOK` (`halts_iff_jump`); equivalently, that
+  the coincidences above never occur.
 
 ## Next steps
 
 * A proof of non-halting must show that the jump coincidences never happen. Since the remnant behaves 2-adically like a
   random number and its size relative to the fuel is not bounded away from 0, a proof would need an exact description of
   the orbit's large blocks (their values, not just sizes and parities), which nothing found so far provides.
-* A route that would still help: describe the reachable lists outside the jumps exactly (runs `(4^k − 1)^n`, glue
-  blocks, carry, fuel) and prove in Lean that every halt of the orbit happens at a jump with r = 1 or the other two shapes;
-  that turns the open question into the single equation above, but it does not settle it.
+* Done (15 December 2026, `lean/JumpIff.lean`): every halt of the orbit happens one visit after a jump with r = 1 or
+  the other two shapes, and every such jump halts. The open question is now only about the jumps; this does not
+  settle it.
 * With any invariant, `nonhalt_of_orbit` turns it into the Lean theorem; with any failing orbit step, `halts_iff`
   turns it into a halting proof.
 

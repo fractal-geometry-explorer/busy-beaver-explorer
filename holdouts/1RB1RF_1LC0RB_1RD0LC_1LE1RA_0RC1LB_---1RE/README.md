@@ -199,3 +199,24 @@ Next step: Read the tape as digits (the gaps of one, two and five 0s) and look f
 
 - [`pages/holdouts/1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE/explainer.html`](../../pages/holdouts/1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE/explainer.html)
 - [`pages/holdouts/1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE/proof-status.html`](../../pages/holdouts/1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE/proof-status.html)
+
+## What a Long49-style price has to control (15 December 2026)
+
+**Where a port can go.** In `laws.txt` a port continues only through `D` (`P(D X) = D V(P(V(X)))`), `o`
+(`P(o X) = o V(P(X))`) and the pair `1 o` (`P(1 o X) = o 0 P(V(X))`); a new port is also started by
+`V([01] D X) = 0 P(V(X))`. It stops for good on a digit 0, on `1 1`, `1 D` or `1 0` ("stoppers"). So a port can
+halt the machine only if it starts on a fragment (`[0110]`) or runs out of stoppers before the end word. In a model
+run of 1,500 rounds (`py/roundmodel/pin.py`) there were 1,958,340 port calls (about 1,300 a round): 1,554,342 began on
+`o`, 249,852 on `D`, 150,651 on `0` and 3,495 on `1`, and **none** began on a fragment or an end word. The fewest
+stoppers left in the suffix of any port, per window of 150 rounds, was 1, 7, 23, 36, 56, 76, 84, 84, 104, 113: the
+margin grows by about one stopper every 13 rounds, in step with the right-end counter B.
+
+**Comparison with Long49.** In `Long49.v` the right end is a binary number that the calls only *increase*; the
+price (a doubler halves it, a digit doubles it and adds a constant) bounds how many calls the tape can send to the
+end relative to what the end can absorb, and the bound 32 is kept letter by letter. Here the right end is also
+*decreased*: ports eat B from its low end, each eaten digit paid for by calls that arrive after the port stopped
+(`[0] o -> [01] D -> 0 P(...)`). So a price for this machine needs two sides, an upper bound on the ports that
+reach B in a round (from the doublers and digits in front of it, as in Long49) and a lower bound on the stoppers
+left in B. The measured numbers say the second side has a growing margin, but the round sends about 1,300 port
+calls through the middle, and the stoppers there are rewritten every round, so the middle has to be priced too.
+Not found yet; this is the next step, and it is multi-day work.

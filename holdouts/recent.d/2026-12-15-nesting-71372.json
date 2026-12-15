@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-15",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: the rebuild's nesting and un-nesting in Lean",
+ "text": "Toward exhaustiveness for brainstorm item 6. Six <code>nest_*</code> theorems (<code>lean/Nest.lean</code>): a transfer that runs out of fuel with more movers on its right freezes Q and its run, Q walks over the next mover h, and a new transfer starts on the mover after it (S1 with fuel 2h, or S0 with 2h+3). Four <code>unnest_*</code> theorems (<code>lean/Unnest.lean</code>): the frozen run is copied like a gap and either becomes a gap of its own (3r+4 or 3r, the old transfer going on) or merges with the old left block's top gap into one block. With the copy and the drain end, all four events of a transfer are now theorems. Kernel, axioms propext and Quot.sound. The one-block moments, the reservoir's level changes and the whole-tape invariant are still open.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---"
+ ]
+}
