@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-15",
+ "prs": [],
+ "kind": "reduction",
+ "title": "The F09 doubling-front machine halts only if B meets 0 0 1, and one trip of its head is a finite-state map",
+ "text": "For 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC, DeepMind's kernel-checked stack reduction reads the tape as two stacks of run lengths with eleven rules. Every left sweep runs to the left end, and an invariant on the left stack (every entry at least 1) rules out the F route to a halt, so the machine halts if and only if B meets two adjacent zeros and then a 1. One whole trip of the head is a left-to-right finite-state map on the word right of the head (<code>py/stack.py</code>, checked on 200,000 random words and against the raw machine). Window languages of up to 8 entries are not closed under the map; fronts placed at random never halt unless a 0 front touches another front.",
+ "rests": "DeepMind's Lean reduction (kernel) for the rules; the two facts are short arguments written out in decode/STACK.md, not yet in Lean; the rest is computation",
+ "machines": [
+  "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"
+ ]
+}

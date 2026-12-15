@@ -1,0 +1,128 @@
+# The stack model, one pass as one map (15 December 2026)
+
+This note rebuilds the region-by-region plan of [NOTES.md](NOTES.md) on top of DeepMind's stack reduction for this
+machine (`google-deepmind/cryptids`, `BusyBeaver/BB6/Accelerations/StackReduction/M_1RB1RA_1RC0RE_0RD1LE_0LEHHH_1LF0LC_0RA1LC.lean`,
+kernel-checked there, compiled here earlier as part of PR 56). In that model the left-end turn, the crossing of the run
+list and every front phase are all one rule set, and one whole trip of the head is a single finite-state map on a word.
+What is left for a proof is one statement about that word.
+
+## The model
+
+The tape is always runs of 1s separated by single 0s, read as two stacks of numbers:
+
+- `L`, the runs left of the head, nearest first; entry `a` is the run `1^(a+1) 0`;
+- `M`, the cells right of the head, nearest first; entry `u` is `1^u 0` (so `u = 0` is a bare 0), then `0^inf`.
+
+The head is in one of three modes (a fourth, AR, is only a step inside BR). The rules, with the names of the Lean
+theorems, as list operations (`c` is the top of `M`, always at least 1 in FL and EL):
+
+| mode | case | result | Lean |
+|---|---|---|---|
+| BR | top `t >= 2` | FL, `M = 1, t-2, ...` | `step_BR_add_two` |
+| BR | `1, u, ...` | BR, push `u+1` on `L` | `step_BR_one_cons` |
+| BR | `0, c>=1, ...` | EL, `L` top + 1 | `step_BR_zero_succ` |
+| BR | `0, 0, 0, ...` | FL, `M = 1, ...`, `L` top + 1 | `step_BR_zero_zero_zero` |
+| BR | `0, 0, c>=1` | **halt** (B> 0 0 1) | `step_BR_zero_zero_succ_halt` |
+| FL | `L` empty | BR with `L = [c]`, `c` popped | `step_FL_nil` |
+| FL | `L` top 0 | **halt** (F reads 1 with 0 on its left) | `step_FL_zero` |
+| FL | `L` top 1 | FL, pop, `M` top + 3 | `step_FL_one` |
+| FL | `L` top `a+2` | EL with `a`, `M` top + 2 | `step_FL_add_two` |
+| EL | `L` top 0 / 1 | FL, pop, push 1 / 2 | `step_EL_zero`, `step_EL_one` |
+| EL | `L` top `a+2` | EL with `a`, push 1 | `step_EL_add_two` |
+
+From blank tape the machine reaches EL with `L = [1]`, `M = [1, 3]` after 22 steps (`init_reaches_stack_system`).
+`py/stack.py check N` replays the model against the raw machine cell for cell (3,000 macro steps checked; the Lean
+file proves it for all).
+
+## Two facts that follow at once
+
+1. **Every left sweep runs to the left end.** No FL or EL rule turns right except at `L` empty. So `L` is emptied and
+   rebuilt on every trip, and the configuration at the start of a trip is just `(c, M)`: BR at the left end with
+   `L = [c]`.
+2. **The F route to a halt is impossible.** Invariant: in BR and FL every entry of `L` is at least 1 (in EL every entry
+   below the top). BR pushes `u+1 >= 1`, the trip starts with `[c]`, `c >= 1`, and `inc1` is only ever applied to a
+   non-empty `L` (BR never has `L` empty). FL and EL only lower the top entry they are working on and then pop it. So
+   FL never meets a top 0, and **the machine halts if and only if BR meets `0, 0, c>=1` on `M`.**
+
+## One pass is one map
+
+Write a trip as `(c, M) -> (c', M')`. BR crosses pairs `(1, u)` of `M` from the top, making the run list
+`a_1 = c, a_2 = u_1 + 1, ..., a_k`, and stops at the first pair start other than 1 (cases A: `t >= 2`; B: `0, c>=1`;
+C: `0, 0, 0`, which also covers the blank end; H: `0, 0, c>=1`, the halt). The sweep back then writes, left to right:
+
+- for each `a_i >= 2` the block `fl_block(a_i)` (`a` even: `a/2` ones; `a` odd: `2` then `(a-3)/2` ones), whose first
+  entry is raised by 2 if the run before it was `>= 2`, or by 3 for each run of 2 (`a = 1`) just before it;
+- then the turn: A writes `1, t-2` (the 1 raised as above); C writes `1`; B writes the block of the last run plus one,
+  as if it were 2 longer, and then `c`;
+- then the rest of `M`, unchanged. `c'` is the first entry written.
+
+That is `pass_map` in `py/stack.py`: a left-to-right finite-state transducer with one element of delay. It agrees with
+the rules on 3,000 real trips and on 200,000 random words (`python3 py/stack.py passes`).
+
+## What the words look like
+
+`decode/stacksim.c` runs the model (10^9 macro steps, 80,212 trips, in 2 s; largest entry 8). With `X = 1 3` (the word
+`10 1110`, s rotated) and `Y = 1 4` (s followed by the separator 1), a trip-start word is long runs of `X` cut by short
+separators:
+
+    c=1 (13)^113 3 1 (13)^9 1 4 (13)^61 1 4 (13)^30 1 4 (13)^14 1 4 ... (13)^2 2 1 4 1 4 ... 1 4 13
+
+Separators between runs of at least two `X`, counted over 26,700 trip starts: `14` 2,850,001 times (the plain run
+separator); the front phases `31` 16,860, `11` 16,708, `1` 16,668, `3` 15,638; then `2`, `4`, `3114`, `11314`, `1114`,
+`0`, `1411`, `141331314`, `14133`, `31314` (765 to 1,309 each); then about 50 rare kinds (fronts meeting), such as
+`32`, `12`, `16`, `33`, `10`. A front moves through the 4-trip cycle `3 1 -> 1 1 -> 3 -> 1 -> 3 1`, one `X` from
+the run on its right to the run on its left every two trips, and crosses a `1 4` when the right run is used up.
+
+Zeros (the only way to a halt) are rare and always in the same place: in every sampled word, each 0 inside `M` sits in `3 0 1` (or, a few
+times, `1 0 1`); every 2 sits in `3 2 1` or `1 2 1`. BR reads a 0 at a pair start only at the blank end or in front of
+a 1 (case B), never in front of another 0.
+
+## What does not close
+
+A closed language would prove the machine runs forever. `decode/window_closure.py` checks a k-window language of
+trip-start words exactly under `pass_map` (product of the window automaton and the transducer, all paths) and adds
+the new windows until nothing changes. Started from the windows of real words, it never closes: for k = 5 to 8 (and
+5 to 7 with the parity of the position added) a word with `0 0` and then a nonzero entry, a halt, appears after 20 to
+33 rounds; for k = 4 the entries grow past 9 after 13 rounds. Even the windows of all 80,212 real words (228 for k = 5,
+375 for k = 6) are not closed: one pass adds 96 and 140 new ones.
+
+The leak is always the same: a turn of case A leaves `t-2` below a new 1, the next trip turns at the same entry
+again, and so on (`6 -> 4 -> 2 -> 0`). In the real run that entry is part of a front, `t` is at most 4 and what follows the 0 is 1;
+in the window language the turn can repeat next to a neighbour it never has in the real run. So whatever invariant
+works has to say where a front can stand relative to the runs around it, which a window of up to 8 entries does not
+see. The n-gram method on the raw macro steps (L and M windows separately) fails for the same reason up to n = 7.
+
+## Fronts placed at random
+
+`py/stack.py`'s `pass_map` makes it cheap to test placements the real run never makes. Words `c (13)^g1 s1 (13)^g2 s2 ...
+(14)^k 13` with separators `s_i` drawn from the 15 common kinds above and random gaps, each run for 800 to 3,000
+passes:
+
+| separators | gaps (copies of `13`) | words | halted |
+|---|---|---|---|
+| all 15 | 2 to 8 | 300 | 0 |
+| all 15 | 1 to 3 | 200 | 0 |
+| all 15 | 0 to 3 | 300 | 3 |
+| `14 31 11 1 3 4` plus any one other, except `0` | 0 to 3 | 150 each | 0 |
+| `14 31 11 1 3 4 0` | 0 to 3 | 150 | 5 |
+
+Every halt started from a `0` separator with another separator right next to it and no `13` between (`3 0 0 1`
+three times in the samples printed, `4 0 1114` once), which the real run never has. So the fronts look safe wherever
+they stand, as long as a `0` front has a run on both sides. A proof could be a token grammar: runs of `13`, the plain
+separator `14`, and a finite set of front words, with the rule that a `0` front never touches another front. A first
+automatic attempt (add every new front word a pass produces, then check the grammar again exactly) did not close in
+40 rounds: it admits a single `1` or `3` between runs of length 1, which grows into families such as `1^n` and
+`(32)^n` that the real run never makes. The grammar needs a minimum run length between fronts (the real run has at
+least 2 almost everywhere) and the meeting words, written out by hand.
+
+## Next steps
+
+1. Lean: port the eleven rules (or cite the DeepMind file) and prove facts 1 and 2 on the list model; both are short
+   inductions.
+2. State the front cycle as a lemma on `pass_map`: `X^m s X^n -> X^(m+1) s' X^(n-1)` for each phase `s`, for all
+   `m, n` (a finite check on the transducer once `X^m` is read as a loop).
+3. Write the token grammar by hand (minimum gap 2, the meeting words from the separator census) and check it with
+   the exact product check of `decode/window_closure.py`, adapted from windows to the grammar's automaton.
+4. Enumerate front meetings as words `s X^j s'` with small `j` and run `pass_map` on them until the fronts separate
+   again or a word repeats; the meeting table is the case analysis the proof needs, and the only place left where
+   `0, 0, nonzero` could form.

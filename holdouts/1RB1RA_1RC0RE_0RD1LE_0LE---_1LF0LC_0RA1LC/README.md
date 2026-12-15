@@ -38,6 +38,17 @@ See [decode/NOTES.md](decode/NOTES.md): the runs are doubled by fronts (m to 2m+
 
 `lean/Trips.lean` (kernel): 25 consecutive trips of the head over a tape of run lists of ANY length around one front, including the front taking copies and a full trip to the right end. `lean/Recut.lean` (kernel): the list re-cut lemma. See [decode/NOTES.md](decode/NOTES.md): the left part and the front repeat every 10 trips, but the right end carries a second front, so a proof has to be built region by region.
 
+## Stack model: one trip is one map (15 December 2026)
+
+See [decode/STACK.md](decode/STACK.md). DeepMind's kernel-checked stack reduction for this machine (cryptids,
+`StackReduction/M_1RB1RA_1RC0RE_0RD1LE_0LEHHH_1LF0LC_0RA1LC.lean`) reads the tape as two stacks of run lengths with
+eleven rules. Two facts follow at once: every left sweep runs to the left end, and F can never meet the halting
+pattern, so **the machine halts if and only if B meets `0 0 1`** (two adjacent zeros then a 1). One whole trip is a
+left-to-right finite-state map on the word right of the head (`py/stack.py`, `pass_map`, checked against the rules on
+200,000 random words and against the raw machine cell for cell). In sampled real trips every 0 inside the word sits in `3 0 1` (rarely `1 0 1`).
+Window languages (4 to 8 entries) are not closed under the map; fronts placed at random never halt unless a `0` front
+touches another front. Next: a token grammar with a minimum gap between fronts, checked exactly.
+
 ## For later
 
 1. Prove the turn-around moves at run boundaries (`1`, `1^3 0`, the reservoir) as symtm rules.
