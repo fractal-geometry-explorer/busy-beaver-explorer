@@ -6,7 +6,7 @@ open Od2.MO
 let rec zp = function XH -> Z.one | XO p -> Z.shift_left (zp p) 1 | XI p -> Z.succ (Z.shift_left (zp p) 1)
 let zn = function N0 -> Z.zero | Npos p -> zp p
 let rec ol = function Nil -> [] | Cons (x,t) -> x :: ol t
-let ns x = let z = zn x in if Z.numbits z > 60 then Printf.sprintf "~2^%d" (Z.numbits z) else Z.to_string z
+let ns x = Z.to_string (zn x)
 let sym = function S0 -> "0" | S1 -> "1"
 let sw = function SW_raw l -> String.concat "" (List.map sym (ol l)) | SW_D n -> "D"^ns n | SW_S n -> "S"^ns n | SW_PL n -> "P"^ns n
 let runs r = String.concat " " (List.map (fun (Pair (w,k)) -> let s = sw w in if zn k = Z.one then s else s^"^"^ns k) (ol r))

@@ -140,10 +140,21 @@ fast steps each:
   reservoir blocks into one level-1 block (`calls_collision`). Once the reservoir is empty, a call adds two reservoir
   blocks at the blank end instead (`calls_blank`). In state J, a word S(n) comes back as D(n+1) (`rule_leftJ`): this
   is the carry.
-- `engine/rounds.py` (96 rounds, 628 levels): when x is even, the return reaches the level in mode L and the level
-  loses 0 or 1 block (113 and 201 times). When x is odd, it reaches it in mode J and the level loses 0 or gains 1
-  block (215 and 97 times). The remaining bit is whether a neighbouring leftover word, raised by a carry, merges into
-  the level. A logged phase change sometimes spans two rounds.
+- The round map is local. `engine/roundmap.py` reads the rule log up to fast step 300,000: 457 rounds, levels up
+  to 64, counts up to about 10^22. It writes the words between level j and level j−1 (the gap below level j) as a
+  header D(3j−1) or D(3j−2), small words D(0) to D(4), and larger words X whose values move by fixed steps. Three
+  tables then decide everything inside the tape:
+  - The blocks of level j eaten in the sweep follow from the gap above it and the parity of x_{j+1}. This is the
+    top-down carry. The table has 49 keys over 13,674 cases.
+  - ⌊x_j/2⌋ minus the new count of level j+1 follows from the parities of x_j and x_{j+1} and the gap above level
+    j. The table has 94 keys over 13,547 cases.
+  - The next round's gap below level j+1 follows from the gap below level j and the parities of x_j and x_{j−1}.
+    The table has 91 keys over 13,406 cases.
+
+  No key ever has two outcomes. Tables learned from the first 197 rounds predict every later case whose key they
+  have seen: 11,119, 11,019 and 10,941 cases. Only 22 or 23 cases fall under one new key in each of the two last
+  tables. The table sizes were 47, 81 and 79 at round 96 and 49, 92 and 90 at round 197, so they are close to
+  closed. A logged phase change sometimes spans two rounds.
 
 Halting needs a raw (cell-by-cell) step, because the macro rules are proved for this table (PR 813). Raw steps only
 happen at the top end and at the reservoir end once the reservoir is empty. The table halts only when B reads 0 with
