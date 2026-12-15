@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-15",
+ "prs": [],
+ "kind": "lean",
+ "title": "The multi-hour Lean checks rerun from scratch: three had rotted, all six pass after a one-line fix",
+ "text": "Follow-up to the clean rebuild of 14 December: the long check scripts were rerun at main a1105763 with no build cache. Both check_halt.sh scripts (1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA0RE_1RE--- and 1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA1RB_1RE---) and check_orbit.sh native (bb6-1RB1RA_1RC1LB) had rotted: they compile the shared TM library to native code from an old module list, so the code failed to load once the library gained TM.Sync. With the module list that tools/lean/check_native.sh uses, both halting proofs check again (HALT CHECKED) and so does the native orbit. The sibling check_big.sh of 1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---, check_orbit.sh kernel and check_kernel.sh of 1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA passed unchanged. check_orbit.sh can now resume (RESUME=1). Not rerun: check_bound.sh (one 15.5-hour process) and the vampire run.sh (256 GB). Details in holdouts/LEAN_RECHECK.md.",
+ "rests": "compiled and checked by Lean 4.34.0 from source, no build cache; native_decide where the scripts use it",
+ "machines": [
+  "1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA0RE_1RE---",
+  "1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA1RB_1RE---",
+  "1RB0RA_1LC0LE_1RA1LD_0LB1LF_1LD0RC_1LB---",
+  "1RB0RC_0RC1RC_0LD0RA_1LE0LF_0LA1LC_---1LA"
+ ]
+}

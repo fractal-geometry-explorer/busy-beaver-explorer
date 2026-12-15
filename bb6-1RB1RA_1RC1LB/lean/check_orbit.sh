@@ -10,6 +10,8 @@
 # chunks call (the TM library, Machine, Rules, Macro, Wave, WaveTime) to C with this same lean, links them into a
 # shared library with leanc, and loads it with --load-dynlib; without it Lean interprets the same code, ten times
 # slower.  Either way native_decide trusts Lean's compiler, not only its kernel.
+# With RESUME=1, chunks already checked (out/Orbit/*.olean newer than the source) are not redone, so an interrupted
+# run can be restarted.
 set -e
 cd "$(dirname "$0")"
 WHAT=${1:-kernel}
@@ -17,14 +19,15 @@ JOBS=${2:-$(nproc)}
 LEAN=${LEAN:-lean}
 if [ -z "$LEANLIB" ]; then LEANLIB="$(dirname "$(command -v "$LEAN")")/../lib/lean"; fi
 TOOLS="$(cd ../../tools/lean && pwd)"
-export LEAN LEAN_PATH="$LEANLIB:$TOOLS/out:$(pwd)/out"
+export RESUME LEAN LEAN_PATH="$LEANLIB:$TOOLS/out:$(pwd)/out"
 [ -f out/WaveTime.olean ] || { echo "run check.sh first"; exit 1; }
 mkdir -p out/Orbit
 
-check() {  # check FILE [LEAN OPTIONS]: compile one file to its .olean
-  f=$1; shift
+check() {  # check FILE [LEAN OPTIONS]: compile one file to its .olean (with RESUME=1, skip it if already checked)
+  f=$1; shift; o="out/${f%.lean}.olean"
+  if [ "$RESUME" = 1 ] && [ "$o" -nt "$f" ]; then echo "== $f (already checked)"; return; fi
   echo "== $f"
-  $LEAN "$@" "$f" -o "out/${f%.lean}.olean"
+  $LEAN "$@" "$f" -o "$o.tmp" && mv -f "$o.tmp" "$o"
 }
 export -f check
 
@@ -36,7 +39,7 @@ fi
 
 NAT=out/native
 mkdir -p $NAT/TM
-for f in TM/Basic TM/Fin TM; do (cd "$TOOLS" && $LEAN $f.lean -c "$OLDPWD/$NAT/$f.c" > /dev/null); done
+for f in TM/Basic TM/Fin TM/CTL TM/ListFrame TM/Sync TM/Insert TM/Shield TM/Resync TM/Rounds TM/RLE TM/MapOrbit TM/RSim TM/MacroRules TM/Tame TM/MacroRun TM/PdsExit TM; do (cd "$TOOLS" && $LEAN $f.lean -c "$OLDPWD/$NAT/$f.c" > /dev/null); done
 for f in Machine Rules Macro Wave WaveTime; do $LEAN $f.lean -c $NAT/$f.c > /dev/null; done
 LEANC=${LEANC:-$(dirname "$(command -v "$LEAN")")/leanc}
 $LEANC -shared -fPIC -O3 -DLEAN_EXPORTING -o $NAT/libbb6b.so $NAT/*.c $NAT/TM/*.c

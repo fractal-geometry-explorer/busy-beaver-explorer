@@ -16,7 +16,7 @@ T="$(cd ../../../tools/lean && pwd)"
 O="$(pwd)/out"
 export LEAN_PATH="$LEANLIB:$T/out:$O"
 C="$O/c"; mkdir -p "$C"
-(cd "$T" && for f in Basic Fin CTL ListFrame; do $LEAN TM/$f.lean -c "$C/TM_$f.c"; done && $LEAN TM.lean -c "$C/TM.c")
+(cd "$T" && for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun PdsExit; do $LEAN TM/$f.lean -c "$C/TM_$f.c"; done && $LEAN TM.lean -c "$C/TM.c")
 for f in VisitLaw VisitCheck; do (cd $S && $LEAN $f.lean -c "$C/$f.c"); done
 (cd $S && $LEAN VisitSeg.lean -o "$O/VisitSeg.olean" -c "$C/VisitSeg.c")
 "$BIN/leanc" -shared -O3 -fPIC -DLEAN_EXPORTING -o out/visit.so "$C"/*.c
