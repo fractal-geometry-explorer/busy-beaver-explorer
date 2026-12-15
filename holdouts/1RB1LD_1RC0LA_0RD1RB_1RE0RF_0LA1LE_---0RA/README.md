@@ -124,6 +124,38 @@ Still missing for an iterable map: the counts at the start of the pass differ by
 counts in 35 of 288 cases (the pre-pass rewrites headers and junk), the carry into the top level, and how the
 short blocks evolve from phase to phase.
 
+**A phase in PR 82's rules (15 December 2026).** busycoq PR 82's fast engine, ported to this table (`engine/OD2.v`),
+is a symbolic model of the whole phase. `engine/build.sh` compiles it with Coq 8.20 and extracts it to OCaml.
+`engine/rules` then labels every fast step with the PR 82 rule it applies. Mirrored, a block 1^(2n+1) 00 is PR 82's
+`D_word n`: level j is D(3j), its header D(3j−1), the reservoir D(0). The engine's tape, each time the head is at the
+top end, is exactly the phase-change tape of `data/phases.jsonl`. The run is a sequence of rounds of about 100 to 300
+fast steps each:
+
+- The sweep goes from the top end down to the reservoir. `pairsR` turns each level's D(3j)^x into
+  PL(3j−2)^⌊x/2⌋. The defect rules handle a single word followed by another: `rule_defect2D` eats the next word,
+  and `rule_defect0D` and `rule_defect1D` turn back up. So a leftover word just above a level eats that level's first
+  block; this is the one-block difference between a phase-change count and the count the sweep pairs.
+- The return goes from the reservoir back up. `returnsP_J` turns PL^k into k blocks D(3j+3) of the next level.
+  `returnsP_L` turns PL^k into k−1 blocks and one header D(3j+2). Each block costs 2j−1 calls. A call first turns two
+  reservoir blocks into one level-1 block (`calls_collision`). Once the reservoir is empty, a call adds two reservoir
+  blocks at the blank end instead (`calls_blank`). In state J, a word S(n) comes back as D(n+1) (`rule_leftJ`): this
+  is the carry.
+- `engine/rounds.py` (96 rounds, 628 levels): when x is even, the return reaches the level in mode L and the level
+  loses 0 or 1 block (113 and 201 times). When x is odd, it reaches it in mode J and the level loses 0 or gains 1
+  block (215 and 97 times). The remaining bit is whether a neighbouring leftover word, raised by a carry, merges into
+  the level. A logged phase change sometimes spans two rounds.
+
+Halting needs a raw (cell-by-cell) step, because the macro rules are proved for this table (PR 813). Raw steps only
+happen at the top end and at the reservoir end once the reservoir is empty. The table halts only when B reads 0 with
+0, 1, 0 to its left, that is when C reads 0 with 1 then 0 next. Over 33,554,432 fast steps (a tape of about 10^262
+cells), `engine/nearmiss` finds 2,979 raw steps where C reads 0 with a 1 next. Every time, the deciding third cell is
+the first cell of an S0 word (2,974 times, mostly the reservoir refill `1001 S0 S2 S3^n`) or of a `1101` run (5 times).
+That second context is exactly where PR 82's partner halts: its engine stops at fast step 2,160,351 in the same
+context, with the same top word D612. The extra 1 this table carries next to the head puts a 1 in the critical cell.
+Changing the top three words by ±1 or ±2 at 7,612 starts of raw stretches gave no halt within 3,000 fast steps. These
+are observations, not proofs. The composed engine's soundness for this table is not proved; it was checked against
+direct simulation up to 9.2 million steps.
+
 For a much deeper run, see `holdouts/REDUCED_EQUIVALENCE_SCREEN.md`: busycoq PR 82's engine, ported to this table
 (`OD2.v`), runs 33,554,432 fast steps without a halt, to a tape of about 10^262 cells.
 
