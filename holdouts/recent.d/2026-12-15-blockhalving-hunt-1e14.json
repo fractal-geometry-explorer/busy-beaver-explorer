@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-15",
+ "prs": [],
+ "kind": "progress",
+ "title": "Three block-halving maps reach 100 times without a halt",
+ "text": "The 100-times hunt on the maps proved equivalent to halting in Lean is finished for three machines: 1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB and 1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB run 10^14 applications of GA (3.17·10^38 machine steps each), and the halving map of 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC runs 10^14 steps. No halt and no new closest call; near misses still match random-number models. 1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA is at 1.24·10^14 applications of G (9.3·10^37 steps), also without a halt, and continues toward 2·10^14.",
+ "rests": "Lean halts_iff maps (kernel); tools/deep-hunts/unary-blocks/blk.c and tools/deep-hunts/halving-map/hvrun.c (trusted)",
+ "machines": [
+  "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB",
+  "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB",
+  "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC",
+  "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA"
+ ]
+}

@@ -53,3 +53,11 @@ largest start 3.73·10^13, at most 40 halvings, none from a power of two (0.63 e
 more; `expected_by_chance` 1.699). Near misses by deficit (bit length of the odd part of u, minus 1),
 seen against expected: 1: 1/0.63, 2: 1/1.3, 3: 1/2.5, 4: 2/5.0, 5: 8/10.1, 6: 28/20.1, 7: 46/40.2. The closest call
 is u = 3·2^40 at map step 12,047,395,136,012.
+
+## Final, 14 December 2026 12:17 UTC
+
+10^14 map steps, the 100-times target (`summary.json` now holds the final checkpoint): no stop, no hand-over;
+439,053,959,140 wall chains, largest start 6.10·10^13, at most 40 halvings, none from a power of two (0.64 expected
+among starts of 16 bits or more; `expected_by_chance` 1.709). Near misses by deficit, seen against expected: 1: 1/0.64,
+2: 1/1.3, 3: 1/2.6, 4: 2/5.1, 5: 8/10.2, 6: 29/20.4, 7: 48/40.9. The closest call is still u = 3·2^40 at map step
+12,047,395,136,012.

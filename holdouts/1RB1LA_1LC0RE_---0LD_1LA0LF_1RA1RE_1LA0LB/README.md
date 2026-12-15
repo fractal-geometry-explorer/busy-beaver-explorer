@@ -169,3 +169,13 @@ Over 90,007,369,974 lone-block events a random-number model expects 0.30 halts a
 and the near misses still match it (d=1: 1 seen, 0.90 expected; d=2: 1 and 1.2; d=3: 3 and 2.4; d=4: 4 and 4.8; d=5: 6 and 9.6; d=6: 25 and 19.2; d=7: 42 and 38.5). Closest call: still application 22,477,566, lone block 10,485,757 (x + 3 = 5·2^21).
 Odds for the rest of the hunt: about 1% for the remaining factor of 2 to 10^14 applications. Numbers:
 `tools/deep-hunts/unary-blocks/summary-5e13.json`.
+
+## 100-times hunt, final stage: 10^14 applications of GA (15 December 2026)
+
+The longrun job reached its target at 19:58 UTC on 15 December. **No halt in the first 100,000,000,000,000 applications
+of GA, which is 317,242,375,220,361,976,034,510,500,469,310,114,545 (3.17·10^38) steps of the machine**; the tape then
+holds 99,264,037,327,483 ones. Over 175,976,472,431 lone-block events a random-number model expects 0.31 halts among
+numbers of 16 bits or more, and the near misses still match it (d=1: 1 seen, 0.92 expected; d=2: 1 and 1.2; d=3: 3 and
+2.5; d=4: 4 and 4.9; d=5: 6 and 9.8; d=6: 26 and 19.7; d=7: 44 and 39.4). Closest call: still application 22,477,566,
+lone block 10,485,757 (x + 3 = 5·2^21). The 100-times hunt is finished; a further factor of 10 would have about a 3%
+chance of a halt. Numbers: `tools/deep-hunts/unary-blocks/summary-1e14.json`.

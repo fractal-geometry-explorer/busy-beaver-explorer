@@ -175,3 +175,13 @@ d=7: 27 and 28.3. The three deficit-2 blocks (the closest a non-halting block ca
 none came in the last 4.9·10^13 applications, so the early excess is not growing. Closest call: still application
 4,395,849,846,891, last block 2^40 + 2^39 − 1. Odds for the rest of the hunt: about 4% for the remaining factor of 3.2
 to 2·10^14 applications. Numbers: `tools/deep-hunts/unary-blocks/summary-5e13.json`.
+
+## 100-times hunt, third stage: 1.24·10^14 applications of G (15 December 2026)
+
+Same program and longrun job. **No halt in the first 123,549,220,000,000 applications of G, which is
+93,483,153,787,769,217,095,220,787,001,173,668,870 (9.35·10^37) steps of the machine**; the tape then holds
+52,407,283,016,410 ones. Over 548,730,154,072 right-end passes a random-number model expects 0.90 halts among numbers of
+16 bits or more. Near misses (seen and expected): d=2: 3 and 0.90; d=3: 3 and 1.8; d=4: 4 and 3.6; d=5: 7 and 7.2;
+d=6: 13 and 14.5; d=7: 28 and 28.9. Still no deficit-2 block after the first 4.4·10^12 applications. Closest call: still
+application 4,395,849,846,891, last block 2^40 + 2^39 − 1. The job continues toward 2·10^14 (about five more days);
+about 2% for the remaining factor of 1.6. Numbers: `tools/deep-hunts/unary-blocks/summary-1e14.json`.

@@ -60,3 +60,10 @@ near misses still match the random model (`analyse.py summary-1e13.json`). m2's 
 `summary-5e13.json` holds the three runs at the 06:18 UTC checkpoint of 12 December: m0 5.01·10^13, m1 5.02·10^13,
 m2 6.21·10^13 applications. No halt; the random model expects 0.30, 0.30 and 0.88 halts among numbers of 16 bits or
 more, and the near misses still match it (`analyse.py summary-5e13.json`). No new closest call in any of the three.
+
+## Final stage (15 December 2026)
+
+`summary-1e14.json` holds m0 and m1 at their 10^14 targets (jobs finished 19:58 and 19:28 UTC on 15 December) and m2 at
+1.24·10^14 applications (19:58 UTC checkpoint; its job continues toward 2·10^14). No halt; the random model expects 0.31,
+0.31 and 0.90 halts among numbers of 16 bits or more, and the near misses still match it (`analyse.py summary-1e14.json`).
+No new closest call in any of the three.

@@ -160,3 +160,10 @@ from a power of two (0.63 expected among starts of 16 bits or more). Near misses
 1: 1/0.63 (u = 3·2^40 at map step 12,047,395,136,012), 2: 1/1.3, 3: 1/2.5, 4: 2/5.0, 5: 8/10.1, 6: 28/20.1, 7: 46/40.2.
 Since 1.13·10^13 steps the only near miss of deficit 6 or less is the deficit-1 start u = 3·2^40, so the earlier
 excess at 6 has shrunk to about 1.8 standard deviations. The job continues toward 10^14; about 0.013 expected for the remaining factor of 1.6.
+
+Update (15 December 2026): **the halving map reached its 100-times target, 100,000,000,000,000 map steps (10^14), with
+no stop** (job finished 14 December, 12:17 UTC); the blocks hold 60,992,285,309,782 cells. 439,053,959,140 wall chains,
+starts up to 6.10·10^13, at most 40 halvings in a chain, none from a power of two (0.64 expected among starts of 16 bits
+or more; `expected_by_chance` 1.709). Near misses by deficit, seen against expected: 1: 1/0.64 (still u = 3·2^40 at map
+step 12,047,395,136,012), 2: 1/1.3, 3: 1/2.6, 4: 2/5.1, 5: 8/10.2, 6: 29/20.4, 7: 48/40.9. A further factor of 10 would
+add about 0.06 expected hits.
