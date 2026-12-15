@@ -22,7 +22,7 @@
   "outlook": "unknown",
   "route": "decode",
   "target": "unknown",
-  "model": "A counter with one digit per block length. At each phase change level j+1 receives floor(c_j/2) or one block less (observed at 55 phase changes to 9.3*10^11 steps), and level 0 about 2.5 times level 1; the bit is set by short blocks between levels whose rule is not decoded, so no halting set is named. It follows the run of 1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---, which busycoq PR 82 proves halts, but runs on past that machine's halt (PR 82's engine ported to this table: no halt in 33,554,432 fast steps, tape about 10^262 cells).",
+  "model": "A counter with one digit per block length. At each phase change level j+1 receives floor(c_j/2) or one block less (observed at 55 phase changes to 9.3*10^11 steps), and level 0 about 2.5 times level 1; the bit is not a function of the level's own residue or the short blocks next to it, and its rule is not decoded, so no halting set is named. It follows the run of 1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---, which busycoq PR 82 proves halts, but runs on past that machine's halt (PR 82's engine ported to this table: no halt in 33,554,432 fast steps, tape about 10^262 cells).",
   "proof": "No random model yet.",
   "basis": "status claims 'The halving map is exact up to one block per level' and 'No halt in the first 10^12 steps (block accelerator)'; holdouts/REDUCED_EQUIVALENCE_SCREEN.md for the PR 82 engine run",
   "confidence": "low"
@@ -91,13 +91,13 @@
   {
    "level": "heuristic",
    "title": "The halving map is exact up to one block per level",
-   "text": "At all 55 phase changes logged by the block accelerator up to 9.3&middot;10<sup>11</sup> steps (<code>data/phases.jsonl</code>), the new count on level j+1 is floor(c<sub>j</sub>/2) or one less: 270 and 117 times among the 387 comparisons on levels j &ge; 1. Which one is decided by the short blocks between the levels, whose rule is not decoded. A halt needs C to read 0 with <code>1 0</code> to its right. In the first 10<sup>9</sup> steps C reads 0 before a 1 17,430 times, and every time the next cell is also 1: it is the head of a converted unit <code>110 (10)<sup>3j</sup></code>. Observed, not proved.",
+   "text": "At all 55 phase changes logged by the block accelerator up to 9.3&middot;10<sup>11</sup> steps (<code>data/phases.jsonl</code>), the new count on level j+1 is floor(c<sub>j</sub>/2) or one less: 270 and 117 times among the 387 comparisons on levels j &ge; 1. Which one it is depends on more than the level itself: neither its count mod 4, nor the short blocks next to it, nor any three of these with residues of neighbouring levels and the reservoir decide it (at least 45 conflicts in 288 comparisons, <code>py/bitscreen.py</code>). A halt needs C to read 0 with <code>1 0</code> to its right. In the first 10<sup>9</sup> steps C reads 0 before a 1 17,430 times, and every time the next cell is also 1: it is the head of a converted unit <code>110 (10)<sup>3j</sup></code>. Observed, not proved.",
    "where": "<code>python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/phasemap.py</code>"
   },
   {
    "level": "open",
    "title": "The counter's rule",
-   "text": "Which of floor(c/2) and floor(c/2) &minus; 1 each level receives at a phase change (set by the short blocks between levels), and what the short blocks become; with that, the map could be iterated and a halting set named. See the README's sections on the map and the block accelerator.",
+   "text": "Which of floor(c/2) and floor(c/2) &minus; 1 each level receives at a phase change. It is not set by the level's own residue or by the short blocks next to it, but by how the bottom-up rebuild of the levels lines up with the reservoir; with that rule, the map could be iterated and a halting set named.",
    "where": ""
   },
   {

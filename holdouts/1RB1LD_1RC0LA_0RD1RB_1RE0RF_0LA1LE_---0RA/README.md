@@ -101,8 +101,12 @@ holds the 55 phase changes up to step 928,783,576,679 (the run went on to step 1
 
 (`[...]` are the short blocks in front of a level, `j:c` is c blocks of length 6j+1). Over all 53 consecutive
 pairs, every level gets floor(c_j / 2) or one block less: c'_(j+1) = floor(c_j / 2) − e with e = 0 in 270 and e = 1
-in 117 of the 387 comparisons. The halving map above is therefore exact up to one bit per level. That bit is set by the
-short blocks between the levels, and their rule is not decoded yet. Halting needs C to read 0 with `1 0` to its
+in 117 of the 387 comparisons. The halving map above is therefore exact up to one bit per level. The bit is not local. It is not fixed by the level's own count mod 4, by the short blocks next to it, or by any
+three of these together with the parities and residues of the neighbouring levels and the reservoir. `py/bitscreen.py`
+makes 288 comparisons away from the top levels, and every choice of up to three features leaves at least 45 conflicts. Within a phase, the run first rewrites the
+levels from the top down, then rebuilds them from the bottom up out of the reservoir. Level j+1 is filled while
+level j is drained, so the lost block comes from how that refill lines up with the reservoir's own cycle
+(15 December 2026). The rule is not decoded. Halting needs C to read 0 with `1 0` to its
 right (then D1, F0). In the first 10^9 steps C reads 0 before a 1 17,430 times, and every time the cell after is
 also 1: it is the head of a unit `110 (10)^(3j)`. Changing one short block to an even length in a phase-change
 tape (9 tries) did not make the machine halt within the next 3·10^8 steps.
