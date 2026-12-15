@@ -538,6 +538,37 @@ python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_kinds.py 74   
 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                      # ALL CHECKED
 ```
 
+## The copy of one gap in Lean (15 December 2026)
+
+**Short answer.** The transducer table of the rebuild is now a theorem: `copy_even` and `copy_odd` in
+`lean/Copy.lean` (kernel, axioms `propext` and `Quot.sound`) give all six rows, for every gap, fuel and block. This
+is the first of the two missing pieces named above ("every event of a rebuild as a theorem"): the copy of one gap.
+Drain ends, nesting, un-nesting and the level changes at the reservoir are still observed rules only, and the
+invariant on the whole tape is still open, so this is not yet a proof that the machine never halts.
+
+**What the theorems say.** A transfer start `M[c ..] 0 (a+2) M[f ..]` is `Cfgm false c (a+2) (f :: rest) (w0 (mv (x+1) Z))`:
+the left block's top gap `c`, Q (a `0`), the run, and the right block with fuel `f`; the left block's next gap is
+`x + 1`. Traced bounce by bounce, a copy is `walkm` over the gap and then a few bounces in which the left block's top
+mover, with Q and the run, becomes a mover of the right block at its far end:
+
+* `copy_even` (`c = 2k`, fuel `n + 2k + 3`): `walkm`, then two `bounce_gen` with the turns `turnA_gen` and
+  `turnB_gen`; the next start is `M[x+1 ..] 0 4`, the new gap `a + 6k + 2`, the fuel `n + 1`;
+* `copy_odd` (`c = 2k + 1`, fuel `n + 2k + 5`): `walkm`, `bounce0m`, then three `bounce_gen` with `turnC_gen`,
+  `turnD_gen`, `turnE_gen`; the next start is `M[x ..] 0 3` (one pair of the next gap taken), the new gap
+  `a + 6k + 9`, the fuel `n + 1`.
+
+With `a = 2` the start is S1 (`n0 = 4`), with `a = 1` S0 (`n0 = 3`, `c = g - 1`), with `a = 0` S2 (`n0 = 2`). Putting
+in `g`: S1 even `3g + 4` to S1, S1 odd `3g + 8` to S0, S0 odd `3g` to S1, S0 even `3g + 4` to S0, S2 even `3g + 2` to S1,
+S2 odd `3g + 6` to S0, and the fuel drops by `c + 2` into S1 and `c + 3` into S0, which is the table and the fuel rule
+above. The two turns after `walkm` were found on the transfer at bounce 4,859 (step 25,826,597, gap 4, then gap 3) and
+the five turns are generated runs of `bbtools.symtm`. Not covered: fuel `c + 2` (`c` even) or `c + 3` (`c` odd),
+where the last bounce of the copy meets a one-pair fuel gap.
+
+```sh
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_copy.py holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/Copy.lean
+holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html`](../../pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html)

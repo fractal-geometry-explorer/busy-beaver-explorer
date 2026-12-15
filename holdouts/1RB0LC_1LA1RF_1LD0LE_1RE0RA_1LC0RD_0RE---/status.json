@@ -145,8 +145,14 @@
   {
    "level": "heuristic",
    "title": "A rebuild triples gaps, gap by gap",
-   "text": "On a stack of single cells, runs of pairs and blocks of movers (exact against direct simulation to 1.1&times;10<sup>11</sup> steps), a rebuild copies the gaps of one block into the next by a three-state transducer: an even gap g gives 3g+4, odd gaps give 3g+8 and 3g by turns. When the fuel runs out in the middle of a gap the transfer starts again on the rest of it or nests one level deeper, and an inner level that has copied its last gap un-nests; from one block the next copy starts by the same rule as a nesting. To 1.88&times;10<sup>12</sup> steps all 16,270 events checked are as predicted; 5 level changes at the reservoir and 2 boundary cases are not covered. The stretch is the kernel lemma <code>walkm</code>; the rest is not composed into a theorem. A finite abstraction of the stack does not close.",
+   "text": "On a stack of single cells, runs of pairs and blocks of movers (exact against direct simulation to 1.1&times;10<sup>11</sup> steps), a rebuild copies the gaps of one block into the next by a three-state transducer: an even gap g gives 3g+4, odd gaps give 3g+8 and 3g by turns. When the fuel runs out in the middle of a gap the transfer starts again on the rest of it or nests one level deeper, and an inner level that has copied its last gap un-nests; from one block the next copy starts by the same rule as a nesting. To 1.88&times;10<sup>12</sup> steps all 16,270 events checked are as predicted; 5 level changes at the reservoir and 2 boundary cases are not covered. The stretch is the kernel lemma <code>walkm</code>, and the copy of one gap is now a theorem (next claim); drain ends, nesting and un-nesting are not. A finite abstraction of the stack does not close.",
    "where": "<code>py/block_sim.py</code>, <code>py/block_search.py</code>, README"
+  },
+  {
+   "level": "kernel",
+   "title": "The copy of one gap: the transducer table as a theorem",
+   "text": "A transfer start M[c ..] 0 (a+2) M[f ..], with the left block's next gap x+1 and fuel at least c+3 (c even) or c+4 (c odd), reaches the next transfer start with the left block's top mover moved to the far end of the right block: copy_even, from c = 2k to M[x+1 ..] 0 4 with the new gap a+6k+2 and the fuel 2k+2 lower; copy_odd, from c = 2k+1 to M[x ..] 0 3 with the new gap a+6k+9 and the fuel 2k+4 lower. With a = 2 (S1), 1 (S0, one pair of the gap already taken) and 0 (S2) these are all six rows of the README's transducer table (3g+4, 3g+8, 3g, 3g+2, 3g+6 and the next state), for every gap, fuel and block. Built from walkm, bounce0m and bounce_gen with five generated turns; the fuel cases f = c+2 and c+3 (a one-pair gap at the end) are not covered.",
+   "where": "<code>copy_even</code>, <code>copy_odd</code> in <code>lean/Copy.lean</code> (<code>py/gen_copy.py</code>); axioms <code>propext</code>, <code>Quot.sound</code>"
   },
   {
    "level": "heuristic",

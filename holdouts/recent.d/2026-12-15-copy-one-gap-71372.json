@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-15",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: the rebuild's copy of one gap in Lean (the transducer table as a theorem)",
+ "text": "Toward exhaustiveness for brainstorm item 6. <code>copy_even</code> and <code>copy_odd</code> (<code>lean/Copy.lean</code>, generated turns plus <code>walkm</code>, <code>bounce0m</code> and <code>bounce_gen</code>): from a transfer start the machine reaches the next one with the left block's top mover copied to the right block, its gap tripled. Together they are all six rows of the transducer table (3g+4, 3g+8, 3g, 3g+2, 3g+6) with the fuel drops, for every gap, fuel and block. Kernel, axioms propext and Quot.sound. Drain ends, nesting, un-nesting and the whole-tape invariant are still open.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---"
+ ]
+}
