@@ -220,3 +220,24 @@ reach B in a round (from the doublers and digits in front of it, as in Long49) a
 left in B. The measured numbers say the second side has a growing margin, but the round sends about 1,300 port
 calls through the middle, and the stoppers there are rewritten every round, so the middle has to be priced too.
 Not found yet; this is the next step, and it is multi-day work.
+
+## The price itself, measured (15 December 2026, later)
+
+Scripts in [`py/price/`](py/price/); run each from `py/roundmodel` (they import `model.py` and read `kw.txt`).
+
+**Long49's price is a running total of calls.** Price the word right to left: end `01` → 3, digit b → 2a + 4 + 7b,
+`D` → a/2, `o` → a (Long49.v's constants). Then one call entering at weight w (2 to the power digits minus doublers
+to its left) adds exactly 7w, whatever it meets, so the gear laws only add to it; port laws are the only other
+change.
+
+**It stays in a band and corrects itself.** On every fragment-free round from 100 to 1,393 (`pw.py`),
+log2(price/7) is between 3.92 and 6.59. It tracks the balance Φ = |B| − (#D − #digits left of B) (`qb.py`), which
+is always 3, 4, 5 or 6, while #D − #digits itself grows (window minima 2 to 108). When log2(price/7) is below 4 the
+next round lowers it by at most 0.05 (mean +0.52); at 5.5 the mean change is −0.90. So a lower bound like
+price ≥ 7·2^3.8 would keep |B| ≥ 3, and a port could never meet the end transient.
+
+**Flux and ports (`flux.py`, `origin.py`).** The calls reaching B in one round number about 2^|B|, so B overflows
+about once a round and grows by one digit. Ports reach B in about 40% of rounds (1 to 6, each eating at most 3 low
+digits). Of 221 such ports in rounds 150 to 399, 106 were restarts of a port stalled just left of B
+(`V([01] D X) = 0 P(V(X))`, each paid for by 2 absorbed calls) and 115 crossed the D/o stretch before B. A proof
+still needs to bound those restarts per round against the flux into B; that step is open.
