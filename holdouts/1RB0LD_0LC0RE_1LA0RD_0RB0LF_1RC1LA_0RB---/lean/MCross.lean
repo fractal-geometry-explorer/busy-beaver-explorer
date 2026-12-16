@@ -16,7 +16,11 @@ A middle item `11 [1^w] 01 [1^m] 10` (phases (1, 1)) is crossed the same way whe
 (`cross_mid`), so a whole run of such items in front of the short end is crossed (`cross_run`, `cross_run_R1`).
 
 An item with phases (3, 1), whose 11 the unit's first visit has already turned to `01`, is visited in A and
-comes back out in D, leaving `00` (`cross31`, `cross31_mid`, `cross31_R1`, `cross31_R0`). -/
+comes back out in D, leaving `00` (`cross31`, `cross31_mid`, `cross31_R1`, `cross31_R0`)
+
+An item with phase a = 2 (Q = 0 1^k) is incremented, then crossed, and comes back out in D (`hit_a2`); the
+block 10 in front of it reads that D's 1, visits again in B and comes back out in A (`hit_a2_10E`, `hit_a2_10B`):
+the place 'before 11' where D reads 1. -/
 
 namespace H55410M
 
@@ -190,5 +194,42 @@ theorem cross31_R0 (w : Nat) (x : Tape) :
     Vis .A (cons false (cons true (rep w [false, true, false, true] (app [false, true, false, false, false, false] x)))) .D
       (cons false (cons false (rep w [false, true, false, false] (app [false, true, false, true, false, false] x)))) :=
   cross31 w (S := app [false, false, false, false] x) e_A_R0
+
+/-! ## Where D reads 1 before an item's 11 (phase a = 2) -/
+
+/-- **Phase a = 2** (Q = 0 1^k): the item, visited in B at its 11, makes the ordinary increment (Q becomes
+1^(k+1)), then the wave over Q, and comes back out in **D**, leaving `00` and Q as `0100` digits. -/
+theorem hit_a2 (k : Nat) {S S' : Tape} (hA : Vis .A (cons false (cons true S)) .E S') :
+    Vis .B (cons true (cons true (app [false, false, false, true] (rep k [false, true, false, true] (cons false (cons true S)))))) .D
+      (cons false (cons false (rep (k + 1) [false, true, false, false] S'))) :=
+  w_b11_B_11_FC_AD_EC_AE_D l_q_F_0 l_q_A_0 (qE (k + 1) S) (qwave (k + 1) hA)
+
+/-- The block 10 in front of such an item, visited in E: the item comes back in D, D reads the block's 1 (the D1
+"before 11"), a second visit in B turns the item's first 0 to 1, and the block comes back out in A. -/
+theorem hit_a2_10E (k : Nat) {S S' : Tape} (hA : Vis .A (cons false (cons true S)) .E S') :
+    Vis .E (cons true (cons false (cons true (cons true (app [false, false, false, true] (rep k [false, true, false, true] (cons false (cons true S)))))))) .A
+      (cons true (cons false (cons true (cons false (rep (k + 1) [false, true, false, false] S'))))) :=
+  w_b10_E_10_BD_BC_A (hit_a2 k hA) (vB0 _)
+
+/-- The same, the block 10 visited in B. -/
+theorem hit_a2_10B (k : Nat) {S S' : Tape} (hA : Vis .A (cons false (cons true S)) .E S') :
+    Vis .B (cons true (cons false (cons true (cons true (app [false, false, false, true] (rep k [false, true, false, true] (cons false (cons true S)))))))) .A
+      (cons true (cons false (cons true (cons false (rep (k + 1) [false, true, false, false] S'))))) :=
+  w_b10_B_10_BD_BC_A (hit_a2 k hA) (vB0 _)
+
+/-- A middle item with phases (2, 1): Q = 0 1^k, P = 1^m, the next item coming back out in A. -/
+theorem hit_a2_mid (k m : Nat) {Y Y' : Tape} (hY : Vis .B Y .A Y') :
+    Vis .B (cons true (cons true (app [false, false, false, true] (rep k [false, true, false, true]
+        (cons false (cons true (rep m [true, false, true, false] (cons true (cons false Y))))))))) .D
+      (cons false (cons false (rep (k + 1) [false, true, false, false] (cons false (cons true (tailOut m Y')))))) :=
+  hit_a2 k (mid_tail m hY)
+
+/-- The last item with phases (2, 1), R = 1, then blank cells. -/
+theorem hit_a2_R1 (k : Nat) (x : Tape) :
+    Vis .B (cons true (cons true (app [false, false, false, true] (rep k [false, true, false, true]
+        (app [false, true, true, false, true, false, false, false, false, false] x))))) .D
+      (cons false (cons false (rep (k + 1) [false, true, false, false]
+        (app [false, true, false, true, true, false, true, false, false, false] x)))) :=
+  hit_a2 k (S := app [true, false, true, false, false, false, false, false] x) e_A_R1
 
 end H55410M

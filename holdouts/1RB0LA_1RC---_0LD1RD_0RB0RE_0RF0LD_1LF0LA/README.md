@@ -263,15 +263,28 @@ the climb's exact counter arithmetic.
   with formulas only; it reproduces every pass of the exact round model at level 4 (rounds 284..684, through the
   shrinking passes when the level below fills) and level 6 (rounds 3052..9964), and the round model's own checks
   pass in every round up to 10,000.
-- **Open (the remaining gap):** Round.v asks every overflow for `I >= 2n+5`. Real-machine tests (round model with
-  that bound removed against plain simulation) show the true condition is a constant. With a long next gap,
-  `I >= 4` gives exactly the model's packet, `I = 3` and `I = 1` are harmless (`I = 1` moves 27 cells between two
-  gaps), and `I = 2` corrupts the packet; the machine then halts in the next round. In the filling model `J = I`
-  is 5 mod 9 on A passes and 2 mod 9 on B passes, so the one real risk is a B-pass step value equal to `4^N' - 2`
-  exactly. These values are explicit integers, but they look 3-adically random (`v3(J - 2)` is geometric), so
-  ruling this out is a Diophantine statement of the same kind as for the Collatz-like holdouts. Heuristically a
-  hit has probability below `10^-80`. Proving non-halting along this route needs that statement, an overflow
-  lemma for small `I`, the births of new levels and the choice between the two filling variants.
+- **Small overflows: `busycoq/parametric/OverSmall.v`** (in `check_parametric.sh`, no axioms). After an overflow
+  the counter has to climb back to standard digits, which takes up to `2a+3` increments; that is why `R_over`
+  asks for `I >= 2n+5`. `s2_part` stops this climb after any number of increments; `lead_even` and
+  `overflow_even_gap` let the next even marker arrive in the middle of the climb (it is absorbed as a new low
+  digit) and the climb finish in the next gap. `Round.v` gets a step `R_overe`: overflow with only `I >= 5`, the
+  marker `1^6`, and `K >= 2a+2` zeros of the next gap, value `3v' = 12I - 20 + 3K - 4^(a+3)`. `round_check.py`
+  uses it when an overflow leaves `I < 2n+5`. Against plain simulation (`rs.c`, 300 random packets with small
+  overflows in the first gap, project notes `lone-top-identities/realcheck/`) every packet with a `Run` gives the
+  real next packet (239 of 239, 102 of them through `R_overe`). The others fail only on `I` in 1..4, an odd marker
+  right after the small overflow, or a next gap shorter than `2K`, which the counter never produces (its gaps are
+  blocks of size about `2*4^n`). Two fixes to `round_check.py` came out of this: after an overflow the round-end
+  test now looks only at what is left of the gap, and a blank tail is taken long enough to absorb an odd marker.
+  The 400-round run is unchanged.
+- **Open (the remaining gap):** with `R_overe` every overflow with `I >= 5` is covered, as long as it is followed
+  by an even marker and a long gap (as in the steps of `LevelLaw.v`, where every gap starts with `1^6`). In
+  the filling model `J = I` is 5 mod 9 on A passes and 2 mod 9 on B passes, so the one case left is a B-pass step
+  value equal to `4^N' - 2` exactly, and `I = 2` really halts the machine (real-machine tests: it corrupts the
+  packet, the machine halts in the next round). These values are explicit integers, but they look 3-adically
+  random (`v3(J - 2)` is geometric), so ruling this out is a Diophantine statement of the same kind as for the
+  Collatz-like holdouts. Heuristically a hit has probability below `10^-80`. Proving non-halting along this route
+  needs that statement (plus the rare A-pass first entries that are not 5 mod 9 staying out of `J` in 1..4), the
+  births of new levels and the choice between the two filling variants.
 
 ## Pages
 

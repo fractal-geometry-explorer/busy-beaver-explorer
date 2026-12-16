@@ -115,13 +115,53 @@ automatic attempt (add every new front word a pass produces, then check the gram
 `(32)^n` that the real run never makes. The grammar needs a minimum run length between fronts (the real run has at
 least 2 almost everywhere) and the meeting words, written out by hand.
 
+## The fronts are the bits of a binary counter (16 December 2026)
+
+A trip stops at the first front that blocks B, and only the fronts up to that one change. Counting over 11,300
+trips after the start-up (every 7th of 80,212, `/mnt/project-files/notes/f09-decode-item36/stack/` scripts):
+
+- B turns at a front in phase `3 1` or `3` (about 6,900 times), or at one of the rarer words `2`, `4`, `0`,
+  `3 1 1 4` (a few hundred). It **never** turns at `1 1` or `1`.
+- B crosses fronts in phase `1 1` or `1` (about 6,900 times, plus `1 1 1 4`, `1 4 1 1` a few dozen), and the plain
+  separators `1 4` (92,000). It never crosses `3 1` or `3`.
+- A front that blocks becomes passable (`3 1 -> 1 1`, `3 -> 1`), and a front that is crossed becomes blocking
+  (`1 1 -> 3`, `1 -> 3 1`).
+
+So, reading blocking as 0 and passable as 1, each trip adds one to a binary number whose digits are the fronts,
+nearest the head first: the passable fronts in front of the first blocking one flip back to blocking (the carry), and
+the first blocking one flips to passable. The k-th front is reached on one trip in 2^k, which is why deeper fronts
+move more slowly (NOTES.md: "one front per level"). This is observed, not proved.
+
+**The left end.** The head's run shrinks by one `13` every two trips: a plain separator `1 4` walks to the head
+(`4 (13)^3 14`, `1 (13)^3 14`, `4 (13)^2 14`, ...). When it arrives the start value is 5 for one trip, then 2,
+then a new front is born next to the head (`1 3 1 3 ...`, `4 1 13 ...`, `1 1 3 3 1 1 3 ...`), a new lowest digit.
+Births are rare (twice in the last 20,000 trips of the 10^9 run).
+
+**Grammar attempt.** A grammar built from this census (14 heads, 82 separators between runs of at least two `13`,
+41 tail words, start value 2 or 5 only with at least three `13` first) does not close: the exact check fails on
+short words where the start value and the fronts near the head do not match as they do in the real run. Any closed
+language has to carry the counter: which fronts are blocking, and that the start value (1 or 4) matches the phase of
+the first front. Windows and gap rules cannot see that; a grammar with one bit per front might.
+
+**Bit for the first front (second attempt).** In the real run the start value fixes the first front: start 1 goes
+with a blocking first front (`3`, `3 1`; 7,911 of about 7,920 samples) and start 4 with a passable one (`1`, `1 1`;
+7,909 of about 7,916; the rest start with the rare words `0`, `2`, `4`); start 5 with a passable one. Adding that rule, and adding every new separator the exact check
+produces, still does not close: after 40 rounds the grammar has 291 separators and 522 tail words and keeps growing
+by whole families, `(1114 13)^n` between runs and `(132)^n` in the tail. Each comes from placing census words next
+to each other in ways the real run never does; the abstraction then feeds them back as new fronts. So a token grammar
+with a bounded alphabet of front words does not seem to be enough: the real constraint is how far apart the fronts
+are, which grows with their level (about 2^k runs for the k-th front). The next attempt should carry counts: a front
+list with distances, and a proof that the k-th front never comes closer than a few runs to the (k+1)-th.
+
+
 ## Next steps
 
 1. Lean: port the eleven rules (or cite the DeepMind file) and prove facts 1 and 2 on the list model; both are short
    inductions.
 2. State the front cycle as a lemma on `pass_map`: `X^m s X^n -> X^(m+1) s' X^(n-1)` for each phase `s`, for all
    `m, n` (a finite check on the transducer once `X^m` is read as a loop).
-3. Write the token grammar by hand (minimum gap 2, the meeting words from the separator census) and check it with
+3. Give the grammar one bit per front (blocking or passable) and tie the start value to the first front, then
+   check it exactly. Write the token grammar by hand (minimum gap 2, the meeting words from the separator census) and check it with
    the exact product check of `decode/window_closure.py`, adapted from windows to the grammar's automaton.
 4. Enumerate front meetings as words `s X^j s'` with small `j` and run `pass_map` on them until the fronts separate
    again or a word repeats; the meeting table is the case analysis the proof needs, and the only place left where
