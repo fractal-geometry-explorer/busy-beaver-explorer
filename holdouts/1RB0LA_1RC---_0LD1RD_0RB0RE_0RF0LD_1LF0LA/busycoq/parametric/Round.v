@@ -6,7 +6,7 @@
    round: from the restart RS, a Run from the start state followed by count-to-max and the descent gives the
    next restart, with the new packet written from (ks, T, n) alone. *)
 From BusyCoq Require Import Individual62 ES_v3 TCGenD ExhaustD RPXr RPX RPXE IncXr IncX IncX2 TC_Borrow BorXr
-  OddX OddX2 Climb MarkX Bridge GapStep Middle LeadDesc Overflow TailC RoundEnd.
+  OddX OddX2 Climb MarkX Bridge GapStep Middle LeadDesc Overflow OverSmall TailC RoundEnd.
 From Coq Require Import List Lia ZArith.
 Import ListNotations.
 Open Scope list_scope.
@@ -36,6 +36,12 @@ Inductive Run (ks : list nat) (T : nat) (v : Z) (n : nat) : list Sym -> list nat
     2 * a + 9 <= I -> I <= 4 ^ S (S a) ->
     (3 * v2 = 3 * Z.of_nat I - 5 - 4 ^ Z.of_nat (S (S a)))%Z ->
     Run ks T v n (seg ++ [0]^^(2 * c) ++ [0]^^(2 * I)) ((T1 + 2 * c - (4 * a + 7)) :: ks1) (4 * a + 1 + 2 * I) v2 (S a)
+| R_overe seg ks1 T1 v1 a c I K v2 : Run ks T v n seg ks1 T1 v1 (S (S a)) ->
+    (3 * (v1 + Z.of_nat c) = 2 * 4 ^ Z.of_nat (S (S (S a))) - 5)%Z ->
+    5 <= I -> I <= 4 ^ S (S a) -> 2 * a + 2 <= K ->
+    (3 * v2 = 12 * Z.of_nat I - 20 + 3 * Z.of_nat K - 4 ^ Z.of_nat (S (S (S a))))%Z -> cap v2 (S (S a)) ->
+    Run ks T v n (seg ++ [0]^^(2 * c) ++ [0]^^(2 * I) ++ [1;1;1;1;1;1] ++ [0]^^(2 * K)) ((T1 + 2 * c - (4 * a + 7)) :: ks1)
+      (4 * a + 7 + 2 * I + 2 * K) v2 (S (S a))
 | R_tail seg ks1 T1 v1 n1 : Run ks T v n seg ks1 T1 v1 n1 -> (v1 mod 4 = 0)%Z -> cap (v1 + 3) n1 ->
     Run ks T v n (seg ++ [0;0;0;0;0;0] ++ [1;1;1;1;1;1] ++ TailC.TREST) ks1 (T1 + 29) (64 * (v1 + 3) + 16)%Z (n1 + 3).
 
@@ -55,7 +61,7 @@ Proof.
   assert (Hdt: dtop TLone) by (right; reflexivity).
   induction 1 as [| seg ks1 T1 v1 n1 k Hr IH Hc | seg ks1 T1 v1 n1 Hr IH Hc
     | seg ks1 T1 v1 n1 K Hr IH Hn Hc Hnd HK Hc2 | seg ks1 T1 v1 a c I v2 Hr IH Hv HI1 HI2 Hv2
-    | seg ks1 T1 v1 n1 Hr IH Hm Hc];
+    | seg ks1 T1 v1 a c I K v2 Hr IH Hv HI1 HI2 HK Hv2 Hc2 | seg ks1 T1 v1 n1 Hr IH Hm Hc];
     intros x ws d0 r HP.
   - exists x, ws, d0. split; [finish | exact HP].
   - rewrite Str_app_assoc.
@@ -91,6 +97,16 @@ Proof.
       as (L1 & d2 & N & R & S2 & HI2' & Hd2 & L2 & V2 & C1 & C2).
     exists R, L1, d2. split.
     + follow S1. rewrite Str_app_assoc. follow S2. unfold L.
+      replace (x1 + N + 3 * a + 15) with (T1 + 2 * c - (4 * a + 7)) by lia. finish.
+    + unfold P. repeat split; auto; lia.
+  - rewrite Str_app_assoc.
+    destruct (IH x ws d0 (([0]^^(2 * c) ++ [0]^^(2 * I) ++ [1;1;1;1;1;1] ++ [0]^^(2 * K)) *> r) HP)
+      as [x1 [ws1 [d1 [S1 [HI [Hd [Hl [Hw Hx]]]]]]]].
+    destruct (OverSmall.overflow_even_gap ks1 x1 ws1 d1 c I K a r Hl HI Hd ltac:(rewrite Hw; exact Hv) HI1 HI2 HK)
+      as (L1 & d2 & N & R & S2 & HI2' & Hd2 & L2 & V2 & C1 & C2).
+    { unfold cap in Hc2. rewrite <- Hv2. exact Hc2. }
+    exists R, L1, d2. split.
+    + follow S1. rewrite !Str_app_assoc. follow S2. unfold L.
       replace (x1 + N + 3 * a + 15) with (T1 + 2 * c - (4 * a + 7)) by lia. finish.
     + unfold P. repeat split; auto; lia.
   - rewrite Str_app_assoc.
