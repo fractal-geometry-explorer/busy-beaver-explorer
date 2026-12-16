@@ -136,3 +136,22 @@ Two changes took 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC from 4.36·10^694 to 
   about 10^4 oracles.
 
 Build with `-DNW=256` (numbers up to about 10^4932) for runs past 10^2400.
+
+## Archiving old cuts and skipping capped pivots (15-16 December 2026)
+
+Two changes took the run from 6.71·10^1235 to 1.76·10^3033 steps (right-end visits at 1.98·10^1699,
+2.03·10^2286 and 1.76·10^3033, no halt):
+
+* `--cutsarchive FILE --cutsmax BYTES` (default 1.5·10^8): `cuts.txt` in the checkpoint is only a log, and past
+  512 MiB the project mount refused it, so saves silently stopped. At a save, once the log is larger than
+  `cutsmax`, all but its newest ~20 MB is appended gzipped to FILE (gzip members concatenate) and dropped from the
+  checkpoint. If a chunk dies before its next publish, a stretch can be archived twice; drop repeated
+  (t, message) pairs when reading.
+* `--capskip`: in the ninth sweep each committed event (nearly free) came after about 170 attempts at another
+  pivot that each hit the event cap, and the engine spent about 90% of wall time on them while plain simulation
+  between attempts did the real progress. With `--capskip`, after a cap the next 1, 3, 7, ... (at most 255)
+  rounds that pick the same pivot skip the engine and only simulate; the next committed event resets this. Plain
+  simulation is exact, so only wasted attempts are dropped. A 4-minute test from event 60,813 gave 12 events
+  against 4. `CHAIN_EVTRACE=1` prints one line per attempt with plain and engine wall time.
+
+Build with `-DNW=384` (numbers up to about 10^7398) for runs past 10^4900.

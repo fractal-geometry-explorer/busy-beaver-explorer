@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-16",
+ "prs": [],
+ "kind": "computation",
+ "title": "Deep run: 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC, three more right-end visits, no halt to 1.76*10^3033 steps",
+ "text": "The exact chain2x run of 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC passed right-end visits at 1.982*10^1699, 2.026*10^2286 and 1.758*10^3033 steps without a halt (exponent ratios 1.38, 1.35, 1.33). Each visit starts a restructure sweep about 35% longer than the last. The engine now archives its log of cuts so checkpoints stay under the storage file limit, and skips repeated engine attempts at a pivot that keeps hitting the event cap, which made the ninth sweep about 3 times faster.",
+ "rests": "trusted computation (exact accelerated simulation, every assumed response checked; skipped attempts are replaced by exact plain simulation)",
+ "machines": [
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"
+ ]
+}

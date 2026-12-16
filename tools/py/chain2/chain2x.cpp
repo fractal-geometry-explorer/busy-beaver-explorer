@@ -14,6 +14,7 @@
 // Under longrun (LR_CKPT set): resumes from $LR_CKPT/state.txt (+ events.txt, cuts.txt), saves every LRDEEP_SAVE_S
 // seconds (default 240) at consistent points, exactly like lrdeep.py.  Without LR_CKPT it uses ./ckpt.
 // --tmax: stop (save, exit 0) once t >= T (for tests).  --events-out: also print each event's tape (check2 format).
+#include <climits>
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -1161,9 +1162,12 @@ struct Engine {
         bool engine = start_engine;
         while (t < tmax) {
             try {
+                double tp0 = now_s();
                 if (!engine) {
+                    struct TAcc { double& a; double t0; ~TAcc() { a += now_s() - t0; } } tacc{tm_plain, tp0};
                     if (has_b) dlearn(plain, false, nullptr, nullptr); else dstep(plain);
                     long nb = pick_pivot(piv_win);
+                    if (cap_skip && nb == cap_b && skip_left > 0) { skip_left--; cap_skips++; continue; }   // --capskip
                     build(nb); rebuilds++;
                     dlearn(20000, false, nullptr, nullptr);
                     if (!back_to_core()) continue;
@@ -1171,9 +1175,12 @@ struct Engine {
                     engine = true;
                 }
                 if (on_event) on_event();
-                int ok = step_engine();
+                long or0 = oracles; long b0 = b;
+                double te0 = now_s(); int ok;
+                { struct TAcc { double& a; double t0; ~TAcc() { a += now_s() - t0; } } tacc{tm_engine, te0}; ok = step_engine(); }
+                if (evtrace) fprintf(stderr, "EVT ok=%d b0=%ld b=%ld dOr=%ld caps=%ld ev=%zu plain_s=%.1f engine_s=%.1f\n", ok, b0, b, oracles - or0, caps_since, events.size(), tm_plain, tm_engine);
                 if (ok == -1) { if (event_hook) event_hook(); continue; }
-                if (ok == 1) {
+                if (ok == 1) { caps_since = 0; cap_run = 0; skip_left = 0; cap_b = LONG_MIN;
                     events.push_back({t, tape.mx() - tape.mn() + 1});
                     if (event_hook) event_hook();
                     if (!back_to_core()) { engine = false; continue; }
@@ -1182,6 +1189,13 @@ struct Engine {
             } catch (Trouble& e) {
                 if (halted) return 1;
                 fails["engine: " + e.why.substr(0, 60)]++;
+                if (cap_skip && e.why.find("event oracle cap") != std::string::npos) {
+                    // the same pivot keeps hitting the cap: let plain simulation carry the run for a growing number
+                    // of rounds before the engine tries that pivot again (reset by the next committed event)
+                    if (b == cap_b) cap_run++; else { cap_b = b; cap_run = 1; }
+                    skip_left = std::min((1L << std::min(cap_run, 9L)) - 1, 255L);
+                }
+                if (evtrace) { caps_since++; fprintf(stderr, "CAP b=%ld h=%ld oracles=%ld ev=%zu plain_s=%.1f engine_s=%.1f\n", b, h, oracles, events.size(), tm_plain, tm_engine); }
                 if (engine && e.why.find("core rho unknown") != std::string::npos) {
                     try {
                         dlearn(3000, false, nullptr, nullptr);
@@ -1194,6 +1208,9 @@ struct Engine {
         return 0;
     }
     std::vector<std::pair<U, long>> events;
+    double tm_plain = 0, tm_engine = 0; static double now_s() { struct timespec ts; clock_gettime(CLOCK_MONOTONIC, &ts); return ts.tv_sec + 1e-9 * ts.tv_nsec; }
+    bool cap_skip = false; long cap_b = LONG_MIN, cap_run = 0, skip_left = 0, cap_skips = 0;
+    long caps_since = 0; bool evtrace = getenv("CHAIN_EVTRACE") != nullptr;
     std::function<void()> event_hook;
 };
 
@@ -1497,7 +1514,7 @@ static std::string u128s(u128 x) { U u; u.w[0] = (u64)x; u.w[1] = (u64)(x >> 64)
 static u128 parse128(const std::string& s) { U u = U::parse(s); return ((u128)u.w[1] << 64) | u.w[0]; }
 
 struct Args {
-    std::string machine; bool mir = false; int cl = 4, cr = 4, w = 2; std::string tmax; double ropecap = 0, memcap = 0, hardmem = 0, gcmem = 0, gckeep = 0.35; long gcevery = 0; std::string fixb; long pivwin = 20000; double evcap = 0, rsmem = 0; long rhofix = 0, probedepth = 400;
+    std::string machine; bool mir = false; int cl = 4, cr = 4, w = 2; std::string tmax; double ropecap = 0, memcap = 0, hardmem = 0, gcmem = 0, gckeep = 0.35; long gcevery = 0; std::string fixb; long pivwin = 20000; double evcap = 0, rsmem = 0; bool capskip = false; std::string cutsarch; double cutsmax = 150e6, cutskeep = 20e6; long rhofix = 0, probedepth = 400;
     bool guess = false, cold = false, check = false; std::string events_out; double report = 60;
 };
 
@@ -1520,6 +1537,32 @@ static std::string fmt_g(const U& t) {
     std::string ms = b;
     if (ms == "10") { ms = "1"; ex++; }
     snprintf(b, sizeof b, "%se+%02ld", ms.c_str(), ex); return b;
+}
+
+// Keep cuts.txt small enough for the checkpoint mount (files over 512 MiB are refused): when it passes
+// --cutsmax bytes, append all but the newest ~20 MB of it to the gzip file --cutsarchive (gzip members
+// concatenate into one valid stream) and drop that part from the checkpoint.  cuts.txt is only a log.
+// If a chunk dies before its next publish, the restored checkpoint still holds those cuts, so the archive
+// can contain a stretch twice; a reader should drop repeated (t, message) pairs.
+static void archive_old_cuts() {
+    if (A.cutsarch.empty() || cuts_txt.size() <= (size_t)A.cutsmax) return;
+    size_t pos = cuts_txt.size() > (size_t)A.cutskeep ? cuts_txt.size() - (size_t)A.cutskeep : 0;
+    pos = cuts_txt.find('\n', pos);
+    if (pos == std::string::npos) return;
+    pos++;
+    if (std::count(cuts_txt.begin(), cuts_txt.begin() + pos, '\n') % 2) {      // cuts are two lines each
+        size_t p2 = cuts_txt.find('\n', pos);
+        if (p2 == std::string::npos) return;
+        pos = p2 + 1;
+    }
+    std::string cmd = "gzip -c >> '" + A.cutsarch + "'";
+    FILE* f = popen(cmd.c_str(), "w");
+    if (!f) { fprintf(stderr, "cuts archive: popen failed\n"); return; }
+    size_t w = fwrite(cuts_txt.data(), 1, pos, f);
+    int rc = pclose(f);
+    if (w != pos || rc != 0) { fprintf(stderr, "cuts archive: write to %s failed (rc %d); keeping cuts.txt whole\n", A.cutsarch.c_str(), rc); return; }
+    fprintf(stderr, "cuts archive: moved %zu bytes of old cuts to %s\n", pos, A.cutsarch.c_str());
+    cuts_txt.erase(0, pos);
 }
 
 static void save() {
@@ -1546,6 +1589,7 @@ static void save() {
     std::string ev;
     for (auto& x : e.events) ev += x.first.str() + " " + std::to_string(x.second) + "\n";
     atomic_write("events.txt", ev);
+    archive_old_cuts();
     atomic_write("cuts.txt", cuts_txt);
     atomic_write("state.txt", s);
     atomic_write("PROGRESS", "t=" + fmt_g(e.t) + " events=" + std::to_string(e.events.size()) + " cuts=" + std::to_string(ncuts) + " (C++)\n");
@@ -1648,7 +1692,7 @@ static int main2() {
     e->hard_mem = (long)(A.hardmem > 0 ? A.hardmem : 1.3 * memcap);
     e->gc_mem = (long)(A.gcmem > 0 ? A.gcmem : 0.8 * (double)e->hard_mem);
     e->gc_keep = A.gckeep; e->gc_every = A.gcevery;
-    e->piv_win = A.pivwin; e->ev_cap = (long)A.evcap; e->rho_fix = A.rhofix; e->dump_dir = dump_dir_arg; e->search_undo = search_undo_arg; e->fast_search = fast_search_arg; probe_depth_max = A.probedepth;
+    e->piv_win = A.pivwin; e->cap_skip = A.capskip; e->ev_cap = (long)A.evcap; e->rho_fix = A.rhofix; e->dump_dir = dump_dir_arg; e->search_undo = search_undo_arg; e->fast_search = fast_search_arg; probe_depth_max = A.probedepth;
     e->rs_mem = (long)(A.rsmem > 0 ? A.rsmem : 0.85 * (double)e->hard_mem);
     if (!A.fixb.empty()) { e->has_fixb = true; e->fixb = atol(A.fixb.c_str()); }
     e->log_gc = [&](const char* s) { fputs(s, stdout); fflush(stdout); };
@@ -1740,6 +1784,9 @@ int main(int argc, char** argv) {
         else if (a == "--fixb") A.fixb = nx();
         else if (a == "--rsmem") A.rsmem = atof(nx().c_str());
         else if (a == "--evcap") A.evcap = atof(nx().c_str());
+        else if (a == "--cutsarchive") A.cutsarch = nx();
+        else if (a == "--capskip") A.capskip = true;
+        else if (a == "--cutsmax") A.cutsmax = atof(nx().c_str());
         else if (a == "--rhofix") A.rhofix = atol(nx().c_str());
         else if (a == "--dumpdir") dump_dir_arg = nx();
         else if (a == "--searchundo") search_undo_arg = true;
