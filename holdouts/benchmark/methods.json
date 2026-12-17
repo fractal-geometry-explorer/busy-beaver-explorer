@@ -699,5 +699,10 @@
   "N2",
   "high",
   "N2: busycoq PR 158 (ddwalias): symbolic RLE runner with macro rules, block machine with a stack, semantic stack invariant plus a Bellman-Ford potential"
+ ],
+ "1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC": [
+  "N2",
+  "high",
+  "N2: busycoq PR 158 (ddwalias): mirror and state renaming of 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB started in E; reuses its stack invariant and potential"
  ]
 }
