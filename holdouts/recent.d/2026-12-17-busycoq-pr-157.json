@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-17",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "Three more holdouts decided upstream: busycoq pull request 157 (never halt)",
+ "text": "sennemmi's busycoq pull request <a href=\"https://github.com/ccz181078/busycoq/pull/157\">157</a> (opened 17 December 2026, open, not merged) compiles here with Coq 8.20.1 against the BB6 branch (1db1e73), closed under the global context, and coqchk accepts all three files. A closed invariant on forms (left word, control letter, right word) proves that 1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD never halts (21 s); 1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE--- and 1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD--- are its mirror images with states renamed and reuse that invariant (3 s and 1 s).",
+ "rests": "coq",
+ "machines": [
+  "1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD",
+  "1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---",
+  "1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---"
+ ]
+}
