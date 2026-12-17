@@ -931,19 +931,6 @@
   },
   {
    "tier": "nearly",
-   "title": "Closure with the leaf-versus-block bit",
-   "lead": [
-    9
-   ],
-   "machines": [
-    "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB"
-   ],
-   "condition": "Missing: one extra bit in the closure abstraction; the only spurious halt is a countdown meeting a block cut to 1 0 1.",
-   "proved": "The round rule and 180 stretch rules (Lean).",
-   "odds": "C"
-  },
-  {
-   "tier": "nearly",
    "title": "Two global events",
    "lead": [],
    "machines": [

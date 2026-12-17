@@ -8,24 +8,13 @@
  "home": "../index.html",
  "source": "holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Near the right end of the tape it runs a simple countdown that turns one block into another; each time the countdown ends, the counters to its left run the same countdown inside the space it erased (the refill), and a new countdown about three times as long comes out."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 17 December 2026 an outside Rocq proof settled it: it never halts. Near the right end of the tape it runs a simple countdown that turns one block into another; each time the countdown ends, the counters to its left run the same countdown inside the space it erased (the refill), and a new countdown about three times as long comes out."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 17 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The countdown is one round rule that runs on three kinds of fuel (blank tape, a gap of 0s, a run of 1s); the round and any number of rounds at once are proved in Lean for every count. With it the refill is decoded: the next countdown has A' = 3A + 2 &minus; d, where d is what the sub-run in the erased gap, the same run every time, takes from the erased block. The short stretches between the jumps are 180 rules, also proved in Lean, that cover the run to 1.37&middot;10<sup>16</sup> steps; what is missing is a closed set of configurations showing that it goes on that way, and the closed tape language of windows of 6 still allows 970 halting configurations, so the halt is not confined."
+  "<b>Decided by an outside Rocq proof: it never halts.</b> <a href=\"https://github.com/ccz181078/busycoq/pull/158\">Busycoq pull request 158</a> (ddwalias, 17 December 2026; open, not merged) contains <code>verify/M_1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_HHH1RB.v</code>, whose theorem <code>nonhalt : ~ halts tm c0</code> we compiled on 17 December 2026 with Coq 8.20.1 against busycoq's BB6 branch (1db1e73): 34 s, <code>Print Assumptions</code> says closed under the global context, <code>coqchk</code> accepts it, and <code>tm</code> is this machine. It runs the machine symbolically on run-length-encoded tapes with five kernel-checked macro rules, models the tape as a block machine with a stack, and closes the argument with a semantic stack invariant and a potential function (found by Bellman-Ford) that rules out the halting branch; the file stores no certificate data. It is their proof, not one written in this repository; everything else on this page is what this repository found on its own.",
+  "<b>From this repository's own work alone, the question is open.</b> The countdown is one round rule that runs on three kinds of fuel (blank tape, a gap of 0s, a run of 1s); the round and any number of rounds at once are proved in Lean for every count. With it the refill is decoded: the next countdown has A' = 3A + 2 &minus; d, where d is what the sub-run in the erased gap, the same run every time, takes from the erased block. The short stretches between the jumps are 180 rules, also proved in Lean, that cover the run to 1.37&middot;10<sup>16</sup> steps; what is missing is a closed set of configurations showing that it goes on that way, and the closed tape language of windows of 6 still allows 970 halting configurations, so the halt is not confined."
  ],
- "halting_odds": {
-  "asof": "7 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "unknown; locally blocked: one unit from a halting arm 56,830 times in 10^9 macro steps, never on it",
-  "p_hunt": "not estimated: deeper runs repeat the same blocked approach, and a halt would need a rare event the near misses do not see",
-  "outlook": "unknown",
-  "route": "proof",
-  "target": "blocked",
-  "model": "Distance of each state to the map's halting arms (literals and guards relaxed). Closest: stepMacro arm `.mC, _, 1 :: (_ + 1) :: _ => none`; the slots (≥1, 1) it needs held (0, 1) 28,645 times. A halt needs a value that never appears there, so it can only come from a rare event the near misses do not measure (or an invariant excludes it).",
-  "proof": "The halting arm's neighbours occur all the time and the arm never: a local invariant on the list heads (a parity or a bound) is the natural lemma, and a proof must also handle the rare events that could break it.",
-  "basis": "new: DeepMind's computable segmented step map run natively to 1,000,000,000 macro steps with near-miss logging (jobs/dm-stepmaps-nearmiss, tools/deepmind/stepmap-nearmiss/summary.json, entry m061)"
- },
  "claims": [
   {
    "level": "kernel",
@@ -155,8 +144,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. Up to 1.37&middot;10<sup>16</sup> steps the run is made of the three proved jumps and 180 proved rules. What is missing is a set of configurations at the checkpoints that contains the run's, is mapped into itself by the jumps and rules, and has a jump or rule at every member; a halt (C reading 0 with 1 0 to its right) could only come from a configuration with none.",
+   "title": "Does it halt from blank tape? (this repository’s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided by an outside Rocq proof, which shows that it never halts (see the verdict). From this repository's own work: up to 1.37&middot;10<sup>16</sup> steps the run is made of the three proved jumps and 180 proved rules. What is missing is a set of configurations at the checkpoints that contains the run's, is mapped into itself by the jumps and rules, and has a jump or rule at every member; a halt (C reading 0 with 1 0 to its right) could only come from a configuration with none.",
    "where": ""
   },
   {
@@ -190,7 +179,7 @@
   "python3 holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/py/deep.py verify && python3 holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/py/deep.py run 240"
  ],
  "explainer": {
-  "lede": "Nobody knows whether it halts. Near the right end of its tape it runs a countdown: every second visit one block of 1s and 0s shrinks by one copy while another grows by three. When the countdown runs out it erases itself, and the counters to its left run the same countdown inside the erased space; what is left gives a new countdown, 3A + 2 long minus a small deficit.",
+  "lede": "It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. Near the right end of its tape it runs a countdown: every second visit one block of 1s and 0s shrinks by one copy while another grows by three. When the countdown runs out it erases itself, and the counters to its left run the same countdown inside the erased space; what is left gives a new countdown, 3A + 2 long minus a small deficit.",
   "facts": [
    {
     "level": "trusted",
@@ -416,6 +405,7 @@
   "title": "A steady rhythm at the wall, a puzzle behind it"
  },
  "family": "nested countdowns with erase sweeps",
- "decision": "open",
- "summary": "A bouncer at the right end running a countdown (j+1, a-1, b+3 every two visits, in Lean); when a runs out an erase sweep (in Lean) turns it into a gap of 0s and a block of 1s, and the units to the left run the same countdown round inside them (the round on blank tape, in a gap and on a run of 1s, and k rounds at once, in Lean). Epoch map A' = 3A + 2 - d, d what the fixed sub-run in the gap takes from the block (exact accelerated run with the Lean jumps); the stretches between the jumps are 180 Lean rules covering the run to 1.37·10^16 steps; closure open. No halt in 1.09·10^19 steps (exact macro run). Accelerated run: no halt in 8.07e41 steps."
+ "decision": "nonhalting",
+ "summary": "A bouncer at the right end running a countdown (j+1, a-1, b+3 every two visits, in Lean); when a runs out an erase sweep (in Lean) turns it into a gap of 0s and a block of 1s, and the units to the left run the same countdown round inside them (the round on blank tape, in a gap and on a run of 1s, and k rounds at once, in Lean). Epoch map A' = 3A + 2 - d, d what the fixed sub-run in the gap takes from the block (exact accelerated run with the Lean jumps); the stretches between the jumps are 180 Lean rules covering the run to 1.37·10^16 steps; closure open. No halt in 1.09·10^19 steps (exact macro run). Accelerated run: no halt in 8.07e41 steps. Decided outside: busycoq PR 158 (Rocq, compiled here) proves it never halts.",
+ "decision_level": "outside"
 }

@@ -12,6 +12,12 @@ Family: **nested countdowns with erase sweeps (bouncer with growing epochs)**. D
 | E | 1LA | 0LE |
 | F | --- | 1RB |
 
+
+## Decided upstream (17 December 2026): never halts
+
+[busycoq pull request 158](https://github.com/ccz181078/busycoq/pull/158) (ddwalias, open) proves `nonhalt : ~ halts tm c0` in `verify/M_1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_HHH1RB.v` (2,517 lines).
+Compiled here on 17 December 2026 (Coq 8.20.1, BB6 1db1e73, 34 s, closed under the global context; coqchk OK, 133 s). It runs the machine symbolically on run-length-encoded tapes with five kernel-checked macro rules, models the tape as a block machine with a stack, and closes the argument with a semantic stack invariant and a potential function (found by Bellman-Ford) that rules out the halting branch; the file stores no certificate data.
+
 ## What it does
 
 Look at the tape each time the head is in E on the blank cell right of the tape (`E> 0^inf`, a *visit*; the

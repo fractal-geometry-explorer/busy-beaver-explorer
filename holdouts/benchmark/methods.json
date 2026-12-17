@@ -694,5 +694,10 @@
   "N2",
   "high",
   "N2: busycoq PR 157 (sennemmi): mirror and state renaming of 1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD, reusing its closed invariant on forms"
+ ],
+ "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB": [
+  "N2",
+  "high",
+  "N2: busycoq PR 158 (ddwalias): symbolic RLE runner with macro rules, block machine with a stack, semantic stack invariant plus a Bellman-Ford potential"
  ]
 }

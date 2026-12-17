@@ -33,7 +33,7 @@
   },
   "N2": {
    "halts": 0,
-   "nonhalting": 71
+   "nonhalting": 72
   },
   "N3": {
    "halts": 0,
@@ -48,7 +48,7 @@
    "nonhalting": 4
   }
  },
- "total": 156,
+ "total": 157,
  "machines": [
   {
    "machine": "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
@@ -2271,6 +2271,24 @@
    ],
    "folder": "holdouts/1RB1LE_0RC1RA_0LD0RB_1LA1LF_0LC1RF_---0LA",
    "summary": "Open. No halt in 10^11 steps. Most of the time the block of 1s at the right end grows by two cells per overflow while the gap between overflows doubles; at irregular restructures the end block falls back to a few cells and the word in front of it is rewritten. Decided outside: busycoq PR 43 (merged 26 Nov 2026) proves in Rocq that it never halts (compiled here)."
+  },
+  {
+   "machine": "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB",
+   "id": 2090,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "N2: busycoq PR 158 (ddwalias): symbolic RLE runner with macro rules, block machine with a stack, semantic stack invariant plus a Bellman-Ford potential",
+   "behaviour": "Chaotic Fractal Type 1",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 158 (compiled here)"
+   ],
+   "folder": "holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB",
+   "summary": "A bouncer at the right end running a countdown (j+1, a-1, b+3 every two visits, in Lean); when a runs out an erase sweep (in Lean) turns it into a gap of 0s and a block of 1s, and the units to the left run the same countdown round inside them (the round on blank tape, in a gap and on a run of 1s, and k rounds at once, in Lean). Epoch map A' = 3A + 2 - d, d what the fixed sub-run in the gap takes f"
   },
   {
    "machine": "1RB1LE_0RC1RF_1LD1RD_1LA0LB_1RC0LD_0RC---",
