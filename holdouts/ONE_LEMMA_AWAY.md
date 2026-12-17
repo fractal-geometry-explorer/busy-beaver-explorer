@@ -9,9 +9,9 @@ Every open holdout whose halting question is reduced to **one stated condition**
 | [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 11 | 31 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 2 | 22 |
 | [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 56 | 153 |
-| [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 7 | 16 |
+| [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 6 | 15 |
 
-In all, 202 of the 467 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
+In all, 201 of the 466 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
 
 **Lemma odds.** The class column says how close each condition comes to failing when the lemma's own model is perturbed ([LEMMA_ODDS.md](LEMMA_ODDS.md)); a dot means not measured.
 
@@ -1228,7 +1228,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 |---|---|---|
 | [The rule-102 end layer never makes its halting pattern](#the-rule-102-end-layer-never-makes-its-halting-pattern) | 6 | S |
 | [Translated counters: the higher level](#translated-counters-the-higher-level) | 3 | H |
-| [Closure with the leaf-versus-block bit](#closure-with-the-leaf-versus-block-bit) | 1 | C |
 | [Two global events](#two-global-events) | 1 | S |
 | [Nested counter: a closed set of round templates](#nested-counter-a-closed-set-of-round-templates) | 1 | · |
 | [Hole-wandering blocks: no block shrinks to length 0](#hole-wandering-blocks-no-block-shrinks-to-length-0) | 3 | · |
@@ -1272,18 +1271,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 **Lemma odds.** class H (hazard: perturbed runs fail at a measurable rate per event; the real run survives by its orbit).
 
 **Work list.** leads-50-20261206 items 6, 7.
-
-### Closure with the leaf-versus-block bit
-
-**Condition.** Missing: one extra bit in the closure abstraction; the only spurious halt is a countdown meeting a block cut to 1 0 1.
-
-**Machine.** [1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB](1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/)
-
-**Proved.** The round rule and 180 stretch rules (Lean).
-
-**Lemma odds.** class C (no odds: a certificate question, nothing to perturb).
-
-**Work list.** leads-50-20261206 item 9.
 
 ### Two global events
 
@@ -1498,7 +1485,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC](1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE](1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE/) | Epoch maps that halt when m runs out (orbit) | H |
 | [1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---](1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
-| [1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB](1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/) | Closure with the leaf-versus-block bit (nearly) | C |
 | [1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD](1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD/) | Epoch maps that halt when m runs out (orbit) | H |
 | [1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC](1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC/) | DeepMind's map reaches A(a, a) (orbit) | V |
 | [1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE](1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE/) | Every overflow cycle lands on another block list (lemma) | V |
