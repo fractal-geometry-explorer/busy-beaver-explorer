@@ -12,6 +12,12 @@ fixed/sqrt).
 | E | 0LA | 0RF |
 | F | 1LE | --- |
 
+
+## Decided upstream (17 December 2026): never halts
+
+[busycoq pull request 157](https://github.com/ccz181078/busycoq/pull/157) (sennemmi, open) proves `nonhalt : ~ halts tm c0` in `verify/M_1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LEHHH.v` (121 lines).
+Compiled here on 17 December 2026 (Coq 8.20.1, BB6 1db1e73, 3 s, closed under the global context; coqchk OK, 1 s). Its proof is short: the machine is the mirror image of `1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD` with its states renamed, so it reuses that proof's closed invariant (`Perm (flip tm)`, then the blank tape reaches an invariant form in at most 1,500 steps).
+
 ## Status
 
 **Open.** This machine **is** [1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---](../1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---/README.md):

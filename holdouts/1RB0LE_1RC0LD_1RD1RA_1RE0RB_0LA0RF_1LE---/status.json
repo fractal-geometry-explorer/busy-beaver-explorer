@@ -8,25 +8,13 @@
  "home": "../index.html",
  "source": "holdouts/1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 17 December 2026 an outside Rocq proof settled it: it never halts. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 November 2026.",
+ "asof": "Status as of 17 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> This is the counter of <code>1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---</code> with its states renamed (A&rarr;B, B&rarr;C, C&rarr;D, D&rarr;E, E&rarr;A), started in a different state. Lean proves every ordinary sweep, every left-end sweep except the start of a nested run, and that the inner sweeps of a nested run follow the same digit rule; it runs 258,046 proved sweeps: <b>no halt in the first 266,357,150,814 steps</b>, where the third nested run starts. The cell simulator reaches 3&middot;10<sup>11</sup> steps, inside that nested run."
+  "<b>Decided by an outside Rocq proof: it never halts.</b> <a href=\"https://github.com/ccz181078/busycoq/pull/157\">Busycoq pull request 157</a> (sennemmi, 17 December 2026; open, not merged) contains <code>verify/M_1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LEHHH.v</code>, whose theorem <code>nonhalt : ~ halts tm c0</code> we compiled on 17 December 2026 with Coq 8.20.1 against busycoq's BB6 branch (1db1e73): 3 s, <code>Print Assumptions</code> says closed under the global context, <code>coqchk</code> accepts it, and <code>tm</code> is this machine. Its proof is short: the machine is the mirror image of <code>1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD</code> with its states renamed, so it reuses that proof's closed invariant (<code>Perm (flip tm)</code>, then the blank tape reaches an invariant form in at most 1,500 steps). It is their proof, not one written in this repository; everything else on this page is what this repository found on its own.",
+  "<b>From this repository's own work alone, the question is open.</b> This is the counter of <code>1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---</code> with its states renamed (A&rarr;B, B&rarr;C, C&rarr;D, D&rarr;E, E&rarr;A), started in a different state. Lean proves every ordinary sweep, every left-end sweep except the start of a nested run, and that the inner sweeps of a nested run follow the same digit rule; it runs 258,046 proved sweeps: <b>no halt in the first 266,357,150,814 steps</b>, where the third nested run starts. The cell simulator reaches 3&middot;10<sup>11</sup> steps, inside that nested run."
  ],
- "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "about 0 for structural reasons if nested runs always end like the ones crossed so far",
-  "p_hunt": "negligible",
-  "outlook": "unlikely",
-  "route": "proof",
-  "target": "regular",
-  "model": "The counter of 1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD--- with renamed states and another start: a counter of blocks of 3d+2 ones with nested runs of itself; a halt would need a nested run to end outside a sweep configuration.",
-  "proof": "The decoded run has no random element: the halting configuration is excluded by the shape of the run, so a proof needs the shape as an invariant (a closed set or an induction on the decoded rules).",
-  "basis": "digest VERDICT (Lean: 258,046 proved sweeps, no halt in 2.66*10^11 steps, up to the third nested run); accelerated run to 1.41*10^16 steps; model reused from 1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---",
-  "confidence": "medium"
- },
  "claims": [
   {
    "level": "kernel",
@@ -108,8 +96,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. Closing it needs the whole nested run as a theorem (shared with the other machine), so that the sweep program is total, and an argument that nested runs always end in a sweep configuration. The third nested run, about 3&middot;10<sup>11</sup> steps long, is beyond a cell-by-cell native_decide check.",
+   "title": "Does it halt from blank tape? (this repository’s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided by an outside Rocq proof, which shows that it never halts (see the verdict). From this repository's own work: closing it needs the whole nested run as a theorem (shared with the other machine), so that the sweep program is total, and an argument that nested runs always end in a sweep configuration. The third nested run, about 3&middot;10<sup>11</sup> steps long, is beyond a cell-by-cell native_decide check.",
    "where": ""
   },
   {
@@ -126,7 +114,7 @@
   "gcc -O2 -o brec holdouts/1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---/c/brec.c && ./brec 1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE--- 300000000000 50000 C"
  ],
  "explainer": {
-  "lede": "Nobody knows yet, but we know what it is doing: it counts like its twin 1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD--- with the states renamed. The tape is a row of blocks of ones, each block a digit, and once per trip of the head the number goes up by one. Now and then a carry falls off the left end and the machine starts counting inside its own count. Lean proves every ordinary trip and the inner trips of a nested count, and runs the counter up to its third nested count: no halt in 2.66&middot;10<sup>11</sup> steps. Deepest run so far: no halt in 9.03&middot;10<sup>13</sup> steps (accelerated run, best mode).",
+  "lede": "It never halts: an outside Rocq proof settles it (see the ledger). Independently of that proof, we know what it is doing: it counts like its twin 1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD--- with the states renamed. The tape is a row of blocks of ones, each block a digit, and once per trip of the head the number goes up by one. Now and then a carry falls off the left end and the machine starts counting inside its own count. Lean proves every ordinary trip and the inner trips of a nested count, and runs the counter up to its third nested count: no halt in 2.66&middot;10<sup>11</sup> steps. Deepest run so far: no halt in 9.03&middot;10<sup>13</sup> steps (accelerated run, best mode).",
   "facts": [
    {
     "level": "trusted",
@@ -251,6 +239,7 @@
   ]
  },
  "family": "counter in blocks 1^(3d+2), with nested runs of itself at the left end",
- "summary": "The same counter as 1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD--- under renamed states: digits are blocks of 3d+2 ones, one sweep per increment, and a carry into an even leftmost block starts a nested run of the counter inside the tape. Lean gives no halt in 2.66·10^11 steps, up to the start of the third nested run. Accelerated run: no halt in 1.41e16 steps.",
- "decision": "open"
+ "summary": "The same counter as 1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD--- under renamed states: digits are blocks of 3d+2 ones, one sweep per increment, and a carry into an even leftmost block starts a nested run of the counter inside the tape. Lean gives no halt in 2.66·10^11 steps, up to the start of the third nested run. Accelerated run: no halt in 1.41e16 steps. Decided outside: busycoq PR 157 (Rocq, compiled here) proves it never halts.",
+ "decision": "nonhalting",
+ "decision_level": "outside"
 }

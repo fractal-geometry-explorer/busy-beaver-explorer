@@ -33,6 +33,8 @@ with our folders, and a screen of the open holdouts for transfer (script in [`to
 
 **Update, 14 December 2026 (second):** DeepMind's cryptids PR 109 adds 19 one-sided word-stack reductions (not verdicts), with the same schema as PR 68. The 19 files cover 10 tables; 13 of the reductions are plain run-length codes with no automaton, and every same-table relation among them is already on our pages ([`deepmind-pr109-dec14.md`](deepmind-pr109-dec14.md)).
 
+**Update, 17 December 2026:** busycoq PR 157 proves that `1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD` and its two same-table siblings never halt. It uses one invariant with a recursive budget on the counter's zero runs, so it never computes a top event ([`busycoq-pr157-dec17.md`](busycoq-pr157-dec17.md)).
+
 **Survey, 26 November 2026:** [`technique-survey-nov26.md`](technique-survey-nov26.md) classifies every technique
 that has decided a holdout, lists what failed and on which machines, and ranks eight new techniques to try.
 

@@ -33,7 +33,7 @@
   },
   "N2": {
    "halts": 0,
-   "nonhalting": 68
+   "nonhalting": 71
   },
   "N3": {
    "halts": 0,
@@ -48,7 +48,7 @@
    "nonhalting": 4
   }
  },
- "total": 153,
+ "total": 156,
  "machines": [
   {
    "machine": "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
@@ -85,6 +85,24 @@
    ],
    "folder": "holdouts/1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA",
    "summary": "Moves numbers between binary counters (digits 1000/1100 counting down, 1100/1110 counting up) one unit per engine visit, in nested loops one level deeper each epoch (family X, twin). Accelerated run: no halt in 4.35e37 steps. Decided outside: busycoq PR 154 (Rocq, compiled here) proves it never halts."
+  },
+  {
+   "machine": "1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD",
+   "id": 19442,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "N2: busycoq PR 157 (sennemmi): closed invariant on forms (left word, control letter, right word), closure lemma; translated from a Lean 4 proof",
+   "behaviour": "Shift-overflow bouncer counter",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 157 (compiled here)"
+   ],
+   "folder": "holdouts/1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD",
+   "summary": "A bouncer whose 'chaotic wall' is a binary counter in Manchester code (digit 1 = 110111, 0 = 111110): one sweep is one count, proved in Lean for all block and carry lengths; a halt can only come at a counter overflow, and the next one is after about 10^893 steps. Decided outside: busycoq PR 157 (Rocq, compiled here) proves it never halts."
   },
   {
    "machine": "1RB---_0RC0RD_1LD1RB_0LE0LC_1RA0LF_1LD1LE",
@@ -596,6 +614,24 @@
    "summary": "A chaotic Bell machine: the head sweeps over a counter (100)^n and a list of runs of 1s of lengths 6k+1; every epoch halves the number of runs of each length while moving them one length up, turns the counter into new runs of 7 and rebuilds the counter, and the whole grows by 5/4 every two epochs. It halts only if state B ever reads 0 1 1 1; not seen in 6.3x10^14 steps of an exact accelerated simu"
   },
   {
+   "machine": "1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---",
+   "id": 115779,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "N2: busycoq PR 157 (sennemmi): mirror and state renaming of 1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD, reusing its closed invariant on forms",
+   "behaviour": "Shift-overflow bouncer counter",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 157 (compiled here)"
+   ],
+   "folder": "holdouts/1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---",
+   "summary": "A counter whose digits are blocks of 3d+2 ones, incremented by one sweep of the head; a carry into an even leftmost block starts a nested run of the same counter inside the tape. Lean proves every sweep but the nested run as a whole, crosses the one nested run of the run so far, and gives no halt in 4·10^14 steps (C: 1.8·10^19). Decided outside: busycoq PR 157 (Rocq, compiled here) proves it never"
+  },
+  {
    "machine": "1RB0LC_1RC1RF_1LD0RA_1LE0LD_1RC0LA_0LA---",
    "id": 16113,
    "verdict": "nonhalting",
@@ -886,6 +922,24 @@
    ],
    "folder": "holdouts/1RB0LE_1RC0LB_1RD0RC_1LA1RC_---1LF_1LB1LD",
    "summary": "An exact Collatz-like map on rests (A, g): A becomes (3A+g)/2, or the block is pushed onto a list (g := (A+g+7)/2) and A restarts near (A+g)/4; it matches every rest of the run to 1e10 steps, and halting needs A+g to fall back to single digits. Decided outside: busycoq PR 97 (merged 26 Nov 2026) proves in Rocq that it never halts (compiled here). Accelerated run: no halt in 6.01e16 steps."
+  },
+  {
+   "machine": "1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---",
+   "id": 23154,
+   "verdict": "nonhalting",
+   "method": "N2",
+   "method_conf": "high",
+   "method_note": "N2: busycoq PR 157 (sennemmi): mirror and state renaming of 1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD, reusing its closed invariant on forms",
+   "behaviour": "Shift-overflow bouncer counter",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 157 (compiled here)"
+   ],
+   "folder": "holdouts/1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---",
+   "summary": "The same counter as 1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD--- under renamed states: digits are blocks of 3d+2 ones, one sweep per increment, and a carry into an even leftmost block starts a nested run of the counter inside the tape. Lean gives no halt in 2.66·10^11 steps, up to the start of the third nested run. Accelerated run: no halt in 1.41e16 steps. Decided outside: busycoq PR 157 (Rocq, comp"
   },
   {
    "machine": "1RB0LE_1RC1RA_1LD0RE_1LA1LD_1LD0RF_0RA---",
