@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-17",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "Another holdout decided upstream: busycoq pull request 158 (never halts)",
+ "text": "ddwalias's busycoq pull request <a href=\"https://github.com/ccz181078/busycoq/pull/158\">158</a> (opened 17 December 2026, open, not merged) compiles here with Coq 8.20.1 against the BB6 branch (1db1e73) in 34 s, closed under the global context, and coqchk accepts it. It proves with a semantic stack invariant and a potential function on a block machine that 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB never halts.",
+ "rests": "coq",
+ "machines": [
+  "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB"
+ ]
+}

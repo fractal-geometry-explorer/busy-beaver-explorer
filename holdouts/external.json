@@ -480,6 +480,11 @@
    "title": "Nonhalt of 1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD, 1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---, and 1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---",
    "author": "sennemmi",
    "date": "2026-12-17"
+  },
+  "158": {
+   "title": "BB6: prove 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB nonhalting",
+   "author": "ddwalias",
+   "date": "2026-12-17"
   }
  },
  "machines": {
@@ -16786,7 +16791,23 @@
       ]
      }
     }
-   }
+   },
+   "prs": [
+    {
+     "n": 158,
+     "claim": "nonhalting",
+     "file": "verify/M_1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_HHH1RB.v",
+     "compiled": {
+      "coq": "8.20.1",
+      "base": "1db1e73",
+      "date": "17 December 2026",
+      "seconds": 34,
+      "theorem": "nonhalt : ~ halts tm c0",
+      "axioms": [],
+      "coqchk": true
+     }
+    }
+   ]
   },
   "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD": {
    "tracker": {
