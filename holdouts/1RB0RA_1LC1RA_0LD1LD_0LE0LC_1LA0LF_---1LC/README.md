@@ -21,6 +21,12 @@ not known to be complete: its last rule was first needed at 8·10^32 steps. The 
 | E | 1LA | 0LF |
 | F | --- | 1LC |
 
+
+## Decided upstream (17 December 2026): never halts
+
+[busycoq pull request 158](https://github.com/ccz181078/busycoq/pull/158) (ddwalias, open; commit 5a8f4b5) proves `nonhalt : ~ halts tm c0` in `verify/M_1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_HHH1LC.v` (85 lines).
+Compiled here on 17 December 2026 (Coq 8.20.1, BB6 1db1e73, 7 s, closed under the global context; coqchk OK, 97 s). Its proof is short: mirrored and with its states renamed, this machine is `1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB` started in state E instead of A, so it reuses that proof's symbolic runner, block laws and stack invariant and only adds the opening run from the E start.
+
 ## What it does
 
 **The unit and its phase.** Write `U x y w = (10)^x 00 (10)^y 110 0 1^w 0` and

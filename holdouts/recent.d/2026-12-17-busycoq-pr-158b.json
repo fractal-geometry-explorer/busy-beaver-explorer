@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-17",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "Another holdout decided upstream: busycoq pull request 158 adds 1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC (never halts)",
+ "text": "ddwalias extended busycoq pull request <a href=\"https://github.com/ccz181078/busycoq/pull/158\">158</a> (commit 5a8f4b5) with an 85-line proof that 1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC never halts: mirrored and renamed, it is 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB started in state E, so it reuses that proof's stack invariant. Compiled here with Coq 8.20.1 against the BB6 branch (1db1e73) in 7 s, closed under the global context, and coqchk accepts it.",
+ "rests": "coq",
+ "machines": [
+  "1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC"
+ ]
+}

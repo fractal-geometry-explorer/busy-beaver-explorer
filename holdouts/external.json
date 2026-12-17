@@ -482,7 +482,7 @@
    "date": "2026-12-17"
   },
   "158": {
-   "title": "BB6: prove 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB nonhalting",
+   "title": "BB6: prove nonhalting for two mirror-related holdouts",
    "author": "ddwalias",
    "date": "2026-12-17"
   }
@@ -9683,7 +9683,24 @@
       ]
      }
     }
-   }
+   },
+   "prs": [
+    {
+     "n": 158,
+     "claim": "nonhalting",
+     "file": "verify/M_1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_HHH1LC.v",
+     "compiled": {
+      "coq": "8.20.1",
+      "base": "1db1e73",
+      "head": "5a8f4b5",
+      "date": "17 December 2026",
+      "seconds": 7,
+      "theorem": "nonhalt : ~ halts tm c0",
+      "axioms": [],
+      "coqchk": true
+     }
+    }
+   ]
   },
   "1RB0RA_1RC0LC_0LD1RF_1RA1LE_1LD0LB_0RE---": {
    "prs": [
@@ -16801,10 +16818,11 @@
       "coq": "8.20.1",
       "base": "1db1e73",
       "date": "17 December 2026",
-      "seconds": 34,
+      "seconds": 29,
       "theorem": "nonhalt : ~ halts tm c0",
       "axioms": [],
-      "coqchk": true
+      "coqchk": true,
+      "head": "5a8f4b5"
      }
     }
    ]

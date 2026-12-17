@@ -59,6 +59,12 @@ DEBUG = os.environ.get('LDEBUG')
 LEARN_MAX = int(float(os.environ.get('LEARN_MAX', 3e7)))
 LEARN_CK = float(os.environ.get('LEARN_CK', 600))   # seconds between saves of a learn in progress (`advance` with out)
 VAL = {'Z': 0, 'O': 1, 'T': 2}
+
+
+def sci(x):
+    """x in the form 1.234567e+308 for any int (float(x) overflows past 1.8e308; found at 1.7e308, 17 Dec 2026)"""
+    from decimal import Decimal
+    return format(Decimal(x), '.6e')
 WALL = 'ZOT'
 F = (1, 2, 0)                                    # blocks taken from the topmost T of a chain, by the stop digit
 
@@ -503,8 +509,8 @@ def advance(st, T, nsw, P=None, seconds=None, target=None, out=None, log=sys.std
                 def ck(st1, T1, n1, L):
                     learn_save(out, nsw0 + n1, L)
                     save(out, st1, T1, nsw0 + n1)
-                    print('learning: %d sweeps so far (Brent power %d, lambda %d) at step %.6e' % (
-                        n1, L['power'], L['lam'], float(T1)), file=log, flush=True)
+                    print('learning: %d sweeps so far (Brent power %d, lambda %d) at step %s' % (
+                        n1, L['power'], L['lam'], sci(T1)), file=log, flush=True)
             st, T, n, P = learn(st, T, maxsw=None if target is None else max(1, target - nsw), ck=ck,
                                 resume=resume)
             if resume is not None:
@@ -513,7 +519,7 @@ def advance(st, T, nsw, P=None, seconds=None, target=None, out=None, log=sys.std
             if P is None:
                 if n >= 100000:
                     s = structure(st)
-                    print('no period in %d sweeps at step %.6e, structure %s' % (n, float(T), s), file=log,
+                    print('no period in %d sweeps at step %s, structure %s' % (n, sci(T), s), file=log,
                           flush=True)
                 continue
             summarize(P)
@@ -530,8 +536,8 @@ def advance(st, T, nsw, P=None, seconds=None, target=None, out=None, log=sys.std
             st, T, nsw = r[0], T + r[1], nsw + K * P.len
             njump += 1
             if K > 1000 or DEBUG:
-                print('jump %d: %d periods of %d sweeps (E=%d, G=%d, h=%d, N=%d): step %d (%.6e)  %s ... %s' % (
-                    njump, K, P.len, P.E, P.G, P.h, P.N, T, float(T), far_view(st, 6),
+                print('jump %d: %d periods of %d sweeps (E=%d, G=%d, h=%d, N=%d): step %d (%s)  %s ... %s' % (
+                    njump, K, P.len, P.E, P.G, P.h, P.N, T, sci(T), far_view(st, 6),
                     C.DG.show((False, st[1][P.N - 1:], st[2], st[3]))[:200]), file=log, flush=True)
                 if out:
                     save(out, st, T, nsw)
@@ -559,7 +565,7 @@ def advance(st, T, nsw, P=None, seconds=None, target=None, out=None, log=sys.std
         Q = rotate(P, r + n)
         if Q.hs[Q.off] != hash(skey(st, s[1])):
             if DEBUG:
-                print('  S left its cycle at step %.6e' % float(T), file=log, flush=True)
+                print('  S left its cycle at step %s' % sci(T), file=log, flush=True)
             P = None
             continue
         Q.h, Q.N = s
@@ -731,7 +737,7 @@ def verify(st, T, nsw, logfile, every=1):
             bad += 1
             print('MISMATCH at sweep', tgt, T, steps, C.DG.show(st)[:300], '|', shown[:300], flush=True)
         if n % 20 == 0 or os.environ.get('VERBOSE'):
-            print('%d lines compared, %d mismatches, at step %.3e, %.0f s' % (n, bad, float(T), time.time() - t0),
+            print('%d lines compared, %d mismatches, at step %.3e, %.0f s' % (n, bad, sci(T), time.time() - t0),
                   flush=True)
     print('verify: %d lines of %s compared, %d mismatches, %.0f s' % (n, logfile, bad, time.time() - t0))
     return bad == 0
@@ -760,4 +766,4 @@ if __name__ == '__main__':
         else:
             st, T, nsw = load(a[0])
         st, T, nsw = run(st, T, nsw, float(a[1]), a[2])
-        print('END step %d (%.6e), %d sweeps: %s' % (T, float(T), nsw, C.DG.show(st)))
+        print('END step %d (%s), %d sweeps: %s' % (T, sci(T), nsw, C.DG.show(st)))
