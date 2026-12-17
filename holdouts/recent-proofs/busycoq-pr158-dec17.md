@@ -8,6 +8,14 @@ round rule, the three jumps and 180 stretch rules in Lean. The open step was a c
 a block always leaves a large remainder", the one extra bit our closure search was missing
 (`ONE_LEMMA_AWAY.md`, "Closure with the leaf-versus-block bit").
 
+**Update (PR head `5a8f4b5`, same day).** The PR now also proves that `1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC`
+never halts, in an 85-line file. That machine is this table mirrored, with its states renamed and started in state E
+(our pages already record the relation). The new file reuses the runner, the block laws and `ClA`, and adds only the
+prefix from the E start. The main file was rewritten to 2,641 lines ("ClA with return continuations"), and both
+compile here (29 s and 7 s, closed, `coqchk` OK; logs in `upstream-watch/busycoq-prs/158b/`). The screen for such pairs
+already exists: `holdouts/related.py` finds 130 same-table groups among the 608, listed under "Related machines" on
+every page. Upstream proofs of one member should be checked against that list.
+
 ## How the proof works
 
 1. **A symbolic run-length runner** (section 2): tokens `RP n`, `RZ n` on the right and a few left tokens. A flat,
@@ -57,4 +65,8 @@ a block always leaves a large remainder", the one extra bit our closure search w
    residue credit, using an LP over our rules' case slacks.
 2. The same inequality shape may close `1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD` and
    `1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---`, whose pages also describe nested countdowns.
-3. When PR 158 merges, the watch thread records the decision (queued as `upstream-watch-1217b.patch`).
+3. Five same-table groups mix decided and open members (states from `status.json`, 17 December): for example the
+   open `1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD` shares its table with the halting
+   `1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF`. A halting run from another start state does not decide the open
+   member, but its pages and decoders are the first thing to reuse.
+4. When PR 158 merges, the watch thread records the decision (queued as `upstream-watch-1217b.patch`).
