@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-17",
+ "prs": [],
+ "kind": "progress",
+ "title": "The 0LB visit-law pair: no halt to round 20,000,000 of the word pass",
+ "text": "For 1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB--- and 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---, which share one word, the pipelined deficit pass is continued from round 15,000,000 to 20,000,000: no 111, so no halt. 31 more junk events (rounds 15,008,755 to 19,992,235), all of the proved-harmless shape (doubler, 000, junk, then a round through 1011): 113 in 20,000,000 rounds. A junk event after two blocks (j = 2) never happened; the count there was 8, one visit above the window 4 to 7, 7 times. The word is then 124,290,472 cells long.",
+ "rests": "c/piperun.c runs (trusted); the harmlessness of the j = 1 shape is lean/JunkShapes.lean (kernel)",
+ "machines": [
+  "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---",
+  "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---"
+ ]
+}
