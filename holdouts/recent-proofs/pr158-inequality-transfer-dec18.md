@@ -66,3 +66,33 @@ then fit those per-frame inequalities over its cases, as PR 158's `Tail` was fit
 
 - `holdouts/1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/py/levels/births.py`, `data/births_census.txt`
 - `holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/py/segclosure.py`
+- `tools/py/g13/winclosure.py`, `tools/py/g13/g13stops.py`
+
+## Addendum (18 December, later): the trio reduced to one statement about openings
+
+`tools/py/g13/winclosure.py` is the 9 December window closure (`absbfs.py`) with two soundness fixes. Before, it
+dropped cells from the window without checking them and later guessed them again from the language. Now every
+cell of the new left part is checked, and the window is widened when a cell next to the unknown part changes.
+With the fixes and no assumption it still reaches `111`, a halting shape. The first step that never happens in
+the real run is a sub-round opening on a pair run of one pair. One assumption is then enough:
+
+> **Opening lemma.** Whenever a sub-round opens (a stop point whose left part ends in 0), the left part ends in
+> `1010`. That is, the run of pairs it opens on has at least two pairs, unless it is the whole left part.
+
+With it the closure closes, with no halting configuration, for `1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA` (1,075
+abstract states) and `1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB` (1,031). The lemma holds at every opening to
+3·10^9 steps, and the shortest run opened on has 5 pairs (9 for the second machine). It does not help
+`1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE`, whose closure grows its language without bound.
+
+The lemma is a frame statement of PR 158's kind. The run a sub-round opens on lay below a mark or a seam until
+everything above it was popped, so its length is the length it had when a sweep pushed it. To prove the lemma,
+the closure has to remember that every separator in the left part is followed by at least two pairs. That is a
+factor condition on 8 to 10 cells.
+
+Tried with 8-cell factors (windows shorter than a factor must be substrings of the language). With the lemma both
+machines still close (2,410 and 2,366 states). Without it, both machines fail the same way. A pop can empty the
+window, and the cells guessed below it can then be any substring of the language, for example a run cut short
+just above a mark. The closure learns `110010`, then `0111`, and drifts to `(0011)^n`. So a factor language
+cannot prove the lemma. The missing fact is relational: how many pairs remain in the run below the hole compared
+with the counter that pops them. That needs a counter-against-run comparison, the same kind of step that is
+missing elsewhere on the board.
