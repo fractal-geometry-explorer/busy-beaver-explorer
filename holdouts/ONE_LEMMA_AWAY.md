@@ -958,7 +958,7 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Evidence.** 3,000 passes in the kernel stay in the proved region.
 
-**Note.** Excluding the stuck cases themselves is as hard as halting, so the step-by-step stretches are part of the orbit.
+**Note.** Excluding the stuck cases themselves is as hard as halting, so the step-by-step stretches are part of the orbit. 18 December: no linear bound n >= c·k + d with a residue credit can be inductive, since runs of M(k) passes multiply k by 3/2 against 9/8 for n (holdouts/recent-proofs/pr158-inequality-transfer-dec18.md).
 
 ### The counter a runs out
 
@@ -1292,7 +1292,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 
 **Evidence.** Every round of an exact accelerated run to 1.22·10^14 steps falls into the 41 patterns; no halt to 9.7·10^13 steps of the run on its page.
 
-**Note.** Added 14 December.
+**Note.** Added 14 December. 18 December: busycoq PR 158's 'large remainder' inequality does not transfer. In 118 births to 7.1·10^73 steps the frozen wall stops anywhere in the run it was eating (a/Y from 0.02 to 0.97 in runs of 1000 or more, 1 to 3 cells in 13-blocks up to round 10^34), and also in generator phases and mid-passage (holdouts/recent-proofs/pr158-inequality-transfer-dec18.md, py/levels/births.py).
 
 ### Hole-wandering blocks: no block shrinks to length 0
 
@@ -1308,7 +1308,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 
 **Evidence.** To 10^10 steps every block after the first has at least 3 cells and the left part uses only 12 to 13 six-cell words; the macro simulator agrees with plain simulation at every stop point to 3·10^8 steps.
 
-**Note.** The reduction of a halt to a block of length 0 is read from the moves, not proved. Added 14 December.
+**Note.** The reduction of a halt to a block of length 0 is read from the moves, not proved. Added 14 December. 18 December: sub-rounds open on a first block as short as 5, so no fixed bound; a segment-level closure (py/segclosure.py) reaches no halt in 400,000 abstract states but does not close. The missing piece looks like PR 158's Stack: an inequality per pending frame between its pair count and the blocks it returns to (holdouts/recent-proofs/pr158-inequality-transfer-dec18.md).
 
 ### A Long49-style counter behind doublers
 
