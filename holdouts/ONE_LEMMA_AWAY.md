@@ -1308,7 +1308,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 
 **Evidence.** To 10^10 steps every block after the first has at least 3 cells and the left part uses only 12 to 13 six-cell words; the macro simulator agrees with plain simulation at every stop point to 3·10^8 steps.
 
-**Note.** The reduction of a halt to a block of length 0 is read from the moves, not proved. Added 14 December. 18 December: sub-rounds open on a first block as short as 5, so no fixed bound; a segment-level closure (py/segclosure.py) reaches no halt in 400,000 abstract states but does not close. The missing piece looks like PR 158's Stack: an inequality per pending frame between its pair count and the blocks it returns to (holdouts/recent-proofs/pr158-inequality-transfer-dec18.md).
+**Note.** The reduction of a halt to a block of length 0 is read from the moves, not proved. Added 14 December. 18 December: sub-rounds open on a first block as short as 5, so no fixed bound; a segment-level closure (py/segclosure.py) reaches no halt in 400,000 abstract states but does not close. The missing piece looks like PR 158's Stack: an inequality per pending frame between its pair count and the blocks it returns to (holdouts/recent-proofs/pr158-inequality-transfer-dec18.md). Later on 18 December: with soundness fixes, tools/py/g13/winclosure.py closes for the 0RA0LA and ---1LB machines (1,075 and 1,031 abstract states, no halt) from one statement: when a sub-round opens, the left part ends in 1010 (at least two pairs; at least 5 in every opening to 3·10^9 steps). Not yet for 1RA0RE.
 
 ### A Long49-style counter behind doublers
 

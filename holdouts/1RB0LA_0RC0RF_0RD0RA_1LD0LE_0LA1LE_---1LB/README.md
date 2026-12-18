@@ -58,6 +58,11 @@ as the *first* block (at 445 stop points to 10^10), where a sweep starts rather 
 So a halt needs a block of length 1 after the first, which no general rule makes. Again the open step is an invariant
 on the left part and the blocks.
 
+**Closure modulo one opening lemma (18 December 2026).** `tools/py/g13/winclosure.py` (the window closure, with
+two soundness fixes) closes with no halting configuration if every sub-round opens on a left part ending in `1010`
+(a run of at least two pairs), a statement that holds at every opening to 3·10^9 steps. Without it the closure
+reaches `111`. Details: `holdouts/recent-proofs/pr158-inequality-transfer-dec18.md`.
+
 ## Later
 
 1. Find an invariant at stop points that rules out the halt: the left part in a small language (the six-cell words

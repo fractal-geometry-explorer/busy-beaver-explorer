@@ -127,6 +127,11 @@ steps), so no fixed bound on them holds. The tie between stack and blocks looks 
 each pending frame carries an inequality between its pair count and the blocks it returns to
 (`holdouts/recent-proofs/pr158-inequality-transfer-dec18.md`).
 
+**Closure modulo one opening lemma (18 December 2026).** `tools/py/g13/winclosure.py` (the window closure, with
+two soundness fixes) closes with no halting configuration if every sub-round opens on a left part ending in `1010`
+(a run of at least two pairs), a statement that holds at every opening to 3·10^9 steps. Without it the closure
+reaches `111`. Details: `holdouts/recent-proofs/pr158-inequality-transfer-dec18.md`.
+
 ## Later
 
 1. Find an invariant at stop points that rules out the halt: the left part in a small language (the six-cell words
