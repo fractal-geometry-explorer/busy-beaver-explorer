@@ -15,7 +15,7 @@ Family: **nested countdowns with erase sweeps (bouncer with growing epochs)**. D
 
 ## Decided upstream (17 December 2026): never halts
 
-[busycoq pull request 158](https://github.com/ccz181078/busycoq/pull/158) (ddwalias, open) proves `nonhalt : ~ halts tm c0` in `verify/M_1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_HHH1RB.v` (2,517 lines; 2,641 lines at commit 5a8f4b5, which also proves `1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC`; recompiled: 29 s, closed, coqchk OK 115 s).
+[busycoq pull request 158](https://github.com/ccz181078/busycoq/pull/158) (ddwalias; merged on 18 December 2026 and consolidated by the maintainer into BB6 8263e43 as `verify/FT7Pair.v`, theorem `TM22.nonhalt`; rebuilt here: Coq 8.20.1, 50 s, closed under the global context, coqchk OK) proves `nonhalt : ~ halts tm c0` in `verify/M_1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_HHH1RB.v` (2,517 lines; 2,641 lines at commit 5a8f4b5, which also proves `1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC`; recompiled: 29 s, closed, coqchk OK 115 s).
 Compiled here on 17 December 2026 (Coq 8.20.1, BB6 1db1e73, 34 s, closed under the global context; coqchk OK, 133 s). It runs the machine symbolically on run-length-encoded tapes with five kernel-checked macro rules, models the tape as a block machine with a stack, and closes the argument with a semantic stack invariant and a potential function (found by Bellman-Ford) that rules out the halting branch; the file stores no certificate data.
 
 ## What it does

@@ -484,7 +484,8 @@
   "158": {
    "title": "BB6: prove nonhalting for two mirror-related holdouts",
    "author": "ddwalias",
-   "date": "2026-12-17"
+   "date": "2026-12-17",
+   "merged": "2026-12-18"
   }
  },
  "machines": {
@@ -9769,7 +9770,30 @@
       "coqchk": true
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "8263e43",
+    "date": "2026-12-18",
+    "claim": "nonhalting",
+    "pr": 158,
+    "files": [
+     "verify/FT7Pair.v"
+    ],
+    "revised": true,
+    "native": false,
+    "note": "The maintainer consolidated the two proofs of PR 158 into one 2,054-line file (fractal type 7); this machine, reflected and renamed, reaches the same call system as TM22.",
+    "head": "8263e43",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "8263e43",
+     "date": "18 December 2026",
+     "seconds": 50,
+     "theorem": "FT7Pair.TM21.nonhalt",
+     "axioms": [],
+     "coqchk": true
+    }
+   }
   },
   "1RB0RA_1RC0LC_0LD1RF_1RA1LE_1LD0LB_0RE---": {
    "prs": [
@@ -16894,7 +16918,30 @@
       "head": "5a8f4b5"
      }
     }
-   ]
+   ],
+   "merged": {
+    "where": "busycoq, BB6 branch",
+    "commit": "8263e43",
+    "date": "2026-12-18",
+    "claim": "nonhalting",
+    "pr": 158,
+    "files": [
+     "verify/FT7Pair.v"
+    ],
+    "revised": true,
+    "native": false,
+    "note": "The maintainer consolidated the two proofs of PR 158 into one 2,054-line file (fractal type 7): both blank starts reach the same call system, and the cache and the paths to its inductive invariant are computed, not stored.",
+    "head": "8263e43",
+    "rechecked": {
+     "coq": "8.20.1",
+     "head": "8263e43",
+     "date": "18 December 2026",
+     "seconds": 50,
+     "theorem": "FT7Pair.TM22.nonhalt",
+     "axioms": [],
+     "coqchk": true
+    }
+   }
   },
   "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD": {
    "tracker": {
