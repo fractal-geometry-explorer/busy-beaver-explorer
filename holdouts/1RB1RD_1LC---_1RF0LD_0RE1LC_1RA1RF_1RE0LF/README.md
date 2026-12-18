@@ -152,6 +152,14 @@ start, 437 right), 245 ones.
 cd holdouts/1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF/c && gcc -O2 -o macro macro.c && ./macro check 10000000000 100000 && ./macro run 1000000000000
 ```
 
+## The token map for `1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA` (`lean/Sibling.lean`, 18 December 2026)
+
+That machine (id 108051, [`bb6-1RB0LF_1RC0LB`](../../bb6-1RB0LF_1RC0LB/README.md)) is this table started in state C.
+One step from blank tape in C is the token state `Fs 1 [] []`, and `next_sound` holds for every token state, so
+`H108051.halts_iff`: it halts from blank tape iff the orbit of `next` from `Fs 1 [] []` stops (kernel only). The two
+orbits share no token state in their first 2,000,000 steps; the token orbit from `Fs 1 [] []` matches direct
+simulation of that machine at all 467,014 token states of its first 3·10^6 steps.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

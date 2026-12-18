@@ -140,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>mstep_sound</code>, <code>blank_to_M0</code>, <code>no_halt_of_macro</code>, <code>lean/Macro.lean</code></p>
       </div>
       <div class="card">
+        <h3>Halting is exactly halting of a token map (from a same-table machine)</h3>
+        <p>Renaming the states (A&rarr;C, B&rarr;F, C&rarr;E, D&rarr;A, E&rarr;B, F&rarr;D) turns this table into that of <a href="../holdouts/1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF/explainer.html"><code>1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF</code></a>, and this machine's run is that table's run started in state C. Lean has a two-stack token map for that machine that is sound for every token state, with <code>next_none_iff</code> naming the only stops (F on a run of three 0s, E on a run of two 0s). One step from blank tape in C is the token state <code>Fs 1 [] []</code>, so this machine halts from blank tape <b>if and only if</b> the token map's orbit from <code>Fs 1 [] []</code> stops. Unlike <code>no_halt_of_macro</code> this goes both ways and needs no hypothesis. The token orbit was checked against direct simulation at all 467,014 token states in the first 3&middot;10<sup>6</sup> steps.</p>
+        <p class="where"><code>H108051.halts_iff</code>, <code>holdouts/1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF/lean/Sibling.lean</code></p>
+      </div>
+      <div class="card">
         <h3>A conserved counter</h3>
         <p>Read as a recursive program (the right stack of the two-stack form is a call stack), the macro machine keeps a sum &Phi;: the stack, plus the head gap, plus m + g &minus; 1 for every segment m and gap g of the word. A pass that ends inside the word and a B step with a nonempty stack leave &Phi; unchanged; a pass that runs into the last segment adds 2 or 1; B with an empty stack takes 1 off. So &Phi; counts the passes that reach the right end, up to the rare steps at the left end. It does not by itself rule out getting stuck.</p>
         <p class="where"><code>phi_interior</code>, <code>phi_end</code>, <code>phi_bottom</code>, <code>lean/Counter.lean</code></p>
