@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-18",
+ "prs": [],
+ "kind": "progress",
+ "title": "Busycoq PR 158's inequality, tried on the nested-countdown pages: it does not transfer",
+ "text": "PR 158 closed its machine with a linear bound saying that a call finishing inside a block leaves a large remainder. For 1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB--- the matching event (a birth) was logged 118 times to 7.1·10^73 steps: the frozen wall stops anywhere in its run (a/Y from 0.02 to 0.97 in runs of 1000 or more, 1 to 3 cells in 13-blocks up to round 10^34), in generator phases and mid-passage. For 1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD the missing step is 2-adic, so no linear bound with a residue credit can be inductive. For the hole-wandering trio a segment-level closure reaches no halt in 400,000 abstract states but does not close; the missing tie looks like PR 158's stack of pending frames.",
+ "rests": "lsim3.py runs (exact to 4.2·10^16 steps, trusted jumps beyond) and stop-point macro runs on Lean-checked templates (trusted chaining); observations, nothing proved",
+ "machines": [
+  "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---",
+  "1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD",
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}

@@ -186,10 +186,10 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 17 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 18 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD</p>
-  <p class="stand merged"><b>Decided by an outside Rocq proof: it never halts</b><span>A Rocq proof in busycoq pull request 157 (open, not yet reviewed by the maintainer) was compiled here, on busycoq's own definitions, with no axioms beyond Coq's own. It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
+  <p class="stand merged"><b>Decided by an outside Rocq proof: it never halts</b><span>A Rocq proof in busycoq pull request 157 (merged into busycoq's BB6 branch on 2026-12-18) was compiled here, on busycoq's own definitions, with no axioms beyond Coq's own. It is their proof, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
   <div class="col"><p class="lede">It never halts: an outside Rocq proof settles it (see the ledger). Independently of that proof, the run is decoded. The head bounces between the left end, where a block grows, and a binary counter in Manchester code that goes up by one every four sweeps; these sweeps are proved never to halt. A halt could only come when the counter overflows into its irregular top, and the next such moment is about 10<sup>893</sup> steps away.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev k">Kernel</span><b>4 sweeps = +1</b><span class="small">the counter step, proved for every block length and every carry (<code>counter_step</code>).</span></div>
@@ -198,7 +198,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="fact"><span class="ev c">Computed</span><b>3.85&middot;10<sup>16</sup> steps</b><span class="small">No halt in the run-length accelerator.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
-    <div class="proof"><strong>An outside Rocq proof, compiled here: it never halts</strong><a href="https://github.com/ccz181078/busycoq/pull/157">busycoq pull request 157</a> (sennemmi, 2026-12-17) contains a Rocq proof that this machine never halts (<code>verify/M_1RBHHH_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD.v</code>). The pull request is open: not merged and not reviewed by the maintainer. We compiled the file on busycoq's BB6 branch (commit <code>1db1e73</code>) with Coq 8.20.1 on 17 December 2026, in 21 s: the theorem <code>nonhalt : ~ halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, <code>Print Assumptions</code> reports no axioms, and the file's transition table is this machine. It is their proof, not one written in this repository. The verdict on this page rests on this proof.</div>
+    <div class="proof"><strong>An outside Rocq proof, compiled here: it never halts</strong><a href="https://github.com/ccz181078/busycoq/pull/157">busycoq pull request 157</a> (sennemmi, 2026-12-17) contains a Rocq proof that this machine never halts (<code>verify/M_1RBHHH_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD.v</code>). busycoq's maintainer merged it into the BB6 branch on 2026-12-18 (merge commit <code>b99f327</code>) after rewriting the proof; it now lives in <code>verify/SOBC157.v</code> on the BB6 branch (head <code>b99f327</code>). We rebuilt the BB6 branch at <code>b99f327</code> with Coq 8.20.1 on 2026-12-18 and the rewritten proof compiles: <code>Print Assumptions</code> reports no axioms. We compiled the file on busycoq's BB6 branch (commit <code>1db1e73</code>) with Coq 8.20.1 on 17 December 2026, in 21 s: the theorem <code>nonhalt : ~ halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, <code>Print Assumptions</code> reports no axioms, and the file's transition table is this machine. It is their proof, not one written in this repository. The verdict on this page rests on this proof.</div>
     <div class="label"><strong>Community label</strong>In the community's BB(6) tracker the machine's class is <b>Shift-overflow bouncer counter</b>. These are labels read off the run by others, not results.</div>
   </div>
   <div class="key" aria-label="Evidence levels used on this page">
@@ -338,7 +338,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 17 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 18 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
