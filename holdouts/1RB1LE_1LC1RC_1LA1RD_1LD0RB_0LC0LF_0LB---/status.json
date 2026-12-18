@@ -10,8 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 3 December 2026.",
+ "asof": "Status as of 18 December 2026.",
  "verdict": [
+  "<b>The question is open, and reduced to the same map as <a href=\"../1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/explainer.html\"><code>1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC</code></a>.</b> This machine is that machine's table started in state B. Lean proves (kernel only) that its run reaches the step start <code>1 A&gt; 0 (110)^51 1</code> after 11,136 steps, so it halts from blank tape exactly when the orbit of the same step map from (wall 1, N = 51) reaches a halting step (if the map never answers stuck), and it never halts if the orbit of the same integer counter-stack model from (empty wall, 51) keeps its hypothesis for ever. That hypothesis holds for the first 20,000 steps in Lean's kernel and for 3,000,000 steps; N then has 1,754,894 bits, so no halt in the first 10<sup>528,275</sup> steps by exact integer computation.",
   "<b>The question is open.</b> The machine's cycle is understood (a block of ones multiplied by about 3/2, with a remainder mod 6 written into a short tail); the two sub-rounds are proved in Lean for all counts, the cycle map is computed, and the run has been followed to 10<sup>13</sup> steps without a halt. Which tails could lead to the halting pattern is not known."
  ],
  "halting_odds": {
@@ -33,6 +34,24 @@
    "title": "The halting configurations",
    "text": "The machine stops exactly when it reads the symbol of a halting transition (F1); the generated statement covers every configuration.",
    "where": "<code>step_none_iff</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The same table as 1RB1LF_1LC1RD&hellip;, started in state B: the reduction carries over",
+   "text": "Renaming the states (mirrored, A&rarr;B, B&rarr;C, C&rarr;A, D&rarr;F, E&rarr;D, F&rarr;E) turns this table into that of <a href=\"../1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/explainer.html\"><code>1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC</code></a>, so this machine halts from blank tape iff that table does when started in state B (<code>halts_iff_B</code>, by <code>TM.halts_of_map</code>). That run reaches <code>1 A&gt; 0 (110)^51 1</code> after 11,136 steps (<code>fromB_to_start</code>, <code>decide +kernel</code>). The step map <code>stepMap</code> of the other machine's <code>lean/Reduction.lean</code> is reused unchanged: if its orbit from (wall 1, 51) never answers stuck, this machine halts iff the orbit reaches a halting step (<code>halts_iff</code>).",
+   "where": "<code>H22465.halts_iff</code>, <code>H3292.halts_iff_from</code>, <code>holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/lean/Siblings.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Non-halting from the integer model alone",
+   "text": "The integer counter-stack model of the other machine (<code>mstepN</code>, <code>lean/Model.lean</code>) applies from the empty wall and N = 51: if along that orbit every step answers, N stays at least 5 and no K(0) appears off the pile, this machine never halts (<code>H22465.not_halts_of_model</code>). The kernel checks the first 20,000 steps of that orbit (<code>modelB_first</code>).",
+   "where": "<code>H22465.not_halts_of_model</code>, <code>H3292.not_halts_of_model_from</code>, <code>holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/lean/Siblings.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The integer orbit: 3,000,000 steps",
+   "text": "The same recursion with Python integers, from (empty wall, 51): the hypothesis of <code>not_halts_of_model</code> holds for 3,000,000 steps; N then has 1,754,894 bits, so no halt in the first 10<sup>528,275</sup> steps. Every step of the model is more than N machine steps.",
+   "where": "<code>python3 holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/py/modelorbit.py 3000000 B</code>"
   },
   {
    "level": "kernel",
@@ -139,7 +158,8 @@
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB--- L A 1 check 1e9",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB--- L A 1 orbit 5000",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB--- L A 1 bfs 300",
-  "holdouts/1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---/lean/check_big.sh"
+  "holdouts/1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---/lean/check_big.sh",
+  "holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/lean/check.sh      # Siblings.lean: this machine's reduction"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine keeps one long block of ones and multiplies its length by about 3/2 per cycle, like a Collatz map, writing what is left over into a short tail. This page runs the real machine and explains the cycle.",

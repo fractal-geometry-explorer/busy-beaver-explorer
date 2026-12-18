@@ -469,6 +469,24 @@ python3 holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/py/closed.py family 2
 python3 holdouts/1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC/py/failhalt.py triples 150 60 16
 ```
 
+## The same reduction for two same-table siblings (`lean/Siblings.lean`, 18 December 2026)
+
+`1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---` (id 22465) is this table mirrored and started in state B;
+`1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---` (id 126070) is this table started in state C. Their runs reach the step
+starts `1 A> 0 b^51 1` (after 11,136 steps) and `1 A> 0 b^52 1` (after 10,980 steps). `halts_iff_from` and
+`not_halts_of_model_from` restate `halts_iff` and `not_halts_of_model` for any configuration that reaches a step
+start, reusing `stepMap`, `mstepN` and their lemmas unchanged, so in Lean (kernel only):
+
+- `H22465.halts_iff`, `H126070.halts_iff`: if the step map never answers stuck along the orbit from (wall 1, 51),
+  resp. (wall 1, 52), the sibling halts iff that orbit reaches a halting step;
+- `H22465.not_halts_of_model`, `H126070.not_halts_of_model`: if the integer model's orbit from (empty wall, 51),
+  resp. (empty wall, 52), keeps the hypothesis for ever, the sibling never halts; `modelB_first`, `modelC_first`
+  check its first 20,000 steps.
+
+`python3 py/modelorbit.py 3000000 B` (and `C`): the hypothesis holds for 3,000,000 steps from both seeds (N then
+has 1,754,894 bits; no halt in the first 10^528,275 steps of either sibling). The three orbits are different: they
+share no (wall, N) in their first 60 steps.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
