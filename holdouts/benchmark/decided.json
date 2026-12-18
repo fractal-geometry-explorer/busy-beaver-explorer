@@ -1337,7 +1337,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 158 (compiled here)"
+    "busycoq PR 158 (merged)"
    ],
    "folder": "holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC",
    "summary": "The tape is a row of units (10)^x 00 (10)^y 110 0 1^w; a unit with blank cells to its left moves y into x three pairs at a time, then turns into a wall of 1s and hands its w-block to the next unit as blank cells, and so on down the tape (cycle, phase, turn and return proved in Lean for all sizes); the joints between units: a table of 134 rules proved in Lean, covering every left turn to 5.1e36 ste"
@@ -2303,7 +2303,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 158 (compiled here)"
+    "busycoq PR 158 (merged)"
    ],
    "folder": "holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB",
    "summary": "A bouncer at the right end running a countdown (j+1, a-1, b+3 every two visits, in Lean); when a runs out an erase sweep (in Lean) turns it into a gap of 0s and a block of 1s, and the units to the left run the same countdown round inside them (the round on blank tape, in a gap and on a run of 1s, and k rounds at once, in Lean). Epoch map A' = 3A + 2 - d, d what the fixed sub-run in the gap takes f"

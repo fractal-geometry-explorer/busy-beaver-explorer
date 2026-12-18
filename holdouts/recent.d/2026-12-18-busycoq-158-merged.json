@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-18",
+ "prs": [],
+ "kind": "nonhalting",
+ "title": "busycoq merges pull request 158 (two holdouts never halt)",
+ "text": "busycoq's maintainer merged ddwalias's pull request 158 into the BB6 branch on 18 December 2026 and consolidated its two proofs into <a href=\"https://github.com/ccz181078/busycoq/blob/8263e43/verify/FT7Pair.v\"><code>FT7Pair.v</code></a> (commit 8263e43, 2,054 lines, fractal type 7): 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB and 1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC reach the same call system. Rebuilt here with Coq 8.20.1 in 50 s, both theorems closed under the global context, coqchk OK.",
+ "rests": "coq",
+ "machines": [
+  "1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB",
+  "1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC"
+ ]
+}
