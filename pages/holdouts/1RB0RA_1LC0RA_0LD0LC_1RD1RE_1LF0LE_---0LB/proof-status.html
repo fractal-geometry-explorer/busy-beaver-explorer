@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 19 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open. It is close to, but not the same as, the question for <a href="../1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF/explainer.html">1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF</a>.</b> Mirrored and with its states renamed this machine is that one, started in that machine's state F; after its first step it runs that machine from a tape with one extra 1, and in the first 10<sup>9</sup> steps the two tapes stay equal except for that 1 at the end of the wall (C). Lean proves (kernel) that the two halt together if one condition holds (<code>halt_together</code>, given <code>GoodPair</code>, checked for 10<sup>11</sup> steps), and that a halt needs an E-run (<code>halt_needs_erun</code>), the mirror of the other machine's D-run.</p>
+      <p><b>The question is open. It is close to, but not the same as, the question for <a href="../1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF/explainer.html">1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF</a>.</b> Mirrored and with its states renamed this machine is that one, started in that machine's state F; after its first step it runs that machine from a tape with one extra 1, and in the first 10<sup>9</sup> steps the two tapes stay equal except for that 1 at the end of the wall (C). Lean proves (kernel) that the two halt together if one condition holds (<code>halt_together</code>, given <code>GoodPair</code>, checked for 10<sup>11</sup> steps), and that a halt needs an E-run (<code>halt_needs_erun</code>), the mirror of the other machine's D-run. <b>19 December 2026:</b> <code>GoodPair</code> is false. With the evaluator of busycoq&#39;s <code>Return436.v</code>, the two tapes split at return 1,995,189,120 after the seed and do not rejoin, so <code>halt_together</code> does not decide this machine. The same evaluator runs this machine from the other machine&#39;s seed with one extra 1. It does not halt at the other machine&#39;s count (about 10<sup>380</sup> returns), and a search finds no halt up to 10<sup>6248</sup> returns (C).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -175,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 7.1&middot;10<sup>12</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). Order splits take the accelerator from 4.0&middot;10<sup>8</sup> to 3.6&middot;10<sup>8</sup> steps (<code>order-splits.tsv</code>). Drain jumps: 1.3&middot;10<sup>8</sup> steps in 30 s (<code>drain-jumps.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 4b). Quick_Sim's proof system leaves it undecided (over_loops after 49,973 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: not even uniform random tapes halt (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
+      <div class="card">
+        <h3>GoodPair fails; no halt up to 10<sup>6248</sup> returns</h3>
+        <p>Return436.v&#39;s evaluator, ported to Python (it reproduces the other machine&#39;s exact halting count): this machine reaches the other machine&#39;s seed with one extra 1 at the right end. The tapes stay equal except for that 1 until return 1,995,189,119 after the seed and split at the next one, so <code>GoodPair</code> is false. From 10<sup>1021</sup> returns on, some returns cross the whole tape and need up to 212,402 evaluator steps, more than the 2,000 in Return436.v. No halt up to 10<sup>6248</sup> returns.</p>
+        <p class="where"><code>py/return436/</code> (<code>goodpair_split.py</code>, <code>search.py</code>, <code>cont.py</code>)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

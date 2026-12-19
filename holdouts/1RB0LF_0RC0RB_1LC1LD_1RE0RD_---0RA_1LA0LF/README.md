@@ -110,7 +110,7 @@ configuration is this machine's blank start with the word `1` inserted one cell 
 `TM.halts_iff_of_good` (`tools/lean/TM/Insert.lean`) follows the run of this machine and the place of the inserted
 1: the head crosses it in the state it entered (a B-run going right turns it into a 0, the C-fill coming back turns
 it into a 1 again), or it slides along a block of 1s (a shift). `GoodPair` says that this never fails. It is the
-same kind of reduction as the four `GoodPair` pairs of `holdouts/EQUIVALENCES.md`.
+same kind of reduction as the four `GoodPair` pairs of `holdouts/EQUIVALENCES.md`. **Update, 19 December 2026: `GoodPair` is false.** With Return436.v's evaluator, the tapes split at return 1,995,189,120 after the seed. See [the twin's folder](../1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB/README.md#the-return436-route-and-goodpair-fails-19-december-2026).
 
 **Computed** (`tools/c/inscheck.c`): `GoodPair` holds for the first 10^11 steps. In that time the head crosses the
 inserted cell 84 times (42 B-runs rightwards, each undone by the C-fill that follows) and slides it 74 times (58 in
