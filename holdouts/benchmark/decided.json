@@ -16,7 +16,7 @@
    "nonhalting": 1
   },
   "H1": {
-   "halts": 47,
+   "halts": 48,
    "nonhalting": 0
   },
   "H2": {
@@ -48,7 +48,7 @@
    "nonhalting": 4
   }
  },
- "total": 158,
+ "total": 159,
  "machines": [
   {
    "machine": "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
@@ -1034,6 +1034,24 @@
    "summary": "A Collatz-like map on all-ones tapes: from F at the left end of 1^N the machine regroups the ones in base 3 (blocks 1110, then 1^11 0, 1^35 0, ...) and returns to an all-ones tape 1^N' with N' about 4N/3 (8, 22, 42, 58, 90, 148, ...). Accelerated run: no halt in 6.99e17 steps. Decided outside: busycoq's maintainer proved in Rocq (BB6 33209bc, verify/FIBv7.v, compiled here at 69c20cb) that it never"
   },
   {
+   "machine": "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF",
+   "id": 147837,
+   "verdict": "halts",
+   "method": "H1",
+   "method_conf": "high",
+   "method_note": "Return436.v (busycoq PR 159, maintainer's simplified proof): counts returns of the left blank side and runs the evaluator recursively on a suffix to the halt",
+   "behaviour": "Unknown",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 159 (merged)"
+   ],
+   "folder": "holdouts/1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF",
+   "summary": "The tape is a sea of 1010 carrying a dozen particles that a 2-bit gadget at the left end pushes around like a counter with carries; a halt needs a D-run, and D-runs have only happened when a rare trip reached the wall at the right end. Deepest run so far: no halt in 2.79&middot;10^21 steps (region-memo accelerator). Decided outside: busycoq PR 159, merged as Return436.v (Rocq, compiled here), prov"
+  },
+  {
    "machine": "1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE",
    "id": 125689,
    "verdict": "nonhalting",
@@ -1628,7 +1646,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 156 (compiled here)"
+    "busycoq PR 156 (merged)"
    ],
    "folder": "holdouts/1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA",
    "summary": "Two binary counters at a hub (left counts down, right counts up; counting rules proved in Lean); accelerated run to 1.16·10^10 steps, no halt; overflows not decoded. Accelerated run: no halt in 1.98e10 steps. Decided outside: busycoq PR 156 (Rocq, compiled here) proves it never halts."

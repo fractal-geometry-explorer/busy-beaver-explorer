@@ -16,6 +16,12 @@ runs the same tape with one extra 1 at the far wall, a different run and a separ
 | E | --- | 0RA |
 | F | 1LA | 0LF |
 
+
+## Decided upstream (18 December 2026): halts
+
+[busycoq pull request 159](https://github.com/ccz181078/busycoq/pull/159) (wildfire032), merged the same day and simplified by the maintainer as `verify/Return436.v` (BB6 ce302d9), proves `TM436.halt : halts tm c0`.
+Compiled here on 19 December 2026 (Coq 8.20.1, 170 s, closed under the global context). The proof counts returns of the head to the blank left side, each ending just before it reads the next cell, and runs one checked evaluator recursively on a suffix until the halt.
+
 ## What it does
 
 **The sea and its junctions.** Almost all of the tape alternates, `1010...`. Call a *junction* a place where two
