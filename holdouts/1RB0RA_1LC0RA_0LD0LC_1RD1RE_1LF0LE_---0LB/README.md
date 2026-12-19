@@ -46,9 +46,35 @@ and 1 cells at steps 46,929 to 46,939 and 2,160,641 to 2,160,651, where only the
 make the runs rejoin, and an adversary at the right end reaches halting visits. So the pair is one question under
 one condition, and the condition is about the same rare wall trips as the halting question.
 
+## The Return436 route, and GoodPair fails (19 December 2026)
+
+busycoq's `verify/Return436.v` (BB6 ce302d9, from PR 159 by wildfire032) proves that
+`1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF` halts after 4·cycles+3 returns (cycles has 379 digits) with an
+evaluator on compressed words. This machine fits the same evaluator without GoodPair:
+
+- **Same seed plus one 1.** From this machine's start (the other machine started in F), the run reaches the other
+  machine's seed word with one more 1 at the right end, `... Dn 0 (W1 (W1 (W1 Nil))))` instead of
+  `... (W1 (W1 Nil))`, after the same 10 returns. All of Return436.v's reductions hold for any word, so its `solve`
+  works on this seed unchanged. The Coq wrapper compiles (renaming plus mirroring by `Perm (flip tm) tm' ren`, the
+  new seed reached by `esx`, then `solve_ok`, `terminal_ok`, `on_blank`); only the return count is missing.
+- **GoodPair is false.** `py/return436/goodpair_split.py` runs both seeds through the evaluator and compares the
+  tapes. They are equal except for the extra 1 up to return 1,995,189,119 after the seed: the other machine ends
+  `...011`, this machine `...0111`. At the next return the other machine's last block becomes `...01` and this
+  machine's becomes `...0101`. They do not rejoin (checked at later returns up to 10^10). That is far past the
+  10^11 steps that `inscheck.c` checked. So `halt_together` gives nothing, and the two halting questions are separate.
+- **No halt at the other machine's count.** At 4·cycles+3 returns, where the other machine halts, this machine's
+  next return comes back normally.
+- **Search.** `py/return436/search.py` (a Python port of the evaluator that reproduces the other machine's exact
+  count) follows this machine's run as far as the proven reductions reach. One return near 10^1021 crosses the whole
+  tape and needs 164,226 evaluator steps (later ones up to 212,402), against the 2,000 that `single` allows in
+  Return436.v. Raising that fuel is a 4-line change, and the other machine's proof still checks in 2m52s. With large
+  fuel the run continues: **no halt up to 10^6248 returns** (longrun job
+  `1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB-halt-count3`, still running). If it halts, the Coq proof is the
+  wrapper plus that count.
+
 ## Status
 
-Open. Lean: `halt_together` with the other machine under `GoodPair` (kernel, the other machine's folder); `halt_needs_erun` (kernel, `lean/Halt.lean`); the halting configurations (`step_none_iff`), no halt in
+Open. GoodPair is false (see above), so `halt_together` does not decide this machine. The Return436 evaluator finds no halt up to 10^6248 returns. Lean: `halt_together` with the other machine under `GoodPair` (kernel, the other machine's folder); `halt_needs_erun` (kernel, `lean/Halt.lean`); the halting configurations (`step_none_iff`), no halt in
 10,000 steps by the kernel, in 10,000,000 by `native_decide` (`lean/Blank.lean`). C: no halt in 10^9 steps
 (`tools/c/triage.c`); the comparison with the other machine over 10^9 steps (`c/twin.c`, trusted). The cycle rules
 and the long runs are in the other machine's folder.

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-19",
+ "prs": [],
+ "kind": "refutation",
+ "title": "GoodPair is false: 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB is a separate question from its halting twin",
+ "text": "Return436.v's evaluator, ported to Python, runs 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB from the seed of 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF with one extra 1 at the right end. The two tapes split at return 1,995,189,120 after the seed and do not rejoin, so GoodPair is false and halt_together does not decide the twin. The twin does not halt at the other machine's count (about 10<sup>380</sup> returns), and a search finds no halt up to 10<sup>6248</sup> returns (still running). Some of the twin's returns need up to 212,402 evaluator steps, more than the 2,000 in Return436.v; a Coq wrapper that reuses Return436.v's solver is ready if a halting count turns up.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB",
+  "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF"
+ ]
+}
