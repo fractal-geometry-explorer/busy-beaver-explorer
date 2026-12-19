@@ -300,7 +300,7 @@ and c not a power of 2 (c = 6 for k = 3).
 
 So c is a power of 2 at every dirty stop, though in most rounds it is not. Through round 4,000,000 a visit met
 `1011` 20 times and the machine never halted. If dirty stops came out safe at the rate c is a power of 2 overall,
-46.3% of the rounds with a halving chain, the four safe ones here would have a chance of about 5%, and twenty of about 2·10^-7. A structural
+46.3% of the rounds with a halving chain, the four safe ones here would have a chance of about 5%, and twenty of about 2·10^-7 (seventy-two, the count to round 15,000,000, of about 8·10^-25). A structural
 reason for c = 2 at dirty stops is therefore likely, but it has not been found. It would have to tie the counts of two
 consecutive rounds together near the stop. A dirty stop comes from a round that falls one cell short of the previous
 stop (F = previous F − 1), with counts like 10, 5, 2 (`0010`), 2, 1 in its last blocks.
@@ -361,7 +361,7 @@ dirty stop only if some block behind the last doubling block was left `100`, tha
 | 3 | {4, 6} | c = 6 |
 | k | even c in [2^(k−1), 2^k) | every c but 2^(k−1) |
 
-All dirty stops seen so far (4 to round 1,000,000; 20 visits to `1011` to round 4,000,000) have `k = 2`, so their
+All dirty stops seen so far (4 to round 1,000,000; 20 visits to `1011` to round 4,000,000, 72 to round 15,000,000) have `k = 2`, so their
 safety is now proved rather than observed. The same classification, with the same proofs, holds for the two `0LB`
 machines 1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB--- and 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---, whose word pass
 halves the same way; there the run's margin for each k is measured over 400,000 rounds (see their READMEs): the only
@@ -397,6 +397,20 @@ front overwrite the difference. It does not always heal quickly: the `1011` even
 apart, as they should) up to round 2,717,690, then differ, so after about round 2.78 million the two words are not
 the same, and they have not been compared since.
 <!-- word-pass-a:end -->
+<!-- word-pass-run:begin -->
+## The word pass to round 15,000,000 (19 December 2026)
+
+**Computed (not proved): no halt in the first 15,000,000 rounds.** `c/piperun.c` with `PIPE_MODE_A=1` (see above) was
+started from the `visp` word at round 4,000,000 and run as a restartable long-run job (`c/piperun_driver2.py` in
+`../1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---/`, checkpoints every 8,000 rounds, 3 threads). Through round 15,000,000
+no visit meets `111`. A visit meets `1011` (and writes `1000`) 52 more times, in rounds 4,164,247, 5,007,594, 5,236,538, 5,348,644, 5,404,059, 5,607,069, 5,770,061, 5,818,113, 6,013,139, 6,496,964, 6,698,919, 6,720,066, 6,741,756, 6,960,486, 7,364,577, 7,866,040, 7,979,344, 8,226,642, 9,367,334, 9,626,160, 9,691,180, 9,712,171, 9,942,264, 10,251,022, 10,470,773, 10,679,565, 10,795,989, 10,883,382, 10,886,512, 11,117,419, 11,435,572, 11,612,267, 11,724,125, 11,830,674, 12,060,027, 12,100,094, 12,146,995, 12,150,210, 12,285,120, 12,515,778, 12,629,592, 12,815,888, 12,965,761, 13,171,084, 13,297,238, 14,087,988, 14,123,917, 14,235,324, 14,255,160, 14,374,883, 14,662,519 and 14,860,613: 72 times in
+15,000,000 rounds with the 20 of the table above. Each time the round before ends in the shape that `lean/JunkShapes.lean`
+proves harmless: the last doubling block, one block `000` with count 2 (j = 1, c = 2), then the junk. In round 6,496,964 the visit met `1011` with deficit 2 instead of 1; it was still harmless. No dirty stop
+has had two or more blocks after the last doubling block, which is the only way to a dangerous one (c not a power of
+2). The run's junk-window log shows two blocks after the last doubler with count 8, one visit above the window 4 to 7
+where j = 2 junk would happen, 9 times (rounds 6,251,915, 6,300,205, 6,308,556, 9,688,501, 9,851,346, 11,882,229, 12,947,135, 13,387,476 and 14,118,452), and never a count in that window. The word is then
+93,216,275 cells long. The same pattern holds for the two `0LB` relatives to round 20,000,000 (see their READMEs).
+<!-- word-pass-run:end -->
 
 
 ## What is established
