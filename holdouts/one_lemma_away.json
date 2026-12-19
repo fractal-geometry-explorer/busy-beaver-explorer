@@ -956,19 +956,6 @@
    "note": "A phase invariant: a proof has to control which defects stand beside a merging pair. Added 14 December."
   },
   {
-   "tier": "pair",
-   "title": "GoodPair: the 1010-sea mirror pair",
-   "lead": [],
-   "machines": [
-    "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF",
-    "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB"
-   ],
-   "condition": "GoodPair: the 1 that the twin's start inserts (the twin is the first table mirrored and started in F) is followed through the run by TM.halts_iff_of_good without ever changing the outcome.",
-   "proved": "halt_together in lean/Insert_1RB0RA1LC0RA0.lean of the first machine (9 December, kernel).",
-   "evidence": "GoodPair holds for the first 10^11 steps (inscheck: 84 crossings, 74 slides). Not a local fact: the extra 1 meets last blocks of 2 and 1 cells at steps 46,929 and 2,160,641 and only the wall left of them makes the runs rejoin; an adversary at the right end reaches halting visits.",
-   "note": "Decides neither machine. Added 14 December."
-  },
-  {
    "tier": "orbit",
    "title": "The stack map reaches a small uncovered case",
    "lead": [],

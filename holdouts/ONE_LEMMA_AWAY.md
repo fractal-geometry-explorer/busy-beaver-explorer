@@ -7,11 +7,11 @@ Every open holdout whose halting question is reduced to **one stated condition**
 | tier | what it means | entries | machines |
 |---|---|---|---|
 | [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 11 | 31 |
-| [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 2 | 22 |
+| [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 1 | 20 |
 | [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 56 | 153 |
 | [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 6 | 15 |
 
-In all, 201 of the 465 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
+In all, 199 of the 464 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
 
 **Lemma odds.** The class column says how close each condition comes to failing when the lemma's own model is perturbed ([LEMMA_ODDS.md](LEMMA_ODDS.md)); a dot means not measured.
 
@@ -238,7 +238,6 @@ One condition makes two open questions one. Proving it does not decide either ma
 | entry | machines | lemma odds |
 |---|---|---|
 | [F05 twin windows: ten pairs](#f05-twin-windows-ten-pairs) | 20 | H |
-| [GoodPair: the 1010-sea mirror pair](#goodpair-the-1010-sea-mirror-pair) | 2 | · |
 
 ### F05 twin windows: ten pairs
 
@@ -276,21 +275,6 @@ One condition makes two open questions one. Proving it does not decide either ma
 **Note.** Listed in consecutive pairs. Subsumed by the F05 plan (in the orbit tier since 7 December). 9 December: the window condition is the same drift question as halting. No wider window ties the twins for every tape, random block tapes part them for good at 1 to 8 of about 200 F-entries per pair, and a parting entry needs a block to run out with its drift near 0, as a halt does. Parked (brainstorm-50-dec14).
 
 **Work list.** leads-50-20261206 item 1.
-
-### GoodPair: the 1010-sea mirror pair
-
-**Condition.** GoodPair: the 1 that the twin's start inserts (the twin is the first table mirrored and started in F) is followed through the run by TM.halts_iff_of_good without ever changing the outcome.
-
-**Machines (2).**
-
-- [1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF](1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF/)
-- [1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB](1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB/)
-
-**Proved.** halt_together in lean/Insert_1RB0RA1LC0RA0.lean of the first machine (9 December, kernel).
-
-**Evidence.** GoodPair holds for the first 10^11 steps (inscheck: 84 crossings, 74 slides). Not a local fact: the extra 1 meets last blocks of 2 and 1 cells at steps 46,929 and 2,160,641 and only the wall left of them makes the runs rejoin; an adversary at the right end reaches halting visits.
-
-**Note.** Decides neither machine. Added 14 December.
 
 ## Halts-iff arithmetic orbits
 
@@ -1417,7 +1401,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---](1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
 | [1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF](1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/) | The Pascal list machine never fails (lemma) | H |
 | [1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---](1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/) | Every carry comes back with a good signature (lemma) | H |
-| [1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF](1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF/) | GoodPair: the 1010-sea mirror pair (pair) | · |
 | [1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA](1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA/) | Base-5 wall counters: two mergers close together (orbit) | H |
 | [1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA](1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---](1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---/) | Each round's defect dies within one visit (orbit) | V |
@@ -1425,7 +1408,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA](1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/) | The Pascal list machine never fails (lemma) | H |
 | [1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE](1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/) | The clock-and-word phase map reaches a halt (orbit) | · |
 | [1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---](1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---/) | Every carry comes back with a good signature (lemma) | H |
-| [1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB](1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB/) | GoodPair: the 1010-sea mirror pair (pair) | · |
 | [1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB](1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/) | The head never meets the dangerous block in the bouncing phase (lemma) | · |
 | [1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---](1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/) | The round map is total (potential below 2) (orbit) | M |
 | [1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB](1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/) | Small reductions to a two- or three-number orbit (orbit) | · |
