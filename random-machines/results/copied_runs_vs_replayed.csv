@@ -1,0 +1,4 @@
+N,runs,share_equal_to_replayed_stretch,corr_with_replayed_stretch,mean_sq_run_disp
+10000,11354,0.9345,0.8612,4.3919
+100000,12803,0.9366,0.8968,4.4639
+1000000,15156,0.9362,0.8684,4.3626
