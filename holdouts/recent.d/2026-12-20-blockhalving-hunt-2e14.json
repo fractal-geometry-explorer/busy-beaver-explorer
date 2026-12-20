@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-20",
+ "prs": [],
+ "kind": "progress",
+ "title": "Block-halving hunt of 1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA reaches 2·10^14 without a halt",
+ "text": "The last of the four 100-times hunts on the maps proved equivalent to halting in Lean is finished: 1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA runs 2·10^14 applications of G (1.81·10^39 machine steps) without a halt, and no new near miss appeared after 1.24·10^14 applications; the near misses still match the random-number model (0.92 expected halts). The machine-step counts of the 15 December write-up dropped the overflow counter of the 128-bit step count and are corrected: 9.98·10^38 (not 3.17·10^38) for the two 1RB1LA_1LC0RE tables at 10^14 applications, and 4.34·10^38 (not 9.35·10^37) for this machine at 1.24·10^14.",
+ "rests": "Lean halts_iff map (kernel); tools/deep-hunts/unary-blocks/blk.c (trusted)",
+ "machines": [
+  "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA",
+  "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB",
+  "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB"
+ ]
+}

@@ -67,3 +67,14 @@ more, and the near misses still match it (`analyse.py summary-5e13.json`). No ne
 1.24·10^14 applications (19:58 UTC checkpoint; its job continues toward 2·10^14). No halt; the random model expects 0.31,
 0.31 and 0.90 halts among numbers of 16 bits or more, and the near misses still match it (`analyse.py summary-1e14.json`).
 No new closest call in any of the three.
+
+## m2 finished (20 December 2026)
+
+`summary-2e14.json` is the final checkpoint of m2's job (done 07:50 UTC on 20 December): 2·10^14 applications, no halt,
+0.92 halts expected among numbers of 16 bits or more, near misses unchanged since 1.24·10^14 (`analyse.py summary-2e14.json`;
+its m0 and m1 entries are the untouched 10^12 starting states). With this all three 100-times hunts are done.
+
+Machine steps are `steps_hi`·2^128 + `machine_steps`: the 128-bit counter overflows past 3.4·10^38. The 15 December
+write-up quoted `machine_steps` alone; the true counts at that stage were 9.98·10^38 (m0, m1) and 4.34·10^38 (m2), and
+m2 ends at 1.81·10^39.
+

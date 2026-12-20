@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 15 December 2026.",
  "verdict": [
-  "<b>Open, Collatz-like, reduced in Lean to an explicit map.</b> It is a Lean theorem (kernel-checked) that the machine halts from blank tape if and only if the orbit of one configuration under an explicit map G on two lists of block lengths halts. The tape is a list of blocks of 1s with the head between two of them; a long block next to an empty one is dismantled two 1s at a time, half going to each neighbour, down to 2 or 3 ones by its parity. The machine halts exactly when the blocks left of the head are used up, which needs every one of them to be <code>111</code> at the same moment; for a lone block that means 3&middot;(2<sup>m</sup> &minus; 1) ones. The orbit has been followed for 10<sup>14</sup> applications of GA (3.2&middot;10<sup>38</sup> steps of the machine) without a halt."
+  "<b>Open, Collatz-like, reduced in Lean to an explicit map.</b> It is a Lean theorem (kernel-checked) that the machine halts from blank tape if and only if the orbit of one configuration under an explicit map G on two lists of block lengths halts. The tape is a list of blocks of 1s with the head between two of them; a long block next to an empty one is dismantled two 1s at a time, half going to each neighbour, down to 2 or 3 ones by its parity. The machine halts exactly when the blocks left of the head are used up, which needs every one of them to be <code>111</code> at the same moment; for a lone block that means 3&middot;(2<sup>m</sup> &minus; 1) ones. The orbit has been followed for 10<sup>14</sup> applications of GA (1.0&middot;10<sup>39</sup> steps of the machine) without a halt."
  ],
  "halting_odds": {
   "asof": "15 December 2026",
@@ -119,8 +119,8 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 3.17&middot;10<sup>38</sup> steps (10<sup>14</sup> applications of GA)",
-   "text": "The deep-run program, resumed from its 10<sup>12</sup> checkpoint, runs 100,000,000,000,000 applications of GA without a halt: 317,240,327,085,094,579,816,084,588,955,366,229,409 machine steps; the tape then holds 99,264,029,573,071 ones. Over 175,976,566,386 lone-block events, a random-number model expects 0.31 halts among numbers of 16 bits or more, and the near misses occur as often as that model says. Closest call: still application 8,332,038,639, lone block 1,879,048,189 (x + 3 = 7·2^28).",
+   "title": "No halt in the first 9.98&middot;10<sup>38</sup> steps (10<sup>14</sup> applications of GA)",
+   "text": "The deep-run program, resumed from its 10<sup>12</sup> checkpoint, runs 100,000,000,000,000 applications of GA without a halt: 997,805,060,926,971,506,742,833,803,818,902,652,321 machine steps; the tape then holds 99,264,029,573,071 ones. Over 175,976,566,386 lone-block events, a random-number model expects 0.31 halts among numbers of 16 bits or more, and the near misses occur as often as that model says. Closest call: still application 8,332,038,639, lone block 1,879,048,189 (x + 3 = 7·2^28).",
    "where": "<code>tools/deep-hunts/unary-blocks/blk.c</code>, <code>summary-1e14.json</code> there; longrun job <code>1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB-blockhalving-100x</code>"
   },
   {
@@ -154,7 +154,7 @@
    },
    {
     "level": "trusted",
-    "value": "3.17&middot;10<sup>38</sup> steps",
+    "value": "9.98&middot;10<sup>38</sup> steps",
     "text": "No halt in 10<sup>14</sup> applications of the map GA, whose halt is proved equivalent to the machine's."
    },
    {
