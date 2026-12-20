@@ -533,7 +533,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 137 (compiled here)"
+    "busycoq PR 137 (merged)"
    ],
    "folder": "holdouts/1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE",
    "summary": "Sweeps alternately complement the period-3 background; at the right end the list (100)^x 1011 [(010)^a 11]* (010)^n 01 has its last block shrinking by 2 per sweep and the inner blocks by multiples of 4, while the front counter x roughly doubles or drops by 5 and feeds new blocks into the list. Decided outside: busycoq PR 137 (Rocq, compiled here) proves it halts."

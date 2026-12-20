@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-20",
+ "prs": [],
+ "kind": "halts",
+ "title": "busycoq merges pull request 137 (1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE halts)",
+ "text": "The busycoq maintainer merged Alex Havrilla's <a href=\"https://github.com/ccz181078/busycoq/pull/137\">pull request 137</a>, which proves that 1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE halts, on 19 December 2026, and cut the proof from 10,567 to 1,315 lines. The simplified file compiles here with Coq 8.20.1 on BB6 d0f6913 (355 s, closed under the global context).",
+ "rests": "coq",
+ "machines": [
+  "1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE"
+ ]
+}

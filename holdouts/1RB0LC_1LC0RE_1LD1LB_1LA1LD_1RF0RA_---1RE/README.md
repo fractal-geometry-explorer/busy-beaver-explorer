@@ -15,7 +15,7 @@ bbchallenge id 35069. One of the six-state holdouts whose halting from blank tap
 
 ## Decided upstream (6 December 2026): halts
 
-[busycoq pull request 137](https://github.com/ccz181078/busycoq/pull/137) (Alex Havrilla, open) proves `halt : halts tm c0`.
+[busycoq pull request 137](https://github.com/ccz181078/busycoq/pull/137) (Alex Havrilla) proves `halt : halts tm c0`. The maintainer merged it into busycoq's BB6 branch on 19 December 2026 (f6d1c62) and simplified it to 1,315 lines in the same file (0c347d5); rebuilt here at d0f6913 in 355 s, closed under the global context.
 Compiled here on 8 December 2026 (Coq 8.20.1, BB6 69c20cb, 95 s, closed under the global context). The proof encodes the tape as stacks of binary-number tokens, proves 'super-accelerator' macro rules for whole sweeps, and runs a checked schedule of these rules (relating this machine to a relabelled anchor machine) until the head reaches the halting transition.
 
 ## What it does
