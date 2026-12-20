@@ -5,12 +5,15 @@ project files as `collatz_logspace.pdf`) claims that
 
 > F(x) = T^bitlength(x)(x) mod 2, with T(x) = x/2 or (3x+1)/2, is L-hard under nonuniform TC0 many-one reductions.
 
-This folder explores formalizing it in Lean.  It holds what is already proved (core Lean 4.34, no Mathlib, the same
-setup as the rest of the repository), an assessment of what the rest would take, and a plan.
+This folder explores formalizing it in Lean.  It has two parts:
 
-Check everything with `lean/check.sh` (about 30 s after the shared library is built; CI runs it in the `collatz-lhard`
-job of `tests.yml`).  `lean/Axioms.lean` prints the axioms of every main theorem: only `propext`, `Classical.choice`
-and `Quot.sound`.  There is no `sorry` and no `native_decide`.
+- `lean/`: the exact, finite parts, in core Lean 4.34 with no Mathlib (the same setup as the rest of the repository).
+  Check with `lean/check.sh` (CI job `collatz-lhard`).
+- `mathlib/`: the analytic parts, a Lake project on Lean 4.37 and Mathlib v4.37.0.  Check with `mathlib/check.sh`,
+  which downloads the prebuilt Mathlib from `cache.mathlib.org` (CI job `collatz-lhard-mathlib`).
+
+Each part has an `Axioms.lean` that prints the axioms of every main theorem: only `propext`, `Classical.choice` and
+`Quot.sound`.  There is no `sorry` and no `native_decide`.
 
 ## What is proved
 
@@ -29,9 +32,28 @@ and `Quot.sound`.  There is no `sorry` and no `native_decide`.
 | App. B | `Twelve.tw_transposition`, `transpositions` | `(AB)^21 = (10 11)`; every transposition of the twelve slots is an explicit word (66 conjugates, kernel-checked) |
 | §6, ORD walk | `Ord.ord_walk_small` | the walk with uncomputation ends at `(0,0,[a precedes b])` for every line on 1–5 vertices and every `a`, `b` (3,447 cases; the draft's script does 6 vertices) |
 
+### The Mathlib part (`mathlib/CollatzLHard/`)
+
+| Draft | Lean | Statement |
+|---|---|---|
+| Lemma 1, App. A | `Valuation` | `ν₂(3^d − 1)` is `1` for odd `d` and `2 + ν₂(d)` for even `d` |
+| Lemma 1 | `Fourier.parseval`, `shift_energy` | Parseval on `ZMod N`; the energy of a shift is `Σ_h (2 − 2 Re ψ(hc)) \|f̂(h)\|²` |
+| Lemma 1 | `Fourier.geom_bound` | `\|Σ_{c<Q} ψ(hc)\| ≤ N/(2\|h\|)` (Jordan's inequality) |
+| Lemma 1 | `Fourier.lemma1_concentration` | an antiperiodic ±1 function whose shifts `c < Q` change it by at most `ε` in square mean has mass `≥ 1 − ε` on odd frequencies `\|h\| ≤ M`, when `N ≤ QM` |
+| Lemma 1 | `Parity.lemma1_fourier_claim` | **the Fourier claim of Lemma 1 for the Collatz parity function**, from estimate (1) stated as a hypothesis (the fraction of residues whose trajectories from `x` and `x + c` have not met within `t` steps) |
+| Lemma 1 | `Lemma1.orbit_injective`, `card_exceptional_le` | the orbit of an odd frequency under ×3 mod `2^(t+1)` has `2^(t−1)` elements; the exceptional set `E` has at most `\|B\|/θ` elements |
+| Lemma 1, (6) | `Lemma1.projection_lower`, `l1_ge_of_l2` | the triangle-inequality step and the `L² → L¹` step of (6) |
+| Lemma 1, end | `Tracking.ball_subset_convexHull`, `exists_inner_le_of_ball_subset` | "for every unit `λ` an increment with `⟪λ,u⟫ ≥ ρ`" is the same as "the ball of radius `ρ` lies in the convex hull" (separation of convex sets) |
+| §4.1 | `Tracking.path_tracking` | **path tracking**: with Lemma 1's increments and the target moving at speed `ρ/4`, the error stays at most `c/ρ + δ` forever |
+| §5 Step 3 | `Tracking.interval_dist_sq_le`, `bounded_of_drift` | the interval-distance fact and the drift bound behind the `V`-recursion |
+| App. A | `AppendixA.disp_step`, `U_step`, `rho_lt_one` | the displacement update gives `U' ≤ A U + 1` with `A = 3^(x/2)/√2`, and `E A = (1+√3)/(2√2) < 1` |
+| App. A | `AppendixA.wait_low`, `wait_high` | the valuation steps behind the waiting time `d_j + 3` |
+
 So every finite, exact computation in the draft is now a theorem for all values of its free parameters, and the
-Appendix B constant-width machine is proved to run any word.  None of this touches the parts the earlier review
-flagged as risky: Appendix A's rate, Lemma 1 and the scale bookkeeping of Sections 4–5.
+Appendix B constant-width machine is proved to run any word.  The Mathlib part covers the deterministic and harmonic-analysis
+steps of Lemma 1 and Section 4.1, and the deterministic steps of Appendix A.  Still open: the probabilistic arguments
+(Appendix A's random-walk and supermartingale bounds, the random-walk occupation bound and Hoeffding steps in Lemma 1),
+and the scale bookkeeping of Section 5.
 
 ## Feasibility of the rest
 
@@ -71,20 +93,23 @@ The useful formal statement is the concrete one: an explicit seed formula (a sum
 input bits, then the six-step prefix) answers ORD on every instance.  That the formula is TC0-computable
 (Hesse–Allender–Barrington) and that ORD is L-complete (Etessami) stay as citations.
 
-**Total:** roughly 10,000–17,000 lines, nearly all of it in parts 2–4.  Parts 2–4 need Mathlib.  This session's network
-cannot reach the Mathlib build cache (`lakecache.blob.core.windows.net` and its successors are blocked), and building
-Mathlib from source on a 4-core container takes hours per session.  So before part 2 starts, either the cache host is
-allowed or the project accepts a much slower build.  The rest of the repository is core-only, so a Mathlib
-subproject would need its own `lakefile` and CI job.
+**Total:** roughly 10,000–17,000 lines, nearly all of it in parts 2–4, which need Mathlib.  The Mathlib subproject
+is `mathlib/` (its own `lakefile.toml` and CI job; the cloud environment allows `cache.mathlib.org`).  In a fresh
+container, elan cannot reach `release.lean-lang.org`, so install the toolchain zip from GitHub releases and
+`elan toolchain link leanprover/lean4:v4.37.0 <dir>` before `lake exe cache get`.
 
 ## Plan
 
-1. **Done:** the finite lemmas and Appendix B above.
-2. **Part 1** in core Lean, next: `ν₂(3^d − 1)`, records modulo `2^M`, the packing identity, the readout, Lemma 2 with
+1. **Done:** the finite lemmas and Appendix B, and in Mathlib: Lemma 1's Fourier claim from estimate (1), its
+   exceptional-set count and the deterministic steps of (6), the convex-hull form, path tracking (§4.1), and the
+   deterministic steps of Appendix A.
+2. **Rest of Lemma 1:** the occupation bound for the gap walk modulo `P`, the biased step and its expectation,
+   Hoeffding with the density-two change of measure, and the assembly into the ball statement.
+3. **Part 1** in core Lean: `ν₂(3^d − 1)`, records modulo `2^M`, the packing identity, the readout, Lemma 2 with
    its cost bound, and the ORD walk for all `n`.  This pins down the exact statement of the reduction.
-3. **Part 2, the skeleton**, with Lemma 1 and (1) as hypotheses.  This is the step most likely to find an error, if
+4. **Part 2, the skeleton**, with Lemma 1 and (1) as hypotheses.  This is the step most likely to find an error, if
    there is one, so it goes before the analytic lemmas.
-4. **Part 3, Appendix A**, then **part 4, Lemma 1**, discharging the hypotheses.
+5. **Part 3, Appendix A**, the probabilistic part, discharging estimate (1).
 
-If the aim is to settle whether the draft is right, step 3 matters most.  It checks every scale and every inequality
+If the aim is to settle whether the draft is right, step 4 matters most.  It checks every scale and every inequality
 of Sections 4–5 against the two analytic lemmas as stated, at about a third of the total cost.
