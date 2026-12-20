@@ -117,10 +117,13 @@ Costs assume about 7·10^6 C per second per core (n = 5; n = 12 is a little slow
 | S2 | anchor sweep c in -16..16 for 5 slots, k <= 28, s within 5 of k/2, 5·10^7 smallest abs(C) | anchor 2 already beats 1 by a step; odd anchors other than 1 looked poor in the 16-slot work | about 1 core-hour |
 | S3 | **unequal offsets** b_i and **gapped exponents** a_i for 5 slots: random offsets in [-20, 20], exponent gaps in {1, 2}, k <= 26 | more freedom per block; the scanner and checker already take `-b` and `-a` | open-ended; 1 core-hour gives about 50 encodings |
 | S4 | 6 to 12 slots: least-k generating pairs and controlled libraries, windows of 10^10 smallest abs(C), k = 40 to 64 | target: beat Appendix B's 54 + 62 for 12 slots; find any controlled 12-slot instruction under 116 steps | about 0.5 core-hour per (n, k) band; 12 slots to k = 64 is tens of core-hours |
-| S5 | tighter windows: intersect the per-slot constraints (each slot, each destination) instead of using only the top slot | could shrink S1 by a large factor before buying compute | a day of code, no compute |
 
-Suggested order: S5 (cheap code that shrinks S1), then S1 and S2 on a multi-core machine, then S3; S4 last, since
-5 slots already suffice for Barrington and the 12-slot question is mostly about matching the draft's example.
+Suggested order: S1 and S2 on a multi-core machine, then S3; S4 last, since 5 slots already suffice for
+Barrington and the 12-slot question is mostly about matching the draft's example. Each (k, s, C-range) job is
+independent, so the work splits over any number of cores. I checked one cheap way to shrink S1: intersecting the
+per-slot constraints (every source slot must reach some destination) instead of using only the top slot's
+constraint. It does not help; the per-slot windows are no tighter than the top slot's (ratio 0.85 to 0.89 at
+k = 20 to 26), so S1 needs the stated compute.
 
 Every run appends JSONL with one `scan` line per (k, s) (window, complete or not, counts) and one line per hit,
 so runs can be split over machines and merged; `analyze.py` only claims a lower bound where windows are complete.
