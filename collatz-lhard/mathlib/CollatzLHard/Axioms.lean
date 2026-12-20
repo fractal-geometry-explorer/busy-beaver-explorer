@@ -27,3 +27,14 @@ import CollatzLHard
 #print axioms Collatz.rho_lt_one
 #print axioms Collatz.wait_low
 #print axioms Collatz.wait_high
+#print axioms Collatz.chernoff_count
+#print axioms Collatz.centralBinom_sq_le
+#print axioms Collatz.bias_density
+#print axioms Collatz.bias_gain
+#print axioms Collatz.residue_class_le
+#print axioms Collatz.choose_middle_le
+#print axioms Collatz.binomial_residue_le
+#print axioms Collatz.pv_inj
+#print axioms Collatz.pv_bij
+#print axioms Collatz.pv_affine_bij
+#print axioms Collatz.odd_count_tail

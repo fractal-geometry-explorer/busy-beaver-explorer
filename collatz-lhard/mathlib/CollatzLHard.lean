@@ -5,3 +5,5 @@ import CollatzLHard.Fourier
 import CollatzLHard.Parity
 import CollatzLHard.Lemma1
 import CollatzLHard.AppendixA
+import CollatzLHard.Probability
+import CollatzLHard.Terras

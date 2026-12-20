@@ -48,6 +48,11 @@ Each part has an `Axioms.lean` that prints the axioms of every main theorem: onl
 | §5 Step 3 | `Tracking.interval_dist_sq_le`, `bounded_of_drift` | the interval-distance fact and the drift bound behind the `V`-recursion |
 | App. A | `AppendixA.disp_step`, `U_step`, `rho_lt_one` | the displacement update gives `U' ≤ A U + 1` with `A = 3^(x/2)/√2`, and `E A = (1+√3)/(2√2) < 1` |
 | App. A | `AppendixA.wait_low`, `wait_high` | the valuation steps behind the waiting time `d_j + 3` |
+| Lemma 1 | `Probability.chernoff_count` | Hoeffding for fair bits, as a count: at most `2^L exp(−2a²/L)` strings have `≥ L/2 + a` ones |
+| Lemma 1 | `Probability.binomial_residue_le` | the residue-class bound for a fair walk, `Σ_{k ≡ c (m)} C(r,k) ≤ 2^r/m + 2·2^r/√(r+1)`, from a general bound for unimodal sequences and `C(2n,n)²(2n+1) ≤ 16ⁿ` |
+| Lemma 1 | `Probability.bias_density`, `bias_gain` | the biased step: the density `1 − sgn g` keeps the low bits uniform, and the expected gain is half the mean of `\|g\|` |
+| §2, Lemma 1 | `Terras.pv_bij`, `pv_affine_bij` | Terras' bijection: the first `L` parities of `b + 3^a H` are a bijection of `H mod 2^L`, so each record's parity stream is fair |
+| Lemma 1 | `Terras.odd_count_tail` | Hoeffding for each record's odd count, as used for the count bounds `0.4L ≤ u_i ≤ 0.6L` |
 
 So every finite, exact computation in the draft is now a theorem for all values of its free parameters, and the
 Appendix B constant-width machine is proved to run any word.  The Mathlib part covers the deterministic and harmonic-analysis
@@ -103,8 +108,9 @@ container, elan cannot reach `release.lean-lang.org`, so install the toolchain z
 1. **Done:** the finite lemmas and Appendix B, and in Mathlib: Lemma 1's Fourier claim from estimate (1), its
    exceptional-set count and the deterministic steps of (6), the convex-hull form, path tracking (§4.1), and the
    deterministic steps of Appendix A.
-2. **Rest of Lemma 1:** the occupation bound for the gap walk modulo `P`, the biased step and its expectation,
-   Hoeffding with the density-two change of measure, and the assembly into the ball statement.
+2. **Rest of Lemma 1:** the tools are in place (Hoeffding, the residue-class bound, the biased step, Terras'
+   bijection).  Left: the occupation bound for the gap walk modulo `P` with the waiting times, the density-two change
+   of measure, and the assembly into the ball statement.
 3. **Part 1** in core Lean: `ν₂(3^d − 1)`, records modulo `2^M`, the packing identity, the readout, Lemma 2 with
    its cost bound, and the ORD walk for all `n`.  This pins down the exact statement of the reduction.
 4. **Part 2, the skeleton**, with Lemma 1 and (1) as hypotheses.  This is the step most likely to find an error, if
