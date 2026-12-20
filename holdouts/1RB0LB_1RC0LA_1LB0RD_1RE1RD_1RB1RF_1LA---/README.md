@@ -783,6 +783,17 @@ the cache of three periods went from 296 MB to 158 MB, and old cache files still
 The jobs `1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA----lean-run` and
 `1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC----lean-run3` of the long-run tool run on from these checkpoints.
 
+## The twin passes its far-end collapse at 2x10^350 (20 December 2026)
+
+Result: **the twin passed its forecast collapse with no halt, exactly as forecast.** The run went on from 5.0x10^262
+(previous section) to 6.9x10^351 steps. Its oldest digit ran out at 2.1x10^350 (far end `[0]b2_3 [0]Z`), and the
+left-over end counter went round once more (`[1]Z`, `[1]O`, `[1]T`, `[0]b1_1 [0]Z`, `[0]O [0]b1_1`,
+`[0]b1_1 [0]T`, `[0]b1_2`) and merged by 2.0x10^351: the same sequence as the probe of 4 December. The new oldest
+digit had 1,743 blocks, the number `data/margins_b2.txt` gives for collapse 1 (forecast at 10^350.5). The next
+collapse of either machine is at the far end near 10^1179 (twin) or 10^1318 (b1), about 70 and 90 days of one core
+away, so both long-run jobs are stopped (twin at 6.9x10^351, b1 at 1.9x10^271). On the way, `py/lean.py` crashed at
+1.7x10^308 when it printed the step count as a float; it now formats step counts exactly.
+
 ## The other stop rules, in Lean for every carry length (25 November 2026)
 
 `lean/Chain.lean` covered the sweeps whose carry stops on a Z or an O digit after a top T digit with at least one
