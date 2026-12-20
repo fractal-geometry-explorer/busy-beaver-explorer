@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How many random Turing machines are independent of ZFC?</title>
-<meta name="description" content="An explainer of what can be proved and what simulations show about the share of random N-state Turing machines whose halting is independent of ZFC, with a random-machine simulator that runs in the browser.">
+<meta name="description" content="An explainer of what can be proved and what simulations show about the share of random N-state Turing machines with one halting transition whose halting is independent of ZFC, with a random-machine simulator that runs in the browser.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -63,15 +63,15 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 
 <header class="band" style="padding-bottom:14px">
 <div class="w">
-<nav class="nav" aria-label="Sections"><a href="#question">The question</a><a href="#models">Three models</a><a href="#try">Run a machine</a><a href="#sims">Simulations</a><a href="#table">Table use</a><a href="#bounds">Proved bounds</a><a href="#stuck">The stuck lemma</a><a href="#status">Status</a><a href="#code">Code and data</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#question">The question</a><a href="#models">The model</a><a href="#try">Run a machine</a><a href="#sims">Simulations</a><a href="#table">Table use</a><a href="#bounds">Proved bounds</a><a href="#stuck">The stuck lemma</a><a href="#status">Status</a><a href="#code">Code and data</a></nav>
 <div id="question" style="margin-top:26px">
 <h1>How many random Turing machines are independent of ZFC?</h1>
-<p>Take all Turing machines with <b>N</b> states and two symbols, start each on a blank tape, and ask: does it halt? For some machines the answer can't be proved or refuted in ZFC, the usual axioms of mathematics. What share of machines are like that, as <b>N</b> grows?</p>
+<p>Take all Turing machines with <b>N</b> states and two symbols and exactly one halting transition, start each on a blank tape, and ask: does it halt? For some machines the answer can't be proved or refuted in ZFC, the usual axioms of mathematics. What share of machines are like that, as <b>N</b> grows?</p>
 <p>Nobody knows the limit. This page sets out what can be proved, what simulations of more than 300,000 random machines show, and the one unproved lemma that would move the proven bound. Every demo below runs in your browser.</p>
 <div class="big">
 <div><b>&ge; c&middot;N<sup>&minus;156</sup></b><span>proved floor on the independent share, from the smallest known independent machine (155 states)</span></div>
-<div><b>&le; 79.7%</b><span>ceiling on the independent share for large N in the standard Busy Beaver count: routine to prove, not yet written out</span></div>
-<div><b>&lt; 0.2%</b><span>share left undecided in simulation at N = 100,000 once the step budget is raised to 1,000&times;N</span></div>
+<div><b>&le; 79.7%</b><span>ceiling on the independent share for large N: routine to prove, not yet written out</span></div>
+<div><b>0.2%</b><span>share left undecided in simulation at N = 100,000 once the step budget is raised to 1,000&times;N</span></div>
 </div>
 <p class="small mut">One fact drives everything here: <b>a halting machine is never independent</b>, because writing out its run proves that it halts. So the independent machines are non-halting machines whose non-halting ZFC can't prove. To cap their share you need a floor on machines that are <em>provably</em> settled, and a ceiling on halting doesn't give one.</p>
 </div>
@@ -80,15 +80,9 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 
 <section class="band" id="models">
 <div class="w">
-<h2>Three ways to draw a random machine</h2>
-<p>A machine has 2N transitions, one for each (state, symbol read) pair. Each transition writes a symbol, moves left or right, and goes to a state, or halts. How you count the halting option changes the numbers a lot, so every result on this page names its model.</p>
-<div class="scroll"><table>
-<thead><tr><th>model</th><th>each transition</th><th class="n">chance a transition halts</th><th class="n">halting transitions per machine</th></tr></thead>
-<tbody>
-<tr><td><b>Busy Beaver count</b> (standard)</td><td>one of 4N + 4 options: write 0/1, move L/R, go to one of the N states or to the halt state H</td><td class="n">1/(N+1)</td><td class="n">about 2 on average</td></tr>
-<tr><td><b>Exactly one halt</b></td><td>one of the 2N transitions, picked uniformly, halts; the rest are one of 4N options</td><td class="n">&mdash;</td><td class="n">exactly 1</td></tr>
-<tr><td><b>Independent halts</b></td><td>one of 4N + 1 options, one of which is HALT</td><td class="n">1/(4N+1)</td><td class="n">about &frac12; on average (61% of machines have none)</td></tr>
-</tbody></table></div>
+<h2>The model: exactly one halting transition</h2>
+<p>A machine has 2N transitions, one for each (state, symbol read) pair. In the model used throughout this page, exactly one of the 2N transitions, picked uniformly at random, is HALT. Each of the others independently writes 0 or 1, moves left or right, and goes to one of the N states, all 4N choices equally likely.</p>
+<p>Every machine therefore has a way to halt, and whether it does comes down to whether its run ever reaches that one transition.</p>
 <p>A machine that doesn't halt is settled here by one of two exact checks, each of which amounts to a short proof that it never halts:</p>
 <ul>
 <li><b>Cycler:</b> the whole configuration (state, head position, tape) repeats exactly.</li>
@@ -100,12 +94,11 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 <section class="band" id="try">
 <div class="w">
 <h2>Run a random machine</h2>
-<p>Pick a size and a model, and the page draws a random transition table and runs it from a blank tape with a step budget of 100&times;N (at least 20,000 steps). The space-time diagram shows the first steps: each row is the tape at one step, with time running down, and the head marked in orange.</p>
+<p>Pick a size, and the page draws a random transition table and runs it from a blank tape with a step budget of 100&times;N (at least 20,000 steps). The space-time diagram shows the first steps: each row is the tape at one step, with time running down, and the head marked in orange.</p>
 <div class="pan">
 <div class="row">
 <div><label for="sN">States N</label><input id="sN" type="number" min="2" max="100000" value="1000" style="width:9em"></div>
-<div><label for="sM">Model</label><select id="sM"><option value="bb">Busy Beaver count</option><option value="one">Exactly one halt</option><option value="ind">Independent halts</option></select></div>
-<div><label for="sS">Seed</label><input id="sS" type="number" min="0" value="4" style="width:7em"></div>
+<div><label for="sS">Seed</label><input id="sS" type="number" min="0" value="21" style="width:7em"></div>
 <button id="sRun" class="pri">Run</button><button id="sNext">Next seed</button>
 </div>
 <div id="sOut" aria-live="polite"></div>
@@ -118,7 +111,6 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 <div class="pan">
 <div class="row">
 <div><label for="bN">States N</label><input id="bN" type="number" min="2" max="3000" value="100" style="width:8em"></div>
-<div><label for="bM">Model</label><select id="bM"><option value="bb">Busy Beaver count</option><option value="one">Exactly one halt</option><option value="ind" selected>Independent halts</option></select></div>
 <div><label for="bK">Machines</label><select id="bK"><option>500</option><option selected>2000</option><option>5000</option></select></div>
 <button id="bRun" class="pri">Run batch</button><button id="bStop" disabled>Stop</button>
 </div>
@@ -130,40 +122,23 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 <section class="band" id="sims">
 <div class="w">
 <h2>What the simulations show</h2>
-<p>10,000 random machines per N from N = 2 to 100,000, plus 1,300 to 2,150 machines at N = 1,000,000, each run for up to 100&times;N steps with the exact checks above. A separate verification run kept simulating about 140,000 machines long after they were declared non-halting, and none of them ever halted.</p>
-<div class="row" role="radiogroup" aria-label="Model" style="margin-bottom:8px">
-<button class="mt pri" data-m="ind" aria-pressed="true">Independent halts</button><button class="mt" data-m="one" aria-pressed="false">Exactly one halt</button>
-</div>
+<p>10,000 random machines per N from N = 2 to 100,000, plus 2,150 machines at N = 1,000,000, each run for up to 100&times;N steps with the exact checks above. A separate verification run kept simulating about 140,000 machines long after they were declared non-halting, and none of them ever halted.</p>
 <div class="legend" id="fateLeg"></div>
 <div id="fateChart"></div>
 <details><summary>Table view</summary><div class="scroll" id="fateTable"></div></details>
 
-<div class="two" style="margin-top:22px">
-<div>
 <h3>The undecided share is an artifact of the budget</h3>
-<p>At a fixed budget of 100&times;N the undecided share creeps up with N. Rerunning the same machines with bigger budgets settles nearly all of them, mostly as slow translated cyclers.</p>
-</div>
-<div class="scroll"><table>
-<thead><tr><th>model</th><th class="n">N</th><th class="n">undecided at 100&times;N</th><th class="n">with a larger budget</th></tr></thead>
-<tbody>
-<tr><td>independent</td><td class="n">1,000</td><td class="n">53</td><td class="n"><b>0</b> (10,000&times;N)</td></tr>
-<tr><td>independent</td><td class="n">10,000</td><td class="n">97</td><td class="n"><b>3</b> (3,000&times;N)</td></tr>
-<tr><td>independent</td><td class="n">100,000</td><td class="n">176</td><td class="n"><b>39</b> (1,000&times;N)</td></tr>
-<tr><td>one halt</td><td class="n">100,000</td><td class="n">124</td><td class="n"><b>20</b> (1,000&times;N)</td></tr>
-</tbody></table>
-<p class="small mut">Out of 10,000 machines in each row.</p></div>
-</div>
-<p>At each N this is a statistical <em>upper</em> estimate of the independent share: at N = 1,000, zero undecided out of 10,000 means the share is below about 0.03% with 95% confidence. Simulation can't tell whether the share tends to 0 or to a positive constant, and it can never show that a particular machine is independent. Truly independent machines are probably astronomically rare at these sizes.</p>
+<p>At a fixed budget of 100&times;N the undecided share creeps up with N, to 1.24% at N = 100,000. Rerunning those same 10,000 machines with a budget of 1,000&times;N left only 20 undecided (0.2%); the rest were slow translated cyclers.</p>
+<p>At each N this is a statistical <em>upper</em> estimate of the independent share: at N = 300, 18 undecided out of 10,000 means the share is below about 0.3% with 95% confidence. Simulation can't tell whether the share tends to 0 or to a positive constant, and it can never show that a particular machine is independent. Truly independent machines are probably astronomically rare at these sizes.</p>
 </div>
 </section>
 
 <section class="band" id="table">
 <div class="w">
 <h2>Halting follows how much of its table a machine uses</h2>
-<p>In the exactly-one-halt model there is an exact formula. Take a machine with no halting transition, pick one of its 2N transitions at random and make it HALT. The new machine runs exactly like the old one until it would use that transition, so</p>
+<p>There is an exact formula for the halting share. Take a machine with no halting transition, pick one of its 2N transitions at random and make it HALT. The new machine runs exactly like the old one until it would use that transition, so</p>
 <p class="pan" style="text-align:center;font-size:20px"><span class="math">P</span>(halt) = <span class="math">E</span>|<span class="math">U</span>| / 2<span class="math">N</span>, &nbsp; where <span class="math">U</span> is the set of transitions the halt-free machine ever uses.</p>
-<p>In the other two models the same argument gives <span class="math">P</span>(halt) = 1 &minus; <span class="math">E</span>[(1 &minus; <span class="math">p</span>)<sup>|U|</sup>], with <span class="math">p</span> the chance that a transition halts. So one set of halt-free runs gives the halting share in all three models, and those runs reach N = 10<sup>8</sup>.</p>
-<div class="legend" id="haltLeg"></div>
+<p>So halt-free runs, which are cheaper to simulate, give the halting share directly, and those runs reach N = 10<sup>8</sup>.</p>
 <div id="haltChart"></div>
 <details><summary>Table view</summary><div class="scroll" id="haltTable"></div></details>
 <p>The share dips and then rises. <b>The dip:</b> a small machine revisits a state after about 1.25&radic;N steps (the birthday effect), and with the tape near the head still nearly blank, the repeat usually locks into a loop. &radic;N is a vanishing share of a 2N-entry table. <b>The rise:</b> by the time a large machine revisits a state it has written &radic;N or more random bits, so it usually reads something new and keeps exploring. The share is still rising by about 5 points per factor of 10 in N at N = 10<sup>8</sup>.</p>
@@ -185,16 +160,10 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 <p>Yedidia and Aaronson's machine had 7,910 states (2016); Riebel's had 745 (2023), which is the figure the original write-up used. The bbchallenge wiki lists 155 states as of 12 December 2026, so k = 155 and the floor is about N<sup>&minus;156</sup>. It tends to 0, and no argument of this kind can give a constant: hard-wiring any fixed behaviour forces specific transitions, each of probability about 1/N.</p>
 
 <h3>A ceiling: halting transitions nobody can reach <span class="tag t-routine">routine, not written out</span></h3>
-<p>Draw the table as a graph: each state has two arrows, one per symbol read, to the states it moves to. If every halting transition belongs to a state you can't reach from the start state, the machine can never halt, and checking this is a finite search that ZFC can do. In a random graph with two random arrows per state, a share &theta; &asymp; 0.797 of the states is reachable, where &theta; solves &theta; = 1 &minus; e<sup>&minus;2&theta;</sup> (the standard exploration argument, as in Karp 1990). That gives:</p>
-<div class="scroll"><table>
-<thead><tr><th>model</th><th class="n">provably non-halting this way</th><th class="n">so independent at most</th></tr></thead>
-<tbody>
-<tr><td>Busy Beaver count</td><td class="n">e<sup>&minus;2&theta;</sup> &asymp; 20.3%</td><td class="n"><b>79.7%</b> + o(1)</td></tr>
-<tr><td>Exactly one halt</td><td class="n">1 &minus; &theta; &asymp; 20.3%</td><td class="n"><b>79.7%</b> + o(1)</td></tr>
-<tr><td>Independent halts</td><td class="n">e<sup>&minus;&theta;/2</sup> &asymp; 67.1%</td><td class="n"><b>32.9%</b> + o(1)</td></tr>
-</tbody></table></div>
+<p>Draw the table as a graph: each state has two arrows, one per symbol read, to the states it moves to. If the halting transition belongs to a state you can't reach from the start state, the machine can never halt, and checking this is a finite search that ZFC can do. In a random graph with two random arrows per state (the halting transition has no arrow, which changes nothing in the limit), a share &theta; &asymp; 0.797 of the states is reachable, where &theta; solves &theta; = 1 &minus; e<sup>&minus;2&theta;</sup> (the standard exploration argument, as in Karp 1990).</p>
+<p>The single halting transition belongs to a uniformly random state, so it is unreachable with probability 1 &minus; &theta; &asymp; 20.3%. Those machines provably never halt, so <b>the independent share is at most 79.7% + o(1)</b>.</p>
 <div class="pan">
-<p style="margin-top:0">Check it: draw random Busy Beaver tables and count how often no halting transition is reachable from the start state.</p>
+<p style="margin-top:0">Check it: draw random tables and count how often the halting transition is unreachable from the start state.</p>
 <div class="row">
 <div><label for="rN">States N</label><select id="rN"><option>1000</option><option selected>10000</option><option>100000</option></select></div>
 <div><label for="rK">Tables</label><select id="rK"><option>200</option><option selected>1000</option><option>3000</option></select></div>
@@ -205,7 +174,7 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 
 <h3>Other proved pieces <span class="tag t-proved">proved</span></h3>
 <ul>
-<li><b>Coupling identity:</b> <span class="math">P</span>(halt) = <span class="math">E</span>|<span class="math">U</span>|/2N with exactly one halt (above).</li>
+<li><b>Coupling identity:</b> <span class="math">P</span>(halt) = <span class="math">E</span>|<span class="math">U</span>|/2N (above).</li>
 <li><b>Birthday floors:</b> until a machine first repeats a state, every step uses a fresh transition, giving P(halt) &gt;&sim; 1.25/&radic;N. Similar counting gives P(cycler) &gt;&sim; 0.08/&radic;N and P(translated cycler) &gt;&sim; N<sup>&minus;3/4</sup>. All of these vanish as N grows.</li>
 <li><b>States visited:</b> after a share x of the table is used, the visited share of states is 1 &minus; e<sup>&minus;2x</sup>, because each fresh transition sends the machine to a uniformly random state (a coupon-collector count; matches simulation to three decimals).</li>
 </ul>
@@ -219,7 +188,7 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 <div class="pan">
 <p style="margin:0"><span class="tag t-conj">conjecture</span> &nbsp;<b>Stuck lemma.</b> Each time a machine uses a fresh transition, the chance that it never uses another one is at most K/N, for a constant K, at least while it has used less than some fixed share x<sub>0</sub> of its table.</p>
 </div>
-<p>With K = 3.5 this would give halting &ge; 22.2% and independent &le; <b>57.5%</b> in the Busy Beaver count (65.4% with exactly one halt, 26.2% with independent halts). A version that holds only for the first 5% of the table would already give the first constant floor on halting.</p>
+<p>With K = 3.5 this would give halting &ge; 14.2%, and so independent &le; <b>65.4%</b> (halting machines and machines with an unreachable halting transition are separate groups, and both are settled). A version that holds only for the first 5% of the table would already give the first constant floor on halting, about 4%.</p>
 <h3>What the measurements say <span class="tag t-emp">empirical</span></h3>
 <p>Pausing random machines right after a fresh transition and testing every visited state as a possible target, the average number of &ldquo;trap&rdquo; states (targets from which the machine would never need a new transition) stays at most about 3.4 at every N and stage tested, and falls at large N. Traps come in two kinds:</p>
 <ul>
@@ -227,7 +196,7 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 <li><b>History replays</b>, falling from 2.65 per checkpoint at N = 1,000 to 0.62 at N = 1,000,000: the machine replays its own history since it first visited the trap state, shifted along the tape, so it becomes a translated cycler. These are the hard part, a statement about the head's path, which behaves like an elephant random walk rather than a simple one.</li>
 </ul>
 <p>Short loops in random graphs don't vanish as N grows: a random two-arrow graph has about 2<sup>k</sup>/k cycles of length k at every N. A machine makes about N fresh transitions, each with about a 1/N chance of landing on one, so the chance of being caught stays constant.</p>
-<p>If replay traps vanish and only short loops remain, a rough extrapolation puts the limiting halting share around 40% with exactly one halt and 53% in the Busy Beaver count. That is a guess from trends, not a result.</p>
+<p>If replay traps vanish and only short loops remain, a rough extrapolation puts the limiting halting share around 40%. That is a guess from trends, not a result.</p>
 </div>
 </section>
 
@@ -237,13 +206,13 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 <div class="scroll"><table>
 <thead><tr><th>statement</th><th>status</th></tr></thead>
 <tbody>
-<tr><td>Independent share &ge; c&middot;N<sup>&minus;156</sup> (all models)</td><td><span class="tag t-proved">proved</span></td></tr>
-<tr><td>Independent share &le; 79.7% + o(1) (Busy Beaver count, one halt); &le; 32.9% + o(1) (independent halts)</td><td><span class="tag t-routine">routine, not written out</span></td></tr>
+<tr><td>Independent share &ge; c&middot;N<sup>&minus;156</sup></td><td><span class="tag t-proved">proved</span></td></tr>
+<tr><td>Independent share &le; 79.7% + o(1)</td><td><span class="tag t-routine">routine, not written out</span></td></tr>
 <tr><td>P(halt) = E|U|/2N; birthday floors; visited share 1 &minus; e<sup>&minus;2x</sup></td><td><span class="tag t-proved">proved</span></td></tr>
 <tr><td>Random-walk lemma for a simple random walk (window sum &le; about 24)</td><td><span class="tag t-proved">proved</span></td></tr>
-<tr><td>Stuck lemma, giving independent &le; about 57.5% (Busy Beaver count)</td><td><span class="tag t-conj">conjecture</span></td></tr>
+<tr><td>Stuck lemma, giving independent &le; about 65.4%</td><td><span class="tag t-conj">conjecture</span></td></tr>
 <tr><td>Nearly every machine is settled once the budget is large enough (N up to 10<sup>8</sup>)</td><td><span class="tag t-emp">empirical</span></td></tr>
-<tr><td>Limit of the halting share about 40% (one halt) / 53% (Busy Beaver count)</td><td><span class="tag t-conj">extrapolation</span></td></tr>
+<tr><td>Limit of the halting share about 40%</td><td><span class="tag t-conj">extrapolation</span></td></tr>
 </tbody></table></div>
 <p>The two open steps toward a constant floor on halting, for machine paths: (A) a machine path stays above its start with probability at most C/&radic;n, uniformly over pasts, and (B) the cumulative time it spends near its maximum is O(&radic;T). Clone tests on about 4,000 fixed pasts found a constant near 1.7 that doesn't grow with N. Details are in <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/random-machines/HANDOFF.md">HANDOFF.md</a>.</p>
 </div>
@@ -252,7 +221,7 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 <section class="band" id="code">
 <div class="w">
 <h2>Code and data</h2>
-<p>Everything is in <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/tree/main/random-machines"><code>random-machines/</code></a> in the repository: 69 C programs (the simulators <code>tm.c</code> and <code>tm1.c</code>, the halt-free large-N runner <code>tm0big.c</code>, the reachability check <code>reach.c</code>, the trap tests), the raw run files from N = 10<sup>2</sup> to 10<sup>8</sup>, and every results table. The simulator on this page is a JavaScript port of the deciders in <code>tm.c</code>, so its verdicts follow the same rules, but it uses its own random numbers and won't reproduce the C runs machine for machine.</p>
+<p>Everything is in <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/tree/main/random-machines"><code>random-machines/</code></a> in the repository: 69 C programs (the simulators <code>tm.c</code> and <code>tm1.c</code>, the halt-free large-N runner <code>tm0big.c</code>, the reachability check <code>reach.c</code>, the trap tests), the raw run files from N = 10<sup>2</sup> to 10<sup>8</sup>, and every results table. The simulator on this page is a JavaScript port of the deciders in <code>tm1.c</code>, so its verdicts follow the same rules, but it uses its own random numbers and won't reproduce the C runs machine for machine.</p>
 <h3>References</h3>
 <ul class="small">
 <li>A. Yedidia and S. Aaronson, <i>A relatively small Turing machine whose behavior is independent of set theory</i>, 2016. <a href="https://arxiv.org/abs/1605.04343">arXiv:1605.04343</a></li>
@@ -268,12 +237,8 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 "use strict";
 // ---------- data (from random-machines/results) ----------
 const NS=[2,3,5,10,30,100,300,1000,3000,10000,30000,100000,1000000];
-const FATE={ // counts: halt, cycler, translated, undecided, samples
- ind:[[1763,401,7813,23],[1621,559,7793,27],[1424,768,7769,39],[1246,910,7802,42],[992,1030,7950,28],[787,1016,8175,22],[721,999,8255,25],[732,1120,8095,53],[809,1232,7886,73],[903,1441,7559,97],[1052,1585,7244,119],[1173,1780,6871,176],[172,322,754,52]],
- one:[[4221,219,5560,0],[3838,312,5844,6],[3318,573,6095,14],[2769,709,6499,23],[2096,876,6991,37],[1605,920,7450,25],[1563,908,7511,18],[1598,964,7414,24],[1760,1087,7109,44],[2016,1225,6706,53],[2227,1469,6234,70],[2608,1622,5646,124],[700,430,980,40]]};
-const HALT=[ // N, one, se, bb, se, ind, se, machines
- [1e2,16.40,0.12,25.87,0.16,7.69,null,10000],[1e3,15.82,0.14,24.41,0.18,7.38,null,10000],[1e4,20.45,0.17,30.06,0.21,9.41,null,10000],
- [1e5,26.21,0.18,37.04,0.21,11.93,null,10000],[1e6,31.92,0.30,43.51,0.34,14.39,null,3640],[1e7,36.1,1.3,48.1,1.4,16.2,0.6,189],[1e8,40.6,1.5,52.4,1.7,18.0,0.7,139]];
+const FATE=[[4221,219,5560,0],[3838,312,5844,6],[3318,573,6095,14],[2769,709,6499,23],[2096,876,6991,37],[1605,920,7450,25],[1563,908,7511,18],[1598,964,7414,24],[1760,1087,7109,44],[2016,1225,6706,53],[2227,1469,6234,70],[2608,1622,5646,124],[700,430,980,40]]; // halt, cycler, translated, undecided (exactly one halt, budget 100N)
+const HALT=[[1e2,16.40,0.12,10000],[1e3,15.82,0.14,10000],[1e4,20.45,0.17,10000],[1e5,26.21,0.18,10000],[1e6,31.92,0.30,3640],[1e7,36.1,1.3,189],[1e8,40.6,1.5,139]]; // N, halting %, se, machines (coupling identity)
 const UBINS=["0–5","5–10","10–15","15–20","20–25","25–30","30–35","35–40","40–45","45–50","50–55","55–60","60–65","65–70"];
 const USE={100:[15.3,20.4,18.6,14.1,10.2,7.5,4.9,3.2,2.3,1.7,0.9,0.4,0.3,0.1],1000:[26.4,20,13.8,10,7.3,5.8,4.7,3.3,3.2,2.2,1.5,1.2,0.6,0.1],
  10000:[21.9,14.5,10.9,9.6,8,7.3,6.3,5.4,4.9,4,3.4,2.5,1.3,0],100000:[14.6,9.9,9.2,8.9,8.1,7.9,7.9,8.1,6.7,6.1,5.4,4.5,2.8,0],1000000:[8.3,8.1,7.2,9.8,7,7,8,8.9,7.2,9.4,7.2,7,4.8,0]};
@@ -293,28 +258,26 @@ function legend(id,items){$(id).innerHTML=items.map(([c,t,line])=>`<span><i clas
 
 // ---------- fate chart: horizontal stacked bars ----------
 const FATES=[["Translated cycler","--s1",2],["Halts","--s2",0],["Cycler","--s3",1],["Undecided","--s4",3]];
-let fateModel="ind";
 function drawFates(){
  const box=$("fateChart");box.innerHTML="";const W=Math.max(320,box.clientWidth||900),rowH=26,gap=8,L=74,R=22,T=22;
  const H=T+NS.length*(rowH+gap)+6;const svg=el("svg",{viewBox:`0 0 ${W} ${H}`,width:"100%",role:"img","aria-label":"Fates of random machines by N"},box);
  const x=v=>L+(W-L-R)*v/100;
  for(const g of [0,25,50,75,100]){el("line",{x1:x(g),x2:x(g),y1:T-4,y2:H-4,stroke:"var(--grid)"},svg);const t=el("text",{x:x(g),y:T-8,"text-anchor":g==100?"end":"middle"},svg);t.textContent=g+"%"}
- NS.forEach((N,i)=>{const c=FATE[fateModel][i],tot=c[0]+c[1]+c[2]+c[3],y=T+i*(rowH+gap);
+ NS.forEach((N,i)=>{const c=FATE[i],tot=c[0]+c[1]+c[2]+c[3],y=T+i*(rowH+gap);
   const t=el("text",{x:L-8,y:y+rowH/2+4,"text-anchor":"end"},svg);t.textContent="N = "+fmt(N);
   let acc=0;FATES.forEach(([name,col,idx],j)=>{const v=100*c[idx]/tot;const x0=x(acc),w=Math.max(0,x(acc+v)-x0-(j<3?2:0));
    const r=el("rect",{x:x0,y,width:Math.max(w,v>0?1.5:0),height:rowH,fill:`var(${col})`,rx:j==0?4:0},svg);
    const [lo,hi]=wilson(c[idx],tot);
-   const html=`<b>N = ${fmtN(N)}</b> · ${fateModel=="ind"?"independent halts":"exactly one halt"}<br>${name}: <b>${pct(v,2)}</b><br>95% CI ${pct(100*lo,2)}–${pct(100*hi,2)}<br>${fmtN(c[idx])} of ${fmtN(tot)} machines`;
+   const html=`<b>N = ${fmtN(N)}</b><br>${name}: <b>${pct(v,2)}</b><br>95% CI ${pct(100*lo,2)}–${pct(100*hi,2)}<br>${fmtN(c[idx])} of ${fmtN(tot)} machines`;
    r.addEventListener("mousemove",e=>showTip(e,html));r.addEventListener("mouseleave",hideTip);
    if(v>=9){const tl=el("text",{x:x0+6,y:y+rowH/2+4,style:`fill:${j==0?"#fff":"#191919"};font-weight:600`},svg);tl.textContent=v.toFixed(0)+"%"}
    acc+=v})});
  // table
  let h=`<table><thead><tr><th class="n">N</th><th class="n">machines</th>${FATES.map(f=>`<th class="n">${f[0]}</th>`).join("")}</tr></thead><tbody>`;
- NS.forEach((N,i)=>{const c=FATE[fateModel][i],tot=c[0]+c[1]+c[2]+c[3];h+=`<tr><td class="n">${fmtN(N)}</td><td class="n">${fmtN(tot)}</td>${FATES.map(f=>`<td class="n">${pct(100*c[f[2]]/tot,2)}</td>`).join("")}</tr>`});
+ NS.forEach((N,i)=>{const c=FATE[i],tot=c[0]+c[1]+c[2]+c[3];h+=`<tr><td class="n">${fmtN(N)}</td><td class="n">${fmtN(tot)}</td>${FATES.map(f=>`<td class="n">${pct(100*c[f[2]]/tot,2)}</td>`).join("")}</tr>`});
  $("fateTable").innerHTML=h+"</tbody></table>";
 }
 legend("fateLeg",FATES.map(f=>[f[1],f[0]]));
-document.querySelectorAll(".mt").forEach(b=>b.addEventListener("click",()=>{fateModel=b.dataset.m;document.querySelectorAll(".mt").forEach(o=>{o.classList.toggle("pri",o===b);o.setAttribute("aria-pressed",o===b)});drawFates()}));
 
 // ---------- line charts ----------
 function lineChart(boxId,{xs,series,xlog,xLabel,yMax,xTick,yFmt,tipFn,label}){
@@ -338,19 +301,17 @@ function lineChart(boxId,{xs,series,xlog,xLabel,yMax,xTick,yFmt,tipFn,label}){
  hit.addEventListener("mousemove",e=>{const r=svg.getBoundingClientRect(),px=(e.clientX-r.left)*W/r.width;let bi=0,bd=1e9;xv.forEach((v,i)=>{const d=Math.abs(X(v)-px);if(d<bd){bd=d;bi=i}});cross.setAttribute("x1",X(xv[bi]));cross.setAttribute("x2",X(xv[bi]));cross.setAttribute("opacity",1);showTip(e,tipFn(bi))});
  hit.addEventListener("mouseleave",()=>{cross.setAttribute("opacity",0);hideTip()});
 }
-const HS=[["--s1","Busy Beaver count",3,4],["--s2","Exactly one halt",1,2],["--s3","Independent halts",5,6]];
-function drawHalt(){lineChart("haltChart",{xs:HALT.map(r=>r[0]),xlog:true,xLabel:"number of states N",yMax:60,label:"Halting share by N in three models",
+function drawHalt(){lineChart("haltChart",{xs:HALT.map(r=>r[0]),xlog:true,xLabel:"number of states N",yMax:50,label:"Halting share by N",
  xTick:v=>"10"+["⁰","¹","²","³","⁴","⁵","⁶","⁷","⁸"][Math.round(Math.log10(v))],
- series:HS.map(([c,n,i,e])=>({c,end:n.split(" ")[0]==="Busy"?"Busy Beaver":n.split(" ")[0]==="Exactly"?"One halt":"Independent",ys:HALT.map(r=>r[i]),err:HALT.map(r=>r[e]),dots:true})),
- tipFn:i=>{const r=HALT[i];return `<b>N = 10<sup>${Math.log10(r[0])}</sup></b> · ${fmtN(r[7])} machines<br>`+HS.map(([c,n,j,e])=>`<i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:var(${c})"></i> ${n}: <b>${r[j].toFixed(1)}%</b>${r[e]?" ± "+(1.96*r[e]).toFixed(1):""}`).join("<br>")}});
- let h=`<table><thead><tr><th class="n">N</th><th class="n">machines</th>${HS.map(s=>`<th class="n">${s[1]}</th>`).join("")}</tr></thead><tbody>`;
- HALT.forEach(r=>{h+=`<tr><td class="n">10<sup>${Math.log10(r[0])}</sup></td><td class="n">${fmtN(r[7])}</td>${HS.map(([c,n,j,e])=>`<td class="n">${r[j].toFixed(1)}%${r[e]?" ± "+(1.96*r[e]).toFixed(1):""}</td>`).join("")}</tr>`});
+ series:[{c:"--s2",ys:HALT.map(r=>r[1]),err:HALT.map(r=>r[2]),dots:true,end:"Halts"}],
+ tipFn:i=>{const r=HALT[i];return `<b>N = 10<sup>${Math.log10(r[0])}</sup></b> · ${fmtN(r[3])} machines<br>Halting share: <b>${r[1].toFixed(1)}%</b> ± ${(1.96*r[2]).toFixed(1)}`}});
+ let h=`<table><thead><tr><th class="n">N</th><th class="n">machines</th><th class="n">halting share</th></tr></thead><tbody>`;
+ HALT.forEach(r=>{h+=`<tr><td class="n">10<sup>${Math.log10(r[0])}</sup></td><td class="n">${fmtN(r[3])}</td><td class="n">${r[1].toFixed(1)}% ± ${(1.96*r[2]).toFixed(1)}</td></tr>`});
  $("haltTable").innerHTML=h+"</tbody></table><p class='small mut'>± is a 95% interval (1.96 standard errors).</p>";}
-legend("haltLeg",HS.map(s=>[s[0],s[1],1]));
 const UN=[100,1000,10000,100000,1000000],UC=["--q1","--q2","--q3","--q4","--q5"];
 function drawUse(){lineChart("useChart",{xs:UBINS,xlog:false,xLabel:"% of the 2N transitions used (5-point bins)",yMax:30,label:"Distribution of table use by N",
  xTick:(v,i)=>i%2==0?v.split("–")[0]:"",
- series:UN.map((N,k)=>({c:UC[k],ys:USE[N],end:"N = "+fmt(N)})),
+ series:UN.map((N,k)=>({c:UC[k],ys:USE[N]})),
  tipFn:i=>`<b>${UBINS[i]}% of transitions used</b><br>`+UN.map((N,k)=>`<i style="display:inline-block;width:10px;height:3px;vertical-align:3px;background:var(${UC[k]})"></i> N = ${fmtN(N)}: <b>${USE[N][i]}%</b> of machines`).join("<br>")});
  let h=`<table><thead><tr><th>% used</th>${UN.map(N=>`<th class="n">N = ${fmtN(N)}</th>`).join("")}</tr></thead><tbody>`;
  UBINS.forEach((b,i)=>{h+=`<tr><td>${b}</td>${UN.map(N=>`<td class="n">${USE[N][i]}%</td>`).join("")}</tr>`});
@@ -403,20 +364,19 @@ function runMachine(m,B,rowsWanted){
  tape.fill(0,ORG+Math.min(lo,pos),ORG+Math.max(hi,pos)+1);
  return{res,steps:t,used:nUsed,visited:nSeen,rows}}
 const budget=N=>Math.max(20000,100*N);
-const MODEL_NAME={bb:"Busy Beaver count",one:"exactly one halt",ind:"independent halts"};
 const VERD={halt:["Halts","--s2"],cycler:["Cycler: the configuration repeats exactly","--s3"],translated:["Translated cycler: the run repeats, shifted","--s1"],undecided:["Undecided within the budget","--s4"]};
 
 // ---------- single run ----------
 function single(){
  let N=Math.round(+$("sN").value);if(!(N>=2))N=2;if(N>100000)N=100000;$("sN").value=N;
- const model=$("sM").value,seed=Math.max(0,Math.round(+$("sS").value||0));
- const rng=makeRng(seed,N*7+(model==="bb"?1:model==="one"?2:3));const m=makeMachine(N,model,rng);
+ const model="one",seed=Math.max(0,Math.round(+$("sS").value||0));
+ const rng=makeRng(seed,N*7+1);const m=makeMachine(N,model,rng);
  let halts=0;for(let i=0;i<2*N;i++)if(m.nx[i]<0)halts++;
  const B=budget(N),ROWS=600;const r=runMachine(m,B,ROWS);const [txt,col]=VERD[r.res];
  $("sOut").innerHTML=`<div class="verdict"><i style="display:inline-block;width:14px;height:14px;border-radius:3px;background:var(${col});margin-right:8px"></i>${txt}</div>
- <div class="small mut">after ${fmtN(r.steps)} steps (budget ${fmtN(B)}) · ${halts} halting transition${halts==1?"":"s"} in the table · used ${fmtN(r.used)} of ${fmtN(2*N)} transitions (${pct(100*r.used/(2*N))}) · visited ${fmtN(r.visited)} of ${fmtN(N)} states</div>`;
+ <div class="small mut">after ${fmtN(r.steps)} steps (budget ${fmtN(B)}) · used ${fmtN(r.used)} of ${fmtN(2*N)} transitions (${pct(100*r.used/(2*N))}) · visited ${fmtN(r.visited)} of ${fmtN(N)} states</div>`;
  drawSpaceTime(r.rows);
- $("sCap").textContent=`Model: ${MODEL_NAME[model]}. Showing the first ${Math.min(r.rows.length,ROWS)} steps${r.rows.length<ROWS?" (the whole run)":""}.`}
+ $("sCap").textContent=`Showing the first ${Math.min(r.rows.length,ROWS)} steps${r.rows.length<ROWS?" (the whole run)":""}.`}
 function drawSpaceTime(rows){
  const c=$("sCan"),cs=getComputedStyle(document.body);
  let lo=Infinity,hi=-Infinity;for(const r of rows){lo=Math.min(lo,r.lo,r.pos);hi=Math.max(hi,r.hi,r.pos)}
@@ -438,14 +398,14 @@ $("sNext").addEventListener("click",()=>{$("sS").value=(+$("sS").value||0)+1;sin
 let batchJob=null;
 function batch(){
  let N=Math.round(+$("bN").value);if(!(N>=2))N=2;if(N>3000)N=3000;$("bN").value=N;
- const model=$("bM").value,K=+$("bK").value,B=budget(N);const cnt={halt:0,cycler:0,translated:0,undecided:0};let done=0;
- const rng=makeRng(12345+N,N*13+(model==="bb"?1:model==="one"?2:3));const job={stop:false};batchJob=job;
+ const model="one",K=+$("bK").value,B=budget(N);const cnt={halt:0,cycler:0,translated:0,undecided:0};let done=0;
+ const rng=makeRng(12345+N,N*13+2);const job={stop:false};batchJob=job;
  $("bRun").disabled=true;$("bStop").disabled=false;
  const order=["translated","halt","cycler","undecided"];
  function show(final){
   const bar=order.map(k=>`<div style="width:${100*cnt[k]/Math.max(done,1)}%;background:var(${VERD[k][1]})"></div>`).join("");
   const rows=order.map(k=>{const [lo,hi]=wilson(cnt[k],done);return `<tr><td><i style="display:inline-block;width:12px;height:12px;border-radius:3px;background:var(${VERD[k][1]});margin-right:6px"></i>${{halt:"Halts",cycler:"Cycler",translated:"Translated cycler",undecided:"Undecided"}[k]}</td><td class="n">${fmtN(cnt[k])}</td><td class="n">${pct(100*cnt[k]/Math.max(done,1),2)}</td><td class="n">${pct(100*lo,2)}–${pct(100*hi,2)}</td></tr>`}).join("");
-  $("bOut").innerHTML=`<div class="bar">${bar}</div><p class="small mut">${final?"Done":"Running"}: ${fmtN(done)} of ${fmtN(K)} machines, N = ${fmtN(N)}, ${MODEL_NAME[model]}, budget ${fmtN(B)} steps each.</p>
+  $("bOut").innerHTML=`<div class="bar">${bar}</div><p class="small mut">${final?"Done":"Running"}: ${fmtN(done)} of ${fmtN(K)} machines, N = ${fmtN(N)}, budget ${fmtN(B)} steps each.</p>
   <div class="scroll"><table><thead><tr><th>fate</th><th class="n">machines</th><th class="n">share</th><th class="n">95% interval</th></tr></thead><tbody>${rows}</tbody></table></div>`}
  function chunk(){if(job.stop){fin();return}const t0=performance.now();
   while(done<K&&performance.now()-t0<40){const r=runMachine(makeMachine(N,model,rng),B,0);cnt[r.res]++;done++}
@@ -461,12 +421,12 @@ $("rRun").addEventListener("click",()=>{
  $("rRun").disabled=true;
  function chunk(){const t0=performance.now();
   while(done<K&&performance.now()-t0<40){
-   for(let i=0;i<2*N;i++){const r=rng.below(N+1);nxt[i]=r===N?-1:r} // target: one of N states or H, each with prob 1/(N+1)
+   const h=rng.below(2*N);for(let i=0;i<2*N;i++)nxt[i]=i===h?-1:rng.below(N); // one halting transition, other targets uniform
    seen.fill(0);let sp=0,cnt=1,haltReach=false;seen[0]=1;stack[sp++]=0;
    while(sp){const s=stack[--sp];for(let b=0;b<2;b++){const q=nxt[2*s+b];if(q<0){haltReach=true;continue}if(!seen[q]){seen[q]=1;cnt++;stack[sp++]=q}}}
    if(!haltReach)none++;shareSum+=cnt/N;done++}
   const [lo,hi]=wilson(none,done);
-  $("rOut").innerHTML=`<b>${pct(100*none/done)}</b> of ${fmtN(done)} tables have no reachable halting transition (95% interval ${pct(100*lo)}–${pct(100*hi)}; theory e<sup>−2θ</sup> ≈ 20.3%). Mean reachable share of states: <b>${(shareSum/done).toFixed(3)}</b> (θ ≈ 0.797).`+(done<K?" <span class='mut'>Running…</span>":"");
+  $("rOut").innerHTML=`<b>${pct(100*none/done)}</b> of ${fmtN(done)} tables have an unreachable halting transition (95% interval ${pct(100*lo)}–${pct(100*hi)}; theory 1 − θ ≈ 20.3%). Mean reachable share of states: <b>${(shareSum/done).toFixed(3)}</b> (θ ≈ 0.797).`+(done<K?" <span class='mut'>Running…</span>":"");
   if(done<K)setTimeout(chunk,0);else $("rRun").disabled=false}
  chunk()});
 
