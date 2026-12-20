@@ -54,6 +54,10 @@ Explorations of six-state Busy Beaver machines.
 - [`tools/collatz/TRIAGE.md`](tools/collatz/TRIAGE.md): the 98 Collatz-like holdouts (family R15) sorted by their next
   step (halt hunt, outside proof, prove the map, decode, number theory), with long halt-hunt runs; interactive version
   with an in-browser map runner: [`pages/holdouts/collatz-family.html`](pages/holdouts/collatz-family.html).
+- [`collatz-fewslot/`](collatz-fewslot/README.md): preparation for a search for shorter fixed-width constants in the
+  Collatz L-hardness draft (5-slot Barrington machines, the 12-slot Appendix B blocks): exact checker, fast scanner,
+  a compiler from branching programs to Collatz seeds with F(x) checked directly, pilot results and a search plan
+  ([`PLAN.md`](collatz-fewslot/PLAN.md)).
 - [`crosscheck/`](crosscheck/README.md): an independent cross-check of the 85 decided holdouts (22 November 2026): an
   explicit table check of every name against busycoq's parser, every Rocq proof restated on busycoq's own definitions
   and rebuilt, a scan of all Coq and Lean files, and a new simulator. No discrepancy.
