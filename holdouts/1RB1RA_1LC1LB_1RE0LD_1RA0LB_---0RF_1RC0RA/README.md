@@ -185,3 +185,20 @@ Same program and longrun job. **No halt in the first 123,549,220,000,000 applica
 d=6: 13 and 14.5; d=7: 28 and 28.9. Still no deficit-2 block after the first 4.4·10^12 applications. Closest call: still
 application 4,395,849,846,891, last block 2^40 + 2^39 − 1. The job continues toward 2·10^14 (about five more days);
 about 2% for the remaining factor of 1.6. Numbers: `tools/deep-hunts/unary-blocks/summary-1e14.json`.
+
+## 100-times hunt, final stage: 2·10^14 applications of G (20 December 2026)
+
+The longrun job reached its target at 07:50 UTC on 20 December. **No halt in the first 200,000,000,000,000 applications
+of G, which is 1,809,510,690,836,210,659,352,017,834,273,948,503,426 (1.81·10^39) steps of the machine**; the tape then
+holds 84,755,881,385,514 ones. Over 874,787,401,311 right-end passes a random-number model expects 0.92 halts among
+numbers of 16 bits or more. Near misses (seen and expected): d=2: 3 and 0.92; d=3: 3 and 1.8; d=4: 4 and 3.7;
+d=5: 7 and 7.4; d=6: 13 and 14.7; d=7: 28 and 29.4. No deficit-2 block after the first 4.4·10^12 applications, and no
+new near miss of any deficit up to 7 since the 1.24·10^14 checkpoint. Closest call: still application 4,395,849,846,891,
+last block 2^40 + 2^39 − 1. The 100-times hunt is finished; a further factor of 10 would have about an 8% chance of a
+halt. Numbers: `tools/deep-hunts/unary-blocks/summary-2e14.json`.
+
+**Correction.** The 1.24·10^14 stage above gave 93,483,153,787,769,217,095,220,787,001,173,668,870 (9.35·10^37) steps:
+the program keeps the step count in 128 bits plus an overflow counter (`steps_hi`), and that write-up dropped the one
+overflow. The correct count then was 433,765,520,708,707,680,558,595,394,432,941,880,326 (4.34·10^38) steps. Step counts
+grow as the cube of the number of applications (the tape grows linearly and each application sweeps it), which the
+earlier stages fit: 2.15·10^33, 5.66·10^35, 5.65·10^37, 4.34·10^38, 1.81·10^39.
