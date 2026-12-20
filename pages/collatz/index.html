@@ -1,0 +1,341 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a Collatz number runs a program</title>
+<meta name="claude:search" content="An interactive explainer of a proposed proof that predicting the Collatz map is as hard as any log-space computation. Readers step through live demos: parity ribbons, numbers that share their last digits, a token walking a line, a working 12-slot Collatz machine, steering odd-step counts, and two numbers whose paths merge. Pink newspaper-graphics style with teal and claret.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffe3dc,#1c1512);--ink:light-dark(#1a1817,#f4e7e1);--mut:light-dark(#5e504a,#c3b1a9);--tl:light-dark(#0d7680,#3fb2bc);--cl:light-dark(#990f3d,#ee6c93);--pan:light-dark(#fff4f0,#2a1f1b);--ln:light-dark(#e6bfb3,#4b3a33);--gd:light-dark(#9a6a00,#e0b54a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+.band{padding-block:clamp(28px,4vw,60px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.w{max-width:1100px;margin:0 auto}
+h1,h2{font-weight:800;line-height:1.05;margin:0 0 .5em}h1{font-size:clamp(34px,5vw,52px)}h2{font-size:clamp(26px,3.4vw,36px)}
+p,li{max-width:68ch}.mut{color:var(--mut)}.small{font-size:14px}
+.pan{background:var(--pan);border-radius:14px;padding:clamp(14px,2.5vw,26px);margin:18px 0}
+button,select,input{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:10px;min-height:44px;padding:6px 14px}
+button{cursor:pointer;font-weight:600}button.pri{background:var(--ink);color:var(--bg)}button:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--tl);outline-offset:2px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.o{background:var(--cl);color:#fff}.e{background:var(--tl);color:#fff}
+code,.mono{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1px solid var(--ln);text-align:left;vertical-align:top}th{font-weight:600;font-size:14px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:clamp(20px,4vw,48px);align-items:center}
+@media(max-width:820px){.hero{grid-template-columns:minmax(0,1fr)}}
+.rib{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0}
+.rib div{border-radius:7px;padding:4px 8px;font-size:13px;font-weight:600;font-family:ui-monospace,Menlo,monospace}
+.rib div.late{opacity:.35}
+.ans{font-size:clamp(20px,2.6vw,26px);font-weight:800;margin-top:8px}
+.rule{font-size:clamp(18px,2.2vw,22px);line-height:1.5}
+.nav{display:flex;gap:18px;overflow-x:auto;padding-block:10px;font-size:14px;border-bottom:1px solid var(--ln)}
+.nav a{color:var(--mut);flex:none;text-decoration:none}.nav a:hover{color:var(--ink)}
+</style>
+<header class="band" style="padding-bottom:12px">
+<div class="w">
+<nav class="nav" aria-label="Sections"><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#program">The program</a><a href="#slots">Slots</a><a href="#machine">12-slot machine</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#merge">Merging</a><a href="#pack">Packing</a><a href="#status">What it proves</a></nav>
+<div class="hero" id="rule" style="margin-top:26px">
+<div>
+<h1>A Collatz number that runs a program</h1>
+<p>A December 2026 draft proof says one simple question about the Collatz map is as hard as <em>any</em> computation that needs only a small amount of memory. Its central idea is practical: you can design a starting number so that its first few hundred steps carry out a chosen program. This page builds that idea up one piece at a time, with every demo running real arithmetic in your browser.</p>
+<p class="rule">The rule: if <b>x</b> is even, halve it. If it's odd, take <b>(3x + 1) / 2</b>.</p>
+</div>
+<div class="pan">
+<label for="hx" class="small mut">Pick a starting number</label>
+<div class="row"><input id="hx" inputmode="numeric" value="27" style="flex:1 1 180px"><button id="hrand">Random 40-digit number</button></div>
+<div id="hrib" class="rib" aria-live="polite"></div>
+<div class="small mut"><span class="o" style="padding:1px 6px;border-radius:5px">odd step</span> &nbsp;<span class="e" style="padding:1px 6px;border-radius:5px">even step</span> &nbsp; faded steps come after the question's cut-off</div>
+<div id="hans" class="ans"></div>
+</div>
+</div>
+<p>The question, called <b>F(x)</b>: write x in binary and count its digits. Apply the rule that many times. Is the result odd or even? It sounds like a coin toss. The draft argues that answering it in general is as hard as running any log-space program. Here's how.</p>
+</div>
+</header>
+
+<section class="band" id="digits">
+<div class="w">
+<h2>The last digits decide the path</h2>
+<p>Whether a number is odd depends only on its last binary digit. After one step, the next parity depends on the last two digits, and so on. So <b>the first k steps are fixed by the last k binary digits of x</b>. Everything higher up has no say yet.</p>
+<p>There's a second fact. Change only the higher digits by adding 2<sup>k</sup>·h, and after k steps the result shifts by exactly <b>3<sup>u</sup>·h</b>, where u is the number of odd steps taken. The rows below all share their last k digits.</p>
+<div class="pan">
+<div class="row"><label for="tx">Number</label><input id="tx" value="37" inputmode="numeric" style="width:9em"><label for="tk">k = <b id="tkv">4</b></label><input id="tk" type="range" min="1" max="8" value="4" style="flex:1 1 160px;border:0;padding:0"></div>
+<div class="scroll"><table class="stack" id="ttab"></table></div>
+<p id="tnote" class="small mut" style="margin-bottom:0"></p>
+</div>
+<p>So after k steps, any number with chosen last digits looks like <b>(a known part) + 3<sup>a</sup> × (the digits not chosen yet)</b>. The draft calls this a <em>record</em>, written <span class="mono">b + 3<sup>a</sup>·H</span>. The exponent <b>a counts odd steps</b>, and H stands for all the higher digits, still free. Every later idea is about controlling records.</p>
+</div>
+</section>
+
+<section class="band" id="program" style="background:var(--pan)">
+<style>#ordsvg{width:100%;height:auto;display:block}.lamp{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;border:2px solid var(--ink)}</style>
+<div class="w">
+<h2>The program to run: walk a line</h2>
+<p>Which program should the number run? The draft picks a standard example that captures all of log-space. You're given a line of points joined by arrows, scrambled so you can't see the order, plus two points a and b. <b>Does a come before b?</b></p>
+<p>It's answered by a token that only follows arrows. Each round it moves one arrow forward. When it reaches the end it turns around and walks back. A flag flips whenever it arrives at b while going forward. Each move is a <em>conditional swap</em>: "if there's an arrow from v to w, swap these two positions". The input decides only which swaps are switched on.</p>
+<div class="pan" style="background:var(--bg)">
+<div class="row"><label for="oa">a</label><select id="oa"></select><label for="ob">b</label><select id="ob"></select><button id="ostep" class="pri">Next round</button><button id="oplay">Play</button><button id="onew">New scrambled line</button></div>
+<svg id="ordsvg" viewBox="0 0 700 250" role="img" aria-label="Scrambled line of seven points with a walking token"></svg>
+<p id="ostat" aria-live="polite" style="margin:0"></p>
+</div>
+<p>Notice that the walk never needs to remember much: where the token is, which way it's facing, one flag bit. That's what "log-space" means. If the Collatz map can carry out conditional swaps of positions, it can run this walk.</p>
+</div>
+</section>
+
+<section class="band" id="slots">
+<style>.axis{position:relative;height:110px;margin:20px 6px 8px;border-bottom:2px solid var(--ink)}.dot{position:absolute;bottom:-14px;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;background:var(--tl);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;transition:left .7s,opacity .5s,background .5s}.dot.tok{background:var(--cl);box-shadow:0 0 0 5px color-mix(in srgb,var(--cl) 30%,transparent)}.dot.gh{background:transparent;border:2px dashed var(--tl);color:var(--tl)}.axl{position:absolute;bottom:-44px;font-size:13px;color:var(--mut)}</style>
+<div class="w">
+<h2>Every slot is a possible number</h2>
+<p>Here's the trick that turns the Collatz map into a token machine. Start with one record for each slot: <span class="mono">3<sup>a₀</sup>·H, 3<sup>a₁</sup>·H, …</span>. Every record describes the <em>same</em> higher digits H, but with a different power of 3 in front. The starting number is built from the slot where the token begins. As the steps run, records move between slots exactly when a swap is switched on. The real number always sits in whichever slot holds the token.</p>
+<div class="pan">
+<div class="axis" id="slotaxis"></div>
+<p class="small mut" style="margin-top:40px">Each dot is one slot's record, placed by its exponent a, the count of odd steps. The red dot is the slot holding the actual number. The others are "what the number would be" if the token were there.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="machine" style="background:var(--pan)">
+<style>.slots12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:16px 0}.slots12 div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(11px,1.6vw,15px);border:2px solid var(--ln)}.slots12 .st{border:3px solid var(--tl)}.slots12 .en{background:var(--cl);color:#fff;border-color:var(--cl)}.word{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:.08em;min-height:30px}.big{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}</style>
+<div class="w">
+<h2>It works: a real 12-slot machine</h2>
+<p>The draft's appendix gives a small working example. It has 12 slots, each holding the record <span class="mono">1 + 3<sup>i</sup>·H</span>, and two moves, A (54 Collatz steps) and B (62 steps). Each move shuffles the slots in a fixed way and then puts every record back into the same form. Build a sequence of moves below. The page computes one starting number, runs the Collatz rule on it for real, and reads off which slot the number lands in.</p>
+<div class="pan" style="background:var(--bg)">
+<div class="row"><button id="mA" class="pri">Add move A</button><button id="mB" class="pri">Add move B</button><button id="mU">Undo</button><button id="mC">Clear</button><label for="ms">Token starts in slot</label><select id="ms"></select></div>
+<div class="word" id="mword" style="margin-top:12px"></div>
+<div class="slots12" id="mslots"></div>
+<div id="mout" aria-live="polite"></div>
+</div>
+<p>Moves A and B together can make every possible shuffle of the 12 slots, so this machine can carry out any fixed program on 12 slots. But 12 is a fixed number. Programs that use more memory need more slots as the input grows, and that's where the real difficulty starts.</p>
+</div>
+</section>
+
+<section class="band" id="steer">
+<style>.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:760px){.charts{grid-template-columns:minmax(0,1fr)}}.charts svg{width:100%;height:260px;display:block}.charts h3{margin:0 0 4px;font-size:18px}</style>
+<div class="w">
+<h2>Many slots: steer the odd-step counts</h2>
+<p>With many slots, you can't hope to find moves that put every record back exactly where it started. Different slots take different numbers of odd steps, so their exponents drift apart. The draft stops fighting this. It lets every slot keep its <b>own exponent</b>, keeps the slots far apart on that axis, and <b>steers</b> them.</p>
+<p>Steering means choosing the next block of binary digits carefully. Each block is shared by all slots, but it moves each slot's odd-step count up or down by a different amount. The draft's key lemma shows that, once the exponents are far enough apart, some block can push the counts in any direction you like. The demo below does exactly this with real Collatz arithmetic: four records, blocks of 24 steps, and a plan (dashed) for where each exponent should go.</p>
+<div class="pan">
+<div class="row"><button id="srun" class="pri">Run both</button><span class="small mut">Left: each block of digits chosen at random. Right: each block picked as the best of 48 random tries.</span></div>
+<div class="charts" style="margin-top:14px">
+<div><h3>Random digits: the counts wander</h3><svg id="schR" aria-label="Exponents under random digits"></svg></div>
+<div><h3>Chosen digits: the counts follow the plan</h3><svg id="schS" aria-label="Exponents under chosen digits"></svg></div>
+</div>
+<p class="small mut" id="snote" style="margin-bottom:0">Vertical axis: each record's odd-step count minus half the steps taken (its drift). Horizontal axis: blocks of 24 steps.</p>
+</div>
+</div>
+</section>
+
+<section class="band" id="swap" style="background:var(--pan)">
+<style>.sw7{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:700px){.sw7{grid-template-columns:minmax(0,1fr)}}.sw7 .pan{margin:0;background:var(--bg)}.toggle{display:inline-flex;align-items:center;gap:10px;font-weight:600}.stagebar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.stagebar span{padding:4px 10px;border-radius:20px;font-size:14px;border:1px solid var(--ln)}.stagebar span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}</style>
+<div class="w">
+<h2>One switchable swap, in five stages</h2>
+<p>The swap itself is a tiny exact calculation. Bring two records to the same exponent with offsets one apart. Then 7 Collatz steps turn 74, 75, 76 into 17, 16, 17, so shifting the start by one swaps which record comes out lower. The input bit chooses that shift.</p>
+<div class="pan">
+<div class="row"><label class="toggle"><input type="checkbox" id="swbit" style="width:24px;min-height:24px"> Input bit = 1 (shift by one)</label><button id="swq">Try different higher digits</button></div>
+<div class="sw7" id="sw7" style="margin-top:12px"></div>
+</div>
+<p>That gadget swaps the two chosen records. It also leaves every other record in <em>two possible versions</em>, one for each value of the bit, which differ slightly. Before the next instruction, the two versions have to become the same again, so that later choices don't depend on the input. The whole swap runs in five stages:</p>
+<div class="pan" style="background:var(--bg)">
+<div class="stagebar" id="stbar"></div>
+<div class="axis" id="swaxis" style="margin-bottom:46px"></div>
+<p id="sttext" aria-live="polite"></p>
+<div class="row"><button id="stb">Back</button><button id="stn" class="pri">Next stage</button></div>
+</div>
+<p class="small mut">This stage diagram is schematic. The spacings in the actual proof are enormous powers of the input size.</p>
+</div>
+</section>
+
+<section class="band" id="merge">
+<style>.mrib{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(3px,1fr);gap:1px;height:20px;margin:6px 0}.mrib i{display:block}.bars{display:grid;gap:8px;margin-top:14px}.bars .b{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}.bars .t{height:22px;background:var(--ln);border-radius:5px;overflow:hidden}.bars .f{height:100%;background:var(--cl)}</style>
+<div class="w">
+<h2>Merging the two versions</h2>
+<p>How do two versions of a record become one? By letting Collatz paths <b>merge</b>. Take any number and the next number up. Run both. Sooner or later they usually land on the same value after the same number of odd steps, and from then on they stay identical forever. The draft proves how fast this happens: the chance two paths are still apart after t steps falls like 1/√t.</p>
+<div class="pan">
+<div class="row"><button id="mg1" class="pri">Try one pair</button><button id="mg300">Run 300 pairs</button><span id="mgp" class="small mut"></span></div>
+<div id="mgout" style="margin-top:12px"></div>
+<div class="bars" id="mgbars"></div>
+</div>
+<p>In the proof, a long block of digits is chosen once so that every spectator's two versions merge, while different slots stay far apart and never merge by accident. After that, the list of records is the same whichever way the switch went. The last stage moves every exponent back to its grid position, ready for the next instruction.</p>
+</div>
+</section>
+
+<section class="band" id="pack" style="background:var(--pan)">
+<style>.terms{font-family:ui-monospace,Menlo,monospace;font-size:clamp(9px,1.5vw,14px);display:grid;gap:4px}.terms .tr{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;align-items:center}.terms .bits{overflow-wrap:anywhere;letter-spacing:.04em}.terms .tot{border-top:2px solid var(--ink);padding-top:6px;font-weight:800}.terms label{font-family:"Libre Franklin",sans-serif;font-size:14px;display:flex;gap:6px;align-items:center}</style>
+<div class="w">
+<h2>Packing: the input picks terms of one sum</h2>
+<p>Because every later choice is the same whatever the input, the whole program can be written down ahead of time. Each block of digits contributes one term to a single big sum that gives the starting number. A switch chunk has two possible terms, and the input bit picks one. Building the starting number needs no simulation at all, just one big addition, which very shallow circuits can do.</p>
+<div class="pan" style="background:var(--bg)">
+<div class="terms" id="terms"></div>
+<p class="small mut" style="margin-bottom:0">Toy sizes: five 8-digit chunks, using the paper's formula shape 2<sup>K</sup>·3<sup>−S</sup>·r. The real sum has astronomically many digits.</p>
+</div>
+<p>A final touch fixes the number's length. Six extra steps at the front (for example 64q + 4 → 9q + 1) pad the number so its digit count equals the number of steps the question asks about. Then F(x), odd or even after that many steps, is exactly the answer to "does a come before b?".</p>
+</div>
+</section>
+
+<section class="band" id="status">
+<style>.claims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:820px){.claims{grid-template-columns:minmax(0,1fr)}}.claims .pan{margin:0}.claims h3{margin:0 0 6px;font-size:19px}</style>
+<div class="w">
+<h2>What this would prove, and what it doesn't</h2>
+<div class="claims">
+<div class="pan"><h3>The claim</h3><p>F is <b>L-hard</b>: every log-space problem converts to a question about F, using a very shallow circuit (nonuniform TC<sup>0</sup>). An earlier result in the same line was NC<sup>1</sup>-hardness, which uses a fixed number of slots, like the 12-slot machine above.</p></div>
+<div class="pan"><h3>The fine print</h3><p>The converting circuit carries built-in constants (the chosen blocks of digits), computed once for each input size. The draft proves good blocks exist but gives no fast way to find them. Every size involved is polynomial, but with astronomically large exponents.</p></div>
+<div class="pan"><h3>Status</h3><p>This is a draft, dated 19 December 2026, and not peer reviewed. Checks so far agree with it: the 7-step and 6-step identities, the 12-slot machine, and simulations of the merging rate. It doesn't claim anything about whether every Collatz path reaches 1.</p></div>
+</div>
+<p class="small mut" style="margin-top:22px">Based on the draft "A proposed L-hardness proof for Collatz prediction: moving affine state encodings and balanced coalescence" (19 December 2026). All demos compute live in your browser. The stage diagram in the swap section is schematic.</p>
+</div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const T=x=>(x&1n)?(3n*x+1n)>>1n:x>>1n;
+const blen=x=>x.toString(2).length;
+const P3=[1n];const p3=a=>{while(P3.length<=a)P3.push(P3[P3.length-1]*3n);return P3[a]};
+function rbits(bits,top){const a=new Uint32Array(Math.ceil(bits/32)+1);crypto.getRandomValues(a);let s='';for(const v of a)s+=v.toString(2).padStart(32,'0');s=s.slice(0,bits);if(top)s='1'+s.slice(1);return BigInt('0b'+s)}
+function short(x){const s=x.toString();return s.length<=22?s:s.slice(0,9)+'…'+s.slice(-7)+' ('+s.length+' digits)'}
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+
+/* hero */
+function hero(){let x;try{x=BigInt($('hx').value.trim())}catch(e){$('hans').textContent='Type a whole number.';return}
+ if(x<1n){$('hans').textContent='Use a positive number.';return}
+ if(x.toString().length>120){$('hans').textContent='Keep it under 120 digits.';return}
+ const n=blen(x),tot=Math.min(n+8,n<20?n+10:n+4);let y=x,h='';
+ for(let i=0;i<tot;i++){const o=(y&1n)===1n;h+=`<div class="${o?'o':'e'}${i>=n?' late':''}" title="step ${i+1}">${esc(short(y))}</div>`;y=T(y)}
+ $('hrib').innerHTML=h;let z=x;for(let i=0;i<n;i++)z=T(z);
+ $('hans').textContent=`${n} binary digits, so ${n} steps → ${short(z)}, which is ${(z&1n)?'odd':'even'}. F(x) = ${(z&1n)?1:0}.`}
+$('hx').addEventListener('input',hero);$('hrand').addEventListener('click',()=>{$('hx').value=(rbits(133,true)).toString().slice(0,40);hero()});
+
+/* last digits */
+function twins(){let x;try{x=BigInt($('tx').value.trim())}catch(e){return}if(x<1n)return;const k=+$('tk').value;$('tkv').textContent=k;
+ const K=1n<<BigInt(k);let rows='<thead><tr><th>Number</th><th>Binary (last '+k+' marked)</th><th>First '+k+' steps</th><th>After '+k+' steps</th><th>Change from first row</th></tr></thead><tbody>';let base=null,u0=0;
+ for(let h=0n;h<5n;h++){const y=x+K*h;const bs=y.toString(2);const cut=Math.max(0,bs.length-k);let p='',z=y,u=0;for(let i=0;i<k;i++){const o=(z&1n)===1n;if(o)u++;p+=`<span class="${o?'o':'e'}" style="padding:0 4px;border-radius:3px;margin-right:1px">${o?'odd':'even'}</span>`;z=T(z)}
+  if(h===0n){base=z;u0=u}
+  const ch=h===0n?'—':`+${z-base} = 3<sup>${u}</sup> × ${h}`;
+  rows+=`<tr><td class="mono">${esc(y)}</td><td class="mono">${esc(bs.slice(0,cut))}<b style="color:var(--cl)">${esc(bs.slice(cut))}</b></td><td>${p}</td><td class="mono">${esc(z)}</td><td class="mono">${ch}</td></tr>`}
+ $('ttab').innerHTML=rows+'</tbody>';$('tnote').textContent=`Every row takes the same ${k} steps, with ${u0} odd ones, and each extra 2^${k} added at the start adds exactly 3^${u0} = ${p3(u0)} at the end.`}
+$('tx').addEventListener('input',twins);$('tk').addEventListener('input',twins);
+
+/* ORD walk */
+const N=7;let ord,succ,pred,tok,rnd,timer=null;
+function newLine(){ord=[...Array(N).keys()];for(let i=N-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ord[i],ord[j]]=[ord[j],ord[i]]}
+ succ={};pred={};for(let i=0;i<N-1;i++){succ[ord[i]]=ord[i+1];pred[ord[i+1]]=ord[i]}
+ const opt=[...Array(N).keys()].map(v=>`<option value="${v}">${v}</option>`).join('');$('oa').innerHTML=opt;$('ob').innerHTML=opt;$('oa').value=ord[1];$('ob').value=ord[4];resetWalk()}
+function resetWalk(){stop();tok={v:+$('oa').value,d:0,f:0,hist:[]};rnd=0;drawOrd('Round 0 of '+N+'. The token sits at a, facing forward. The flag is off.')}
+function round(){if(rnd>=N)return;const b=+$('ob').value;let {v,d}=tok,msg;
+ if(d===0&&succ[v]!==undefined){v=succ[v];d=1;msg='followed an arrow forward'}else if(d===1&&pred[v]!==undefined){v=pred[v];d=0;msg='followed an arrow backward'}else msg='hit the end and stayed put';
+ d=1-d;let tg='';if(v===b&&d===0){tok.f^=1;tg=' It arrived at b going forward, so the flag flips.'}
+ tok.v=v;tok.d=d;rnd++;
+ if(rnd===N){const a=+$('oa').value,truth=ord.indexOf(a)<ord.indexOf(b);drawOrd(`Done after ${N} rounds. Flag = ${tok.f?'on':'off'}, so the answer is: a ${tok.f?'comes':'does not come'} before b. (True order: ${ord.join(' → ')}, so it ${truth?'does':'does not'}.)`)}
+ else drawOrd(`Round ${rnd} of ${N}: the token ${msg}${d===1&&msg!=='hit the end and stayed put'?'':''}, now facing ${d===0?'forward':'backward'}.${tg}`)}
+function drawOrd(msg){const s=$('ordsvg'),a=+$('oa').value,b=+$('ob').value,X=i=>50+i*100;let h='<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0L10,5L0,10z" fill="var(--mut)"/></marker></defs>';
+ for(const v in succ){const x1=X(+v),x2=X(succ[v]),dx=Math.abs(x2-x1),top=128-Math.min(110,22+dx*.22);h+=`<path d="M${x1} 128 Q${(x1+x2)/2} ${top} ${x2} 128" fill="none" stroke="var(--mut)" stroke-width="2" marker-end="url(#ah)"/>`}
+ for(let i=0;i<N;i++){const lab=i===a?'a':i===b?'b':'';h+=`<circle cx="${X(i)}" cy="146" r="17" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/><text x="${X(i)}" y="152" text-anchor="middle" font-weight="800" font-size="17" fill="var(--ink)">${i}</text>${lab?`<text x="${X(i)}" y="120" text-anchor="middle" font-size="15" font-weight="800" fill="var(--tl)">${lab}</text>`:''}`}
+ h+=`<g style="transition:transform .5s" transform="translate(${X(tok.v)},205)"><circle r="15" fill="var(--cl)"/><text y="6" text-anchor="middle" fill="#fff" font-size="16" font-weight="800">${tok.d===0?'→':'←'}</text></g>`;
+ h+=`<text x="690" y="240" text-anchor="end" font-size="15" fill="var(--ink)">flag: ${tok.f?'ON':'off'}</text><circle cx="580" cy="235" r="8" fill="${tok.f?'var(--gd)':'none'}" stroke="var(--ink)" stroke-width="2"/>`;
+ s.innerHTML=h;$('ostat').textContent=msg}
+function stop(){if(timer){clearInterval(timer);timer=null;$('oplay').textContent='Play'}}
+$('ostep').addEventListener('click',()=>{stop();if(rnd>=N)resetWalk();else round()});
+$('oplay').addEventListener('click',()=>{if(timer){stop();return}if(rnd>=N)resetWalk();$('oplay').textContent='Pause';timer=setInterval(()=>{round();if(rnd>=N)stop()},900)});
+$('onew').addEventListener('click',newLine);$('oa').addEventListener('change',resetWalk);$('ob').addEventListener('change',resetWalk);
+
+/* slot axis (static) */
+{const ax=$('slotaxis');let h='';[10,26,42,58,74,90].forEach((p,i)=>{h+=`<div class="dot${i===2?' tok':''}" style="left:${p}%">${i}</div>`});h+='<span class="axl" style="left:0">fewer odd steps</span><span class="axl" style="right:0">more odd steps</span>';ax.innerHTML=h}
+
+/* 12-slot machine */
+const BL={A:{k:54,s:28,C:-104768838n,g:[3,0,2,6,5,7,1,4,10,8,9,11]},B:{k:62,s:33,C:419848232958n,g:[2,3,0,1,5,6,7,9,8,11,4,10]}};
+let word=['A','B','A'];
+$('ms').innerHTML=[...Array(12).keys()].map(i=>`<option value="${i}">${i}</option>`).join('');$('ms').value='5';
+function inv3pow(s,k){const M=1n<<BigInt(k);let y=3n;for(let i=0;i<14;i++)y=(y*(2n-3n*y))%M;y=((y%M)+M)%M;let r=1n,b=y,e=s;while(e>0){if(e&1)r=r*b%M;b=b*b%M;e>>=1}return r}
+function machine(){const i=+$('ms').value;$('mword').textContent=word.length?word.join(' '):'(no moves yet)';
+ let k=0,s=0,C=0n,g=[...Array(12).keys()],path=[i];
+ for(const c of word){const B=BL[c];C=p3(B.s)*C+(1n<<BigInt(k))*B.C;k+=B.k;s+=B.s;g=g.map(x=>B.g[x]);path.push(g[i])}
+ let sl='';
+ if(!word.length){for(let j=0;j<12;j++)sl+=`<div class="${j===i?'st':''}">${j}</div>`;$('mslots').innerHTML=sl;$('mout').innerHTML='<p class="small mut">Add a move to build a program.</p>';return}
+ const M=1n<<BigInt(k);let r=(inv3pow(s,k)*(((C%M)+M)%M))%M;const b=(p3(s)*r-C)/M;
+ const x=1n+p3(i)*r;let v=x;for(let t=0;t<k;t++)v=T(v);
+ let land=-1;for(let j=0;j<12;j++)if(v===1n+p3(j)*b){land=j;break}
+ for(let j=0;j<12;j++)sl+=`<div class="${j===land?'en':''} ${j===i?'st':''}">${j}</div>`;$('mslots').innerHTML=sl;
+ $('mout').innerHTML=`<p style="margin:0 0 6px">Starting number (slot ${i}'s record, a ${x.toString().length}-digit number):</p><div class="big">${esc(short(x))}</div>
+ <p style="margin:10px 0 0">After <b>${k}</b> Collatz steps the number equals 1 + 3<sup>${land}</sup>·b, so it sits in <b style="color:var(--cl)">slot ${land}</b>. The moves predicted the path ${path.join(' → ')}, ending in slot <b>${g[i]}</b>${land===g[i]?'. They agree.':'.'}</p>`}
+$('mA').addEventListener('click',()=>{if(word.length<14){word.push('A');machine()}});$('mB').addEventListener('click',()=>{if(word.length<14){word.push('B');machine()}});
+$('mU').addEventListener('click',()=>{word.pop();machine()});$('mC').addEventListener('click',()=>{word=[];machine()});$('ms').addEventListener('change',machine);
+
+/* steering */
+const L=24,NT=4,NC=44,A0=[0,48,96,144],COL=['var(--tl)','var(--cl)','var(--gd)','var(--mut)'];
+const tgt=(i,t)=>A0[i]+(i===1?16*Math.sin(Math.PI*t/NC*2):i===2?-16*Math.sin(Math.PI*t/NC*2):i===3?-12*Math.sin(Math.PI*t/NC):0);
+function chunk(st,r){const b=[],a=[];for(let i=0;i<NT;i++){let x=st.b[i]+p3(st.a[i])*r,u=0;for(let j=0;j<L;j++){if(x&1n)u++;x=T(x)}b.push(x);a.push(st.a[i]+u)}return{b,a}}
+function drawChart(svg,hist){const W=svg.clientWidth||400,H=260,pad=34;const lo=-30,hi=175;const sx=t=>pad+(W-pad-8)*t/NC,sy=v=>H-22-(H-34)*(v-lo)/(hi-lo);
+ let h='';for(const g of [0,50,100,150])h+=`<line x1="${pad}" x2="${W-8}" y1="${sy(g)}" y2="${sy(g)}" stroke="var(--ln)"/><text x="${pad-6}" y="${sy(g)+4}" text-anchor="end" font-size="12" fill="var(--mut)">${g}</text>`;
+ h+=`<text x="${W-8}" y="${H-4}" text-anchor="end" font-size="12" fill="var(--mut)">block ${NC}</text><text x="${pad}" y="${H-4}" font-size="12" fill="var(--mut)">0</text>`;
+ for(let i=0;i<NT;i++){let d='';for(let t=0;t<=NC;t++)d+=(t?'L':'M')+sx(t).toFixed(1)+' '+sy(tgt(i,t)).toFixed(1);h+=`<path d="${d}" fill="none" stroke="${COL[i]}" stroke-dasharray="4 4" stroke-width="1.5" opacity=".7"/>`;
+  if(hist.length){let e='';hist.forEach((c,t)=>{e+=(t?'L':'M')+sx(t).toFixed(1)+' '+sy(c[i]).toFixed(1)});h+=`<path d="${e}" fill="none" stroke="${COL[i]}" stroke-width="2.5"/>`}}
+ svg.innerHTML=h}
+let hR=[],hS=[],srunning=false;
+const ro=new ResizeObserver(()=>{drawChart($('schR'),hR);drawChart($('schS'),hS)});ro.observe($('schR'));
+async function steer(){if(srunning)return;srunning=true;$('srun').disabled=true;
+ let R={b:A0.map(()=>0n),a:[...A0]},S={b:A0.map(()=>0n),a:[...A0]};hR=[[...A0]];hS=[[...A0]];let errR=0,errS=0;
+ for(let t=0;t<NC;t++){R=chunk(R,rbits(L,false));
+  let best=null,bv=1e18;for(let c=0;c<48;c++){const cand=chunk(S,rbits(L,false));let v=0;for(let i=0;i<NT;i++){const d=cand.a[i]-(t+1)*L/2-tgt(i,t+1);v+=d*d}if(v<bv){bv=v;best=cand}}S=best;
+  const cR=R.a.map(a=>a-(t+1)*L/2),cS=S.a.map(a=>a-(t+1)*L/2);hR.push(cR);hS.push(cS);
+  errR=Math.max(...cR.map((c,i)=>Math.abs(c-tgt(i,t+1))));errS=Math.max(...cS.map((c,i)=>Math.abs(c-tgt(i,t+1))));
+  drawChart($('schR'),hR);drawChart($('schS'),hS);await new Promise(r=>setTimeout(r,40))}
+ $('snote').textContent=`Final distance from the plan, worst of the four records: random digits ${errR.toFixed(0)}, chosen digits ${errS.toFixed(0)}. Every point is a real odd-step count from running the Collatz rule. Axes: drift (odd steps minus half the steps) against blocks of 24 steps.`;
+ srunning=false;$('srun').disabled=false}
+$('srun').addEventListener('click',steer);
+
+/* 7-step switch */
+let q=rbits(30,true);
+function sw(){const on=$('swbit').checked;const base=128n*q;const ins=on?[75n,76n]:[74n,75n];const nm=['record P','record Q'];let h='';
+ ins.forEach((o,j)=>{let x=base+o,p='';const x0=x;let u=0;for(let i=0;i<7;i++){const od=(x&1n)===1n;if(od)u++;p+=`<span class="${od?'o':'e'}" style="padding:0 4px;border-radius:3px;margin-right:1px;font-size:12px">${od?'o':'e'}</span>`;x=T(x)}
+  const off=x-27n*q;h+=`<div class="pan"><b>${nm[j]}</b> starts at 128q + ${o}<div class="big mut">${esc(short(x0))}</div><div style="margin:6px 0">${p}</div>ends at 27q + <b style="font-size:22px;color:${off===16n?'var(--tl)':'var(--cl)'}">${off}</b> &nbsp;<span class="small mut">(${u} odd steps)</span></div>`});
+ $('sw7').innerHTML=h+`<p class="small" style="grid-column:1/-1;margin:0">With the bit ${on?'on, record P now comes out lower':'off, record Q comes out lower'}. Both take 3 odd steps, so their exponents stay equal. Only their order changes.</p>`}
+$('swbit').addEventListener('change',sw);$('swq').addEventListener('click',()=>{q=rbits(30,true);sw()});
+
+/* five stages */
+const ST=[
+ ['Start','Five slots on the grid. We want to swap the contents of slots 1 and 2 (B and C) if the bit is 1.',{A:10,B:30,C:50,D:70,E:90},{}],
+ ['Approach','Steering brings the exponents of B and C close together, then an exact procedure makes them equal with offsets one apart.',{A:10,B:37,C:43,D:70,E:90},{}],
+ ['Switch','The 7-step gadget swaps B and C if the bit is 1. Every other record now has two versions (dashed), one per bit value.',{A:10,B:43,C:37,D:70,E:90},{A:12,D:72,E:92}],
+ ['Separate','B and C are pushed far apart, while each spectator\u2019s two versions are steered to stay close to each other.',{A:10,B:52,C:28,D:70,E:90},{A:12.5,D:71.5,E:91.5}],
+ ['Merge','One long shared block of digits makes each pair of versions merge into a single record. Different slots stay apart.',{A:10,B:52,C:28,D:70,E:90},{A:10,D:70,E:90}],
+ ['Restore','Steering returns everyone to the grid. C now sits in slot 1 and B in slot 2. The list of records is identical whichever way the bit went.',{A:10,B:50,C:30,D:70,E:90},{}]];
+let si=0;{const ax=$('swaxis');let h='';for(const k of 'ABCDE')h+=`<div class="dot${k==='B'||k==='C'?' tok':''}" id="d${k}">${k}</div>`;for(const k of 'ADE')h+=`<div class="dot gh" id="g${k}" style="opacity:0">${k}</div>`;
+ [10,30,50,70,90].forEach((p,i)=>h+=`<span class="axl" style="left:${p}%;transform:translateX(-50%)">slot ${i}</span>`);ax.innerHTML=h;
+ $('stbar').innerHTML=ST.map((s,i)=>`<span id="sb${i}">${s[0]}</span>`).join('')}
+function stage(){const [n,t,pos,gh]=ST[si];for(const k in pos)$('d'+k).style.left=pos[k]+'%';for(const k of 'ADE'){const g=$('g'+k);if(gh[k]!==undefined){g.style.left=gh[k]+'%';g.style.opacity=(si===4?0:1)}else{g.style.left=pos[k]+'%';g.style.opacity=0}}
+ ST.forEach((s,i)=>$('sb'+i).className=i===si?'on':'');$('sttext').textContent=`Stage ${si} of 5 · ${n}: ${t}`;$('stb').disabled=si===0;$('stn').disabled=si===ST.length-1}
+$('stn').addEventListener('click',()=>{if(si<ST.length-1){si++;stage()}});$('stb').addEventListener('click',()=>{if(si>0){si--;stage()}});
+
+/* merging */
+function pair(bits,tmax,keep){const H=rbits(bits,true);let X=H,Y=H+1n,ux=0,uy=0,px=[],py=[];for(let t=0;t<tmax;t++){if(X===Y&&ux===uy)return{t,px,py};const ox=(X&1n)===1n,oy=(Y&1n)===1n;if(ox)ux++;if(oy)uy++;if(t<keep){px.push(ox);py.push(oy)}X=T(X);Y=T(Y)}return{t:tmax+1,px,py}}
+$('mg1').addEventListener('click',()=>{const r=pair(2600,2400,100);const n=r.px.length;const rb=a=>`<div class="mrib">${a.map((o,i)=>`<i class="${o?'o':'e'}" style="${i>=r.t?'opacity:.45':''}"></i>`).join('')}</div>`;
+ $('mgout').innerHTML=r.t>2400?`<p>This pair was still apart after 2,400 steps. It happens: the chance falls slowly, like 1/√t. Try again.</p>`:`<p>A random ${2600}-bit number and the next number up merged after <b style="color:var(--cl)">${r.t} steps</b>, with equal odd-step counts. From there on they're identical.</p>${rb(r.px)}${rb(r.py)}<p class="small mut">First ${n} steps of each path (faded after the merge).</p>`});
+$('mg300').addEventListener('click',async()=>{const btn=$('mg300');btn.disabled=true;const marks=[10,40,160,640,2000],cnt=marks.map(()=>0),NN=300;
+ for(let s=0;s<NN;s++){const r=pair(2200,2000,0);marks.forEach((m,i)=>{if(r.t>m)cnt[i]++});if(s%10===9){$('mgp').textContent=`${s+1} of ${NN} pairs`;await new Promise(z=>setTimeout(z,0))}}
+ $('mgp').textContent=`${NN} pairs done`;$('mgbars').innerHTML='<p class="small mut" style="margin:0">Share of pairs still apart after t steps</p>'+marks.map((m,i)=>{const f=cnt[i]/NN;return `<div class="b"><span>t = ${m.toLocaleString()}</span><div class="t"><div class="f" style="width:${(f*100).toFixed(1)}%"></div></div><span>${(f*100).toFixed(0)}%</span></div>`}).join('')+'<p class="small mut" style="margin:6px 0 0">Each fourfold increase in t should roughly halve the share once t is large.</p>';btn.disabled=false});
+
+/* packing toy */
+const KB=8,NJ=5,KT=KB*NJ,MT=1n<<BigInt(KT);const R=[...Array(NJ)].map(()=>[rbits(KB,false),rbits(KB,false)]);const sel=[0,1,1,0,1];
+function inv3m(s){const M=MT;let y=3n;for(let i=0;i<12;i++)y=((y*(2n-3n*y))%M+M)%M;let r=1n;for(let i=0;i<s;i++)r=r*y%M;return r}
+function pack(){let tot=0n,h='';for(let j=0;j<NJ;j++){const term=((1n<<BigInt(KB*j))*inv3m(4*j)*R[j][sel[j]])%MT;tot=(tot+term)%MT;
+  h+=`<div class="tr"><label><input type="checkbox" id="pk${j}" ${sel[j]?'checked':''} style="width:22px;min-height:22px"> bit ${j+1}</label><div class="bits">${term.toString(2).padStart(KT,'0')}</div></div>`}
+ h+=`<div class="tr tot"><span style="font-family:'Libre Franklin',sans-serif;font-size:14px">sum</span><div class="bits" style="color:var(--cl)">${tot.toString(2).padStart(KT,'0')}</div></div>`;$('terms').innerHTML=h;
+ for(let j=0;j<NJ;j++)$('pk'+j).addEventListener('change',e=>{sel[j]=e.target.checked?1:0;pack()})}
+
+hero();twins();newLine();machine();sw();stage();pack();drawChart($('schR'),[]);drawChart($('schS'),[]);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#hx,#tx,#tk').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
