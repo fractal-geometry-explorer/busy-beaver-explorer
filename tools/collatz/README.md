@@ -17,3 +17,11 @@ node tools/collatz/test_maps.js            # about 10 minutes
 gcc -O2 -o amap tools/collatz/c/amap.c -lm && ./amap 1e12
 gcc -O2 -o dm9516 tools/collatz/c/dm9516.c && ./dm9516 1e12 0
 ```
+
+## `wide/`: many-slot machines for the Collatz L-hardness draft
+
+Unrelated to the R15 holdouts: [`wide/`](wide/README.md) compiles controlled adjacent
+swaps on up to 256 slots into the trajectory of one number, as in the draft
+*A proposed L-hardness proof for Collatz prediction*, finding the advice by search and
+checking every compiled program by running T on the packed seeds. `wide/ord_demo.py`
+evaluates F(x) on every ORD instance with 2 and 3 vertices.

@@ -1,0 +1,166 @@
+"""Section 6 of the draft on real numbers: Collatz parity decides ORD.
+
+ORD: given a directed line on n vertices and vertices a, b, does a strictly
+precede b?  The draft walks a token over labels (v, d, f) (vertex, direction,
+flag), toggles the flag when the token passes b moving forward, and then undoes
+the walk.  The token ends at (0,0,0) or (0,0,1).
+
+This script compiles that program once for a given n (the advice for that input
+length), then for every ORD instance on n vertices computes the control bits,
+packs the seed x and evaluates F(x) = T^bitlength(x)(x) mod 2 directly.
+
+    python3 ord_demo.py --n 3
+"""
+
+import argparse
+import itertools
+import json
+import time
+
+from wide import Compiler, F, pack, seed_from_y
+
+# ---------------------------------------------------------------- the ORD program
+
+
+def ord_program(n):
+    """Return a list of operations on labels (v, d, f).
+
+    ("swap", L1, L2, ctrl): transposition controlled by ctrl(instance) -> bool
+    ("relabel", perm): fixed permutation of labels (free: only renames records)
+    """
+    labels = [(v, d, f) for v in range(n) for d in (0, 1) for f in (0, 1)]
+    ops = []
+    for v in range(1, n):
+        for d in (0, 1):
+            for f in (0, 1):
+                ops.append(("swap", (0, d, f), (v, d, f), ("a", v)))
+    flip = {L: (L[0], 1 - L[1], L[2]) for L in labels}
+    walk = []
+    for _ in range(n):
+        for v in range(n):
+            for v2 in range(n):
+                if v != v2:
+                    for f in (0, 1):
+                        walk.append(("swap", (v, 0, f), (v2, 1, f), ("edge", v, v2)))
+        walk.append(("relabel", flip))
+        for v in range(n):
+            walk.append(("toggle", (v, 0, 0), (v, 0, 1), ("b", v)))
+    ops += walk
+    # undo every vertex and direction operation in reverse order, keep the flag toggles
+    undo = [op for op in reversed(ops) if op[0] != "toggle"]
+    ops = ops + undo
+    return labels, [("swap",) + op[1:] if op[0] == "toggle" else op for op in ops]
+
+
+def ctrl_value(ctrl, inst):
+    order, a, b = inst
+    if ctrl[0] == "a":
+        return a == ctrl[1]
+    if ctrl[0] == "b":
+        return b == ctrl[1]
+    v, v2 = ctrl[1], ctrl[2]
+    i = order.index(v)
+    return i + 1 < len(order) and order[i + 1] == v2
+
+
+def instances(n):
+    for order in itertools.permutations(range(n)):
+        for a in range(n):
+            for b in range(n):
+                yield (order, a, b)
+
+
+def truth(inst):
+    order, a, b = inst
+    return order.index(a) < order.index(b)
+
+
+def simulate(labels, ops, inst):
+    """Logic-level check of the program: where does the token end?"""
+    tok = (0, 0, 0)
+    for op in ops:
+        if op[0] == "relabel":
+            tok = op[1][tok]
+        elif ctrl_value(op[3], inst) and tok in (op[1], op[2]):
+            tok = op[2] if tok == op[1] else op[1]
+    return tok
+
+
+# ---------------------------------------------------------------- compilation
+
+
+def expand(labels, ops, order_key):
+    """Turn label operations into controlled adjacent swaps on exponent positions.
+
+    Returns (list of (position, ctrl)), label->position map at the end, start position."""
+    pos = {L: i for i, L in enumerate(sorted(labels, key=order_key))}
+    start = pos[(0, 0, 0)]
+    out = []
+    for op in ops:
+        if op[0] == "relabel":
+            pos = {op[1][L]: p for L, p in pos.items()}
+            continue
+        _, L1, L2, ctrl = op
+        i, j = sorted((pos[L1], pos[L2]))
+        # transposition (i j) = s_i s_{i+1} ... s_{j-1} ... s_{i+1} s_i, every swap enabled together
+        seq = list(range(i, j)) + list(range(j - 2, i - 1, -1))
+        out += [(p, ctrl) for p in seq]
+    return out, pos, start
+
+
+def main(argv=None):
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--n", type=int, default=3)
+    ap.add_argument("--spacing", type=int, default=10)
+    ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--sample", type=int, default=0, help="check this many random instances (0 = all)")
+    args = ap.parse_args(argv)
+    n = args.n
+    labels, ops = ord_program(n)
+    insts = list(instances(n))
+    bad = [inst for inst in insts if simulate(labels, ops, inst) != (0, 0, int(truth(inst)))]
+    assert not bad, f"program logic wrong on {bad[:3]}"
+
+    best = None
+    for name, key in {
+        "v,d,f": lambda L: (L[0], L[1], L[2]),
+        "f,v,d": lambda L: (L[2], L[0], L[1]),
+        "v,f,d": lambda L: (L[0], L[2], L[1]),
+        "d,f,v": lambda L: (L[1], L[2], L[0]),
+        "f,d,v": lambda L: (L[2], L[1], L[0]),
+    }.items():
+        seq, pos, start = expand(labels, ops, key)
+        if best is None or len(seq) < len(best[1]):
+            best = (name, seq, pos, start)
+    name, seq, pos, start = best
+    w = len(labels)
+    print(f"n={n}: {w} labels, {len(ops)} label operations, {len(seq)} controlled adjacent swaps (order {name})", flush=True)
+
+    t0 = time.time()
+    comp = Compiler(w=w, S=args.spacing, seed=args.seed)
+    for p, _ in seq:
+        comp.controlled_swap(p)
+    k = comp.readout(pos[(0, 0, 1)], [pos[(0, 0, 0)]])
+    t1 = time.time()
+    print(f"compiled: {comp.K} chunk steps, readout chunk {k}, {t1 - t0:.0f} s", flush=True)
+
+    ok = 0
+    import random
+
+    checked = insts if not args.sample else random.Random(args.seed).sample(insts, args.sample)
+    lengths = set()
+    for inst in checked:
+        bits = [int(ctrl_value(c, inst)) for _, c in seq]
+        _, y, K = pack(comp, bits, start_label=start)
+        x = seed_from_y(y, K)
+        lengths.add(x.bit_length())
+        ok += F(x) == int(truth(inst))
+    t2 = time.time()
+    res = dict(n=n, labels=w, adjacent_swaps=len(seq), seed_bits=sorted(lengths), steps_per_swap=comp.K / len(seq),
+               instances=len(checked), correct=ok, compile_s=round(t1 - t0), check_s=round(t2 - t1))
+    print(json.dumps(res), flush=True)
+    return res
+
+
+if __name__ == "__main__":
+    main()
