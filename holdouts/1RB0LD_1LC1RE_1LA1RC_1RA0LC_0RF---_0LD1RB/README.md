@@ -97,6 +97,16 @@ exactly (the k-th block from the far end loses 4^(k-1) per unit) and stayed on i
 when the nearest block ran out and the next one took over at rate 4. The predicted halt is neither confirmed nor
 refuted.
 
+**Far end alone (21 December)**: the far end halts, and it does not depend on the near end. In DeepMind's table a long
+block of one 9-cell word (a far digit `W^n`, `W = 101111111`, or one of the 11 words sweeps turn it into) can be crossed
+by only one state from each side; every other state comes back within 10 cells (`statec/clos.py`, `statec/clos2.py`).
+So everything right of a cut point deep inside a huge far digit is a function of its content and the number of
+crossings. Replaying that far end exactly (`statec/`: the 14 December engine, near end replaced every 2 seconds by a
+fresh call source `U W^(10^3000)`) gives three far events and then a halt (E reads 1 at the far end) when the
+2.99·10^7 block runs out, about 3.6·10^7 far units after the 14 December state: the event the 8 December explorer
+predicted. The machine therefore halts unless its near end at some point runs forever without crossing the cut digit
+again. `cd statec && bash build.sh && python3 drive.py halt_pre.ck 2 5 log` reproduces the last step.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/explainer.html`](../../pages/holdouts/1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/explainer.html)
