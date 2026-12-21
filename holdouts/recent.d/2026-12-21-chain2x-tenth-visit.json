@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-21",
+ "prs": [],
+ "kind": "computation",
+ "title": "Deep run: 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC, tenth right-end visit, no halt to 1.63*10^4920 steps",
+ "text": "The exact chain2x run of 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC passed its tenth right-end visit at 3.622*10^4095 steps (exponent ratio 1.35) and the restructure sweep after it without a halt, and was stopped at 1.63*10^4920 steps. Since about 10^4916 the head stays at one cell and the step count grows only about 10^4914 per event, so the next possible halt point, expected near 10^5500, is out of reach for this engine. The engine now archives old events so checkpoints stay under the storage file limit.",
+ "rests": "trusted computation (exact accelerated simulation, every assumed response checked)",
+ "machines": [
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"
+ ]
+}
