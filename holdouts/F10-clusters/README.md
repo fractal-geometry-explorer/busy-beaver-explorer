@@ -148,3 +148,63 @@ too (mod 6 at least), or use the exact rule table.
 **Next for C5.** (1) Find the abstract step that makes a leading block ≡ 1 in the sampled closure, and check whether
 any word the real run uses can lead to it. (2) Redo the closure mod 6. (3) If it closes, turn the language into a
 closed-tape-language certificate (the repo's `ctl` tools) and check it in Lean.
+
+**Mod 6 closure (21 December, later).** Same sampling with run lengths kept mod 6 (exact up to 6), started from
+the 891 abstract words of both runs: 6 rounds, 279,900 sampled tapes, 38,690 abstract words, **no halt**. It still
+does not close, though: words get longer every round, and the sampled set drifts into tokens the real runs never
+show (`g0` = two adjacent 1s, `g4`), with leading `a^p |` of every residue. So the sampling over-approximates too
+loosely to serve as an invariant. The next attempt should build the language from the exact rule table (cases by
+d = p − q and parity), not from samples, and keep the segment list as a regular expression over segment types.
+
+## C2 decode, part 1: `1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---` (21 December)
+
+**A one-number map.** Call a tape *single* when it is `0 0 (1 0)^(n-1) 1` with the head on the left 0 in
+state C. From blank tape the run passes through single tapes again and again (n = 2, 5, 11, 20, 23, 32, 35, 47, 80,
+83, …; in the gap logger's notation, n is one more than the printed `1^k`). From a single tape with n ones the
+machine reaches the next single tape with f(n) ones, and the run is just n → f(n) → f(f(n)) → … .
+`c/single.c` computes f by direct simulation; it matches the blank-tape run at every single tape checked.
+
+* **Computed (trusted, C):** for every n ≤ 900 (all residues), and every n ≡ 2 (mod 3) up to 2,600, the next
+  single tape is reached, with no halt and nothing else in between (limit 4·10^10 steps each; `c2/sall.txt`,
+  `c2/single_all.txt`, in the shared work folder). Along the run n ≡ 2 (mod 3) always, and f(n) − n is a positive multiple of 3.
+* **The increment.** With n = 3k + 2 and f(n) = n + 3j: j = 1 when k is even, j = 2 when k ≡ 1 (mod 4), j = 3 for
+  every k with exactly three trailing 1 bits, j = 5 for exactly six. For two, four or five trailing 1 bits, j depends
+  on higher bits (e.g. two trailing 1s: j = 3 when (k+1)/4 ≡ 1 (mod 4), and otherwise 4, 5, 6, 12, 18, …). So f
+  behaves like a binary counter: k increases, and the work of each return grows with the carry that the trailing
+  1s of k cause.
+
+**The inner process (between single tapes).** At every C-at-left-edge time the tape is a list of blocks of `10`,
+separated by single `11` markers, plus at most a few `1000` (gap 3) and `100` (gap 2) tokens. Rules fitted exactly
+on 1,544 transitions from n = 20 … 260 (b, a, c are block lengths counted as `10`s):
+
+| from | to |
+|---|---|
+| `[b]` | `[b−1, x]` (a sweep that leaves one `1000`) |
+| `[b, x]`, b even | single `[b+4]` |
+| `[b, x]`, b odd | `[(b+5)/2, (b+1)/2]` (the block is halved) |
+| `[a, c]`, c even | single `[a+c+4]` (merge) |
+| `[a, c]`, c odd | `[a+(c−1)/2, x, (c−1)/2]` |
+| `[a, x, c]`, a odd | `[(a+5)/2, (a+1)/2, c]` (halve the first block again) |
+| `[a, x, c]`, a even, c odd | `[a+(c+9)/2, (c−1)/2]` |
+| `[a, x, c]`, a even, c even | `[a/2, |, a/2+c+3, x]` (a `100` token appears) |
+
+The rarer shapes (three blocks, gap-2 tokens) cover about 10% of the transitions and are listed with counts in
+the session's working notes (`c2/inner.txt` holds the raw transitions).
+
+So the machine repeatedly halves the first block while it is odd, and merges when a parity comes out even: it
+reads n in binary, which is why the increment depends on the trailing 1 bits of k.
+
+**What would settle it.** The machine never halts if f(n) exists for every n ≡ 2 (mod 3) reached. That needs (1) a
+complete rule table for the inner process, including the rare shapes, and (2) a proof that the inner process always
+returns to a single tape, for example by a measure that decreases, such as the first block's length while the
+halving lasts.
+
+**C2, part 2 (21 December, later).** `c2/inner_all.txt` logs every C-at-left-edge tape between single tapes for all
+867 values n ≡ 2 (mod 3), 5 ≤ n ≤ 2,600 (3,772 transitions). The generic oracle reproduces 300 of 300 logged
+transitions. Grouped by shape and by the parities of the block lengths, every one- and two-block shape fits an exact
+affine rule (the table above); the gap-2/gap-3 shapes `[b, |, c, x]` do too. **What does not fit with parity
+alone:** the three-block shapes `[a, c, d]` (markers `11` between) and everything longer. The list can grow (up to five
+blocks seen by n = 2,600, each about half the one before), so the rules for those shapes need either residues mod 4
+or more, or comparisons between neighbouring blocks. A blind closure over all shapes from random lengths blew up (too
+many shapes the run never uses), so the next step is to learn the three-block rules with the oracle at mod 4 and mod 8,
+restricted to shapes in `inner_all.txt`, and then look for one recursive rule for a list of halving blocks.
