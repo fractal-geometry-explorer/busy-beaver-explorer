@@ -754,6 +754,39 @@ python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_boundary.py ho
 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
 ```
 
+## Fuel level with the gap, or one or two pairs past it, in Lean (21 December 2026)
+
+**Short answer.** Apart from f = c + 1 in S1 (`fuel_gap_*`, twice), the run to 1.88·10^12 steps never meets these starts, but a proof has to: with a mover below the left block's top
+gap and at least two movers on the right (the next one `h` at least two pairs), every relation between the fuel `f`
+and the gap `c` now has a theorem. `lean/Cases.lean` proves the missing ones as nesting heads, ending in
+`Q1 (n+2) 2 (w0 ...)`, which the tails of `Nest.lean` and `FuelGap.lean` (`nest_tail_*`, `tail_any_*`) finish for
+any right block. Kernel, axioms `propext` and `Quot.sound`.
+
+| start | theorem | what it does |
+|---|---|---|
+| `f = c`, c even | `eq_even_head` | walk, two bounces, then a fuel-0 start on the bare mover (`nest_head_zero0`) |
+| `f = c + 1`, c even (c = 0: `p1_zero_head`) | `p1_even_head` | Q and its run become the mover `A + 6k + 7` (`turnA_gen`), then `turnB_gen` |
+| `f = c`, c odd (c = 1: `eq_one_head`) | `eq_odd_head` | three bounces leave Q long on the bare mover; `turnC_gen` |
+| `f = c + 1`, c odd, any run on Q | `fuel_gap_head_any` | `fuel_gap_head` for S0 and S2 as well as S1 |
+| `f = c + 2`, c odd | `p2_odd_head` | `turnC_gen`, `turnD_gen` (mover `A + 6k + 8`, a `1` below), `turnE_gen` takes a pair of the next gap |
+
+`py/cases.py` runs the coverage predicates of `py/cover.py` over a grid of generic starts. With a mover below,
+the cases still open are a right block of one mover (`rl = 1`; the drain theorems take only some of them) and a
+next mover with one pair (`h = 1`). With a frozen bit and run below, or at the left end, more stay open. Direct
+simulation of each open case shows a nesting with a new separator shape and no halt
+(`/mnt/project-files/g10-collisions/`).
+
+**Toward the invariant.** A symbolic closure check at the level of bounces is in
+`/mnt/project-files/g10-collisions/closure2.py`. Each bounce is a `bbtools.symtm` run, and the two sweeps over
+blocks of movers are taken as `left_all` and `right_gen`. It finds no halt in 60,000 abstract tapes, but the set
+does not close: the window of stack units that the abstraction keeps gives about 12,800 shapes. The next attempt
+should abstract by whole separator frames, the stack grammar `B 1 M (X n M)*` of the collision census above.
+
+```sh
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/cases.py              # open fuel/gap cases per shape (seconds)
+holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html`](../../pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html)

@@ -190,6 +190,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Matched cell by cell (py/cover.py), all 21,913 transfer starts that block_sim.py meets to 1.88&times;10<sup>12</sup> steps satisfy the hypotheses of a kernel-checked event theorem. The eleven rare ones are new here: nestings with two movers on the right, fuel two or three pairs past the gap followed by a fuel-0 nesting, three shapes on the reservoir, and the two one-block merges at the left end (merge_res, bot_start). The matching rests on py/cover.py (trusted computation); this is not the whole-tape invariant.</p>
         <p class="where"><code>nest2_*</code>, <code>copy_odd_f3</code>, <code>copy_even_f2</code>, <code>f3_zero_odd</code>, <code>f3_zero0_odd</code>, <code>copy_even_bit</code>, <code>unnest_res1</code>, <code>frozen_1100</code> in <code>lean/Boundary.lean</code> (<code>py/gen_boundary.py</code>); <code>py/cover.py</code>; axioms <code>propext</code>, <code>Quot.sound</code></p>
       </div>
+      <div class="card">
+        <h3>Fuel level with the gap, or one or two pairs past it</h3>
+        <p>With a mover below the left block's top gap and at least two movers on the right (the next with at least two pairs), every relation between the fuel f and the gap c now has a theorem: f = c (both parities), f = c+1 (c even; c odd for any run on Q), f = c+2 (c odd). Each ends in the nesting head that the existing tails finish. Apart from f = c+1 with S1 (fuel_gap, twice), none of these starts occurs in the run to 1.88&times;10<sup>12</sup> steps; a proof needs them. py/cases.py lists what is still open over generic starts: a right block of one mover, a next mover with one pair, and more when a frozen bit is below. This is not the whole-tape invariant.</p>
+        <p class="where"><code>eq_even_head</code>, <code>p1_even_head</code>, <code>p1_zero_head</code>, <code>eq_odd_head</code>, <code>eq_one_head</code>, <code>fuel_gap_head_any</code>, <code>p2_odd_head</code> in <code>lean/Cases.lean</code>; <code>py/cases.py</code>; axioms <code>propext</code>, <code>Quot.sound</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
