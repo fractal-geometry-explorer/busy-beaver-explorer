@@ -402,6 +402,18 @@ frozen word had shrunk steadily (about 2.15 letters per list step) and ran out r
 the next paragraph calls safe. On a failure the program saves the state, and `./bitlist tm H state` rebuilds the tape
 and runs the machine. The next E event is expected near list step 7·10^8.
 
+**Block jumps and the other starts (21–22 December 2026).** `c/jump.cpp` in
+[1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF](../1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/README.md) runs this list
+machine exactly but about 1,000 times faster: away from the head the zone evolves by `U -> b/(1+y) + yU/(1+y)` over
+GF(2), so thousands of bounces are jumped at once (details there). Its state at list step 617,843,339 of this orbit is
+byte-identical to the `c/bitlist.cpp` checkpoint at that step. With it this orbit has run 2,134,386,343 list steps (45
+E events) without a failure, and the mirror's start D orbit 2,888,060,586 (48 E events), including a crossing of
+1.47·10^9 letters whose near end was blank on all of its roughly 6.6·10^8 turns, the only place the failure "F reaches
+blank end inside a crossing" can occur (long-run jobs `...-pascal-jump-A`, `...-pascal-jump-D`, paused on 22 December
+only because their checkpoints reached the storage cap). But the start E orbit (`EO [b,a,b,a,a,a]`, p = 1) **fails** at list step 245,194,932 and
+1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF halts: the lemma "the list machine never fails" is false for one start, so
+the perturbed hazard above is a real possibility here too.
+
 **Safe and dangerous epochs (observed, 25 November 2026, `c/bitlist.cpp`).** Each epoch ends when E reads the last 1
 with no far part. The whole zone then becomes the far part of the next crossing. Usually the crossing starts at once,
 with a 1 at the right end (`r = 1`), and then no crossing turn has a blank end, so no witness is needed. In the first

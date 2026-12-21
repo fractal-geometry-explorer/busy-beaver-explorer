@@ -106,6 +106,17 @@
     "https://github.com/Yeyito777/bbchallenge-discoveries",
     "holdouts/1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF/lean/HydraPoint.lean"
    ]
+  },
+  "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF": {
+   "kind": "exact-run",
+   "ran": "here",
+   "text": "Lean (lean/Start.lean and the ported list files) puts the run on the Pascal list program from EO [b,a,b,a,a,a] p = 1; that program, run exactly with block jumps (each jump is an algebraic identity over GF(2), checked state for state against the plain program and reproduced with three block sizes), fails at list step 245,194,932, and the tape of that list state halts 6,630,055,723 steps later in a plain run.",
+   "where": [
+    "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/jump.cpp",
+    "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/halt.cpp",
+    "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp",
+    "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/lean/Start.lean"
+   ]
   }
  },
  "odds": {}

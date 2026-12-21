@@ -28,7 +28,11 @@ a 0 (moving left, which leaves a 0 under E). So it halts iff `C> 0 0 1` or `C> 0
 
 ## Status
 
-Open. Under the partner's list hypothesis neither machine halts (`lean/NoBreakE.lean`, kernel).
+Open. The partner 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF halts (21 December 2026, trusted computation): its list
+program fails at list step 245,194,932, and its first break is its own halt on `D> 1`, 6,630,055,723 steps after the
+tape of that list state. There this machine stands on the same tape in D (`sim_at_D`), writes 0 and goes on
+(`break_one`); run on from there it does not halt in 3·10^10 steps (`c/halt.cpp` in the partner's folder). So the
+list hypothesis of `lean/NoBreakE.lean` is false, and this machine's question is now its run from that configuration.
 
 - **Lean, kernel** (`lean/Rules.lean`, from `py/rules.py`): `b_run`, `a_right`, `b_right`, `a_left`, `f_left`,
   `d_left`, `halt_shape0`, `halt_shape1`, `halt_after_shape`. `lean/Blank.lean`: no halt in 10^7 steps.

@@ -6,12 +6,12 @@ Every open holdout whose halting question is reduced to **one stated condition**
 
 | tier | what it means | entries | machines |
 |---|---|---|---|
-| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 11 | 31 |
+| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 11 | 29 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 1 | 20 |
 | [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 56 | 153 |
 | [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 6 | 15 |
 
-In all, 199 of the <!-- n:undecided -->466<!-- /n --> undecided holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
+In all, 197 of the <!-- n:undecided -->465<!-- /n --> undecided holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
 
 **Lemma odds.** The class column says how close each condition comes to failing when the lemma's own model is perturbed ([LEMMA_ODDS.md](LEMMA_ODDS.md)); a dot means not measured.
 
@@ -40,7 +40,7 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 | entry | machines | lemma odds |
 |---|---|---|
 | [A long P2 never carries through every counter level](#a-long-p2-never-carries-through-every-counter-level) | 1 | S |
-| [The Pascal list machine never fails](#the-pascal-list-machine-never-fails) | 5 | H |
+| [The Pascal list machine never fails](#the-pascal-list-machine-never-fails) | 3 | H |
 | [DeepMind's rules, run from the other start](#deepminds-rules-run-from-the-other-start) | 1 | C |
 | [Every carry comes back with a good signature](#every-carry-comes-back-with-a-good-signature) | 2 | H |
 | [Every overflow cycle lands on another block list](#every-overflow-cycle-lands-on-another-block-list) | 2 | V |
@@ -71,21 +71,19 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Condition.** The list machine arun of the Pascal holdout never fails; on the tape: at every right turn, the cells right of the head form a word in the 2-cell letters 11 and 01.
 
-**Machines (5).**
+**Machines (3).**
 
 - [1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF](1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/)
 - [1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF](1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF/)
 - [1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB](1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB/)
-- [1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF](1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/)
-- [1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA](1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/)
 
 **Proved.** not_halts_of_arun (lean/End.lean of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF); NoBreak.lean for 1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF (the same hypothesis gives neither it nor its twin halts); the mirror 1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB and 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF are the same list program started from zone b a b a a a. New 9 December (kernel): Joint.lean of 1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF proves with no assumption that one of it and the Pascal machine halts exactly when the Pascal run reaches a break, so the lemma settles both (a halts-iff between the two is probably false: 60 perturbed failures that halt the Pascal machine leave the twin running). TwinE.lean, JointE.lean and NoBreakE.lean prove 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA a slowed copy of 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF up to the first break, and that the list program run from the partner's step-48 start rules out every break, so the same statement settles that pair.
 
 **Lemma odds.** class H (hazard: perturbed runs fail at a measurable rate per event; the real run survives by its orbit).
 
-**Evidence.** Never broken in 10^10 machine steps nor in 2.35·10^8 list steps; perturbed list orbits fail at 0.5 to 1% per crossing, so this is the one lemma on the board that may be false.
+**Evidence.** Exact block-jump runs (21 December 2026, c/jump.cpp of 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF): the start EO [b, a, b, a, a, a] p = 1 orbit FAILS at list step 245,194,932, and 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF halts there (trusted); the other two orbits are being run much further than the 2.35·10^8 list steps of the plain program. Perturbed list orbits fail at 0.5 to 1% per crossing, and now a real orbit has failed: this lemma may well be false for the remaining starts too.
 
-**Note.** The first two machines need the lemma from the Pascal start EO [b, a]; the last three need it from the start EO [b, a, b, a, a, a] (the fifth, the slow Sierpinski machine, through its partner since 9 December). The partners named in work-list item 8 halt (busycoq PRs 93 and 59) and are not listed.
+**Note.** The first two machines need the lemma from the Pascal start EO [b, a] p = 1; the mirror 1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB from EO [b, a, b, a, a, a] with p = 0, a different orbit from p = 1 (no common state). The p = 1 orbit, which 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF and its slow twin 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA needed, fails (21 December 2026): the first halts and the second continues past the break, so both left the board. The partners named in work-list item 8 halt (busycoq PRs 93 and 59) and are not listed.
 
 **Work list.** leads-50-20261206 item 8.
 
@@ -1399,13 +1397,11 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---](1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/) | DeepMind's map visits m = 3b + 1 (orbit) | V |
 | [1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD](1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/) | Q = 3M - 1, or Q = 3P - 16 / 3P - 24 (orbit) | V |
 | [1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---](1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
-| [1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF](1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/) | The Pascal list machine never fails (lemma) | H |
 | [1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---](1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/) | Every carry comes back with a good signature (lemma) | H |
 | [1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA](1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA/) | Base-5 wall counters: two mergers close together (orbit) | H |
 | [1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA](1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---](1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---/) | Each round's defect dies within one visit (orbit) | V |
 | [1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF](1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF/) | The head never meets the dangerous block in the bouncing phase (lemma) | · |
-| [1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA](1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/) | The Pascal list machine never fails (lemma) | H |
 | [1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE](1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/) | The clock-and-word phase map reaches a halt (orbit) | · |
 | [1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---](1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---/) | Every carry comes back with a good signature (lemma) | H |
 | [1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB](1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/) | The head never meets the dangerous block in the bouncing phase (lemma) | · |

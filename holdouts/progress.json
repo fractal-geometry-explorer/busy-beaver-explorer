@@ -4,12 +4,12 @@
  "counts": {
   "total": 608,
   "list": 515,
-  "decided": 142,
-  "undecided": 466,
-  "undecided_on_list": 465,
-  "decided_here": 20,
+  "decided": 143,
+  "undecided": 465,
+  "undecided_on_list": 464,
+  "decided_here": 21,
   "decided_outside": 122,
-  "halts": 46,
+  "halts": 47,
   "nonhalting": 96
  },
  "groups": {
@@ -3140,6 +3140,25 @@
    "up": {
     "merged": "2026-12-18",
     "pr": 159,
+    "off_list": false
+   }
+  },
+  {
+   "m": "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF",
+   "v": "halts",
+   "st": "computed",
+   "p": "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/proof-status.html",
+   "date": "2026-12-21",
+   "who": "This repository",
+   "group": "here",
+   "src": "trusted computation here",
+   "also": [],
+   "here_date": "2026-12-21",
+   "tech": "H",
+   "basis": "default",
+   "up": {
+    "merged": "",
+    "pr": null,
     "off_list": false
    }
   }
