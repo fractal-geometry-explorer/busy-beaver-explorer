@@ -90,3 +90,5 @@ import CollatzLHard
 #print axioms Collatz.Adic.step2
 #print axioms Collatz.Adic.amp_one
 #print axioms Collatz.Adic.amp
+#print axioms Collatz.Adic.count_nomerge
+#print axioms Collatz.Adic.copies

@@ -28,3 +28,4 @@ import CollatzLHard.Hold
 import CollatzLHard.Phase
 import CollatzLHard.Step2
 import CollatzLHard.Step3
+import CollatzLHard.Merge
