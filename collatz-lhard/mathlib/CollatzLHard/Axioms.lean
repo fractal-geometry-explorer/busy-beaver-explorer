@@ -95,3 +95,7 @@ import CollatzLHard
 #print axioms Collatz.Adic.exists_good_pair
 #print axioms Collatz.Adic.spect_bound
 #print axioms Collatz.Adic.step4
+#print axioms Collatz.Adic.prop1_explicit
+#print axioms Collatz.Adic.compose
+#print axioms Collatz.Adic.readout_Z2
+#print axioms Collatz.Adic.theorem1_core

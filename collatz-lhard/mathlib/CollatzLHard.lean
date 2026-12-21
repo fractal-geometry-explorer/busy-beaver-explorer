@@ -30,3 +30,8 @@ import CollatzLHard.Step2
 import CollatzLHard.Step3
 import CollatzLHard.Merge
 import CollatzLHard.Step4
+import CollatzLHard.Prop1Tools
+import CollatzLHard.Prop1A
+import CollatzLHard.Prop1B
+import CollatzLHard.Prop1
+import CollatzLHard.Theorem1
