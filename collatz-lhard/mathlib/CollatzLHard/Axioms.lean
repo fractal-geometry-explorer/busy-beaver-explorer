@@ -78,3 +78,6 @@ import CollatzLHard
 #print axioms Collatz.Adic.relation5
 #print axioms Collatz.Adic.switch
 #print axioms Collatz.Adic.spectator_offset
+#print axioms Collatz.Adic.hist_chunk
+#print axioms Collatz.Adic.hist_pair
+#print axioms Collatz.Adic.reach_sound
