@@ -3,18 +3,19 @@ import sys, subprocess, collections, os
 from analyze import parse_tm, certify, cycles
 from zones import compress, word
 from haltwin_lib import first_contact
+import walls as wallmod, tempfile
 HERE=os.path.dirname(os.path.abspath(__file__))
 def main(tm, N=30000000, H=8, minlen=30, sample=5, longN=None):
-    T=parse_tm(tm)
+    T=parse_tm(tm); wd=tempfile.mkdtemp()
     env=dict(os.environ, DUMP='1', PATHS=str(sample))
-    o=subprocess.run([os.path.join(HERE,'xseq'),tm,str(N),str(H),str(minlen)],capture_output=True,text=True,env=env,cwd=os.environ.get('TMPDIR','/tmp')).stdout
+    o=subprocess.run([os.path.join(HERE,'xseq'),tm,str(N),str(H),str(minlen)],capture_output=True,text=True,env=env,cwd=wd).stdout
     names={}; tr=[]; stats=''
     for line in o.splitlines():
         p=line.split()
         if p[0]=='S': names[int(p[1])]=p[2] if len(p)>2 else ''
         elif p[0]=='T': tr.append(dict(d=p[1],L=p[2],i=int(p[3]),o=int(p[5]),R=p[6],n=int(p[7][1:])))
         elif p[0]=='steps': stats=dict(zip(p[0::2],p[1::2]))
-    paths=open(os.path.join(os.environ.get('TMPDIR','/tmp'),'paths.txt')).read().splitlines()
+    paths=open(os.path.join(wd,'paths.txt')).read().splitlines()
     tu=subprocess.run([os.path.join(HERE,'turns'),tm,str(N),str(H)],capture_output=True,text=True).stdout.strip()
     ok=sum(certify(T,1 if t['d']=='R' else -1,t['L'],t['i'],t['o'],t['R']) is True for t in tr)
     out=[]; P=out.append
@@ -94,6 +95,21 @@ def main(tm, N=30000000, H=8, minlen=30, sample=5, longN=None):
             top=', '.join(f"`{c}` ({n})" for c,n in ctx.most_common(3)) or 'only at the start of a sweep'
             P(f"| {d} | {L} | {s} | {top} |")
         P("\n(For a rightward sweep `xyz·a` means the head came over `xyz` and enters a cell holding `a`; for a leftward sweep `a·zyx` is the mirror. `(turn)` means the state occurs only on the first cell of a sweep, right after a turn.)\n")
+    wb=wallmod.best(tm,N,H)
+    P("\n## Turn rules (walls)\n\nWhere does a sweep stop? Key every cell a sweep reaches by the state in which the head first enters it and the "
+      "symbols (before the sweep) of the k cells on each side; label the key *turn* if the sweep turns on that cell and *pass* otherwise. "
+      "The turn rule is **local at k** if no key is labelled both ways. A *wall* is a key that turns. Walls with only 0s beyond the turning "
+      "cell are the blank end of the tape.\n")
+    P("| sweep | turns | conflicts at k = " + " / ".join(str(k) for k in wallmod.KS) + " | local at | walls | at the blank end |\n|---|---|---|---|---|---|")
+    for d,label in (('R','rightward'),('L','leftward')):
+        r=wb[d]; ends=sum(w[4] for w in r['walls'] if wallmod.is_end(d,w[2]))
+        loc=f"k = {r['k']}" if r['amb']==0 else f"not by 24 ({r['curve'][24]} turns in conflict; walls shown at k = 8)"
+        P(f"| {label} | {r['turns']:,} | {' / '.join(str(r['curve'][k]) for k in wallmod.KS)} | {loc} | {len(r['walls'])} | {ends:,} turns |")
+    for d,label in (('R','rightward'),('L','leftward')):
+        r=wb[d]
+        P(f"\nMost used walls of a {label} sweep (k = {r['k']}; `[x]` is the turning cell, tape order):\n")
+        P("| arriving state | tape around the turn | turns |\n|---|---|---|")
+        for w in r['walls'][:6]: P(f"| {w[1]} | `{w[2]}` | {w[4]:,} |")
     P(f"\n## Reproduce\n\n```\ng++ -O2 -std=c++17 -o tools/sweep-transducer/xseq tools/sweep-transducer/xseq.cpp && g++ -O2 -o tools/sweep-transducer/turns tools/sweep-transducer/turns.cpp\npython3 tools/sweep-transducer/report.py {tm} {N}\n```\n")
     return '\n'.join(out)
 if __name__=='__main__':

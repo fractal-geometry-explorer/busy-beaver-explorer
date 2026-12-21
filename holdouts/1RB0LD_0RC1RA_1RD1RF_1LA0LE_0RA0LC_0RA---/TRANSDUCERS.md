@@ -61,6 +61,35 @@ These transducer states halt at once if they ever meet the other symbol (they ha
 (For a rightward sweep `xyz·a` means the head came over `xyz` and enters a cell holding `a`; for a leftward sweep `a·zyx` is the mirror. `(turn)` means the state occurs only on the first cell of a sweep, right after a turn.)
 
 
+## Turn rules (walls)
+
+Where does a sweep stop? Key every cell a sweep reaches by the state in which the head first enters it and the symbols (before the sweep) of the k cells on each side; label the key *turn* if the sweep turns on that cell and *pass* otherwise. The turn rule is **local at k** if no key is labelled both ways. A *wall* is a key that turns. Walls with only 0s beyond the turning cell are the blank end of the tape.
+
+| sweep | turns | conflicts at k = 2 / 4 / 8 / 16 / 24 | local at | walls | at the blank end |
+|---|---|---|---|---|---|
+| rightward | 2,349 | 1260 / 175 / 3 / 0 / 0 | k = 16 | 16 | 2,175 turns |
+| leftward | 2,349 | 7 / 0 / 0 / 0 / 0 | k = 4 | 4 | 7 turns |
+
+Most used walls of a rightward sweep (k = 16; `[x]` is the turning cell, tape order):
+
+| arriving state | tape around the turn | turns |
+|---|---|---|
+| D | `0010100100101000[0]000000000000000` | 1,085 |
+| D | `1001001010010000[1]000000000000000` | 1,083 |
+| A | `1001010100010010[0]001001010010010` | 156 |
+| A | `0100100010010010[0]001001010010010` | 5 |
+| A | `0100100101010010[0]010010010100100` | 3 |
+| A | `1001010100010010[0]001001001001010` | 2 |
+
+Most used walls of a leftward sweep (k = 4; `[x]` is the turning cell, tape order):
+
+| arriving state | tape around the turn | turns |
+|---|---|---|
+| E | `111[0]1011` | 1,175 |
+| E | `101[0]1011` | 1,167 |
+| A | `000[1]0000` | 4 |
+| A | `000[1]0111` | 3 |
+
 ## Reproduce
 
 ```

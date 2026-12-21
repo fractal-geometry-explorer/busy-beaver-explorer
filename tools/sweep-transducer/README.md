@@ -26,8 +26,7 @@ symbol to be the recorded one. By determinism, any assignment of checked tiles t
 agrees on shared boundaries *is* the machine's run on that segment. So a checked transducer describes a sweep
 exactly on every input it accepts, not only on the inputs seen.
 
-What the tool does **not** do: it does not describe the turns (the cells where the head reverses), which is where
-counting happens, and it does not prove that the learned transducers are closed (that the run never needs a new
+What the tool does **not** do: it learns where sweeps turn (`walls.py`) but does not prove that rule, and it does not prove that the learned transducers are closed (that the run never needs a new
 crossing sequence). The second is measured by re-running ten times longer.
 
 ## Files
@@ -39,6 +38,7 @@ crossing sequence). The second is measured by re-running ten times longer.
 | `analyze.py` | runs `xseq`, checks every tile against the table, lists the transducer's cycles as block rewrites (`u -> v`) |
 | `zones.py` | compresses each sampled sweep path into runs of cycles and glue: the *sweep shape* |
 | `haltwin_lib.py` | finds transducer states that would execute the halting instruction if they met the other symbol |
+| `walls.py` | learns the turn rule: arriving state plus k cells on each side of the turning cell (`xseq` with `BACK=1 TURNK=k TURNSHOW=k`); reports conflicts and walls |
 | `report.py` | writes the Markdown report of one machine |
 | `f01_decode.txt` | the 15 F01 machines on route `decode` on 21 December 2026 |
 

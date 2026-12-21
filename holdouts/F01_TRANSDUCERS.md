@@ -80,11 +80,57 @@ tape order, before > after, with its share of the sweep's cell visits.
 - **Spaghetti** `1RB0RC_1LC0RB_...` and **period-11** `1RB1LC_1LA0RE_...`: almost every turn is inside the tape
   (sweeps are short), and there are thousands of sweep shapes; the transducers are still small.
 
+## Turn rules (added later on 21 December)
+
+Where does a sweep stop? For every cell a sweep reaches, take the state in which the head first enters it and the
+symbols (before the sweep) of the k cells on each side. Call that key a *wall* if the sweep turns there. The turn
+rule is **local at k** if no key ever both turns and passes. Over 3·10^7 steps:
+
+- **27 of the 30 turn directions are local**, at k = 2 to 24, and 13 of them need at most 20 walls. The cleanest:
+  - `1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---`: every rightward sweep turns at the blank end (1 wall). All but 18
+    leftward sweeps turn in state E on the `0` between a run of 1s and the `(01)^m` zone, `1111111[0]11010101`:
+    the boundary of level 1.
+  - `1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA`: leftward sweeps have 3 walls at k = 4. 7,042 of the 7,423
+    rightward sweeps turn in state C on `01010101[1]1111111`, where the `(01)` zone meets the block of ones.
+  - `1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA`: rightward sweeps have 2 walls, both at the blank end.
+  - `1RB0RC_1LC0RB_...` (spaghetti): its 55,000 rightward turns, nearly all inside the tape, fall under 6 walls at k = 4.
+- **3 directions are not local** within 24 cells on each side:
+  - The rightward turns of the T122 pair (`1RB1LD_0LC1RC_...`, `1RB1RD_1RC1LD_...`) happen inside long runs of 1s
+    (`11011111[1]1111111`), at a place no window of 24 cells fixes. A count decides where the sweep stops: this is
+    the counter.
+  - In `1RB0LD_0RC1RA_1RD1RE_...`, 2 of 2,364 leftward turns are in conflict (rare events at the deeper levels).
+- With a large k and hundreds of walls (k = 16 to 24 with 84 to 471 walls), "local" may partly be memorization of
+  the window. The k = 4 and k = 8 rules with a handful of walls are the meaningful ones.
+
+So for most of these machines, the run is two checked transducers plus a short list of walls. The counting lives in
+how far apart the walls are, that is, in the exponents of the sweep shapes. Each report's "Turn rules (walls)"
+section has the conflict counts for k = 2, 4, 8, 16, 24 and the busiest walls (`tools/sweep-transducer/walls.py`).
+
+| machine | rightward: local at | walls | leftward: local at | walls |
+|---|---|---|---|---|
+| `1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC` | k = 16 | 16 | k = 4 | 4 |
+| `1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA` | k = 8 | 43 | k = 16 | 87 |
+| `1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---` | k = 4 | 1 | **no** (2 of 2,364 in conflict) | 11 |
+| `1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---` | k = 16 | 16 | k = 4 | 4 |
+| `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD` | k = 4 | 6 | k = 8 | 16 |
+| `1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB` | k = 16 | 185 | k = 8 | 12 |
+| `1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` | k = 4 | 4 | k = 16 | 20 |
+| `1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA` | k = 8 | 51 | k = 4 | 3 |
+| `1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE` | k = 8 | 43 | k = 16 | 84 |
+| `1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB` | k = 8 | 22 | k = 24 | 471 |
+| `1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA` | **no** (309 of 7,656 in conflict) | 20 | k = 16 | 62 |
+| `1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA` | k = 2 | 2 | k = 24 | 87 |
+| `1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE` | k = 8 | 10 | k = 16 | 194 |
+| `1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB` | **no** (560 of 7,014 in conflict) | 23 | k = 16 | 88 |
+| `1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE` | k = 8 | 43 | k = 16 | 84 |
+
 ## Next steps
 
-- Read the turn rules: for each inside turn, the transducer state that arrives and the few cells around it. If the
-  turn rules are finite too, a machine is a pair of transducers plus finitely many turn rules, and its sweep shapes
-  form a counter machine that can be written out exactly.
+- Write the sweep shapes as a counter machine: the walls say where each shape ends, the transducers say what each
+  run of a cycle becomes, so the exponents of one shape give those of the next. Start with the machines that have
+  local turns with a handful of walls (`1RB0LD_0RC1RA_1RD1RE_...`, `1RB0RF_1LC0RC_...`, `1RB1LD_0RC1RC_...`,
+  the twin pair).
+- For the T122 pair, find the count that decides the rightward turn inside the runs of 1s.
 - Prove the halting windows as invariants of the sweep shapes ("word w is always followed by b in this phase").
 - Lean: the soundness of a checked tiling (a sequence of checked tiles that agree on their shared boundaries is the
   machine's run) is one general lemma; with it, each transducer becomes a theorem about every input it accepts.
