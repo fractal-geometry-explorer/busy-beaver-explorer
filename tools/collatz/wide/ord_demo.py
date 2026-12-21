@@ -89,11 +89,15 @@ def simulate(labels, ops, inst):
 # ---------------------------------------------------------------- compilation
 
 
-def expand(labels, ops, order_key):
+def expand(labels, ops, order):
     """Turn label operations into controlled adjacent swaps on exponent positions.
 
+    `order` is a sort key for labels or an explicit {label: position} map.
     Returns (list of (position, ctrl)), label->position map at the end, start position."""
-    pos = {L: i for i, L in enumerate(sorted(labels, key=order_key))}
+    if callable(order):
+        pos = {L: i for i, L in enumerate(sorted(labels, key=order))}
+    else:
+        pos = dict(order)
     start = pos[(0, 0, 0)]
     out = []
     for op in ops:
@@ -108,11 +112,43 @@ def expand(labels, ops, order_key):
     return out, pos, start
 
 
+def predicted_cost(seq, w, S):
+    """Cost model of README.md: a swap at position p costs about S*max(8*(above), 2*(below))."""
+    return sum(S * max(8 * (w - 2 - p), 2 * p) + 60 for p, _ in seq)
+
+
+def anneal_layout(labels, ops, start_order, S, iters=20000, seed=1):
+    """Search the initial slot order that minimises the predicted compile cost."""
+    import math
+    import random
+
+    rng = random.Random(seed)
+    w = len(labels)
+    cur = {L: i for i, L in enumerate(sorted(labels, key=start_order))}
+    cc = predicted_cost(expand(labels, ops, cur)[0], w, S)
+    best = (cc, dict(cur))
+    T = 0.02 * cc
+    for _ in range(iters):
+        a, b = rng.sample(labels, 2)
+        cur[a], cur[b] = cur[b], cur[a]
+        c = predicted_cost(expand(labels, ops, cur)[0], w, S)
+        if c < cc or rng.random() < math.exp((cc - c) / T):
+            cc = c
+            if c < best[0]:
+                best = (c, dict(cur))
+        else:
+            cur[a], cur[b] = cur[b], cur[a]
+        T *= 0.9995
+    return best[1]
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=3)
-    ap.add_argument("--spacing", type=int, default=10)
+    ap.add_argument("--spacing", type=int, default=8)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--layout", choices=["anneal", "fixed"], default="anneal",
+                    help="anneal: search the slot order against the cost model; fixed: best of five simple orders")
     ap.add_argument("--sample", type=int, default=0, help="check this many random instances (0 = all)")
     args = ap.parse_args(argv)
     n = args.n
@@ -134,6 +170,14 @@ def main(argv=None):
             best = (name, seq, pos, start)
     name, seq, pos, start = best
     w = len(labels)
+    fixed_len, fixed_cost = len(seq), predicted_cost(seq, w, args.spacing)
+    if args.layout == "anneal":
+        layout = anneal_layout(labels, ops, lambda L: (L[2], L[0], L[1]), args.spacing,
+                               iters=20000 if n < 5 else 8000, seed=args.seed)
+        seq, pos, start = expand(labels, ops, layout)
+        name = "annealed"
+        print(f"layout: {fixed_len} -> {len(seq)} swaps, predicted cost {fixed_cost} -> "
+              f"{predicted_cost(seq, w, args.spacing)}", flush=True)
     print(f"n={n}: {w} labels, {len(ops)} label operations, {len(seq)} controlled adjacent swaps (order {name})", flush=True)
 
     t0 = time.time()
@@ -156,7 +200,7 @@ def main(argv=None):
         lengths.add(x.bit_length())
         ok += F(x) == int(truth(inst))
     t2 = time.time()
-    res = dict(n=n, labels=w, adjacent_swaps=len(seq), seed_bits=sorted(lengths), steps_per_swap=comp.K / len(seq),
+    res = dict(n=n, layout=args.layout, labels=w, adjacent_swaps=len(seq), seed_bits=sorted(lengths), steps_per_swap=comp.K / len(seq),
                instances=len(checked), correct=ok, compile_s=round(t1 - t0), check_s=round(t2 - t1))
     print(json.dumps(res), flush=True)
     return res

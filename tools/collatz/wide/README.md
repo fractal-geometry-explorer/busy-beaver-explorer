@@ -38,11 +38,24 @@ handled 13 of 16 slots.
 seed x is packed from the instance's control bits and F(x) = T^bitlength(x)(x) mod 2 is
 computed directly.
 
-| n | labels | adjacent swaps | seed bits | instances | F(x) correct |
-|---|---|---|---|---|---|
-| 2 | 8 | 84 | 25,092 | 8 (all) | 8 |
-| 3 | 12 | 491 | 263,261 | 54 (all) | 54 |
-| 4 | 16 | 1,496 | 1,081,380 | 24 of 384, random | 24 |
+| n | labels | slot order, spacing | adjacent swaps | seed bits | instances | F(x) correct |
+|---|---|---|---|---|---|---|
+| 2 | 8 | fixed, 8 | 84 | 25,092 | 8 (all) | 8 |
+| 3 | 12 | fixed, 10 | 491 | 263,261 | 54 (all) | 54 |
+| 3 | 12 | annealed, 10 | 309 | 165,728 | 54 (all) | 54 |
+| 3 | 12 | annealed, 8 | 309 | 139,362 | 54 (all) | 54 |
+| 3 | 12 | annealed, 6 | 309 | 159,642 | 54 (all) | 54 |
+| 4 | 16 | fixed, 10 | 1,496 | 1,081,380 | 24 of 384, random | 24 |
+| 4 | 16 | annealed, 10 | 1,048 | 754,113 | 24 of 384, random | 24 |
+| 4 | 16 | annealed, 8 | 1,048 | 634,181 | 24 of 384, random | 24 |
+
+"Fixed" is the best of five simple slot orders (by number of swaps). "Annealed"
+(`--layout anneal`, the default) searches the initial slot order by simulated annealing
+against the cost model below. That cuts the predicted cost by 1.59× for n = 3 and 1.44×
+for n = 4, and the real seeds shrink by about as much. Almost all of the gain comes from
+shorter walks (fewer adjacent swaps per transposition), not from moving busy swaps up the
+stack. Spacing 8 is the best of 6, 8 and 10 at these widths: at 6 the steering needs more
+retries and the seed grows again.
 
 ## How the search works
 
@@ -92,9 +105,8 @@ below the draft's bounds.
 
 ## Ideas not tried yet
 
-- **Put busy slots high.** A swap near position 0.8w costs 1.6 w S steps, against 8 w S
-  at the bottom. Choosing the slot order so that the program's busiest positions sit near
-  the top could save up to a factor of 2.6 for programs like ORD.
+- **Put busy slots high.** Tried for ORD (the annealed layout above): it saves 1.4–1.7×,
+  mostly by shortening the transposition walks.
 - **Batch disjoint swaps.** Several switches before one merge share the merge cost, at the
   price of 2^m copies per spectator during the merge.
 - **Lookahead steering** (beam search over chunks) to allow a smaller S.
