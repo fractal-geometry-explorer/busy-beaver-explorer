@@ -1,0 +1,96 @@
+"""Writes lean/CrossX.lean: the crossing rule for long uniform blocks in DeepMind's table started in state C
+(transX = 1RB0LD_1RC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB, `SyncDM.lean`).
+
+For each of the 12 block words a far digit W^n (W = 101111111 in the orientation of `statec/fe.cpp`) can be turned
+into by full crossings, each state and each side: a head entering a block of n+3 copies at a word boundary either
+crosses all of it (one theorem per value of the cell beyond, for every n and every surrounding tape), comes back out
+on the side it entered within two words (`bounce`), or halts.  The statements use transX's own orientation, which is
+the mirror image of fe's: fe's near side (the head end) is transX's right side.
+
+usage: python3 gen_cross.py > ../lean/CrossX.lean   (also prints the case table to stderr)"""
+import os
+import sys
+
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "tools", "py"))
+from bbtools.symtm import Config, run, prove, Halted, TouchContext, Ctx  # noqa: E402
+from bbtools.machine import Machine  # noqa: E402
+
+MX = "1RB0LD_1RC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB"
+m = Machine.parse(MX)
+FE2X = {'A': 'B', 'B': 'C', 'C': 'A', 'D': 'D', 'E': 'E', 'F': 'F'}
+KINDS = ['101111111', '010101010', '111011111', '100101010', '111110111', '101001010', '110111111', '001010101',
+         '111101111', '010010101', '011111111', '101010100']   # fe orientation, left to right
+
+
+def only_ctx(tokens):
+    return len(tokens) == 1 and isinstance(tokens[0], Ctx)
+
+
+def attempt(start, stop, cross=True):
+    c = Config.parse(start)
+    try:
+        run(m, c, stop, max_moves=20000, rotate=True, cross=cross)
+        return 'ok', c
+    except Halted:
+        return 'halt', None
+    except TouchContext:
+        return 'touch', None
+
+
+thms, table = [], []
+for k in KINDS:
+    kx = k[::-1]
+    for side in ('near', 'far'):
+        for s in 'ABCDEF':
+            q = FE2X[s]
+            tag = f"{k}_{side}_{q}"
+            if side == 'near':   # transX moves left into the block: head on the block's last cell
+                body = f"(%s)^n+2 {' '.join(kx[:-1])} {q}> {kx[-1]} R" % kx
+                st_b = f"L {body}"
+                res, c = attempt(st_b, lambda c: only_ctx(c.right) and c.steps.k > 0)
+                if res == 'ok':
+                    thms.append(prove(m, f"bounce_{tag}", st_b, c, rotate=True,
+                                      doc=f"Near-side entry in state {q} (fe {s}) into a block of `{k}` (fe orientation): "
+                                          f"the head comes back out to the right.")[0])
+                    table.append((k, side, q, 'bounce', str(c)))
+                    continue
+                if res == 'halt':
+                    table.append((k, side, q, 'halt', ''))
+                    continue
+                outs = []
+                for b in '01':
+                    st = f"L {b} {body}"
+                    res2, c = attempt(st, lambda c: only_ctx(c.left))
+                    assert res2 == 'ok', (tag, b, res2)
+                    thms.append(prove(m, f"cross_{tag}_{b}", st, c, rotate=True,
+                                      doc=f"Near-side crossing in state {q} (fe {s}) of a block of `{k}` (fe orientation), "
+                                          f"cell {b} beyond it.")[0])
+                    outs.append(str(c))
+                table.append((k, side, q, 'cross', outs[0]))
+            else:   # transX moves right into the block: head on the block's first cell
+                body = f"{q}> (%s)^n+3 R" % kx
+                st_c = f"L {body}"
+                res, c = attempt(st_c, lambda c: only_ctx(c.right) and c.steps.k > 0)
+                if res == 'ok':
+                    thms.append(prove(m, f"cross_{tag}", st_c, c, rotate=True,
+                                      doc=f"Far-side crossing in state {q} (fe {s}) of a block of `{k}` (fe orientation).")[0])
+                    table.append((k, side, q, 'cross', str(c)))
+                    continue
+                if res == 'halt':
+                    table.append((k, side, q, 'halt', ''))
+                    continue
+                for b in '01':
+                    st = f"L {b} {body}"
+                    res2, c = attempt(st, lambda c: only_ctx(c.left), cross=False)
+                    assert res2 == 'ok', (tag, b, res2)
+                    thms.append(prove(m, f"bounce_{tag}_{b}", st, c, cross=False,
+                                      doc=f"Far-side entry in state {q} (fe {s}) into a block of `{k}` (fe orientation), "
+                                          f"cell {b} beyond it: the head comes back out to the left.")[0])
+                table.append((k, side, q, 'bounce', ''))
+
+for row in table:
+    print(*row, sep='\t', file=sys.stderr)
+head = ("import SyncDM\n\n/-! The crossing rule for long uniform blocks in DeepMind's table from state C "
+        "(`transX`).  Generated by `py/gen_cross.py`; see its docstring. -/\n\nnamespace H168919.SyncDM.Cross\n\n"
+        "open TM\nopen H168919 (St)\n\nabbrev trans := transX\nabbrev steps := TM.steps transX\n\n")
+sys.stdout.write(head + "\n".join(thms) + "\nend H168919.SyncDM.Cross\n")
