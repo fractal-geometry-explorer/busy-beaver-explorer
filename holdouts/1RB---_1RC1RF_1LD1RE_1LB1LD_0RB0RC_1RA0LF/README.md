@@ -18,6 +18,10 @@ Open.
 - Lean, kernel: the clock for every k and every word, for each tick whose 2^k P-steps all come back, at the right end of the tape (`lean/MirrorBridge.lean`,
   `tick_right_end`, `tick`), proved on the mirror image of the machine (`lean/MirrorMachine.lean`,
   `lean/MirrorRules.lean`, `lean/MirrorClock.lean`) and carried back by a mirror lemma.
+- Lean, kernel (`lean/MirrorTick2.lean`, 21 December 2026): the tick of the second regime for every level, on the
+  mirror image: `L 0 0 0 0 1 1 E> 1^(6+4n) 0 W` reaches `L 1 1 E> 1^(10+4n) 0 W'` in exactly E + 56·2^n − 4 steps
+  whenever W reaches W' by 2^(n+1) P-steps of total cost E (`tick2`; the sweep `rule_sweep2`, one P-step, then the
+  ticks 0..n of `tick`).
 - Lean, kernel (`lean/Rules.lean`): the halting context `B> 1 0 1` (`halt_ctx`) and 11 shift rules; (`lean/HaltPred.lean`) the converse, that every halt passes through `B> 1 0 1` (`halt_iff_2`, `halts_blank_pred_2`).
 - Lean (`lean/Blank.lean`): the halting configurations, no halt in 10,000 steps (kernel), 10,000,000 (`native_decide`).
 - Trusted computation: the exact accelerated run (`holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/py/clock.py`) agrees with `tools/c/tmrun.c` at all 81
@@ -120,9 +124,10 @@ either side.
 
 ## Next steps
 
-Prove the tick of the second regime (`1^N 0 1 0` at the end, the block N growing by 4: the same induction with the
-left context `1 0` in the mirror) and add it to the accelerated run; then describe what a phase end does to the word,
-where the halting context `B> 1 0 1` would have to appear.
+The tick of the second regime is proved (`tick2` in `lean/MirrorTick2.lean`; in the mirror the block has `1 1`
+beside it and four 0s beyond, and the `1 1` moves four cells out per tick). What is left is what a phase end does
+to the word, where the halting context `B> 1 0 1` would have to appear, and the trip lemma for the word language L1
+(`../R02-clock-word/automata/README.md`).
 
 ## Pages
 

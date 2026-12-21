@@ -90,11 +90,43 @@ of 30 cells ever halts there.) With (a) and (b), `halts_iff` of `PhaseMap.lean` 
 non-halting. The trips' inner clocks suggest proving (a) by induction on the nesting, as `Nest.lean` does for T88,
 instead of with one flat automaton.
 
+## The second-regime tick and the tick-level search (21 December 2026)
+
+**The second-regime tick is proved** for both T14 machines, on the mirror images, for every level and every word:
+
+- `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`, `lean/MirrorTick2.lean`, `tick2`: `L 0 0 0 0 1 1 E> 1^(6+4n) 0 W`
+  reaches `L 1 1 E> 1^(10+4n) 0 W'` in E + 56·2^n − 4 steps when W reaches W' by 2^(n+1) P-steps of total cost E
+  (the sweep `rule_sweep2`, one P-step, then the ordinary ticks 0..n).
+- `1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD`, `lean/MirrorTick2.lean`, `tick2`: `L 0 0 0 0 1 1 D> 1^(5+4n) 0 W`
+  reaches `L 1 1 D> 1^(9+4n) 0 W'` in E + 102·2^n − 4 steps (`rule_sweep2`, the counter `cnt (n+1)`, `rule_fin2`).
+
+This is the "zeros" step of the phase-map orbit in the second regime: `py/cwmodel.py` shows tick starts
+`1 1 0^(4n+4) J(0)` with n+1 ordinary ticks each. In the mirror the block has `1 1` beside it and the `1 1` moves
+four cells out per tick.
+
+**Tick-level search.** `c/tripmac.cpp` is the trip checker with both ticks as single steps. When the head is at a
+tick start of either kind inside a trip and the word beside the block is in L1, the tick is replaced by its two
+outcomes. Either it completes (a longer block, any word of L1 beyond), or one of its P-steps fails, which is a new
+trip on a word of L1 from a stack `(0 0 0 1 (0000)*)+ 0^6`. This is sound by induction on the trip length, since the
+P-steps of an inner tick are shorter trips. Results on `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF` (`out/tripmac.txt`):
+
+- B = 4 or 6 cells, 3 runs of memory: abstract halts again (paths of 84 and 76 steps). The ticks fire hundreds of
+  thousands of times, but the halting paths do not pass through a tick.
+- B = 6 with 4 runs, or with run lengths exact up to 10: no halt and no closure within 3·10^7 states.
+
+The obstacle is unchanged. When the head walks left over the visited part in the E/C zigzag (`E> 1 1` becomes
+`1 0 1 0 ...`), the abstraction has to unfold runs it has forgotten, and it glues them into combinations the real
+trips do not make. Making the ticks atomic removes only the configurations inside completed ticks. The head still
+walks over most of the word outside ticks. In real trips on random L1 words of 30 to 220 cells, the head goes 35 to
+55 cells deep on average outside ticks, and up to the whole word. So a regular invariant for T14 needs a precise
+language for the visited side of a trip, not just for the words.
+
 ## Files
 
 - `c/texh.c`: every word of n cells, one trip each (returns, wrong returns, exits by state, halts).
   `py/texh_args.py MACHINE` prints its arguments.
 - `c/tripchk.cpp`, `py/mkdfas.py`, `py/langs.py`: the explicit trip-lemma checker and its automata.
+- `c/tripmac.cpp`, `py/mkrk.py`: the same with the two ticks as single steps (`out/tripmac.txt`).
 - `py/satctl_trip.py`, `py/satctl_trip2.py` (with `py/l1dfa.py`): the two SAT encodings.
 - `py/trip.py`, `py/closeL1.py`, `py/iterP.py`, `py/collect.py`: trips in Python, the exhaustive and random tests,
   the words of the orbit.

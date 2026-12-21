@@ -149,6 +149,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tick_right_end</code>, <code>tick</code>, <code>lean/MirrorBridge.lean</code></p>
       </div>
       <div class="card">
+        <h3>The second-regime tick, for every k (mirror image, 21 December 2026)</h3>
+        <p><code>tick2</code>: for every n, every word W and all tapes L, if W reaches W' by 2<sup>n+1</sup> P-steps of total cost E, then <code>L 0 0 0 0 1 1 E&gt; 1^(6+4n) 0 W</code> reaches <code>L 1 1 E&gt; 1^(10+4n) 0 W'</code> in exactly E + 56·2<sup>n</sup> − 4 steps. This is the tick of the second regime: the <code>1 1</code> beside the block moves 4 cells out into the zeros while the block grows by 4. Proof: <code>rule_sweep2</code> (<code>0 0 0 0 1 1 E&gt; 1^(6+4n) 0</code> becomes <code>1 1 0^(4n+10) F&gt; 0</code> in 4n+28 steps, written by <code>bbtools.symtm</code>), one P-step, then the ordinary ticks 0, …, n of <code>tick</code>.</p>
+        <p class="where"><code>tick2</code>, <code>rule_sweep2</code>, <code>lean/MirrorTick2.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The phase map</h3>
         <p><code>lean/PhaseMap.lean</code> instantiates the generic phase map of <code>tools/lean/TM/ClockPhase.lean</code> (kernel only) and proves <code>halts_iff</code>, with no hypothesis: the machine halts from blank tape exactly when the orbit <code>CP.orb spec .A</code> reaches <code>halt</code>. One step of the map goes from one tick start to the next: every tick the zeros on the left allow, then either the stack of a failed tick (theorem <code>part</code>: after R < 2<sup>K</sup> returning P-steps of tick K the tape left of the head writes R in binary) or the tape past the used zeros, then a checked plain run. Through the mirror bridge (<code>halts_mirror</code>), it is stated for this machine.</p>
         <p class="where"><code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/PhaseMap.lean</code>, <code>tools/lean/TM/ClockPhase.lean</code></p>

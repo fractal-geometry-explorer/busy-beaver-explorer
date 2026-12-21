@@ -132,6 +132,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tick</code>, <code>tick_left_end</code>, <code>cnt</code>, <code>lean/MirrorClock.lean</code>; <code>rule_sweep</code>, <code>rule_inc</code>, <code>rule_fin</code>, <code>lean/MirrorRules.lean</code></p>
       </div>
       <div class="card">
+        <h3>The second-regime tick, for every k (mirror image, 21 December 2026)</h3>
+        <p>When the zeros beside the block run out, the block has <code>1 1</code> beside it. <code>tick2</code>: for every n, every word W and all tapes L, if W reaches W' by 2<sup>n+1</sup> excursions of total cost E, then <code>L 0 0 0 0 1 1 D&gt; 1^(5+4n) 0 W</code> reaches <code>L 1 1 D&gt; 1^(9+4n) 0 W'</code> in exactly E + 102·2<sup>n</sup> − 4 steps: the block grows by 4 and the <code>1 1</code> moves 4 cells out. Proof: <code>rule_sweep2</code> (the <code>1 1</code> becomes the <code>1 0 0 0</code> below a counter of n+1 zero digits, 4n+36 steps), the counter <code>cnt (n+1)</code>, and <code>rule_fin2</code> (14n+29 steps); both rules written by <code>bbtools.symtm</code>.</p>
+        <p class="where"><code>tick2</code>, <code>rule_sweep2</code>, <code>rule_fin2</code>, <code>lean/MirrorTick2.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The mirror image runs like the machine</h3>
         <p>Every run of the mirror machine is, mirrored, a run of the machine (<code>of_mirror</code>, from a one-step lemma for any pair of mirrored tables), so the tick holds for the machine itself at the right end of its tape.</p>
         <p class="where"><code>steps_mir</code>, <code>of_mirror</code>, <code>tick_right_end</code>, <code>tick</code>, <code>lean/MirrorBridge.lean</code></p>
