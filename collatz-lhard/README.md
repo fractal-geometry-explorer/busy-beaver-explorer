@@ -79,24 +79,39 @@ Each part has an `Axioms.lean` that prints the axioms of every main theorem: onl
 | **Prop. 1, Thm 1** | `Theorem1.prop1_draft`, `theorem1_draft` | Proposition 1 and Theorem 1 (core form) **at the draft's scales**, from estimate (1) and the unequal-exponent estimate of Appendix A as hypotheses, with instruction cost polynomial in `w` |
 | §6, ORD as a word | `OrdSwap.walk_word`, `ord_perm`, `wordPos_length` | the walk on `n` vertices as conditional transpositions of the labels `4v + 2d + f` (vertex swap, edge moves, flip, toggle), each an adjacent-swap word; the positions depend only on `n`, the input only sets the control bits; at most `8n(4n³ + 5n² + 8n)` swaps |
 | **§6, ORD reduces to parity** | `OrdSwap.ord_hard` | **for every `n`, one seed family `c₀ + Σ_t [b_t] δ_t` and one step count `T`, chosen from `n` alone, decide ORD on `n` vertices**: for every line `π` and every `a`, `b` on it, the parity after `T` steps of the seed selected by the instance's bits is `[a precedes b]`, from estimate (1) and the unequal-exponent estimate as hypotheses |
+| App. A, the chain | `Chain.meet_iff`, `count_alive` | the pair `Y = 3^p X + Z` as a chain driven by fair bits (ties put the even input first); meeting with balanced odd counts by time `n` is absorption at `(0, 0)`, and by Terras' bijection the residues `h mod 2^n` that have not met are counted by the chain's survival probability |
+| App. A, framework | `Chain.Ex`, `Cost`, `cost_le`, `markov_alive` | finite-horizon means over bit strings; **every probabilistic step is an explicit potential with a one-step inequality** (no optional stopping or measure theory) |
+| App. A, holding | `Potential.H_hold`, `sum_d_le` | the holding potential (a bounded function of `ν₂ Z`) drops by one per holding step at every level; `Σ_{j≤M} ν₂(3^j − 1) ≤ 3M` (Legendre) |
+| App. A, return time | `Potential.G_lap`, `Exc_drift` | the Green function `2 min(p, j)` of the gap walk, weighted by the holding bounds: below level `M` each step of an excursion costs one, and the potential is `O(pM)` |
+| App. A, return displacement | `Return.L_drift_pos`, `L_level0` | `L = θ^p U + Γ(p) + θ^p H` (`θ = 9/10`) is a supermartingale during an excursion and equals `U` at level `0`; one step from level `0` gives `E L ≤ ρ U + C₀`: the draft's `E U_σ ≤ ρ U₀ + C₀` |
+| App. A, absorption | `Return.shrink`, `xi_small`, `xi_drift` | from level `0` at most three steps reach level `0` with smaller `\|Z\|` (the mod-8 table in the chain's terms; `Z = ±1` need three steps), so absorption from `\|Z\| ≤ N` has probability `≥ 64^(−N)` |
+| App. A, tail | `Tail.PhiT_drift`, `tail` | combining the three potentials: **`Pr(τ ≥ n) ≤ C (1 + p + U₀)/√n`** |
+| **App. A** | `Coalescence.tail_log`, `coalescenceU`, `coalescence` | **the coalescence estimates, proved**: `Pr(τ > n) ≤ C (1 + p + √log(2 + \|z\|))/√n` (after `O(log \|z\|)` warm-up steps), which is `CoalescenceU` (used in Step 4) and estimate (1) (used in Lemma 1) |
+| **§6, unconditional** | `Coalescence.ord_hard_unconditional` | **`ord_hard` with both estimates discharged: no hypotheses remain** |
 
 So every finite, exact computation in the draft is now a theorem for all values of its free parameters, and the
-Appendix B constant-width machine is proved to run any word.  **Lemma 1 is proved from estimate (1)** (`lemma1`), also
-for 2-adic offsets (`lemma1_adic`), and **Lemma 2 is proved with its cost bound** (`lemma2`).  **Proposition 1 and
-Theorem 1 (core form) are proved at the draft's scales** (`prop1_draft`, `theorem1_draft`), with estimate (1) and
-Appendix A's unequal-exponent estimate as hypotheses: every scale inequality of Section 5 checks out for
-`R = w²⁰L⁴`, `D = R³⁰`.  The ORD walk is encoded as a word of conditional adjacent swaps, so **the reduction
-from ORD to Collatz parity prediction is proved** (`ord_hard`) with those two estimates as hypotheses.  Still open:
-Appendix A's probabilistic part (estimate (1) and its unequal-exponent extension).
+Appendix B constant-width machine is proved to run any word.  **Lemma 1** (`lemma1`, also for 2-adic offsets),
+**Lemma 2 with its cost bound** (`lemma2`), **Proposition 1 and Theorem 1 at the draft's scales** (`prop1_draft`,
+`theorem1_draft`) and the **ORD walk as a word of conditional adjacent swaps** are proved, and **Appendix A's
+coalescence estimates are proved** (`coalescence`, `coalescenceU`).  So the draft's main construction holds with no
+hypotheses: `ord_hard_unconditional` says that for every `n` one seed family `c₀ + Σ_t [b_t] δ_t` and one step count
+`T`, chosen from `n` alone, decide ORD on `n` vertices through the parity after `T` Collatz steps.  No step of the draft
+failed; every scale inequality of Section 5 holds for `R = w²⁰L⁴`, `D = R³⁰`.
+
+What is not formalized is the complexity-theoretic wrapper: that the selected sum is TC⁰-computable
+(Hesse–Allender–Barrington), that ORD is L-complete (Etessami), and the final step from the 2-adic seed to an integer
+seed of the right bit length (the finite lemma `Finite.seed_length` covers the length matching, but it is not chained
+to `ord_hard_unconditional` in one statement).
 
 Two small adjustments, neither affecting the argument: the hold that contracts the history bound sits at the end of
 each instruction (after Step 5) instead of in Step 1, so the boundary invariant includes `B_t ≤ 3(3/2)^L`; and
 Step 3 steers up to `2m` records, so Lemma 1 is used with `w ≥ 2m` (the draft's "the number of records is at most
 `w`").
 
-## Feasibility of the rest
+## The original feasibility estimate
 
-The remaining proof splits into four kinds of work, with very different costs.
+Kept for the record; all four parts below are now done (about 10,800 lines in `mathlib/`).  The proof split into four
+kinds of work, with very different costs.
 
 **1. More exact algebra (core Lean, tractable).**
 - `ν₂(3^d − 1)` is 1 for odd `d` and `2 + ν₂(d)` for even `d` (used in Lemma 1 and Appendix A).
@@ -117,7 +132,8 @@ wrong, so it is where a formalization adds the most.  Every `o(·)` claim has to
 `w ≥ w₀`.  The probabilistic part of Step 4 (merging) is a counting argument over residues mod `2^n` plus Hoeffding.
 Estimate: 3,000–5,000 lines, and it needs real arithmetic (logs, square roots), so Mathlib in practice.
 
-**3. Appendix A, the coalescence estimate.**  All probability here is over the uniform residue `H mod 2^n`, so it can
+**3. Appendix A, the coalescence estimate (done, without measure theory: each martingale step became an explicit
+potential).**  All probability here is over the uniform residue `H mod 2^n`, so it can
 be done as finite averages over `ZMod (2^n)` without measure theory.  The ingredients are the gap random walk, visit
 counts before absorption, the `O((p+1)/√n)` return tail, the supermartingale bound with `ρ = (1+√3)/(2√2)`, absorption
 from a finite set, and the `√log|z|` start.  Each is standard, but there are many of them.
@@ -146,7 +162,8 @@ container, elan cannot reach `release.lean-lang.org`, so install the toolchain z
    model with relation (5) and the switch, and Lemma 2 with its cost bound.
 4. **Part 2, the skeleton: done** with Lemma 1 and (1) as hypotheses: Proposition 1 and Theorem 1 at the draft's
    scales.  No scale inequality failed.  The ORD walk as a swap word, and the reduction `ord_hard`.
-5. **Part 3, Appendix A**, the probabilistic part, discharging estimate (1).
+5. **Part 3, Appendix A: done.**  The coalescence estimates are proved by explicit potentials over finite horizons
+   (about 1,750 lines), so `ord_hard_unconditional` has no hypotheses.
 
-If the aim is to settle whether the draft is right, step 4 matters most.  It checks every scale and every inequality
+If the aim is to settle whether the draft is right, step 4 mattered most.  It checks every scale and every inequality
 of Sections 4–5 against the two analytic lemmas as stated, at about a third of the total cost.

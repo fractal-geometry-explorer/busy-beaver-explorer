@@ -26,3 +26,8 @@ import CollatzLHard.Swap
 import CollatzLHard.Prop1
 import CollatzLHard.Theorem1
 import CollatzLHard.OrdSwap
+import CollatzLHard.Chain
+import CollatzLHard.Potential
+import CollatzLHard.Return
+import CollatzLHard.Tail
+import CollatzLHard.Coalescence

@@ -106,3 +106,15 @@ import CollatzLHard
 #print axioms Collatz.Adic.ord_perm
 #print axioms Collatz.Adic.wordPos_length
 #print axioms Collatz.Adic.ord_hard
+#print axioms Collatz.Chain.meet_iff
+#print axioms Collatz.Chain.count_alive
+#print axioms Collatz.Chain.H_hold
+#print axioms Collatz.Chain.Exc_drift
+#print axioms Collatz.Chain.L_drift_pos
+#print axioms Collatz.Chain.xi_small
+#print axioms Collatz.Chain.PhiT_drift
+#print axioms Collatz.Chain.tail
+#print axioms Collatz.Chain.tail_log
+#print axioms Collatz.Chain.coalescenceU
+#print axioms Collatz.Chain.coalescence
+#print axioms Collatz.Adic.ord_hard_unconditional
