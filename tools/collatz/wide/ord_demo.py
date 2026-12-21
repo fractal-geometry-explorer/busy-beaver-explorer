@@ -166,7 +166,7 @@ def main(argv=None):
     ap.add_argument("--mode", choices=["group", "walk", "swap"], default="group",
                     help="group: one merge per run of transpositions sharing a control bit; "
                          "walk: one merge per transposition; swap: one merge per adjacent swap")
-    ap.add_argument("--depth", type=int, default=1, help="instructions allowed to merge concurrently")
+    ap.add_argument("--depth", type=int, default=2, help="instructions allowed to merge concurrently")
     ap.add_argument("--sample", type=int, default=0, help="check this many random instances (0 = all)")
     args = ap.parse_args(argv)
     n = args.n

@@ -461,7 +461,15 @@ class Compiler:
         for attempt in range(retries + 1):
             try:
                 for _ in range(min(attempt, 4)):
-                    self.apply_fixed(self.kst, self.rng.randrange(1 << self.kst))
+                    for _ in range(16):
+                        try:
+                            self.apply_fixed(self.kst, self.rng.randrange(1 << self.kst))
+                            break
+                        except Collision:
+                            pass
+                if attempt >= 3:
+                    # stop overlapping: finish the earlier merges first
+                    self._settle(max_merge_chunks, 0)
                 self._walk(pairs, max_merge_chunks)
                 self.stats[-1]["retries"] = attempt
                 self.stats[-1]["total"] = self.K - K_start
