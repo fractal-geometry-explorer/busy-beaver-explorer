@@ -1,0 +1,953 @@
+diff --git a/tools/py/bbtools/sweeplist2.py b/tools/py/bbtools/sweeplist2.py
+new file mode 100644
+index 000000000..4e3e7e0bd
+--- /dev/null
++++ b/tools/py/bbtools/sweeplist2.py
+@@ -0,0 +1,915 @@
++"""sweeplist2: sweeplist with periodic list nodes that have ragged ends.
++
++In `sweeplist` a node holds whole units, so a head that needs to enter the list one run off the unit boundary
++had to rotate the node, which also cut a partial unit off its far end; on PR 144's machine this happens every round
++(the left-wall turn peels one run and the pairing shifts by one run), so nodes kept fragmenting.
++
++Here a node is a stretch of M runs of a periodic pattern of P blocks: run i (from the left) has pattern position
++(phase + i) mod P and takes its count from that position's constant or column.  Runs can be popped from and pushed
++onto either end in O(1) (the columns are deques with one shared offset each), so
++
++  * peeling the nearest run (when no unit rule fits the near end) touches only that run;
++  * a run pushed against a node's near end, or found next to its far end, that continues the pattern is absorbed;
++  * crossing uses the template rotation that starts at the near end; the < P runs left over at the far end are
++    put back as plain runs, which the head meets next anyway;
++  * equal-pattern nodes that meet are joined.
++
++Unit rules, their proofs and the single-unit rules are those of `sweeplist.SweepSim`.  Round jumps are not used
++here yet (see `holdouts/recent-proofs/followup/sweeplist-pr144.md`).
++
++Trust level: trusted computation (Python); `sweeplist_check.py --v2` compares with a direct run.
++
++usage: python3 -m bbtools.sweeplist2 MACHINE [K] [SECONDS] [--stop STEPS] [--show]
++"""
++import sys
++import time
++from collections import deque
++
++try:
++    from .sweeplist import SweepSim, Node, INF
++except ImportError:
++    from sweeplist import SweepSim, Node, INF
++
++
++class PNode(Node):
++    __slots__ = ("pat", "P", "phase", "M", "cols", "off", "sums", "_mn", "V")
++
++    def __init__(self, pat, V, cols, off=None, phase=0, M=None):
++        self.pat = list(pat)
++        self.P = len(pat)
++        self.V = V
++        self.cols = cols
++        self.off = list(off) if off else [0] * V
++        self.sums = [sum(c) for c in cols]
++        self._mn = [None] * V
++        self.phase = phase
++        self.M = M
++
++    def __len__(self):
++        return self.M
++
++    def end_pos(self, left):
++        return self.phase if left else (self.phase + self.M - 1) % self.P
++
++    def end_block(self, left):
++        return self.pat[self.end_pos(left)][0]
++
++    def colmin(self, j):
++        if self._mn[j] is None:
++            self._mn[j] = min(self.cols[j]) if self.cols[j] else 0
++        return self._mn[j] + self.off[j]
++
++    def pop(self, left):
++        p = self.end_pos(left)
++        b, k, v = self.pat[p]
++        if k == "c":
++            c = v
++        else:
++            x = self.cols[v].popleft() if left else self.cols[v].pop()
++            self.sums[v] -= x
++            if self._mn[v] is not None and x == self._mn[v]:
++                self._mn[v] = None
++            c = x + self.off[v]
++        if left:
++            self.phase = (self.phase + 1) % self.P
++        self.M -= 1
++        return [b, c]
++
++    def can_push(self, left, b, c):
++        if c == INF:
++            return False
++        p = (self.phase - 1) % self.P if left else (self.phase + self.M) % self.P
++        pb, k, v = self.pat[p]
++        if pb != b:
++            return False
++        return c == v if k == "c" else True
++
++    def push(self, left, b, c):
++        p = (self.phase - 1) % self.P if left else (self.phase + self.M) % self.P
++        pb, k, v = self.pat[p]
++        if k == "v":
++            x = c - self.off[v]
++            if left:
++                self.cols[v].appendleft(x)
++            else:
++                self.cols[v].append(x)
++            self.sums[v] += x
++            if self._mn[v] is not None and x < self._mn[v]:
++                self._mn[v] = x
++        if left:
++            self.phase = p
++        self.M += 1
++
++    def rot(self, start):
++        """the pattern in tape order starting at position `start`"""
++        return self.pat[start:] + self.pat[:start]
++
++    def runs(self):
++        out = []
++        idx = [0] * self.V
++        for i in range(self.M):
++            b, k, v = self.pat[(self.phase + i) % self.P]
++            if k == "c":
++                out.append((b, v))
++            else:
++                out.append((b, self.cols[v][idx[v]] + self.off[v]))
++                idx[v] += 1
++        return out
++
++
++class SweepSim2(SweepSim):
++    def __init__(self, m, k=1, **kw):
++        super().__init__(m, k, **kw)
++        self.rounds_on = False
++        self.nabsorb = self.njoin = self.npeel = 0
++
++    # ---------------------------------------------------------------- stack helpers
++    def push_run(self, stack, b, c):
++        top = stack[-1]
++        if isinstance(top, PNode):
++            near_left = stack is self.R
++            if top.can_push(near_left, b, c):
++                top.push(near_left, b, c)
++                self.nabsorb += 1
++                return
++            stack.append([b, c])
++            return
++        if top[0] == b:
++            if top[1] != INF:
++                top[1] += c
++        else:
++            stack.append([b, c])
++
++    def materialize(self, stack):
++        """peel the nearest run of the node on top of `stack`"""
++        nd = stack.pop()
++        near_left = stack is self.R
++        run = nd.pop(near_left)
++        self.npeel += 1
++        self.nmat += 1
++        if nd.M < 2 * nd.P:
++            self.dissolve(stack, nd)
++        else:
++            stack.append(nd)
++        top = stack[-1]
++        if not isinstance(top, PNode) and top[0] == run[0] and top[1] != INF:
++            top[1] += run[1]
++        else:
++            stack.append(run)
++
++    def dissolve(self, stack, nd):
++        """put a node's runs on the stack as plain runs (far ones first)"""
++        rs = nd.runs()
++        if stack is self.R:
++            rs = rs[::-1]
++        for b, c in rs:
++            top = stack[-1]
++            if not isinstance(top, PNode) and top[0] == b and top[1] != INF:
++                top[1] += c
++            else:
++                stack.append([b, c])
++
++    def push_node(self, stack, nd):
++        far_left = stack is self.L
++        while True:
++            top = stack[-1]
++            if isinstance(top, PNode):
++                if self.join(stack, nd):
++                    return
++                break
++            if top[1] == INF or not nd.can_push(far_left, top[0], top[1]):
++                break
++            stack.pop()
++            nd.push(far_left, top[0], top[1])
++            self.nabsorb += 1
++        stack.append(nd)
++
++    def join(self, stack, nd):
++        """join nd onto the node on top of stack if the pattern continues across the joint"""
++        top = stack[-1]
++        if top.pat != nd.pat:
++            return False
++        is_L = stack is self.L
++        left, right = (top, nd) if is_L else (nd, top)
++        if (left.phase + left.M) % left.P != right.phase:
++            return False
++        stack.pop()
++        big = left if left.M >= right.M else right
++        small = right if big is left else left
++        for j in range(big.V):
++            sh = small.off[j] - big.off[j]
++            conv = [x + sh for x in small.cols[j]]
++            if big is left:
++                big.cols[j].extend(conv)
++            else:
++                big.cols[j].extendleft(reversed(conv))
++            big.sums[j] += sum(conv)
++            big._mn[j] = None
++        if big is right:
++            big.phase = left.phase
++        big.M = left.M + right.M
++        self.njoin += 1
++        stack.append(big)
++        return True
++
++    # ---------------------------------------------------------------- crossing
++    def cross(self, stack, other):
++        nd = stack[-1]
++        near_left = stack is self.R
++        P = nd.P
++        start = nd.phase if near_left else (nd.phase + nd.M) % P
++        rp = nd.rot(start)
++        sig = tuple((b, k, v if k == "c" else None) for b, k, v in rp)
++        r = self.get_rule((self.q, self.d, sig))
++        if r is None or nd.M < P:
++            self.materialize(stack)
++            return
++        cm = [v for b, k, v in rp if k == "v"]
++        N = nd.M // P
++        rem = nd.M - N * P
++        k = N
++        if any(nd.colmin(cm[i]) < r.mins[i] for i in range(len(cm))):
++            # first unit from the near end that breaks a minimum (unit u covers column index u + s_j)
++            k = 0
++            while k < N:
++                bad = False
++                for i, j in enumerate(cm):
++                    col = nd.cols[j]
++                    x = col[k] if near_left else col[len(col) - 1 - k]
++                    if x + nd.off[j] < r.mins[i]:
++                        bad = True
++                        break
++                if bad:
++                    break
++                k += 1
++            if k == 0:
++                self.materialize(stack)
++                return
++        stack.pop()
++        far = [nd.pop(not near_left) for _ in range(rem + (N - k) * P)]
++        # now nd holds exactly k units, starting at a unit boundary on the left; column index = unit index
++        steps = k * r.c0
++        for i, j in enumerate(cm):
++            if r.a[i]:
++                steps += r.a[i] * (nd.sums[j] + k * nd.off[j])
++        self.steps += steps
++        for i, j in enumerate(cm):
++            nd.off[j] += r.delta[i]
++        pat = [(b, kd, v if kd == "c" else cm[v]) for b, kd, v in r.out]
++        # canonical column labels (order of appearance), and large constants become columns
++        order = []
++        for b, kd, v in pat:
++            if kd == "v":
++                order.append(v)
++        cols = [nd.cols[j] for j in order]
++        off = [nd.off[j] for j in order]
++        sums = [nd.sums[j] for j in order]
++        mn = [nd._mn[j] for j in order]
++        lab = {j: i for i, j in enumerate(order)}
++        newpat = []
++        for b, kd, v in pat:
++            if kd == "v":
++                newpat.append((b, "v", lab[v]))
++            elif v >= self.gen:
++                cols.append(deque([0] * k))
++                off.append(v)
++                sums.append(0)
++                mn.append(0)
++                newpat.append((b, "v", len(cols) - 1))
++            else:
++                newpat.append((b, kd, v))
++        nd.cols, nd.off, nd.sums, nd._mn, nd.V = cols, off, sums, mn, len(cols)
++        nd.pat = newpat
++        nd.P = len(nd.pat)
++        nd.phase = 0
++        nd.M = k * nd.P
++        self.ncross += 1
++        self.nunits += k
++        for b, c in far:
++            self.push_run(stack, b, c)
++        self.push_node(other, nd)
++
++    # ---------------------------------------------------------------- packing
++    def try_pack(self, stack):
++        ok = super().try_pack(stack)
++        if not ok:
++            return False
++        old = stack.pop()
++        cols = [deque(c) for c in old.cols]
++        nd = PNode(old.tmpl, old.V, cols, old.off, 0, len(old) * len(old.tmpl))
++        # absorb runs beyond the far end, then put it on the stack
++        self.push_node(stack, nd)
++        return True
++
++    def step(self):
++        self.nmacro += 1
++        if self.d == 1:
++            stack, other = self.R, self.L
++        else:
++            stack, other = self.L, self.R
++        top = stack[-1]
++        if isinstance(top, PNode):
++            self.cross(stack, other)
++            return
++        if self.nodes_on and len(stack) > self.M + 1 and self.try_pack(stack):
++            return
++        if self.units_on and self.try_unit(stack, other):
++            return
++        self.basic(stack, other)
++
++    # ---------------------------------------------------------------- views
++    def runs(self):
++        def expand(stack, is_L):
++            out = []
++            for e in stack:
++                if isinstance(e, PNode):
++                    rs = e.runs()
++                    out.extend(rs if is_L else rs[::-1])
++                else:
++                    out.append((e[0], e[1]))
++            return out
++        Lr = expand(self.L, True)
++        Rr = expand(self.R, False)[::-1]
++        if self.back:
++            bl = self.mm.backs(self.q)
++            if self.d == 1:
++                Lr = Lr + [(b, 1) for b in bl[::-1]]
++            else:
++                Rr = [(b, 1) for b in bl] + Rr
++        return Lr, Rr
++
++    def describe(self, maxlen=400):
++        k = self.k
++
++        def w(b):
++            return format(b, "0%db" % k)
++
++        def show(stack):
++            parts = []
++            for e in stack[1:]:
++                if isinstance(e, PNode):
++                    parts.append("[%d runs of (%s) from %d]" % (e.M, " ".join(
++                        "%s^%s" % (w(b), v if kd == "c" else "x%d" % v) for b, kd, v in e.pat), e.phase))
++                else:
++                    parts.append("%s^%d" % (w(e[0]), e[1]))
++            return parts
++        l = show(self.L)
++        r = show(self.R)[::-1]
++        s = " ".join(l) + " %s%s " % ("ABCDEFGH"[self.state()], ">" if self.d == 1 else "<") + " ".join(r)
++        return s if len(s) <= maxlen else s[:maxlen] + " ..."
++
++
++def main(argv):
++    import math
++    sys.set_int_max_str_digits(0)
++    m = argv[0]
++    ka = argv[1] if len(argv) > 1 and not argv[1].startswith("-") else "2"
++    k, b, w = ka.partition("b")
++    k = int(k)
++    back = (int(w) if w else 1) if b else 0
++    secs = float(argv[2]) if len(argv) > 2 and not argv[2].startswith("-") else 60
++    stop = int(float(argv[argv.index("--stop") + 1])) if "--stop" in argv else None
++    s = SweepSim2(m, k, back=back, units="--no-units" not in argv)
++    t0 = time.time()
++    last = t0
++    while s.halted is None and s.nonhalt is None and time.time() - t0 < secs:
++        s.run(max_macro=s.nmacro + 100000, stop_steps=stop)
++        if stop is not None and s.steps >= stop:
++            break
++        if time.time() - last > 10:
++            last = time.time()
++            print("  %.0fs macro %d log10steps %.2f crossings %d units %d peels %d" % (
++                time.time() - t0, s.nmacro, math.log10(max(s.steps, 1)), s.ncross, s.nunits, s.npeel), flush=True)
++    print("K", ka, "macro", s.nmacro, "steps", s.steps if s.steps < 10 ** 30 else "10^%.2f" % math.log10(s.steps),
++          "rules %d failed %d packs %d crossings %d units %d peels %d absorbed %d joins %d unit-rules %d" % (
++              s.nrules, s.nfail, s.npack, s.ncross, s.nunits, s.npeel, s.nabsorb, s.njoin, s.nuapp),
++          "%.0fs" % (time.time() - t0), "HALT" if s.halted else (s.nonhalt or "open"))
++    if "--show" in argv:
++        print(s.describe(3000))
++
++
++if __name__ == "__main__":
++    main(sys.argv[1:])
++
++
++# ==================================================================== round jumps over ragged nodes
++try:
++    from .rleaccel import Lin
++    from .sweeplist import ProofFail
++except ImportError:
++    from rleaccel import Lin
++    from sweeplist import ProofFail
++
++
++def _add(x, y):
++    if isinstance(x, int) and isinstance(y, int):
++        return x + y
++    if isinstance(x, int):
++        return y.add(x)
++    return x.add(y)
++
++
++class SymCol:
++    """one column of a symbolic node: values taken out at the left end (xl, leftmost first) and at the right end
++    (xr, rightmost first), and a lazy middle of cnt values with lower bound mu and sum T"""
++    __slots__ = ("xl", "xr", "cnt", "mu", "T", "pl", "pr", "j0")
++
++    def __init__(self, cnt, mu, T, j0):
++        self.xl, self.xr = [], []
++        self.cnt, self.mu, self.T = cnt, mu, T
++        self.pl = self.pr = 0       # values taken from the middle at each end so far
++        self.j0 = j0                # the concrete column this one started as
++
++
++class SymNode:
++    """the symbolic image of a PNode: pattern, phase (position of the leftmost run), M = n*P + m0 runs, columns"""
++
++    def __init__(self, home, pat, phase, n, m0, cols):
++        self.home = home
++        self.pat, self.P, self.phase = list(pat), len(pat), phase
++        self.n, self.m0 = n, m0
++        self.cols = cols
++
++    def shape(self):
++        return ("n", tuple(self.pat), self.phase)
++
++
++class RoundMixin:
++    def rshape(self, e):
++        if isinstance(e, PNode):
++            return ("n", tuple(e.pat), e.phase)
++        return e[0] if e[1] != INF else "inf"
++
++    def rsig(self):
++        W = self.W
++        return (self.q, self.d, tuple(self.rshape(e) for e in self.L[-W:]),
++                tuple(self.rshape(e) for e in self.R[-W:]))
++
++    def rsnap(self):
++        W = self.W
++
++        def sn(stack):
++            out = []
++            for e in stack[-W:]:
++                if isinstance(e, PNode):
++                    out.append(("n", list(e.pat), e.phase, e.M))
++                else:
++                    out.append(("r", e[0], e[1]))
++            return out
++        return (sn(self.L), sn(self.R))
++
++    def prove_round2(self, old, cur, maxsteps):
++        mins, home = [], []
++
++        def newvar(h, m=1):
++            mins.append(m)
++            home.append(h)
++            return Lin(0, {len(mins) - 1: 1})
++        SENT = ["S", 0]
++        sides = []
++        for si, (o, c) in enumerate(zip(old, cur)):
++            st = [SENT]
++            for i, (eo, ec) in enumerate(zip(o, c)):
++                if eo[0] == "r":
++                    b, cnt = eo[1], eo[2]
++                    if cnt == INF:
++                        st.append([b, INF])
++                    elif cnt != ec[2] or cnt >= self.gen:
++                        st.append([b, newvar(("r", si, i))])
++                    else:
++                        st.append([b, cnt])
++                else:
++                    _, pat, phase, M = eo
++                    P = len(pat)
++                    m0 = M % P
++                    if M < 3 * P:
++                        raise ProofFail("small node")
++                    n = newvar(("n", si, i), 2)
++                    cols = []
++                    V = sum(1 for x in pat if x[1] == "v")
++                    first = [(phase + t) % P for t in range(m0)]
++                    for j in range(V):
++                        pj = [p for p in range(P) if pat[p][1] == "v" and pat[p][2] == j][0]
++                        cols.append(SymCol(n.add(1 if pj in first else 0), newvar(("m", si, i, j)),
++                                           newvar(("t", si, i, j), 0), j))
++                    st.append(SymNode((si, i), pat, phase, n, m0, cols))
++            sides.append(st)
++        L, R = sides
++        start_shape = ([self._rs(e) for e in L], [self._rs(e) for e in R])
++        start_vals = ([self._rv(e) for e in L], [self._rv(e) for e in R])
++        q, d = self.q, self.d
++        steps = Lin(0)
++        mm = self.mm
++
++        def need_pos(e, extra):
++            if isinstance(e, int):
++                if e == INF or e >= 1 + extra:
++                    return
++                raise ProofFail("small const")
++            lo = e.c
++            for v, a in e.a.items():
++                if a < 0:
++                    raise ProofFail("neg coef")
++                lo += a * mins[v]
++            if lo >= 1 + extra:
++                return
++            if len(e.a) == 1:
++                (v, a), = e.a.items()
++                if a == 1:
++                    mins[v] = 1 + extra - e.c
++                    return
++            # several variables: raise the bound of the first one (apply_round2 checks every bound)
++            v0 = min(e.a)
++            a0 = e.a[v0]
++            mins[v0] += -(-(1 + extra - lo) // a0)
++            return
++            if getattr(self, "debug_bound", 0):
++                print("CB", e, extra, [(v, home[v], mins[v]) for v in e.a])
++            raise ProofFail("cannot bound")
++
++        def pos_left(nd):
++            return nd.phase
++
++        def pos_right(nd):
++            return (nd.phase + nd.m0 - 1) % nd.P      # M = n*P + m0
++
++        def take(nd, left):
++            """remove the end run (left or right) of a symbolic node"""
++            p = pos_left(nd) if left else pos_right(nd)
++            b, kd, v = nd.pat[p]
++            if kd == "c":
++                val = v
++            else:
++                col = nd.cols[v]
++                lst = col.xl if left else col.xr
++                if lst:
++                    val = lst.pop(0)
++                else:
++                    need_pos(col.cnt, 0)
++                    side = "L" if left else "R"
++                    x = newvar(("x", nd.home[0], nd.home[1], side, col.j0, col.pl if left else col.pr))
++                    if left:
++                        col.pl += 1
++                    else:
++                        col.pr += 1
++                    col.cnt = col.cnt.add(-1)
++                    col.T = col.T.add(x, -1)
++                    val = x
++            if left:
++                nd.phase = (nd.phase + 1) % nd.P
++            if nd.m0 == 0:
++                nd.n = nd.n.add(-1)
++                nd.m0 = nd.P
++            nd.m0 -= 1
++            return [b, val]
++
++        def can_push(nd, left, b, c):
++            p = (nd.phase - 1) % nd.P if left else (nd.phase + nd.m0) % nd.P
++            pb, kd, v = nd.pat[p]
++            if pb != b or c == INF:
++                return False
++            if kd == "c":
++                if isinstance(c, int):
++                    return c == v
++                raise ProofFail("symbolic count against a constant")
++            return True
++
++        def put(nd, left, b, c):
++            p = (nd.phase - 1) % nd.P if left else (nd.phase + nd.m0) % nd.P
++            pb, kd, v = nd.pat[p]
++            if kd == "v":
++                col = nd.cols[v]
++                (col.xl if left else col.xr).insert(0, c)
++            if left:
++                nd.phase = p
++            nd.m0 += 1
++            if nd.m0 == nd.P:
++                nd.m0 = 0
++                nd.n = nd.n.add(1)
++
++        def push_run(stack, b, c):
++            top = stack[-1]
++            if isinstance(top, SymNode):
++                left = stack is R
++                if can_push(top, left, b, c):
++                    put(top, left, b, c)
++                    return
++                stack.append([b, c])
++                return
++            if top is not SENT and top[0] == b:
++                if top[1] != INF:
++                    top[1] = _add(top[1], c)
++            else:
++                stack.append([b, c])
++
++        def cross(stack, other, nd):
++            nonlocal steps
++            near_left = stack is R
++            P = nd.P
++            start = nd.phase if near_left else (nd.phase + nd.m0) % P
++            rp = nd.pat[start:] + nd.pat[:start]
++            sig = tuple((b, k, v if k == "c" else None) for b, k, v in rp)
++            r = self.get_rule((q, d, sig))
++            if r is None:
++                return False
++            far = [take(nd, not near_left) for _ in range(nd.m0)]
++            # now M = n*P; every column has n values
++            cm = [v for b, k, v in rp if k == "v"]
++            for i, j in enumerate(cm):
++                col = nd.cols[j]
++                for lst in (col.xl, col.xr):
++                    for t in range(len(lst)):
++                        need_pos(lst[t], r.mins[i] - 1)
++                        if r.a[i]:
++                            steps = steps.add(lst[t] * r.a[i]) if isinstance(lst[t], int) else steps.add(lst[t], r.a[i])
++                        lst[t] = _add(lst[t], r.delta[i])
++                need_pos(col.mu, r.mins[i] - 1)
++                if r.a[i]:
++                    steps = steps.add(col.T, r.a[i])
++                col.T = col.T.add(col.cnt, r.delta[i])
++                col.mu = _add(col.mu, r.delta[i])
++            steps = steps.add(nd.n, r.c0)
++            pat = [(b, kd, v if kd == "c" else cm[v]) for b, kd, v in r.out]
++            order = [v for b, kd, v in pat if kd == "v"]
++            cols = [nd.cols[j] for j in order]
++            lab = {j: t for t, j in enumerate(order)}
++            newpat = []
++            for b, kd, v in pat:
++                if kd == "v":
++                    newpat.append((b, "v", lab[v]))
++                elif v >= self.gen:
++                    c = SymCol(nd.n, v, nd.n.add(0) if False else Lin(0, {k_: a_ * v for k_, a_ in nd.n.a.items()}).add(nd.n.c * v), None)
++                    cols.append(c)
++                    newpat.append((b, "v", len(cols) - 1))
++                else:
++                    newpat.append((b, kd, v))
++            nd.cols, nd.pat, nd.P, nd.phase, nd.m0 = cols, newpat, len(newpat), 0, 0
++            stack.pop()
++            for run in far:
++                push_run(stack, run[0], run[1])
++            far_left = other is L
++            while True:
++                top = other[-1]
++                if top is SENT or isinstance(top, SymNode) or top[1] == INF:
++                    break
++                if not can_push(nd, far_left, top[0], top[1]):
++                    break
++                other.pop()
++                put(nd, far_left, top[0], top[1])
++            ot = other[-1]
++            if isinstance(ot, SymNode) and ot.pat == nd.pat:
++                lft, rgt = (ot, nd) if other is L else (nd, ot)
++                if (lft.phase + lft.m0) % lft.P == rgt.phase:
++                    raise ProofFail("join")
++            other.append(nd)
++            return True
++
++        nsteps = 0
++        while True:
++            if nsteps > 0 and q == self.q and d == self.d and \
++                    [self._rs(e) for e in L] == start_shape[0] and [self._rs(e) for e in R] == start_shape[1]:
++                break
++            nsteps += 1
++            if nsteps > maxsteps:
++                raise ProofFail("round too long")
++            stack, other = (R, L) if d == 1 else (L, R)
++            top = stack[-1]
++            if top is SENT:
++                raise ProofFail("left the window")
++            if isinstance(top, SymNode):
++                if cross(stack, other, top):
++                    continue
++                if top.n.c * 0 == 0 and len(top.n.a) == 0 and top.n.c * top.P + top.m0 < 2 * top.P:
++                    raise ProofFail("dissolve")
++                run = take(top, stack is R)
++                stack.append(run)
++                continue
++            sym, cnt = top
++            tr = mm.trans(q, sym, d)
++            if tr[0] != "ok":
++                raise ProofFail("halt in round")
++            _, ns, nq, nd_, st = tr
++            if nq == q and nd_ == d:
++                if cnt == INF:
++                    raise ProofFail("inf")
++                stack.pop()
++                steps = steps.add(cnt * st) if isinstance(cnt, int) else steps.add(cnt, st)
++                push_run(other, ns, cnt)
++                continue
++            if cnt != INF:
++                if isinstance(cnt, int):
++                    if cnt == 1:
++                        stack.pop()
++                    else:
++                        top[1] = cnt - 1
++                else:
++                    need_pos(cnt, 1)
++                    top[1] = cnt.add(-1)
++            push_run(other if nd_ == d else stack, ns, 1)
++            q, d = nq, nd_
++            steps = steps.add(st)
++        # ---- compare with the start
++        deltas = {}
++        cinfo = []
++        for stk, vals in ((L, start_vals[0]), (R, start_vals[1])):
++            for e, v0 in zip(stk, vals):
++                if e is SENT:
++                    continue
++                if isinstance(e, SymNode):
++                    if v0 is not e:
++                        raise ProofFail("node moved")
++                    if e.n.a != {list(e.n.a)[0]: 1} or e.n.c != 0:
++                        raise ProofFail("node length changed")
++                    for jj, col in enumerate(e.cols):
++                        if col.j0 is None or col.j0 != jj:
++                            raise ProofFail("columns permuted")
++                        for side, lst, npop in (("L", col.xl, col.pl), ("R", col.xr, col.pr)):
++                            if len(lst) != npop:
++                                raise ProofFail("explicit count")
++                            for t, c in enumerate(lst):
++                                want = ("x", e.home[0], e.home[1], side, col.j0, t)
++                                if isinstance(c, int) or len(c.a) != 1:
++                                    raise ProofFail("explicit not a shift")
++                                (v, a), = c.a.items()
++                                if a != 1 or home[v] != want:
++                                    raise ProofFail("explicit is another value")
++                                deltas[v] = c.c
++                        mu = col.mu
++                        if isinstance(mu, int):
++                            raise ProofFail("mu const")
++                        (v, a), = mu.a.items()
++                        deltas[v] = mu.c
++                        cinfo.append((e.home, jj, col.pl + col.pr))
++                    continue
++                c = e[1]
++                if isinstance(v0, int) or v0 == INF:
++                    if c != v0:
++                        raise ProofFail("const changed")
++                    continue
++                if isinstance(c, int) or len(c.a) != 1 or list(c.a.values())[0] != 1 or list(c.a)[0] != list(v0.a)[0]:
++                    raise ProofFail("run not a shift")
++                deltas[list(v0.a)[0]] = c.c
++        return {"mins": mins, "home": home, "deltas": deltas, "steps": steps, "cinfo": cinfo}
++
++    @staticmethod
++    def _rs(e):
++        if isinstance(e, SymNode):
++            return e.shape()
++        if e[0] == "S":
++            return "S"
++        return e[0] if e[1] != INF else "inf"
++
++    @staticmethod
++    def _rv(e):
++        if isinstance(e, SymNode):
++            return e
++        if e[0] == "S":
++            return None
++        return e[1]
++
++    def apply_round2(self, rule):
++        W = self.W
++        sides = (self.L[-W:], self.R[-W:])
++        home, mins, deltas = rule["home"], rule["mins"], rule["deltas"]
++        val = [None] * len(home)
++        for v, h in enumerate(home):
++            e = sides[h[1]][h[2]]
++            kind = h[0]
++            if kind == "r":
++                if isinstance(e, PNode) or e[1] == INF:
++                    return False
++                val[v] = e[1]
++                continue
++            if not isinstance(e, PNode):
++                return False
++            if kind == "n":
++                val[v] = e.M // e.P
++            elif kind == "m":
++                val[v] = e.colmin(h[3])
++            elif kind == "t":
++                j = h[3]
++                val[v] = e.sums[j] + len(e.cols[j]) * e.off[j]
++            else:   # ("x", si, i, side, j, t)
++                col = e.cols[h[4]]
++                t = h[5]
++                if t >= len(col):
++                    return False
++                val[v] = (col[t] if h[3] == "L" else col[len(col) - 1 - t]) + e.off[h[4]]
++        for x, m in zip(val, mins):
++            if x < m:
++                return False
++        for si, stk in enumerate(sides):
++            for i, e in enumerate(stk):
++                c = rule["consts"][si][i]
++                if c is not None and (isinstance(e, PNode) or e[1] != c):
++                    return False
++        dv = [0] * len(home)
++        for v, h in enumerate(home):
++            if h[0] in ("r", "x", "m"):
++                dv[v] = deltas.get(v, 0)
++        idx = {h: v for v, h in enumerate(home)}
++        for v, h in enumerate(home):
++            if h[0] != "t":
++                continue
++            e = sides[h[1]][h[2]]
++            j = h[3]
++            mv = idx[("m", h[1], h[2], j)]
++            npop = 0
++            extra = 0
++            for u, hh in enumerate(home):
++                if hh[0] == "x" and hh[1:3] == h[1:3] and hh[4] == j:
++                    npop += 1
++                    extra += deltas.get(u, 0)
++            dv[v] = (len(e.cols[j]) - npop) * deltas.get(mv, 0) + extra
++        k = None
++        for v, h in enumerate(home):
++            if h[0] in ("t", "n"):
++                continue
++            dl = dv[v]
++            if dl < 0:
++                kk = (val[v] - mins[v]) // (-dl) + 1
++                if k is None or kk < k:
++                    k = kk
++        if k is None:
++            self.nonhalt = "round repeats forever"
++            return True
++        if k < 2:
++            return False
++        st = rule["steps"]
++        s0 = st.c + sum(a * val[v] for v, a in st.a.items())
++        D = sum(a * dv[v] for v, a in st.a.items())
++        self.steps += k * s0 + D * (k * (k - 1) // 2)
++        for v, h in enumerate(home):
++            if h[0] == "r":
++                sides[h[1]][h[2]][1] += k * dv[v]
++        for v, h in enumerate(home):
++            if h[0] == "m":
++                e = sides[h[1]][h[2]]
++                e.off[h[3]] += k * dv[v]
++                e._mn[h[3]] = None
++        for v, h in enumerate(home):
++            if h[0] == "x":
++                e = sides[h[1]][h[2]]
++                j, t = h[4], h[5]
++                col = e.cols[j]
++                ix = t if h[3] == "L" else len(col) - 1 - t
++                newraw = val[v] + k * dv[v] - e.off[j]
++                e.sums[j] += newraw - col[ix]
++                col[ix] = newraw
++                e._mn[j] = None
++        self.nround += 1
++        self.roundk += k
++        return True
++
++    def round_check2(self):
++        sig = self.rsig()
++        rl = self.rrules.get(sig)
++        if rl:
++            for r in rl:
++                if self.apply_round2(r):
++                    self.past.clear()
++                    return True
++        old = self.past.get(sig)
++        snap = self.rsnap()
++        if old is not None:
++            nl = self.nmacro - old[1]
++            if nl == old[2] and self.rfails.get(sig, 0) < 3 and nl <= self.maxround:
++                try:
++                    r = self.prove_round2(old[0], snap, 30 * nl + 2000)
++                    r["consts"] = self._rconsts(old[0], r)
++                    self.rrules.setdefault(sig, []).append(r)
++                    self.nrrules += 1
++                    if self.apply_round2(r):
++                        self.past.clear()
++                        return True
++                except ProofFail as ex:
++                    self.rfails[sig] = self.rfails.get(sig, 0) + 1
++                    self.rfail_reasons[str(ex)] = self.rfail_reasons.get(str(ex), 0) + 1
++        self.past[sig] = (snap, self.nmacro, self.nmacro - old[1] if old is not None else 0)
++        if len(self.past) > 50000:
++            self.past.clear()
++        return False
++
++    def _rconsts(self, old, r):
++        homes = set((h[1], h[2]) for h in r["home"] if h[0] == "r")
++        out = []
++        for si, side in enumerate(old):
++            cs = []
++            for i, e in enumerate(side):
++                cs.append(e[2] if e[0] == "r" and (si, i) not in homes else None)
++            out.append(cs)
++        return out
++
++
++class SweepSim2R(RoundMixin, SweepSim2):
++    def __init__(self, m, k=1, **kw):
++        super().__init__(m, k, **kw)
++        self.rfail_reasons = {}
++        self.W = 6
++
++    def step(self):
++        self.nmacro += 1
++        if self.round_check2():
++            return
++        self.nmacro -= 1
++        SweepSim2.step(self)
+diff --git a/tools/py/bbtools/sweeplist_check.py b/tools/py/bbtools/sweeplist_check.py
+index 71b7015e7..cae288225 100644
+--- a/tools/py/bbtools/sweeplist_check.py
++++ b/tools/py/bbtools/sweeplist_check.py
+@@ -31,9 +31,16 @@ def engine_view(s):
+     return "%d %s %s|%s" % (s.steps, "ABCDEFGH"[s.state()], l, r)
+ 
+ 
+-def check(m, k, macro, samples=40, tapeat=None, maxsteps=3 * 10 ** 9, **kw):
++def check(m, k, macro, samples=40, tapeat=None, maxsteps=3 * 10 ** 9, v2=False, **kw):
+     tapeat = tapeat or build_tapeat()
+-    s = SweepSim(m, k, **kw)
++    if v2:
++        try:
++            from .sweeplist2 import SweepSim2
++        except ImportError:
++            from sweeplist2 import SweepSim2
++        s = SweepSim2(m, k, **kw)
++    else:
++        s = SweepSim(m, k, **kw)
+     every = max(1, macro // samples)
+     views = []
+     while s.nmacro < macro and s.halted is None and s.nonhalt is None and s.steps < maxsteps:
+@@ -56,6 +63,6 @@ if __name__ == "__main__":
+     k, b, w = ka.partition("b")
+     k = int(k)
+     back = (int(w) if w else 1) if b else 0
+-    n = int(sys.argv[4]) if len(sys.argv) > 4 else 40
+-    nv, bad, s = check(m, k, macro, n, back=back)
++    n = int(sys.argv[4]) if len(sys.argv) > 4 and not sys.argv[4].startswith("-") else 40
++    nv, bad, s = check(m, k, macro, n, back=back, v2="--v2" in sys.argv)
+     print("%s K=%d: %d samples, %d mismatches, last step %d, crossings %d units %d" % (m, k, nv, bad, s.steps, s.ncross, s.nunits))

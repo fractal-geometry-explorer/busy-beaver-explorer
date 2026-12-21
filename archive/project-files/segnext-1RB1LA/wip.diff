@@ -1,0 +1,208 @@
+diff --git a/tools/deepmind/segmented/pair-1RB1LA/README.md b/tools/deepmind/segmented/pair-1RB1LA/README.md
+index 57012e39..24c43d85 100644
+--- a/tools/deepmind/segmented/pair-1RB1LA/README.md
++++ b/tools/deepmind/segmented/pair-1RB1LA/README.md
+@@ -52,4 +52,22 @@ two tables against DeepMind's, and evaluates the first 7 states of the orbit (si
+ the machine passes through each state of the orbit in turn (`python3 nextcheck.py 100000 30000000`: the first 8
+ transitions, 30 million steps, for the 0RB machine; macro steps grow exponentially).
+ 
++## Deep run of `next` (7 December 2026)
++
++`next` is now a module of the map sweep (`tools/sweep/maps/m_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RBZZZ.py`), each bit
++list stored as (length, value), and runs on the GMP map engine `tools/sweep/gmp/`. Checks: the module against a
++list-level copy of these definitions (27,449 random valid states, the first 3,000 orbit states; the first 7 sizes are
++the ones `AuditPair.lean` evaluates), and the engine against the module (`difftest.py`, 0 mismatches).
++
++**The two reductions describe the same orbit.** The mode-0 states of `next` are the rounds of the Coq model
++(`holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/coq/SOC23Model.v`, run by `c/model23.c`): L = |w| and
++X = z + rem(w) + 1. That holds for rounds 0 to 59 exactly, and at rounds 10,000, 20,000 and 96,982 both engines give
++the same L, the same bit length of X − 2^L and the same X mod 2^64. `next` returns `none` exactly when this X is
++2^L, the Coq corner. So DeepMind's Lean reduction and our Coq reduction, made independently, ask one question.
++
++**Result.** {R} rounds ({N} applications of `next` from `s0`) with no `none`; at the end |w| = L = {L} and
++X − 2^L has {XB} bits. This extends the model orbit's 400,000 rounds (L = 132,154,476). {H} hours on one core,
++longrun job `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB----segnext-deep` (driver `drive.py` there keeps the engine's
++checkpoint gzipped: the states are sparse, 2.2 MB of JSON compress to 35 kB).
++
+ Credit: the reduction, the invariant and all machine lemmas are Google DeepMind's (cryptids, Apache 2.0).
+diff --git a/tools/halting-odds/odds_data.py b/tools/halting-odds/odds_data.py
+index 7fe486d4..3da16cb8 100644
+--- a/tools/halting-odds/odds_data.py
++++ b/tools/halting-odds/odds_data.py
+@@ -112,6 +112,18 @@ ROWS = [
+  ("1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA", 0, "about 1 (1/4 per phase)",
+   "none: phase 3 needs a residue of a number with 10^101 digits", "probably-halts-unreachable", "neither", COIN,
+   "Each phase end halts for one residue class of x mod 4 out of four.", "status claim 'Probably halts, after an astronomical time'"),
++ ("1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---", SEGNEXT_LOG, SEGNEXT_P,  # segnext
++  "negligible", "negligible", "proof", EXACT,
++  "A corner X = 2^L needs one round (rule R5) whose unread top part of X, about 0.71*L bits, equals a number built "
++  "from the bits it read: about 2^(-0.71*L) per round, with L growing about 330 bits per round.",
++  "new (7 Dec): README 'What a corner would take', evaluated at the end of the deep run of DeepMind's next "
++  "(SEGNEXT_ROUNDS rounds, L = SEGNEXT_L); one question for both machines (halts_iff_next, halts_iff_corner)"),
++ ("1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---", SEGNEXT_LOG, SEGNEXT_P,  # segnext
++  "negligible", "negligible", "proof", EXACT,
++  "A corner X = 2^L needs one round (rule R5) whose unread top part of X, about 0.71*L bits, equals a number built "
++  "from the bits it read: about 2^(-0.71*L) per round, with L growing about 330 bits per round.",
++  "new (7 Dec): README 'What a corner would take', evaluated at the end of the deep run of DeepMind's next "
++  "(SEGNEXT_ROUNDS rounds, L = SEGNEXT_L); one question for both machines (halts_iff_next, halts_iff_corner)"),
+  ("1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC", 0, "1: the halt was found (about 3.47*10^41 steps)",
+   "done", "halt-found", "verify", EXACT,
+   "Visits with a even and b = a + 4 come about 0.11 per decade of visit index; the model's median was 2*10^18 visits.",
+diff --git a/tools/sweep/README.md b/tools/sweep/README.md
+index 8c4dfbe1..02c03ee1 100644
+--- a/tools/sweep/README.md
++++ b/tools/sweep/README.md
+@@ -67,6 +67,18 @@ drifting counter; `residue.py` runs them.
+ 1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC / 1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE: a number doubles while a
+ budget pays for it, and a halt needs the budget to be used up exactly.
+ 
++## The 38th map: DeepMind's segmented `next` (7 December 2026)
++
++`maps/m_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RBZZZ.py` is the map `next` of
++`tools/deepmind/segmented/pair-1RB1LA/` (Lean: `halts_iff_next`, for 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- and
++1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC--- at once), transcribed clause for clause with each `List Bool` stored as
++(length, value): `incB^n` adds n and lengthens the list only on overflow, `rem` is 2^length − 1 − value, `splitT`
++is the trailing-zero count. It agrees with a list-level Python copy of the Lean definitions on 27,449 random valid
++states and on the first 3,000 orbit states, and `gmp/difftest.py` finds 0 mismatches. Its mode-0 states are exactly
++the rounds of the Coq model `SOC23Model.v` (L = |w|, X = z + rem(w) + 1), so `margin` reports L − bits(|X − 2^L|),
++the top bits X shares with the corner. Deep run: {R} rounds ({N} applications of `next`, L = {L}) with no
++halt; see `tools/deepmind/segmented/pair-1RB1LA/README.md`.
++
+ ## Results
+ 
+ See `RESULTS.md`.
+diff --git a/tools/sweep/maps/m_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RBZZZ.py b/tools/sweep/maps/m_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RBZZZ.py
+new file mode 100644
+index 00000000..f4969c07
+--- /dev/null
++++ b/tools/sweep/maps/m_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RBZZZ.py
+@@ -0,0 +1,129 @@
++"""1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB--- (and its partner ..._1RC---): DeepMind's segmented step map `next`.
++
++Transcribed clause for clause from tools/deepmind/segmented/pair-1RB1LA/parts/shared.lean, with each `List Bool`
++(little-endian: the head is bit 0) stored as a pair (length, value). On that encoding
++  incB^n (l, v)          = (max(l, bitlen(v + n)), v + n)
++  rem (l, v)             = 2^l - 1 - v              (the list read with false = 1, true = 0)
++  splitT (l, v)          = (tz(v), (l - tz(v) - 1, v >> (tz(v) + 1)))   for v != 0, and (l, (0, 0)) for v = 0
++  true in (l, v)         = v != 0
++The state is (mode, wl, wv, zl, zv) for DeepMind's (mode, w, z). Lean proves for both machines of the pair
++  halts_iff_next : IsHalt target ↔ ∃ k, iterWordMacro next k s0 = none
++(SegPair1RB1LA.lean). `none` comes only from nMode0Body (k0 + 1, []): in mode 0, after the left counter is counted
++into the right one, the right counter z1 is false^k 1 with its single true in the last place.
++"""
++from maps._common import Stuck
++
++MACHINE = "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---"
++LEAN = ("tools/deepmind/segmented/pair-1RB1LA/SegPair1RB1LA.lean: next, s0, halts_iff_next (both 0RB--- and "
++        "1RC--- tables), halts_iff_pair")
++VARS = ("mode", "wl", "wv", "zl", "zv")
++START = (0, 2, 0, 1, 1)
++HALT = ("mode 0: after z += rem(w) + 1 (z padded to |w| + 1 cells) the right counter is 0^k 1 with its only 1 in "
++        "its last cell")
++KIND = "segmented-counter"
++BOUND = ("AuditPair.lean evaluates 7 states; nextcheck.py checks 8 transitions against both machines (3e7 steps); "
++         "the equivalent Coq model orbit (c/model23.c) ran 400,000 rounds")
++
++
++def _tz(v):
++    return (v & -v).bit_length() - 1
++
++
++def _inc(n, l, v):
++    v2 = v + n
++    return max(l, v2.bit_length()), v2
++
++
++def _tom0(wl, wv):
++    l, v = _inc(1, wl, wv)
++    return (0, l, v, 1, 1), "toM0"
++
++
++def _ones(K, w2l, w2v, sl, sv):
++    if K % 2 == 0:
++        n = 3 * (K // 2)
++        wl = n + 1 + w2l
++        wv = (1 << n) - 1 + (w2v << (n + 1))
++        if sv != 0:
++            return (2, wl, wv, sl, sv), "ones_even"
++        return _tom0(wl, wv)
++    n = 3 * (K // 2) + 2
++    wl = n + 1 + w2l
++    wv = (1 << n) + (w2v << (n + 1))
++    if sv != 0:
++        return (1, wl, wv, sl, sv), "ones_odd"
++    return _tom0(wl, wv)
++
++
++def _oneT(w0l, w0v, sl, sv):
++    if sv != 0:
++        return (2, w0l + 1, 2 * w0v, sl, sv), "oneT"
++    return _tom0(w0l + 1, 2 * w0v)
++
++
++def _oneF(k0, w0l, w0v, sl, sv):
++    l, v = _inc((1 << (k0 + 2)) - 2, w0l, w0v)
++    return _ones(k0 + 1, l, v, sl, sv)
++
++
++LIMIT = 1 << 34   # engine guard: a list of 2^34 cells is far beyond any run; lengths above it are not orbit states
++
++
++def step(s):
++    mode, wl, wv, zl, zv = s
++    if mode not in (0, 1, 2) or wl < 0 or zl < 0 or wv < 0 or zv < 0:
++        raise Stuck("not a state")
++    if wl > LIMIT or zl > LIMIT:
++        raise Stuck("list length above the engine guard 2^34")
++    if wv.bit_length() > wl or zv.bit_length() > zl:
++        raise Stuck("value longer than its list")
++    if mode == 0:
++        L = wl
++        ul = max(zl, L) + 1
++        r = (1 << wl) - 1 - wv
++        z1l, z1v = _inc(r + 1, ul, zv)
++        k1 = _tz(z1v)
++        s1l = z1l - k1 - 1
++        s1v = z1v >> (k1 + 1)
++        if k1 == 0:
++            return _oneT(L, 0, s1l, s1v)
++        if s1l == 0:
++            return None, "H"
++        return _oneF(k1 - 1, L, 0, s1l, s1v)
++    if zv == 0:
++        raise Stuck("z has no true (outside ValidSeg)")
++    k = _tz(zv)
++    sl = zl - k - 1
++    sv = zv >> (k + 1)
++    wil, wiv = _inc((1 << (k + 1)) - 1, wl, wv)
++    if mode == 1:
++        return _ones(k, wil, wiv, sl, sv)
++    z1l, z1v = _inc(1, sl + 1, sv)
++    if k % 2 == 0:
++        n = 3 * (k // 2) + 1
++        w0l = n + 1 + wil
++        w0v = (1 << n) + (wiv << (n + 1))
++        if z1v == 0:
++            raise Stuck("unreachable: z1 = 0 after an increment")
++        k1 = _tz(z1v)
++        s1l = z1l - k1 - 1
++        s1v = z1v >> (k1 + 1)
++        if k1 == 0:
++            return _oneT(w0l, w0v, s1l, s1v)
++        return _oneF(k1 - 1, w0l, w0v, s1l, s1v)
++    n = 3 * (k // 2 + 1)
++    return (0, n + 1 + wil, (1 << n) + (wiv << (n + 1)), z1l, z1v), "m2odd"
++
++
++def margin(s):
++    """Mode 0 only. X = z + rem(w) + 1 is the Coq model's right counter at the start of a round (L = |w|), and the
++    map halts here iff X = 2^L (or 2^(L+1)). The engine reports closeness = (bits of the state) - margin; this
++    margin makes that closeness L - bits(|X - 2^L|), the number of top bits of the corner that X matches (the
++    quantity c/model23.c tracks as bits(|X - 2^L|) / L)."""
++    mode, wl, wv, zl, zv = s
++    if mode != 0 or wl > LIMIT or zl > LIMIT:
++        return None
++    X = zv + (1 << wl) - wv
++    d = min(abs(X - (1 << wl)), abs(X - (1 << (wl + 1))))
++    B = max(wl.bit_length(), wv.bit_length(), zl.bit_length(), zv.bit_length())
++    return d.bit_length() + B - wl

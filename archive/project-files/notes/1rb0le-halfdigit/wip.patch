@@ -1,0 +1,304 @@
+diff --git a/holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/stage_law.py b/holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/stage_law.py
+index 5fe08b1f..1b74fe6a 100644
+--- a/holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/stage_law.py
++++ b/holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/stage_law.py
+@@ -83,7 +83,22 @@ def qUnit(k, q, p, s):
+     return q, p, s
+ 
+ 
++def qAdd3(q):
++    """Stage.lean `qAdd3`: three increments of a non-empty word, None if one of them wraps."""
++    if not q:
++        return None
++    for _ in range(3):
++        q, c = incB(q)
++        if c:
++            return None
++    return q
++
++
+ def dU(its, l):
++    """Layers.lean `dU`; with an open last item l = (Q, None) (Q followed by any tape), Stage.lean `dUo`."""
++    if not its and l[1] is None:
++        q = qAdd3(l[0])
++        return None if q is None else ([], (q, None))
+     if not its:
+         x = qUnit(lambda s: None, l[0], l[1], ())
+         return None if x is None else ([], (x[0], x[1]))
+@@ -187,6 +202,8 @@ def read(s, e):
+             qw.append(QD[tuple(t[j:j + 4])])
+             j += 4
+         if tuple(t[j:j + 2]) != (0, 1):
++            if qw:      # an open last item: 11 [Q] and then any tape (Stage.lean `encO`)
++                return us, z, items, (qw, None)
+             return None if not items else (us, z, items[:-1], items[-1])
+         j += 2
+         pw = []
+@@ -224,6 +241,8 @@ def write(s, e, ev):
+         for d in qw:
+             t[j:j + 4] = bytes(QW[d])
+             j += 4
++        if pw is None:
++            break
+         j += 2
+         for d in pw:
+             t[j:j + 4] = bytes(PW[d])
+@@ -270,7 +289,7 @@ def add_left(us, n):
+ 
+ def add_right(z, its, l, n):
+     """n events on the right: Z + n, every wrap sends 3 to the next word; None if a carry leaves R."""
+-    ws = [z] + [w for it in its + [l] for w in it]
++    ws = [z] + [w for it in its + [l] for w in it if w is not None]
+     out = [list(w) for w in ws]
+     carry = n
+     for i, w in enumerate(out):
+@@ -282,8 +301,9 @@ def add_right(z, its, l, n):
+         carry = 3 * c
+     if carry:
+         return None
+-    pairs = [(out[1 + 2 * i], out[2 + 2 * i]) for i in range(len(its) + 1)]
+-    return out[0], pairs[:-1], pairs[-1]
++    pairs = [(out[1 + 2 * i], out[2 + 2 * i]) for i in range(len(its))]
++    last = (out[-1], None) if l[1] is None else (out[-2], out[-1])
++    return out[0], pairs, last
+ 
+ 
+ def jump(ev, n):
+@@ -336,7 +356,7 @@ def after_chain(s, e, ev, n=120):
+     us, z, its, l = ev
+     j = e + 1 + 4 * len(z)
+     for k, (q, p) in enumerate(its + [l]):
+-        j += 4 + 4 * len(q) + 4 * len(p) + (2 if k < len(its) else 0)
++        j += 2 + 4 * len(q) if p is None else 4 + 4 * len(q) + 4 * len(p) + (2 if k < len(its) else 0)
+     names = {(0, 0): 'z', (1, 0): 'a', (0, 1): 'c', (1, 1): 'd'}
+     return ''.join(names[(s.t[i], s.t[i + 1])] for i in range(j, j + 2 * n, 2))
+ 
+@@ -448,9 +468,11 @@ def run(stages, nspot):
+             continue
+         shown = stage
+         print('stage %d (%d returns): event cell %d, %d events run cell by cell, about 10^%d events in all so far; '
+-              'left words %s, right words %s' % (stage, resumes, e, n_stage, len(str(total)) - 1,
++              'left words %s, right words %s; pairs by the law %d, off it %d; self-checks %d, mismatches %d'
++              % (stage, resumes, e, n_stage, len(str(total)) - 1,
+                                                   [len(w) for w in words_of(prev[0])][:6] if prev else None,
+-                                                  [len(w) for it in prev[2] + [prev[3]] for w in it][:8] if prev else None))
++                                                  [len(w) for it in prev[2] + [prev[3]] for w in it if w is not None][:8] if prev else None,
++                 by_cell, mism, checks[0], checks[1]))
+         sys.stdout.flush()
+     print('%s after 10^128 events: %d stages (event cells), %d returns to the same cell after a carry left a chain, '
+           'about 10^%d events (so at least that many more steps), %s; %d pairs of events run cell by cell follow '
+@@ -459,4 +481,5 @@ def run(stages, nspot):
+ 
+ 
+ if __name__ == '__main__':
++    sys.setrecursionlimit(100000)   # linc recurses once per left unit (a top word of about 1000 digits)
+     run(int(sys.argv[2]), int(sys.argv[3]) if len(sys.argv) > 3 else 2)
+diff --git a/holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---/README.md b/holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---/README.md
+index f050235a..5b879c6a 100644
+--- a/holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---/README.md
++++ b/holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---/README.md
+@@ -227,13 +227,19 @@ With b = 1 the stage reading `0 b 1 W1 c U1 a d W2 ...` is exactly this with Z e
+ 
+ **The run against the proved law (trusted, `py/stage_law.py`).** This script does what `py/stages.py` does, but with the ported Lean functions `linc` and `evNext` instead of fitted gifts. At each stage it finds the event cell. It checks every event run cell by cell against the one before it. It jumps by the law iterated (+1 per event on the left with ×2 at each wrap, Z + 1 on the right with ×3 at each wrap), as far as no carry leaves either chain. Each jump is spot-checked: random points are rebuilt and 3 events are run cell by cell.
+ 
+-- `python3 holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/stage_law.py run 600 3`: from blank tape to about 10^128 events with `defects.py`, then 13 stages (13 event cells; 508 times a carry left a chain and the run came back to the same cell) and about 10^137 events (so at least that many more steps), no halt. 630 consecutive pairs of events run cell by cell follow the law and none fail it; 5,172 spot-check events, 0 mismatches.
++- `python3 holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/stage_law.py run 500 3`: RESULT
+ 
+ So up to that point the run from blank tape follows a proved law. What is trusted is that each tape is in the layout (the tape is read off at every event), the port of the Lean functions, and the jump arithmetic.
+ 
+-**Where the proved law stops.** In stage 13, at about 10^137 events, the chain read in the layout ends at R. After R the tape reads `a d` and then an item `11 [Q] 11 [Q'] 01 [P]`: two Q words with a bare `11` between them, where the grammar has `11 [Q] 01 [P] 10 11 [Q']`. Every carry out of R goes into that item. The run crosses it cell by cell and comes back to the same cell and the same widths, so each jump only reaches the next carry out of R. After 500 such crossings in a row the script stops. (`py/stages.py` went on to about 10^409 with fitted gifts, which are checked but not derived.)
++**The half-digit item (Lean, `chain_event_open`).** Without it the proved law stalls at about 10^137 events, in stage 13. There the chain read in the layout ends at R, and after R the tape reads `10 11 [Q] 00 11 [Q'] 01 [P] 10 11 …`. It is an item whose Q runs into `0011` where the grammar has `01 [P] 10 11`: half a digit out of phase. Every carry out of R goes into that item, so without a law for it each jump only reaches the next carry out of R.
+ 
+-Open: the law for that item (the half-digit shifts of the right chain), and whether the stages go on forever.
++- What a carry does there: run cell by cell, each carry out of R is one unit into the item, and it only adds 3 to its Q (in that run Q has 31 digits and goes 74, 77, 80, 83, …). Q is followed by any tape at all: no visit reads past Q unless Q wraps.
++- The law: `Stage.lean` proves the chain law with such an *open* last item, `11 [Q]` and then any tape (`encO`, `dUo`, `evNextO`, `chain_event_open`), for every layout. It stops (`none`) only where that Q would wrap.
++- When Q wraps: in a test that set the 31 digits of Q to 1, the wrap was run cell by cell. The `0011` became a separator of the grammar, and the chain after it read in the layout again. So that wrap heals the defect, but this is seen in one test, not proved.
++
++`py/stage_law.py` reads such an item as the open last item and jumps with the law up to its wrap.
++
++Open: what a wrap of the open Q hands on in general (the half-digit shifts), and whether the stages go on forever.
+ 
+ A halt can only come when a carry leaves the last word of the grammar prefix: at a change of era or when it crosses a defect. What a change of era hands on is open here; for the E1 = 0RA machines see `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---`.
+ 
+@@ -246,8 +252,8 @@ A halt can only come when a carry leaves the last word of the grammar prefix: at
+ - Lean (kernel): `Visit.lean` (32 token rows of the visit law) and `Stream.lean` (`vb_even`, `vb_odd`, `ve_odd`, `m_inc`, `m_wrap`: the a/z stream and M for every size).
+ - Lean (kernel): `Cascade.lean`, the cascade rule of the later layout (N + 1, Z + 1, C + 3 when Z wraps, R + 3 when C wraps) in 162 theorems for every size.
+ - Trusted: in a 3·10^8-step run the full events have the plain cascade layout only at steps 361,628 to 743,696 with C of 2 digits and R of 13 (7,284 events), and 7,283 consecutive pairs follow the rule, no mismatch (`py/cascade_check.py`); the layered shapes after are listed above.
+-- Lean (kernel): `Stage.lean`, the chain law with left words (`chain_event`): one event, for every Z (empty or not), every chain of base-3 words on the left and any tape after either chain; the five left rows `lv_d0` … `lv_top`.
+-- Open: the composed law after a visit of the a/z stream that comes out in C (the former "overflow of R"); the half-digit shifts of the right chain; halting.
++- Lean (kernel): `Stage.lean`, the chain law with left words (`chain_event`): one event, for every Z (empty or not), every chain of base-3 words on the left and any tape after either chain; the five left rows `lv_d0` … `lv_top`. Also `chain_event_open`: the same with an open last item `11 [Q]` followed by any tape, up to a wrap of that Q.
++- Open: the composed law after a visit of the a/z stream that comes out in C (the former "overflow of R"); what a wrap at a half-digit shift hands on; halting.
+ 
+ ## Scripts
+ 
+diff --git a/holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---/lean/Stage.lean b/holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---/lean/Stage.lean
+index bb6f33dc..68d31a23 100644
+--- a/holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---/lean/Stage.lean
++++ b/holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---/lean/Stage.lean
+@@ -241,4 +241,166 @@ theorem chain_event (BL : Tape) {n : Nat} {us us' : List LU} {z : List Bool} {it
+   obtain ⟨t2, h2⟩ := left_end BL hl (enc zd r.1 (encT B r.2.1 r.2.2))
+   exact ⟨_, steps_seq trans h1 h2⟩
+ 
++/-! ## An open last item: Q followed by any tape
++
++At about 10^137 events the chain is followed by an item `11 [Q] 00 11 [Q'] 01 [P]`, outside the grammar. A unit into
++it only adds 3 to its first word Q, as long as Q does not wrap, whatever comes after Q. So the chain law holds with
++that item as an *open* last item, `11 [Q]` and then any tape. -/
++
++/-- A visit in E bounces off a non-empty Q word, whatever follows it. -/
++theorem q_bounce_open (w : List Bool) (hw : w ≠ []) (X : Tape) : Vis .E (enc qd w X) .C (enc qd w X) := by
++  cases w with
++  | nil => exact absurd rfl hw
++  | cons b w => cases b with
++    | false => exact l_q_E_0
++    | true => exact l_q_E_1
++
++/-- An increment of a non-empty Q word that does not wrap, whatever follows it. -/
++theorem q_inc_open (q : List Bool) (X : Tape) (hq : q ≠ []) (hc : (incB q).2 = false) :
++    Vis .A (enc qd q X) .D (enc qd (incB q).1 X) := by
++  induction q with
++  | nil => exact absurd rfl hq
++  | cons b w ih =>
++    cases b with
++    | false => exact l_q_A_0
++    | true =>
++      have hc' : (incB w).2 = false := by simpa [incB] using hc
++      have hw : w ≠ [] := by
++        intro e; subst e; simp [incB] at hc'
++      exact l_q_A_1d (q_bounce_open w hw X) (ih hw hc')
++
++/-- Three increments of a non-empty Q word, none of them a wrap (`none` otherwise). -/
++def qAdd3 (q : List Bool) : Option (List Bool) :=
++  match q with
++  | [] => none
++  | _ :: _ =>
++    if (incB q).2 = false ∧ (incB (incB q).1).2 = false ∧ (incB (incB (incB q).1).1).2 = false
++    then some (incB (incB (incB q).1).1).1 else none
++
++theorem incB_ne_nil {q : List Bool} (h : q ≠ []) : (incB q).1 ≠ [] := by
++  intro e
++  have := incB_length q
++  rw [e] at this
++  exact h (List.length_eq_zero_iff.mp this.symm)
++
++/-- A unit into an open item `11 [Q] X`: Q + 3. -/
++theorem ud_open {q q' : List Bool} (X : Tape) (h : qAdd3 q = some q') :
++    UD (cons true (cons true (enc qd q X))) (cons true (cons true (enc qd q' X))) := by
++  cases q with
++  | nil => simp [qAdd3] at h
++  | cons b w =>
++    simp only [qAdd3] at h
++    split at h
++    · rename_i hc
++      obtain ⟨c1, c2, c3⟩ := hc
++      simp only [Option.some.injEq] at h
++      subst h
++      have n0 : (b :: w) ≠ [] := List.cons_ne_nil b w
++      have n1 := incB_ne_nil n0
++      have n2 := incB_ne_nil n1
++      exact ud_d (q_bounce_open _ n0 X) (q_inc_open _ X n0 c1) (q_bounce_open _ n1 X)
++        (q_inc_open _ X n1 c2) (q_bounce_open _ n2 X) (q_inc_open _ X n2 c3)
++    · simp at h
++
++/-- The tape from the first item on, with an open last item: `(11 [Q] 01 [P] 10)* 11 [Q]` and then any tape `B`. -/
++def encO (B : Tape) : List Item → List Bool → Tape
++  | [], q => cons true (cons true (enc qd q B))
++  | i :: rest, q =>
++    cons true (cons true (enc qd i.1 (cons false (cons true (enc pd i.2 (cons true (cons false (encO B rest q))))))))
++
++/-- A unit into the chain with an open last item (`none` when the last Q would wrap). -/
++def dUo : Nat → List Item → List Bool → Option (List Item × List Bool)
++  | 0, _, _ => none
++  | _ + 1, [], q => match qAdd3 q with
++    | none => none
++    | some q' => some ([], q')
++  | n + 1, i :: rest, q => match qUnit (fun s : List Item × List Bool => dUo n s.1 s.2) i.1 i.2 (rest, q) with
++    | none => none
++    | some x => some ((x.1, x.2.1) :: x.2.2.1, x.2.2.2)
++
++theorem dUo_sound {B : Tape} : ∀ (n : Nat) (its : List Item) (q : List Bool) (r : List Item × List Bool),
++    dUo n its q = some r → UD (encO B its q) (encO B r.1 r.2) := by
++  intro n
++  induction n with
++  | zero => intro its q r h; simp [dUo] at h
++  | succ n ih =>
++    intro its q r h
++    cases its with
++    | nil =>
++      simp only [dUo] at h
++      cases hu : qAdd3 q with
++      | none => simp [hu] at h
++      | some q' =>
++        simp only [hu, Option.some.injEq] at h
++        subst h
++        exact ud_open B hu
++    | cons i rest =>
++      simp only [dUo] at h
++      cases hu : qUnit (fun s : List Item × List Bool => dUo n s.1 s.2) i.1 i.2 (rest, q) with
++      | none => simp [hu] at h
++      | some x =>
++        simp only [hu, Option.some.injEq] at h
++        subst h
++        exact qUnit_sound (fun s : List Item × List Bool => dUo n s.1 s.2)
++          (fun s : List Item × List Bool => cons true (cons false (encO B s.1 s.2)))
++          (fun s s' e => a_ps (ih s.1 s.2 s' e)) hu
++
++/-- The next event's Z and chain with an open last item (`none` when its Q would wrap). -/
++def evNextO (z : List Bool) (its : List Item) (q : List Bool) : Option (List Bool × List Item × List Bool) :=
++  match (incB z).2 with
++  | false => some ((incB z).1, its, q)
++  | true => match dUo (its.length + 1) its q with
++    | none => none
++    | some r => some ((incB z).1, r.1, r.2)
++
++theorem event_right_open {B : Tape} {z : List Bool} {its : List Item} {q : List Bool}
++    {r : List Bool × List Item × List Bool} (h : evNextO z its q = some r) (L : Tape) :
++    ∃ t, steps t ⟨cons false L, cons false (enc zd z (encO B its q)), .A⟩ =
++      some ⟨L, cons false (cons false (enc zd r.1 (encO B r.2.1 r.2.2))), .D⟩ := by
++  unfold evNextO at h
++  cases hc : (incB z).2 with
++  | false =>
++    simp only [hc, Option.some.injEq] at h
++    subst h
++    cases z with
++    | nil => simp [incB] at hc
++    | cons b w =>
++      exact l_e (z_inc (b :: w) (List.cons_ne_nil b w) (fun e => by rw [hc] at e; cases e) (fun _ => rfl)) false L
++  | true =>
++    simp only [hc] at h
++    cases hu : dUo (its.length + 1) its q with
++    | none => simp [hu] at h
++    | some x =>
++      simp only [hu, Option.some.injEq] at h
++      subst h
++      have hd := dUo_sound (B := B) _ its q x hu
++      cases z with
++      | nil =>
++        obtain ⟨y1, y2, u1, ub, u2, u3⟩ := hd
++        have s0 : steps 1 ⟨cons false L, cons false (encO B its q), .A⟩ =
++            some ⟨cons true (cons false L), encO B its q, .B⟩ := rfl
++        obtain ⟨t1, c1⟩ := u1 true (cons false L)
++        have s1 : steps 1 ⟨cons false L, cons true y1, .E⟩ = some ⟨cons false (cons false L), y1, .E⟩ := rfl
++        obtain ⟨t2, c2⟩ := ub false (cons false L)
++        have s2 : steps 1 ⟨cons false L, cons false y1, .C⟩ = some ⟨cons false (cons false L), y1, .A⟩ := rfl
++        obtain ⟨t3, c3⟩ := u2 false (cons false L)
++        have s3 : steps 3 ⟨cons false L, cons false y2, .E⟩ = some ⟨cons true (cons false L), y2, .B⟩ := rfl
++        obtain ⟨t4, c4⟩ := u3 true (cons false L)
++        have s4 : steps 1 ⟨cons false L, cons true (encO B x.1 x.2), .C⟩ =
++            some ⟨L, cons false (cons false (encO B x.1 x.2)), .D⟩ := rfl
++        exact ⟨_, steps_seq trans s0 (steps_seq trans c1 (steps_seq trans s1 (steps_seq trans c2
++          (steps_seq trans s2 (steps_seq trans c3 (steps_seq trans s3 (steps_seq trans c4 s4)))))))⟩
++      | cons b w =>
++        exact l_e (z_inc (b :: w) (List.cons_ne_nil b w) (fun _ => hd) (fun e => by rw [hc] at e; cases e)) false L
++
++/-- **The chain law with left words and an open last item.** As `chain_event`, with the chain ending in an item
++`11 [Q]` followed by any tape: a unit into it adds 3 to Q, and the law stops (`none`) only where Q would wrap. -/
++theorem chain_event_open (BL : Tape) {B : Tape} {n : Nat} {us us' : List LU} {z : List Bool} {its : List Item}
++    {q : List Bool} {r : List Bool × List Item × List Bool} (hl : linc n us = some us') (h : evNextO z its q = some r) :
++    ∃ t, steps t ⟨cons false (lenc BL us), cons false (enc zd z (encO B its q)), .A⟩ =
++      some ⟨cons false (lenc BL us'), cons false (enc zd r.1 (encO B r.2.1 r.2.2)), .A⟩ := by
++  obtain ⟨t1, h1⟩ := event_right_open (B := B) h (lenc BL us)
++  obtain ⟨t2, h2⟩ := left_end BL hl (enc zd r.1 (encO B r.2.1 r.2.2))
++  exact ⟨_, steps_seq trans h1 h2⟩
++
+ end H64715

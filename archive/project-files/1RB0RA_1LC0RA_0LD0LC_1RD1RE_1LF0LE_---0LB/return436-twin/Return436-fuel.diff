@@ -1,0 +1,30 @@
+diff --git a/verify/Return436.v b/verify/Return436.v
+index e15692c..52c8349 100644
+--- a/verify/Return436.v
++++ b/verify/Return436.v
+@@ -238,19 +238,21 @@ Proof.
+ Qed.
+ 
+ Definition start w := RH A (X 1 (W0 Nil)) w.
++(* Fuel of one return in the evaluator; the twin's longest needs 164226. *)
++Definition fuel := 200*1000.
+ Definition single w :=
+-  match execute 2000 (start w) with
++  match execute (S fuel) (start w) with
+   | LH A Nil (W1 (X n t)) => Some (putx n t)
+   | _ => None
+   end.
+ Lemma single_ok w t : single w = Some t -> sideRL tm hR hL (tape_of w) (tape_of t).
+ Proof.
+   intros H l.
+-  assert (K : progress tm (meaning l (start w)) (meaning l (execute 2000 (start w)))).
+-  { generalize 1999; intro n. cbn [execute]. pose proof (micro_ok l (start w)) as P.
++  assert (K : progress tm (meaning l (start w)) (meaning l (execute (S fuel) (start w)))).
++  { cbn [execute]. pose proof (micro_ok l (start w)) as P.
+     destruct (micro (start w)) eqn:E; [|destruct w; discriminate].
+     eapply progress_evstep_trans; [exact P|apply execute_ok]. }
+-  unfold single in H. destruct (execute 2000 (start w)) as [q v r|]; try discriminate.
++  unfold single in H. destruct (execute (S fuel) (start w)) as [q v r|]; try discriminate.
+   destruct q, v; try discriminate. destruct r; try discriminate. destruct r; try discriminate.
+   injection H as <-. change (progress tm (enter l (tape_of w)) (leave l (tape_of (putx n r)))).
+   unfold tape_of. rewrite putx_ok. exact K.

@@ -1,0 +1,297 @@
+From 6bbe28f633fcff334768f4eb28ae8d9088198e70 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 10 Dec 2026 04:42:08 +0000
+Subject: [PATCH] pdsexit zone driver: far-side trackers, general stops, 3292
+ phase configs (work in progress, not closed)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014Lng7sP1KdwJsVxx2NMa86
+---
+ tools/py/pdsexit/pds.py  | 91 +++++++++++++++++++++++++++++++++++--
+ tools/py/pdsexit/zone.py | 96 +++++++++++++++++++++++++++++++++++-----
+ 2 files changed, 171 insertions(+), 16 deletions(-)
+
+diff --git a/tools/py/pdsexit/pds.py b/tools/py/pdsexit/pds.py
+index 3d1cfaeb..62412175 100644
+--- a/tools/py/pdsexit/pds.py
++++ b/tools/py/pdsexit/pds.py
+@@ -90,9 +90,13 @@ class FarDFA:
+     (every predecessor).  Sound for any DFA; built here from a regular expression describing the side (nearest cell
+     first, then blank), which only decides how precise it is.  `d = (window, state)`."""
+ 
+-    def __init__(self, k, rx, lit=False):
++    def __init__(self, k, rx, lit=False, track=(), closed=False):
+         import regex
+         self.k = k
++        self.rx = rx
++        # closed: the part beyond the window is always a whole word of rx (rx closed under suffixes), so a right
++        # move only takes predecessors in the accepting states; a left move that leaves them is an error
++        self.closed = closed
+         nfa, s0, f = regex.parse(rx)
+         # reversed NFA: read from the far end inward; z = the blank tape beyond
+         rev_eps = defaultdict(set)
+@@ -163,13 +167,89 @@ class FarDFA:
+                         fr.append(T)
+                     delta[(ids[S], a)] = ids[T]
+             ids_sets = {v: (S0 if k == BL else k) for k, v in ids.items()}
++        self.accepting = {i for i, S in ids_sets.items() if s0 in S}  # whole side matched the expression
++        self.track = []
++        if track:
++            assert lit, 'trackers need list semantics'
++            # product with complete DFAs (read from the far end inward) of the languages in `track`, so that a
++            # hook can tell whether the whole side is in one of them (`member`)
++            tds = [regex.rev_dfa(t) for t in track]
++            start = (0,) + tuple(t[1] for t in tds)
++            pid = {start: 0}
++            pdelta = {(0, '_'): 0}
++            fr = [start]
++            while fr:
++                x = fr.pop()
++                for a in '01':
++                    y = (delta[(x[0], a)],) + tuple(td[0][(xi, a)] for td, xi in zip(tds, x[1:]))
++                    if y not in pid:
++                        pid[y] = len(pid)
++                        fr.append(y)
++                    pdelta[(pid[x], a)] = pid[y]
++            self.comp = {i: x for x, i in pid.items()}
++            self.track = tds
++            self.accepting = {i for i, x in self.comp.items() if x[0] in self.accepting}
++            delta = pdelta
++            ids = pid
+         self.delta = delta
+         self.nstates = len(ids)
+         self.s0 = 0
+         self.pre = defaultdict(list)
+         for (x, a), y in delta.items():
+             self.pre[y].append((x, a))
+-        self.accepting = {i for i, S in ids_sets.items() if s0 in S}  # whole side matched the expression
++
++    def member(self, d, i):
++        """Is the whole side (window, then the rest) in the language of tracker i?"""
++        w, s = d
++        tdelta, _, acc = self.track[i]
++        x = self.comp[s][i + 1]
++        for c in w:  # far to near
++            if c != '_':
++                x = tdelta[(x, c)]
++        return x in acc
++
++    def pairs(self, rx):
++        """Every (window, state) of a list that is a word of rx (nearest cell first); lit only."""
++        import regex
++        assert self.lit
++        nfa, s0, f = regex.parse(rx)
++        reps, rtr = defaultdict(set), defaultdict(set)
++        for x, ys in nfa.eps.items():
++            for y in ys:
++                reps[y].add(x)
++        for x, es in nfa.tr.items():
++            for (a, y) in es:
++                rtr[y].add((a, x))
++        # R[q]: states of this DFA after reading, from the end inward, a word that leads from q to f
++        R = defaultdict(set)
++        fr = [(f, self.E)]
++        seen = set(fr)
++        while fr:
++            y, t = fr.pop()
++            R[y].add(t)
++            nxt = [(x, t) for x in reps.get(y, ())] + [(x, self.delta[(t, a)]) for (a, x) in rtr.get(y, ())]
++            for z in nxt:
++                if z not in seen:
++                    seen.add(z)
++                    fr.append(z)
++        out = set()
++        cur = {('', frozenset(nfa.close({s0})))}
++        for n in range(self.k + 1):
++            nxt = set()
++            for (w, S) in cur:
++                if n < self.k:
++                    if f in S:  # the list ends here
++                        out.add(('_' * (self.k - n) + w[::-1], self.E))
++                    for a in '01':
++                        T = frozenset(nfa.step(S, a))
++                        if T:
++                            nxt.add((w + a, T))
++                else:
++                    for q in S:
++                        for t in R.get(q, ()):
++                            out.add((w[::-1], t))
++            cur = nxt
++        return sorted(out)
+ 
+     def is_blank(self, d):
+         """Certainly blank: the window is zeros and the rest has only ever held zeros."""
+@@ -181,11 +261,14 @@ class FarDFA:
+     def push(self, d, a):
+         w, s = d
+         w2 = w + a
+-        return (w2[-self.k:], self.delta[(s, w2[0])] if len(w2) > self.k else s)
++        s2 = self.delta[(s, w2[0])] if len(w2) > self.k else s
++        if self.closed and s2 not in self.accepting:
++            raise ValueError(f'far side leaves {self.rx}: {d} + {a}')
++        return (w2[-self.k:], s2)
+ 
+     def pop(self, d):
+         w, s = d
+-        return [((c + w[:-1], s1), w[-1]) for (s1, c) in self.pre[s]]
++        return [((c + w[:-1], s1), w[-1]) for (s1, c) in self.pre[s] if not self.closed or s1 in self.accepting]
+ 
+     def blank(self):
+         return ('_' * self.k, self.E) if self.lit else ('0' * self.k, self.s0)
+diff --git a/tools/py/pdsexit/zone.py b/tools/py/pdsexit/zone.py
+index 3966c664..a54ae4c0 100644
+--- a/tools/py/pdsexit/zone.py
++++ b/tools/py/pdsexit/zone.py
+@@ -34,6 +34,14 @@ def W(s):
+     return ''.join(s.split())
+ 
+ 
++def stop_dfa(rx):
++    """The stack DFA of a stop: a complete DFA for rx (a stack, head cell first) read from the wall up, as
++    (table of (next on 0, next on 1), start, accepting)."""
++    delta, s0, acc = regex.rev_dfa(rx)
++    n = 1 + max(max(x, y) for (x, _), y in delta.items())
++    return ([(delta[(i, '0')], delta[(i, '1')]) for i in range(n)], s0, acc)
++
++
+ # Rules as in the machines' Reduction.lean: (state, u, w, v) with words written as 0/1 strings.
+ CONFIGS = {
+     # 1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD (Reduction.lean, roundMap): start `ini c T`, c in 1..3, T any.
+@@ -64,7 +72,37 @@ CONFIGS = {
+                    ('L', 'F', '110', '(110)' * 14 + '(110)*', '111(011)?1.*', '.')],
+         'right0': ['(110)*1'],                                      # o = (110)^B2 1, then blank
+     },
++    # 3292, phase 1 (`ZReach1`): from ini1 W B1 B2 (walls W starting with 1; B1 >= 2, B2 >= 14) until decodeJ:
++    # z = R, F, m = 011, a = 111 (011)^*, b = (110)^+ 1 0^* (head cell 1, b.tail = 10 (110)^* 1 0^*),
++    # o = (011)^* 1 ...
++    '3292a': {
++        'tm': '1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC',
++        'rulesR': [('C', '0', '110', '011'), ('A', '0110', '110', '111')],
++        'rulesL': [('F', '1', '111', '110')],
++        'starts': [('L', 'A', '110', '0110110(110)*', '1.*', '.')],
++        'right0': ['(110)' * 14 + '(110)*1'],
++        'track_L': ['(011)*1.*'],
++        'track_R': ['10(110)*10*'],
++        # the right zone beyond the K cells, nearest first (from concrete runs: suffixes of (110)* 1 0 (110)* 1)
++        'right_far': '(((0|10)?(110)*10|0)(110)*1|(0|10)?(110)*1)?',
++        'stop_dfa': stop_dfa('1111(011)*'),
++        'stops': [{'z': 'R', 'blk': '011', 'q': 'F', 'stack': None, 'far': ('in', 0), 'tag': ('in', 0)}],
++    },
++    # 3292, phase 2 (`ZReach2`): from ini2 r L B (B >= 14) until decodeS: z = L, A, m = 110, b = 0 (110)^*,
++    # o = (110)^* 1 0^*
++    '3292b': {
++        'tm': '1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC',
++        'rulesR': [('C', '0', '110', '011'), ('A', '0110', '110', '111')],
++        'rulesL': [('F', '1', '111', '110')],
++        'starts': [('L', 'F', '110', '(110)' * 14 + '(110)*', '111(011)*1.*', '.')],
++        'right0': ['(110)' * 14 + '(110)*1'],
++        'track_R': ['(110)*10*'],
++        'stop_dfa': stop_dfa('0(110)*'),
++        'stops': [{'z': 'L', 'blk': '110', 'q': 'A', 'stack': None, 'far': None, 'tag': ('in', 0)}],
++    },
+ }
++CONFIGS['3292a']['stops'][0]['stack'] = CONFIGS['3292a']['stop_dfa'][2]
++CONFIGS['3292b']['stops'][0]['stack'] = CONFIGS['3292b']['stop_dfa'][2]
+ 
+ 
+ def find(rules, q, m, ctx, complete):
+@@ -91,8 +129,21 @@ def cells(w):
+     return (x.split('_')[0], '_' in x)
+ 
+ 
+-def make_far(k, rx):
+-    return pds.FarDFA(k, rx, lit=True) if rx else pds.Far(k, lit=True)
++def make_far(k, rx, track=(), closed=False):
++    if track:
++        return pds.FarDFA(k, rx or '.*', lit=True, track=track, closed=closed)
++    return pds.FarDFA(k, rx, lit=True, closed=closed) if rx else pds.Far(k, lit=True)
++
++
++def norm_stop(st, cfg):
++    """A stop as a dict: zone z, block blk, state q, `stack` (accepting states of the stack DFA on the whole stack,
++    head cell included), `far` (None, 'empty', or ('in', i): the zone's own far side in its tracker i) and `tag`
++    (None or ('in', i): the other zone's list in its tracker i)."""
++    if isinstance(st, dict):
++        return st
++    z, blk, q, far = st
++    return {'z': z, 'blk': blk, 'q': q, 'stack': cfg['stop_dfa'][2], 'far': far if far != 'any' else None,
++            'tag': None}
+ 
+ 
+ def pops(far, ds, n):
+@@ -110,20 +161,24 @@ def analyse(cfg, k, verbose=False, collect=None):
+     m = pds.Machine(cfg['tm'])
+     mm = m.mirror()
+     rulesR, rulesL = cfg['rulesR'], cfg['rulesL']
+-    farL = make_far(k, cfg.get('left_far'))
+-    farR = make_far(k, cfg.get('right_far'))
++    farL = make_far(k, cfg.get('left_far'), cfg.get('track_L', ()), cfg.get('closed_L', False))
++    farR = make_far(k, cfg.get('right_far'), cfg.get('track_R', ()), cfg.get('closed_R', False))
+     far_of = {'L': farL, 'R': farR}
+     right_first = set()
+     for r0 in cfg['right0']:
+-        for p in regex.prefixes(r0, k + 1, '_'):
+-            assert isinstance(farR, pds.Far), 'right_far with a DFA: first contents not supported yet'
+-            right_first.add((p[0], p[1:][::-1]))
++        if isinstance(farR, pds.Far):
++            for p in regex.prefixes(r0, k + 1, '_'):
++                right_first.add((p[0], p[1:][::-1]))
++        else:
++            for d in farR.pairs(r0):
++                for (d2, hd) in farR.pop(d):
++                    right_first.add((hd, d2))
+     stuck = defaultdict(set)
+     halts = set()
+     crossings = defaultdict(set)
+     # the simulator's stop predicate, where it can be decided here: (zone, block, state, stack regex (head first,
+     # toward the block), 'blank' = the far side must be certainly blank, or 'any')
+-    stops = cfg.get('stops', [])
++    stops = [norm_stop(st, cfg) for st in cfg.get('stops', [])]
+     nstop = defaultdict(int)
+     sdfa = None
+     if 'stop_dfa' in cfg:
+@@ -136,8 +191,7 @@ def analyse(cfg, k, verbose=False, collect=None):
+         if isinstance(far, pds.Far):
+             ds = [p[::-1] for p in regex.prefixes(frx, k, '_')] if then != '.' else far.any()
+         else:
+-            assert frx == '' and then == '0', 'a DFA far side starts blank'
+-            ds = [far.blank()]
++            ds = far.pairs(frx)  # the far side is exactly a word of frx
+         for d in ds:
+             for tag in right_first:
+                 work.append(('L', q, blk, ('rx', srx), d, tag))
+@@ -165,11 +219,29 @@ def analyse(cfg, k, verbose=False, collect=None):
+                 starts.append((q, sorted(ds), edges))
+             mach = m if z == 'R' else mm
+             events = defaultdict(set)
+-            zstops = [(i, st) for i, st in enumerate(stops) if st[0] == z and st[1] == blk]
++            zstops = [(i, st) for i, st in enumerate(stops) if st['z'] == z and st['blk'] == blk]
++            if z == 'R':
++                tagside, tagfar = tag, farL
++            else:
++                hd, d2 = tag
++                tagside, tagfar = (farR.push(d2, hd) if hd != '_' else d2), farR
++
++            def stop_here(st, q, sa, d, z=z, tagside=tagside, tagfar=tagfar):
++                if q != st['q'] or (st['stack'] is not None and sa not in st['stack']):
++                    return False
++                f = st['far']
++                if f == 'empty' and not far_of[z].is_empty(d):
++                    return False
++                if isinstance(f, tuple) and not far_of[z].member(d, f[1]):
++                    return False
++                t = st['tag']
++                if t is not None and not tagfar.member(tagside, t[1]):
++                    return False
++                return True
+ 
+             def hook(q, bit, marked, sa, d, z=z, blk=blk, zstops=zstops):
+                 for i, st in zstops:
+-                    if q == st[2] and sa in cfg['stop_dfa'][2] and (st[3] != 'empty' or far_of[z].is_empty(d)):
++                    if stop_here(st, q, sa, d):
+                         events[('stop', i)].add(d)
+                         return False
+                 if z != 'R' or not marked:
+-- 
+2.43.0
+
