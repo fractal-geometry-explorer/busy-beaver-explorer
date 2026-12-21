@@ -64,12 +64,17 @@ Each part has an `Axioms.lean` that prints the axioms of every main theorem: onl
 | §6, readout | `Section6.readout` | **the two-label readout**: for `X = b + 3^a H`, `Y = c + 3^d H`, `a ≠ d`, some `j ≤ 2 + log₂\|a − d\|` and a residue mod `2^(j+1)` give the two labels opposite parities at time `j`, in either orientation |
 | §6, packing | `Section6.packing`, `seed_mod` | the unrolled substitution `H₀ = Σ_j 2^(K_j) 3^(−S_j) r_j + 2^K 3^(−S_m) H_m` (any commutative ring), and the parity after `K` steps depends only on the seed mod `2^(K+1)` |
 | Lemma 1 | `Lemma1Explicit.lemma1_explicit` | **Lemma 1 for integer offsets with explicit parameters**: from the Fourier mass on `T` (the Fourier claim) and finite inequalities between `m, t, W, L, D_max, ρ`, the ball of radius `ρ` lies in the convex hull of the permitted odd-count vectors |
+| §2, (3)–(4) | `TwoAdic.chunk`, `Tn_cast`, `un_eq_int` | the Collatz map on `ℤ_[2]` (agreeing with the integer map), the substitution `H = r + 2^k 3^(−s) H'` sending `b + 3^a H` to `T^k(b + 3^a r) + 3^(a + u − s) H'`, and odd counts depend only on the value mod `2^L` |
+| **Lemma 1**, 2-adic offsets | `Lemma1Adic.lemma1_adic` | Lemma 1 for offsets `b_i ∈ ℤ_[2]` (so also `Z[1/3]`) and exponents in any window `[c, c + w^C]` |
+| §2, (5) | `Records.relation5` | **the integer relation (5)**: two records `3^α H₀`, `3^β H₀` after any `t` steps, with exponents differing by `d`, satisfy `Y = 3^d X + c` with `c ∈ ℤ` (via (2) on `ℤ_[2]` and "dyadic and 2-adically integral is an integer") |
+| §5 Step 2, (8) | `Records.switch`, `spectator_offset` | **the switch on 2-adic records**: for `b + 3^a H`, `b + 1 + 3^a H` there is `r₀ < 128` such that the residues `r₀` and `r₁ = r₀ + 3^(−a)` (seven steps, `s = 3`) give the same two output forms `17 + 27q + 3^a H'`, `16 + 27q + 3^a H'`, interchanged; a spectator's two starting values differ by `3^(a_i − a)` |
+| **Lemma 2** | `Lemma2.lemma2_equal`, `lemma2_launch`, `lemma2`, `reach_sound` | **Lemma 2 with its cost bound**: from distinct records `(d, c)`, equal exponents with records differing by one in at most `200 (1 + d + log₂(2 + \|c\|))²` steps, then gap `R` in at most `2R` more, with either record on top; `reach_sound`: the integer records really follow the path when the lower record's parities are prescribed |
 
 So every finite, exact computation in the draft is now a theorem for all values of its free parameters, and the
-Appendix B constant-width machine is proved to run any word.  **Lemma 1 is proved from estimate (1)** (`lemma1`),
-for integer offsets; offsets in `Z[1/3]` reduce to integers modulo `2^L`, which needs the 2-adic record model planned
-for Section 5.  Still open: Appendix A's probabilistic part (estimate (1) itself), and Sections 4.2–6 beyond the
-finite lemmas.
+Appendix B constant-width machine is proved to run any word.  **Lemma 1 is proved from estimate (1)** (`lemma1`), also
+for 2-adic offsets (`lemma1_adic`), and **Lemma 2 is proved with its cost bound** (`lemma2`).  The 2-adic record model
+(substitution (3)–(4), relation (5), the switch and (8)) is in place.  Still open: Appendix A's probabilistic part
+(estimate (1) and its unequal-exponent extension), and the assembly of Proposition 1 (Steps 1, 3, 4, 5) and Theorem 1.
 
 ## Feasibility of the rest
 
@@ -118,9 +123,9 @@ container, elan cannot reach `release.lean-lang.org`, so install the toolchain z
 1. **Done:** the finite lemmas and Appendix B, and in Mathlib: Lemma 1's Fourier claim from estimate (1), its
    exceptional-set count and the deterministic steps of (6), the convex-hull form, path tracking (§4.1), and the
    deterministic steps of Appendix A.
-2. **Done: Lemma 1 from estimate (1)** (`lemma1`, via `lemma1_explicit`).  Left: the `Z[1/3]` offsets.
-3. **Part 1**: done for `ν₂(3^d − 1)`, the packing identity, the readout and the ORD walk for all `n`.  Left: the
-   2-adic record model and Lemma 2 with its cost bound.
+2. **Done: Lemma 1 from estimate (1)** (`lemma1`, via `lemma1_explicit`), also for 2-adic offsets (`lemma1_adic`).
+3. **Part 1: done.**  `ν₂(3^d − 1)`, the packing identity, the readout, the ORD walk for all `n`, the 2-adic record
+   model with relation (5) and the switch, and Lemma 2 with its cost bound.
 4. **Part 2, the skeleton**, with Lemma 1 and (1) as hypotheses.  This is the step most likely to find an error, if
    there is one, so it goes before the analytic lemmas.
 5. **Part 3, Appendix A**, the probabilistic part, discharging estimate (1).

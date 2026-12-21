@@ -20,3 +20,4 @@ import CollatzLHard.Section6
 import CollatzLHard.TwoAdic
 import CollatzLHard.Lemma1Adic
 import CollatzLHard.Lemma2
+import CollatzLHard.Records

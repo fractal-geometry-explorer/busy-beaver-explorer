@@ -75,3 +75,6 @@ import CollatzLHard
 #print axioms Collatz.L2.reach_sound
 #print axioms Collatz.L2.lemma2_equal
 #print axioms Collatz.L2.lemma2
+#print axioms Collatz.Adic.relation5
+#print axioms Collatz.Adic.switch
+#print axioms Collatz.Adic.spectator_offset
