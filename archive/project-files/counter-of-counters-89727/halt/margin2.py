@@ -1,0 +1,32 @@
+import sys
+sys.path.insert(0, '/home/user/busy-beaver-explorer/holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py')
+import group_macro as G
+from bbtools.symtm import Blank
+BADP = []; DEPTH = []
+gs = []; Y = [Blank()]; inexc = False; start = None
+def normal(Y):
+    s = G.ystr(Y); return s == '_' or (s.endswith('_') and s[:-1] == '01' * (len(s[:-1]) // 2))
+for k in range(int(sys.argv[1])):
+    r = G.core(gs)
+    if r[0] == 'ok': gs, Y, st = G.end_transition(r[1], Y)
+    elif r[0] == 'overflow':
+        _, pre, g = r
+        print('pass', k, 'OVERFLOW', 'during excursion' if not normal(Y) else 'at normal frame', 'Y', G.ystr(Y)[:20], 'len', len(G.ystr(Y)), flush=True)
+        gs, Y, st = G.overflow(pre, g, Y)
+    elif r[0] == 'Eend':
+        _, P, rr = r; reading = G.gcells(list(reversed(rr[:2]))) + [0, 1] * P + [1, 1, 1]
+        ng, Y, st = G.local(reading, 4, Y, ctxleft=len(rr) > 2); gs = ng + rr[2:]
+    n = normal(Y)
+    if not n:
+        ys = G.ystr(Y)
+        i = 0
+        while i < len(gs) and G.isPass(gs[i]): i += 1
+        lead = gs[-1] if gs else None
+        if ys.startswith('0001'): BADP.append((k, ys[:12], len(gs), i, lead))
+        DEPTH.append((k, i, len(gs), lead))
+    if not n and not inexc: inexc = True; start = k
+    if n and inexc: inexc = False; print('   excursion passes', start, '->', k, '(%d passes)' % (k - start), flush=True)
+print('bad points (pass, Y prefix, #groups, carry depth, leftmost):', len(BADP))
+for b in BADP[:40]: print('  ', b)
+import collections
+print('max carry depth during excursions:', max(DEPTH, key=lambda d: (d[1] - d[2])) if DEPTH else None)

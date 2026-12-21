@@ -1,0 +1,32 @@
+import json,sys
+H='/home/user/busy-beaver-explorer/holdouts/'
+def put(m,sec):
+    p=H+m+'/status.json'; d=json.load(open(p)); e=d['explainer']
+    e['sections']=[s for s in e['sections'] if s.get('id')!='proof']
+    e['sections'].insert(0,sec)
+    open(p,'w').write(json.dumps(d,indent=1,ensure_ascii=False)+'\n')
+
+L49='1RB0RC_1LC1RE_0LE0LD_1LC0LB_0RA0RF_1RA---'
+put(L49,{"id":"proof","eyebrow":"How the proof works","heading":"A price on the tape that never goes above 32","html":[
+"<p>This is <code>verify/Long49.v</code>, which busycoq's maintainer added to the BB6 branch on 12 December 2026 (commit b9846f0): a Rocq proof that the machine never halts from a blank tape. We compiled it here with Coq 8.20.1 (13 s, no axioms). Below is how it works.</p>",
+"<p><b>Rounds and calls.</b> The head keeps coming back to the left end of the written tape in state C. Call that a round. In one round the machine writes <code>10</code> at the left end and then makes a <em>call</em> on the rest of the tape: the head walks into it, changes some cells, and comes back. The proof reads the tape as a word of five pieces: <code>t = 1010</code>, two digits <code>d0 = 01010</code> and <code>d1 = 11010</code>, and two relays <code>a0 = 01001010</code> and <code>a1 = 11001010</code>, followed by an end that holds a small binary number. A call that reaches a <code>t</code> goes through it twice into the rest of the tape. A digit works like a binary digit: two calls in, one call passed on. Each of these laws is proved for any number of calls at once, from one short checked run.</p>",
+"<p><b>The price.</b> Every possible tape gets a price, a fraction computed by reading the word from the left: a <code>t</code> halves the price of what follows, a digit roughly doubles it and adds 4 or 11, a relay adds about 10. The ends have fixed prices. The invariant is that, after the first two <code>t</code>'s, the price is at most 32. The proof checks, piece by piece, that one round turns a tape of price at most 32 into another tape of price at most 32, and that the call always comes back. Since the tape after the first rounds has a small price, every round returns and the machine never halts.</p>",
+"<p>The point of the price is that it never asks when a carry will reach the end. Each piece only has to pay for itself, so the closing argument has one case per kind of piece.</p>"]})
+
+P156='1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA'
+put(P156,{"id":"proof","eyebrow":"How the proof works","heading":"If it halted, there would be a smallest bad return","html":[
+"<p>This is busycoq pull request 156 by Dennis Koshta (whose file credits GPT-6 Astra for help): a Rocq proof that the machine never halts from a blank tape. We compiled it here with Coq 8.20.1 (10 s, no axioms). Below is how it works.</p>",
+"<p><b>Words of runs.</b> The tape left of the head is read as a list of run lengths: <code>[a, b, c, ...]</code> stands for <code>1<sup>a</sup> 0 1<sup>b</sup> 0 1<sup>c</sup> 0 ...</code>. About fifteen short lemmas say what the machine does to the first few runs. When the head goes into the list it makes a <em>call</em>, which may start further calls deeper in, and comes back with a new list and one extra bit, a flag.</p>",
+"<p><b>Describing returns without proving them.</b> The proof writes down rules for what a return looks like, as a relation between the old list, the new list and the flag. It never proves that a call does return. Instead it shows that if the machine halted, then some list that really occurs from the blank tape would have a finished return with the flag set. Halting takes a finite time, so that return has a finite derivation.</p>",
+"<p><b>Descent.</b> Then it shows that any flagged return on a list that starts with two runs of length 1 contains a flagged return on a strictly smaller list of the same kind. Shrinking cannot go on forever, so no flagged return exists, and the machine never halts.</p>"]})
+
+L56a='''<p>This is <code>verify/Long56.v</code> on busycoq's BB6 branch: the maintainer's merge of FireflySentinel's pull requests 152 to 155, which prove four machines never halt with one shared argument (1,223 lines instead of 4,143). We compiled it here with Coq 8.20.1 (36 s, no axioms). DeepMind's cryptids pull request 105 (open) carries the same proofs into Lean. Below is how it works.</p>'''
+L56b='''<p><b>Visits.</b> A <em>visit</em> starts with the head on the first cell of a half-tape and ends with the head one cell outside it, with the half-tape rewritten. Seven local rules, each checked by a short run, say how a visit acts on a half-tape that starts with a given word. With the 4-cell letters <code>D = 1100</code>, <code>o = 0110</code> and <code>i = 0010</code>, a visit adds 1 to the binary number written with <code>o</code> and <code>i</code>, and a <code>D</code> makes the visit run twice on everything behind it. So the tape is a counter whose digits can call the rest of the counter again.</p>'''
+L56c='''<p><b>One number carried through the word.</b> Doing many visits at once is computed by reading the word from the left with one whole number: the number of visits still owed at that point. A <code>D</code> turns a into 2a &minus; 2, an <code>o</code> into 2a, an <code>i</code> into (a &minus; 1)/2 rounded down. The only danger is that this number falls below 7 somewhere, where a visit would meet a pattern outside the rules. The proof shows that every later word has a fixed beginning, a fixed end and a part in between whose weighted sum (read by a small integer automaton) keeps the number at least 7 everywhere, and that the next word has the same form. The first few words are checked by computation.</p>'''
+for m,front in [('1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE','a fixed 90-cell front and 256,002 owed visits per epoch'),
+                ('1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA','a fixed 90-cell front and 256,002 owed visits per epoch'),
+                ('1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE','a start of 4 owed visits'),
+                ('1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE','a start of 4 owed visits')]:
+    put(m,{"id":"proof","eyebrow":"How the proof works","heading":"A counter whose digits call the counter","html":[L56a,L56b,L56c,
+      f"<p>All four machines use the same seven rules (two of them in the mirror direction); they differ in how a round starts. For this machine and its twin the argument starts from {front}.</p>"]})
+print('ok')

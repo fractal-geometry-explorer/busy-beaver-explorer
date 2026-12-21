@@ -58,6 +58,14 @@ Explorations of six-state Busy Beaver machines.
 - [`tools/collatz/TRIAGE.md`](tools/collatz/TRIAGE.md): the 98 Collatz-like holdouts (family R15) sorted by their next
   step (halt hunt, outside proof, prove the map, decode, number theory), with long halt-hunt runs; interactive version
   with an in-browser map runner: [`pages/holdouts/collatz-family.html`](pages/holdouts/collatz-family.html).
+- [`collatz-numerics/`](collatz-numerics/README.md): numerical checks of the Collatz L-hardness draft: Monte Carlo
+  of the coalescence rate (Appendix A), exact FFT checks of Lemma 1's Fourier step, and a test of the explainer page's
+  12-slot machine.
+- [`random-machines/`](random-machines/README.md): a separate question, about random machines rather than six-state
+  ones: what share of N-state, 2-symbol machines have halting independent of ZFC as N → ∞. The simulators (C), the
+  runs up to N = 10^8, the results tables and the status of the bounds (a proved floor of about N^−156, a routine
+  ceiling of 79.7%, and the unproved "stuck lemma" that would lower it). Explainer:
+  [random-machines page](https://fractal-geometry-explorer.github.io/busy-beaver-explorer/random-machines/).
 - [`crosscheck/`](crosscheck/README.md): an independent cross-check of the 85 decided holdouts (22 November 2026): an
   explicit table check of every name against busycoq's parser, every Rocq proof restated on busycoq's own definitions
   and rebuilt, a scan of all Coq and Lean files, and a new simulator. No discrepancy.

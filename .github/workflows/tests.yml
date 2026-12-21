@@ -144,7 +144,7 @@ jobs:
 
   collatz-lhard-mathlib:
     runs-on: ubuntu-latest
-    timeout-minutes: 40
+    timeout-minutes: 90
     steps:
       - uses: actions/checkout@v5
       - name: Install elan
@@ -152,5 +152,15 @@ jobs:
           curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
           bash elan-init.sh -y --default-toolchain none
           echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
-      - name: Collatz L-hardness draft, Mathlib part (Lemma 1 pieces, path tracking, Appendix A steps)
+      - name: Collatz L-hardness draft, Mathlib part (Lemmas 1-2, Prop 1, Theorem 1, Appendix A, ORD reduction)
         run: collatz-lhard/mathlib/check.sh
+
+  collatz-numerics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install numpy
+        run: sudo apt-get update -q && sudo apt-get install -y -q python3-numpy
+      - name: Collatz L-hardness numerics (coalescence chain, Lemma 1 Fourier facts, explainer 12-slot machine)
+        run: python3 collatz-numerics/test_numerics.py

@@ -33,7 +33,10 @@ A middle item `11 [1^w] 01 [1^m] 10` (phases (1, 1)) is crossed the same way whe
 
 An item with phase a = 2 (Q = 0 1^k) is incremented, then crossed, and comes back out in D (`hit_a2`); the
 block 10 in front of it reads that D's 1, visits again in B and comes back out in A (`hit_a2_10E`, `hit_a2_10B`):
-the place 'before 11' where D reads 1. -/
+the place 'before 11' where D reads 1
+
+An item with phase b = 2 (P = 0 1^m): its block 01, visited in A, increments P, sends the wave over P into the
+next item, and comes back out in D (`hit_b2`): the place 'at the 01' where D reads 1. -/
 
 namespace H55410M
 
@@ -229,6 +232,16 @@ theorem hit_a2_R1 (k : Nat) (x : Tape) :
       (cons false (cons false (rep (k + 1) [false, true, false, false]
         (app [false, true, false, true, true, false, true, false, false, false] x)))) :=
   hit_a2 k (S := app [true, false, true, false, false, false, false, false] x) e_A_R1
+
+/-! ## Where D reads 1 at an item's 01 (phase b = 2) -/
+
+/-- **Phase b = 2** (P = 0 1^m): the item's block 01, visited in A, sends a visit in E (P + 1, out in A) and then a
+visit in B (the wave over P, which goes on into the next item and comes back) and comes back out in **D**: the D1
+"at the 01" is that D on the item's Q, left of its 01. -/
+theorem hit_b2 (m : Nat) {Y Y' : Tape} (hY : Vis .B Y .A Y') :
+    Vis .A (cons false (cons true (app [true, false, false, false] (rep m [true, false, true, false] (cons true (cons false Y)))))) .D
+      (cons false (cons true (rep (m + 1) [false, false, true, false] (cons false (cons false Y'))))) :=
+  w_b01_A_01_EA_BC_D l_p_E_0 (w_p_B_1010_BC_C (pB m hY))
 """)
 out.append("end H55410M\n")
 sys.stdout.write("\n".join(out))

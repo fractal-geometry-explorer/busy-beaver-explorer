@@ -1,0 +1,96 @@
+notation "ℕ" => Nat
+instance : HPow (List α) Nat (List α) := ⟨fun w n => (List.replicate n w).flatten⟩
+inductive SegMode where
+  | mD
+  | mAR
+  | mCR
+  | mBR
+  | mAL
+  | mCL
+deriving DecidableEq,  Repr
+
+
+
+def oWord : ℕ → List (Fin 2)
+  | 0 => [1]
+  | m + 1 => 1 :: oWord m
+
+
+def oneWord (m : ℕ) : List (Fin 2) := 0 :: oWord m
+
+
+
+def zWord : ℕ → List (Fin 2)
+  | 0 => [1]
+  | k + 1 => 0 :: zWord k
+
+
+def pfxR : SegMode → List (Fin 2)
+  | .mD => []
+  | .mAR => []
+  | .mCR => []
+  | .mBR => []
+  | .mAL => [0]
+  | .mCL => [0]
+
+
+abbrev SegState := SegMode × List ℕ × List ℕ
+
+
+def modeOf (s : SegState) : SegMode := s.1
+
+
+def stepMacro : SegMode → List ℕ → List ℕ → Option SegState
+  | .mD, L, [] => some (.mAR, 0 :: L, [])
+  | .mD, L, 0 :: R => some (.mAL, 0 :: L, R)
+  | .mD, L, [1] => some (.mBR, 1 :: 0 :: L, [])
+  | .mD, L, 1 :: 0 :: R => some (.mCL, 0 :: 0 :: L, R)
+  | .mD, L, 1 :: 1 :: R => some (.mCR, 1 :: 0 :: L, R)
+  | .mD, L, 1 :: (k + 2) :: R => some (.mBR, 1 :: 0 :: L, k :: R)
+  | .mD, L, (k + 2) :: R => some (.mAR, 0 :: L, k :: R)
+  | .mAR, L, [] => some (.mBR, 0 :: L, [])
+  | .mAR, L, 0 :: R => some (.mCR, 0 :: L, R)
+  | .mAR, L, (k + 1) :: R => some (.mBR, 0 :: L, k :: R)
+  | .mCR, L, [] => some (.mAR, L, [])
+  | .mCR, [], 0 :: R => some (.mBR, [0], R)
+  | .mCR, m :: L, 0 :: R => some (.mBR, (m + 1) :: L, R)
+  | .mCR, L, (k + 1) :: R => some (.mAR, L, k :: R)
+  | .mBR, L, [] => some (.mCL, L, [0])
+  | .mBR, L, 0 :: R => some (.mD, L, R)
+  | .mBR, L, (k + 1) :: R => some (.mCL, L, 0 :: k :: R)
+  | .mAL, [], R => some (.mCL, [], 0 :: R)
+  | .mAL, m :: L, R => some (.mCL, L, (m + 1) :: R)
+  | .mCL, [], [] => some (.mAR, [], [])
+  | .mCL, [], k :: R => some (.mAR, [], (k + 1) :: R)
+  | .mCL, 0 :: L, [] => some (.mAL, L, [])
+  | .mCL, 0 :: L, k :: R => some (.mAL, L, (k + 2) :: R)
+  | .mCL, 1 :: L, [] => some (.mCR, L, [])
+  | .mCL, 1 :: L, k :: R => some (.mCR, L, (k + 3) :: R)
+  | .mCL, (_ + 2) :: _, _ => none
+
+
+def s₀ : SegState := (.mBR, [], [])
+
+
+
+partial def loop (s : SegState) (i : Nat) (deadline lastRep : Nat) : IO Unit := do
+  if i % 65536 == 0 then
+    let now ← IO.monoMsNow
+    if now ≥ deadline then
+      IO.println s!"END {i} {(reprStr s).length}"
+      return
+    if now ≥ lastRep + 60000 then
+      IO.println s!"PROG {i} {(reprStr s).length}"
+      (← IO.getStdout).flush
+      match stepMacro s.1 s.2.1 s.2.2 with
+      | none => IO.println s!"HALT {i}"
+      | some s' => loop s' (i+1) deadline now
+      return
+  match stepMacro s.1 s.2.1 s.2.2 with
+  | none => IO.println s!"HALT {i} {(reprStr s).length}"
+  | some s' => loop s' (i+1) deadline lastRep
+
+def main (args : List String) : IO Unit := do
+  let secs := (args.headD "60").toNat!
+  let now ← IO.monoMsNow
+  loop s₀ 0 (now + secs*1000) now

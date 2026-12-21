@@ -15,6 +15,8 @@ have identical tapes at every sample).
 | E | 0LC | 0LF |
 | F | 0RB | --- |
 
+
+Busycoq's maintainer merged pull request 102 into the BB6 branch on 20 December 2026 (a2a2931; 308 lines, down from 5,734); not rebuilt here, since it imports the pull request 100 proof (4.3 hours to compile).
 ## What it does
 
 **Sample point**: the head in A at the left end of the tape. At every sample the tape is a list of blocks
