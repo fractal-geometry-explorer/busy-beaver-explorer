@@ -13,7 +13,7 @@ advice can be found for many slots; it does not check the draft's proof.
 
 ## Result
 
-Random programs of controlled adjacent swaps (`bench.py`), current compiler:
+Random programs of controlled adjacent swaps (`bench.py`), measured with 12-step chunks and the earlier steering weights (the retuning below changes them by about 1%):
 
 | slots | spacing S | swaps compiled | steps (= advice bits) per swap | first version | inputs checked | compile time |
 |---|---|---|---|---|---|---|
@@ -41,12 +41,12 @@ directly. Current compiler (defaults of `ord_demo.py`):
 
 | n | slots | spacing | adjacent swaps | instructions | seed bits | first version | instances checked | F(x) correct |
 |---|---|---|---|---|---|---|---|---|
-| 2 | 8 | 8 | 6 | 4 | 824 | 25,092 | 8 (all) | 8 |
-| 3 | 12 | 8 | 122 | 18 | **16,969** | 263,261 | 54 (all) | 54 |
-| 4 | 16 | 8 | 436 | 48 | **69,718** | 1,081,380 | 384 (all) | 384 |
-| 5 | 20 | 8 | 1,180 | 100 | **216,418** | | 32 of 3,000, random | 32 |
-| 6 | 24 | 10 | 2,580 | 180 | **537,994** | | 8 of 30,240, random | 8 |
-N7ROW
+| 2 | 8 | 8 | 6 | 4 | 943 | 25,092 | 8 (all) | 8 |
+| 3 | 12 | 8 | 122 | 18 | **16,292** | 263,261 | 54 (all) | 54 |
+| 4 | 16 | 8 | 436 | 48 | **66,816** | 1,081,380 | 384 (all) | 384 |
+| 5 | 20 | 8 | 1,180 | 100 | **199,498** | | 32 of 3,000, random | 32 |
+| 6 | 24 | 10 | 2,580 | 180 | **488,918** | | 8 of 25,920, random | 8 |
+| 7 | 28 | 10 | 4,998 | 294 | **1,040,063** | | 4 of 246,960, random | 4 |
 
 By default the walk is **not undone**. The draft undoes every vertex and direction
 operation so that the token ends at one of two fixed labels, (0,0,0) or (0,0,1). Instead,
@@ -71,7 +71,7 @@ Without the undo the program can also be **trimmed** (default; `--no-trim` turns
 | 3 | 12 | 8 | 49 | 46,344 | 54 (all) | 54 |
 | 4 | 16 | 8 | 118 | 178,389 | 24 of 384, random | 24 |
 | 5 | 20 | 10 | 233 | 523,872 | 8 of 3,000, random | 8 |
-| 6 | 24 | 10 | 406 | 1,226,377 | 4 of 30,240, random | 4 |
+| 6 | 24 | 10 | 406 | 1,226,377 | 4 of 25,920, random | 4 |
 
 How the seed for n = 3 shrank, each step checked on all 54 instances:
 
@@ -86,6 +86,7 @@ How the seed for n = 3 shrank, each step checked on all 54 instances:
 | overlap each instruction's merge with the next instruction (`--depth 2`) | 46,344 |
 | read the flag directly instead of undoing the walk | 29,084 |
 | start at (a,0,0) and walk n-1 rounds | 16,969 |
+| heavier weight on the next switch's slots, 14-step chunks | 16,292 |
 
 What each change does:
 
@@ -116,9 +117,24 @@ What each change does:
   no choice, so when they would make two slots collide the compiler undoes them, steers
   one more chunk and tries again, instead of restarting the whole instruction. This
   halved the retries at n = 4 and made n = 6 work at spacing 10.
+- **Retuned steering.** The local merges are the slot just above the switching pair
+  shedding an integer displacement of about 1.6·(1.5 S) bits, at roughly the random rate of
+  0.2 bits per step. Raising `focus_w` from 200 to 800 (and `merge_w` 30 → 15), with
+  14-step chunks instead of 12, lets those slots take fewer odd steps: 4% at n = 3 and 4,
+  8% at n = 5 and 9% at n = 6 and 7, averaged over seeds at n = 3 and 4. At 3,200 neighbours start to coalesce; on random
+  single swaps (`bench.py`) it makes no difference, and n = 2 got slightly longer (824 → 943 bits).
+
+Where the steps went before that retuning (n = 4, trimmed, 436 switches, 70,302 steps): local merges 71%,
+Lemma 2 9%, switch and launch 7%, final merges 7%, approach 6%. With pipelining, the
+far merges are paid as local merges of the slots the next instruction touches, about 115
+steps per switch. The spacing hardly matters any more (n = 3: 17,079 bits at S = 6,
+17,231 at 7, 16,969 at 8), so the next gains would have to come from merging faster or
+from fewer switches.
 
 Things tried that did not help: pulling the slot the next switch needs closer to the
-switching pair, and spacings below 8 (more retries, longer seeds).
+switching pair, and spacings below 8 (more retries, longer seeds). A neighbour margin of 5 instead of 6
+(4% at n = 4) and pipelining depth 3 (3% at n = 4 and 5) both help when they work, but
+each failed on some n = 5 seeds, so neither is the default.
 
 ## How the search works
 

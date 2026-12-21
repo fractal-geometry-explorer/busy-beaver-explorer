@@ -145,7 +145,7 @@ class Chunk:
 class Compiler:
     w: int  # number of labels
     S: int = 16  # target exponent spacing between neighbouring labels
-    kst: int = 12  # steering chunk length
+    kst: int = 14  # steering chunk length
     seed: int = 1
     chunks: list = field(default_factory=list)
     # sets[t][i] = record of label i when the pending control bits (self.pending,
@@ -166,8 +166,8 @@ class Compiler:
     launch_levels: int = 4  # forced launch steps after the switch (0 means S)
     phase: str = ''
     focus: tuple = ()  # labels whose two records should merge first
-    focus_w: float = 200.0
-    merge_w: float = 30.0
+    focus_w: float = 800.0
+    merge_w: float = 15.0
     forced_tries: int = 10  # attempts at the forced steps of one switch before giving up
     forced_redos: int = 0
     merge_scale: float = 16.0  # merge_w is shared out when more labels than this are unmerged

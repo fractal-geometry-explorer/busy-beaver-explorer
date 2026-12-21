@@ -20,7 +20,7 @@ def main(argv=None):
     ap.add_argument("--slots", type=int, required=True)
     ap.add_argument("--swaps", type=int, default=8)
     ap.add_argument("--spacing", type=int, default=12)
-    ap.add_argument("--chunk", type=int, default=12)
+    ap.add_argument("--chunk", type=int, default=14)
     ap.add_argument("--checks", type=int, default=8)
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--depth", type=int, default=1)
