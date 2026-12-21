@@ -102,3 +102,7 @@ import CollatzLHard
 #print axioms Collatz.Adic.scales_of_R
 #print axioms Collatz.Adic.prop1_draft
 #print axioms Collatz.Adic.theorem1_draft
+#print axioms Collatz.Adic.walk_word
+#print axioms Collatz.Adic.ord_perm
+#print axioms Collatz.Adic.wordPos_length
+#print axioms Collatz.Adic.ord_hard

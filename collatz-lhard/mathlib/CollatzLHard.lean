@@ -25,3 +25,4 @@ import CollatzLHard.Steering
 import CollatzLHard.Swap
 import CollatzLHard.Prop1
 import CollatzLHard.Theorem1
+import CollatzLHard.OrdSwap

@@ -77,15 +77,17 @@ Each part has an `Axioms.lean` that prints the axioms of every main theorem: onl
 | §6 | `Theorem1.compose`, `pack_select`, `readout_Z2`, `theorem1_core` | **Theorem 1, core form**: any word of conditional adjacent swaps is realized by one program family; the packed seed is `c₀ + Σ_t [b_t] δ_t`; its parity after `K` steps says which of two labels the start label reaches |
 | §5 scales | `Theorem1.scales_of_R`, `scales_draft` | **every scale condition of Proposition 1 holds** for `ρ = w⁻⁴`, `R = w²⁰L⁴`, `D = R³⁰`, amplification `A = R²⁰`, a block of `R³² + R³⁵` bits with deviations `R¹⁷, R¹⁸`, phases of `4w⁵R³⁰` chunks and a hold of `R³⁶` chunks, for all large `w` |
 | **Prop. 1, Thm 1** | `Theorem1.prop1_draft`, `theorem1_draft` | Proposition 1 and Theorem 1 (core form) **at the draft's scales**, from estimate (1) and the unequal-exponent estimate of Appendix A as hypotheses, with instruction cost polynomial in `w` |
+| §6, ORD as a word | `OrdSwap.walk_word`, `ord_perm`, `wordPos_length` | the walk on `n` vertices as conditional transpositions of the labels `4v + 2d + f` (vertex swap, edge moves, flip, toggle), each an adjacent-swap word; the positions depend only on `n`, the input only sets the control bits; at most `8n(4n³ + 5n² + 8n)` swaps |
+| **§6, ORD reduces to parity** | `OrdSwap.ord_hard` | **for every `n`, one seed family `c₀ + Σ_t [b_t] δ_t` and one step count `T`, chosen from `n` alone, decide ORD on `n` vertices**: for every line `π` and every `a`, `b` on it, the parity after `T` steps of the seed selected by the instance's bits is `[a precedes b]`, from estimate (1) and the unequal-exponent estimate as hypotheses |
 
 So every finite, exact computation in the draft is now a theorem for all values of its free parameters, and the
 Appendix B constant-width machine is proved to run any word.  **Lemma 1 is proved from estimate (1)** (`lemma1`), also
 for 2-adic offsets (`lemma1_adic`), and **Lemma 2 is proved with its cost bound** (`lemma2`).  **Proposition 1 and
 Theorem 1 (core form) are proved at the draft's scales** (`prop1_draft`, `theorem1_draft`), with estimate (1) and
 Appendix A's unequal-exponent estimate as hypotheses: every scale inequality of Section 5 checks out for
-`R = w²⁰L⁴`, `D = R³⁰`.  Still open: Appendix A's probabilistic part (estimate (1) and its unequal-exponent
-extension), and the encoding of the ORD walk as a word of conditional adjacent swaps (the walk itself is proved,
-`walk_correct`).
+`R = w²⁰L⁴`, `D = R³⁰`.  The ORD walk is encoded as a word of conditional adjacent swaps, so **the reduction
+from ORD to Collatz parity prediction is proved** (`ord_hard`) with those two estimates as hypotheses.  Still open:
+Appendix A's probabilistic part (estimate (1) and its unequal-exponent extension).
 
 Two small adjustments, neither affecting the argument: the hold that contracts the history bound sits at the end of
 each instruction (after Step 5) instead of in Step 1, so the boundary invariant includes `B_t ≤ 3(3/2)^L`; and
@@ -143,7 +145,7 @@ container, elan cannot reach `release.lean-lang.org`, so install the toolchain z
 3. **Part 1: done.**  `ν₂(3^d − 1)`, the packing identity, the readout, the ORD walk for all `n`, the 2-adic record
    model with relation (5) and the switch, and Lemma 2 with its cost bound.
 4. **Part 2, the skeleton: done** with Lemma 1 and (1) as hypotheses: Proposition 1 and Theorem 1 at the draft's
-   scales.  No scale inequality failed.  Left: the ORD walk as a swap word.
+   scales.  No scale inequality failed.  The ORD walk as a swap word, and the reduction `ord_hard`.
 5. **Part 3, Appendix A**, the probabilistic part, discharging estimate (1).
 
 If the aim is to settle whether the draft is right, step 4 matters most.  It checks every scale and every inequality
