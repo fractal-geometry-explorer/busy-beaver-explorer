@@ -124,12 +124,44 @@ section has the conflict counts for k = 2, 4, 8, 16, 24 and the busiest walls (`
 | `1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB` | **no** (560 of 7,014 in conflict) | 23 | k = 16 | 88 |
 | `1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE` | k = 8 | 43 | k = 16 | 84 |
 
+## Counter models (four machines with the fewest walls)
+
+`tools/sweep-transducer/shapes.py` takes the whole tape at every turn on the side with the fewest walls and writes it
+as blocks with counts (its *shape*). For each pair of consecutive shapes, it fits each count of the second by the
+simplest exact rule over all instances: a constant, `a+c`, `r·a+c` or `a+b+c`. The rules are fitted on 3·10^7 steps,
+then checked on the turns of a run to 10^8 steps that come after the fitted part. Each machine's report has a
+"Counter model" section with the shapes and rules.
+
+| machine | turns (3·10^7) | shapes | later steps predicted exactly | wrong | shape pair never seen |
+|---|---|---|---|---|---|
+| `1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---` | 2,378 | 6 | **1,536** | 0 | 0 |
+| `1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA` | 7,797 | 457 | 1,032 | 0 | 3,836 |
+| `1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA` | 3,956 | 104 | 96 | 2,279 | 1,023 |
+| `1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC` | 2,408 | 2,408 | 0 | 0 | 2,843 |
+
+- **`1RB0LD_0RC1RA_1RD1RE_...` closes over the whole check, with 6 shapes.** The main step is `(1)^a (01)^b 0 <A> ...`
+  → `a-3, b+5`: each round trip turns three 1s into five copies of `01`, the rule already in this machine's README.
+  When a runs down, the exits go by the remainder of a mod 3 to rebuilt levels, and the second level appears as
+  `(1)^n (01)^n (1)^n (01)^n`, with the same step `c-3, d+5` on level 1. The rules for the rare exits are fitted on 2
+  to 4 instances each, so they are fits, not laws. The README's stack map is the proved form. Deeper levels will need
+  new shapes later in the run.
+- **`1RB0RF_1LC0RC_...`: within an era only the left end moves.** The busy steps are a two-turn cycle that changes
+  the first few counts (`b-2, c-1`, then `c+4, d-1`). Every other count of the word, dozens of blocks, is copied
+  unchanged. No rule fails. Each new era brings a new shape (3,836 unseen pairs), because the shape records the inert
+  word as constants. The next model should treat that word as a parameter that an era transition rewrites, which is
+  the "rest of the word" the README calls undecoded.
+- **`1RB1LD_0RC1RC_...`: the counts in the defect zone are not simple functions of the previous counts.** 2,279 wrong
+  predictions show that the zone near the left turn needs more than one-step affine rules, matching the README's
+  "the zone's rule is not decoded".
+- **Twin pair: every snapshot is its own shape.** The four-valued digits between the `01011111` runs make different
+  glue at each turn, so this block compressor finds no repeated shape. The README's digit-counter model is the right
+  level of description, and the compressor would need the digits as an alphabet.
+
 ## Next steps
 
-- Write the sweep shapes as a counter machine: the walls say where each shape ends, the transducers say what each
-  run of a cycle becomes, so the exponents of one shape give those of the next. Start with the machines that have
-  local turns with a handful of walls (`1RB0LD_0RC1RA_1RD1RE_...`, `1RB0RF_1LC0RC_...`, `1RB1LD_0RC1RC_...`,
-  the twin pair).
+- Counter models: for `1RB0RF_1LC0RC_...`, treat the inert word as a parameter and learn the era transition on it;
+  for the twin pair, compress with the four-valued digits as letters; for `1RB1LD_0RC1RC_...`, model the defect
+  zone with rules over several turns.
 - For the T122 pair, find the count that decides the rightward turn inside the runs of 1s.
 - Prove the halting windows as invariants of the sweep shapes ("word w is always followed by b in this phase").
 - Lean: the soundness of a checked tiling (a sequence of checked tiles that agree on their shared boundaries is the
