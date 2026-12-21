@@ -93,13 +93,15 @@ def expand(labels, ops, order):
     """Turn label operations into controlled adjacent swaps on exponent positions.
 
     `order` is a sort key for labels or an explicit {label: position} map.
-    Returns (list of (position, ctrl)), label->position map at the end, start position."""
+    Returns (list of (position, ctrl)), label->position map at the end, start position,
+    and the transpositions as (i, j, ctrl)."""
     if callable(order):
         pos = {L: i for i, L in enumerate(sorted(labels, key=order))}
     else:
         pos = dict(order)
     start = pos[(0, 0, 0)]
     out = []
+    trans = []
     for op in ops:
         if op[0] == "relabel":
             pos = {op[1][L]: p for L, p in pos.items()}
@@ -109,7 +111,8 @@ def expand(labels, ops, order):
         # transposition (i j) = s_i s_{i+1} ... s_{j-1} ... s_{i+1} s_i, every swap enabled together
         seq = list(range(i, j)) + list(range(j - 2, i - 1, -1))
         out += [(p, ctrl) for p in seq]
-    return out, pos, start
+        trans.append((i, j, ctrl))
+    return out, pos, start, trans
 
 
 def predicted_cost(seq, w, S):
@@ -117,7 +120,14 @@ def predicted_cost(seq, w, S):
     return sum(S * max(8 * (w - 2 - p), 2 * p) + 60 for p, _ in seq)
 
 
-def anneal_layout(labels, ops, start_order, S, iters=20000, seed=1):
+def predicted_walk_cost(trans, w, S):
+    """One merge per transposition (walk mode): the far merge is set by the lowest and
+    highest switch of the walk, plus a short local merge before each switch."""
+    return sum(S * max(8 * (w - 2 - i), 2 * (j - 1)) + (2 * (j - i) - 1) * (10 * S + 60)
+               for i, j, _ in trans)
+
+
+def anneal_layout(labels, ops, start_order, S, iters=20000, seed=1, walk=False):
     """Search the initial slot order that minimises the predicted compile cost."""
     import math
     import random
@@ -125,13 +135,17 @@ def anneal_layout(labels, ops, start_order, S, iters=20000, seed=1):
     rng = random.Random(seed)
     w = len(labels)
     cur = {L: i for i, L in enumerate(sorted(labels, key=start_order))}
-    cc = predicted_cost(expand(labels, ops, cur)[0], w, S)
+    def score(order):
+        seq, _, _, trans = expand(labels, ops, order)
+        return predicted_walk_cost(trans, w, S) if walk else predicted_cost(seq, w, S)
+
+    cc = score(cur)
     best = (cc, dict(cur))
     T = 0.02 * cc
     for _ in range(iters):
         a, b = rng.sample(labels, 2)
         cur[a], cur[b] = cur[b], cur[a]
-        c = predicted_cost(expand(labels, ops, cur)[0], w, S)
+        c = score(cur)
         if c < cc or rng.random() < math.exp((cc - c) / T):
             cc = c
             if c < best[0]:
@@ -149,6 +163,8 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--layout", choices=["anneal", "fixed"], default="anneal",
                     help="anneal: search the slot order against the cost model; fixed: best of five simple orders")
+    ap.add_argument("--mode", choices=["walk", "swap"], default="walk",
+                    help="walk: one merge per transposition; swap: one merge per adjacent swap")
     ap.add_argument("--sample", type=int, default=0, help="check this many random instances (0 = all)")
     args = ap.parse_args(argv)
     n = args.n
@@ -165,16 +181,17 @@ def main(argv=None):
         "d,f,v": lambda L: (L[1], L[2], L[0]),
         "f,d,v": lambda L: (L[2], L[1], L[0]),
     }.items():
-        seq, pos, start = expand(labels, ops, key)
+        seq, pos, start, trans = expand(labels, ops, key)
         if best is None or len(seq) < len(best[1]):
-            best = (name, seq, pos, start)
-    name, seq, pos, start = best
+            best = (name, seq, pos, start, trans)
+    name, seq, pos, start, trans = best
     w = len(labels)
     fixed_len, fixed_cost = len(seq), predicted_cost(seq, w, args.spacing)
     if args.layout == "anneal":
         layout = anneal_layout(labels, ops, lambda L: (L[2], L[0], L[1]), args.spacing,
-                               iters=20000 if n < 5 else 8000, seed=args.seed)
-        seq, pos, start = expand(labels, ops, layout)
+                               iters=20000 if n < 5 else 8000, seed=args.seed,
+                               walk=args.mode == "walk")
+        seq, pos, start, trans = expand(labels, ops, layout)
         name = "annealed"
         print(f"layout: {fixed_len} -> {len(seq)} swaps, predicted cost {fixed_cost} -> "
               f"{predicted_cost(seq, w, args.spacing)}", flush=True)
@@ -182,8 +199,14 @@ def main(argv=None):
 
     t0 = time.time()
     comp = Compiler(w=w, S=args.spacing, seed=args.seed)
-    for p, _ in seq:
-        comp.controlled_swap(p)
+    if args.mode == "walk":
+        for i, j, _ in trans:
+            comp.controlled_transposition(i, j)
+        ctrls = [c for _, _, c in trans]
+    else:
+        for p, _ in seq:
+            comp.controlled_swap(p)
+        ctrls = [c for _, c in seq]
     k = comp.readout(pos[(0, 0, 1)], [pos[(0, 0, 0)]])
     t1 = time.time()
     print(f"compiled: {comp.K} chunk steps, readout chunk {k}, {t1 - t0:.0f} s", flush=True)
@@ -194,13 +217,13 @@ def main(argv=None):
     checked = insts if not args.sample else random.Random(args.seed).sample(insts, args.sample)
     lengths = set()
     for inst in checked:
-        bits = [int(ctrl_value(c, inst)) for _, c in seq]
+        bits = [int(ctrl_value(c, inst)) for c in ctrls]
         _, y, K = pack(comp, bits, start_label=start)
         x = seed_from_y(y, K)
         lengths.add(x.bit_length())
         ok += F(x) == int(truth(inst))
     t2 = time.time()
-    res = dict(n=n, layout=args.layout, labels=w, adjacent_swaps=len(seq), seed_bits=sorted(lengths), steps_per_swap=comp.K / len(seq),
+    res = dict(n=n, mode=args.mode, layout=args.layout, transpositions=len(trans), labels=w, adjacent_swaps=len(seq), seed_bits=sorted(lengths), steps_per_swap=comp.K / len(seq),
                instances=len(checked), correct=ok, compile_s=round(t1 - t0), check_s=round(t2 - t1))
     print(json.dumps(res), flush=True)
     return res

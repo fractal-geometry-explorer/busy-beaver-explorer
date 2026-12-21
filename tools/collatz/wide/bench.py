@@ -41,7 +41,7 @@ def main(argv=None):
     t2 = time.time()
     per = [st["total"] for st in comp.stats]
     phases = {k: sum(st[k] for st in comp.stats) / len(comp.stats)
-              for k in ("approach", "lemma2", "switch_launch", "merge")}
+              for k in ("local_merge", "approach", "lemma2", "switch_launch", "merge")}
     out = dict(
         slots=args.slots, spacing=args.spacing, chunk=args.chunk, swaps=args.swaps,
         seed_bits=comp.K + 6, steps_per_swap=sum(per) / len(per), max_swap=max(per),

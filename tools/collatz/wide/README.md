@@ -38,18 +38,32 @@ handled 13 of 16 slots.
 seed x is packed from the instance's control bits and F(x) = T^bitlength(x)(x) mod 2 is
 computed directly.
 
-| n | labels | slot order, spacing | adjacent swaps | seed bits | instances | F(x) correct |
+| n | labels | merges, slot order, spacing | adjacent swaps | seed bits | instances | F(x) correct |
 |---|---|---|---|---|---|---|
-| 2 | 8 | fixed, 8 | 84 | 25,092 | 8 (all) | 8 |
-| 3 | 12 | fixed, 10 | 491 | 263,261 | 54 (all) | 54 |
-| 3 | 12 | annealed, 10 | 309 | 165,728 | 54 (all) | 54 |
-| 3 | 12 | annealed, 8 | 309 | 139,362 | 54 (all) | 54 |
-| 3 | 12 | annealed, 6 | 309 | 159,642 | 54 (all) | 54 |
-| 4 | 16 | fixed, 10 | 1,496 | 1,081,380 | 24 of 384, random | 24 |
-| 4 | 16 | annealed, 10 | 1,048 | 754,113 | 24 of 384, random | 24 |
-| 4 | 16 | annealed, 8 | 1,048 | 634,181 | 24 of 384, random | 24 |
+| 2 | 8 | per swap, fixed, 8 | 84 | 25,092 | 8 (all) | 8 |
+| 2 | 8 | per transposition, annealed, 8 | 68 | 13,752 | 8 (all) | 8 |
+| 3 | 12 | per transposition, annealed, 8 | 309 | **76,934** | 54 (all) | 54 |
+| 4 | 16 | per transposition, annealed, 8 | 1,048 | **301,731** | 24 of 384, random | 24 |
+| 5 | 20 | per transposition, annealed, 10 | 2,625 | **944,045** | 8 of 3,000, random | 8 |
+| 3 | 12 | per swap, fixed, 10 | 491 | 263,261 | 54 (all) | 54 |
+| 3 | 12 | per swap, annealed, 10 | 309 | 165,728 | 54 (all) | 54 |
+| 3 | 12 | per swap, annealed, 8 | 309 | 139,362 | 54 (all) | 54 |
+| 3 | 12 | per swap, annealed, 6 | 309 | 159,642 | 54 (all) | 54 |
+| 4 | 16 | per swap, fixed, 10 | 1,496 | 1,081,380 | 24 of 384, random | 24 |
+| 4 | 16 | per swap, annealed, 10 | 1,048 | 754,113 | 24 of 384, random | 24 |
+| 4 | 16 | per swap, annealed, 8 | 1,048 | 634,181 | 24 of 384, random | 24 |
 
-"Fixed" is the best of five simple slot orders (by number of swaps). "Annealed"
+**Per transposition** (`--mode walk`, the default) is the main saving: every adjacent
+swap in the walk that makes up one transposition is controlled by the same input bit, so
+there are only two settings for the whole walk. The compiler keeps one record list per
+setting (`Compiler.sets`), lets spectators carry their two records through all the
+switches of the walk, and merges once at the end. Before each switch only the two slots
+it touches must have merged, and they sit next to the previous switch, so that local
+merge is short. Together with the annealed order this makes the seeds 3.4× (n = 3) and
+3.6× (n = 4) shorter than the first version. At n = 5 (20 slots) spacing 8 ran into
+repeated collisions during the switches; spacing 10 works.
+
+"Per swap" merges after every adjacent swap. "Fixed" is the best of five simple slot orders (by number of swaps). "Annealed"
 (`--layout anneal`, the default) searches the initial slot order by simulated annealing
 against the cost model below. That cuts the predicted cost by 1.59× for n = 3 and 1.44×
 for n = 4, and the real seeds shrink by about as much. Almost all of the gain comes from
@@ -107,8 +121,9 @@ below the draft's bounds.
 
 - **Put busy slots high.** Tried for ORD (the annealed layout above): it saves 1.4–1.7×,
   mostly by shortening the transposition walks.
-- **Batch disjoint swaps.** Several switches before one merge share the merge cost, at the
-  price of 2^m copies per spectator during the merge.
+- **Batch transpositions with different bits.** Done for the swaps of one transposition,
+  which share a bit (above). Batching transpositions controlled by different bits would
+  need 2^m record lists during the merge.
 - **Lookahead steering** (beam search over chunks) to allow a smaller S.
 
 ## Files
@@ -118,4 +133,4 @@ below the draft's bounds.
 | `wide.py` | records, chunks, steering, Lemma 2, switch, launch, merge, packing, the six-step prefix, `check_run` |
 | `bench.py` | compile a random program and check it: `python3 bench.py --slots 64 --swaps 8 --spacing 12` |
 | `ord_demo.py` | compile ORD for n vertices and evaluate F on every instance: `python3 ord_demo.py --n 3` |
-| `test_wide.py` | quick checks (about 3 s): `python3 test_wide.py` |
+| `test_wide.py` | quick checks (about 5 s): `python3 test_wide.py` |

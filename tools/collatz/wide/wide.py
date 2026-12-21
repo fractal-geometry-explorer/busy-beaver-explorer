@@ -129,8 +129,9 @@ class Compiler:
     kst: int = 12  # steering chunk length
     seed: int = 1
     chunks: list = field(default_factory=list)
-    # labels[i] = list of records (1, or 2 while spectator copies are unmerged)
-    labels: list = field(default_factory=list)
+    # sets[b][i] = record of label i if the pending control bit is b.  The two
+    # lists agree everywhere at an instruction boundary.
+    sets: list = field(default_factory=list)
     stats: list = field(default_factory=list)
     nbits: int = 0  # number of control bits used
     collisions_avoided: int = 0
@@ -149,8 +150,13 @@ class Compiler:
     def __post_init__(self):
         self.rng = random.Random(self.seed)
         self.start_a = [i * self.S for i in range(self.w)]
-        self.labels = [[Rec(0, 0, a)] for a in self.start_a]
+        init = [Rec(0, 0, a) for a in self.start_a]
+        self.sets = [list(init), list(init)]
 
+    @property
+    def labels(self):
+        """labels[i] = the distinct records of label i (1, or 2 while unmerged)."""
+        return [[a] if a == b else [a, b] for a, b in zip(*self.sets)]
     # -- bookkeeping
     @property
     def K(self) -> int:
@@ -159,36 +165,34 @@ class Compiler:
     def all_recs(self):
         return [r for L in self.labels for r in L]
 
-    def push(self, k: int, s: int, rs, switch: int = -1, new_labels=None):
+    def _commit(self, k, s, rs, switch, outs):
+        """outs[b][i] = unshifted record; shift by s, check, append the chunk."""
+        new = [[Rec(R.n, R.e, R.a - s) for R in L] for L in outs]
+        self._check(new)
         self.chunks.append(Chunk(k, s, tuple(rs), switch))
-        if new_labels is not None:
-            self.labels = new_labels
+        self.sets = new
 
     def apply_fixed(self, k: int, rn: int, re: int = 0, s: int | None = None):
+        cache = {}
         outs = []
-        for L in self.labels:
-            outs.append([apply_chunk(r, k, 0, rn, re) for r in L])
-        if s is None:
-            s = min(rec.a for L in outs for rec, _ in L)
-        new = [[Rec(rec.n, rec.e, rec.a - s) for rec, _ in L] for L in outs]
-        new = self._dedupe(new)
-        self.push(k, s, [(rn, re)], new_labels=new)
-
-    def _dedupe(self, labels):
-        """Merge identical copies inside a label; refuse collisions between labels."""
-        seen = {}
-        out = []
-        for i, L in enumerate(labels):
-            uniq = []
+        for L in self.sets:
+            row = []
             for r in L:
-                if r not in uniq:
-                    uniq.append(r)
-            out.append(uniq)
-            for r in uniq:
-                if r in seen and seen[r] != i:
+                if r not in cache:
+                    cache[r] = apply_chunk(r, k, 0, rn, re)[0]
+                row.append(cache[r])
+            outs.append(row)
+        if s is None:
+            s = min(R.a for R in cache.values())
+        self._commit(k, s, [(rn, re)], -1, outs)
+
+    def _check(self, sets):
+        """Refuse two labels sharing a record, within one setting or across the two."""
+        seen = {}
+        for L in sets:
+            for i, r in enumerate(L):
+                if seen.setdefault(r, i) != i:
                     raise Collision(f"labels {seen[r]} and {i} coalesced in {self.phase}")
-                seen[r] = i
-        return out
 
     # -- steering
     def targets(self, overrides=None):
@@ -325,122 +329,134 @@ class Compiler:
         assert pair_relation(X, Y) == (levels, -1)
 
     # -- the switch
-    def switch(self, i, j):
-        """Seven-step switch on labels i < j (pair already at (0,1)).
+    def switch(self, i, j, bit=None):
+        """Seven-step switch on labels i < j (pair already at (0,1), both merged).
 
-        Bit 0 leaves the token where it is, bit 1 swaps labels i and j.
-        Afterwards label j holds the lower output offset b, label i holds b + 1.
-        Spectators get two copies (one per bit value).
+        Control bit 0 leaves the token where it is, bit 1 swaps labels i and j.
+        Afterwards label j holds the lower output offset b, label i holds b + 1, in
+        both settings.  Setting b of every other label gets the residue of bit b, so
+        spectators carry one record per setting until they merge.
         """
+        assert self.sets[0][i] == self.sets[1][i] and self.sets[0][j] == self.sets[1][j]
         X, Y, d, c = self._pair(i, j)
         assert d == 0 and c == 1
-        x_is_i = X == self.labels[i][0]
+        x_is_i = X == self.sets[0][i]
         m = 128
         bx = mod2k(X.n, X.e, 7)
-        inv = pow(3, -X.a, m)
-        r0 = ((74 - bx) * inv) % m
+        r0 = ((74 - bx) * pow(3, -X.a, m)) % m
         # r1 = r0 + 3^(-a), kept exact in Z[1/3]
         a = X.a
-        if a >= 0:
-            r1 = (r0 * p3(a) + 1, a)
-        else:
-            r1 = (r0 + p3(-a), 0)
-        settings = [(r0, 0), r1]
-        outs = []  # outs[bit] = list of per-label records
-        for rn, re in settings:
-            outs.append([apply_chunk(L[0], 7, 0, rn, re)[0] for L in self.labels])
-        # which input label went to the lower output offset?
-        # with r0: X -> 17+27q, Y -> 16+27q ; with r1: X -> 16+27q, Y -> 17+27q
-        Xo0, Yo0 = (outs[0][i], outs[0][j]) if x_is_i else (outs[0][j], outs[0][i])
-        Xo1, Yo1 = (outs[1][i], outs[1][j]) if x_is_i else (outs[1][j], outs[1][i])
-        lo, hi = Yo0, Xo0
-        assert Xo1 == lo and Yo1 == hi, "switch outputs disagree"
-        # bit for r0: input label of Y goes to output i.  If Y came from i, r0 = identity.
-        # the lower output offset goes to the upper label j (see launch)
+        r1 = (r0 * p3(a) + 1, a) if a >= 0 else (r0 + p3(-a), 0)
+        # with r0: X -> 17+27q, Y -> 16+27q ; with r1: X -> 16+27q, Y -> 17+27q.
+        # The lower output goes to label j, so r0 is the identity iff Y came from j.
         y_label = j if x_is_i else i
         bit_of_r0 = 0 if y_label == j else 1
         rs = [None, None]
-        rs[bit_of_r0] = settings[0]
-        rs[1 - bit_of_r0] = settings[1]
-        out_by_bit = [None, None]
-        out_by_bit[bit_of_r0] = outs[0]
-        out_by_bit[1 - bit_of_r0] = outs[1]
-        s = min(min(R.a for R in out_by_bit[0]), min(R.a for R in out_by_bit[1]))
-        new = []
-        for L in range(self.w):
-            if L == i:
-                recs = [hi]
-            elif L == j:
-                recs = [lo]
-            else:
-                recs = [out_by_bit[0][L], out_by_bit[1][L]]
-            new.append([Rec(R.n, R.e, R.a - s) for R in recs])
-        new = self._dedupe(new)
-        self.push(7, s, rs, switch=self.nbits, new_labels=new)
-        self.nbits += 1
+        rs[bit_of_r0] = (r0, 0)
+        rs[1 - bit_of_r0] = r1
+        outs = []
+        for b in (0, 1):
+            outs.append([apply_chunk(R, 7, 0, *rs[b])[0] for R in self.sets[b]])
+        hi_lo = None
+        for b in (0, 1):
+            Xo, Yo = (outs[b][i], outs[b][j]) if x_is_i else (outs[b][j], outs[b][i])
+            lo, hi = (Yo, Xo) if b == bit_of_r0 else (Xo, Yo)
+            assert hi_lo is None or hi_lo == (hi, lo), "switch outputs disagree"
+            hi_lo = (hi, lo)
+            outs[b][i], outs[b][j] = hi, lo
+        s = min(R.a for L in outs for R in L)
+        if bit is None:
+            bit = self.nbits
+            self.nbits += 1
+        self._commit(7, s, rs, bit, outs)
 
-    # -- one controlled adjacent swap
+    # -- controlled transpositions
     def controlled_swap(self, i, max_merge_chunks=6000, retries=20):
-        """Compile one controlled adjacent swap of labels i, i+1.
+        """Compile one controlled adjacent swap of labels i, i+1."""
+        self.controlled_transposition(i, i + 1, max_merge_chunks, retries)
+
+    def controlled_transposition(self, i, j, max_merge_chunks=6000, retries=20):
+        """Compile a transposition of labels i < j controlled by one new bit.
+
+        It runs as the walk of adjacent switches s_i ... s_(j-1) ... s_i, all on the
+        same bit.  Because there are only two settings, spectators never carry more
+        than two records, and the slow merge of far spectators is paid once for the
+        whole walk.  Before each switch only the two labels it touches must have
+        merged; they sit next to the previous switch, so that is quick.
 
         If any phase runs into an unavoidable collision, roll back to the start of
-        the instruction and search again with fresh random tie-breaks."""
-        saved = (len(self.chunks), [list(L) for L in self.labels], self.nbits)
+        the instruction and search again after a few random chunks."""
+        saved = (len(self.chunks), [list(L) for L in self.sets], self.nbits)
         K_start = self.K
         for attempt in range(retries + 1):
             try:
-                # a retry starts from a different point: a few random chunks first
                 for _ in range(min(attempt, 4)):
                     self.apply_fixed(self.kst, self.rng.randrange(1 << self.kst))
-                self._controlled_swap(i, max_merge_chunks)
+                self._walk(i, j, max_merge_chunks)
                 self.stats[-1]["retries"] = attempt
                 self.stats[-1]["total"] = self.K - K_start
                 return
             except (Collision, RuntimeError) as exc:
                 self.last_failure = str(exc)
                 del self.chunks[saved[0]:]
-                self.labels = [list(L) for L in saved[1]]
+                self.sets = [list(L) for L in saved[1]]
                 self.nbits = saved[2]
                 self.exempt = -1
-        raise RuntimeError(f"swap {i} failed after {retries} retries: {self.last_failure}")
+        raise RuntimeError(f"transposition {i},{j} failed after {retries} retries: {self.last_failure}")
 
-    def _controlled_swap(self, i, max_merge_chunks):
-        approach_gap = self.approach_gap
-        j = i + 1
-        K0 = self.K
-        mid = (self.start_a[i] + self.start_a[j]) / 2
-        t = self.targets({i: mid - 2, j: mid + 2})
-        self.exempt = i
-        self.phase = f'approach {i}'
+    def _merged(self, labs):
+        return all(self.sets[0][x] == self.sets[1][x] for x in labs)
+
+    def _walk(self, i, j, max_merge_chunks):
+        bit = self.nbits
+        self.nbits += 1
+        seq = list(range(i, j)) + list(range(j - 2, i - 1, -1))
+        cost = dict(local_merge=0, approach=0, lemma2=0, switch_launch=0, merge=0)
+        grid = self.targets()
+        for p in seq:
+            K0 = self.K
+            self.phase = f"local merge {p}"
+            n = 0
+            while not self._merged((p, p + 1)):
+                self.steer(grid, 1)
+                n += 1
+                if n > max_merge_chunks:
+                    raise RuntimeError("local merge failed")
+            K1 = self.K
+            q = p + 1
+            mid = (self.start_a[p] + self.start_a[q]) / 2
+            t = self.targets({p: mid - 2, q: mid + 2})
+            self.exempt = p
+            self.phase = f"approach {p}"
+            n = 0
+            while abs(self.sets[0][q].a - self.sets[0][p].a) > self.approach_gap + 2:
+                self.steer(t, 1)
+                n += 1
+                if n > 2000:
+                    raise RuntimeError("approach failed")
+            K2 = self.K
+            self.phase = "lemma2"
+            self.normalize_pair(p, q)
+            K3 = self.K
+            self.phase = "switch/launch"
+            self.switch(p, q, bit)
+            self.launch(p, q, self.launch_levels or self.S)
+            self.exempt = -1
+            K4 = self.K
+            for key, v in zip(("local_merge", "approach", "lemma2", "switch_launch"),
+                              (K1 - K0, K2 - K1, K3 - K2, K4 - K3)):
+                cost[key] += v
+        K5 = self.K
+        self.phase = "merge"
         n = 0
-        while True:
-            X, Y = self.labels[i][0], self.labels[j][0]
-            if abs(Y.a - X.a) <= approach_gap + 2:
-                break
-            self.steer(t, 1)
-            n += 1
-            if n > 2000:
-                raise RuntimeError("approach failed")
-        K1 = self.K
-        self.phase = 'lemma2'
-        self.normalize_pair(i, j)
-        self.phase = 'switch/launch'
-        K2 = self.K
-        self.switch(i, j)
-        self.launch(i, j, self.launch_levels or self.S)
-        self.exempt = -1
-        K3 = self.K
-        self.phase = 'merge'
-        t = self.targets()
-        n = 0
-        while any(len(L) > 1 for L in self.labels) or not self.ready(t):
-            self.steer(t, 1)
+        while not self._merged(range(self.w)) or not self.ready(grid):
+            self.steer(grid, 1)
             n += 1
             if n > max_merge_chunks:
                 raise RuntimeError("merge failed")
-        K4 = self.K
-        self.snapshots.append((len(self.chunks), [L[0] for L in self.labels], (i, j)))
-        self.stats.append(dict(i=i, approach=K1 - K0, lemma2=K2 - K1, switch_launch=K3 - K2, merge=K4 - K3))
+        cost["merge"] = self.K - K5
+        self.snapshots.append((len(self.chunks), list(self.sets[0]), (i, j)))
+        self.stats.append(dict(i=i, j=j, swaps=len(seq), **cost))
 
     # -- readout: make the parities of two labels' offsets differ
     def readout(self, lab1: int, others: list[int], kmax=24):

@@ -50,6 +50,21 @@ def test_trajectory_16():
         assert check_run(comp, bits, rng.randrange(16)) == 6
 
 
+def test_transpositions_16():
+    """Walk mode: transpositions of non-adjacent labels, one merge each."""
+    rng = random.Random(5)
+    comp = Compiler(w=16, S=8, seed=5)
+    pairs = []
+    for _ in range(5):
+        i = rng.randrange(14)
+        j = rng.randrange(i + 1, min(16, i + 6))
+        comp.controlled_transposition(i, j)
+        pairs.append((i, j))
+    for _ in range(6):
+        bits = [rng.randrange(2) for _ in range(comp.nbits)]
+        assert check_run(comp, bits, rng.randrange(16)) == 5
+
+
 def test_tamper_detected():
     """Flipping a control bit while the token is in the active pair must be caught."""
     comp = Compiler(w=6, S=10, seed=4)
