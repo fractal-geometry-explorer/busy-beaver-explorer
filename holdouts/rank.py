@@ -24,7 +24,7 @@ sys.path.insert(0, HERE)
 import build_pages  # noqa: E402
 import build_overview  # noqa: E402
 
-ASOF = "14 December 2026"
+ASOF = "21 December 2026"
 
 # The ladder: what is left before the machine is decided. Base scores are on a 0-100 scale.
 STAGES = {
@@ -73,7 +73,8 @@ PASCAL_GAP = ("Prove the two right-turn cases Lean does not cover yet: an even h
 
 R08_NEXT = ('Prove a bound on the speed of the front of the cascade (measured: about 3.3 cells per doubling of the time); that would turn the window bounds into astronomically large no-halt bounds, but a decision needs a new idea about what the old zone does once the disturbance from the new zone reaches it.')
 
-# Machine-specific judgements, read from each machine's README and the latest pull requests (up to #348).
+# Machine-specific judgements, read from each machine's README and the latest pull requests (up to #348; the
+# one-lemma board, refreshed 21 December 2026 at #952, overrides their next-step text where it has an entry).
 OVERRIDES = {
     # Vampire family orbit O2 (its triage record predates the outside report).
     "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---": dict(
@@ -152,7 +153,8 @@ ATTACKS = [
               "halting context, and Thomas Reus's repository reports the halts at Bell 7.3·10^11 to 2.0·10^12. Left: "
               "list the contexts up to the halt (one long orbit.c run per orbit), and a chunked 2-adic check written "
               "in Lean with a soundness proof, evaluated by native_decide.",
-         need="One large-memory machine for the orbit runs (the numbers reach 7·10^11 bits) and the Lean evaluation."),
+         need="One large-memory machine for the orbit runs (the numbers reach 7·10^11 bits) and the Lean evaluation; "
+              "not available (no larger servers, 21 December), so the attack stays parked."),
     dict(key="r02", title="Automaton search on the clock-and-word maps (R02)",
          pick=lambda r: r["fam"] == "R02",
          route="nonhalt", work="search",
@@ -172,7 +174,12 @@ ATTACKS = [
          route="halt", work="compute",
          what="Base-4 and ternary odometers with countdown timers. Short-timer tapes of this shape are proved to halt, "
               "and this kind of family gave half the decisions of the week of 13 November. Exact odometer jumps (the "
-              "PR 83 / 89 method) to the first top-level overflow; the collapse pair has an exact cycle law already.",
+              "PR 83 / 89 method) to the first top-level overflow; the collapse pair has an exact cycle law already. "
+              "Since 14 December the exact event engines took the base-4 wall counters past their next top digit "
+              "(10^5723 and 10^996 steps), the nested ternary counter past its second-digit collapse (7.2·10^1584; a "
+              "drain law forecasts every collapse ahead), and the collapse pair's twin past its far-end collapse "
+              "(2.1·10^350), all without a halt; the timer twins' list map is a residue question (Lean overflow law "
+              "for runs 2 to 14).",
          need="Long CPU runs, one machine each."),
     dict(key="r08", title="Front speed of the cascade for the four R08 machines",
          pick=lambda r: r["m"] in ("1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA", "1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA",
@@ -185,9 +192,11 @@ ATTACKS = [
     dict(key="r07", title="Rebuild maps and the wall invariant (R07)",
          pick=lambda r: r["fam"] == "R07",
          route="either", work="lean",
-         what="Up/down counters and two binary counters with rebuilds. The rebuilds are explicit closed maps (checked, "
-              "not proved); prove them in Lean and extend the PR 57/58 wall invariant to rebuilds that read only part of "
-              "the counter. What remains after that is a number-theoretic inequality.",
+         what="Up/down counters and two binary counters with rebuilds. Since 14 December the closed rebuild map is a "
+              "Lean theorem (rebuild_complete) for the three up/down counters 1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB, "
+              "1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC--- and 1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE, for every walk that stops below the top pair; left is an invariant that keeps the walk "
+              "there, and for the others the PR 57/58 wall invariant extended to rebuilds that read only part of the "
+              "counter. What remains after that is a number-theoretic inequality.",
          need=""),
 ]
 

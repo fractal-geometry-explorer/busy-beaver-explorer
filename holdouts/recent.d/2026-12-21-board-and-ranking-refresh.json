@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-21",
+ "prs": [],
+ "kind": "page",
+ "title": "The one-lemma board and the ranking refreshed: 206 of the 464 open holdouts, 5 new entries",
+ "text": "<a href=\"https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/ONE_LEMMA_AWAY.md\">ONE_LEMMA_AWAY.md</a> now includes the results of 14 to 21 December (merge trains 79 to 108). Twenty entries gained the week's proofs and runs: among them the chain overflow and top-run reset of the long-P2 machine, the rule-102 end reduction (EndSafe) and the G08 D1 tie, the defect-gas retrace lemmas, the 28 Coq round laws of the binary-doubler lead (whose missing piece is now a bound on the calls feeding its right-end counter), the lone-top level law, the G08 orbit maps, the R03 stall halt, the 3·10^9-phase orbits and the 10^14 block-halving hunts. The state-C replay is recorded as out of reach. New entries: the JumpIff orbit of 1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE, the excursion invariant of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA, the closure of the 34 collision kinds of 1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---, the frozen 01 wall of 1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE, and the rebuild walk of the three up/down counters. The Return436 twin is listed as excluded (GoodPair is false). The ranking (rank.py) is dated 21 December, and its R07 and countdown attacks and the parked vampire attack say what changed.",
+ "rests": "hand-curated from recent.d and status.json; holdouts/one_lemma_board.py checks every name against the open list",
+ "machines": []
+}

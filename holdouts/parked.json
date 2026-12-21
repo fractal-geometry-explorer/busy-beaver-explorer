@@ -4,7 +4,7 @@
  "source": "The 'left out because it's parked' list of the 14 December brainstorm of 50 new things to work on, and the one-lemma board's excluded list.",
  "items": [
   {"key": "vampire", "title": "Vampire family halts (orbits O1 to O4)", "since": "5 December 2026",
-   "why": "Certifying the reported halts needs orbit runs with numbers of about 7*10^11 bits and a chunked 2-adic check in Lean; parked until a large-memory machine is available.",
+   "why": "Certifying the reported halts needs orbit runs with numbers of about 7*10^11 bits and a chunked 2-adic check in Lean; parked until a large-memory machine is available. On 21 December the user decided against larger servers, so it stays parked.",
    "machines": ["1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD", "1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE",
                 "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---", "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---",
                 "1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF", "1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA",

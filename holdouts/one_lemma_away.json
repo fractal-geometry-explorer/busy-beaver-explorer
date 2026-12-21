@@ -1,6 +1,6 @@
 {
- "_source": "Hand-curated from every open holdout's status.json, EQUIVALENCES.md and the work list leads-50-20261206 (6 December 2026, main at b5c58517), refreshed 7 December (main at 0fb58ec6) for leads-50-20261207 item 39. One entry per open question: the machines it covers, the one condition that would settle them, and where the reduction to that condition is proved. holdouts/one_lemma_board.py checks every machine name against BB6_holdouts_608.txt and drops nothing silently: a machine decided here or upstream makes it fail. Edit by hand, then run python3 holdouts/one_lemma_board.py to rewrite ONE_LEMMA_AWAY.md. Refreshed 8 December (main at 95fdeedf plus the rule-102 end-layer patch) for brainstorm-20-dec08 item 17: the results of 7-8 December, and the lemma-odds class of each entry (holdouts/LEMMA_ODDS.md). Refreshed 14 December (main at 5ba7fa46) for brainstorm-50-dec14 item 43: the results of 9-13 December (the overflow cascade and the six-law, the Pascal and Sierpinski ties, the rule-102 collisions, the local-run ends and the 3-adic phase map, the hybrid re-entry maps, the nested remnant of the stack map, Eqv_Long45, the clock-word phase maps, the defect-gas collisions, the zone-safe round map, the chunk and round-pattern models, and the 13 December gear screen).",
- "asof": "14 December 2026",
+ "_source": "Hand-curated from every open holdout's status.json, EQUIVALENCES.md and the work list leads-50-20261206 (6 December 2026, main at b5c58517), refreshed 7 December (main at 0fb58ec6) for leads-50-20261207 item 39. One entry per open question: the machines it covers, the one condition that would settle them, and where the reduction to that condition is proved. holdouts/one_lemma_board.py checks every machine name against BB6_holdouts_608.txt and drops nothing silently: a machine decided here or upstream makes it fail. Edit by hand, then run python3 holdouts/one_lemma_board.py to rewrite ONE_LEMMA_AWAY.md. Refreshed 8 December (main at 95fdeedf plus the rule-102 end-layer patch) for brainstorm-20-dec08 item 17: the results of 7-8 December, and the lemma-odds class of each entry (holdouts/LEMMA_ODDS.md). Refreshed 14 December (main at 5ba7fa46) for brainstorm-50-dec14 item 43: the results of 9-13 December (the overflow cascade and the six-law, the Pascal and Sierpinski ties, the rule-102 collisions, the local-run ends and the 3-adic phase map, the hybrid re-entry maps, the nested remnant of the stack map, Eqv_Long45, the clock-word phase maps, the defect-gas collisions, the zone-safe round map, the chunk and round-pattern models, and the 13 December gear screen). Refreshed 21 December (main at 66dfa01b) for brainstorm-30-dec21 item 26: the results of 14 to 21 December (merge trains 79 to 108: the chain overflow and top-run reset of the long-P2 machine, the eight-law of the timer twins, the rule-102 end reduction, the defect-gas retrace law, the 3·10^9 phase orbits, the 10^14 block-halving hunts, the lone-top level law, the event engines of the wall counters, the 28 Coq round laws of the binary-doubler lead, the G08 D1 tie and orbit maps, JumpIff of 1RB1RA_0LC1RF, the up/down rebuild maps, the R03 stall halt, the visit-law word passes to rounds 15 and 20 million, the hole-wandering opening lemma and the state-C replay). None of the machines decided upstream since (busycoq 137 and 156 to 159) was on the board.",
+ "asof": "21 December 2026",
  "tiers": {
   "lemma": "A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins.",
   "pair": "One condition makes two open questions one. Proving it does not decide either machine, but halves the work.",
@@ -20,9 +20,9 @@
     "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
    ],
    "condition": "After a long P2 (C on a 0 with 1 1 to its right and 1 1 0 1 to its left) the +3 that the excursion adds to the low counter, passed up as +3 per wrap from level to level, is absorbed before it reaches the left end of the tape (the left counter is not within 3 of overflowing at a long P2; at every one seen it is at most half full). Everything else is proved: a chain that absorbs the +3 always sends the head back to the window in C.",
-   "proved": "halt_iff_2 in lean/HaltPred.lean; halts_needs_long_p2 in lean/No111.lean; halts_needs_overflowing_long_p2 in lean/LongP2.lean (44 rules: every residue of low and of H); halts_needs_unabsorbed_long_p2 in lean/Chain.lean (region call rules of lean/ChainRules.lean composed over the whole chain: only a +3 that carries off the far end of the chain can lead to a halt) (kernel); new 7 December in lean/Overflow.lean (kernel): one call off the far end onto a blank end is harmless (long_p2_blank_end), and onto 1 0 it halts: 1 1 0 1, k digits 1010, 1 0 halts after 28 + 12k steps (halt_one_end). New 9 December, lean/Cascade.lean (kernel): an overflow sends a break back from the left end region by region, and the lemmas say how runs of digits pass it on.",
-   "evidence": "56 long P2s to 5.4·10^279 steps: 19 carry inside low, 10 inside H, 27 into the older levels; all come back in C, and so do all 256 long P2s to 6.7·10^1251 (blockjump run to 2.1·10^1253 steps, no halt). The tape left of the window is a chain of binary counters (4 per epoch) and chainShape of lean/Chain.lean holds at all 256 (py/chain_check.py); with the oldest unit read too, the chain is the whole left counter, empty up to its last digits at 186 long P2s and exactly half full at 70, at least 1,472,895 calls from overflowing (py/chain_check.py --full). Every P2 window after the first jump comes within 132,000 steps after an overflow. 704 close calls to 3.02·10^119 steps, every one 1 1 0. In all 471 overflows of the run to 5.41·10^279 the tape is back in the shape of the counting lemma near the engine within 39,226 steps, with all 56 long P2s after that point; 53 of the 56 are a carry into the one cell on the right that the overflow leaves out of step (9 Dec, c/transient.c).",
-   "note": "Narrowed on 6 December from the no-111 lemma (every 111 erased before the next reset sweep) to the long-P2 case, and on 7 December to a +3 that carries out of H (lean/LongP2.lean) and then through the whole chain of counters (lean/Chain.lean).",
+   "proved": "halt_iff_2 in lean/HaltPred.lean; halts_needs_long_p2 in lean/No111.lean; halts_needs_overflowing_long_p2 in lean/LongP2.lean (44 rules: every residue of low and of H); halts_needs_unabsorbed_long_p2 in lean/Chain.lean (region call rules of lean/ChainRules.lean composed over the whole chain: only a +3 that carries off the far end of the chain can lead to a halt) (kernel); new 7 December in lean/Overflow.lean (kernel): one call off the far end onto a blank end is harmless (long_p2_blank_end), and onto 1 0 it halts: 1 1 0 1, k digits 1010, 1 0 halts after 28 + 12k steps (halt_one_end). New 9 December, lean/Cascade.lean (kernel): an overflow sends a break back from the left end region by region, and the lemmas say how runs of digits pass it on. New 14 December (kernel): lean/Break.lean, lean/Ovf.lean, lean/Room.lean and lean/Reread.lean prove the overflow of a whole chain (ovf_long: for every chain of Q0 rows with t blocks 110 before a top run of k >= 4t + 2 ones, the chain takes the computed number of calls, then breaks or is absorbed, leaving the re-typed chain casc lists; 14 re-typing table entries), and lean/Reset.lean proves that every overflow resets the top run to k zero digits that absorb any number of calls below 2^k.",
+   "evidence": "56 long P2s to 5.4·10^279 steps: 19 carry inside low, 10 inside H, 27 into the older levels; all come back in C, and so do all 256 long P2s to 6.7·10^1251 (blockjump run to 2.1·10^1253 steps, no halt). The tape left of the window is a chain of binary counters (4 per epoch) and chainShape of lean/Chain.lean holds at all 256 (py/chain_check.py); with the oldest unit read too, the chain is the whole left counter, empty up to its last digits at 186 long P2s and exactly half full at 70, at least 1,472,895 calls from overflowing (py/chain_check.py --full). Every P2 window after the first jump comes within 132,000 steps after an overflow. 704 close calls to 3.02·10^119 steps, every one 1 1 0. In all 471 overflows of the run to 5.41·10^279 the tape is back in the shape of the counting lemma near the engine within 39,226 steps, with all 56 long P2s after that point; 53 of the 56 are a carry into the one cell on the right that the overflow leaves out of step (9 Dec, c/transient.c). All 464 overflows to 5.41·10^279 match ovf_long cell for cell (8 absorbed at a junction). py/transient/cascade_auto.py (14 December, computed): every chain shape the run has gives only 6 overflow behaviours (130 states, 12 edges), none halting or calling the far end twice; all 465 cascades of the run fit.",
+   "note": "Narrowed on 6 December from the no-111 lemma (every 111 erased before the next reset sweep) to the long-P2 case, and on 7 December to a +3 that carries out of H (lean/LongP2.lean) and then through the whole chain of counters (lean/Chain.lean). Since 14 December what is left is that the regions between the engine and the top run pass few enough calls on before the next long P2 (in the run it comes 39 to 17,314 steps after the cascade); proving the 12 finite edges of the cascade automaton in Lean would give the reset for every chain shape.",
    "odds": "S"
   },
   {
@@ -53,8 +53,9 @@
    ],
    "condition": "DeepMind's macro rules for the table 1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA, which never get stuck from start state A (their nonhalting proof), also never get stuck from start state C.",
    "proved": "TM.Sync.halts_iff (kernel): this machine halts iff 1RB0LD_1RC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB does, which is that table started in C.",
-   "evidence": "No halt in 10^11 steps. The rules are facts about the table, so only a run certificate from C is missing. On 8 December an accelerated run along the far-end carry rule predicted a halt at event 18; on 9 December the prediction was withdrawn: several near-head digits run out during the jump, and the run that halted started from a state that is not the true orbit. Brainstorm-50-dec14 item 1 replays it exactly.",
-   "odds": "C"
+   "evidence": "No halt in 10^11 steps. The rules are facts about the table, so only a run certificate from C is missing. On 8 December an accelerated run along the far-end carry rule predicted a halt at event 18; on 9 December the prediction was withdrawn: several near-head digits run out during the jump, and the run that halted started from a state that is not the true orbit.  14 December: an exact engine on the true orbit shows the near end keeps growing (long runs about 440 to 1,383, top count 10^262 to 10^838 within about 20,000 far-end units), so an exact replay to the predicted event, about 4·10^7 far-end units away, is out of reach; the far blocks follow the countdown law exactly through one far-end event.",
+   "odds": "C",
+   "note": "Since 14 December the halt predicted on 8 December is neither confirmed nor refuted: the cheap route (an exact replay) is closed, and a decision now needs the near end as rules (brainstorm-30-dec21 item 1)."
   },
   {
    "tier": "orbit",
@@ -65,9 +66,9 @@
    ],
    "condition": "In every round the potential Λ, the sum of 2^-height over the down steps of the round word read as a path, stays below 2, so the calls of the round reach every V and every token they need.",
    "proved": "The clock and the round (Lean, every k and word): the machine never halts if the round map is defined on every round word. The Q-weight law W_Q(next u) = 1 - G(u) and the bound delta_end <= (W_Q + W_K + P)/2 (7 December, PR 855), so a round with W_K + P < 1 always has a next round.",
-   "evidence": "Defined through round 61 (past 10^22,682 steps); in the run Λ = 1 + 3·2^-a. 0 of 997 random round words die in 30 rounds, but hill-climbing finds round words that die, and the dangerous bottom case (no gain before the trailing Q block) occurs on 63 of about 18,000 random rounds and is repaired by the next round only by the orbit's own gains.",
+   "evidence": "Defined through round 61 (past 10^22,682 steps); in the run Λ = 1 + 3·2^-a. 0 of 997 random round words die in 30 rounds, but hill-climbing finds round words that die, and the dangerous bottom case (no gain before the trailing Q block) occurs on 63 of about 18,000 random rounds and is repaired by the next round only by the orbit's own gains. 14 December (py/descent.py): from every one of the 4,480,813 round words of up to 17 tokens the map dies only at round 0, 1 or 2, never later; random and hill-climbed words agree.",
    "odds": "M",
-   "note": "Moved from the lemma tier on 8 December: the open point (gains before the bottom block, summably often) is the same pseudo-random question as the call counts, and DeepMind's cryptids repository (main 272ee41, 7 December) now classifies this table and its three same-table siblings as odometer cryptids, its formal label for Collatz-like machines. Next lead if picked up again: the bottom block worked out exactly, with a potential over two rounds (project notes t20-roundmap/NOTES.md)."
+   "note": "Moved from the lemma tier on 8 December: the open point (gains before the bottom block, summably often) is the same pseudo-random question as the call counts, and DeepMind's cryptids repository (main 272ee41, 7 December) now classifies this table and its three same-table siblings as odometer cryptids, its formal label for Collatz-like machines. Next lead if picked up again: the bottom block worked out exactly, with a potential over two rounds (project notes t20-roundmap/NOTES.md). New conjecture (14 December), in the reverse direction of busycoq 156: no threefold image of a Dyck-prefix word dies. With nonhalt_of_rounds it would settle this machine; the three same-table siblings (1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---, 1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---, 1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---) would need nonhalt_of_rounds ported first. The defect a dying word carries is not described yet."
   },
   {
    "tier": "orbit",
@@ -108,9 +109,9 @@
    ],
    "condition": "After step 8.5·10^6 no lone 1 (a 10 defect) forms in the bulk before the turn, so the round trip stays the rule-102 automaton and no segment becomes all 110 words where a lone 1 could use it.",
    "proved": "lean/Trip.lean (one round trip is c'[p] = 1 xor c[p] xor c[p+3] on tapes with no lone 1) and lean/Token.lean (with lone 1s, halting exactly when a hole chain meets a 0). The Pascal-depth facts, for every length (lean/Depth.lean, 8 December): read a segment's 0s as a polynomial over GF(2); a pass multiplies it by 1+v and keeps its Pascal depth, only turns change the depth, and a lone 1 can be born only from a segment whose depth equals its length.",
-   "evidence": "The right 100 cells are a proved-closed 12-entry cycle followed from round trip 2,112; no lone 1 after 8.5·10^6 steps to 5.2·10^13 steps. Over 2·10^6 trips (2.1·10^12 steps), at the 1,059,006 turns more than 12,000 cells from the right end the depth is spread like a random series's (halving at each step, never above 27) while segments are at least 823 words long; full-depth turns happen only within 356 cells of the right end, inside the proved stretch.",
+   "evidence": "The right 100 cells are a proved-closed 12-entry cycle followed from round trip 2,112; no lone 1 after 8.5·10^6 steps to 5.2·10^13 steps. Over 2·10^6 trips (2.1·10^12 steps), at the 1,059,006 turns more than 12,000 cells from the right end the depth is spread like a random series's (halving at each step, never above 27) while segments are at least 823 words long; full-depth turns happen only within 356 cells of the right end, inside the proved stretch. 14 December (c/plant10.c): a 10 defect planted at a word boundary of the real bulk (trips 5,000 to 100,000) halts in 18 of 135 runs (13%), at every depth and time.",
    "odds": "V",
-   "note": "Moved from the lemma tier on 8 December: the set of tapes with no lone 1 is not closed under the round trip, and no fixed-size window makes it closed (a turn can empty an all-110 segment, and every row of Pascal's triangle mod 2 becomes all 110 after enough passes). What is left is that the depth, which behaves like a fair coin per index, never catches up with a segment length of hundreds of words: a probabilistic non-halter."
+   "note": "Moved from the lemma tier on 8 December: the set of tapes with no lone 1 is not closed under the round trip, and no fixed-size window makes it closed (a turn can empty an all-110 segment, and every row of Pascal's triangle mod 2 becomes all 110 after enough passes). What is left is that the depth, which behaves like a fair coin per index, never catches up with a segment length of hundreds of words: a probabilistic non-halter. So bounding the words that enter a defect's gap cannot exclude the danger pattern; a proof has to exclude lone-1 births, the Pascal-depth question."
   },
   {
    "tier": "orbit",
@@ -145,9 +146,9 @@
     "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---"
    ],
    "condition": "Missing: a bulk-side lemma that no particle collision (an even group meeting a 3_0, 3_0 meeting 3_0, 3_0 1 3_0, e 1 e 1 3_0, or an even group meeting 3_2) happens away from the end zone. With it, the small machine at the far end of the tape, which learns one bit from the bulk per round trip, would never reach its only halting pattern (an even group followed by a touching 1).",
-   "proved": "For 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---: the rule-102 bulk, the end-layer model and its halting pattern (Lean). For the other five the bulk is proved on that machine's tapes, and the same end-layer rules and halting pattern are proved in Lean in each machine's own states (lean/EndRules.lean, or lean/EndMirror.lean through the mirror for the two 1RB---_0RC0LA machines); the recursion laws of the end layer give the simulated round trip on the first 100,000 reachable tails of each of the six (endlaws.py cover).",
+   "proved": "For 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---: the rule-102 bulk, the end-layer model and its halting pattern (Lean). For the other five the bulk is proved on that machine's tapes, and the same end-layer rules and halting pattern are proved in Lean in each machine's own states (lean/EndRules.lean, or lean/EndMirror.lean through the mirror for the two 1RB---_0RC0LA machines); the recursion laws of the end layer give the simulated round trip on the first 100,000 reachable tails of each of the six (endlaws.py cover). New 14 December, for the G09 trio 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---, 1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD--- and 1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---: lean/EndReduce.lean (kernel, one generator) proves EndSafe → ¬HaltsFromBlank, where EndSafe says that every right end reachable with a free bit per round trip makes a clean visit. For the G08 D1 pair (the two 1RB---_0RC0LA machines): lean/D1Tie.lean (kernel) proves that either run avoids 1 D>1 exactly when the other does, and that then the two halt together.",
    "evidence": "No halt in 10^10 steps; the bulk checked on every letter of 2·10^8-step runs. 9 December (py/collisions.py, computed): odd groups next to a touching 1 act only as fuses (one particle, any stretch of odd groups and then a birth window never halts under any parity sequence); every halting left side of up to three particles has a 3_0 not followed by an even group, and every halting path first applies one of the collisions above, which the million reachable tails never use.",
-   "note": "Moved from the lemma tier on 8 December: every finite end-zone invariant tried fails, sound abstract interpreters of the end layer either leak false halts (windows of fewer than two exact tokens, or two particles) or keep growing (three or four particles: hundreds of thousands of abstract words, no closure), so the statement about the end layer alone is not the missing piece (project notes rule102-endlayer/NOTES.md). One bulk-side rule would serve all six: their end layers are the same model, with the same theorem names, in Lean. Narrowed on 9 December from \"what the XOR bulk can deliver to the end zone\" to the list of collisions; the reduction to them rests on computation, not Lean, so the entry stays in this tier.",
+   "note": "Moved from the lemma tier on 8 December: every finite end-zone invariant tried fails, sound abstract interpreters of the end layer either leak false halts (windows of fewer than two exact tokens, or two particles) or keep growing (three or four particles: hundreds of thousands of abstract words, no closure), so the statement about the end layer alone is not the missing piece (project notes rule102-endlayer/NOTES.md). One bulk-side rule would serve all six: their end layers are the same model, with the same theorem names, in Lean. Narrowed on 9 December from \"what the XOR bulk can deliver to the end zone\" to the list of collisions; the reduction to them rests on computation, not Lean, so the entry stays in this tier. 14 December: the end-layer model is now a precise statement with a proved reduction for three of the six, and the G08 pair is one question unless 1 D>1 ever occurs (not met in 2·10^9 steps). EndSafe is not proved and the bulk-side collision lemma is still the missing piece, so the entry stays here.",
    "odds": "S"
   },
   {
@@ -163,7 +164,7 @@
    ],
    "condition": "Every block of zeros lives the beginning of one fixed run T and halts the machine exactly when its size is c+2 for a point c where T restarts or spawns (2, 28, 74, 114, 288, 622, ...). The run must never make a block of such a size (nor a spawn with r = 2 or 3 away from the end).",
    "proved": "not_halts_of_blocks for 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD; the other two are its table in a mirror, started in E and in C (kernel), and busycoq PR 127 proves a halts-iff for them in Coq. New 10 December (kernel, tools/lean/TM/Hybrid.lean): the hybrid model of 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB now returns to its map after its stuck cases instead of staying on single steps.",
-   "evidence": "Exact jump on T (py/tgram.py): 3,641, 3,661 and 3,710 cycles from the three starts, to about 10^4205 steps, no block of a halting size. The near misses are an exact recursive grammar (T inside T) but not a substitution: factor complexity above n^2, restart points set by distances to powers of 3 (7 Dec). Heuristic odds of a halt beyond the runs below 10^-1000.",
+   "evidence": "Exact jump on T (py/tgram.py): 3,641, 3,661 and 3,710 cycles from the three starts, to about 10^4205 steps, no block of a halting size. The near misses are an exact recursive grammar (T inside T) but not a substitution: factor complexity above n^2, restart points set by distances to powers of 3 (7 Dec). Heuristic odds of a halt beyond the runs below 10^-1000. 14 December, for 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB: the hybrid map's one stuck node (a drain at three blocks, node 98,042,679) is now a rule (three symtm rules and five cases of F, kernel); orbit_native covers 1.2·10^8 nodes and an exact accelerated copy of F (py/orbitF.py) follows the orbit to 2.7·10^20 nodes with no stuck node and no halt (c/hybrid_far.cpp: 4.45·10^36 steps before the fix).",
    "note": "Three starts of one table, one run T behind all of them; a proof must compare the sizes made with the points of T. Moved from the lemma tier on 7 December.",
    "odds": "F"
   },
@@ -217,9 +218,9 @@
    ],
    "condition": "Moving right from a 1 onto 0s, A always finds a single 0 or an even run of 0s and B a single 0 or an odd run. Since 9 December it is enough that no charge reaches a lone 1 left by an annihilation before the head closes it.",
    "proved": "The machine halts exactly from C> 0 1, reached only when B meets 0 0 1 or A meets 0 0 0 1 moving right (the runs in Lean; that there is no other way in rests on reading the table). The token machine (8 December, py/token_machine.py): at the points D (state D on 0) and S (C on 1 after a right move) the tape is closed blocks, an open block, a gap and chains (k, z); one step changes at most two tokens per side, and the only halt is S at a chain with z = 3. New 9 December, lean/Tokens.lean (kernel, token level): every irregular length (block or gap 0 mod 4, even chain, defect) is a charge passed from token to token, and the parity law can break only when a defect meets a lone 1 with a finite gap.",
-   "evidence": "438 million right moves in 3·10^9 steps obey the law. Perturbed in the machine's own grammar: 0 of 800 residue-keeping changes (±4 or ±12 cells, ±2 or ±4 copies of 01) halt, but 14 of 200 changes by 60 copies do, all from blocks or gaps of length 2 mod 4. Charges are born only at the left end and die in pairs or at the right end: 58 in 2·10^10 steps (charge tracker; token rules checked against the tape for 3·10^8 steps).",
+   "evidence": "438 million right moves in 3·10^9 steps obey the law. Perturbed in the machine's own grammar: 0 of 800 residue-keeping changes (±4 or ±12 cells, ±2 or ±4 copies of 01) halt, but 14 of 200 changes by 60 copies do, all from blocks or gaps of length 2 mod 4. Charges are born only at the left end and die in pairs or at the right end: 58 in 2·10^10 steps (charge tracker; token rules checked against the tape for 3·10^8 steps). 14 December: a C token machine runs 2,014,990,151,678 steps with no halt and real scar births only at steps 137,524, 72,148,456 and 5,052,416,949; a scar planted at each of the 1,043 real defect events reaches the halting shape 11 times, and 10 of those configurations halt on the real machine.",
    "odds": "H",
-   "note": "Token n-gram closures (2 to 4 tokens) and token-level CTLs with irregular-token counters do not close. The life cycle of the irregular tokens is now known (9 December): what is left is the one race between a charge and the head at a lone 1."
+   "note": "Token n-gram closures (2 to 4 tokens) and token-level CTLs with irregular-token counters do not close. The life cycle of the irregular tokens is now known (9 December): what is left is the one race between a charge and the head at a lone 1. 14 December: the law is not structural. Reachable and halting configurations differ by a few deleted 0 1 pairs, and it holds because scar births are rare (target receding); class H stays, with the hazard now measured on planted scars."
   },
   {
    "tier": "lemma",
@@ -229,9 +230,9 @@
     "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---"
    ],
    "condition": "No 1110 ever stays put (the budget running out in the round it is made) with a separator directly after it, the only configuration found from which a second cursor halts the machine. (The earlier condition, every cursor arrives with an even gap, is false: the run builds 1111 at step 20,328,981,448.)",
-   "proved": "Ten rewriting rules between visits of A and the halting shape (Lean); a collision can halt (the tape m+2 | a+2 \"0\" 1 \"1110\" | halts, Lean); the rounds of an odd arrival at a stalled | 1 \"110\", which make | 1 \"1110\" (lean/OddArrival.lean). That every halt goes through a stalled 1110 before a separator rests on one-round scans, not on Lean.",
-   "evidence": "The one odd arrival in the run (round 134,330) left a run of 3 after the 1110, which walked on. No 110 or 1110 has stood directly before a separator to 1.7·10^13 steps (accelerated, observed); no halt in 10^11 steps (C). A halt needs a 110 before a separator, an odd arrival there and a budget ending in one exact round (8 Dec).",
-   "note": "Five R03 holdouts (1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---, 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---, 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---, 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---, 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---) are this cursor system with one rule changed, the birth of a new cursor (9 December, Core.lean and CoreSeps.lean in their folders); they are not listed because no reduction to this condition is proved for them.",
+   "proved": "Ten rewriting rules between visits of A and the halting shape (Lean); a collision can halt (the tape m+2 | a+2 \"0\" 1 \"1110\" | halts, Lean); the rounds of an odd arrival at a stalled | 1 \"110\", which make | 1 \"1110\" (lean/OddArrival.lean). That every halt goes through a stalled 1110 before a separator rests on one-round scans, not on Lean. New 14 December (lean/StallHalt.lean in all six cursor-core folders, kernel): an odd arrival 2 | a \"0\" 1 | 1 \"110\" (| 1)^(k+1) whose first run is exactly 2 pairs stalls the 1110 and halts, for every length; first runs 0 to 7 show this is the only budget that does.",
+   "evidence": "The one odd arrival in the run (round 134,330) left a run of 3 after the 1110, which walked on. No 110 or 1110 has stood directly before a separator to 1.7·10^13 steps (accelerated, observed); no halt in 10^11 steps (C). A halt needs a 110 before a separator, an odd arrival there and a budget ending in one exact round (8 Dec). 14 December (py/hunt6.py, exact block lists): the six cursor-core tables run to 3.0·10^15 to 4.9·10^18 steps with no halt, no new 1111, and no 110 directly before a separator.",
+   "note": "Five R03 holdouts (1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---, 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---, 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---, 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---, 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---) are this cursor system with one rule changed, the birth of a new cursor (9 December, Core.lean and CoreSeps.lean in their folders); they are not listed because no reduction to this condition is proved for them. So no local no-stall lemma exists: closing the machines needs a size statement about the run from blank tape (no 110 before a separator, or no odd arrival with budget 2).",
    "odds": "V"
   },
   {
@@ -257,7 +258,7 @@
    ],
    "condition": "No visit meets 1011 or 111 two cells before the cell where the previous round's cascade stopped (for the 0LB machines: the junk 11 left when a count runs out next to the word end is always harmless).",
    "proved": "The visit law and, for 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---, that the machine halts exactly when some round's cascade halts there (Lean); for the two 0LB machines the word computation is the machine (Lean). New 9 December: for 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD--- too, the visit law on words with exact counts is proved to be the machine (Word.lean, Deficit.lean, kernel; first 2,000 rounds by native_decide).",
-   "evidence": "No halt to round 4,000,000 and 12,000,000 (accelerated); the three PR 59 machines with the same first rules halt at round 161,211. The 1LD machine's word and the 0LB machines' word differ after their first 1011 event (round 161,211) and are identical again by round 200,000 (pipelined deficit engine, 9 Dec); blockjump takes a visit-law machine to 10^92 steps (10 Dec).",
+   "evidence": "No halt to round 4,000,000 and 12,000,000 (accelerated); the three PR 59 machines with the same first rules halt at round 161,211. The 1LD machine's word and the 0LB machines' word differ after their first 1011 event (round 161,211) and are identical again by round 200,000 (pipelined deficit engine, 9 Dec); blockjump takes a visit-law machine to 10^92 steps (10 Dec). Word passes continued (17 and 19 December, c/piperun.c): the two 0LB machines to round 20,000,000 (113 junk events, all of the proved-harmless shape; word 124,290,472 cells) and the 1LD machine to round 15,000,000 (72 visits to 1011, all after a proved-harmless dirty stop; word 93,216,275 cells), no 111 and no halt. A stop after two blocks (j = 2) never happened; the count there reached 8, one above the window 4 to 7.",
    "odds": "H"
   },
   {
@@ -272,7 +273,7 @@
    ],
    "condition": "The orbit of the phase map phiG (M -> about 8M/3) from PS(9, []) never reaches a halt. Lean proves, with no condition, that the machine halts if and only if it does; the same for its three same-table twins.",
    "proved": "halts_iff (kernel, 9 December): the local run at the end of a phase is computed on blocks (eleven block rules and three recursive ones, each a machine lemma), and one induction proves that every local run ends, in state C or with a halt, so phiG never fails. Before, not_halts_of_covered was one-sided (with d_twopush, 7 December). lean/Adic.lean (kernel): the map is 3-adic, and every finite stretch of the orbit of 9 (and of the twins' orbits) also starts a halting orbit, so computing phases can find a halt but never exclude one.",
-   "evidence": "All four orbits run 3·10^8 phases with no halt (divide and conquer on the low base-3 digits) and match the random-residue model, exact for random 3-adic starts, in every statistic; its hazard converges to 1.19·10^-38 per phase, so probably a halt about 10^38 phases out.",
+   "evidence": "All four orbits run 3·10^8 phases with no halt (divide and conquer on the low base-3 digits) and match the random-residue model, exact for random 3-adic starts, in every statistic; its hazard converges to 1.19·10^-38 per phase, so probably a halt about 10^38 phases out. 14 December (py/deep2.py, keeps only M mod 3^(phases left)): all four orbits extended to 3·10^9 phases, no halt and no failed local run (a consistency check: the model gave about 10^-28 for a halt in that range).",
    "odds": "V",
    "note": "Retitled on 14 December (was \"The phase orbit stays covered\"): the uncovered shape is now handled by the local runs, so the entry is a two-sided halts-iff, and the three twins joined it."
   },
@@ -317,8 +318,9 @@
    ],
    "condition": "The run (for 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- mirrored, states renamed) reaches an event of the stage layout of the two-word sweeper family, and every event of the run where the stage law is undefined (a carry leaves R or the end of the left words) is followed by another event of that layout.",
    "proved": "not_halts_of_stage_changes in each machine's lean/StageReduction.lean, from the stage law chain_event of its table (kernel). For 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- through lean/MStage.lean and the mirror lemmas of lean/MirrorStage.lean (7 December 2026); for the other eight in lean/Stage.lean (9 December 2026): the E1 = 0RE siblings share the file of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---, the E1 = 0RA siblings and the relabelled relative 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA use left rows in a normalized form (LInc), and 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- also gets the chain law (lean/Layers.lean).",
-   "evidence": "Each run followed far with no halt and no event outside the layout that did not come back to it: 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- 365 stages, about 10^280 events (py/mstagerun.py); the stage followers and era jumpers of the family reach 10^283 to 10^927 events on the others (their READMEs). The sibling's StageTrans.lean proves several kinds of change of stage on a wide chain (leads-50-20261207 item 20).",
-   "odds": "S"
+   "evidence": "Each run followed far with no halt and no event outside the layout that did not come back to it: 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- 365 stages, about 10^280 events (py/mstagerun.py); the stage followers and era jumpers of the family reach 10^283 to 10^927 events on the others (their READMEs). The sibling's StageTrans.lean proves several kinds of change of stage on a wide chain (leads-50-20261207 item 20). 14 December, for 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---: the chain grammar is not closed under a change of era (49 of 32,000 random era-end chains halt, all with N's low base-3 digits 0^a 1 2^b 1), and every halt inside a change of era comes after the head runs past the chain's end a second time, while all 115 real changes of era from era 5 to 119 pass it once.",
+   "odds": "S",
+   "note": "For the F0 = 0LB sibling a sharper candidate (14 December, not proved): every change of era passes the chain's end exactly once."
   },
   {
    "tier": "orbit",
@@ -393,7 +395,7 @@
    "condition": "Every time D reads a 1, the window around it is 0 0 D>1 (seven pairs) or 1 0 0 0 D>1 1 (three pairs), where the two tables meet again.",
    "proved": "TM.halt_together through each pair's lean/Twin.lean (kernel).",
    "evidence": "Every F-event of the family to 10^200 steps is inside both windows.",
-   "note": "Listed in consecutive pairs. Subsumed by the F05 plan (in the orbit tier since 7 December). 9 December: the window condition is the same drift question as halting. No wider window ties the twins for every tape, random block tapes part them for good at 1 to 8 of about 200 F-entries per pair, and a parting entry needs a block to run out with its drift near 0, as a halt does. Parked (brainstorm-50-dec14).",
+   "note": "Listed in consecutive pairs. Subsumed by the F05 plan (in the orbit tier since 7 December). 9 December: the window condition is the same drift question as halting. No wider window ties the twins for every tape, random block tapes part them for good at 1 to 8 of about 200 F-entries per pair, and a parting entry needs a block to run out with its drift near 0, as a halt does. Parked (brainstorm-50-dec14). 14 December: the locally blocked near miss of the F05 step maps is not a residue invariant (perturbed real configurations reach the halting arm for every modulus tried: 2, 3, 4, 5, 6, 8, 9, 12), so the item-10 machines stay on the drift question.",
    "odds": "H"
   },
   {
@@ -548,7 +550,7 @@
    ],
    "condition": "The block map on lists of block lengths reaches one of the machine's critical frames (3, 4 or 8 of them); in every run so far that needs a wall chain starting at a power of two.",
    "proved": "Each machine halts iff its block map reaches a critical frame (kernel); the last two follow the one map F10.nxt and halt together.",
-   "evidence": "10^8 frames in Lean (native), 10^10 in C. Deeper (9 to 12 December): the map of 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC to 6.1·10^13 steps with no wall chain from a power of two; the F10 list map of the last two to 2^34 records (1.7·10^10) with no stop frame, its halting model diverging only like log log.",
+   "evidence": "10^8 frames in Lean (native), 10^10 in C. Deeper (9 to 12 December): the map of 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC to 6.1·10^13 steps with no wall chain from a power of two; the F10 list map of the last two to 2^34 records (1.7·10^10) with no stop frame, its halting model diverging only like log log. 15 December: the halving map of 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC runs 10^14 steps of the map, no halt and no new closest call.",
    "note": "Four questions for five machines.",
    "odds": "V"
   },
@@ -563,7 +565,7 @@
    ],
    "condition": "The orbit of the block-splitting map G reaches a halt: for the first two, every block left of the head is 111 at the same moment (a lone block of 3·(2^m - 1) ones); for the third, the head reaches the right end with a last block of 2^k - 1 ones.",
    "proved": "Halts iff the orbit of G halts (kernel, each machine).",
-   "evidence": "10^9 applications (1.5·10^24 steps) for the first two, 2·10^10 (2.6·10^27 steps) for the third. Continued to 5.0·10^13 applications for the first two (about 1.3·10^38 steps) and 6.2·10^13 for the third (5.7·10^37 steps), no halt (12 Dec).",
+   "evidence": "10^9 applications (1.5·10^24 steps) for the first two, 2·10^10 (2.6·10^27 steps) for the third. Continued to 5.0·10^13 applications for the first two (about 1.3·10^38 steps) and 6.2·10^13 for the third (5.7·10^37 steps), no halt (12 Dec). Finished 15 and 20 December: 10^14 applications for the first two (9.98·10^38 steps each) and 2·10^14 for the third (1.81·10^39 steps), no halt; near misses still match the random-number model.",
    "odds": "V"
   },
   {
@@ -700,8 +702,8 @@
     "1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD"
    ],
    "condition": "The run reaches the shape H(P) with P odd, which needs the block counts on the line Q = 3M - 1 (first machine); or one of two shapes with Q = 3P - 16 or Q = 3P - 24, P odd and at least 21 (second machine).",
-   "proved": "halts_iff and halts_iff_lines by replay certificates (native_decide); the first is the second's table mirrored and started in D.",
-   "evidence": "No hit in about 10^95 and 10^111 steps (accelerated, exact).",
+   "proved": "halts_iff and halts_iff_lines by replay certificates (native_decide); the first is the second's table mirrored and started in D. New 14 December: the replay certificates as computable maps on (class, counts) with a generic soundness proof (OrbitCore.lean, kernel): halts_iff_orbit, the first machine halts iff the orbit of (0, [21]) of its mirror certificate meets class 6285, the second iff the orbit of (0, [35]) meets class 147.",
+   "evidence": "No hit in about 10^95 and 10^111 steps (accelerated, exact). Evaluated in Lean: no halt in the first 10^7 and 10^6 nodes.",
    "note": "One table, two starts: two questions.",
    "odds": "V"
   },
@@ -910,8 +912,9 @@
     "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC"
    ],
    "condition": "Missing: a level invariant of the higher counter (epochs, map n -> 2n + 8, the trail left of the wall). Halting is already proved equivalent to reaching D>0 0 1, C>1 0 1 or E>0 1 0.",
-   "proved": "The halting configuration (Lean); the lower counter is Coq-proved upstream.",
-   "odds": "H"
+   "proved": "The halting configuration (Lean); the lower counter is Coq-proved upstream. New 14 December, for 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA: busycoq/parametric/LevelLaw.v proves the steady level law on Round.Run (u_1 = 10n+51, J_1 = 2n_B+17; no steady entry lands in the danger window, by a congruence mod 144), and OverSmall.v proves the overflow step for every I >= 5 when an even marker and a long gap follow.",
+   "odds": "H",
+   "note": "14 December: for 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA non-halting now reduces to one exact non-coincidence, no step value equal to 4^N' - 2 (the filling of new levels follows u' = 4e - 3w, exact on the round model through round 10,000; py/level_sim.py)."
   },
   {
    "tier": "orbit",
@@ -925,7 +928,7 @@
    ],
    "condition": "No two wall mergers ever happen close together (a single merger with its neighbouring gaps not small returns to the ordinary wall form without a halt); the F05 drift condition in wall language.",
    "proved": "The sweep for every carry chain and every edge event seen (Lean). For the sibling table 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD--- Lean proves ten of the twelve single-merger rules (6 December). No halts-iff onto the merger condition is proved yet. New 9 December, for 1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---: births and mergers give their new neighbour pairs a K and a drift by a fixed rule (Lean, abstract digit model); a halt needs a death after an S1 with drift 2, 6 or 10.",
-   "evidence": "Symbolic runs of every merger of two walls (36 shape pairs) on the five 1RB0RC_1LC0RD_0LD0LC_1RE0LA_* wall counters: harmless when the next gap is at least 4 blocks and the left gap at least 12; below that mergers do halt, and random ordinary wall tapes halt too, always through two mergers close together. Following every dangerous pair of 1RB1LA_0LC0RE through an exact run to 1.49·10^90 steps, the closest approach was a drift of 74,718, near 10^15 steps, and the gaps grow with the run (9 Dec).",
+   "evidence": "Symbolic runs of every merger of two walls (36 shape pairs) on the five 1RB0RC_1LC0RD_0LD0LC_1RE0LA_* wall counters: harmless when the next gap is at least 4 blocks and the left gap at least 12; below that mergers do halt, and random ordinary wall tapes halt too, always through two mergers close together. Following every dangerous pair of 1RB1LA_0LC0RE through an exact run to 1.49·10^90 steps, the closest approach was a drift of 74,718, near 10^15 steps, and the gaps grow with the run (9 Dec). 14 December, exact event engine: 1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC--- to 1.29·10^5723 steps past its next top digit (none of 939 mergers after an S1 comes near: smallest right-neighbour run about 10^43, against at most 2 needed); 1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA to 6.40·10^996 steps through its forecast top event, only the two catalogued merger kinds.",
    "note": "Moved from 'one named piece missing' on 7 December: no table of single mergers can close, so the merger table is not the missing piece. The 6 December measurements are on the 1RB0RC_1LC0RD_0LD0LC_1RE0LA_* tables (three of them are F05 machines); the two machines listed here share the wall counter.",
    "odds": "H"
   },
@@ -951,9 +954,10 @@
     "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
    ],
    "condition": "The sweeping head over the 10 background never meets a 000 in the phase that would bounce off a blank end (first three machines), and the leftward sweep never meets 1100 (the fourth). Lean proves that each machine halts from blank tape if and only if that meeting happens.",
-   "proved": "halts_iff_collision in each folder's lean/Collision.lean, and the table of collisions of the head with single defects (18 to 21 rules, lean/Particles.lean) (9 December, kernel). lean/Seed.lean (first three): a 40-cell window made only of defects these runs produce halts within about 170 steps, so no rule about single defects can exclude a halt.",
-   "evidence": "In 10^10 steps the dangerous block was met only in the safe phase (once, twice, once) or never (the fourth). Every 000 formed with the head on its slow side (always destroyed: 76, 258 and 131 blocks) or behind a turn at a merging pair (1, 1 and 2 blocks, all met in the safe phase) (tools/defectgas, trusted).",
-   "note": "A phase invariant: a proof has to control which defects stand beside a merging pair. Added 14 December."
+   "proved": "halts_iff_collision in each folder's lean/Collision.lean, and the table of collisions of the head with single defects (18 to 21 rules, lean/Particles.lean) (9 December, kernel). lean/Seed.lean (first three): a 40-cell window made only of defects these runs produce halts within about 170 steps, so no rule about single defects can exclude a halt. New 14 December (lean/Retrace.lean in the first three folders, 118, 262 and 146 window rules, all rfl): the retrace law split into two one-word lemmas (a fast head that turns once at a word sends back a head in the slow head's state; a word crossed three times returns that state), checked for every word of the 10^10-step census.",
+   "evidence": "In 10^10 steps the dangerous block was met only in the safe phase (once, twice, once) or never (the fourth). Every 000 formed with the head on its slow side (always destroyed: 76, 258 and 131 blocks) or behind a turn at a merging pair (1, 1 and 2 blocks, all met in the safe phase) (tools/defectgas, trusted). 14 December: the merging-pair tables to 10^11 steps never repeat a neighbourhood, so no finite set of shapes closes; the configuration that can make a dangerous 000 appeared 26 times, always just after an off-rhythm turn. Retrace law: a head whose excursion turns round once, short of its origin, comes back in the incoming state (no exception in about 280,000 excursions per machine), which is the safe case at a merge; every synthetic halt needs an excursion back to the head's origin. The only census word that makes the second reflection dangerous is 111 placed 4 to 13 cells from a pre-primed 001111 cluster, which the real gas never has (no 111 within 64 cells of any of 26 off-rhythm turns).",
+   "note": "A phase invariant. Since 14 December the missing piece for the first three is narrower: an invariant that keeps a 111 away from a pre-primed cluster, plus the chaining of the retrace law along an excursion (argued in the READMEs for clusters from the census list at least 4 clean cells apart). Added 14 December.",
+   "odds": "H"
   },
   {
    "tier": "orbit",
@@ -995,7 +999,7 @@
     "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD"
    ],
    "condition": "The orbit of the map from one tick start to the next (every tick the zeros allow, then the stack of a failed tick and a checked plain run) never reaches a halt. Lean proves, with no hypothesis, that each machine halts exactly when it does.",
-   "proved": "halts_iff in each machine's lean/PhaseMap.lean, from the generic tools/lean/TM/ClockPhase.lean (9 December, kernel).",
+   "proved": "halts_iff in each machine's lean/PhaseMap.lean, from the generic tools/lean/TM/ClockPhase.lean (9 December, kernel). New 14 December, for 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE: lean/Letters.lean (kernel) reads the word as busycoq PR 48's call-passing letters 1 x 1^(2j-1) 0 and proves for every j and word that a call is absorbed in phase 1 and passes 2^(j-1) calls on in phase 0; the word is a mixed-radix counter whose capacity gives the number of left-end visits in each phase exactly (all 22 phases to 10^104 steps).",
    "evidence": "The same map in Python matches the accelerated runs and runs to 10^155, 10^245 and 10^80. At a failed tick the stack never matters (no halt in 3,400 re-drawn stacks); halting depends only on the word fronts that P leaves there, which repeat exactly.",
    "note": "Added 14 December."
   },
@@ -1056,10 +1060,75 @@
    "machines": [
     "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE"
    ],
-   "condition": "Missing: a weighted digit invariant like the one of busycoq's SOC_Long49b.v for the binary counter (digits 000 / 010) behind doublers (1110), with a grammar for the hub calls whose tape does not parse.",
-   "proved": "The letter laws (doubler, digits, transparent 01110, end 01) in busycoq style (holdouts/recent-proofs/tools/gear-screen/BinDblGears.v, Coq 8.20.1 on busycoq 1db1e73, 13 December).",
-   "evidence": "At 98.8% of 7.4 million hub calls in 10^8 steps the whole right half-tape parses as doublers and digit gears (gear screen, 13 December; holdouts/recent-proofs/gear-screen-dec13.md).",
+   "condition": "Missing: a lower bound on the calls that feed the right-end binary counter, so that the port never meets a damaged doubler 0110 (possible only at the right end in a rare transient). The rounds themselves are proved (28 Coq laws); a weighted digit invariant like that of busycoq's SOC_Long49b.v is the expected form.",
+   "proved": "The letter laws (doubler, digits, transparent 01110, end 01) in busycoq style (holdouts/recent-proofs/tools/gear-screen/BinDblGears.v, Coq 8.20.1 on busycoq 1db1e73, 13 December). New 14 December: the macro structure (at each return to the left end the tape is 0inf C> 0 1110 Z and a round is one port call on 110 Z, Long49's shape); the 28 round laws are busycoq segRLs / sideRLs facts with a port-call lemma (busycoq/BinDblRound.v); the gear lemmas of SOC_Long49b.v as a shared library (Gears.v, GearLetters.v).",
+   "evidence": "At 98.8% of 7.4 million hub calls in 10^8 steps the whole right half-tape parses as doublers and digit gears (gear screen, 13 December; holdouts/recent-proofs/gear-screen-dec13.md). The 28 laws replay all 247 rounds of the real run to 2·10^10 steps exactly; the law model runs to round 2,500 with no halt. At the right end the word is a binary counter the port eats from its low end (never more than 7 digits deep after round 150, grown to 160 digits in 1,705 model rounds).",
    "note": "The best new lead of the 13 December gear screen, which found the Long49 shape in 20 open holdouts but no condition yet for the others. Added 14 December."
+  },
+  {
+   "tier": "orbit",
+   "title": "A jump leaves an unsafe remnant",
+   "lead": [],
+   "machines": [
+    "1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE"
+   ],
+   "condition": "The orbit of the block list [1] under sweep reaches a jump (fuel used up next to the even carry) whose remnant list is unsafe: remnant 1, an empty remnant after an empty block, or an odd remnant followed by a 1 or by no even block before the next even block.",
+   "proved": "lean/JumpIff.lean (15 December, kernel): one sweep of the machine is the rule sweep for every block list, a list whose next sweep is safe stays safe except at a jump, and the machine halts from blank tape if and only if the orbit reaches a jump with an unsafe remnant. The three heuristic halting coincidences are the only ways to halt.",
+   "evidence": "No hit in the 358 jump remnants up to 10^2000 steps; a congruence screen finds no modulus up to 100 that rules out remnant 1.",
+   "note": "Added 21 December. A halt needs an exact coincidence such as remnant x - z0/2 - 1 = 1 (halting odds about 10^-1000).",
+   "odds": "V"
+  },
+  {
+   "tier": "nearly",
+   "title": "Every overflow excursion returns to the between-overflow invariant",
+   "lead": [],
+   "machines": [
+    "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA"
+   ],
+   "condition": "Missing: that every overflow excursion, run by xpass on (groups, converted old tape), comes back to the invariant \"near window of R, any groups of D, far part of RF\". Between overflows the invariant is proved to hold.",
+   "proved": "lean/FarEnd.lean, lean/Slot.lean, lean/XPass.lean (14 December, kernel): inv_step (every pass keeps the invariant, the empty deep part by a decide check over 21 × 14 window and far-part pairs), inv_overflow (every overflow from it has slot 2.5 or 2.6), inv_iter up to the first overflow; the 26 end-move families and two overflow moves of an excursion composed into xpass, with xpass_sound (the machine reaches every frame it computes).",
+   "evidence": "The Python twin of xpass matches the macro model on all 5,909 passes of the real excursion of step 874,896,317 and on about 350,000 sampled passes.",
+   "note": "Added 21 December. What is left is a closed set of (groups, old tape) pairs for xpass; no reduction of halting to that set is stated in Lean yet."
+  },
+  {
+   "tier": "nearly",
+   "title": "No new kind of collision in the defect-list bouncer",
+   "lead": [],
+   "machines": [
+    "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---"
+   ],
+   "condition": "Missing: the run only ever meets the 34 collision kinds of lean/Kinds.lean, stated as closure of a grammar of stack shapes (1,564 seen) with side conditions on small counts.",
+   "proved": "lean/Kinds.lean (14 December, kernel): 34 collision lemmas for all values of their counts, none of which can halt. Every event of a transfer in the rebuild (15 December, kernel): copy of one gap (Copy.lean, all six transducer rows), drain ends (Drain.lean), nesting and un-nesting (Nest.lean, Unnest.lean) and the one-block moments (Bottom.lean).",
+   "evidence": "Every collision of the accelerated stack run to 1.7·10^74 steps is one of the 34 kinds, and no new kind is needed after 1.5·10^20 steps; the one merge to 1.88·10^12 steps gives the predicted top gap.",
+   "note": "Added 21 December. Still open besides closure: the boundary fuels f = c + 1 (two cases) and the whole-tape invariant."
+  },
+  {
+   "tier": "nearly",
+   "title": "No wall runs into a frozen 01 wall",
+   "lead": [],
+   "machines": [
+    "1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE"
+   ],
+   "condition": "Missing: no wall meeting ever exposes a frozen wall in phase 01; the halting event is the first wall reaching such a wall. Walls exposed by two collisions in one bounce are always 00, so it is enough that no triple merge in front of an older wall (x = y + 1) exposes a 01 wall.",
+   "proved": "Whole bounces for every list of blocks (Lean). The reduction of a halt to a wall meeting a frozen 01 wall rests on simulation.",
+   "evidence": "Separator-level simulator (GMP, exact against the plain machine to 10^11 steps) to 6.5·10^20 bounces: every frozen wall exposed to a meeting was 00 (161 of 168 exposures by double collisions, 2 distinct triple merges, both 00). Off the real orbit a triple merge exposes a 01 wall in about 1 of 6 cases, and each such run halts; n-gram closures of the separator words reach a halting word.",
+   "note": "Added 21 December. Hazard: half structure, half luck (15 December).",
+   "odds": "H"
+  },
+  {
+   "tier": "nearly",
+   "title": "The up/down counters' rebuild walk stops below the top pair",
+   "lead": [],
+   "machines": [
+    "1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB",
+    "1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---",
+    "1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE"
+   ],
+   "condition": "Missing: an invariant that keeps every rebuild's walk over the digit pairs of N below the top pair (the bound |N| at most n + 1 is already kept). A halt needs one rebuild whose walk reaches the top, with delta = (N shifted right by j) + 1.",
+   "proved": "rebuild_complete (14 December, kernel) in each folder: from every V = 0 moment whose walk stops below the top pair, the machine reaches the next V = 0 moment of the closed map (n + c, 2^(n+c) + (N >> j) - delta), c = (5j + 1)/2, and keeps the bound. For 1RB1LC_0RC0RB also rebuild_closed: whenever the rebuild ends, it ends where the closed map says.",
+   "evidence": "The 10^8-rebuild map runs from blank tape stay below the top; a walk over more than 22% of the counter would be needed (halting odds about 10^-8,000,000 for the first machine).",
+   "note": "Added 21 December. The R07 attack of the ranking: with these, what is left is an inequality on the closed map, an orbit-type question.",
+   "odds": "V"
   }
  ],
  "excluded": [
@@ -1069,20 +1138,21 @@
   "Proved equivalences between two open machines with no single condition yet (the R04 pair, the twins of 1RB0RC_1LC1LA, the shadow pairs of 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF): see EQUIVALENCES.md.",
   "The F06 inserted-word pair (1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- with 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---): GoodPair is false for it (the coupling breaks at step 1.016·10^22 on the item model, and holds cell for cell to 10^17), and neither machine has another one-sentence condition yet.",
   "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC (was \"Every B-overflow transient recovers\"): removed on 8 December because the lemma is false as stated. The clean-up fails for the first time at width 36 (around 10^22 steps), where a travelling digit pattern turns the far end of the block into a small base-3 counter and the machine never makes a normal sweep again. A whole-tape model follows the run to width 2,359 (beyond 10^700 steps) without a halt, and Lean proves no halt before the flip of width 63,629,140,425, but no single condition is stated past that width. Since then (9-10 December) Lean proves the far end's shapes, the up-counter for every U and that arrivals at the far end are a row apart, and its radix-3 gears are in TernGears.v (13 December); halting is still open with no single condition.",
-  "The F11 inserted-word pair (1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE with 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE): left on 9 December because no condition is left. Lean proves the two halt together (halts_iff_partner, lean/Shield.lean: the part of the tape holding the extra word is a finite shield), so they are one open question."
+  "The F11 inserted-word pair (1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE with 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE): left on 9 December because no condition is left. Lean proves the two halt together (halts_iff_partner, lean/Shield.lean: the part of the tape holding the extra word is a finite shield), so they are one open question.",
+  "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB, the mirror twin of the halting 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF (busycoq 159, Return436.v): GoodPair is false (19 December; the tapes split at return 1,995,189,120 after the seed and do not rejoin), so halt_together does not decide it; no halt to 10^6248 returns, and no one-sentence condition yet."
  ],
  "shortlist": [
   [
    "Every overflow cycle lands on another block list",
-   "Lean reduces both twins to a map on lists of numbers, and since 8 December runs of 6 are harmless; class S: no perturbed list of the lemma's model ever fails."
+   "Lean reduces both twins to a map on lists of numbers, with the overflow law proved for runs 2 to 14 since 14 December; but the class moved from S to V: each timer's residue is fixed between refills, so the open case (a run of 16 or more) is an orbit question."
   ],
   [
    "A long P2 never carries through every counter level",
-   "Lean reduces every halt to a +3 that carries off the far end of the chain; class S: the run's left words are the counter's own, and the chain is at least 1,472,895 calls from overflowing at all 256 long P2s."
+   "Lean reduces every halt to a +3 that carries off the far end of the chain; class S: the run's left words are the counter's own, and the chain is at least 1,472,895 calls from overflowing at all 256 long P2s. Since 14 December the whole chain overflow (ovf_long) and the top-run reset are in Lean, and the run's cascades have only 6 behaviours (12 finite edges to prove)."
   ],
   [
    "DeepMind's rules, run from the other start",
-   "the rules are already proved facts about the table; only a run certificate from state C is missing. An accelerated run predicted a halt on 8 December that was withdrawn on 9 December, so an exact replay decides it either way."
+   "the rules are already proved facts about the table; only a run certificate from state C is missing. The 8 December halt prediction was withdrawn, and on 14 December an exact replay proved out of reach (the near end keeps growing), so a decision needs the near end as rules."
   ],
   [
    "Every change of stage returns to the stage layout",
