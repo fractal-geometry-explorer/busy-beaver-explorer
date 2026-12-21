@@ -201,6 +201,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
+        <h3>The words stay in one small regular language (21 December 2026)</h3>
+        <p>Every word that the P-steps see along the first 40 to 45 tick starts of the phase-map orbit lies in L1: runs of 1s of length 1 or 2 mod 4, separated by single 0s, the last run 2 mod 4 (in the orientation of the phase map). On every word of L1 with at most 40 cells (2,326,828 words) no trip halts and every returning trip leaves a word of L1 again. Trips on arbitrary words do halt, rarely (863 of the 2<sup>24</sup> words of 24 cells), so the language matters. A proof of this trip lemma for all lengths was attempted with automata (an explicit abstract search and two SAT encodings) and not found: the trips contain whole inner clocks.</p>
+        <p class="where"><code>holdouts/R02-clock-word/automata/README.md</code>, <code>py/closeL1.py</code>, <code>c/texh.c</code></p>
+      </div>
+      <div class="card">
         <h3>Failed ticks: classes and odds</h3>
         <p><code>py/cwmodel.py</code> (in <code>holdouts/R02-clock-word/</code>) matches the visits of <code>clock.py</code> with blank left tape to 6.6·10<sup>26</sup> and follows the orbit to 10<sup>80</sup> steps: 491 map steps, 12 after a failed tick. As for its twin: the word fronts at failed ticks are mostly runs of 1s with a single 0. At a failed tick nothing nearby can halt: re-drawn stacks (0 of 400), and random word fronts of 8 or 30 cells (no 8-cell front halts at any of the first 8 failed ticks; 0 of 200 with 30 cells).</p>
         <p class="where"><code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>cwfronts.py</code>, <code>cwodds.py</code></p>

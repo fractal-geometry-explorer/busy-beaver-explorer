@@ -1,0 +1,10 @@
+texh 1LB---1LC1LF1RD1LE1RB1RD0LB0LC1LA0RF 000000 0 F E 1 1111110 n 100000 (1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF; the twin 1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD has the same trip up to renaming states)
+n=16 ret=34104 wrong=835 halt=1 exit=30596 over=0 exits: A:0 B:180 C:30415 D:0 E:1 F:0
+n=20 ret=546228 wrong=13361 halt=43 exit=488944 over=0 exits: A:2 B:2852 C:486062 D:0 E:28 F:0
+n=24 ret=8742388 wrong=214286 halt=863 exit=7819679 over=0 exits: A:12 B:44861 C:7774220 D:0 E:586 F:0
+first halting words (bit i = cell i of the word):
+HALT w=979e
+HALT w=1279e
+HALT w=12f3d
+HALT w=24f3d
+HALT w=25e7b

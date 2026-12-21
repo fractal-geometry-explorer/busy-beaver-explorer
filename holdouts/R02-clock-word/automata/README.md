@@ -1,0 +1,102 @@
+# Automaton search on the clock-and-word maps (21 December 2026)
+
+Item 6 of the 21 December brainstorm: the word maps of the R02 machines are proved in Lean (`lean/PhaseMap.lean`
+for T45, T65 and the T14 pair; `lean/Round.lean` for the T20 quartet), so look for a regular-language invariant
+with automaton (closed-set) searches that might close several machines at once. The eight targets:
+
+| table | machines |
+|---|---|
+| T45 | `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE` |
+| T65 | `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` |
+| T14 | `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`, `1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD` |
+| T20 | `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---`, `1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---`, `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---`, `1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---` |
+
+**Outcome: no machine is decided.** The bulk searches find no invariant. The one positive result is a candidate
+word language for the T14 pair, small and simple, that every observed word lies in and that P keeps, with no halting
+trip, on every word of up to 40 cells. A proof of that trip lemma for all lengths is still missing: the trips contain
+whole inner clocks, and the automata tried so far lose track of them.
+
+## 1. Finite-automata reduction from blank tape, in bulk
+
+`../far/farcheck.cpp` now has `BLANK=1`: the run from blank tape (before, it only started from an arbitrary word).
+One side is a given DFA, the other side is the least automaton that makes the set closed (as in
+bbchallenge's FAR decider). `../far/sweep.sh` runs it on both sides of the tape.
+
+- **Window and run-length DFAs** (`../far/dfa_window.py` K M: the last K cells and the position mod M, K ≤ 12,
+  M in {1, 2, 3, 4, 6}; `../far/rundfa.py` R C M: the last R runs, lengths exact below C and then mod M, R ≤ 4,
+  C ≤ 6, M in {1, 2, 3, 4, 6}). 2,419 runs over the eight machines, both sides (all 185 DFAs for T45, those with at
+  most 2,000 states for the others): 2,389 allow a halt, 30 hit the time limit, none closes (`out/far_sweep.txt`).
+- **DFAs learned from the real run** (`../far/learn.cpp`): a run-length DFA with only the transitions the machine's
+  own left (or right) half uses in its first 3·10^8 steps; every other transition goes to a dead state. Ten
+  parameter sets per machine, both sides, all eight machines: 160 runs, every one allows a halt
+  (`out/far_learned.txt`).
+
+These automata are much larger than those of the earlier `satctl` search (DFAs of up to 11 states per side), and
+the result is the same. The reason shows in the next section: a trip into the word can
+halt, so any invariant must say which words occur, and those words are not described by windows or run windows.
+
+## 2. Trips do halt: the word cannot be forgotten
+
+A trip (one P-step) from `plc Z> prc W`, run plainly, the head confined right of the region (`c/texh.c`, every
+word of n cells; `py/trip.py` in Python, checked against `Clock.P` of `clock.py` on 3,000 random words):
+
+| machine | random words, 8 to 30 cells | every word of 24 cells |
+|---|---|---|
+| T45 | 13 to 18% of trips halt | |
+| T65 | 1 to 5% halt | |
+| T14 pair (same trip) | 0 of 6,000 halt | 863 of 2^24 halt |
+
+So the T14 trips are almost safe but not quite, and on T45 a random word halts often. An invariant must describe the
+words.
+
+## 3. The T14 word language L1
+
+All 61,993 words the two T14 machines' P-steps see along the first 40 to 45 tick starts of the phase-map orbit
+(`py/collect.py`, from `../py/cwmodel.py`) lie in
+
+> **L1** = runs of 1s whose lengths are 1 or 2 mod 4, separated by single 0s, the last run 2 mod 4.
+
+(A DFA with 11 states, `py/langs.py`.) Evidence that P keeps L1 and never halts on it:
+
+- **Exhaustive:** every word of L1 with at most 40 cells (2,326,828 words): no trip halts, and every returning trip
+  leaves a word of L1 again (`py/closeL1.py`, `out/closeL1.txt`; the two T14 machines have the same trip).
+- **Random iteration:** 4,000 random words of L1 (blocks up to 4·3 + 2 long), P applied up to 200 times each: no
+  halt, every word reached is in L1 (`py/iterP.py`).
+- The words with a run of 2 mod 4 inside are the blocks of inner clocks: a trip into a word that holds such a block
+  runs a whole clock of its own (as for `1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB`, see `../README.md`).
+
+On T45 the analogous guess (odd runs, single 0s) is wrong: 548 of 1,000 random such words reach a halting trip
+within 200 P-steps. Its words are the binary counter and period-8 front gadget described in the machine's README, a
+much finer language.
+
+**The trip lemma for L1, attempted proofs.** For every word w in L1, the trip from `plc Z> prc w` never halts and
+every return leaves a word of L1. Three formulations, none closed yet:
+
+- `c/tripchk.cpp`: explicit abstract search. The unvisited word side is exact up to a buffer of B cells and then a
+  state of L1's DFA (so unvisited cells stay in L1). The visited side is exact up to B cells and then a run-length
+  state learned as a least fixpoint. With B = 8 to 16 and 3 runs of memory it finds abstract halts. The halting paths
+  inspected go wrong where the head walks back over the visited part: the run window has forgotten the older runs
+  and unfolds them into combinations the real trips do not make. With 5 runs it passes 8·10^7 states.
+- `py/satctl_trip.py`: SAT with a wall at the region and the word side fixed to L1 × the last 4 cells (35 states).
+  No left automaton with up to 24 states works. A left automaton alone cannot repair the right side: the right side
+  of a trip also holds rewritten cells, which are not in L1.
+- `py/satctl_trip2.py`: SAT with labelled cells. Unvisited word cells are tracked exactly by L1, visited cells on
+  each side by an unknown DFA. UNSAT for 3×3 and 5×5; 8×8 gave no answer in 15 minutes (`out/sat_trip.txt`).
+
+**What would finish T14.** Two lemmas, each a finite-state question once L1 is fixed: (a) the trip lemma above;
+(b) after a failed tick, the plain run from any stack and any word of L1 on which P fails reaches the next tick start
+with its word again in L1 and never halts. (The machines' READMEs already report that no stack and no random front
+of 30 cells ever halts there.) With (a) and (b), `halts_iff` of `PhaseMap.lean` and the clock theorem would give
+non-halting. The trips' inner clocks suggest proving (a) by induction on the nesting, as `Nest.lean` does for T88,
+instead of with one flat automaton.
+
+## Files
+
+- `c/texh.c`: every word of n cells, one trip each (returns, wrong returns, exits by state, halts).
+  `py/texh_args.py MACHINE` prints its arguments.
+- `c/tripchk.cpp`, `py/mkdfas.py`, `py/langs.py`: the explicit trip-lemma checker and its automata.
+- `py/satctl_trip.py`, `py/satctl_trip2.py` (with `py/l1dfa.py`): the two SAT encodings.
+- `py/trip.py`, `py/closeL1.py`, `py/iterP.py`, `py/collect.py`: trips in Python, the exhaustive and random tests,
+  the words of the orbit.
+- `../far/farcheck.cpp` (`BLANK=1`), `../far/sweep.sh`, `../far/rundfa.py`, `../far/learn.cpp`: the bulk search.
+- `out/`: raw results.
