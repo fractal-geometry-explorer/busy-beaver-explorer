@@ -10,8 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 21 December 2026.",
  "verdict": [
+  "<b>The question is open, and reduced exactly to the stack model of <a href=\"../1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA/explainer.html\"><code>1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA</code></a>.</b> This machine is that machine's table, mirrored, started in state B. Four steps from blank tape it is at the model state CALL(3, &epsilon;) on the empty stack, and Lean proves (kernel only) that it halts from blank tape if and only if the stack model halts from there. The model's run from there is a different run from the other machine's (no common state in the first 400,000 transitions) and has no halt in its first 400,000 transitions (2.65&middot;10<sup>6</sup> steps).",
   "<b>The question is open, but the bulk of the run is now an exact, proved map.</b> Read the tape as a list of numbers (blocks <code>1^(3k+2) 0</code>). Each round trip of the head from the right end applies a recursive map W: if the last number is 0, add 2 to the one before it; if it is m &ge; 1, erase it, recurse on the list two shorter, then repeat the whole round trip m&minus;1 more times. The left-end code <code>1^(3a+1) 0^(3b+2)</code> is the call stack of this recursion written on the tape. Lean proves every round trip covered by the map, with its exact step count, and the map never halts. A halt can only come from the left end of the tape, where the recursion bottoms out. That part is not decoded."
  ],
  "halting_odds": {
@@ -33,6 +34,18 @@
    "title": "The halting configurations",
    "text": "The machine stops exactly when it reads the symbol of a halting transition (F0); the generated statement covers every configuration.",
    "where": "<code>step_none_iff</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Halts exactly when the stack model of 1RB1RA_1LC0LF&hellip; halts from CALL(3, &epsilon;)",
+   "text": "Mirrored and renamed (A&rarr;B, B&rarr;C, C&rarr;A, D, E, F unchanged), this table is that of <a href=\"../1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA/explainer.html\"><code>1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA</code></a>, so this machine halts from blank tape iff that table does when started in B (<code>TM.halts_of_map</code>). After four steps that run is at <code>den &lang;[], CALL(3, [])&rang;</code>, which satisfies the model's invariant <code>Inv</code>; <code>inv_step</code> (the model never gets stuck on such states) and <code>mrun_sound</code> hold for every state, so <code>halts_iff_from</code> gives: this machine halts iff the model's run from that state reaches its halting transition.",
+   "where": "<code>H73584.halts_iff</code>, <code>H129887.halts_iff_from</code>, <code>holdouts/1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA/lean/Sibling.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The model from CALL(3, &epsilon;) is this machine's run",
+   "text": "A Python copy of <code>mstep</code> run from CALL(3, &epsilon;) agrees with direct simulation of this machine at all of its first 200,000 model states (1.32&middot;10<sup>6</sup> steps), and runs 400,000 transitions without halting or getting stuck.",
+   "where": "scratch check, 21 December 2026"
   },
   {
    "level": "kernel",
