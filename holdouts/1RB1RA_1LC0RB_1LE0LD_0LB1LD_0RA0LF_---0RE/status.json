@@ -122,6 +122,12 @@
    "where": "<code>py/levels.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "Every sweep is a small transducer",
+   "text": "Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 14 states for rightward sweeps, 16 for leftward ones. All 42 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>1010</code> &rarr; <code>0011</code>, leftward <code>010</code> &rarr; <code>001</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs no new state. The turns, where the counting happens, are not covered.",
+   "where": "<code>holdouts/1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The level structure is exact for twelve level types and none of their cases halts, but two level types contain a counter whose outcome depends on the digits of a block length, so the set of level types does not close; the machine is Collatz-like with a counter inside.",

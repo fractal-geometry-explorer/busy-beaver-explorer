@@ -162,6 +162,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
       <div class="card">
+        <h3>Every sweep is a small transducer</h3>
+        <p>Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 11 states for rightward sweeps, 20 for leftward ones. All 39 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>01</code> &rarr; <code>11</code>, leftward <code>11101011</code> &rarr; <code>01001001</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs no new state. The turns, where the counting happens, are not covered.</p>
+        <p class="where"><code>holdouts/1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
+      </div>
+      <div class="card">
         <h3>The passes and the rebuilds are one group rule</h3>
         <p>Read at D-at-the-right moments in groups (01)<sup>p</sup>(11)<sup>q</sup>, every pass up to 2&middot;10<sup>9</sup> steps except the start and five overflows (18,306 of 18,312) follows the group pass that Lean proves for this table (<code>pass_sound</code>, on the page of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA, whose state B is this machine's D). The rebuilds are overflows: the carry runs off the top (steps 194, 527, 2,150, 6,217 and 37,772,736), the tape is converted into another period and the counter runs again over it. The other visits to the left end are ordinary turns at the blank.</p>
         <p class="where"><code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/group_pass.py 2e9 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC D</code></p>

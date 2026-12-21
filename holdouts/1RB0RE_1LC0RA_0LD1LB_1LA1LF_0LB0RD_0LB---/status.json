@@ -101,6 +101,12 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "trusted",
+   "title": "Every sweep is a small transducer",
+   "text": "Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 20 states for rightward sweeps, 10 for leftward ones. All 39 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>10101111</code> &rarr; <code>00100101</code>, leftward <code>10</code> &rarr; <code>11</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs no new state. The turns, where the counting happens, are not covered.",
+   "where": "<code>holdouts/1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The halting pattern <code>1 D&gt; 1</code> could arise at the markers between u-blocks or at the turn; the markers' rule (how a group of gaps is rewritten when the head passes) was not derived. <b>Next step (5 December 2026).</b> 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA writes the same tape at every new cell (<code>holdouts/related.json</code>, same_tapes), so a re-sync proof (<code>tools/py/syncpair.py</code>) would make one question of the two. Then state the marker rule in DeepMind's one-sided word-stack reduction (PR 68, compiled here), with u and v as stack letters: every defect gap in the random-tape screen is even, which suggests the markers move in steps of two cells. The sibling 1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD--- should be checked against the same rule.",

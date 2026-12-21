@@ -1,0 +1,52 @@
+# Sweep transducers from crossing sequences
+
+Learns, from a run of a Turing machine, a one-way finite transducer for each sweep direction, and checks every learned
+transition exactly against the machine table. Written for item 21 of the 21 December brainstorm ("F01: periodic
+blocks driven by a bounded engine"); the reports are `holdouts/<machine>/TRANSDUCERS.md`, the family summary is
+`holdouts/F01_TRANSDUCERS.md`.
+
+## The idea
+
+Cut the run into **sweeps**: a turn is counted when the head moves back more than `H` cells (default 8) from the
+furthest point it reached in the current direction. Inside one sweep, record for every cell boundary the list of
+states in which the head crosses it, in time order (its *crossing sequence*). For a cell strictly between the two
+turning points, the tuple
+
+    (crossing sequence on the near side, symbol before the sweep, symbol after the sweep, crossing sequence on the far side)
+
+is a **tile**. Reading the tiles cell by cell in the direction of the sweep is a run of a one-way (in general
+nondeterministic, functional) transducer whose states are crossing sequences: it reads the tape as it was before the
+sweep and writes the tape as it is after. This is the classical construction that turns a two-way automaton into a
+one-way one (Shepherdson 1959, Hennie 1965); here the crossing sequences are taken from the real run instead of
+being enumerated, so the transducer is *learned* from tape snapshots.
+
+**Checking a tile** (`analyze.certify`) is exact and local: enter the cell in the first state of the near-side
+sequence, apply the table, and require every exit and re-entry to match the two sequences in order and the final
+symbol to be the recorded one. By determinism, any assignment of checked tiles to the cells of a tape segment that
+agrees on shared boundaries *is* the machine's run on that segment. So a checked transducer describes a sweep
+exactly on every input it accepts, not only on the inputs seen.
+
+What the tool does **not** do: it does not describe the turns (the cells where the head reverses), which is where
+counting happens, and it does not prove that the learned transducers are closed (that the run never needs a new
+crossing sequence). The second is measured by re-running ten times longer.
+
+## Files
+
+| file | what |
+|---|---|
+| `xseq.cpp` | simulator; cuts sweeps, collects tiles. `xseq TM STEPS H MINLEN`. `DUMP=1` prints tiles and state names, `PATHS=k` writes every k-th sweep's path to `paths.txt` in the working directory |
+| `turns.cpp` | counts turns at the visited ends versus inside the tape. `turns TM STEPS H` |
+| `analyze.py` | runs `xseq`, checks every tile against the table, lists the transducer's cycles as block rewrites (`u -> v`) |
+| `zones.py` | compresses each sampled sweep path into runs of cycles and glue: the *sweep shape* |
+| `haltwin_lib.py` | finds transducer states that would execute the halting instruction if they met the other symbol |
+| `report.py` | writes the Markdown report of one machine |
+| `f01_decode.txt` | the 15 F01 machines on route `decode` on 21 December 2026 |
+
+```
+g++ -O2 -std=c++17 -o tools/sweep-transducer/xseq tools/sweep-transducer/xseq.cpp
+g++ -O2 -o tools/sweep-transducer/turns tools/sweep-transducer/turns.cpp
+python3 tools/sweep-transducer/analyze.py 1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA 30000000
+python3 tools/sweep-transducer/report.py  1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA 30000000 > TRANSDUCERS.md
+```
+
+A report for 3·10^7 steps takes 10 to 40 seconds; 3·10^8 steps about a minute per machine.

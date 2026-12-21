@@ -162,6 +162,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
       <div class="card">
+        <h3>Every sweep is a small transducer</h3>
+        <p>Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 10 states for rightward sweeps, 20 for leftward ones. All 38 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>01</code> &rarr; <code>11</code>, leftward <code>01111101</code> &rarr; <code>00101001</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs no new state. The turns, where the counting happens, are not covered.</p>
+        <p class="where"><code>holdouts/1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
+      </div>
+      <div class="card">
         <h3>No break of the twin tie in the first 10<sup>54</sup> steps</h3>
         <p>The region-memo accelerator (<code>tools/py/bbtools/regaccel.py</code>, blocks of 8, mirrored, 1500 s) runs the 7-state break detector 1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE--- from blank tape past step 10<sup>54</sup> without a halt, so the two machines run step for step (and neither halts) at least that long. A bounded run.</p>
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE--- 8 1500 mirror</code></p>

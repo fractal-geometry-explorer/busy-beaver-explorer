@@ -89,6 +89,12 @@
    "where": "<code>py/snapshots.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "Every sweep is a small transducer",
+   "text": "Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 14 states for rightward sweeps, 8 for leftward ones. All 32 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>001</code> &rarr; <code>101</code>, leftward <code>01011</code> &rarr; <code>01010</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs no new state. The turns, where the counting happens, are not covered.",
+   "where": "<code>holdouts/1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. No regular macro structure has been found; the words are rewritten as the head passes and the sequence they form has no visible period. A proof would need the set of words to be closed under the head's passes (a closed-language argument) or a counter structure hidden in the word sequence. A halt would have to happen at the far left end of the tape. For the same table started in another state (<code>1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE</code>) the left end on its own was studied in detail and does not close as a finite-state system.",

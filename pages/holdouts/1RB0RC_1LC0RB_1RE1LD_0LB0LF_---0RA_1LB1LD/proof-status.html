@@ -161,6 +161,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The exact simulator <code>holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/c/chunkrun.c</code> (16-cell chunks whose transitions (state, entry side, content) are computed once by single steps and memoised; checked against its own single-step mode), run under the checkpointed long-run job <code>1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD-chunkrun-1e13</code>, ran 10,000,000,000,000 steps from blank tape without a halt (14 December 2026): 3,218,338 ones, 5,622,064 cells between the outermost nonempty chunks, tape hash e4019f22b59b951e. The visited width grows like the square root of the step count (fitted exponent 0.500 from 10<sup>10</sup> to 10<sup>11</sup> steps), so no generic run-length or word-level accelerator does better than this constant-factor engine on it (item 49 of the 14 December list).</p>
         <p class="where"><code>gcc -O2 -o chunkrun holdouts/1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---/c/chunkrun.c &amp;&amp; ./chunkrun 1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD 1e13</code>; longrun job <code>1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD-chunkrun-1e13</code> (final checkpoint 00000020-f39432d8)</p>
       </div>
+      <div class="card">
+        <h3>Every sweep is a small transducer</h3>
+        <p>Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 19 states for rightward sweeps, 18 for leftward ones. All 50 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>101</code> &rarr; <code>010</code>, leftward <code>01</code> &rarr; <code>10</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs no new state. The turns, where the counting happens, are not covered.</p>
+        <p class="where"><code>holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
