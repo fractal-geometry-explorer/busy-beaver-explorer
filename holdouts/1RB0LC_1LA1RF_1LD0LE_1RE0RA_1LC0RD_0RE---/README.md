@@ -722,6 +722,38 @@ python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_fuelgap.py hol
 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
 ```
 
+## Every transfer start to 1.88·10^12 steps, in Lean (21 December 2026)
+
+**Short answer.** `py/cover.py` matches each of the 21,913 transfer starts that `block_sim.py rule 1.3e6` meets
+against the left tapes and side conditions of the Lean theorems, cell by cell. Every one is covered.
+`lean/Boundary.lean` adds the eleven rare starts that the copy, drain, nesting, un-nesting and fuel = gap + 1 theorems
+left out (kernel, axioms `propext` and `Quot.sound`). This is coverage of the starts that occur, not yet the
+whole-tape invariant.
+
+**What the new theorems say.**
+
+* A nesting with only two movers on the right (bounces 17 and 30,359): Q walks over the last mover and the new
+  transfer starts on the frozen run itself (`nest2_*`, via `tail_any_odd` and `tail_any_even`). Un-nesting follows:
+  at bounce 17, `M[14, 1 ..] 0 4 M[1, 27]` becomes `M[11 ..] 0 3 M[42, 34]`, as `unnest_own0` then says.
+* Fuel three pairs past an odd gap (bounce 586) or two past an even one (bounce 107,180): the copy runs out of fuel on
+  its last bounce (`copy_odd_f3`, `copy_even_f2`) and the next start has fuel 0, which nests at once
+  (`nest_head_zero`, `nest_head_zero0`; `f3_zero_odd`, `f3_zero0_odd`).
+* On the reservoir: an even gap with a `1` right below its mover (`copy_even_bit`), a frozen `1` on a one-pair mover
+  (`unnest_res1`), and an odd gap above the `1 1 0 0` that `nest_head_zero0` leaves (`frozen_1100`).
+* Two moments where the tape merges into one block at the left end. At bounce 5,163 Q stands on no pairs above
+  `1 1 1 0 0` and a one-pair mover on the reservoir; one bounce and the walk back give the single block
+  `M[f-1, rest, a+6, reservoir, 1]` on `0^inf 1` (`merge_res`). At bounce 1,283,669 the start is right on
+  `0^inf 1`; Q's run becomes the mover `a+6` at the far end (`bot_start`).
+
+**What is left.** The invariant: a grammar of tapes that these theorems map into itself. `py/cover.py` shows which windows below the active gap occur; whether they form a closed
+set is the open question.
+
+```sh
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/cover.py 1.3e6    # all 21,913 covered (15 min)
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_boundary.py holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/Boundary.lean
+holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html`](../../pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html)

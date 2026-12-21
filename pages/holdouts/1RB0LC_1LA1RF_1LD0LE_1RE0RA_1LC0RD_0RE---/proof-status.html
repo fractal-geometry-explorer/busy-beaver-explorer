@@ -185,6 +185,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In a transfer M[c ..] 0 4 M[c+1, ..] with odd c, the gap and the fuel run out on the same bounce: Q and its run become a mover 3c+8 at the bottom of the right block, on a 1 above the left block. With movers h, g behind the fuel, Q walks over h and M[g, .., 3c+8] 0 4 M[2h] (odd h) or M[g-1, .., 3c+8] 0 3 M[2h+3] (even h) starts; with none, Q walks over the new mover and M[m+2 ..] 0 4 M[c+1] becomes M[m ..] 0 2 M[6c+15, 4]. Both cases to 1.88&times;10<sup>12</sup> steps (bounces 100 and 10,769) are as predicted.</p>
         <p class="where"><code>fuel_gap_odd</code>, <code>fuel_gap_even</code>, <code>fuel_gap_solo</code> in <code>lean/FuelGap.lean</code> (<code>py/gen_fuelgap.py</code>); axioms <code>propext</code>, <code>Quot.sound</code></p>
       </div>
+      <div class="card">
+        <h3>Every transfer start in the run is covered by a theorem</h3>
+        <p>Matched cell by cell (py/cover.py), all 21,913 transfer starts that block_sim.py meets to 1.88&times;10<sup>12</sup> steps satisfy the hypotheses of a kernel-checked event theorem. The eleven rare ones are new here: nestings with two movers on the right, fuel two or three pairs past the gap followed by a fuel-0 nesting, three shapes on the reservoir, and the two one-block merges at the left end (merge_res, bot_start). The matching rests on py/cover.py (trusted computation); this is not the whole-tape invariant.</p>
+        <p class="where"><code>nest2_*</code>, <code>copy_odd_f3</code>, <code>copy_even_f2</code>, <code>f3_zero_odd</code>, <code>f3_zero0_odd</code>, <code>copy_even_bit</code>, <code>unnest_res1</code>, <code>frozen_1100</code> in <code>lean/Boundary.lean</code> (<code>py/gen_boundary.py</code>); <code>py/cover.py</code>; axioms <code>propext</code>, <code>Quot.sound</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
