@@ -17,3 +17,6 @@ import CollatzLHard.Lemma1Explicit
 import CollatzLHard.Lemma1Final
 import CollatzLHard.OrdWalk
 import CollatzLHard.Section6
+import CollatzLHard.TwoAdic
+import CollatzLHard.Lemma1Adic
+import CollatzLHard.Lemma2

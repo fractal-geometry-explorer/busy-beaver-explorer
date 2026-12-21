@@ -68,3 +68,10 @@ import CollatzLHard
 #print axioms Collatz.readout
 #print axioms Collatz.packing
 #print axioms Collatz.seed_mod
+#print axioms Collatz.Adic.chunk
+#print axioms Collatz.Adic.Tn_cast
+#print axioms Collatz.Adic.un_eq_int
+#print axioms Collatz.Adic.lemma1_adic
+#print axioms Collatz.L2.reach_sound
+#print axioms Collatz.L2.lemma2_equal
+#print axioms Collatz.L2.lemma2
