@@ -208,6 +208,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Why it is hard</h3>
         <p>What the next phase does depends on the first stopper in the tape left of the block, and the long ends rewrite that whole tape with the sweep rules each time; nothing regular has been found in what they leave, so whether a left sweep of the wrong parity can ever cross all of it to the <code>(111110)^n</code> end is not known.</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): mostly</h3>
+        <p>At 10^9 steps the visits to the tape ends follow 461 kinds of change, and the 10 most common cover 97% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 2% of visits reach the far half; median 2 words changed). The number of words on the tape keeps growing (1 → 724 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 2) reached about 10^6 steps. Commonest kinds: R-end visits E→E (17392 times): x0 at N3 → x0 − 2; x1 at N1 → x1 + 2 | R-end visits E→E (51 times): z0 → 3, rewriting a^* 0 to b^* at N2 | R-end visits E→E (40 times): x0 at N2 → x0 − 2; z0 → 2, rewriting nothing to b^* at N0.</p>
+        <p class="where"><code>holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

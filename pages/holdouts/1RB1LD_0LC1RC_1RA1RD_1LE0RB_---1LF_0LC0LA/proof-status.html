@@ -189,6 +189,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A phase starts with 9 blocks of <code>1^5</code> and b blocks of <code>1^11</code> and ends with about 8b/3 blocks of <code>1^5</code>, which are folded into about half as many <code>1^11</code> blocks. The starting b runs 24, 33, 53, 78, 111, 143, 196, 269, 374, 500, 661, 900, 1197, 1604, 2147, 2868, 3834, 5113 (the last at step 2,251,904,944), and the tail of a few odd blocks at the right end is different almost every time.</p>
         <p class="where"><code>c/tok.c</code> and <code>py/blocks.py</code> (direct simulation, 3&middot;10<sup>9</sup> steps)</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 19998 visits to the tape ends show 350 different kinds of change (83 of them first seen in the second half); the 10 most common cover only 80%. A visit often changes the tape far from the end the head came from (66% of visits change a word in the far half; median 14 words changed, 90th percentile 22): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (208 → 1615 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 5b) reached about 10^6 steps. Commonest kinds: L-end visits C→C (5454 times): no exponent moves, rewriting 0 d^* to nothing at F1 | L-end visits C→C (1622 times): x0 at N1 → x0 + 1; x1 at N3 → x1 + 6; z0 → 13, rewriting b^* to d^* 0 at N2 | L-end visits C→C (1620 times): x0 at N1 → x0 + 1; x1 at M → x1 − 2; z0 → 2, rewriting d^* 0 d^* 0 d^* 0 to b^* at N2.</p>
+        <p class="where"><code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

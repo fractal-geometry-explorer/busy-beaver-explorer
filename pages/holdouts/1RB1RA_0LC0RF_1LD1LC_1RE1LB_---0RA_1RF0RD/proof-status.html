@@ -199,6 +199,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A is the only state that moves right over a 1 and stays the same (B and F erase the 1 they step on and D turns back), so E can reach the right edge only once W has eaten the whole run. The run grows by one per visit and W eats about one cell in fifteen: the run outgrows W, as long as W's appetite stays bounded.</p>
         <p class="where">README</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 19999 visits to the tape ends show 7897 different kinds of change (3615 of them first seen in the second half); the 10 most common cover only 31%. Changes stay near the ends (only 0% of visits reach the far half; median 7 words changed). The number of words on the tape keeps growing (250 → 671 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^8 steps. Commonest kinds: R-end visits A→A (1790 times): x0 at N4 → x0 + 2; x1 at N2 → x1 − 1; x2 at N1 → x2 + 2, rewriting 00 to 0 at N3 | R-end visits A→A (903 times): x0 at N2 → x0 − 2; x1 at N1 → x1 + 2; z0 → 2, rewriting a^* 0 a^* 00 to f^* 0 at N6 | R-end visits A→A (669 times): x0 at N3 → x0 − 1; z0 → 2; z1 → 3, rewriting 010010 to 0 a^* 0 a^* 0 at N4.</p>
+        <p class="where"><code>holdouts/1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

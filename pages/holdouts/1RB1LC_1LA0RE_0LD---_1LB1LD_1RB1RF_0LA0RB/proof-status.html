@@ -189,6 +189,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At the left end there is a clean zone of the period-11 word (<code>(10100101010)<sup>91</sup></code> at the right end of a sweep after 4·10<sup>6</sup> steps) that grows; the rest of the tape is a soup of <code>(01)<sup>k</sup></code> with k = 4, 7, 10, 13, runs <code>1<sup>3</sup> 0 1<sup>4</sup></code> and short copies of the period-11 word.</p>
         <p class="where"><code>py/passes.py tape</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 6739 visits to the tape ends show 2929 different kinds of change (1483 of them first seen in the second half); the 10 most common cover only 56%. A visit often changes the tape far from the end the head came from (28% of visits change a word in the far half; median 5 words changed, 90th percentile 4260): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (2819 → 5945 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^6 steps. Commonest kinds: L-end visits B→D (1349 times): x0 at N0 → x0 − 1, rewriting nothing to 0 at N0 | L-end visits D→B (1310 times): x0 at N3 → x0 − 1; z0 → 3; z1 → 4, rewriting 10 d^* 0 to d^* c^* at N0 | R-end visits E→F (247 times): z0 → 2; z1 → 2, rewriting 10100 to 0 d^* 0 d^* at N0.</p>
+        <p class="where"><code>holdouts/1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

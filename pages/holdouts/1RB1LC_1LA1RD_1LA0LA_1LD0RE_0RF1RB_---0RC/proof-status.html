@@ -182,6 +182,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same mechanism as the binary sibling 1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB: a counter of z digits on the left and a number in slots of W advanced together, an overflow adding a Fibonacci-sized amount to W; the numeration of the slots is not pinned down.</p>
         <p class="where">comparison with the sibling's slot experiment</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 162 visits to the tape ends show 161 different kinds of change (81 of them first seen in the second half); the 10 most common cover only 7%. A visit often changes the tape far from the end the head came from (65% of visits change a word in the far half; median 10 words changed, 90th percentile 25): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 55 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 5b, about 10^6 steps) gave too few end visits to compare. Commonest kinds: L-end visits C→A (2 times): x0 at N4 → x0 + 8, rewriting a^* 0 a^* 0 to 10 at N0 | L-end visits A→C (1 times): x0 at N0 → x0 + 3 | R-end visits B→B (1 times): z0 → 2; z1 → 2, rewriting 10 to d^* a^* at N0.</p>
+        <p class="where"><code>holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

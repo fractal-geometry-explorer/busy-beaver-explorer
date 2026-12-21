@@ -179,6 +179,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Iterating the pass map with the restart rules: the first restart is at event 975,986 (x = 2,497,092, y = 6, about 7&middot;10<sup>18</sup> steps), buffer 156,069 = 0 mod 3, so it merges after 52,023 replayed passes; then no restart through pass 4.29&middot;10<sup>10</sup> (width 2.2&middot;10<sup>11</sup>, 10<sup>32</sup> to 10<sup>33</sup> steps). Not a proof: the rules are checked on many cases, not proved.</p>
         <p class="where"><code>c/model.c</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): mostly</h3>
+        <p>At 10^9 steps the visits to the tape ends follow 32 kinds of change, and the 10 most common cover 99% of them, so the run inside a phase is a short rule table (below). A visit often changes the tape far from the end the head came from (76% of visits change a word in the far half; median 2 words changed, 90th percentile 5): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The accelerated run (rleaccel_rec, setting 6b) reached about 10^11 steps; between its phase starts there are 27 kinds of change in 51 phases, and 8 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8). Commonest kinds: L-end visits F→A (504 times): x0 at N0 → x0 + 2; x1 at N2 → x1 − 1; z0 → 2, rewriting nothing to c^* 0 at N2 | L-end visits A→F (498 times): x0 at N0 → x0 − 2; x1 at N4 → ? (Δ -452..518); x2 at N7 → ? (Δ -508..455), rewriting c^* 0 to nothing at N2 | R-end visits B→B (290 times): x0 at N1 → ? (Δ -424..322); x1 at N0 → ? (Δ -640..852).</p>
+        <p class="where"><code>holdouts/1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

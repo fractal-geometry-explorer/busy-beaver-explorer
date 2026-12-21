@@ -189,6 +189,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At every 31st visit to the right end in the first 3·10<sup>8</sup> steps, 98.7% of the tape is covered by pieces <code>1^a 0 (01)^b</code> with a at least 2. The difference a − b is usually 1 (8,496 pieces), −1 (4,122), 2 or 3, but ranges from −13 to 25.</p>
         <p class="where"><code>py/sweeps.py</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 15155 visits to the tape ends show 7655 different kinds of change (3776 of them first seen in the second half); the 10 most common cover only 47%. A visit often changes the tape far from the end the head came from (48% of visits change a word in the far half; median 9 words changed, 90th percentile 2691): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 3410 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 2b) reached about 10^6 steps. Commonest kinds: R-end visits A→A (2562 times): z0 → 2, rewriting 00100 to 10 a^* at N0 | R-end visits B→A (2075 times): x0 at N3 → x0 + 1, rewriting 0 to nothing at N0 | R-end visits A→A (1104 times): x0 at N3 → x0 + 1; x1 at N1 → x1 + 1, rewriting 00 to nothing at N0.</p>
+        <p class="where"><code>holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

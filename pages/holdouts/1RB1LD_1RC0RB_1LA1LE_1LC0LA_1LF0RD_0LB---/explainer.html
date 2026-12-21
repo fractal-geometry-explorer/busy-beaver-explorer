@@ -218,7 +218,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#counter">A counter that slows down by four</a><a href="#laws">Overflows four times apart</a><a href="#halt">What a halt would need</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#counter">A counter that slows down by four</a><a href="#laws">Overflows four times apart</a><a href="#halt">What a halt would need</a><a href="#shape">The shape of the run</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -325,6 +325,12 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 
 <p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>
 </section>
+<section id="draft-rules">
+  <span class="eyebrow">Batch decode pass</span>
+  <h2>Draft rule table</h2>
+<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/DRAFT_RULES.md</code>.</p>
+<p>No direct-run table.</p>
+</section>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
@@ -352,6 +358,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/frames.py fit</code></div></div><div><b>The case table covers the run</b><p>Every frame at a head turn in the first 3&middot;10<sup>6</sup> steps (1,500,084 head turns) is matched by a case, and the case's next frame is the machine's (no mismatch, no unmatched frame); 299 cases at 10<sup>6</sup> steps, 310 at 3&middot;10<sup>6</sup>, so a longer run may need more.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/shapes.py</code></div></div><div><b>No finite frame map with scalar parameters</b><p>The frame-map method (stop at head turns, match the tape against finitely many templates with block-length parameters, fit affine cases) needs the tapes at head turns to fall into a bounded number of shapes. Here they do not: tokenizing the tape at every 7th head turn into maximal powers of words of length at most 4, the first 10<sup>7</sup> steps give 617,359 distinct shapes (exponents of 3 and more merged), 553,191 of them new in the last decade, and up to 34 tokens per tape; the number grows tenfold per decade of steps. For comparison the same count saturates at 32 shapes of at most 5 tokens for 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC and at 89 for 1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD, where frame maps were proved. The cause is the counter itself: its digits form an arbitrary word, and the word of higher digits on the right grows too, so a frame needs a list parameter; the run-length frames above are such frames.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/py/bbtools/triage.py</code></div></div><div><b>Growth shape: fixed/fixed</b><p>Left of the start, the visited part of the tape stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half). Right of the start it stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half).</p></div></div>
+    <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></div></div><div><b>Draft rule table (batch decode pass, 2026-12-21): too few events</b><p>No direct-run table.</p></div></div>
     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. A token model (the digits as gaps of 0s left of the head and blocks on the right, rules proved for all digit words) is the next step; then the overflow law and the epoch change as theorems.</p></div></div>
 </section>
 <section id="check">

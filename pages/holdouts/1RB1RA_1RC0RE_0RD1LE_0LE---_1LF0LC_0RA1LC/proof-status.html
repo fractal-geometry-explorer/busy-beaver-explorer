@@ -189,6 +189,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At the records the tape is blocks of the rotations of one six-cell word (<code>110101</code>, <code>111010</code>, <code>010111</code>, <code>101011</code>), and many of the numbers of copies are one less than a power of two (7, 15, 31, 127, 1,023, 2,047), the same count repeated for the rotations of the word. With groups counted once the description is 32 to 52 level-2 tokens at the records from 2.6&middot;10<sup>8</sup> to 1.6&middot;10<sup>10</sup> steps; counted singly the blocks number 161 to 185 from 10<sup>9</sup> steps on, and the macro simulator (blocks of 6 cells) has up to 19,127 runs by 2&middot;10<sup>17</sup> steps. Blocks with 2^k &minus; 1 copies in a list that grows slowly are the levels of a binary counter: F06.</p>
         <p class="where">the README, section &ldquo;Family screen&rdquo;</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): no-words</h3>
+        <p>50% of the tape is not covered by repeated words of up to 12 cells, so the word view itself does not fit: the structure, if any, is in longer or irregular words. A visit often changes the tape far from the end the head came from (84% of visits change a word in the far half; median 5839 words changed, 90th percentile 7351): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The accelerated run (rleaccel_rec, setting 6b) reached about 10^8 steps. Commonest kinds: R-end visits A→A (3 times): x0 at F1 → x0 − 128; x1 at F4 → x1 + 256; x2 at F7 → x2 − 128; x3 at M → x3 + 64; x4 at M → x4 − 32; x5 at M → x5 + 2; x6 at M → x6 + 3; x7 at M → x7 − 7; z0 → 6; z1 → 12, rewriting nothing to d^* 0 c^* at M | R-end visits A→A (2 times): z0 → 6; z1 → 12, rewriting nothing to d^* 0 c^* at M | R-end visits A→A (2 times): x0 at F1 → x0 − 128; x1 at M → x1 + 256; x2 at M → x2 − 128; x3 at M → x3 + 64; x4 at M → x4 − 32; x5 at M → x5 + 2; x6 at M → x6 + 3; x7 at M → x7 − 7; z0 → 6; z1 → 12, rewriting nothing to d^* 0 c^* at M.</p>
+        <p class="where"><code>holdouts/1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

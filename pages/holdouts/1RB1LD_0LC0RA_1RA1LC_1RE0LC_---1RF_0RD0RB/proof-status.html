@@ -193,6 +193,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Why it is hard</h3>
         <p>The machine halts only when D reads 0 with a 0 to its right (E reading 0 is its only undefined transition). The irregular region looks like the output of a process with long-range signals rather than a counter, and no rule for it has been found. It might hide a simpler structure at a larger scale.</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 19999 visits to the tape ends show 9656 different kinds of change (4961 of them first seen in the second half); the 10 most common cover only 48%. Changes stay near the ends (only 20% of visits reach the far half; median 8 words changed). The accelerated run (rleaccel_rec, setting 6) reached about 10^7 steps. Commonest kinds: R-end visits A→A (4553 times): x0 at N3 → x0 + 2, rewriting 00 to 0 at N2 | R-end visits A→A (890 times): x0 at N3 → x0 − 1; z0 → 4, rewriting nothing to c^* at N2 | R-end visits A→A (786 times): x0 at M → x0 + 14, rewriting 00 c^* 0 c^* 0 c^* to nothing at M.</p>
+        <p class="where"><code>holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

@@ -184,6 +184,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The machine halts when F reads a 1, and F is entered only from C reading a 1 (C1 → 1RF). In the first 3·10<sup>6</sup> steps C reads a 1 106,723 times, always with a 0 to its right.</p>
         <p class="where">direct simulation</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 10731 visits to the tape ends show 130 different kinds of change (41 of them first seen in the second half); the 10 most common cover only 98%. Changes stay near the ends (only 1% of visits reach the far half; median 3 words changed). The number of words on the tape keeps growing (1137 → 4812 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^6 steps. Commonest kinds: R-end visits A→B (2658 times): x0 at N3 → x0 + 1; x1 at N0 → x1 − 1, rewriting nothing to 1 at N0 | R-end visits B→A (2658 times): x0 at N4 → x0 + 1; x1 at N1 → x1 − 1; z0 → 2, rewriting nothing to e^* 101 at N0 | R-end visits A→B (2658 times): z0 → 2; z1 → 2; z2 → 2, rewriting 1 e^* 101 to a^* e^* a^* at N2.</p>
+        <p class="where"><code>holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

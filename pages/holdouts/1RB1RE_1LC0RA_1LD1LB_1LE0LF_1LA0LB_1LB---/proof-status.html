@@ -202,6 +202,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At a right turn the tape ends with a run <code>(100)^k</code> and k drops by 1 per right turn (2 per round trip); when it runs out, the next marker <code>10000</code> and the run before it take its place.</p>
         <p class="where"><code>py/observe.py turns 30000000 R</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 10879 visits to the tape ends show 6498 different kinds of change (3184 of them first seen in the second half); the 10 most common cover only 31%. A visit often changes the tape far from the end the head came from (46% of visits change a word in the far half; median 255 words changed, 90th percentile 6673): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 11539 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: R-end visits B→E (1928 times): x0 at N3 → x0 − 1; z0 → y0 + 1; z1 → 2, rewriting 01 b^* 1 to 00 b^* 0 c^* at N2 | L-end visits E→D (828 times): x0 at N0 → x0 + 1; x1 at N2 → x1 + 4 | L-end visits D→C (102 times): x0 at N0 → x0 − 5; x1 at N5 → x1 + 4; z0 → 2; z1 → 5; z2 → 5; z3 → 10, rewriting c^* 0 f^* to f^* c^* 0 c^* 0 c^* 0 at N2.</p>
+        <p class="where"><code>holdouts/1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

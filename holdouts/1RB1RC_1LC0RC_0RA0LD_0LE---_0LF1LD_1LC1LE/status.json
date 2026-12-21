@@ -101,6 +101,12 @@
    "where": "<code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code>"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): scattered",
+   "text": "At 10^9 steps the 19999 visits to the tape ends show 100 different kinds of change (14 of them first seen in the second half); the 10 most common cover only 94%. Changes stay near the ends (only 1% of visits reach the far half; median 3 words changed). The accelerated run (rleaccel_rec, setting 2) reached about 10^9 steps; between its phase starts there are 28 kinds of change in 38 phases, and 10 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8). Commonest kinds: L-end visits E→E (5778 times): x0 at N1 → x0 + 2; x1 at N3 → x1 − 1, rewriting 00 to 01 at N4 | L-end visits E→E (5776 times): x0 at N1 → x0 + 2; x1 at N5 → x1 − 1, rewriting 01 to 00 at N4 | L-end visits E→E (2285 times): x0 at N1 → x0 + 2; x1 at N3 → x1 − 1; x2 at N5 → x2 + 1; x3 at M → x3 − 1, rewriting 01 to 00 at M.",
+   "where": "<code>holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
    "level": "open",
    "title": "Closed tape languages",
    "text": "Windows of up to 10 cells do not close without halting (from 9 on, the right automaton takes every window). Windows of up to 6 <em>letters</em> (cells and runs of <code>10</code> of length 1, 2 or &ge; 3) close, but allow halts next to rows of blocks of length 1. On 14 December 2026 n-grams of whole particle words (separators as letters, block lengths exact below 4, 8 or 16, then by residue mod 1, 2 or 4, active and frozen letters marked; n = 3 to 6) did not close either: every search met a halting word within 7 to 21 rounds. No coarse language can close, see the next claim.",
@@ -221,6 +227,17 @@
     "heading": "How it would halt",
     "html": [
      "<p>The only halting transition is D1. D is entered from C1 and E1, both moving left, so the machine halts when one of them lands on a 1: for example the head in A meeting <code>1 1</code>. That takes a block of length 1 or 2 in the wrong place. Random tapes of the same shape halt in about 3% of cases when their blocks are that short, and never when all blocks have length at least 3; in the run from blank tape short blocks appear only next to the left end and in collisions, and have never done it. Turning that into a proof needs the collision rules in Lean and an invariant on how separators are arranged.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the 19999 visits to the tape ends show 100 different kinds of change (14 of them first seen in the second half); the 10 most common cover only 94%. Changes stay near the ends (only 1% of visits reach the far half; median 3 words changed). The accelerated run (rleaccel_rec, setting 2) reached about 10<sup>9</sup> steps; between its phase starts there are 28 kinds of change in 38 phases, and 10 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8).</p>",
+     "<p>Words: <code>a = 10</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>5778</td><td>L E→E</td><td>N1 a, N3 a</td><td>at N4: <code>00</code> &rarr; <code>01</code></td><td>x0 at N1 → x0 + 2; x1 at N3 → x1 − 1</td></tr><tr><td>5776</td><td>L E→E</td><td>N1 a, N5 a</td><td>at N4: <code>01</code> &rarr; <code>00</code></td><td>x0 at N1 → x0 + 2; x1 at N5 → x1 − 1</td></tr><tr><td>2285</td><td>L E→E</td><td>N1 a, N3 a, N5 a, M a</td><td>at M: <code>01</code> &rarr; <code>00</code></td><td>x0 at N1 → x0 + 2; x1 at N3 → x1 − 1; x2 at N5 → x2 + 1; x3 at M → x3 − 1</td></tr><tr><td>2285</td><td>L E→E</td><td>N1 a, N3 a, N5 a, N7 a</td><td>at M: <code>00</code> &rarr; <code>01</code></td><td>x0 at N1 → x0 + 2; x1 at N3 → x1 − 1; x2 at N5 → x2 + 1; x3 at N7 → x3 − 1</td></tr><tr><td>763</td><td>L E→E</td><td>N1 a, N3 a, N5 a, N7 a, M a, M a</td><td>at M: <code>00</code> &rarr; <code>01</code></td><td>x0 at N1 → x0 + 2; x1 at N3 → x1 − 1; x2 at N5 → x2 + 1; x3 at N7 → x3 − 1; x4 at M → x4 + 1; x5 at M → x5 − 1</td></tr><tr><td>762</td><td>L E→E</td><td>N1 a, N3 a, N5 a, N7 a, M a, M a</td><td>at M: <code>01</code> &rarr; <code>00</code></td><td>x0 at N1 → x0 + 2; x1 at N3 → x1 − 1; x2 at N5 → x2 + 1; x3 at N7 → x3 − 1; x4 at M → x4 + 1; x5 at M → x5 − 1</td></tr></tbody></table></div>"
     ]
    },
    {

@@ -142,6 +142,12 @@
    "where": ""
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): drafted",
+   "text": "At 10^9 steps the visits to the tape ends follow 10 kinds of change, and the 10 most common cover 100% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 0% of visits reach the far half; median 2 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^922 steps; between its phase starts there are 155 kinds of change in 182 phases, and 1 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8). Commonest kinds: L-end visits C→C (19980 times): x0 at N0 → x0 + 6; x1 at N3 → x1 − 4 | L-end visits A→C (8 times): x0 at N0 → x0 + 3; x1 at N1 → x1 − 2 | L-end visits C→A (2 times): x0 at N0 → x0 − 3; x1 at N1 → 5; x2 at N2 → 4; x3 at N3 → ? (Δ 9415..14143); x4 at N4 → ? (Δ 7..19); x5 at N5 → ? (Δ 2..8); x6 at N7 → x6 + 8; x7 at F5 → x7 − 6; x8 at F4 → x8 − 4; x9 at F3 → x9 − 10; x10 at F2 → x10 + 4; x11 at F1 → x11 + 26; …, rewriting nothing to b^* a^* at F0.",
+   "where": "<code>holdouts/1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The epoch map g &rarr; 3g/2 + c is Collatz-like; next steps: prove the class map in Lean for the R that occur, and describe R exactly as a stack automaton.",
@@ -233,6 +239,17 @@
      "<p>After 10<sup>9</sup> steps the tape spans 47,556 cells (37,924 left of the start, 23 right), with a density of 1s of 0.979.</p>",
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>left</td><td>954,413,191</td><td><code>C&gt;0 1^44531 0^3 1^4 0^2181 1^11 0^8 1^4 0^16 1^4 0^18 1^4 0^20 1^4 0^12 1^4 0^18 1^8 0^28 1^4 0^2 1^4</code></td></tr><tr><td>left</td><td>970,171,219</td><td><code>C&gt;0 1^45233 0^3 1^4 0^1713 1^11 0^8 1^4 0^16 1^4 0^18 1^4 0^20 1^4 0^12 1^4 0^18 1^8 0^28 1^4 0^2 1^4</code></td></tr><tr><td>left</td><td>985,899,999</td><td><code>C&gt;0 1^45923 0^3 1^4 0^1253 1^11 0^8 1^4 0^16 1^4 0^18 1^4 0^20 1^4 0^12 1^4 0^18 1^8 0^28 1^4 0^2 1^4</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the visits to the tape ends follow 10 kinds of change, and the 10 most common cover 100% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 0% of visits reach the far half; median 2 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10<sup>922</sup> steps; between its phase starts there are 155 kinds of change in 182 phases, and 1 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8).</p>",
+     "<p>Words: <code>a = 1</code>, <code>b = 0</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>19980</td><td>L C→C</td><td>N0 a, N3 b</td><td></td><td>x0 at N0 → x0 + 6; x1 at N3 → x1 − 4</td></tr><tr><td>8</td><td>L A→C</td><td>N0 a, N1 b</td><td></td><td>x0 at N0 → x0 + 3; x1 at N1 → x1 − 2</td></tr><tr><td>2</td><td>L C→A</td><td>N0 a, N1 b, N2 a, N3 b, N4 a, N5 b, N7 b, F5 b, F4 a, F3 b, F2 a, F1 b</td><td>at F0: <code>∅</code> &rarr; <code>b^* a^*</code></td><td>x0 at N0 → x0 − 3; x1 at N1 → 5; x2 at N2 → 4; x3 at N3 → ? (Δ 9415..14143); x4 at N4 → ? (Δ 7..19); x5 at N5 → ? (Δ 2..8); x6 at N7 → x6 + 8; x7 at F5 → x7 − 6; x8 at F4 → x8 − 4; x9 at F3 → x9 − 10; x10 at F2 → x10 + 4; x11 at F1 → x11 + 26; …</td></tr><tr><td>2</td><td>L C→C</td><td>N0 a</td><td>at N3: <code>b^*</code> &rarr; <code>0</code></td><td>x0 at N0 → x0 + 6</td></tr><tr><td>2</td><td>L C→A</td><td>N0 a, N1 b, N2 a, N4 a, N5 b</td><td>at N3: <code>0</code> &rarr; <code>b^*</code></td><td>x0 at N0 → 2; x1 at N1 → ? (Δ 21248..31868); x2 at N2 → x2 + 7; x3 at N4 → 4; x4 at N5 → x4 − 4; z0 → ? (8..20)</td></tr><tr><td>1</td><td>L C→A</td><td>N0 a, N1 b, N2 a, N3 b, N4 a, N5 b, N7 b, F7 b, F6 a, F5 b, F4 a, F3 b</td><td>at F1: <code>b^* a^*</code> &rarr; <code>∅</code></td><td>x0 at N0 → x0 − 9447; x1 at N1 → x1 + 9446; x2 at N2 → x2 + 7; x3 at N3 → x3 + 25; x4 at N4 → x4 − 19; x5 at N5 → x5 + 18; x6 at N7 → x6 − 12; x7 at F7 → x7 + 6; x8 at F6 → x8 + 4; x9 at F5 → x9 + 10; x10 at F4 → x10 − 4; x11 at F3 → x11 − 26</td></tr></tbody></table></div>"
     ]
    }
   ]

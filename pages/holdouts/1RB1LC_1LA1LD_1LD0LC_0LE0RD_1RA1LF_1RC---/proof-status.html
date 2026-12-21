@@ -174,6 +174,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>An epoch starts at <code>D&gt; 0 q 0 S p^3 S q^(c0) r q^(c1) r q^(c2) ...</code> (or with S in place of r). The first block c0 at successive epochs went 3, 9, 25, 50, 102, 306, 414, 829, 1658, 4975, 6641 (step 2,944,031,436). The older entries of the stack move down unchanged or +3 (829, 832; 414, 417; 306, 309). The new top is close to 2 or 3 times the old one, or to the sum of the stack, depending on the epoch type: the Collatz-like part.</p>
         <p class="where"><code>c/tok.c</code> (direct simulation, 3&middot;10<sup>9</sup> steps)</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 19998 visits to the tape ends show 49 different kinds of change (31 of them first seen in the second half); the 10 most common cover only 100%. Changes stay near the ends (only 0% of visits reach the far half; median 3 words changed). The accelerated run (rleaccel_rec, setting 5b) reached about 10^9 steps; between its phase starts there are 16 kinds of change in 16 phases. Commonest kinds: L-end visits F→D (4998 times): z0 → 2; z1 → 2, rewriting 01 to d^* 0 d^* at N0 | L-end visits C→D (4998 times): x0 at N0 → x0 − 3; z0 → 2; z1 → 2, rewriting nothing to d^* 0 d^* at N0 | L-end visits D→F (4996 times): x0 at N6 → x0 + 2, rewriting d^* 0 d^* c^* 10 d^* to 01 at N0.</p>
+        <p class="where"><code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

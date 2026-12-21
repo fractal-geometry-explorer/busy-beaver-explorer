@@ -204,6 +204,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Breadth first from the starting context, with every remainder at every context (whether or not the numbers can really produce that sequence of remainders, and only for m large compared with the contexts): 530 contexts expanded, 530 found, to depth 184. None of them halts; the search is not complete (the set of contexts keeps growing), and it says nothing about a halt that needs a context as long as the block itself. 36 contexts longer than 300 cells were not expanded.</p>
         <p class="where"><code>python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxround.py 1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB--- L A 1 bfs 530</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): mostly</h3>
+        <p>At 10^9 steps the visits to the tape ends follow 13 kinds of change, and the 10 most common cover 100% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 3% of visits reach the far half; median 3 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^866 steps. Commonest kinds: L-end visits C→F (9995 times): x0 at N2 → x0 + 5, rewriting 1 b^* to 00 at N0 | L-end visits F→C (9983 times): x0 at N1 → x0 + 4; x1 at N2 → x1 − 2; z0 → 2, rewriting 00 to 1 b^* at N0 | L-end visits B→B (3 times): x0 at N1 → x0 − 3; z0 → 3; z1 → 11, rewriting 10 to 100 a^* 0 a^* at N0.</p>
+        <p class="where"><code>holdouts/1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
