@@ -1,0 +1,90 @@
+# F01: every sweep is a small transducer
+
+Item 21 of the 21 December 2026 brainstorm ("F01, periodic blocks driven by a bounded engine: infer the transducer of
+a pass from tape snapshots"). Thread "Learn F01's bounded-engine transducers", 21 December 2026. Tool and method:
+`tools/sweep-transducer/README.md`. One report per machine: `holdouts/<machine>/TRANSDUCERS.md`.
+
+## Result
+
+For all 15 F01 machines on route `decode`, **everything the head does between two turns is a run of a one-way
+transducer with 4 to 24 states**. The states are crossing sequences (the states in which the head crosses one cell
+boundary during one sweep, at most 9 crossings), learned from the first 3·10^7 steps, and **every one of the 23 to
+58 transitions per machine passes an exact check against the machine table**, so each transducer is a correct
+description of a sweep on every tape it accepts. On a run ten times as long (3·10^8 steps) 13 of the 15 machines need
+no new crossing sequence; `1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB` gains 1 and
+`1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB` gains 4.
+
+So the family's name is accurate in a precise sense: the long stretches of tape are rewritten by a finite-state
+device, and all the unbounded behaviour sits where the head turns. Most turns are *inside* the tape (a counter, a
+level boundary or a wall), not at its ends; the turn rules are the part still to be decoded.
+
+This does not decide any machine. It gives three things a proof can use:
+
+1. **The block rewrites of every sweep**, as cycles of the transducer (tables below and in each report). Where earlier
+   decodes named the words, the cycles find the same words automatically (for example `v = 10100100` and
+   `u = 11111010` of `1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---`).
+2. **Sweep shapes**: each sweep compressed to runs of cycles with exponents, `(u>v)^n [glue] (u'>v')^m ...`. For the
+   level and counter machines a handful of shapes cover nearly all sweeps; for the soup machines (T37 trio,
+   spaghetti) thousands of shapes occur. A shape-to-shape map with the exponents as counters is the natural next
+   step (a counter machine read off the transducer).
+3. **Halting windows**: in 14 of the 15 machines a halt inside a sweep needs one particular transducer state to meet
+   the symbol it has never met, right after one particular word. That is a concrete invariant to prove ("in this
+   phase, word w is always followed by b"). In `1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB` no learned state is one
+   symbol away from the halt: a halt needs a crossing sequence never seen.
+
+## The 15 machines
+
+States: rightward / leftward sweep transducer. Turns inside: how many right turns, and how many left turns, happen more than one cell from the end of the
+visited tape, out of all turns in 3·10^7 steps. Main rewrite: the busiest cycle of each direction,
+tape order, before > after, with its share of the sweep's cell visits.
+
+| machine | states | checked | 10x run | turns inside (R / L) | main rightward rewrite | main leftward rewrite | halting window |
+|---|---|---|---|---|---|---|---|
+| `1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC` | 11 / 20 | 39/39 | closed | 220 of 2,409 / 2,398 of 2,408 | `01>11` and `0100>0101` | `11101011>01001001` (99%) | rightward A meets 1 after `00100101` |
+| `1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---` | 10 / 20 | 38/38 | closed | 220 of 2,409 / 2,398 of 2,408 | `01>11` and `0010>1010` | `01111101>00101001` (99%) | rightward F meets 1 after `00101001` |
+| `1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` | 20 / 10 | 39/39 | closed | 2,285 of 2,295 / 72 of 2,295 | `10101111>00100101` (99%) | `10>11` and `0100>0101` | leftward F meets 1 before `10010100` |
+| `1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---` | 20 / 8 | 35/35 | closed | 0 of 2,378 / 2,368 of 2,378 | `01>01` (99.6%) | `01>10` (100%) | rightward F meets 1 on the first cell after a left turn |
+| `1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA` | 13 / 4 | 23/23 | closed | 7,701 of 7,798 / 3,758 of 7,797 | `0101>1111` (97%) | `11>10` (98%) | rightward E meets 1 on the first cell after a left turn |
+| `1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA` | 14 / 11 | 36/36 | closed | 16 of 3,956 / 3,931 of 3,955 | `011>111` (99%) | `111>101` (99%) | rightward E meets 1 after `11011011` |
+| `1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB` | 15 / 14 | 40/40 | +1 state | 3,589 of 4,318 / 1,685 of 4,317 | `100>001`, `1>1` | `0101>1100`, `010>010` | none one symbol away |
+| `1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE` | 14 / 16 | 42/42 | closed | 1,329 of 4,250 / 3,651 of 4,250 | `1010>0011`, `010>010` | `010>001`, `1>1` | leftward state FEB meets 0, only at a turn |
+| `1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA` | 14 / 8 | 32/32 | closed | 11,710 of 12,682 / 11,373 of 12,681 | `001>101`, `11011>01101` | `01011>01010` (65%), `1011>1110` | leftward F meets 0 before `01101011` |
+| `1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE` | 14 / 8 | 32/32 | closed | 9,536 of 10,511 / 9,234 of 10,510 | `100>110`, `11011>01101` | `10101>00101` (64%), `1101>0111` | leftward C meets 0 before `01101011` |
+| `1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE` | 14 / 8 | 32/32 | closed | 9,502 of 10,476 / 9,197 of 10,476 | `010>011`, `10111>11010` | `10101>00101` (64%), `1101>0111` | leftward D meets 0 before `01101011` |
+| `1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA` | 24 / 16 | 53/53 | closed | 12,053 of 12,254 / 8,781 of 12,253 | `111>110`, `110110111>101110101` | `1101>0111` (66%), `10>11`, `01>11` | leftward E meets 0 before `01101101` or `01110101` |
+| `1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB` | 24 / 20 | 58/58 | closed | 10,817 of 11,112 / 7,862 of 11,112 | `111>101`, `110111110>110101101` | `1101>0111` (66%), `10>11`, `01>11` | leftward E meets 0 before `01101101` or `01110101` |
+| `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD` | 19 / 18 | 50/50 | closed | 99,199 of 100,293 / 98,862 of 100,292 | `101>010`, `010>110`, `1>0` | `01>10`, `01010>01101`, `010>011` | rightward E meets 0 after `01011010` |
+| `1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB` | 14 / 19 | 45/45 | +4 states | 71,310 of 72,831 / 70,673 of 72,830 | `10>01` (69%), `111>010` | `01010100101>11101010101` (67%), `0001>1101` | leftward C meets 1 before `10101010` |
+
+## Readings
+
+- **Twin pair** `1RB---_0RC1RA_...` / `1RB0LD_0RC1RA_1RD1RF_...` (same run, `lean/Twin.lean`): identical counts of
+  sweeps and cell visits, as expected. Leftward sweeps turn the 8-cell word `11101011` into `01001001`; rightward
+  sweeps undo it in two 4-cell halves. Right turns are at the tape end; left turns are at the counter, about 1,100
+  cells in. `1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` has the mirror picture (8-cell word rewritten by the
+  rightward sweep, undone in halves by the leftward one; turns at the other ends).
+- **Level stack** `1RB0LD_0RC1RA_1RD1RE_...`: the sweeps only ever see `(01)^m`; a leftward sweep shifts its phase
+  (`01>10`) and a rightward one restores it, so all the work is at the left turn, the boundary of level 1.
+- **Word over 1 and 10** `1RB0RF_1LC0RC_...`: the smallest transducers (13 and 4 states). A rightward sweep turns
+  `0101` into `1111` and a leftward sweep turns `11` back into `10`.
+- **110-units** `1RB1LD_0RC1RC_...`: rightward `011>111`, leftward `111>101`, both 99%; right turns at the end,
+  left turns inside.
+- **Level machines** `1RB0RE_0LC0RF_...` and its same-table partner `1RB1RA_1LC0RB_...` (mirrored): the sweep
+  shapes are the known phases, for instance rightward `(11100>01101)^n [1>0] (1>1)^n (001>010)^n`, which is the
+  block `00111`, a few ones and the pile of `100` words. The longer run adds one crossing sequence for the first one.
+- **T37 trio** (`1RB0LD_0RC1RA_1RD1RB_...`, `1RB1LB_1LC0LD_...`, `1RB1RF_1RC1LC_...`, one table): transducers of
+  exactly the same size (14 and 8 states, 32 transitions) and the same rewrite words up to phase; thousands of sweep
+  shapes, the "soup" of period-5 words.
+- **T122 pair** (`1RB1LD_0LC1RC_...`, `1RB1RD_1RC1LD_...`): 24 states rightward; besides `111>110`/`111>101`, a 9-cell
+  cycle carries most rightward traffic, and leftward sweeps are two thirds `1101>0111`.
+- **Spaghetti** `1RB0RC_1LC0RB_...` and **period-11** `1RB1LC_1LA0RE_...`: almost every turn is inside the tape
+  (sweeps are short), and there are thousands of sweep shapes; the transducers are still small.
+
+## Next steps
+
+- Read the turn rules: for each inside turn, the transducer state that arrives and the few cells around it. If the
+  turn rules are finite too, a machine is a pair of transducers plus finitely many turn rules, and its sweep shapes
+  form a counter machine that can be written out exactly.
+- Prove the halting windows as invariants of the sweep shapes ("word w is always followed by b in this phase").
+- Lean: the soundness of a checked tiling (a sequence of checked tiles that agree on their shared boundaries is the
+  machine's run) is one general lemma; with it, each transducer becomes a theorem about every input it accepts.

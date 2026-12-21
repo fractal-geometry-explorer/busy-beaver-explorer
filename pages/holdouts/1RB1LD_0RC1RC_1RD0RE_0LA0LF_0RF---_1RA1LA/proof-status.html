@@ -187,6 +187,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with 2 blocks carried behind from the start. It runs 4,477,000 macro steps from blank tape without a halt, in 74 seconds. That is more than 1.37&middot;10<sup>22,057</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
         <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA --replay '6b2@0' --macro 4477000</code></p>
       </div>
+      <div class="card">
+        <h3>Every sweep is a small transducer</h3>
+        <p>Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 14 states for rightward sweeps, 11 for leftward ones. All 36 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>011</code> &rarr; <code>111</code>, leftward <code>111</code> &rarr; <code>101</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs no new state. The turns, where the counting happens, are not covered.</p>
+        <p class="where"><code>holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
