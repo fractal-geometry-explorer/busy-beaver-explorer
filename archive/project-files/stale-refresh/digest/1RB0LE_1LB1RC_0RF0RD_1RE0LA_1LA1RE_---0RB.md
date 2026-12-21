@@ -1,0 +1,28 @@
+# 1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB
+
+summary: An exact block model: the tape is blocks of 1s separated by 00, handled like a stack; P(n) = E&gt; 00 1<sup>n</sup> 01 goes to P((3n+7)/2) for odd n and into a halving recursion for even n, which can halt, run away forever, or return to a new P; model proved in Lean, no halt for 650 rounds (10<sup>9,700</sup> steps, native_decide). Accelerated run: no halt in 2.95e7514 steps.
+family field: block stack machine: P(n) &rarr; P((3n+7)/2) for odd n, a halving recursion with a stack for even n  group: G01
+verdict: Open, probably never halting. The tape is always a row of blocks of 1s separated by 00, and the machine treats it as a stack. An exact model of what each sweep does, proved in Lean for all block sizes, shows: from P(n) = E&gt; 00 1^n 01 an odd n leads straight to P((3n+7)/2); an even n starts a recursion that halves the number and pushes blocks on the stack, and ends in one of three ways: a halt (a block pattern (q, r) = (2, 2)), a provable infinite loop ((q, r) = (2, 3)), or a new P(n&prime;), sometimes enormously larger. Lean checks that the run from blank tape survives 80 P-rounds by the kernel (10100 steps) and 650 with native_decide (109,700 steps), with no halt and no loop. For a random start of d digits the chance that the next round halts falls quickly with d, so a halt later on looks unlikely; nothing proves it.
+claims: [kernel] The halting configurations | [kernel] No halt in the first 10,000 steps | [native] No halt in the first 107 steps | [trusted] No halt in the first 109 steps | [kernel] The block model, for every stack and block size | [kernel] The run from blank tape follows the model | [kernel] No halt in the first 80 rounds (more than 10100 steps) | [native] No halt in the first 650 rounds (more than 109,700 steps) | [trusted] No halt in the first 2.95&middot;107,514 steps (accelerated run, best mode) | [trusted] The model against direct simulation | [trusted] The two endings | [heuristic] Halting gets rarer as n grows | [open] Does it halt from blank tape?
+open claim: Not known. It halts if and only if some round of the orbit from P(5) reaches (q, r) = (2, 2); it provably never halts if one first reaches (2, 3).
+explainer sections: ['what', 'halt', 'proof', 'shape']
+
+external: {"tracker": {"class": "Quadratic Mess"}, "deepmind": {"kind": "acceleration", "path": "Accelerations/M_1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_HHH0RB.lean", "how": "Stacked"}}
+levgram: pass=False K=1 depth=5 compression=162.4 family=None depths=[0, 50, 0, 0, 1, 5630]
+auto-sweep.tsv: {'log10_steps': '7514.471', 'macro_steps': '8060000', 'schedule': '1b@0', 'result': 'open', 'prev_deepest_claim_log10': '9.0'}
+collatz-rules.tsv: {'K': '1b', 'log10_steps_30s_without': '3807.6', 'log10_steps_30s_with': '3880.4', 'collatz_rules': '1', 'collatz_jumps': '68', 'rules_checked_direct': '1', 'instances_checked': '5', 'mismatches': '0'}
+affine-sweep.tsv: {'K': '1b', 'mode': 'exp', 'affine_rules': '0', 'affine_jumps': '0', 'log10_steps': '704.35', 'macro': '742000', 'status': '-', 'mode_2': 'all', 'affine_rules_2': '0', 'affine_jumps_2': '0', 'log10_steps_2': '704.35', 'macro_2': '742000', 'status_2': '-'}
+globcycle-sweep.tsv: {'K': '1', 'sample': 'turn', 'macro': '4533248', 'log10steps': '10.74', 'candidate_proofs': '610', 'verdict': 'open'}
+globcycle-sweep.tsv: {'K': '1b', 'sample': 'edge', 'macro': '1318912', 'log10steps': '1075.81', 'candidate_proofs': '0', 'verdict': 'open'}
+fuzzscreen-sweep.tsv: {'width': '500', 'N': '7500000', 'left_seg': '1:1', 'right_seg': '1:1', 'real': '0/1', 'flip1': '11/50', 'flip3': '12/50', 'unif': '17/50', 'iid': '6/50', 'markov': '5/50', 'lat1': '13/50', 'lat2': '6/50', 'lat3': '13/50', 'lat4': '8/50', 'lat5': '9/50', 'lat6': '6/50'}
+lap-carry-screen.tsv: {'status': 'open', 'home_side': 'R', 'lap_rule': 'each-return', 'laps': '3846', 'carries': '22', 'longest_carry': '8', 'letters': '26', 'four_grams': '100', 'out_conflicts_r0': '7', 'out_conflicts_r16': '0', 'in_conflicts_r0': '9', 'in_conflicts_r16': '0'}
+rleaccel-cpp-sweep.tsv: {'K_15s': '6b', 'macro_15s': '126880', 'log10_steps_15s': '37.229', 'status_15s': 'overflow'}
+iqs-sweep.tsv: {'status': 'LIMIT', 'loops': '50000', 'sec': '1.508', 'nonzeros': '~ 10^37.6', 'omega_rules': '0', 'omega_plus_1_rules': '0', 'classification': 'UNDECIDED'}
+token-grammar-sweep.tsv: {'halt_reachable': '12', 'out_of_time': '0', 'hung': '0', 'no_seed': '0', 'closed': '0'}
+backwindow-screen.tsv: {'K': '1', 'sweep_back': '1', 'sweep_log10_30s': '912.49', 'w1_log10_5s': '872.42', 'w1_status': 'open', 'w2_log10_5s': '39.51', 'w2_status': 'open'}
+one-counter-ctl-sweep.tsv: {'abstractions': '648', 'proved': '0', 'survivors': '0', 'capped': '0'}
+busycoq_templates.counters: {"cls": "no counter-carry rule in use", "best": {}, "family": "F10"}
+mention FAMILIES.md: …| [`1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB`](1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB/README.md) | open | Quadratic Mess | - | F10 | DeepMind: acceleration |…
+mention followup/auto-mode.md: …| `1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB` | none | 10^7,514 | 1b@0 |…
+mention LEADS-50(5 Dec): …| 11 | 1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB | Run the Lean-proved stack model (P(n) → P((3n+7)/2) for odd n, halving recursion for even n) with big integers far past the 80 P-rounds checked, watching for both endings: the halting pattern (q, r) = (2, 2) and the provably infinite loop (q, r) = (2, 3). | The README says the recursion ends in a halt, a …
+commit 2026-12-04 Two carry-screen leads: 1RB0LC_1LC0RE carry waves (halts iff a wave leaves with 2^t-2), 1RB0LD_1RC1RE runs the counter rule of 1RB1RC_1LC1LE (no halt in 10^703 sweeps) (#773)

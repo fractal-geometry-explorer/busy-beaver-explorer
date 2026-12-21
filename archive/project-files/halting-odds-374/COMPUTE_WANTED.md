@@ -1,0 +1,234 @@
+# Computations that would sharpen the odds (from the 374 rows)
+
+- `1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE` (proof/regular): Write this machine's end layer as the same model as 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB--- and find one invariant of its reachable tails.
+- `1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB` (decode/unknown): Classify collapses with the margin method of 1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---.
+- `1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE` (proof/regular): Write this machine's end layer as the same model as 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB--- and find one invariant of its reachable tails.
+- `1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA` (model/exact): Count, per doubling of the tape, how often a left-end descent starts on a small odd block, and the distribution of its first value, to turn the 'start on exactly 15' condition into a rate.
+- `1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD` (model/coin): Extract the left-end boundary rule and estimate the chance per wave of a halting arrival from random contents.
+- `1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF` (proof/regular): Run the next deciding event (the crush of the 21-unit chain into blocks of 1s) symbolically.
+- `1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA` (proof/regular): Prove the 23-rule wave transducer and the context of the entries into the halting state at an era change.
+- `1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE` (decode/unknown): Simulate the counter table with forced carries through the end part on the real wall, beyond the 400 made-up carries tried.
+- `1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA` (proof/power): Find the overflow rule; run the exact accelerator past the fourth overflow (near 10^15 steps).
+- `1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA` (decode/unknown): Write the transition phase as a rule on (x, y, z, c) and check whether its arithmetic can ever leave three 1s right of C.
+- `1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA` (decode/unknown): Decode the middle word met at each left-end visit and the rule that sets its first cells.
+- `1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB` (decode/unknown): Run to the end of phase 5 (predicted near 10^12 steps) and log the left end at the phase end, to check that it repeats phase 4 again.
+- `1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB` (decode/unknown): Reduce the marker passages to a map on block lengths (shared with the mirror 1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---).
+- `1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD` (proof/regular): Finish the class search with a separate low threshold so that it closes, or finds a halting piece.
+- `1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD` (model/unknown): Run the top-part forecast with randomized lower digits and count END absorptions that wreck END, to get a rate per absorption.
+- `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF` (model/unknown): Log the context ahead of B at each phase end of the accelerated run to measure how close phase ends come to B> 1 0 1.
+- `1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---` (model/blocked): A model of how often the walk stops on 00 111, e.g. with random gap lists of the observed statistics.
+- `1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD` (decode/unknown): Complete the event rules (the 18,500 unmatched events) and run the list map with near-miss logging.
+- `1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA` (proof/regular): Prove busycoq's exhaust hypothesis in this machine's form and the wall-pass rule.
+- `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA` (proof/regular): Prove the restart, absorb, descent and sweep lemmas for every length.
+- `1RB0LA_1RC---_1RD1RA_0RE1LC_1LF0RF_1LD0RC` (proof/regular): Search for the token-word invariant (prefix, then any word over the tokens and merged forms) with the two-phase pushdown tool.
+- `1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC` (model/coin): Run S1 epochs from many more n (say 10^5 values, exact accelerated simulator) to find whether any digit string halts and, if so, its frequency; that turns the bound into a per-epoch coin.
+- `1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE` (model/unknown): Count, along a long accelerated run, the counter run-outs and the gap pairs around them, and estimate how often the bad pair would appear.
+- `1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---` (proof/blocked): Run py/junkmargin.py over the 15,000,000 rounds and fit how the smallest count above each window 2^j grows.
+- `1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---` (proof/blocked): Run py/junkmargin.py over the 15,000,000 rounds and fit how the smallest count above each window 2^j grows.
+- `1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB` (model/word): Log, in the particle model, how often three gliders come within the halting spacings, per decade of returns.
+- `1RB0LB_1RC0LD_0LA1RD_1LC1LE_1LF0RE_1LD---` (decode/unknown): List the boundary each time a copy of the 26-cell word is completed and fit the rewrite rule.
+- `1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF` (decode/unknown): Extract the collapse-to-collapse round as a rule (the next step named in the README).
+- `1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF` (decode/unknown): Extract the collapse-to-collapse round as a rule (the next step named in the README).
+- `1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF` (model/word): Log, in the particle model, how often three gliders come within the halting spacings, per decade of returns.
+- `1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA` (decode/unknown): Study the defects on DeepMind's stack reduction (PR 57) and write their dynamics as a map.
+- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---` (proof/blocked): Log every exceptional event's drift in fast.py to 10^200 steps and fit how the smallest drift grows.
+- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---` (proof/blocked): Run the near-miss logger on this machine's own segmented step map, and log the smallest drift at every exceptional event (not only left-end events) along the 10^200-step block-list run.
+- `1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---` (proof/blocked): Log every exceptional event's drift in fast.py to 10^200 steps and fit how the smallest drift grows.
+- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---` (proof/blocked): Log every exceptional event's drift in fast.py to 10^200 steps and fit how the smallest drift grows.
+- `1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---` (proof/blocked): Log every exceptional event's drift in fast.py to 10^200 steps and fit how the smallest drift grows.
+- `1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---` (proof/blocked): Run the near-miss logger on this machine's own segmented step map, and log the smallest drift at every exceptional event along the 10^200-step block-list run.
+- `1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---` (decode/unknown): State the level map as rules (shared with the mirror 1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---) and find which block configurations lead to F1.
+- `1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB` (decode/unknown): Record the staircase at each left extension and fit the plateau update rule.
+- `1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---` (decode/unknown): Fit the staircase as a counter on group sizes from right-end samples.
+- `1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---` (decode/unknown): Decode the level map once for both mirror twins and locate the configurations that reach F1.
+- `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` (model/unknown): Record what each phase end and second-level clock round builds near the halting context 1 1 C>0, to give a per-event rate.
+- `1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB` (proof/power): Push py/trunk.py to modulus 2^80 or 2^96 and record whether the open-class measure keeps falling geometrically; a fitted decay rate would turn this into a number.
+- `1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD` (model/word): Run the left end as a stochastic model fed by random bulk letters and random right-end mode bits, and count how often A meets 1 (1 0)^n 0 per visit.
+- `1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---` (decode/unknown): Reduce one right phase plus one left phase to a map on block lengths, starting from DeepMind's stack reduction (PR 58); the same map serves 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC--- and the other same-table machines.
+- `1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---` (proof/regular): Prove that no "110" or "1110" ever stands before a separator in the relaxed run (the README's suggested replacement for the even-gap claim).
+- `1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA` (proof/receding): Log every visit to the left end that writes a long block to 10^12 steps, and check whether the cell after F> 0 0 is forced to be 1 by the block just written.
+- `1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---` (verify/exact): Prove the replacement lemma (items above the cut evolve the same for all large values below it), then check the run by a verified simulator or per-step certificates.
+- `1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---` (decode/unknown): Record marker positions at each turn and fit the rule on DeepMind's stack reduction (PR 57).
+- `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF` (model/word): Measure how often perturbed odd-run configurations produce B> 0 0 1 per epoch.
+- `1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD` (decode/unknown): Collect the 00 pulses from the 3*10^10-step run with their surrounding words and run each on random word neighbourhoods to measure how often a 000 appears.
+- `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` (model/word): Prove or refute the local invariant (a 0 after every place A starts on a 0) with a windowed CTL search that tracks the odometer tokens instead of cells.
+- `1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---` (decode/unknown): Tabulate the carry and short-level cases that are not yet rules and simulate them exhaustively; if none halts, the question becomes structural; if some do, their frequency under the mod 3 residues gives a per-epoch coin.
+- `1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB` (decode/unknown): Run DeepMind's macro rules from state C and build a run certificate.
+- `1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC` (decode/unknown): Decode the overflow rule of the two counters.
+- `1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF` (decode/unknown): Generalise the right-counter carry rule, then a closed language over the 3- and 4-cell digits.
+- `1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE` (proof/regular): The rule of the left-end counter and the reach of the sweeps, which would close the remaining 0.3% of events.
+- `1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---` (decode/unknown): Write all cases of the list rule and run the region-memo accelerator against it.
+- `1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD` (decode/unknown): Classify collapses with the margin method of 1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---.
+- `1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA` (model/word): Measure the frequency of deep events per carry and the fraction of halting ones on random item lists of the run's shape.
+- `1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC` (decode/unknown): Exact rules for the bounce over the 0011 background and the counter.
+- `1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---` (decode/unknown): Reduce the marker passages to a map on block lengths; finish the region-memo run started on 19 November.
+- `1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC` (hunt/coin): Level 4 (iterate J on P4 until S5, about an hour if the jump count is similar) and later levels; also synthetic S events with odd counters to measure the per-event halting rate.
+- `1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF` (decode/unknown): Read the substitution off DeepMind's transducer for this machine, as the README proposes.
+- `1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---` (proof/regular): Find the invariant C plus parity structure kept by all tick and rebuild rules.
+- `1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---` (model/power): Log the odd parts and sizes of all past-end carries with c/cascade.c to 10^11 map steps, and look for the mechanism that keeps the odd part away from 1 (or for repeated carry families), to decide whether the naive log-divergent model or a shield applies.
+- `1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE` (decode/unknown): Run PR 93's engine (or a synchronised simulation) to check whether this machine really shadows the halting PR 93 machine, and what it does at that machine's halting step.
+- `1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---` (proof/regular): An invariant on block lists that the macro rules preserve.
+- `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---` (proof/regular): Prove the 23-rule wave transducer and the context of the entries into the halting state at an era change.
+- `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---` (proof/regular): Prove the 23-rule wave transducer and the context of the entries into the halting state at an era change.
+- `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---` (proof/regular): Prove the 23-rule wave transducer and the context of the entries into the halting state at an era change.
+- `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---` (proof/regular): Prove the 23-rule wave transducer and the context of the entries into the halting state at an era change.
+- `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---` (proof/regular): Prove the 23-rule wave transducer and the context of the entries into the halting state at an era change.
+- `1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---` (proof/regular): A closed set of macro configurations covering the zone-end, left-edge and frozen-separator events; or near-miss counts of z = 2 per event over the 5.69*10^6 sweeps, to see whether the approach recurs or recedes.
+- `1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---` (proof/regular): Write this machine's end layer as the same model as 1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB--- and find one invariant of its reachable tails.
+- `1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF` (model/word): Measure the failure rate per crossing on orbits started from the real zone with small perturbations late in the run.
+- `1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---` (decode/unknown): Write the reorganization as a map on the nested numbers (DeepMind's stack reduction, PR 58) and log the distance to 0 1 1 at each reorganization.
+- `1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---` (neither/coin): Measure the rough-turn rate per phase along the deep region-memo run, to test whether the true orbit's hazard per phase stays constant or dies out.
+- `1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF` (decode/unknown): The lap-carry closure check (lapclose.py) at the right end, which the README proposes, would say whether the right end is a bounded transducer.
+- `1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD` (decode/unknown): State the defect dynamics in DeepMind's one-sided word-stack reduction (PR 68).
+- `1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF` (decode/unknown): Build the exact particle macro machine and log every trip that reaches the wall.
+- `1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB` (decode/unknown): An exact macro machine for the trains, then the phase of each train front when A reaches it.
+- `1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---` (model/blocked): Port halts_iff of the transducer to this start state and log the stack at each sweep end.
+- `1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA` (proof/regular): Assemble a bigram language over walls and short runs and check closure under one sweep.
+- `1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA` (model/unknown): Classify the 109 phase starts with a 1 mod 4 zero run by the run's position in the counter, and measure how close each comes to 1 D> 0; that is the hazard a model needs. The next event is due near phase 14,100.
+- `1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---` (decode/unknown): Log the defects at each sweep and fit their motion.
+- `1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA` (model/word): Prove the same-tapes correspondence; then this row follows its sibling.
+- `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE` (model/unknown): Record, at each of the 30 phase ends, what the phase end builds near the halting context 1 C>1 (distance to it), to give a per-phase-end rate.
+- `1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---` (decode/unknown): Describe the left-end gadget's two shapes as a counter rule along the round map (py/ctxorbit.py).
+- `1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---` (neither/coin): Measure the rough-turn rate per phase along the deep region-memo run, to test whether the true orbit's hazard per phase stays constant or dies out.
+- `1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB` (decode/unknown): As for the twin: exact particle macro machine with wall-trip logging.
+- `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE` (proof/regular): Enumerate the short-block and empty-block sweeps symbolically and check none reaches D on 11.
+- `1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---` (proof/receding): The minimum length of the moved run at each transfer, relative to the tail behind it, over the 10^14-step run: if that margin grows, the receding picture is a lemma.
+- `1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB` (proof/regular): Decode the tail digits and the carry exactly (IndBEC's ternary rule with a wrap from T d2^k to T d0^(k+1)), which would turn this into a proof.
+- `1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---` (proof/regular): Compute Lambda along the 64 rounds of this orbit with roundmap.py, to confirm the margin below 2 as on the sibling.
+- `1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC` (model/coin): Measure the front's arrival time and the halting rate per arrival for counters of 11 to 60 pairs (macro simulator), and extrapolate to 333.
+- `1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA` (model/unknown): Log every pass that arrives while the leftmost block has length 1 and which side of the singleton it stops on.
+- `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA` (proof/receding): Longer cascade windows (d beyond 77) to check the front speed and the event count reaching the old zone.
+- `1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA` (model/unknown): Run the leftmost-zone model (c/zone.c) from many perturbed old zones to measure a halt-per-arrival rate, and measure how often arrivals happen once the front reaches the old zone.
+- `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA` (hunt/power): Iterate the list map (in C, halving rounds in one step) to 10^7 or more records, logging chain starts; each tenfold of records is a further chance of about 0.17 and tests whether the starts keep behaving randomly.
+- `1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA` (model/unknown): Measure a halt-per-arrival rate with the leftmost-zone model from perturbed old zones (c/zone.c).
+- `1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD` (neither/word): Lean proof of the zone half (the 115,252-state closed set); a test of the coin model on long copy-bit runs of the real bulk.
+- `1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---` (decode/unknown): Build the R03 block-list map (shared with 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---) and run it into the phases that reach the right end.
+- `1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---` (decode/unknown): Extract the collision rules of Q with P, the wall and the left end.
+- `1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---` (decode/unknown): Extract the collision rules of Q with P, the wall and the left end.
+- `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD` (decode/unknown): Near-miss counts for E on 110x over the macro run, and a model of the soup pieces.
+- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---` (proof/blocked): Log the drift at every collision (not only at left-end events) along the family's block-list map to turn the drift record into a rate.
+- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---` (proof/receding): Log the drifts at every exceptional event (not only at left-end events) in the family's block-list map.
+- `1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---` (proof/receding): Log the drifts at every exceptional event (not only at left-end events) in the family's block-list map.
+- `1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD` (decode/unknown): Prove or extrapolate the reset for every left word, then run the epoch-to-epoch map past the predicted reset at 3.2*10^12 steps.
+- `1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA` (decode/unknown): Write the a-to-d conversion as a function of X mod 3 and the tail.
+- `1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF` (decode/unknown): Test the parity guess (runs C crosses at the right end are odd) and look for a closed right-end language.
+- `1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF` (decode/unknown): Read the defects as the odometer's walls and check the wall rule on this run.
+- `1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF` (decode/unknown): Sample the word at the two end events and fit the end rules (stack reduction tokens of PR 55).
+- `1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---` (proof/regular): Decode the inner phase as a rule on the block list; then check that the cell after 0011 is always the start of 0101.
+- `1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---` (proof/regular): Decode the inner phase as a rule on the block list; then check that the cell after 0011 is always the start of 0101.
+- `1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC` (neither/coin): Decide the carry's exit state at the next end event algebraically, from the automaton group acting on the almost periodic counter.
+- `1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD` (decode/unknown): Fit the sweep rule on the list (pair count, marker) sampled at E-left and at the right end.
+- `1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF` (decode/unknown): Log domain lengths and wall words at each left turn and fit a counter rule.
+- `1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB` (decode/unknown): Simulate counter levels for many more digit strings (all m below 2^12 at several b) to see whether any halts; if one does, the counter digits give a per-level coin.
+- `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF` (neither/coin): Perturbation runs from late list states (K = 200 and more) to see whether the per-crossing hazard decays with the zone size.
+- `1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---` (model/exact): The statistics of e(w) and of separator alignments mod 3 over rebuilds 1 to 6,000, to turn the 1-in-5 per run of ones into a rate per rebuild.
+- `1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE` (model/exact): Log, in the cycle-level particle model, the frozen rows at each emission and their distance to a resonant row; fit a rate per emission.
+- `1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC` (decode/unknown): Prove the per-segment event cycle as macro rules and find which segment shapes halt.
+- `1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---` (decode/unknown): Work out the nested-remnant rule and continue the proved map.
+- `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---` (neither/word): Raise the tail bound past 30 cells in py/tailodds.py to see whether the hazard settles.
+- `1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---` (model/exact): Log how often walls d1(1,1) form near the top in the partner run, to turn the halting mechanism into a rate.
+- `1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---` (decode/unknown): Write the list map with refills on DeepMind's stack reduction (PR 58) and hunt with exact counter jumps as in family R04.
+- `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA` (decode/unknown): Derive the list map from DeepMind's stack reduction (PR 58) and run the R04 halt hunt with exact odometer jumps (PR 83 / PR 89 method); in this family the decisions found so far were all halts.
+- `1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---` (decode/unknown): A round map for this table like the one of 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---, and its potential margin.
+- `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---` (proof/receding): Check the round map against this machine's run beyond the first 8 round starts, and track its potential along this machine's own orbit.
+- `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---` (proof/regular): Decode the tail digits and the carry exactly (IndBEC's ternary rule fails only at the wrap T d2^k -> T d0^(k+1)), which would turn this into a proof.
+- `1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF` (neither/coin): As for the twin; also a proof that a list failure of the twin is also a halt (or break) here.
+- `1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD` (proof/word): Shortest halting residue word from the tail at phase 2,009.
+- `1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF` (decode/unknown): Count, over the accelerated run, how often a 0 0 separator inside the tape meets the halting state with a third 0 one cell away.
+- `1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA` (proof/power): Run the GMP engine past 6.8*10^6 rounds logging the minimum of a + 3 at push-run starts, to confirm the linear growth.
+- `1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA` (decode/unknown): Decode the transducer over tokens 1 and 10 between the giant blocks.
+- `1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB` (decode/unknown): Decode the separator moves and the right-end counter into a map.
+- `1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB` (decode/unknown): Rules of the left counters and the epoch rebuild, then a fast simulator built on them.
+- `1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD` (model/word): Log the stop patterns of each sweep in py/model.py far and measure how often a sweep stops one gap away from (0,0,0) or (4,0); that rate per bounce would give the odds.
+- `1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---` (decode/unknown): Find what the real irregular parts have in common (run lengths mod 3) and a rule for their growth.
+- `1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---` (proof/regular): Run the round map of the same-table sibling from this machine's own round word VQQ further, logging the potential margin.
+- `1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---` (decode/unknown): Port the sibling's pass machine and rebuild map (7-state automaton) to blocks 2a + 1 and last block a multiple of 5.
+- `1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---` (proof/regular): Search for a closed digit language that includes the merges after S0 and S1 seen at depth.
+- `1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA` (hunt/power): A C port of the F10 list map logging wall-chain starts to 10^8 records or more (about 9 more doublings) would test the power-of-two model directly.
+- `1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC` (neither/power): A faster halving-map run to 10^11 map steps or more, logging wall-chain starts, would check the 0.02 per e-fold rate on large starts.
+- `1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---` (decode/unknown): Fit the rule that builds a level from the one before and run the moment a reservoir empties symbolically.
+- `1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---` (decode/unknown): Fit the marker rule (one trip as a change of base-4 digits) and locate where a halt could occur.
+- `1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---` (decode/unknown): Tabulate (n mod 3, tail word) at each regime end from the region-memo run.
+- `1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE` (decode/unknown): A model of the left end of the tape (the leftmost few pieces) as a Markov chain, with the rate at which it presents 0 0 1 to a leftward sweep.
+- `1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC` (decode/unknown): Write the cascade in DeepMind's word-stack reduction (PR 68) and locate where D could read 1.
+- `1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD` (proof/word): Measure the carry-depth distribution with random parities to depth 10 or more to pin the per-digit ratio.
+- `1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---` (decode/unknown): Extract the map on (N, P) with the class-map tool and locate the halting classes.
+- `1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---` (decode/unknown): Tabulate (n mod 3, tail word) at each regime end from the region-memo run.
+- `1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB` (decode/unknown): A closed language over the soup pieces that excludes 0 1 1 0 at the head, or a Markov model of the soup with its rate of 1 1 0.
+- `1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---` (decode/unknown): Extract the epoch map (stack of q-blocks to the new top) and test which epoch types can reach E1 then F1.
+- `1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC` (decode/unknown): Decode the restructure map from the 19 known restructures (chain2.py logs) and check whether any can put F on the blank edge.
+- `1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB` (decode/unknown): Find the rebuild rule as a function of (z, L, W) and track the residue mod 3 of the last block per epoch.
+- `1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB` (proof/regular): Write the event model as a map on block lists and search for an invariant on the residues of the small right-hand blocks; a longer random-start screen with small m and mixed block lists would sharpen the per-round bound.
+- `1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB` (model/exact): Run the event map with random residues to measure the rate of uncovered anchors per event and its trend with size.
+- `1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD` (decode/unknown): Log domain lengths and wall words at each leftward sweep and test a binary-counter fit.
+- `1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA` (decode/unknown): Fit the phase change (tail and b mod small numbers to the next phase) and check it against the run, shared with 1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB.
+- `1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---` (proof/blocked): Prove or refute that a dirty stop always comes from a round one cell short with counts 2, 1 after a 0010 (log the counts of all 20 dirty stops).
+- `1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB` (decode/unknown): Log each conversion (m in, counts of b and c out) and fit the gadget as a function of m mod 6 and m mod 5, as the status 'next step' proposes.
+- `1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA` (decode/unknown): Tabulate the zone map on (zone, n mod 8) along the real run and measure how often zones near a halting shape occur.
+- `1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB` (model/exact): Run the event map with random residues to measure the rate of uncovered anchors per event and its trend with size.
+- `1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---` (model/word): Tabulate far-end words met after the last blocks wear away in the accelerated run and the chance that a random far end of that kind is one of the 24 halting words.
+- `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA` (decode/unknown): Follow this machine with PR 82's engine to where the halting sibling stops, to see whether the differing transitions save it there.
+- `1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB` (neither/coin): Computing g(512) (about 10^21 operations with the present method, or a structural shortcut for the iterated transducer) would decide the present era.
+- `1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---` (decode/unknown): Build the token model of the counter and state the overflow law and the epoch change as rules.
+- `1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC` (decode/unknown): Log the window content at each round trip and look for a finite transducer or a counter in it.
+- `1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB` (model/unknown): Measure a halt-per-arrival rate with the leftmost-zone model from perturbed old zones (c/zone.c).
+- `1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD` (proof/regular): A closed form for the bursts, then era jumps through the far-end change after the 10^86 block wears away (about 5*10^85 arrivals), with the far end checked against the halting words.
+- `1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC` (proof/regular): A closed form for the bursts, then era jumps through the far-end change after the 10^86 block wears away (about 5*10^85 arrivals), with the far end checked against the halting words.
+- `1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF` (proof/regular): Classify the local shapes at run-outs (as the README proposes); a closed set of them would be the non-halting proof.
+- `1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA` (decode/unknown): Build the token model and the epoch change as rules.
+- `1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---` (decode/unknown): Tabulate the tail transducer (phase mod 3 against block length mod 3) and search its closure for tails that reach the halting pattern.
+- `1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA` (decode/unknown): As for the twin: the reset rule and the epoch-to-epoch map.
+- `1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE` (proof/regular): Prove the one-cycle property on block lists (close the right-end map with its period-12 exhaustion cases).
+- `1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD` (proof/regular): The same one-cycle proof as for the twin settles both.
+- `1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE` (decode/unknown): Extract the round rule (counter list and block encoding) as a map and locate configurations reaching C0.
+- `1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA` (model/word): Log the grid and blank-cell count of every frame through the eighth event's return (the run already does this) and extend the digit recursion to keep them, so the per-event chance of an m = 3 cascade can be measured on the run's own events rather than on random words.
+- `1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD` (model/exact): Decode the rewrite when the borrow meets an empty block, iterate the map, and measure how close neighbouring clocks come to expiring together per event.
+- `1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---` (decode/unknown): Fit the (top block, tail) to (new top, new tail) map against the 17 events and iterate it, checking for tails that put 1 A> 1 on the tape.
+- `1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---` (proof/blocked): Count, at each reset (10 so far up to 6.2*10^10 steps), how the rebuilt left zone compares with the block tapes that do halt, to turn the reset into a per-event chance.
+- `1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA` (model/word): Random-residue runs of the drive map recording the depth distribution of the walks, and whether a walk at the left end halts.
+- `1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE` (decode/unknown): Derive the level map of the two counter level types and search them for a halting case.
+- `1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB` (decode/unknown): Fit the exact cutting and merging rule (n -> (3n + c)/4 with remainders) from the block lists, then count how often the remainders bring a frame within one unit of a critical frame.
+- `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF` (proof/regular): A closed form of the DeepMind counter's laps showing that no lap ends in the three-0 pattern.
+- `1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE` (decode/unknown): A rule for visits that turn at a leftover 100.
+- `1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB` (neither/coin): Perturbation runs from late list states (K = 200 and more) to see whether the per-crossing hazard decays with the zone size.
+- `1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---` (decode/unknown): Run past the next restructure (to about 10^12 steps, a few times 10^11 per the README) to see the restructure rule or a halt.
+- `1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC` (decode/unknown): Record front block length and the new back blocks at each left-end visit and fit the production rule.
+- `1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC` (decode/unknown): Log the run lengths at each left visit and classify the 0.4% of runs that are not 2^k - 1, as the README's next step proposes.
+- `1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE` (model/coin): Count crossing turns with blank end along this orbit's list run, and check whether an astep failure here leads to D1.
+- `1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE` (proof/regular): Prove the collision rules and show that no collision creates the short-block halting pattern.
+- `1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---` (model/coin): Run the bit-parallel list machine (c/bitlist.cpp of the Pascal machine) from this start to 10^8 list steps and count crossings with blank end.
+- `1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE` (neither/coin): Decode the 1 mod 3 nested restart; then run the pass map with restarts to 10^12 passes (about 6 hours of c/model.c) while logging the margin c, to confirm the steady hazard.
+- `1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC` (neither/word): Lean proof of the zone half (the 115,252-state closed set); a test of the coin model on long copy-bit runs of the real bulk.
+- `1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB` (decode/unknown): Many scaled-down runs (block cut to 2 to 5 words, different reservoir sizes) to estimate the chance that an event halts.
+- `1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE` (model/unknown): Log the distance of each frame of the 10^10-frame block map run to the 8 critical frames, and run the equivalence screen against 1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC.
+- `1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF` (model/unknown): Write the reorganisation as an exact map on (counter values mod small moduli, separators) and measure on random inputs how often it produces B reading 1 1 0; that gives the per-regime hazard.
+- `1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---` (proof/regular): Describe what the overflow-started read does to the tail in general, then a closed set of tails.
+- `1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD` (decode/unknown): Fit the sweep-pair rule on DeepMind's word-stack reduction (PR 68).
+- `1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC` (proof/regular): Prove that the rebuilds always leave the tail in one of the observed shapes (an invariant on the last level).
+- `1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB` (model/coin): Run the small-block model of the sibling (c/smallblock.c) on this table from random regions to measure a per-event halting rate, if any.
+- `1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB` (decode/unknown): Fit the rebuild as a map on M mod 6 and the tail, and look for tails that reach 0 D>0.
+- `1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE` (decode/unknown): Fit the m > q cases and the second level, then iterate the block-length map and locate E reading 1 with 0 1 to its left.
+- `1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---` (decode/unknown): Log the block list before and after each inner-bouncer pass and fit the reshuffle.
+- `1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---` (proof/regular): Extend the symbolic class search until the class set closes, or prove the induction over chains of runs of 2 and units.
+- `1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD` (model/exact): Log, at each timer run-out in the accelerated run, how far the next timers are from running out too, and turn that into a chance per run-out.
+- `1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---` (model/exact): In py/accel3.py, log the gap between each digit fusion and the nearest other run-out, to estimate the chance of a bad window per fusion as a function of timer size.
+- `1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---` (decode/unknown): The word map P as a round map on tokens (as found for 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---), then the margin of each phase end.
+- `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF` (proof/blocked): Prove that the F1 event always has the left-end context 1 1 1 0; a longer engine run past 4.7*10^7 fast steps would only add more F1 events of the same shape.
+- `1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF` (decode/unknown): Count, over the accelerated run, how often a 0 0 separator inside the tape meets the halting state with a third 0 one cell away.
+- `1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC` (model/exact): Log, in the cycle-level particle model, the frozen rows at each emission and their distance to a resonant row; fit a rate per emission.
+- `1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC` (proof/receding): Run the pass map (py/passmap.py or an accelerated version) far beyond 10^9 steps, logging every wall pass and every E on 0.
+- `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE` (decode/unknown): Write the phase map on defect distances and test it for a Collatz-like residue rule and for configurations that reach C0.
+- `1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC` (model/unknown): Model the end counter after the collision near width 6.45*10^10 and find what happens when it runs out of words.
+- `1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA` (proof/regular): A closed language on groups covering the counter with its left part, a pass in progress and the overflow excursion, checked by the Lean CTL module.
+- `1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---` (proof/regular): Describe what the overflow-started read does to the tail in general, then a closed set of tails.
+- `1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---` (decode/unknown): Log the tape before and after each rebuild and fit what the walker leaves; same skeleton may be the sibling 1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE--- model.
+- `1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---` (neither/coin): Sample many front states at A phases of perturbed runs (rightpart.py with random young fronts) and measure how often the new charge is unsafe; that fixes the coin.
+- `1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE` (proof/word): Shortest halting residue word from the tail at the deepest epoch, to see how fast the needed length grows.
+- `1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB` (model/exact): A re-sync proof with the twin, then the same timer-window logging.
+- `1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---` (proof/exact): Measure the rate of Xc and Xc3 per epoch on random configurations with B from 8 to 20 (bstep in Python) to check the 2^-B law.
+- `1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---` (model/unknown): Write the exact pass map (end of pass, left-end turn, launches) and search it symbolically for a prefix and residue that put a sweep out of phase.
+- `1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---` (decode/unknown): Port the round-map decoding of 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- to this table.
+- `1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---` (proof/regular): Decode the tail digits and the carry exactly (IndBEC's ternary rule fails only at the wrap T d2^k -> T d0^(k+1)), which would turn this into a proof.
+- `1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_0LD0RE` (decode/unknown): A closed automaton for the top visit tapes with their defects.
+- `1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE` (decode/unknown): A closed automaton for the top visit tapes with their defects.
+- `1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE` (decode/unknown): A model of the left end of the tape (the leftmost few pieces) as a Markov chain, with the rate at which it presents 0 0 1 to a leftward sweep.

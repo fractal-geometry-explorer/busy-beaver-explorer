@@ -1,0 +1,30 @@
+# 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB
+
+summary: The tape is two periodic regions (111010 and 111110) with one to three defects; rightward sweeps in every state convert one into the other a word at a time (proved in Lean), the region sizes swing, the tape grows like sqrt(steps). Halts only if D reads 0 0. Deepest run so far: no halt in 3.82&middot;10<sup>27,451</sup> steps (region-memo accelerator).
+family field:   group: two periodic regions converting into each other
+verdict: The question is open. The tape consists of two periodic regions and one to three defects; sweeping right the head turns one region into the other a word at a time (proved in Lean for every state), and the sizes of the regions swing back and forth as the tape grows. The machine can only stop when the head in state D reads two 0s; the C simulator runs 1011 steps without that happening. The motion of the defects has not been worked out.
+claims: [kernel] The halting configurations | [kernel] No halt in the first 10,000 steps | [native] No halt in the first 107 steps | [trusted] No halt in the first 109 steps | [heuristic] Growth shape: exp/sqrt | [kernel] The sweeps | [kernel] When it halts | [trusted] No halt in 1011 steps | [trusted] No halt in the first 3.82&times;1027451 steps (region-memo accelerator) | [trusted] No halt in the first 2.67&middot;1016 steps (accelerated run, blocks of 6 and a back symbol) | [heuristic] Two regions, at most three defects | [open] Does it halt from blank tape? | [trusted] Related holdouts
+open claim: Not known. Whether the swing of the two regions is regular, and whether a defect can ever put 0 0 under the head in state D, has not been worked out.
+explainer sections: ['shape', 'regions', 'halting', 'related-machines']
+
+external: {"tracker": {"class": "Skelet 1-like Class 1"}, "dm_stack": {"pr": 56, "commit": "9911f2d", "date": "2 December 2026", "path": "Accelerations/StackReduction/M_1RB1RF_1LC1RD_1RA1LD_1RE0LA_HHH0RC_0LC1RB.lean", "compiled": {"lean": "v4.35.0-rc4", "date": "3 December 2026", "at": "84769e6", "theorem": "BusyBeaver.M_1RB1RF_1LC1RD_1RA1LD_1RE0LA_HHH0RC_0LC1RB.has_stack_reduction", "axioms": ["propext", "Classical.choice", "Quot.sound"]}, "main": {"commit": "7089d03", "merge": "76a558a", "date": "3 December 2026", "identical": true}}}
+levgram: pass=False K=6 depth=13 compression=24.3 family=None depths=[0, 0, 397, 1374, 1994, 1531, 637, 444, 497, 176, 20, 8, 6, 1]
+auto-sweep.tsv: {'log10_steps': '12.454', 'macro_steps': '9700000', 'schedule': '6b@0', 'result': 'open', 'prev_accel_log10': '16.427', 'prev_deepest_claim_log10': '27451.6'}
+affine-sweep.tsv: {'K': '6b', 'mode': 'exp', 'affine_rules': '0', 'affine_jumps': '0', 'log10_steps': '9.84', 'macro': '404000', 'status': '-', 'mode_2': 'all', 'affine_rules_2': '0', 'affine_jumps_2': '0', 'log10_steps_2': '9.83', 'macro_2': '396000', 'status_2': '-'}
+globcycle-sweep.tsv: {'K': '1', 'sample': 'turn', 'macro': '5193728', 'log10steps': '6.72', 'candidate_proofs': '11', 'verdict': 'open'}
+globcycle-sweep.tsv: {'K': '6b', 'sample': 'edge', 'macro': '2152448', 'log10steps': '11.23', 'candidate_proofs': '129', 'verdict': 'open'}
+fuzzscreen-sweep.tsv: {'width': '504', 'N': '7620480', 'left_seg': '1:1', 'right_seg': '6:101011', 'real': '0/1', 'flip1': '2/50', 'flip3': '7/50', 'unif': '49/50', 'iid': '0/50', 'markov': '0/50', 'lat1': '0/50', 'lat2': '0/50', 'lat3': '0/50', 'lat4': '0/50', 'lat5': '0/50', 'lat6': '0/50', 'raw_signals': 'blocklang: iid and markov block resamples never halt (unif 98%); gaps: seg 0 (p=1 sea 1): 100% of 67 defect gaps divisible by 2; gaps: seg 0 (p=1 sea 1): 98% of 67 defect gaps divisible by 3'}
+lap-carry-screen.tsv: {'status': 'open', 'home_side': 'L', 'lap_rule': 'each-return', 'laps': '8016', 'carries': '18', 'longest_carry': '8', 'letters': '23', 'four_grams': '77', 'out_conflicts_r0': '4', 'out_conflicts_r16': '0', 'in_conflicts_r0': '4', 'in_conflicts_r16': '0'}
+rleaccel-cpp-sweep.tsv: {'K_15s': '6b', 'macro_15s': '47400000', 'log10_steps_15s': '14.006', 'status_15s': 'open', 'K_240s': '6b', 'macro_240s': '1040200000', 'log10_steps_240s': '16.428', 'status_240s': 'open'}
+iqs-sweep.tsv: {'status': 'LIMIT', 'loops': '50000', 'sec': '1.657', 'nonzeros': '12_399', 'omega_rules': '0', 'omega_plus_1_rules': '0', 'classification': 'UNDECIDED'}
+token-grammar-sweep.tsv: {'halt_reachable': '4', 'out_of_time': '7', 'hung': '1', 'no_seed': '0', 'closed': '0'}
+backwindow-screen.tsv: {'K': '6', 'sweep_back': '1', 'sweep_log10_30s': '10.97', 'w1_log10_5s': '10.02', 'w1_status': 'open', 'w2_log10_5s': '9.84', 'w2_status': 'open'}
+one-counter-ctl-sweep.tsv: {'abstractions': '648', 'proved': '0', 'survivors': '0', 'capped': '0'}
+busycoq_templates.counters: {"cls": "no counter-carry rule in use", "best": {}, "family": "F01"}
+regaccel: {"K": 6, "date": "2026-11-20", "digits": 27452, "lead": "382819", "orient": "fwd", "result": "running", "seconds": 3600, "snap_bad": 0, "snap_steps": 2000000000, "snapshots": 13}
+related same_table: 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC
+related same_run: 1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD
+mention FAMILIES.md: …| [`1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB`](1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB/README.md) | open | Skelet 1-like Class 1 | T123 (2) | F01 |  |…
+mention followup/iterated-quick-sim.md: …| `1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB` | 10^12.52 (rleaccel.cpp, K 6) | 10^16.43 (K 6, back) |…
+mention LEADS-50(5 Dec): …| 36 | 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA and 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB | Two periodic regions converting into each other (conversion proved in Lean) with a few defects: enumerate defect interactions and search a closed defect set, as for the defect sea. | The bulk is already proved; only a handful of defects carry the open part. | M |…
+commit 2026-12-04 Two carry-screen leads: 1RB0LC_1LC0RE carry waves (halts iff a wave leaves with 2^t-2), 1RB0LD_1RC1RE runs the counter rule of 1RB1RC_1LC1LE (no halt in 10^703 sweeps) (#773)

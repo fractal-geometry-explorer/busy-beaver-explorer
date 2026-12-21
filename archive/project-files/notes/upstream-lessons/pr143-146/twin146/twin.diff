@@ -1,0 +1,76 @@
+13c13
+< Definition tm : TM := TM_from_str "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD".
+---
+> Definition tm : TM := TM_from_str "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC".
+1896c1896
+< (* Fast single-step lemmas for tm = 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD *)
+---
+> (* Fast single-step lemmas for tm = 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC *)
+1900c1900
+< Lemma tm_B1 : tm (B, S1) = Some (S1, R, E). Proof. reflexivity. Qed.
+---
+> Lemma tm_B1 : tm (B, S1) = Some (S1, R, F). Proof. reflexivity. Qed.
+1902,1903c1902,1903
+< Lemma tm_C1 : tm (C, S1) = Some (S0, R, A). Proof. reflexivity. Qed.
+< Lemma tm_D0 : tm (D, S0) = Some (S1, R, C). Proof. reflexivity. Qed.
+---
+> Lemma tm_C1 : tm (C, S1) = Some (S1, R, D). Proof. reflexivity. Qed.
+> Lemma tm_D0 : tm (D, S0) = Some (S1, R, E). Proof. reflexivity. Qed.
+1905,1907c1905,1907
+< Lemma tm_E0 : tm (E, S0) = Some (S0, L, A). Proof. reflexivity. Qed.
+< Lemma tm_E1 : tm (E, S1) = Some (S1, R, F). Proof. reflexivity. Qed.
+< Lemma tm_F1 : tm (F, S1) = Some (S1, R, D). Proof. reflexivity. Qed.
+---
+> Lemma tm_E1 : tm (E, S1) = Some (S0, R, A). Proof. reflexivity. Qed.
+> Lemma tm_F0 : tm (F, S0) = Some (S0, L, A). Proof. reflexivity. Qed.
+> Lemma tm_F1 : tm (F, S1) = Some (S1, R, C). Proof. reflexivity. Qed.
+1914c1914
+<   | |- (B, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_right tm B E S1 S1 l r tm_B1)
+---
+>   | |- (B, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_right tm B F S1 S1 l r tm_B1)
+1916,1917c1916,1917
+<   | |- (C, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_right tm C A S1 S0 l r tm_C1)
+<   | |- (D, (?l, S0, ?r)) -[ tm ]-> _ => apply (@step_right tm D C S0 S1 l r tm_D0)
+---
+>   | |- (C, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_right tm C D S1 S1 l r tm_C1)
+>   | |- (D, (?l, S0, ?r)) -[ tm ]-> _ => apply (@step_right tm D E S0 S1 l r tm_D0)
+1919,1921c1919,1921
+<   | |- (E, (?l, S0, ?r)) -[ tm ]-> _ => apply (@step_left  tm E A S0 S0 l r tm_E0)
+<   | |- (E, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_right tm E F S1 S1 l r tm_E1)
+<   | |- (F, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_right tm F D S1 S1 l r tm_F1)
+---
+>   | |- (E, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_right tm E A S1 S0 l r tm_E1)
+>   | |- (F, (?l, S0, ?r)) -[ tm ]-> _ => apply (@step_left  tm F A S0 S0 l r tm_F0)
+>   | |- (F, (?l, S1, ?r)) -[ tm ]-> _ => apply (@step_right tm F C S1 S1 l r tm_F1)
+2053a2054,2056
+>   encLeft1 L {{E}}> encRight1 R.
+> 
+> Definition cfg_Bc (L R : list N) : Q * tape :=
+2169c2172
+<   cfg_B ((a + 1) :: Lrest) [] -[ tm ]->+ cfg_D (a :: Lrest) [1].
+---
+>   cfg_Bc ((a + 1) :: Lrest) [] -[ tm ]->+ cfg_D (a :: Lrest) [1].
+2171c2174
+<   unfold cfg_B, cfg_D.
+---
+>   unfold cfg_Bc, cfg_D.
+2185c2188
+<   (sL {{C}}> repSymN S1 (d + 1) (S0 >> sR)) -[ tm ]->+
+---
+>   (sL {{E}}> repSymN S1 (d + 1) (S0 >> sR)) -[ tm ]->+
+2194,2195c2197,2198
+<     assert (h3 : (sL {{C}}> (S1 >> S1 >> repSymN S1 d (S0 >> sR))) -[ tm ]->+
+<                  ((S1 >> sL) {{C}}> (S1 >> repSymN S1 d (S0 >> sR)))).
+---
+>     assert (h3 : (sL {{E}}> (S1 >> S1 >> repSymN S1 d (S0 >> sR))) -[ tm ]->+
+>                  ((S1 >> sL) {{E}}> (S1 >> repSymN S1 d (S0 >> sR)))).
+2217,2218c2220,2221
+<                cfg_B (1 :: bumpTop d L) []).
+<   { unfold cfg_B. rewrite encRight_nil.
+---
+>                cfg_Bc (1 :: bumpTop d L) []).
+>   { unfold cfg_Bc. rewrite encRight_nil.
+11895c11898
+< Definition tm : TM := TM_from_str "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD".
+---
+> Definition tm : TM := TM_from_str "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC".

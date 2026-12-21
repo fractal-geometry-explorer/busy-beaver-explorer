@@ -1,0 +1,1981 @@
+From e177ea1bd3de01bfb18c6a0594e47ee7ee3b4344 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 00:58:19 +0000
+Subject: [PATCH 1/2] 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE /
+ 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE: halt together, no condition (Lean
+ shield proof)
+
+New tools/lean/TM/Shield.lean (halts_iff_of_shield: if the part of the tape left of a cut answers every
+visit the same way from two related contents, the runs halt together) and the machine's lean/Shield.lean
+(halts_iff_partner, kernel only): 26 pairs of left parts, gadget lemma for the growing block, abstract
+visit simulator proved sound. Replaces GoodPair. py/shield.py, READMEs, status, EQUIVALENCES, equivalences.json,
+one-lemma board, related.py sentence, recent.d entry, pages of both machines.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014Lng7ro9NSLnP7PcApSjye
+---
+ .../README.md                                 |  26 +-
+ .../lean/Shield.lean                          | 408 ++++++++++++++++++
+ .../lean/check.sh                             |   2 +-
+ .../py/shield.py                              | 134 ++++++
+ .../status.json                               |  28 +-
+ .../README.md                                 |   8 +-
+ .../status.json                               |  24 +-
+ holdouts/EQUIVALENCES.md                      |  34 ++
+ holdouts/ONE_LEMMA_AWAY.md                    |  23 +-
+ holdouts/equivalences.json                    |  13 +-
+ holdouts/one_lemma_away.json                  |  16 +-
+ holdouts/recent.d/2026-12-09-f11-shield.json  |  12 +
+ holdouts/related.py                           |  12 +
+ .../explainer.html                            |  19 +-
+ .../proof-status.html                         |   6 +-
+ .../explainer.html                            |  17 +-
+ .../proof-status.html                         |   6 +-
+ tools/lean/TM.lean                            |   1 +
+ tools/lean/TM/Shield.lean                     |  86 ++++
+ tools/lean/check.sh                           |   2 +-
+ 20 files changed, 809 insertions(+), 68 deletions(-)
+ create mode 100644 holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean
+ create mode 100644 holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py
+ create mode 100644 holdouts/recent.d/2026-12-09-f11-shield.json
+ create mode 100644 tools/lean/TM/Shield.lean
+
+diff --git a/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/README.md b/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/README.md
+index 173e94af..25d4fd9b 100644
+--- a/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/README.md
++++ b/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/README.md
+@@ -39,8 +39,31 @@ understood.
+ 
+ - `py/view.py` (with `c/blocks.c`, `c/gaps.c`) prints the views of the run quoted above; `python3 py/view.py 1e9 3000` is the gap view at the left end.
+ - Lean (`lean/Blank.lean`): no halt in 10^7 steps; C (`tools/c/triage.c`): none in 10^9.
++- Halts if and only if 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does (Lean, no conditions; section below).
+ - No macro rule is proved yet. Next step: find the rule by which a sweep moves the defects (the zig-zag), then the induced map on the gap list.
+ 
++## One halting question with 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE (9 December 2026)
++
++**Proved in Lean (kernel, no conditions): this machine halts from blank tape if and only if
++1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does** (`halts_iff_partner`, `lean/Shield.lean`). The partner is this table started in state E,
++in a mirror (`halts_partner`). The proof does not need to know what the defect region does.
++
++The idea. Run the table from E and from A. The defects of the background stay at fixed cells; the tape grows to
++the left, where each round lengthens a long block `(10)^m`. Cut the tape at cell 13 of the run from E (cell 20 of the
++run from A). Left of the cut each tape is `(10)^m t`: the long block, then a short tail `t` holding the first defect,
++the short block of background behind it (`(01)^3` in the run from E, `(01)^7` in the run from A: this is where the
++extra word `01010101` sits) and four cells at the cut. The head crosses the cut leftwards only in B, E or F. For each of
++26 pairs of tails (`pairs`), and each of the three states, both runs come back across the cut in the same state and
++leave a pair of tails from the list again, whatever the tape right of the cut holds. A trip into the long block is one
++proved move (`gadget`: E sweeps to the left end, adds a pair, and returns in A or F after 4m+3 steps). So the part
++left of the cut is a *shield*: the two runs differ only there, and the rest of the tape, where the irregular region
++lives, sees exactly the same visits from both (`tools/lean/TM/Shield.lean`, `halts_iff_of_shield`). After 73 steps
++from E and 152 from A the two configurations are related this way (`at_E`, `at_A`, `P_start`).
++
++This replaces the condition `GoodPair` of `lean/Insert_1RB0RA1LC0RA0.lean`: the two machines are now one halting
++question. `py/shield.py` finds the 26 pairs from the two runs, closes the set and checks that every crossing of the
++real runs to 2·10^7 steps lands in it.
++
+ ## First look
+ 
+ Growth class **fixed/sqrt** (left: sqrt, exponent 0.528; right: fixed,
+@@ -74,6 +97,7 @@ of: B with 0 under the head, 1 right, 1 two right; F with 0 under the head, 1 ri
+ 
+ ```sh
+ . /etc/profile.d/lean.sh && holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/check.sh
++python3 holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py
+ ```
+ 
+ <!-- related machines: written by holdouts/related.py -->
+@@ -82,7 +106,7 @@ of: B with 0 under the head, 1 right, 1 two right; F with 0 under the head, 1 ri
+ 
+ Other holdouts of the list of 608 that are tied to this one. The comparison of tables is exact; everything about runs was checked on the first 10^7 steps of each machine and is an observation, not a proof (`holdouts/related.py`, `holdouts/related.json`).
+ 
+-**Same table as the machine below, started in another state.** Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10^7 steps of each, no configuration of this machine's run occurs in the other, even up to a shift of the tape. So each of these holdouts is its own halting question, and settling one does not settle another.
++**Same table as the machine below, started in another state.** Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10^7 steps of each, no configuration of this machine's run occurs in the other's, even up to a shift of the tape. But it is proved that the two halt together or not at all: the part of the tape left of a fixed cell (the long growing block and the short block that holds the one extra word) answers every visit of the head in the same way in both runs, whatever the rest of the tape does (Lean: `halts_iff_partner`, `holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean`). So these two are one halting question.
+ 
+ - [`1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE`](../1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/README.md): rename A→D, B→E, C→C, D→F, E→A, F→B and exchange left and right; it is this table started in state E, in a mirror
+ 
+diff --git a/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean b/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean
+new file mode 100644
+index 00000000..ec785353
+--- /dev/null
++++ b/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean
+@@ -0,0 +1,408 @@
++import Machine
++import TM.Shield
++import Insert_1RB0RA1LC0RA0
++
++/-!
++# 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE and 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE halt together
++
++`Insert_1RB0RA1LC0RA0.lean` reduces the pair to `GoodPair`.  This file proves the conclusion without it, by a
++different argument: cut the tape at a fixed cell and show that the part left of the cut is a *shield*
++(`tools/lean/TM/Shield.lean`).
++
++The second machine is this table started in state E (`halts_partner`).  Run this table from E for 73 steps and from A
++for 152 steps.  Both heads are then on the first cell of the same right part `1101` (followed by blank tape), in
++state F, and the parts left of the head are
++
++    E run:  (10)^2 110101011010        A run:  (10)^2 11010101010101011010
++
++(left to right; blank tape further left).  The A run's part is the E run's with the word `01010101` inserted.
++
++Left of the cut the tape is always `(10)^m t`: a block `(10)^m` that the machine lengthens by one pair at each
++visit to the left end, then a short tail `t`.  `pairs` lists 26 pairs of tails (with the parity of `m`), the E run's
++and the A run's.  For each pair and each state in which the head can cross the cut leftwards (B, E, F), the head
++comes back across the cut in the same state in both runs, with a pair of tails from the list again (`allOK`, checked
++by the kernel with `asim`, an abstract run in which a visit to the block is one step: `gadget`).  Nothing is assumed
++about the tape right of the cut, which is where the irregular region of defects lives.  So the runs from E and from A
++halt together (`halts_iff_partner`), whatever that region does.
++
++Kernel only (no `native_decide`).
++-/
++
++namespace H21494
++
++open TM
++
++set_option maxRecDepth 100000
++set_option linter.deprecated false
++
++/-! ## The block `(10)^m` -/
++
++/-- E sweeps left over `1 0 1 0 ...`, two cells per two steps. -/
++theorem sweepL : ∀ (j : Nat) (L X : Tape),
++    TM.steps trans (2 * j) ⟨rep j [true, false] L, cons false X, .E⟩ =
++      some ⟨L, cons false (rep j [false, true] X), .E⟩ := by
++  intro j
++  induction j with
++  | zero => intro L X; rfl
++  | succ j ih =>
++    intro L X
++    have h2 : TM.steps trans 2 ⟨rep (j + 1) [true, false] L, cons false X, .E⟩ =
++        some ⟨rep j [true, false] L, cons false (app [false, true] X), .E⟩ := rfl
++    have := steps_seq trans h2 (ih L (app [false, true] X))
++    rw [rep_app_comm] at this
++    exact steps_congr trans (by omega) this
++
++/-- A sweeps right over `0 1 0 1 ...`, four cells per four steps (states A B F C). -/
++theorem sweepR : ∀ (j : Nat) (L X : Tape),
++    TM.steps trans (4 * j) ⟨L, rep (2 * j) [false, true] X, .A⟩ =
++      some ⟨rep (2 * j) [false, true] L, X, .A⟩ := by
++  intro j
++  induction j with
++  | zero => intro L X; rfl
++  | succ j ih =>
++    intro L X
++    have e : 2 * (j + 1) = 2 * j + 2 := by omega
++    have h4 : TM.steps trans 4 ⟨L, rep (2 * j + 2) [false, true] X, .A⟩ =
++        some ⟨rep 2 [false, true] L, rep (2 * j) [false, true] X, .A⟩ := by
++      show TM.steps trans 4 ⟨L, app [false, true] (app [false, true] (rep (2 * j) [false, true] X)), .A⟩ = _
++      rfl
++    have := steps_seq trans h4 (ih (rep 2 [false, true] L) X)
++    rw [← rep_add] at this
++    rw [e]
++    exact steps_congr trans (by omega) this
++
++/-- **A visit to the block.**  E on the block's right end (a 0) sweeps to the left end of the tape, adds one pair
++there and returns: `4m + 3` steps later the head is just right of the block `(10)^(m+1)`, in A if `m` is even and in
++F if `m` is odd. -/
++theorem gadget (m : Nat) (R : Tape) :
++    TM.steps trans (4 * m + 3) ⟨rep m [true, false] blank, cons false R, .E⟩ =
++      some ⟨rep (m + 1) [false, true] blank, R, if m % 2 = 0 then .A else .F⟩ := by
++  have h1 := sweepL m blank R
++  have h3 : TM.steps trans 3 ⟨blank, cons false (rep m [false, true] R), .E⟩ =
++      some ⟨app [false, true] blank, rep m [false, true] R, .A⟩ := rfl
++  have h13 := steps_seq trans h1 h3
++  obtain ⟨j, hj | hj⟩ : ∃ j, m = 2 * j ∨ m = 2 * j + 1 := ⟨m / 2, by omega⟩
++  · subst hj
++    have h5 := steps_seq trans h13 (sweepR j (app [false, true] blank) R)
++    rw [rep_app_comm] at h5
++    have e : (2 * j) % 2 = 0 := by omega
++    rw [if_pos e]
++    exact steps_congr trans (by omega) h5
++  · subst hj
++    have e1 : rep (2 * j + 1) [false, true] R = rep (2 * j) [false, true] (app [false, true] R) := by
++      rw [rep_app_comm]
++    rw [e1] at h13
++    have h5 := steps_seq trans h13 (sweepR j (app [false, true] blank) (app [false, true] R))
++    have h6 : TM.steps trans 2 ⟨rep (2 * j) [false, true] (app [false, true] blank), app [false, true] R, .A⟩ =
++        some ⟨app [false, true] (rep (2 * j) [false, true] (app [false, true] blank)), R, .F⟩ := rfl
++    have h7 := steps_seq trans h5 h6
++    have e2 : app [false, true] (rep (2 * j) [false, true] (app [false, true] blank)) =
++        rep (2 * j + 1 + 1) [false, true] blank := by
++      rw [rep_app_comm]; rfl
++    rw [e2] at h7
++    have e : ¬ (2 * j + 1) % 2 = 0 := by omega
++    rw [if_neg e]
++    exact steps_congr trans (by omega) h7
++
++/-- The block seen from its right end, after the head has stepped onto its last cell. -/
++theorem block_tail (m : Nat) : tail (rep (m + 1) [false, true] blank) = rep (m + 1) [true, false] blank := by
++  show cons true (rep m [false, true] blank) = rep (m + 1) [true, false] blank
++  have h1 : cons true (rep m [false, true] blank) = rep m [true, false] (app [true] blank) :=
++    rep_rotate m [true] [false, true] [true, false] rfl blank
++  have h2 : rep (m + 1) [true, false] blank = rep m [true, false] (app [true, false] blank) := by
++    rw [rep_app_comm]
++  rw [h1, h2]
++  show rep m [true, false] (cons true blank) = rep m [true, false] (cons true (cons false blank))
++  rw [cons_false_blank]
++
++/-! ## The abstract run of a visit -/
++
++/-- Parity as a number. -/
++def pm (p : Bool) : Nat := if p then 1 else 0
++
++/-- A run on `(10)^m` followed by the finite word `lw` (left of the head, nearest first) and `rw` (head on its first
++cell), until the head leaves `rw` at its right end.  Only the parity `p` of `m` and a lower bound `n` for `m` are
++known.  When the head steps left onto the block in state E, the visit to the block is `gadget`; in another state the
++block's last pair is moved into the word (a *split*).  Result: parity, lower bound, word, state. -/
++def asim : Nat → Bool → Nat → List Bool → List Bool → St → Option (Bool × Nat × List Bool × St)
++  | _, p, n, lw, [], s => some (p, n, lw, s)
++  | 0, _, _, _, _ :: _, _ => none
++  | f + 1, p, n, lw, a :: rw, s =>
++    match trans s a with
++    | none => none
++    | some (w, .R, s') => asim f p n (w :: lw) rw s'
++    | some (w, .L, s') =>
++      match lw with
++      | b :: lw' => asim f p n lw' (b :: w :: rw) s'
++      | [] =>
++        if s' = .E then
++          (if 1 ≤ n then asim f (!p) (n + 1) [] (w :: rw) (if p then .F else .A) else none)
++        else if 2 ≤ n then asim f (!p) (n - 1) [true] (false :: w :: rw) s'
++        else none
++
++theorem pm_not (p : Bool) (m : Nat) (h : m % 2 = pm p) : (m + 1) % 2 = pm (!p) := by
++  cases p <;> simp [pm] at * <;> omega
++
++theorem asim_sound : ∀ (f : Nat) (p : Bool) (n : Nat) (lw rw : List Bool) (s : St) (r : Bool × Nat × List Bool × St),
++    asim f p n lw rw s = some r → ∀ m, n ≤ m → m % 2 = pm p →
++      (m - n + r.2.1) % 2 = pm r.1 ∧ r.2.1 ≤ m - n + r.2.1 ∧ ∃ k, ∀ R : Tape,
++        TM.steps trans k ⟨app lw (rep m [false, true] blank), app rw R, s⟩ =
++          some ⟨app r.2.2.1 (rep (m - n + r.2.1) [false, true] blank), R, r.2.2.2⟩ := by
++  intro f
++  induction f with
++  | zero =>
++    intro p n lw rw s r h m hm hp
++    cases rw with
++    | nil =>
++      simp only [asim, Option.some.injEq] at h; subst h
++      refine ⟨by simpa [Nat.sub_add_cancel hm] using hp, by omega, 0, fun R => ?_⟩
++      simp only [Nat.sub_add_cancel hm]; rfl
++    | cons a rw => simp [asim] at h
++  | succ f ih =>
++    intro p n lw rw s r h m hm hp
++    cases rw with
++    | nil =>
++      simp only [asim, Option.some.injEq] at h; subst h
++      refine ⟨by simpa [Nat.sub_add_cancel hm] using hp, by omega, 0, fun R => ?_⟩
++      simp only [Nat.sub_add_cancel hm]; rfl
++    | cons a rw =>
++      simp only [asim] at h
++      rcases ht : trans s a with _ | ⟨w, d, s'⟩
++      · rw [ht] at h; cases h
++      · rw [ht] at h
++        cases d with
++        | R =>
++          simp only at h
++          obtain ⟨h1, h2, k, hk⟩ := ih p n (w :: lw) rw s' r h m hm hp
++          refine ⟨h1, h2, k + 1, fun R => ?_⟩
++          have hs : TM.step trans ⟨app lw (rep m [false, true] blank), app (a :: rw) R, s⟩ =
++              some ⟨app (w :: lw) (rep m [false, true] blank), app rw R, s'⟩ := by
++            simp [TM.step, ht]
++          rw [steps_succ_of_step trans k hs]; exact hk R
++        | L =>
++          simp only at h
++          cases lw with
++          | cons b lw' =>
++            simp only at h
++            obtain ⟨h1, h2, k, hk⟩ := ih p n lw' (b :: w :: rw) s' r h m hm hp
++            refine ⟨h1, h2, k + 1, fun R => ?_⟩
++            have hs : TM.step trans ⟨app (b :: lw') (rep m [false, true] blank), app (a :: rw) R, s⟩ =
++                some ⟨app lw' (rep m [false, true] blank), app (b :: w :: rw) R, s'⟩ := by
++              simp [TM.step, ht]
++            rw [steps_succ_of_step trans k hs]; exact hk R
++          | nil =>
++            simp only at h
++            by_cases hE : s' = .E
++            · rw [if_pos hE] at h
++              by_cases hn : 1 ≤ n
++              · rw [if_pos hn] at h
++                subst hE
++                obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
++                obtain ⟨h1, h2, k, hk⟩ := ih (!p) (n + 1) [] (w :: rw) _ r h (m' + 2) (by omega)
++                  (pm_not p _ hp)
++                have e3 : m' + 2 - (n + 1) + r.2.1 = m' + 1 - n + r.2.1 := by omega
++                rw [e3] at h1 h2 hk
++                refine ⟨h1, h2, 1 + (4 * (m' + 1) + 3) + k, fun R => ?_⟩
++                have hs : TM.steps trans 1 ⟨app [] (rep (m' + 1) [false, true] blank), app (a :: rw) R, s⟩ =
++                    some ⟨rep (m' + 1) [true, false] blank, cons false (cons w (app rw R)), .E⟩ := by
++                  rw [← block_tail]; simp [TM.steps, TM.step, ht]
++                have hg := gadget (m' + 1) (cons w (app rw R))
++                have hst : (if (m' + 1) % 2 = 0 then St.A else St.F) = (if p then .F else .A) := by
++                  cases p <;> simp [pm] at hp <;> simp <;> omega
++                rw [hst] at hg
++                exact steps_seq trans (steps_seq trans hs hg) (hk R)
++              · rw [if_neg hn] at h; cases h
++            · rw [if_neg hE] at h
++              by_cases hn : 2 ≤ n
++              · rw [if_pos hn] at h
++                obtain ⟨m', rfl⟩ : ∃ m', m = m' + 1 := ⟨m - 1, by omega⟩
++                have hp' : m' % 2 = pm (!p) := by cases p <;> simp [pm] at * <;> omega
++                obtain ⟨h1, h2, k, hk⟩ := ih (!p) (n - 1) [true] (false :: w :: rw) s' r h m' (by omega) hp'
++                have e3 : m' - (n - 1) + r.2.1 = m' + 1 - n + r.2.1 := by omega
++                rw [e3] at h1 h2 hk
++                refine ⟨h1, h2, k + 1, fun R => ?_⟩
++                have hs : TM.step trans ⟨app [] (rep (m' + 1) [false, true] blank), app (a :: rw) R, s⟩ =
++                    some ⟨app [true] (rep m' [false, true] blank), app (false :: w :: rw) R, s'⟩ := by
++                  simp [TM.step, ht]
++                rw [steps_succ_of_step trans k hs]; exact hk R
++              · rw [if_neg hn] at h; cases h
++
++/-! ## The 26 pairs of tails -/
++
++/-- `(parity of m, tail, parity of m, tail)` for the E run and the A run; tails as left streams (nearest cell
++first).  Written by `py/shield.py`, which finds them from the two runs and closes the set under every visit. -/
++def pairs : List (Bool × List Bool × Bool × List Bool) := [
++  (false, [false, false, false, false, true, false, true, false, true, false, true, true], false, [false, false, false, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (false, [false, false, true, false, true, false, true, false, true, false], false, [false, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]),
++  (false, [false, false, true, false, true, false, true, false, true, false, true, true], false, [false, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (false, [false, true, false, false, true, false, true, false, true, false], false, [false, true, false, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]),
++  (false, [false, true, false, false, true, false, true, false, true, false, true, true], false, [false, true, false, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (false, [false, true, false, true, true, false, true, false, true, false], false, [false, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false]),
++  (false, [false, true, false, true, true, false, true, false, true, false, true, true], false, [false, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (false, [false, true, true, false, true, false, true, false, true, false], false, [false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]),
++  (false, [false, true, true, false, true, false, true, false, true, false, true, true], false, [false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (false, [true, false, false, false, true, false, true, false, true, false, true, true], false, [true, false, false, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (false, [true, false, true, false, true, false, true, false, true, false], false, [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]),
++  (false, [true, false, true, false, true, false, true, false, true, false, true, true], false, [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (false, [true, true, false, false, true, false, true, false, true, false], false, [true, true, false, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]),
++  (false, [true, true, false, false, true, false, true, false, true, false, true, true], false, [true, true, false, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (false, [true, true, false, true, true, false, true, false, true, false], false, [true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false]),
++  (false, [true, true, false, true, true, false, true, false, true, false, true, true], false, [true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (false, [true, true, true, false, true, false, true, false, true, false], false, [true, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false]),
++  (false, [true, true, true, false, true, false, true, false, true, false, true, true], false, [true, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (true, [false, false, true, false, true, false, true, false, true, false, true, true], true, [false, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (true, [false, true, false, false, true, false, true, false, true, false, true, true], true, [false, true, false, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (true, [false, true, false, true, true, false, true, false, true, false, true, true], true, [false, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (true, [false, true, true, false, true, false, true, false, true, false, true, true], true, [false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (true, [true, false, true, false, true, false, true, false, true, false, true, true], true, [true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (true, [true, true, false, false, true, false, true, false, true, false, true, true], true, [true, true, false, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (true, [true, true, false, true, true, false, true, false, true, false, true, true], true, [true, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]),
++  (true, [true, true, true, false, true, false, true, false, true, false, true, true], true, [true, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true])
++]
++
++/-- The word `(01)^j` as a left stream: `(10)^j` read leftwards. -/
++def padFT (j : Nat) : List Bool := (List.replicate j [false, true]).flatten
++
++theorem app_padFT (j : Nat) (S : Tape) : app (padFT j) S = rep j [false, true] S := by
++  induction j with
++  | zero => rfl
++  | succ j ih =>
++    show app ([false, true] ++ padFT j) S = rep (j + 1) [false, true] S
++    rw [← app_app, ih]; rfl
++
++/-- `lw` is the tail `t` followed by `j` more pairs of the block. -/
++def matchTail (lw t : List Bool) : Option Nat :=
++  if lw = t ++ padFT ((lw.length - t.length) / 2) then some ((lw.length - t.length) / 2) else none
++
++theorem matchTail_eq {lw t : List Bool} {j : Nat} (h : matchTail lw t = some j) : lw = t ++ padFT j := by
++  unfold matchTail at h
++  split at h
++  · rename_i hh; cases h; exact hh
++  · cases h
++
++def FUEL : Nat := 2000
++
++/-- The least block length a pair needs: 2 if its tails begin (at the left) with a 0, else 1. -/
++def needOf (e : Bool × List Bool × Bool × List Bool) : Nat := if e.2.1.getLast? = some false then 2 else 1
++
++/-- One pair and one state of entry: both visits come back in the same state, with a pair of the list. -/
++def visitOK (e : Bool × List Bool × Bool × List Bool) (q : St) : Bool :=
++  match e with
++  | (ps, a :: ts, pl, b :: tl) =>
++    match asim FUEL ps (needOf e) ts [a] q, asim FUEL pl (needOf e) tl [b] q with
++    | some (ps', ns, lws, ss), some (pl', nl, lwl, sl) =>
++      ss == sl && pairs.any (fun e' =>
++        match matchTail lws e'.2.1, matchTail lwl e'.2.2.2 with
++        | some js, some jl =>
++          (xor ps' (js % 2 == 1)) == e'.1 && (xor pl' (jl % 2 == 1)) == e'.2.2.1 &&
++            decide (needOf e' ≤ ns + js) && decide (needOf e' ≤ nl + jl)
++        | _, _ => false)
++    | _, _ => false
++  | _ => false
++
++def allOK : Bool := pairs.all (fun e => visitOK e .B && visitOK e .E && visitOK e .F)
++
++theorem allOK_true : allOK = true := by decide
++
++/-! ## The shield -/
++
++/-- The two left parts: a pair of tails from the list, after blocks of at least two pairs with the right parities. -/
++def P (Ls Ll : Tape) : Prop :=
++  ∃ e ∈ pairs, ∃ a b : Nat, needOf e ≤ a ∧ needOf e ≤ b ∧ a % 2 = pm e.1 ∧ b % 2 = pm e.2.2.1 ∧
++    Ls = app e.2.1 (rep a [false, true] blank) ∧ Ll = app e.2.2.2 (rep b [false, true] blank)
++
++theorem parity_step (p : Bool) (x j : Nat) (hx : x % 2 = pm p) (q : Bool)
++    (hq : (xor p (j % 2 == 1)) = q) : (x + j) % 2 = pm q := by
++  subst hq
++  have h := Nat.add_mod x j 2
++  rcases Nat.mod_two_eq_zero_or_one j with hj | hj <;> cases p <;> simp [pm, hj] at hx ⊢ <;> omega
++
++theorem left_moves (s : St) (b w : Bool) (q : St) (h : trans s b = some (w, .L, q)) :
++    q = .B ∨ q = .E ∨ q = .F := by
++  cases s <;> cases b <;> simp [trans] at h <;> obtain ⟨_, rfl⟩ := h <;> simp
++
++theorem visit (e : Bool × List Bool × Bool × List Bool) (he : e ∈ pairs) (q : St) (hv : visitOK e q = true)
++    (a b : Nat) (ha : needOf e ≤ a) (hb : needOf e ≤ b) (hpa : a % 2 = pm e.1) (hpb : b % 2 = pm e.2.2.1) :
++    ∃ ks kl s' Ls' Ll', P Ls' Ll' ∧ ∀ R : Tape,
++      TM.steps trans ks ⟨tail (app e.2.1 (rep a [false, true] blank)),
++        cons (app e.2.1 (rep a [false, true] blank) 0) R, q⟩ = some ⟨Ls', R, s'⟩ ∧
++      TM.steps trans kl ⟨tail (app e.2.2.2 (rep b [false, true] blank)),
++        cons (app e.2.2.2 (rep b [false, true] blank) 0) R, q⟩ = some ⟨Ll', R, s'⟩ := by
++  obtain ⟨ps, ts, pl, tl⟩ := e
++  cases ts with
++  | nil => simp [visitOK] at hv
++  | cons a0 ts =>
++    cases tl with
++    | nil => simp [visitOK] at hv
++    | cons b0 tl =>
++      simp only [visitOK] at hv
++      generalize hn0 : needOf (ps, a0 :: ts, pl, b0 :: tl) = n0 at hv ha hb
++      rcases h1 : asim FUEL ps n0 ts [a0] q with _ | ⟨ps', ns, lws, ss⟩ <;> rw [h1] at hv
++      · simp at hv
++      rcases h2 : asim FUEL pl n0 tl [b0] q with _ | ⟨pl', nl, lwl, sl⟩ <;> rw [h2] at hv
++      · simp at hv
++      simp only [Bool.and_eq_true, beq_iff_eq, List.any_eq_true] at hv
++      obtain ⟨hss, e', he', hm⟩ := hv
++      rcases hj1 : matchTail lws e'.2.1 with _ | js <;> rw [hj1] at hm
++      · simp at hm
++      rcases hj2 : matchTail lwl e'.2.2.2 with _ | jl <;> rw [hj2] at hm
++      · simp at hm
++      simp only [Bool.and_eq_true, beq_iff_eq, decide_eq_true_eq] at hm
++      obtain ⟨⟨⟨hq1, hq2⟩, hn1⟩, hn2⟩ := hm
++      obtain ⟨hA1, hA2, ks, hks⟩ := asim_sound FUEL ps n0 ts [a0] q _ h1 a ha hpa
++      obtain ⟨hB1, hB2, kl, hkl⟩ := asim_sound FUEL pl n0 tl [b0] q _ h2 b hb hpb
++      simp only at hA1 hA2 hks hB1 hB2 hkl
++      refine ⟨ks, kl, ss, app e'.2.1 (rep (a - n0 + ns + js) [false, true] blank),
++        app e'.2.2.2 (rep (b - n0 + nl + jl) [false, true] blank), ?_, fun R => ⟨?_, ?_⟩⟩
++      · exact ⟨e', he', _, _, by omega, by omega, parity_step _ _ _ hA1 _ hq1, parity_step _ _ _ hB1 _ hq2,
++          rfl, rfl⟩
++      · have := hks R
++        rw [matchTail_eq hj1, ← app_app, app_padFT, (rep_add _ _ _ _).symm] at this
++        rw [show a - n0 + ns + js = js + (a - n0 + ns) by omega]; exact this
++      · have := hkl R
++        rw [matchTail_eq hj2, ← app_app, app_padFT, (rep_add _ _ _ _).symm, ← hss] at this
++        rw [show b - n0 + nl + jl = jl + (b - n0 + nl) by omega]; exact this
++
++theorem shield : Shield trans P := by
++  intro Ls Ll hP s b w q hq
++  obtain ⟨e, he, a, b', ha, hb, hpa, hpb, rfl, rfl⟩ := hP
++  have hall := allOK_true
++  simp only [allOK, List.all_eq_true, Bool.and_eq_true] at hall
++  obtain ⟨⟨hB, hE⟩, hF⟩ := hall e he
++  rcases left_moves s b w q hq with rfl | rfl | rfl
++  · exact visit e he _ hB a b' ha hb hpa hpb
++  · exact visit e he _ hE a b' ha hb hpa hpb
++  · exact visit e he _ hF a b' ha hb hpa hpb
++
++/-! ## The start -/
++
++theorem at_E : TM.fsteps trans 73 (FCfg.blank .E) =
++    some ⟨[false, true, false, true, true, false, true, false, true, false, true, true, false, true, false, true],
++      [true, true, false, true], .F⟩ := by decide
++
++theorem at_A : TM.fsteps trans 152 (FCfg.blank .A) =
++    some ⟨[false, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false,
++      true, false, true, true, false, true, false, true], [true, true, false, true], .F⟩ := by decide
++
++theorem P_start : P (app [false, true, false, true, true, false, true, false, true, false, true, true, false, true,
++      false, true] blank)
++    (app [false, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false,
++      true, false, true, true, false, true, false, true] blank) := by
++  refine ⟨(false, [false, true, false, true, true, false, true, false, true, false, true, true],
++    false, [false, true, false, true, true, false, true, false, true, false, true, false, true, false, true, false, true, false, true, true]), by decide, 2, 2, by decide, by decide, rfl, rfl, ?_, ?_⟩
++  · show _ = app _ (app [false, true, false, true] blank)
++    rw [app_app]; rfl
++  · show _ = app _ (app [false, true, false, true] blank)
++    rw [app_app]; rfl
++
++/-- **The table started in E and started in A halt together**, with no condition. -/
++theorem halts_E_iff_A : Halts trans (blankCfg .E) ↔ Halts trans (blankCfg .A) := by
++  rw [halts_iff_of_steps' trans (blank_reaches trans at_E), halts_iff_of_steps' trans (blank_reaches trans at_A)]
++  exact halts_iff_of_shield trans shield P_start [] _ _
++
++/-- **1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE halts from blank tape if and only if
++1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does.** -/
++theorem halts_iff_partner : Halts trans (blankCfg .A) ↔ Halts Y1RB0RA1LC0RA.trans (blankCfg .A) := by
++  rw [← halts_E_iff_A]; exact halts_partner
++
++end H21494
+diff --git a/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/check.sh b/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/check.sh
+index 67532b53..ba0508fb 100755
+--- a/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/check.sh
++++ b/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/check.sh
+@@ -2,4 +2,4 @@
+ # Check this machine's Lean files with the shared library (tools/lean). LEAN, LEANLIB as for tools/lean/check.sh. Route.lean
+ set -e
+ cd "$(dirname "$0")"
+-../../../tools/lean/check.sh . Machine.lean Blank.lean Route.lean Insert_1RB0RA1LC0RA0.lean
++../../../tools/lean/check.sh . Machine.lean Blank.lean Route.lean Insert_1RB0RA1LC0RA0.lean Shield.lean
+diff --git a/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py b/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py
+new file mode 100644
+index 00000000..98b4f59e
+--- /dev/null
++++ b/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py
+@@ -0,0 +1,134 @@
++"""The shield left of cell 13: the 26 pairs of tails used by lean/Shield.lean.
++
++usage: python3 py/shield.py [STEPS]        (default 2e7; prints the closure and the Lean list `pairs`)
++
++Run this table from E (the partner, 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE mirrored) and from A.  Cut the first
++run's tape at cell 13 and the second's at cell 20 (positions from the start cell).  Left of the cut the tape is
++always (10)^m t: a block that grows by one pair at each visit to the left end, then a short tail t.  The script
++
++1. collects (m mod 2, t) of both runs at every leftward crossing of the cut (the crossings pair up one to one);
++2. closes the set of pairs under every visit from the right: the head enters on the tail's last cell in B, E or F
++   (the states a left move can enter), runs on the tail, and a step onto the block in E is one move (`gadget` in
++   lean/Shield.lean: back across the block's end 4m+3 steps later in A if m is even, F if odd, block one pair longer),
++   any other state moves the block's last pair into the tail (a split);
++3. checks that both visits of a pair return across the cut in the same state, with a pair of the set again, and
++   with the block long enough (`need`: 2 pairs if the tail begins with 0, else 1);
++4. checks that every crossing of the real runs up to STEPS lands in the set with the same entry state.
++
++Nothing about the tape right of the cut is used: step 2 lets the head enter in any state at any time.
++"""
++import sys
++
++M = '1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE'
++T = [[None if g[3 * y:3 * y + 3] == '---' else
++      (int(g[3 * y]), 1 if g[3 * y + 1] == 'R' else -1, 'ABCDEF'.index(g[3 * y + 2])) for y in (0, 1)]
++     for g in M.split('_')]
++XS, XL = 13, 20  # the cut in the run from E and in the run from A
++
++
++def crossings(start, x, steps):
++    """(m, tail, entry state) at every leftward crossing of cell x; tail left to right."""
++    N = 1 << 24
++    tape = bytearray(N); off = N // 2; h = 0; s = 'ABCDEF'.index(start); lo = 0; out = []
++    for _ in range(steps):
++        w, d, s2 = T[s][tape[h + off]]
++        tape[h + off] = w; old = h; h += d; s = s2; lo = min(lo, h)
++        if old == x and h == x - 1:
++            L = tape[lo + off:x + off].lstrip(b'\x00')
++            m = 0
++            while L[2 * m:2 * m + 2] == b'\x01\x00':
++                m += 1
++            out.append((m, tuple(L[2 * m:]), s))
++    return out
++
++
++def asim(p, n, lw, rw, s, fuel=2000):
++    """lean/Shield.lean's `asim`: p parity of m, n lower bound of m, lw nearest first, head on rw[0]."""
++    lw, rw = list(lw), list(rw)
++    while rw:
++        if fuel == 0:
++            return None
++        fuel -= 1
++        tr = T[s][rw[0]]
++        if tr is None:
++            return None
++        w, d, s2 = tr
++        if d == 1:
++            lw, rw, s = [w] + lw, rw[1:], s2
++        elif lw:
++            lw, rw, s = lw[1:], [lw[0], w] + rw[1:], s2
++        elif s2 == 4:
++            if n < 1:
++                return None
++            s, p, n, rw = (5 if p else 0), 1 - p, n + 1, [w] + rw[1:]
++        else:
++            if n < 2:
++                return None
++            p, n, lw, rw, s = 1 - p, n - 1, [1], [0, w] + rw[1:], s2
++    return p, n, lw, s
++
++
++def need(e):
++    return 2 if e[1][-1] == 0 else 1   # left stream: last entry is the tail's leftmost cell
++
++
++def target(res_s, res_l, pairs):
++    for e in pairs:
++        ok = True
++        js = []
++        for (p, n, lw, _), t, pe in ((res_s, e[1], e[0]), (res_l, e[3], e[2])):
++            j = (len(lw) - len(t)) // 2
++            if len(lw) < len(t) or tuple(lw) != t + (0, 1) * j or (p + j) % 2 != pe or n + j < need(e):
++                ok = False
++                break
++        if ok:
++            return e
++    return None
++
++
++def main():
++    steps = int(float(sys.argv[1])) if len(sys.argv) > 1 else int(2e7)
++    cs, cl = crossings('E', XS, steps), crossings('A', XL, steps)
++    n = min(len(cs), len(cl))
++    # left streams (nearest cell first): reversed tails
++    start = {(a[0] % 2, a[1][::-1], b[0] % 2, b[1][::-1]) for a, b in zip(cs[:200], cl[:200])}
++    pairs = set(start)
++    while True:
++        new = set()
++        for e in pairs:
++            for q in (1, 4, 5):
++                rs = asim(e[0], need(e), e[1][1:], e[1][:1], q)
++                rl = asim(e[2], need(e), e[3][1:], e[3][:1], q)
++                assert rs and rl and rs[3] == rl[3], ('visit fails', e, q)
++                lw_s, lw_l = tuple(rs[2]), tuple(rl[2])
++                if target(rs, rl, pairs) is None:
++                    # canonical form: strip block pairs from the far end
++                    def canon(r):
++                        p, nn, lw, _ = r
++                        lw = list(lw); j = 0
++                        while lw[-2:] == [0, 1] and len(lw) > 2:
++                            lw = lw[:-2]; j += 1
++                        return (p + j) % 2, tuple(lw)
++                    (ps, ts), (pl, tl) = canon(rs), canon(rl)
++                    new.add((ps, ts, pl, tl))
++        if not new - pairs:
++            break
++        pairs |= new
++    pairs = sorted(pairs)
++    for e in pairs:   # final check with the exact Lean condition
++        for q in (1, 4, 5):
++            rs = asim(e[0], need(e), e[1][1:], e[1][:1], q)
++            rl = asim(e[2], need(e), e[3][1:], e[3][:1], q)
++            assert rs[3] == rl[3] and target(rs, rl, pairs) is not None, ('not closed', e, q)
++    ok = sum(1 for a, b in zip(cs[:n], cl[:n])
++             if (a[0] % 2, a[1][::-1], b[0] % 2, b[1][::-1]) in set(pairs) and a[2] == b[2])
++    print(f'{len(pairs)} pairs, closed; {ok} of {n} real crossings up to {steps} steps are in the set')
++    for e in pairs:
++        print(e[0], ''.join(map(str, e[1][::-1])), e[2], ''.join(map(str, e[3][::-1])))
++    B = lambda v: '[' + ', '.join('true' if c else 'false' for c in v) + ']'
++    print(',\n'.join(f"  ({'true' if e[0] else 'false'}, {B(e[1])}, {'true' if e[2] else 'false'}, {B(e[3])})"
++                     for e in pairs))
++
++
++if __name__ == '__main__':
++    main()
+diff --git a/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/status.json b/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/status.json
+index 59702125..090818ed 100644
+--- a/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/status.json
++++ b/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/status.json
+@@ -22,7 +22,7 @@
+   "outlook": "unknown",
+   "route": "decode",
+   "target": "unknown",
+-  "model": "A bouncer with a growing first block and a slowly growing defect field rearranged a cell at a time; the rule for the defects is unknown. Coupled (Lean, given GoodPair) to 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE.",
++  "model": "A bouncer with a growing first block and a slowly growing defect field rearranged a cell at a time; the rule for the defects is unknown. Proved (Lean) to halt together with 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE.",
+   "proof": "No random model yet.",
+   "basis": "status claims and the open item",
+   "confidence": "medium"
+@@ -96,9 +96,9 @@
+   },
+   {
+    "level": "kernel",
+-   "title": "Halts together with 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, given one condition",
+-   "text": "The two runs differ by one inserted word (<code>01010101</code> in the background). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted). Beyond that, two exact accelerated runs (<code>tools/c/pairrun.cpp</code>, blocks of 4 with a back symbol) compared cell for cell at 3,345,359 visits of the head to a tape end show the coupling <code>GoodPair</code> keeps (the second tape is the first with the word inserted) holding up to 2.3&middot;10<sup>16</sup> steps (trusted; 7 December 2026, <code>holdouts/EQUIVALENCES.md</code>).",
+-   "where": "<code>halt_together</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Insert_1RB0RA1LC0RA0.lean</code>; <code>tools/lean/TM/Insert.lean</code>; <code>holdouts/EQUIVALENCES.md</code>"
++   "title": "Halts if and only if 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does",
++   "text": "The two machines are one table started in A and in E (one of them in a mirror), and their runs differ by one inserted word (<code>01010101</code>). Cut the tape at a fixed cell just past the short block of background that holds the extra word. Left of the cut each tape is a long block <code>(10)<sup>m</sup></code>, which grows by one pair at each visit to the left end, followed by a short tail. For each of 26 pairs of tails and each state in which the head can cross the cut leftwards (B, E, F), both runs come back across the cut in the same state and leave a pair of tails from the list, whatever the tape right of the cut holds; a trip into the long block is one proved move (<code>gadget</code>). So the rest of the tape, where the irregular defect region is, sees the same visits from both runs, and the two halt together or not at all. No condition is left (this replaces <code>GoodPair</code> of the earlier <code>Insert_1RB0RA1LC0RA0.lean</code>).",
++   "where": "<code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>; <code>halts_iff_of_shield</code>, <code>tools/lean/TM/Shield.lean</code>; <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py</code>"
+   },
+   {
+    "level": "trusted",
+@@ -116,6 +116,11 @@
+  "explainer": {
+   "lede": "Nobody knows. Each sweep of the head lengthens a block of the background 1010&hellip; at the left end by one cell; behind it, a slowly growing region of defects is rearranged a cell at a time, and nobody has found the rule it follows.",
+   "facts": [
++   {
++    "level": "kernel",
++    "value": "one question",
++    "text": "Halts if and only if 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does (Lean, no condition)."
++   },
+    {
+     "level": "trusted",
+     "value": "5.18&middot;10<sup>13</sup> steps",
+@@ -160,7 +165,7 @@
+     "eyebrow": "Next",
+     "heading": "What to try next",
+     "html": [
+-     "<p><b>Next step (5 December 2026).</b> It runs the same tapes as 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, up to one block of the sweep counter being 4 cells longer (<code>EQUIVALENCES.md</code>), so one decoding serves both. Write the defect region's change per sweep as a rewrite on the defects (the head moves them one cell at a time, so it has bounded reach) and test it against the run; the level screen's histogram falls off roughly by halves past depth 8 although it does not pass, which hints that the region counts.</p>"
++     "<p><b>Next step (5 December 2026).</b> It runs the same tapes as 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, up to one block of the sweep counter being 4 cells longer (<code>EQUIVALENCES.md</code>); Lean now proves they halt together, so one decoding serves both. Write the defect region's change per sweep as a rewrite on the defects (the head moves them one cell at a time, so it has bounded reach) and test it against the run; the level screen's histogram falls off roughly by halves past depth 8 although it does not pass, which hints that the region counts.</p>"
+     ]
+    },
+    {
+@@ -175,13 +180,24 @@
+      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+     ]
+    },
++   {
++    "id": "shield",
++    "eyebrow": "Proved 9 December 2026",
++    "heading": "One question with 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE",
++    "html": [
++     "<p><b>Lean proves, with no condition, that this machine halts from blank tape if and only if 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does</b> (<code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>, kernel only). The two are one table started in two states, and their tapes differ by one inserted word <code>01010101</code>.</p>",
++     "<p>Where the word sits. The tape grows to the left, where every round lengthens a long block <code>1010&hellip;</code> by one pair. Just right of it is a short block of background, then the defects. The word is in the short block: after 73 steps of the run from E and 152 of the run from A, the parts of the tape left of a fixed cell are</p>",
++     "<pre>  one run:  1010 1101          01011010 | 1101...\nother run:  1010 1101 01010101 01011010 | 1101...\n                     ^^^^^^^^ extra word  ^ cut</pre>",
++     "<p>Why the defects do not matter. Cut the tape there. Whatever happens right of the cut, the head can come back across it only in state B, E or F. Starting from the two parts above and letting the head come back in any of those states, at any time, the two left parts only ever take 26 pairs of forms, and every visit returns across the cut in the same state in both runs. A trip into the long block is one proved move: E runs to the left end, adds a pair and comes back in A or F after 4m+3 steps. So the rest of the tape, with its irregular defects, sees exactly the same visits from both runs, and the two machines halt together or not at all.</p>"
++    ]
++   },
+    {
+     "id": "related-machines",
+     "eyebrow": "Family",
+     "heading": "Related machines",
+     "html": [
+      "<p>Other holdouts of the list of 608 that are tied to this one. The comparison of tables is exact; everything about runs was checked on the first 10<sup>7</sup> steps of each machine and is an observation, not a proof (<code>holdouts/related.py</code>, <code>holdouts/related.json</code>).</p>",
+-     "<p><b>Same table as the machine below, started in another state.</b> Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10<sup>7</sup> steps of each, no configuration of this machine's run occurs in the other, even up to a shift of the tape. So each of these holdouts is its own halting question, and settling one does not settle another.</p><ul><li><a href=\"../1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/explainer.html\">1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE</a>: rename A→D, B→E, C→C, D→F, E→A, F→B and exchange left and right; it is this table started in state E, in a mirror</li></ul>"
++     "<p><b>Same table as the machine below, started in another state.</b> Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10<sup>7</sup> steps of each, no configuration of this machine's run occurs in the other's, even up to a shift of the tape. But it is proved that the two halt together or not at all: the part of the tape left of a fixed cell (the long growing block and the short block that holds the one extra word) answers every visit of the head in the same way in both runs, whatever the rest of the tape does (Lean: <code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>). So these two are one halting question.</p><ul><li><a href=\"../1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/explainer.html\">1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE</a>: rename A→D, B→E, C→C, D→F, E→A, F→B and exchange left and right; it is this table started in state E, in a mirror</li></ul>"
+     ]
+    }
+   ]
+diff --git a/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/README.md b/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/README.md
+index 06de4558..7fdcb243 100644
+--- a/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/README.md
++++ b/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/README.md
+@@ -69,6 +69,12 @@ blocks grows very slowly (22 after 4.6·10^6 steps, 38 after 3.2·10^10).
+ runs of `10` this never happens and no sweep rule above does it. A halt needs a sweep over short blocks (counts below
+ 4, including empty blocks) or a carry arriving at the left end to put two 1s side by side in front of C.
+ 
++## One halting question with 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE (9 December 2026)
++
++**Proved in Lean (kernel, no conditions): this machine halts from blank tape if and only if
++1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does** (`halts_iff_partner`, `holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean`). This machine is that table started in E, in a
++mirror. The two runs differ by the word `01010101`: one short block of background next to the long growing block is 8 cells shorter here. Cut at a fixed cell just past that short block, the part of the tape holding the two blocks takes only 26 pairs of forms in the two runs, and every visit of the head from the rest of the tape gets the same answer from both, whatever the rest holds; so the rest of the tape, where the irregular part of the run is, sees the same run in both. Details in that machine's README.
++
+ ## Status and evidence
+ 
+ **Lean, kernel** (`lean/Rules.lean`, written by `py/gen_rules.py` with `bbtools.symtm.prove`): the ten whole-sweep
+@@ -138,7 +144,7 @@ block pairs (they cycle through few values near the right end) that excludes two
+ 
+ Other holdouts of the list of 608 that are tied to this one. The comparison of tables is exact; everything about runs was checked on the first 10^7 steps of each machine and is an observation, not a proof (`holdouts/related.py`, `holdouts/related.json`).
+ 
+-**Same table as the machine below, started in another state.** Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10^7 steps of each, no configuration of this machine's run occurs in the other, even up to a shift of the tape. So each of these holdouts is its own halting question, and settling one does not settle another.
++**Same table as the machine below, started in another state.** Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10^7 steps of each, no configuration of this machine's run occurs in the other's, even up to a shift of the tape. But it is proved that the two halt together or not at all: the part of the tape left of a fixed cell (the long growing block and the short block that holds the one extra word) answers every visit of the head in the same way in both runs, whatever the rest of the tape does (Lean: `halts_iff_partner`, `holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean`). So these two are one halting question.
+ 
+ - [`1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE`](../1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/README.md): rename A→E, B→F, C→C, D→A, E→B, F→D and exchange left and right; it is this table started in state D, in a mirror
+ 
+diff --git a/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/status.json b/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/status.json
+index 51350773..784329f1 100644
+--- a/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/status.json
++++ b/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/status.json
+@@ -102,9 +102,9 @@
+   },
+   {
+    "level": "kernel",
+-   "title": "Halts together with 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE, given one condition",
+-   "text": "The two runs differ by one inserted word (<code>01010101</code> in the background). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted). Beyond that, two exact accelerated runs (<code>tools/c/pairrun.cpp</code>, blocks of 4 with a back symbol) compared cell for cell at 3,345,359 visits of the head to a tape end show the coupling <code>GoodPair</code> keeps (the second tape is the first with the word inserted) holding up to 2.3&middot;10<sup>16</sup> steps (trusted; 7 December 2026, <code>holdouts/EQUIVALENCES.md</code>).",
+-   "where": "<code>halt_together</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Insert_1RB0RA1LC0RA0.lean</code>; <code>tools/lean/TM/Insert.lean</code>; <code>holdouts/EQUIVALENCES.md</code>"
++   "title": "Halts if and only if 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does",
++   "text": "The two machines are one table started in A and in E (one of them in a mirror), and their runs differ by one inserted word (<code>01010101</code>). Cut the tape at a fixed cell just past the short block of background that holds the extra word. Left of the cut each tape is a long block <code>(10)<sup>m</sup></code>, which grows by one pair at each visit to the left end, followed by a short tail. For each of 26 pairs of tails and each state in which the head can cross the cut leftwards (B, E, F), both runs come back across the cut in the same state and leave a pair of tails from the list, whatever the tape right of the cut holds; a trip into the long block is one proved move (<code>gadget</code>). So the rest of the tape, where the irregular defect region is, sees the same visits from both runs, and the two halt together or not at all. No condition is left (this replaces <code>GoodPair</code> of the earlier <code>Insert_1RB0RA1LC0RA0.lean</code>).",
++   "where": "<code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>; <code>halts_iff_of_shield</code>, <code>tools/lean/TM/Shield.lean</code>; <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py</code>"
+   },
+   {
+    "level": "trusted",
+@@ -123,6 +123,11 @@
+  "explainer": {
+   "lede": "Nobody knows. The tape is a row of blocks of 10s. Each sweep adds a 1 to the newest block, which therefore counts the sweeps, and makes one small change further back, at a place chosen by the binary digits of the sweep number: the old blocks behave like the digits of a binary counter. Lean proves the sweep rules for the common block patterns; the simulator finds no halt in 1.03&middot;10<sup>11</sup> steps.",
+   "facts": [
++   {
++    "level": "kernel",
++    "value": "one question",
++    "text": "Halts if and only if 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does (Lean, no condition)."
++   },
+    {
+     "level": "trusted",
+     "value": "2.08&middot;10<sup>13</sup> steps",
+@@ -219,13 +224,24 @@
+      "<p><b>Lean (kernel):</b> ten whole-sweep rules for all block lengths (<code>lean/Rules.lean</code>). <b>Lean (native_decide):</b> from blank tape the machine reaches the sweep start with counts 27, 12, 4, 10 after 2,183 steps, and the next sweep is one of the rules (<code>lean/Reach.lean</code>); no halt in the first 10<sup>7</sup> steps (<code>lean/Blank.lean</code>). <b>Computed:</b> no halt in 1.03&middot;10<sup>11</sup> steps. <b>Open:</b> a proof that the binary-counter picture holds for every sweep, and that short blocks and the left end never produce a halt.</p>"
+     ]
+    },
++   {
++    "id": "shield",
++    "eyebrow": "Proved 9 December 2026",
++    "heading": "One question with 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
++    "html": [
++     "<p><b>Lean proves, with no condition, that this machine halts from blank tape if and only if 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does</b> (<code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>, kernel only). The two are one table started in two states, and their tapes differ by one inserted word <code>01010101</code>.</p>",
++     "<p>Where the word sits. The tape grows to the left, where every round lengthens a long block <code>1010&hellip;</code> by one pair. Just right of it is a short block of background, then the defects. The word is in the short block: after 73 steps of the run from E and 152 of the run from A, the parts of the tape left of a fixed cell are</p>",
++     "<pre>  one run:  1010 1101          01011010 | 1101...\nother run:  1010 1101 01010101 01011010 | 1101...\n                     ^^^^^^^^ extra word  ^ cut</pre>",
++     "<p>Why the defects do not matter. Cut the tape there. Whatever happens right of the cut, the head can come back across it only in state B, E or F. Starting from the two parts above and letting the head come back in any of those states, at any time, the two left parts only ever take 26 pairs of forms, and every visit returns across the cut in the same state in both runs. A trip into the long block is one proved move: E runs to the left end, adds a pair and comes back in A or F after 4m+3 steps. So the rest of the tape, with its irregular defects, sees exactly the same visits from both runs, and the two machines halt together or not at all.</p>"
++    ]
++   },
+    {
+     "id": "related-machines",
+     "eyebrow": "Family",
+     "heading": "Related machines",
+     "html": [
+      "<p>Other holdouts of the list of 608 that are tied to this one. The comparison of tables is exact; everything about runs was checked on the first 10<sup>7</sup> steps of each machine and is an observation, not a proof (<code>holdouts/related.py</code>, <code>holdouts/related.json</code>).</p>",
+-     "<p><b>Same table as the machine below, started in another state.</b> Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10<sup>7</sup> steps of each, no configuration of this machine's run occurs in the other, even up to a shift of the tape. So each of these holdouts is its own halting question, and settling one does not settle another.</p><ul><li><a href=\"../1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/explainer.html\">1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE</a>: rename A→E, B→F, C→C, D→A, E→B, F→D and exchange left and right; it is this table started in state D, in a mirror</li></ul>"
++     "<p><b>Same table as the machine below, started in another state.</b> Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10<sup>7</sup> steps of each, no configuration of this machine's run occurs in the other's, even up to a shift of the tape. But it is proved that the two halt together or not at all: the part of the tape left of a fixed cell (the long growing block and the short block that holds the one extra word) answers every visit of the head in the same way in both runs, whatever the rest of the tape does (Lean: <code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>). So these two are one halting question.</p><ul><li><a href=\"../1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/explainer.html\">1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE</a>: rename A→E, B→F, C→C, D→A, E→B, F→D and exchange left and right; it is this table started in state D, in a mirror</li></ul>"
+     ]
+    }
+   ]
+diff --git a/holdouts/EQUIVALENCES.md b/holdouts/EQUIVALENCES.md
+index 923d3879..da84f4a5 100644
+--- a/holdouts/EQUIVALENCES.md
++++ b/holdouts/EQUIVALENCES.md
+@@ -31,6 +31,12 @@ transitions apart, so no table screen links them; the embedding screen ([EMBEDDI
+ found the shared tapes. The pair zigzags a carry wave through the digits; the third machine runs the same orbit with a
+ moving gap whose block holds the wave value plus one.
+ 
++**Update (9 December 2026).** The F11 insertion pair is linked with no condition left: `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE` halts from blank
++tape if and only if `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE` does (`halts_iff_partner`, kernel only, in
++[`1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean`](1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/README.md)). The part of the tape that holds the extra word, cut off at a fixed cell, is
++a finite *shield*: whatever the rest of the tape does, both runs answer every visit the same way (section "The F11 pair
++without GoodPair" below).
++
+ ## Method
+ 
+ **Re-sync bisimulation (`tools/lean/TM/Sync.lean`, `tools/py/syncpair.py`).** X and Y run on one tape. A *pair* (p, q)
+@@ -336,6 +342,34 @@ The long runs were longrun jobs `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE-goodp
+ `1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA----goodpair-run` (project files, `jobs/`; their `log.txt` lists every check
+ at a power of two and once a minute).
+ 
++## The F11 pair without GoodPair (9 December 2026)
++
++**Result: `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE` and `1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE` halt together (Lean, kernel only, no conditions).** `GoodPair`
++was not proved; a stronger and simpler fact was. The proof is in `1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean`
++(`halts_iff_partner`), with the general step in `tools/lean/TM/Shield.lean` (`halts_iff_of_shield`).
++
++What the region near the word looks like. In the table's own frame (run from E for the partner, from A for the first
++machine) the defects of the background stay at fixed cells for the whole run (checked to 2·10^9 steps: the first ones
++sit at cells 1, 10, 35, then about 88, 105, ...). The tape grows only on the left, where every round adds one pair to a
++long block `(10)^m`. Between that block and the defects there is one short block of background, of 2 or 3 gaps in the
++run from E and 6 or 7 in the run from A: the extra word. The blocks after it are periodic too: the first 1, 2, ..., 9 blocks repeat with periods 4, 8, 16, 64, 128,
++256, 512, 2048, 4096 rounds, and the defect region beyond looks irregular.
++
++Why that region does not matter. A head moving left across background has only one mode (E on 0, F on 1, two cells per
++two steps), so it brings back almost nothing from the right. Cut at cell 13 (run from E) and cell 20 (run from A), just
++past the short block. Left of the cut each tape is `(10)^m t` with a tail `t` of 10 to 20 cells. Let the head enter the
++left part in any state a left move can enter (B, E, F), at any time, with any tape right of the cut. Treat a step onto
++the long block in E as one move (`gadget`: the head sweeps to the left end, adds one pair, and comes back in A if m is
++even and F if odd, after 4m+3 steps; any other state takes the block's last pair into the tail). Starting from the pair
++of tails at step 73 (from E) and 152 (from A), the pairs reachable this way close at 26 (`pairs`, found by
++`1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py`), and for every pair and entry state the two runs leave in the same state. So the rest of the tape
++gets the same visits from both runs and the two halt together or not at all. The block length needs a lower bound of
++2 pairs (tails that begin with 0) or 1 (tails that begin with 1); every visit keeps it.
++
++The kernel checks the 26·3 visits with an abstract run (`asim`), proved sound for every block length (`asim_sound`).
++`py/shield.py` also checks that all 6,359 crossings of the cut in the real runs to 2·10^7 steps land in the set, with the
++same entry state in both.
++
+ ## F05 twins: ten pairs with one question each (18 November 2026)
+ 
+ Twenty F05 machines come in pairs whose exact block-list runs (`f05_run.py`) have the same block list at every
+diff --git a/holdouts/ONE_LEMMA_AWAY.md b/holdouts/ONE_LEMMA_AWAY.md
+index 056871b1..f5dcfbd2 100644
+--- a/holdouts/ONE_LEMMA_AWAY.md
++++ b/holdouts/ONE_LEMMA_AWAY.md
+@@ -7,11 +7,11 @@ Every open holdout whose halting question is reduced to **one stated condition**
+ | tier | what it means | entries | machines |
+ |---|---|---|---|
+ | [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 11 | 20 |
+-| [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 2 | 22 |
++| [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 1 | 20 |
+ | [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 51 | 138 |
+ | [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 4 | 11 |
+ 
+-In all, 171 of the 486 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
++In all, 169 of the 486 open holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
+ 
+ **Lemma odds.** The class column says how close each condition comes to failing when the lemma's own model is perturbed ([LEMMA_ODDS.md](LEMMA_ODDS.md)); a dot means not measured.
+ 
+@@ -222,7 +222,6 @@ One condition makes two open questions one. Proving it does not decide either ma
+ | entry | machines | lemma odds |
+ |---|---|---|
+ | [F05 twin windows: ten pairs](#f05-twin-windows-ten-pairs) | 20 | · |
+-| [GoodPair: the F11 inserted-word pair](#goodpair-the-f11-inserted-word-pair) | 2 | · |
+ 
+ ### F05 twin windows: ten pairs
+ 
+@@ -259,21 +258,6 @@ One condition makes two open questions one. Proving it does not decide either ma
+ 
+ **Work list.** leads-50-20261206 item 1.
+ 
+-### GoodPair: the F11 inserted-word pair
+-
+-**Condition.** GoodPair: the followed run of the shorter configuration never brings the head back to the inserted word 01010101 in a state other than the one it entered.
+-
+-**Machines (2).**
+-
+-- [1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE](1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/)
+-- [1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE](1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/)
+-
+-**Proved.** halt_together from TM/Insert.lean's halts_iff_of_good, in each machine's lean/Insert_<partner>.lean (kernel).
+-
+-**Evidence.** GoodPair holds for 10^10 steps (cell level, tools/c/inscheck.c), and the coupling it keeps (the second tape is the first with 01010101 inserted) holds at all 3,345,359 comparisons up to 2.3·10^16 steps (tools/c/pairrun.cpp, exact accelerated runs compared cell for cell; 7 Dec), past the bounce 2.674·10^14 where the F08 pair of the same screen broke. The word sits about 765 cells from the right end, among the background's defects.
+-
+-**Note.** A local window argument does not close; it needs a fact about the whole run. The F06 pair (1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- / 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---) left this entry on 7 December: its coupling breaks at step 1.016·10^22 on the item model (EQUIVALENCES.md), so GoodPair is false for it.
+-
+ ## Halts-iff arithmetic orbits
+ 
+ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it.
+@@ -1105,6 +1089,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
+ - Proved equivalences between two open machines with no single condition yet (the R04 pair, the twins of 1RB0RC_1LC1LA, the shadow pairs of 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF): see EQUIVALENCES.md.
+ - The F06 inserted-word pair (1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- with 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---): GoodPair is false for it (the coupling breaks at step 1.016·10^22 on the item model, and holds cell for cell to 10^17), and neither machine has another one-sentence condition yet.
+ - 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC (was "Every B-overflow transient recovers"): removed on 8 December because the lemma is false as stated. The clean-up fails for the first time at width 36 (around 10^22 steps), where a travelling digit pattern turns the far end of the block into a small base-3 counter and the machine never makes a normal sweep again. A whole-tape model follows the run to width 2,359 (beyond 10^700 steps) without a halt, and Lean proves no halt before the flip of width 63,629,140,425, but no single condition is stated past that width.
++- The F11 inserted-word pair (1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE with 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE): left on 9 December because no condition is left. Lean proves the two halt together (halts_iff_partner, lean/Shield.lean: the part of the tape holding the extra word is a finite shield), so they are one open question.
+ 
+ ## Index
+ 
+@@ -1115,7 +1100,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
+ | [1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA](1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA/) | The five halt windows are never met (lemma) | S |
+ | [1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE](1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
+ | [1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE](1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
+-| [1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE](1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/) | GoodPair: the F11 inserted-word pair (pair) | · |
+ | [1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD](1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/) | Z_k with k odd and n = 12k + 9 (orbit) | · |
+ | [1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD](1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/) | An overflow lands on (d, M, 2^(d+1) + 1) (orbit) | · |
+ | [1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD](1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/) | A near-power-of-2 chain (orbit) | · |
+@@ -1178,7 +1162,6 @@ One named missing piece, but not yet a precise statement with a proved reduction
+ | [1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA](1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA/) | Base-5 wall counters: two mergers close together (orbit) | · |
+ | [1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA](1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA/) | Small reductions to a two- or three-number orbit (orbit) | · |
+ | [1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---](1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---/) | Every carry comes back with a good signature (lemma) | H |
+-| [1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE](1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/) | GoodPair: the F11 inserted-word pair (pair) | · |
+ | [1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---](1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/) | The round map is total (potential below 2) (orbit) | M |
+ | [1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB](1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/) | Small reductions to a two- or three-number orbit (orbit) | · |
+ | [1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE](1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE/) | No block of zeros gets a halting size (orbit) | F |
+diff --git a/holdouts/equivalences.json b/holdouts/equivalences.json
+index 61740be8..28f777d4 100644
+--- a/holdouts/equivalences.json
++++ b/holdouts/equivalences.json
+@@ -335,17 +335,16 @@
+    "src": "holdouts/EQUIVALENCES.md#pairs-whose-runs-differ-by-one-inserted-word-17-november-2026"
+   },
+   {
+-   "kind": "conditional",
++   "kind": "proved",
+    "machines": [
+     "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
+     "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE"
+    ],
+    "label": "F11 insertion pair",
+-   "how": "One tape is the other with a word inserted (01010101 about 440 cells from the right end); the head crosses it unchanged.",
+-   "condition": "GoodPair: the word is never reached by the defect region (210,678 crossings checked in 10^10 steps).",
+-   "rests": "Lean kernel (TM/Insert.lean, halt_together)",
+-   "date": "2026-11-17",
+-   "src": "holdouts/EQUIVALENCES.md#pairs-whose-runs-differ-by-one-inserted-word-17-november-2026"
++   "how": "One tape is the other with a word inserted (01010101 in a short block of background next to the long growing block). Cut at a fixed cell past that block, the left part is a finite shield: 26 pairs of forms, and every visit from the rest of the tape gets the same answer in both runs, whatever the rest holds.",
++   "rests": "Lean kernel (TM/Shield.lean halts_iff_of_shield; 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean halts_iff_partner)",
++   "date": "2026-12-09",
++   "src": "holdouts/EQUIVALENCES.md#the-f11-pair-without-goodpair-9-december-2026"
+   },
+   {
+    "kind": "parted",
+@@ -565,4 +564,4 @@
+    "src": "holdouts/EQUIVALENCES.md"
+   }
+  ]
+-}
+\ No newline at end of file
++}
+diff --git a/holdouts/one_lemma_away.json b/holdouts/one_lemma_away.json
+index 4eed7b72..9dfa2f5a 100644
+--- a/holdouts/one_lemma_away.json
++++ b/holdouts/one_lemma_away.json
+@@ -391,19 +391,6 @@
+    "evidence": "Every F-event of the family to 10^200 steps is inside both windows.",
+    "note": "Listed in consecutive pairs. Subsumed by the F05 plan (in the orbit tier since 7 December)."
+   },
+-  {
+-   "tier": "pair",
+-   "title": "GoodPair: the F11 inserted-word pair",
+-   "lead": [],
+-   "machines": [
+-    "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
+-    "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE"
+-   ],
+-   "condition": "GoodPair: the followed run of the shorter configuration never brings the head back to the inserted word 01010101 in a state other than the one it entered.",
+-   "proved": "halt_together from TM/Insert.lean's halts_iff_of_good, in each machine's lean/Insert_<partner>.lean (kernel).",
+-   "evidence": "GoodPair holds for 10^10 steps (cell level, tools/c/inscheck.c), and the coupling it keeps (the second tape is the first with 01010101 inserted) holds at all 3,345,359 comparisons up to 2.3·10^16 steps (tools/c/pairrun.cpp, exact accelerated runs compared cell for cell; 7 Dec), past the bounce 2.674·10^14 where the F08 pair of the same screen broke. The word sits about 765 cells from the right end, among the background's defects.",
+-   "note": "A local window argument does not close; it needs a fact about the whole run. The F06 pair (1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- / 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---) left this entry on 7 December: its coupling breaks at step 1.016·10^22 on the item model (EQUIVALENCES.md), so GoodPair is false for it."
+-  },
+   {
+    "tier": "orbit",
+    "title": "Antihydra",
+@@ -926,7 +913,8 @@
+   "Machines whose only reduction is an opaque abstract machine (DeepMind's stack, segmented and one-sided reductions, Coq hybrid simulators) with no condition that fits in a sentence.",
+   "Proved equivalences between two open machines with no single condition yet (the R04 pair, the twins of 1RB0RC_1LC1LA, the shadow pairs of 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF): see EQUIVALENCES.md.",
+   "The F06 inserted-word pair (1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- with 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---): GoodPair is false for it (the coupling breaks at step 1.016·10^22 on the item model, and holds cell for cell to 10^17), and neither machine has another one-sentence condition yet.",
+-  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC (was \"Every B-overflow transient recovers\"): removed on 8 December because the lemma is false as stated. The clean-up fails for the first time at width 36 (around 10^22 steps), where a travelling digit pattern turns the far end of the block into a small base-3 counter and the machine never makes a normal sweep again. A whole-tape model follows the run to width 2,359 (beyond 10^700 steps) without a halt, and Lean proves no halt before the flip of width 63,629,140,425, but no single condition is stated past that width."
++  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC (was \"Every B-overflow transient recovers\"): removed on 8 December because the lemma is false as stated. The clean-up fails for the first time at width 36 (around 10^22 steps), where a travelling digit pattern turns the far end of the block into a small base-3 counter and the machine never makes a normal sweep again. A whole-tape model follows the run to width 2,359 (beyond 10^700 steps) without a halt, and Lean proves no halt before the flip of width 63,629,140,425, but no single condition is stated past that width.",
++  "The F11 inserted-word pair (1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE with 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE): left on 9 December because no condition is left. Lean proves the two halt together (halts_iff_partner, lean/Shield.lean: the part of the tape holding the extra word is a finite shield), so they are one open question."
+  ],
+  "shortlist": [
+   [
+diff --git a/holdouts/recent.d/2026-12-09-f11-shield.json b/holdouts/recent.d/2026-12-09-f11-shield.json
+new file mode 100644
+index 00000000..ae1a3541
+--- /dev/null
++++ b/holdouts/recent.d/2026-12-09-f11-shield.json
+@@ -0,0 +1,12 @@
++{
++ "date": "2026-12-09",
++ "prs": [],
++ "kind": "equivalence",
++ "title": "The F11 insertion pair is one halting question, with no condition",
++ "text": "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE halts from blank tape if and only if 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does. The runs differ by the word 01010101 in a short block next to the long growing block. Cut the tape at a fixed cell past that block: the part left of the cut takes only 26 pairs of forms, and every visit of the head from the rest of the tape gets the same answer in both runs, whatever the rest holds. So the irregular defect region never has to be understood for this tie. This replaces the condition GoodPair.",
++ "rests": "Lean kernel (halts_iff_partner in lean/Shield.lean; general step halts_iff_of_shield in tools/lean/TM/Shield.lean)",
++ "machines": [
++  "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
++  "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE"
++ ]
++}
+diff --git a/holdouts/related.py b/holdouts/related.py
+index f2cb284a..3c2f2988 100644
+--- a/holdouts/related.py
++++ b/holdouts/related.py
+@@ -291,6 +291,11 @@ def lean_twin(machine, other, o, slowed=False):
+     return " If the agreement lasts for ever neither machine halts; that it lasts is not proved."
+ 
+ 
++# Same-table pairs proved to halt together by a shield left of a fixed cell (tools/lean/TM/Shield.lean).
++F11_SHIELD = "holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean"
++SHIELD_PROVED = {frozenset(("1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE", "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE"))}
++
++
+ def paragraphs(machine, rels, steps, o):
+     """The paragraphs of the section for one machine."""
+     ps = []
+@@ -373,6 +378,13 @@ def paragraphs(machine, rels, steps, o):
+                      f"together or not at all (Lean: {o.code(lean_name)}, Coq: {o.code('TailWord.eqv')}; "
+                      f"see the section \"One halting question for two machines\"). So these two are one halting "
+                      f"question.")
++        elif shared == 0 and any(frozenset((machine, m)) in SHIELD_PROVED for m in others):
++            head += (f"These are different runs: in the first {n} steps of each, no configuration of this machine's "
++                     f"run occurs in the other's, even up to a shift of the tape. But it is proved that the two halt "
++                     f"together or not at all: the part of the tape left of a fixed cell (the long growing block and "
++                     f"the short block that holds the one extra word) answers every visit of the head in the same "
++                     f"way in both runs, whatever the rest of the tape does (Lean: {o.code('halts_iff_partner')}, "
++                     f"{o.code(F11_SHIELD)}). So these two are one halting question.")
+         elif shared == 0:
+             head += (f"These are different runs: in the first {n} steps of each, no configuration of this machine's "
+                      f"run occurs in {'any of the others' if many else 'the other'}, even up to a shift of the "
+diff --git a/pages/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/explainer.html b/pages/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/explainer.html
+index 88b0e935..a4d905aa 100644
+--- a/pages/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/explainer.html
++++ b/pages/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/explainer.html
+@@ -198,6 +198,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+   <div class="col"><p class="lede">Nobody knows. Each sweep of the head lengthens a block of the background 1010&hellip; at the left end by one cell; behind it, a slowly growing region of defects is rearranged a cell at a time, and nobody has found the rule it follows.</p></div>
+   <div class="facts">
++    <div class="fact"><span class="ev k">Kernel</span><b>one question</b><span class="small">Halts if and only if 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does (Lean, no condition).</span></div>
+     <div class="fact"><span class="ev c">Computed</span><b>5.18&middot;10<sup>13</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 6, back symbol).</span></div>
+     <div class="fact"><span class="ev c">Computed</span><b>28 defects</b><span class="small">behind the growing block after 10<sup>9</sup> steps, about logarithmic growth.</span></div>
+     <div class="fact"><span class="ev c">Computed</span><b>10<sup>9</sup> steps</b><span class="small">No halt in the C simulator; 44,247 cells visited.</span></div>
+@@ -217,7 +218,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
+     <div><span class="ev o">Open</span> not known</div>
+   </div>
+-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#defects">A growing block and a field of defects</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
++  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#defects">A growing block and a field of defects</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#shield">One question with 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+ </header>
+ <section id="machine">
+   <span class="eyebrow">The machine</span>
+@@ -305,7 +306,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+ <section id="next">
+   <span class="eyebrow">Next</span>
+   <h2>What to try next</h2>
+-<p><b>Next step (5 December 2026).</b> It runs the same tapes as 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, up to one block of the sweep counter being 4 cells longer (<code>EQUIVALENCES.md</code>), so one decoding serves both. Write the defect region's change per sweep as a rewrite on the defects (the head moves them one cell at a time, so it has bounded reach) and test it against the run; the level screen's histogram falls off roughly by halves past depth 8 although it does not pass, which hints that the region counts.</p>
++<p><b>Next step (5 December 2026).</b> It runs the same tapes as 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, up to one block of the sweep counter being 4 cells longer (<code>EQUIVALENCES.md</code>); Lean now proves they halt together, so one decoding serves both. Write the defect region's change per sweep as a rewrite on the defects (the head moves them one cell at a time, so it has bounded reach) and test it against the run; the level screen's histogram falls off roughly by halves past depth 8 although it does not pass, which hints that the region counts.</p>
+ </section>
+ <section id="shape">
+   <span class="eyebrow">First look</span>
+@@ -316,11 +317,21 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+ <p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style="overflow-x:auto"><table class="tbl"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>left</td><td>954,464,905</td><td><code>E&gt;0 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>left</td><td>970,092,477</td><td><code>E&gt;0 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>left</td><td>985,770,725</td><td><code>E&gt;0 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr></tbody></table></div>
+ <p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>
+ </section>
++<section id="shield">
++  <span class="eyebrow">Proved 9 December 2026</span>
++  <h2>One question with 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE</h2>
++<p><b>Lean proves, with no condition, that this machine halts from blank tape if and only if 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does</b> (<code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>, kernel only). The two are one table started in two states, and their tapes differ by one inserted word <code>01010101</code>.</p>
++<p>Where the word sits. The tape grows to the left, where every round lengthens a long block <code>1010&hellip;</code> by one pair. Just right of it is a short block of background, then the defects. The word is in the short block: after 73 steps of the run from E and 152 of the run from A, the parts of the tape left of a fixed cell are</p>
++<pre>  one run:  1010 1101          01011010 | 1101...
++other run:  1010 1101 01010101 01011010 | 1101...
++                     ^^^^^^^^ extra word  ^ cut</pre>
++<p>Why the defects do not matter. Cut the tape there. Whatever happens right of the cut, the head can come back across it only in state B, E or F. Starting from the two parts above and letting the head come back in any of those states, at any time, the two left parts only ever take 26 pairs of forms, and every visit returns across the cut in the same state in both runs. A trip into the long block is one proved move: E runs to the left end, adds a pair and comes back in A or F after 4m+3 steps. So the rest of the tape, with its irregular defects, sees exactly the same visits from both runs, and the two machines halt together or not at all.</p>
++</section>
+ <section id="related-machines">
+   <span class="eyebrow">Family</span>
+   <h2>Related machines</h2>
+ <p>Other holdouts of the list of 608 that are tied to this one. The comparison of tables is exact; everything about runs was checked on the first 10<sup>7</sup> steps of each machine and is an observation, not a proof (<code>holdouts/related.py</code>, <code>holdouts/related.json</code>).</p>
+-<p><b>Same table as the machine below, started in another state.</b> Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10<sup>7</sup> steps of each, no configuration of this machine's run occurs in the other, even up to a shift of the tape. So each of these holdouts is its own halting question, and settling one does not settle another.</p><ul><li><a href="../1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/explainer.html">1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE</a>: rename A→D, B→E, C→C, D→F, E→A, F→B and exchange left and right; it is this table started in state E, in a mirror</li></ul>
++<p><b>Same table as the machine below, started in another state.</b> Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10<sup>7</sup> steps of each, no configuration of this machine's run occurs in the other's, even up to a shift of the tape. But it is proved that the two halt together or not at all: the part of the tape left of a fixed cell (the long growing block and the short block that holds the one extra word) answers every visit of the head in the same way in both runs, whatever the rest of the tape does (Lean: <code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>). So these two are one halting question.</p><ul><li><a href="../1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/explainer.html">1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE</a>: rename A→D, B→E, C→C, D→F, E→A, F→B and exchange left and right; it is this table started in state E, in a mirror</li></ul>
+ </section>
+ <section id="compare">
+   <span class="eyebrow">Side by side</span>
+@@ -365,7 +376,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w">sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet</div></div><div><b>Regular-language deciders tried (F11)</b><p>None of these closes: each reaches a halting configuration in its abstraction, which says nothing about whether the machine halts. n-gram CPS (<code>tools/c/ngramcps.c</code>), equal widths on both sides: a halting local configuration is reached with plain up to width 24, history 1 up to width 20, history 2 up to width 20, history 3 up to width 20, LRU history up to width 10 (larger widths ran out of the 150 s or 60 million configuration budget). n-gram CPS with every cell tagged by its position mod p: fails for p = 2 up to width 16, p = 3 up to width 16, p = 4 up to width 16, p = 6 up to width 16. n-gram CPS where each side also carries the state of a small automaton that has read that side from the far end (every automaton with up to 3 states on both sides, or 4 states on one side), with position mod 1..4 and widths 4, 6, 8: no closed set without a halt in all 120 parameter sets. Run-length windows (the K nearest runs of equal macro cells on each side, run lengths kept exactly below T and mod M above): fails for all 72 parameter sets (cells of 1 to 4 bits, K = 2, 4, 6, T = 2, 4, M = 1, 2, 4). Two-automaton closed tape language by SAT (a deterministic automaton reading each side inward, n states each, CaDiCaL): no solution for n = 2..8; n = 9 not finished in 150 s.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.2&middot;10<sup>9</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 6b). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p></div></div>
+     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet. <b>Next step (5 December 2026).</b> It runs the same tapes as 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, up to one block of the sweep counter being 4 cells longer (<code>EQUIVALENCES.md</code>), so one decoding serves both. Write the defect region's change per sweep as a rewrite on the defects (the head moves them one cell at a time, so it has bounded reach) and test it against the run; the level screen's histogram falls off roughly by halves past depth 8 although it does not pass, which hints that the region counts.</p></div></div>
+-    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halt_together</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Insert_1RB0RA1LC0RA0.lean</code>; <code>tools/lean/TM/Insert.lean</code>; <code>holdouts/EQUIVALENCES.md</code></div></div><div><b>Halts together with 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, given one condition</b><p>The two runs differ by one inserted word (<code>01010101</code> in the background). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted). Beyond that, two exact accelerated runs (<code>tools/c/pairrun.cpp</code>, blocks of 4 with a back symbol) compared cell for cell at 3,345,359 visits of the head to a tape end show the coupling <code>GoodPair</code> keeps (the second tape is the first with the word inserted) holding up to 2.3&middot;10<sup>16</sup> steps (trusted; 7 December 2026, <code>holdouts/EQUIVALENCES.md</code>).</p></div></div>
++    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>; <code>halts_iff_of_shield</code>, <code>tools/lean/TM/Shield.lean</code>; <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py</code></div></div><div><b>Halts if and only if 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does</b><p>The two machines are one table started in A and in E (one of them in a mirror), and their runs differ by one inserted word (<code>01010101</code>). Cut the tape at a fixed cell just past the short block of background that holds the extra word. Left of the cut each tape is a long block <code>(10)<sup>m</sup></code>, which grows by one pair at each visit to the left end, followed by a short tail. For each of 26 pairs of tails and each state in which the head can cross the cut leftwards (B, E, F), both runs come back across the cut in the same state and leave a pair of tails from the list, whatever the tape right of the cut holds; a trip into the long block is one proved move (<code>gadget</code>). So the rest of the tape, where the irregular defect region is, sees the same visits from both runs, and the two halt together or not at all. No condition is left (this replaces <code>GoodPair</code> of the earlier <code>Insert_1RB0RA1LC0RA0.lean</code>).</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p></div></div>
+ </section>
+ <section id="check">
+diff --git a/pages/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/proof-status.html b/pages/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/proof-status.html
+index 6d376ebf..20cd6e84 100644
+--- a/pages/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/proof-status.html
++++ b/pages/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/proof-status.html
+@@ -131,9 +131,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+       </div>
+       <div class="card">
+-        <h3>Halts together with 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE, given one condition</h3>
+-        <p>The two runs differ by one inserted word (<code>01010101</code> in the background). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted). Beyond that, two exact accelerated runs (<code>tools/c/pairrun.cpp</code>, blocks of 4 with a back symbol) compared cell for cell at 3,345,359 visits of the head to a tape end show the coupling <code>GoodPair</code> keeps (the second tape is the first with the word inserted) holding up to 2.3&middot;10<sup>16</sup> steps (trusted; 7 December 2026, <code>holdouts/EQUIVALENCES.md</code>).</p>
+-        <p class="where"><code>halt_together</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Insert_1RB0RA1LC0RA0.lean</code>; <code>tools/lean/TM/Insert.lean</code>; <code>holdouts/EQUIVALENCES.md</code></p>
++        <h3>Halts if and only if 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does</h3>
++        <p>The two machines are one table started in A and in E (one of them in a mirror), and their runs differ by one inserted word (<code>01010101</code>). Cut the tape at a fixed cell just past the short block of background that holds the extra word. Left of the cut each tape is a long block <code>(10)<sup>m</sup></code>, which grows by one pair at each visit to the left end, followed by a short tail. For each of 26 pairs of tails and each state in which the head can cross the cut leftwards (B, E, F), both runs come back across the cut in the same state and leave a pair of tails from the list, whatever the tape right of the cut holds; a trip into the long block is one proved move (<code>gadget</code>). So the rest of the tape, where the irregular defect region is, sees the same visits from both runs, and the two halt together or not at all. No condition is left (this replaces <code>GoodPair</code> of the earlier <code>Insert_1RB0RA1LC0RA0.lean</code>).</p>
++        <p class="where"><code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>; <code>halts_iff_of_shield</code>, <code>tools/lean/TM/Shield.lean</code>; <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py</code></p>
+       </div>
+     </div>
+     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
+diff --git a/pages/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/explainer.html b/pages/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/explainer.html
+index e7bff088..88fe52f6 100644
+--- a/pages/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/explainer.html
++++ b/pages/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/explainer.html
+@@ -198,6 +198,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+   <div class="col"><p class="lede">Nobody knows. The tape is a row of blocks of 10s. Each sweep adds a 1 to the newest block, which therefore counts the sweeps, and makes one small change further back, at a place chosen by the binary digits of the sweep number: the old blocks behave like the digits of a binary counter. Lean proves the sweep rules for the common block patterns; the simulator finds no halt in 1.03&middot;10<sup>11</sup> steps.</p></div>
+   <div class="facts">
++    <div class="fact"><span class="ev k">Kernel</span><b>one question</b><span class="small">Halts if and only if 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does (Lean, no condition).</span></div>
+     <div class="fact"><span class="ev c">Computed</span><b>2.08&middot;10<sup>13</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 6, a back symbol).</span></div>
+     <div class="fact"><span class="ev k">Kernel</span><b>10 sweep rules</b><span class="small">Whole sweeps for every block length, proved in Lean.</span></div>
+     <div class="fact"><span class="ev c">Computed</span><b>1.03·10<sup>11</sup> steps</b><span class="small">No halt in the C simulator (226,517 sweeps).</span></div>
+@@ -217,7 +218,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
+     <div><span class="ev o">Open</span> not known</div>
+   </div>
+-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#tape">What the tape is made of</a><a href="#sweep">One sweep, in numbers</a><a href="#counter">A binary counter made of block pairs</a><a href="#halt">Where it could halt</a><a href="#proved">What is proved</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
++  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#tape">What the tape is made of</a><a href="#sweep">One sweep, in numbers</a><a href="#counter">A binary counter made of block pairs</a><a href="#halt">Where it could halt</a><a href="#proved">What is proved</a><a href="#shield">One question with 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+ </header>
+ <section id="machine">
+   <span class="eyebrow">The machine</span>
+@@ -341,11 +342,21 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+   <h2>What is proved</h2>
+ <p><b>Lean (kernel):</b> ten whole-sweep rules for all block lengths (<code>lean/Rules.lean</code>). <b>Lean (native_decide):</b> from blank tape the machine reaches the sweep start with counts 27, 12, 4, 10 after 2,183 steps, and the next sweep is one of the rules (<code>lean/Reach.lean</code>); no halt in the first 10<sup>7</sup> steps (<code>lean/Blank.lean</code>). <b>Computed:</b> no halt in 1.03&middot;10<sup>11</sup> steps. <b>Open:</b> a proof that the binary-counter picture holds for every sweep, and that short blocks and the left end never produce a halt.</p>
+ </section>
++<section id="shield">
++  <span class="eyebrow">Proved 9 December 2026</span>
++  <h2>One question with 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE</h2>
++<p><b>Lean proves, with no condition, that this machine halts from blank tape if and only if 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does</b> (<code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>, kernel only). The two are one table started in two states, and their tapes differ by one inserted word <code>01010101</code>.</p>
++<p>Where the word sits. The tape grows to the left, where every round lengthens a long block <code>1010&hellip;</code> by one pair. Just right of it is a short block of background, then the defects. The word is in the short block: after 73 steps of the run from E and 152 of the run from A, the parts of the tape left of a fixed cell are</p>
++<pre>  one run:  1010 1101          01011010 | 1101...
++other run:  1010 1101 01010101 01011010 | 1101...
++                     ^^^^^^^^ extra word  ^ cut</pre>
++<p>Why the defects do not matter. Cut the tape there. Whatever happens right of the cut, the head can come back across it only in state B, E or F. Starting from the two parts above and letting the head come back in any of those states, at any time, the two left parts only ever take 26 pairs of forms, and every visit returns across the cut in the same state in both runs. A trip into the long block is one proved move: E runs to the left end, adds a pair and comes back in A or F after 4m+3 steps. So the rest of the tape, with its irregular defects, sees exactly the same visits from both runs, and the two machines halt together or not at all.</p>
++</section>
+ <section id="related-machines">
+   <span class="eyebrow">Family</span>
+   <h2>Related machines</h2>
+ <p>Other holdouts of the list of 608 that are tied to this one. The comparison of tables is exact; everything about runs was checked on the first 10<sup>7</sup> steps of each machine and is an observation, not a proof (<code>holdouts/related.py</code>, <code>holdouts/related.json</code>).</p>
+-<p><b>Same table as the machine below, started in another state.</b> Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10<sup>7</sup> steps of each, no configuration of this machine's run occurs in the other, even up to a shift of the tape. So each of these holdouts is its own halting question, and settling one does not settle another.</p><ul><li><a href="../1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/explainer.html">1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE</a>: rename A→E, B→F, C→C, D→A, E→B, F→D and exchange left and right; it is this table started in state D, in a mirror</li></ul>
++<p><b>Same table as the machine below, started in another state.</b> Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10<sup>7</sup> steps of each, no configuration of this machine's run occurs in the other's, even up to a shift of the tape. But it is proved that the two halt together or not at all: the part of the tape left of a fixed cell (the long growing block and the short block that holds the one extra word) answers every visit of the head in the same way in both runs, whatever the rest of the tape does (Lean: <code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>). So these two are one halting question.</p><ul><li><a href="../1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/explainer.html">1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE</a>: rename A→E, B→F, C→C, D→A, E→B, F→D and exchange left and right; it is this table started in state D, in a mirror</li></ul>
+ </section>
+ <section id="compare">
+   <span class="eyebrow">Side by side</span>
+@@ -391,7 +402,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w">sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet</div></div><div><b>Regular-language deciders tried (F11)</b><p>None of these closes: each reaches a halting configuration in its abstraction, which says nothing about whether the machine halts. n-gram CPS (<code>tools/c/ngramcps.c</code>), equal widths on both sides: a halting local configuration is reached with plain up to width 24, history 1 up to width 20, history 2 up to width 24, history 3 up to width 22, LRU history up to width 22 (larger widths ran out of the 150 s or 60 million configuration budget). n-gram CPS with every cell tagged by its position mod p: fails for p = 2 up to width 20, p = 3 up to width 20, p = 4 up to width 20, p = 6 up to width 20. n-gram CPS where each side also carries the state of a small automaton that has read that side from the far end (every automaton with up to 3 states on both sides, or 4 states on one side), with position mod 1..4 and widths 4, 6, 8: no closed set without a halt in all 120 parameter sets. Run-length windows (the K nearest runs of equal macro cells on each side, run lengths kept exactly below T and mod M above): fails for all 72 parameter sets (cells of 1 to 4 bits, K = 2, 4, 6, T = 2, 4, M = 1, 2, 4). Two-automaton closed tape language by SAT (a deterministic automaton reading each side inward, n states each, CaDiCaL): no solution for n = 2..7; n = 8 not finished in 150 s.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.1&middot;10<sup>9</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: Markov resamples of its blocks never halt, i.i.d. ones do (100%), so the order of the blocks matters (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p></div></div>
+     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>The only halting transition is D reading 1: the left-moving head (C, D, E, B rotating over the 10s) meeting two adjacent 1s. None of the generic sweep rules does that; whether a sweep over short blocks (counts below 4, the empty blocks that sometimes appear) or the arrival of a carry at the left end can do it is not settled. <b>Next step (5 December 2026).</b> The only open point is the halting transition D reading 1 in sweeps the ten Lean rules do not cover (blocks shorter than 4, empty blocks, a carry reaching the left end). Enumerate those short-block sweeps symbolically and show none of them puts D on 11; with the ten rules that would close it. Markov block resamples never halt while i.i.d. ones do, which points the same way: the halt needs a block order the counter never makes. It runs the same tapes as 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE up to one block 4 cells longer (<code>EQUIVALENCES.md</code>), so the result transfers.</p></div></div>
+-    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halt_together</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Insert_1RB0RA1LC0RA0.lean</code>; <code>tools/lean/TM/Insert.lean</code>; <code>holdouts/EQUIVALENCES.md</code></div></div><div><b>Halts together with 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE, given one condition</b><p>The two runs differ by one inserted word (<code>01010101</code> in the background). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted). Beyond that, two exact accelerated runs (<code>tools/c/pairrun.cpp</code>, blocks of 4 with a back symbol) compared cell for cell at 3,345,359 visits of the head to a tape end show the coupling <code>GoodPair</code> keeps (the second tape is the first with the word inserted) holding up to 2.3&middot;10<sup>16</sup> steps (trusted; 7 December 2026, <code>holdouts/EQUIVALENCES.md</code>).</p></div></div>
++    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>; <code>halts_iff_of_shield</code>, <code>tools/lean/TM/Shield.lean</code>; <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py</code></div></div><div><b>Halts if and only if 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does</b><p>The two machines are one table started in A and in E (one of them in a mirror), and their runs differ by one inserted word (<code>01010101</code>). Cut the tape at a fixed cell just past the short block of background that holds the extra word. Left of the cut each tape is a long block <code>(10)<sup>m</sup></code>, which grows by one pair at each visit to the left end, followed by a short tail. For each of 26 pairs of tails and each state in which the head can cross the cut leftwards (B, E, F), both runs come back across the cut in the same state and leave a pair of tails from the list, whatever the tape right of the cut holds; a trip into the long block is one proved move (<code>gadget</code>). So the rest of the tape, where the irregular defect region is, sees the same visits from both runs, and the two halt together or not at all. No condition is left (this replaces <code>GoodPair</code> of the earlier <code>Insert_1RB0RA1LC0RA0.lean</code>).</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p></div></div>
+ </section>
+ <section id="check">
+diff --git a/pages/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/proof-status.html b/pages/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/proof-status.html
+index 984e0cf5..a6291d52 100644
+--- a/pages/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/proof-status.html
++++ b/pages/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/proof-status.html
+@@ -136,9 +136,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+         <p class="where"><code>sweep_E_OE</code> &hellip; <code>sweep_O_EEOEE</code>, <code>lean/Rules.lean</code> (<code>py/gen_rules.py</code>)</p>
+       </div>
+       <div class="card">
+-        <h3>Halts together with 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE, given one condition</h3>
+-        <p>The two runs differ by one inserted word (<code>01010101</code> in the background). If the followed run of the shorter configuration never reaches a bad moment (<code>GoodPair</code>, not proved), this machine halts from blank tape if and only if 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does. <code>GoodPair</code> holds for the first 10<sup>10</sup> steps (<code>tools/c/inscheck.c</code>, trusted). Beyond that, two exact accelerated runs (<code>tools/c/pairrun.cpp</code>, blocks of 4 with a back symbol) compared cell for cell at 3,345,359 visits of the head to a tape end show the coupling <code>GoodPair</code> keeps (the second tape is the first with the word inserted) holding up to 2.3&middot;10<sup>16</sup> steps (trusted; 7 December 2026, <code>holdouts/EQUIVALENCES.md</code>).</p>
+-        <p class="where"><code>halt_together</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Insert_1RB0RA1LC0RA0.lean</code>; <code>tools/lean/TM/Insert.lean</code>; <code>holdouts/EQUIVALENCES.md</code></p>
++        <h3>Halts if and only if 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does</h3>
++        <p>The two machines are one table started in A and in E (one of them in a mirror), and their runs differ by one inserted word (<code>01010101</code>). Cut the tape at a fixed cell just past the short block of background that holds the extra word. Left of the cut each tape is a long block <code>(10)<sup>m</sup></code>, which grows by one pair at each visit to the left end, followed by a short tail. For each of 26 pairs of tails and each state in which the head can cross the cut leftwards (B, E, F), both runs come back across the cut in the same state and leave a pair of tails from the list, whatever the tape right of the cut holds; a trip into the long block is one proved move (<code>gadget</code>). So the rest of the tape, where the irregular defect region is, sees the same visits from both runs, and the two halt together or not at all. No condition is left (this replaces <code>GoodPair</code> of the earlier <code>Insert_1RB0RA1LC0RA0.lean</code>).</p>
++        <p class="where"><code>halts_iff_partner</code>, <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean</code>; <code>halts_iff_of_shield</code>, <code>tools/lean/TM/Shield.lean</code>; <code>holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/py/shield.py</code></p>
+       </div>
+     </div>
+     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
+diff --git a/tools/lean/TM.lean b/tools/lean/TM.lean
+index 71abe99a..b33c8f06 100644
+--- a/tools/lean/TM.lean
++++ b/tools/lean/TM.lean
+@@ -3,6 +3,7 @@ import TM.Fin
+ import TM.CTL
+ import TM.Sync
+ import TM.Insert
++import TM.Shield
+ import TM.Resync
+ import TM.Rounds
+ import TM.RLE
+diff --git a/tools/lean/TM/Shield.lean b/tools/lean/TM/Shield.lean
+new file mode 100644
+index 00000000..83ec21f7
+--- /dev/null
++++ b/tools/lean/TM/Shield.lean
+@@ -0,0 +1,86 @@
++import TM.Insert
++import TM.Sync
++
++/-!
++# Two runs that differ only left of a cut, where the left part is a shield
++
++Cut the tape at a fixed cell.  `P Ls Ll` relates two possible contents of the part left of the cut (as left streams,
++nearest cell first).  `Shield δ P` says: whenever the head crosses the cut leftwards (in any state that a left move
++can enter), with related left parts, both runs come back across the cut in the same state, without ever looking
++right of the cut, and leave related left parts.  Nothing is assumed about the part right of the cut: it may be any
++tape, and the head may do anything there.
++
++* `halts_iff_of_shield`: if `Shield δ P` and `P Ls Ll`, two configurations that have the same cells right of the
++  cut, the same head position right of the cut and the same state, and left parts `Ls` and `Ll`, halt together.
++
++Kernel only (no `native_decide`).
++-/
++
++namespace TM
++
++set_option linter.unusedSectionVars false
++
++variable {Q : Type} [DecidableEq Q] (δ : Q → Bool → Option (Bool × Dir × Q))
++
++/-- `P` is a shield: every visit to the left part, from either related content, returns across the cut in the same
++state, for every tape right of the cut, with related new contents. -/
++def Shield (P : Tape → Tape → Prop) : Prop :=
++  ∀ Ls Ll, P Ls Ll → ∀ (s : Q) (b w : Bool) (q : Q), δ s b = some (w, .L, q) →
++    ∃ ks kl s' Ls' Ll', P Ls' Ll' ∧ ∀ R : Tape,
++      steps δ ks ⟨tail Ls, cons (Ls 0) R, q⟩ = some ⟨Ls', R, s'⟩ ∧
++      steps δ kl ⟨tail Ll, cons (Ll 0) R, q⟩ = some ⟨Ll', R, s'⟩
++
++/-- The relation with its sides exchanged is a shield too. -/
++theorem shield_flip {P : Tape → Tape → Prop} (h : Shield δ P) : Shield δ (fun a b => P b a) := by
++  intro Ls Ll hp s b w q hq
++  obtain ⟨ks, kl, s', Ls', Ll', hp', hr⟩ := h Ll Ls hp s b w q hq
++  exact ⟨kl, ks, s', Ll', Ls', hp', fun R => ⟨(hr R).2, (hr R).1⟩⟩
++
++/-- One direction: a halt of the run from the first left part gives a halt of the run from the second. -/
++theorem shield_fwd {P : Tape → Tape → Prop} (hS : Shield δ P) :
++    ∀ (n : Nat) (Ls Ll : Tape) (lw : List Bool) (R : Tape) (s : Q) (ch : Cfg Q), P Ls Ll →
++      steps δ n ⟨app lw Ls, R, s⟩ = some ch → step δ ch = none → Halts δ ⟨app lw Ll, R, s⟩ := by
++  intro n
++  induction n using Nat.strongRecOn with
++  | _ n ih =>
++    intro Ls Ll lw R s ch hp h1 h2
++    rcases hd : δ s (R 0) with _ | ⟨w, d, s'⟩
++    · exact ⟨0, _, rfl, by simp [step, hd]⟩
++    · cases n with
++      | zero =>
++        simp at h1; subst h1; simp only [step, hd] at h2; cases d <;> simp at h2
++      | succ n =>
++        cases d with
++        | R =>
++          have hs : ∀ L : Tape, step δ ⟨app lw L, R, s⟩ = some ⟨app (w :: lw) L, tail R, s'⟩ := by
++            intro L; simp [step, hd]
++          rw [steps_succ_of_step δ n (hs Ls)] at h1
++          exact Sync.halts_of_steps δ (steps_one δ (hs Ll)) (ih n (by omega) Ls Ll (w :: lw) (tail R) s' ch hp h1 h2)
++        | L =>
++          cases lw with
++          | cons b lw' =>
++            have hs : ∀ L : Tape, step δ ⟨app (b :: lw') L, R, s⟩ =
++                some ⟨app lw' L, cons b (cons w (tail R)), s'⟩ := by
++              intro L; simp [step, hd]
++            rw [steps_succ_of_step δ n (hs Ls)] at h1
++            exact Sync.halts_of_steps δ (steps_one δ (hs Ll))
++              (ih n (by omega) Ls Ll lw' (cons b (cons w (tail R))) s' ch hp h1 h2)
++          | nil =>
++            have hs : ∀ L : Tape, step δ ⟨app [] L, R, s⟩ =
++                some ⟨tail L, cons (L 0) (cons w (tail R)), s'⟩ := by
++              intro L; simp [step, hd]
++            rw [steps_succ_of_step δ n (hs Ls)] at h1
++            obtain ⟨ks, kl, s'', Ls', Ll', hp', hr⟩ := hS Ls Ll hp s (R 0) w s' hd
++            obtain ⟨hks, hrest⟩ := Sync.halt_after δ (hr (cons w (tail R))).1 h1 h2
++            have hl := ih (n - ks) (by omega) Ls' Ll' [] (cons w (tail R)) s'' ch hp' hrest h2
++            exact Sync.halts_of_steps δ (steps_one δ (hs Ll)) (Sync.halts_of_steps δ (hr (cons w (tail R))).2 hl)
++
++/-- **The two runs halt together.** -/
++theorem halts_iff_of_shield {P : Tape → Tape → Prop} (hS : Shield δ P) {Ls Ll : Tape} (hp : P Ls Ll)
++    (lw : List Bool) (R : Tape) (s : Q) : Halts δ ⟨app lw Ls, R, s⟩ ↔ Halts δ ⟨app lw Ll, R, s⟩ := by
++  constructor
++  · rintro ⟨n, ch, h1, h2⟩; exact shield_fwd δ hS n Ls Ll lw R s ch hp h1 h2
++  · rintro ⟨n, ch, h1, h2⟩
++    exact shield_fwd δ (shield_flip δ hS) n Ll Ls lw R s ch hp h1 h2
++
++end TM
+diff --git a/tools/lean/check.sh b/tools/lean/check.sh
+index fde08c55..751f58b3 100755
+--- a/tools/lean/check.sh
++++ b/tools/lean/check.sh
+@@ -80,7 +80,7 @@ STORED=0
+ # now and then, after storing, keep the shared cache under its size limit (LEAN_CACHE_MAX_MB, default 300)
+ prune() { if [ $STORED = 1 ] && [ $((RANDOM % 20)) = 0 ]; then LEAN_CACHE="$LEAN_CACHE" "$HERE/cache_prune.sh" "${LEAN_CACHE_MAX_MB:-300}" || true; fi; }
+ trap prune EXIT
+-for f in Basic Fin CTL ListFrame Sync Insert Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun; do
++for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun; do
+   echo "== tools/lean/TM/$f.lean"
+   build "$HERE" "TM/$f.lean"
+ done
+-- 
+2.43.0
+
+
+From e32651b578ed1b20ecb4b64e86975745bd2d9eed Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Wed, 9 Dec 2026 01:32:00 +0000
+Subject: [PATCH 2/2] F11 pair: busycoq version of the shield proof
+ (Eqv_F11Shield.v)
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014Lng7ro9NSLnP7PcApSjye
+---
+ .../README.md                                 |   6 +
+ .../coq/Eqv_F11Shield.v                       | 580 ++++++++++++++++++
+ .../coq/build.sh                              |  12 +
+ .../README.md                                 |   6 +
+ 4 files changed, 604 insertions(+)
+ create mode 100644 holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/coq/Eqv_F11Shield.v
+ create mode 100644 holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/coq/build.sh
+
+diff --git a/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/README.md b/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/README.md
+index 25d4fd9b..d3bda69d 100644
+--- a/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/README.md
++++ b/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/README.md
+@@ -64,6 +64,12 @@ This replaces the condition `GoodPair` of `lean/Insert_1RB0RA1LC0RA0.lean`: the
+ question. `py/shield.py` finds the 26 pairs from the two runs, closes the set and checks that every crossing of the
+ real runs to 2·10^7 steps lands in it.
+ 
++**Coq version (9 December 2026).** The same theorem is proved for busycoq in `coq/Eqv_F11Shield.v`
++(`F11Shield.eqv : halts tm c0 <-> halts tm' c0`; closed under the global context, about 3 s with Coq 8.20.1,
++coqchk OK). It is on the fork branch `claude/project-thread-o3atyc` of fractal-geometry-explorer/busycoq
++(fork PR 7); an upstream PR is drafted, not yet opened. Check: `sh coq/build.sh /path/to/busycoq` in the
++first machine's folder.
++
+ ## First look
+ 
+ Growth class **fixed/sqrt** (left: sqrt, exponent 0.528; right: fixed,
+diff --git a/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/coq/Eqv_F11Shield.v b/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/coq/Eqv_F11Shield.v
+new file mode 100644
+index 00000000..ae309f18
+--- /dev/null
++++ b/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/coq/Eqv_F11Shield.v
+@@ -0,0 +1,580 @@
++(** * Eqv_F11Shield: 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE halts iff 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE halts
++
++    Neither machine's halting behaviour is decided here; the theorem [eqv] says
++    only that they halt together from blank tape.
++
++    The second machine is the first one, started in state E, mirrored and with
++    its states renamed ([partner]).  So it is enough to compare two runs of
++    [tm]: one from E and one from A.
++
++    After 73 steps from E and 152 steps from A both heads are in state F on the
++    first cell of the same right part [1101] (blank tape further right), and the
++    parts left of the head are
++
++       E run:  (10)^2 110101011010
++       A run:  (10)^2 11010101010101011010
++
++    (left to right, blank tape further left).  The argument cuts the tape just
++    left of the head's cell and never looks right of the cut, where the runs
++    develop an irregular region that is not understood.
++
++    Left of the cut the tape is always [(10)^m t]: a block that the machine
++    lengthens by one pair at each visit to the far left end, followed by a
++    short tail [t].  The head can only cross the cut leftwards in states B, E
++    and F.  [pairs] lists 26 pairs of tails (with the parity of [m]): the E
++    run's and the A run's.  For each pair and each entry state, both runs
++    come back across the cut in the same state, leaving the right part as it
++    was, with a pair from the list again ([allOK], checked with [vm_compute] using
++    [asim], an abstract run in which a whole visit to the block is one step:
++    [gadget]).  Such a pair of left parts is a "shield" ([Shield]): whatever
++    happens right of the cut, the two runs then halt together
++    ([halts_iff_shield]).
++*)
++
++From BusyCoq Require Import Individual62.
++Require Import Lia PeanoNat List ZArith ZifyNat.
++Require Import String.
++Import ListNotations.
++Set Default Goal Selector "!".
++Local Open Scope nat_scope.
++
++Module F11Shield.
++
++(** ** Shields, for any machine *)
++
++Section Shields.
++Variable tm : TM.
++
++(** [P Ls Ll] relates two left parts (nearest cell first).  [P] is a shield if,
++    whenever the head steps left onto them in a state [q] that some left move
++    enters, both runs come back to the cell right of the cut in the same state,
++    with the right part unchanged, and with left parts related by [P] again. *)
++Definition Shield (P : side -> side -> Prop) : Prop :=
++  forall Ls Ll, P Ls Ll ->
++  forall s a w q, tm (s, a) = Some (w, L, q) ->
++  exists s' Ls' Ll', P Ls' Ll' /\ forall R,
++    Ls <{{q}} R -[ tm ]->* Ls' {{s'}}> R /\
++    Ll <{{q}} R -[ tm ]->* Ll' {{s'}}> R.
++
++Lemma shield_swap P : Shield P -> Shield (fun x y => P y x).
++Proof.
++  intros HS Ls Ll HP s a w q Hq.
++  destruct (HS Ll Ls HP s a w q Hq) as [s' [Ll' [Ls' [HP' H]]]].
++  exists s', Ls', Ll'. split; [exact HP' |].
++  intros R. destruct (H R). split; assumption.
++Qed.
++
++Lemma step_R_conf s a w s' l r :
++  tm (s, a) = Some (w, R, s') ->
++  l {{s}}> (a >> r) -[ tm ]-> (w >> l) {{s'}}> r.
++Proof. intros H. exact (@step_right tm s s' a w l r H). Qed.
++
++Lemma step_L_conf s a w s' l r :
++  tm (s, a) = Some (w, L, s') ->
++  l {{s}}> (a >> r) -[ tm ]-> l <{{s'}} (w >> r).
++Proof. intros H. exact (@step_left tm s s' a w l r H). Qed.
++
++Lemma shield_fwd P : Shield P ->
++  forall n Ls Ll lw R s, P Ls Ll ->
++  halts_in tm ((lw *> Ls) {{s}}> R) n ->
++  halts tm ((lw *> Ll) {{s}}> R).
++Proof.
++  intros HS n. induction n as [n IH] using strong_induction.
++  intros Ls Ll lw [a R] s HP Hh.
++  destruct (tm (s, a)) as [[[w []] s'] |] eqn:Et.
++  - destruct lw as [| b lw].
++    + (* the head crosses the cut *)
++      destruct (HS Ls Ll HP s a w s' Et) as [s'' [Ls' [Ll' [HP' H]]]].
++      destruct (H (w >> R)) as [H1 H2].
++      destruct (with_counter H1) as [k Hk].
++      assert (Hm : ([] *> Ls) {{s}}> (a >> R) -[ tm ]->> S k / Ls' {{s''}}> (w >> R)).
++      { econstructor; [apply step_L_conf; exact Et | exact Hk]. }
++      pose proof (within_halt _ _ _ _ _ Hh Hm) as Hle.
++      pose proof (preceeds_halt _ _ _ _ _ Hh Hm Hle) as Hh'.
++      assert (Hl : halts tm (([] *> Ll') {{s''}}> (w >> R))).
++      { apply (IH (n - S k) ltac:(lia) Ls' Ll' [] (w >> R) s'' HP' Hh'). }
++      eapply halts_step; [eapply halts_evstep; [exact Hl | exact H2] |].
++      apply step_L_conf. exact Et.
++    + assert (Hst : ((b :: lw) *> Ls) {{s}}> (a >> R) -[ tm ]->
++                    (lw *> Ls) {{s'}}> (b >> w >> R)).
++      { exact (@step_left tm s s' a w (b >> lw *> Ls) R Et). }
++      assert (Hm := multistep_S _ _ _ _ _ Hst (multistep_0 _ _)).
++      pose proof (within_halt _ _ _ _ _ Hh Hm) as Hle.
++      pose proof (preceeds_halt _ _ _ _ _ Hh Hm Hle) as Hh'.
++      eapply halts_step.
++      * exact (IH (n - 1) ltac:(lia) Ls Ll lw (b >> w >> R) s' HP Hh').
++      * exact (@step_left tm s s' a w (b >> lw *> Ll) R Et).
++  - assert (Hst := step_R_conf s a w s' (lw *> Ls) R Et).
++    assert (Hm := multistep_S _ _ _ _ _ Hst (multistep_0 _ _)).
++    pose proof (within_halt _ _ _ _ _ Hh Hm) as Hle.
++    pose proof (preceeds_halt _ _ _ _ _ Hh Hm Hle) as Hh'.
++    eapply halts_step.
++    + exact (IH (n - 1) ltac:(lia) Ls Ll (w :: lw) R s' HP Hh').
++    + exact (step_R_conf s a w s' (lw *> Ll) R Et).
++  - apply halted_halts. exact Et.
++Qed.
++
++Lemma halts_iff_shield P : Shield P ->
++  forall Ls Ll, P Ls Ll -> forall lw R s,
++  halts tm ((lw *> Ls) {{s}}> R) <-> halts tm ((lw *> Ll) {{s}}> R).
++Proof.
++  intros HS Ls Ll HP lw R s. split; intros [n Hn].
++  - exact (shield_fwd P HS n Ls Ll lw R s HP Hn).
++  - exact (shield_fwd _ (shield_swap P HS) n Ll Ls lw R s HP Hn).
++Qed.
++
++End Shields.
++
++(** ** The machines *)
++
++Definition tm := Eval compute in (TM_from_str "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE").
++Definition tm' := Eval compute in (TM_from_str "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE").
++
++(** [tm'] is [tm] mirrored, with its states renamed. *)
++Definition ren (q : Q) : Q :=
++  match q with
++  | A => D | B => E | C => C | D => F | E => A | F => B
++  end.
++
++Lemma partner_perm : Perm (flip tm) tm' ren.
++Proof.
++  split.
++  - intros q s H. destruct q, s; cbv in H |- *; congruence.
++  - intros q s s' d q' H. destruct q, s; cbv in H |- *; inversion H; subst; reflexivity.
++Qed.
++
++(** [flip (flip tm)] is [tm] state by state (stated this way to avoid
++    functional extensionality). *)
++Lemma flip_flip_perm : Perm (flip (flip tm)) tm (fun q => q).
++Proof.
++  split.
++  - intros q s H. destruct q, s; cbv in H |- *; congruence.
++  - intros q s s' d q' H. destruct q, s; cbv in H |- *; inversion H; subst; reflexivity.
++Qed.
++
++Lemma partner : halts tm (E;; tape0) <-> halts tm' c0.
++Proof.
++  split.
++  - intros H. apply flip_halts in H.
++    exact (perm_halts _ _ ren E tape0 partner_perm H).
++  - intros H. apply (perm_halts' _ _ ren E tape0 partner_perm) in H.
++    apply flip_halts in H.
++    exact (perm_halts _ _ (fun q => q) E tape0 flip_flip_perm H).
++Qed.
++
++(** ** One-step helpers *)
++
++Lemma evR s a w s' l r c :
++  tm (s, a) = Some (w, R, s') ->
++  (w >> l) {{s'}}> r -[ tm ]->* c ->
++  l {{s}}> (a >> r) -[ tm ]->* c.
++Proof. intros H1 H2. eapply evstep_step; [exact (step_R_conf tm s a w s' l r H1) | exact H2]. Qed.
++
++Lemma evL s a w s' b l r c :
++  tm (s, a) = Some (w, L, s') ->
++  l {{s'}}> (b >> w >> r) -[ tm ]->* c ->
++  (b >> l) {{s}}> (a >> r) -[ tm ]->* c.
++Proof. intros H1 H2. eapply evstep_step; [exact (@step_left tm s s' a w (b >> l) r H1) | exact H2]. Qed.
++
++Lemma evL0 s a w s' r c :
++  tm (s, a) = Some (w, L, s') ->
++  const S0 {{s'}}> (S0 >> w >> r) -[ tm ]->* c ->
++  const S0 {{s}}> (a >> r) -[ tm ]->* c.
++Proof. intros H1 H2. eapply evstep_step; [exact (@step_left tm s s' a w (const S0) r H1) | exact H2]. Qed.
++
++Lemma ev_eq (c c' : Q * tape) : c = c' -> c -[ tm ]->* c'.
++Proof. intros ->. apply evstep_refl. Qed.
++
++(** ** The block (10)^m *)
++
++(** The block of [m] pairs as a left part: nearest cell first, blank beyond. *)
++Definition blk (m : nat) : side := [S0; S1]^^m *> const S0.
++
++(** E sweeps left over [1 0 1 0 ...]. *)
++Lemma sweepL j : forall L X,
++  ([S1; S0]^^j *> L) {{E}}> (S0 >> X) -[ tm ]->* L {{E}}> (S0 >> [S0; S1]^^j *> X).
++Proof.
++  induction j as [| j IH]; intros L X.
++  - apply evstep_refl.
++  - change ((S1 >> S0 >> [S1; S0]^^j *> L) {{E}}> (S0 >> X) -[ tm ]->*
++            L {{E}}> (S0 >> S0 >> S1 >> [S0; S1]^^j *> X)).
++    eapply evL; [reflexivity |].
++    eapply evL; [reflexivity |].
++    rewrite <- lpow_shift2. apply IH.
++Qed.
++
++(** A sweeps right over [0 1 0 1 ...], through states A B F C. *)
++Lemma sweepR j : forall L X,
++  L {{A}}> ([S0; S1]^^(2 * j) *> X) -[ tm ]->* ([S0; S1]^^(2 * j) *> L) {{A}}> X.
++Proof.
++  induction j as [| j IH]; intros L X.
++  - apply evstep_refl.
++  - replace (2 * S j) with (S (S (2 * j))) by lia.
++    change (L {{A}}> (S0 >> S1 >> S0 >> S1 >> [S0; S1]^^(2 * j) *> X) -[ tm ]->*
++            (S0 >> S1 >> S0 >> S1 >> [S0; S1]^^(2 * j) *> L) {{A}}> X).
++    eapply evR; [reflexivity |].
++    eapply evR; [reflexivity |].
++    eapply evR; [reflexivity |].
++    eapply evR; [reflexivity |].
++    pose proof (IH (S0 >> S1 >> S0 >> S1 >> L) X) as H.
++    rewrite lpow_shift2, lpow_shift2 in H. exact H.
++Qed.
++
++Definition pm (p : bool) : nat := if p then 1 else 0.
++
++Lemma pm_even j p : (2 * j) mod 2 = pm p -> p = false.
++Proof. rewrite Nat.mul_comm, Nat.Div0.mod_mul. destruct p; cbn; congruence. Qed.
++
++Lemma pm_odd j p : (2 * j + 1) mod 2 = pm p -> p = true.
++Proof. rewrite Nat.add_comm, Nat.mul_comm, Nat.Div0.mod_add. destruct p; cbn; congruence. Qed.
++
++(** **A visit to the block.**  E on the block's right end sweeps to the far
++    left end, adds a pair there and comes back, in A if [m] is even and in F
++    if [m] is odd. *)
++Lemma gadget m p R :
++  m mod 2 = pm p ->
++  ([S1; S0]^^m *> const S0) {{E}}> (S0 >> R) -[ tm ]->*
++  blk (S m) {{if p then F else A}}> R.
++Proof.
++  intros Hp.
++  eapply evstep_trans; [apply sweepL |].
++  eapply evL0; [reflexivity |].
++  eapply evR; [reflexivity |].
++  eapply evR; [reflexivity |].
++  destruct (Nat.Even_or_Odd m) as [[j ->] | [j ->]].
++  - replace p with false by (symmetry; exact (pm_even j p Hp)).
++    eapply evstep_trans; [apply sweepR |].
++    apply ev_eq. unfold blk. cbn [lpow].
++    change ([S0; S1]^^(2 * j) *> S0 >> S1 >> const S0) with
++      ([S0; S1]^^(2 * j) *> S0 >> S1 >> const S0).
++    rewrite lpow_shift2. reflexivity.
++  - replace p with true by (symmetry; exact (pm_odd j p Hp)).
++    replace (2 * j + 1) with (S (2 * j)) by lia.
++    change ([S0; S1]^^(S (2 * j)) *> R) with (S0 >> S1 >> [S0; S1]^^(2 * j) *> R).
++    rewrite <- lpow_shift2.
++    eapply evstep_trans; [apply sweepR |].
++    eapply evR; [reflexivity |].
++    eapply evR; [reflexivity |].
++    apply ev_eq. unfold blk.
++    rewrite lpow_shift2. reflexivity.
++Qed.
++
++(** The block seen from its right end. *)
++Lemma block_tail m : S1 >> [S0; S1]^^m *> const S0 = [S1; S0]^^(S m) *> const S0.
++Proof.
++  induction m as [| m IH].
++  - cbn. rewrite const_unfold at 1. reflexivity.
++  - change (S1 >> S0 >> (S1 >> [S0; S1]^^m *> const S0) =
++            S1 >> S0 >> ([S1; S0]^^(S m) *> const S0)).
++    rewrite IH. reflexivity.
++Qed.
++
++Lemma pm_lt p : pm p < 2.
++Proof. unfold pm, negb; destruct p; lia. Qed.
++
++Lemma pm_negb_S m p : m mod 2 = pm p -> (S m) mod 2 = pm (negb p).
++Proof. unfold pm, negb; destruct p; lia. Qed.
++
++Lemma pm_negb_P m p : (S m) mod 2 = pm p -> m mod 2 = pm (negb p).
++Proof. unfold pm, negb; destruct p; lia. Qed.
++
++(** ** The abstract run of a visit *)
++
++(** A run on the left part [lw *> blk m] (only the parity [p] of [m] and a
++    lower bound [n] for it are known), with the head on the first cell of
++    [rw *> R], until the head leaves [rw] at its right end.  When the head
++    steps left onto the block in state E, the whole visit to the block is one
++    step ([gadget]).  In another state, the block's last pair is moved into
++    the word (a split).  Result: parity, lower bound, word, state. *)
++Fixpoint asim (f : nat) (p : bool) (n : nat) (lw rw : list Sym) (s : Q) :
++    option (bool * nat * list Sym * Q) :=
++  match rw with
++  | [] => Some (p, n, lw, s)
++  | a :: rw' =>
++    match f with
++    | O => None
++    | S f' =>
++      match tm (s, a) with
++      | None => None
++      | Some (w, R, s') => asim f' p n (w :: lw) rw' s'
++      | Some (w, L, s') =>
++        match lw with
++        | b :: lw' => asim f' p n lw' (b :: w :: rw') s'
++        | [] =>
++          match s' with
++          | E => if 1 <=? n then asim f' (negb p) (S n) [] (w :: rw') (if p then F else A)
++                 else None
++          | _ => if 2 <=? n then asim f' (negb p) (n - 1) [S1] (S0 :: w :: rw') s'
++                 else None
++          end
++        end
++      end
++    end
++  end.
++
++Lemma asim_sound f : forall p n lw rw s p' n' lw' s',
++  asim f p n lw rw s = Some (p', n', lw', s') ->
++  forall m, n <= m -> m mod 2 = pm p ->
++  (m - n + n') mod 2 = pm p' /\ n' <= m - n + n' /\
++  forall R, (lw *> blk m) {{s}}> (rw *> R) -[ tm ]->* (lw' *> blk (m - n + n')) {{s'}}> R.
++Proof.
++  induction f as [| f IH]; intros p n lw rw s p' n' lw' s' H m Hm Hp.
++  - destruct rw; cbn in H; inversion H; subst.
++    replace (m - n' + n') with m by lia.
++    split; [exact Hp | split; [lia |]]. intros R. apply evstep_refl.
++  - destruct rw as [| a rw].
++    + cbn in H; inversion H; subst.
++      replace (m - n' + n') with m by lia.
++      split; [exact Hp | split; [lia |]]. intros R. apply evstep_refl.
++    + cbn [asim] in H.
++      destruct (tm (s, a)) as [[[w []] s1] |] eqn:Et; [| | discriminate].
++      * destruct lw as [| b lw].
++        -- destruct m as [| m]; [destruct s1; destruct n; cbn in H; try discriminate; lia |].
++           destruct s1;
++           try (destruct (2 <=? n) eqn:Hn; [| discriminate];
++                apply Nat.leb_le in Hn;
++                destruct (IH _ _ _ _ _ _ _ _ _ H m ltac:(lia) (pm_negb_P m p Hp)) as [H1 [H2 H3]];
++                replace (m - (n - 1) + n') with (S m - n + n') in * by lia;
++                split; [exact H1 | split; [exact H2 |]];
++                intros R; eapply evL; [exact Et | exact (H3 R)]).
++           (* E: a visit to the block *)
++           destruct (1 <=? n) eqn:Hn; [| discriminate].
++           apply Nat.leb_le in Hn.
++           destruct (IH _ _ _ _ _ _ _ _ _ H (S (S m)) ltac:(lia) (pm_negb_S (S m) p Hp))
++             as [H1 [H2 H3]].
++           replace (S (S m) - S n + n') with (S m - n + n') in * by lia.
++           split; [exact H1 | split; [exact H2 |]].
++           intros R. eapply evL; [exact Et |].
++           rewrite block_tail.
++           eapply evstep_trans; [apply (gadget (S m) p _ Hp) |].
++           exact (H3 R).
++        -- destruct (IH _ _ _ _ _ _ _ _ _ H m Hm Hp) as [H1 [H2 H3]].
++           split; [exact H1 | split; [exact H2 |]].
++           intros R. eapply evL; [exact Et | exact (H3 R)].
++      * destruct (IH _ _ _ _ _ _ _ _ _ H m Hm Hp) as [H1 [H2 H3]].
++        split; [exact H1 | split; [exact H2 |]].
++        intros R. eapply evR; [exact Et | exact (H3 R)].
++Qed.
++
++(** ** The 26 pairs of tails *)
++
++(** [(parity of m, tail, parity of m, tail)] for the E run and the A run; tails as
++    left parts, nearest cell first.  Found by [py/shield.py] in the folder of
++    1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE in the busy-beaver-explorer
++    repository; the script closes the set under every visit. *)
++Definition pairs : list (bool * list Sym * bool * list Sym) := [
++  (false, [S0;S0;S0;S0;S1;S0;S1;S0;S1;S0;S1;S1], false, [S0;S0;S0;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (false, [S0;S0;S1;S0;S1;S0;S1;S0;S1;S0], false, [S0;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0]);
++  (false, [S0;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1], false, [S0;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (false, [S0;S1;S0;S0;S1;S0;S1;S0;S1;S0], false, [S0;S1;S0;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0]);
++  (false, [S0;S1;S0;S0;S1;S0;S1;S0;S1;S0;S1;S1], false, [S0;S1;S0;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (false, [S0;S1;S0;S1;S1;S0;S1;S0;S1;S0], false, [S0;S1;S0;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0]);
++  (false, [S0;S1;S0;S1;S1;S0;S1;S0;S1;S0;S1;S1], false, [S0;S1;S0;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (false, [S0;S1;S1;S0;S1;S0;S1;S0;S1;S0], false, [S0;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0]);
++  (false, [S0;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1], false, [S0;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (false, [S1;S0;S0;S0;S1;S0;S1;S0;S1;S0;S1;S1], false, [S1;S0;S0;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (false, [S1;S0;S1;S0;S1;S0;S1;S0;S1;S0], false, [S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0]);
++  (false, [S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1], false, [S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (false, [S1;S1;S0;S0;S1;S0;S1;S0;S1;S0], false, [S1;S1;S0;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0]);
++  (false, [S1;S1;S0;S0;S1;S0;S1;S0;S1;S0;S1;S1], false, [S1;S1;S0;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (false, [S1;S1;S0;S1;S1;S0;S1;S0;S1;S0], false, [S1;S1;S0;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0]);
++  (false, [S1;S1;S0;S1;S1;S0;S1;S0;S1;S0;S1;S1], false, [S1;S1;S0;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (false, [S1;S1;S1;S0;S1;S0;S1;S0;S1;S0], false, [S1;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0]);
++  (false, [S1;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1], false, [S1;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (true, [S0;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1], true, [S0;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (true, [S0;S1;S0;S0;S1;S0;S1;S0;S1;S0;S1;S1], true, [S0;S1;S0;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (true, [S0;S1;S0;S1;S1;S0;S1;S0;S1;S0;S1;S1], true, [S0;S1;S0;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (true, [S0;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1], true, [S0;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (true, [S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1], true, [S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (true, [S1;S1;S0;S0;S1;S0;S1;S0;S1;S0;S1;S1], true, [S1;S1;S0;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (true, [S1;S1;S0;S1;S1;S0;S1;S0;S1;S0;S1;S1], true, [S1;S1;S0;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]);
++  (true, [S1;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1], true, [S1;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1])
++].
++
++(** [lw] is the tail [t] followed by [j] more pairs of the block. *)
++Definition matchTail (lw t : list Sym) : option nat :=
++  let j := (List.length lw - List.length t) / 2 in
++  if list_eq_dec BB62.eqb_sym lw (t ++ [S0; S1]^^j) then Some j else None.
++
++Lemma matchTail_eq lw t j : matchTail lw t = Some j -> lw = t ++ [S0; S1]^^j.
++Proof.
++  unfold matchTail.
++  destruct (list_eq_dec BB62.eqb_sym lw _) as [E1 | E1]; intros H; inversion H; subst; exact E1.
++Qed.
++
++Definition FUEL : nat := 2000.
++
++Definition e_ps (e : bool * list Sym * bool * list Sym) := let '(x, _, _, _) := e in x.
++Definition e_ts (e : bool * list Sym * bool * list Sym) := let '(_, x, _, _) := e in x.
++Definition e_pl (e : bool * list Sym * bool * list Sym) := let '(_, _, x, _) := e in x.
++Definition e_tl (e : bool * list Sym * bool * list Sym) := let '(_, _, _, x) := e in x.
++
++(** The least block length a pair needs: 2 if its tails begin (at the far
++    left) with a 0, else 1. *)
++Definition needOf (e : bool * list Sym * bool * list Sym) : nat :=
++  match rev (e_ts e) with
++  | S0 :: _ => 2
++  | _ => 1
++  end.
++
++Definition odd (j : nat) : bool := j mod 2 =? 1.
++
++(** The two runs' results agree: same state, and a pair of the list again. *)
++Definition agree (r1 r2 : option (bool * nat * list Sym * Q)) : bool :=
++  match r1, r2 with
++  | Some (ps', ns, lws, ss), Some (pl', nl, lwl, sl) =>
++    andb (q_eqb ss sl) (existsb (fun e' =>
++      match matchTail lws (e_ts e'), matchTail lwl (e_tl e') with
++      | Some js, Some jl =>
++        andb (Bool.eqb (xorb ps' (odd js)) (e_ps e'))
++        (andb (Bool.eqb (xorb pl' (odd jl)) (e_pl e'))
++        (andb (needOf e' <=? ns + js) (needOf e' <=? nl + jl)))
++      | _, _ => false
++      end) pairs)
++  | _, _ => false
++  end.
++
++(** One pair and one entry state: both visits come back in the same state,
++    with a pair of the list. *)
++Definition visitOK (e : bool * list Sym * bool * list Sym) (q : Q) : bool :=
++  match e with
++  | (ps, a :: ts, pl, b :: tl) =>
++    agree (asim FUEL ps (needOf e) ts [a] q) (asim FUEL pl (needOf e) tl [b] q)
++  | _ => false
++  end.
++
++Definition allOK : bool :=
++  forallb (fun e => andb (visitOK e B) (andb (visitOK e E) (visitOK e F))) pairs.
++
++Lemma allOK_true : allOK = true.
++Proof. vm_compute. reflexivity. Qed.
++
++(** ** The shield *)
++
++Definition P (Ls Ll : side) : Prop :=
++  exists e, In e pairs /\ exists a b,
++    needOf e <= a /\ needOf e <= b /\
++    a mod 2 = pm (e_ps e) /\ b mod 2 = pm (e_pl e) /\
++    Ls = e_ts e *> blk a /\ Ll = e_tl e *> blk b.
++
++Lemma parity_step p x j q :
++  x mod 2 = pm p -> Bool.eqb (xorb p (odd j)) q = true -> (x + j) mod 2 = pm q.
++Proof.
++  unfold odd, pm. intros H1 H2.
++  apply Bool.eqb_prop in H2. subst q.
++  destruct (Nat.eqb_spec (j mod 2) 1); destruct p; cbn [xorb] in *; lia.
++Qed.
++
++Lemma left_moves s a w q : tm (s, a) = Some (w, L, q) -> q = B \/ q = E \/ q = F.
++Proof. destruct s, a; cbv; intros H; inversion H; subst; auto. Qed.
++
++Lemma blk_add t j x : (t ++ [S0; S1]^^j) *> blk x = t *> blk (j + x).
++Proof. unfold blk. rewrite Str_app_assoc, lpow_add'. reflexivity. Qed.
++
++Lemma agree_sound ps pl ts tl a0 b0 n0 q a b r1 r2 :
++  asim FUEL ps n0 ts [a0] q = r1 -> asim FUEL pl n0 tl [b0] q = r2 ->
++  agree r1 r2 = true ->
++  n0 <= a -> n0 <= b -> a mod 2 = pm ps -> b mod 2 = pm pl ->
++  exists s' Ls' Ll', P Ls' Ll' /\ forall R,
++    (ts *> blk a) {{q}}> (a0 >> R) -[ tm ]->* Ls' {{s'}}> R /\
++    (tl *> blk b) {{q}}> (b0 >> R) -[ tm ]->* Ll' {{s'}}> R.
++Proof.
++  intros H1 H2 Hv Ha Hb Hpa Hpb.
++  destruct r1 as [[[[ps' ns] lws] ss] |]; [| discriminate].
++  destruct r2 as [[[[pl' nl] lwl] sl] |]; [| discriminate].
++  unfold agree in Hv.
++  apply andb_prop in Hv as [Hss Hv].
++  destruct (q_eqb_spec ss sl) as [<- | ]; [| discriminate].
++  apply existsb_exists in Hv as [e' [He' Hm]].
++  destruct (matchTail lws (e_ts e')) as [js |] eqn:Hj1; [| discriminate].
++  destruct (matchTail lwl (e_tl e')) as [jl |] eqn:Hj2; [| discriminate].
++  apply andb_prop in Hm as [Hq1 Hm].
++  apply andb_prop in Hm as [Hq2 Hm].
++  apply andb_prop in Hm as [Hn1 Hn2].
++  apply Nat.leb_le in Hn1, Hn2.
++  destruct (asim_sound _ _ _ _ _ _ _ _ _ _ H1 a Ha Hpa) as [A1 [A2 A3]].
++  destruct (asim_sound _ _ _ _ _ _ _ _ _ _ H2 b Hb Hpb) as [B1 [B2 B3]].
++  exists ss, (e_ts e' *> blk (js + (a - n0 + ns))), (e_tl e' *> blk (jl + (b - n0 + nl))).
++  split.
++  - exists e'. split; [exact He' |].
++    exists (js + (a - n0 + ns)), (jl + (b - n0 + nl)).
++    repeat split; try lia.
++    + rewrite Nat.add_comm. exact (parity_step _ _ _ _ A1 Hq1).
++    + rewrite Nat.add_comm. exact (parity_step _ _ _ _ B1 Hq2).
++  - intros R. split.
++    + pose proof (A3 R) as H. rewrite (matchTail_eq _ _ _ Hj1), blk_add in H. exact H.
++    + pose proof (B3 R) as H. rewrite (matchTail_eq _ _ _ Hj2), blk_add in H. exact H.
++Qed.
++
++(* Let the kernel unfold [visitOK] before [agree] and [asim] when checking [visit]. *)
++Strategy expand [visitOK].
++
++Lemma visit e q : visitOK e q = true ->
++  forall a b, needOf e <= a -> needOf e <= b ->
++  a mod 2 = pm (e_ps e) -> b mod 2 = pm (e_pl e) ->
++  exists s' Ls' Ll', P Ls' Ll' /\ forall R,
++    (e_ts e *> blk a) <{{q}} R -[ tm ]->* Ls' {{s'}}> R /\
++    (e_tl e *> blk b) <{{q}} R -[ tm ]->* Ll' {{s'}}> R.
++Proof.
++  intros Hv a b Ha Hb Hpa Hpb.
++  destruct e as [[[ps [| a0 ts]] pl] [| b0 tl]]; try discriminate Hv.
++  exact (agree_sound ps pl ts tl a0 b0 _ q a b _ _ eq_refl eq_refl Hv Ha Hb Hpa Hpb).
++Qed.
++
++Lemma shield : Shield tm P.
++Proof.
++  intros Ls Ll [e [He [a [b [Ha [Hb [Hpa [Hpb [-> ->]]]]]]]]] s x w q Hq.
++  pose proof allOK_true as Hall.
++  unfold allOK in Hall. rewrite forallb_forall in Hall.
++  specialize (Hall e He).
++  apply andb_prop in Hall as [HB Hall].
++  apply andb_prop in Hall as [HE HF].
++  destruct (left_moves s x w q Hq) as [-> | [-> | ->]].
++  - exact (visit e B HB a b Ha Hb Hpa Hpb).
++  - exact (visit e E HE a b Ha Hb Hpa Hpb).
++  - exact (visit e F HF a b Ha Hb Hpa Hpb).
++Qed.
++
++(** ** The start *)
++
++Definition tE : list Sym := [S0;S1;S0;S1;S1;S0;S1;S0;S1;S0;S1;S1;S0;S1;S0;S1].
++Definition tA : list Sym :=
++  [S0;S1;S0;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1;S0;S1;S0;S1].
++
++Lemma start_E : E;; tape0 -[ tm ]->* (tE *> const S0) {{F}}> ([S1;S1;S0;S1] *> const S0).
++Proof.
++  apply (cconfig_evstep_dec_spec tm ([], [], S0, E) (tE, [S1;S0;S1], S1, F) 100).
++  vm_compute. reflexivity.
++Qed.
++
++Lemma start_A : c0 -[ tm ]->* (tA *> const S0) {{F}}> ([S1;S1;S0;S1] *> const S0).
++Proof.
++  apply (cconfig_evstep_dec_spec tm ([], [], S0, A) (tA, [S1;S0;S1], S1, F) 200).
++  vm_compute. reflexivity.
++Qed.
++
++Lemma P_start : P (tE *> const S0) (tA *> const S0).
++Proof.
++  exists (false, [S0;S1;S0;S1;S1;S0;S1;S0;S1;S0;S1;S1], false,
++          [S0;S1;S0;S1;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S0;S1;S1]).
++  split; [vm_compute; tauto |].
++  exists 2, 2.
++  split; [cbv; lia |]. split; [cbv; lia |].
++  split; [reflexivity |]. split; [reflexivity |]. split; reflexivity.
++Qed.
++
++(** ** The theorem *)
++
++Lemma halts_E_iff_A : halts tm (E;; tape0) <-> halts tm c0.
++Proof.
++  rewrite (halts_evstep_iff _ _ _ start_E), (halts_evstep_iff _ _ _ start_A).
++  exact (halts_iff_shield tm P shield _ _ P_start [] _ F).
++Qed.
++
++(** **1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE halts from blank tape if and
++    only if 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE does.** *)
++Lemma eqv : halts tm c0 <-> halts tm' c0.
++Proof. rewrite <- partner. symmetry. exact halts_E_iff_A. Qed.
++
++End F11Shield.
++
+diff --git a/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/coq/build.sh b/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/coq/build.sh
+new file mode 100644
+index 00000000..f4ba027f
+--- /dev/null
++++ b/holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/coq/build.sh
+@@ -0,0 +1,12 @@
++#!/bin/sh
++# Check the Coq version of F11Shield.eqv against busycoq.
++# usage: sh build.sh /path/to/busycoq      (a checkout of ccz181078/busycoq, branch BB6)
++# Needs Coq 8.20 (tested with 8.20.1). Copies Eqv_F11Shield.v into verify/, builds the core it needs, and compiles it.
++set -e
++V=${1:?give the path of a busycoq checkout}/verify
++HERE=$(cd "$(dirname "$0")" && pwd)
++cp "$HERE/Eqv_F11Shield.v" "$V/"
++cd "$V"
++for f in LibTactics Helper Pigeonhole Eqb HashTable TM Compute Flip Permute Enumerate Individual BB62 Individual62 Eqv_F11Shield; do
++  echo "coqc $f.v"; coqc -Q . BusyCoq -Q ./BigInt BigInt "$f.v"
++done
+diff --git a/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/README.md b/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/README.md
+index 7fdcb243..d1bbb384 100644
+--- a/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/README.md
++++ b/holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/README.md
+@@ -75,6 +75,12 @@ runs of `10` this never happens and no sweep rule above does it. A halt needs a
+ 1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE does** (`halts_iff_partner`, `holdouts/1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/lean/Shield.lean`). This machine is that table started in E, in a
+ mirror. The two runs differ by the word `01010101`: one short block of background next to the long growing block is 8 cells shorter here. Cut at a fixed cell just past that short block, the part of the tape holding the two blocks takes only 26 pairs of forms in the two runs, and every visit of the head from the rest of the tape gets the same answer from both, whatever the rest holds; so the rest of the tape, where the irregular part of the run is, sees the same run in both. Details in that machine's README.
+ 
++**Coq version (9 December 2026).** The same theorem is proved for busycoq in `../1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/coq/Eqv_F11Shield.v`
++(`F11Shield.eqv : halts tm c0 <-> halts tm' c0`; closed under the global context, about 3 s with Coq 8.20.1,
++coqchk OK). It is on the fork branch `claude/project-thread-o3atyc` of fractal-geometry-explorer/busycoq
++(fork PR 7); an upstream PR is drafted, not yet opened. Check: `sh coq/build.sh /path/to/busycoq` in the
++first machine's folder.
++
+ ## Status and evidence
+ 
+ **Lean, kernel** (`lean/Rules.lean`, written by `py/gen_rules.py` with `bbtools.symtm.prove`): the ten whole-sweep
+-- 
+2.43.0
+

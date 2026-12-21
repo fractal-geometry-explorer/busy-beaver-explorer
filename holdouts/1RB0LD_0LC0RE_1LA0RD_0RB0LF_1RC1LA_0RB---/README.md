@@ -196,8 +196,9 @@ whole run of all-ones items in front of a short end is crossed (`cross_run`, `cr
 the run uses there). An item with phases (3, 1), whose 11 is already `01`, is visited in A and comes back out
 in D leaving `00` (`cross31`, as a middle item or at either short end). The D1 before an item's 11 is proved
 too: an item with phase a = 2 (Q = 0 1^k) is incremented, crossed and comes back out in D (`hit_a2`), and the block
-10 in front of it reads that 1, visits again in B and comes back out in A (`hit_a2_10E`, `hit_a2_10B`). Still to
-do: the D1 at an item's 01 (b = 2) and the composition into a return.
+10 in front of it reads that 1, visits again in B and comes back out in A (`hit_a2_10E`, `hit_a2_10B`). So is the D1 at an
+item's 01 (b = 2, P = 0 1^m): the block 01, visited in A, increments P, sends the wave over P into the next item
+and comes back out in D (`hit_b2`). Still to do: the composition of these pieces into a whole return.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 

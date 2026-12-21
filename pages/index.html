@@ -54,7 +54,12 @@ footer { font-size: 0.88rem; color: var(--muted); }
 
   <section>
     <h2>All 608 holdouts</h2>
+    <p><!-- n:decided -->142<!-- /n --> are decided (<!-- n:halts -->46<!-- /n --> halt, <!-- n:nonhalting -->96<!-- /n --> never halt) and <!-- n:undecided -->466<!-- /n --> are undecided.</p>
     <div class="cards">
+      <a class="card" href="holdouts/progress.html">
+        <b>Progress</b>
+        <span>How the decided machines were decided: a timeline of every decision, who proved it first (this repository, busycoq contributors, DeepMind), whether it was accepted upstream, and the proof technique.</span>
+      </a>
       <a class="card" href="holdouts/index.html">
         <b>The BB(6) holdout map</b>
         <span>Every machine bbchallenge left open, sorted by how its tape grows, each with an explainer that runs it in your browser and a ledger of what is known.</span>
@@ -225,6 +230,17 @@ footer { font-size: 0.88rem; color: var(--muted); }
       <a class="card" href="collatz/index.html">
         <b>How a Collatz number runs a program</b>
         <span>An interactive explainer: parity ribbons, numbers that share their last digits, a token walking a line, a working 12-slot Collatz machine, steering odd-step counts, and two paths that merge.</span>
+      </a>
+    </div>
+  </section>
+
+  <section>
+    <h2>Random machines</h2>
+    <p class="machine">how many N-state machines are independent of ZFC, as N grows</p>
+    <div class="cards">
+      <a class="card" href="random-machines/index.html">
+        <b>How many random Turing machines are independent of ZFC?</b>
+        <span>The proved floor and ceiling, simulations of 300,000 random machines up to N = 10<sup>8</sup>, why halting dips then rises, the unproved stuck lemma, and a random-machine simulator in the browser.</span>
       </a>
     </div>
   </section>

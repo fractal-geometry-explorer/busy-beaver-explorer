@@ -12,6 +12,8 @@ only halt during one of the rare overflows of a binary counter into a stretch of
 | E | 1LA | 0RB |
 | F | --- | 1LC |
 
+
+Busycoq's maintainer merged pull request 66 into the BB6 branch on 20 December 2026 (eaca258; 2,439 lines, down from 14,490); rebuilt here at 2e09779 in 419 s, closed under the global context.
 ## What it does
 
 Everything happens left of the start; the right side stops at 11 cells. Write `x = 1011`. Each time the head

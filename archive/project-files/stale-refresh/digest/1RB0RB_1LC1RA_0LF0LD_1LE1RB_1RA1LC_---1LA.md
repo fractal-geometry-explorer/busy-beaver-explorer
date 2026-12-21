@@ -1,0 +1,28 @@
+# 1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA
+
+summary: Every excursion sends a pass left that shifts blocks of 1s one cell right until it meets a block of length 1; the machine halts only if the pass reaches the leftmost block when it has length 1. The deepest passes creep towards the left end like a counter; no halt in 1.3·10^11 steps. Accelerated run: no halt in 7.44e15 steps.
+family field: Block-shifting counter: a pass stops at the first block of length 1; halting needs a leftmost singleton  group: G05
+verdict: The question is open. Lean proves the left-going pass and its four endings for every block length (shift, stop at a singleton, halt at a leftmost singleton, or a new leftmost cell) and the counter configuration at step 29,479; a hand argument from the table shows that a halt needs the pass to meet a leftmost block of length 1, given the observed fact that inside the tape 0s are single. Whether that ever happens is not known.
+claims: [kernel] The halting configurations | [kernel] No halt in the first 10,000 steps | [native] No halt in the first 107 steps | [trusted] No halt in the first 109 steps | [heuristic] Growth shape: fixed/sqrt | [kernel] The halting patterns | [kernel] The pass and its endings | [native] The counter at step 29,479 | [trusted] No halt in 1.3·1011 steps; the depth front | [trusted] No halt in the first 7.44&middot;1015 steps (accelerated run, blocks of 6 and a back symbol) | [heuristic] Halting needs the left end | [open] Does it halt from blank tape?
+open claim: Not known: it halts iff some pass reaches the leftmost block while that block has length 1. The leftmost block is now 1^4; nothing known prevents it from shrinking.
+explainer sections: ['shape', 'pass', 'halt', 'counter', 'proved']
+
+external: {"tracker": {"class": "Shift-overflow bouncer counter"}, "dm_wordrun": {"pr": 61, "commit": "309a855", "date": "3 December 2026", "path": "Accelerations/WordRunReduction/M_1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_HHH1LA.lean", "compiled": {"lean": "v4.35.0-rc4", "date": "4 December 2026", "at": "309a855", "theorem": "BusyBeaver.M_1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_HHH1LA.is_word_run_cryptid", "axioms": ["propext", "Classical.choice", "Quot.sound"]}, "main": {"commit": "2f76c0e", "merge": "0d57e42", "date": "4 December 2026", "identical": false, "rechecked": {"lean": "v4.35.0-rc4", "date": "5 Decembe
+levgram: pass=False K=6 depth=13 compression=11.1 family=None depths=[0, 0, 3, 1315, 659, 504, 256, 164, 62, 20, 14, 7, 1, 5]
+auto-sweep.tsv: {'log10_steps': '12.195', 'macro_steps': '3445000', 'schedule': '6b3@0,12b3@1510000,12b3:s@2312000,12b3:as@3156000', 'result': 'open', 'prev_deepest_claim_log10': '11.1'}
+affine-sweep.tsv: {'K': '6b', 'mode': 'exp', 'affine_rules': '0', 'affine_jumps': '0', 'log10_steps': '10.57', 'macro': '688000', 'status': '-', 'mode_2': 'all', 'affine_rules_2': '0', 'affine_jumps_2': '0', 'log10_steps_2': '10.68', 'macro_2': '782000', 'status_2': '-'}
+globcycle-sweep.tsv: {'K': '1', 'sample': 'turn', 'macro': '584704', 'log10steps': '5.87', 'candidate_proofs': '37', 'verdict': 'open'}
+globcycle-sweep.tsv: {'K': '6b3', 'sample': 'edge', 'macro': '1532928', 'log10steps': '11.26', 'candidate_proofs': '0', 'verdict': 'open'}
+fuzzscreen-sweep.tsv: {'width': '500', 'N': '7500000', 'left_seg': '1:1', 'right_seg': '6:101111', 'real': '0/1', 'flip1': '2/50', 'flip3': '0/50', 'unif': '8/50', 'iid': '12/50', 'markov': '5/50', 'lat1': '14/50', 'lat2': '0/50', 'lat3': '0/50', 'lat4': '0/50', 'lat5': '0/50', 'lat6': '0/50', 'raw_signals': 'lattice: defects on lattice mod 2,3,5 never halt (lat1 28%); gaps: seg 0 (p=1 sea 1): 100% of 76 defect gaps divisible by 2'}
+lap-carry-screen.tsv: {'status': 'open', 'home_side': 'R', 'lap_rule': 'each-return', 'laps': '2325', 'carries': '12', 'longest_carry': '4', 'letters': '16', 'four_grams': '64', 'out_conflicts_r0': '1', 'out_conflicts_r16': '0', 'in_conflicts_r0': '3', 'in_conflicts_r16': '0'}
+rleaccel-cpp-sweep.tsv: {'K_15s': '6b', 'macro_15s': '41800000', 'log10_steps_15s': '14.140', 'status_15s': 'open'}
+iqs-sweep.tsv: {'status': 'LIMIT', 'loops': '50000', 'sec': '2.286', 'nonzeros': '11_755', 'omega_rules': '0', 'omega_plus_1_rules': '0', 'classification': 'UNDECIDED'}
+token-grammar-sweep.tsv: {'halt_reachable': '0', 'out_of_time': '6', 'hung': '0', 'no_seed': '6', 'closed': '0'}
+backwindow-screen.tsv: {'K': '6', 'sweep_back': '1', 'sweep_log10_30s': '10.94', 'w1_log10_5s': '10.82', 'w1_status': 'open', 'w2_log10_5s': '10.75', 'w2_status': 'open'}
+one-counter-ctl-sweep.tsv: {'abstractions': '648', 'proved': '0', 'survivors': '0', 'capped': '0'}
+busycoq_templates.counters: {"cls": "no counter-carry rule in use", "best": {}, "family": "F08"}
+mention FAMILIES.md: …| [`1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA`](1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/README.md) | open | Shift-overflow bouncer counter | - | F08 |  |…
+mention followup/fuzzscreen.md: …| `1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA` | 1:1 / 6:101111 | mod 2 | 0/200 | 12% | 23% |…
+mention LEADS-50(5 Dec): …| 38 | 1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC and 1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA | The halt needs a pass to end on a particular block, and passes end at the first block of a given residue mod 3 (or length 1): search a residue closed set on block lists. | The halting condition is already a residue condition on block lengths; the second machine also shows a mod-2 fuzz lattice. | S-M |…
+commit 2026-12-04 Record test for late translated cyclers; open-holdout sweep (no cycle, 129 deeper runs) (#790)
+commit 2026-12-04 Two carry-screen leads: 1RB0LC_1LC0RE carry waves (halts iff a wave leaves with 2^t-2), 1RB0LD_1RC1RE runs the counter rule of 1RB1RC_1LC1LE (no halt in 10^703 sweeps) (#773)
