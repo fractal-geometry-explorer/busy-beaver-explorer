@@ -86,9 +86,62 @@ the 608 holdouts and the 66 BB5 machines at 10^9 steps it hashed 23.7 million ev
 
 So the stretched screen adds no new link. It confirms one known equivalence and finds nothing else.
 
+## Rerun against the machines decided since 4 December (21 December 2026)
+
+Item 11 of `notes/brainstorm-30-dec21.md`. Since the first screens ran, 34 holdouts were decided (25 never halt,
+9 halt; listed in `tools/embed/decided_since_dec04.txt`), almost all by upstream busycoq proofs. An open holdout
+that runs, or is run by, one of them could fall for free. Everything was redone with today's statuses, and the
+fingerprints were taken ten times deeper.
+
+**What was run.** All 608 holdouts to 10^10 steps (was 10^9), width cap 30,000 cells as before. The 195 machines
+whose tape was still under 30,000 cells at 10^9 steps (133 open, 15 of the newly decided) are the ones the deeper run
+reaches further; the others stop at the cap as before. Raw and mirrored tapes and block codes k = 2..8 (`rec.c`,
+28.6 million fingerprints), the stretched 1-run fingerprint (`aff.c`, 22.7 million), and the turning-point
+sequences of the reduced-system screen (`recseq.c`, 10^10 steps for the 152 slow-growing open or newly decided
+machines). `decided_pairs.py` keeps the pairs of one open and one decided machine.
+
+**Result: no open holdout is tied to a newly decided machine.**
+
+- **Raw tapes, any time, mirrored or not:** 795 open × decided pairs share a tape, 186 of them with a newly decided
+  machine. With a newly decided machine the most shared tapes is 50, for the GoodPair twins
+  `1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB` and `1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF` (the second
+  halts by busycoq PR 159), a relation already known and settled the other way: GoodPair is false and the open twin's halt does not
+  follow from the other's. Next come 16 tapes (`1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---` with the vampire-family
+  `1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA`, at steps 2.1·10^9 and 6.3·10^6, unrelated times) and 10 or fewer for
+  every other pair. The sustained matches (hundreds to 60,000 tapes) are all the known ones of the first pass, with
+  decisions older than 4 December: the PR 82/93 chaotic-bell cluster and the `1RB0LB_0RC0LD_1LD1RE` same-tapes
+  group, whose halts do not transfer.
+- **Block codes:** 6,277 encoded matches; none passes the exact block-simulation check (`emu.py`: 3,958 leave the
+  block on the wrong side, 3,454 write the wrong block, 33 halt inside or are inconsistent). Still no uniform
+  k-cell emulation, k ≤ 8, at 10^10 steps, between any two holdouts or of a holdout by itself.
+- **Stretched 1-runs:** 147 open × decided pairs with a real stretch, at most 148 shared events. At the last shared
+  event no pair has three or more repeated 1-run lengths: all are tapes of one repeated block like `(10)^k`, the
+  coincidence of the first pass. The largest ones pair open machines with the vampire-family halters
+  (`1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF`, `1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA`), whose tapes are long
+  runs of `10`.
+- **Known relations** (`related.json`, `reductions.json`, busycoq equivalence classes, `EQUIVALENCES.md`): the only
+  links from an open machine to a newly decided one are same table, other start state, and they are already worked
+  out: `1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF` with the R15 machine `1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD`,
+  `1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA` with `1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE` and
+  `1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---` (distinct orbits of the vampire map, `bb6-vampire-family/README.md`),
+  and the GoodPair twins.
+- **Reduced systems** (`REDUCED_EQUIVALENCE_SCREEN.md`): see the section of the same date there; no new relation.
+
+So the 34 new decisions give no free decisions by embedding or equivalence. Outputs (pair lists, turning-point
+sequences, chunk lists) are in the project folder `embed-rerun-20261221/`.
+
+Reproduce (about 2.5 h on 4 cores):
+
+    gcc -O2 -o rec rec.c && gcc -O2 -o aff aff.c && gcc -O2 -o tapeat tapeat.c
+    awk '{print $2, $1}' ../../holdouts/negative_results/BB6_holdouts_608.txt | xargs -P4 -n2 sh -c './rec $0 $1 10000000000 30000 ev/$1.bin'
+    awk '{print $2, $1}' ../../holdouts/negative_results/BB6_holdouts_608.txt | xargs -P4 -n2 sh -c './aff $0 $1 10000000000 30000 av/$1.bin'
+    python3 join.py ev j10 && python3 verify.py j10_dec.json good.json ../../holdouts/negative_results/BB6_holdouts_608.txt
+    python3 decided_pairs.py raw j10_raw.json raw_od.json
+    python3 affjoin.py av aff10.json && python3 decided_pairs.py aff aff10.json aff_od.json ./tapeat
+
 ## What this leaves
 
-- Uniform k-cell codes are ruled out as a source of decisions for k ≤ 8 at these depths. Untested: codes with
+- Uniform k-cell codes are ruled out as a source of decisions for k ≤ 8 at these depths (10^10 steps since the 21 December rerun). Untested: codes with
   blocks of different lengths for 0 and 1, codes that hold only on the transitions the run uses (the exact check
   demands every transition of every reachable state), and embeddings that start after 10^9 steps.
 - Closed families of decided machines entered by a different table's run need each proof's family as an
