@@ -168,6 +168,8 @@ class Compiler:
     focus: tuple = ()  # labels whose two records should merge first
     focus_w: float = 200.0
     merge_w: float = 30.0
+    forced_tries: int = 10  # attempts at the forced steps of one switch before giving up
+    forced_redos: int = 0
     merge_scale: float = 16.0  # merge_w is shared out when more labels than this are unmerged
     safe_extra: int = -2  # before the forced steps, wait for every other gap >= margin + safe_extra
     failures: list = field(default_factory=list)
@@ -539,12 +541,27 @@ class Compiler:
                 if n > 2000:
                     raise RuntimeError("approach failed")
             K2 = self.K
-            self.phase = f"lemma2 {p}"
-            self.normalize_pair(p, q)
-            K3 = self.K
-            self.phase = f"switch/launch {p}"
-            self.switch(p, q, bit)
-            self.launch(p, q, self.launch_levels or self.S)
+            # The forced steps (Lemma 2, switch, launch) leave no choice, so if they
+            # would make two slots collide, undo them, steer one more chunk, try again.
+            for tries in range(self.forced_tries):
+                mark = (len(self.chunks), dict(self.sets), list(self.pending))
+                try:
+                    self.phase = f"lemma2 {p}"
+                    self.normalize_pair(p, q)
+                    K3 = self.K
+                    self.phase = f"switch/launch {p}"
+                    self.switch(p, q, bit)
+                    self.launch(p, q, self.launch_levels or self.S)
+                    break
+                except Collision:
+                    if tries == self.forced_tries - 1:
+                        raise
+                    del self.chunks[mark[0]:]
+                    self.sets, self.pending = dict(mark[1]), list(mark[2])
+                    self.forced_redos += 1
+                    self.phase = f"approach {p}"
+                    self.steer(t, 1)
+                    K2 = self.K
             self.exempt = -1
             K4 = self.K
             for key, v in zip(("local_merge", "approach", "lemma2", "switch_launch"),

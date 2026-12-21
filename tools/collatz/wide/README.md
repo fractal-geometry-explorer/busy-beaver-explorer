@@ -41,21 +41,29 @@ directly. Current compiler (defaults of `ord_demo.py`):
 
 | n | slots | spacing | adjacent swaps | instructions | seed bits | first version | instances checked | F(x) correct |
 |---|---|---|---|---|---|---|---|---|
-| 2 | 8 | 8 | 48 | 9 | 5,222 | 25,092 | 8 (all) | 8 |
-| 3 | 12 | 8 | 201 | 29 | **29,084** | 263,261 | 54 (all) | 54 |
-| 4 | 16 | 8 | 644 | 67 | **103,906** | 1,081,380 | 384 (all) | 384 |
-| 5 | 20 | 10 | 1,545 | 129 | **295,574** | | 16 of 3,000, random | 16 |
-| 6 | 24 | 12 | 3,232 | 221 | **715,011** | | 6 of 30,240, random | 6 |
-
-At n = 6 without undo, spacing 10 failed on the longest walk (a transposition across 21
-slots) even after retries; spacing 12 works.
+| 2 | 8 | 8 | 6 | 4 | 824 | 25,092 | 8 (all) | 8 |
+| 3 | 12 | 8 | 122 | 18 | **16,969** | 263,261 | 54 (all) | 54 |
+| 4 | 16 | 8 | 436 | 48 | **69,718** | 1,081,380 | 384 (all) | 384 |
+| 5 | 20 | 8 | 1,180 | 100 | **216,418** | | 32 of 3,000, random | 32 |
+| 6 | 24 | 10 | 2,580 | 180 | **537,994** | | 8 of 30,240, random | 8 |
+N7ROW
 
 By default the walk is **not undone**. The draft undoes every vertex and direction
 operation so that the token ends at one of two fixed labels, (0,0,0) or (0,0,1). Instead,
 one readout chunk (`Compiler.readout_split`) makes every flag-1 slot odd and every
 flag-0 slot even, so F(x) is the flag wherever the token ends. With 4n slots that needs
 about 2^(4n) candidate residues, so the search applies T^k to all candidates at once with
-numpy, in two table halves. This halves the program. `--undo` gives the draft's version:
+numpy, in two table halves. This halves the program.
+
+Without the undo the program can also be **trimmed** (default; `--no-trim` turns it off):
+
+- The token starts at (a,0,0) instead of (0,0,0) followed by transpositions of vertices
+  0 and a. The start label then depends on the input, so the encoder multiplies H0 by
+  one of n hardwired powers 3^(a_start); multiplying two numbers is still in TC0.
+- The walk runs n-1 rounds instead of n. Round r leaves the token at the r-th successor
+  of a, so n-1 rounds already pass every strict successor.
+
+`--undo` gives the draft's version:
 
 | n | slots | spacing | instructions | seed bits with undo | instances checked | F(x) correct |
 |---|---|---|---|---|---|---|
@@ -77,6 +85,7 @@ How the seed for n = 3 shrank, each step checked on all 54 instances:
 | merge-aware steering, 4-step launch | 50,540 |
 | overlap each instruction's merge with the next instruction (`--depth 2`) | 46,344 |
 | read the flag directly instead of undoing the walk | 29,084 |
+| start at (a,0,0) and walk n-1 rounds | 16,969 |
 
 What each change does:
 
@@ -103,6 +112,10 @@ What each change does:
   lists that differ only in it agree. When an instruction keeps colliding, its retries
   finish the earlier merge first. Depth 3 and 4 gave no further gain at n = 3: the local
   merges then dominate.
+- **Local redo of forced steps** (`forced_tries`). Lemma 2, the switch and the launch leave
+  no choice, so when they would make two slots collide the compiler undoes them, steers
+  one more chunk and tries again, instead of restarting the whole instruction. This
+  halved the retries at n = 4 and made n = 6 work at spacing 10.
 
 Things tried that did not help: pulling the slot the next switch needs closer to the
 switching pair, and spacings below 8 (more retries, longer seeds).
