@@ -25,6 +25,8 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from groups import cycle_type, differences, group_order  # noqa: E402
+from ladder import Encoding  # noqa: E402
+from search import window_for  # noqa: E402
 
 
 def measures(files):
@@ -35,6 +37,8 @@ def measures(files):
             d = json.loads(line)
             enc = (tuple(d["b"]), tuple(d["a"]))
             key = (d["k"], d["s"])
+            if "A" in d:
+                enc = enc + (tuple(d["B"]), tuple(d["A"]))
             if d["type"] == "hit":
                 S[enc][key].add(tuple(d["g"]))
             else:
@@ -43,10 +47,12 @@ def measures(files):
     for enc in comp:
         n = len(enc[0])
         ks = sorted({k for k, _ in comp[enc]})
+        # k is exact when every s in 0..k was scanned completely or has an empty window
+        src = Encoding(enc[0], enc[1])
+        dst = Encoding(enc[2], enc[3]) if len(enc) > 2 else None
         exact = 0
-        for k in ks:
-            if all(c for (kk, _), c in comp[enc].items() if kk == k) and \
-                    len([1 for (kk, _) in comp[enc] if kk == k]) >= 1:
+        for k in range(1, max(ks) + 1):
+            if all(comp[enc].get((k, s), False) or window_for(src, k, s, dst) is None for s in range(k + 1)):
                 exact = k
             else:
                 break

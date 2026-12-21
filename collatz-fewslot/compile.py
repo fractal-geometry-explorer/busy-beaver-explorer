@@ -79,6 +79,65 @@ def compile_program(prog, lib, n):
     return chunks, pi
 
 
+def load_forms(paths):
+    """Libraries for blocks between slot forms: {(src, dst): {(k, s): {perm: C}}} (src, dst are Encodings)."""
+    libs = defaultdict(lambda: defaultdict(dict))
+    for p in paths:
+        for line in open(p):
+            d = json.loads(line)
+            if d["type"] != "hit":
+                continue
+            src = Encoding(tuple(d["b"]), tuple(d["a"]))
+            dst = Encoding(tuple(d["B"]), tuple(d["A"])) if "A" in d else src
+            g = tuple(d["g"])
+            cur = libs[(src, dst)][(d["k"], d["s"])].get(g)
+            if cur is None or abs(d["C"]) < abs(cur):
+                libs[(src, dst)][(d["k"], d["s"])][g] = d["C"]
+    return {key: dict(v) for key, v in libs.items()}
+
+
+def compile_dp(prog, libs, n, start, end=None):
+    """Cheapest compilation over every frame and every sequence of slot forms (exact dynamic programming over the
+    states (frame, form); at most n! times the number of forms). Returns (chunks, frame, form, cost) where chunks
+    are (var, (k, s, C0), (k, s, C1), src_form, dst_form). end: require this final form."""
+    idx = {key: build_index(lib) for key, lib in libs.items()}
+    forms_from = defaultdict(list)
+    for (src, dst) in libs:
+        forms_from[src].append(dst)
+    dp = {(ident(n), start): (0, None)}  # state -> (cost, back pointer)
+    layers = []
+    for var, alpha, beta in prog:
+        new = {}
+        for (pi, f), (cost, _) in dp.items():
+            want = mul(mul(mul(inv(pi), alpha), inv(beta)), pi)
+            for f2 in forms_from[f]:
+                seen_frames = {}
+                for k, s, s0, s1 in idx[(f, f2)].get(want, ()):
+                    pi2 = mul(mul(inv(alpha), pi), s0)
+                    if pi2 in seen_frames:
+                        continue  # options are sorted by k, the first is cheapest for this frame
+                    seen_frames[pi2] = 1
+                    c = cost + k
+                    key = (pi2, f2)
+                    if key not in new or c < new[key][0]:
+                        new[key] = (c, ((pi, f), (var, k, s, s0, s1, f, f2)))
+        if not new:
+            raise ValueError("no compilation")
+        layers.append(new)
+        dp = new
+    finals = [(c, st) for st, (c, _) in dp.items() if end is None or st[1] == end]
+    cost, state = min(finals, key=lambda t: t[0])
+    chunks = []
+    for layer in reversed(layers):
+        _, (prev, (var, k, s, s0, s1, f, f2)) = layer[state]
+        lib = libs[(f, f2)][(k, s)]
+        chunks.append((var, (k, s, lib[s0]), (k, s, lib[s1]), f, f2))
+        state = prev
+    chunks.reverse()
+    pi, form = min(((st, c) for st, (c, _) in dp.items() if end is None or st[1] == end), key=lambda t: t[1])[0]
+    return chunks, pi, form, cost
+
+
 def evaluate_source(prog, bits, n):
     p = ident(n)
     for var, alpha, beta in prog:
@@ -129,11 +188,12 @@ def readout_chunk(enc: Encoding, slot_yes: int, slot_no: int):
     raise ValueError("no readout chunk")
 
 
-def seed_for_F(enc: Encoding, blocks, start: int, slot_yes: int, slot_no: int) -> int:
+def seed_for_F(enc: Encoding, blocks, start: int, slot_yes: int, slot_no: int, end_enc: Encoding | None = None) -> int:
     """The integer x of Section 6: F(x) = T^{bitlength(x)}(x) mod 2 is 1 iff the token ends in slot_yes
-    (given that it ends in slot_yes or slot_no). Uses the readout chunk and the six-step prefix."""
+    (given that it ends in slot_yes or slot_no). Uses the readout chunk and the six-step prefix.
+    end_enc: the slot form after the last block (default: enc)."""
     from ladder import PREFIX, compose
-    j, rho = readout_chunk(enc, slot_yes, slot_no)
+    j, rho = readout_chunk(end_enc or enc, slot_yes, slot_no)
     K, S, C = compose(list(blocks) + [(j + 1, 0, rho)])
     Kp = K - 1  # parity at time K-1 = K_program + j is fixed by the residue mod 2^K
     M = 1 << K

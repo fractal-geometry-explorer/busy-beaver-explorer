@@ -35,15 +35,16 @@ def build_scan() -> Path:
     return SCAN
 
 
-def window_for(enc: Encoding, k: int, s: int) -> tuple[int, int] | None:
+def window_for(enc: Encoding, k: int, s: int, to: Encoding | None = None) -> tuple[int, int] | None:
     """Every C realizing a permutation lies in the returned closed interval (or there is none).
 
     Take the slot j* of largest exponent. Some slot i maps to it, with u = s + a_j* - a_i odd steps, and
     3^{a_j*} C = 2^k b_j* - 3^u b_i - G with 3^u - 2^u <= G <= 2^{k-u} (3^u - 2^u) (odd steps as early / as late as
     possible). The union over i of these intervals is returned as one hull.
     """
-    jstar = max(range(enc.n), key=lambda j: enc.a[j])
-    aj = enc.a[jstar]
+    to = to or enc
+    jstar = max(range(to.n), key=lambda j: to.a[j])
+    aj = to.a[jstar]
     lo = hi = None
     for i in range(enc.n):
         u = s + aj - enc.a[i]
@@ -51,8 +52,8 @@ def window_for(enc: Encoding, k: int, s: int) -> tuple[int, int] | None:
             continue
         gmin = 3 ** u - 2 ** u
         gmax = 2 ** (k - u) * (3 ** u - 2 ** u)
-        top = (2 ** k) * enc.b[jstar] - 3 ** u * enc.b[i] - gmin
-        bot = (2 ** k) * enc.b[jstar] - 3 ** u * enc.b[i] - gmax
+        top = (2 ** k) * to.b[jstar] - 3 ** u * enc.b[i] - gmin
+        bot = (2 ** k) * to.b[jstar] - 3 ** u * enc.b[i] - gmax
         d = 3 ** aj
         l, h = -((-bot) // d), top // d  # ceil, floor
         if l > h:
@@ -95,9 +96,12 @@ def split(lo: int, hi: int, parts: int) -> list[tuple[int, int]]:
     return out
 
 
-def run_scan(enc: Encoding, k: int, s: int, lo: int, hi: int) -> tuple[list[tuple[int, list[int]]], list[int], int]:
+def run_scan(enc: Encoding, k: int, s: int, lo: int, hi: int,
+             to: Encoding | None = None) -> tuple[list[tuple[int, list[int]]], list[int], int]:
     cmd = [str(SCAN), str(enc.n), str(k), str(s), str(lo), str(hi),
            "-b", ",".join(map(str, enc.b)), "-a", ",".join(map(str, enc.a))]
+    if to is not None:
+        cmd += ["-B", ",".join(map(str, to.b)), "-A", ",".join(map(str, to.a))]
     out = subprocess.run(cmd, check=True, capture_output=True, text=True).stdout
     hits, hist, count = [], [], 0
     for line in out.splitlines():
@@ -120,7 +124,7 @@ def parse_range(text: str) -> list[int]:
 
 def cmd_window(args):
     enc = make_enc(args)
-    w = window_for(enc, args.k, args.s)
+    w = window_for(enc, args.k, args.s, make_to(args, enc))
     print(w, None if w is None else w[1] - w[0] + 1)
 
 
@@ -133,9 +137,19 @@ def make_enc(args) -> Encoding:
     return Encoding(b, a)
 
 
+def make_to(args, enc: Encoding) -> Encoding | None:
+    if not (args.to_offsets or args.to_exps):
+        return None
+    b = tuple(int(v) for v in args.to_offsets.split(",")) if args.to_offsets else enc.b
+    a = tuple(int(v) for v in args.to_exps.split(",")) if args.to_exps else enc.a
+    return Encoding(b, a)
+
+
 def cmd_run(args):
     build_scan()
     enc = make_enc(args)
+    to = make_to(args, enc)
+    extra = {} if to is None else {"B": to.b, "A": to.a}
     out = Path(args.out)
     out.parent.mkdir(parents=True, exist_ok=True)
     ks = parse_range(args.k)
@@ -150,7 +164,7 @@ def cmd_run(args):
             else:
                 ss = parse_range(args.s)
             for s in ss:
-                w = window_for(enc, k, s)
+                w = window_for(enc, k, s, to)
                 if w is None:
                     continue
                 lo, hi = w
@@ -158,7 +172,7 @@ def cmd_run(args):
                 complete = width <= maxw
                 pieces = [(lo, hi)] if complete else smallest_abs(lo, hi, maxw)
                 jobs = [p for (a, b) in pieces for p in split(a, b, args.jobs)]
-                res = list(pool.map(lambda ab: run_scan(enc, k, s, ab[0], ab[1]), jobs))
+                res = list(pool.map(lambda ab: run_scan(enc, k, s, ab[0], ab[1], to), jobs))
                 hist = [0] * (enc.n + 1)
                 count = 0
                 nh = 0
@@ -166,16 +180,16 @@ def cmd_run(args):
                     count += c
                     hist = [x + y for x, y in zip(hist, h)]
                     for C, g in hits:
-                        g2 = realized(enc, k, s, C)
+                        g2 = realized(enc, k, s, C, to)
                         if g2 != g:
                             raise SystemExit(f"exact check failed: k={k} s={s} C={C} scan={g} exact={g2}")
                         fh.write(json.dumps({"type": "hit", "n": enc.n, "b": enc.b, "a": enc.a,
-                                             "k": k, "s": s, "C": C, "g": g}) + "\n")
+                                             "k": k, "s": s, "C": C, "g": g, **extra}) + "\n")
                         nh += 1
                 fh.write(json.dumps({"type": "scan", "n": enc.n, "b": enc.b, "a": enc.a, "k": k, "s": s,
                                      "window": [lo, hi], "complete": complete,
                                      "scanned": [list(p) for p in pieces], "count": count,
-                                     "hist": hist, "hits": nh}) + "\n")
+                                     "hist": hist, "hits": nh, **extra}) + "\n")
                 fh.flush()
                 print(f"k={k} s={s} window={width:.3g} {'complete' if complete else 'partial'} "
                       f"count={count} hits={nh}", flush=True)
@@ -190,6 +204,8 @@ def main():
         p.add_argument("--anchor", type=int, default=1)
         p.add_argument("--offsets", default="", help="comma list b_i (overrides --anchor)")
         p.add_argument("--exps", default="", help="comma list a_i (default 0..n-1)")
+        p.add_argument("--to-offsets", default="", help="target offsets B_j, for blocks between two slot forms")
+        p.add_argument("--to-exps", default="", help="target exponents A_j")
         if name == "window":
             p.add_argument("--k", type=int, required=True)
             p.add_argument("--s", type=int, required=True)

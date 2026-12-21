@@ -155,3 +155,39 @@ instructions; on 5 of the 6 slots for width 6) costs 397 and 472 steps, and F(x)
 Widths 2 to 4 have solvable groups, so they cannot run Barrington's construction. Width 5 is the cheapest
 width that can, and extra slots only raise the cost. Settling the open width-5 and width-6 values is search S1.
 For 7 and 8 slots the small-abs(C) windows run dry, as they do for 12 slots, so larger windows would be needed.
+
+## 8. Making the search more flexible (21 December 2026)
+
+Five directions, two of them suggested by the many-slot work in `tools/collatz/wide/` (PR 945). Every compiled
+result below was checked by running the packed seeds with the real map.
+
+1. **Spaced exponents** (`a_i = g·i`, as the many-slot construction spaces its slots). The windows shrink a lot,
+   but moves get much rarer, because a move from slot i to j now needs g·(j − i) extra odd steps. With 5 slots and
+   g = 2, the first controlled move needs 25 steps (18 with g = 1). With 7 slots and g = 2, nothing but the
+   identity appears up to 37 steps. Dropped.
+2. **Slot forms that change from move to move.** `scan.c` (`-B`, `-A`), `ladder.realized(..., to=)`,
+   `search.py` (`--to-offsets`, `--to-exps`) and the window bound now handle a block from one form to another
+   (checked by brute force and against exact arithmetic in `test_two_forms`). `compile.compile_dp` chooses the next
+   form at every instruction. With anchors 1 and 2 as the two forms on 5 slots (libraries `results/w5_form*.jsonl`),
+   random Barrington programs cost 22.1 steps per instruction, against 22.7 (form 1 only) and 22.5 (form 2 only).
+   A small gain.
+3. **Unequal offsets.** At a fixed budget (k = 20 to 24, s within 3 of k/2, 10^7 values of C), all 32 offset
+   vectors in {1, 2}^5 were compared, plus 32 with larger values in the top two slots. The best is
+   `b = (1, 1, 1, 2, 2)`, with 33 distinct permutations against 23 for anchor 1. Random offsets, odd anchors other
+   than 1, and the negative cycles (−1; −5, −7, −10) gave nothing in that s range. Its full library
+   (`results/w5_o11122_lib.jsonl`, k ≤ 30) has the first controlled move at 15 steps (anchor 1: 18), every
+   5-cycle by 26 (27) and every permutation by 26 (28). Barrington programs cost 22.4 per instruction and AND of
+   4 bits 358 steps. For 8 slots no mix of 1s and 2s beat uniform offsets.
+4. **Exact optimal compilation.** `compile_dp` is dynamic programming over (frame, form) states (at most n! per
+   form). It finds the cheapest compilation instead of greedy choices: 24.1 → 22.7 steps per instruction on 5 slots.
+5. **Swap programs, compared with the many-slot method.** For the controlled adjacent swaps the many-slot
+   construction runs (284 steps per swap at 8 slots in PR 945), the fixed-form libraries compile random 16-swap
+   programs at **25.5** steps per swap on 6 slots, **30** on 7 and, after a wider 8-slot scan (k = 28 to 40, 5·10^8
+   values of C per (k, s), 330 permutations, 18 of the 28 transpositions as differences), **36** on 8 slots. That is
+   about 8 times cheaper at 8 slots. Beyond about 8 slots the fixed form runs out of moves and the many-slot method
+   takes over.
+
+Summary for 5 slots (Barrington): the cheapest so far is offsets (1, 1, 1, 2, 2) or two alternating forms, at
+about 22 steps per instruction with exact compilation, down from 24 at the start of this section. Nothing tried
+changed the picture qualitatively. The large gains came from compiling exactly and from the comparison with the
+many-slot method, not from the new encodings.

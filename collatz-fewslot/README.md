@@ -18,4 +18,5 @@ python3 collatz-fewslot/compile.py collatz-fewslot/results/n5_c1_lib.jsonl --ran
 ```
 
 `scan.c` can also be run by hand: `scan n k s lo hi [-b b0,b1,...] [-a a0,a1,...] [-x]` (see its header).
-`search.py` builds it to `/tmp/fewslot-scan` (override with `FEWSLOT_SCAN`).
+`search.py` builds it to `/tmp/fewslot-scan` (override with `FEWSLOT_SCAN`). `widths.py` prints the per-width
+measures, and `compile.compile_dp` is the exact compiler over frames and changing slot forms (PLAN.md sections 7 and 8).

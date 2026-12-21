@@ -126,6 +126,78 @@ def test_scan_complete_windows():
     assert total > 10
 
 
+def test_two_forms():
+    """Blocks between two slot forms: the window bound (brute force) and scan.c (complete windows) against exact
+    arithmetic."""
+    build_scan()
+    pairs = [(Encoding.standard(4), Encoding.standard(4, 2)), (Encoding.standard(4, 2), Encoding.standard(4)),
+             (Encoding.standard(3), Encoding((1, 1, 1), (0, 2, 4))), (Encoding((1, 1, 1), (0, 2, 4)), Encoding.standard(3, 5))]
+    total = 0
+    for e, t in pairs:
+        for k in range(3, 10):
+            for s in range(k + 1):
+                w = window_for(e, k, s, t)
+                for C in range(-4 * 3 ** k // 9, 4 * 3 ** k // 9 + 1):
+                    if realized(e, k, s, C, t) is not None:
+                        assert w and w[0] <= C <= w[1], (e, t, k, s, C)
+                if w and w[1] - w[0] < 200000:
+                    hits, _, _ = run_scan(e, k, s, w[0], w[1], t)
+                    exact = {C: g for C in range(w[0], w[1] + 1) if (g := realized(e, k, s, C, t)) is not None}
+                    assert dict(hits) == exact, (e, t, k, s)
+                    total += len(exact)
+    assert total > 0
+    print(f"  two-form blocks: {total} found identically")
+
+
+def test_dp_compiler():
+    """The exact compiler over frames (and forms) is never worse than greedy, and its seeds run correctly."""
+    from itertools import permutations
+    from compile import compile_dp, compile_program, evaluate_source, load_forms, load_library
+    from groups import cycle_type
+    path = HERE / "results" / "w5_c1_lib.jsonl"
+    libs = load_forms([path])
+    enc, lib = load_library([path])
+    rng = random.Random(2)
+    P = list(permutations(range(5)))
+    fives = [p for p in P if cycle_type(p) == (5,)]
+    for _ in range(3):
+        prog = []
+        for _ in range(8):
+            a = rng.choice(P)
+            prog.append((rng.randrange(4), a, mul(a, rng.choice(fives))))
+        greedy = sum(c[1][0] for c in compile_program(prog, lib, 5)[0])
+        chunks, pi, form, cost = compile_dp(prog, libs, 5, enc)
+        assert cost <= greedy and cost == sum(c[1][0] for c in chunks)
+        for _ in range(4):
+            bits = [rng.randint(0, 1) for _ in range(4)]
+            blocks = [c1 if bits[v] else c0 for v, c0, c1, _, _ in chunks]
+            L0 = rng.randrange(5)
+            assert run_program(enc, blocks, L0) == pi[evaluate_source(prog, bits, 5)[L0]]
+
+
+def test_swaps_8_slots():
+    """Controlled adjacent swaps on 8 slots compile with the exact compiler and run correctly (PLAN.md section 8)."""
+    from compile import compile_dp, evaluate_source, load_forms
+    from groups import ident
+    n = 8
+    libs = load_forms([HERE / "results" / "w8_c1_lib.jsonl"])
+    enc = Encoding.standard(n)
+    rng = random.Random(4)
+    prog = []
+    for _ in range(8):
+        i = rng.randrange(n - 1)
+        b = list(range(n))
+        b[i], b[i + 1] = b[i + 1], b[i]
+        prog.append((rng.randrange(4), ident(n), tuple(b)))
+    chunks, pi, form, cost = compile_dp(prog, libs, n, enc)
+    for _ in range(6):
+        bits = [rng.randint(0, 1) for _ in range(4)]
+        blocks = [c1 if bits[v] else c0 for v, c0, c1, _, _ in chunks]
+        L0 = rng.randrange(n)
+        assert run_program(enc, blocks, L0) == pi[evaluate_source(prog, bits, n)[L0]]
+    print(f"  8 slots: {cost / len(prog):.1f} steps per controlled adjacent swap")
+
+
 def test_controlled_program_end_to_end():
     """Two blocks with equal (k, s) packed under input bits, run from one integer seed, read out by odd count."""
     e = Encoding.standard(12)

@@ -2,7 +2,11 @@
  * X_i = b_i + 3^{a_i} H (collatz_logspace.pdf, Appendix B). See ladder.py for the exact definitions; every hit
  * printed here is re-checked with exact integers by search.py.
  *
- *   scan n k s lo hi [-b b0,b1,...] [-a a0,a1,...] [-x]
+ *   scan n k s lo hi [-b b0,b1,...] [-a a0,a1,...] [-B ...] [-A ...] [-x]
+ *
+ * -B / -A give a different *target* encoding (offsets / exponents after the block; default: the source), for
+ * blocks between two slot forms: slot i goes to j when T^k(b_i + 3^{a_i} r) = B_j + 3^{A_j} beta with
+ * u = s + A_j - a_i, i.e. G = 2^k B_j - 3^u b_i - 3^{A_j} C.
  *
  * k <= 63. Default encoding: b_i = 1, a_i = i. -x: examine every slot (not only until the first failure) and
  * print near misses that reach at least n-2 distinct valid slots.
@@ -63,28 +67,31 @@ int main(int argc, char **argv) {
     if (argc < 6) { fprintf(stderr, "usage: scan n k s lo hi [-b ...] [-a ...] [-x]\n"); return 2; }
     int n = atoi(argv[1]), k = atoi(argv[2]), s = atoi(argv[3]);
     int64_t lo = strtoll(argv[4], 0, 10), hi = strtoll(argv[5], 0, 10);
-    int64_t b[64], a[64]; int every = 0;
+    int64_t b[64], a[64], B[64], A[64]; int every = 0, hasB = 0, hasA = 0;
     for (int i = 0; i < n; i++) { b[i] = 1; a[i] = i; }
     for (int i = 6; i < argc; i++) {
         if (!strcmp(argv[i], "-b") && i + 1 < argc) { if (parse_list(argv[++i], b, 64) != n) { fprintf(stderr, "bad -b\n"); return 2; } }
         else if (!strcmp(argv[i], "-a") && i + 1 < argc) { if (parse_list(argv[++i], a, 64) != n) { fprintf(stderr, "bad -a\n"); return 2; } }
+        else if (!strcmp(argv[i], "-B") && i + 1 < argc) { if (parse_list(argv[++i], B, 64) != n) { fprintf(stderr, "bad -B\n"); return 2; } hasB = 1; }
+        else if (!strcmp(argv[i], "-A") && i + 1 < argc) { if (parse_list(argv[++i], A, 64) != n) { fprintf(stderr, "bad -A\n"); return 2; } hasA = 1; }
         else if (!strcmp(argv[i], "-x")) every = 1;
         else { fprintf(stderr, "bad arg %s\n", argv[i]); return 2; }
     }
     if (k < 1 || k > 63 || n < 1 || n > 64) { fprintf(stderr, "need 1<=k<=63, 1<=n<=64\n"); return 2; }
     tables();
-    int64_t amin = a[0], amax = a[0];
-    for (int i = 1; i < n; i++) { if (a[i] < amin) amin = a[i]; if (a[i] > amax) amax = a[i]; }
-    if (amin < 0 || amax > 120) { fprintf(stderr, "exponents must be in [0,120]\n"); return 2; }
+    if (!hasB) for (int i = 0; i < n; i++) B[i] = b[i];
+    if (!hasA) for (int i = 0; i < n; i++) A[i] = a[i];
+    for (int i = 0; i < n; i++)
+        if (a[i] < 0 || a[i] > 120 || A[i] < 0 || A[i] > 120) { fprintf(stderr, "exponents must be in [0,120]\n"); return 2; }
     int slot_of[256]; for (int e = 0; e < 256; e++) slot_of[e] = -1;
-    for (int i = 0; i < n; i++) { if (slot_of[a[i]] >= 0) { fprintf(stderr, "repeated exponent\n"); return 2; } slot_of[a[i]] = i; }
+    for (int i = 0; i < n; i++) { if (slot_of[A[i]] >= 0) { fprintf(stderr, "repeated exponent\n"); return 2; } slot_of[A[i]] = i; }
 
     uint64_t mask = (k == 64) ? ~0ULL : ((1ULL << k) - 1);
     uint64_t inv3 = 0xAAAAAAAAAAAAAAABULL; /* 3^{-1} mod 2^64 */
     uint64_t inv3s = 1; for (int e = 0; e < s; e++) inv3s *= inv3;
     uint64_t two_k_p = 1; for (int e = 0; e < k; e++) two_k_p = addp(two_k_p, two_k_p);
-    uint64_t bp[64], b64[64];
-    for (int i = 0; i < n; i++) { bp[i] = modp_i64(b[i]); b64[i] = (uint64_t)b[i]; }
+    uint64_t bp[64], b64[64], Bp[64];
+    for (int i = 0; i < n; i++) { bp[i] = modp_i64(b[i]); b64[i] = (uint64_t)b[i]; Bp[i] = modp_i64(B[i]); }
     uint64_t hist[66] = {0}; uint64_t count = 0;
     int full = k / TB, rem = k % TB;
     int g[64];
@@ -115,7 +122,7 @@ int main(int argc, char **argv) {
             int j = (aj >= 0 && aj < 256) ? slot_of[aj] : -1;
             int valid = 0;
             if (j >= 0) {
-                uint64_t rhs = subp(subp(mulp(two_k_p, bp[j]), mulp(pow3_p[u], bp[i])), mulp(pow3_p[aj], Cp));
+                uint64_t rhs = subp(subp(mulp(two_k_p, Bp[j]), mulp(pow3_p[u], bp[i])), mulp(pow3_p[aj], Cp));
                 valid = (rhs == G) && !((usedmask >> j) & 1);
             }
             if (valid) { usedmask |= 1ULL << j; used++; g[i] = j; }

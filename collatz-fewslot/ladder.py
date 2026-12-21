@@ -63,16 +63,17 @@ def block_r_beta(k: int, s: int, C: int) -> tuple[int, int]:
     return r, num // M
 
 
-def realized(enc: Encoding, k: int, s: int, C: int) -> list[int] | None:
-    """The permutation g realized by block (k, s, C) on enc, or None. Checked with exact integers."""
+def realized(enc: Encoding, k: int, s: int, C: int, to: Encoding | None = None) -> list[int] | None:
+    """The permutation g realized by block (k, s, C) from enc to `to` (default enc), or None. Exact integers."""
+    to = to or enc
     r, beta = block_r_beta(k, s, C)
-    idx = {a: j for j, a in enumerate(enc.a)}
+    idx = {a: j for j, a in enumerate(to.a)}
     g = []
     for i in range(enc.n):
         y, u, _ = run(enc.b[i] + pow(3, enc.a[i]) * r, k)
         aj = enc.a[i] + u - s
         j = idx.get(aj)
-        if j is None or y != enc.b[j] + pow(3, aj) * beta:
+        if j is None or y != to.b[j] + pow(3, aj) * beta:
             return None
         g.append(j)
     if len(set(g)) != enc.n:
@@ -118,12 +119,15 @@ def seed_for_program(enc: Encoding, blocks: Sequence[tuple[int, int, int]], star
     return x, K, S
 
 
-def run_program(enc: Encoding, blocks: Sequence[tuple[int, int, int]], start: int) -> int:
-    """Run the packed seed for K steps and read the final slot from the odd count: u = S + a_end - a_start."""
+def run_program(enc: Encoding, blocks: Sequence[tuple[int, int, int]], start: int,
+                end_enc: Encoding | None = None) -> int:
+    """Run the packed seed for K steps and read the final slot from the odd count: u = S + a_end - a_start.
+    end_enc: the slot form after the last block, when the forms change along the program."""
+    end_enc = end_enc or enc
     x, K, S = seed_for_program(enc, blocks, start)
     _, u, _ = run(x, K)
     a_end = enc.a[start] + u - S
-    return enc.a.index(a_end)
+    return end_enc.a.index(a_end)
 
 
 # ---------------------------------------------------------------- the two-record switch (Section 5, Step 2)
