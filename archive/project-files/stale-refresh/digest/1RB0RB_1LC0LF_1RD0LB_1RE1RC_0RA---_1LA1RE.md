@@ -1,0 +1,28 @@
+# 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE
+
+summary: Bouncer 1^x 0 (10)^y: each sweep turns two 1s into two 10 pairs; every reset starts from 1 1 0 (10)^y with ternary rounds (proved in Lean) that end in nested rounds; the resets from y = 1461, 3158, 5834 halt. Accelerated run: no halt in 1.64e38 steps.
+family field: two-region bouncer with a Collatz-like reset  group: G10
+verdict: Open, Collatz-like. Between resets the machine is a plain bouncer, and Lean proves that every reset starts from a tape 1 1 0 (10)y and runs ternary rounds (the middle block grows 2, 8, 26, 80, &hellip;). How a reset ends (rounds nested inside gaps of 0s) is read off runs, not proved. Resets from y = 1461, 3158 and 5834 halt (no other y &lt; 3000); the orbit from blank tape (4, 38, 55, 144, &hellip;, 19656, 39352) avoids them as far as it has been followed.
+claims: [kernel] The halting configurations | [kernel] No halt in the first 10,000 steps | [native] No halt in the first 107 steps | [trusted] No halt in the first 109 steps | [trusted] No halt in the first 1.64&middot;1038 steps (accelerated run, blocks of 2 and a back symbol) | [heuristic] Growth shape: power/sqrt | [kernel] The sweep rules | [kernel] Every reset starts from Q(2, y) | [kernel] The ternary rounds | [kernel] The end of the rounds | [heuristic] How a reset ends | [trusted] Halting resets | [open] Does it halt from blank tape? | [trusted] Related holdouts
+open claim: Not known: whether the reset orbit ever reaches a halting y. The end of the top-level rounds is a theorem, including when a reset is over; what is not in Lean is the nested phase that follows a nested start N(P, M), so the reset map is a theorem only on the resets that do not nest.
+explainer sections: ['sweeps', 'reset', 'ends', 'halting', 'shape', 'related-machines']
+
+external: {"tracker": {"class": "Quadratic Mess"}, "reductions": [{"n": 127, "file": "verify/M_1RB1RE_0RCHHH_1RD0RD_1LE0LF_1RA0LD_1LC1RB.v", "theorem": "reduction95029 : halts tm95029 c0 <-> iter_halts astep INIT95029", "what": "an abstract machine on run-length configurations (28 macro rules, otherwise one ordinary step), started from its INIT, reaches its halting case", "compiled": {"coq": "8.20.1", "base": "011f8d6", "date": "2 December 2026", "seconds": 21, "axioms": []}, "note": "The file is about 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB, the same machine with renamed states."}]}
+levgram: pass=False K=4 depth=5 compression=134.6 family=None depths=[0, 4289, 2091, 4502, 21, 1]
+auto-sweep.tsv: {'log10_steps': '23.455', 'macro_steps': '6951000', 'schedule': '2b3@0,12b3@4993000,12b3:s@6027000,12b3@6844000', 'result': 'open', 'prev_accel_log10': '37.43', 'prev_deepest_claim_log10': '37.4'}
+affine-sweep.tsv: {'K': '6b', 'mode': 'exp', 'affine_rules': '0', 'affine_jumps': '0', 'log10_steps': '13.92', 'macro': '112000', 'status': '-', 'mode_2': 'all', 'affine_rules_2': '1', 'affine_jumps_2': '1', 'log10_steps_2': '14.00', 'macro_2': '132000', 'status_2': '-'}
+globcycle-sweep.tsv: {'K': '1', 'sample': 'turn', 'macro': '1366016', 'log10steps': '6.14', 'candidate_proofs': '0', 'verdict': 'open'}
+globcycle-sweep.tsv: {'K': '2b', 'sample': 'edge', 'macro': '5596160', 'log10steps': '23.81', 'candidate_proofs': '2', 'verdict': 'open'}
+fuzzscreen-sweep.tsv: {'width': '501', 'N': '7530030', 'left_seg': '1:1', 'right_seg': '1:0', 'real': '0/1', 'flip1': '0/50', 'flip3': '0/50', 'unif': '39/50', 'iid': '20/50', 'markov': '13/50', 'lat1': '36/50', 'lat2': '0/50', 'lat3': '20/50', 'lat4': '0/50', 'lat5': '14/50', 'lat6': '0/50', 'raw_signals': 'lattice: defects on lattice mod 2 never halt (lat1 72%); robust: single and triple flips never halt; gaps: seg 0 (p=1 sea 1): 100% of 85 defect gaps divisible by 2'}
+lap-carry-screen.tsv: {'status': 'open', 'home_side': 'R', 'lap_rule': 'each-return', 'laps': '6047', 'carries': '4095', 'longest_carry': '976', 'letters': '4224', 'four_grams': '4289', 'out_conflicts_r0': '8', 'out_conflicts_r16': '6', 'in_conflicts_r0': '8', 'in_conflicts_r16': '2'}
+rleaccel-cpp-sweep.tsv: {'K_15s': '2b', 'macro_15s': '84400000', 'log10_steps_15s': '32.231', 'status_15s': 'open', 'K_240s': '2b', 'macro_240s': '1886200000', 'log10_steps_240s': '37.431', 'status_240s': 'open'}
+iqs-sweep.tsv: {'status': 'LIMIT', 'loops': '50000', 'sec': '2.754', 'nonzeros': '3_990_009', 'omega_rules': '0', 'omega_plus_1_rules': '0', 'classification': 'UNDECIDED'}
+token-grammar-sweep.tsv: {'halt_reachable': '11', 'out_of_time': '1', 'hung': '0', 'no_seed': '0', 'closed': '0'}
+backwindow-screen.tsv: {'K': '6', 'sweep_back': '1', 'sweep_log10_30s': '17.14', 'w1_log10_5s': '15.42', 'w1_status': 'open', 'w2_log10_5s': '15.42', 'w2_status': 'open'}
+one-counter-ctl-sweep.tsv: {'abstractions': '648', 'proved': '0', 'survivors': '0', 'capped': '0'}
+busycoq_templates.counters: {"cls": "one counter", "best": {"L": {"side": "L", "q": "C", "M": "", "E": "0", "D1": "01", "q2": "D", "M2": "", "F": "1", "D0": "11", "cnt": 8867, "nmax": 200}}, "family": "F01"}
+related same_table: 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB, 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD
+mention FAMILIES.md: …| [`1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE`](1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE/README.md) | open | Quadratic Mess | T49 (3) | F01 |  |…
+mention followup/reprobe.md: …| `1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE` | 10^26.7 (2b) | 10^26.7 |…
+mention followup/iterated-quick-sim.md: …| `1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE` | 10^28.41 (rleaccel_rec.py, K 2) | 10^37.43 (K 2, back) |…
+commit 2026-12-04 Two carry-screen leads: 1RB0LC_1LC0RE carry waves (halts iff a wave leaves with 2^t-2), 1RB0LD_1RC1RE runs the counter rule of 1RB1RC_1LC1LE (no halt in 10^703 sweeps) (#773)
