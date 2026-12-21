@@ -275,3 +275,30 @@ zone a fixed number of calls and one port.
 q' ≥ q/8 + 7(a + b) − 10.25 w (stopper) and q' ≥ q + 7(a + b) − 4w (otherwise), from the law table. (c) The step from
 a lower bound on q to |B| ≥ 3, which needs D − digits ≥ 0 in front of B and a bound on the middle's own share of the
 price.
+
+## The frozen prefix in Coq: the open question is now about the active zone only (21 December 2026, later)
+
+**Proved in Coq** ([`busycoq/BinDblFrozen.v`](busycoq/BinDblFrozen.v), [`busycoq/BinDblReach.v`](busycoq/BinDblReach.v),
+written by `py/roundmodel/genreach.py`; about 12 s, all closed under the global context, `sh busycoq/check.sh`):
+
+- `P_pi80`: for the first 80 letters π of the frozen part, one port call on π X leaves π unchanged and
+  passes 27 calls, the port, then 47 calls to the rest X. The 12-letter prefix has the same kind of law with
+  47 and 63 calls (`P_pi12`). Both are bounded runs checked by busycoq's `segRLs` checker.
+- `frozen_round80`: so a round of the machine maps K(π X) to K(π X′) whenever 27 calls, the port and 47 calls
+  take X to X′.
+- `reach80`: from blank tape the machine reaches K(π X43). It takes 53 steps and then 43 rounds, each checked by
+  bounded simulation, about 1.29 million steps.
+- `nonhalt_if_closed`: the machine runs forever if some set of right half-tapes holds X43 and is closed under that
+  round of the active zone.
+
+So the halting question is now one about the active zone alone: the part right of π, driven each round by a fixed
+27 calls, one port and 47 calls. What remains is to find that closed set. Its two parts are the price lower bound
+(the inequalities of the section above, now with a + b = 74 fixed) and the step from that bound to "the port never
+reaches the end word".
+
+**How a port moves inside B (measured).** In B a port passes a digit 0 by stalling and needs two carries at that
+position to go on. After `1 0 0` it leaves a pending marker `[0]` that moves up one digit per carry
+(`V([0] 0 X) = 1 [0] X`) and stops at the next 1 (`V([0] 1 X)`, a stopper). So a port can reach the end word only
+if every digit of B above it is 0 and enough carries arrive in the same round. That means B overflowing during the
+port's walk. In the model run the port never got more than 12 digits into B. In rounds 600 to 700, B still held at
+least 26 ones above the port's deepest point (`pen2.py`, `pen3.py` in the shared notes).
