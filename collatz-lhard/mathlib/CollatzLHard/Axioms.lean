@@ -87,3 +87,4 @@ import CollatzLHard
 #print axioms Collatz.Adic.histB_hold
 #print axioms Collatz.Adic.histB_pair
 #print axioms Collatz.Adic.phase
+#print axioms Collatz.Adic.step2

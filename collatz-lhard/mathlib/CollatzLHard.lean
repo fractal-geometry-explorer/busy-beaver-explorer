@@ -26,3 +26,4 @@ import CollatzLHard.Steer
 import CollatzLHard.Program
 import CollatzLHard.Hold
 import CollatzLHard.Phase
+import CollatzLHard.Step2
