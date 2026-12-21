@@ -1,5 +1,7 @@
 # Halting odds of the 374 open machines that had none (8 December 2026)
 
+**Calibration (21 December 2026):** [ODDS_CALIBRATION.md](ODDS_CALIBRATION.md) scores these rows against the 22 decisions made since. No row was contradicted. The target class predicts which machines get decided. The numeric odds have not yet been tested.
+
 Brainstorm item 16 of 8 December. Before this, 108 of the 482 open holdouts had a `halting_odds` field in `status.json`; now all 482 do. Each of the 374 new rows was worked out from the machine's own README, status claims and tools, reusing the lemma-odds classes ([LEMMA_ODDS.md](LEMMA_ODDS.md)), the random-residue models and the near-miss rows of same-table or mirrored relatives, plus short runs of the repo's own simulators where noted in `basis`. They are heuristics, not results, and most are low confidence (215 low, 156 medium, 3 high).
 
 Route `decode` (no random model yet) is the decode queue; target `regular` means the decoded run has no random element and the halting configuration is excluded by its observed shape, so a proof needs that shape as an invariant.
