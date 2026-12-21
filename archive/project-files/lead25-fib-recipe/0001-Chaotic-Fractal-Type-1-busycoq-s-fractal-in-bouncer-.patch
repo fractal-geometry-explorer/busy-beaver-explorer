@@ -1,0 +1,768 @@
+From 93f9c04fd684fccabbd96cbc47bf7625e98cdb18 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 09:14:38 +0000
+Subject: [PATCH] Chaotic Fractal Type 1: busycoq's fractal-in-bouncer recipe
+ does not fit the four machines
+
+Lead 25. FIBv6 needs whole-tape XOR sweeps: the four cross their tape 5 to 20 times in 1e9 steps
+(FIBv6 machines: about 7,700). FIBv7 needs a family that always returns by a bounded residue split:
+X(n) of 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- returns by rule only for n = 0 mod 4, and 29 of
+n = 1..58 do not return within 3e11 steps; the run count of 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB
+only grows (471,016 runs at 3.8e28 steps). Notes and scripts in holdouts/fib-recipe-check/.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014Lng7opB3fUDUSwkoShXKm
+---
+ .../status.json                               |  8 +-
+ .../status.json                               |  8 +-
+ .../status.json                               |  8 +-
+ .../status.json                               |  8 +-
+ holdouts/fib-recipe-check/README.md           | 98 +++++++++++++++++++
+ holdouts/fib-recipe-check/fibreturn.py        | 26 +++++
+ holdouts/fib-recipe-check/fibreturn.txt       | 40 ++++++++
+ holdouts/fib-recipe-check/runcount.py         | 19 ++++
+ holdouts/fib-recipe-check/trips.c             | 20 ++++
+ holdouts/fib-recipe-check/trips_1e9.txt       |  7 ++
+ holdouts/fib-recipe-check/xreturn.py          | 80 +++++++++++++++
+ holdouts/fib-recipe-check/xreturn_1_58.txt    | 58 +++++++++++
+ .../explainer.html                            |  5 +-
+ .../proof-status.html                         |  7 +-
+ .../explainer.html                            |  5 +-
+ .../proof-status.html                         |  7 +-
+ .../explainer.html                            |  5 +-
+ .../proof-status.html                         |  7 +-
+ .../explainer.html                            |  5 +-
+ .../proof-status.html                         |  7 +-
+ 20 files changed, 412 insertions(+), 16 deletions(-)
+ create mode 100644 holdouts/fib-recipe-check/README.md
+ create mode 100644 holdouts/fib-recipe-check/fibreturn.py
+ create mode 100644 holdouts/fib-recipe-check/fibreturn.txt
+ create mode 100644 holdouts/fib-recipe-check/runcount.py
+ create mode 100644 holdouts/fib-recipe-check/trips.c
+ create mode 100644 holdouts/fib-recipe-check/trips_1e9.txt
+ create mode 100644 holdouts/fib-recipe-check/xreturn.py
+ create mode 100644 holdouts/fib-recipe-check/xreturn_1_58.txt
+
+diff --git a/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/status.json b/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/status.json
+index 4651b71..fae67ba 100644
+--- a/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/status.json
++++ b/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/status.json
+@@ -10,7 +10,7 @@
+  "intro": [
+   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  ],
+- "asof": "Status as of 12 November 2026.",
++ "asof": "Status as of 5 December 2026.",
+  "verdict": [
+   "<b>Open; analysis only begun.</b> Sampled when the head is in A at the left end, the tape is a list of blocks such as X(n) = <code>A&gt; 00 (10)^n 01</code> and Y(a, b) = <code>A&gt; 00 1010 (010)^a (10)^b 01</code>. Two rules are clear: X(n) with n even goes to Y(n/2&minus;1, 3n/2), and Y(a, b) with a odd goes to X(b+(3a+11)/2). Together they take X(n) with n = 0 mod 4 to X((9n+16)/4). The other cases build longer lists of blocks, which so far have always collapsed back to X or Y. The full map and the halting condition are further work.",
+   "<b>Third pass.</b> No halt in 10<sup>18</sup> steps (macro simulation). The tape never has two adjacent 1s at an event, and in terms of the gaps between 1s every event is a short list of runs of gaps 1 and 2 separated by single 3s."
+@@ -70,6 +70,12 @@
+    "text": "The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran the mirrored table (so that the counter is at the left end), with blocks of 6 cells, from blank tape for 3600 seconds and reached step 3.97&times;10<sup>78595</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 5 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.",
+    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- 6 3600 mirror</code>; <code>holdouts/regaccel.json</code>"
+   },
++  {
++   "level": "trusted",
++   "title": "The fractal-in-bouncer recipe does not fit",
++   "text": "busycoq's merged fractal-in-bouncer proofs (FIBv6, FIBv7 at 69c20cb) rest on one of two properties: every sweep crosses the whole tape and rewrites it by a running-XOR transducer (FIBv6), or every member of a one-parameter family comes back to the family through a bounded case split on residues (FIBv7). This machine has neither. It crosses its whole tape 18 times in 10<sup>9</sup> steps (the FIBv6 machines: about 7,700). Its family X(n) = <code>A&gt; 00 (10)^n 01</code> comes back as X((9n+16)/4) in two events when n = 0 mod 4; of the other 43 values of n up to 58, 14 come back after up to 14 events to unpatterned targets (X(3) &rarr; X(183,682)) and 29 do not come back within 3&middot;10<sup>11</sup> to 1.3&middot;10<sup>12</sup> steps.",
++   "where": "<code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>xreturn.py 1 59 60</code>"
++  },
+   {
+    "level": "open",
+    "title": "Does it halt from blank tape?",
+diff --git a/holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/status.json b/holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/status.json
+index 00e8617..f7db8e9 100644
+--- a/holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/status.json
++++ b/holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/status.json
+@@ -10,7 +10,7 @@
+  "intro": [
+   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  ],
+- "asof": "Status as of 3 December 2026.",
++ "asof": "Status as of 5 December 2026.",
+  "verdict": [
+   "<b>The question is open.</b> Lean now proves whole rounds, not just sweeps: from a round start <code>A&gt; (10)^4 110 (10)^N 10010 T</code>, for every N in a residue class mod 4 and the short or long tail T, the machine reaches the next round start, with an exact step count (four branches: N &rarr; (3N+5)/2, 9N/4 + 24, 11N/4 + 47/2 (with the tail's length), (3N+10)/2). Chaining them from blank tape, Lean's kernel proves that the machine reaches the round with N = 19,199 at exactly step 1,842,640,229 without halting. The tail keeps changing shape (a new one appears at N = 19,199), so the rounds do not yet close into a single map whose orbit decides the question."
+  ],
+@@ -105,6 +105,12 @@
+    "text": "The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with a back symbol, no Collatz rules from the start. It runs 4,215,000 macro steps from blank tape without a halt, in 48 seconds. That is more than 1.15&middot;10<sup>12,116</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
+    "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- --replay '6b:c@0' --macro 4215000</code>"
+   },
++  {
++   "level": "trusted",
++   "title": "The fractal-in-bouncer recipe does not fit",
++   "text": "busycoq's merged fractal-in-bouncer proofs (FIBv6, FIBv7 at 69c20cb) rest on one of two properties: every sweep crosses the whole tape and rewrites it by a running-XOR transducer (FIBv6), or every member of a one-parameter family comes back to the family through a bounded case split on residues (FIBv7). This machine (the mirror of 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---, same table) has neither. It crosses its whole tape 20 times in 10<sup>9</sup> steps (the FIBv6 machines: about 7,700), and on the shared table the block family X(n) comes back by a fixed rule only for n = 0 mod 4; for half of the values of n up to 58 it does not come back within 3&middot;10<sup>11</sup> steps.",
++   "where": "<code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>xreturn.py</code>"
++  },
+   {
+    "level": "open",
+    "title": "Does it halt from blank tape?",
+diff --git a/holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/status.json b/holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/status.json
+index 4f3329e..e6c2459 100644
+--- a/holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/status.json
++++ b/holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/status.json
+@@ -10,7 +10,7 @@
+  "intro": [
+   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  ],
+- "asof": "Status as of 12 November 2026.",
++ "asof": "Status as of 5 December 2026.",
+  "verdict": [
+   "<b>The question is open.</b> Lean proves, for every size and with any tape around them, the four moves of a unit <code>(10)^x 00 (10)^y 110 0 1^w 0</code>: its cycle with six blank cells to the left, its slower cycle against a wall of 1s, its turn into a wall when y is 0, and the return that makes a wall a unit again. What happens where two units meet is known only from simulation. An exact run-length simulator with phase jumps runs 5.1&middot;10<sup>36</sup> steps without a halt."
+  ],
+@@ -87,6 +87,12 @@
+    "text": "How a unit is entered after a turn, how it freezes when its blank cells run out and when it goes on against the wall depend on a few cells at the joints. Classing every left turn of the head by the cell runs around it gives 387 classes in 1.5 million events up to 10<sup>28</sup> steps, the same 387 as up to 10<sup>20</sup>. They have not been written down as rules.",
+    "where": "README, section &ldquo;Where units meet&rdquo;"
+   },
++  {
++   "level": "trusted",
++   "title": "The fractal-in-bouncer recipe does not fit",
++   "text": "busycoq's merged fractal-in-bouncer proofs (FIBv6, FIBv7 at 69c20cb) rest on one of two properties: every sweep crosses the whole tape and rewrites it by a running-XOR transducer (FIBv6), or every member of a one-parameter family comes back to the family through a bounded case split on residues (FIBv7). This machine (the mirror of 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB, same table) has neither. It crosses its whole tape 6 times in 10<sup>9</sup> steps (the FIBv6 machines: about 7,700), working between full sweeps in a counter at one end, and on the shared table the number of runs on the tape keeps growing (to 471,016 at 3.8&middot;10<sup>28</sup> steps), so no family with a bounded number of blocks recurs.",
++   "where": "<code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>runcount.py</code>"
++  },
+   {
+    "level": "open",
+    "title": "Does it halt from blank tape?",
+diff --git a/holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/status.json b/holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/status.json
+index ddaa7a7..07a39f2 100644
+--- a/holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/status.json
++++ b/holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/status.json
+@@ -10,7 +10,7 @@
+  "intro": [
+   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Near the right end of the tape it runs a simple countdown that turns one block into another; each time the countdown ends, a long sweep sets up a new one about three times as long."
+  ],
+- "asof": "Status as of 15 November 2026.",
++ "asof": "Status as of 5 December 2026.",
+  "verdict": [
+   "<b>The question is open.</b> The visit-to-visit rule at the right end is proved in Lean for all counts (two theorems), and the epochs it builds are seen in an exact accelerated simulation, but what a long sweep at the end of an epoch does to the left part of the tape is not decoded, and the closed tape language of windows of 6 still allows 970 halting configurations, so the halt is not confined."
+  ],
+@@ -93,6 +93,12 @@
+    "text": "A direct C simulator on blocks of 16 cells (a full table for every block, state and side of entry; checked against <code>tools/c/tmrun.c</code>: the same number of 1s on the tape after 3·10<sup>8</sup> steps) runs 10<sup>12</sup> steps from blank tape without a halt; the tape then spans about 2.4 million cells.",
+    "where": "<code>c/mrun.c</code> of 1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB"
+   },
++  {
++   "level": "trusted",
++   "title": "The fractal-in-bouncer recipe does not fit",
++   "text": "busycoq's merged fractal-in-bouncer proofs (FIBv6, FIBv7 at 69c20cb) rest on one of two properties: every sweep crosses the whole tape and rewrites it by a running-XOR transducer (FIBv6), or every member of a one-parameter family comes back to the family through a bounded case split on residues (FIBv7). This machine has neither. It crosses its whole tape 5 times in 10<sup>9</sup> steps (the FIBv6 machines: about 7,700): between full sweeps it works in a stack of countdown units at the right end. The number of runs on its tape only grows at every checkpoint, from 150 at 8.9&middot;10<sup>6</sup> steps to 471,016 at 3.8&middot;10<sup>28</sup>, so it never comes back to a family with a bounded number of blocks.",
++   "where": "<code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>runcount.py</code>"
++  },
+   {
+    "level": "open",
+    "title": "Does it halt from blank tape?",
+diff --git a/holdouts/fib-recipe-check/README.md b/holdouts/fib-recipe-check/README.md
+new file mode 100644
+index 0000000..8eac613
+--- /dev/null
++++ b/holdouts/fib-recipe-check/README.md
+@@ -0,0 +1,98 @@
++# Does busycoq's fractal-in-bouncer recipe fit the four "Chaotic Fractal Type 1" holdouts?
++
++Lead 25 of the 5 December 2026 list: apply the recipe of busycoq's merged `FIBv6.v` and `FIBv7.v` (BB6 branch,
++69c20cb) to the four machines the community tracker classes as "Chaotic Fractal Type 1":
++
++| machine | table | partner |
++|---|---|---|
++| `1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---` | T1 | mirror of `1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---` (renamed, other start state) |
++| `1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---` | T1 | |
++| `1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB` | T2 | mirror of `1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC` (renamed, other start state) |
++| `1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC` | T2 | |
++
++**Result: the recipe does not fit any of the four.** It has two halves and each one needs a property these machines
++lack. Nothing here is a proof that no proof of that shape exists; it is the measured reason the recipe, as written,
++cannot be transferred, so that the next attempt does not repeat it.
++
++## The two halves of the recipe
++
++1. **FIBv6 (TM1 `1RB0LB_1LC1LB_1RD1LA_0RE0RE_0RA1RF_---1RD`, TM2, and `Eqv_v2.v`'s
++   `1RB1RA_1LC1RE_0LD0LD_0LE1LF_1LA0RA_---1LC`).** The machine is a true bouncer: every sweep crosses the whole tape
++   and rewrites it through a fixed finite transducer whose action is a running XOR. Rows of the space-time diagram are
++   then iterated prefix-XOR integrals, their parity profiles are coefficients of (1+X)^(-1-t) over GF(2), and an
++   induction over epochs 2^k closes the argument.
++2. **FIBv7 (TM3 `1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD`).** Every configuration `0^inf <A 1^a 0^inf` with a odd
++   returns to another one of the same form. The return is proved by cases on a modulo 6, 18, 27, ..., through a
++   bounded number of intermediate families (H, Q, P, T, ...); the one loop with an unbounded number of rounds,
++   `Q(1+3n) -> Q(3+4n)`, ends because it lowers the 3-adic valuation (`Q_rank`, `factor_three`).
++
++## Test of the first half: does each sweep cross the whole tape?
++
++`trips.c` counts full round trips: the head touches the right end of the visited tape and then the left end again.
++10^9 steps from blank tape (`gcc -O2 -o trips trips.c && ./trips MACHINE 1000000000`, output in
++[`trips_1e9.txt`](trips_1e9.txt)):
++
++| machine | full round trips in 10^9 steps | span (cells) |
++|---|---|---|
++| FIBv6 TM1 `1RB0LB_1LC1LB_1RD1LA_0RE0RE_0RA1RF_---1RD` | 7,697 | 46,167 |
++| `Eqv_v2` `1RB1RA_1LC1RE_0LD0LD_0LE1LF_1LA0RA_---1LC` | 7,709 | 46,246 |
++| FIBv7 TM3 `1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD` | 92 | 37,503 |
++| `1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---` | 18 | 49,388 |
++| `1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---` | 20 | 51,187 |
++| `1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB` | 5 | 75,123 |
++| `1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC` | 6 | 74,461 |
++
++The FIBv6 machines cross their whole tape thousands of times (span about the square root of the step count, one
++sweep per cell gained). The four Chaotic Fractal machines cross it a handful of times: between full sweeps the head
++works in one end region (a counter), and the rest of the tape is untouched. There is no per-sweep transducer acting
++on the whole tape, so there are no rows to read as GF(2) polynomials. What their sweeps do is unary arithmetic:
++
++- T1: with X(n) = `A> 00 (10)^n 01`, X(4k) goes to X(9k+4) in two events (`(10)^n` becomes `(010)^(n/2-1)` and a
++  new block `(10)^(3n/2)`, built one copy per bounce). Multiplying a block length by 3/2 is not GF(2)-linear in any
++  fixed encoding of the tape.
++- T2: the right end is a stack of countdown units `00^a 01 10 01 11^b` (one copy off a, three onto b per two
++  visits, proved in Lean in `1RB1LE_.../lean/Rules.lean`); the left part is a growing row of motif copies that the
++  head reads only at the rare full sweeps.
++
++## Test of the second half: does a one-parameter family always come back?
++
++**T1.** The natural family is X(n) (the blank run passes X(400), X(904), X(2038) and then only longer lists).
++`xreturn.py` runs X(n) with the shared run-length accelerator (`tools/py/bbtools/rleaccel.py`, exact step counts;
++checked against direct simulation for n = 2, 4, 5, 7, 8, 9, 10, 12) until the next X event, 60 s per n
++(`python3 xreturn.py 1 59 60`, output in [`xreturn_1_58.txt`](xreturn_1_58.txt)):
++
++- n = 0 mod 4: X(n) -> X((9n+16)/4) after 2 events, for every n tested (asserted by the script).
++- the other 43 values of n from 1 to 58: 14 come back (n = 2, 3, 5, 7, 9, 10, 19, 21, 23, 33, 34, 39, 51, 55),
++  after 1 to 14 events, to targets with no visible pattern: X(3) -> X(183,682) after 14 events and 5.9·10^10 steps,
++  X(10) -> X(30,885), X(34) -> X(20,566), X(51) -> X(22,001), X(5) -> X(400), X(9) -> X(1,198).
++- the remaining 29 do not come back within 3·10^11 to 1.3·10^12 steps; their tapes are then lists of 3 to 6 blocks
++  with counts up to about 8·10^5, e.g. n = 1: `00 (10)^145172 00 (10)^137342 (01)^170 00 1`.
++
++In FIBv7 the analogous table is short and regular: from blank-tape-like `<A 1^a` with a odd, a = 1..79 comes back
++after 1 to 7 events, to a' between 11 and 303 (`fibreturn.py`, direct simulation, output in
++[`fibreturn.txt`](fibreturn.txt); FIBv7 proves a return for every odd a). Here the number of events before a return grows with n, the targets show no pattern, and half of the values of n
++up to 58 do not come back within the budget. A finite case split modulo a fixed number, as in FIBv7, cannot cover
++this family. Any closing family would have to contain lists of blocks of unbounded length, which is DeepMind's
++pair-stack reduction (cryptids PR 57, a halts-iff stack machine, no verdict): the open question is the dynamics of
++that stack, not the recipe.
++
++**T2.** `runcount.py` counts the runs (maximal blocks of equal 2-cell symbols) on the tape of the blank run of
++`1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB`, each time the step count passes another factor of 30
++(`python3 runcount.py 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB 80`):
++
++150 runs at 8.9·10^6 steps, 345 at 4.8·10^8, 890 at 2.8·10^10, 2,350 at 1.8·10^14, 18,744 at 9.3·10^19,
++130,547 at 4.8·10^25, 471,016 at 3.8·10^28.
++
++It never decreases at these checkpoints. The tape never comes back to a family with a bounded number of blocks, so
++there is no one-parameter family for a FIBv7-style return; the growing left row (copies of a few motifs, in an
++irregular order) is part of every later configuration.
++
++## What would be needed instead
++
++- T1: a theorem about DeepMind's pair-stack machine (three modes, separators of 2 and 3): a closed set of stacks
++  that excludes the halting top, or a ranking. The X(4k) rule above is one exact branch of it.
++- T2: the epoch-to-epoch map (what the full sweep at the end of an epoch does to the left row), which the machine's
++  README lists as open.
++
++Files: `trips.c`, `xreturn.py`, `fibreturn.py`, `runcount.py`, and their outputs. Upstream sources read: busycoq BB6 69c20cb
++`verify/FIBv6.v`, `verify/FIBv7.v`; cryptids main `Accelerations/StackReduction/M_1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RDHHH.lean`.
+diff --git a/holdouts/fib-recipe-check/fibreturn.py b/holdouts/fib-recipe-check/fibreturn.py
+new file mode 100644
+index 0000000..f42cefa
+--- /dev/null
++++ b/holdouts/fib-recipe-check/fibreturn.py
+@@ -0,0 +1,26 @@
++"""Comparison for xreturn.py: the FIBv7 machine 1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD from 0^inf <A 1^a 0^inf
++(a odd) to the next configuration of that form, by direct simulation (../1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/c/from.c).
++
++usage: python3 holdouts/fib-recipe-check/fibreturn.py      prints a, ('S', a', events, steps)
++"""
++import os, re, subprocess
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++SRC = os.path.join(HERE, "..", "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---", "c", "from.c")
++EXE = "/tmp/bb_fib_from"
++subprocess.run(["gcc", "-O2", "-o", EXE, SRC], check=True)
++M = "1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD"
++for a in range(1, 80, 2):
++    p = subprocess.Popen([EXE, M, "A0" + "1" * a, "2000000000", "A", "L", "100000000"], stdout=subprocess.PIPE, text=True)
++    k, res = 0, None
++    for line in p.stdout:
++        x, b = line.split()
++        if x in ("halted", "running", "tape"):
++            res = (x, b, k)
++            break
++        k += 1
++        if k > 1 and re.fullmatch(r"A01+", b):
++            res = ("S", len(b) - 2, k - 1, int(x))
++            break
++    p.kill()
++    print(a, res, flush=True)
+diff --git a/holdouts/fib-recipe-check/fibreturn.txt b/holdouts/fib-recipe-check/fibreturn.txt
+new file mode 100644
+index 0000000..f17fba5
+--- /dev/null
++++ b/holdouts/fib-recipe-check/fibreturn.txt
+@@ -0,0 +1,40 @@
++1 ('S', 11, 1, 80)
++3 ('S', 27, 3, 536)
++5 ('S', 19, 1, 209)
++7 ('S', 27, 3, 519)
++9 ('S', 43, 2, 1147)
++11 ('S', 27, 2, 466)
++13 ('S', 25, 1, 309)
++15 ('S', 43, 1, 1032)
++17 ('S', 37, 1, 426)
++19 ('S', 37, 1, 655)
++21 ('S', 59, 1, 1954)
++23 ('S', 43, 1, 879)
++25 ('S', 55, 2, 1615)
++27 ('S', 59, 2, 2029)
++29 ('S', 53, 1, 934)
++31 ('S', 49, 1, 1045)
++33 ('S', 87, 2, 3557)
++35 ('S', 53, 1, 1121)
++37 ('S', 59, 1, 1172)
++39 ('S', 91, 2, 3937)
++41 ('S', 71, 2, 2321)
++43 ('S', 59, 1, 1311)
++45 ('S', 111, 2, 5369)
++47 ('S', 75, 1, 1859)
++49 ('S', 77, 2, 2601)
++51 ('S', 107, 1, 5940)
++53 ('S', 85, 1, 2298)
++55 ('S', 87, 1, 2321)
++57 ('S', 123, 1, 7982)
++59 ('S', 91, 1, 2655)
++61 ('S', 175, 5, 14080)
++63 ('S', 149, 2, 10937)
++65 ('S', 101, 1, 3286)
++67 ('S', 97, 1, 3001)
++69 ('S', 145, 2, 10285)
++71 ('S', 111, 1, 3409)
++73 ('S', 107, 1, 3704)
++75 ('S', 165, 2, 13903)
++77 ('S', 303, 7, 49181)
++79 ('S', 143, 2, 8721)
+diff --git a/holdouts/fib-recipe-check/runcount.py b/holdouts/fib-recipe-check/runcount.py
+new file mode 100644
+index 0000000..25d389f
+--- /dev/null
++++ b/holdouts/fib-recipe-check/runcount.py
+@@ -0,0 +1,19 @@
++"""Number of runs on the tape over a long run (rleaccel, blocks of 2 cells), printed each time the step count passes
++another factor of 30.  A FIBv7-style proof needs the tape to come back to a family with a bounded number of runs.
++
++usage: python3 holdouts/fib-recipe-check/runcount.py MACHINE SECONDS
++"""
++import os, sys, time
++
++sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "tools", "py", "bbtools"))
++import rleaccel as R  # noqa: E402
++
++s = R.Sim(sys.argv[1], 2)
++t0, nxt = time.time(), 1e6
++while time.time() - t0 < float(sys.argv[2]) and not s.halted:
++    s.run(s.nmacro + 5000)
++    if s.steps > nxt:
++        L, Rr = s.stacks()
++        print("steps %.2e runs %d" % (s.steps, len(L) + len(Rr) - 2), flush=True)
++        while nxt < s.steps:
++            nxt *= 30
+diff --git a/holdouts/fib-recipe-check/trips.c b/holdouts/fib-recipe-check/trips.c
+new file mode 100644
+index 0000000..036c4c9
+--- /dev/null
++++ b/holdouts/fib-recipe-check/trips.c
+@@ -0,0 +1,20 @@
++// full round trips: snapshot when head returns to left end after touching right end; report mean fraction of
++// cells in the middle 80% of the span that changed during the trip, and number of trips
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++int main(int c,char**v){char*s=v[1];long N=atol(v[2]);int mir=c>3;
++ int W[6][2],M[6][2],S[6][2];
++ for(int i=0;i<6;i++)for(int b=0;b<2;b++){char*x=s+7*i+3*b;W[i][b]=x[0]-'0';M[i][b]=(x[1]=='R'?1:-1)*(mir?-1:1);S[i][b]=(x[2]=='-')?-1:x[2]-'A';}
++ int L=1<<23;unsigned char*t=calloc(L,1),*prev=calloc(L,1);long p=L/2,lo=p,hi=p;int st=0;int touchedR=0;long trips=0;double acc=0;long cnt=0;
++ for(long i=0;i<N;i++){int b=t[p];if(S[st][b]<0){printf("HALT %ld\n",i);return 0;}
++  t[p]=W[st][b];p+=M[st][b];st=S[st][b];
++  if(p<lo)lo=p; if(p>hi)hi=p;
++  if(p>=hi-1) touchedR=1;
++  if(p<=lo+1 && touchedR){touchedR=0;trips++;
++    long a=lo+(hi-lo)/10,z=hi-(hi-lo)/10,d=0; for(long q=a;q<z;q++) d+=t[q]!=prev[q];
++    if(i>N/2&&z>a){acc+=(double)d/(z-a);cnt++;}
++    memcpy(prev+lo,t+lo,hi-lo+1);}
++ }
++ printf("trips %ld (2nd half %ld) span %ld mean changed frac %.4f\n",trips,cnt,hi-lo,cnt?acc/cnt:-1);
++}
+diff --git a/holdouts/fib-recipe-check/trips_1e9.txt b/holdouts/fib-recipe-check/trips_1e9.txt
+new file mode 100644
+index 0000000..5578c8b
+--- /dev/null
++++ b/holdouts/fib-recipe-check/trips_1e9.txt
+@@ -0,0 +1,7 @@
++1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD trips 92 (2nd half 3) span 37503 mean changed frac 0.2135
++1RB0LB_1LC1LB_1RD1LA_0RE0RE_0RA1RF_---1RD trips 7697 (2nd half 2227) span 46167 mean changed frac 0.0290
++1RB1RA_1LC1RE_0LD0LD_0LE1LF_1LA0RA_---1LC trips 7709 (2nd half 2228) span 46246 mean changed frac 0.0288
++1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- trips 18 (2nd half 1) span 49388 mean changed frac 0.7399
++1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- trips 20 (2nd half 1) span 51187 mean changed frac 0.5770
++1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB trips 5 (2nd half 0) span 75123 mean changed frac -1.0000
++1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC trips 6 (2nd half 0) span 74461 mean changed frac -1.0000
+diff --git a/holdouts/fib-recipe-check/xreturn.py b/holdouts/fib-recipe-check/xreturn.py
+new file mode 100644
+index 0000000..2e94ea3
+--- /dev/null
++++ b/holdouts/fib-recipe-check/xreturn.py
+@@ -0,0 +1,80 @@
++"""Return of X(n) = A> 00 (10)^n 01 to the X family, for 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---.
++
++This is the test of busycoq FIBv7's recipe (every member of a one-parameter family returns to the family, by cases on
++residues).  The run from X(n) is made with the shared run-length accelerator tools/py/bbtools/rleaccel.py (blocks of
++2 cells, proved cycle jumps; exact step counts).  An event is the head in A facing the blank left end; the accelerator
++sees it 5 steps before the direct simulator does, with the right part then 00 (10)^(m-1) 01 for the direct event X(m).
++Checked against tools-free direct simulation (holdouts/1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/c/from.c) for
++n = 2, 4, 5, 7, 8, 9, 10, 12: same targets, step counts 5 lower.
++
++usage: python3 holdouts/fib-recipe-check/xreturn.py N0 N1 SECONDS_EACH
++prints: n, then ('X', m, events, steps) or ('none', events seen, steps reached, last event)
++"""
++import os, re, sys, time
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, os.path.join(HERE, "..", "..", "tools", "py", "bbtools"))
++import rleaccel as R  # noqa: E402
++
++M = "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---"
++K = 2
++PX = re.compile(r"00((?:10)*)01")
++
++
++def start(n):
++    s = R.Sim(M, K)
++    s.q, s.d = 0, 1
++    right = "00" + "10" * n + "01"
++    for j in reversed(range(0, len(right), K)):
++        b = int(right[j:j + K], 2)
++        if s.R[-1][0] == b:
++            s.R[-1][1] += 1
++        else:
++            s.R.append([b, 1])
++    return s
++
++
++def right_word(s):
++    _, Rr = s.stacks()
++    return "".join(format(b, "0%db" % K) * c for b, c in reversed(Rr[1:])).rstrip("0")
++
++
++def compress(t):
++    out, i = [], 0
++    while i < len(t):
++        best = None
++        for w in ("10", "010", "01", "0", "1"):
++            n = 0
++            while t.startswith(w, i + n * len(w)):
++                n += 1
++            if n and (best is None or n * len(w) > best[1] * len(best[0])):
++                best = (w, n)
++        w, n = best
++        out.append(w if n == 1 else "(%s)^%d" % (w, n))
++        i += n * len(w)
++    return " ".join(out)
++
++
++def ret(n, seconds):
++    s = start(n)
++    t0, k, last = time.time(), 0, None
++    while time.time() - t0 < seconds:
++        s.run(s.nmacro + 1)
++        if s.halted:
++            return ("HALT", s.steps)
++        if s.d == -1 and len(s.L) == 1 and s.state() == 0:
++            k += 1
++            t = right_word(s)
++            m = PX.fullmatch(t)
++            if m:
++                return ("X", len(m.group(1)) // 2 + 1, k, s.steps + 5)
++            last = t
++    return ("none", k, s.steps, compress(last)[:160] if last else "")
++
++
++if __name__ == "__main__":
++    for n in range(int(sys.argv[1]), int(sys.argv[2])):
++        r = ret(n, float(sys.argv[3]))
++        if n % 4 == 0 and n >= 4:
++            assert r[:2] == ("X", (9 * n + 16) // 4), (n, r)
++        print(n, r, flush=True)
+diff --git a/holdouts/fib-recipe-check/xreturn_1_58.txt b/holdouts/fib-recipe-check/xreturn_1_58.txt
+new file mode 100644
+index 0000000..0954ab2
+--- /dev/null
++++ b/holdouts/fib-recipe-check/xreturn_1_58.txt
+@@ -0,0 +1,58 @@
++1 ('none', 18, 430229484764, '(0)^2 (10)^145172 (0)^2 (10)^137342 (01)^170 (0)^2 1')
++2 ('X', 5, 1, 56)
++3 ('X', 183682, 14, 58931380756)
++4 ('X', 13, 2, 312)
++5 ('X', 400, 6, 227520)
++6 ('none', 14, 631550052967, '(0)^2 (10)^52 (010)^105022 (0)^2 (10)^315064 (01)^2 (0)^2 1')
++7 ('X', 57, 4, 5354)
++8 ('X', 22, 2, 796)
++9 ('X', 1198, 10, 2171234)
++10 ('X', 30885, 12, 1447915966)
++11 ('none', 12, 774189456446, '(0)^2 (10)^10 (0)^2 (10)^12 (01)^527612 (0)^2 1')
++12 ('X', 31, 2, 1512)
++13 ('none', 14, 795599017887, '(0)^2 (10)^12 (010)^15202 (0)^2 (10)^36802 (010)^14006 (10)^87627 01')
++14 ('none', 10, 773644582137, '(0)^2 (10)^10 (0)^2 (10)^723 (01)^3059 (0)^3 (10)^10336 (01)^25888 (0)^2 1')
++15 ('none', 16, 1210087908213, '(0)^2 (10)^10 (0)^2 (10)^4575 (01)^19430 (0)^3 (10)^65548 (01)^41735 (0)^2 10 (010)^61169 (10)^183513 01')
++16 ('X', 40, 2, 2460)
++17 ('none', 14, 435289125021, '(0)^2 (10)^559 (0)^2 (10)^32950 (01)^18496 (0)^2 10 (010)^19042 (0)^2 (10)^57130 (01)^2 (0)^2 1')
++18 ('none', 10, 425450331009, '(0)^2 (10)^10 (0)^2 (10)^26054 (01)^22235 (0)^3 (10)^158237 (01)^5 (0)^2 1')
++19 ('X', 373, 6, 239658)
++20 ('X', 49, 2, 3640)
++21 ('X', 19888, 10, 628480978)
++22 ('none', 12, 861705445976, '(0)^2 (10)^79 (0)^2 (10)^566 (01)^3673 (0)^2 10 (010)^68215 (10)^204654 01')
++23 ('X', 183, 4, 53034)
++24 ('X', 58, 2, 5052)
++25 ('none', 15, 873931018413, '(0)^2 10 (010)^932 (0)^2 (10)^50692 (010)^49298 (10)^150690 01')
++26 ('none', 10, 1114884055446, '(0)^2 (10)^172 (010)^20368 (0)^2 (10)^130522 (010)^42076 (0)^2 (10)^187321 (01)^2 (0)^2 1')
++27 ('none', 16, 1271774477676, '(0)^2 (10)^78 (010)^18862 (0)^2 (10)^160162 (010)^75397 (10)^282777 01')
++28 ('X', 67, 2, 6696)
++29 ('none', 11, 924908234025, '(0)^2 10 (010)^1652 (10)^17317 (0)^2 (10)^164643 (01)^4958 (0)^2 1')
++30 ('none', 12, 1104121350378, '(0)^2 (10)^52 (0)^2 (10)^133743 (01)^5 (0)^2 1')
++31 ('none', 12, 391468777847, '(0)^2 (10)^28632 (0)^2 (10)^24698 (01)^1304 (0)^2 1')
++32 ('X', 76, 2, 8572)
++33 ('X', 502, 6, 426748)
++34 ('X', 20566, 12, 635685748)
++35 ('none', 12, 486709316367, '(0)^2 (10)^201304 (0)^2 (10)^294312 (01)^23 (0)^2 1')
++36 ('X', 85, 2, 10680)
++37 ('none', 14, 847648807782, '(0)^2 (10)^3715 (0)^2 (10)^131006 (01)^580267 (0)^2 1')
++38 ('none', 8, 1256870880628, '(0)^2 (10)^16 (010)^189943 (0)^2 (10)^569827 (01)^2 (0)^2 1')
++39 ('X', 309, 4, 150290)
++40 ('X', 94, 2, 13020)
++41 ('none', 14, 964502392695, '(0)^2 (10)^98691 (0)^2 (10)^179322 (01)^9032 (0)^2 1')
++42 ('none', 8, 829201029510, '(0)^2 (10)^586 (0)^2 (10)^5391 (01)^7220 (0)^3 (10)^15600 (01)^5 (0)^2 1')
++43 ('none', 10, 1248917599423, '(0)^2 (10)^16 (010)^26 (10)^6847 (0)^2 (10)^10318 (01)^5961 (0)^3 (10)^25514 (01)^80 (0)^2 1')
++44 ('X', 103, 2, 15592)
++45 ('none', 12, 773917613975, '(0)^2 (10)^18586 (010)^11202 (0)^2 (10)^26153 (010)^27938 (0)^2 (10)^117415 (01)^2 (0)^2 1')
++46 ('none', 10, 640639053626, '(0)^2 (10)^16 (010)^8396 (10)^163671 01')
++47 ('none', 6, 298529262142, '(0)^2 (10)^24 (010)^106 (0)^2 (10)^130178 (010)^23939 (0)^2 (10)^178228 (01)^2 (0)^2 1')
++48 ('X', 112, 2, 18396)
++49 ('none', 13, 615682813031, '(0)^2 10 (010)^18 (10)^264694 (0)^2 (10)^305070 (01)^50 (0)^2 1')
++50 ('none', 9, 1322049830824, '(0)^2 10 (010)^10 (10)^797593 01')
++51 ('X', 22001, 10, 786361816)
++52 ('X', 121, 2, 21432)
++53 ('none', 10, 991007573360, '(0)^2 (10)^21 (010)^6414 (0)^2 (10)^210762 (010)^64721 (10)^349842 01')
++54 ('none', 14, 838522652821, '(0)^2 (10)^7017 (010)^29560 (0)^2 (10)^65743 (010)^47086 (0)^2 (10)^229936 (01)^2 (0)^2 1')
++55 ('X', 435, 4, 297122)
++56 ('X', 130, 2, 24700)
++57 ('none', 14, 1170990940028, '(0)^2 (10)^15 (010)^173916 (10)^521754 01')
++58 ('none', 12, 1152754291603, '(0)^2 (10)^303676 (0)^2 (10)^403634 (01)^101861 (0)^2 1')
+diff --git a/pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/explainer.html b/pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/explainer.html
+index 514cde4..2d698ed 100644
+--- a/pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/explainer.html
++++ b/pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/explainer.html
+@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+ <div class="wrap">
+ <header class="hero">
+   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- / explained</p>
+-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 12 November 2026.</span>
++  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
+   <h1>Does this machine ever halt?</h1>
+   <p class="machine-id">1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---</p>
+   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+@@ -348,7 +348,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+ <section id="ledger">
+   <span class="eyebrow">What is known</span>
+   <h2>Every result, by what it rests on</h2>
+-  <div class="col"><p>Status as of 12 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
++  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+   <div class="lfilter" role="group" aria-label="Filter by evidence level">
+     <button type="button" data-f="all" aria-pressed="true">All</button>
+     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
+@@ -366,6 +366,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA/py/check_msim.py run 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- 1e18</code> (macro simulator <code>c/msim.c</code> there, checked against the direct simulator at 10<sup>9</sup> steps by <code>check_msim.py check</code>)</div></div><div><b>No halt in the first 10<sup>18</sup> steps</b><p>A macro simulator (blocks of 6 cells, whole runs of equal blocks crossed at once, exact step counts) runs 10<sup>18</sup> steps from blank tape without a halt.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>bb6-1RB0LF_1RC0LB/c/pds.c</code></div></div><div><b>No pushdown certificate with a DFA of at most 6 states</b><p>The pushdown reduction of <code>bb6-1RB0LF_1RC0LB/c/pds.c</code> (one side of the tape kept exactly, the other abstracted by a DFA, reachability by post* saturation) reaches a halt for every DFA with at most 6 states, on either side: <code>TM=1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- ./pds 6 L</code> and <code>R</code>.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>python3 tools/py/bbtools/regaccel.py 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- 6 3600 mirror</code>; <code>holdouts/regaccel.json</code></div></div><div><b>No halt in the first 3.97&times;10<sup>78595</sup> steps (region-memo accelerator)</b><p>The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran the mirrored table (so that the counter is at the left end), with blocks of 6 cells, from blank tape for 3600 seconds and reached step 3.97&times;10<sup>78595</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 5 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.</p></div></div>
++    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>xreturn.py 1 59 60</code></div></div><div><b>The fractal-in-bouncer recipe does not fit</b><p>busycoq's merged fractal-in-bouncer proofs (FIBv6, FIBv7 at 69c20cb) rest on one of two properties: every sweep crosses the whole tape and rewrites it by a running-XOR transducer (FIBv6), or every member of a one-parameter family comes back to the family through a bounded case split on residues (FIBv7). This machine has neither. It crosses its whole tape 18 times in 10<sup>9</sup> steps (the FIBv6 machines: about 7,700). Its family X(n) = <code>A&gt; 00 (10)^n 01</code> comes back as X((9n+16)/4) in two events when n = 0 mod 4; of the other 43 values of n up to 58, 14 come back after up to 14 events to unpatterned targets (X(3) &rarr; X(183,682)) and 29 do not come back within 3&middot;10<sup>11</sup> to 1.3&middot;10<sup>12</sup> steps.</p></div></div>
+     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The leftmost segment of the list is processed by a 3/2-type rule whose parity decides whether the next segment is merged or a new segment is pushed; the rules for a general leftmost segment <code>(10)^x (010)^y</code> with x &ne; 2 are still to be written down.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p></div></div>
+ </section>
+diff --git a/pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/proof-status.html b/pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/proof-status.html
+index 08c79f5..79a8b5e 100644
+--- a/pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/proof-status.html
++++ b/pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/proof-status.html
+@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+     <p class="machine">1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---</p>
+     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
+-    <p class="asof">Status as of 12 November 2026.</p>
++    <p class="asof">Status as of 5 December 2026.</p>
+   </header>
+   <section aria-labelledby="h-short">
+     <h2 id="h-short">In short</h2>
+@@ -167,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+         <p>The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran the mirrored table (so that the counter is at the left end), with blocks of 6 cells, from blank tape for 3600 seconds and reached step 3.97&times;10<sup>78595</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 5 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.</p>
+         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- 6 3600 mirror</code>; <code>holdouts/regaccel.json</code></p>
+       </div>
++      <div class="card">
++        <h3>The fractal-in-bouncer recipe does not fit</h3>
++        <p>busycoq's merged fractal-in-bouncer proofs (FIBv6, FIBv7 at 69c20cb) rest on one of two properties: every sweep crosses the whole tape and rewrites it by a running-XOR transducer (FIBv6), or every member of a one-parameter family comes back to the family through a bounded case split on residues (FIBv7). This machine has neither. It crosses its whole tape 18 times in 10<sup>9</sup> steps (the FIBv6 machines: about 7,700). Its family X(n) = <code>A&gt; 00 (10)^n 01</code> comes back as X((9n+16)/4) in two events when n = 0 mod 4; of the other 43 values of n up to 58, 14 come back after up to 14 events to unpatterned targets (X(3) &rarr; X(183,682)) and 29 do not come back within 3&middot;10<sup>11</sup> to 1.3&middot;10<sup>12</sup> steps.</p>
++        <p class="where"><code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>xreturn.py 1 59 60</code></p>
++      </div>
+       <div class="card">
+         <h3>Related holdouts</h3>
+         <p>The same table as 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
+diff --git a/pages/holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/explainer.html b/pages/holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/explainer.html
+index 583a7c0..b263642 100644
+--- a/pages/holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/explainer.html
++++ b/pages/holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/explainer.html
+@@ -192,7 +192,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+ <div class="wrap">
+ <header class="hero">
+   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- / explained</p>
+-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 3 December 2026.</span>
++  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
+   <h1>Does this machine ever halt?</h1>
+   <p class="machine-id">1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---</p>
+   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+@@ -359,7 +359,7 @@ N = 4j+4, long tail:   N' = 6j+11, new tail                      12796 -> 19199<
+ <section id="ledger">
+   <span class="eyebrow">What is known</span>
+   <h2>Every result, by what it rests on</h2>
+-  <div class="col"><p>Status as of 3 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
++  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+   <div class="lfilter" role="group" aria-label="Filter by evidence level">
+     <button type="button" data-f="all" aria-pressed="true">All</button>
+     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
+@@ -383,6 +383,7 @@ N = 4j+4, long tail:   N' = 6j+11, new tail                      12796 -> 19199<
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/tok.c</code>, <code>py/orbit.py</code></div></div><div><b>Rounds and the map on N</b><p>The rounds seen in the run from blank tape, all now covered by the proved branches up to N = 19199 (step 1,842,640,229): N = 7 (tail <code>1 1 0 1</code>), 13, 22, 84, 213, 322, 909, 1366, 3780, 8529, 12796, 19199. In the old notation <code>(10)^4 110 (10)^N 100 T</code>: (N, short) with N &equiv; 0 (mod 4) &rarr; 9N/4 + 24; N &equiv; 1 &rarr; (3N+5)/2 with a long tail; (N, long) with N &equiv; 2 &rarr; 11N/4 + 47/2 back to the short tail; (N, long) with N &equiv; 0 &rarr; (3N+10)/2 with the new tail TD.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>python3 tools/py/bbtools/regaccel.py 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 6 3600</code>; <code>holdouts/regaccel.json</code></div></div><div><b>No halt in the first 3.05&times;10<sup>90539</sup> steps (region-memo accelerator)</b><p>The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran with blocks of 6 cells, from blank tape for 3600 seconds and reached step 3.05&times;10<sup>90539</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 5 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- --replay '6b:c@0' --macro 4215000</code></div></div><div><b>No halt in the first 1.15&middot;10<sup>12,116</sup> steps (accelerated run, best mode)</b><p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with a back symbol, no Collatz rules from the start. It runs 4,215,000 macro steps from blank tape without a halt, in 48 seconds. That is more than 1.15&middot;10<sup>12,116</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p></div></div>
++    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>xreturn.py</code></div></div><div><b>The fractal-in-bouncer recipe does not fit</b><p>busycoq's merged fractal-in-bouncer proofs (FIBv6, FIBv7 at 69c20cb) rest on one of two properties: every sweep crosses the whole tape and rewrites it by a running-XOR transducer (FIBv6), or every member of a one-parameter family comes back to the family through a bounded case split on residues (FIBv7). This machine (the mirror of 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---, same table) has neither. It crosses its whole tape 20 times in 10<sup>9</sup> steps (the FIBv6 machines: about 7,700), and on the shared table the block family X(n) comes back by a fixed rule only for n = 0 mod 4; for half of the values of n up to 58 it does not come back within 3&middot;10<sup>11</sup> steps.</p></div></div>
+     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The proved branches carry the run to N = 19199, but the round from there (N &equiv; 3 with the tail TD) ends in a left-end configuration of a new shape, and new tail shapes keep appearing, so the rounds are not yet a closed map. The halting configuration <code>1 A&gt; 1</code> never occurs in the proved rounds (they are exact runs), so a halt, if any, would come later. A macro simulation (words 10, 110, 10010) finds the next left-end start at step 4,516,954,072: <code>A&gt; (10)^4 110 (10)^28802 1 110 (10)^30401 110 (10)^5 10010 (110)^2 1</code>, where the run is followed by <code>1 110</code> instead of <code>10010</code>.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p></div></div>
+ </section>
+diff --git a/pages/holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/proof-status.html b/pages/holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/proof-status.html
+index ee12147..90c17c8 100644
+--- a/pages/holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/proof-status.html
++++ b/pages/holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/proof-status.html
+@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+     <p class="machine">1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---</p>
+     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
+-    <p class="asof">Status as of 3 December 2026.</p>
++    <p class="asof">Status as of 5 December 2026.</p>
+   </header>
+   <section aria-labelledby="h-short">
+     <h2 id="h-short">In short</h2>
+@@ -191,6 +191,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+         <p>The run-length simulator <code>tools/py/bbtools/rleaccel_rec.py</code> (runs crossed in one step, cycle jumps used only after a symbolic proof of the one-cycle rule, proofs that may apply earlier rules, one-cycle Collatz rules for residue classes, exact step counts), driven by the best-mode driver <code>tools/py/bbtools/rleaccel_auto.py</code>: every setting (block size, back window, motif tape, rule options) starts from blank tape and the better half goes on each round; when the winner stalls, its tape is converted to every other setting and they race again. Each conversion is checked cell for cell against the tape it replaces, and leaves the step count unchanged. Schedule: blocks of 6 with a back symbol, no Collatz rules from the start. It runs 4,215,000 macro steps from blank tape without a halt, in 48 seconds. That is more than 1.15&middot;10<sup>12,116</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+         <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- --replay '6b:c@0' --macro 4215000</code></p>
+       </div>
++      <div class="card">
++        <h3>The fractal-in-bouncer recipe does not fit</h3>
++        <p>busycoq's merged fractal-in-bouncer proofs (FIBv6, FIBv7 at 69c20cb) rest on one of two properties: every sweep crosses the whole tape and rewrites it by a running-XOR transducer (FIBv6), or every member of a one-parameter family comes back to the family through a bounded case split on residues (FIBv7). This machine (the mirror of 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---, same table) has neither. It crosses its whole tape 20 times in 10<sup>9</sup> steps (the FIBv6 machines: about 7,700), and on the shared table the block family X(n) comes back by a fixed rule only for n = 0 mod 4; for half of the values of n up to 58 it does not come back within 3&middot;10<sup>11</sup> steps.</p>
++        <p class="where"><code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>xreturn.py</code></p>
++      </div>
+       <div class="card">
+         <h3>Related holdouts</h3>
+         <p>The same table as 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
+diff --git a/pages/holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/explainer.html b/pages/holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/explainer.html
+index 28d19be..20f643c 100644
+--- a/pages/holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/explainer.html
++++ b/pages/holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/explainer.html
+@@ -186,7 +186,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+ <div class="wrap">
+ <header class="hero">
+   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC / explained</p>
+-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 12 November 2026.</span>
++  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
+   <h1>Does this machine ever halt?</h1>
+   <p class="machine-id">1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC</p>
+   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+@@ -366,7 +366,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+ <section id="ledger">
+   <span class="eyebrow">What is known</span>
+   <h2>Every result, by what it rests on</h2>
+-  <div class="col"><p>Status as of 12 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
++  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+   <div class="lfilter" role="group" aria-label="Filter by evidence level">
+     <button type="button" data-f="all" aria-pressed="true">All</button>
+     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
+@@ -387,6 +387,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC 2 1119600000</code></div></div><div><b>No halt in the first 3.76&middot;10<sup>39</sup> steps (accelerated run, blocks of 2)</b><p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,119,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 3.76&middot;10<sup>39</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p></div></div>
+     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w">output of <code>c/macro.c</code>, see README</div></div><div><b>The main phases: y &rarr; 3y + 4, with an exception</b><p>The phases at the left end that start with x = 1 have y = 4, 14, 46, 142, 430, &hellip;: from the second on y &rarr; 3y + 4, up to the 37th (y = 567,663,852,794,517,601, step 6.2&middot;10<sup>35</sup>), except from the 17th (y = 229,582,510) to the 18th (y = 488,413,207 = 3y + 4 &minus; 200,334,327). There the unit right of the wall went on against the wall with the slower cycle and took 200,334,327 pairs from it. So y &rarr; 3y + 4 is not a law of the machine.</p></div></div>
+     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w">README, section &ldquo;Where units meet&rdquo;</div></div><div><b>Where units meet</b><p>How a unit is entered after a turn, how it freezes when its blank cells run out and when it goes on against the wall depend on a few cells at the joints. Classing every left turn of the head by the cell runs around it gives 387 classes in 1.5 million events up to 10<sup>28</sup> steps, the same 387 as up to 10<sup>20</sup>. They have not been written down as rules.</p></div></div>
++    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>runcount.py</code></div></div><div><b>The fractal-in-bouncer recipe does not fit</b><p>busycoq's merged fractal-in-bouncer proofs (FIBv6, FIBv7 at 69c20cb) rest on one of two properties: every sweep crosses the whole tape and rewrites it by a running-XOR transducer (FIBv6), or every member of a one-parameter family comes back to the family through a bounded case split on residues (FIBv7). This machine (the mirror of 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB, same table) has neither. It crosses its whole tape 6 times in 10<sup>9</sup> steps (the FIBv6 machines: about 7,700), working between full sweeps in a counter at one end, and on the shared table the number of runs on the tape keeps growing (to 471,016 at 3.8&middot;10<sup>28</sup> steps), so no family with a bounded number of blocks recurs.</p></div></div>
+     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>The only halting transition is F reading 0: a left sweep (C keeps a cell, D erases a 1, alternately) that finds <code>0 1 0</code> just left of a cell C passed, for example C arriving on the right end of <code>(10)^2 1^m</code> with m odd. Whether that can happen is a question about parities at the joints of the units, for which there is no macro machine yet.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p></div></div>
+ </section>
+diff --git a/pages/holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/proof-status.html b/pages/holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/proof-status.html
+index 83fa3c3..68e8d6d 100644
+--- a/pages/holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/proof-status.html
++++ b/pages/holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC/proof-status.html
+@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+     <p class="machine">1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC</p>
+     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
+-    <p class="asof">Status as of 12 November 2026.</p>
++    <p class="asof">Status as of 5 December 2026.</p>
+   </header>
+   <section aria-labelledby="h-short">
+     <h2 id="h-short">In short</h2>
+@@ -167,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+         <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,119,600,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 3.76&middot;10<sup>39</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
+         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC 2 1119600000</code></p>
+       </div>
++      <div class="card">
++        <h3>The fractal-in-bouncer recipe does not fit</h3>
++        <p>busycoq's merged fractal-in-bouncer proofs (FIBv6, FIBv7 at 69c20cb) rest on one of two properties: every sweep crosses the whole tape and rewrites it by a running-XOR transducer (FIBv6), or every member of a one-parameter family comes back to the family through a bounded case split on residues (FIBv7). This machine (the mirror of 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB, same table) has neither. It crosses its whole tape 6 times in 10<sup>9</sup> steps (the FIBv6 machines: about 7,700), working between full sweeps in a counter at one end, and on the shared table the number of runs on the tape keeps growing (to 471,016 at 3.8&middot;10<sup>28</sup> steps), so no family with a bounded number of blocks recurs.</p>
++        <p class="where"><code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>runcount.py</code></p>
++      </div>
+       <div class="card">
+         <h3>Related holdouts</h3>
+         <p>The same table as 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
+diff --git a/pages/holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/explainer.html b/pages/holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/explainer.html
+index f95151f..1e8421e 100644
+--- a/pages/holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/explainer.html
++++ b/pages/holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/explainer.html
+@@ -186,7 +186,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+ <div class="wrap">
+ <header class="hero">
+   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB / explained</p>
+-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 15 November 2026.</span>
++  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
+   <h1>A steady rhythm at the wall, a puzzle behind it</h1>
+   <p class="machine-id">1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB</p>
+   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+@@ -344,7 +344,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+ <section id="ledger">
+   <span class="eyebrow">What is known</span>
+   <h2>Every result, by what it rests on</h2>
+-  <div class="col"><p>Status as of 15 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
++  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+   <div class="lfilter" role="group" aria-label="Filter by evidence level">
+     <button type="button" data-f="all" aria-pressed="true">All</button>
+     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
+@@ -366,6 +366,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w">README</div></div><div><b>The halting pattern</b><p>F0 is reached only through D1 and C0: the machine halts exactly when C reads a 0 and the two cells to its right are 1 0 (read off the table).</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/units.py</code></div></div><div><b>The left part is a row of copies of one motif</b><p>Write <code>[j,a]</code> for a countdown unit <code>0 1<sup>2j</sup> 0 0 1 1 0 (10)<sup>a</sup></code>. At the starts of the epochs at visits 260, 713 and 2070 the tape is a fixed head of about 80 cells, then copies of the motif <code>[2,0] 00011010 [1,7] [1,1] [1,8]</code> (or the same without <code>[1,8]</code>), each closed by a unit <code>[4,k]</code> with k = 6, 36, 2, 2, 14, 2, then the active counters. How a copy is made and what sets k is not decoded.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/mrun.c</code> of 1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB</div></div><div><b>No halt in the first 10<sup>12</sup> steps</b><p>A direct C simulator on blocks of 16 cells (a full table for every block, state and side of entry; checked against <code>tools/c/tmrun.c</code>: the same number of 1s on the tape after 3·10<sup>8</sup> steps) runs 10<sup>12</sup> steps from blank tape without a halt; the tape then spans about 2.4 million cells.</p></div></div>
++    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>runcount.py</code></div></div><div><b>The fractal-in-bouncer recipe does not fit</b><p>busycoq's merged fractal-in-bouncer proofs (FIBv6, FIBv7 at 69c20cb) rest on one of two properties: every sweep crosses the whole tape and rewrites it by a running-XOR transducer (FIBv6), or every member of a one-parameter family comes back to the family through a bounded case split on residues (FIBv7). This machine has neither. It crosses its whole tape 5 times in 10<sup>9</sup> steps (the FIBv6 machines: about 7,700): between full sweeps it works in a stack of countdown units at the right end. The number of runs on its tape only grows at every checkpoint, from 150 at 8.9&middot;10<sup>6</sup> steps to 471,016 at 3.8&middot;10<sup>28</sup>, so it never comes back to a family with a bounded number of blocks.</p></div></div>
+     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The countdown is exact; what the sweep at the end of an epoch does to the left part, and so the epoch-to-epoch map, is not yet written down.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/deep.py</code>, <code>c/msim.c</code> of the folder 1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---</div></div><div><b>No halt in the first 1.09&times;10<sup>19</sup> steps (exact macro run)</b><p>The shared macro simulator with blocks of 6 cells ran from blank tape to step 10,875,900,254,680,900,458 without a halt (240 seconds). It counts every machine step, and at this block size it agrees with the direct simulator (state, head, whole tape) after 2,000,009,605 steps.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB 2 3525000000</code></div></div><div><b>No halt in the first 8.07&middot;10<sup>41</sup> steps (accelerated run, blocks of 2)</b><p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 2 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 3,525,000,000 macro steps from blank tape without a halt, in 600 seconds. That is more than 8.07&middot;10<sup>41</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p></div></div>
+diff --git a/pages/holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/proof-status.html b/pages/holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/proof-status.html
+index ec5b0d1..b56f0e1 100644
+--- a/pages/holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/proof-status.html
++++ b/pages/holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB/proof-status.html
+@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+     <p class="machine">1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB</p>
+     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape. Near the right end of the tape it runs a simple countdown that turns one block into another; each time the countdown ends, a long sweep sets up a new one about three times as long.</p>
+-    <p class="asof">Status as of 15 November 2026.</p>
++    <p class="asof">Status as of 5 December 2026.</p>
+   </header>
+   <section aria-labelledby="h-short">
+     <h2 id="h-short">In short</h2>
+@@ -182,6 +182,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+         <p>A direct C simulator on blocks of 16 cells (a full table for every block, state and side of entry; checked against <code>tools/c/tmrun.c</code>: the same number of 1s on the tape after 3·10<sup>8</sup> steps) runs 10<sup>12</sup> steps from blank tape without a halt; the tape then spans about 2.4 million cells.</p>
+         <p class="where"><code>c/mrun.c</code> of 1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB</p>
+       </div>
++      <div class="card">
++        <h3>The fractal-in-bouncer recipe does not fit</h3>
++        <p>busycoq's merged fractal-in-bouncer proofs (FIBv6, FIBv7 at 69c20cb) rest on one of two properties: every sweep crosses the whole tape and rewrites it by a running-XOR transducer (FIBv6), or every member of a one-parameter family comes back to the family through a bounded case split on residues (FIBv7). This machine has neither. It crosses its whole tape 5 times in 10<sup>9</sup> steps (the FIBv6 machines: about 7,700): between full sweeps it works in a stack of countdown units at the right end. The number of runs on its tape only grows at every checkpoint, from 150 at 8.9&middot;10<sup>6</sup> steps to 471,016 at 3.8&middot;10<sup>28</sup>, so it never comes back to a family with a bounded number of blocks.</p>
++        <p class="where"><code>holdouts/fib-recipe-check/</code>: <code>trips.c</code>, <code>runcount.py</code></p>
++      </div>
+       <div class="card">
+         <h3>No halt in the first 1.09&times;10<sup>19</sup> steps (exact macro run)</h3>
+         <p>The shared macro simulator with blocks of 6 cells ran from blank tape to step 10,875,900,254,680,900,458 without a halt (240 seconds). It counts every machine step, and at this block size it agrees with the direct simulator (state, head, whole tape) after 2,000,009,605 steps.</p>
+-- 
+2.43.0
+

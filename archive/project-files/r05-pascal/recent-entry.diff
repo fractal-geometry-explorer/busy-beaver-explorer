@@ -1,0 +1,41 @@
+commit 35dda613591e6bb55d19bca532a628fc003c07b0
+Author: Claude <noreply@anthropic.com>
+Date:   Sat Nov 21 08:51:53 2026 +0000
+
+    Latest results: the Pascal/Lucas bounce theorem (PR 331)
+    
+    Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+    Claude-Session: https://claude.ai/code/session_014Lng7qce4nL7HroCh9FMWX
+
+diff --git a/holdouts/recent.json b/holdouts/recent.json
+index a97254e3..237cbaa0 100644
+--- a/holdouts/recent.json
++++ b/holdouts/recent.json
+@@ -2,6 +2,20 @@
+  "_about": "Newest results for pages/holdouts/recent.html, newest first. Add an entry when a PR changes what is known; build_pages.py writes the page. kind: halts, bound, structure, family or method. rests: coq, lean, computation, judgement or notes. machines: full TNF names; tag: a nickname shown with them.",
+  "asof": "21 November 2026",
+  "entries": [
++  {
++   "date": "2026-11-21",
++   "prs": [
++    331
++   ],
++   "kind": "structure",
++   "title": "Running-parity machine: one bounce is one row of Pascal's triangle mod 2, solved by Lucas' theorem",
++   "text": "Lean proves that one bounce of the head maps the zone, a word in the 4-cell letters 1110 and 1111, to the running XOR of the word with a 1 appended, for every word, and gives the zone after j bounces in closed form by Lucas' theorem. It also proves that a right turn at a frozen block of odd length halts whatever the zone, so halting depends only on frozen-block parities. In 10<sup>10</sup> steps the tape right of every right turn is a word in the 2-cell letters 11 and 01, which rules that out; that invariant is observed, not proved. The same Lean holds, renamed, for a second machine with the same table.",
++   "rests": "lean",
++   "machines": [
++    "1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF",
++    "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF"
++   ]
++  },
+   {
+    "date": "2026-11-20",
+    "prs": [
+@@ -370,4 +384,4 @@
+    ]
+   }
+  ]
+-}
+\ No newline at end of file
++}

@@ -1,0 +1,2038 @@
+diff --git a/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/README.md b/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/README.md
+index 1363818f..fec6cd0c 100644
+--- a/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/README.md
++++ b/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/README.md
+@@ -1,6 +1,6 @@
+ # 1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC
+ 
+-bbchallenge id 71477. One of the six-state holdouts whose halting from blank tape is open; analyzed by hand (group G02). The pages are built from [`status.json`](status.json).
++bbchallenge id 71477. One of the six-state holdouts whose halting from blank tape is open; analyzed by hand (group G02; third pass: not decided, see below). The pages are built from [`status.json`](status.json).
+ 
+ | state | read 0 | read 1 |
+ |---|---|---|
+@@ -35,11 +35,43 @@ Open, reduced to the left end. The only halt is E reading a 0.
+   halt is F reading that leftmost 1 (then C, D, E walk onto blank cells and E halts).
+ - Computed: no halt in 10^10 steps (`c/leftedge.c`); F reached the second cell 4 times (reading 1), the leftmost never.
+ 
++## Third pass: attempts to decide it (not decided)
++
++What the halting question is now (first item by hand on top of the kernel result, the rest computed):
++
++- With `halt_left_blank`, a halt needs E on a 0 with blank tape to its left. Going back three steps (E from D on a 0,
++  D from C on a 0, C entered leftwards only by F reading a 1), this is exactly: **F reads the leftmost 1 of the
++  tape**. So the machine never halts iff F never stands on the leftmost 1.
++- The left end is a counter in two-cell digits. Each time the head enters the leftmost 12 cells (79 times in 10^9
++  steps, `c/leftwin.c`; states B, C, D, E and F all occur) those cells read `11` followed by five
++  pairs from `01`, `11`; B entering adds one (`...0101 -> ...0111 -> ...1101 -> ...1111 -> carry`), the other
++  states reset or shift digits. No pair `00` or `10` was seen there, which is what keeps F away from the first cell.
++- At the left-end records the whole tape is two periodic layers, `P (u t u t^15)^n1 M (t^4 u t u t^2 u^2)^n2 E`
++  (`t = 1110`, `u = 111100`): n1 = 5, 15, 40, 114 and n2 = 19, 56, 158, 446 at steps 1,519,748, 11,381,069,
++  86,129,756, 664,325,733. Between two records the tape passes through several other periodic forms.
++
++Candidate invariants tried, and where each breaks (all computed; `c/far.cpp` with the automata of `py/dfas.py`, `tools/c/ngramcps.c`, `bbtools.listframe`):
++
++| candidate | result |
++|---|---|
++| n-gram closed position sets, windows 8/8, 10/10, 12/12, 14/14, 16/4, 4/16, 20/3, 3/20, 16/16, with history 6/6 -H 4, 8/8 -H 2, 6/6 -U, 8/8 -U (`tools/c/ngramcps.c`) | a halting local configuration is derived in every case (16/16 stops at the 3·10^7 configuration limit) |
++| optimal right language for a given left automaton (the "direct" finite-automata-reduction closure): left automaton = last K cells, K = 2..10, both orientations | start configuration is in the halting language every time |
++| the same with left automaton = first K cells after the leftmost 1 (K ≤ 10), also times the last k cells (K + k ≤ 12) | fails |
++| the same with left automaton = (offset parity from the leftmost 1, "every odd-offset cell so far is 1", cells since the first violation up to J, last k cells), k ≤ 10 | fails: the digit zone `11 (01|11)*` is not enough by itself, the layers to its right decide which state returns to the left end |
++| run-length frame map at head turns (`bbtools.listframe.Fitter`, T = 4) | 3,089 of 51,855 frames in 3·10^5 steps have no finite case (a sweep crosses unboundedly many runs between two turns), so there is no finite turn table |
++
++Why none closes: the question is whether F can reach the first cell, and that depends on the digits of the left
++counter, which are changed by five different entering states whose order is set by the layered tape to the right
++(counts growing about 2.8 times per record). A window, or a prefix/suffix automaton, sees either the digits or the
++layer the head comes from, never the link between them.
++
+ ## Notes for later
+ 
+-- Decode the left-end counter: which prefixes the epochs produce, and whether one of them lets F reach the leftmost
+-  cell. A proof would be an invariant on the left prefix plus the Lean edge result.
+-- Prove the hand argument in Lean (an `Edge.lean` like `bb6-1RB1RA_1LC1LD/lean/Edge.lean`).
++- A proof needs the epoch map: forms `P (u t u t^15)^n1 M (t^4 u t u t^2 u^2)^n2 E` with the left digits as a
++  parameter, the rules from one record to the next (several intermediate periodic forms, visible with
++  `ev M STEPS A R t=1110,u=111100` between two records), and then an invariant on the digit word showing that the
++  pairs stay in `{01, 11}` whenever F or D arrives. The counts n1, n2 at four consecutive records are above.
++- Prove "halt iff F on the leftmost 1" in Lean (three backward steps from `halt_left_blank`).
+ 
+ ## Pages
+ 
+diff --git a/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/c/far.cpp b/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/c/far.cpp
+new file mode 100644
+index 00000000..c0024802
+--- /dev/null
++++ b/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/c/far.cpp
+@@ -0,0 +1,50 @@
++// FAR saturation: given a DFA on the left half-tape (read from far left towards the head), compute the least NFA on
++// (dfa state, tm state) x right tape accepting all configurations that can reach a halt (over-approximation closed
++// under predecessors).  usage: far MACHINE DFAFILE [mirror] [dump]
++#include <bits/stdc++.h>
++using namespace std;
++typedef unsigned long long u64;
++int W[6][2], MV[6][2], NS[6][2];
++int n; vector<array<int,2>> D;
++int N, NW; // nfa states, words
++vector<u64> T[2];
++inline u64* row(int x,int s){ return &T[x][(size_t)s*NW]; }
++int main(int argc,char**argv){
++  const char*m=argv[1]; bool mirror=false, dump=false;
++  for(int i=3;i<argc;i++){ if(!strcmp(argv[i],"mirror")) mirror=true; if(!strcmp(argv[i],"dump")) dump=true; }
++  for(int s=0;s<6;s++)for(int y=0;y<2;y++){const char*p=m+7*s+3*y; if(p[0]=='-'){NS[s][y]=-1;continue;} W[s][y]=p[0]-'0'; MV[s][y]=(p[1]=='R')?1:-1; if(mirror) MV[s][y]=-MV[s][y]; NS[s][y]=p[2]-'A';}
++  FILE*f=fopen(argv[2],"r"); if(fscanf(f,"%d",&n)!=1) return 2; D.resize(n); for(int i=0;i<n;i++) if(fscanf(f,"%d %d",&D[i][0],&D[i][1])!=2) return 2; fclose(f);
++  if(D[0][0]!=0){fprintf(stderr,"dfa: d(0,0)!=0\n");return 2;}
++  N=n*6+1; int HALT=n*6; NW=(N+63)/64;
++  T[0].assign((size_t)N*NW,0); T[1].assign((size_t)N*NW,0);
++  auto setb=[&](u64*r,int j){ r[j>>6]|=1ULL<<(j&63); };
++  setb(row(0,HALT),HALT); setb(row(1,HALT),HALT);
++  for(int q=0;q<n;q++)for(int s=0;s<6;s++)for(int r=0;r<2;r++){
++    if(NS[s][r]<0) setb(row(r,q*6+s),HALT);
++    else if(MV[s][r]==1) setb(row(r,q*6+s), D[q][W[s][r]]*6+NS[s][r]);
++  }
++  // left moves
++  vector<u64> tmp(NW), tmp2(NW);
++  bool ch=true; int it=0;
++  while(ch){ ch=false; it++;
++    for(int s=0;s<6;s++)for(int r=0;r<2;r++){ if(NS[s][r]<0||MV[s][r]!=-1) continue; int w=W[s][r], t=NS[s][r];
++      for(int q=0;q<n;q++)for(int b=0;b<2;b++){ int q2=D[q][b];
++        u64*src=row(b,q*6+t);
++        fill(tmp2.begin(),tmp2.end(),0);
++        for(int k=0;k<NW;k++){ u64 x=src[k]; while(x){int j=__builtin_ctzll(x); x&=x-1; u64*rr=row(w,k*64+j); for(int z=0;z<NW;z++) tmp2[z]|=rr[z]; } }
++        u64*dst=row(r,q2*6+s);
++        for(int z=0;z<NW;z++){ u64 nv=dst[z]|tmp2[z]; if(nv!=dst[z]){dst[z]=nv; ch=true;} }
++      }
++    }
++  }
++  // accepting: states that reach HALT by 0-edges
++  vector<char> acc(N,0); acc[HALT]=1; bool c2=true;
++  while(c2){c2=false; for(int s=0;s<N;s++) if(!acc[s]){ u64*r0=row(0,s); for(int k=0;k<NW&&!acc[s];k++){u64 x=r0[k]; while(x){int j=__builtin_ctzll(x); x&=x-1; if(acc[k*64+j]){acc[s]=1;c2=true;break;}}}}}
++  printf("%s iters=%d nfa=%d\n", acc[0*6+0]?"FAIL":"PROVED", it, N);
++  if(dump && !acc[0]){
++    printf("%d\n",N);
++    for(int x=0;x<2;x++) for(int s=0;s<N;s++){ u64*r=row(x,s); for(int j=0;j<N;j++) if(r[j>>6]>>(j&63)&1) printf("%d ",j); printf("-1\n"); }
++    for(int s=0;s<N;s++) printf("%d ",(int)acc[s]); printf("\n");
++  }
++  return acc[0]?1:0;
++}
+diff --git a/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/c/leftwin.c b/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/c/leftwin.c
+new file mode 100644
+index 00000000..9df4f478
+--- /dev/null
++++ b/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/c/leftwin.c
+@@ -0,0 +1,36 @@
++/* Each visit of the head to the leftmost W cells: the cells and state on entry, the cells on exit.  usage: cc -O2 -o leftwin leftwin.c && ./leftwin MACHINE STEPS W */
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#define N (1L << 27)
++static unsigned char t[N];
++int main(int argc, char **argv) {
++  const char *m = argv[1];
++  int Wr[6][2], Mv[6][2], S[6][2];
++  long long max = atoll(argv[2]); int W = atoi(argv[3]);
++  for (int s = 0; s < 6; s++)
++    for (int y = 0; y < 2; y++) {
++      const char *p = m + 7 * s + 3 * y;
++      if (p[0] == '-') { S[s][y] = -1; continue; }
++      Wr[s][y] = p[0] - '0'; Mv[s][y] = p[1] == 'R' ? 1 : -1; S[s][y] = p[2] - 'A';
++    }
++  long h = N / 2, lo = h, hi = h;
++  int st = 0, inside = 1; char buf[200]; long long entry=0;
++  sprintf(buf,"start");
++  for (long long i = 0; i < max; i++) {
++    int y = t[h], ns = S[st][y];
++    if (ns < 0) { printf("HALT after %lld steps\n", i + 1); return 0; }
++    t[h] = Wr[st][y]; long oh=h; h += Mv[st][y]; st = ns;
++    if (h < lo) lo = h; if (h > hi) hi = h;
++    int in = h < lo + W;
++    if (in && !inside) { /* entered */
++      int k=0; for (long p=lo;p<lo+W;p++) buf[k++]='0'+t[p]; buf[k++]=' '; buf[k++]='A'+st; buf[k]=0; entry=i+1;
++    }
++    if (!in && inside) {
++      printf("%lld %s -> ", entry, buf); for (long p=lo;p<lo+W+3;p++) { if(p==lo+W) putchar('|'); if (p==h) printf("[%c]",'A'+st); putchar('0'+t[p]);} printf(" %lld\n", i+1-entry);
++    }
++    inside = in;
++    (void)oh;
++  }
++  return 0;
++}
+diff --git a/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/py/dfas.py b/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/py/dfas.py
+new file mode 100644
+index 00000000..d250fee1
+--- /dev/null
++++ b/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/py/dfas.py
+@@ -0,0 +1,75 @@
++"""Left automata for `c/far.cpp` (the optimal right language for a given left automaton), as text: the number of
++states, then one line `d0 d1` per state; state 0 is the blank left tape.
++
++usage: python3 dfas.py window K            the last K cells
++       python3 dfas.py prefix K k          the first K cells after the leftmost 1, times the last k cells
++       python3 dfas.py mod M k             (cells since the leftmost 1) mod M, times the last k cells
++       python3 dfas.py digits k J          offset parity from the leftmost 1, a flag "every odd-offset cell so far
++                                           is 1" (the digit zone 11 (01|11)*), cells since the first violation
++                                           (up to J), and the last k cells
++
++then:  g++ -O2 -o far ../c/far.cpp && ./far MACHINE file.dfa [mirror]
++All of these print FAIL for 1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC (window K <= 10 both orientations, prefix
++K + k <= 12, mod 2..11 with k <= 8, digits k <= 10).
++"""
++import sys
++
++
++def build(start, delta):
++    ids, table, todo = {start: 0}, [None], [start]
++    while todo:
++        s = todo.pop()
++        row = []
++        for b in "01":
++            t = delta(s, b)
++            if t not in ids:
++                ids[t] = len(table)
++                table.append(None)
++                todo.append(t)
++            row.append(ids[t])
++        table[ids[s]] = row
++    return table
++
++
++def window(K):
++    return build("0" * K, lambda s, b: (s + b)[-K:])
++
++
++def prefix(K, k):
++    def d(s, b):
++        pre, suf = s
++        npre = "" if (pre == "" and b == "0") else (pre + b if len(pre) < K else pre)
++        return (npre, (suf + b)[-k:] if k else "")
++    return build(("", "0" * k), d)
++
++
++def mod(M, k):
++    def d(s, b):
++        c, suf = s
++        nc = -1 if (c == -1 and b == "0") else ((c + 1) % M if c >= 0 else 0)
++        return (nc, (suf + b)[-k:] if k else "")
++    return build((-1, "0" * k), d)
++
++
++def digits(k, J):
++    def d(s, b):
++        par, viol, suf = s
++        if par == -1 and b == "0":
++            return (-1, 0, suf)
++        off = 0 if par == -1 else 1 - par
++        nv = viol
++        if viol == 0 and off == 1 and b == "0":
++            nv = 1
++        elif viol > 0:
++            nv = min(J, viol + 1)
++        return (off, nv, (suf + b)[-k:] if k else "")
++    return build((-1, 0, "0" * k), d)
++
++
++if __name__ == "__main__":
++    if len(sys.argv) < 3:
++        sys.exit(__doc__)
++    t = {"window": window, "prefix": prefix, "mod": mod, "digits": digits}[sys.argv[1]](*map(int, sys.argv[2:]))
++    print(len(t))
++    for r in t:
++        print(r[0], r[1])
+diff --git a/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/status.json b/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/status.json
+index cb83bc39..77c7aa45 100644
+--- a/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/status.json
++++ b/holdouts/1RB0RC_1RC1LB_1LD1RA_1LE0LB_---1LF_0LF0LC/status.json
+@@ -10,7 +10,7 @@
+  "intro": [
+   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  ],
+- "asof": "Status as of 8 November 2026.",
++ "asof": "Status as of 12 November 2026.",
+  "verdict": [
+   "<b>The question is open, but it is reduced to the left end.</b> Lean proves from a closed tape language (windows of 4 cells) that any halt from blank tape happens with blank tape to the left of the head. By hand and in simulation, the only way there is F reaching the leftmost written cell, which it has never done in 10<sup>10</sup> steps (it came to the second cell 4 times and read a 1 each time)."
+  ],
+@@ -75,6 +75,24 @@
+    "text": "At the left-end records, with t = 1110 and u = 111100, the tape is a short left prefix and then layers of periodic words, the outer one with period <code>u t^15 u t</code> and an inner one with period <code>u t u t^2 u u t^4</code>. Their repeat counts at the records from step 225,725 on: 2, 5, 15, 40, 114 and 6, 19, 56, 159, 446; width 597, 1533, 4173, 11509, 31981 (ratio about 2.76); the time between records grows about 7.7 times.",
+    "where": "a Python run of <code>bbtools.machine.records</code>"
+   },
++  {
++   "level": "trusted",
++   "title": "Larger closed-set searches fail",
++   "text": "n-gram closed position sets with windows up to 16 cells on each side (also 20/3, 3/20 and the history variants) derive a halting local configuration; the optimal right language for a left automaton that keeps the last K cells (K up to 10, both orientations), the first K cells after the leftmost 1, or the offset parity with a flag for the digit zone <code>11 (01|11)*</code>, always contains the start configuration.",
++   "where": "<code>tools/c/ngramcps.c</code>, <code>c/far.cpp</code> with <code>py/dfas.py</code>"
++  },
++  {
++   "level": "heuristic",
++   "title": "A halt is F on the leftmost 1; the left end is a counter in pairs",
++   "text": "By hand from the kernel result: E on a 0 with blank tape to its left can only follow F reading the leftmost 1 of the tape. Each of the 79 times the head entered the leftmost 12 cells in 10<sup>9</sup> steps they read <code>11</code> followed by pairs <code>01</code> or <code>11</code>; B entering adds one in binary, and C, D, E, F entering reset or shift digits.",
++   "where": "<code>c/leftwin.c</code>; README, third pass"
++  },
++  {
++   "level": "heuristic",
++   "title": "Two layers at the left-end records",
++   "text": "At the records the tape is <code>P (u t u t^15)^n1 M (t^4 u t u t^2 u^2)^n2 E</code> with n1 = 5, 15, 40, 114 and n2 = 19, 56, 158, 446 at four consecutive records (steps 1,519,748 to 664,325,733).",
++   "where": "<code>/home/user/w/bin/ev</code> output, README"
++  },
+   {
+    "level": "open",
+    "title": "Does it halt?",
+@@ -159,4 +177,4 @@
+  "summary": "A layered bouncer: sweeps across the tape lay down periodic layers of the words 1110 and 111100 whose repeat counts grow about 2.8 times per epoch, while a few cells at the left end count epochs; Lean proves that any halt is at the left edge, and the run halts only if F ever reaches the leftmost cell.",
+  "family": "Bouncer with growing periodic layers (left-edge halt)",
+  "decision": "open"
+-}
++}
+\ No newline at end of file
+diff --git a/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/Cases.lean b/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/Cases.lean
+new file mode 100644
+index 00000000..e36cdfbc
+--- /dev/null
++++ b/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/Cases.lean
+@@ -0,0 +1,1132 @@
++import Pieces
++import TM.ListFrame
++
++/-! The case table of the run-length frame map, generated by `bbtools.listframe`; do not edit. -/
++
++namespace H21851
++
++open TM
++
++def ca0 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (true, 2) :: [], []⟩ => some ⟨.D, (true, 1) :: [], (true, 1) :: (true, 1) :: []⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · skip
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc0 ) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca1 : RLCase trans where
++  apply f := match f with
++    | ⟨.D, l, (true, 2) :: []⟩ => some ⟨.C, (false, 1) :: (true, 1) :: l, []⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc1 (runs l blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca2 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, 2) :: [], []⟩ => some ⟨.F, [], (false, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: []⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · skip
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc2 ) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca3 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, [], (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: []⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: [], []⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · skip
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc3 ) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca4 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (true, v0 + 4) :: l, []⟩ => some ⟨.D, (true, v0 + 3) :: l, (true, 1) :: (true, 1) :: []⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 l
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc4 v0 (runs l blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca5 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, v0 + 4) :: (false, 1) :: l, []⟩ => some ⟨.F, l, (false, 1) :: (false, 1) :: (false, v0 + 2) :: (true, 1) :: (false, 1) :: (true, 1) :: []⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 l
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc5 v0 (runs l blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca6 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc6 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca7 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (true, v0 + 4) :: [], (false, 2) :: r⟩ => some ⟨.D, (true, v0 + 3) :: [], (true, 1) :: (true, 1) :: (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc7 v0 (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca8 : RLCase trans where
++  apply f := match f with
++    | ⟨.D, l, (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc8 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca9 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, v0 + 4) :: [], (false, 1) :: r⟩ => some ⟨.F, [], (false, 1) :: (false, 1) :: (false, v0 + 2) :: (true, 1) :: (false, 1) :: (true, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc9 v0 (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca10 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (true, 2) :: [], (false, 2) :: r⟩ => some ⟨.D, (true, 1) :: [], (true, 1) :: (true, 1) :: (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc10 (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca11 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, 2) :: [], (false, 1) :: r⟩ => some ⟨.F, [], (false, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc11 (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca12 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, [], (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: [], (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc12 (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca13 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, 2) :: (false, 1) :: l, (false, 1) :: r⟩ => some ⟨.F, l, (false, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc13 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca14 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 3) :: (false, 1) :: (true, 1) :: []⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, []⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc14 (runs l blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca15 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, v0 + 4) :: (false, 2) :: l, []⟩ => some ⟨.F, (false, 1) :: l, (false, 1) :: (false, 1) :: (false, v0 + 2) :: (true, 1) :: (false, 1) :: (true, 1) :: []⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 l
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc15 v0 (runs l blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca16 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (true, 2) :: l, (false, 2) :: r⟩ => some ⟨.D, (true, 1) :: l, (true, 1) :: (true, 1) :: (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc16 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca17 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc17 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca18 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: []⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, []⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc18 (runs l blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca19 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, 2) :: (false, 1) :: l, []⟩ => some ⟨.F, l, (false, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: []⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc19 (runs l blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca20 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: []⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, []⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc20 (runs l blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca21 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (true, v0 + 4) :: l, (false, 2) :: r⟩ => some ⟨.D, (true, v0 + 3) :: l, (true, 1) :: (true, 1) :: (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc21 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca22 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, v0 + 4) :: (false, 1) :: l, (false, 1) :: r⟩ => some ⟨.F, l, (false, 1) :: (false, 1) :: (false, v0 + 2) :: (true, 1) :: (false, 1) :: (true, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc22 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca23 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (true, v0 + 4) :: [], (false, v1 + 4) :: r⟩ => some ⟨.D, (true, v0 + 3) :: [], (true, 1) :: (true, 1) :: (false, v1 + 3) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 v1 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc23 v0 v1 (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca24 : RLCase trans where
++  apply f := match f with
++    | ⟨.D, l, (true, 2) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: l, (false, v0 + 4) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc24 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca25 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, v0 + 4) :: [], (false, v1 + 4) :: r⟩ => some ⟨.F, [], (false, 1) :: (false, 1) :: (false, v0 + 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v1 + 3) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 v1 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc25 v0 v1 (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca26 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (true, 2) :: [], (false, v0 + 4) :: r⟩ => some ⟨.D, (true, 1) :: [], (true, 1) :: (true, 1) :: (false, v0 + 3) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc26 v0 (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca27 : RLCase trans where
++  apply f := match f with
++    | ⟨.D, l, (true, 2) :: (false, 3) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: l, (false, 3) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc27 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca28 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, 2) :: [], (false, 3) :: r⟩ => some ⟨.F, [], (false, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc28 (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca29 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, [], (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: [], (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc29 v0 (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca30 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (true, v0 + 4) :: l, (false, v1 + 4) :: r⟩ => some ⟨.D, (true, v0 + 3) :: l, (true, 1) :: (true, 1) :: (false, v1 + 3) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 l v1 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc30 v0 v1 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca31 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, v0 + 4) :: (false, 1) :: l, (false, 3) :: r⟩ => some ⟨.F, l, (false, 1) :: (false, 1) :: (false, v0 + 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc31 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca32 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, v0 + 4) :: [], (false, 3) :: r⟩ => some ⟨.F, [], (false, 1) :: (false, 1) :: (false, v0 + 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc32 v0 (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca33 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 2) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc33 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca34 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, 2) :: (false, 1) :: l, (false, 2) :: r⟩ => some ⟨.F, l, (false, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc34 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca35 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc35 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca36 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, 2) :: [], (false, v0 + 4) :: r⟩ => some ⟨.F, [], (false, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 3) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc36 v0 (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca37 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, [], (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: [], (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc37 v0 (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca38 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 3) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc38 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca39 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, 2) :: (false, 2) :: l, (false, 1) :: r⟩ => some ⟨.F, (false, 1) :: l, (false, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc39 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca40 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 2) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc40 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca41 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, v0 + 4) :: (false, 1) :: l, (false, 2) :: r⟩ => some ⟨.F, l, (false, 1) :: (false, 1) :: (false, v0 + 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc41 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca42 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, [], (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: [], (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc42 (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca43 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc43 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca44 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, v0 + 4) :: (false, 1) :: l, (false, v1 + 4) :: r⟩ => some ⟨.F, l, (false, 1) :: (false, 1) :: (false, v0 + 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v1 + 3) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 l v1 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc44 v0 v1 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca45 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, v0 + 4) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc45 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca46 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, 2) :: (false, 1) :: l, (false, v0 + 4) :: r⟩ => some ⟨.F, l, (false, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 3) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc46 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca47 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc47 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca48 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (true, v0 + 4) :: l, (false, 3) :: r⟩ => some ⟨.D, (true, v0 + 3) :: l, (true, 1) :: (true, 1) :: (false, 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc48 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca49 : RLCase trans where
++  apply f := match f with
++    | ⟨.D, l, (true, 2) :: (false, 2) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: l, (false, 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc49 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca50 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 3) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc50 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca51 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, v0 + 4) :: (false, 2) :: l, (false, 3) :: r⟩ => some ⟨.F, (false, 1) :: l, (false, 1) :: (false, 1) :: (false, v0 + 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc51 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca52 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (true, 2) :: l, (false, v0 + 4) :: r⟩ => some ⟨.D, (true, 1) :: l, (true, 1) :: (true, 1) :: (false, v0 + 3) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc52 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca53 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc53 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca54 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: []⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, []⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc54 (runs l blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca55 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, v0 + 4) :: (false, 2) :: l, (false, v1 + 4) :: r⟩ => some ⟨.F, (false, 1) :: l, (false, 1) :: (false, 1) :: (false, v0 + 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v1 + 3) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 l v1 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc55 v0 v1 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca56 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, 2) :: (false, 1) :: l, (false, 3) :: r⟩ => some ⟨.F, l, (false, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc56 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca57 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc57 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca58 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 3) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc58 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca59 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (true, v0 + 4) :: l, (false, 1) :: r⟩ => some ⟨.D, (true, v0 + 3) :: l, (true, 1) :: (true, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc59 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca60 : RLCase trans where
++  apply f := match f with
++    | ⟨.D, l, (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc60 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca61 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc61 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca62 : RLCase trans where
++  apply f := match f with
++    | ⟨.D, l, (true, 3) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc62 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca63 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc63 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca64 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: []⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, []⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc64 (runs l blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca65 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 3) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc65 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca66 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc66 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca67 : RLCase trans where
++  apply f := match f with
++    | ⟨.C, (false, 1) :: (true, v0 + 4) :: (false, 2) :: l, (false, 1) :: r⟩ => some ⟨.F, (false, 1) :: l, (false, 1) :: (false, 1) :: (false, v0 + 2) :: (true, 1) :: (false, 1) :: (true, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i v0 l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc67 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca68 : RLCase trans where
++  apply f := match f with
++    | ⟨.D, l, (true, 3) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc68 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca69 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc69 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca70 : RLCase trans where
++  apply f := match f with
++    | ⟨.D, l, (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 2) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: l, (false, 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc70 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca71 : RLCase trans where
++  apply f := match f with
++    | ⟨.D, l, (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 3) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc71 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca72 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc72 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca73 : RLCase trans where
++  apply f := match f with
++    | ⟨.D, l, (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc73 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca74 : RLCase trans where
++  apply f := match f with
++    | ⟨.D, l, (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc74 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca75 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc75 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca76 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc76 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca77 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc77 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca78 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc78 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca79 : RLCase trans where
++  apply f := match f with
++    | ⟨.D, l, (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 3) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc79 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca80 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 2) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc80 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca81 : RLCase trans where
++  apply f := match f with
++    | ⟨.D, l, (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc81 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca82 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc82 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca83 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 3) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc83 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca84 : RLCase trans where
++  apply f := match f with
++    | ⟨.D, l, (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc84 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca85 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 3) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc85 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca86 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc86 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca87 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc87 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca88 : RLCase trans where
++  apply f := match f with
++    | ⟨.D, l, (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc88 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca89 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc89 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca90 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 3) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc90 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca91 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, v0 + 4) :: r⟩ => some ⟨.C, (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, v0 + 2) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l v0 r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc91 v0 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++def ca92 : RLCase trans where
++  apply f := match f with
++    | ⟨.F, l, (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 1) :: (false, 2) :: (true, 1) :: (false, 1) :: (true, 2) :: (false, 1) :: r⟩ => some ⟨.C, (false, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (true, 1) :: (false, 1) :: (true, 1) :: (true, 1) :: l, (false, 1) :: r⟩
++    | _ => none
++  sound f f' h := by
++    split at h
++    · rename_i l r
++      simp only [Option.some.injEq] at h; subst h
++      simp only [RLFrame.cfg]
++      exact ⟨_, by omega, steps_eq_of' (pc92 (runs l blank) (runs r blank)) (cfg_congr' (by rl_eq) (by rl_eq)) (cfg_congr' (by rl_eq) (by rl_eq))⟩
++    · simp at h
++
++/-- The case table, in the order `bbtools.listframe` matches it. -/
++def cases : List (RLCase trans) := [ca0, ca1, ca2, ca3, ca4, ca5, ca6, ca7, ca8, ca9, ca10, ca11, ca12, ca13, ca14, ca15, ca16, ca17, ca18, ca19, ca20, ca21, ca22, ca23, ca24, ca25, ca26, ca27, ca28, ca29, ca30, ca31, ca32, ca33, ca34, ca35, ca36, ca37, ca38, ca39, ca40, ca41, ca42, ca43, ca44, ca45, ca46, ca47, ca48, ca49, ca50, ca51, ca52, ca53, ca54, ca55, ca56, ca57, ca58, ca59, ca60, ca61, ca62, ca63, ca64, ca65, ca66, ca67, ca68, ca69, ca70, ca71, ca72, ca73, ca74, ca75, ca76, ca77, ca78, ca79, ca80, ca81, ca82, ca83, ca84, ca85, ca86, ca87, ca88, ca89, ca90, ca91, ca92]
++
++/-- The run-length frame map. -/
++abbrev next (f : RLFrame St) : Option (RLFrame St) := rlNext cases f
++
++end H21851
+diff --git a/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/Frames.lean b/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/Frames.lean
+new file mode 100644
+index 00000000..3a131c2b
+--- /dev/null
++++ b/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/Frames.lean
+@@ -0,0 +1,24 @@
++import Cases
++
++/-! The run-length frame map from blank tape, generated by `bbtools.listframe`; do not edit.
++
++`init_f0`: the run from blank tape reaches the frame `f0` (its first head turn) after 2 steps.  `frames_100000`:
++the frame map is defined for the first 100000 frames (`native_decide`), so by `rl_reach` the machine runs on through
++them.  `no_halt_of_total`: if the frame map is defined forever along this orbit, the machine never halts; that is
++the open part. -/
++
++namespace H21851
++
++open TM
++
++def f0 : RLFrame St := (⟨.C, [(true, 2)], []⟩ : RLFrame St)
++
++theorem init_f0 : steps 2 init = some f0.cfg := blank_frame trans (by decide)
++
++theorem frames_100000 : ∀ j, j ≤ 100000 → ∃ f, iterF next j f0 = some f :=
++  checkF_sound next 100000 f0 (by native_decide)
++
++theorem no_halt_of_total (h : ∀ k, ∃ f, iterF next k f0 = some f) : ¬ HaltsFromBlank :=
++  rl_no_halt trans cases init_f0 h
++
++end H21851
+diff --git a/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/Pieces.lean b/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/Pieces.lean
+new file mode 100644
+index 00000000..5a25c3e0
+--- /dev/null
++++ b/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/Pieces.lean
+@@ -0,0 +1,524 @@
++import Machine
++
++/-! One symbolic run per case of the frame map, generated by `bbtools.listframe`; do not edit. -/
++
++set_option maxRecDepth 20000
++
++namespace H21851
++
++open TM
++
++theorem pc0 :
++    steps (1) ⟨rep (2) [true] (blank), blank, .C⟩ = some ⟨rep (1) [true] (blank), cons true (cons true (blank)), .D⟩ := by
++  have h0 : steps 1 ⟨rep (2) [true] (blank), blank, .C⟩ = some ⟨rep (1) [true] (blank), cons true (cons true (blank)), .D⟩ := rfl
++  exact steps_congr trans (a := 1) (by omega) (h0)
++
++theorem pc1 (L : Tape) :
++    steps (2) ⟨L, rep (2) [true] (blank), .D⟩ = some ⟨cons false (cons true (L)), blank, .C⟩ := by
++  have h0 : steps 2 ⟨L, rep (2) [true] (blank), .D⟩ = some ⟨cons false (cons true (L)), blank, .C⟩ := rfl
++  exact steps_congr trans (a := 2) (by omega) (h0)
++
++theorem pc2 :
++    steps (4) ⟨rep (1) [false] (rep (2) [true] (blank)), blank, .C⟩ = some ⟨blank, cons false (cons false (cons true (cons false (cons true (blank))))), .F⟩ := by
++  have h0 : steps 4 ⟨rep (1) [false] (rep (2) [true] (blank)), blank, .C⟩ = some ⟨blank, cons false (cons false (cons true (cons false (cons true (blank))))), .F⟩ := rfl
++  exact steps_congr trans (a := 4) (by omega) (h0)
++
++theorem pc3 :
++    steps (7) ⟨blank, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (blank)))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (blank))))))), blank, .C⟩ := by
++  have h0 : steps 7 ⟨blank, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (blank)))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (blank))))))), blank, .C⟩ := rfl
++  exact steps_congr trans (a := 7) (by omega) (h0)
++
++theorem pc4 (v0 : Nat) (L : Tape) :
++    steps (1) ⟨rep (v0 + 4) [true] (L), blank, .C⟩ = some ⟨rep (v0 + 3) [true] (L), cons true (cons true (blank)), .D⟩ := by
++  have h0 : steps 1 ⟨rep (v0 + 4) [true] (L), blank, .C⟩ = some ⟨rep (v0 + 3) [true] (L), cons true (cons true (blank)), .D⟩ := rfl
++  exact steps_congr trans (a := 1) (by omega) (h0)
++
++theorem pc5 (v0 : Nat) (L : Tape) :
++    steps (v0 + 6) ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (1) [false] (L))), blank, .C⟩ = some ⟨L, cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (blank)))))), .F⟩ := by
++  have h0 : steps 3 ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (1) [false] (L))), blank, .C⟩ = some ⟨rep (v0 + 2) [true] (rep (1) [false] (L)), cons true (cons true (cons false (cons true (blank)))), .F⟩ := rfl
++  have c1 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .F⟩ = some ⟨L, app [true] (app [false] R), .F⟩ := fun _ _ => rfl
++  have h1 : steps ((v0 + 2) * 1) ⟨rep (v0 + 2) [true] (rep (1) [false] (L)), cons true (cons true (cons false (cons true (blank)))), .F⟩ = some ⟨rep (1) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (blank))))), .F⟩ :=
++    cross_l trans c1 (v0 + 2) (rep (1) [false] (L)) (cons true (cons false (cons true (blank))))
++  have h2 : steps 1 ⟨rep (1) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (blank))))), .F⟩ = some ⟨L, cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (blank)))))), .F⟩ := rfl
++  exact steps_congr trans (a := 3 + ((v0 + 2) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
++
++theorem pc6 (v0 : Nat) (L R : Tape) :
++    steps (2) ⟨L, rep (v0 + 4) [false] (R), .F⟩ = some ⟨cons true (cons true (L)), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 2 ⟨L, rep (v0 + 4) [false] (R), .F⟩ = some ⟨cons true (cons true (L)), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 2) (by omega) (h0)
++
++theorem pc7 (v0 : Nat) (R : Tape) :
++    steps (1) ⟨rep (v0 + 4) [true] (blank), rep (2) [false] (R), .C⟩ = some ⟨rep (v0 + 3) [true] (blank), cons true (cons true (rep (1) [false] (R))), .D⟩ := by
++  have h0 : steps 1 ⟨rep (v0 + 4) [true] (blank), rep (2) [false] (R), .C⟩ = some ⟨rep (v0 + 3) [true] (blank), cons true (cons true (rep (1) [false] (R))), .D⟩ := rfl
++  exact steps_congr trans (a := 1) (by omega) (h0)
++
++theorem pc8 (L R : Tape) :
++    steps (2) ⟨L, rep (2) [true] (rep (1) [false] (R)), .D⟩ = some ⟨cons false (cons true (L)), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 2 ⟨L, rep (2) [true] (rep (1) [false] (R)), .D⟩ = some ⟨cons false (cons true (L)), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 2) (by omega) (h0)
++
++theorem pc9 (v0 : Nat) (R : Tape) :
++    steps (v0 + 6) ⟨rep (1) [false] (rep (v0 + 4) [true] (blank)), rep (1) [false] (R), .C⟩ = some ⟨blank, cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (R)))))), .F⟩ := by
++  have h0 : steps 3 ⟨rep (1) [false] (rep (v0 + 4) [true] (blank)), rep (1) [false] (R), .C⟩ = some ⟨rep (v0 + 2) [true] (blank), cons true (cons true (cons false (cons true (R)))), .F⟩ := rfl
++  have c1 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .F⟩ = some ⟨L, app [true] (app [false] R), .F⟩ := fun _ _ => rfl
++  have h1 : steps ((v0 + 2) * 1) ⟨rep (v0 + 2) [true] (blank), cons true (cons true (cons false (cons true (R)))), .F⟩ = some ⟨blank, cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (R))))), .F⟩ :=
++    cross_l trans c1 (v0 + 2) (blank) (cons true (cons false (cons true (R))))
++  have h2 : steps 1 ⟨blank, cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (R))))), .F⟩ = some ⟨blank, cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (R)))))), .F⟩ := rfl
++  exact steps_congr trans (a := 3 + ((v0 + 2) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
++
++theorem pc10 (R : Tape) :
++    steps (1) ⟨rep (2) [true] (blank), rep (2) [false] (R), .C⟩ = some ⟨rep (1) [true] (blank), cons true (cons true (rep (1) [false] (R))), .D⟩ := by
++  have h0 : steps 1 ⟨rep (2) [true] (blank), rep (2) [false] (R), .C⟩ = some ⟨rep (1) [true] (blank), cons true (cons true (rep (1) [false] (R))), .D⟩ := rfl
++  exact steps_congr trans (a := 1) (by omega) (h0)
++
++theorem pc11 (R : Tape) :
++    steps (4) ⟨rep (1) [false] (rep (2) [true] (blank)), rep (1) [false] (R), .C⟩ = some ⟨blank, cons false (cons false (cons true (cons false (cons true (R))))), .F⟩ := by
++  have h0 : steps 4 ⟨rep (1) [false] (rep (2) [true] (blank)), rep (1) [false] (R), .C⟩ = some ⟨blank, cons false (cons false (cons true (cons false (cons true (R))))), .F⟩ := rfl
++  exact steps_congr trans (a := 4) (by omega) (h0)
++
++theorem pc12 (R : Tape) :
++    steps (6) ⟨blank, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (blank)))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 6 ⟨blank, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (blank)))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 6) (by omega) (h0)
++
++theorem pc13 (L R : Tape) :
++    steps (4) ⟨rep (1) [false] (rep (2) [true] (rep (1) [false] (L))), rep (1) [false] (R), .C⟩ = some ⟨L, cons false (cons false (cons true (cons false (cons true (R))))), .F⟩ := by
++  have h0 : steps 4 ⟨rep (1) [false] (rep (2) [true] (rep (1) [false] (L))), rep (1) [false] (R), .C⟩ = some ⟨L, cons false (cons false (cons true (cons false (cons true (R))))), .F⟩ := rfl
++  exact steps_congr trans (a := 4) (by omega) (h0)
++
++theorem pc14 (L : Tape) :
++    steps (11) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (blank)))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L))))))))))), blank, .C⟩ := by
++  have h0 : steps 11 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (blank)))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L))))))))))), blank, .C⟩ := rfl
++  exact steps_congr trans (a := 11) (by omega) (h0)
++
++theorem pc15 (v0 : Nat) (L : Tape) :
++    steps (v0 + 6) ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (2) [false] (L))), blank, .C⟩ = some ⟨rep (1) [false] (L), cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (blank)))))), .F⟩ := by
++  have h0 : steps 3 ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (2) [false] (L))), blank, .C⟩ = some ⟨rep (v0 + 2) [true] (rep (2) [false] (L)), cons true (cons true (cons false (cons true (blank)))), .F⟩ := rfl
++  have c1 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .F⟩ = some ⟨L, app [true] (app [false] R), .F⟩ := fun _ _ => rfl
++  have h1 : steps ((v0 + 2) * 1) ⟨rep (v0 + 2) [true] (rep (2) [false] (L)), cons true (cons true (cons false (cons true (blank)))), .F⟩ = some ⟨rep (2) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (blank))))), .F⟩ :=
++    cross_l trans c1 (v0 + 2) (rep (2) [false] (L)) (cons true (cons false (cons true (blank))))
++  have h2 : steps 1 ⟨rep (2) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (blank))))), .F⟩ = some ⟨rep (1) [false] (L), cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (blank)))))), .F⟩ := rfl
++  exact steps_congr trans (a := 3 + ((v0 + 2) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
++
++theorem pc16 (L R : Tape) :
++    steps (1) ⟨rep (2) [true] (L), rep (2) [false] (R), .C⟩ = some ⟨rep (1) [true] (L), cons true (cons true (rep (1) [false] (R))), .D⟩ := by
++  have h0 : steps 1 ⟨rep (2) [true] (L), rep (2) [false] (R), .C⟩ = some ⟨rep (1) [true] (L), cons true (cons true (rep (1) [false] (R))), .D⟩ := rfl
++  exact steps_congr trans (a := 1) (by omega) (h0)
++
++theorem pc17 (L R : Tape) :
++    steps (6) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (L)))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 6 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (L)))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 6) (by omega) (h0)
++
++theorem pc18 (L : Tape) :
++    steps (6) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (blank)))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (L)))))), blank, .C⟩ := by
++  have h0 : steps 6 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (blank)))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (L)))))), blank, .C⟩ := rfl
++  exact steps_congr trans (a := 6) (by omega) (h0)
++
++theorem pc19 (L : Tape) :
++    steps (4) ⟨rep (1) [false] (rep (2) [true] (rep (1) [false] (L))), blank, .C⟩ = some ⟨L, cons false (cons false (cons true (cons false (cons true (blank))))), .F⟩ := by
++  have h0 : steps 4 ⟨rep (1) [false] (rep (2) [true] (rep (1) [false] (L))), blank, .C⟩ = some ⟨L, cons false (cons false (cons true (cons false (cons true (blank))))), .F⟩ := rfl
++  exact steps_congr trans (a := 4) (by omega) (h0)
++
++theorem pc20 (L : Tape) :
++    steps (7) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (blank)))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))), blank, .C⟩ := by
++  have h0 : steps 7 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (blank)))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))), blank, .C⟩ := rfl
++  exact steps_congr trans (a := 7) (by omega) (h0)
++
++theorem pc21 (v0 : Nat) (L R : Tape) :
++    steps (1) ⟨rep (v0 + 4) [true] (L), rep (2) [false] (R), .C⟩ = some ⟨rep (v0 + 3) [true] (L), cons true (cons true (rep (1) [false] (R))), .D⟩ := by
++  have h0 : steps 1 ⟨rep (v0 + 4) [true] (L), rep (2) [false] (R), .C⟩ = some ⟨rep (v0 + 3) [true] (L), cons true (cons true (rep (1) [false] (R))), .D⟩ := rfl
++  exact steps_congr trans (a := 1) (by omega) (h0)
++
++theorem pc22 (v0 : Nat) (L R : Tape) :
++    steps (v0 + 6) ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (1) [false] (L))), rep (1) [false] (R), .C⟩ = some ⟨L, cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (R)))))), .F⟩ := by
++  have h0 : steps 3 ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (1) [false] (L))), rep (1) [false] (R), .C⟩ = some ⟨rep (v0 + 2) [true] (rep (1) [false] (L)), cons true (cons true (cons false (cons true (R)))), .F⟩ := rfl
++  have c1 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .F⟩ = some ⟨L, app [true] (app [false] R), .F⟩ := fun _ _ => rfl
++  have h1 : steps ((v0 + 2) * 1) ⟨rep (v0 + 2) [true] (rep (1) [false] (L)), cons true (cons true (cons false (cons true (R)))), .F⟩ = some ⟨rep (1) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (R))))), .F⟩ :=
++    cross_l trans c1 (v0 + 2) (rep (1) [false] (L)) (cons true (cons false (cons true (R))))
++  have h2 : steps 1 ⟨rep (1) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (R))))), .F⟩ = some ⟨L, cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (R)))))), .F⟩ := rfl
++  exact steps_congr trans (a := 3 + ((v0 + 2) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
++
++theorem pc23 (v0 v1 : Nat) (R : Tape) :
++    steps (1) ⟨rep (v0 + 4) [true] (blank), rep (v1 + 4) [false] (R), .C⟩ = some ⟨rep (v0 + 3) [true] (blank), cons true (cons true (rep (v1 + 3) [false] (R))), .D⟩ := by
++  have h0 : steps 1 ⟨rep (v0 + 4) [true] (blank), rep (v1 + 4) [false] (R), .C⟩ = some ⟨rep (v0 + 3) [true] (blank), cons true (cons true (rep (v1 + 3) [false] (R))), .D⟩ := rfl
++  exact steps_congr trans (a := 1) (by omega) (h0)
++
++theorem pc24 (v0 : Nat) (L R : Tape) :
++    steps (2) ⟨L, rep (2) [true] (rep (v0 + 4) [false] (R)), .D⟩ = some ⟨cons false (cons true (L)), rep (v0 + 4) [false] (R), .C⟩ := by
++  have h0 : steps 2 ⟨L, rep (2) [true] (rep (v0 + 4) [false] (R)), .D⟩ = some ⟨cons false (cons true (L)), rep (v0 + 4) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 2) (by omega) (h0)
++
++theorem pc25 (v0 v1 : Nat) (R : Tape) :
++    steps (v0 + 6) ⟨rep (1) [false] (rep (v0 + 4) [true] (blank)), rep (v1 + 4) [false] (R), .C⟩ = some ⟨blank, cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (v1 + 3) [false] (R))))))), .F⟩ := by
++  have h0 : steps 3 ⟨rep (1) [false] (rep (v0 + 4) [true] (blank)), rep (v1 + 4) [false] (R), .C⟩ = some ⟨rep (v0 + 2) [true] (blank), cons true (cons true (cons false (cons true (rep (v1 + 3) [false] (R))))), .F⟩ := rfl
++  have c1 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .F⟩ = some ⟨L, app [true] (app [false] R), .F⟩ := fun _ _ => rfl
++  have h1 : steps ((v0 + 2) * 1) ⟨rep (v0 + 2) [true] (blank), cons true (cons true (cons false (cons true (rep (v1 + 3) [false] (R))))), .F⟩ = some ⟨blank, cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (v1 + 3) [false] (R)))))), .F⟩ :=
++    cross_l trans c1 (v0 + 2) (blank) (cons true (cons false (cons true (rep (v1 + 3) [false] (R)))))
++  have h2 : steps 1 ⟨blank, cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (v1 + 3) [false] (R)))))), .F⟩ = some ⟨blank, cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (v1 + 3) [false] (R))))))), .F⟩ := rfl
++  exact steps_congr trans (a := 3 + ((v0 + 2) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
++
++theorem pc26 (v0 : Nat) (R : Tape) :
++    steps (1) ⟨rep (2) [true] (blank), rep (v0 + 4) [false] (R), .C⟩ = some ⟨rep (1) [true] (blank), cons true (cons true (rep (v0 + 3) [false] (R))), .D⟩ := by
++  have h0 : steps 1 ⟨rep (2) [true] (blank), rep (v0 + 4) [false] (R), .C⟩ = some ⟨rep (1) [true] (blank), cons true (cons true (rep (v0 + 3) [false] (R))), .D⟩ := rfl
++  exact steps_congr trans (a := 1) (by omega) (h0)
++
++theorem pc27 (L R : Tape) :
++    steps (2) ⟨L, rep (2) [true] (rep (3) [false] (R)), .D⟩ = some ⟨cons false (cons true (L)), rep (3) [false] (R), .C⟩ := by
++  have h0 : steps 2 ⟨L, rep (2) [true] (rep (3) [false] (R)), .D⟩ = some ⟨cons false (cons true (L)), rep (3) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 2) (by omega) (h0)
++
++theorem pc28 (R : Tape) :
++    steps (4) ⟨rep (1) [false] (rep (2) [true] (blank)), rep (3) [false] (R), .C⟩ = some ⟨blank, cons false (cons false (cons true (cons false (cons true (rep (2) [false] (R)))))), .F⟩ := by
++  have h0 : steps 4 ⟨rep (1) [false] (rep (2) [true] (blank)), rep (3) [false] (R), .C⟩ = some ⟨blank, cons false (cons false (cons true (cons false (cons true (rep (2) [false] (R)))))), .F⟩ := rfl
++  exact steps_congr trans (a := 4) (by omega) (h0)
++
++theorem pc29 (v0 : Nat) (R : Tape) :
++    steps (12) ⟨blank, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (blank)))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 12 ⟨blank, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (blank)))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 12) (by omega) (h0)
++
++theorem pc30 (v0 v1 : Nat) (L R : Tape) :
++    steps (1) ⟨rep (v0 + 4) [true] (L), rep (v1 + 4) [false] (R), .C⟩ = some ⟨rep (v0 + 3) [true] (L), cons true (cons true (rep (v1 + 3) [false] (R))), .D⟩ := by
++  have h0 : steps 1 ⟨rep (v0 + 4) [true] (L), rep (v1 + 4) [false] (R), .C⟩ = some ⟨rep (v0 + 3) [true] (L), cons true (cons true (rep (v1 + 3) [false] (R))), .D⟩ := rfl
++  exact steps_congr trans (a := 1) (by omega) (h0)
++
++theorem pc31 (v0 : Nat) (L R : Tape) :
++    steps (v0 + 6) ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (1) [false] (L))), rep (3) [false] (R), .C⟩ = some ⟨L, cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (2) [false] (R))))))), .F⟩ := by
++  have h0 : steps 3 ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (1) [false] (L))), rep (3) [false] (R), .C⟩ = some ⟨rep (v0 + 2) [true] (rep (1) [false] (L)), cons true (cons true (cons false (cons true (rep (2) [false] (R))))), .F⟩ := rfl
++  have c1 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .F⟩ = some ⟨L, app [true] (app [false] R), .F⟩ := fun _ _ => rfl
++  have h1 : steps ((v0 + 2) * 1) ⟨rep (v0 + 2) [true] (rep (1) [false] (L)), cons true (cons true (cons false (cons true (rep (2) [false] (R))))), .F⟩ = some ⟨rep (1) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (2) [false] (R)))))), .F⟩ :=
++    cross_l trans c1 (v0 + 2) (rep (1) [false] (L)) (cons true (cons false (cons true (rep (2) [false] (R)))))
++  have h2 : steps 1 ⟨rep (1) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (2) [false] (R)))))), .F⟩ = some ⟨L, cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (2) [false] (R))))))), .F⟩ := rfl
++  exact steps_congr trans (a := 3 + ((v0 + 2) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
++
++theorem pc32 (v0 : Nat) (R : Tape) :
++    steps (v0 + 6) ⟨rep (1) [false] (rep (v0 + 4) [true] (blank)), rep (3) [false] (R), .C⟩ = some ⟨blank, cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (2) [false] (R))))))), .F⟩ := by
++  have h0 : steps 3 ⟨rep (1) [false] (rep (v0 + 4) [true] (blank)), rep (3) [false] (R), .C⟩ = some ⟨rep (v0 + 2) [true] (blank), cons true (cons true (cons false (cons true (rep (2) [false] (R))))), .F⟩ := rfl
++  have c1 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .F⟩ = some ⟨L, app [true] (app [false] R), .F⟩ := fun _ _ => rfl
++  have h1 : steps ((v0 + 2) * 1) ⟨rep (v0 + 2) [true] (blank), cons true (cons true (cons false (cons true (rep (2) [false] (R))))), .F⟩ = some ⟨blank, cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (2) [false] (R)))))), .F⟩ :=
++    cross_l trans c1 (v0 + 2) (blank) (cons true (cons false (cons true (rep (2) [false] (R)))))
++  have h2 : steps 1 ⟨blank, cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (2) [false] (R)))))), .F⟩ = some ⟨blank, cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (2) [false] (R))))))), .F⟩ := rfl
++  exact steps_congr trans (a := 3 + ((v0 + 2) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
++
++theorem pc33 (L R : Tape) :
++    steps (6) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (2) [false] (R))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (L)))))), rep (2) [false] (R), .C⟩ := by
++  have h0 : steps 6 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (2) [false] (R))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (L)))))), rep (2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 6) (by omega) (h0)
++
++theorem pc34 (L R : Tape) :
++    steps (4) ⟨rep (1) [false] (rep (2) [true] (rep (1) [false] (L))), rep (2) [false] (R), .C⟩ = some ⟨L, cons false (cons false (cons true (cons false (cons true (rep (1) [false] (R)))))), .F⟩ := by
++  have h0 : steps 4 ⟨rep (1) [false] (rep (2) [true] (rep (1) [false] (L))), rep (2) [false] (R), .C⟩ = some ⟨L, cons false (cons false (cons true (cons false (cons true (rep (1) [false] (R)))))), .F⟩ := rfl
++  exact steps_congr trans (a := 4) (by omega) (h0)
++
++theorem pc35 (L R : Tape) :
++    steps (10) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 10 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 10) (by omega) (h0)
++
++theorem pc36 (v0 : Nat) (R : Tape) :
++    steps (4) ⟨rep (1) [false] (rep (2) [true] (blank)), rep (v0 + 4) [false] (R), .C⟩ = some ⟨blank, cons false (cons false (cons true (cons false (cons true (rep (v0 + 3) [false] (R)))))), .F⟩ := by
++  have h0 : steps 4 ⟨rep (1) [false] (rep (2) [true] (blank)), rep (v0 + 4) [false] (R), .C⟩ = some ⟨blank, cons false (cons false (cons true (cons false (cons true (rep (v0 + 3) [false] (R)))))), .F⟩ := rfl
++  exact steps_congr trans (a := 4) (by omega) (h0)
++
++theorem pc37 (v0 : Nat) (R : Tape) :
++    steps (7) ⟨blank, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (blank))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 7 ⟨blank, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (blank))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 7) (by omega) (h0)
++
++theorem pc38 (L R : Tape) :
++    steps (10) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L)))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 10 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L)))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 10) (by omega) (h0)
++
++theorem pc39 (L R : Tape) :
++    steps (4) ⟨rep (1) [false] (rep (2) [true] (rep (2) [false] (L))), rep (1) [false] (R), .C⟩ = some ⟨rep (1) [false] (L), cons false (cons false (cons true (cons false (cons true (R))))), .F⟩ := by
++  have h0 : steps 4 ⟨rep (1) [false] (rep (2) [true] (rep (2) [false] (L))), rep (1) [false] (R), .C⟩ = some ⟨rep (1) [false] (L), cons false (cons false (cons true (cons false (cons true (R))))), .F⟩ := rfl
++  exact steps_congr trans (a := 4) (by omega) (h0)
++
++theorem pc40 (L R : Tape) :
++    steps (10) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (2) [false] (R))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))), rep (2) [false] (R), .C⟩ := by
++  have h0 : steps 10 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (2) [false] (R))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))), rep (2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 10) (by omega) (h0)
++
++theorem pc41 (v0 : Nat) (L R : Tape) :
++    steps (v0 + 6) ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (1) [false] (L))), rep (2) [false] (R), .C⟩ = some ⟨L, cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (1) [false] (R))))))), .F⟩ := by
++  have h0 : steps 3 ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (1) [false] (L))), rep (2) [false] (R), .C⟩ = some ⟨rep (v0 + 2) [true] (rep (1) [false] (L)), cons true (cons true (cons false (cons true (rep (1) [false] (R))))), .F⟩ := rfl
++  have c1 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .F⟩ = some ⟨L, app [true] (app [false] R), .F⟩ := fun _ _ => rfl
++  have h1 : steps ((v0 + 2) * 1) ⟨rep (v0 + 2) [true] (rep (1) [false] (L)), cons true (cons true (cons false (cons true (rep (1) [false] (R))))), .F⟩ = some ⟨rep (1) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (1) [false] (R)))))), .F⟩ :=
++    cross_l trans c1 (v0 + 2) (rep (1) [false] (L)) (cons true (cons false (cons true (rep (1) [false] (R)))))
++  have h2 : steps 1 ⟨rep (1) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (1) [false] (R)))))), .F⟩ = some ⟨L, cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (1) [false] (R))))))), .F⟩ := rfl
++  exact steps_congr trans (a := 3 + ((v0 + 2) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
++
++theorem pc42 (R : Tape) :
++    steps (11) ⟨blank, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (blank))))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 11 ⟨blank, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (blank))))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 11) (by omega) (h0)
++
++theorem pc43 (L R : Tape) :
++    steps (19) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 19 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 19) (by omega) (h0)
++
++theorem pc44 (v0 v1 : Nat) (L R : Tape) :
++    steps (v0 + 6) ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (1) [false] (L))), rep (v1 + 4) [false] (R), .C⟩ = some ⟨L, cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (v1 + 3) [false] (R))))))), .F⟩ := by
++  have h0 : steps 3 ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (1) [false] (L))), rep (v1 + 4) [false] (R), .C⟩ = some ⟨rep (v0 + 2) [true] (rep (1) [false] (L)), cons true (cons true (cons false (cons true (rep (v1 + 3) [false] (R))))), .F⟩ := rfl
++  have c1 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .F⟩ = some ⟨L, app [true] (app [false] R), .F⟩ := fun _ _ => rfl
++  have h1 : steps ((v0 + 2) * 1) ⟨rep (v0 + 2) [true] (rep (1) [false] (L)), cons true (cons true (cons false (cons true (rep (v1 + 3) [false] (R))))), .F⟩ = some ⟨rep (1) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (v1 + 3) [false] (R)))))), .F⟩ :=
++    cross_l trans c1 (v0 + 2) (rep (1) [false] (L)) (cons true (cons false (cons true (rep (v1 + 3) [false] (R)))))
++  have h2 : steps 1 ⟨rep (1) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (v1 + 3) [false] (R)))))), .F⟩ = some ⟨L, cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (v1 + 3) [false] (R))))))), .F⟩ := rfl
++  exact steps_congr trans (a := 3 + ((v0 + 2) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
++
++theorem pc45 (v0 : Nat) (L R : Tape) :
++    steps (6) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (v0 + 4) [false] (R))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (L)))))), rep (v0 + 4) [false] (R), .C⟩ := by
++  have h0 : steps 6 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (v0 + 4) [false] (R))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (L)))))), rep (v0 + 4) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 6) (by omega) (h0)
++
++theorem pc46 (v0 : Nat) (L R : Tape) :
++    steps (4) ⟨rep (1) [false] (rep (2) [true] (rep (1) [false] (L))), rep (v0 + 4) [false] (R), .C⟩ = some ⟨L, cons false (cons false (cons true (cons false (cons true (rep (v0 + 3) [false] (R)))))), .F⟩ := by
++  have h0 : steps 4 ⟨rep (1) [false] (rep (2) [true] (rep (1) [false] (L))), rep (v0 + 4) [false] (R), .C⟩ = some ⟨L, cons false (cons false (cons true (cons false (cons true (rep (v0 + 3) [false] (R)))))), .F⟩ := rfl
++  exact steps_congr trans (a := 4) (by omega) (h0)
++
++theorem pc47 (v0 : Nat) (L R : Tape) :
++    steps (7) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 7 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 7) (by omega) (h0)
++
++theorem pc48 (v0 : Nat) (L R : Tape) :
++    steps (1) ⟨rep (v0 + 4) [true] (L), rep (3) [false] (R), .C⟩ = some ⟨rep (v0 + 3) [true] (L), cons true (cons true (rep (2) [false] (R))), .D⟩ := by
++  have h0 : steps 1 ⟨rep (v0 + 4) [true] (L), rep (3) [false] (R), .C⟩ = some ⟨rep (v0 + 3) [true] (L), cons true (cons true (rep (2) [false] (R))), .D⟩ := rfl
++  exact steps_congr trans (a := 1) (by omega) (h0)
++
++theorem pc49 (L R : Tape) :
++    steps (2) ⟨L, rep (2) [true] (rep (2) [false] (R)), .D⟩ = some ⟨cons false (cons true (L)), rep (2) [false] (R), .C⟩ := by
++  have h0 : steps 2 ⟨L, rep (2) [true] (rep (2) [false] (R)), .D⟩ = some ⟨cons false (cons true (L)), rep (2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 2) (by omega) (h0)
++
++theorem pc50 (v0 : Nat) (L R : Tape) :
++    steps (15) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 15 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 15) (by omega) (h0)
++
++theorem pc51 (v0 : Nat) (L R : Tape) :
++    steps (v0 + 6) ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (2) [false] (L))), rep (3) [false] (R), .C⟩ = some ⟨rep (1) [false] (L), cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (2) [false] (R))))))), .F⟩ := by
++  have h0 : steps 3 ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (2) [false] (L))), rep (3) [false] (R), .C⟩ = some ⟨rep (v0 + 2) [true] (rep (2) [false] (L)), cons true (cons true (cons false (cons true (rep (2) [false] (R))))), .F⟩ := rfl
++  have c1 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .F⟩ = some ⟨L, app [true] (app [false] R), .F⟩ := fun _ _ => rfl
++  have h1 : steps ((v0 + 2) * 1) ⟨rep (v0 + 2) [true] (rep (2) [false] (L)), cons true (cons true (cons false (cons true (rep (2) [false] (R))))), .F⟩ = some ⟨rep (2) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (2) [false] (R)))))), .F⟩ :=
++    cross_l trans c1 (v0 + 2) (rep (2) [false] (L)) (cons true (cons false (cons true (rep (2) [false] (R)))))
++  have h2 : steps 1 ⟨rep (2) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (2) [false] (R)))))), .F⟩ = some ⟨rep (1) [false] (L), cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (2) [false] (R))))))), .F⟩ := rfl
++  exact steps_congr trans (a := 3 + ((v0 + 2) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
++
++theorem pc52 (v0 : Nat) (L R : Tape) :
++    steps (1) ⟨rep (2) [true] (L), rep (v0 + 4) [false] (R), .C⟩ = some ⟨rep (1) [true] (L), cons true (cons true (rep (v0 + 3) [false] (R))), .D⟩ := by
++  have h0 : steps 1 ⟨rep (2) [true] (L), rep (v0 + 4) [false] (R), .C⟩ = some ⟨rep (1) [true] (L), cons true (cons true (rep (v0 + 3) [false] (R))), .D⟩ := rfl
++  exact steps_congr trans (a := 1) (by omega) (h0)
++
++theorem pc53 (L R : Tape) :
++    steps (15) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L))))))))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 15 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L))))))))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 15) (by omega) (h0)
++
++theorem pc54 (L : Tape) :
++    steps (20) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (blank)))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))))))), blank, .C⟩ := by
++  have h0 : steps 20 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (blank)))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))))))), blank, .C⟩ := rfl
++  exact steps_congr trans (a := 20) (by omega) (h0)
++
++theorem pc55 (v0 v1 : Nat) (L R : Tape) :
++    steps (v0 + 6) ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (2) [false] (L))), rep (v1 + 4) [false] (R), .C⟩ = some ⟨rep (1) [false] (L), cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (v1 + 3) [false] (R))))))), .F⟩ := by
++  have h0 : steps 3 ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (2) [false] (L))), rep (v1 + 4) [false] (R), .C⟩ = some ⟨rep (v0 + 2) [true] (rep (2) [false] (L)), cons true (cons true (cons false (cons true (rep (v1 + 3) [false] (R))))), .F⟩ := rfl
++  have c1 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .F⟩ = some ⟨L, app [true] (app [false] R), .F⟩ := fun _ _ => rfl
++  have h1 : steps ((v0 + 2) * 1) ⟨rep (v0 + 2) [true] (rep (2) [false] (L)), cons true (cons true (cons false (cons true (rep (v1 + 3) [false] (R))))), .F⟩ = some ⟨rep (2) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (v1 + 3) [false] (R)))))), .F⟩ :=
++    cross_l trans c1 (v0 + 2) (rep (2) [false] (L)) (cons true (cons false (cons true (rep (v1 + 3) [false] (R)))))
++  have h2 : steps 1 ⟨rep (2) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (v1 + 3) [false] (R)))))), .F⟩ = some ⟨rep (1) [false] (L), cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (rep (v1 + 3) [false] (R))))))), .F⟩ := rfl
++  exact steps_congr trans (a := 3 + ((v0 + 2) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
++
++theorem pc56 (L R : Tape) :
++    steps (4) ⟨rep (1) [false] (rep (2) [true] (rep (1) [false] (L))), rep (3) [false] (R), .C⟩ = some ⟨L, cons false (cons false (cons true (cons false (cons true (rep (2) [false] (R)))))), .F⟩ := by
++  have h0 : steps 4 ⟨rep (1) [false] (rep (2) [true] (rep (1) [false] (L))), rep (3) [false] (R), .C⟩ = some ⟨L, cons false (cons false (cons true (cons false (cons true (rep (2) [false] (R)))))), .F⟩ := rfl
++  exact steps_congr trans (a := 4) (by omega) (h0)
++
++theorem pc57 (v0 : Nat) (L R : Tape) :
++    steps (12) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 12 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 12) (by omega) (h0)
++
++theorem pc58 (L R : Tape) :
++    steps (7) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (3) [false] (R))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 7 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (3) [false] (R))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 7) (by omega) (h0)
++
++theorem pc59 (v0 : Nat) (L R : Tape) :
++    steps (1) ⟨rep (v0 + 4) [true] (L), rep (1) [false] (R), .C⟩ = some ⟨rep (v0 + 3) [true] (L), cons true (cons true (R)), .D⟩ := by
++  have h0 : steps 1 ⟨rep (v0 + 4) [true] (L), rep (1) [false] (R), .C⟩ = some ⟨rep (v0 + 3) [true] (L), cons true (cons true (R)), .D⟩ := rfl
++  exact steps_congr trans (a := 1) (by omega) (h0)
++
++theorem pc60 (L R : Tape) :
++    steps (11) ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R)))))))), .D⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L))))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 11 ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R)))))))), .D⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L))))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 11) (by omega) (h0)
++
++theorem pc61 (L R : Tape) :
++    steps (20) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 20 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 20) (by omega) (h0)
++
++theorem pc62 (L R : Tape) :
++    steps (6) ⟨L, rep (3) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R)))), .D⟩ = some ⟨cons false (cons true (cons true (cons false (cons false (cons true (L)))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 6 ⟨L, rep (3) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R)))), .D⟩ = some ⟨cons false (cons true (cons true (cons false (cons false (cons true (L)))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 6) (by omega) (h0)
++
++theorem pc63 (L R : Tape) :
++    steps (15) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 15 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 15) (by omega) (h0)
++
++theorem pc64 (L : Tape) :
++    steps (15) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (blank)))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))), blank, .C⟩ := by
++  have h0 : steps 15 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (blank)))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))), blank, .C⟩ := rfl
++  exact steps_congr trans (a := 15) (by omega) (h0)
++
++theorem pc65 (v0 : Nat) (L R : Tape) :
++    steps (11) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 11 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 11) (by omega) (h0)
++
++theorem pc66 (v0 : Nat) (L R : Tape) :
++    steps (11) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 11 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 11) (by omega) (h0)
++
++theorem pc67 (v0 : Nat) (L R : Tape) :
++    steps (v0 + 6) ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (2) [false] (L))), rep (1) [false] (R), .C⟩ = some ⟨rep (1) [false] (L), cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (R)))))), .F⟩ := by
++  have h0 : steps 3 ⟨rep (1) [false] (rep (v0 + 4) [true] (rep (2) [false] (L))), rep (1) [false] (R), .C⟩ = some ⟨rep (v0 + 2) [true] (rep (2) [false] (L)), cons true (cons true (cons false (cons true (R)))), .F⟩ := rfl
++  have c1 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .F⟩ = some ⟨L, app [true] (app [false] R), .F⟩ := fun _ _ => rfl
++  have h1 : steps ((v0 + 2) * 1) ⟨rep (v0 + 2) [true] (rep (2) [false] (L)), cons true (cons true (cons false (cons true (R)))), .F⟩ = some ⟨rep (2) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (R))))), .F⟩ :=
++    cross_l trans c1 (v0 + 2) (rep (2) [false] (L)) (cons true (cons false (cons true (R))))
++  have h2 : steps 1 ⟨rep (2) [false] (L), cons true (rep (v0 + 2) [false] (cons true (cons false (cons true (R))))), .F⟩ = some ⟨rep (1) [false] (L), cons false (cons false (rep (v0 + 2) [false] (cons true (cons false (cons true (R)))))), .F⟩ := rfl
++  exact steps_congr trans (a := 3 + ((v0 + 2) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
++
++theorem pc68 (v0 : Nat) (L R : Tape) :
++    steps (7) ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R)))), .D⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons false (cons true (L))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 7 ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R)))), .D⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons false (cons true (L))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 7) (by omega) (h0)
++
++theorem pc69 (v0 : Nat) (L R : Tape) :
++    steps (21) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 21 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 21) (by omega) (h0)
++
++theorem pc70 (L R : Tape) :
++    steps (11) ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (2) [false] (R)))))))), .D⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L))))))))))), rep (2) [false] (R), .C⟩ := by
++  have h0 : steps 11 ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (2) [false] (R)))))))), .D⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L))))))))))), rep (2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 11) (by omega) (h0)
++
++theorem pc71 (v0 : Nat) (L R : Tape) :
++    steps (16) ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R)))))))))), .D⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L)))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 16 ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R)))))))))), .D⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L)))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 16) (by omega) (h0)
++
++theorem pc72 (L R : Tape) :
++    steps (20) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 20 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 20) (by omega) (h0)
++
++theorem pc73 (L R : Tape) :
++    steps (16) ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R)))))))))))), .D⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L)))))))))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 16 ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R)))))))))))), .D⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L)))))))))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 16) (by omega) (h0)
++
++theorem pc74 (v0 : Nat) (L R : Tape) :
++    steps (17) ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R)))))))))))), .D⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 17 ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R)))))))))))), .D⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 17) (by omega) (h0)
++
++theorem pc75 (L R : Tape) :
++    steps (16) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 16 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 16) (by omega) (h0)
++
++theorem pc76 (v0 : Nat) (L R : Tape) :
++    steps (16) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 16 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 16) (by omega) (h0)
++
++theorem pc77 (L R : Tape) :
++    steps (11) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 11 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 11) (by omega) (h0)
++
++theorem pc78 (v0 : Nat) (L R : Tape) :
++    steps (16) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 16 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 16) (by omega) (h0)
++
++theorem pc79 (L R : Tape) :
++    steps (15) ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R)))))))))), .D⟩ = some ⟨cons false (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L))))))))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 15 ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R)))))))))), .D⟩ = some ⟨cons false (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L))))))))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 15) (by omega) (h0)
++
++theorem pc80 (L R : Tape) :
++    steps (15) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (2) [false] (R))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))), rep (2) [false] (R), .C⟩ := by
++  have h0 : steps 15 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (2) [false] (R))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))), rep (2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 15) (by omega) (h0)
++
++theorem pc81 (v0 : Nat) (L R : Tape) :
++    steps (21) ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R)))))))))))))), .D⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L))))))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 21 ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R)))))))))))))), .D⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L))))))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 21) (by omega) (h0)
++
++theorem pc82 (v0 : Nat) (L R : Tape) :
++    steps (17) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 17 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 17) (by omega) (h0)
++
++theorem pc83 (L R : Tape) :
++    steps (19) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 19 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 19) (by omega) (h0)
++
++theorem pc84 (v0 : Nat) (L R : Tape) :
++    steps (12) ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R)))))))), .D⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L)))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 12 ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R)))))))), .D⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L)))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 12) (by omega) (h0)
++
++theorem pc85 (v0 : Nat) (L R : Tape) :
++    steps (30) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))))))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 30 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))))))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 30) (by omega) (h0)
++
++theorem pc86 (v0 : Nat) (L R : Tape) :
++    steps (26) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 26 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 26) (by omega) (h0)
++
++theorem pc87 (L R : Tape) :
++    steps (21) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 21 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 21) (by omega) (h0)
++
++theorem pc88 (v0 : Nat) (L R : Tape) :
++    steps (31) ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R)))))))))))))))))))))), .D⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L))))))))))))))))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 31 ⟨L, rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R)))))))))))))))))))))), .D⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (L))))))))))))))))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 31) (by omega) (h0)
++
++theorem pc89 (v0 : Nat) (L R : Tape) :
++    steps (27) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 27 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L))))))))))))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 27) (by omega) (h0)
++
++theorem pc90 (L R : Tape) :
++    steps (30) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))))))))))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 30 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (3) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))))))))))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 30) (by omega) (h0)
++
++theorem pc91 (v0 : Nat) (L R : Tape) :
++    steps (22) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := by
++  have h0 : steps 22 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (v0 + 4) [false] (R))))))))))))))))), .F⟩ = some ⟨cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))))))))), rep (v0 + 2) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 22) (by omega) (h0)
++
++theorem pc92 (L R : Tape) :
++    steps (30) ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))))))))))))))))), rep (1) [false] (R), .C⟩ := by
++  have h0 : steps 30 ⟨L, rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (1) [true] (rep (2) [false] (rep (1) [true] (rep (1) [false] (rep (2) [true] (rep (1) [false] (R))))))))))))))))))))))))), .F⟩ = some ⟨cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (L)))))))))))))))))))))))))))))), rep (1) [false] (R), .C⟩ := rfl
++  exact steps_congr trans (a := 30) (by omega) (h0)
++
++end H21851
+diff --git a/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check.sh b/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check.sh
+index df6840d5..5ab4bc9a 100755
+--- a/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check.sh
++++ b/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/lean/check.sh
+@@ -2,4 +2,4 @@
+ # Check this machine's Lean files with the shared library (tools/lean). LEAN, LEANLIB as for tools/lean/check.sh.
+ set -e
+ cd "$(dirname "$0")"
+-../../../tools/lean/check.sh . Machine.lean Blank.lean Rules.lean
++../../../tools/lean/check.sh . Machine.lean Blank.lean Rules.lean Pieces.lean Cases.lean Frames.lean
+diff --git a/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/py/frames.py b/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/py/frames.py
+new file mode 100644
+index 00000000..75469fa5
+--- /dev/null
++++ b/holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/py/frames.py
+@@ -0,0 +1,41 @@
++"""The run-length frame map of 1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF, with `bbtools.listframe` (tools/py/bbtools/listframe.py).
++
++usage (from the repository root):
++  python3 holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/py/frames.py fit STEPS     fit the case table on the first STEPS steps, then check it on
++                                                     the first 10 * STEPS steps (every frame at a head turn)
++  python3 holdouts/1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF/py/frames.py lean STEPS    fit on STEPS steps and write lean/Pieces.lean, lean/Cases.lean,
++                                                     lean/Frames.lean
++"""
++import os
++import re
++import sys
++
++M = "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF"
++HERE = os.path.dirname(os.path.abspath(__file__))
++REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
++sys.path.insert(0, os.path.join(REPO, "tools", "py"))
++from bbtools.listframe import Fitter, lean_start  # noqa: E402
++
++K = 100000   # frames checked by native_decide in lean/Frames.lean
++
++
++def main():
++    if len(sys.argv) < 3 or sys.argv[1] not in ("fit", "lean"):
++        sys.exit(__doc__)
++    cmd, steps = sys.argv[1], int(sys.argv[2])
++    F = Fitter(M)
++    print("fit", F.fit(steps))
++    if cmd == "fit":
++        print("check on", 10 * steps, "steps (frames, mismatches, unmatched):", F.check(10 * steps))
++        return
++    d = os.path.join(HERE, "..", "lean")
++    ns = re.search(r"namespace (\S+)", open(os.path.join(d, "Machine.lean")).read()).group(1)
++    pieces, cases = F.lean(ns)
++    open(os.path.join(d, "Pieces.lean"), "w").write(pieces)
++    open(os.path.join(d, "Cases.lean"), "w").write(cases)
++    open(os.path.join(d, "Frames.lean"), "w").write(lean_start(M, ns, K))
++    print("wrote", len(F.cases), "cases to", os.path.normpath(d))
++
++
++if __name__ == "__main__":
++    main()
