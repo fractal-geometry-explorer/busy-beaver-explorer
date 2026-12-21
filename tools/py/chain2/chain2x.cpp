@@ -1514,7 +1514,7 @@ static std::string u128s(u128 x) { U u; u.w[0] = (u64)x; u.w[1] = (u64)(x >> 64)
 static u128 parse128(const std::string& s) { U u = U::parse(s); return ((u128)u.w[1] << 64) | u.w[0]; }
 
 struct Args {
-    std::string machine; bool mir = false; int cl = 4, cr = 4, w = 2; std::string tmax; double ropecap = 0, memcap = 0, hardmem = 0, gcmem = 0, gckeep = 0.35; long gcevery = 0; std::string fixb; long pivwin = 20000; double evcap = 0, rsmem = 0; bool capskip = false; std::string cutsarch; double cutsmax = 150e6, cutskeep = 20e6; long rhofix = 0, probedepth = 400;
+    std::string machine; bool mir = false; int cl = 4, cr = 4, w = 2; std::string tmax; double ropecap = 0, memcap = 0, hardmem = 0, gcmem = 0, gckeep = 0.35; long gcevery = 0; std::string fixb; long pivwin = 20000; double evcap = 0, rsmem = 0; bool capskip = false; std::string cutsarch; double cutsmax = 150e6, cutskeep = 20e6; std::string evarch; double evmax = 300e6; long evkeep = 20000; long rhofix = 0, probedepth = 400;
     bool guess = false, cold = false, check = false; std::string events_out; double report = 60;
 };
 
@@ -1565,6 +1565,31 @@ static void archive_old_cuts() {
     cuts_txt.erase(0, pos);
 }
 
+// Same for events.txt (the mount refuses files over 512 MiB; each event line holds the full t): when the
+// file would pass --evmax bytes, append all but the newest --evkeep events to the gzip file --evarchive and
+// drop them from memory and the checkpoint.  ev_base counts the dropped events (saved as "evbase" in
+// state.txt), so the event count stays right.  The engine only ever uses events.back() and the count.
+// --evarchive is a path prefix: each archiving writes its own file PREFIX_<first event index>.txt.gz
+// (overwritten, not appended, so a chunk that dies before its next publish just rewrites the same file,
+// and no single file grows past the mount's limit).
+static long ev_base = 0;
+static void archive_old_events(Engine& e, std::string& ev) {
+    if (A.evarch.empty() || ev.size() <= (size_t)A.evmax || (long)e.events.size() <= A.evkeep) return;
+    size_t n = e.events.size() - (size_t)A.evkeep, pos = 0;
+    for (size_t i = 0; i < n; i++) pos = ev.find('\n', pos) + 1;
+    std::string path = A.evarch + "_" + std::to_string(ev_base) + ".txt.gz";
+    std::string cmd = "gzip -c > '" + path + ".part' && mv '" + path + ".part' '" + path + "'";
+    FILE* f = popen(cmd.c_str(), "w");
+    if (!f) { fprintf(stderr, "events archive: popen failed\n"); return; }
+    size_t w = fwrite(ev.data(), 1, pos, f);
+    int rc = pclose(f);
+    if (w != pos || rc != 0) { fprintf(stderr, "events archive: write to %s failed (rc %d); keeping events.txt whole\n", path.c_str(), rc); return; }
+    fprintf(stderr, "events archive: moved events %ld..%ld (%zu bytes) to %s\n", ev_base, ev_base + (long)n - 1, pos, path.c_str());
+    e.events.erase(e.events.begin(), e.events.begin() + n);
+    ev_base += (long)n;
+    ev.erase(0, pos);
+}
+
 static void save() {
     Engine& e = *E;
     std::string s = "chain2x-state 1\n";
@@ -1588,11 +1613,13 @@ static void save() {
     } else s += "search -\n";
     std::string ev;
     for (auto& x : e.events) ev += x.first.str() + " " + std::to_string(x.second) + "\n";
+    archive_old_events(e, ev);
+    s += "evbase " + std::to_string(ev_base) + "\n";
     atomic_write("events.txt", ev);
     archive_old_cuts();
     atomic_write("cuts.txt", cuts_txt);
     atomic_write("state.txt", s);
-    atomic_write("PROGRESS", "t=" + fmt_g(e.t) + " events=" + std::to_string(e.events.size()) + " cuts=" + std::to_string(ncuts) + " (C++)\n");
+    atomic_write("PROGRESS", "t=" + fmt_g(e.t) + " events=" + std::to_string(ev_base + (long)e.events.size()) + " cuts=" + std::to_string(ncuts) + " (C++)\n");
     char buf[64]; snprintf(buf, sizeof buf, "%.3f\n", now());
     atomic_write("COMMIT", buf);
 }
@@ -1600,7 +1627,7 @@ static void save() {
 static void report(const char* tag) {
     Engine& e = *E;
     fprintf(stdout, "[%s %.0fs] t=%s events=%zu J=%u hint=%ld oracles=%ld exc=%ld rhochg=%ld flushes=%ld drops=%ld/%ld gcs=%ld(%.0fs) ropes=%zu nodes=%zu memo=%zu rss=%.2fGB",
-            tag, now() - t_start, fmt_g(e.t).c_str(), e.events.size(), e.J, e.hint_used, e.oracles, e.excursions, e.rho_changes, e.flushes, e.memo_drops, e.rs_drops, e.gcs, e.gc_s,
+            tag, now() - t_start, fmt_g(e.t).c_str(), (size_t)ev_base + e.events.size(), e.J, e.hint_used, e.oracles, e.excursions, e.rho_changes, e.flushes, e.memo_drops, e.rs_drops, e.gcs, e.gc_s,
             e.tb ? e.R().size() : 0, e.tb ? e.tb->ninfo.size() : 0, e.tb ? e.tb->memo.size() : 0, rss_bytes() / 1e9);
     if (e.fast_search) fprintf(stdout, " fs=%ld/%ld/%ld", e.fs_ok, e.fs_fallback, e.fs_iters);
     if (e.tb) {
@@ -1634,6 +1661,7 @@ static bool load_state(Engine& e, bool& warm) {
         else if (k == "mirror") { if ((tok[1] == "1") != A.mir) fatal("state.txt mirror flag differs"); }
         else if (k == "t") e.t = U::parse(tok[1]);
         else if (k == "h") e.h = atol(tok[1].c_str());
+        else if (k == "evbase") ev_base = atol(tok[1].c_str());
         else if (k == "q") e.q = atoi(tok[1].c_str());
         else if (k == "halted") { if (tok[1] != "-") { e.halted = true; e.halted_at = U::parse(tok[1]); } }
         else if (k == "tape") { long n = atol(tok[1].c_str()); if ((long)tok.size() != n + 2) fatal("tape count"); for (long i = 0; i < n; i++) e.tape.set(atol(tok[2 + i].c_str()), 1); }
@@ -1703,7 +1731,7 @@ static int main2() {
         long span = e->tape.mx() - e->tape.mn() + 1;
         if (!e->events.empty() && (e->events.back().first > e->t || span < e->events.back().second)) { printf("events after t or tape shrank\n"); return 1; }
         printf("ok t=%s h=%ld q=%d cells=%ld events=%zu cuts=%ld warm=%d search=%d\n", e->t.str().c_str(), e->h, e->q,
-               (long)std::count(e->tape.c.begin(), e->tape.c.end(), 1), e->events.size(), ncuts, warm, saved_search.have);
+               (long)std::count(e->tape.c.begin(), e->tape.c.end(), 1), (size_t)ev_base + e->events.size(), ncuts, warm, saved_search.have);
         return 0;
     }
     if (e->halted) { printf("already halted at %s\n", e->halted_at.str().c_str()); return 0; }
@@ -1787,6 +1815,9 @@ int main(int argc, char** argv) {
         else if (a == "--cutsarchive") A.cutsarch = nx();
         else if (a == "--capskip") A.capskip = true;
         else if (a == "--cutsmax") A.cutsmax = atof(nx().c_str());
+        else if (a == "--evarchive") A.evarch = nx();
+        else if (a == "--evmax") A.evmax = atof(nx().c_str());
+        else if (a == "--evkeep") A.evkeep = atol(nx().c_str());
         else if (a == "--rhofix") A.rhofix = atol(nx().c_str());
         else if (a == "--dumpdir") dump_dir_arg = nx();
         else if (a == "--searchundo") search_undo_arg = true;

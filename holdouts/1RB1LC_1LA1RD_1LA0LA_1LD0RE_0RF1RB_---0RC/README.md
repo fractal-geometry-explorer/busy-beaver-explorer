@@ -87,7 +87,7 @@ halts exactly when F reaches the blank region at the right (`halt_at_edge`, `hal
 
 **Proved in Lean with `native_decide`**: no halt in 10^7 steps (`blank_runs_native`).
 
-**Computed** (Python, `tools/py/chain2`, exact, checked against C as above; C++ port from 5.4·10^152): no halt in 1.76·10^3033 steps; restructures at about 2.119·10^12, 2.948·10^15, 5.354·10^23, 7.508·10^31, 5.912·10^38, 3.983·10^47, 6.717·10^67, 2.796·10^88, 5.539·10^122, 3.258·10^163, 2.467·10^201, 1.874·10^295, 4.196·10^377, 3.280·10^525, 4.355·10^694, 1.230·10^946, 6.708·10^1235, 1.982·10^1699, 2.026·10^2286 and 1.758·10^3033 steps.
+**Computed** (Python, `tools/py/chain2`, exact, checked against C as above; C++ port from 5.4·10^152): no halt in 1.63·10^4920 steps; restructures at about 2.119·10^12, 2.948·10^15, 5.354·10^23, 7.508·10^31, 5.912·10^38, 3.983·10^47, 6.717·10^67, 2.796·10^88, 5.539·10^122, 3.258·10^163, 2.467·10^201, 1.874·10^295, 4.196·10^377, 3.280·10^525, 4.355·10^694, 1.230·10^946, 6.708·10^1235, 1.982·10^1699, 2.026·10^2286, 1.758·10^3033 and 3.622·10^4095 steps.
 
 **Computed** (trusted C): no halt in 10^11 steps (`tools/c/tmrun.c`; 423 cells, 339 ones). All 179 overflow moments
 of the run (C at the left end on `0 1 0`) have the shape `(1 0)^z W` with W of odd blocks.
@@ -142,6 +142,15 @@ the sweeps grow by about 35% each (about 3,300, 4,400, 6,000, 8,300 and 10,900 e
 time went to engine attempts at one pivot that always hit the event cap; `--capskip` lets plain simulation carry
 those stretches (see `tools/py/chain2/README.md`).
 
+From 17 to 21 December the run passed the tenth visit, at **3.622·10^4095** steps (event 76,077), and its sweep
+(about 19,540 events, 35% longer than the ninth, as forecast), again with no halt. It was stopped at
+**1.63·10^4920** steps (event 227,023). Since about event 99,570 (t ≈ 10^4916) the head has stayed at one cell,
+the left block of 1100 has grown by one copy every 2 events, and the right side has kept the same statistics.
+The step count now grows about linearly, about 10^4914 steps per event, with five stretches in which the cost per
+event rose by a fixed 1.33·10^4912 per event and then settled back. At that pace the eleventh visit, expected near
+10^5500, is out of reach for this engine. The engine now also archives old events so that checkpoints stay
+under the storage file limit (`--evarchive`, see `tools/py/chain2/README.md`).
+
 The events below 2.1848·10^525 were computed with the old hash. They agree with plain simulation wherever that
 was checked, and the stall at 2.18·10^525 is the first sign of a collision, but they have not been recomputed
 with the fixed hash.
@@ -151,7 +160,7 @@ gives no speed-up. It is kept for reference.
 
 ## How far it was run
 
-Exact accelerated run (`tools/py/chain2/chain2.py`, from 5.4·10^152 its C++ port `chain2x.cpp`): 1.76·10^3033 steps, no halt.
+Exact accelerated run (`tools/py/chain2/chain2.py`, from 5.4·10^152 its C++ port `chain2x.cpp`): 1.63·10^4920 steps, no halt.
 
 Direct C simulation to 10^11 steps (the 11th restructure at 75,515,153,373). No accelerated run: the per-overflow
 change of W is known only by simulation, which costs as many steps as the overflow itself.
