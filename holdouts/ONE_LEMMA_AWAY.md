@@ -163,7 +163,7 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 ### No round's cascade halts at the word's right end
 
-**Condition.** No visit meets 1011 or 111 two cells before the cell where the previous round's cascade stopped (for the 0LB machines: the junk 11 left when a count runs out next to the word end is always harmless).
+**Condition.** No visit meets 1011 or 111 two cells before the cell where the previous round's cascade stopped (for the 0LB machines: the junk 11 left when a count runs out next to the word end is always harmless). For 1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB--- (21 Dec), `11100` at the word end is a proved rule (`vis_111e`), so a dangerous junk event is harmless if the next round reaches it with two or more visits. A halt now needs a junk 11 that a round's count stops just short of (leaving 111 at the word end), or a junk 11 left inside the word.
 
 **Machines (3).**
 

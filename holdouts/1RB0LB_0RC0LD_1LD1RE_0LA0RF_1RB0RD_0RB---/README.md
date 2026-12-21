@@ -345,6 +345,60 @@ sends at least 8 visits** (and the analogous `c ≥ 2^(j+1)` for longer tails, w
 It is still a statement about counts that come from the front of the word, so it is not proved here.
 <!-- L16-junk-shapes:end -->
 
+<!-- J12-11100-closure:begin -->
+## The `11100` case at the word end is a rule, and what the closure leaves (21 December 2026)
+
+The sections above stop every computation at a visit that meets `11100`, the case with no proved rule, and count
+the second visit of a dangerous junk event (`0 1 1` at the word end, entered at offset 2) as such a stop. At the
+word end that visit is not open: the stream there is `1 1 1 0^∞`, and a visit to it is a fixed 34-step computation
+that reads nine cells.
+
+**Proved in Lean (kernel, `lean/Word.lean`).**
+
+- `vis_111e`: a visit turns `111000000 s` into `000000101 s`, for every `s` (34 steps, nothing nested).
+- `vis_111e2`: a visit turns `1110000100000 s` into `0001010100101 s` (70 steps), the one other `11100` shape the
+  stress test below met.
+- `visc` and `visd` (`lean/Deficit.lean`) use both rules; `visc_sound`, `visd_eq` and the 2,000-round check of
+  `lean/WordRun.lean` are re-proved with them. `stuck` now means a visit meets `11100` followed, within the next
+  four cells, by a pattern other than these two. Neither can happen at the word end.
+- `junk_offset2_end`: two visits to `0 1 1 0^∞` give `0 0 0 0 0 0 1 0 1 0^∞`. So a dangerous junk event (any `j ≥ 2`
+  of "Every junk shape, for every length") does not halt the machine when the next round reaches it with two or
+  more visits. The word that comes out is made of `000` and `1010` blocks again, with no two `1`s side by side.
+
+**The closure over every dangerous junk word (computed, `py/junkclosure.py 5 2048`).** This takes every dangerous
+junk word of `py/junkshapes.py` up to five tokens after the doubler (608 words), then a next round with each lead-in
+(`0`, `10`, `00`) and each count from 1 to 2,048 (3,735,552 cases). It uses the proved rules, and every other visit
+to `111` is simulated on the machine. No case halts. The only `111` visit met is `111000000` (`vis_111e`). In
+exactly the 3,707,200 cases where that rule fires, the word comes out clean. The remaining 28,352 are rounds whose
+count runs out before the junk, so the junk `11` stays at the end. In 7,104 of them the count runs out on the cell
+just before it, which leaves `111` at the word end. In 2,892 the count runs out on another `0` before a `1`, which
+leaves a new `11` inside the word.
+
+**Stress test (computed, `c/nearmiss111.c`).** This repeats the near-miss perturbations of "How close the run
+comes": in every round, change the count by −2, −1, +1, +2, ×2 or ÷2 at one block start, then follow the changed run.
+With depth 200 and 20 more rounds, over 200,000 rounds, that is 1.2 million changed runs. Visits to `111` with no
+rule are simulated on the machine instead of being counted as danger. 10,643 such visits occur: 10,638 are
+`11100` at the word end (`vis_111e`) and 5 are `11100001 0^∞` (`vis_111e2`). There is no halt and no `1111`. With
+depth 60 and 30 more rounds, over 400,000 rounds (2.4 million changed runs), 21,036 such visits occur, all at the
+word end, and none halts. Before, the near-miss table above counted every one of these as dangerous.
+
+**What the closure does not settle.** A closure of the word end alone is still not closed once `11100` has its
+rule. `py/endbfs_direct.py 48 2000` uses the model of "No invariant of the word end alone" (any count `2^a`,
+a = 6 to 18, at 48 cells before the end), and every other `111` visit is simulated. It reaches `1111` in 4 rounds,
+from the ends of round 11 and of round 2,000. Every halt the closure finds goes through one of two routes:
+
+1. a round whose count runs out on the `0` just before a junk `11` that is still there, which leaves `111` at the
+   word end; a later round that enters on the cell before it then meets `0 1 1 1` and halts;
+2. a count that runs out in the middle of the window on a `0` before a `1`, which leaves `11` inside the word; a
+   later `111` there has more of the word after it, and `11100 1…` can halt.
+
+So the junk condition of the one-lemma board becomes narrower. A dangerous junk event is not a halt if the next
+round reaches it with at least two visits. A halt now needs a junk `11` that a round fails to reach (route 1), or a
+junk `11` away from the word end (route 2). The run has neither: in 20,000,000 rounds every junk event was followed
+by a round that passed through it. Both routes are again statements about the counts that reach the end, not
+about the shapes there.
+<!-- J12-11100-closure:end -->
+
 ## Events, third round
 
 Here E0 = 1RB, E1 = 0RD and F0 = 0RB (reference `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---`: E0 = 0RD, E1 = 1RB, F0 = 0RC).
@@ -358,7 +412,7 @@ the first 10^8 steps (the uncovered ones are the reference's uncovered right eve
 
 ## Status
 
-Open. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run (`lean/Rules.lean`), the left-and-right increments in one pass, 8 theorems (`lean/Events.lean`). The pass over the word in deficit form, the count as 2^e − c, and the gap between two rounds over the same digit blocks (`lean/Deficit.lean`). Every junk shape behind a round's last doubler, for every length j: junk exactly when the doubler sends 2^j to 2^(j+1) − 1 visits, harmless exactly at 2^j, so j = 1 (all 113 junk events so far) is always harmless (`lean/JunkShapes.lean`). `native_decide`: 10^7 steps and the first 2,000 rounds. C: no halt in
+Open. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run (`lean/Rules.lean`), the left-and-right increments in one pass, 8 theorems (`lean/Events.lean`). The pass over the word in deficit form, the count as 2^e − c, and the gap between two rounds over the same digit blocks (`lean/Deficit.lean`). Every junk shape behind a round's last doubler, for every length j: junk exactly when the doubler sends 2^j to 2^(j+1) − 1 visits, harmless exactly at 2^j, so j = 1 (all 113 junk events so far) is always harmless (`lean/JunkShapes.lean`). `11100` at the word end is a rule (`vis_111e`, `vis_111e2`, `junk_offset2_end`): a dangerous junk event that the next round reaches with two or more visits leaves a clean word. `native_decide`: 10^7 steps and the first 2,000 rounds. C: no halt in
 10^11 steps, and no `111` in the first 20,000,000 rounds of the word pass.
 
 ## Next steps
