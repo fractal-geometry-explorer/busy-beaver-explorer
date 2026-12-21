@@ -132,6 +132,29 @@ jobs:
       - name: BB(5) deciders page (built page current, papers' examples, Coq-BB5 certificates)
         run: node pages/src/deciders/test_deciders.js
 
+  collatz-lhard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install Lean
+        run: sudo bash scripts/setup-lean.sh
+      - name: Collatz L-hardness draft, Lean (finite lemmas, Appendix B, the ORD walk)
+        run: . /etc/profile.d/lean.sh && collatz-lhard/lean/check.sh
+
+  collatz-lhard-mathlib:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install elan
+        run: |
+          curl -sSfL https://raw.githubusercontent.com/leanprover/elan/master/elan-init.sh -o elan-init.sh
+          bash elan-init.sh -y --default-toolchain none
+          echo "$HOME/.elan/bin" >> "$GITHUB_PATH"
+      - name: Collatz L-hardness draft, Mathlib part (Lemmas 1-2, Prop 1, Theorem 1, Appendix A, ORD reduction)
+        run: collatz-lhard/mathlib/check.sh
+
   collatz-numerics:
     runs-on: ubuntu-latest
     timeout-minutes: 10

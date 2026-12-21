@@ -35,6 +35,10 @@ Explorations of six-state Busy Beaver machines.
   studied in Thomas Reus's vampire-family repository): proved in Lean that each machine halts iff an explicit map on
   (context, n) reaches a halting entry, and 2^18 passes of that map without a halt
   ([`README.md`](bb6-vampire-family/README.md)).
+- [`collatz-lhard/`](collatz-lhard/README.md): exploring a Lean formalization of the draft "Collatz prediction is
+  L-hard": the affine shift law, every finite computation of the draft for all parameter values, the Appendix B
+  twelve-slot machine running every word, the ORD walk up to five vertices; in Mathlib, Lemma 1's Fourier claim from
+  the coalescence estimate, path tracking and the deterministic steps of Appendix A; and a plan for the rest.
 - [`holdouts/ONE_LEMMA_AWAY.md`](holdouts/ONE_LEMMA_AWAY.md): the "one lemma away" board (6 December 2026): every open
   holdout whose halting question is reduced to one stated condition, the condition in one sentence, where the
   reduction is proved, and a shortlist of the cheapest wins (`holdouts/one_lemma_board.py` from
