@@ -59,14 +59,14 @@ Each part has an `Axioms.lean` that prints the axioms of every main theorem: onl
 | Lemma 1 | `Occupation.occ_le_srw` | **the occupation bound** for a chain whose statistic moves ±1 at predictable disagreements: occupation ≤ (max expected wait) × (simple walk's occupation) |
 | Lemma 1 | `PairChain.pr_eq_count`, `wait_le` | two records as such a chain (probabilities = counts over `V mod 2^n`); the expected wait for a disagreement is at most `κ + 2` when `2^κ ‖ 3^(A₁) − 3^(A₂)` |
 | Lemma 1 | `Reaching.exists_exact_val`, `prw_residue_le`, `pair_occ_le` | `κ ≤ 2 + log₂\|A₁ − A₂\|`; the walk visits a residue class mod `P` with probability `≤ 2/P + 2/√(r+1)`; the expected time a pair spends in `E` |
-| **Lemma 1** | `Lemma1Explicit.lemma1_explicit` | **Lemma 1 for integer offsets with explicit parameters**: from the Fourier mass on `T` (the Fourier claim) and finite inequalities between `m, t, W, L, D_max, ρ`, the ball of radius `ρ` lies in the convex hull of the permitted odd-count vectors |
+| **Lemma 1** | `Lemma1Final.lemma1` | **Lemma 1 as the draft states it, from estimate (1)**: with `Coalescence C₀` (estimate (1)) as a hypothesis, there is `K` such that for `L(w) = 4^(K(⌊log₂ w⌋+1))`, every `C` and all large `w`, any `1 ≤ m ≤ w` records with integer offsets, `a_i ≤ w^C` and `\|a_i − a_j\| > L`, have the ball of radius `w^(−4)` in the convex hull of their permitted odd-count vectors |
+| Lemma 1 | `Lemma1Explicit.lemma1_explicit` | **Lemma 1 for integer offsets with explicit parameters**: from the Fourier mass on `T` (the Fourier claim) and finite inequalities between `m, t, W, L, D_max, ρ`, the ball of radius `ρ` lies in the convex hull of the permitted odd-count vectors |
 
 So every finite, exact computation in the draft is now a theorem for all values of its free parameters, and the
-Appendix B constant-width machine is proved to run any word.  **Lemma 1 is proved** (for integer offsets) with explicit
-parameters: its only analytic input is the Fourier mass of the parity function on a set of odd frequencies, which
-`lemma1_fourier_claim` derives from estimate (1).  What remains of Lemma 1 is the choice of parameters for large `w`
-(`t = ⌈K log₂ w⌉`, `W = P²`, `L = 4W`) and the reduction from offsets in `Z[1/3]` to integers modulo `2^L`.  Still
-open elsewhere: Appendix A's probabilistic part (estimate (1) itself), and Sections 4.2–6 beyond the finite lemmas.
+Appendix B constant-width machine is proved to run any word.  **Lemma 1 is proved from estimate (1)** (`lemma1`),
+for integer offsets; offsets in `Z[1/3]` reduce to integers modulo `2^L`, which needs the 2-adic record model planned
+for Section 5.  Still open: Appendix A's probabilistic part (estimate (1) itself), and Sections 4.2–6 beyond the
+finite lemmas.
 
 ## Feasibility of the rest
 
@@ -97,7 +97,7 @@ counts before absorption, the `O((p+1)/√n)` return tail, the supermartingale b
 from a finite set, and the `√log|z|` start.  Each is standard, but there are many of them.
 Estimate: 3,000–5,000 lines with Mathlib (`Real.sqrt`, `Finset` sums, maybe `MeasureTheory` martingales).
 
-**4. Lemma 1, steering.**  Done with explicit parameters (about 2,500 lines in `mathlib/`): Fourier analysis on
+**4. Lemma 1, steering.**  Done, from estimate (1) (about 2,900 lines in `mathlib/`): Fourier analysis on
 `Z/NZ`, the dilation argument, the occupation bound with waiting times, Hoeffding, and separation of convex sets.
 
 **Not worth formalizing:** the complexity-theoretic wrapper.  Lean has no library for L, TC0 or nonuniform reductions.
@@ -115,8 +115,7 @@ container, elan cannot reach `release.lean-lang.org`, so install the toolchain z
 1. **Done:** the finite lemmas and Appendix B, and in Mathlib: Lemma 1's Fourier claim from estimate (1), its
    exceptional-set count and the deterministic steps of (6), the convex-hull form, path tracking (§4.1), and the
    deterministic steps of Appendix A.
-2. **Done: Lemma 1 with explicit parameters** (`lemma1_explicit`).  Left: instantiate the parameters for large `w`
-   (pure real inequalities), and the `Z[1/3]` offsets.
+2. **Done: Lemma 1 from estimate (1)** (`lemma1`, via `lemma1_explicit`).  Left: the `Z[1/3]` offsets.
 3. **Part 1** in core Lean: `ν₂(3^d − 1)`, records modulo `2^M`, the packing identity, the readout, Lemma 2 with
    its cost bound, and the ORD walk for all `n`.  This pins down the exact statement of the reduction.
 4. **Part 2, the skeleton**, with Lemma 1 and (1) as hypotheses.  This is the step most likely to find an error, if

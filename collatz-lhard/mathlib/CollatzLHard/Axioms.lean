@@ -58,3 +58,8 @@ import CollatzLHard
 #print axioms Collatz.srw_residue_le
 #print axioms Collatz.pair_occ_le
 #print axioms Collatz.lemma1_explicit
+#print axioms Collatz.fourier_input
+#print axioms Collatz.delta_small
+#print axioms Collatz.reach_ok
+#print axioms Collatz.num_ok
+#print axioms Collatz.lemma1

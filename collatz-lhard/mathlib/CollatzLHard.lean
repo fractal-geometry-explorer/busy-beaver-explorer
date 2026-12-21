@@ -14,3 +14,4 @@ import CollatzLHard.Occupation
 import CollatzLHard.PairChain
 import CollatzLHard.Reaching
 import CollatzLHard.Lemma1Explicit
+import CollatzLHard.Lemma1Final
