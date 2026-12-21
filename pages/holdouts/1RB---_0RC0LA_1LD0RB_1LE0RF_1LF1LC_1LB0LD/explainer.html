@@ -208,7 +208,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#counter">The wall is a binary counter</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#proof">A budget that every top event respects</a><a href="#counter">The wall is a binary counter</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -286,6 +286,386 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="cap" id="recCap"></div>
     <div class="log" id="recs"></div>
   </div>
+</section>
+<section id="proof">
+  <span class="eyebrow">How the proof works</span>
+  <h2>A budget that every top event respects</h2>
+<p>This is <a href="https://github.com/ccz181078/busycoq/pull/157">busycoq pull request 157</a> by sennemmi, a Rocq translation of their Lean 4 proof. The busycoq maintainer merged it into the BB6 branch on 18 December 2026 and consolidated its three files into one, <a href="https://github.com/ccz181078/busycoq/blob/BB6/verify/SOBC157.v"><code>SOBC157.v</code></a> (658 lines), which proves that all three machines of this table never halt. We compiled it here (see the ledger). Below is how it works, with a panel that watches the proof&rsquo;s invariant on the real run in your browser.</p>
+<p><b>Reading the tape.</b> Look at the moments when the head is in state C at the left end of the tape, with nothing but blanks behind it. Read the cells ahead of it (rightward) in 3-cell digits, <code>b 1 1</code> for a bit <code>b</code>, and one closing <code>1</code>. Call the bits <code>w</code>. The proof&rsquo;s configurations have <code>w = (10)<sup>a</sup> 11 u</code>: a run of <code>a</code> pairs <code>10</code>, which is the block that grows at the end of the tape, and then a counter word <code>u</code>.</p>
+<p><b>Counting down.</b> The proof&rsquo;s relation <code>num u n b</code> reads <code>u</code> two bits at a time as a binary number <code>n</code>, the carries still to make, and a word <code>b</code>. Each carry is one sweep: <code>a</code> goes up by one and <code>n</code> down by one, so <code>a + n</code> stays fixed (<code>finish_num</code>). When <code>n</code> reaches 0 the counter is in its plain form <code>I(b) = 1 b<sub>1</sub> 1 b<sub>2</sub> &hellip; 1</code>, and the proof calls the configuration <code>X a b</code>.</p>
+<p><b>The budget.</b> The invariant is <code>X a b</code> with <code>a &gt; 0</code> and <code>Fit b a</code>: <code>b</code> ends in 1, and <code>height(b) &lt; a + 4&middot;2<sup>|b|</sup></code>. The height is a product over the zero runs of <code>b</code>. Read <code>b</code> as groups <code>0<sup>r</sup>1</code> from its right end, start at <code>h = 6</code>, and map <code>h</code> to <code>2<sup>r+1</sup>&middot;(h &minus; r)</code> for each group, which is allowed only while <code>r &lt; h</code> (the inductive <code>Block</code>).</p>
+<p><b>Closure.</b> From any <code>X a b</code> in the invariant the machine reaches another one (<code>close</code>). One case split carries it. If <code>b</code> has a valid decomposition with budget <code>h &ge; a</code>, the counter runs out and comes back with a word that fits (<code>evalX</code>, <code>outlet</code>). If <code>a</code> overshoots the budget, or a zero run is too long, a separate lemma (<code>resolve</code>) shows that the result fits too. So the proof never computes what a top event does, the rare moment when a carry runs off the last digit and the counter is rebuilt much wider. Whatever it does, it lands back inside the inequality. A configuration that always moves on to another configuration of the same kind never halts (<code>progress_nonhalt</code>).</p>
+<p><b>The entry.</b> From the blank tape the run reaches <code>X 6 [1]</code> at step 882 (the proof lets Rocq run up to 1,000 steps), and <code>Fit [1] 6</code> holds: <code>height([1]) = 12 &lt; 6 + 8</code> (lemma <code>one</code>). The panel finds it, and then the next ones: a + n = 1,471 with <code>b = 000001011</code> from step 1,813, and a 447-digit a + n from step 69,401,272.</p>
+<div class="panel" id="p157run"></div>
+<p><b>Try the budget.</b> Type any <code>b</code> and <code>a</code>. The panel applies the <code>Block</code> rule group by group and checks <code>Fit</code>. It starts at the second invariant moment of <a href="../1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD/explainer.html"><code>the core machine</code></a>.</p>
+<div class="panel" id="p157calc"></div>
+<p>Files: <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/tree/main/tools/pages/proof-lens"><code>tools/pages/proof-lens/</code></a> (the panels; <code>node check.js</code> runs the same detectors on the three machines).</p>
+<script>
+(function(){
+// Proof lens: runs the bare machine in the browser and stops at the moments a proof talks about.
+// Shared by the "How the proof works" sections of build.py; tested in Node by check.js.
+var PL = (function () {
+  function table(tm) {
+    var T = [];
+    tm.split('_').forEach(function (g, i) {
+      for (var b = 0; b < 2; b++) {
+        var t = g.substr(3 * b, 3);
+        T[i * 2 + b] = t[2] === '-' ? null : [+t[0], t[1] === 'R' ? 1 : -1, t.charCodeAt(2) - 65];
+      }
+    });
+    return T;
+  }
+  function Sim(tm) {
+    this.T = table(tm); this.N = 1 << 16; this.tape = new Uint8Array(2 * this.N);
+    this.p = this.N; this.lo = this.p; this.hi = this.p; this.q = 0; this.n = 0; this.halted = false;
+  }
+  Sim.prototype.grow = function () {
+    var N = this.tape.length, t = new Uint8Array(2 * N); t.set(this.tape, N / 2);
+    this.tape = t; this.p += N / 2; this.lo += N / 2; this.hi += N / 2;
+  };
+  // Run until `limit` steps have been made or `detect(sim)` returns an event (checked before each step).
+  Sim.prototype.run = function (limit, detect, stateMask) {
+    var T = this.T, tape = this.tape, p = this.p, q = this.q, n = this.n, lo = this.lo, hi = this.hi;
+    var ev = null;
+    while (n < limit) {
+      if ((stateMask >> q) & 1) {
+        this.p = p; this.q = q; this.n = n; this.lo = lo; this.hi = hi;
+        ev = detect(this);
+        if (ev) break;
+      }
+      var t = T[q * 2 + tape[p]];
+      if (!t) { this.halted = true; break; }
+      tape[p] = t[0]; p += t[1]; q = t[2]; n++;
+      if (p < lo) { lo = p; if (p < 8) { this.p = p; this.lo = lo; this.hi = hi; this.grow(); tape = this.tape; p = this.p; lo = this.lo; hi = this.hi; } }
+      else if (p > hi) { hi = p; if (p > tape.length - 8) { this.p = p; this.lo = lo; this.hi = hi; this.grow(); tape = this.tape; p = this.p; lo = this.lo; hi = this.hi; } }
+    }
+    this.p = p; this.q = q; this.n = n; this.lo = lo; this.hi = hi;
+    return ev;
+  };
+  // Cells from the head outward in direction d (+1 right, -1 left), starting `off` cells from the head,
+  // up to the last written cell on that side, as a string of 0s and 1s with trailing zeros removed.
+  Sim.prototype.side = function (d, off) {
+    var s = [], i = this.p + d * off, end = d > 0 ? this.hi : this.lo;
+    for (; d > 0 ? i <= end : i >= end; i += d) s.push(this.tape[i]);
+    var k = s.length; while (k > 0 && s[k - 1] === 0) k--;
+    return s.slice(0, k).join('');
+  };
+  // True when every cell from `off` cells away from the head outward in direction d is blank.
+  Sim.prototype.blank = function (d, off) {
+    var end = d > 0 ? this.hi : this.lo;
+    for (var i = this.p + d * off; d > 0 ? i <= end : i >= end; i += d) if (this.tape[i]) return false;
+    return true;
+  };
+  function runs(s, words) {
+    // Greedy parse of s into the given words [name, bits]; anything else stays a literal bit.
+    var out = [], i = 0;
+    while (i < s.length) {
+      var hit = null;
+      for (var k = 0; k < words.length; k++) if (s.startsWith(words[k][1], i)) { hit = words[k]; break; }
+      var name = hit ? hit[0] : s[i];
+      if (out.length && out[out.length - 1][0] === name && hit) out[out.length - 1][1]++;
+      else out.push([name, 1]);
+      i += hit ? hit[1].length : 1;
+    }
+    return out;
+  }
+  function show(rl) {
+    return rl.map(function (r) { return r[1] > 1 ? r[0] + '<sup>' + r[1].toLocaleString('en-US') + '</sup>' : r[0]; }).join(' ');
+  }
+  function fmt(n) { return n.toLocaleString('en-US'); }
+  // Run in slices so the page stays responsive. onEvent(ev) returns true to stop; onDone() at the end.
+  function drive(sim, limit, detect, mask, onEvent, onTick, onDone, stopFlag) {
+    var slice = 4e6;
+    (function go() {
+      if (stopFlag && stopFlag.stop) { onDone(); return; }
+      var t0 = Date.now();
+      while (Date.now() - t0 < 60) {
+        var ev = sim.run(Math.min(limit, sim.n + slice), detect, mask);
+        if (ev) { stepOne(sim); if (onEvent(ev)) { onDone(); return; } continue; }
+        if (sim.halted || sim.n >= limit) { onDone(); return; }
+      }
+      if (onTick) onTick();
+      setTimeout(go, 0);
+    })();
+  }
+  function stepOne(sim) {
+    // Make one step without detection, so the same moment is not reported twice.
+    var t = sim.T[sim.q * 2 + sim.tape[sim.p]];
+    if (!t) { sim.halted = true; return; }
+    sim.tape[sim.p] = t[0]; sim.p += t[1]; sim.q = t[2]; sim.n++;
+    if (sim.p < sim.lo) sim.lo = sim.p; if (sim.p > sim.hi) sim.hi = sim.p;
+    if (sim.p < 8 || sim.p > sim.tape.length - 8) sim.grow();
+  }
+  return { Sim: Sim, runs: runs, show: show, fmt: fmt, drive: drive, stepOne: stepOne };
+})();
+
+// Detectors and calculators for the four proofs. Each detector is called with the simulator at a step whose
+// state is in its mask, and returns an event object when the machine is in the configuration the proof uses.
+var PLX = (function () {
+  // ---- busycoq SOBC157.v: X 0inf a b = C> tapeR((10)^a 11 I(b)), and Fit b a. ----
+  // SOBC157.v `half b r` and `height b` = 2 * half b 0, in BigInt (b can have thousands of bits).
+  function half(b, i, r) {
+    if (i >= b.length) return 3n;
+    if (b[i]) { var v = 2n * half(b, i + 1, 0n) - r; return v < 0n ? 0n : v; }
+    return 2n * half(b, i + 1, r + 1n);
+  }
+  function height(b) { return 2n * half(b, 0, 0n); }
+  // The Block chain: groups 0^r 1 read from the right end; h starts at 6 and each group maps h to 2^(r+1)(h - r).
+  function blockChain(b) {
+    var groups = [], cur = 0, steps = [], h = 6, ok = b.length > 0 && b[b.length - 1] === 1;
+    for (var i = 0; i < b.length; i++) { if (b[i]) { groups.push(cur); cur = 0; } else cur++; }
+    for (var g = groups.length - 1; g >= 0; g--) {
+      var r = groups[g];
+      if (!(r < h)) { steps.push({ r: r, h: h, bad: true }); ok = false; break; }
+      var h2 = Math.pow(2, r + 1) * (h - r);
+      steps.push({ r: r, h: h, h2: h2 }); h = h2;
+    }
+    return { ok: ok, steps: steps, h: h };
+  }
+  function fit(b, a) { // a: BigInt
+    var last1 = b.length > 0 && b[b.length - 1] === 1, ht = height(b), bound = a + 4n * (1n << BigInt(b.length));
+    return { last1: last1, height: ht, bound: bound, ok: last1 && ht < bound && a > 0n };
+  }
+  // SOBC157.v `num u n b`: after n carries the right word u becomes I(b). Returns [n, b] (n as a BigInt).
+  function num(u) {
+    var eps = function (j) { return j ? 0n : 1n; };
+    if (u.length === 1) return [eps(u[0]), []];
+    if (u.length === 2) return u[1] ? [12n + eps(u[0]), [1, 1]] : [4n + eps(u[0]), [1]];
+    var r = num(u.slice(2));
+    return [r[0] * 2n + eps(u[0]), [u[1] === u[2] ? 1 : 0].concat(r[1])];
+  }
+  // The cells from the head forward, read as tapeR(w) = b1 1 1 b2 1 1 ... 1: w = (10)^a 11 u. Returns {a, u} or null.
+  function decodeW(s) {
+    var w = [], i = 0;
+    while (i + 2 < s.length && s[i + 1] === '1' && s[i + 2] === '1' && !(s[i] === '1' && i + 3 >= s.length)) { w.push(+s[i]); i += 3; }
+    if (!(i === s.length - 1 && s[i] === '1')) return null;
+    var a = 0; while (w[2 * a] === 1 && w[2 * a + 1] === 0) a++;
+    var u = w.slice(2 * a);
+    if (u[0] !== 1 || u[1] !== 1 || u.length < 3) return null;
+    return { a: a, u: u.slice(2), w: w };
+  }
+  // A moment C> (10)^a 11 u with the left side blank. finish_num takes it to X (a + n) b; it is X a b itself when n = 0.
+  function sobc157(state, dir) {
+    return function (sim) {
+      if (sim.q !== state || !sim.blank(-dir, 1)) return null;
+      var x = decodeW(sim.side(dir, 0));
+      if (!x) return null;
+      var nb = num(x.u), n = nb[0], b = nb[1], target = BigInt(x.a) + n;
+      var f = fit(b, target);
+      return { n: sim.n, a: x.a, u: x.u, carries: n, b: b, target: target, fit: f, isX: n === 0n };
+    };
+  }
+
+  // ---- busycoq FT7Pair.v: C> P0 encI(W), items B z H = 0^z 11 00 1^(H+1) and J l = 00 1^(l+1). ----
+  var P0 = '0' + '1'.repeat(20) + '00' + '1'.repeat(93);
+  function items(s) {
+    var out = [], i = 0;
+    while (i < s.length) {
+      var z = 0; while (s[i + z] === '0') z++;
+      if (z === 2) { // J l
+        var o = 0; while (s[i + 2 + o] === '1') o++;
+        if (o < 1) return null; out.push(['J', o - 1]); i += 2 + o; continue;
+      }
+      if (z < 3 || s.substr(i + z, 4) !== '1100') return null;
+      var k = 0; while (s[i + z + 4 + k] === '1') k++;
+      if (k < 1) return null;
+      out.push(['B', z, k - 1]); i += z + 4 + k;
+    }
+    return out;
+  }
+  function ft7(state, dir) {
+    return function (sim) {
+      if (sim.q !== state || sim.tape[sim.p] !== 0) return null;
+      var s = sim.side(dir, 0);
+      if (s.substr(0, P0.length) !== P0) return null;
+      var W = items(s.substr(P0.length));
+      return W ? { n: sim.n, W: W } : null;
+    };
+  }
+  function phi(z, H) { return (H % 3 === 0 ? 8 : 0) + (z % 3 === 1 ? 8 : 0); }
+  // FT7Pair.v `ClA M W`: returns the largest M it allows (ClA needs M >= 500), or the first condition that fails.
+  function clA(W) {
+    var Mmax = Infinity, fail = null;
+    function need(c, why) { if (!c && !fail) fail = why; }
+    function cap(v, why) { if (v < Mmax) { Mmax = v; capWhy = why; } }
+    var capWhy = '';
+    function isRst(r) { return r.length > 0 && (r[0][0] === 'J' || r[0][1] === 3); }
+    function rstOk(G, r, at) {
+      if (isRst(r)) need(G % 2 === 0 && G >= 162, at + ': reset value ' + G + ' must be even and at least 162');
+      else { need(G >= 92 && G % 8 === 2, at + ': ' + G + ' must be 2 mod 8'); cap(G - 159, at); }
+    }
+    function tailB(g, z, H, r, at) {
+      if (isRst(r)) { need(H % 2 === 0 && H >= 14, at + ': H = ' + H + ' must be even'); cap(3 * H - 3 * g - 2 * z, at); }
+      else { need(H >= 92 && H % 8 === 2, at + ': H = ' + H + ' must be 2 mod 8'); cap(H + phi(z, H) - 3 * g - 2 * z, at); }
+    }
+    function tail(g, W, i) {
+      if (i >= W.length || fail) return;
+      var it = W[i], at = 'item ' + (i + 1), rest = W.slice(i + 1);
+      if (it[0] === 'J') {
+        var l = it[1];
+        if (l === 4) {
+          var nx = W[i + 1];
+          need(nx && nx[0] === 'B', at + ': J 4 must be followed by a block');
+          if (fail) return;
+          need(nx[1] % 8 === 2, 'item ' + (i + 2) + ': z = ' + nx[1] + ' must be 2 mod 8'); cap(nx[1] - 159, 'item ' + (i + 2));
+          tailB(92, nx[1] - 159, nx[2], W.slice(i + 2), 'item ' + (i + 2)); tail(nx[2], W, i + 2);
+        } else { rstOk(l - 1, rest, at); tail(l - 1, W, i + 1); }
+      } else {
+        var z = it[1], H = it[2];
+        if (z === 3) { rstOk(H, rest, at); tail(H, W, i + 1); }
+        else { need(z % 8 === 3 && z >= 7, at + ': z = ' + z + ' must be 3 mod 8'); tailB(g, z, H, rest, at); tail(H, W, i + 1); }
+      }
+    }
+    need(W.length > 0 && W[0][0] === 'B', 'the first item must be a block');
+    if (!fail) { cap(W[0][1], 'item 1 (M <= z)'); tail(92, W, 0); }
+    return { fail: fail, Mmax: Mmax, capWhy: capWhy, ok: !fail && Mmax >= 500 };
+  }
+  // FT7Pair.v `iCall G it`: a call with value G meeting one item. Returns a description, or null (no rule).
+  function iCall(G, it) {
+    if (!(G >= 14 && G % 2 === 0)) return { rule: '-', text: 'G must be even and at least 14 (g_okb).' };
+    var okb = function (H) { return H >= 14 && H % 2 === 0; };
+    if (it[0] === 'J') {
+      var l = it[1];
+      if (l >= 163 && l % 2 === 1) return { rule: 'Reset-J', text: 'opens a reset at ' + (l - 1) + '.' };
+      return null;
+    }
+    var z = it[1], H = it[2];
+    if (z === 3) return H >= 162 && H % 2 === 0 ? { rule: 'Reset-B3', text: 'opens a reset at ' + H + '.' } : null;
+    if (z >= 3 * G + 13) return { rule: 'E1', text: 'returns ' + (3 * G + 4) + ' = 3G + 4 and leaves B ' + (z - 3 * G - 10) + ' ' + H + '.' };
+    if (z === 3 * G + 5) return okb(H) ? { rule: 'x5', text: 'opens a call with value ' + H + ' inside; on its return g\u2032 it resumes at ' + (3 * G - 2) + ' = 3G \u2212 2 with [J 4, B ' + H + ' g\u2032].' } : null;
+    if (z >= 7 && z < 3 * G + 10 && z % 3 === 1) {
+      var m = (z - 7) / 3, rr = G + 1 - m;
+      return rr <= H ? { rule: 'E5', text: 'returns ' + (G + 2 * m + 4) + ' = G + 2m + 4 (m = ' + m + ') and leaves J ' + (H - rr) + '.' } : null;
+    }
+    function e2(go, name) {
+      var res = z + H >= go + 3 ? 'resumes at ' + go + ' with B ' + (z + H - go) + ' g\u2032' : 'overflows (z + H < ' + (go + 3) + ')';
+      return { rule: name, text: 'opens a call with value ' + H + ' inside; on its return g\u2032 it ' + res + '.' };
+    }
+    if (z >= 9 && z <= 3 * G - 3 && z % 6 === 3) return okb(H) ? e2(3 * G - 4, 'E20') : null;
+    if (z >= 11 && z <= 3 * G - 13 && z % 6 === 5) return okb(H) ? e2(3 * G - 12, 'E22') : null;
+    return null;
+  }
+
+  // ---- busycoq Return436.v: returns to the blank left side, 01010 A> r. ----
+  function ret436(sim) {
+    var t = sim.tape, p = sim.p;
+    if (sim.q !== 0 || t[p - 1] !== 0 || t[p - 2] !== 1 || t[p - 3] !== 0 || t[p - 4] !== 1 || t[p - 5] !== 0) return null;
+    if (!sim.blank(-1, 6)) return null;
+    return { n: sim.n, r: sim.side(1, 0) };
+  }
+  function word436(r) {
+    var pre = r.startsWith('01001001') ? 'M ' : '';
+    var rl = PL.runs(pre ? r.substr(8) : r, [['d', '0111'], ['x', '01']]);
+    return pre + PL.show(rl);
+  }
+
+  // ---- busycoq M_1RB0LC_...: the pure wall 0 1 (001)^(k+1) left of the head in state E. ----
+  function wall137(sim) {
+    var t = sim.tape, p = sim.p;
+    if (sim.q !== 4 || t[p - 1] !== 0 || t[p - 2] !== 1 || t[p] !== 0 || t[p + 1] !== 1 || t[p + 2] !== 1) return null;
+    var i = p - 3, g = 0;
+    while (t[i] === 0 && t[i - 1] === 0 && t[i - 2] === 1) { g++; i -= 3; }
+    if (!g) return null;
+    for (var j = i; j >= sim.lo; j--) if (t[j]) return null;
+    return { n: sim.n, k: g - 1, r: sim.side(1, 0) };
+  }
+  function word137(r) { return PL.show(PL.runs(r, [['T', '011'], ['Z', '001']])); }
+
+  return { half: half, height: height, blockChain: blockChain, fit: fit, num: num, decodeW: decodeW, sobc157: sobc157,
+    P0: P0, items: items, ft7: ft7, phi: phi, clA: clA, iCall: iCall, ret436: ret436, word436: word436,
+    wall137: wall137, word137: word137 };
+})();
+
+// A panel that runs the machine and lists the moments a detector reports.
+//   o.id: element id; o.tm, o.mask, o.detect; o.head: column headings; o.row(ev, k): cells (HTML) or null to
+//   count the moment without a row; o.presets: [steps]; o.next: steps to search for "next moment"; o.cap: caption.
+function PLPanel(o) {
+  var root = document.getElementById(o.id), sim, k, shown, busy = null, flag = { stop: false };
+  var btn = function (t, cls) { var b = document.createElement('button'); b.type = 'button'; b.innerHTML = t; if (cls) b.className = cls; return b; };
+  var ctl = document.createElement('div'); ctl.className = 'controls';
+  var bNext = btn('Next moment', 'primary'), bStop = btn('Stop'), bReset = btn('Restart');
+  ctl.appendChild(bNext);
+  (o.presets || []).forEach(function (n) {
+    var b = btn('Run to ' + (n >= 1e6 ? (n / 1e6).toLocaleString('en-US') + ' million' : PL.fmt(n)) + ' steps');
+    b.onclick = function () { go(n, false); }; ctl.appendChild(b);
+  });
+  ctl.appendChild(bStop); ctl.appendChild(bReset);
+  var info = document.createElement('span'); info.className = 'small'; ctl.appendChild(info);
+  root.appendChild(ctl);
+  if (o.cap) { var c = document.createElement('div'); c.className = 'cap'; c.innerHTML = o.cap; root.appendChild(c); }
+  var wrap = document.createElement('div'); wrap.style.overflowX = 'auto'; wrap.style.maxHeight = '420px'; wrap.style.overflowY = 'auto';
+  var tbl = document.createElement('table'); tbl.className = 'tbl';
+  tbl.innerHTML = '<thead><tr>' + o.head.map(function (h) { return '<th>' + h + '</th>'; }).join('') + '</tr></thead><tbody></tbody>';
+  wrap.appendChild(tbl); root.appendChild(wrap);
+  var body = tbl.tBodies[0];
+  function status(extra) {
+    info.innerHTML = 'step ' + PL.fmt(sim.n) + ' &middot; ' + PL.fmt(k) + ' moment' + (k === 1 ? '' : 's') +
+      (sim.halted ? ' &middot; <b>halted</b>' : '') + (extra ? ' &middot; ' + extra : '');
+  }
+  function reset() { flag.stop = true; sim = new PL.Sim(o.tm); k = 0; shown = 0; body.innerHTML = ''; busy = null; status(); }
+  function add(ev) {
+    k++;
+    var cells = o.row(ev, k);
+    if (cells && shown < (o.maxRows || 500)) {
+      var tr = document.createElement('tr'); tr.innerHTML = cells.map(function (c) { return '<td>' + c + '</td>'; }).join('');
+      body.appendChild(tr); shown++; wrap.scrollTop = wrap.scrollHeight;
+    }
+  }
+  function go(limit, one) {
+    if (busy) return;
+    flag = { stop: false }; busy = true; status('running&hellip;');
+    PL.drive(sim, limit, o.detect, o.mask, function (ev) { add(ev); return one; },
+      function () { status('running&hellip;'); }, function () { busy = null; status(); }, flag);
+  }
+  bNext.onclick = function () { go(sim.n + (o.next || 1e9), true); };
+  bStop.onclick = function () { flag.stop = true; };
+  bReset.onclick = function () { reset(); };
+  reset();
+  if (o.auto) go(o.auto, false);
+  return { go: go };
+}
+
+
+var big = function (v) { var s = v.toString(); return s.length > 14 ? s.slice(0, 6) + '&hellip;' + s.slice(-4) + ' <span class="small">(' + s.length + ' digits)</span>' : PL.fmt(Number(v)); };
+var bits = function (b) {
+  if (!b.length) return '[ ]';
+  if (b.length <= 24) return b.join('');
+  var out = [], i = 0;
+  while (i < b.length) { var j = i; while (j < b.length && b[j] === b[i]) j++; out.push(j - i > 2 ? b[i] + '<sup>' + PL.fmt(j - i) + '</sup>' : b.slice(i, j).join('')); i = j; }
+  return out.join(' ');
+};
+var last = null, same = 0;
+PLPanel({ id: 'p157run', tm: '1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD', mask: 1 << 2, detect: PLX.sobc157(2, 1),
+  head: ['step', 'a', 'carries left n', 'a + n', 'b', 'height(b)', 'a + n + 4&middot;2<sup>|b|</sup>', 'Fit'],
+  presets: [1e6, 7e7, 3e8], next: 3e8, maxRows: 400,
+  cap: 'Each row is a moment when the head is in state C at the end of the tape with the rest blank, and the cells read as <code>(10)<sup>a</sup> 11 u</code>. The counter <code>u</code> still has n carries to make; after them the configuration is <code>X (a + n) b</code>. Rows with n = 0 are the proof&rsquo;s <code>X a b</code> themselves. After the first 30 moments with the same a + n, only every thousandth is listed.',
+  row: function (e) {
+    var key = e.target.toString() + '/' + e.b.join('');
+    if (key === last) same++; else { last = key; same = 0; }
+    if (same > 30 && same % 1000 && !e.isX) return null;
+    var f = e.fit;
+    return [PL.fmt(e.n), PL.fmt(e.a), big(e.carries), big(e.target), '<code>' + bits(e.b) + '</code>', big(f.height), big(f.bound),
+      f.ok ? '<b style="color:#1a7f37">yes</b>' : '<b style="color:#b42318">no</b>' + (f.last1 ? '' : ' (b ends in 0)')];
+  } });
+
+var root = document.getElementById('p157calc');
+root.innerHTML = '<div class="controls"><label class="small">b = <input id="p157calcb" value="000001011" size="28" style="font-family:var(--mono)"></label> <label class="small">a = <input id="p157calca" value="1471" size="10"></label></div><div id="p157calcout" class="log" style="font-family:var(--mono);font-size:13px"></div>';
+function upd() {
+  var s = document.getElementById('p157calcb').value.replace(/[^01]/g, ''), a;
+  try { a = BigInt(document.getElementById('p157calca').value.replace(/[^0-9]/g, '') || '0'); } catch (e) { a = 0n; }
+  var b = s.split('').map(Number), c = PLX.blockChain(b), f = PLX.fit(b, a), out = [];
+  out.push('groups 0<sup>r</sup>1 from the right: h = 6');
+  c.steps.forEach(function (t) { out.push(t.bad ? 'r = ' + t.r + ': not allowed, r &ge; h = ' + t.h + ' (an invalid run)' : 'r = ' + t.r + ': h = 2<sup>' + (t.r + 1) + '</sup>&middot;(' + t.h + ' &minus; ' + t.r + ') = ' + PL.fmt(t.h2)); });
+  if (!b.length || b[b.length - 1] !== 1) out.push('b does not end in 1: Fit fails');
+  out.push('height(b) = ' + f.height.toLocaleString('en-US') + (c.ok ? '' : ' (with too long a run the proof&rsquo;s <code>half</code> counts 0 there)'));
+  out.push('a + 4&middot;2<sup>|b|</sup> = ' + a.toLocaleString('en-US') + ' + ' + (4n << BigInt(b.length)).toLocaleString('en-US') + ' = ' + f.bound.toLocaleString('en-US'));
+  out.push('Fit b a: ' + (f.ok ? '<b style="color:#1a7f37">holds</b>' : '<b style="color:#b42318">fails</b>'));
+  document.getElementById('p157calcout').innerHTML = out.join('<br>');
+}
+document.getElementById('p157calcb').oninput = upd; document.getElementById('p157calca').oninput = upd; upd();
+
+})();
+</script>
 </section>
 <section id="counter">
   <span class="eyebrow">Macro structure</span>
