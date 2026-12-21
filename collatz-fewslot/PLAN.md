@@ -184,8 +184,10 @@ result below was checked by running the packed seeds with the real map.
    construction runs (284 steps per swap at 8 slots in PR 945), the fixed-form libraries compile random 16-swap
    programs at **25.5** steps per swap on 6 slots, **30** on 7 and, after a wider 8-slot scan (k = 28 to 40, 5·10^8
    values of C per (k, s), 330 permutations, 18 of the 28 transpositions as differences), **36** on 8 slots. That is
-   about 8 times cheaper at 8 slots. Beyond about 8 slots the fixed form runs out of moves and the many-slot method
-   takes over.
+   about 8 times cheaper at 8 slots. A 10-slot scan of the same size (k = 30 to 46) found 32 permutations, enough
+   to generate S10 (the first non-identity move is at k = 37). But none of the differences is a transposition,
+   so no single controlled swap exists there. The crossover is between 8 and 10 slots: beyond it the fixed form
+   runs out of moves and the many-slot method takes over.
 
 Summary for 5 slots (Barrington): the cheapest so far is offsets (1, 1, 1, 2, 2) or two alternating forms, at
 about 22 steps per instruction with exact compilation, down from 24 at the start of this section. Nothing tried
