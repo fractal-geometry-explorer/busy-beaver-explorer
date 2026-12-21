@@ -22,12 +22,14 @@ int main(int argc,char**argv){
  vector<long long> cellv; vector<unsigned char> readv, wrv; cellv.reserve(1<<20); readv.reserve(1<<20);
  long long wstart=0; // index into logs for window start
  map<string,int> sid; vector<string> sname;
+ int TK=getenv("TURNK")?atoi(getenv("TURNK")):0; int BK=getenv("BACK")?1:0; static map<string,pair<long long,long long>> TS[2][33];
  auto id=[&](const string&s){auto it=sid.find(s);if(it!=sid.end())return it->second;int k=sname.size();sid[s]=k;sname.push_back(s);return k;};
  // transitions per direction: key (lseq,in) -> map (out,rseq)->count
  map<tuple<int,int,int>, map<pair<int,int>,long long>> T, B;
  long long nsweep[2]={0,0}, ncells[2]={0,0};
  map<tuple<int,int,int>,long long> startc, endc; // (dir, start seq at first boundary)
  long long t=0; bool halted=false;
+
  // log arrays with absolute step index; window boundaries in step index
  long long logbase=0; // step index of cellv[0]
  long long winT0=0;
@@ -41,6 +43,13 @@ int main(int argc,char**argv){
      for(size_t j=j0;j<ev.size()&&ev[j].t<T1;j++) seq[ev[j].b]+=ev[j].s; }
    // boundary b = between cell b-1 and b
    nsweep[d>0?0:1]++;
+   if(TK){ auto inp=[&](long long c)->char{ return '0'+(firstin.count(c)?firstin[c]:tape[c]); };
+     if(d>0){ for(long long c=lo+1;c<=hi;c++){ auto it=seq.find(c); if(it==seq.end()||it->second.empty()) continue; char q=it->second[0];
+         string w,b; for(int j=0;j<TK;j++){ w+=inp(c+j); b+=inp(c-1-j);} 
+         for(int k: {2,4,8,16,24,32}){ if(k>TK) break; auto &v=TS[0][k][string(1,q)+(BK?b.substr(0,k):string())+"|"+w.substr(0,k)]; (c==hi?v.second:v.first)++; } } }
+     else { for(long long c=hi-1;c>=lo;c--){ auto it=seq.find(c+1); if(it==seq.end()||it->second.empty()) continue; char q=it->second[0];
+         string w,b; for(int j=0;j<TK;j++){ w+=inp(c-j); b+=inp(c+1+j);}
+         for(int k: {2,4,8,16,24,32}){ if(k>TK) break; auto &v=TS[1][k][string(1,q)+(BK?b.substr(0,k):string())+"|"+w.substr(0,k)]; (c==lo?v.second:v.first)++; } } } }
    static long long pk=getenv("PATHS")?atoll(getenv("PATHS")):0; static FILE*pf=pk?fopen("paths.txt","w"):nullptr;
    bool dump = pf && ((nsweep[0]+nsweep[1])%pk==0);
    if(dump){ fprintf(pf,"%c %lld %lld %lld",d>0?'R':'L',T0,lo,hi);
@@ -79,5 +88,8 @@ int main(int argc,char**argv){
  int nr=0,nl=0; for(auto&kv:T) (get<0>(kv.first)?nl:nr)++;
  printf("keysR %d keysL %d statesR %zu statesL %zu nondetR %d nondetL %d\n",nr,nl,usedR.size(),usedL.size(),nondetR,nondetL);
  {int a=0,b=0; for(auto&kv:B) if(kv.second.size()>1) (get<0>(kv.first)?b:a)++; printf("backward nondetR %d nondetL %d\n",a,b);}
+ if(TK){ for(int d=0;d<2;d++) for(int k: {2,4,8,16,24,32}){ if(k>TK) break; long long amb=0,ambturn=0,turns=0; int nk=0; for(auto&kv:TS[d][k]){ turns+=kv.second.second; if(kv.second.first&&kv.second.second){nk++;amb+=kv.second.first; ambturn+=kv.second.second;} }
+     printf("TK %c %d conflicts %d turns_in_conflict %lld of %lld\n", d?'L':'R', k, nk, ambturn, turns); }
+   if(getenv("TURNSHOW")){ int k=atoi(getenv("TURNSHOW")); for(int d=0;d<2;d++) for(auto&kv:TS[d][k]) if(kv.second.second) printf("TW %c %s cont %lld turn %lld\n", d?'L':'R', kv.first.c_str(), kv.second.first, kv.second.second);} }
  if(getenv("DUMP")){ for(size_t k=0;k<sname.size();k++) printf("S %zu %s\n",k,sname[k].c_str()); for(auto&kv:T){ auto [d,L,in]=kv.first; for(auto&o:kv.second) printf("T %c %s %d -> %d %s  x%lld\n", d?'L':'R', sname[L].c_str(), in, o.first.first, sname[o.first.second].c_str(), o.second);} }
 }

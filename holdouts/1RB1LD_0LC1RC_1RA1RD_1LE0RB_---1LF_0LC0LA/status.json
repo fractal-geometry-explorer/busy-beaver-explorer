@@ -90,8 +90,8 @@
   },
   {
    "level": "trusted",
-   "title": "Every sweep is a small transducer",
-   "text": "Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 24 states for rightward sweeps, 16 for leftward ones. All 53 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>111</code> &rarr; <code>110</code>, leftward <code>1101</code> &rarr; <code>0111</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs no new state. The turns, where the counting happens, are not covered.",
+   "title": "Every sweep is a small transducer, and most turns are local walls",
+   "text": "Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 24 states for rightward sweeps, 16 for leftward ones. All 53 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>111</code> &rarr; <code>110</code>, leftward <code>1101</code> &rarr; <code>0111</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs no new state. Where a sweep stops: rightward turns are not decided by 24 cells on each side (309 of 7,656 turns in conflict); leftward turns are decided by the arriving state and 16 cells on each side (62 walls) (3&middot;10<sup>7</sup> steps).",
    "where": "<code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code>"
   },
   {

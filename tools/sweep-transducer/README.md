@@ -26,8 +26,7 @@ symbol to be the recorded one. By determinism, any assignment of checked tiles t
 agrees on shared boundaries *is* the machine's run on that segment. So a checked transducer describes a sweep
 exactly on every input it accepts, not only on the inputs seen.
 
-What the tool does **not** do: it does not describe the turns (the cells where the head reverses), which is where
-counting happens, and it does not prove that the learned transducers are closed (that the run never needs a new
+What the tool does **not** do: it learns where sweeps turn (`walls.py`) but does not prove that rule, and it does not prove that the learned transducers are closed (that the run never needs a new
 crossing sequence). The second is measured by re-running ten times longer.
 
 ## Files
@@ -39,12 +38,17 @@ crossing sequence). The second is measured by re-running ten times longer.
 | `analyze.py` | runs `xseq`, checks every tile against the table, lists the transducer's cycles as block rewrites (`u -> v`) |
 | `zones.py` | compresses each sampled sweep path into runs of cycles and glue: the *sweep shape* |
 | `haltwin_lib.py` | finds transducer states that would execute the halting instruction if they met the other symbol |
+| `walls.py` | learns the turn rule: arriving state plus k cells on each side of the turning cell (`xseq` with `BACK=1 TURNK=k TURNSHOW=k`); reports conflicts and walls |
+| `snap.cpp` | prints the whole visited tape at each turn on one side. `snap TM STEPS H L\|R` |
+| `shapes.py` | writes each snapshot as blocks with counts (its *shape*), fits each count of the next shape by an exact simple rule, and checks the rules on the turns of a longer run |
+| `model_report.py` | the "Counter model" section of a report |
 | `report.py` | writes the Markdown report of one machine |
 | `f01_decode.txt` | the 15 F01 machines on route `decode` on 21 December 2026 |
 
 ```
 g++ -O2 -std=c++17 -o tools/sweep-transducer/xseq tools/sweep-transducer/xseq.cpp
 g++ -O2 -o tools/sweep-transducer/turns tools/sweep-transducer/turns.cpp
+g++ -O2 -o tools/sweep-transducer/snap tools/sweep-transducer/snap.cpp
 python3 tools/sweep-transducer/analyze.py 1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA 30000000
 python3 tools/sweep-transducer/report.py  1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA 30000000 > TRANSDUCERS.md
 ```

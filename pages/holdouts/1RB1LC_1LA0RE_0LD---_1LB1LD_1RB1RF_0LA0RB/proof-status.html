@@ -162,8 +162,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
       <div class="card">
-        <h3>Every sweep is a small transducer</h3>
-        <p>Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 14 states for rightward sweeps, 19 for leftward ones. All 45 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>10</code> &rarr; <code>01</code>, leftward <code>01010100101</code> &rarr; <code>11101010101</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs 4 new states. The turns, where the counting happens, are not covered.</p>
+        <h3>Every sweep is a small transducer, and most turns are local walls</h3>
+        <p>Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 14 states for rightward sweeps, 19 for leftward ones. All 45 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>10</code> &rarr; <code>01</code>, leftward <code>01010100101</code> &rarr; <code>11101010101</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs 4 new states. Where a sweep stops: rightward turns are decided by the arriving state and 8 cells on each side (22 walls); leftward turns are decided by the arriving state and 24 cells on each side (471 walls) (3&middot;10<sup>7</sup> steps).</p>
         <p class="where"><code>holdouts/1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
       </div>
       <div class="card">

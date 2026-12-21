@@ -168,8 +168,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/closure.py</code></p>
       </div>
       <div class="card">
-        <h3>Every sweep is a small transducer</h3>
-        <p>Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 15 states for rightward sweeps, 14 for leftward ones. All 40 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>100</code> &rarr; <code>001</code>, leftward <code>0101</code> &rarr; <code>1100</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs 1 new states. The turns, where the counting happens, are not covered.</p>
+        <h3>Every sweep is a small transducer, and most turns are local walls</h3>
+        <p>Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 15 states for rightward sweeps, 14 for leftward ones. All 40 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>100</code> &rarr; <code>001</code>, leftward <code>0101</code> &rarr; <code>1100</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs 1 new states. Where a sweep stops: rightward turns are decided by the arriving state and 16 cells on each side (185 walls); leftward turns are decided by the arriving state and 8 cells on each side (12 walls) (3&middot;10<sup>7</sup> steps).</p>
         <p class="where"><code>holdouts/1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
       </div>
       <div class="card">
