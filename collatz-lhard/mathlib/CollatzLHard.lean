@@ -9,3 +9,4 @@ import CollatzLHard.Probability
 import CollatzLHard.Terras
 import CollatzLHard.Conditional
 import CollatzLHard.Assembly
+import CollatzLHard.Bound6
