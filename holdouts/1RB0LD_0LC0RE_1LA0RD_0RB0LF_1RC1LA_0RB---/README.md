@@ -198,7 +198,17 @@ in D leaving `00` (`cross31`, as a middle item or at either short end). The D1 b
 too: an item with phase a = 2 (Q = 0 1^k) is incremented, crossed and comes back out in D (`hit_a2`), and the block
 10 in front of it reads that 1, visits again in B and comes back out in A (`hit_a2_10E`, `hit_a2_10B`). So is the D1 at an
 item's 01 (b = 2, P = 0 1^m): the block 01, visited in A, increments P, sends the wave over P into the next item
-and comes back out in D (`hit_b2`). Still to do: the composition of these pieces into a whole return.
+and comes back out in D (`hit_b2`).
+
+**A whole return with the D1 before an item's 11, in Lean (21 December 2026, proved).** `lean/MReturn.lean`: the
+block 10 in front of an item with phase a = 2 comes back out in A with the same tape whether visited in E or B, so
+everything from that item on acts as one more stream that takes a single carry, like a P carry. The layer law with
+the chain ending in such a tail (`dUx`, `evNextX`, `event_visX`) is then the right half of the return, for every
+layout of the items left of the hit: those items change by the ordinary law (the drop law of the notes), the hit
+item and what is right of it as `hit_a2` and the crossings say (`return_vis_a2` for a middle hit item followed by
+items crossed B to A, `return_vis_a2_R1` for the last item with R = 1). Still to do: the same for the D1 at an
+item's 01 (b = 2, which changes a Q increment rather than a P carry), the other end shapes, and the left half (the
+left words, as in `chain_event`) to discharge `StageChanges` case by case.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 

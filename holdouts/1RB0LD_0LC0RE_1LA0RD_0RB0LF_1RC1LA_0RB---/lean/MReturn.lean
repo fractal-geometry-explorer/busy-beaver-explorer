@@ -1,0 +1,132 @@
+import MCross
+
+/-! # A return with the D1 before an item's 11, as one event of the layer law
+
+Table 1RB0LE_1LC0RE_0RA0LD_1LA1RB_0LC0RF_0LC---, the mirror of 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- with
+states renamed.
+
+The return (the event at which a carry leaves R) is the layer law of `MLayers.lean` on the items left of the place
+where D reads 1, with what lies right of that place acting as one more stream that takes a single carry: the block
+`10` in front of an item with phase a = 2, visited in E or in B, comes back out in A with the same tape either way
+(`hit_a2_10E`, `hit_a2_10B` of `MCross.lean`), i.e. it adds one to the chain as a P carry would (`PS`).  So the
+carry law with the chain ending in such a tail (`dUx`, `evNextX`) gives the whole right half of the return
+(`return_vis`): items left of the hit are changed by the ordinary law (the drop law of the notes), the hit item and
+everything right of it as `hit_a2` and the crossings say.  The tail is used at most once: a second carry into it is
+outside the law (`none`). -/
+
+namespace H55410M
+
+open TM
+
+section
+variable (T0 T1 : Tape)
+
+/-- Items `11 [Q] 01 [P] 10`, then the tail: `T0` before the carry into it, `T1` after. -/
+def encX : List Item → Bool → Tape
+  | [], true => T0
+  | [], false => T1
+  | i :: rest, b =>
+    cons true (cons true (enc qd i.1 (cons false (cons true (enc pd i.2 (cons true (cons false (encX rest b))))))))
+
+/-- A unit into the chain of items in front of the tail (`b`: the tail has not yet taken its carry). -/
+def dUx : Nat → List Item → Bool → Option (List Item × Bool)
+  | 0, _, _ => none
+  | _ + 1, [], _ => none
+  | n + 1, i :: rest, b =>
+    match qUnit (fun s : List Item × Bool => match s with
+        | ([], true) => some ([], false)
+        | ([], false) => none
+        | (j :: r, c) => dUx n (j :: r) c) i.1 i.2 (rest, b) with
+    | none => none
+    | some x => some ((x.1, x.2.1) :: x.2.2.1, x.2.2.2)
+
+/-- The next Z and chain of a return (`none`: outside the law). -/
+def evNextX (z : List Bool) (its : List Item) : Option (List Bool × List Item × Bool) :=
+  match (incB z).2 with
+  | false => some ((incB z).1, its, true)
+  | true => match dUx (its.length + 1) its true with
+    | none => none
+    | some r => some ((incB z).1, r.1, r.2)
+
+variable {T0 T1}
+
+theorem dUx_sound (hT : PS (cons true (cons false T0)) (cons true (cons false T1))) :
+    ∀ (n : Nat) (its : List Item) (b : Bool) (r : List Item × Bool), dUx n its b = some r →
+    UD (encX T0 T1 its b) (encX T0 T1 r.1 r.2) := by
+  intro n
+  induction n with
+  | zero => intro its b r h; simp [dUx] at h
+  | succ n ih =>
+    intro its b r h
+    cases its with
+    | nil => simp [dUx] at h
+    | cons i rest =>
+      simp only [dUx] at h
+      split at h
+      · simp at h
+      · rename_i x hu
+        simp only [Option.some.injEq] at h
+        subst h
+        refine qUnit_sound _ (fun s : List Item × Bool => cons true (cons false (encX T0 T1 s.1 s.2))) ?_ hu
+        intro s s' e
+        match s, e with
+        | ([], true), e =>
+          simp only [Option.some.injEq] at e; subst e; exact hT
+        | ([], false), e => simp at e
+        | (j :: r, c), e => exact a_ps (ih (j :: r) c s' e)
+
+/-- **The right half of an event with a tail that takes one carry**, for every layout of the items left of it. -/
+theorem event_visX (hT : PS (cons true (cons false T0)) (cons true (cons false T1))) {z : List Bool}
+    {its : List Item} {r : List Bool × List Item × Bool} (hz : z ≠ []) (h : evNextX z its = some r) :
+    Vis .A (cons false (enc zd z (encX T0 T1 its true))) .D (cons false (enc zd r.1 (encX T0 T1 r.2.1 r.2.2))) := by
+  unfold evNextX at h
+  cases hc : (incB z).2 with
+  | false =>
+    simp only [hc, Option.some.injEq] at h
+    subst h
+    exact l_e (z_inc z hz (fun e => by rw [hc] at e; cases e) (fun _ => rfl))
+  | true =>
+    simp only [hc] at h
+    cases hu : dUx (its.length + 1) its true with
+    | none => simp [hu] at h
+    | some x =>
+      simp only [hu, Option.some.injEq] at h
+      subst h
+      exact l_e (z_inc z hz (fun _ => dUx_sound hT _ its true x hu) (fun e => by rw [hc] at e; cases e))
+
+end
+
+/-- The tail at a D1 before an item's 11: the item `11 [0 1^k] 01 S`, where `01 S` visited in A comes back in E. -/
+theorem tail_a2 (k : Nat) {S S' : Tape} (hA : Vis .A (cons false (cons true S)) .E S') :
+    PS (cons true (cons false (cons true (cons true (app [false, false, false, true] (rep k [false, true, false, true] (cons false (cons true S))))))))
+      (cons true (cons false (cons true (cons false (rep (k + 1) [false, true, false, false] S'))))) :=
+  ⟨hit_a2_10E k hA, hit_a2_10B k hA⟩
+
+/-- **A return whose D1 is before the 11 of a middle item with phases (2, 1)**: items `its` (ordinary law), then the
+item `11 [0 1^k] 01 [1^m] 10`, then any items crossed in B → A (`hY`, e.g. `cross_run` up to a short end). -/
+theorem return_vis_a2 (k m : Nat) {Y Y' : Tape} (hY : Vis .B Y .A Y') {z : List Bool} {its : List Item}
+    {r : List Bool × List Item × Bool} (hz : z ≠ [])
+    (h : evNextX z its = some r) :
+    Vis .A (cons false (enc zd z (encX (cons true (cons true (app [false, false, false, true] (rep k [false, true, false, true]
+        (cons false (cons true (rep m [true, false, true, false] (cons true (cons false Y)))))))))
+      (cons true (cons false (rep (k + 1) [false, true, false, false] (cons false (cons true (tailOut m Y')))))) its true)))
+      .D (cons false (enc zd r.1 (encX (cons true (cons true (app [false, false, false, true] (rep k [false, true, false, true]
+        (cons false (cons true (rep m [true, false, true, false] (cons true (cons false Y)))))))))
+      (cons true (cons false (rep (k + 1) [false, true, false, false] (cons false (cons true (tailOut m Y'))))))
+      r.2.1 r.2.2))) :=
+  event_visX (tail_a2 k (mid_tail m hY)) hz h
+
+/-- **A return whose D1 is before the 11 of the last item**, with Q = 0 1^k and R = 1, then blank cells. -/
+theorem return_vis_a2_R1 (k : Nat) (x : Tape) {z : List Bool} {its : List Item}
+    {r : List Bool × List Item × Bool} (hz : z ≠ []) (h : evNextX z its = some r) :
+    Vis .A (cons false (enc zd z (encX (cons true (cons true (app [false, false, false, true] (rep k [false, true, false, true]
+        (app [false, true, true, false, true, false, false, false, false, false] x)))))
+      (cons true (cons false (rep (k + 1) [false, true, false, false]
+        (app [false, true, false, true, true, false, true, false, false, false] x)))) its true)))
+      .D (cons false (enc zd r.1 (encX (cons true (cons true (app [false, false, false, true] (rep k [false, true, false, true]
+        (app [false, true, true, false, true, false, false, false, false, false] x)))))
+      (cons true (cons false (rep (k + 1) [false, true, false, false]
+        (app [false, true, false, true, true, false, true, false, false, false] x)))) r.2.1 r.2.2))) :=
+  event_visX (tail_a2 k (S := app [true, false, true, false, false, false, false, false] x) e_A_R1) hz h
+
+end H55410M
