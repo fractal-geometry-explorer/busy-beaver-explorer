@@ -354,8 +354,8 @@ even `h` (5,164: `[2333 819 267 …]` gives `M[267 …] 0 4 M[1638]`).
 
 `block_sim.py rule 1.3e6` checks all of this to 1.88·10^12 steps: 10,627 gaps copied one at a time, 5,616 times two
 one-pair gaps at once (too short to show a start of their own), 6 drain ends, 11 nestings, 7 un-nestings and 3
-one-block starts, all as predicted. Not covered: 2 starts where the fuel ends with the gap (`f = g + 1`), and 5 level
-changes in the first 1,000 bounces or where the left block is the reservoir; the rule for a run after a 1 rests on
+one-block starts and 2 starts where the fuel ends with the gap (`f = g + 1`, see below), all as predicted. Not
+covered: 5 level changes in the first 1,000 bounces or where the left block is the reservoir; the rule for a run after a 1 rests on
 one case. The stretch is `walkm` (`lean/Movers.lean`); the two ends of a gap are collisions at Q, most likely the two
 frequent families 4 and 5 of `lean/Collisions.lean` (not yet matched). None of this is one composed theorem yet. The
 reservoir drains completely at bounce 1,283,663 (step 1.79·10^12, `B 1 M[1] 0 1 1 8 M[11228]`); eight bounces later
@@ -678,7 +678,8 @@ block `M[1551 563 891 ..]` gives `M[891 ..] 0 4 M[1126]` at bounce 29,465, as `b
 
 **What is left.** These cases are not covered:
 
-* starts where the fuel ends with the gap, `f = c + 1`: 2 cases to 1.88·10^12 steps, at bounces 100 and 10,769;
+* starts where the fuel ends with the gap, `f = c + 1`: 2 cases to 1.88·10^12 steps, at bounces 100 and 10,769 (now
+  proved, next section);
 * the other boundary fuels between a drain (`f ≤ c - 2`) and a copy (`f ≥ c + 3` or `c + 4`), none of which occurs;
 * `h = 1` and a right block of two movers at a nesting;
 * the level changes in the first 1,000 bounces.
@@ -688,6 +689,36 @@ from one event to the next.
 
 ```sh
 python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_bottom.py holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/Bottom.lean
+holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
+```
+
+## Fuel that ends with the gap, in Lean (21 December 2026)
+
+**Short answer.** The boundary case `f = g + 1` is now a theorem: `fuel_gap_odd`, `fuel_gap_even` and
+`fuel_gap_solo` in `lean/FuelGap.lean` (kernel, axioms `propext` and `Quot.sound`), for S1 and an odd gap, which are
+both cases seen. `block_sim.py rule 1.3e6` now predicts both of them, so every event it checks to 1.88·10^12 steps is
+predicted by a theorem. The whole-tape invariant is still open.
+
+**What the theorems say.** In a transfer `M[g ..] 0 4 M[g + 1, ..]` with odd `g = 2k + 1`, the gap and the fuel run
+out on the same bounce. `walkm` and `bounce0m` bring Q against the left block's mover with the fuel at one pair
+(`fg_lead`). Then `turnC_gen` empties the fuel (`bounceY_f1`). `turnD_gen` turns Q and its run of `3g + 4` pairs into
+a mover `3g + 8` with a `1` below it, and the empty fuel mover goes (`bounceY_f0`, `fg_turns`). The right block's
+other movers and the new one are now a level of their own, on a `1` above the old left block:
+
+* with movers `h, g', ..` behind the fuel, Q walks over `h` and a transfer starts on `g'`, as in a nesting:
+  `M[g', .., 3g + 8] 0 4 M[2h]` for odd `h`, `M[g' - 1, .., 3g + 8] 0 3 M[2h + 3]` for even `h` (`fuel_gap_odd`,
+  `fuel_gap_even`). At bounce 100, `M[1 ..] 0 4 M[2, 34, 40 ..]` becomes `M[39 .. 11] 0 3 M[71]`;
+* with nothing behind the fuel, Q walks over the new mover itself (`tail_any_odd`). The restart
+  (`restart_any_gen`, the nesting's restart with anything below) starts a transfer on the `1` with no pairs, and
+  `unnest_own1` with run 0 makes it a gap `4` of its own: `M[m + 2 ..] 0 4 M[g + 1]` becomes
+  `M[m ..] 0 2 M[6g + 15, 4]` (`fuel_gap_solo`). At bounce 10,769, `M[1617, 388 ..] 0 4 M[1618]` becomes
+  `M[386 ..] 0 2 M[9717, 4]`.
+
+Not covered: `f = g + 1` from S0 or S2, or with an even gap, none of which occurs; and a right block of exactly two
+movers, which `fuel_gap_head` reduces to `nest_tail_odd` or `nest_tail_even` on the new mover.
+
+```sh
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_fuelgap.py holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/FuelGap.lean
 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
 ```
 
