@@ -1,0 +1,150 @@
+# F10 block-splitting machines: clusters of the undecoded ones (item 22, brainstorm of 21 December)
+
+Thread "Cluster and decode F10 block-splitting machines", started 21 December 2026. The C programs are in `c/`
+(`gcc -O2`); the snapshot and sweep data they wrote (about 20 MB) stay in the shared work folder and are not
+committed: rerun `c/snap <machine> 3e10 80 out.txt` and `c/rounds <machine> 3e9 24 out.txt` to remake them.
+
+## Which machines
+
+F10 has 39 machines in `holdouts/families.json` (residual list, 9 December). 14 of them have halting-odds route
+`decode` in their `status.json` on main at #952; those are the ones clustered here (`machines.txt`). The brainstorm
+said 16; the three F10 machines with no route at all (`1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE`,
+`1RB1RA_1LC1LD_1LD0LB_1RE0RF_---1RD_1RA1RB`, `1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_---0LD`) each have their own folder
+with a pass map proved in Lean, so they are not "undecoded" and are left out.
+
+## How the statistics were taken
+
+* `c/snap.c`: direct simulation to 3·10^10 steps, 80 tape snapshots at log-spaced times, each taken when the head next
+  stands at an edge of the visited region .
+* `c/rounds.c`: direct simulation to 3·10^9 steps, the whole tape printed at every full sweep (head reaches one edge
+  after the other), compressed greedily into periodic domains `word^count` (period up to 24, at least 8 copies)
+  .
+* Per machine: growth exponent of the tape width against steps (last half of the snapshots), the best background
+  period and its coverage, the number of domains, the share of the largest domain, the ratio of the second largest
+  to the largest (r12), and how often the largest domain drops by more than 25% between snapshots (split rate).
+  A plain hierarchical clustering on these numbers does not separate the machines cleanly (the numbers are noisy at
+  80 snapshots), so the clusters below combine those numbers with the domain words read off the round files.
+  Every cluster with two or more machines is confirmed by identical domain words (and, for C4 and C5, by the
+  machines sharing a table set).
+
+| machine | width ~ t^x | period | domains | largest share | r12 | split rate |
+|---|---|---|---|---|---|---|
+| `1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA` | 0.330 | 1 | 2 | 0.75 | 0.29 | 0.21 |
+| `1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE` | 0.336 | 1 | 2 | 0.73 | 0.33 | 0.08 |
+| `1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB` | 0.335 | 1 | 2 | 0.71 | 0.34 | 0.10 |
+| `1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB` | 0.331 | 1 | 2 | 0.72 | 0.33 | 0.21 |
+| `1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---` | 0.334 | 2 | 2 | 0.50 | 0.91 | 0.15 |
+| `1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA` | 0.350 | 6 | 4 | 0.63 | 0.25 | 0.00 |
+| `1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC` | 0.390 | 2 | 35 | 0.05 | 0.98 | 0.00 |
+| `1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA` | 0.486 | 2 | 2 | 0.61 | 0.26 | 0.13 |
+| `1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE` | 0.411 | 4 | 3 | 0.69 | 0.33 | 0.23 |
+| `1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA` | 0.496 | 10 | 6 | 0.44 | 0.55 | 0.13 |
+| `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA` | 0.505 | 20 | 4 | 0.44 | 0.72 | 0.21 |
+| `1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD` | 0.489 | 3 | 11 | 0.57 | 0.34 | 0.10 |
+| `1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB` | 0.488 | 7 | 2 | 0.58 | 0.71 | 0.03 |
+| `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE` | 0.480 | 6 | 4 | 0.64 | 0.40 | 0.23 |
+
+(Trusted computation, C + Python; not in Lean.)
+
+## The clusters
+
+**C1. Hole gliders on solid 1s (cubic, 4 machines).** Tape is 2 to 3 blocks of 1s split by single 0s; width grows
+as t^(1/3); the second block is about a third of the first (r12 ≈ 0.33). The triple
+`1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA`, `..._1RA0RE`, `1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB` (rounds already
+decoded and proved per round by an earlier thread) and `1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB` (already reduced in
+Lean to a rewriting system on block lists). At full sweeps the last one shows a single `(1001)^n` ↔ `(11101)^n`, so its
+round is different from the triple's even though the block statistics match. **Representative: none needed for a
+decode;** what is missing for all four is the long-run map on block lists, not the round.
+
+**C2. Halving marker in a 10 sea (cubic, 1 machine).** `1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---`. The tape
+alternates between `(001)^n` and `(10)^n` phases; one or two markers cut the sea into near-halves
+(`001^2558` → `110^2557 111` → `01^1279 001^1280`), so r12 ≈ 0.91. Representative: itself.
+
+**C3. Two-word counter loop (cubic-ish, t^0.35, 1 machine).** `1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA`. Words
+`10` and `110`, 4 counters, a simple loop then a ×3.9 transition. Representative: itself.
+
+**C4. FIFO queue of near-equal blocks (t^0.39, 1 machine).** `1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC`. 35 to 76
+domains of `110` (written `001` after the other sweep) with lengths slowly decreasing along the queue (143, 140, 136,
+... 86). Representative: itself.
+
+**C5. Bouncer with a 3/2 rewriting word and an era counter (quadratic, 2 machines, table set T81).**
+`1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA` and `1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE`. Both end in the same
+counter `111010101^k 10` ↔ `010101010^k 01010100` with k going up by 1 per era, and to its left a word of blocks
+`1110^a 1^b 01^c` (written `11000^a 10^b 0100^c` after the other sweep). In the early eras of the second machine
+the solid block grows by 3/2 per era (66, 103, 151, 223, 331, 493). **Representative: `1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE`**
+(its x → 3a sweep is already in Lean); a decode transfers to its partner.
+
+**C6. Swept domains with a period-10 comb (quadratic, 2 machines, table set T104).**
+`1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA` and `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA`. Domains of
+`1101010101110` / `11010110` / `111010110` and their mirror-like words; few full sweeps (100 to 130 in 3·10^9 steps),
+so most of the work is local. Representative: `1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA`.
+
+**C7. Quadratic phase-defect machines (3 machines, loosely grouped).** `1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD`
+(digits `1 0^5`, lists `0001^k`), `1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB` (words `011111`, `111110001`),
+`1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE` (period-6 words with phase defects). They share only the statistics
+(t^(1/2), few long domains, large split rate) and not their words; each needs its own decode. Representative for a
+first try: `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE` (cleanest round tape: `0010111^a 01010010111^b`).
+
+## Decode order chosen
+
+C5 first (one decode, two machines, Lean pieces already there), then C2, C3, C4, C6, C7. C1 needs a long-run map,
+not a decode.
+
+## C5 decode, part 1: `1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE` (21 December)
+
+**Coding.** Read the tape as the list of gaps after each 1: gap 1 = token `a` (= `10`), gap 3 = `x` (= `1000`),
+gap 2 = `|` (= `100`, an `a` followed by one extra 0), the last 1 = `e`. The existing README's `0` separators are the
+`|` tokens here, and its `y = a^4 0` is `a^3 |`. At every time the head is at the left edge in state E (24,782
+times in 2·10^9 steps, `c/gaps.c`) the tape is `0` followed by a word over `a`, `x`, `|`; only once (one `g4`) is
+another gap seen.
+
+**Oracle.** `c/oracle.c` (generic, any machine): put a 0/1 tape, start in a state on its first cell, run until the
+head is again at the left edge in that state. Coding a token word, running the oracle and decoding the result
+reproduces the next E-at-left-end tape of the real run in 896 of 896 sampled cases (all of the first 400 and
+every 50th after). Rules below were fitted by running the oracle on random parameter values (lstsq with
+half-integer coefficients, exact on every sample), so they are trusted computation, not proofs.
+
+**R1 (24,495 of 24,782 transitions, exact on all):** `a^p | x^(q+1) W → a^(p+3) | x^q W` (the Lean rule `ra`).
+
+**The level rule, shape `| a^p | x^q` followed by `a^3 |` (1,500 random samples), with d = p − q:**
+
+| case | result |
+|---|---|
+| q ≥ p + 2 | `| a^(3p+4) | x^(q−p−1)` |
+| q = p + 1 | `| a^(3p+4) |` |
+| q = p | `| a^(3p+2) x` |
+| q = p − 1 | `a^(3p+1) |` |
+| q = p − 2, p even | `x^(p−1) a^3 |` (p odd: a `g4` token appears) |
+| q = p − 4 | `a^2 | a^(3p−8) |` |
+| d ≥ 3 odd | `a x^((d−1)/2) a^(3q+3) |` |
+| d ≥ 6 even | `a^2 | x^(d/2−2) a^(3q+3) |` |
+
+So the x-block is used up three-for-one (x → a^3) and the d left-over a's are halved into x's, with the parity of d
+choosing whether the leading block is `a |` or `a x`. This halving is the "block splitting".
+
+Other shapes fitted the same way: `a^p x^q → | a^(p+1) | x^(q−1)`; `a^p | a → a^(p+1) x a`;
+`a^P | a^R | x^s → | a^(P+3R+4) | x^(s−R−1)` when s ≥ R + 1, and in the other cases (by R − s and its parity) the same
+halving pattern as above.
+
+**Where a halt comes from (trusted, scans of the oracle).** Over every observed leading shape with parameters up
+to 30, a halt within one E-to-E step happens only from `a^1 | a^m | …`; from `a^1 | a^m | x^q` it halts exactly when
+m − q is even and at least 2. Longer scans also found halts from leading `a^4 |` and `a^7 |`. In the real run the
+leading a-block in front of a `|` is ≡ 2 (mod 3) at 24,190 E-left-end times, ≡ 0 at 345, and ≡ 1 only once, at step
+171 (`a^4 | a^2 e`, too short to halt). R1 adds 3, so it keeps the residue. **Conjecture:** a halt needs a leading
+`a^p |` with p ≡ 1 (mod 3), and after step 171 the run never makes one. The rule q = p − 1 above does make one
+(`a^(3p+1) |`), so the conjecture needs that case to be unreachable, or harmless when it follows.
+
+**The partner `1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA`** (same table, its A is the other machine's E) has the
+same token world at every A-at-left-end time (33,882 times in 2·10^9 steps), and the same residue pattern: the
+leading a-block before `|` is ≡ 2 (mod 3) at 33,521 times, ≡ 0 at 38, and ≡ 1 once, at step 260 (`a^7 | a^2 e`).
+So one proof of the mod-3 invariant would settle both, provided it also covers each machine's first few hundred steps.
+
+**A sampled closure of the mod-3 abstraction is not enough.** Abstracting every run length to its residue mod 3
+(exact up to 4) and sampling 30 tapes per abstract word for 6 rounds (10,205 abstract words) found two halts, both
+from `a^4 | y^2 x^(3k) y^K a^2 e`. That word has a leading block ≡ 1, and the abstraction made it reachable because
+mod 3 forgets the parities that the halving reads. An invariant that can prove non-halting has to keep parity
+too (mod 6 at least), or use the exact rule table.
+
+**Next for C5.** (1) Find the abstract step that makes a leading block ≡ 1 in the sampled closure, and check whether
+any word the real run uses can lead to it. (2) Redo the closure mod 6. (3) If it closes, turn the language into a
+closed-tape-language certificate (the repo's `ctl` tools) and check it in Lean.
