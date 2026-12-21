@@ -37,6 +37,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 .rib{display:flex;flex-wrap:wrap;gap:4px;margin:14px 0}
 .rib div{border-radius:7px;padding:4px 8px;font-size:13px;font-weight:600;font-family:ui-monospace,Menlo,monospace}
 .rib div.late{opacity:.35}
+.rib div b{display:block;font-weight:600}.rib div small{display:block;font-weight:400;font-size:11px;opacity:.85;word-break:break-all}
 .ans{font-size:clamp(20px,2.6vw,26px);font-weight:800;margin-top:8px}
 .rule{font-size:clamp(18px,2.2vw,22px);line-height:1.5}
 .nav{display:flex;gap:18px;overflow-x:auto;padding-block:10px;font-size:14px;border-bottom:1px solid var(--ln)}
@@ -53,9 +54,9 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 <div class="pan">
 <label for="hx" class="small mut">Pick a starting number</label>
-<div class="row"><input id="hx" inputmode="numeric" value="27" style="flex:1 1 180px"><button id="hrand">Random 40-digit number</button></div>
+<div class="row"><input id="hx" inputmode="numeric" value="837799" style="flex:1 1 180px"><button id="hrand">Random 20-bit number</button></div>
 <div id="hrib" class="rib" aria-live="polite"></div>
-<div class="small mut"><span class="o" style="padding:1px 6px;border-radius:5px">odd step</span> &nbsp;<span class="e" style="padding:1px 6px;border-radius:5px">even step</span> &nbsp; faded steps come after the question's cut-off</div>
+<div class="small mut"><span class="o" style="padding:1px 6px;border-radius:5px">odd step</span> &nbsp;<span class="e" style="padding:1px 6px;border-radius:5px">even step</span> &nbsp; each step shows the number in decimal, then binary &nbsp; faded steps come after the question's cut-off</div>
 <div id="hans" class="ans"></div>
 </div>
 </div>
@@ -211,10 +212,10 @@ function hero(){let x;try{x=BigInt($('hx').value.trim())}catch(e){$('hans').text
  if(x<1n){$('hans').textContent='Use a positive number.';return}
  if(x.toString().length>120){$('hans').textContent='Keep it under 120 digits.';return}
  const n=blen(x),tot=Math.min(n+8,n<20?n+10:n+4);let y=x,h='';
- for(let i=0;i<tot;i++){const o=(y&1n)===1n;h+=`<div class="${o?'o':'e'}${i>=n?' late':''}" title="step ${i+1}">${esc(short(y))}</div>`;y=T(y)}
+ for(let i=0;i<tot;i++){const o=(y&1n)===1n;h+=`<div class="${o?'o':'e'}${i>=n?' late':''}" title="step ${i+1}"><b>${esc(short(y))}</b><small>${y.toString(2)}</small></div>`;y=T(y)}
  $('hrib').innerHTML=h;let z=x;for(let i=0;i<n;i++)z=T(z);
  $('hans').textContent=`${n} binary digits, so ${n} steps → ${short(z)}, which is ${(z&1n)?'odd':'even'}. F(x) = ${(z&1n)?1:0}.`}
-$('hx').addEventListener('input',hero);$('hrand').addEventListener('click',()=>{$('hx').value=(rbits(133,true)).toString().slice(0,40);hero()});
+$('hx').addEventListener('input',hero);$('hrand').addEventListener('click',()=>{$('hx').value=rbits(20,true).toString();hero()});
 
 /* last digits */
 function twins(){let x;try{x=BigInt($('tx').value.trim())}catch(e){return}if(x<1n)return;const k=+$('tk').value;$('tkv').textContent=k;
