@@ -99,3 +99,6 @@ import CollatzLHard
 #print axioms Collatz.Adic.compose
 #print axioms Collatz.Adic.readout_Z2
 #print axioms Collatz.Adic.theorem1_core
+#print axioms Collatz.Adic.scales_of_R
+#print axioms Collatz.Adic.prop1_draft
+#print axioms Collatz.Adic.theorem1_draft

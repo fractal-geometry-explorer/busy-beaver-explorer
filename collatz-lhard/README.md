@@ -69,12 +69,28 @@ Each part has an `Axioms.lean` that prints the axioms of every main theorem: onl
 | §2, (5) | `Records.relation5` | **the integer relation (5)**: two records `3^α H₀`, `3^β H₀` after any `t` steps, with exponents differing by `d`, satisfy `Y = 3^d X + c` with `c ∈ ℤ` (via (2) on `ℤ_[2]` and "dyadic and 2-adically integral is an integer") |
 | §5 Step 2, (8) | `Records.switch`, `spectator_offset` | **the switch on 2-adic records**: for `b + 3^a H`, `b + 1 + 3^a H` there is `r₀ < 128` such that the residues `r₀` and `r₁ = r₀ + 3^(−a)` (seven steps, `s = 3`) give the same two output forms `17 + 27q + 3^a H'`, `16 + 27q + 3^a H'`, interchanged; a spectator's two starting values differ by `3^(a_i − a)` |
 | **Lemma 2** | `Lemma2.lemma2_equal`, `lemma2_launch`, `lemma2`, `reach_sound` | **Lemma 2 with its cost bound**: from distinct records `(d, c)`, equal exponents with records differing by one in at most `200 (1 + d + log₂(2 + \|c\|))²` steps, then gap `R` in at most `2R` more, with either record on top; `reach_sound`: the integer records really follow the path when the lower record's parities are prescribed |
+| §4.1 on records | `Steering.track`, `phase`, `histB_hold` | path tracking on lists of 2-adic records `(b_i, a_i)` with steering chunks `(L, L/2, r)`; a *phase* (linear path, then a hold) ends within `E = δ²/ρ + δ` of its target; the history bound `B_t` of §5 Step 1 contracts to `2(3/2)^L` under restricted chunks |
+| §5 Step 2 | `Swap.step2` | normalize the active pair by Lemma 2, switch (residues `r₀`, `r₀ + 3^(−a)`), launch to gap `R`: the two settings give the same active records, swapped, with `\|c\| ≤ β + 3^d β` |
+| §5 Step 3 | `Swap.amp_one`, `amp` | **the V-recursion**: steering the active pair and the separated spectator copies keeps `V ≤ (K/ρ)² + K` at every chunk, every record moving at most `L/2` per chunk |
+| §5 Step 4 | `Swap.copies`, `count_nomerge`, `step4` | a spectator's two copies at the cut satisfy `Y = 3^p X + z` with `z ∈ ℤ`, `2^n \|z\| ≤ \|D\| + 3^n + 3^(p+n)`; the union bound (Hoeffding for both parts, the unequal-exponent estimate for merging) gives **one block residue merging every spectator** |
+| **Proposition 1** | `Prop1.prop1_explicit` | **the controlled adjacent swap**: from a list at an instruction boundary, two programs with the same chunk lengths and centering parameters, differing in one residue, send it to `Y` and `Y ∘ swap`, `Y` again at the boundary; every scale condition is an explicit hypothesis |
+| §6 | `Theorem1.compose`, `pack_select`, `readout_Z2`, `theorem1_core` | **Theorem 1, core form**: any word of conditional adjacent swaps is realized by one program family; the packed seed is `c₀ + Σ_t [b_t] δ_t`; its parity after `K` steps says which of two labels the start label reaches |
+| §5 scales | `Theorem1.scales_of_R`, `scales_draft` | **every scale condition of Proposition 1 holds** for `ρ = w⁻⁴`, `R = w²⁰L⁴`, `D = R³⁰`, amplification `A = R²⁰`, a block of `R³² + R³⁵` bits with deviations `R¹⁷, R¹⁸`, phases of `4w⁵R³⁰` chunks and a hold of `R³⁶` chunks, for all large `w` |
+| **Prop. 1, Thm 1** | `Theorem1.prop1_draft`, `theorem1_draft` | Proposition 1 and Theorem 1 (core form) **at the draft's scales**, from estimate (1) and the unequal-exponent estimate of Appendix A as hypotheses, with instruction cost polynomial in `w` |
 
 So every finite, exact computation in the draft is now a theorem for all values of its free parameters, and the
 Appendix B constant-width machine is proved to run any word.  **Lemma 1 is proved from estimate (1)** (`lemma1`), also
-for 2-adic offsets (`lemma1_adic`), and **Lemma 2 is proved with its cost bound** (`lemma2`).  The 2-adic record model
-(substitution (3)–(4), relation (5), the switch and (8)) is in place.  Still open: Appendix A's probabilistic part
-(estimate (1) and its unequal-exponent extension), and the assembly of Proposition 1 (Steps 1, 3, 4, 5) and Theorem 1.
+for 2-adic offsets (`lemma1_adic`), and **Lemma 2 is proved with its cost bound** (`lemma2`).  **Proposition 1 and
+Theorem 1 (core form) are proved at the draft's scales** (`prop1_draft`, `theorem1_draft`), with estimate (1) and
+Appendix A's unequal-exponent estimate as hypotheses: every scale inequality of Section 5 checks out for
+`R = w²⁰L⁴`, `D = R³⁰`.  Still open: Appendix A's probabilistic part (estimate (1) and its unequal-exponent
+extension), and the encoding of the ORD walk as a word of conditional adjacent swaps (the walk itself is proved,
+`walk_correct`).
+
+Two small adjustments, neither affecting the argument: the hold that contracts the history bound sits at the end of
+each instruction (after Step 5) instead of in Step 1, so the boundary invariant includes `B_t ≤ 3(3/2)^L`; and
+Step 3 steers up to `2m` records, so Lemma 1 is used with `w ≥ 2m` (the draft's "the number of records is at most
+`w`").
 
 ## Feasibility of the rest
 
@@ -126,8 +142,8 @@ container, elan cannot reach `release.lean-lang.org`, so install the toolchain z
 2. **Done: Lemma 1 from estimate (1)** (`lemma1`, via `lemma1_explicit`), also for 2-adic offsets (`lemma1_adic`).
 3. **Part 1: done.**  `ν₂(3^d − 1)`, the packing identity, the readout, the ORD walk for all `n`, the 2-adic record
    model with relation (5) and the switch, and Lemma 2 with its cost bound.
-4. **Part 2, the skeleton**, with Lemma 1 and (1) as hypotheses.  This is the step most likely to find an error, if
-   there is one, so it goes before the analytic lemmas.
+4. **Part 2, the skeleton: done** with Lemma 1 and (1) as hypotheses: Proposition 1 and Theorem 1 at the draft's
+   scales.  No scale inequality failed.  Left: the ORD walk as a swap word.
 5. **Part 3, Appendix A**, the probabilistic part, discharging estimate (1).
 
 If the aim is to settle whether the draft is right, step 4 matters most.  It checks every scale and every inequality

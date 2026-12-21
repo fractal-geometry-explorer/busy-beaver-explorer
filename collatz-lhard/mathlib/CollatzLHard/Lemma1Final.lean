@@ -265,11 +265,11 @@ def Lw (K w : ℕ) : ℕ := 4 ^ (K * (Nat.log 2 w + 1))
 
 /-- **Lemma 1** (steering separated exponents), for integer offsets, from estimate (1). -/
 theorem lemma1 (C0 : ℝ) (hC0 : 0 ≤ C0) (hcoal : Coalescence C0) :
-    ∃ K : ℕ, ∀ C : ℕ, ∃ w0 : ℕ, ∀ w, w0 ≤ w → ∀ {m : ℕ} (b : Fin m → ℤ) (a : Fin m → ℕ), 1 ≤ m → m ≤ w →
+    ∃ K : ℕ, 17 ≤ K ∧ ∀ C : ℕ, ∃ w0 : ℕ, ∀ w, w0 ≤ w → ∀ {m : ℕ} (b : Fin m → ℤ) (a : Fin m → ℕ), 1 ≤ m → m ≤ w →
       (∀ i, a i ≤ w ^ C) → (∀ i j, i ≠ j → (Lw K w : ℤ) < |(a i : ℤ) - a j|) →
       Metric.closedBall 0 (1 / (w : ℝ) ^ 4) ⊆
         convexHull ℝ (uvec b a (Lw K w) '' {H | H < 2 ^ Lw K w ∧ Permitted b a (Lw K w) H}) := by
-  refine ⟨max 17 ⌈3200000 * C0 ^ 2⌉₊, fun C => ⟨2 ^ (288 * (C + 2 * max 17 ⌈3200000 * C0 ^ 2⌉₊ + 8)), ?_⟩⟩
+  refine ⟨max 17 ⌈3200000 * C0 ^ 2⌉₊, le_max_left _ _, fun C => ⟨2 ^ (288 * (C + 2 * max 17 ⌈3200000 * C0 ^ 2⌉₊ + 8)), ?_⟩⟩
   intro w hw0 m b a hm1 hm ha hsep
   set K := max 17 ⌈3200000 * C0 ^ 2⌉₊ with hKdef
   have hK17 : 17 ≤ K := le_max_left _ _

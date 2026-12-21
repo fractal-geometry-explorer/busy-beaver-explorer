@@ -26,12 +26,12 @@ def PermittedA (L : ℕ) (H : Z2) : Prop :=
 
 /-- **Lemma 1** for 2-adic offsets and integer exponents, from estimate (1). -/
 theorem lemma1_adic (C0 : ℝ) (hC0 : 0 ≤ C0) (hcoal : Coalescence C0) :
-    ∃ K : ℕ, ∀ C : ℕ, ∃ w0 : ℕ, ∀ w, w0 ≤ w → ∀ {m : ℕ} (b : Fin m → Z2) (a : Fin m → ℤ) (c : ℤ), 1 ≤ m → m ≤ w →
+    ∃ K : ℕ, 17 ≤ K ∧ ∀ C : ℕ, ∃ w0 : ℕ, ∀ w, w0 ≤ w → ∀ {m : ℕ} (b : Fin m → Z2) (a : Fin m → ℤ) (c : ℤ), 1 ≤ m → m ≤ w →
       (∀ i, c ≤ a i ∧ a i ≤ c + (w ^ C : ℕ)) → (∀ i j, i ≠ j → (Lw K w : ℤ) < |a i - a j|) →
       Metric.closedBall 0 (1 / (w : ℝ) ^ 4) ⊆
         convexHull ℝ (uvecA b a (Lw K w) '' {H | PermittedA b a (Lw K w) H}) := by
-  obtain ⟨K, hK⟩ := lemma1 C0 hC0 hcoal
-  refine ⟨K, fun C => ?_⟩
+  obtain ⟨K, hK17, hK⟩ := lemma1 C0 hC0 hcoal
+  refine ⟨K, hK17, fun C => ?_⟩
   obtain ⟨w0, hw0⟩ := hK C
   refine ⟨w0, fun w hw m b a c hm1 hm ha hsep => ?_⟩
   set L := Lw K w

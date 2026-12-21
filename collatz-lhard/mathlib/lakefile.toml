@@ -1,5 +1,8 @@
 name = "CollatzLHard"
 defaultTargets = ["CollatzLHard"]
+# Mathlib is designed for the module system; these files are not, so silence the per-import warning
+# (Lake replays it along every import path, which made deep builds run out of memory).
+allowNonModules = true
 
 [[require]]
 name = "mathlib"
