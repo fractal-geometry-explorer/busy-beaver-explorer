@@ -1,0 +1,182 @@
+# Batch decode pass over the machines not decoded yet (2026-12-21)
+
+Item 20 of the 21 December brainstorm: the 155 holdouts ranked *Not decoded yet* in `RANKING.md`, each run through the draft-rule-table reader of [`tools/ruledraft`](../tools/ruledraft/README.md). For every machine the tape is read as repeated words at each visit of the head to an end of the tape, and the change from one visit to the next at the same end is sorted into kinds; a short list of kinds that covers the run is a draft rule table. The same is done on the accelerated run (`rleaccel_rec`), which reaches the phases of counters far beyond direct simulation, and the visit rules that can be proved for every exponent value are proved in Lean. Each machine folder has a `DRAFT_RULES.md`; the numbers are in `decode_pass.json`. Everything except the Lean visit rules is observed, not proved.
+
+**Verdicts (direct run, 10^9 steps).** open-ended: 62, scattered: 48, mostly: 28, drafted: 10, no-words: 6, too few events: 1.
+
+**Lean.** Visit rules proved for 36 machines (119 rules); on 10 of them they cover at least 90% of the observed visits.
+
+| family | machines | drafted | mostly | scattered | open-ended | no words | with Lean visit rules |
+|---|---|---|---|---|---|---|---|
+| F11 | 29 | 0 | 0 | 9 | 17 | 3 | 1 |
+| F07 | 21 | 1 | 5 | 9 | 6 | 0 | 4 |
+| F01 | 21 | 0 | 2 | 9 | 10 | 0 | 3 |
+| F10 | 16 | 0 | 7 | 6 | 2 | 1 | 6 |
+| F06 | 15 | 0 | 6 | 6 | 3 | 0 | 6 |
+| F08 | 13 | 0 | 0 | 2 | 10 | 1 | 1 |
+| F02 | 7 | 0 | 0 | 1 | 6 | 0 | 0 |
+| F09 | 7 | 0 | 1 | 1 | 4 | 1 | 0 |
+| F03 | 6 | 0 | 0 | 3 | 2 | 0 | 0 |
+| R15 | 20 | 9 | 7 | 2 | 2 | 0 | 15 |
+
+## Every machine
+
+| machine | family | verdict | kinds / visits | top 10 cover | deep changes | accelerated run | Lean visit rules |
+|---|---|---|---|---|---|---|---|
+| [`1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE`](1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE/DRAFT_RULES.md) | F11 | scattered | 322 / 19998 | 67% | 10% | 4b, 10^8, open-ended |  |
+| [`1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF`](1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF/DRAFT_RULES.md) | F11 | scattered | 890 / 19998 | 94% | 26% | 5b, 10^7, open-ended |  |
+| [`1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC`](1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC/DRAFT_RULES.md) | F11 | open-ended | 12420 / 12420 | 0% | 100% | 2b, 10^6, open-ended |  |
+| [`1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA`](1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA/DRAFT_RULES.md) | F11 | open-ended | 4856 / 19998 | 54% | 26% | 4b, 10^7, open-ended | 5 (13%) |
+| [`1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---`](1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/DRAFT_RULES.md) | F11 | scattered | 1843 / 9114 | 68% | 49% | 6b, 10^7, open-ended |  |
+| [`1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA`](1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/DRAFT_RULES.md) | F11 | open-ended | 5463 / 18983 | 53% | 5% | 6b, 10^7, open-ended |  |
+| [`1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA`](1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/DRAFT_RULES.md) | F11 | open-ended | 2319 / 15710 | 80% | 2% | 6b, 10^7, open-ended |  |
+| [`1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD`](1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/DRAFT_RULES.md) | F11 | open-ended | 6469 / 10938 | 40% | 43% | 4b, 10^7, open-ended |  |
+| [`1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF`](1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/DRAFT_RULES.md) | F11 | open-ended | 2813 / 6236 | 55% | 45% | 6b, 10^7, open-ended |  |
+| [`1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`](1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/DRAFT_RULES.md) | F11 | open-ended | 4593 / 19998 | 73% | 17% | 6b, 10^7, open-ended |  |
+| [`1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF`](1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/DRAFT_RULES.md) | F11 | open-ended | 9967 / 9967 | 0% | 100% | 6b, 10^8, open-ended |  |
+| [`1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---`](1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---/DRAFT_RULES.md) | F11 | no-words | 1260 / 12535 | 88% | 47% | 6b, 10^7, open-ended |  |
+| [`1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB`](1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB/DRAFT_RULES.md) | F11 | scattered | 42 / 19999 | 99% | 2% | 4b, 10^9, open-ended |  |
+| [`1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE`](1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/DRAFT_RULES.md) | F11 | scattered | 489 / 19998 | 58% | 8% | 6b, 10^7, open-ended |  |
+| [`1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB`](1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB/DRAFT_RULES.md) | F11 | scattered | 253 / 19998 | 75% | 2% | 4b, 10^7, scattered |  |
+| [`1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD`](1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD/DRAFT_RULES.md) | F11 | scattered | 4476 / 13357 | 5% | 73% | 4, 10^7, scattered |  |
+| [`1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF`](1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/DRAFT_RULES.md) | F11 | open-ended | 996 / 2908 | 61% | 0% | 6b, 10^6, open-ended |  |
+| [`1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC`](1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC/DRAFT_RULES.md) | F11 | open-ended | 289 / 361 | 18% | 0% | 6b, 10^7, open-ended |  |
+| [`1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC`](1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/DRAFT_RULES.md) | F11 | open-ended | 3802 / 11318 | 38% | 0% | 6b, 10^6, open-ended |  |
+| [`1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC`](1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/DRAFT_RULES.md) | F11 | scattered | 586 / 8290 | 45% | 22% | 3b, 10^6, scattered |  |
+| [`1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---`](1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---/DRAFT_RULES.md) | F11 | open-ended | 3302 / 12569 | 73% | 6% | 6b, 10^7, open-ended |  |
+| [`1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB`](1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/DRAFT_RULES.md) | F11 | open-ended | 2673 / 16416 | 52% | 4% | 2b, 10^6, open-ended |  |
+| [`1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA`](1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/DRAFT_RULES.md) | F11 | no-words | 3998 / 11839 | 52% | 87% | 5b, 10^7, open-ended |  |
+| [`1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB`](1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/DRAFT_RULES.md) | F11 | open-ended | 9656 / 19999 | 48% | 20% | 6, 10^7, open-ended |  |
+| [`1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---`](1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/DRAFT_RULES.md) | F11 | scattered | 130 / 10731 | 98% | 1% | 6b, 10^6, scattered |  |
+| [`1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA`](1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA/DRAFT_RULES.md) | F11 | open-ended | 485 / 8798 | 73% | 0% | 3b, 10^6, scattered |  |
+| [`1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---`](1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/DRAFT_RULES.md) | F11 | no-words | 1400 / 13059 | 87% | 51% | 6b, 10^7, scattered |  |
+| [`1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB`](1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/DRAFT_RULES.md) | F11 | open-ended | 7655 / 15155 | 47% | 48% | 2b, 10^6, open-ended |  |
+| [`1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD`](1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD/DRAFT_RULES.md) | F11 | open-ended | 1088 / 7540 | 47% | 0% | 6b, 10^6, scattered |  |
+| [`1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC`](1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/DRAFT_RULES.md) | F07 | scattered | 1215 / 9778 | 65% | 7% | 6b, 10^7, scattered |  |
+| [`1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA`](1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA/DRAFT_RULES.md) | F07 | drafted | 10 / 19999 | 100% | 0% | 6, 10^69, scattered |  |
+| [`1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC`](1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/DRAFT_RULES.md) | F07 | open-ended | 22 / 10137 | 100% | 0% | 4b, 10^14, drafted |  |
+| [`1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE`](1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/DRAFT_RULES.md) | F07 | scattered | 66 / 19999 | 97% | 0% | 2, 10^9, scattered |  |
+| [`1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---`](1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/DRAFT_RULES.md) | F07 | scattered | 77 / 19998 | 68% | 21% | 6b, 10^8, open-ended |  |
+| [`1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB`](1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB/DRAFT_RULES.md) | F07 | open-ended | 851 / 9932 | 60% | 7% | 6, 10^7, open-ended |  |
+| [`1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---`](1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/DRAFT_RULES.md) | F07 | open-ended | 6574 / 9880 | 33% | 66% | 6, 10^7, open-ended |  |
+| [`1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---`](1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---/DRAFT_RULES.md) | F07 | mostly | 56 / 19999 | 98% | 0% | 6b, 10^9, open-ended | 4 (64%) |
+| [`1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB`](1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB/DRAFT_RULES.md) | F07 | mostly | 18 / 19999 | 100% | 0% | 4b, 10^70, scattered | 3 (0%) |
+| [`1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC`](1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/DRAFT_RULES.md) | F07 | scattered | 474 / 16462 | 85% | 22% | 6b, 10^7, open-ended |  |
+| [`1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE`](1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE/DRAFT_RULES.md) | F07 | scattered | 245 / 9986 | 97% | 99% | 6b, 10^7, scattered |  |
+| [`1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB`](1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/DRAFT_RULES.md) | F07 | mostly | 19 / 8967 | 100% | 0% | 4b, 10^13, mostly |  |
+| [`1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB`](1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/DRAFT_RULES.md) | F07 | mostly | 105 / 19853 | 98% | 5% | 6b, 10^10, scattered |  |
+| [`1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB`](1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB/DRAFT_RULES.md) | F07 | open-ended | 737 / 1480 | 34% | 84% | 2b, 10^9, open-ended |  |
+| [`1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC`](1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/DRAFT_RULES.md) | F07 | mostly | 15 / 19999 | 100% | 0% | 6, 10^112, scattered |  |
+| [`1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---`](1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---/DRAFT_RULES.md) | F07 | open-ended | 636 / 1484 | 50% | 85% | 2b, 10^8, open-ended | 1 (9%) |
+| [`1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC`](1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC/DRAFT_RULES.md) | F07 | scattered | 257 / 10107 | 96% | 86% | 6b, 10^7, open-ended |  |
+| [`1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB`](1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB/DRAFT_RULES.md) | F07 | scattered | 344 / 16551 | 90% | 2% | 6b, 10^7, open-ended |  |
+| [`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`](1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/DRAFT_RULES.md) | F07 | scattered | 234 / 10324 | 97% | 90% | 6b, 10^7, open-ended |  |
+| [`1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE`](1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/DRAFT_RULES.md) | F07 | scattered | 100 / 19999 | 94% | 1% | 2, 10^9, scattered |  |
+| [`1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---`](1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/DRAFT_RULES.md) | F07 | open-ended | 648 / 1474 | 49% | 84% | 2b, 10^8, open-ended | 1 (11%) |
+| [`1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC`](1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC/DRAFT_RULES.md) | F01 | scattered | 132 / 8702 | 78% | 32% | 6b, 10^7, open-ended |  |
+| [`1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC`](1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC/DRAFT_RULES.md) | F01 | scattered | 240 / 12749 | 66% | 74% | 5b, 10^7, open-ended |  |
+| [`1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA`](1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/DRAFT_RULES.md) | F01 | open-ended | 2871 / 6806 | 54% | 36% | 6b, 10^6, open-ended |  |
+| [`1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA`](1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/DRAFT_RULES.md) | F01 | open-ended | 8870 / 12991 | 25% | 34% | 6b, 10^6, open-ended |  |
+| [`1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---`](1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/DRAFT_RULES.md) | F01 | scattered | 132 / 8702 | 78% | 32% | 6b, 10^7, open-ended |  |
+| [`1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---`](1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---/DRAFT_RULES.md) | F01 | open-ended | 8802 / 15320 | 33% | 49% | 6b, 10^7, open-ended |  |
+| [`1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD`](1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/DRAFT_RULES.md) | F01 | open-ended | 3897 / 10492 | 53% | 5% | 6b, 10^6, open-ended |  |
+| [`1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---`](1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/DRAFT_RULES.md) | F01 | open-ended | 8681 / 16360 | 36% | 48% | 6b, 10^7, open-ended |  |
+| [`1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB`](1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB/DRAFT_RULES.md) | F01 | scattered | 406 / 19113 | 67% | 83% | 5b, 10^7, open-ended | 2 (2%) |
+| [`1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA`](1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA/DRAFT_RULES.md) | F01 | scattered | 39 / 19998 | 100% | 5% | 6b, 10^7, open-ended | 1 (40%) |
+| [`1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---`](1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---/DRAFT_RULES.md) | F01 | scattered | 305 / 17734 | 95% | 1% | 6b, 10^7, open-ended |  |
+| [`1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA`](1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/DRAFT_RULES.md) | F01 | mostly | 280 / 18428 | 98% | 1% | 4b, 10^9, too few events |  |
+| [`1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---`](1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---/DRAFT_RULES.md) | F01 | open-ended | 9035 / 17203 | 36% | 46% | 6b, 10^7, open-ended |  |
+| [`1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE`](1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE/DRAFT_RULES.md) | F01 | open-ended | 7723 / 10870 | 21% | 43% | 4b, 10^6, open-ended |  |
+| [`1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD`](1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/DRAFT_RULES.md) | F01 | mostly | 461 / 18119 | 97% | 2% | 2, 10^6, drafted |  |
+| [`1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB`](1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB/DRAFT_RULES.md) | F01 | open-ended | 2929 / 6739 | 56% | 28% | 6b, 10^6, open-ended |  |
+| [`1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA`](1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/DRAFT_RULES.md) | F01 | scattered | 350 / 19998 | 80% | 66% | 5b, 10^6, open-ended |  |
+| [`1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA`](1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/DRAFT_RULES.md) | F01 | scattered | 32 / 19998 | 100% | 32% | 6b, 10^257, open-ended |  |
+| [`1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC`](1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC/DRAFT_RULES.md) | F01 | scattered | 53 / 19998 | 100% | 7% | 6b, 10^7, open-ended | 1 (40%) |
+| [`1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---`](1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---/DRAFT_RULES.md) | F01 | open-ended | 6498 / 10879 | 31% | 46% | 6b, 10^7, open-ended |  |
+| [`1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE`](1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE/DRAFT_RULES.md) | F01 | open-ended | 8171 / 11371 | 21% | 40% | 6b, 10^6, open-ended |  |
+| [`1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA`](1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/DRAFT_RULES.md) | F10 | scattered | 132 / 1288 | 80% | 60% | 2b, 10^8, open-ended | 1 (38%) |
+| [`1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB`](1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB/DRAFT_RULES.md) | F10 | mostly | 43 / 2698 | 82% | 77% | 4b, 10^11, scattered | 3 (37%) |
+| [`1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---`](1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---/DRAFT_RULES.md) | F10 | mostly | 51 / 19998 | 99% | 59% | 2b, 10^11, scattered | 4 (95%) |
+| [`1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA`](1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA/DRAFT_RULES.md) | F10 | scattered | 193 / 19998 | 99% | 1% | 4b, 10^19, open-ended |  |
+| [`1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA`](1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/DRAFT_RULES.md) | F10 | mostly | 73 / 6756 | 99% | 35% | 3b, 10^76, scattered |  |
+| [`1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD`](1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/DRAFT_RULES.md) | F10 | mostly | 88 / 6736 | 99% | 44% | 6b, 10^25, open-ended |  |
+| [`1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA`](1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA/DRAFT_RULES.md) | F10 | scattered | 902 / 18057 | 89% | 50% | 3b, 10^6, open-ended |  |
+| `1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE` | F10 | mostly | 40 / 19998 | 99% | 76% | 4b, 10^11, scattered |  |
+| [`1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB`](1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB/DRAFT_RULES.md) | F10 | scattered | 57 / 19998 | 90% | 11% | 6b, 10^7, open-ended | 2 (44%) |
+| [`1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC`](1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/DRAFT_RULES.md) | F10 | open-ended | 1446 / 2841 | 30% | 98% | 6b, 10^7, open-ended |  |
+| [`1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE`](1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE/DRAFT_RULES.md) | F10 | mostly | 32 / 2091 | 99% | 76% | 6b, 10^11, scattered |  |
+| [`1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE`](1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/DRAFT_RULES.md) | F10 | scattered | 229 / 16789 | 99% | 1% | 4b, 10^12, open-ended |  |
+| [`1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA`](1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA/DRAFT_RULES.md) | F10 | open-ended | 980 / 19315 | 89% | 11% | 5b, 10^6, open-ended |  |
+| [`1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE`](1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE/DRAFT_RULES.md) | F10 | mostly | 111 / 17050 | 99% | 0% | 6b, 10^324, open-ended | 7 (7%) |
+| [`1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD`](1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/DRAFT_RULES.md) | F10 | no-words | 94 / 6735 | 98% | 77% | 3b, 10^74, open-ended |  |
+| [`1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC`](1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC/DRAFT_RULES.md) | F10 | scattered | 98 / 2769 | 84% | 54% | 6b, 10^10, open-ended | 6 (14%) |
+| [`1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB`](1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/DRAFT_RULES.md) | F06 | mostly | 173 / 19998 | 96% | 0% | 2, 10^8, open-ended | 3 (37%) |
+| [`1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB`](1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/DRAFT_RULES.md) | F06 | open-ended | 8188 / 11226 | 1% | 30% | 6b, 10^7, open-ended |  |
+| [`1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF`](1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF/DRAFT_RULES.md) | F06 | open-ended | 4079 / 12198 | 54% | 14% | 6b, 10^7, open-ended |  |
+| [`1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---`](1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/DRAFT_RULES.md) | F06 | scattered | 42 / 19998 | 100% | 2% | 2b, 10^8, scattered |  |
+| [`1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---`](1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/DRAFT_RULES.md) | F06 | scattered | 99 / 19998 | 97% | 3% | 3b, 10^9, open-ended | 3 (25%) |
+| [`1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---`](1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/DRAFT_RULES.md) | F06 | mostly | 59 / 19998 | 99% | 3% | 2b, 10^8, scattered | 5 (0%) |
+| [`1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---`](1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---/DRAFT_RULES.md) | F06 | mostly | 174 / 19998 | 94% | 0% | 2, 10^8, open-ended | 3 (49%) |
+| [`1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC`](1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC/DRAFT_RULES.md) | F06 | scattered | 38 / 19998 | 99% | 3% | 4b, 10^8, scattered | 3 (50%) |
+| [`1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---`](1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---/DRAFT_RULES.md) | F06 | scattered | 31 / 19999 | 100% | 0% | 2b, 10^8, scattered |  |
+| [`1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---`](1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/DRAFT_RULES.md) | F06 | mostly | 59 / 19998 | 99% | 3% | 2b, 10^8, scattered |  |
+| [`1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---`](1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/DRAFT_RULES.md) | F06 | open-ended | 693 / 5523 | 88% | 50% | 6b, 10^8, mostly |  |
+| [`1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC`](1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/DRAFT_RULES.md) | F06 | scattered | 45 / 19998 | 100% | 2% | 6b, 10^8, open-ended | 2 (50%) |
+| [`1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---`](1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/DRAFT_RULES.md) | F06 | mostly | 59 / 19998 | 99% | 3% | 2b, 10^8, open-ended |  |
+| [`1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD`](1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD/DRAFT_RULES.md) | F06 | scattered | 587 / 19998 | 72% | 3% | 6b, 10^6, open-ended |  |
+| [`1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---`](1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---/DRAFT_RULES.md) | F06 | mostly | 59 / 19998 | 99% | 3% | 2b, 10^8, scattered |  |
+| [`1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE`](1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE/DRAFT_RULES.md) | F08 | open-ended | 3221 / 13011 | 75% | 25% | 5b, 10^7, open-ended |  |
+| [`1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF`](1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF/DRAFT_RULES.md) | F08 | open-ended | 1755 / 17623 | 72% | 5% | 4b, 10^7, open-ended |  |
+| [`1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA`](1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/DRAFT_RULES.md) | F08 | scattered | 185 / 15996 | 93% | 9% | 2b, 10^9, open-ended |  |
+| [`1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA`](1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/DRAFT_RULES.md) | F08 | no-words | 3183 / 6242 | 48% | 97% | 3b, 10^8, open-ended |  |
+| [`1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC`](1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC/DRAFT_RULES.md) | F08 | open-ended | 1420 / 14278 | 77% | 5% | 6b, 10^8, open-ended |  |
+| [`1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE`](1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE/DRAFT_RULES.md) | F08 | open-ended | 1687 / 17358 | 72% | 3% | 6, 10^7, open-ended |  |
+| [`1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC`](1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC/DRAFT_RULES.md) | F08 | open-ended | 2560 / 19999 | 57% | 0% | 2b, 10^8, open-ended |  |
+| [`1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA`](1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/DRAFT_RULES.md) | F08 | scattered | 306 / 15902 | 57% | 0% | 6b, 10^9, scattered | 4 (19%) |
+| [`1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`](1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/DRAFT_RULES.md) | F08 | open-ended | 4102 / 16973 | 66% | 8% | 6b, 10^7, open-ended |  |
+| [`1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC`](1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC/DRAFT_RULES.md) | F08 | open-ended | 4868 / 9916 | 51% | 21% | 6b, 10^6, open-ended |  |
+| [`1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD`](1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD/DRAFT_RULES.md) | F08 | open-ended | 7897 / 19999 | 31% | 0% | 6b, 10^8, open-ended |  |
+| [`1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB`](1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB/DRAFT_RULES.md) | F08 | open-ended | 8111 / 19999 | 28% | 0% | 6, 10^7, open-ended |  |
+| [`1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF`](1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF/DRAFT_RULES.md) | F08 | open-ended | 1152 / 4584 | 75% | 18% | 6b, 10^6, open-ended |  |
+| [`1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB`](1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB/DRAFT_RULES.md) | F02 | open-ended | 108 / 153 | 35% | 79% | 3b, 10^7, too few events |  |
+| [`1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD`](1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD/DRAFT_RULES.md) | F02 | open-ended | 101 / 171 | 47% | 53% | 6b, 10^7, too few events |  |
+| [`1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD`](1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD/DRAFT_RULES.md) | F02 | open-ended | 82 / 88 | 18% | 88% | 3b, 10^7, too few events |  |
+| [`1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA`](1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/DRAFT_RULES.md) | F02 | open-ended | 73 / 129 | 51% | 54% | 2b, 10^7, too few events |  |
+| [`1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF`](1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/DRAFT_RULES.md) | F02 | open-ended | 81 / 99 | 28% | 92% | 4b, 10^7, too few events |  |
+| [`1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB`](1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/DRAFT_RULES.md) | F02 | scattered | 62 / 128 | 58% | 42% | 6b, 10^6, too few events |  |
+| [`1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---`](1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/DRAFT_RULES.md) | F02 | open-ended | 66 / 81 | 28% | 51% | 2b, 10^7, scattered |  |
+| [`1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF`](1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/DRAFT_RULES.md) | F09 | open-ended | 1559 / 19260 | 88% | 1% | 6b, 10^7, open-ended |  |
+| [`1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF`](1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF/DRAFT_RULES.md) | F09 | open-ended | 2148 / 19998 | 76% | 1% | 6b, 10^7, open-ended |  |
+| [`1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---`](1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/DRAFT_RULES.md) | F09 | mostly | 58 / 19998 | 99% | 10% | 4b, 10^16, scattered |  |
+| [`1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC`](1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC/DRAFT_RULES.md) | F09 | open-ended | 3539 / 13522 | 40% | 58% | 4b, 10^6, open-ended |  |
+| [`1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD`](1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/DRAFT_RULES.md) | F09 | open-ended | 729 / 1015 | 29% | 0% | 6b, 10^6, open-ended |  |
+| [`1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC`](1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC/DRAFT_RULES.md) | F09 | scattered | 136 / 19659 | 93% | 19% | 4b, 10^15, scattered |  |
+| [`1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC`](1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC/DRAFT_RULES.md) | F09 | no-words | 4313 / 4317 | 0% | 84% | 6b, 10^8, scattered |  |
+| [`1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD`](1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/DRAFT_RULES.md) | F03 | scattered | 52 / 77 | 46% | 78% | 6b, 10^7, too few events |  |
+| [`1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC`](1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/DRAFT_RULES.md) | F03 | open-ended | 161 / 162 | 7% | 65% | 5b, 10^6, too few events |  |
+| [`1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`](1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/DRAFT_RULES.md) | F03 | open-ended | 91 / 92 | 12% | 90% | 5b, 10^6, too few events |  |
+| [`1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---`](1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/DRAFT_RULES.md) | F03 | too few events | None / None |  |  | 6b, 10^7, too few events |  |
+| [`1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA`](1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/DRAFT_RULES.md) | F03 | scattered | 69 / 163 | 62% | 27% | 2b, 10^7, too few events |  |
+| [`1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA`](1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA/DRAFT_RULES.md) | F03 | scattered | 49 / 76 | 49% | 82% | 6b, 10^7, too few events |  |
+| [`1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---`](1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/DRAFT_RULES.md) | R15 | mostly | 47 / 9889 | 100% | 75% | 6b, 10^219, open-ended |  |
+| [`1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---`](1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---/DRAFT_RULES.md) | R15 | drafted | 6 / 19998 | 100% | 100% | 6b, 10^1138, scattered | 4 (100%) |
+| [`1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---`](1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/DRAFT_RULES.md) | R15 | mostly | 14 / 19998 | 100% | 0% | 4b, 10^791, open-ended | 1 (0%) |
+| [`1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---`](1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/DRAFT_RULES.md) | R15 | mostly | 31 / 10248 | 100% | 67% | 6b, 10^263, scattered | 5 (100%) |
+| [`1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---`](1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/DRAFT_RULES.md) | R15 | mostly | 44 / 19998 | 100% | 0% | 5b, 10^9, open-ended | 3 (50%) |
+| [`1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA`](1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA/DRAFT_RULES.md) | R15 | open-ended | 57 / 19998 | 100% | 1% | 6b, 10^67, open-ended | 4 (98%) |
+| [`1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD`](1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD/DRAFT_RULES.md) | R15 | drafted | 10 / 19999 | 100% | 0% | 4b, 10^939, scattered |  |
+| [`1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF`](1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF/DRAFT_RULES.md) | R15 | scattered | 177 / 2430 | 70% | 45% | 1b, 10^10, scattered | 2 (9%) |
+| [`1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---`](1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---/DRAFT_RULES.md) | R15 | drafted | 11 / 19998 | 100% | 0% | 3b, 10^478, scattered | 6 (100%) |
+| [`1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---`](1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---/DRAFT_RULES.md) | R15 | drafted | 12 / 19998 | 100% | 0% | 6b, 10^934, scattered | 3 (50%) |
+| [`1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---`](1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/DRAFT_RULES.md) | R15 | drafted | 6 / 19998 | 100% | 100% | 3b, 10^630, scattered | 2 (100%) |
+| [`1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---`](1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---/DRAFT_RULES.md) | R15 | drafted | 9 / 19998 | 100% | 33% | 3b, 10^581, scattered | 6 (100%) |
+| [`1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---`](1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/DRAFT_RULES.md) | R15 | open-ended | 49 / 19998 | 100% | 0% | 5b, 10^9, open-ended |  |
+| [`1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA`](1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA/DRAFT_RULES.md) | R15 | drafted | 6 / 19998 | 100% | 66% | 3b, 10^740, scattered | 4 (100%) |
+| [`1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---`](1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---/DRAFT_RULES.md) | R15 | mostly | 13 / 19998 | 100% | 3% | 6b, 10^866, scattered |  |
+| [`1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE`](1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/DRAFT_RULES.md) | R15 | scattered | 68 / 19998 | 100% | 0% | 6b, 10^76, open-ended | 4 (50%) |
+| [`1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---`](1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---/DRAFT_RULES.md) | R15 | mostly | 49 / 19998 | 100% | 0% | 5b, 10^9, mostly | 2 (50%) |
+| [`1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA`](1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/DRAFT_RULES.md) | R15 | mostly | 23 / 19994 | 100% | 0% | 6b, 10^1221, scattered | 3 (97%) |
+| [`1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE`](1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE/DRAFT_RULES.md) | R15 | drafted | 10 / 19999 | 100% | 0% | 6b, 10^922, scattered |  |
+| [`1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---`](1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/DRAFT_RULES.md) | R15 | drafted | 10 / 19998 | 100% | 0% | 3b, 10^504, scattered | 6 (100%) |
+
+*Deep changes*: share of visits that change a word in the far half of the tape. A high share means the interior is rewritten all the time (a defect gas or a whole-tape sweep), so no rule table of end events can be short. *Accelerated run*: setting of `rleaccel_rec`, steps reached, verdict of the same reader on its macro tapes.
