@@ -285,22 +285,22 @@ theorem un_split (n1 n2 : ℕ) (s : ℤ) (r1 r2 : Z2) (X : Rec) :
 /-- **Step 4.**  If the union bound is below one, a single block residue `r` merges the two copies of every
 spectator and moves every record's odd count by less than `T₁ + T₂` from the mean. -/
 theorem step4 {C : ℝ} (hC : 0 ≤ C) (hU : CoalescenceU C) {m : ℕ} (u v : Fin m → Rec) (sp : Fin m → Prop)
-    (Q : List Chunk) (b : Fin m → Z2) (α e : Fin m → ℤ)
+    (Q : List Chunk) (LQ : ℕ) (hLQ : len Q ≤ LQ) (b : Fin m → Z2) (α e : Fin m → ℤ)
     (hu : ∀ i, sp i → u i = runRec Q (b i, α i)) (hv : ∀ i, sp i → v i = runRec Q (b i + p3 (e i), α i))
     (Emax Gap0 : ℕ) (he : ∀ i, sp i → |e i| ≤ Emax) (hgap : ∀ i, sp i → |(v i).2 - (u i).2| ≤ Gap0)
     (n1 n2 : ℕ) (hn1 : 0 < n1) (hn2 : 0 < n2) (s : ℤ) (T1 T2 : ℝ) (hT1 : 0 ≤ T1) (hT2 : 0 ≤ T2)
     (hlow : (Emax : ℝ) + T1 ≤ n1 / 2) (Pmax : ℕ) (hP : (Gap0 : ℝ) + 2 * T1 ≤ Pmax)
     (hnum : (m * 2 : ℝ) * (2 * 2 ^ n1 * Real.exp (-2 * T1 ^ 2 / n1)) * 2 ^ n2 +
       2 ^ n1 * ((m * 2 : ℝ) * (2 * 2 ^ n2 * Real.exp (-2 * T2 ^ 2 / n2))) +
-      2 ^ n1 * (m * (C * (1 + Pmax + Real.sqrt (2 * (len Q + n1 + (len Q + n1 + Emax) + Pmax + 2))) /
+      2 ^ n1 * (m * (C * (1 + Pmax + Real.sqrt (2 * (LQ + n1 + (LQ + n1 + Emax) + Pmax + 2))) /
         Real.sqrt n2 * 2 ^ n2)) < 2 ^ n1 * 2 ^ n2) :
     ∃ rl rh : ℕ, (∀ i, sp i → chunkRec (n1 + n2) s (rl + 2 ^ n1 * rh) (u i) =
         chunkRec (n1 + n2) s (rl + 2 ^ n1 * rh) (v i)) ∧
       ∀ k : Fin m × Bool, |(un (n1 + n2) ((recOf u v k).1 + p3 (recOf u v k).2 * (rl + 2 ^ n1 * rh)) : ℝ) -
         (n1 + n2 : ℝ) / 2| < T1 + T2 := by
-  have hB : 0 ≤ C * (1 + Pmax + Real.sqrt (2 * (len Q + n1 + (len Q + n1 + Emax) + Pmax + 2))) /
+  have hB : 0 ≤ C * (1 + Pmax + Real.sqrt (2 * (LQ + n1 + (LQ + n1 + Emax) + Pmax + 2))) /
       Real.sqrt n2 * 2 ^ n2 := by positivity
-  set B := C * (1 + Pmax + Real.sqrt (2 * (len Q + n1 + (len Q + n1 + Emax) + Pmax + 2))) /
+  set B := C * (1 + Pmax + Real.sqrt (2 * (LQ + n1 + (LQ + n1 + Emax) + Pmax + 2))) /
       Real.sqrt n2 * 2 ^ n2 with hBdef
   have cκ : (Fintype.card (Fin m × Bool) : ℝ) = m * 2 := by simp
   have cι : (Fintype.card (Fin m) : ℝ) = m := by simp
@@ -316,8 +316,11 @@ theorem step4 {C : ℝ} (hC : 0 ≤ C) (hU : CoalescenceU C) {m : ℕ} (u v : Fi
       ((univ.filter (fun y : Fin (2 ^ n2) => chunkRec n2 s ((y : ℕ) : Z2) (chunkRec n1 0 ((x : ℕ) : Z2) (u i)) ≠
         chunkRec n2 s ((y : ℕ) : Z2) (chunkRec n1 0 ((x : ℕ) : Z2) (v i)))).card : ℝ) ≤ B := by
     intro i x hi hg
-    exact spect_bound hC hU u v Q (b i) (α i) (e i) i (hu i hi) (hv i hi) Emax Gap0 (he i hi)
-      (hgap i hi) n1 n2 hn2 s T1 hlow Pmax hP _ (hg (i, false)) (hg (i, true))
+    refine (spect_bound hC hU u v Q (b i) (α i) (e i) i (hu i hi) (hv i hi) Emax Gap0 (he i hi)
+      (hgap i hi) n1 n2 hn2 s T1 hlow Pmax hP _ (hg (i, false)) (hg (i, true))).trans ?_
+    rw [hBdef]
+    have hq : ((len Q : ℕ) : ℝ) ≤ LQ := by exact_mod_cast hLQ
+    gcongr
   obtain ⟨x, y, g1, g2, g3⟩ := exists_good_pair (α := Fin (2 ^ n1)) (β := Fin (2 ^ n2))
     (κ := Fin m × Bool) (ι := Fin m)
     (fun k x => Dev n1 T1 (recOf u v k) ((x : ℕ) : Z2))
