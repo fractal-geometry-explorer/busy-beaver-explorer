@@ -88,25 +88,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_---1RA</p>
     <p class="stand merged"><b>Decided by an outside Lean proof: it never halts</b><span>DeepMind's cryptids repository proves it in Lean, and the proof was compiled here with only the standard axioms. It is their proof, on their definitions, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
     <p>This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project; an outside Lean proof has since shown that it never halts when started on a blank tape. Its run is a <em>nested binary counter</em>: a block of 1s at the left end grows by two cells per event, each event taking twice as long as the one before, until it outgrows the block next to it; then a <em>reset</em> rebuilds the list of blocks and the counter starts over, about twice as long. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 6 December 2026.</p>
+    <p class="asof">21 December 2026</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Decided by an outside Lean proof: it never halts.</b> DeepMind's cryptids repository proves this in Lean, and we compiled that proof here: it uses only the standard axioms, and its transition table matches this machine. It is their proof, on their definitions of a machine and of halting. Everything else on this page is what this repository found on its own, which by itself leaves the question open.</p>
+      <p><b>Decided by an outside Lean proof: it never halts.</b> Busycoq pull request 53, a Rocq version of this result, is now merged: busycoq's maintainer merged it into the BB6 branch on 20 December 2026 (0b6f70e), cutting it to 2,136 lines, and the merged file compiles here at 2e09779 (47 s, closed under the global context). DeepMind's cryptids repository proves this in Lean, and we compiled that proof here: it uses only the standard axioms, and its transition table matches this machine. It is their proof, on their definitions of a machine and of halting. Everything else on this page is what this repository found on its own, which by itself leaves the question open.</p>
       <p><b>From this repository's own work alone, the question is open.</b> The counter (the part of the run that takes nearly all the time) is proved in Lean for all parameter values; the resets are not. An exact accelerated simulator, checked against the direct one for the first 2·10<sup>9</sup> steps, follows the run through 6 resets, to about 10<sup>75</sup> steps, without a halt; a run-length port of the accelerator of 1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF, which has the same counter, goes on to about 10<sup>137,955</sup> steps, still without a halt. Halting would need the head in state B on <code>0 1 0</code>, which no counter step can produce; whether a reset ever produces it is the open question.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
-      <div class="card report">
-        <h3>Solved by a pending busycoq pull request: it never halts</h3>
-        <p><a href="https://github.com/ccz181078/busycoq/pull/53">busycoq pull request 53</a> proves that this machine never halts. It is not merged yet, so the machine is still on bbchallenge's list of 515 holdouts.</p>
-      </div>
       <div class="card proof">
         <h3>An outside Rocq proof, compiled here: it never halts</h3>
-        <p><a href="https://github.com/ccz181078/busycoq/pull/53">busycoq pull request 53</a> (Alex Havrilla, 2026-11-03) contains a Rocq proof that this machine never halts (<code>verify/M_1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_HHH1RA.v</code>). The pull request is open: not merged and not reviewed by the maintainer. We compiled the file on busycoq's BB6 branch (commit <code>33209bc</code>) with Coq 8.20.1 on 21 November 2026, in 830 s: the theorem <code>nonhalt : ~ halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, <code>Print Assumptions</code> reports no axioms, and the file's transition table is this machine. It is their proof, not one written in this repository. It agrees with the verdict on this page, which rests on DeepMind's Lean proof.</p>
+        <p><a href="https://github.com/ccz181078/busycoq/pull/53">busycoq pull request 53</a> (Alex Havrilla, 2026-11-03) contains a Rocq proof that this machine never halts (<code>verify/M_1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_HHH1RA.v</code>). busycoq's maintainer merged it into the BB6 branch on 2026-12-20 (merge commit <code>d313dd7</code>) after rewriting the proof; it now lives in <code>verify/M_1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_HHH1RA.v</code> on the BB6 branch (head <code>d313dd7</code>). We rebuilt the BB6 branch at <code>2e09779</code> with Coq 8.20.1 on 2026-12-21 and the rewritten proof compiles: <code>Print Assumptions</code> reports no axioms. We compiled the file on busycoq's BB6 branch (commit <code>33209bc</code>) with Coq 8.20.1 on 21 November 2026, in 830 s: the theorem <code>nonhalt : ~ halts tm c0</code> is stated on busycoq's own definitions of a machine and of halting, <code>Print Assumptions</code> reports no axioms, and the file's transition table is this machine. It is their proof, not one written in this repository. It agrees with the verdict on this page, which rests on DeepMind's Lean proof.</p>
       </div>
       <div class="card proof">
         <h3>Proved in DeepMind's Lean, compiled here: it never halts</h3>
