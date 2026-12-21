@@ -169,6 +169,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A counter in the markers</h3>
         <p>The markers between the blocks (such as <code>a^4 u 1^4</code>, <code>a^7</code>, <code>a 1^6 a^4</code>, with a = 10) cycle through a few shapes; the 1 : 4 rates suggest that each marker is a base-4 digit that moves the next block on by one word per cycle.</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 5523 visits to the tape ends show 693 different kinds of change (345 of them first seen in the second half); the 10 most common cover only 88%. A visit often changes the tape far from the end the head came from (50% of visits change a word in the far half; median 1 words changed, 90th percentile 2856): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (2692 → 6375 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^8 steps. Commonest kinds: R-end visits D→D (2762 times): z0 → 7, rewriting b^* to 0 c^* at N0 | R-end visits D→D (1381 times): x0 at M → x0 − 3; x1 at M → x1 + 4; z0 → 2; z1 → 2; z2 → 3, rewriting 0 c^* to b^* c^* b^* at N1 | R-end visits D→D (690 times): x0 at M → x0 − 2; x1 at M → x1 + 4; x2 at M → x2 + 4; x3 at M → x3 − 4; z0 → 3, rewriting 0 c^* to b^* at N1.</p>
+        <p class="where"><code>holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

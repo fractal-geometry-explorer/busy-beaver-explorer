@@ -209,6 +209,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Past the driver the tape is a growing heap of short blocks and walls that receives 3 of every 16 sweeps; how deep a sweep goes into it has a long tail (past 100 defects about once in 90 sweeps). This is where the three machines part, and where a halt would have to happen. No rule for it is known.</p>
         <p class="where"><code>holdouts/halving-cascade/README.md</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 17623 visits to the tape ends show 1755 different kinds of change (650 of them first seen in the second half); the 10 most common cover only 72%. Changes stay near the ends (only 5% of visits reach the far half; median 13 words changed). The number of words on the tape keeps growing (1 → 317 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 4b) reached about 10^7 steps. Commonest kinds: L-end visits F→F (2115 times): x0 at N4 → x0 + 1; z0 → 2; z1 → y1 − 2; z2 → 4; z3 → 4, rewriting a^* 0 a^* i^* to e^* 0 a^* c^* 0 c^* 0 at N0 | L-end visits F→F (2109 times): x0 at N6 → x0 − 1; z0 → 2; z1 → y1 − 2; z2 → 4; z3 → 4; z4 → 2, rewriting a^* 0 a^* i^* j^* to e^* 0 a^* c^* 0 c^* 0 h^* at N0 | L-end visits F→F (1057 times): x0 at N5 → x0 − 2; x1 at N7 → x1 + 1; x2 at M → x2 + 1; x3 at M → x3 − 2; z0 → 3; z1 → 4·x2 − 3; z2 → 2, rewriting e^* 0 a^* c^* 0 to a^* 0 a^* c^* 010 at N0.</p>
+        <p class="where"><code>holdouts/1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

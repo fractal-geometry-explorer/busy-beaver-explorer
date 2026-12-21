@@ -101,6 +101,12 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): scattered",
+   "text": "At 10^9 steps the 19998 visits to the tape ends show 253 different kinds of change (38 of them first seen in the second half); the 10 most common cover only 75%. Changes stay near the ends (only 2% of visits reach the far half; median 4 words changed). The accelerated run (rleaccel_rec, setting 4b) reached about 10^7 steps. Commonest kinds: L-end visits B→B (3330 times): z0 → 3; z1 → 2, rewriting 1 a^* b^* 0100 to 00 b^* a^* 00 at N0 | L-end visits B→B (3329 times): x0 at N2 → x0 + 1; x1 at N3 → x1 + 1, rewriting 1 a^* to 00 at N0 | L-end visits B→B (2497 times): z0 → 2; z1 → 2; z2 → 2, rewriting 0 a^* b^* 0100 to 1 a^* b^* a^* 00 at N0.",
+   "where": "<code>holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "The only halting transition is E reading 1, reached when D reads a 1, erases it and moves left onto another 1. The proved cycle never does that; whether regime 2 can is open. <b>Next step (5 December 2026).</b> Describe regime 2 in DeepMind's one-sided word-stack reduction (PR 68, compiled here): the units (10)<sup>a</sup> 1110 (10)<sup>b</sup> should be stack words, and a unit's change per trip should be a rule on (a, b). The random-tape screen says single and triple flips never halt and defects on a period-4 lattice never halt, so a halt needs a non-local pattern; a closed language over units with the 1110 markers kept in their mod-4 phase is the candidate certificate.",
@@ -209,6 +215,17 @@
     "heading": "What is proved",
     "html": [
      "<p><b>Lean (kernel):</b> the transfer cycle and its iterate for every block length and every tape R (<code>lean/Rules.lean</code>, <code>lean/Cycle.lean</code>). <b>Lean (native_decide):</b> blank tape reaches the cycle at step 16,718 and ends its first phase at 29,508 (<code>lean/Reach.lean</code>); no halt in 10<sup>7</sup> steps (<code>lean/Blank.lean</code>). <b>Computed:</b> no halt in 10<sup>11</sup> steps. <b>Open:</b> the phase map, the second regime, and the halting question.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the 19998 visits to the tape ends show 253 different kinds of change (38 of them first seen in the second half); the 10 most common cover only 75%. Changes stay near the ends (only 2% of visits reach the far half; median 4 words changed). The accelerated run (rleaccel_rec, setting 4b) reached about 10<sup>7</sup> steps.</p>",
+     "<p>Words: <code>a = 01</code>, <code>b = 1</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>3330</td><td>L B→B</td><td>none</td><td>at N0: <code>1 a^* b^* 0100</code> &rarr; <code>00 b^* a^* 00</code></td><td>z0 → 3; z1 → 2</td></tr><tr><td>3329</td><td>L B→B</td><td>N2 b, N3 a</td><td>at N0: <code>1 a^*</code> &rarr; <code>00</code></td><td>x0 at N2 → x0 + 1; x1 at N3 → x1 + 1</td></tr><tr><td>2497</td><td>L B→B</td><td>none</td><td>at N0: <code>0 a^* b^* 0100</code> &rarr; <code>1 a^* b^* a^* 00</code></td><td>z0 → 2; z1 → 2; z2 → 2</td></tr><tr><td>833</td><td>L B→B</td><td>M a, M a, M a</td><td>at N0: <code>00 b^* a^* 00</code> &rarr; <code>1 a^* b^* 0100</code></td><td>x0 at M → x0 + 1; x1 at M → x1 − 3; x2 at M → x2 + 4; z0 → 2; z1 → 2</td></tr><tr><td>833</td><td>L B→B</td><td>M a, M a</td><td>at N0: <code>00 b^* a^* 00 b^* 010 a^* b^* a^*</code> &rarr; <code>1 a^* b^* 010 a^* 1 a^* b^*</code></td><td>x0 at M → x0 − 5; x1 at M → x1 + 8; z0 → 3; z1 → 2; z2 → 2; z3 → 3; z4 → 2</td></tr><tr><td>833</td><td>L B→B</td><td>none</td><td>at N0: <code>1 a^* b^* 010 a^* 1 a^* b^*</code> &rarr; <code>0 a^* b^* 0100 b^* 00 b^* a^*</code></td><td>z0 → 2; z1 → 2; z2 → 3; z3 → 3; z4 → 3</td></tr></tbody></table></div>"
     ]
    }
   ]

@@ -120,6 +120,12 @@
    "where": "<code>python3 holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/py/sweepmap.py test 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC</code>, <code>validate 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC 2e6</code>"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): scattered",
+   "text": "At 10^9 steps the 8290 visits to the tape ends show 586 different kinds of change (182 of them first seen in the second half); the 10 most common cover only 45%. Changes stay near the ends (only 22% of visits reach the far half; median 5 words changed). The accelerated run (rleaccel_rec, setting 3b) reached about 10^6 steps. Commonest kinds: L-end visits A→C (728 times): x0 at N0 → x0 + 3; x1 at N1 → x1 − 2 | L-end visits C→C (728 times): x0 at N0 → x0 + 6; x1 at N1 → x1 − 4 | R-end visits B→B (575 times): x0 at M → x0 − 3; x1 at M → x1 + 3; z0 → 2; z1 → 3, rewriting nothing to f^* b^* at N0.",
+   "where": "<code>holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The proved map covers every round trip that stays away from the left end and never halts; what is open is the base of the recursion at the left end of the tape (the leftmost block <code>1^(3e)</code>, which is consumed and rebuilt, and shifts the cell alignment of the round trips by one or two). <b>Next step (5 December 2026).</b> Decode the left end, the base of the recursion: how the leftmost block <code>1^(3e)</code> is consumed and rebuilt and how it shifts the alignment of the round trips. With the proved bulk map, a rule for the left end would give a complete list system for the three machines of the lead (1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC, 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, 1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD), whose halting condition sits there.",
@@ -235,6 +241,17 @@
     "heading": "Where a halt would come from",
     "html": [
      "<p>The machine halts only from A reading a 1 with a 0 on its right (<code>A&gt;1 0</code>). A reads a 1 about 139 million times in the first 10<sup>9</sup> steps, always with a 1 on its right. Nothing proves that this always holds.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the 8290 visits to the tape ends show 586 different kinds of change (182 of them first seen in the second half); the 10 most common cover only 45%. Changes stay near the ends (only 22% of visits reach the far half; median 5 words changed). The accelerated run (rleaccel_rec, setting 3b) reached about 10<sup>6</sup> steps.</p>",
+     "<p>Words: <code>a = 001111111</code>, <code>b = 1</code>, <code>c = 110111110</code>, <code>d = 0</code>, <code>e = 111100</code>, <code>f = 011</code>, <code>g = 111011</code>, <code>h = 000001111</code>, <code>i = 111111011</code>, <code>j = 111100111111</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>728</td><td>L A→C</td><td>N0 b, N1 d</td><td></td><td>x0 at N0 → x0 + 3; x1 at N1 → x1 − 2</td></tr><tr><td>728</td><td>L C→C</td><td>N0 b, N1 d</td><td></td><td>x0 at N0 → x0 + 6; x1 at N1 → x1 − 4</td></tr><tr><td>575</td><td>R B→B</td><td>M f, M b</td><td>at N0: <code>∅</code> &rarr; <code>f^* b^*</code></td><td>x0 at M → x0 − 3; x1 at M → x1 + 3; z0 → 2; z1 → 3</td></tr><tr><td>354</td><td>L A→C</td><td>N0 b, N1 d, N2 b</td><td>at N3: <code>d^* b^*</code> &rarr; <code>∅</code></td><td>x0 at N0 → ? (Δ 10..16); x1 at N1 → ? (Δ 3..4); x2 at N2 → y1</td></tr><tr><td>324</td><td>L A→C</td><td>many M b, many M d, many N b, many N d</td><td>at M: <code>d^* b^*</code> &rarr; <code>∅</code></td><td></td></tr><tr><td>249</td><td>L A→C</td><td>many M b, many M d, many N b, many N d</td><td>at M: <code>b^* d^*</code> &rarr; <code>∅</code></td><td></td></tr></tbody></table></div>"
     ]
    },
    {

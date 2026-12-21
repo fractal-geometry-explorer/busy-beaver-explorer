@@ -174,6 +174,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At step 142,116,130 (width 14,728, left end) the tape is <code>(01)^103</code>, <code>(01)^4480</code>, <code>(01)^342</code>, <code>(01)^1050</code>, <code>(01)^120</code>, <code>(01)^52</code> separated by <code>(10)^4 111</code>, then the comb <code>(1010111010)^221</code> and a tail <code>((01)^6 (10)^4 111)^k</code>. At step 1,041,927,495 the comb has 891 copies and the domains are 3312, 168, 11072, 176, 50. Seen at the end turns of the run; not proved.</p>
         <p class="where"><code>tools/c/tokrun.c</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 18057 visits to the tape ends show 902 different kinds of change (251 of them first seen in the second half); the 10 most common cover only 89%. A visit often changes the tape far from the end the head came from (50% of visits change a word in the far half; median 3 words changed, 90th percentile 6): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 4274 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 3b) reached about 10^6 steps. Commonest kinds: L-end visits B→B (8284 times): x0 at N0 → x0 − 2; x1 at N4 → x1 − 2; x2 at M → 4; z0 → 2; z1 → ? (3..6), rewriting nothing to e^* a^* at M | L-end visits B→B (3674 times): x0 at N0 → x0 − 1; z0 → 2, rewriting e^* to 1 a^* 1 at N1 | L-end visits B→B (3615 times): x0 at N0 → x0 + 3; x1 at N4 → x1 − 2; x2 at N6 → x2 + 2; z0 → 2, rewriting 1 a^* 1 to e^* at N1.</p>
+        <p class="where"><code>holdouts/1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

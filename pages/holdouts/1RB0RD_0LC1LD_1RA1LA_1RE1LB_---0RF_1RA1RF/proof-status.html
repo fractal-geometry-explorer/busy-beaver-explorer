@@ -182,6 +182,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Square-root growth</h3>
         <p>Width 2,000 at 1.5&middot;10<sup>6</sup> steps, 16,000 at 8.4&middot;10<sup>7</sup>: the width doubles when the time quadruples.</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 2908 visits to the tape ends show 996 different kinds of change (474 of them first seen in the second half); the 10 most common cover only 61%. Changes stay near the ends (only 0% of visits reach the far half; median 5 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^6 steps. Commonest kinds: R-end visits F→F (1454 times): x0 at N3 → x0 + 1; z0 → 3, rewriting b^* a^* 0 to 0 a^* 0100 at N2 | R-end visits F→F (95 times): x0 at N7 → x0 + 1; z0 → 2; z1 → y3 + 1; z2 → 2; z3 → 2, rewriting b^* a^* b^* a^* 0 a^* 0100 to 0 c^* a^* b^* a^* 0 at N6 | R-end visits F→F (76 times): x0 at M → x0 + 1; x1 at M → x1 + 4; z0 → 4; z1 → 2; z2 → 2; z3 → y3 − 1; z4 → 2; z5 → 2, rewriting 0 a^* 0 a^* b^* a^* 0 a^* 0100 to b^* a^* b^* a^* b^* a^* 0 at M.</p>
+        <p class="where"><code>holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

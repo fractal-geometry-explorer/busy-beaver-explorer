@@ -183,7 +183,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
-    <p class="empty">Nothing yet.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): mostly</h3>
+        <p>At 10^9 steps the visits to the tape ends follow 280 kinds of change, and the 10 most common cover 98% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 1% of visits reach the far half; median 2 words changed). The number of words on the tape keeps growing (1 → 661 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 4b, about 10^9 steps) gave too few end visits to compare. Commonest kinds: L-end visits C→C (18000 times): x0 at N2 → x0 + 2; x1 at N3 → x1 − 2 | L-end visits C→C (32 times): x0 at N2 → x0 − 2; z0 → 2, rewriting nothing to b^* at N2 | L-end visits C→C (19 times): x0 at N2 → x0 + y0 + 3; x1 at N3 → y1, rewriting b^* a^* 0 to nothing at N5.</p>
+        <p class="where"><code>holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+    </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">

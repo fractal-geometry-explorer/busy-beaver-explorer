@@ -174,6 +174,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At the moments the head first reaches a new cell on the left, the tape ends in <code>(10)^x 0 (10)^y</code>; between consecutive such moments x fell by 243 (79 times), 81 (70), 27 (34), 9 (8), 729 (6) and a handful of other amounts in the first 10<sup>8</sup> steps, and rose 143 times (resets).</p>
         <p class="where"><code>tools/c/tmrun.c</code> records</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 1480 visits to the tape ends show 737 different kinds of change (313 of them first seen in the second half); the 10 most common cover only 34%. A visit often changes the tape far from the end the head came from (84% of visits change a word in the far half; median 4 words changed, 90th percentile 13): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 13 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 2b) reached about 10^9 steps. Commonest kinds: L-end visits F→F (110 times): x0 at F2 → ? (Δ -729..-81); x1 at F0 → ? (Δ 81..729); z0 → 3, rewriting nothing to 0 b^* at N1 | L-end visits F→E (76 times): z0 → 2, rewriting b^* 0 a^* to c^* 010 at N0 | L-end visits F→F (63 times): x0 at F2 → ? (Δ -729..-81); x1 at F0 → ? (Δ 81..729); z0 → 3, rewriting nothing to 0 b^* at N3.</p>
+        <p class="where"><code>holdouts/1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

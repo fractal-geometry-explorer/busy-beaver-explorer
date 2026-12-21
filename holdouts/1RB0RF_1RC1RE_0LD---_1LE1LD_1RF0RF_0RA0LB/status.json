@@ -103,6 +103,12 @@
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): open-ended",
+   "text": "At 10^9 steps the 16416 visits to the tape ends show 2673 different kinds of change (1195 of them first seen in the second half); the 10 most common cover only 52%. Changes stay near the ends (only 4% of visits reach the far half; median 5 words changed). The number of words on the tape keeps growing (1 → 3444 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 2b) reached about 10^6 steps; between its phase starts there are 19 kinds of change in 21 phases. Commonest kinds: L-end visits D→D (2446 times): x0 at N0 → x0 + 2; x1 at N2 → x1 − 3; z0 → 2, rewriting 0 to b^* at N1 | L-end visits D→D (1223 times): x0 at N0 → x0 + 2; x1 at N2 → x1 + 2; z0 → 3, rewriting c^* to b^* at N1 | R-end visits A→F (909 times): z0 → 4, rewriting d^* to 0 a^* 0 at N0.",
+   "where": "<code>holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. How the right region feeds the counter (each growth of n by 4k), and whether its rewriting can put a 1 right of a B on a 0, are not understood.",
@@ -184,6 +190,17 @@
     "heading": "Where a halt would come from",
     "html": [
      "<p>It halts from <code>B&gt;0 1</code>: B reads a 0 about 29 million times in 10<sup>9</sup> steps, always with a 0 on its right. No proof that this always holds is known.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the 16416 visits to the tape ends show 2673 different kinds of change (1195 of them first seen in the second half); the 10 most common cover only 52%. Changes stay near the ends (only 4% of visits reach the far half; median 5 words changed). The number of words on the tape keeps growing (1 → 3444 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 2b) reached about 10<sup>6</sup> steps; between its phase starts there are 19 kinds of change in 21 phases.</p>",
+     "<p>Words: <code>a = 1</code>, <code>b = 01</code>, <code>c = 0111</code>, <code>d = 0</code>, <code>e = 011111</code>, <code>f = 111010</code>, <code>g = 111000</code>, <code>h = 11111110</code>, <code>i = 10111010</code>, <code>j = 11111010</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>2446</td><td>L D→D</td><td>N0 a, N2 a</td><td>at N1: <code>0</code> &rarr; <code>b^*</code></td><td>x0 at N0 → x0 + 2; x1 at N2 → x1 − 3; z0 → 2</td></tr><tr><td>1223</td><td>L D→D</td><td>N0 a, N2 a</td><td>at N1: <code>c^*</code> &rarr; <code>b^*</code></td><td>x0 at N0 → x0 + 2; x1 at N2 → x1 + 2; z0 → 3</td></tr><tr><td>909</td><td>R A→F</td><td>none</td><td>at N0: <code>d^*</code> &rarr; <code>0 a^* 0</code></td><td>z0 → 4</td></tr><tr><td>731</td><td>R F→F</td><td>N1 a</td><td>at N0: <code>d^*</code> &rarr; <code>0</code></td><td>x0 at N1 → x0 + 4</td></tr><tr><td>612</td><td>L D→D</td><td>N0 a</td><td>at N1: <code>c^*</code> &rarr; <code>b^* a^* 0 a^*</code></td><td>x0 at N0 → x0 + 2; z0 → 3; z1 → 2; z2 → 3</td></tr><tr><td>611</td><td>L D→D</td><td>N0 a, N6 a</td><td>at N1: <code>b^* a^* c^* a^* 0</code> &rarr; <code>c^* b^*</code></td><td>x0 at N0 → x0 + 2; x1 at N6 → x1 − 1; z0 → 3; z1 → 3</td></tr></tbody></table></div>"
     ]
    }
   ]

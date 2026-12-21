@@ -101,6 +101,12 @@
    "where": "<code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code>"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): open-ended",
+   "text": "At 10^9 steps the 10492 visits to the tape ends show 3897 different kinds of change (1865 of them first seen in the second half); the 10 most common cover only 53%. Changes stay near the ends (only 5% of visits reach the far half; median 10 words changed). The number of words on the tape keeps growing (815 → 5200 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^6 steps. Commonest kinds: R-end visits B→E (3171 times): z0 → 2; z1 → 2, rewriting d^* to 0 i^* 0 c^* 0 at N1 | R-end visits E→B (727 times): z0 → 2; z1 → 2; z2 → y2 + 2; z3 → 2; z4 → 2, rewriting 0 d^* i^* 0 d^* e^* 0 i^* 0 c^* 0 to 00 i^* 0 c^* d^* e^* d^* at M | R-end visits E→B (486 times): z0 → 2; z1 → 2; z2 → y2 + 2; z3 → 2; z4 → 2, rewriting d^* i^* 0 d^* e^* 0 i^* 0 c^* 0 to 0100 i^* 0 c^* d^* e^* d^* at M.",
+   "where": "<code>holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. No invariant forbidding <code>1 1 0 0</code> under E is known.",
@@ -194,6 +200,17 @@
      "<p>No invariant forbidding <code>1 1 0 0</code> under E is known.</p>",
      "<p><b>Next step.</b> Find the block structure of the soup and the round-trip map on it.</p>",
      "</div>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the 10492 visits to the tape ends show 3897 different kinds of change (1865 of them first seen in the second half); the 10 most common cover only 53%. Changes stay near the ends (only 5% of visits reach the far half; median 10 words changed). The number of words on the tape keeps growing (815 → 5200 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10<sup>6</sup> steps.</p>",
+     "<p>Words: <code>a = 1010101</code>, <code>b = 1010100</code>, <code>c = 10</code>, <code>d = 010</code>, <code>e = 101</code>, <code>f = 10101</code>, <code>g = 1011010101</code>, <code>h = 011010101</code>, <code>i = 1</code>, <code>j = 10110101011</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>3171</td><td>R B→E</td><td>none</td><td>at N1: <code>d^*</code> &rarr; <code>0 i^* 0 c^* 0</code></td><td>z0 → 2; z1 → 2</td></tr><tr><td>727</td><td>R E→B</td><td>none</td><td>at M: <code>0 d^* i^* 0 d^* e^* 0 i^* 0 c^* 0</code> &rarr; <code>00 i^* 0 c^* d^* e^* d^*</code></td><td>z0 → 2; z1 → 2; z2 → y2 + 2; z3 → 2; z4 → 2</td></tr><tr><td>486</td><td>R E→B</td><td>none</td><td>at M: <code>d^* i^* 0 d^* e^* 0 i^* 0 c^* 0</code> &rarr; <code>0100 i^* 0 c^* d^* e^* d^*</code></td><td>z0 → 2; z1 → 2; z2 → y2 + 2; z3 → 2; z4 → 2</td></tr><tr><td>463</td><td>L B→B</td><td>M i</td><td>at M: <code>i^*</code> &rarr; <code>e^*</code></td><td>x0 at M → x0 − 1; z0 → 2</td></tr><tr><td>147</td><td>R E→B</td><td>none</td><td>at M: <code>d^* i^* 0 d^* e^* 0 i^* 0 c^* 0</code> &rarr; <code>0 i^* 0 c^* d^* e^* d^*</code></td><td>z0 → 2; z1 → 2; z2 → y2 + 2; z3 → 2; z4 → 2</td></tr><tr><td>146</td><td>R E→B</td><td>M i</td><td>at M: <code>0010 i^* 0 d^* e^* 0 i^* 0 c^* 0</code> &rarr; <code>0 c^* d^* e^* d^*</code></td><td>x0 at M → x0 + 1; z0 → 2; z1 → y1 + 2; z2 → 2; z3 → 2</td></tr></tbody></table></div>"
     ]
    }
   ]

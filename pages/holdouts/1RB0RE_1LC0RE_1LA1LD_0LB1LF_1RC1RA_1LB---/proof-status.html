@@ -188,6 +188,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A binary counter with refills</h3>
         <p>The halving and doubling between ones and copies of <code>10</code> make the blocks lose amounts in powers of 2, like the digits of a binary counter counting down. When a block runs low, it is refilled by an amount that depends on its neighbours. This refill is the irregular step.</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): mostly</h3>
+        <p>At 10^9 steps the visits to the tape ends follow 59 kinds of change, and the 10 most common cover 99% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 3% of visits reach the far half; median 2 words changed). The accelerated run (rleaccel_rec, setting 2b) reached about 10^8 steps; between its phase starts there are 18 kinds of change in 993 phases, a candidate phase map, and 4 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8). Commonest kinds: R-end visits A→A (9979 times): x0 at N3 → x0 − 1; x1 at N1 → x1 + 3 | R-end visits A→A (4981 times): x0 at N5 → x0 − 1; x1 at N1 → x1 + 3 | R-end visits A→A (2479 times): x0 at N7 → x0 − 1; x1 at N1 → x1 + 3.</p>
+        <p class="where"><code>holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

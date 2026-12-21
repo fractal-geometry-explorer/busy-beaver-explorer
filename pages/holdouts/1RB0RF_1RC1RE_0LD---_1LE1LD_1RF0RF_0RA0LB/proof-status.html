@@ -193,6 +193,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Right of the big block, the blocks of ones at a left turn have odd length (at 2.9&middot;10<sup>6</sup> steps: 148 of length 1, 52 of 3, 38 of 5, 16 of 7, &hellip;, and one of 6, the only even one).</p>
         <p class="where"><code>py/observe.py blocks 3000000 L</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 16416 visits to the tape ends show 2673 different kinds of change (1195 of them first seen in the second half); the 10 most common cover only 52%. Changes stay near the ends (only 4% of visits reach the far half; median 5 words changed). The number of words on the tape keeps growing (1 → 3444 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 2b) reached about 10^6 steps; between its phase starts there are 19 kinds of change in 21 phases. Commonest kinds: L-end visits D→D (2446 times): x0 at N0 → x0 + 2; x1 at N2 → x1 − 3; z0 → 2, rewriting 0 to b^* at N1 | L-end visits D→D (1223 times): x0 at N0 → x0 + 2; x1 at N2 → x1 + 2; z0 → 3, rewriting c^* to b^* at N1 | R-end visits A→F (909 times): z0 → 4, rewriting d^* to 0 a^* 0 at N0.</p>
+        <p class="where"><code>holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

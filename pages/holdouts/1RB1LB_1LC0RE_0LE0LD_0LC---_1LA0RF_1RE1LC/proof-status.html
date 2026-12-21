@@ -199,6 +199,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>8 to 20 level-2 tokens at every record from 2.6&middot;10<sup>8</sup> to 1.8&middot;10<sup>10</sup> steps. In the macro simulator (blocks of 4 cells) the tape has 6 to 26 runs at the sampled right-end records up to 1.5&middot;10<sup>19</sup> steps. For example at step 18,119,743,260 the tape is <code>1 (1000)^5621 101 (0010)^25428 1 (0010)^4347 (0001)^1938 0^6 (1000)^88 100</code>: four long blocks, one of 88 copies and five short pieces. The table is that of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- read in a mirror with the states renamed (<code>related.json</code>), started in another state. The two runs are different (the block lengths have nothing in common on this screen), so nothing is claimed about one from the other; what carries over is the table, and with it any sweep rule proved for all lengths. A few periodic blocks trading copies, with a bounded rest: the F01 shape.</p>
         <p class="where">the README, section &ldquo;Family screen&rdquo;</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 19659 visits to the tape ends show 136 different kinds of change (26 of them first seen in the second half); the 10 most common cover only 93%. Changes stay near the ends (only 19% of visits reach the far half; median 3 words changed). The number of words on the tape keeps growing (1 → 16 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 4b) reached about 10^15 steps; between its phase starts there are 22 kinds of change in 24 phases. Commonest kinds: L-end visits A→B (3912 times): x0 at N0 → x0 + 1; z0 → 2, rewriting nothing to 0 b^* at N1 | L-end visits B→B (2542 times): x0 at N5 → x0 + 1, rewriting 0 b^* to nothing at N1 | L-end visits B→A (2538 times): x0 at N0 → x0 − 1; x1 at N2 → x1 − 1; x2 at N4 → x2 + 2, rewriting 01 to nothing at N1.</p>
+        <p class="where"><code>holdouts/1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

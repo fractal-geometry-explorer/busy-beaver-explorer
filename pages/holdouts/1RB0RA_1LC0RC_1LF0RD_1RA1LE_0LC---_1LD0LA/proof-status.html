@@ -175,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.503). Right of the start it grows like a power of the step count other than 1/2 (fitted exponent 0.169).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): no-words</h3>
+        <p>30% of the tape is not covered by repeated words of up to 12 cells, so the word view itself does not fit: the structure, if any, is in longer or irregular words. A visit often changes the tape far from the end the head came from (97% of visits change a word in the far half; median 5 words changed, 90th percentile 2325): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 15130 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 3b) reached about 10^8 steps. Commonest kinds: L-end visits F→F (737 times): x0 at M → x0 − 1; z0 → 2; z1 → 2; z2 → 2; z3 → 2; z4 → 2; z5 → 4, rewriting f^* 10 to c^* 0 c^* 0 c^* 0 c^* 0 c^* 0 a^* at M | L-end visits F→F (737 times): x0 at M → x0 + 2; z0 → 2; z1 → 2; z2 → 2, rewriting f^* a^* 0 to c^* 0 f^* a^* at M | L-end visits F→F (737 times): x0 at M → x0 + 3; z0 → 2; z1 → 2; z2 → 2; z3 → 2; z4 → 2, rewriting f^* to c^* 0 c^* 0 c^* 0 c^* 0 c^* 0 at M.</p>
+        <p class="where"><code>holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

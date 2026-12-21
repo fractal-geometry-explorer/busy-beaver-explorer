@@ -199,6 +199,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The merge events are drops (a digit's fuel runs out and it merges with its neighbour). The end events are overflows: the carry passes every digit, or meets a <em>wall</em>, a digit 1 whose first block is a single <code>10</code>. busycoq's TM10 (Sk1Class2_v2), one transition away from this table, passes such a digit and is proved never to halt; here the carry turns back and the digits below the wall overflow. From this start, sweeps that pass a digit whose fuel is down to its last unit keep happening near the far end.</p>
         <p class="where"><code>README.md</code>; <code>holdouts/1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/README.md</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 19999 visits to the tape ends show 31 different kinds of change (7 of them first seen in the second half); the 10 most common cover only 100%. Changes stay near the ends (only 0% of visits reach the far half; median 6 words changed). The accelerated run (rleaccel_rec, setting 2b) reached about 10^8 steps; between its phase starts there are 24 kinds of change in 990 phases, a candidate phase map. Commonest kinds: L-end visits D→D (9988 times): x0 at N1 → x0 + 1; x1 at N3 → x1 + 1, rewriting 000 to 0 at N2 | L-end visits D→D (4994 times): x0 at N1 → x0 + 1; x1 at N7 → x1 + 1; z0 → y0; z1 → y1 − 1, rewriting 0 a^* 1 a^* 000 to 000 a^* 1 a^* 0 at N2 | L-end visits D→D (2486 times): x0 at N1 → x0 + 1; x1 at M → x1 + 1; z0 → y0; z1 → y1 − 1; z2 → y2; z3 → y3 − 1, rewriting 0 a^* 1 a^* 0 a^* 1 a^* 000 to 000 a^* 1 a^* 000 a^* 1 a^* 0 at N2.</p>
+        <p class="where"><code>holdouts/1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

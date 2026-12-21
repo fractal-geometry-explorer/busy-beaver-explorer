@@ -180,6 +180,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 -m bbtools.ctl M K</code></p>
       </div>
       <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 16551 visits to the tape ends show 344 different kinds of change (74 of them first seen in the second half); the 10 most common cover only 90%. Changes stay near the ends (only 2% of visits reach the far half; median 4 words changed). The number of words on the tape keeps growing (1 → 293 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: L-end visits A→A (3659 times): x0 at N4 → x0 + 1; x1 at M → 8; x2 at M → x2 − 1; z0 → ? (2..4), rewriting d^* 0 to e^* at M | L-end visits A→A (3503 times): x0 at N4 → x0 + 1; x1 at M → x1 − 1; x2 at M → x2 + 3, rewriting 0 to nothing at M | L-end visits A→A (1910 times): x0 at N4 → x0 + 1; x1 at M → x1 + 1, rewriting e^* to 0 at M.</p>
+        <p class="where"><code>holdouts/1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+      <div class="card">
         <h3>The one door to the halt is never approached</h3>
         <p>Mirror image of the sibling's door (DeepMind's <code>Inv419</code>): B reading 0 with <code>1 0 1</code> to its left halts. In the first 2&middot;10<sup>9</sup> steps B reads 0 with the three cells to its left (nearest first) <code>100</code> 43,480,605 times, <code>110</code> 52 times, <code>000</code> 23,542 times, <code>010</code> 23,738 times, and never <code>101</code> (the halt) or <code>111</code>.</p>
         <p class="where"><code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/near.c</code> (<code>near MACHINE 2000000000 B 3 L</code>)</p>

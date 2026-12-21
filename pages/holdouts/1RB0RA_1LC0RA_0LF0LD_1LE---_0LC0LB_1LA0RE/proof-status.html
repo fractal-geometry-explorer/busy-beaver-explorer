@@ -189,6 +189,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In the 31,158 sweeps of the first 2&middot;10<sup>9</sup> steps, every sweep adds 1 to the last block and, except a handful where the number of blocks changes, makes exactly one more change: a <em>move</em> M<sub>k</sub> (block 2k+1 gains a 1, block 2k+2 loses one; blocks counted from the last, which is block 0) or a <em>split</em> S<sub>k,j</sub> (block 2k+1 loses one, a block j places further left gains two, the next one loses one). The level k is the number of trailing zeros of the sweep number n in binary (n odd: k = 0; n = 2 mod 4: k = 1; ...), and M or S follows n mod 2<sup>k+2</sup> and the parities of the blocks further left. Frequencies halve with each level, like the carries of a binary counter.</p>
         <p class="where">computed from <code>tmrun ... at B R</code> snapshots (see README)</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 19998 visits to the tape ends show 489 different kinds of change (137 of them first seen in the second half); the 10 most common cover only 58%. Changes stay near the ends (only 8% of visits reach the far half; median 4 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: R-end visits B→B (4996 times): x0 at N5 → x0 − 1; z0 → 2, rewriting b^* to d^* at N3 | R-end visits B→B (2498 times): x0 at N7 → x0 − 1; x1 at N5 → x1 + 2; x2 at N1 → x2 + 2; z0 → 2, rewriting d^* to b^* at N3 | R-end visits B→B (1367 times): x0 at M → x0 − 1; x1 at N7 → x1 + 1; x2 at N1 → x2 + 1.</p>
+        <p class="where"><code>holdouts/1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
