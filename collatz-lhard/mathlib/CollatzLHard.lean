@@ -24,3 +24,4 @@ import CollatzLHard.Records
 import CollatzLHard.RecordList
 import CollatzLHard.Steer
 import CollatzLHard.Program
+import CollatzLHard.Hold
