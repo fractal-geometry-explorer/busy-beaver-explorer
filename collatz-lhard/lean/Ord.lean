@@ -16,8 +16,8 @@ All operations are permutations of the labels, so it is enough to follow the tok
 round are disjoint (a line has in- and out-degree at most one), so their order does not matter.
 
 * `ord_walk_small`: the claim for every line on `1 ≤ n ≤ 5` vertices (given as the order of its vertices) and every
-  `a`, `b`: 3,447 cases, by Lean's kernel.  The draft's script checks up to six vertices (29,367 cases).  A proof for
-  every `n` is listed as next work in `../README.md`.
+  `a`, `b`: 3,447 cases, by Lean's kernel.  The draft's script checks up to six vertices (29,367 cases).  The proof for
+  every line is `Collatz.Ord.walk_correct` in `../mathlib/CollatzLHard/OrdWalk.lean`.
 -/
 
 namespace Collatz.Ord

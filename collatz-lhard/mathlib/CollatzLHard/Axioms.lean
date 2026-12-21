@@ -63,3 +63,8 @@ import CollatzLHard
 #print axioms Collatz.reach_ok
 #print axioms Collatz.num_ok
 #print axioms Collatz.lemma1
+#print axioms Collatz.Ord.walk_correct
+#print axioms Collatz.par_differ
+#print axioms Collatz.readout
+#print axioms Collatz.packing
+#print axioms Collatz.seed_mod

@@ -15,3 +15,5 @@ import CollatzLHard.PairChain
 import CollatzLHard.Reaching
 import CollatzLHard.Lemma1Explicit
 import CollatzLHard.Lemma1Final
+import CollatzLHard.OrdWalk
+import CollatzLHard.Section6

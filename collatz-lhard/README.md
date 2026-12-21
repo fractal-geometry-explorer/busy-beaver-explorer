@@ -30,7 +30,7 @@ Each part has an `Axioms.lean` that prints the axioms of every main theorem: onl
 | App. B | `Twelve.blockA`, `blockB` | the two blocks act on the records `1 + 3^i H` as the stated permutations, for every higher bits |
 | App. B | `Twelve.Block.comp`, `runs_every_word` | blocks compose; for **every** word in A and B, some residue makes the Collatz map carry slot `i` to its image under the word |
 | App. B | `Twelve.tw_transposition`, `transpositions` | `(AB)^21 = (10 11)`; every transposition of the twelve slots is an explicit word (66 conjugates, kernel-checked) |
-| §6, ORD walk | `Ord.ord_walk_small` | the walk with uncomputation ends at `(0,0,[a precedes b])` for every line on 1–5 vertices and every `a`, `b` (3,447 cases; the draft's script does 6 vertices) |
+| §6, ORD walk | `Ord.ord_walk_small` | the walk with uncomputation ends at `(0,0,[a precedes b])` for every line on 1–5 vertices and every `a`, `b` (3,447 cases; the draft's script does 6 vertices); for every line see `OrdWalk.walk_correct` below |
 
 ### The Mathlib part (`mathlib/CollatzLHard/`)
 
@@ -60,6 +60,9 @@ Each part has an `Axioms.lean` that prints the axioms of every main theorem: onl
 | Lemma 1 | `PairChain.pr_eq_count`, `wait_le` | two records as such a chain (probabilities = counts over `V mod 2^n`); the expected wait for a disagreement is at most `κ + 2` when `2^κ ‖ 3^(A₁) − 3^(A₂)` |
 | Lemma 1 | `Reaching.exists_exact_val`, `prw_residue_le`, `pair_occ_le` | `κ ≤ 2 + log₂\|A₁ − A₂\|`; the walk visits a residue class mod `P` with probability `≤ 2/P + 2/√(r+1)`; the expected time a pair spends in `E` |
 | **Lemma 1** | `Lemma1Final.lemma1` | **Lemma 1 as the draft states it, from estimate (1)**: with `Coalescence C₀` (estimate (1)) as a hypothesis, there is `K` such that for `L(w) = 4^(K(⌊log₂ w⌋+1))`, every `C` and all large `w`, any `1 ≤ m ≤ w` records with integer offsets, `a_i ≤ w^C` and `\|a_i − a_j\| > L`, have the ball of radius `w^(−4)` in the convex hull of their permitted odd-count vectors |
+| §6, ORD walk | `OrdWalk.walk_correct` | **the walk with uncomputation decides ORD for every line** (any list of distinct vertices, any `a`, `b` on it) |
+| §6, readout | `Section6.readout` | **the two-label readout**: for `X = b + 3^a H`, `Y = c + 3^d H`, `a ≠ d`, some `j ≤ 2 + log₂\|a − d\|` and a residue mod `2^(j+1)` give the two labels opposite parities at time `j`, in either orientation |
+| §6, packing | `Section6.packing`, `seed_mod` | the unrolled substitution `H₀ = Σ_j 2^(K_j) 3^(−S_j) r_j + 2^K 3^(−S_m) H_m` (any commutative ring), and the parity after `K` steps depends only on the seed mod `2^(K+1)` |
 | Lemma 1 | `Lemma1Explicit.lemma1_explicit` | **Lemma 1 for integer offsets with explicit parameters**: from the Fourier mass on `T` (the Fourier claim) and finite inequalities between `m, t, W, L, D_max, ρ`, the ball of radius `ρ` lies in the convex hull of the permitted odd-count vectors |
 
 So every finite, exact computation in the draft is now a theorem for all values of its free parameters, and the
@@ -116,8 +119,8 @@ container, elan cannot reach `release.lean-lang.org`, so install the toolchain z
    exceptional-set count and the deterministic steps of (6), the convex-hull form, path tracking (§4.1), and the
    deterministic steps of Appendix A.
 2. **Done: Lemma 1 from estimate (1)** (`lemma1`, via `lemma1_explicit`).  Left: the `Z[1/3]` offsets.
-3. **Part 1** in core Lean: `ν₂(3^d − 1)`, records modulo `2^M`, the packing identity, the readout, Lemma 2 with
-   its cost bound, and the ORD walk for all `n`.  This pins down the exact statement of the reduction.
+3. **Part 1**: done for `ν₂(3^d − 1)`, the packing identity, the readout and the ORD walk for all `n`.  Left: the
+   2-adic record model and Lemma 2 with its cost bound.
 4. **Part 2, the skeleton**, with Lemma 1 and (1) as hypotheses.  This is the step most likely to find an error, if
    there is one, so it goes before the analytic lemmas.
 5. **Part 3, Appendix A**, the probabilistic part, discharging estimate (1).
