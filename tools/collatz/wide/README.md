@@ -35,19 +35,35 @@ to 1 + 3^i H after each move) found no 16-slot move in 38 billion candidates; th
 handled 13 of 16 slots.
 
 **ORD end to end** (`ord_demo.py`): the draft's Section 6 program (token walk over labels
-(v, d, f), flag toggle at b, undo) compiled once per n, then for every ORD instance the
-seed x is packed from the instance's control bits and F(x) = T^bitlength(x)(x) mod 2 is
-computed directly. Current compiler (defaults of `ord_demo.py`):
+(v, d, f), flag toggle at b) compiled once per n, then for every ORD instance the seed x
+is packed from the instance's control bits and F(x) = T^bitlength(x)(x) mod 2 is computed
+directly. Current compiler (defaults of `ord_demo.py`):
 
 | n | slots | spacing | adjacent swaps | instructions | seed bits | first version | instances checked | F(x) correct |
 |---|---|---|---|---|---|---|---|---|
-| 2 | 8 | 8 | 68 | 14 | 8,740 | 25,092 | 8 (all) | 8 |
-| 3 | 12 | 8 | 309 | 49 | **46,344** | 263,261 | 54 (all) | 54 |
-| 4 | 16 | 8 | 1,048 | 118 | **178,389** | 1,081,380 | 24 of 384, random | 24 |
-| 5 | 20 | 10 | 2,625 | 233 | **523,872** | 944,045 (walk mode) | 8 of 3,000, random | 8 |
-| 6 | 24 | 10 | 5,636 | 406 | **1,226,377** | | 4 of 30,240, random | 4 |
+| 2 | 8 | 8 | 48 | 9 | 5,222 | 25,092 | 8 (all) | 8 |
+| 3 | 12 | 8 | 201 | 29 | **29,084** | 263,261 | 54 (all) | 54 |
+| 4 | 16 | 8 | 644 | 67 | **103,906** | 1,081,380 | 384 (all) | 384 |
+| 5 | 20 | 10 | 1,545 | 129 | **295,574** | | 16 of 3,000, random | 16 |
+| 6 | 24 | 12 | 3,232 | 221 | **715,011** | | 6 of 30,240, random | 6 |
 
-At n = 6, spacing 12 gave a longer seed (1,313,647 bits) with fewer retries.
+At n = 6 without undo, spacing 10 failed on the longest walk (a transposition across 21
+slots) even after retries; spacing 12 works.
+
+By default the walk is **not undone**. The draft undoes every vertex and direction
+operation so that the token ends at one of two fixed labels, (0,0,0) or (0,0,1). Instead,
+one readout chunk (`Compiler.readout_split`) makes every flag-1 slot odd and every
+flag-0 slot even, so F(x) is the flag wherever the token ends. With 4n slots that needs
+about 2^(4n) candidate residues, so the search applies T^k to all candidates at once with
+numpy, in two table halves. This halves the program. `--undo` gives the draft's version:
+
+| n | slots | spacing | instructions | seed bits with undo | instances checked | F(x) correct |
+|---|---|---|---|---|---|---|
+| 2 | 8 | 8 | 14 | 8,740 | 8 (all) | 8 |
+| 3 | 12 | 8 | 49 | 46,344 | 54 (all) | 54 |
+| 4 | 16 | 8 | 118 | 178,389 | 24 of 384, random | 24 |
+| 5 | 20 | 10 | 233 | 523,872 | 8 of 3,000, random | 8 |
+| 6 | 24 | 10 | 406 | 1,226,377 | 4 of 30,240, random | 4 |
 
 How the seed for n = 3 shrank, each step checked on all 54 instances:
 
@@ -60,6 +76,7 @@ How the seed for n = 3 shrank, each step checked on all 54 instances:
 | one merge per run of transpositions sharing a control bit (`--mode group`) | 74,119 |
 | merge-aware steering, 4-step launch | 50,540 |
 | overlap each instruction's merge with the next instruction (`--depth 2`) | 46,344 |
+| read the flag directly instead of undoing the walk | 29,084 |
 
 What each change does:
 

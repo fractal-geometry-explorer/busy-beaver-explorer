@@ -107,6 +107,25 @@ def u_table(k: int) -> np.ndarray:
     return _TABLES[k]
 
 
+_UG: dict[int, tuple] = {}
+
+
+def _ug_table(j: int):
+    """For x < 2^j: (u, G, 3^u) with 2^j T^j(x) = 3^u x + G for every x with these low bits."""
+    if j not in _UG:
+        x = np.arange(1 << j, dtype=np.int64)
+        v = x.copy()
+        u = np.zeros(1 << j, dtype=np.int64)
+        G = np.zeros(1 << j, dtype=np.int64)
+        for t in range(j):
+            odd = (v & 1) == 1
+            G = np.where(odd, 3 * G + (1 << t), G)
+            u += odd
+            v = np.where(odd, (3 * v + 1) >> 1, v >> 1)
+        _UG[j] = (u, G, 3 ** u)
+    return _UG[j]
+
+
 # ---------------------------------------------------------------- program state
 
 
@@ -566,6 +585,44 @@ class Compiler:
                     self.apply_fixed(k, r)
                     return k
         raise RuntimeError("no readout found")
+
+    def readout_split(self, odd: list[int], even: list[int], kmax=30, block=1 << 20):
+        """Append one chunk after which every label in `odd` ends odd and every label in
+        `even` ends even.  With m labels about 2^m residues must be tried, so this is
+        vectorised: T^k is applied to all candidates at once in two table halves."""
+        assert kmax <= 30  # keeps every product below 2^63
+        labs = list(odd) + list(even)
+        want = np.array([1] * len(odd) + [0] * len(even), dtype=np.int64)
+        for k in range(1, kmax + 1):
+            k1 = k // 2
+            k2 = k - k1
+            M = 1 << (k + 1)
+            tabs = [_ug_table(k1), _ug_table(k2)]
+            base = []
+            for L in labs:
+                R = self.labels[L][0]
+                base.append((mod2k(R.n, R.e, k + 1), pow(3, R.a, M)))
+            for start in range(0, 1 << k, block):
+                r = np.arange(start, min(1 << k, start + block), dtype=np.int64)
+                ok = np.ones(r.size, dtype=bool)
+                for (b, c), wnt in zip(base, want):
+                    x = (b + (c * r) % M) % M  # x0 mod 2^(k+1)
+                    for (U, G, P3T), j, keep in ((tabs[0], k1, k + 1), (tabs[1], k2, k + 1 - k1)):
+                        if j == 0:
+                            continue
+                        y = x & ((1 << j) - 1)
+                        x = ((P3T[y] * x + G[y]) % (1 << keep)) >> j
+                    ok &= (x & 1) == wnt
+                    if not ok.any():
+                        break
+                hits = np.flatnonzero(ok)
+                if hits.size:
+                    rr = int(r[hits[0]])
+                    self.apply_fixed(k, rr)
+                    for L, wnt in zip(labs, want):
+                        assert self.labels[L][0].n & 1 == wnt
+                    return k
+        raise RuntimeError("no split readout found")
 
 
 # ---------------------------------------------------------------- packing

@@ -22,7 +22,7 @@ from wide import Compiler, F, pack, seed_from_y
 # ---------------------------------------------------------------- the ORD program
 
 
-def ord_program(n):
+def ord_program(n, undo=True):
     """Return a list of operations on labels (v, d, f).
 
     ("swap", L1, L2, ctrl): transposition controlled by ctrl(instance) -> bool
@@ -46,9 +46,9 @@ def ord_program(n):
         for v in range(n):
             walk.append(("toggle", (v, 0, 0), (v, 0, 1), ("b", v)))
     ops += walk
-    # undo every vertex and direction operation in reverse order, keep the flag toggles
-    undo = [op for op in reversed(ops) if op[0] != "toggle"]
-    ops = ops + undo
+    if undo:
+        # undo every vertex and direction operation in reverse order, keep the flag toggles
+        ops = ops + [op for op in reversed(ops) if op[0] != "toggle"]
     return labels, [("swap",) + op[1:] if op[0] == "toggle" else op for op in ops]
 
 
@@ -76,7 +76,7 @@ def truth(inst):
 
 
 def simulate(labels, ops, inst):
-    """Logic-level check of the program: where does the token end?"""
+    """Logic-level check of the program: where does the token end?  (Its flag is the answer.)"""
     tok = (0, 0, 0)
     for op in ops:
         if op[0] == "relabel":
@@ -167,12 +167,17 @@ def main(argv=None):
                     help="group: one merge per run of transpositions sharing a control bit; "
                          "walk: one merge per transposition; swap: one merge per adjacent swap")
     ap.add_argument("--depth", type=int, default=2, help="instructions allowed to merge concurrently")
+    ap.add_argument("--undo", action="store_true",
+                    help="undo the walk and read out two labels, as in the draft (default: read the flag directly)")
     ap.add_argument("--sample", type=int, default=0, help="check this many random instances (0 = all)")
     args = ap.parse_args(argv)
     n = args.n
-    labels, ops = ord_program(n)
+    labels, ops = ord_program(n, undo=args.undo)
     insts = list(instances(n))
-    bad = [inst for inst in insts if simulate(labels, ops, inst) != (0, 0, int(truth(inst)))]
+    if args.undo:
+        bad = [inst for inst in insts if simulate(labels, ops, inst) != (0, 0, int(truth(inst)))]
+    else:
+        bad = [inst for inst in insts if simulate(labels, ops, inst)[2] != int(truth(inst))]
     assert not bad, f"program logic wrong on {bad[:3]}"
 
     best = None
@@ -217,7 +222,11 @@ def main(argv=None):
             comp.controlled_swap(p)
         ctrls = [c for _, c in seq]
     comp.finish()
-    k = comp.readout(pos[(0, 0, 1)], [pos[(0, 0, 0)]])
+    if args.undo:
+        k = comp.readout(pos[(0, 0, 1)], [pos[(0, 0, 0)]])
+    else:
+        # read the flag directly: every flag-1 slot odd, every flag-0 slot even
+        k = comp.readout_split([pos[L] for L in labels if L[2] == 1], [pos[L] for L in labels if L[2] == 0])
     t1 = time.time()
     print(f"compiled: {comp.K} chunk steps, readout chunk {k}, {t1 - t0:.0f} s", flush=True)
 
@@ -233,7 +242,7 @@ def main(argv=None):
         lengths.add(x.bit_length())
         ok += F(x) == int(truth(inst))
     t2 = time.time()
-    res = dict(n=n, mode=args.mode, depth=args.depth, layout=args.layout, transpositions=len(trans), labels=w, adjacent_swaps=len(seq), seed_bits=sorted(lengths), steps_per_swap=comp.K / len(seq),
+    res = dict(n=n, undo=args.undo, mode=args.mode, depth=args.depth, layout=args.layout, transpositions=len(trans), labels=w, adjacent_swaps=len(seq), seed_bits=sorted(lengths), steps_per_swap=comp.K / len(seq),
                instances=len(checked), correct=ok, compile_s=round(t1 - t0), check_s=round(t2 - t1))
     print(json.dumps(res), flush=True)
     return res

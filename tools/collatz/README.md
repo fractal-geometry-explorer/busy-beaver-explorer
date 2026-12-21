@@ -24,4 +24,5 @@ Unrelated to the R15 holdouts: [`wide/`](wide/README.md) compiles controlled adj
 swaps on up to 256 slots into the trajectory of one number, as in the draft
 *A proposed L-hardness proof for Collatz prediction*, finding the advice by search and
 checking every compiled program by running T on the packed seeds. `wide/ord_demo.py`
-evaluates F(x) on every ORD instance with 2 and 3 vertices, and on 24 random instances with 4 (301,731-bit seeds), on 8 with 5 and on 4 with 6 (24 slots, 1,226,377-bit seeds).
+evaluates F(x) on ORD instances: every instance with 2, 3 and 4 vertices, and random
+samples with 5 and 6 vertices (24 slots, 715,011-bit seeds).
