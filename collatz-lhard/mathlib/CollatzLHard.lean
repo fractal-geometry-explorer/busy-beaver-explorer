@@ -22,3 +22,4 @@ import CollatzLHard.Lemma1Adic
 import CollatzLHard.Lemma2
 import CollatzLHard.Records
 import CollatzLHard.RecordList
+import CollatzLHard.Steer

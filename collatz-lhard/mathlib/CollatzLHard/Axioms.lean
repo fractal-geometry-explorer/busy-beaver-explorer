@@ -81,3 +81,4 @@ import CollatzLHard
 #print axioms Collatz.Adic.hist_chunk
 #print axioms Collatz.Adic.hist_pair
 #print axioms Collatz.Adic.reach_sound
+#print axioms Collatz.Adic.track
