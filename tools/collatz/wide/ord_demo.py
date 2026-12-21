@@ -127,7 +127,7 @@ def predicted_walk_cost(trans, w, S):
                for i, j, _ in trans)
 
 
-def anneal_layout(labels, ops, start_order, S, iters=20000, seed=1, walk=False):
+def anneal_layout(labels, ops, start_order, S, iters=20000, seed=1, mode="swap"):
     """Search the initial slot order that minimises the predicted compile cost."""
     import math
     import random
@@ -137,7 +137,7 @@ def anneal_layout(labels, ops, start_order, S, iters=20000, seed=1, walk=False):
     cur = {L: i for i, L in enumerate(sorted(labels, key=start_order))}
     def score(order):
         seq, _, _, trans = expand(labels, ops, order)
-        return predicted_walk_cost(trans, w, S) if walk else predicted_cost(seq, w, S)
+        return predicted_cost(seq, w, S) if mode == "swap" else predicted_walk_cost(trans, w, S)
 
     cc = score(cur)
     best = (cc, dict(cur))
@@ -163,8 +163,10 @@ def main(argv=None):
     ap.add_argument("--seed", type=int, default=1)
     ap.add_argument("--layout", choices=["anneal", "fixed"], default="anneal",
                     help="anneal: search the slot order against the cost model; fixed: best of five simple orders")
-    ap.add_argument("--mode", choices=["walk", "swap"], default="walk",
-                    help="walk: one merge per transposition; swap: one merge per adjacent swap")
+    ap.add_argument("--mode", choices=["group", "walk", "swap"], default="group",
+                    help="group: one merge per run of transpositions sharing a control bit; "
+                         "walk: one merge per transposition; swap: one merge per adjacent swap")
+    ap.add_argument("--depth", type=int, default=1, help="instructions allowed to merge concurrently")
     ap.add_argument("--sample", type=int, default=0, help="check this many random instances (0 = all)")
     args = ap.parse_args(argv)
     n = args.n
@@ -190,7 +192,7 @@ def main(argv=None):
     if args.layout == "anneal":
         layout = anneal_layout(labels, ops, lambda L: (L[2], L[0], L[1]), args.spacing,
                                iters=20000 if n < 5 else 8000, seed=args.seed,
-                               walk=args.mode == "walk")
+                               mode=args.mode)
         seq, pos, start, trans = expand(labels, ops, layout)
         name = "annealed"
         print(f"layout: {fixed_len} -> {len(seq)} swaps, predicted cost {fixed_cost} -> "
@@ -198,15 +200,23 @@ def main(argv=None):
     print(f"n={n}: {w} labels, {len(ops)} label operations, {len(seq)} controlled adjacent swaps (order {name})", flush=True)
 
     t0 = time.time()
-    comp = Compiler(w=w, S=args.spacing, seed=args.seed)
-    if args.mode == "walk":
-        for i, j, _ in trans:
-            comp.controlled_transposition(i, j)
-        ctrls = [c for _, _, c in trans]
+    comp = Compiler(w=w, S=args.spacing, seed=args.seed, depth=args.depth)
+    if args.mode in ("walk", "group"):
+        groups = []
+        for i, j, c in trans:
+            if args.mode == "group" and groups and groups[-1][1] == c:
+                groups[-1][0].append((i, j))
+            else:
+                groups.append(([(i, j)], c))
+        for prs, _ in groups:
+            comp.controlled_group(prs)
+        ctrls = [c for _, c in groups]
+        print(f"{len(groups)} instructions", flush=True)
     else:
         for p, _ in seq:
             comp.controlled_swap(p)
         ctrls = [c for _, c in seq]
+    comp.finish()
     k = comp.readout(pos[(0, 0, 1)], [pos[(0, 0, 0)]])
     t1 = time.time()
     print(f"compiled: {comp.K} chunk steps, readout chunk {k}, {t1 - t0:.0f} s", flush=True)
@@ -223,7 +233,7 @@ def main(argv=None):
         lengths.add(x.bit_length())
         ok += F(x) == int(truth(inst))
     t2 = time.time()
-    res = dict(n=n, mode=args.mode, layout=args.layout, transpositions=len(trans), labels=w, adjacent_swaps=len(seq), seed_bits=sorted(lengths), steps_per_swap=comp.K / len(seq),
+    res = dict(n=n, mode=args.mode, depth=args.depth, layout=args.layout, transpositions=len(trans), labels=w, adjacent_swaps=len(seq), seed_bits=sorted(lengths), steps_per_swap=comp.K / len(seq),
                instances=len(checked), correct=ok, compile_s=round(t1 - t0), check_s=round(t2 - t1))
     print(json.dumps(res), flush=True)
     return res

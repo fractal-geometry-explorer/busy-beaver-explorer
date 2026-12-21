@@ -23,17 +23,20 @@ def main(argv=None):
     ap.add_argument("--chunk", type=int, default=12)
     ap.add_argument("--checks", type=int, default=8)
     ap.add_argument("--seed", type=int, default=1)
+    ap.add_argument("--depth", type=int, default=1)
     ap.add_argument("--verbose", action="store_true")
     args = ap.parse_args(argv)
 
     rng = random.Random(args.seed)
-    comp = Compiler(w=args.slots, S=args.spacing, kst=args.chunk, seed=args.seed)
+    comp = Compiler(w=args.slots, S=args.spacing, kst=args.chunk, seed=args.seed, depth=args.depth)
     prog = [rng.randrange(args.slots - 1) for _ in range(args.swaps)]
     t0 = time.time()
     for i in prog:
         comp.controlled_swap(i)
         if args.verbose:
             print(comp.stats[-1], "K", comp.K, file=sys.stderr, flush=True)
+    K_body = comp.K
+    comp.finish()
     t1 = time.time()
     for _ in range(args.checks):
         bits = [rng.randrange(2) for _ in range(comp.nbits)]
@@ -44,7 +47,7 @@ def main(argv=None):
               for k in ("local_merge", "approach", "lemma2", "switch_launch", "merge")}
     out = dict(
         slots=args.slots, spacing=args.spacing, chunk=args.chunk, swaps=args.swaps,
-        seed_bits=comp.K + 6, steps_per_swap=sum(per) / len(per), max_swap=max(per),
+        depth=args.depth, seed_bits=comp.K + 6, final_merge=comp.K - K_body, steps_per_swap=sum(per) / len(per), max_swap=max(per),
         phase_means=phases, retries=sum(st["retries"] for st in comp.stats),
         checks=args.checks, compile_s=round(t1 - t0, 1), check_s=round(t2 - t1, 1),
         max_offset_bits=max(r.n.bit_length() for r in comp.all_recs()),

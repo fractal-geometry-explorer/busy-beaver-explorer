@@ -129,9 +129,11 @@ class Compiler:
     kst: int = 12  # steering chunk length
     seed: int = 1
     chunks: list = field(default_factory=list)
-    # sets[b][i] = record of label i if the pending control bit is b.  The two
-    # lists agree everywhere at an instruction boundary.
-    sets: list = field(default_factory=list)
+    # sets[t][i] = record of label i when the pending control bits (self.pending,
+    # oldest first) take the values t.  A bit retires once its two halves agree.
+    sets: dict = field(default_factory=dict)
+    pending: list = field(default_factory=list)
+    depth: int = 1  # how many instructions may be unmerged at once
     stats: list = field(default_factory=list)
     nbits: int = 0  # number of control bits used
     collisions_avoided: int = 0
@@ -142,8 +144,14 @@ class Compiler:
     soft: float = 0.0  # weight against gaps wider than hi_gap
     hi_gap: int = 10**9
     approach_gap: int = 6
-    launch_levels: int = 0  # 0 means S
+    launch_levels: int = 4  # forced launch steps after the switch (0 means S)
     phase: str = ''
+    focus: tuple = ()  # labels whose two records should merge first
+    focus_w: float = 200.0
+    merge_w: float = 30.0
+    merge_scale: float = 16.0  # merge_w is shared out when more labels than this are unmerged
+    safe_extra: int = -2  # before the forced steps, wait for every other gap >= margin + safe_extra
+    failures: list = field(default_factory=list)
     exempt: int = -1  # neighbouring pair (exempt, exempt+1) excused from the barrier
     snapshots: list = field(default_factory=list)  # (chunk index, records by label, swapped pair)
 
@@ -151,12 +159,34 @@ class Compiler:
         self.rng = random.Random(self.seed)
         self.start_a = [i * self.S for i in range(self.w)]
         init = [Rec(0, 0, a) for a in self.start_a]
-        self.sets = [list(init), list(init)]
+        self.sets = {(): list(init)}
 
     @property
     def labels(self):
-        """labels[i] = the distinct records of label i (1, or 2 while unmerged)."""
-        return [[a] if a == b else [a, b] for a, b in zip(*self.sets)]
+        """labels[i] = the distinct records of label i (more than one while unmerged)."""
+        out = []
+        lists = list(self.sets.values())
+        for i in range(self.w):
+            u = []
+            for L in lists:
+                if L[i] not in u:
+                    u.append(L[i])
+            out.append(u)
+        return out
+
+    def _retire(self):
+        """Drop the oldest pending bits whose two halves agree everywhere."""
+        while self.pending:
+            half = {}
+            ok = True
+            for t, L in self.sets.items():
+                if half.setdefault(t[1:], L) != L:
+                    ok = False
+                    break
+            if not ok:
+                return
+            self.pending.pop(0)
+            self.sets = half
     # -- bookkeeping
     @property
     def K(self) -> int:
@@ -166,22 +196,23 @@ class Compiler:
         return [r for L in self.labels for r in L]
 
     def _commit(self, k, s, rs, switch, outs):
-        """outs[b][i] = unshifted record; shift by s, check, append the chunk."""
-        new = [[Rec(R.n, R.e, R.a - s) for R in L] for L in outs]
-        self._check(new)
+        """outs[t][i] = unshifted record; shift by s, check, append the chunk."""
+        new = {t: [Rec(R.n, R.e, R.a - s) for R in L] for t, L in outs.items()}
+        self._check(new.values())
         self.chunks.append(Chunk(k, s, tuple(rs), switch))
         self.sets = new
+        self._retire()
 
     def apply_fixed(self, k: int, rn: int, re: int = 0, s: int | None = None):
         cache = {}
-        outs = []
-        for L in self.sets:
+        outs = {}
+        for t, L in self.sets.items():
             row = []
             for r in L:
                 if r not in cache:
                     cache[r] = apply_chunk(r, k, 0, rn, re)[0]
                 row.append(cache[r])
-            outs.append(row)
+            outs[t] = row
         if s is None:
             s = min(R.a for R in cache.values())
         self._commit(k, s, [(rn, re)], -1, outs)
@@ -231,6 +262,28 @@ class Compiler:
             if len(js) == 2:
                 p = newa[js[1]] - newa[js[0]]
                 cost += self.copy_w * p * p
+        # labels whose copies must merge next: shrink their displacement faster.
+        # U^2 = |Z| / 3^p falls by k - log2(3) * u_X bits over a chunk, X being the
+        # lower-exponent copy, so prefer few odd steps there, and keep p near 0.
+        # A copy with a denominator 3^e needs e odd steps before it can merge, so
+        # there prefer many odd steps instead.  merge_w applies the same to every
+        # unmerged label, focus_w to the labels the next switch needs.
+        n_unmerged = sum(1 for js in idx.values() if len(js) == 2)
+        mw = self.merge_w * min(1.0, self.merge_scale / max(1, n_unmerged))
+        for i, js in idx.items():
+            if len(js) != 2:
+                continue
+            wgt = self.focus_w if i in self.focus else mw
+            if not wgt:
+                continue
+            ra, rb = recs[js[0]], recs[js[1]]
+            p = newa[js[1]] - newa[js[0]]
+            if ra.e or rb.e:
+                dj = js[0] if ra.e >= rb.e else js[1]
+                cost += wgt * (-(newa[dj] - recs[dj].a) + 0.5 * p * p)
+            else:
+                lowj = js[0] if ra.a <= rb.a else js[1]
+                cost += wgt * ((newa[lowj] - recs[lowj].a) + 0.5 * p * p)
         # neighbouring labels: keep every gap inside a band [margin, hi]
         for i in range(self.w - 1):
             if i == self.exempt:
@@ -337,10 +390,10 @@ class Compiler:
         both settings.  Setting b of every other label gets the residue of bit b, so
         spectators carry one record per setting until they merge.
         """
-        assert self.sets[0][i] == self.sets[1][i] and self.sets[0][j] == self.sets[1][j]
+        assert self._merged((i, j))
         X, Y, d, c = self._pair(i, j)
         assert d == 0 and c == 1
-        x_is_i = X == self.sets[0][i]
+        x_is_i = X == self.labels[i][0]
         m = 128
         bx = mod2k(X.n, X.e, 7)
         r0 = ((74 - bx) * pow(3, -X.a, m)) % m
@@ -354,20 +407,31 @@ class Compiler:
         rs = [None, None]
         rs[bit_of_r0] = (r0, 0)
         rs[1 - bit_of_r0] = r1
-        outs = []
-        for b in (0, 1):
-            outs.append([apply_chunk(R, 7, 0, *rs[b])[0] for R in self.sets[b]])
-        hi_lo = None
-        for b in (0, 1):
-            Xo, Yo = (outs[b][i], outs[b][j]) if x_is_i else (outs[b][j], outs[b][i])
-            lo, hi = (Yo, Xo) if b == bit_of_r0 else (Xo, Yo)
-            assert hi_lo is None or hi_lo == (hi, lo), "switch outputs disagree"
-            hi_lo = (hi, lo)
-            outs[b][i], outs[b][j] = hi, lo
-        s = min(R.a for L in outs for R in L)
         if bit is None:
             bit = self.nbits
             self.nbits += 1
+        if bit not in self.pending:
+            assert len(self.pending) < self.depth
+            self.pending.append(bit)
+            self.sets = {t + (b,): L for t, L in self.sets.items() for b in (0, 1)}
+        pos = self.pending.index(bit)
+        outs = {}
+        hi_lo = None
+        cache = {}
+        for t, L in self.sets.items():
+            b = t[pos]
+            row = []
+            for R in L:
+                if (R, b) not in cache:
+                    cache[(R, b)] = apply_chunk(R, 7, 0, *rs[b])[0]
+                row.append(cache[(R, b)])
+            Xo, Yo = (row[i], row[j]) if x_is_i else (row[j], row[i])
+            lo, hi = (Yo, Xo) if b == bit_of_r0 else (Xo, Yo)
+            assert hi_lo is None or hi_lo == (hi, lo), "switch outputs disagree"
+            hi_lo = (hi, lo)
+            row[i], row[j] = hi, lo
+            outs[t] = row
+        s = min(R.a for L in outs.values() for R in L)
         self._commit(7, s, rs, bit, outs)
 
     # -- controlled transpositions
@@ -376,9 +440,15 @@ class Compiler:
         self.controlled_transposition(i, i + 1, max_merge_chunks, retries)
 
     def controlled_transposition(self, i, j, max_merge_chunks=6000, retries=20):
-        """Compile a transposition of labels i < j controlled by one new bit.
+        """Compile a transposition of labels i < j controlled by one new bit."""
+        self.controlled_group([(i, j)], max_merge_chunks, retries)
 
-        It runs as the walk of adjacent switches s_i ... s_(j-1) ... s_i, all on the
+    def controlled_group(self, pairs, max_merge_chunks=6000, retries=20):
+        """Compile transpositions applied in order, all controlled by one new bit.
+
+        Each transposition (i, j), i < j, is
+
+        run as the walk of adjacent switches s_i ... s_(j-1) ... s_i, all on the
         same bit.  Because there are only two settings, spectators never carry more
         than two records, and the slow merge of far spectators is paid once for the
         whole walk.  Before each switch only the two labels it touches must have
@@ -386,42 +456,48 @@ class Compiler:
 
         If any phase runs into an unavoidable collision, roll back to the start of
         the instruction and search again after a few random chunks."""
-        saved = (len(self.chunks), [list(L) for L in self.sets], self.nbits)
+        saved = (len(self.chunks), dict(self.sets), self.nbits, list(self.pending), len(self.snapshots))
         K_start = self.K
         for attempt in range(retries + 1):
             try:
                 for _ in range(min(attempt, 4)):
                     self.apply_fixed(self.kst, self.rng.randrange(1 << self.kst))
-                self._walk(i, j, max_merge_chunks)
+                self._walk(pairs, max_merge_chunks)
                 self.stats[-1]["retries"] = attempt
                 self.stats[-1]["total"] = self.K - K_start
                 return
             except (Collision, RuntimeError) as exc:
                 self.last_failure = str(exc)
+                self.failures.append(self.last_failure)
                 del self.chunks[saved[0]:]
-                self.sets = [list(L) for L in saved[1]]
+                self.sets = dict(saved[1])
                 self.nbits = saved[2]
+                self.pending = list(saved[3])
+                del self.snapshots[saved[4]:]
                 self.exempt = -1
-        raise RuntimeError(f"transposition {i},{j} failed after {retries} retries: {self.last_failure}")
+        raise RuntimeError(f"group {pairs} failed after {retries} retries: {self.last_failure}")
 
     def _merged(self, labs):
-        return all(self.sets[0][x] == self.sets[1][x] for x in labs)
+        lists = list(self.sets.values())
+        return all(L[x] == lists[0][x] for L in lists[1:] for x in labs)
 
-    def _walk(self, i, j, max_merge_chunks):
+    def _walk(self, pairs, max_merge_chunks):
         bit = self.nbits
         self.nbits += 1
-        seq = list(range(i, j)) + list(range(j - 2, i - 1, -1))
+        seq = [p for i, j in pairs for p in list(range(i, j)) + list(range(j - 2, i - 1, -1))]
         cost = dict(local_merge=0, approach=0, lemma2=0, switch_launch=0, merge=0)
         grid = self.targets()
         for p in seq:
             K0 = self.K
             self.phase = f"local merge {p}"
             n = 0
+            self.focus = tuple(x for x in (p, p + 1) if not self._merged((x,)))
             while not self._merged((p, p + 1)):
                 self.steer(grid, 1)
                 n += 1
                 if n > max_merge_chunks:
                     raise RuntimeError("local merge failed")
+            self.focus = ()
             K1 = self.K
             q = p + 1
             mid = (self.start_a[p] + self.start_a[q]) / 2
@@ -429,16 +505,17 @@ class Compiler:
             self.exempt = p
             self.phase = f"approach {p}"
             n = 0
-            while abs(self.sets[0][q].a - self.sets[0][p].a) > self.approach_gap + 2:
+            while (abs(self.labels[q][0].a - self.labels[p][0].a) > self.approach_gap + 2
+                   or self.min_gap(skip=p) < self.margin + self.safe_extra):
                 self.steer(t, 1)
                 n += 1
                 if n > 2000:
                     raise RuntimeError("approach failed")
             K2 = self.K
-            self.phase = "lemma2"
+            self.phase = f"lemma2 {p}"
             self.normalize_pair(p, q)
             K3 = self.K
-            self.phase = "switch/launch"
+            self.phase = f"switch/launch {p}"
             self.switch(p, q, bit)
             self.launch(p, q, self.launch_levels or self.S)
             self.exempt = -1
@@ -448,15 +525,28 @@ class Compiler:
                 cost[key] += v
         K5 = self.K
         self.phase = "merge"
+        # with depth d, up to d instructions may still be merging when the next starts
+        self._settle(max_merge_chunks, self.depth - 1)
+        cost["merge"] = self.K - K5
+        self.snapshots.append((len(self.chunks), list(self.pending), dict(self.sets), list(pairs)))
+        lo = min(i for i, _ in pairs)
+        hi = max(j for _, j in pairs)
+        self.stats.append(dict(i=lo, j=hi, pairs=len(pairs), swaps=len(seq), **cost))
+
+    def _settle(self, max_chunks, allowed):
+        """Steer until at most `allowed` bits are pending (and, at 0, the layout is back)."""
+        grid = self.targets()
         n = 0
-        while not self._merged(range(self.w)) or not self.ready(grid):
+        while len(self.pending) > allowed or (not self.pending and not self.ready(grid)):
             self.steer(grid, 1)
             n += 1
-            if n > max_merge_chunks:
+            if n > max_chunks:
                 raise RuntimeError("merge failed")
-        cost["merge"] = self.K - K5
-        self.snapshots.append((len(self.chunks), list(self.sets[0]), (i, j)))
-        self.stats.append(dict(i=i, j=j, swaps=len(seq), **cost))
+
+    def finish(self, max_chunks=20000):
+        """Merge everything still pending (needed before the readout when depth > 1)."""
+        self.phase = "final merge"
+        self._settle(max_chunks, 0)
 
     # -- readout: make the parities of two labels' offsets differ
     def readout(self, lab1: int, others: list[int], kmax=24):
@@ -529,9 +619,11 @@ def check_run(comp: Compiler, bits: list[int], start_label: int = 0) -> int:
     v = T_steps(x, 6)
     pos = 0  # steps of the chunk phase already applied
     tok = start_label
-    for n, ((idx, recs, (i, j)), bit) in enumerate(zip(comp.snapshots, bits)):
-        if bit and tok in (i, j):
-            tok = i + j - tok
+    for n, ((idx, pend, sets, pairs), bit) in enumerate(zip(comp.snapshots, bits)):
+        recs = sets[tuple(bits[b] for b in pend)]
+        for i, j in pairs:
+            if bit and tok in (i, j):
+                tok = i + j - tok
         v = T_steps(v, Ks[idx] - pos)
         pos = Ks[idx]
         p = K + 1 - Ks[idx]
