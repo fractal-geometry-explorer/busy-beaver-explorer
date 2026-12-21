@@ -10,3 +10,7 @@ import CollatzLHard.Terras
 import CollatzLHard.Conditional
 import CollatzLHard.Assembly
 import CollatzLHard.Bound6
+import CollatzLHard.Occupation
+import CollatzLHard.PairChain
+import CollatzLHard.Reaching
+import CollatzLHard.Lemma1Explicit

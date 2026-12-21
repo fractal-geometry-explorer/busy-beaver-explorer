@@ -52,13 +52,21 @@ Each part has an `Axioms.lean` that prints the axioms of every main theorem: onl
 | Lemma 1 | `Probability.binomial_residue_le` | the residue-class bound for a fair walk, `Σ_{k ≡ c (m)} C(r,k) ≤ 2^r/m + 2·2^r/√(r+1)`, from a general bound for unimodal sequences and `C(2n,n)²(2n+1) ≤ 16ⁿ` |
 | Lemma 1 | `Probability.bias_density`, `bias_gain` | the biased step: the density `1 − sgn g` keeps the low bits uniform, and the expected gain is half the mean of `\|g\|` |
 | §2, Lemma 1 | `Terras.pv_bij`, `pv_affine_bij` | Terras' bijection: the first `L` parities of `b + 3^a H` are a bijection of `H mod 2^L`, so each record's parity stream is fair |
-| Lemma 1 | `Terras.odd_count_tail` | Hoeffding for each record's odd count, as used for the count bounds `0.4L ≤ u_i ≤ 0.6L` |
+| Lemma 1 | `Terras.odd_count_tail`, `Assembly.odd_count_low` | Hoeffding for each record's odd count (both tails), as used for the count bounds `0.4L ≤ u_i ≤ 0.6L` |
+| Lemma 1 | `Conditional.cond_gain` | the biased block's gain given the first `J` bits: every unfixed step averages out (Terras), the biased step gives `½ E\|g\|` |
+| Lemma 1 | `Assembly.weighted_gain`, `lemma1_core` | the density over `H mod 2^L` for a random start `J ∈ [W, 2W)`, its exact weighted gain, the violating residues, and separation: **Lemma 1 from (6) and "good exponents with probability ≥ 1/2"** |
+| Lemma 1, (6) | `Bound6.norm_fhat_affine`, `bound6`, `bound6_gfun` | dilation by `3^(A_i)` moves Fourier mass, `3^(2^(t−1)) ≡ 1 mod 2^(t+1)`, and **the bound (6)**: `N⁻¹ Σ_v \|Σ λ_i f_i(v)\| ≥ (a/√m − b√m)²/√m` at good exponents |
+| Lemma 1 | `Occupation.occ_le_srw` | **the occupation bound** for a chain whose statistic moves ±1 at predictable disagreements: occupation ≤ (max expected wait) × (simple walk's occupation) |
+| Lemma 1 | `PairChain.pr_eq_count`, `wait_le` | two records as such a chain (probabilities = counts over `V mod 2^n`); the expected wait for a disagreement is at most `κ + 2` when `2^κ ‖ 3^(A₁) − 3^(A₂)` |
+| Lemma 1 | `Reaching.exists_exact_val`, `prw_residue_le`, `pair_occ_le` | `κ ≤ 2 + log₂\|A₁ − A₂\|`; the walk visits a residue class mod `P` with probability `≤ 2/P + 2/√(r+1)`; the expected time a pair spends in `E` |
+| **Lemma 1** | `Lemma1Explicit.lemma1_explicit` | **Lemma 1 for integer offsets with explicit parameters**: from the Fourier mass on `T` (the Fourier claim) and finite inequalities between `m, t, W, L, D_max, ρ`, the ball of radius `ρ` lies in the convex hull of the permitted odd-count vectors |
 
 So every finite, exact computation in the draft is now a theorem for all values of its free parameters, and the
-Appendix B constant-width machine is proved to run any word.  The Mathlib part covers the deterministic and harmonic-analysis
-steps of Lemma 1 and Section 4.1, and the deterministic steps of Appendix A.  Still open: the probabilistic arguments
-(Appendix A's random-walk and supermartingale bounds, the random-walk occupation bound and Hoeffding steps in Lemma 1),
-and the scale bookkeeping of Section 5.
+Appendix B constant-width machine is proved to run any word.  **Lemma 1 is proved** (for integer offsets) with explicit
+parameters: its only analytic input is the Fourier mass of the parity function on a set of odd frequencies, which
+`lemma1_fourier_claim` derives from estimate (1).  What remains of Lemma 1 is the choice of parameters for large `w`
+(`t = ⌈K log₂ w⌉`, `W = P²`, `L = 4W`) and the reduction from offsets in `Z[1/3]` to integers modulo `2^L`.  Still
+open elsewhere: Appendix A's probabilistic part (estimate (1) itself), and Sections 4.2–6 beyond the finite lemmas.
 
 ## Feasibility of the rest
 
@@ -89,9 +97,8 @@ counts before absorption, the `O((p+1)/√n)` return tail, the supermartingale b
 from a finite set, and the `√log|z|` start.  Each is standard, but there are many of them.
 Estimate: 3,000–5,000 lines with Mathlib (`Real.sqrt`, `Finset` sums, maybe `MeasureTheory` martingales).
 
-**4. Lemma 1, steering.**  It needs Fourier analysis on `Z/NZ` (Parseval, geometric sums), the dilation argument by
-powers of 3, the random-walk occupation bound, Hoeffding, and separation of convex sets in `R^m` (Mathlib has geometric
-Hahn–Banach).  Estimate: 3,000–5,000 lines with Mathlib.
+**4. Lemma 1, steering.**  Done with explicit parameters (about 2,500 lines in `mathlib/`): Fourier analysis on
+`Z/NZ`, the dilation argument, the occupation bound with waiting times, Hoeffding, and separation of convex sets.
 
 **Not worth formalizing:** the complexity-theoretic wrapper.  Lean has no library for L, TC0 or nonuniform reductions.
 The useful formal statement is the concrete one: an explicit seed formula (a sum of advice constants selected by the
@@ -108,9 +115,8 @@ container, elan cannot reach `release.lean-lang.org`, so install the toolchain z
 1. **Done:** the finite lemmas and Appendix B, and in Mathlib: Lemma 1's Fourier claim from estimate (1), its
    exceptional-set count and the deterministic steps of (6), the convex-hull form, path tracking (§4.1), and the
    deterministic steps of Appendix A.
-2. **Rest of Lemma 1:** the tools are in place (Hoeffding, the residue-class bound, the biased step, Terras'
-   bijection).  Left: the occupation bound for the gap walk modulo `P` with the waiting times, the density-two change
-   of measure, and the assembly into the ball statement.
+2. **Done: Lemma 1 with explicit parameters** (`lemma1_explicit`).  Left: instantiate the parameters for large `w`
+   (pure real inequalities), and the `Z[1/3]` offsets.
 3. **Part 1** in core Lean: `ν₂(3^d − 1)`, records modulo `2^M`, the packing identity, the readout, Lemma 2 with
    its cost bound, and the ORD walk for all `n`.  This pins down the exact statement of the reduction.
 4. **Part 2, the skeleton**, with Lemma 1 and (1) as hypotheses.  This is the step most likely to find an error, if
