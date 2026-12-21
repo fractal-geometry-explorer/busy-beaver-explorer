@@ -131,3 +131,13 @@ jobs:
         run: python3 bb6-1RB1RF_1LC0LB/tests/test_explainer.py
       - name: BB(5) deciders page (built page current, papers' examples, Coq-BB5 certificates)
         run: node pages/src/deciders/test_deciders.js
+
+  collatz-numerics:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Install numpy
+        run: sudo apt-get update -q && sudo apt-get install -y -q python3-numpy
+      - name: Collatz L-hardness numerics (coalescence chain, Lemma 1 Fourier facts, explainer 12-slot machine)
+        run: python3 collatz-numerics/test_numerics.py
