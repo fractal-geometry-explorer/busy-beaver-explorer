@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-21",
+ "prs": [],
+ "kind": "analysis",
+ "title": "Hole-wandering pair: the opening lemma as a conserved counter-versus-run potential",
+ "text": "For 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA (and the same token structure for 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB) the open opening lemma is reduced to 'the first block is never 1 at an odd opening'. Along a frame on a mark, 2*b1 + r (counter plus pairs left above the mark) is conserved by every pop, and with the last block a multiple of 3 it proves the lemma whenever there are two blocks. A closure on whole runs with residues mod 24 does not close: its failures need round starts where several blocks are small at once, which the run never has, and with that assumed it nests sub-rounds on short runs without bound. Not a proof.",
+ "rests": "exact frame simulator checked against plain simulation to 10^9 steps; hand argument for the two-block case; untrusted Python closure",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}

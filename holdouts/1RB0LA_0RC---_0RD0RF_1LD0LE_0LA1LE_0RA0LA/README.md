@@ -132,6 +132,28 @@ two soundness fixes) closes with no halting configuration if every sub-round ope
 (a run of at least two pairs), a statement that holds at every opening to 3·10^9 steps. Without it the closure
 reaches `111`. Details: `holdouts/recent-proofs/pr158-inequality-transfer-dec18.md`.
 
+**The opening lemma as a counter-versus-run potential (21 December 2026).** At E-stops the left part is a list of
+pair runs `P_n` with marks `0`, seams `1` and a trailing `1` on top; `tools/py/g13/tok/hyb.py` moves from stop to stop on
+that list (pops and splits by `lean/Rules.lean`, openings by plain steps) and agrees with plain simulation at every
+stop to 10^9 steps, for this machine and for `1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB` (`tok/val.py`). Every
+opening comes right after the pop that eats a mark, so it opens on a run that lay below a mark, untouched since an odd
+opening pushed it as (b1 + 1)/2 pairs. The opening lemma is therefore "b1 is never 1 at an odd opening". A pop does
+b1 + 1 and r − 2 (r the top run), so **Φ = 2·b1 + r is conserved** while a frame sits on a mark, and the next opening
+comes with b1 = (Φ + 1)/2. After an odd opening on two blocks [b1, b2] the frame starts with Φ = b2/2 + 5 (b2 even,
+blocks [3, 3]) or Φ = (b2 − 3)/2 (b2 odd, blocks [1, 6]); the last block is always a multiple of 3, and then an odd
+(Φ + 1)/2 is at least 5 in both cases. So on two blocks the lemma holds, with every run below a mark at least 3 pairs,
+as in the run. The window closure cannot see this because it keeps blocks only by parity and loses r mod 4 when the
+run leaves its window (blocks mod 6 or mod 12 in a copy of it still reach `111`).
+
+A closure on whole runs (`tools/py/g13/tok/tokclosure.py`: every run and block exact below T or a residue mod 24,
+successors from `bbtools.symtm`, an assumed stack grammar checked on every new state) does not close. Its first
+failures all pass through a round start (empty left part) where several numbers are small at once, e.g. blocks
+[11, 12, 12]; the real round starts have b1 at least 11 and b2 at least 72 (617 round starts from 10^6 to 10^9
+steps). Assuming that at a round start b1 ≥ 11 and b2 ≥ 24, it finds no failure in 2.7 million abstract states, but it
+keeps nesting sub-rounds on short runs (`P4 1 P5 1 P4 1 ...`) deeper than the run ever does, so it never closes. What
+is missing is a global fact: round starts have large blocks and the nesting stays shallow. Notes and logs:
+`notes/g13-opening-potential/` in the shared folder.
+
 ## Later
 
 1. Find an invariant at stop points that rules out the halt: the left part in a small language (the six-cell words
