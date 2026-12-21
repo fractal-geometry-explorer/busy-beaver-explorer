@@ -92,3 +92,6 @@ import CollatzLHard
 #print axioms Collatz.Adic.amp
 #print axioms Collatz.Adic.count_nomerge
 #print axioms Collatz.Adic.copies
+#print axioms Collatz.Adic.exists_good_pair
+#print axioms Collatz.Adic.spect_bound
+#print axioms Collatz.Adic.step4
