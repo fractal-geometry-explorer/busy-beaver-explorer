@@ -11,9 +11,9 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "The tape holds two binary counters: U, counting up, and V, counting down. Each tick adds 1 to U and takes 1 from V; when V runs out the machine reads a few digits off the bottom of U and writes a new, longer V. That rebuild is now worked out as a function of the counter."
  ],
- "asof": "Status as of 14 December 2026.",
+ "asof": "Status as of 21 December 2026.",
  "verdict": [
-  "<b>The question is open, and reduced to an integer map.</b> Lean proves the ticks, any phase of ticks, 38 rebuild rules and one theorem for an infinite family of rebuilds (every k). The whole rebuild is now written in closed form: a walk over pairs of digits of N that collects the subtracted &delta; term by term (proved in Lean to be the machine's rebuild, in both directions, for every state with |N| &le; n + 1, a range the run from blank tape starts in and stays in as long as walks stop below the top). With it the run from blank tape goes through 320,500 rebuilds, more than 10<sup>12,000,000</sup> steps, without a halt.",
+  "<b>The question is open, and now reduced in Lean to an integer map alone.</b> Lean proves that the run from blank tape reaches the V = 0 moment s<sub>4</sub> (n = 287) and that from there the machine can halt only if the orbit of the closed rebuild map stops, that is only if some walk of the orbit fails to stop with a pair of digits to spare below the top of the counter (<code>halts_only_if_orbit_stops</code>, kernel only). The first 100 rebuilds of that orbit are evaluated by the kernel too. The orbit goes on for 320,500 rebuilds (more than 10<sup>12,000,000</sup> steps) in the Python run of the map, without a halt.",
   "<b>Probably never, but this one stays closer to the edge than its siblings.</b> A halt needs a rebuild with &delta; = N' + 1, which takes a walk over more than (2L &minus; 1)/9 of the counter's L digits (proved in Lean for the closed map). The run keeps producing walks over about 9% of it: each long walk comes back 3.5 times longer after the counter has grown 3.5 times (observed, not proved)."
  ],
  "halting_odds": {
@@ -97,6 +97,30 @@
    "where": "<code>rebuild_complete</code>, <code>RB_complete</code>, <code>W_complete</code>, <code>holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean/WalkComplete.lean</code> (with <code>WalkCover.lean</code>, <code>WalkCoverKit.lean</code>)"
   },
   {
+   "level": "kernel",
+   "title": "From blank tape to the first V = 0 moment",
+   "text": "699 steps from blank tape, evaluated by Lean's kernel, end on the tick configuration with up-counter 1 and down-counter 13478 (14 digits, header <code>0110111</code>); the phase lemma then runs its 13,478 ticks. The run reaches the V = 0 moment with header <code>0110111</code>, n = 14 and N = 13479 (the up-counter with its sentinel) after 701,429 steps.",
+   "where": "<code>blank_to_sm1</code>, <code>lean/Orbit.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The first five rebuilds, including the one that reads to the top of the counter",
+   "text": "Four rebuilds of the closed map (<code>rebuild_complete</code>) take the run to the V = 0 moments with n = 32, 45, 53 and 81. The fifth rebuild, from n = 81, is the one the map does not cover: its walk reads all 80 low digits of the counter and then the sentinel. Lean follows it with the proved step theorems until none applies; that tape is a tick configuration with up-counter 1, and a phase of ticks ends at the V = 0 moment s<sub>4</sub>: header <code>0110101</code>, n = 287, N = 1 + 2<sup>287</sup> &minus; &delta;.",
+   "where": "<code>blank_to_s4</code>, <code>rebuild_top</code>, <code>lean/Orbit.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Halting from blank tape, reduced to the closed map",
+   "text": "<code>nextS</code> is the closed rebuild map on macro states (h, N, n), defined where it is proved to be the machine's rebuild: when the walk stops with a pair to spare below the top of N (and <code>none</code> otherwise). From every state with n &ge; 1 and |N| &le; n + 1 where it is defined, the machine reaches the next state's V = 0 moment in one step or more and the bounds hold again (<code>nextS_plus</code>). So if the orbit of <code>nextS</code> never stops, the machine never halts (<code>not_halts_of_orbit</code>), and: <b>if the machine halts from blank tape, the orbit of <code>nextS</code> from s<sub>4</sub> stops</b>. Non-halting is now a statement about an integer map alone: every walk of that orbit stops below the top of the counter. Kernel only (axioms <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code>).",
+   "where": "<code>halts_only_if_orbit_stops</code>, <code>not_halts_of_orbit</code>, <code>nextS_plus</code>, <code>lean/Orbit.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The next 100 rebuilds of the orbit",
+   "text": "The orbit of <code>nextS</code> from s<sub>4</sub> goes on for 100 rebuilds, evaluated by the kernel (about two minutes); the down-counter then has n = 5937 digits, and the run from blank tape reaches that V = 0 moment.",
+   "where": "<code>orb_100</code>, <code>blank_reaches_5937</code>, <code>lean/OrbitRun.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
@@ -153,7 +177,7 @@
   {
    "level": "heuristic",
    "title": "The reduction: halting iff &delta; = N' + 1 once",
-   "text": "If the halting rebuilds are the all-ones ones for every N (checked below 2<sup>16</sup>), then, since the next counter is N' + V' = 2<sup>n'</sup> + N' &minus; &delta;, the machine halts if and only if some rebuild of the run gives &delta; = N' + 1 with new header <code>0110101</code> and n' odd. A rebuild of a proved class has a fixed &delta; (at most 24 digits for j &le; 7) and N' = N &gt;&gt; j, so once N has more than 31 digits (from the second rebuild on) only the classes not yet in Lean (j &ge; 9) can do it.",
+   "text": "If the halting rebuilds are the all-ones ones for every N (checked below 2<sup>16</sup>), then, since the next counter is N' + V' = 2<sup>n'</sup> + N' &minus; &delta;, the machine halts if and only if some rebuild of the run gives &delta; = N' + 1 with new header <code>0110101</code> and n' odd. A rebuild of a proved class has a fixed &delta; (at most 24 digits for j &le; 7) and N' = N &gt;&gt; j, so once N has more than 31 digits (from the second rebuild on) only the classes not yet in Lean (j &ge; 9) can do it. (The one-way version that matters for a proof of non-halting is now proved: <code>halts_only_if_orbit_stops</code>, above.)",
    "where": "the two checks above and <code>lean/Rebuild.lean</code>"
   },
   {
@@ -171,7 +195,7 @@
   {
    "level": "heuristic",
    "title": "320,500 rebuilds of the map without a halt",
-   "text": "The closed map is the machine's rebuild on every state with |N| &le; n + 1 (proved, <code>rebuild_complete</code>; the run from blank tape starts in that range and the theorem keeps it there), so the run from blank tape goes through 320,500 more rebuilds after the seventh without a walk that reaches the top of the counter. At the end V has 41,132,351 digits, so the machine has run more than 10<sup>12,000,000</sup> steps. A halt needs &delta; = (N &gt;&gt; j) + 1; after the first 1,000 rebuilds &delta; was never longer than 0.34 of the length of N &gt;&gt; j, and no rebuild had &delta; &gt; N &gt;&gt; j. This run is much shorter than those of the two sibling machines (10<sup>8</sup> rebuilds) because the long walks below make the low part of the counter millions of digits long.",
+   "text": "By <code>halts_only_if_orbit_stops</code> (proved) the machine can halt only where this orbit stops; the run from blank tape goes through 320,500 more rebuilds after the seventh without a walk that reaches the top of the counter. At the end V has 41,132,351 digits, so the machine has run more than 10<sup>12,000,000</sup> steps. A halt needs &delta; = (N &gt;&gt; j) + 1; after the first 1,000 rebuilds &delta; was never longer than 0.34 of the length of N &gt;&gt; j, and no rebuild had &delta; &gt; N &gt;&gt; j. This run is much shorter than those of the two sibling machines (10<sup>8</sup> rebuilds) because the long walks below make the low part of the counter millions of digits long.",
    "where": "<code>holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/map.py</code> (<code>run 320500</code>)"
   },
   {
@@ -181,15 +205,21 @@
    "where": "<code>holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/map.py</code> (<code>run 320500</code>)"
   },
   {
+   "level": "heuristic",
+   "title": "Why the walks stop: lone ones change place at every rebuild",
+   "text": "Read off the map's definition: once a borrow is pending (after the first term, for any walk that gets far), a pair 00 is skipped, a lone 1 in the lower place of its pair leaves the mode as it is, and a lone 1 in the upper place stops the walk in mode O and moves mode Q to O. So a walk that crosses a stretch of lone ones stops at the second one in an upper place, at the latest. Above the low part, the counter is mostly lone ones (the sentinels of earlier rebuilds, with gaps of (7j &minus; 1)/2 zeros), and every rebuild shifts them all down by an odd j, so they all swap places together: a stretch with at least two lone ones of each parity of position always holds two upper-place ones. In the first 6,000 rebuilds after s<sub>4</sub> the stretch of lone ones above the highest block or dense part always held at least 7 lone ones at even positions and 6 at odd ones (from rebuild 20 on), and only 10 walks read past that block; the plan for a proof is in <code>WALL.md</code>. What is not proved is that the stretch the walk reaches is made of lone ones: borrows of &delta; turn gaps into blocks of ones, and a walk through a block goes on past it.",
+   "where": "<code>walkAux</code>, <code>lean/DeltaBound.lean</code>; <code>py/wall_stats.py 6000</code>, <code>WALL.md</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Lean proves the ticks, any phase of ticks, 38 short rebuild classes, one family of rebuilds for every k, and every step of the walk from the reading states 1001, 0001, 11, 1 and 001 the ticks between them and the first step of a rebuild (100 step theorems). The whole rebuild is now written in closed form, Lean proves it is the machine's rebuild (both directions: the step-by-step rebuild ends exactly when the map's walk stops below the top, for states with |N| &le; n + 1), and Lean proves that for this map only a walk over more than (2L &minus; 1)/9 of the counter's L digits can halt. What is missing is an invariant of the counter that keeps every walk away from its top: the long walks keep reading about 9% of the counter, generation after generation, and nothing proved prevents a longer one.",
+   "text": "Not known. Lean proves the ticks, the rebuild in closed form (both directions, for states with |N| &le; n + 1), the run from blank tape to the V = 0 moment s<sub>4</sub> (n = 287) including the one rebuild that reads to the top, and that from there the machine halts only if the orbit of the closed map stops (<code>halts_only_if_orbit_stops</code>); it also proves that only a walk over more than (2L &minus; 1)/9 of the counter can give the halting &delta;. What is missing is the arithmetic statement itself: every walk of the orbit from s<sub>4</sub> stops with a pair to spare below the top of the counter. A proof needs an invariant of the counter that keeps the stretch above the low part from being crossed, for example two lone ones of each parity that no block of ones covers; the long walks keep reading about 9% of the counter, generation after generation, and nothing proved prevents a longer one.",
    "where": ""
   }
  ],
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
-  "holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean/check.sh          # Machine, Blank, Rules (ticks), Rebuild (rebuild rules), Phase (any run of ticks), Family + FamilyRule (the family, every k), DeltaBound (delta < 2^((7j-1)/2)), StepPasses + StepRule (one walk step, every length), Glue + StepKit + Steps_* (100 walk steps), Walk* (the rebuild is the closed map, both directions)",
+  "holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean/check.sh          # Machine, Blank, Rules (ticks), Rebuild (rebuild rules), Phase (any run of ticks), Family + FamilyRule (the family, every k), DeltaBound (delta < 2^((7j-1)/2)), StepPasses + StepRule (one walk step, every length), Glue + StepKit + Steps_* (100 walk steps), Walk* (the rebuild is the closed map, both directions), Orbit (blank tape to s4; halts only if the orbit stops), OrbitRun (100 rebuilds of the orbit, about 2 min)",
   "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/delta_cases.py 3000 > /tmp/DeltaCheck.lean && (cd holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean && LEAN_PATH=$LEANLIB:out:../../../tools/lean/out lean /tmp/DeltaCheck.lean)   # the Lean walk = py/map.py walk",
   "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/gen_steps.py > holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean/StepPasses.lean",
   "(cd holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py && python3 gen_all_steps.py && python3 gen_start.py)      # writes lean/Steps_*.lean",
@@ -205,11 +235,17 @@
   "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/map.py check 14          # the closed rebuild map against the exact rebuild, all classes with j <= 14",
   "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/map.py random 1500 300    # and for random 300-digit counters",
   "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/map.py blank 300          # and rebuilds 8 .. 300 from blank tape",
-  "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/map.py run 320500         # the long run of the map, statistics of j (7 min)"
+  "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/map.py run 320500         # the long run of the map, statistics of j (7 min)",
+  "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/wall_stats.py 6000       # lone ones above the highest block along the orbit from s4 (WALL.md, 20 s)"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
+   {
+    "level": "kernel",
+    "value": "one map",
+    "text": "Lean proves the machine can halt only if the orbit of the closed rebuild map stops."
+   },
    {
     "level": "heuristic",
     "value": "320,500 rebuilds",
@@ -309,6 +345,6 @@
   ]
  },
  "family": "Up/down two counters with resets (G12 family 3b)",
- "summary": "Up/down counters (U+1, V-1 per tick, proved); at V = 0 a rebuild eats j low digits of U and refills V with 2^n' - delta; rebuild in closed form (proved = the rebuild, both directions, for |N| <= n+1); halts iff some rebuild gives delta = N'+1; no halt in 320,500 rebuilds of the map (more than 10^12,000,000 steps); long walks recur at about 9% of the counter; open.",
+ "summary": "Up/down counters (U+1, V-1 per tick, proved); at V = 0 a rebuild eats j low digits of U and refills V with 2^n' - delta; rebuild in closed form (proved = the rebuild, both directions, for |N| <= n+1); proved in Lean: halts from blank only if the orbit of the closed map from n = 287 stops (a statement about an integer map alone); no halt in 320,500 rebuilds of the map (more than 10^12,000,000 steps); long walks recur at about 9% of the counter; open.",
  "decision": "open"
 }

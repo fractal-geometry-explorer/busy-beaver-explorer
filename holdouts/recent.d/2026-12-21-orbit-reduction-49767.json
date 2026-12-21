@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-21",
+ "prs": [],
+ "kind": "lean",
+ "title": "The up/down counter halts only if its closed map's orbit stops, in Lean",
+ "text": "For 1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB the closed rebuild map is now chained into a statement about the run from blank tape. Lean follows the run to the V = 0 moment s<sub>4</sub> (n = 287): 699 kernel steps, a phase of 13,478 ticks, four rebuilds of the map and the one rebuild whose walk reads the counter up to its sentinel. From there <code>halts_only_if_orbit_stops</code>: if the machine halts from blank tape, the orbit of the closed map from s<sub>4</sub> stops, that is some walk fails to stop with a pair of digits to spare below the top of the counter. Non-halting is now an arithmetic statement about an integer map alone. The next 100 rebuilds of the orbit are evaluated by the kernel (n = 5937).",
+ "rests": "Lean 4 kernel (standard axioms)",
+ "machines": [
+  "1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB"
+ ]
+}
