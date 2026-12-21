@@ -8,3 +8,4 @@ import CollatzLHard.AppendixA
 import CollatzLHard.Probability
 import CollatzLHard.Terras
 import CollatzLHard.Conditional
+import CollatzLHard.Assembly
