@@ -155,3 +155,16 @@ Two changes took the run from 6.71·10^1235 to 1.76·10^3033 steps (right-end vi
   against 4. `CHAIN_EVTRACE=1` prints one line per attempt with plain and engine wall time.
 
 Build with `-DNW=384` (numbers up to about 10^7398) for runs past 10^4900.
+
+## Archiving old events (20 December 2026)
+
+`events.txt` in the checkpoint holds one line per event with the full step count, so past about 158,000 events
+near 10^4916 it passed the mount's 512 MiB limit and saves failed. `--evarchive PREFIX` (with `--evmax BYTES`,
+default 3·10^8, and `--evkeep N`, default 20,000): at a save, once `events.txt` would pass `evmax`, all but the
+newest `evkeep` events are written gzipped to `PREFIX_<first event index>.txt.gz` and dropped from memory and the
+checkpoint (the engine only uses the last event and the count). `state.txt` records the number dropped as
+`evbase N`; add it to line numbers in `events.txt`. Each archive file is written whole (via `.part` and a rename),
+so a chunk that dies before publishing just rewrites it. Tested on a small checkpoint: the archive plus the
+remaining `events.txt` equals the unarchived file byte for byte, and `--check-ckpt` reports the full count.
+
+With it the run went from 1.76·10^3033 to 1.63·10^4920 steps (tenth right-end visit at 3.622·10^4095, no halt).

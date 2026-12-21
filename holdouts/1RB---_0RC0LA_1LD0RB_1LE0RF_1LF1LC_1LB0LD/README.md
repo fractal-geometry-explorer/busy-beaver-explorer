@@ -22,7 +22,7 @@ runs off the counter's last digit; the next one in the real run comes after abou
 
 ## Decided upstream (17 December 2026): never halts
 
-[busycoq pull request 157](https://github.com/ccz181078/busycoq/pull/157) (sennemmi, open) proves `nonhalt : ~ halts tm c0` in `verify/M_1RBHHH_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD.v` (1,798 lines).
+[busycoq pull request 157](https://github.com/ccz181078/busycoq/pull/157) (sennemmi; merged 18 December 2026 and consolidated as `verify/SOBC157.v`, `TM59.nonhalt`, rebuilt here at b99f327, closed, coqchk OK) proves `nonhalt : ~ halts tm c0` in `verify/M_1RBHHH_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD.v` (1,798 lines).
 Compiled here on 17 December 2026 (Coq 8.20.1, BB6 1db1e73, 21 s, closed under the global context; coqchk OK, 1 s). It abstracts the tape as a form: a left word, one of four control letters and a right word over bits; an invariant `Inv` on forms is closed under the machine (`closure`: every form in `Inv` steps to another form in `Inv`), and the blank tape reaches such a form. The file header says it was translated from the author's Lean 4 proof, with the one classical case split made constructive.
 
 ## What it does

@@ -737,7 +737,7 @@
    "condition": "The orbit of the (tail, n) map from blank tape meets Z_k with k odd and n = 12k + 9; region starts with k ≥ 20, where the map is stuck, are run step by step to the next E-event, where the map takes over again.",
    "proved": "halts_iff_hybrid in lean/Hybrid.lean (10 December, kernel, no hypothesis; tools/lean/TM/Hybrid.lean); before, halts_iff_blank held only up to region starts with k ≥ 20 (lean/ExitMap.lean).",
    "evidence": "3,000 passes in the kernel stay in the proved region.",
-   "note": "Excluding the stuck cases themselves is as hard as halting, so the step-by-step stretches are part of the orbit.",
+   "note": "Excluding the stuck cases themselves is as hard as halting, so the step-by-step stretches are part of the orbit. 18 December: no linear bound n >= c·k + d with a residue credit can be inductive, since runs of M(k) passes multiply k by 3/2 against 9/8 for n (holdouts/recent-proofs/pr158-inequality-transfer-dec18.md).",
    "odds": "V"
   },
   {
@@ -956,19 +956,6 @@
    "note": "A phase invariant: a proof has to control which defects stand beside a merging pair. Added 14 December."
   },
   {
-   "tier": "pair",
-   "title": "GoodPair: the 1010-sea mirror pair",
-   "lead": [],
-   "machines": [
-    "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF",
-    "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB"
-   ],
-   "condition": "GoodPair: the 1 that the twin's start inserts (the twin is the first table mirrored and started in F) is followed through the run by TM.halts_iff_of_good without ever changing the outcome.",
-   "proved": "halt_together in lean/Insert_1RB0RA1LC0RA0.lean of the first machine (9 December, kernel).",
-   "evidence": "GoodPair holds for the first 10^11 steps (inscheck: 84 crossings, 74 slides). Not a local fact: the extra 1 meets last blocks of 2 and 1 cells at steps 46,929 and 2,160,641 and only the wall left of them makes the runs rejoin; an adversary at the right end reaches halting visits.",
-   "note": "Decides neither machine. Added 14 December."
-  },
-  {
    "tier": "orbit",
    "title": "The stack map reaches a small uncovered case",
    "lead": [],
@@ -1046,7 +1033,7 @@
    "condition": "Missing: a set of tape templates closed under the 41 symbolic round patterns (wall window, any list of active defects, right end), each proved in Lean; with it the machine would never halt. What it has to handle is the list of merges at frozen walls.",
    "proved": "The 41 round patterns, for every value of their variables (lean/RoundLib.lean), and twelve of the fifteen round rules for any list of active defects (lean/Many.lean, lean/ManyRules.lean) (9 December, kernel).",
    "evidence": "Every round of an exact accelerated run to 1.22·10^14 steps falls into the 41 patterns; no halt to 9.7·10^13 steps of the run on its page.",
-   "note": "Added 14 December."
+   "note": "Added 14 December. 18 December: busycoq PR 158's 'large remainder' inequality does not transfer. In 118 births to 7.1·10^73 steps the frozen wall stops anywhere in the run it was eating (a/Y from 0.02 to 0.97 in runs of 1000 or more, 1 to 3 cells in 13-blocks up to round 10^34), and also in generator phases and mid-passage (holdouts/recent-proofs/pr158-inequality-transfer-dec18.md, py/levels/births.py)."
   },
   {
    "tier": "nearly",
@@ -1060,7 +1047,7 @@
    "condition": "Missing: an invariant of the stop-point stacks (1 0 pairs with 0 0 marks and 1 1 seams) that keeps every block after the first at least 1 cell long (2 for the ---1LB machine); a halt needs such a block of length 0, which no general move makes.",
    "proved": "The general moves and every stop-point template the runs use to 10^10 steps (51, 86 and 46 templates; Rules.lean, Templates.lean in each folder, 9 December, kernel).",
    "evidence": "To 10^10 steps every block after the first has at least 3 cells and the left part uses only 12 to 13 six-cell words; the macro simulator agrees with plain simulation at every stop point to 3·10^8 steps.",
-   "note": "The reduction of a halt to a block of length 0 is read from the moves, not proved. Added 14 December."
+   "note": "The reduction of a halt to a block of length 0 is read from the moves, not proved. Added 14 December. 18 December: sub-rounds open on a first block as short as 5, so no fixed bound; a segment-level closure (py/segclosure.py) reaches no halt in 400,000 abstract states but does not close. The missing piece looks like PR 158's Stack: an inequality per pending frame between its pair count and the blocks it returns to (holdouts/recent-proofs/pr158-inequality-transfer-dec18.md). Later on 18 December: with soundness fixes, tools/py/g13/winclosure.py closes for the 0RA0LA and ---1LB machines (1,075 and 1,031 abstract states, no halt) from one statement: when a sub-round opens, the left part ends in 1010 (at least two pairs; at least 5 in every opening to 3·10^9 steps). Not yet for 1RA0RE."
   },
   {
    "tier": "nearly",

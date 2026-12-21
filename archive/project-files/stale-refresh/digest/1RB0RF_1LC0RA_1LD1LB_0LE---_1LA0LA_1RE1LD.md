@@ -1,0 +1,30 @@
+# 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD
+
+summary: Cycles from n ones to n' ones (14 cycles, n up to 7.1e7, no halt to 2.8e16 steps); the inner counter is proved in Lean, a recursive E-phase through zeros is not decoded. Accelerated run: no halt in 5.88e40 steps.
+family field: nested counter: block of ones <-> copies of 01, an inner tripling counter, recursive E-phase  group: G06
+verdict: Open. The run is a sequence of cycles, from one block of n ones to the next: n = 2, 42, 160, &hellip;, 71,144,918 so far (14 cycles, no halt to 2.8&middot;1016 steps). Proved in Lean for every size: the ones become copies of 01, an inner counter eats them from the right (two copies and two ones become three copies, the ones are refilled from the copies), and at the end the copies become ones again. Between those, a cycle may pass through E-phases, in which the same kind of counter runs through a stretch of zeros and spawns sub-counters; that part is not decoded.
+claims: [kernel] The halting configurations | [kernel] No halt in the first 10,000 steps | [native] No halt in the first 107 steps | [trusted] No halt in the first 109 steps | [trusted] No halt in the first 5.88&middot;1040 steps (accelerated run, blocks of 2 and a back symbol) | [kernel] A block of ones turns into copies of 01 | [kernel] Copies of 01 turn back into one block of ones | [trusted] The cycles by direct simulation, to step 5.23&middot;1010 | [kernel] The inner counter, exactly | [kernel] Rounds of the head block in other surroundings | [trusted] What happens at the left end | [trusted] 14 cycles, no halt to 2.8&middot;1016 steps | [open] Does it halt from blank tape? | [trusted] Related holdouts
+open claim: The inner counter and the outer parts of a cycle are proved and cannot halt; the transitions at the left end are checked on the run. What is left is the E-phase: the head block running through a stretch of zeros, where each run-out of ones plants a new block of copies of 01 inside the zeros, on which a counter of the same kind runs, and so on. It is a recursive counter of the same family, and it is where a halt (D reads 1) could be.
+explainer sections: ['story', 'shape', 'why', 'related-machines']
+
+external: {"tracker": {"class": "Quadratic Mess"}}
+levgram: pass=False K=2 depth=4 compression=93.8 family=None depths=[0, 44, 5921, 127, 5]
+auto-sweep.tsv: {'log10_steps': '25.181', 'macro_steps': '13227000', 'schedule': '2b3@0,10b@11701000,12b2@12976000', 'result': 'open', 'prev_accel_log10': '37.345', 'prev_deepest_claim_log10': '37.3'}
+collatz-rules.tsv: {'K': '2b', 'log10_steps_30s_without': '25.2', 'log10_steps_30s_with': '25.2', 'collatz_rules': '0', 'collatz_jumps': '0', 'rules_checked_direct': '0', 'instances_checked': '0', 'mismatches': '0'}
+affine-sweep.tsv: {'K': '2b', 'mode': 'exp', 'affine_rules': '0', 'affine_jumps': '0', 'log10_steps': '15.52', 'macro': '136000', 'status': '-', 'mode_2': 'all', 'affine_rules_2': '0', 'affine_jumps_2': '0', 'log10_steps_2': '15.51', 'macro_2': '116000', 'status_2': '-'}
+globcycle-sweep.tsv: {'K': '1', 'sample': 'turn', 'macro': '1438720', 'log10steps': '6.16', 'candidate_proofs': '0', 'verdict': 'open'}
+globcycle-sweep.tsv: {'K': '2b', 'sample': 'edge', 'macro': '5562368', 'log10steps': '25.18', 'candidate_proofs': '1', 'verdict': 'open'}
+fuzzscreen-sweep.tsv: {'width': '501', 'N': '7530030', 'left_seg': '2:10', 'right_seg': '1:1', 'real': '0/1', 'flip1': '0/50', 'flip3': '0/50', 'unif': '50/50', 'iid': '0/50', 'markov': '0/50', 'lat1': '-', 'lat2': '-', 'lat3': '-', 'lat4': '-', 'lat5': '-', 'lat6': '-', 'raw_signals': 'blocklang: iid and markov block resamples never halt (unif 100%); robust: single and triple flips never halt'}
+lap-carry-screen.tsv: {'status': 'open', 'home_side': 'L', 'lap_rule': 'each-return', 'laps': '6025', 'carries': '4176', 'longest_carry': '976', 'letters': '4320', 'four_grams': '4393', 'out_conflicts_r0': '10', 'out_conflicts_r16': '7', 'in_conflicts_r0': '9', 'in_conflicts_r16': '2'}
+rleaccel-cpp-sweep.tsv: {'K_15s': '2b', 'macro_15s': '79400000', 'log10_steps_15s': '30.739', 'status_15s': 'open', 'K_240s': '2b', 'macro_240s': '1378332758', 'log10_steps_240s': '37.346', 'status_240s': 'overflow'}
+iqs-sweep.tsv: {'status': 'LIMIT', 'loops': '50000', 'sec': '2.974', 'nonzeros': '16_472_532', 'omega_rules': '0', 'omega_plus_1_rules': '0', 'classification': 'UNDECIDED'}
+token-grammar-sweep.tsv: {'halt_reachable': '11', 'out_of_time': '1', 'hung': '0', 'no_seed': '0', 'closed': '0'}
+backwindow-screen.tsv: {'K': '2', 'sweep_back': '1', 'sweep_log10_30s': '21.57', 'w1_log10_5s': '17.85', 'w1_status': 'open', 'w2_log10_5s': '17.85', 'w2_status': 'open'}
+one-counter-ctl-sweep.tsv: {'abstractions': '648', 'proved': '0', 'survivors': '0', 'capped': '0'}
+busycoq_templates.counters: {"cls": "one counter", "best": {"R": {"side": "R", "q": "B", "M": "", "E": "0", "D1": "01", "q2": "C", "M2": "", "F": "1", "D0": "11", "cnt": 8997, "nmax": 200}}, "family": "F01"}
+related same_table: 1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB, 1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE
+mention FAMILIES.md: …| [`1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD`](1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD/README.md) | open | Quadratic Mess | T49 (3) | F01 |  |…
+mention followup/reprobe.md: …| `1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD` | 10^25.3 (2b) | 10^25.3 |…
+mention followup/iterated-quick-sim.md: …| `1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD` | 10^25.34 (rleaccel_reprobe.py) | 10^37.34 (K 2, back) |…
+mention LEADS-50(5 Dec): …| 32 | 1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD | Decode the E-phases (the same counter running through zeros and spawning sub-counters), the only undecoded part; the cycle n → n' is otherwise proved in Lean. | 14 cycles to n = 7.1·10^7 and 2.8·10^16 steps; with the E-phase as a rule, the cycle map is complete and can run far (c/wrsim.cpp exists). | M |…
+commit 2026-12-04 Two carry-screen leads: 1RB0LC_1LC0RE carry waves (halts iff a wave leaves with 2^t-2), 1RB0LD_1RC1RE runs the counter rule of 1RB1RC_1LC1LE (no halt in 10^703 sweeps) (#773)

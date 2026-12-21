@@ -238,6 +238,13 @@ class TestHoldouts(unittest.TestCase):
         for p in ("index.html", "families.html", "recent.html", "ranking.html", "equivalence-map.html"):
             self.assertTrue(os.path.getsize(os.path.join(build_pages.PAGES, p)) > 1000, p)
 
+    def test_counts_current(self):
+        """progress.json and every <!-- n:NAME --> count in a Markdown or HTML file match the status files."""
+        import progress
+        self.assertEqual(progress.main(["--check"]), 0, "run python3 holdouts/progress.py")
+        progress.main(["--page"])
+        self.assertTrue(os.path.getsize(progress.PAGE) > 1000)
+
 
 if __name__ == "__main__":
     unittest.main()

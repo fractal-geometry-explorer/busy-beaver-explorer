@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-19",
+ "prs": [],
+ "kind": "progress",
+ "title": "The 1LD visit-law machine: no halt to round 15,000,000 of the word pass",
+ "text": "For 1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---, the word pass (c/piperun.c, mode A) is continued from the visp word at round 4,000,000 to round 15,000,000: no 111, so no halt. 52 more visits to 1011 (rounds 4,164,247 to 14,860,613), each after a dirty stop of the proved-harmless shape (one block 000 with count 2 after the last doubling block): 72 in 15,000,000 rounds. A dirty stop after two blocks (j = 2) never happened; the count there was 8, one visit above the window 4 to 7, 9 times. The word is then 93,216,275 cells long.",
+ "rests": "c/piperun.c runs (trusted); the harmlessness of the j = 1 shape is lean/JunkShapes.lean (kernel)",
+ "machines": [
+  "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---"
+ ]
+}

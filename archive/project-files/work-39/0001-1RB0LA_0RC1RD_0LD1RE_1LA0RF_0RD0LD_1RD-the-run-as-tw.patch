@@ -1,0 +1,1399 @@
+From 33e37e47ad4e1714c1b6361c42e8bef93045a902 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 09:48:37 +0000
+Subject: [PATCH] 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---: the run as two
+ sweep transducers, halts-iff in Lean
+
+The head never goes back more than two cells behind the farthest cell of a
+sweep, so the run is a transducer with a two-cell window: 12 triples, 22 moves,
+2 halting entries (F reading 1). lean/Sweeps.lean checks every move by a window
+run and proves halts_iff for the frame map (kernel only). py/sweeps.py runs the
+same table on run-length gap lists: agrees with direct simulation, reproduces
+every known event, and reaches 8.6e11 steps; no bounce (the only way to a 0-gap)
+occurs in that run.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014Lng7shvNqZ4d6uZgFt4FG
+---
+ .../README.md                                 |  81 +-
+ .../lean/Sweeps.lean                          | 285 +++++++
+ .../lean/check.sh                             |   2 +-
+ .../py/sweeps.py                              | 714 ++++++++++++++++++
+ .../status.json                               |  54 +-
+ .../explainer.html                            |  24 +-
+ .../proof-status.html                         |  19 +-
+ 7 files changed, 1148 insertions(+), 31 deletions(-)
+ create mode 100644 holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/lean/Sweeps.lean
+ create mode 100644 holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/py/sweeps.py
+
+diff --git a/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/README.md b/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/README.md
+index eaa9c12..ad8176f 100644
+--- a/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/README.md
++++ b/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/README.md
+@@ -1,6 +1,7 @@
+ # 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---
+ 
+-bbchallenge id 10681. Group G01. **A Collatz-like map on a list of blocks**, analysis only begun. Open.
++bbchallenge id 10681. Group G01. **A Collatz-like map on a list of blocks.** The whole run is two small sweep
++transducers on the gap list; halting is reaching one table entry (`lean/Sweeps.lean`, `halts_iff`, kernel only). Open.
+ 
+ | state | read 0 | read 1 |
+ |---|---|---|
+@@ -63,6 +64,8 @@ machine started in another state; these rules hold there in mirror image.
+ | native | no halt in 10⁷ steps | `lean/Blank.lean` |
+ | trusted | the two rules above hold at every blank-run event where they apply, up to 1.4·10¹⁰ steps (7 cases) | `py/events.py blank 1.4e10` |
+ | trusted | X(2k+1) → Z, and three Z rules (3,060 cases with the two earlier rules) | `py/listrules.py 40` |
++| kernel | the run is the sweep transducer of the fourth pass; it halts iff the frame map reaches F reading 1 | `lean/Sweeps.lean`, `halts_iff` |
++| trusted | the transducer on gap lists agrees with direct simulation (every move to 2·10⁷ steps, every event to 9.5·10¹⁰) and finds no bounce to 9·10¹¹ steps | `py/sweeps.py` |
+ 
+ ## Reproduce
+ 
+@@ -75,9 +78,9 @@ python3 holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/py/events.py blank 1.
+ 
+ More than a day. The next steps:
+ 
+-- Write the general block-list form and its rules: how X(n odd) and Y(a even, b) unfold, which lists appear, and how
+-  they collapse. The samples suggest each level runs a 3/2 map whose parity decides whether a new block is pushed.
+-- Find the halting configurations (F1 read) of the block-list map, iterate it, and give a heuristic.
++- (Done in the fourth pass below: the general rule is a pair of sweep transducers, and halting is a right sweep
++  meeting a 0-gap in state F, which first needs a bounce.) Still open: the arithmetic of when a bounce can happen,
++  and a heuristic.
+ - Compare with `1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---`, which also has `(100)`/`(010)` blocks and a single-number
+   regime with parity-triggered nesting.
+ 
+@@ -105,6 +108,76 @@ No pushdown certificate with a small DFA exists: the reduction of `bb6-1RB0LF_1R
+ exact, the other a DFA, post* saturation) reaches a halt for every DFA with at most 6 states, on either side
+ (`TM=1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- ./pds 6 L`, then `R`; 1.5 minutes each).
+ 
++## Fourth pass: the general rule (two sweep transducers)
++
++**The rule.** The head sweeps right and left across the tape, and during a sweep it never goes back more than two
++cells behind the farthest cell of that sweep. So the run is a transducer: a *frame* is the direction, the state, a
++window of at most two cells just behind the head (written, but still open to change), the cells ahead (the input,
++head on the first) and the cells behind the window (final for this sweep). One move reads one input cell and either
++steps onto the next one, passing the cell that leaves the window behind, or *turns*: the head leaves the window on
++the far side and sweeps the other way. The moves are computed from the machine by a bounded run on the window and
++the input cell (`py/sweeps.py table`). From blank tape only 12 direction-state-window triples occur, with 22 moves
++and 2 halting entries; that is the complete rule.
++
++Read one gap `0^g 1` at a time, the right sweep after a left turn is (`py/sweeps.py gaps`; "writes" are the cells it
++leaves behind, left to right):
++
++| state | gap 0 (`11`) | gap 1 | gap 2 | gap 3 |
++|---|---|---|---|---|
++| E (start of a sweep) | D, writes 0 | F0, 01 | F1, 011 | turns after the three 0s |
++| D | F1, 0 | D, 10 | F0, 101 | F1, 1011 |
++| F0 | **halt** | F1, 00 | D, 010 | F0, 0101 |
++| F1 | **halt** | F1, 10 | D, 110 | F0, 1101 |
++
++(D = D with window `10`, F0/F1 = F with window `00`/`01`, E = E with window `10`.) At the end of the input (blank
++tape) the sweep turns. The left walk has a single state, A, with window `00`, `01` or `0`: reading leftwards, a 1
++leaves `0` behind, `0 1` leaves `0 1`, and `0 0` ends the walk with a turn into E. This is the walker of the earlier
++passes: it merges the 0-gaps of the stack into the gap to their right and stops at the first gap of 2 or more. An
++event (head in A at the left end on `001`) is a walk that reaches the left end of the tape; between two events
++there are many sweeps, and the six rules of the second pass are compositions of them.
++
++**Halting.** The only halting entries are F reading 1 in a right sweep: in gap terms, a right sweep that meets a
++0-gap (two adjacent 1s) in state F0 or F1. `lean/Sweeps.lean` proves `halts_iff`: the machine halts from blank tape if
++and only if some iterate of the frame map from the blank frame is such a frame (kernel only, no `native_decide`).
++
++**Where a 0-gap could come from** (read off the table; also tested on 3,000 random small frames). The left walk
++never writes two adjacent 1s, and a right sweep that reaches the end of its input leaves nothing ahead. So a 0-gap
++reaches the input of a right sweep only after a *bounce*: a right sweep that turns before the end of its input,
++which happens when it meets three 0s in a row in states E, D, D (a first gap of 3 or more, or a gap of 4 or more
++later on). It turns in D with window `11` and puts a 1 in front of the 1 that ends that gap. The first gap of a
++sweep's input is one more than the number of 0-gaps the walk crossed just before the `00` where it stopped, so a
++bounce needs `00 111` on the stack at that point. In the run from blank tape, all 317,371 sweeps up to
++9·10¹¹ steps start on a gap of 1 (317,357 times) or 2 (13 times), and no input ever has a gap of 0 or
++more than 3: there has been no bounce. From arbitrary small frames halts are common (1,249 of 3,000 random frames
++within 2,000 moves), and each came after a bounce.
++
++**Simulator.** `py/sweeps.py` runs the transducer on run-length gap lists (each side a list of (gap word, count)),
++crossing a whole run of equal words in one move when the states along it repeat. It agrees cell for cell with
++direct simulation at every move up to 2·10⁷ steps (`check 2e7`), reproduces every event of the direct
++run to 9.5·10¹⁰ steps with its exact step count, and continues in two minutes to 8.6·10¹¹ steps:
++
++    94,612,278,925   1 2^431 3 1^73260 2^43484 1^131745 2
++    220,454,624,159  1^649 3 1^73259 2 1^65224 2^65873 3 1^197616 2 1 2
++    856,759,653,645  1 2^324 1^55271 3 1^718239 2 1^973 2
++
++It does not jump over whole sweeps, so its cost grows with the number of sweeps (about the square root of the step
++count); for very long runs `regaccel.py` remains the tool.
++
++**For checking tools.** A run that halts must first bounce, and the halt is then a right sweep that reaches the new
++0-gap in state F. A reported halt can be checked against this: find the bounce and the sweep. The iterated quick
++sim (IQS) once reported a false halt for this machine (`holdouts/recent-proofs/followup/iterated-quick-sim.md`); in
++the run to 9·10¹¹ steps no bounce occurs.
++
++```sh
++python3 holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/py/sweeps.py gaps          # the table on gaps
++python3 holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/py/sweeps.py check 2e7     # against direct simulation
++python3 holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/py/sweeps.py events 1e12   # 2 minutes
++python3 holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/py/sweeps.py lean          # writes lean/Sweeps.lean
++```
++
++The next step toward the halting question is the arithmetic of the bounce: which stacks get `00 111` at the end of
++a walk, in terms of the run lengths of the gap list.
++
+ ## Pages
+ 
+ - [`pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/explainer.html`](../../pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/explainer.html)
+diff --git a/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/lean/Sweeps.lean b/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/lean/Sweeps.lean
+new file mode 100644
+index 0000000..203a67b
+--- /dev/null
++++ b/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/lean/Sweeps.lean
+@@ -0,0 +1,285 @@
++import Machine
++import TM.ListFrame
++
++/-!
++# 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---: the run as two sweep transducers, and halting as a frame map
++
++Generated by `py/sweeps.py lean`; do not edit by hand.
++
++The head sweeps across the tape, right and left, and while it sweeps it never goes back more than two cells
++behind the farthest cell of the current sweep.  So the run is a transducer: a frame `Fr` is the direction of the
++sweep, the state, a *window* of at most two cells just behind the head (the last ones written, which the machine
++may still change), the cells ahead (the input, the head on its first cell) and the cells behind the window (final
++for this sweep).  One move (`ent`, 22 entries on 12 triples direction-state-window) reads one input cell and
++either
++
++* `adv`: the head steps onto the next input cell; the cells that left the window go behind, or
++* `turn`: the head leaves the window on the far side, onto the first cell behind it, and sweeps the other way;
++  the new window and some more cells go in front of the old input, which is now behind.
++
++Each entry is checked (`table_ok`, by `decide`) by running the machine on the window, the input cell and the one or
++two cells beside them (both values), with `TM.Sync.wrun`: the run never reads past these cells, so it holds for
++every tape (`wrun_ok`).  A right sweep that reads 1 in state F halts; every other frame of the table moves on.
++
++**`halts_iff`**: the machine halts from blank tape if and only if some iterate of the frame map `next` from the
++blank frame is a `Stop` frame (sweeping right in state F with input cell 1).  The frames are lists of cells, so
++`next` is a map on lists; `py/sweeps.py` runs the same map on run-length gap lists.
++-/
++
++namespace H10681
++
++open TM TM.Sync
++
++/-- One move of the transducer: new state, new window (nearest first), cells that leave the window (nearest first)
++and the number of machine steps. -/
++inductive Mv where
++  | adv (q : St) (w out : List Bool) (n : Nat)
++  | turn (q : St) (w extra : List Bool) (n : Nat)
++  deriving DecidableEq, Repr
++
++/-- The table: sweeping right (`true`) or left, state, window, input cell. -/
++def ent : Bool → St → List Bool → Bool → Option Mv
++  | false, .A, [false, false], false => some (.adv .A [false, true] [false] 5)
++  | false, .A, [false, false], true => some (.adv .A [false, false] [false] 1)
++  | false, .A, [false, true], false => some (.turn .E [true, false] [true] 3)
++  | false, .A, [false, true], true => some (.adv .A [false, false] [true] 1)
++  | false, .A, [false], false => some (.turn .C [false, true] [] 2)
++  | false, .A, [false], true => some (.adv .A [false, false] [] 1)
++  | true, .A, [], false => some (.adv .B [true] [] 1)
++  | true, .A, [], true => some (.turn .A [false] [] 1)
++  | true, .B, [true], false => some (.adv .C [false, true] [] 1)
++  | true, .B, [true], true => some (.adv .D [true, true] [] 1)
++  | true, .C, [false, true], false => some (.turn .A [false, true] [false] 3)
++  | true, .C, [false, true], true => some (.adv .E [true, false] [true] 1)
++  | true, .D, [false, true], false => some (.adv .D [true, true] [true] 3)
++  | true, .D, [false, true], true => some (.adv .F [false, false] [true] 1)
++  | true, .D, [true, false], false => some (.adv .E [true, false] [true] 5)
++  | true, .D, [true, false], true => some (.adv .F [false, true] [false] 1)
++  | true, .D, [true, true], false => some (.turn .A [false, false] [true] 3)
++  | true, .D, [true, true], true => some (.adv .F [false, true] [true] 1)
++  | true, .E, [true, false], false => some (.adv .D [false, true] [false] 1)
++  | true, .E, [true, false], true => some (.adv .D [true, false] [false] 3)
++  | true, .F, [false, false], false => some (.adv .D [true, false] [false] 1)
++  | true, .F, [false, true], false => some (.adv .D [true, false] [true] 1)
++  | _, _, _, _ => none
++
++/-- The direction-state-window triples of the table. -/
++def goodS : List (Bool × St × List Bool) := [
++    (false, .A, [false, false]),
++    (false, .A, [false, true]),
++    (false, .A, [false]),
++    (true, .A, []),
++    (true, .B, [true]),
++    (true, .C, [false, true]),
++    (true, .D, [false, true]),
++    (true, .D, [true, false]),
++    (true, .D, [true, true]),
++    (true, .E, [true, false]),
++    (true, .F, [false, false]),
++    (true, .F, [false, true])]
++
++/-- A frame.  Sweeping right: the window and then `behind` are left of the head, which is on the first cell of
++`ahead`.  Sweeping left: the head is on the first cell of `ahead` (the cells on its left, nearest first), the
++window and then `behind` are on its right.  Beyond the lists the tape is blank. -/
++structure Fr where
++  right : Bool
++  q : St
++  w : List Bool
++  ahead : List Bool
++  behind : List Bool
++  deriving DecidableEq, Repr
++
++def Fr.cfg (f : Fr) : Config :=
++  if f.right then ⟨app f.w (app f.behind blank), app f.ahead blank, f.q⟩
++  else ⟨app f.ahead.tail blank, cons (f.ahead.headD false) (app f.w (app f.behind blank)), f.q⟩
++
++/-- One move of the frame map. -/
++def next (f : Fr) : Option Fr :=
++  match ent f.right f.q f.w (f.ahead.headD false) with
++  | some (.adv q w out _) => some ⟨f.right, q, w, f.ahead.tail, out ++ f.behind⟩
++  | some (.turn q w extra _) => some ⟨!f.right, q, w, f.behind, extra ++ f.ahead.tail⟩
++  | none => none
++
++/-- The frames the table covers. -/
++def Good (f : Fr) : Prop := (f.right, f.q, f.w) ∈ goodS
++
++/-- Sweeping right in state F onto a 1: the machine halts here. -/
++def Stop (f : Fr) : Prop := f.right = true ∧ f.q = .F ∧ f.ahead.headD false = true
++
++/-- The frame of blank tape. -/
++def f0 : Fr := ⟨true, .A, [], [], []⟩
++
++/-! ## Checking the table -/
++
++def isOk : WRes St → List Bool → List Bool → St → Bool
++  | .ok ⟨l, r, s⟩, l', r', s' => l == l' && r == r' && s == s'
++  | _, _, _, _ => false
++
++theorem isOk_eq {x : WRes St} {l r : List Bool} {s : St} (h : isOk x l r s = true) : x = .ok ⟨l, r, s⟩ := by
++  unfold isOk at h
++  split at h
++  · simp only [Bool.and_eq_true, beq_iff_eq] at h
++    obtain ⟨⟨rfl, rfl⟩, rfl⟩ := h
++    rfl
++  · simp at h
++
++/-- The entry `m` for sweeping right in state `q` with window `w` onto `b`, for both values of the cell `a` behind
++the window. -/
++def okR (q : St) (w : List Bool) (b : Bool) : Mv → Bool
++  | .adv q' w' out n => 0 < n && [false, true].all fun a =>
++      isOk (wrun trans n ⟨w ++ [a], [b], q⟩) (w' ++ out ++ [a]) [] q'
++  | .turn q' w' extra n => 0 < n && [false, true].all fun a =>
++      isOk (wrun trans n ⟨w ++ [a], [b], q⟩) [] (a :: (w' ++ extra)) q'
++
++/-- The same sweeping left, for both values of the next input cell `a` and of the cell `c` behind the window. -/
++def okL (q : St) (w : List Bool) (b : Bool) : Mv → Bool
++  | .adv q' w' out n => 0 < n && [false, true].all fun a => [false, true].all fun c =>
++      isOk (wrun trans n ⟨[a], b :: (w ++ [c]), q⟩) [] (a :: (w' ++ out ++ [c])) q'
++  | .turn q' w' extra n => 0 < n && [false, true].all fun a => [false, true].all fun c =>
++      isOk (wrun trans n ⟨[a], b :: (w ++ [c]), q⟩) (w' ++ extra ++ [a]) [c] q'
++
++def target : Bool → Mv → Bool × St × List Bool
++  | d, .adv q w _ _ => (d, q, w)
++  | d, .turn q w _ _ => (!d, q, w)
++
++/-- Every entry of every triple is right, leads to a triple of the table, and only F onto 1 is missing. -/
++def tableOk : Bool := goodS.all fun s => [false, true].all fun b =>
++  match ent s.1 s.2.1 s.2.2 b with
++  | some m => (if s.1 then okR s.2.1 s.2.2 b m else okL s.2.1 s.2.2 b m) && goodS.contains (target s.1 m)
++  | none => s.1 && s.2.1 == .F && b
++
++theorem table_ok : tableOk = true := by decide
++
++/-! ## The frame map is the machine -/
++
++theorem app_ht (l : List Bool) : app l blank = cons (l.headD false) (app l.tail blank) := by
++  cases l with
++  | nil => exact cons_false_blank.symm
++  | cons a l => rfl
++
++/-- What `okR` / `okL` give for one entry. -/
++theorem entry_ok {d : Bool} {q : St} {w : List Bool} {b : Bool} {m : Mv} (hg : (d, q, w) ∈ goodS)
++    (he : ent d q w b = some m) :
++    (if d then okR q w b m else okL q w b m) = true ∧ (target d m) ∈ goodS := by
++  have h := table_ok
++  unfold tableOk at h
++  rw [List.all_eq_true] at h
++  have h1 := h _ hg
++  rw [List.all_eq_true] at h1
++  have h2 := h1 b (by cases b <;> simp)
++  simp only [he, Bool.and_eq_true, List.contains_iff_mem] at h2
++  exact ⟨h2.1, h2.2⟩
++
++theorem all2 {p : Bool → Bool} (h : [false, true].all p = true) (a : Bool) : p a = true := by
++  rw [List.all_eq_true] at h; exact h a (by cases a <;> simp)
++
++/-- Split appended words and one-cell words into cells. -/
++theorem app_split (x y : List Bool) (t : Tape) : app (x ++ y) t = app x (app y t) := (app_app x y t).symm
++
++theorem cfgR (q : St) (w A B : List Bool) : Fr.cfg ⟨true, q, w, A, B⟩ =
++    emb ⟨w ++ [B.headD false], [A.headD false], q⟩ (app B.tail blank) (app A.tail blank) := by
++  simp only [Fr.cfg, ↓reduceIte, emb, app_split, app_cons, app_nil]
++  simp only [← app_ht]
++
++theorem cfgL (q : St) (w A B : List Bool) : Fr.cfg ⟨false, q, w, A, B⟩ =
++    emb ⟨[A.tail.headD false], A.headD false :: (w ++ [B.headD false]), q⟩ (app A.tail.tail blank)
++      (app B.tail blank) := by
++  simp only [Fr.cfg, Bool.false_eq_true, ↓reduceIte, emb, app_split, app_cons, app_nil]
++  simp only [← app_ht]
++
++theorem sound (f f' : Fr) (hg : Good f) (h : next f = some f') :
++    ∃ n, 0 < n ∧ steps n f.cfg = some f'.cfg := by
++  obtain ⟨d, q, w, A, B⟩ := f
++  unfold next at h
++  cases he : ent d q w (A.headD false) with
++  | none => rw [he] at h; simp at h
++  | some m =>
++    rw [he] at h
++    obtain ⟨hok, -⟩ := entry_ok hg he
++    cases m with
++    | adv q' w' out n =>
++      simp only [Option.some.injEq] at h
++      subst h
++      cases d with
++      | true =>
++        simp only [↓reduceIte, okR, Bool.and_eq_true, decide_eq_true_eq] at hok
++        refine ⟨n, hok.1, ?_⟩
++        rw [cfgR]
++        refine (wrun_ok trans n (isOk_eq (all2 hok.2 (B.headD false))) _ _).trans ?_
++        congr 1
++        simp only [Fr.cfg, ↓reduceIte, emb, app_split, app_cons, app_nil]
++        simp only [← app_ht]
++      | false =>
++        simp only [Bool.false_eq_true, ↓reduceIte, okL, Bool.and_eq_true, decide_eq_true_eq] at hok
++        refine ⟨n, hok.1, ?_⟩
++        rw [cfgL]
++        refine (wrun_ok trans n (isOk_eq (all2 (all2 hok.2 (A.tail.headD false)) (B.headD false))) _ _).trans ?_
++        congr 1
++        simp only [Fr.cfg, Bool.false_eq_true, ↓reduceIte, emb, app_split, app_cons, app_nil]
++        simp only [← app_ht]
++    | turn q' w' extra n =>
++      simp only [Option.some.injEq] at h
++      subst h
++      cases d with
++      | true =>
++        simp only [↓reduceIte, okR, Bool.and_eq_true, decide_eq_true_eq] at hok
++        refine ⟨n, hok.1, ?_⟩
++        rw [cfgR]
++        refine (wrun_ok trans n (isOk_eq (all2 hok.2 (B.headD false))) _ _).trans ?_
++        congr 1
++        simp only [Fr.cfg, Bool.not_true, Bool.false_eq_true, ↓reduceIte, emb, app_split, app_cons, app_nil]
++      | false =>
++        simp only [Bool.false_eq_true, ↓reduceIte, okL, Bool.and_eq_true, decide_eq_true_eq] at hok
++        refine ⟨n, hok.1, ?_⟩
++        rw [cfgL]
++        refine (wrun_ok trans n (isOk_eq (all2 (all2 hok.2 (A.tail.headD false)) (B.headD false))) _ _).trans ?_
++        congr 1
++        simp only [Fr.cfg, Bool.not_false, ↓reduceIte, emb, app_split, app_cons, app_nil]
++        simp only [← app_ht]
++
++theorem good (f f' : Fr) (hg : Good f) (h : next f = some f') : Good f' := by
++  obtain ⟨d, q, w, A, B⟩ := f
++  unfold next at h
++  cases he : ent d q w (A.headD false) with
++  | none => rw [he] at h; simp at h
++  | some m =>
++    rw [he] at h
++    obtain ⟨-, ht⟩ := entry_ok hg he
++    cases m with
++    | adv q' w' out n =>
++      simp only [Option.some.injEq] at h; subst h; exact ht
++    | turn q' w' extra n =>
++      simp only [Option.some.injEq] at h; subst h; exact ht
++
++theorem stop_halts (f : Fr) (_ : Good f) (hs : Stop f) : TM.Halts trans f.cfg := by
++  obtain ⟨d, q, w, A, B⟩ := f
++  obtain ⟨h1, h2, h3⟩ := hs
++  simp only at h1 h2 h3
++  subst h1; subst h2
++  refine ⟨0, _, rfl, ?_⟩
++  simp only [Fr.cfg, ↓reduceIte, TM.step]
++  rw [app_ht A, cons_zero, h3]
++  rfl
++
++theorem none_stop (f : Fr) (hg : Good f) (h : next f = none) : Stop f := by
++  obtain ⟨d, q, w, A, B⟩ := f
++  unfold next at h
++  have hn : ent d q w (A.headD false) = none := by
++    cases he : ent d q w (A.headD false) with
++    | none => rfl
++    | some m => rw [he] at h; cases m <;> simp at h
++  have ht := table_ok
++  unfold tableOk at ht
++  rw [List.all_eq_true] at ht
++  have h1 := all2 (ht _ hg) (A.headD false)
++  simp only [hn, Bool.and_eq_true, beq_iff_eq] at h1
++  exact ⟨h1.1.1, h1.1.2, h1.2⟩
++
++theorem good0 : Good f0 := by unfold Good f0; decide
++
++/-- **Halting is reaching a stop frame.**  The machine halts from blank tape if and only if some iterate of the
++transducer map `next` from the blank frame is a right sweep in state F onto a 1. -/
++theorem halts_iff : HaltsFromBlank ↔ ∃ k f, iterF next k f0 = some f ∧ Stop f :=
++  frames_halts_iff trans Fr.cfg next Good Stop sound good stop_halts none_stop (n0 := 0) (p0 := f0) rfl good0
++
++end H10681
+diff --git a/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/lean/check.sh b/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/lean/check.sh
+index 2713bbb..3dcd7a7 100755
+--- a/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/lean/check.sh
++++ b/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/lean/check.sh
+@@ -2,4 +2,4 @@
+ # Check this machine's Lean files with the shared library (tools/lean). LEAN, LEANLIB as for tools/lean/check.sh.
+ set -e
+ cd "$(dirname "$0")"
+-../../../tools/lean/check.sh . Machine.lean Blank.lean
++../../../tools/lean/check.sh . Machine.lean Blank.lean Sweeps.lean
+diff --git a/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/py/sweeps.py b/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/py/sweeps.py
+new file mode 100644
+index 0000000..4c482fd
+--- /dev/null
++++ b/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/py/sweeps.py
+@@ -0,0 +1,714 @@
++#!/usr/bin/env python3
++"""The run of 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- as two sweep transducers, and a fast gap-list simulator.
++
++The head sweeps right and left across the tape and never goes back more than two cells behind the farthest
++cell of the current sweep.  So the run is a transducer that reads one cell of the tape ahead at a time and keeps
++the last two cells it wrote in a window: a *frame* is (direction, state, window, the tape behind, the tape ahead).
++`cell()` computes one move from the machine by a bounded run on the window, the input cell and nothing else:
++`adv` (the head steps onto the next input cell), `turn` (it leaves the window on the far side and sweeps the other
++way) or `halt`.  `table()` closes the reachable entries from blank tape (12 triples, 22 moves and 2 halting entries).
++
++Each side of the tape is kept as a list of runs (gap word, count): a gap word (g1, g2, ...) is the cells
++0^g1 1 0^g2 1 ..., nearest cell first.  `Sim` crosses a whole run in one move when every copy of the word is
++crossed without a turn (the states along the run repeat with a period of at most a few words).
++
++Usage:
++  sweeps.py table                  the transducer table
++  sweeps.py gaps                   the right sweep read one gap 0^g 1 at a time
++  sweeps.py check N                compare with direct simulation after every move up to N steps
++  sweeps.py events MAXSTEPS        events (head in A at the left end on 0 0 1) from blank tape, with step counts
++  sweeps.py lean                   write ../lean/Sweeps.lean (the table and the halts-iff proof)
++"""
++import sys
++from functools import lru_cache
++
++MACHINE = "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---"
++T = {}
++for _i, _s in enumerate(MACHINE.split('_')):
++    for _r in (0, 1):
++        _t = _s[3 * _r:3 * _r + 3]
++        T[('ABCDEF'[_i], _r)] = None if _t == '---' else (int(_t[0]), 1 if _t[1] == 'R' else -1, _t[2])
++W = 2
++
++
++@lru_cache(None)
++def cell(d, q, w, b):
++    """One move.  d = 'R' or 'L'.  Coordinates along the sweep: input cell b at 0, window w at -1, -2 (nearest
++    first), the next input cell at +1.  Returns
++      ('adv', q', w', out, n): head on the next input cell; out = cells that left the window (nearest first),
++      ('turn', q', w', extra, n): head on the first cell behind the window, now sweeping the other way; the
++          new window w' and then extra (nearest first) are in front of the old input,
++      ('halt', n)."""
++    sg = 1 if d == 'R' else -1
++    tape = {0: b}
++    for i, c in enumerate(w):
++        tape[-1 - i] = c
++    pos, n = 0, 0
++    while True:
++        t = T[(q, tape[pos])]
++        if t is None:
++            return ('halt', n)
++        wr, mv, q = t
++        tape[pos] = wr
++        pos += mv * sg
++        n += 1
++        if pos == 1:
++            cells = tuple(tape[-i] for i in range(len(w) + 1))
++            return ('adv', q, cells[:W], cells[W:], n)
++        if pos < -len(w):
++            cells = tuple(tape[i] for i in range(pos + 1, 1))
++            return ('turn', q, cells[:W], cells[W:], n)
++        assert n < 1000
++
++
++START = ('R', 'A', ())
++
++
++def table():
++    seen, todo, tab = set(), [START], {}
++    while todo:
++        s = todo.pop()
++        if s in seen:
++            continue
++        seen.add(s)
++        d, q, w = s
++        for b in (0, 1):
++            r = cell(d, q, w, b)
++            tab[(s, b)] = r
++            if r[0] == 'adv':
++                todo.append((d, r[1], r[2]))
++            elif r[0] == 'turn':
++                todo.append(('L' if d == 'R' else 'R', r[1], r[2]))
++    return tab
++
++
++# ---------------------------------------------------------------- sides as runs of gap words
++# A side is a list of [word, count], nearest first; a word is a tuple of gaps; its cells are 0^g1 1 0^g2 1 ...
++
++def root(w, c):
++    """The primitive root of the word w repeated c times."""
++    L = len(w)
++    for p in range(1, L + 1):
++        if L % p == 0 and w[:p] * (L // p) == w:
++            return w[:p], c * (L // p)
++    return w, c
++
++
++def norm(side):
++    """Drop empty runs, take primitive roots, merge neighbouring runs of one word, and fold repeated short
++    patterns of single words at the front into runs."""
++    out = []
++    for w, c in side:
++        if c == 0 or not w:
++            continue
++        w, c = root(w, c)
++        if out and out[-1][0] == w:
++            out[-1][1] += c
++        else:
++            out.append([w, c])
++    changed = True
++    while changed:
++        changed = False
++        for p in range(1, 5):
++            if len(out) > p and all(out[i][1] == 1 for i in range(p)):
++                cat = sum((out[i][0] for i in range(p)), ())
++                w2, c2 = out[p]
++                cw, cc = root(cat, 1)
++                if cw == w2:
++                    out = [[w2, c2 + cc]] + out[p + 1:]
++                    changed = True
++                    break
++            if len(out) >= 2 * p and all(out[i][1] == 1 for i in range(2 * p)):
++                a = sum((out[i][0] for i in range(p)), ())
++                b = sum((out[i][0] for i in range(p, 2 * p)), ())
++                if a == b:
++                    w, c = root(a, 2)
++                    out = [[w, c]] + out[2 * p:]
++                    changed = True
++                    break
++    return out
++
++
++FRONT = 8
++
++
++def front(new, side):
++    """norm on the new runs and the first runs of the side only (the rest is already normal)."""
++    return norm(new + side[:FRONT]) + side[FRONT:]
++
++
++def pop_bit(side):
++    """Read and remove the nearest cell; blank tape beyond the last run."""
++    if not side:
++        return 0, side
++    w, c = side[0]
++    rest = ([[w[1:], 1]] if len(w) > 1 else []) + ([[w, c - 1]] if c > 1 else []) + side[1:]
++    g = w[0]
++    if g > 0:
++        return 0, [[(g - 1,), 1]] + rest
++    return 1, rest
++
++
++def gaps_of(cells):
++    """cells (nearest first) -> (gaps of the complete tokens, trailing zeros)."""
++    gs, z = [], 0
++    for x in cells:
++        if x:
++            gs.append(z)
++            z = 0
++        else:
++            z += 1
++    return gs, z
++
++
++def push(side, cells, m=1):
++    """Put the cells (nearest first) m times in front of the side."""
++    if m == 0 or not cells:
++        return side
++    cells = tuple(cells)
++    if 1 not in cells:
++        z = len(cells) * m
++        if not side:
++            return side
++        w, c = side[0]
++        rest = ([[w[1:], 1]] if len(w) > 1 else []) + ([[w, c - 1]] if c > 1 else []) + side[1:]
++        return [[(w[0] + z,), 1]] + rest
++    p = cells.index(1)
++    x = cells[p + 1:]
++    gy, q = gaps_of(x)
++    new = [[(p,), 1]]
++    if m > 1:
++        new.append([tuple(gy) + (q + p,), m - 1])
++    if gy:
++        new.append([tuple(gy), 1])
++    side = push(side, (0,) * q) if q else side
++    return front(new, side)
++
++
++def show(side):
++    s = []
++    for w, c in side:
++        ws = ' '.join(map(str, w))
++        s.append(ws if c == 1 else (f'{ws}^{c}' if len(w) == 1 else f'({ws})^{c}'))
++    return ' '.join(s)
++
++
++def side_cells(side):
++    out = []
++    for w, c in side:
++        for _ in range(c):
++            for g in w:
++                out += [0] * g + [1]
++    return out
++
++
++# ---------------------------------------------------------------- the simulator
++class Sim:
++    def __init__(self):
++        self.d, self.q, self.w = START
++        self.side = {'L': [], 'R': []}   # side['R'] = tape right of the window region (input when d == 'R')
++        self.steps = 0
++        self.halted = False
++        self.wordcache = {}
++
++    def feed_word(self, s, word):
++        key = (s, word)
++        if key in self.wordcache:
++            return self.wordcache[key]
++        d, q, w = s
++        outs = []
++        n = 0
++        res = None
++        for g in word:
++            for b in [0] * g + [1]:
++                r = cell(d, q, w, b)
++                if r[0] != 'adv':
++                    res = None
++                    break
++                _, q, w, o, k = r
++                outs.append(o)
++                n += k
++            else:
++                continue
++            break
++        else:
++            out = tuple(c for o in reversed(outs) for c in o)   # nearest first
++            res = ((d, q, w), out, n)
++        self.wordcache[key] = res
++        return res
++
++    def move(self):
++        """One move: a run of words crossed at once, or one cell."""
++        d = self.d
++        inp = 'R' if d == 'R' else 'L'
++        beh = 'L' if d == 'R' else 'R'
++        S = self.side
++        s = (d, self.q, self.w)
++        if S[inp] and S[inp][0][1] >= 2:
++            word, cnt = S[inp][0]
++            seq, seen = [s], {s: 0}
++            outs, ns = [], []
++            ok = True
++            while len(seq) <= cnt:
++                r = self.feed_word(seq[-1], word)
++                if r is None:
++                    ok = False
++                    break
++                s2, o, n = r
++                outs.append(o)
++                ns.append(n)
++                if s2 in seen:
++                    seq.append(s2)
++                    break
++                seen[s2] = len(seq)
++                seq.append(s2)
++            k = len(outs)   # words crossed so far, all valid
++            if k >= 1:
++                if ok and len(seq) - 1 == k and seq[-1] in seen and seen[seq[-1]] < k and k < cnt:
++                    j = seen[seq[-1]]
++                    P = k - j
++                    m = (cnt - j) // P
++                    rem = cnt - j - m * P
++                    # prefix j words, m periods, rem words
++                    total_words = j + m * P + rem
++                    side = S[beh]
++                    for i in range(j):
++                        side = push(side, outs[i])
++                    per = tuple(c for i in reversed(range(j, k)) for c in outs[i])
++                    side = push(side, per, m)
++                    for i in range(j, j + rem):
++                        side = push(side, outs[i])
++                    S[beh] = side
++                    fs = seq[j + rem]
++                    self.steps += sum(ns[:j]) + m * sum(ns[j:k]) + sum(ns[j:j + rem])
++                    used = total_words
++                else:
++                    used = k
++                    side = S[beh]
++                    for i in range(k):
++                        side = push(side, outs[i])
++                    S[beh] = side
++                    fs = seq[k]
++                    self.steps += sum(ns[:k])
++                rest = S[inp][1:]
++                if cnt - used:
++                    rest = [[word, cnt - used]] + rest
++                S[inp] = rest
++                self.d, self.q, self.w = fs
++                return 'run'
++        b, S[inp] = pop_bit(S[inp])
++        r = cell(d, self.q, self.w, b)
++        if r[0] == 'halt':
++            self.halted = True
++            self.steps += r[1]
++            return 'halt'
++        if r[0] == 'adv':
++            _, self.q, self.w, o, n = r
++            S[beh] = push(S[beh], o)
++            self.steps += n
++            return 'adv'
++        _, self.q, self.w, extra, n = r
++        # head moved onto the nearest cell of the old behind side; the consumed input cell is in the window
++        S[inp] = push(S[inp], extra)
++        self.d = 'L' if d == 'R' else 'R'
++        self.steps += n
++        return 'turn'
++
++    def tape(self):
++        """(left cells nearest first, head cell, right cells, state) as in a direct simulation."""
++        S = self.side
++        if self.d == 'R':
++            left = list(self.w) + side_cells(S['L'])
++            right = side_cells(S['R'])
++        else:
++            right = list(self.w) + side_cells(S['R'])
++            left = side_cells(S['L'])
++        if self.d == 'R':
++            head = right[0] if right else 0
++            right = right[1:]
++        else:
++            head = left[0] if left else 0
++            left = left[1:]
++        return left, head, right, self.q
++
++
++def direct(maxsteps):
++    tape, pos, q, n = {}, 0, 'A', 0
++    while n < maxsteps:
++        yield n, tape, pos, q
++        t = T[(q, tape.get(pos, 0))]
++        if t is None:
++            return
++        wr, mv, q = t
++        tape[pos] = wr
++        pos += mv
++        n += 1
++
++
++def strip(l):
++    l = list(l)
++    while l and l[-1] == 0:
++        l.pop()
++    return l
++
++
++def check(N):
++    sim = Sim()
++    gen = direct(N + 1)
++    cur = next(gen)
++    k = 0
++    while sim.steps < N:
++        r = sim.move()
++        if r == 'halt':
++            raise SystemExit('halt?')
++        if sim.steps > N:
++            break
++        while cur[0] < sim.steps:
++            cur = next(gen)
++        n, tape, pos, q = cur
++        if n != sim.steps:
++            break
++        left, head, right, qq = sim.tape()
++        dl = [tape.get(pos - 1 - i, 0) for i in range(len(left) + 3)]
++        dr = [tape.get(pos + 1 + i, 0) for i in range(len(right) + 3)]
++        assert q == qq and tape.get(pos, 0) == head and strip(dl) == strip(left) and strip(dr) == strip(right), n
++        k += 1
++    print('agree at', k, 'moves up to step', sim.steps)
++
++
++def lean_bits(t):
++    return '[' + ', '.join('true' if x else 'false' for x in t) + ']'
++
++
++def gen_lean():
++    tab = table()
++    states = sorted({s for s, _ in tab}, key=str)
++    lines = []
++    for (s, b), r in sorted(tab.items(), key=str):
++        d, q, w = s
++        key = f"  | {'true' if d == 'R' else 'false'}, .{q}, {lean_bits(w)}, {'true' if b else 'false'}"
++        if r[0] == 'adv':
++            lines.append(f"{key} => some (.adv .{r[1]} {lean_bits(r[2])} {lean_bits(r[3])} {r[4]})")
++        elif r[0] == 'turn':
++            lines.append(f"{key} => some (.turn .{r[1]} {lean_bits(r[2])} {lean_bits(r[3])} {r[4]})")
++    good = ',\n    '.join(f"({'true' if d == 'R' else 'false'}, .{q}, {lean_bits(w)})" for d, q, w in states)
++    return TEMPLATE.replace('@ENTRIES@', '\n'.join(lines)).replace('@GOOD@', good).replace(
++        '@NSTATES@', str(len(states))).replace('@NENT@', str(len(lines)))
++
++
++
++def events(maxsteps, cb):
++    """Events: the head in A at the left end on 0 0 1 (as in the README).  At the left end a left sweep turns
++    with the single cell 1 behind it; the event is 3 steps earlier, and the gaps ahead are the event's gap word."""
++    sim = Sim()
++    while sim.steps < maxsteps:
++        r = sim.move()
++        if r == 'halt':
++            cb('HALT', sim.steps)
++            return
++        if r == 'turn' and sim.d == 'R' and sim.side['L'] == [[(0,), 1]]:
++            cb(sim.steps - 3, show(norm([list(x) for x in sim.side['R']])))
++
++
++def gap_table():
++    """The right sweep read one gap 0^g 1 at a time, from each right-moving state of the table."""
++    tab = table()
++    rows = []
++    for s in sorted({s for s, _ in tab if s[0] == 'R'}, key=str):
++        row = []
++        for g in range(4):
++            d, q, w = s
++            out = []
++            res = None
++            for i, b in enumerate([0] * g + [1]):
++                r = cell(d, q, w, b)
++                if r[0] == 'halt':
++                    res = 'halt'
++                    break
++                if r[0] == 'turn':
++                    res = f'turn after {i + 1} cells'
++                    break
++                _, q, w, o, n = r
++                out = list(o) + out
++            if res is None:
++                res = f"{q}{''.join(map(str, w))} writes {''.join(map(str, reversed(out))) or '-'}"
++            row.append(res)
++        rows.append((s, row))
++    return rows
++
++
++TEMPLATE = r"""import Machine
++import TM.ListFrame
++
++/-!
++# 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---: the run as two sweep transducers, and halting as a frame map
++
++Generated by `py/sweeps.py lean`; do not edit by hand.
++
++The head sweeps across the tape, right and left, and while it sweeps it never goes back more than two cells
++behind the farthest cell of the current sweep.  So the run is a transducer: a frame `Fr` is the direction of the
++sweep, the state, a *window* of at most two cells just behind the head (the last ones written, which the machine
++may still change), the cells ahead (the input, the head on its first cell) and the cells behind the window (final
++for this sweep).  One move (`ent`, @NENT@ entries on @NSTATES@ triples direction-state-window) reads one input cell and
++either
++
++* `adv`: the head steps onto the next input cell; the cells that left the window go behind, or
++* `turn`: the head leaves the window on the far side, onto the first cell behind it, and sweeps the other way;
++  the new window and some more cells go in front of the old input, which is now behind.
++
++Each entry is checked (`table_ok`, by `decide`) by running the machine on the window, the input cell and the one or
++two cells beside them (both values), with `TM.Sync.wrun`: the run never reads past these cells, so it holds for
++every tape (`wrun_ok`).  A right sweep that reads 1 in state F halts; every other frame of the table moves on.
++
++**`halts_iff`**: the machine halts from blank tape if and only if some iterate of the frame map `next` from the
++blank frame is a `Stop` frame (sweeping right in state F with input cell 1).  The frames are lists of cells, so
++`next` is a map on lists; `py/sweeps.py` runs the same map on run-length gap lists.
++-/
++
++namespace H10681
++
++open TM TM.Sync
++
++/-- One move of the transducer: new state, new window (nearest first), cells that leave the window (nearest first)
++and the number of machine steps. -/
++inductive Mv where
++  | adv (q : St) (w out : List Bool) (n : Nat)
++  | turn (q : St) (w extra : List Bool) (n : Nat)
++  deriving DecidableEq, Repr
++
++/-- The table: sweeping right (`true`) or left, state, window, input cell. -/
++def ent : Bool → St → List Bool → Bool → Option Mv
++@ENTRIES@
++  | _, _, _, _ => none
++
++/-- The direction-state-window triples of the table. -/
++def goodS : List (Bool × St × List Bool) := [
++    @GOOD@]
++
++/-- A frame.  Sweeping right: the window and then `behind` are left of the head, which is on the first cell of
++`ahead`.  Sweeping left: the head is on the first cell of `ahead` (the cells on its left, nearest first), the
++window and then `behind` are on its right.  Beyond the lists the tape is blank. -/
++structure Fr where
++  right : Bool
++  q : St
++  w : List Bool
++  ahead : List Bool
++  behind : List Bool
++  deriving DecidableEq, Repr
++
++def Fr.cfg (f : Fr) : Config :=
++  if f.right then ⟨app f.w (app f.behind blank), app f.ahead blank, f.q⟩
++  else ⟨app f.ahead.tail blank, cons (f.ahead.headD false) (app f.w (app f.behind blank)), f.q⟩
++
++/-- One move of the frame map. -/
++def next (f : Fr) : Option Fr :=
++  match ent f.right f.q f.w (f.ahead.headD false) with
++  | some (.adv q w out _) => some ⟨f.right, q, w, f.ahead.tail, out ++ f.behind⟩
++  | some (.turn q w extra _) => some ⟨!f.right, q, w, f.behind, extra ++ f.ahead.tail⟩
++  | none => none
++
++/-- The frames the table covers. -/
++def Good (f : Fr) : Prop := (f.right, f.q, f.w) ∈ goodS
++
++/-- Sweeping right in state F onto a 1: the machine halts here. -/
++def Stop (f : Fr) : Prop := f.right = true ∧ f.q = .F ∧ f.ahead.headD false = true
++
++/-- The frame of blank tape. -/
++def f0 : Fr := ⟨true, .A, [], [], []⟩
++
++/-! ## Checking the table -/
++
++def isOk : WRes St → List Bool → List Bool → St → Bool
++  | .ok ⟨l, r, s⟩, l', r', s' => l == l' && r == r' && s == s'
++  | _, _, _, _ => false
++
++theorem isOk_eq {x : WRes St} {l r : List Bool} {s : St} (h : isOk x l r s = true) : x = .ok ⟨l, r, s⟩ := by
++  unfold isOk at h
++  split at h
++  · simp only [Bool.and_eq_true, beq_iff_eq] at h
++    obtain ⟨⟨rfl, rfl⟩, rfl⟩ := h
++    rfl
++  · simp at h
++
++/-- The entry `m` for sweeping right in state `q` with window `w` onto `b`, for both values of the cell `a` behind
++the window. -/
++def okR (q : St) (w : List Bool) (b : Bool) : Mv → Bool
++  | .adv q' w' out n => 0 < n && [false, true].all fun a =>
++      isOk (wrun trans n ⟨w ++ [a], [b], q⟩) (w' ++ out ++ [a]) [] q'
++  | .turn q' w' extra n => 0 < n && [false, true].all fun a =>
++      isOk (wrun trans n ⟨w ++ [a], [b], q⟩) [] (a :: (w' ++ extra)) q'
++
++/-- The same sweeping left, for both values of the next input cell `a` and of the cell `c` behind the window. -/
++def okL (q : St) (w : List Bool) (b : Bool) : Mv → Bool
++  | .adv q' w' out n => 0 < n && [false, true].all fun a => [false, true].all fun c =>
++      isOk (wrun trans n ⟨[a], b :: (w ++ [c]), q⟩) [] (a :: (w' ++ out ++ [c])) q'
++  | .turn q' w' extra n => 0 < n && [false, true].all fun a => [false, true].all fun c =>
++      isOk (wrun trans n ⟨[a], b :: (w ++ [c]), q⟩) (w' ++ extra ++ [a]) [c] q'
++
++def target : Bool → Mv → Bool × St × List Bool
++  | d, .adv q w _ _ => (d, q, w)
++  | d, .turn q w _ _ => (!d, q, w)
++
++/-- Every entry of every triple is right, leads to a triple of the table, and only F onto 1 is missing. -/
++def tableOk : Bool := goodS.all fun s => [false, true].all fun b =>
++  match ent s.1 s.2.1 s.2.2 b with
++  | some m => (if s.1 then okR s.2.1 s.2.2 b m else okL s.2.1 s.2.2 b m) && goodS.contains (target s.1 m)
++  | none => s.1 && s.2.1 == .F && b
++
++theorem table_ok : tableOk = true := by decide
++
++/-! ## The frame map is the machine -/
++
++theorem app_ht (l : List Bool) : app l blank = cons (l.headD false) (app l.tail blank) := by
++  cases l with
++  | nil => exact cons_false_blank.symm
++  | cons a l => rfl
++
++/-- What `okR` / `okL` give for one entry. -/
++theorem entry_ok {d : Bool} {q : St} {w : List Bool} {b : Bool} {m : Mv} (hg : (d, q, w) ∈ goodS)
++    (he : ent d q w b = some m) :
++    (if d then okR q w b m else okL q w b m) = true ∧ (target d m) ∈ goodS := by
++  have h := table_ok
++  unfold tableOk at h
++  rw [List.all_eq_true] at h
++  have h1 := h _ hg
++  rw [List.all_eq_true] at h1
++  have h2 := h1 b (by cases b <;> simp)
++  simp only [he, Bool.and_eq_true, List.contains_iff_mem] at h2
++  exact ⟨h2.1, h2.2⟩
++
++theorem all2 {p : Bool → Bool} (h : [false, true].all p = true) (a : Bool) : p a = true := by
++  rw [List.all_eq_true] at h; exact h a (by cases a <;> simp)
++
++/-- Split appended words and one-cell words into cells. -/
++theorem app_split (x y : List Bool) (t : Tape) : app (x ++ y) t = app x (app y t) := (app_app x y t).symm
++
++theorem cfgR (q : St) (w A B : List Bool) : Fr.cfg ⟨true, q, w, A, B⟩ =
++    emb ⟨w ++ [B.headD false], [A.headD false], q⟩ (app B.tail blank) (app A.tail blank) := by
++  simp only [Fr.cfg, ↓reduceIte, emb, app_split, app_cons, app_nil]
++  simp only [← app_ht]
++
++theorem cfgL (q : St) (w A B : List Bool) : Fr.cfg ⟨false, q, w, A, B⟩ =
++    emb ⟨[A.tail.headD false], A.headD false :: (w ++ [B.headD false]), q⟩ (app A.tail.tail blank)
++      (app B.tail blank) := by
++  simp only [Fr.cfg, Bool.false_eq_true, ↓reduceIte, emb, app_split, app_cons, app_nil]
++  simp only [← app_ht]
++
++theorem sound (f f' : Fr) (hg : Good f) (h : next f = some f') :
++    ∃ n, 0 < n ∧ steps n f.cfg = some f'.cfg := by
++  obtain ⟨d, q, w, A, B⟩ := f
++  unfold next at h
++  cases he : ent d q w (A.headD false) with
++  | none => rw [he] at h; simp at h
++  | some m =>
++    rw [he] at h
++    obtain ⟨hok, -⟩ := entry_ok hg he
++    cases m with
++    | adv q' w' out n =>
++      simp only [Option.some.injEq] at h
++      subst h
++      cases d with
++      | true =>
++        simp only [↓reduceIte, okR, Bool.and_eq_true, decide_eq_true_eq] at hok
++        refine ⟨n, hok.1, ?_⟩
++        rw [cfgR]
++        refine (wrun_ok trans n (isOk_eq (all2 hok.2 (B.headD false))) _ _).trans ?_
++        congr 1
++        simp only [Fr.cfg, ↓reduceIte, emb, app_split, app_cons, app_nil]
++        simp only [← app_ht]
++      | false =>
++        simp only [Bool.false_eq_true, ↓reduceIte, okL, Bool.and_eq_true, decide_eq_true_eq] at hok
++        refine ⟨n, hok.1, ?_⟩
++        rw [cfgL]
++        refine (wrun_ok trans n (isOk_eq (all2 (all2 hok.2 (A.tail.headD false)) (B.headD false))) _ _).trans ?_
++        congr 1
++        simp only [Fr.cfg, Bool.false_eq_true, ↓reduceIte, emb, app_split, app_cons, app_nil]
++        simp only [← app_ht]
++    | turn q' w' extra n =>
++      simp only [Option.some.injEq] at h
++      subst h
++      cases d with
++      | true =>
++        simp only [↓reduceIte, okR, Bool.and_eq_true, decide_eq_true_eq] at hok
++        refine ⟨n, hok.1, ?_⟩
++        rw [cfgR]
++        refine (wrun_ok trans n (isOk_eq (all2 hok.2 (B.headD false))) _ _).trans ?_
++        congr 1
++        simp only [Fr.cfg, Bool.not_true, Bool.false_eq_true, ↓reduceIte, emb, app_split, app_cons, app_nil]
++      | false =>
++        simp only [Bool.false_eq_true, ↓reduceIte, okL, Bool.and_eq_true, decide_eq_true_eq] at hok
++        refine ⟨n, hok.1, ?_⟩
++        rw [cfgL]
++        refine (wrun_ok trans n (isOk_eq (all2 (all2 hok.2 (A.tail.headD false)) (B.headD false))) _ _).trans ?_
++        congr 1
++        simp only [Fr.cfg, Bool.not_false, ↓reduceIte, emb, app_split, app_cons, app_nil]
++        simp only [← app_ht]
++
++theorem good (f f' : Fr) (hg : Good f) (h : next f = some f') : Good f' := by
++  obtain ⟨d, q, w, A, B⟩ := f
++  unfold next at h
++  cases he : ent d q w (A.headD false) with
++  | none => rw [he] at h; simp at h
++  | some m =>
++    rw [he] at h
++    obtain ⟨-, ht⟩ := entry_ok hg he
++    cases m with
++    | adv q' w' out n =>
++      simp only [Option.some.injEq] at h; subst h; exact ht
++    | turn q' w' extra n =>
++      simp only [Option.some.injEq] at h; subst h; exact ht
++
++theorem stop_halts (f : Fr) (_ : Good f) (hs : Stop f) : TM.Halts trans f.cfg := by
++  obtain ⟨d, q, w, A, B⟩ := f
++  obtain ⟨h1, h2, h3⟩ := hs
++  simp only at h1 h2 h3
++  subst h1; subst h2
++  refine ⟨0, _, rfl, ?_⟩
++  simp only [Fr.cfg, ↓reduceIte, TM.step]
++  rw [app_ht A, cons_zero, h3]
++  rfl
++
++theorem none_stop (f : Fr) (hg : Good f) (h : next f = none) : Stop f := by
++  obtain ⟨d, q, w, A, B⟩ := f
++  unfold next at h
++  have hn : ent d q w (A.headD false) = none := by
++    cases he : ent d q w (A.headD false) with
++    | none => rfl
++    | some m => rw [he] at h; cases m <;> simp at h
++  have ht := table_ok
++  unfold tableOk at ht
++  rw [List.all_eq_true] at ht
++  have h1 := all2 (ht _ hg) (A.headD false)
++  simp only [hn, Bool.and_eq_true, beq_iff_eq] at h1
++  exact ⟨h1.1.1, h1.1.2, h1.2⟩
++
++theorem good0 : Good f0 := by unfold Good f0; decide
++
++/-- **Halting is reaching a stop frame.**  The machine halts from blank tape if and only if some iterate of the
++transducer map `next` from the blank frame is a right sweep in state F onto a 1. -/
++theorem halts_iff : HaltsFromBlank ↔ ∃ k f, iterF next k f0 = some f ∧ Stop f :=
++  frames_halts_iff trans Fr.cfg next Good Stop sound good stop_halts none_stop (n0 := 0) (p0 := f0) rfl good0
++
++end H10681
++"""
++
++
++if __name__ == '__main__':
++    cmd = sys.argv[1] if len(sys.argv) > 1 else 'table'
++    if cmd == 'table':
++        tab = table()
++        for (s, b), r in sorted(tab.items(), key=str):
++            print(s, b, r)
++        print(len({s for s, _ in tab}), 'states,', len(tab), 'entries')
++    elif cmd == 'check':
++        check(int(float(sys.argv[2])))
++    elif cmd == 'gaps':
++        for s, row in gap_table():
++            print(f"{s[1]}{''.join(map(str, s[2]))}:", ' | '.join(f'{g}: {x}' for g, x in enumerate(row)))
++    elif cmd == 'events':
++        events(float(sys.argv[2]), lambda n, w: print(n, ':', w if len(w) < 300 else w[:300] + ' ...', flush=True))
++    elif cmd == 'lean':
++        import os
++        path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'lean', 'Sweeps.lean')
++        open(path, 'w').write(gen_lean())
++        print('wrote', os.path.normpath(path))
+diff --git a/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/status.json b/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/status.json
+index 4651b71..41b97b5 100644
+--- a/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/status.json
++++ b/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/status.json
+@@ -10,10 +10,11 @@
+  "intro": [
+   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  ],
+- "asof": "Status as of 12 November 2026.",
++ "asof": "Status as of 5 December 2026.",
+  "verdict": [
+-  "<b>Open; analysis only begun.</b> Sampled when the head is in A at the left end, the tape is a list of blocks such as X(n) = <code>A&gt; 00 (10)^n 01</code> and Y(a, b) = <code>A&gt; 00 1010 (010)^a (10)^b 01</code>. Two rules are clear: X(n) with n even goes to Y(n/2&minus;1, 3n/2), and Y(a, b) with a odd goes to X(b+(3a+11)/2). Together they take X(n) with n = 0 mod 4 to X((9n+16)/4). The other cases build longer lists of blocks, which so far have always collapsed back to X or Y. The full map and the halting condition are further work.",
+-  "<b>Third pass.</b> No halt in 10<sup>18</sup> steps (macro simulation). The tape never has two adjacent 1s at an event, and in terms of the gaps between 1s every event is a short list of runs of gaps 1 and 2 separated by single 3s."
++  "<b>Open. The general rule is known and proved.</b> The head sweeps right and left and never goes back more than two cells behind the farthest cell of a sweep, so the whole run is a transducer that reads one cell at a time and keeps a window of two cells: 12 direction-state-window triples, 22 moves and 2 halting entries. Lean proves that the machine halts from blank tape if and only if this frame map reaches a right sweep in state F reading 1 (kernel only).",
++  "<b>Halting in gap terms.</b> On the gap list (numbers of 0s between consecutive 1s) a right sweep runs a four-state table over gaps 1, 2, 3, and it halts only on a 0-gap (two adjacent 1s) met in state F. The left walk never writes two adjacent 1s, so a halt first needs a <i>bounce</i>, a right sweep that turns before the end of its input (three 0s in a row at its start). None occurs in the run to 9&middot;10<sup>11</sup> steps.",
++  "<b>Earlier passes.</b> Sampled when the head is in A at the left end, the tape is a list of blocks such as X(n) = <code>A&gt; 00 (10)^n 01</code>; X(n) with n = 0 mod 4 goes to X((9n+16)/4), and six exact rules of this kind are known. They are compositions of many sweeps."
+  ],
+  "claims": [
+   {
+@@ -34,6 +35,18 @@
+    "text": "The same run, evaluated by compiled code.",
+    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+   },
++  {
++   "level": "kernel",
++   "title": "Halting is one entry of a sweep transducer",
++   "text": "The run is a transducer: a frame is the direction, the state, a window of at most two cells behind the head, and the cells ahead and behind as lists. Each of the 22 moves of the table is checked by running the machine on the window and the one or two cells beside it (both values), which holds for every tape. Theorem: the machine halts from blank tape if and only if some iterate of the frame map from the blank frame sweeps right in state F onto a 1.",
++   "where": "<code>halts_iff</code>, <code>lean/Sweeps.lean</code> (generated by <code>py/sweeps.py lean</code>)"
++  },
++  {
++   "level": "trusted",
++   "title": "The transducer on gap lists agrees with the machine",
++   "text": "<code>py/sweeps.py</code> runs the same table on run-length gap lists. It agrees cell for cell with direct simulation at every move up to 2&middot;10<sup>7</sup> steps, reproduces every event of the direct run to 9.5&middot;10<sup>10</sup> steps with its exact step count, and continues to 8.6&middot;10<sup>11</sup> steps in two minutes. In that run there is no bounce: all 317,371 right sweeps start on a gap of 1 or 2, and no input has a gap of 0 or more than 3.",
++   "where": "<code>py/sweeps.py check 2e7</code>, <code>py/sweeps.py events 1e12</code>"
++  },
+   {
+    "level": "trusted",
+    "title": "Two rules of the map, against the run from blank tape",
+@@ -73,7 +86,7 @@
+   {
+    "level": "open",
+    "title": "Does it halt from blank tape?",
+-   "text": "Not known. The leftmost segment of the list is processed by a 3/2-type rule whose parity decides whether the next segment is merged or a new segment is pushed; the rules for a general leftmost segment <code>(10)^x (010)^y</code> with x &ne; 2 are still to be written down.",
++   "text": "Not known. A halt needs a bounce (a right sweep that turns before the end of its input), and then a right sweep that reaches the 0-gap it leaves in state F. Whether the walks of this run ever leave <code>00 111</code> on the stack where they stop, which a bounce needs, is the arithmetic question that remains.",
+    "where": ""
+   },
+   {
+@@ -89,22 +102,22 @@
+   "python3 holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/py/events.py blank 1.4e10"
+  ],
+  "explainer": {
+-  "lede": "Not known yet. The machine keeps a list of blocks of repeated words. In the simplest case a single block of n copies of 10 is turned into one of about 9n/4 copies, two passes later. Other remainders of n build longer lists, which later collapse again. How it could halt is still to be found.",
++  "lede": "Not known yet. The machine sweeps back and forth over a list of gaps between 1s, and each sweep is a tiny transducer: a four-state table on the gaps going right, one state going left. It can halt only if a sweep going right meets two adjacent 1s at the wrong moment, and two adjacent 1s can appear only after a rare kind of sweep that turns early. In the run so far that has never happened.",
+   "facts": [
+    {
+-    "level": "trusted",
+-    "value": "10<sup>18</sup> steps",
+-    "text": "No halt in the macro simulator (checked against the direct one at 10<sup>9</sup>)."
++    "level": "kernel",
++    "value": "22 moves",
++    "text": "The whole run is a transducer with 12 states and 22 moves; halts iff it reaches F reading 1."
+    },
+    {
+     "level": "trusted",
+-    "value": "(9n+16)/4",
+-    "text": "X(n) &rarr; X((9n+16)/4) when n = 0 mod 4, through Y(n/2&minus;1, 3n/2)."
++    "value": "8.6&middot;10<sup>11</sup>",
++    "text": "Steps run by the transducer on gap lists, every known event reproduced exactly; no early turn."
+    },
+    {
+-    "level": "native",
+-    "value": "10<sup>7</sup> steps",
+-    "text": "No halt, proved in Lean (first 10,000 by the kernel)."
++    "level": "trusted",
++    "value": "10<sup>18</sup> steps",
++    "text": "No halt in the macro simulator (checked against the direct one at 10<sup>9</sup>)."
+    }
+   ],
+   "presets": [
+@@ -136,6 +149,17 @@
+      "<p>Each rule multiplies a number by about 3/2 and its parity decides what comes next: an even count is converted in place, an odd one leaves a separator <code>00</code> and the list gets longer. Every rule was checked by direct simulation for all parameters below 40.</p>"
+     ]
+    },
++   {
++    "id": "sweeps",
++    "eyebrow": "The general rule",
++    "heading": "Two sweep transducers",
++    "html": [
++     "<p>Write the tape as the list of gaps between consecutive 1s. The head sweeps right to the end of the written tape and walks back left, again and again, and while it sweeps it never goes back more than two cells. So each sweep is a transducer that reads one cell at a time and remembers the last two cells it wrote. From blank tape only 12 such states occur, with 22 moves; Lean checks every move and proves that the machine halts exactly when a sweep to the right reads 1 in state F.</p>",
++     "<p>Read one gap at a time, a sweep to the right is this table (D, F0, F1 are its states, &ldquo;writes&rdquo; the cells it leaves behind):</p>",
++     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>state</th><th>gap 0</th><th>gap 1</th><th>gap 2</th><th>gap 3</th></tr></thead><tbody><tr><td>E (start)</td><td>D, 0</td><td>F0, 01</td><td>F1, 011</td><td>turns early</td></tr><tr><td>D</td><td>F1, 0</td><td>D, 10</td><td>F0, 101</td><td>F1, 1011</td></tr><tr><td>F0</td><td><b>halt</b></td><td>F1, 00</td><td>D, 010</td><td>F0, 0101</td></tr><tr><td>F1</td><td><b>halt</b></td><td>F1, 10</td><td>D, 110</td><td>F0, 1101</td></tr></tbody></table></div>",
++     "<p>The walk back to the left has a single state and merges each pair of adjacent 1s into the gap on its right; it stops at the first gap of 2 or more. It never writes two adjacent 1s, so a gap 0 can reach a sweep only after a sweep that <i>turns early</i>, on three 0s in a row at its start. That needs the walk before it to stop next to three adjacent 1s. In the run to 9&middot;10<sup>11</sup> steps (317,371 sweeps) it never happens; from small made-up tapes it happens often, and those runs halt.</p>"
++    ]
++   },
+    {
+     "id": "shape",
+     "eyebrow": "First look",
+@@ -159,6 +183,6 @@
+    }
+   ]
+  },
+- "summary": "A list of (10)/(010) segments, the leftmost rewritten by 3/2-type rules whose parity decides whether the list grows; six exact rules are known (checked for all parameters below 40). Open.",
+- "family": "Collatz-like map on a list of blocks (X(n) -> X((9n+16)/4) for n = 0 mod 4)"
++ "summary": "The run is two small sweep transducers on the gap list (12 states, proved in Lean); it halts iff a right sweep meets a 0-gap in state F, which first needs a bounce, and none occurs to 9e11 steps. Open.",
++ "family": "Collatz-like map on a list of blocks, given exactly by two sweep transducers (halts iff a 0-gap is met in state F)"
+ }
+diff --git a/pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/explainer.html b/pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/explainer.html
+index 514cde4..e5ad843 100644
+--- a/pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/explainer.html
++++ b/pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/explainer.html
+@@ -192,15 +192,15 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+ <div class="wrap">
+ <header class="hero">
+   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- / explained</p>
+-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 12 November 2026.</span>
++  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
+   <h1>Does this machine ever halt?</h1>
+   <p class="machine-id">1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---</p>
+   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+-  <div class="col"><p class="lede">Not known yet. The machine keeps a list of blocks of repeated words. In the simplest case a single block of n copies of 10 is turned into one of about 9n/4 copies, two passes later. Other remainders of n build longer lists, which later collapse again. How it could halt is still to be found.</p></div>
++  <div class="col"><p class="lede">Not known yet. The machine sweeps back and forth over a list of gaps between 1s, and each sweep is a tiny transducer: a four-state table on the gaps going right, one state going left. It can halt only if a sweep going right meets two adjacent 1s at the wrong moment, and two adjacent 1s can appear only after a rare kind of sweep that turns early. In the run so far that has never happened.</p></div>
+   <div class="facts">
++    <div class="fact"><span class="ev k">Kernel</span><b>22 moves</b><span class="small">The whole run is a transducer with 12 states and 22 moves; halts iff it reaches F reading 1.</span></div>
++    <div class="fact"><span class="ev c">Computed</span><b>8.6&middot;10<sup>11</sup></b><span class="small">Steps run by the transducer on gap lists, every known event reproduced exactly; no early turn.</span></div>
+     <div class="fact"><span class="ev c">Computed</span><b>3.97&middot;10<sup>78,595</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
+-    <div class="fact"><span class="ev c">Computed</span><b>(9n+16)/4</b><span class="small">X(n) &rarr; X((9n+16)/4) when n = 0 mod 4, through Y(n/2&minus;1, 3n/2).</span></div>
+-    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>7</sup> steps</b><span class="small">No halt, proved in Lean (first 10,000 by the kernel).</span></div>
+   </div>
+   <div class="else" aria-label="Other proofs and outside reports">
+     <div class="proof wide"><strong>A stack reduction in DeepMind's Lean, compiled here (halting stays open)</strong><a href="https://github.com/google-deepmind/cryptids/blob/477ddee/BusyBeaver/BB6/Accelerations/StackReduction/M_1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RDHHH.lean">M_1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RDHHH.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/57">google-deepmind/cryptids pull request 57</a> (Tom Zahavy, 2 December 2026; merged into their main branch on 4 December 2026, merge commit <code>6956fc5</code>) proves <code>HasStackReduction target</code>: from blank tape the run enters a family of configurations described by stacks of digit tuples, with bounded-prefix views at both ends, that is closed under the machine's steps up to halting. This turns the question into one about a stack system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 3 December 2026 at the head of the stacked pull requests 55 to 58 (commit <code>84769e6</code>): the theorem <code>BusyBeaver.M_1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RDHHH.has_stack_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. The file merged into their main branch is identical to the one built here.<details class="detail"><summary>Their description of the reduction</summary>
+@@ -217,7 +217,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
+     <div><span class="ev o">Open</span> not known</div>
+   </div>
+-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#what">A Collatz-like map on a list of blocks</a><a href="#rules">Six exact rules</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
++  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#what">A Collatz-like map on a list of blocks</a><a href="#rules">Six exact rules</a><a href="#sweeps">Two sweep transducers</a><a href="#shape">The shape of the run</a><a href="#related-machines">Related machines</a><a href="#compare">Side by side</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+ </header>
+ <section id="machine">
+   <span class="eyebrow">The machine</span>
+@@ -310,6 +310,14 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+ <div style="overflow-x:auto"><table class="tbl"><thead><tr><th>from</th><th>to</th></tr></thead><tbody><tr><td>X(2k)</td><td>Y(k&minus;1, 3k)</td></tr><tr><td>Y(2i+1, b)</td><td>X(b+3i+7)</td></tr><tr><td>X(2k+1)</td><td>Z(k, 3k&minus;2)</td></tr><tr><td>Z(2i+1, b)</td><td><code>00 (10)^(3i+5) 00 (10)^(b&minus;1) (01)^5 00 1</code></td></tr><tr><td>Z(2i, 2j)</td><td><code>00 (10)^(3i+4) (010)^j 00 (10)^(3j+1) (01)^2 00 1</code></td></tr><tr><td>Z(2i, 2j+1)</td><td><code>00 (10)^(3i+4) (010)^j (10)^(3j+6) 01</code></td></tr></tbody></table></div>
+ <p>Each rule multiplies a number by about 3/2 and its parity decides what comes next: an even count is converted in place, an odd one leaves a separator <code>00</code> and the list gets longer. Every rule was checked by direct simulation for all parameters below 40.</p>
+ </section>
++<section id="sweeps">
++  <span class="eyebrow">The general rule</span>
++  <h2>Two sweep transducers</h2>
++<p>Write the tape as the list of gaps between consecutive 1s. The head sweeps right to the end of the written tape and walks back left, again and again, and while it sweeps it never goes back more than two cells. So each sweep is a transducer that reads one cell at a time and remembers the last two cells it wrote. From blank tape only 12 such states occur, with 22 moves; Lean checks every move and proves that the machine halts exactly when a sweep to the right reads 1 in state F.</p>
++<p>Read one gap at a time, a sweep to the right is this table (D, F0, F1 are its states, &ldquo;writes&rdquo; the cells it leaves behind):</p>
++<div style="overflow-x:auto"><table class="tbl"><thead><tr><th>state</th><th>gap 0</th><th>gap 1</th><th>gap 2</th><th>gap 3</th></tr></thead><tbody><tr><td>E (start)</td><td>D, 0</td><td>F0, 01</td><td>F1, 011</td><td>turns early</td></tr><tr><td>D</td><td>F1, 0</td><td>D, 10</td><td>F0, 101</td><td>F1, 1011</td></tr><tr><td>F0</td><td><b>halt</b></td><td>F1, 00</td><td>D, 010</td><td>F0, 0101</td></tr><tr><td>F1</td><td><b>halt</b></td><td>F1, 10</td><td>D, 110</td><td>F0, 1101</td></tr></tbody></table></div>
++<p>The walk back to the left has a single state and merges each pair of adjacent 1s into the gap on its right; it stops at the first gap of 2 or more. It never writes two adjacent 1s, so a gap 0 can reach a sweep only after a sweep that <i>turns early</i>, on three 0s in a row at its start. That needs the walk before it to stop next to three adjacent 1s. In the run to 9&middot;10<sup>11</sup> steps (317,371 sweeps) it never happens; from small made-up tapes it happens often, and those runs halt.</p>
++</section>
+ <section id="shape">
+   <span class="eyebrow">First look</span>
+   <h2>The shape of the run</h2>
+@@ -348,7 +356,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+ <section id="ledger">
+   <span class="eyebrow">What is known</span>
+   <h2>Every result, by what it rests on</h2>
+-  <div class="col"><p>Status as of 12 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
++  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+   <div class="lfilter" role="group" aria-label="Filter by evidence level">
+     <button type="button" data-f="all" aria-pressed="true">All</button>
+     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
+@@ -360,13 +368,15 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>step_none_iff</code>, <code>lean/Blank.lean</code></div></div><div><b>The halting configurations</b><p>The machine stops exactly when it reads the symbol of a halting transition (F1); the generated statement covers every configuration.</p></div></div>
+     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10,000 steps</b><p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p></div></div>
+     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10<sup>7</sup> steps</b><p>The same run, evaluated by compiled code.</p></div></div>
++    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halts_iff</code>, <code>lean/Sweeps.lean</code> (generated by <code>py/sweeps.py lean</code>)</div></div><div><b>Halting is one entry of a sweep transducer</b><p>The run is a transducer: a frame is the direction, the state, a window of at most two cells behind the head, and the cells ahead and behind as lists. Each of the 22 moves of the table is checked by running the machine on the window and the one or two cells beside it (both values), which holds for every tape. Theorem: the machine halts from blank tape if and only if some iterate of the frame map from the blank frame sweeps right in state F onto a 1.</p></div></div>
++    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/sweeps.py check 2e7</code>, <code>py/sweeps.py events 1e12</code></div></div><div><b>The transducer on gap lists agrees with the machine</b><p><code>py/sweeps.py</code> runs the same table on run-length gap lists. It agrees cell for cell with direct simulation at every move up to 2&middot;10<sup>7</sup> steps, reproduces every event of the direct run to 9.5&middot;10<sup>10</sup> steps with its exact step count, and continues to 8.6&middot;10<sup>11</sup> steps in two minutes. In that run there is no bounce: all 317,371 right sweeps start on a gap of 1 or 2, and no input has a gap of 0 or more than 3.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/events.py blank 1.4e10</code></div></div><div><b>Two rules of the map, against the run from blank tape</b><p>X(n), n even &rarr; Y(n/2&minus;1, 3n/2) and Y(a, b), a odd &rarr; X(b+(3a+11)/2) (with Y(0, b) = X(b+2)). Every A-event of the blank run up to 1.4&middot;10<sup>10</sup> steps that is X or Y with these residues is followed by the predicted event (7 cases, e.g. X(400) &rarr; Y(199, 600) &rarr; X(904) &rarr; Y(451, 1356) &rarr; X(2038)). The other cases are lists of up to five blocks, e.g. <code>A&gt; 00 (10)^863 (010)^19422 00 (10)^58264 (01)^2 00 1</code> at step 1.36&middot;10<sup>10</sup>.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/listrules.py 40</code></div></div><div><b>Six rules of the block list</b><p>With X(n) = <code>A&gt; 00 (10)^n 01</code>, Y(a,b) = <code>A&gt; 00 1010 (010)^a (10)^b 01</code>, Z(a,b) = <code>A&gt; 00 1010 (010)^a 00 (10)^b (01)^2 00 1</code>: X(2k) &rarr; Y(k&minus;1, 3k); Y(2i+1, b) &rarr; X(b+3i+7); X(2k+1) &rarr; Z(k, 3k&minus;2); Z(2i+1, b) &rarr; <code>00 (10)^(3i+5) 00 (10)^(b&minus;1) (01)^5 00 1</code>; Z(2i, 2j) &rarr; <code>00 (10)^(3i+4) (010)^j 00 (10)^(3j+1) (01)^2 00 1</code>; Z(2i, 2j+1) &rarr; <code>00 (10)^(3i+4) (010)^j (10)^(3j+6) 01</code>. Each checked by direct simulation for all parameters below 40 (3,060 cases).</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w">the two tables, state by state</div></div><div><b>A relabelled mirror image among the holdouts</b><p>Mirroring left and right and renaming the states A&rarr;B, B&rarr;C, C&rarr;D, D&rarr;A turns this table into the one of 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- (group G02); only the start state differs, so these rules hold there in mirror image.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA/py/check_msim.py run 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- 1e18</code> (macro simulator <code>c/msim.c</code> there, checked against the direct simulator at 10<sup>9</sup> steps by <code>check_msim.py check</code>)</div></div><div><b>No halt in the first 10<sup>18</sup> steps</b><p>A macro simulator (blocks of 6 cells, whole runs of equal blocks crossed at once, exact step counts) runs 10<sup>18</sup> steps from blank tape without a halt.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>bb6-1RB0LF_1RC0LB/c/pds.c</code></div></div><div><b>No pushdown certificate with a DFA of at most 6 states</b><p>The pushdown reduction of <code>bb6-1RB0LF_1RC0LB/c/pds.c</code> (one side of the tape kept exactly, the other abstracted by a DFA, reachability by post* saturation) reaches a halt for every DFA with at most 6 states, on either side: <code>TM=1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- ./pds 6 L</code> and <code>R</code>.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>python3 tools/py/bbtools/regaccel.py 1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD--- 6 3600 mirror</code>; <code>holdouts/regaccel.json</code></div></div><div><b>No halt in the first 3.97&times;10<sup>78595</sup> steps (region-memo accelerator)</b><p>The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran the mirrored table (so that the counter is at the left end), with blocks of 6 cells, from blank tape for 3600 seconds and reached step 3.97&times;10<sup>78595</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 5 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.</p></div></div>
+-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The leftmost segment of the list is processed by a 3/2-type rule whose parity decides whether the next segment is merged or a new segment is pushed; the rules for a general leftmost segment <code>(10)^x (010)^y</code> with x &ne; 2 are still to be written down.</p></div></div>
++    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. A halt needs a bounce (a right sweep that turns before the end of its input), and then a right sweep that reaches the 0-gap it leaves in state F. Whether the walks of this run ever leave <code>00 111</code> on the stack where they stop, which a bounce needs, is the arithmetic question that remains.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</div></div><div><b>Related holdouts</b><p>The same table as 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p></div></div>
+ </section>
+ <section id="check">
+diff --git a/pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/proof-status.html b/pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/proof-status.html
+index 08c79f5..819efe4 100644
+--- a/pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/proof-status.html
++++ b/pages/holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/proof-status.html
+@@ -83,13 +83,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+     <p class="machine">1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---</p>
+     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
+-    <p class="asof">Status as of 12 November 2026.</p>
++    <p class="asof">Status as of 5 December 2026.</p>
+   </header>
+   <section aria-labelledby="h-short">
+     <h2 id="h-short">In short</h2>
+     <div class="verdict">
+-      <p><b>Open; analysis only begun.</b> Sampled when the head is in A at the left end, the tape is a list of blocks such as X(n) = <code>A&gt; 00 (10)^n 01</code> and Y(a, b) = <code>A&gt; 00 1010 (010)^a (10)^b 01</code>. Two rules are clear: X(n) with n even goes to Y(n/2&minus;1, 3n/2), and Y(a, b) with a odd goes to X(b+(3a+11)/2). Together they take X(n) with n = 0 mod 4 to X((9n+16)/4). The other cases build longer lists of blocks, which so far have always collapsed back to X or Y. The full map and the halting condition are further work.</p>
+-      <p><b>Third pass.</b> No halt in 10<sup>18</sup> steps (macro simulation). The tape never has two adjacent 1s at an event, and in terms of the gaps between 1s every event is a short list of runs of gaps 1 and 2 separated by single 3s.</p>
++      <p><b>Open. The general rule is known and proved.</b> The head sweeps right and left and never goes back more than two cells behind the farthest cell of a sweep, so the whole run is a transducer that reads one cell at a time and keeps a window of two cells: 12 direction-state-window triples, 22 moves and 2 halting entries. Lean proves that the machine halts from blank tape if and only if this frame map reaches a right sweep in state F reading 1 (kernel only).</p>
++      <p><b>Halting in gap terms.</b> On the gap list (numbers of 0s between consecutive 1s) a right sweep runs a four-state table over gaps 1, 2, 3, and it halts only on a 0-gap (two adjacent 1s) met in state F. The left walk never writes two adjacent 1s, so a halt first needs a <i>bounce</i>, a right sweep that turns before the end of its input (three 0s in a row at its start). None occurs in the run to 9&middot;10<sup>11</sup> steps.</p>
++      <p><b>Earlier passes.</b> Sampled when the head is in A at the left end, the tape is a list of blocks such as X(n) = <code>A&gt; 00 (10)^n 01</code>; X(n) with n = 0 mod 4 goes to X((9n+16)/4), and six exact rules of this kind are known. They are compositions of many sweeps.</p>
+     </div>
+   </section>
+   <section aria-labelledby="h-else">
+@@ -126,6 +127,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
+         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+       </div>
++      <div class="card">
++        <h3>Halting is one entry of a sweep transducer</h3>
++        <p>The run is a transducer: a frame is the direction, the state, a window of at most two cells behind the head, and the cells ahead and behind as lists. Each of the 22 moves of the table is checked by running the machine on the window and the one or two cells beside it (both values), which holds for every tape. Theorem: the machine halts from blank tape if and only if some iterate of the frame map from the blank frame sweeps right in state F onto a 1.</p>
++        <p class="where"><code>halts_iff</code>, <code>lean/Sweeps.lean</code> (generated by <code>py/sweeps.py lean</code>)</p>
++      </div>
+     </div>
+     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
+     <div class="cards">
+@@ -137,6 +143,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+     </div>
+     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
+     <div class="cards">
++      <div class="card">
++        <h3>The transducer on gap lists agrees with the machine</h3>
++        <p><code>py/sweeps.py</code> runs the same table on run-length gap lists. It agrees cell for cell with direct simulation at every move up to 2&middot;10<sup>7</sup> steps, reproduces every event of the direct run to 9.5&middot;10<sup>10</sup> steps with its exact step count, and continues to 8.6&middot;10<sup>11</sup> steps in two minutes. In that run there is no bounce: all 317,371 right sweeps start on a gap of 1 or 2, and no input has a gap of 0 or more than 3.</p>
++        <p class="where"><code>py/sweeps.py check 2e7</code>, <code>py/sweeps.py events 1e12</code></p>
++      </div>
+       <div class="card">
+         <h3>Two rules of the map, against the run from blank tape</h3>
+         <p>X(n), n even &rarr; Y(n/2&minus;1, 3n/2) and Y(a, b), a odd &rarr; X(b+(3a+11)/2) (with Y(0, b) = X(b+2)). Every A-event of the blank run up to 1.4&middot;10<sup>10</sup> steps that is X or Y with these residues is followed by the predicted event (7 cases, e.g. X(400) &rarr; Y(199, 600) &rarr; X(904) &rarr; Y(451, 1356) &rarr; X(2038)). The other cases are lists of up to five blocks, e.g. <code>A&gt; 00 (10)^863 (010)^19422 00 (10)^58264 (01)^2 00 1</code> at step 1.36&middot;10<sup>10</sup>.</p>
+@@ -179,7 +190,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+     <div class="cards">
+       <div class="card open">
+         <h3>Does it halt from blank tape?</h3>
+-        <p>Not known. The leftmost segment of the list is processed by a 3/2-type rule whose parity decides whether the next segment is merged or a new segment is pushed; the rules for a general leftmost segment <code>(10)^x (010)^y</code> with x &ne; 2 are still to be written down.</p>
++        <p>Not known. A halt needs a bounce (a right sweep that turns before the end of its input), and then a right sweep that reaches the 0-gap it leaves in state F. Whether the walks of this run ever leave <code>00 111</code> on the stack where they stop, which a bounce needs, is the arithmetic question that remains.</p>
+       </div>
+     </div>
+   </section>
+-- 
+2.43.0
+

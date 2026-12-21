@@ -12,6 +12,8 @@ counter with resets** (siblings with the prefix `1RB0RA_0RC0L`).
 | E | 1LD | 1LE |
 | F | --- | 1RA |
 
+Busycoq's maintainer merged pull request 53 into the BB6 branch on 20 December 2026 (0b6f70e; 2,136 lines, down from 9,581); rebuilt here at 2e09779 in 47 s, closed under the global context.
+
 ## What it does
 
 A sibling of [`1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA`](../1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA/README.md): with D and E swapped it is that machine with C0 = 1LE instead of 1LA. The

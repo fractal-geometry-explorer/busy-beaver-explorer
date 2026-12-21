@@ -1,0 +1,920 @@
+From 820c5e26fb650d6f2842978324a1d797d36b15d5 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 09:16:48 +0000
+Subject: [PATCH] 1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA: prove the z mod 4
+ reduction in Lean; 900 phases (10^319 steps) kernel-checked
+
+lean/Phase.lean: the outer sweeps for every k, and the phase end as a chain of k-independent moves
+(bounded walks left of the block 1^(6k+19), A/B passes over the block, F passes back). phase_sym: one
+evaluation on the stack decides the phase for every z of the residue (next stack, z' = zmap z + c,
+exact step count). lean/Orbit.lean chains phases from blank tape: no halt in 10^319 steps (900 phases,
+decide +kernel) and 10^1763 steps (5000 phases, native_decide). Status page, README, recent entry.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014Lng7sNgVMpcvpVnkxNvUN
+---
+ .../README.md                                 |  38 +-
+ .../lean/Orbit.lean                           |  43 ++
+ .../lean/Phase.lean                           | 440 ++++++++++++++++++
+ .../lean/check.sh                             |   2 +-
+ .../status.json                               |  65 +--
+ ...26-12-05-55074-zmod4-reduction-proved.json |  11 +
+ .../explainer.html                            |  30 +-
+ .../proof-status.html                         |  50 +-
+ 8 files changed, 564 insertions(+), 115 deletions(-)
+ create mode 100644 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/Orbit.lean
+ create mode 100644 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/Phase.lean
+ create mode 100644 holdouts/recent.d/2026-12-05-55074-zmod4-reduction-proved.json
+
+diff --git a/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/README.md b/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/README.md
+index 9831048..ab7c18e 100644
+--- a/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/README.md
++++ b/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/README.md
+@@ -47,25 +47,37 @@ sweep, so a halt would have to come from a phase-end walk into the stack.
+   the reduced map below (the first 25 phases agree, to step 101,946,644,740; the phase starts are the steps of the
+   plain simulator: 218, 546, 1220, 2618, 5394, 10908, ...).
+ - `py/drive.py` iterates the phases far beyond direct simulation: each phase is run with a small stand-in zero block
+-  of the same residue mod 4 (larger than anything in P; rechecked every 25 phases with one twice as large) and the
+-  true z is carried exactly. **900 phases ran with no halt**; z then has 160 digits and the machine has made about
+-  10^319 steps. This rests on the observation, not a proof, that a phase depends on z only through z mod 4 once z is
+-  large compared to P (heuristic trust level). `notes/phases.txt` lists the residue, bonus and prefix length of each
+-  phase.
++  of the same residue mod 4 and the true z is carried exactly. 900 phases ran with no halt (about 10^319 steps).
++  `notes/phases.txt` lists the residue, bonus and prefix length of each phase.
++- **The reduction is now proved** (`lean/Phase.lean`, kernel, written by hand). For z = 4k+11 or 4k+13, the outer
++  sweeps are proved for every k, and the phase end is a sequence of moves none of which depends on k: a walk on the
++  finite piece of tape left of the block `1^(6k+19)` (a bounded run, checked cell by cell), after which either state
++  B turns the whole block into 0s (the next phase starts) or state A crosses it and the head comes back in state F as
++  in a sweep, ready for the next walk (that is how an inner zero block of the stack is eaten, and where the bonus c
++  comes from). `phase_sym`: one evaluation of this on the stack decides the phase for **every** z of the residue,
++  with the next stack, z' = zmap(z) + c and the exact step count.
++- `lean/Orbit.lean` chains the phases from blank tape (the first starts at step 218, z = 11, stack `1^14`).
++  **900 phases, no halt in the first 10^319 steps, evaluated by Lean's kernel** (about 40 s), and **5000 phases, no
++  halt in the first 10^1763 steps** by compiled evaluation (`native_decide`, about 20 s). The phase starts, the
++  bonuses (62 five times, 56, 98, 146, 26, 50 in the first 900 phases) and the stack length 4,056 after 900 phases
++  are those of `py/drive.py`.
+ 
+ ## Status
+ 
+-Open. Proved in Lean: the halting configurations and 10^7 steps without a halt (`lean/Blank.lean`, generated), and
+-the sweep rule for all sizes (`lean/Sweep.lean`, kernel). Computed: the phase structure for the first 25 phases
+-(trusted), and no halt in 900 phases with the reduced map (heuristic, about 10^319 steps).
++Open. Proved in Lean: the halting configurations and 10^7 steps without a halt (`lean/Blank.lean`, generated), the
++sweep rule for all sizes (`lean/Sweep.lean`, kernel), the phase reduction for every z of a residue
++(`lean/Phase.lean`, kernel), no halt in the first 10^319 steps (900 phases, kernel) and in the first 10^1763 steps
++(5000 phases, native). The deeper bounded run of the region-memo accelerator (2.16·10^163946 steps) is trusted
++code, not Lean.
+ 
+ ## Next steps
+ 
+-- Prove the phase-end walks in Lean for general z (one shift-rule chain per stack shape and residue), which would
+-  make the reduced map exact.
+-- Understand the stack as a counter driven by z mod 4: which sequences of residues let a walk reach the left end,
+-  and whether the halting pattern `0 1 C>0` can appear there. That looks like a question about the coin-toss
+-  sequence of a Collatz-like map, and may be out of reach.
++- With the reduction proved, the question is exactly about the map (stack, z mod 4) -> stack of `drive`: which
++  sequences of residues let a walk reach the left end of the stack, and whether a walk can halt there. That looks
++  like a question about the coin-toss sequence of a Collatz-like map, and may be out of reach; a first step is to
++  describe the stack as a word over a few block types and the walk as a rewriting of its right end.
++- `Orbit.lean` costs O(|P|) per phase; with a walk that only touches the end of the stack (a reversed list) it would
++  reach far more phases.
+ 
+ ## First look
+ 
+diff --git a/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/Orbit.lean b/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/Orbit.lean
+new file mode 100644
+index 0000000..79de2db
+--- /dev/null
++++ b/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/Orbit.lean
+@@ -0,0 +1,43 @@
++import Phase
++
++/-!
++# 900 and 5000 phases from blank tape, each an instance of `phase_sym`
++
++`runP` iterates `phase`: the stack is a list, z an exact natural number (882 digits after 5000 phases), and the
++step count exact.  Each phase is `phase_sym` for the phase's residue, so the only computation per phase is one run of
++`drive` on the stack, which does not involve z.  The 900-phase run is evaluated by Lean's kernel, the 5000-phase run by compiled code
++(`native_decide`).
++-/
++
++namespace H55074
++
++open TM
++
++/-- The state after `i` phases from blank tape: stack, zero block, steps. -/
++def after (i : Nat) : Option (List Bool × Nat × Nat) := runP i (List.replicate 14 true, 11, 218)
++
++/-- The run from blank tape reaches the start of phase `i` (if `after i` succeeds). -/
++theorem after_ok {i : Nat} {P : List Bool} {z N : Nat} (h : after i = some (P, z, N)) :
++    steps N init = some (pc P z) :=
++  runP_ok i init_ok h
++
++/-- `after i` succeeds and at least `M` steps are made before phase `i` starts. -/
++def reaches (i M : Nat) : Bool := match after i with | some (_, _, N) => decide (M ≤ N) | none => false
++
++theorem no_halt_of {i M : Nat} (h : reaches i M = true) : ∃ c, steps M init = some c := by
++  unfold reaches at h
++  match e : after i, h with
++  | some (P, z, N), h =>
++    simp only [decide_eq_true_eq] at h
++    have h2 := after_ok e
++    rw [show N = M + (N - M) by omega] at h2
++    exact steps_le trans h2
++
++/-- No halt in the first 10^319 steps from blank tape: 900 phases, the claim `py/drive.py` made with an unproved
++stand-in zero block.  Evaluated by Lean's kernel (about 40 seconds). -/
++theorem no_halt_1e319 : ∃ c, steps (10 ^ 319) init = some c := no_halt_of (i := 900) (by decide +kernel)
++
++/-- No halt in the first 10^1763 steps from blank tape: 5000 phases. -/
++theorem no_halt_1e1763 : ∃ c, steps (10 ^ 1763) init = some c := no_halt_of (i := 5000) (by native_decide)
++
++end H55074
+diff --git a/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/Phase.lean b/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/Phase.lean
+new file mode 100644
+index 0000000..0d53a73
+--- /dev/null
++++ b/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/Phase.lean
+@@ -0,0 +1,440 @@
++import Machine
++import Sweep
++import TM.RLE
++import TM.RSim
++
++/-!
++# A phase depends on the zero block only through z mod 4
++
++The run of 1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA is a sequence of phases.  A phase starts at `pc P z`: the
++stack `P` (a finite word, then blank tape), a block `0^z` (z odd), and the head on the blank cell right of it in
++state B.  This file proves, for every z of one residue at once:
++
++* `entry3`, `entry1`: z = 4k + 11 or 4k + 13.  156 steps lay down `1^20`; then k sweeps (`sweeps`, from the sweep rule
++  of `Sweep.lean`) each eat four 0s and add six 1s; then the head runs back left over the 1s in state F and reaches the
++  stack with one or three 0s left.  Then the tape right of the head is the word `W r3` and a block `1^(6k+19)`.
++* The phase end (`drive`, `drive_ok`) is a walk in the stack that may cross that block any number of times: a walk
++  on the finite piece of tape left of the block (`k1`, a bounded run checked cell by cell), then either state B turns
++  the whole block into 0s (the next phase starts), or state A crosses it, the head comes back in state F as in a sweep
++  (`k2`, proved for every k), and the next walk starts.  This is how the stack's own zero blocks are eaten ("the same
++  game one level down"), and the 1s each such sweep adds are the bonus c.  No move depends on k.
++* `phase_sym`: so one evaluation of `drive` on the stack, which does not involve k, decides the phase for **every**
++  k: the next stack and z' = 6k + c', with c' and the step count (quadratic in k) given exactly.  This is the
++  reduction `py/drive.py` used with a stand-in zero block, now proved.
++* `phase` and `phase_ok`: the same as a function of the exact z; `runP`, `runP_ok`, `init_ok`: phases chained from
++  blank tape (the first starts at step 218 with the stack `1^14` and z = 11).  `Orbit.lean` evaluates them.
++
++A phase that `drive` cannot decide (a walk that halts, leaves its piece on the left, or comes onto the block in a
++state other than A or B, or a block too short for the F pass) makes `phase` fail; it never yields a false claim.
++Written by hand; `findR` (from `TM/RLE.lean`) only guesses walk lengths, which `bsteps` then checks.
++-/
++
++namespace H55074
++open TM
++
++/-! ## Rewriting runs -/
++
++theorem rep2 (x : Bool) (n : Nat) (s : Tape) : rep n [x, x] s = rep (2 * n) [x] s := by
++  induction n with
++  | zero => rfl
++  | succ n ih => rw [rep_succ, ih, show 2 * (n + 1) = 2 * n + 1 + 1 by omega]; rfl
++
++theorem cons_one (x : Bool) (s : Tape) : cons x s = rep 1 [x] s := rfl
++
++theorem rep_rep (x : Bool) (a b : Nat) (s : Tape) : rep a [x] (rep b [x] s) = rep (a + b) [x] s :=
++  (rep_add a b [x] s).symm
++
++theorem rep_congr {a b : Nat} (h : a = b) (w : List Bool) (s : Tape) : rep a w s = rep b w s := by rw [h]
++
++/-- The tape the sweep rule leaves is `1^(2b+12)`, i.e. `(11)^(b+6)`. -/
++theorem sweep_out (b : Nat) (X : Tape) :
++    cons true (cons true (cons true (rep (b + 1) [true, true] (cons true (cons true (cons true (cons true
++      (cons true (cons true (cons true X)))))))))) = rep (b + 6) [true, true] X := by
++  simp only [rep2, cons_one true, rep_rep]
++  exact rep_congr (by omega) _ _
++
++/-! ## The pieces of a phase -/
++
++set_option maxRecDepth 100000 in
++/-- The first 156 steps of a phase: the head, on the blank cell right of the zero block, lays down `1^20`. -/
++theorem start (L : Tape) :
++    steps 156 ⟨rep 10 [false] L, blank, .B⟩ = some ⟨rep 10 [true, true] L, blank, .A⟩ := rfl
++
++/-- `C b j`: the steps of `j` sweeps starting with `(11)^(b+3)`. -/
++def C (b j : Nat) : Nat := j * (10 * b + 23) + 15 * (j * j)
++
++theorem C_succ (b j : Nat) : C b (j + 1) = (10 * b + 38) + C (b + 3) j := by
++  unfold C; grind
++
++/-- `j` sweeps: four 0s eaten and six 1s gained per sweep. -/
++theorem sweeps (a j : Nat) (L : Tape) : ∀ b : Nat,
++    steps (C b j) ⟨rep (b + 3) [true, true] (rep (a + 2 * j) [false, false] L), blank, .A⟩ =
++      some ⟨rep (b + 3 + 3 * j) [true, true] (rep a [false, false] L), blank, .A⟩ := by
++  induction j with
++  | zero => intro b; simp [C]
++  | succ j ih =>
++    intro b
++    have h1 := sweep (a + 2 * j) b L
++    rw [show a + 2 * j + 2 = a + 2 * (j + 1) by omega, sweep_out] at h1
++    have h2 := ih (b + 3)
++    rw [C_succ]
++    rw [show b + 3 + 3 * (j + 1) = b + 3 + 3 + 3 * j by omega]
++    exact steps_seq trans h1 h2
++
++theorem lead (b : Nat) (Y : Tape) :
++    steps 8 ⟨rep (b + 3) [true, true] Y, blank, .A⟩ =
++      some ⟨rep (b + 1) [true, true] Y, app [true, true, false] (rep 1 [true, true] (cons true blank)), .F⟩ := rfl
++
++theorem fcross (b : Nat) (Y R : Tape) :
++    steps ((b + 1) * 8) ⟨rep (b + 1) [true, true] Y, app [true, true, false] R, .F⟩ =
++      some ⟨Y, app [true, true, false] (rep (b + 1) [true, true] R), .F⟩ :=
++  cross_l trans (u := [true, true, false]) (w := [true, true]) (v := [true, true])
++    (fun _ _ => rfl) (b + 1) Y R
++
++theorem tail_ones (b : Nat) : rep (b + 1) [true, true] (rep 1 [true, true] (cons true blank)) =
++    rep (2 * b + 5) [true] blank := by
++  simp only [rep2, cons_one true, rep_rep]
++  exact rep_congr (by omega) _ _
++
++/-- The end of the sweeps when one 0 is left (z ≡ 3 mod 4): the head reaches the stack in state B. -/
++theorem end3 (b : Nat) (a : Bool) (L : Tape) :
++    steps (8 * b + 20) ⟨rep (b + 3) [true, true] (cons false (cons a L)), blank, .A⟩ =
++      some ⟨L, cons a (app [false, true, true, false] (rep (2 * b + 5) [true] blank)), .B⟩ := by
++  have h2 : ∀ R : Tape, steps 4 ⟨cons false (cons a L), app [true, true, false] R, .F⟩ =
++      some ⟨L, cons a (app [false, true, true, false] R), .B⟩ := fun _ => rfl
++  have := steps_seq trans (lead b _) (steps_seq trans (fcross b _ _) (h2 _))
++  rw [tail_ones] at this
++  exact steps_congr trans (by omega) this
++
++/-- The end of the sweeps when three 0s are left (z ≡ 1 mod 4): the head reaches the stack in state D. -/
++theorem end1 (b : Nat) (a : Bool) (L : Tape) :
++    steps (8 * b + 22) ⟨rep (b + 3) [true, true] (cons false (cons false (cons false (cons a L)))), blank, .A⟩ =
++      some ⟨L, cons a (app [true, true, false, true, true, false] (rep (2 * b + 5) [true] blank)), .D⟩ := by
++  have h2 : ∀ R : Tape, steps 6 ⟨cons false (cons false (cons false (cons a L))), app [true, true, false] R, .F⟩ =
++      some ⟨L, cons a (app [true, true, false, true, true, false] R), .D⟩ := fun _ => rfl
++  have := steps_seq trans (lead b _) (steps_seq trans (fcross b _ _) (h2 _))
++  rw [tail_ones] at this
++  exact steps_congr trans (by omega) this
++
++/-- From a phase start with `z = 4k + 11` to the moment the head first reaches the stack. -/
++theorem entry3 (k : Nat) (a : Bool) (L : Tape) :
++    steps (156 + C 7 k + (8 * (7 + 3 * k) + 20)) ⟨rep (4 * k + 11) [false] (cons a L), blank, .B⟩ =
++      some ⟨L, cons a (app [false, true, true, false] (rep (6 * k + 19) [true] blank)), .B⟩ := by
++  have e : rep (4 * k + 11) [false] (cons a L) =
++      rep 10 [false] (rep (0 + 2 * k) [false, false] (cons false (cons a L))) := by
++    simp only [rep2, cons_one false, rep_rep]; exact rep_congr (by omega) _ _
++  rw [e]
++  have h := steps_seq trans (start _) (steps_seq trans (sweeps 0 k _ 7) (by rw [show 7 + 3 + 3 * k = 7 + 3 * k + 3 by omega]; exact end3 (7 + 3 * k) a L))
++  rw [show 2 * (7 + 3 * k) + 5 = 6 * k + 19 by omega] at h
++  exact steps_congr trans (by omega) h
++
++/-- From a phase start with `z = 4k + 13` to the moment the head first reaches the stack. -/
++theorem entry1 (k : Nat) (a : Bool) (L : Tape) :
++    steps (156 + C 7 k + (8 * (7 + 3 * k) + 22)) ⟨rep (4 * k + 13) [false] (cons a L), blank, .B⟩ =
++      some ⟨L, cons a (app [true, true, false, true, true, false] (rep (6 * k + 19) [true] blank)), .D⟩ := by
++  have e : rep (4 * k + 13) [false] (cons a L) =
++      rep 10 [false] (rep (1 + 2 * k) [false, false] (cons false (cons a L))) := by
++    simp only [rep2, cons_one false, rep_rep]; exact rep_congr (by omega) _ _
++  rw [e]
++  have h := steps_seq trans (start _) (steps_seq trans (sweeps 1 k _ 7) (by rw [show 7 + 3 + 3 * k = 7 + 3 * k + 3 by omega]; exact end1 (7 + 3 * k) a L))
++  rw [show 2 * (7 + 3 * k) + 5 = 6 * k + 19 by omega] at h
++  exact steps_congr trans (by omega) h
++
++/-- State B turns a block of 1s into 0s, moving right. -/
++theorem bcross (m : Nat) (X : Tape) :
++    steps m ⟨X, rep m [true] blank, .B⟩ = some ⟨rep m [false] X, blank, .B⟩ := by
++  have := cross_r trans (s := 1) (u := []) (w := [true]) (v := [false]) (q := .B) (fun _ _ => rfl) m X blank
++  simpa using this
++
++
++/-! ## The moves of a phase end, for every k -/
++
++/-- A phase start: the stack `P` (nearest cell first, blank tape beyond), the zero block `0^z`, and the head on the
++blank cell right of it in state B. -/
++def pc (P : List Bool) (z : Nat) : Config := ⟨rep z [false] (app P blank), blank, .B⟩
++
++/-- A configuration of a phase end with the block of 1s left by the outer sweeps, `1^(6k+c)`, as the last thing on
++the tape: `k1` the head left of it (the finite word `u` between head and block), `k2` the head in state A on the
++blank cell right of it. -/
++inductive Pos where
++  | k1 (l u : List Bool) (q : St) (c : Nat)
++  | k2 (l : List Bool) (c : Nat)
++
++def Pos.den (k : Nat) : Pos → Config
++  | .k1 l u q c => ⟨app l blank, app u (rep (6 * k + c) [true] blank), q⟩
++  | .k2 l c => ⟨rep (6 * k + c) [true] (app l blank), blank, .A⟩
++
++/-- The end of a phase: state B has turned the block of 1s into the next zero block. -/
++def endC (k : Nat) (l : List Bool) (c : Nat) : Config := ⟨rep (6 * k + c) [false] (app l blank), blank, .B⟩
++
++/-- Leading 0s of a stack (they join the next zero block). -/
++def lead0 : List Bool → Nat × List Bool
++  | false :: l => match lead0 l with | (t, r) => (t + 1, r)
++  | l => (0, l)
++
++theorem app_lead0 : ∀ (l : List Bool) (s : Tape), app l s = rep (lead0 l).1 [false] (app (lead0 l).2 s)
++  | [], _ => rfl
++  | true :: _, _ => rfl
++  | false :: l, s => by
++    simp only [lead0, app_cons]
++    rw [app_lead0 l s]
++    rfl
++
++/-- Blank cells at the far end of a stack are dropped. -/
++def trimR : List Bool → List Bool
++  | [] => []
++  | x :: l =>
++    match x, trimR l with
++    | false, [] => []
++    | x, t => x :: t
++
++theorem app_trimR : ∀ l : List Bool, app (trimR l) blank = app l blank
++  | [] => rfl
++  | x :: l => by
++    have ih := app_trimR l
++    cases x <;> cases h : trimR l <;> simp only [trimR, h, app_cons] <;> rw [← ih, h]
++    · exact cons_false_blank.symm
++    all_goals rfl
++
++/-- Blank cells a walk may use beyond the stack. -/
++def PAD : Nat := 64
++/-- Steps the search for the end of a walk may try. -/
++def FUEL : Nat := 100000000
++
++/-- A walk on the finite piece left of the block: the stack (with `PAD` blank cells beyond it) and the word `u`.  It
++ends when the head steps onto the block.  Finding `n` is an unchecked search; the result is the bounded run. -/
++def k1run (l u : List Bool) (q : St) : Option (Nat × List Bool × St) :=
++  match findR trans FUEL 0 (l ++ List.replicate PAD false, u, q) with
++  | none => none
++  | some n =>
++    match bsteps trans n (l ++ List.replicate PAD false, u, q) with
++    | some (l', [], s) => some (n, l', s)
++    | _ => none
++
++theorem k1run_spec {l u : List Bool} {q : St} {n : Nat} {l' : List Bool} {s : St}
++    (h : k1run l u q = some (n, l', s)) :
++    bsteps trans n (l ++ List.replicate PAD false, u, q) = some (l', [], s) := by
++  unfold k1run at h
++  split at h
++  · cases h
++  · split at h
++    · rename_i e
++      simp only [Option.some.injEq, Prod.mk.injEq] at h
++      obtain ⟨rfl, rfl, rfl⟩ := h
++      exact e
++    · cases h
++
++/-- State A crosses a block of 1s, moving right. -/
++theorem across (m : Nat) (X : Tape) :
++    steps m ⟨X, rep m [true] blank, .A⟩ = some ⟨rep m [true] X, blank, .A⟩ := by
++  have := cross_r trans (s := 1) (u := []) (w := [true]) (v := [true]) (q := .A) (fun _ _ => rfl) m X blank
++  simpa using this
++
++theorem k1_ok {l u : List Bool} {q s : St} {n : Nat} {l' : List Bool} (h : k1run l u q = some (n, l', s)) (m : Nat) :
++    steps n ⟨app l blank, app u (rep m [true] blank), q⟩ = some ⟨app (trimR l') blank, rep m [true] blank, s⟩ := by
++  have h1 := bsteps_spec trans n (k1run_spec h) blank (rep m [true] blank)
++  rw [RS.app_append_false_blank] at h1
++  rw [app_trimR]
++  exact h1
++
++/-- Leading 1s of a stack (they join the block of 1s). -/
++def lead1 : List Bool → Nat × List Bool
++  | true :: l => match lead1 l with | (t, r) => (t + 1, r)
++  | l => (0, l)
++
++theorem app_lead1 : ∀ (l : List Bool) (s : Tape), app l s = rep (lead1 l).1 [true] (app (lead1 l).2 s)
++  | [], _ => rfl
++  | false :: _, _ => rfl
++  | true :: l, s => by
++    simp only [lead1, app_cons]
++    rw [app_lead1 l s]
++    rfl
++
++theorem app_replicate (n : Nat) (x : Bool) (s : Tape) : app (List.replicate n x) s = rep n [x] s := by
++  induction n with
++  | zero => rfl
++  | succ n ih => rw [List.replicate_succ, app_cons, ih]; rfl
++
++/-- From state A right of the block, the head goes back over it in state F (as in a sweep) and arrives at the
++stack, `1^(6k+2h+e)` with `h ≥ 3`. -/
++theorem k2_ok (k h e : Nat) (hh : 3 ≤ h) (l : List Bool) :
++    steps (24 * k + (8 + 8 * (h - 2))) ⟨rep (6 * k + (2 * h + e)) [true] (app l blank), blank, .A⟩ =
++      some ⟨app (List.replicate e true ++ l) blank, app [true, true, false] (rep (6 * k + (2 * h - 1)) [true] blank), .F⟩ := by
++  have e1 : rep (6 * k + (2 * h + e)) [true] (app l blank) =
++      rep ((3 * k + h - 3) + 3) [true, true] (rep e [true] (app l blank)) := by
++    rw [rep2, rep_rep]; exact rep_congr (by omega) _ _
++  have hs := steps_seq trans (lead (3 * k + h - 3) (rep e [true] (app l blank)))
++    (fcross (3 * k + h - 3) (rep e [true] (app l blank)) _)
++  rw [tail_ones] at hs
++  rw [e1, ← app_app, app_replicate]
++  rw [show 6 * k + (2 * h - 1) = 2 * (3 * k + h - 3) + 5 by omega]
++  exact steps_congr trans (a := 8 + (3 * k + h - 3 + 1) * 8) (by omega) hs
++
++/-- The phase end, move by move.  Result: the stack `l` and the constant `c` of the next zero block `0^(6k+c)` (before
++the 0s at the near end of `l` join it), and the steps `α·k + β`. -/
++def drive : Nat → Pos → Option (List Bool × Nat × Nat × Nat)
++  | 0, _ => none
++  | f + 1, .k1 l u q c =>
++    match k1run l u q with
++    | some (n, l', .B) => some (trimR l', c, 6, n + c)
++    | some (n, l', .A) =>
++      match drive f (.k2 (trimR l') c) with
++      | some (l2, c2, α, β) => some (l2, c2, α + 6, β + (n + c))
++      | none => none
++    | _ => none
++  | f + 1, .k2 l c =>
++    if 6 ≤ c + (lead1 l).1 then
++      match drive f (.k1 (List.replicate ((c + (lead1 l).1) % 2) true ++ (lead1 l).2) [true, true, false] .F
++          (2 * ((c + (lead1 l).1) / 2) - 1)) with
++      | some (l2, c2, α, β) => some (l2, c2, α + 24, β + (8 + 8 * ((c + (lead1 l).1) / 2 - 2)))
++      | none => none
++    else none
++
++theorem drive_ok : ∀ (f : Nat) (p : Pos) {l : List Bool} {c α β : Nat}, drive f p = some (l, c, α, β) →
++    ∀ k, steps (α * k + β) (p.den k) = some (endC k l c)
++  | 0, _, _, _, _, _, h => by simp [drive] at h
++  | f + 1, .k1 l u q c, l2, c2, α, β, h => by
++    intro k
++    unfold drive at h
++    split at h
++    · rename_i n l' hr
++      simp only [Option.some.injEq, Prod.mk.injEq] at h
++      obtain ⟨rfl, rfl, rfl, rfl⟩ := h
++      have h1 := steps_seq trans (k1_ok hr (6 * k + c)) (bcross (6 * k + c) _)
++      exact steps_congr trans (by omega) h1
++    · rename_i n l' hr
++      split at h
++      · rename_i l3 c3 α3 β3 hd
++        simp only [Option.some.injEq, Prod.mk.injEq] at h
++        obtain ⟨rfl, rfl, rfl, rfl⟩ := h
++        have h1 := steps_seq trans (k1_ok hr (6 * k + c)) (across (6 * k + c) _)
++        have h2 := steps_seq trans h1 (drive_ok f _ hd k)
++        exact steps_congr trans (by rw [Nat.add_mul]; omega) h2
++      · cases h
++    · cases h
++  | f + 1, .k2 l c, l2, c2, α, β, h => by
++    intro k
++    unfold drive at h
++    split at h
++    · rename_i hc
++      split at h
++      · rename_i l3 c3 α3 β3 hd
++        simp only [Option.some.injEq, Prod.mk.injEq] at h
++        obtain ⟨rfl, rfl, rfl, rfl⟩ := h
++        have e1 : (Pos.k2 l c).den k = ⟨rep (6 * k + (2 * ((c + (lead1 l).1) / 2) + (c + (lead1 l).1) % 2)) [true]
++            (app (lead1 l).2 blank), blank, .A⟩ := by
++          simp only [Pos.den]
++          rw [app_lead1 l blank, rep_rep,
++            show 6 * k + c + (lead1 l).1 = 6 * k + (2 * ((c + (lead1 l).1) / 2) + (c + (lead1 l).1) % 2) by omega]
++        rw [e1]
++        have h1 := k2_ok k ((c + (lead1 l).1) / 2) ((c + (lead1 l).1) % 2) (by omega) (lead1 l).2
++        have h2 := steps_seq trans h1 (drive_ok f _ hd k)
++        exact steps_congr trans (by rw [Nat.add_mul]; omega) h2
++      · cases h
++    · cases h
++
++/-! ## A phase for every z of one residue -/
++
++/-- What the outer sweeps leave right of the stack (`r3`: z ≡ 3 mod 4, else z ≡ 1), and the state of the head. -/
++def W (r3 : Bool) : List Bool := if r3 then [false, true, true, false] else [true, true, false, true, true, false]
++def Q (r3 : Bool) : St := if r3 then .B else .D
++
++/-- Moves a phase end may take. -/
++def DF : Nat := 100000
++
++/-- The steps from a phase start to the first visit of the stack. -/
++def entryCost (r3 : Bool) (k : Nat) : Nat := 156 + C 7 k + (8 * (7 + 3 * k) + if r3 then 20 else 22)
++
++theorem entry (r3 : Bool) (k : Nat) (a : Bool) (Pr : List Bool) :
++    steps (entryCost r3 k) (pc (a :: Pr) (4 * k + if r3 then 11 else 13)) =
++      some ((Pos.k1 Pr (a :: W r3) (Q r3) 19).den k) := by
++  cases r3
++  · exact entry1 k a (app Pr blank)
++  · exact entry3 k a (app Pr blank)
++
++theorem endC_pc (k : Nat) (l : List Bool) (c : Nat) :
++    endC k l c = pc (trimR (lead0 l).2) (6 * k + c + (lead0 l).1) := by
++  simp only [endC, pc]
++  rw [app_lead0 l blank, rep_rep, app_trimR]
++
++/-- **Only z mod 4 and the stack matter.**  For a stack `a :: Pr` and a residue (`r3`: z = 4k + 11, else
++z = 4k + 13), one evaluation of `drive`, which does not involve k, gives the next stack `P'`, a constant `c` and step
++coefficients; then for **every** k the phase from `0^z` ends at the zero block `0^(6k + c)` (that is, zmap z + c - 19)
++with the stack `P'`. -/
++theorem phase_sym {r3 : Bool} {a : Bool} {Pr l : List Bool} {c α β : Nat}
++    (h : drive DF (.k1 Pr (a :: W r3) (Q r3) 19) = some (l, c, α, β)) (k : Nat) :
++    steps (entryCost r3 k + (α * k + β)) (pc (a :: Pr) (4 * k + if r3 then 11 else 13)) =
++      some (pc (trimR (lead0 l).2) (6 * k + c + (lead0 l).1)) := by
++  rw [← endC_pc]
++  exact steps_seq trans (entry r3 k a Pr) (drive_ok DF _ h k)
++
++/-- One phase as a function of the stack and the exact z (a big number). -/
++def phase (P : List Bool) (z : Nat) : Option (List Bool × Nat × Nat) :=
++  match P with
++  | [] => none
++  | a :: Pr =>
++    let r3 := decide (z % 4 = 3)
++    let k := (z - if r3 then 11 else 13) / 4
++    if (z % 4 = 3 ∧ 11 ≤ z) ∨ (z % 4 = 1 ∧ 13 ≤ z) then
++      match drive DF (.k1 Pr (a :: W r3) (Q r3) 19) with
++      | some (l, c, α, β) => some (trimR (lead0 l).2, 6 * k + c + (lead0 l).1, entryCost r3 k + (α * k + β))
++      | none => none
++    else none
++
++theorem phase_ok {P P' : List Bool} {z z' n : Nat} (h : phase P z = some (P', z', n)) :
++    steps n (pc P z) = some (pc P' z') := by
++  unfold phase at h
++  split at h
++  · cases h
++  · rename_i a Pr
++    split at h
++    · rename_i hz
++      dsimp only at h
++      split at h
++      · rename_i l c α β hd
++        simp only [Option.some.injEq, Prod.mk.injEq] at h
++        obtain ⟨rfl, rfl, rfl⟩ := h
++        have := phase_sym hd ((z - if decide (z % 4 = 3) then 11 else 13) / 4)
++        have e : 4 * ((z - if decide (z % 4 = 3) then 11 else 13) / 4) + (if decide (z % 4 = 3) then 11 else 13) = z := by
++          by_cases h3 : z % 4 = 3 <;> simp [h3] <;> omega
++        rw [e] at this
++        exact this
++      · cases h
++    · cases h
++
++/-! ## The run from blank tape, phase by phase -/
++
++/-- `i` phases from the stack `P`, zero block `z`, after `N` steps. -/
++def runP : Nat → List Bool × Nat × Nat → Option (List Bool × Nat × Nat)
++  | 0, s => some s
++  | i + 1, (P, z, N) =>
++    match phase P z with
++    | none => none
++    | some (P', z', n) => runP i (P', z', N + n)
++
++theorem runP_ok : ∀ (i : Nat) {P z N P' z' N'}, steps N init = some (pc P z) →
++    runP i (P, z, N) = some (P', z', N') → steps N' init = some (pc P' z')
++  | 0, _, _, _, _, _, _, h0, h => by
++    simp only [runP, Option.some.injEq, Prod.mk.injEq] at h
++    obtain ⟨rfl, rfl, rfl⟩ := h
++    exact h0
++  | i + 1, P, z, N, _, _, _, h0, h => by
++    simp only [runP] at h
++    split at h
++    · cases h
++    · rename_i P2 z2 n hp
++      exact runP_ok i (steps_seq trans h0 (phase_ok hp)) h
++
++set_option maxRecDepth 100000 in
++/-- The first phase starts at step 218 with the stack `1^14` and `z = 11`. -/
++theorem init_ok : steps 218 init = some (pc (List.replicate 14 true) 11) := by
++  have hb : bsteps trans 218 (List.replicate 40 false, List.replicate 40 false, .A) =
++      some (List.replicate 11 false ++ List.replicate 14 true ++ List.replicate 25 false,
++        List.replicate 30 false, .B) := by decide
++  have := bsteps_spec trans 218 hb blank blank
++  have e0 : ∀ n, app (List.replicate n false) blank = blank := fun n => by
++    have := RS.app_append_false_blank [] n; simpa using this
++  rw [e0, e0, ← app_app, e0, ← app_app, app_replicate 11] at this
++  exact this
++
++end H55074
+diff --git a/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/check.sh b/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/check.sh
+index 1215078..fe38a17 100755
+--- a/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/check.sh
++++ b/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/check.sh
+@@ -2,4 +2,4 @@
+ # Check this machine's Lean files with the shared library (tools/lean). LEAN, LEANLIB as for tools/lean/check.sh.
+ set -e
+ cd "$(dirname "$0")"
+-../../../tools/lean/check.sh . Machine.lean Blank.lean Sweep.lean
++../../../tools/lean/check.sh . Machine.lean Blank.lean Sweep.lean Phase.lean Orbit.lean
+diff --git a/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/status.json b/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/status.json
+index 2026c5f..cde20a9 100644
+--- a/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/status.json
++++ b/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/status.json
+@@ -2,7 +2,7 @@
+  "generated": false,
+  "group": "G07",
+  "family": "Collatz-like (3z/2) phases with a growing block stack",
+- "summary": "Phases in which a zero block z becomes about 3z/2 (z = 4k+1 gives 6k+1, z = 4k+3 gives 6k+7), while a stack of blocks on its left records z mod 4; the stack is rewritten only near its right end, and 900 phases (about 10^319 steps, reduced simulation) show no halt; open. Deepest run so far: no halt in 2.16&middot;10<sup>163,946</sup> steps (region-memo accelerator).",
++ "summary": "Phases in which a zero block z becomes about 3z/2 (z = 4k+1 gives 6k+1, z = 4k+3 gives 6k+7), while a stack of blocks on its left records z mod 4; Lean proves that a phase depends on z only through z mod 4, and checks 900 phases (10^319 steps, kernel) and 5000 phases (10^1763 steps) with no halt; open. Deepest run so far: no halt in 2.16&middot;10<sup>163,946</sup> steps (region-memo accelerator).",
+  "decision": "open",
+  "title": "What is known about 1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA",
+  "description": "Proof status of the six-state BB(6) holdout 1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA.",
+@@ -13,9 +13,9 @@
+  "intro": [
+   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  ],
+- "asof": "Status as of 8 November 2026.",
++ "asof": "Status as of 5 December 2026.",
+  "verdict": [
+-  "<b>The question is open.</b> The run is a sequence of phases whose length grows by a factor of about 9/4 each time, driven by a Collatz-like map z &rarr; about 3z/2 on one zero block. Simulating the phases with a reduced (small stand-in) zero block, no halt occurs in the first 900 phases, roughly 10<sup>319</sup> steps; that reduction is checked against full simulation for the first 25 phases but not proved."
++  "<b>The question is open.</b> The run is a sequence of phases whose length grows by a factor of about 9/4 each time, driven by a Collatz-like map z &rarr; about 3z/2 on one zero block. Lean proves that a phase depends on its zero block only through z mod 4 and the stack, and with that checks the first 900 phases (10<sup>319</sup> steps) by its kernel and 5000 phases (10<sup>1763</sup> steps) by compiled code, without a halt. What is left is a question about the stack: whether some sequence of residues lets a phase-end walk halt in it."
+  ],
+  "claims": [
+   {
+@@ -60,41 +60,23 @@
+    "text": "The phase structure (start <code>P 0^z B&gt;</code>, z' = zmap(z) + c) was checked cell for cell for the first 26 phases, with the true z, by <code>c/phase.c</code>; the phase starts are at steps 218, 546, 1220, 2618, 5394, 10908, &hellip; as in the plain simulator.",
+    "where": "<code>py/check_full.py</code>, <code>c/phase.c</code>"
+   },
+-  {
+-   "level": "heuristic",
+-   "title": "No halt in the first 742 phases (about 10<sup>264</sup> steps)",
+-   "text": "Each phase is computed with a stand-in zero block of the same residue mod 4, larger than the prefix (rechecked every 25 phases with one twice as large), while the true z is carried exactly. No phase halts; z reaches 133 digits. The stand-in rests on the observation, not a proof, that a phase depends on z only through z mod 4 once z is large.",
+-   "where": "<code>py/drive.py</code>"
+-  },
+   {
+    "level": "kernel",
+-   "title": "The sweep rule",
+-   "text": "For all a, b and any tape L on the left: <code>L (00)^(a+2) (11)^(b+3) A&gt;</code> followed by blank tape reaches <code>L (00)^a 1^(2b+12) A&gt;</code> in 10b + 38 steps. This is one sweep of a phase: four 0s eaten, six 1s gained.",
+-   "where": "<code>sweep</code>, <code>lean/Sweep.lean</code> (written by <code>bbtools.symtm.prove</code>)"
+-  },
+-  {
+-   "level": "trusted",
+-   "title": "Phases match direct simulation",
+-   "text": "The phase structure (start <code>P 0^z B&gt;</code>, z' = zmap(z) + c) was checked cell for cell for the first 21 phases, with the true z, by <code>c/phase.c</code>; the phase starts are at steps 218, 546, 1220, 2618, 5394, 10908, &hellip; as in the plain simulator.",
+-   "where": "<code>py/check_full.py</code>, <code>c/phase.c</code>"
+-  },
+-  {
+-   "level": "heuristic",
+-   "title": "No halt in the first 742 phases (about 10<sup>264</sup> steps)",
+-   "text": "Each phase is computed with a stand-in zero block of the same residue mod 4, larger than the prefix (rechecked every 25 phases with one twice as large), while the true z is carried exactly. No phase halts; z reaches 133 digits. The stand-in rests on the observation, not a proof, that a phase depends on z only through z mod 4 once z is large.",
+-   "where": "<code>py/drive.py</code>"
++   "title": "A phase depends on z only through z mod 4",
++   "text": "For a stack P and a residue, one evaluation of <code>drive</code> on P (it does not involve z) decides the phase for every zero block z = 4k+11 (or 4k+13): the outer sweeps are proved for every k, and the phase end is a chain of moves that do not depend on k (bounded walks on the tape left of the block <code>1^(6k+19)</code>, passes of state A or B over the whole block, and F passes back as in a sweep). The result is the next stack, z' = zmap(z) + c, and the exact step count. This is the reduction <code>py/drive.py</code> used with a stand-in zero block.",
++   "where": "<code>phase_sym</code>, <code>drive_ok</code>, <code>lean/Phase.lean</code>"
+   },
+   {
+    "level": "kernel",
+-   "title": "The sweep rule",
+-   "text": "For all a, b and any tape L on the left: <code>L (00)^(a+2) (11)^(b+3) A&gt;</code> followed by blank tape reaches <code>L (00)^a 1^(2b+12) A&gt;</code> in 10b + 38 steps. This is one sweep of a phase: four 0s eaten, six 1s gained.",
+-   "where": "<code>sweep</code>, <code>lean/Sweep.lean</code> (written by <code>bbtools.symtm.prove</code>)"
++   "title": "No halt in the first 10<sup>319</sup> steps (900 phases)",
++   "text": "The phases chained from blank tape (the first starts at step 218 with z = 11), each one an instance of the reduction, with z and the step count carried exactly: 900 phases, about 1.47&middot;10<sup>319</sup> steps, without a halt. Evaluated by Lean's kernel. Phase starts, bonuses and stack length agree with <code>py/drive.py</code>.",
++   "where": "<code>no_halt_1e319</code>, <code>lean/Orbit.lean</code>"
+   },
+   {
+-   "level": "trusted",
+-   "title": "Phases match direct simulation",
+-   "text": "The phase structure (start <code>P 0^z B&gt;</code>, z' = zmap(z) + c) was checked cell for cell for the first 25 phases, with the true z, by <code>c/phase.c</code>; the phase starts are at steps 218, 546, 1220, 2618, 5394, 10908, &hellip; as in the plain simulator.",
+-   "where": "<code>py/check_full.py</code>, <code>c/phase.c</code>"
++   "level": "native",
++   "title": "No halt in the first 10<sup>1763</sup> steps (5000 phases)",
++   "text": "The same chain for 5000 phases (z then has 882 digits, the stack 23,046 cells), evaluated by compiled code.",
++   "where": "<code>no_halt_1e1763</code>, <code>lean/Orbit.lean</code>"
+   },
+   {
+    "level": "trusted",
+@@ -102,12 +84,6 @@
+    "text": "The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran the mirrored table (so that the counter is at the left end), with blocks of 6 cells, from blank tape for 3601 seconds and reached step 2.16&times;10<sup>163946</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 5 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.",
+    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA 6 3601 mirror</code>; <code>holdouts/regaccel.json</code>"
+   },
+-  {
+-   "level": "heuristic",
+-   "title": "No halt in the first 900 phases (about 10<sup>319</sup> steps)",
+-   "text": "Each phase is computed with a stand-in zero block of the same residue mod 4, larger than the prefix (rechecked every 25 phases with one twice as large), while the true z is carried exactly. No phase halts; z reaches 160 digits. The stand-in rests on the observation, not a proof, that a phase depends on z only through z mod 4 once z is large.",
+-   "where": "<code>py/drive.py</code>"
+-  },
+   {
+    "level": "open",
+    "title": "Does it halt from blank tape?",
+@@ -120,19 +96,15 @@
+   "holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/check.sh",
+   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA 1000000000",
+   "gcc -O2 -o phase holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/c/phase.c && python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/drive.py 200 out.txt",
+-  "python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/check_full.py out.txt 20 ./phase",
+-  "gcc -O2 -o phase holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/c/phase.c && python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/drive.py 200 out.txt",
+-  "python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/check_full.py out.txt 20 ./phase",
+-  "gcc -O2 -o phase holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/c/phase.c && python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/drive.py 200 out.txt",
+   "python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/check_full.py out.txt 20 ./phase"
+  ],
+  "explainer": {
+   "lede": "Nobody knows. This machine runs in <em>phases</em>: in each one a block of 0s is eaten four cells per sweep while a block of 1s grows six cells per sweep, and the 1s then turn into the next, half-again-larger block of 0s. The page runs the real machine and explains the phases.",
+   "facts": [
+    {
+-    "level": "heuristic",
++    "level": "kernel",
+     "value": "900 phases",
+-    "text": "No halt in about 10<sup>319</sup> steps (reduced phase simulation)."
++    "text": "No halt in about 10<sup>319</sup> steps, checked by Lean's kernel (5000 phases, 10<sup>1763</sup> steps, by compiled code)."
+    },
+    {
+     "level": "trusted",
+@@ -178,10 +150,11 @@
+    {
+     "id": "far",
+     "eyebrow": "Evidence",
+-    "heading": "Simulating 10<sup>319</sup> steps",
++    "heading": "Simulating 10<sup>319</sup> steps, and proving it",
+     "html": [
+-     "<p>Phases grow too fast for direct simulation (phase 26 is already about 10<sup>10</sup> steps). But a phase seems to depend on its zero block only through z mod 4, as long as z is larger than anything in P. So <code>py/drive.py</code> runs each phase with a small stand-in zero block of the right residue and carries the true z exactly as a big integer. The first 25 phases were also run full size and agree. In this way 900 phases ran without a halt, by then z has 160 digits and the machine has made about 10<sup>319</sup> steps.</p>",
+-     "<p>What is missing for a proof: (1) prove the phase-end walks for general z (a fixed number of shift rules per prefix shape), and (2) understand the stack well enough to show the halting pattern can never appear, which looks like a question about the coin-toss sequence z mod 4, the kind of question that is open for Collatz-like maps.</p>"
++     "<p>Phases grow too fast for direct simulation (phase 26 is already about 10<sup>10</sup> steps). But a phase depends on its zero block only through z mod 4: <code>py/drive.py</code> runs each phase with a small stand-in zero block of the right residue and carries the true z exactly as a big integer. In this way 900 phases ran without a halt; by then z has 160 digits and the machine has made about 10<sup>319</sup> steps.</p>",
++     "<p>That reduction is now a theorem (<code>lean/Phase.lean</code>). For z = 4k+11 or 4k+13 the sweeps are proved for every k, and the phase end is a chain of moves none of which looks at k: a walk on the short stretch of tape left of the block of 1s (a bounded run checked cell by cell), then either state B turns the whole block into 0s, starting the next phase, or state A runs over it and the head comes back in state F as in a sweep, for the next walk. The second kind is how an inner zero block of the stack gets eaten, and the 1s it adds are the bonus c. So one run of the walks on the stack decides the phase for every z of the residue. <code>lean/Orbit.lean</code> chains 900 phases from blank tape (step counts exact) and Lean's kernel checks them in about 40 seconds; 5000 phases, 10<sup>1763</sup> steps, are checked by compiled code.</p>",
++     "<p>What is missing for a proof: understanding the stack well enough to show the halting pattern can never appear in a walk, which looks like a question about the coin-toss sequence z mod 4, the kind of question that is open for Collatz-like maps.</p>"
+     ]
+    },
+    {
+diff --git a/holdouts/recent.d/2026-12-05-55074-zmod4-reduction-proved.json b/holdouts/recent.d/2026-12-05-55074-zmod4-reduction-proved.json
+new file mode 100644
+index 0000000..b1caff5
+--- /dev/null
++++ b/holdouts/recent.d/2026-12-05-55074-zmod4-reduction-proved.json
+@@ -0,0 +1,11 @@
++{
++ "date": "2026-12-05",
++ "prs": [],
++ "kind": "reduction",
++ "title": "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA: a phase depends on z only through z mod 4 (Lean); no halt in 10<sup>319</sup> steps (kernel) and 10<sup>1763</sup> steps",
++ "text": "The stand-in zero block of the 900-phase run is now a theorem: the sweeps are proved for every k, and the phase end is a chain of moves none of which looks at k (bounded walks left of the block of 1s, passes over the whole block, F passes back as in a sweep), so one run of the walks on the stack decides the phase for every z of the residue. Chained from blank tape: 900 phases checked by Lean's kernel, 5000 phases by compiled code.",
++ "rests": "lean",
++ "machines": [
++  "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA"
++ ]
++}
+diff --git a/pages/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/explainer.html b/pages/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/explainer.html
+index 50b5358..be57c52 100644
+--- a/pages/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/explainer.html
++++ b/pages/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/explainer.html
+@@ -186,14 +186,15 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+ <div class="wrap">
+ <header class="hero">
+   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA / explained</p>
+-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 8 November 2026.</span>
++  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
+   <h1>Does this machine ever halt?</h1>
+   <p class="machine-id">1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA</p>
+   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+   <div class="col"><p class="lede">Nobody knows. This machine runs in <em>phases</em>: in each one a block of 0s is eaten four cells per sweep while a block of 1s grows six cells per sweep, and the 1s then turn into the next, half-again-larger block of 0s. The page runs the real machine and explains the phases.</p></div>
+   <div class="facts">
+     <div class="fact"><span class="ev c">Computed</span><b>2.16&middot;10<sup>163,946</sup> steps</b><span class="small">No halt (region-memo accelerator); the deepest run in the ledger below.</span></div>
+-    <div class="fact"><span class="ev h">Heuristic</span><b>900 phases</b><span class="small">No halt in about 10<sup>319</sup> steps (reduced phase simulation).</span></div>
++    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>1,763</sup> steps</b><span class="small">No halt, proved in Lean (5000 phases); the deepest Lean bound in the ledger below.</span></div>
++    <div class="fact"><span class="ev k">Kernel</span><b>900 phases</b><span class="small">No halt in about 10<sup>319</sup> steps, checked by Lean's kernel (5000 phases, 10<sup>1763</sup> steps, by compiled code).</span></div>
+     <div class="fact"><span class="ev c">Computed</span><b>z &rarr; ~3z/2</b><span class="small">The zero block of each phase is half again as long as the last.</span></div>
+     <div class="fact"><span class="ev k">Kernel</span><b>sweep rule</b><span class="small">One sweep proved in Lean for every size.</span></div>
+   </div>
+@@ -207,7 +208,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
+     <div><span class="ev o">Open</span> not known</div>
+   </div>
+-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#phases">Phases: eating zeros, growing ones</a><a href="#stack">A stack that remembers the residues</a><a href="#far">Simulating 10&lt;sup&gt;319&lt;/sup&gt; steps</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
++  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#phases">Phases: eating zeros, growing ones</a><a href="#stack">A stack that remembers the residues</a><a href="#far">Simulating 10&lt;sup&gt;319&lt;/sup&gt; steps, and proving it</a><a href="#shape">The shape of the run</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+ </header>
+ <section id="machine">
+   <span class="eyebrow">The machine</span>
+@@ -313,9 +314,10 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+ </section>
+ <section id="far">
+   <span class="eyebrow">Evidence</span>
+-  <h2>Simulating 10<sup>319</sup> steps</h2>
+-<p>Phases grow too fast for direct simulation (phase 26 is already about 10<sup>10</sup> steps). But a phase seems to depend on its zero block only through z mod 4, as long as z is larger than anything in P. So <code>py/drive.py</code> runs each phase with a small stand-in zero block of the right residue and carries the true z exactly as a big integer. The first 25 phases were also run full size and agree. In this way 900 phases ran without a halt, by then z has 160 digits and the machine has made about 10<sup>319</sup> steps.</p>
+-<p>What is missing for a proof: (1) prove the phase-end walks for general z (a fixed number of shift rules per prefix shape), and (2) understand the stack well enough to show the halting pattern can never appear, which looks like a question about the coin-toss sequence z mod 4, the kind of question that is open for Collatz-like maps.</p>
++  <h2>Simulating 10<sup>319</sup> steps, and proving it</h2>
++<p>Phases grow too fast for direct simulation (phase 26 is already about 10<sup>10</sup> steps). But a phase depends on its zero block only through z mod 4: <code>py/drive.py</code> runs each phase with a small stand-in zero block of the right residue and carries the true z exactly as a big integer. In this way 900 phases ran without a halt; by then z has 160 digits and the machine has made about 10<sup>319</sup> steps.</p>
++<p>That reduction is now a theorem (<code>lean/Phase.lean</code>). For z = 4k+11 or 4k+13 the sweeps are proved for every k, and the phase end is a chain of moves none of which looks at k: a walk on the short stretch of tape left of the block of 1s (a bounded run checked cell by cell), then either state B turns the whole block into 0s, starting the next phase, or state A runs over it and the head comes back in state F as in a sweep, for the next walk. The second kind is how an inner zero block of the stack gets eaten, and the 1s it adds are the bonus c. So one run of the walks on the stack decides the phase for every z of the residue. <code>lean/Orbit.lean</code> chains 900 phases from blank tape (step counts exact) and Lean's kernel checks them in about 40 seconds; 5000 phases, 10<sup>1763</sup> steps, are checked by compiled code.</p>
++<p>What is missing for a proof: understanding the stack well enough to show the halting pattern can never appear in a walk, which looks like a question about the coin-toss sequence z mod 4, the kind of question that is open for Collatz-like maps.</p>
+ </section>
+ <section id="shape">
+   <span class="eyebrow">First look</span>
+@@ -329,7 +331,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+ <section id="ledger">
+   <span class="eyebrow">What is known</span>
+   <h2>Every result, by what it rests on</h2>
+-  <div class="col"><p>Status as of 8 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
++  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+   <div class="lfilter" role="group" aria-label="Filter by evidence level">
+     <button type="button" data-f="all" aria-pressed="true">All</button>
+     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
+@@ -345,14 +347,10 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/py/bbtools/triage.py</code></div></div><div><b>Growth shape: fixed/sqrt</b><p>Left of the start, the visited part of the tape stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.489).</p></div></div>
+     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>sweep</code>, <code>lean/Sweep.lean</code> (written by <code>bbtools.symtm.prove</code>)</div></div><div><b>The sweep rule</b><p>For all a, b and any tape L on the left: <code>L (00)^(a+2) (11)^(b+3) A&gt;</code> followed by blank tape reaches <code>L (00)^a 1^(2b+12) A&gt;</code> in 10b + 38 steps. This is one sweep of a phase: four 0s eaten, six 1s gained.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/check_full.py</code>, <code>c/phase.c</code></div></div><div><b>Phases match direct simulation</b><p>The phase structure (start <code>P 0^z B&gt;</code>, z' = zmap(z) + c) was checked cell for cell for the first 26 phases, with the true z, by <code>c/phase.c</code>; the phase starts are at steps 218, 546, 1220, 2618, 5394, 10908, &hellip; as in the plain simulator.</p></div></div>
+-    <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/drive.py</code></div></div><div><b>No halt in the first 742 phases (about 10<sup>264</sup> steps)</b><p>Each phase is computed with a stand-in zero block of the same residue mod 4, larger than the prefix (rechecked every 25 phases with one twice as large), while the true z is carried exactly. No phase halts; z reaches 133 digits. The stand-in rests on the observation, not a proof, that a phase depends on z only through z mod 4 once z is large.</p></div></div>
+-    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>sweep</code>, <code>lean/Sweep.lean</code> (written by <code>bbtools.symtm.prove</code>)</div></div><div><b>The sweep rule</b><p>For all a, b and any tape L on the left: <code>L (00)^(a+2) (11)^(b+3) A&gt;</code> followed by blank tape reaches <code>L (00)^a 1^(2b+12) A&gt;</code> in 10b + 38 steps. This is one sweep of a phase: four 0s eaten, six 1s gained.</p></div></div>
+-    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/check_full.py</code>, <code>c/phase.c</code></div></div><div><b>Phases match direct simulation</b><p>The phase structure (start <code>P 0^z B&gt;</code>, z' = zmap(z) + c) was checked cell for cell for the first 21 phases, with the true z, by <code>c/phase.c</code>; the phase starts are at steps 218, 546, 1220, 2618, 5394, 10908, &hellip; as in the plain simulator.</p></div></div>
+-    <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/drive.py</code></div></div><div><b>No halt in the first 742 phases (about 10<sup>264</sup> steps)</b><p>Each phase is computed with a stand-in zero block of the same residue mod 4, larger than the prefix (rechecked every 25 phases with one twice as large), while the true z is carried exactly. No phase halts; z reaches 133 digits. The stand-in rests on the observation, not a proof, that a phase depends on z only through z mod 4 once z is large.</p></div></div>
+-    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>sweep</code>, <code>lean/Sweep.lean</code> (written by <code>bbtools.symtm.prove</code>)</div></div><div><b>The sweep rule</b><p>For all a, b and any tape L on the left: <code>L (00)^(a+2) (11)^(b+3) A&gt;</code> followed by blank tape reaches <code>L (00)^a 1^(2b+12) A&gt;</code> in 10b + 38 steps. This is one sweep of a phase: four 0s eaten, six 1s gained.</p></div></div>
+-    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>py/check_full.py</code>, <code>c/phase.c</code></div></div><div><b>Phases match direct simulation</b><p>The phase structure (start <code>P 0^z B&gt;</code>, z' = zmap(z) + c) was checked cell for cell for the first 25 phases, with the true z, by <code>c/phase.c</code>; the phase starts are at steps 218, 546, 1220, 2618, 5394, 10908, &hellip; as in the plain simulator.</p></div></div>
++    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>phase_sym</code>, <code>drive_ok</code>, <code>lean/Phase.lean</code></div></div><div><b>A phase depends on z only through z mod 4</b><p>For a stack P and a residue, one evaluation of <code>drive</code> on P (it does not involve z) decides the phase for every zero block z = 4k+11 (or 4k+13): the outer sweeps are proved for every k, and the phase end is a chain of moves that do not depend on k (bounded walks on the tape left of the block <code>1^(6k+19)</code>, passes of state A or B over the whole block, and F passes back as in a sweep). The result is the next stack, z' = zmap(z) + c, and the exact step count. This is the reduction <code>py/drive.py</code> used with a stand-in zero block.</p></div></div>
++    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>no_halt_1e319</code>, <code>lean/Orbit.lean</code></div></div><div><b>No halt in the first 10<sup>319</sup> steps (900 phases)</b><p>The phases chained from blank tape (the first starts at step 218 with z = 11), each one an instance of the reduction, with z and the step count carried exactly: 900 phases, about 1.47&middot;10<sup>319</sup> steps, without a halt. Evaluated by Lean's kernel. Phase starts, bonuses and stack length agree with <code>py/drive.py</code>.</p></div></div>
++    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>no_halt_1e1763</code>, <code>lean/Orbit.lean</code></div></div><div><b>No halt in the first 10<sup>1763</sup> steps (5000 phases)</b><p>The same chain for 5000 phases (z then has 882 digits, the stack 23,046 cells), evaluated by compiled code.</p></div></div>
+     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>python3 tools/py/bbtools/regaccel.py 1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA 6 3601 mirror</code>; <code>holdouts/regaccel.json</code></div></div><div><b>No halt in the first 2.16&times;10<sup>163946</sup> steps (region-memo accelerator)</b><p>The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran the mirrored table (so that the counter is at the left end), with blocks of 6 cells, from blank tape for 3601 seconds and reached step 2.16&times;10<sup>163946</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 5 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.</p></div></div>
+-    <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/drive.py</code></div></div><div><b>No halt in the first 900 phases (about 10<sup>319</sup> steps)</b><p>Each phase is computed with a stand-in zero block of the same residue mod 4, larger than the prefix (rechecked every 25 phases with one twice as large), while the true z is carried exactly. No phase halts; z reaches 160 digits. The stand-in rests on the observation, not a proof, that a phase depends on z only through z mod 4 once z is large.</p></div></div>
+     <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. Halting needs state C on a 0 with <code>0 1</code> to its left. It would have to come from a phase end that walks unusually deep into the stack; no phase end has rewritten more than the last 7 blocks (106 cells) of it, and its first 60 cells have not changed since phase 5.</p></div></div>
+ </section>
+ <section id="check">
+@@ -362,10 +360,6 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
+ holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/check.sh
+ gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA 1000000000
+ gcc -O2 -o phase holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/c/phase.c &amp;&amp; python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/drive.py 200 out.txt
+-python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/check_full.py out.txt 20 ./phase
+-gcc -O2 -o phase holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/c/phase.c &amp;&amp; python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/drive.py 200 out.txt
+-python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/check_full.py out.txt 20 ./phase
+-gcc -O2 -o phase holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/c/phase.c &amp;&amp; python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/drive.py 200 out.txt
+ python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/check_full.py out.txt 20 ./phase</code></pre>
+ </section>
+ <footer class="foot">
+diff --git a/pages/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/proof-status.html b/pages/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/proof-status.html
+index 82ef3a4..4b279bb 100644
+--- a/pages/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/proof-status.html
++++ b/pages/holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/proof-status.html
+@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+     <p class="machine">1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA</p>
+     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
+-    <p class="asof">Status as of 8 November 2026.</p>
++    <p class="asof">Status as of 5 December 2026.</p>
+   </header>
+   <section aria-labelledby="h-short">
+     <h2 id="h-short">In short</h2>
+     <div class="verdict">
+-      <p><b>The question is open.</b> The run is a sequence of phases whose length grows by a factor of about 9/4 each time, driven by a Collatz-like map z &rarr; about 3z/2 on one zero block. Simulating the phases with a reduced (small stand-in) zero block, no halt occurs in the first 900 phases, roughly 10<sup>319</sup> steps; that reduction is checked against full simulation for the first 25 phases but not proved.</p>
++      <p><b>The question is open.</b> The run is a sequence of phases whose length grows by a factor of about 9/4 each time, driven by a Collatz-like map z &rarr; about 3z/2 on one zero block. Lean proves that a phase depends on its zero block only through z mod 4 and the stack, and with that checks the first 900 phases (10<sup>319</sup> steps) by its kernel and 5000 phases (10<sup>1763</sup> steps) by compiled code, without a halt. What is left is a question about the stack: whether some sequence of residues lets a phase-end walk halt in it.</p>
+     </div>
+   </section>
+   <section aria-labelledby="h-else">
+@@ -127,14 +127,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+         <p class="where"><code>sweep</code>, <code>lean/Sweep.lean</code> (written by <code>bbtools.symtm.prove</code>)</p>
+       </div>
+       <div class="card">
+-        <h3>The sweep rule</h3>
+-        <p>For all a, b and any tape L on the left: <code>L (00)^(a+2) (11)^(b+3) A&gt;</code> followed by blank tape reaches <code>L (00)^a 1^(2b+12) A&gt;</code> in 10b + 38 steps. This is one sweep of a phase: four 0s eaten, six 1s gained.</p>
+-        <p class="where"><code>sweep</code>, <code>lean/Sweep.lean</code> (written by <code>bbtools.symtm.prove</code>)</p>
++        <h3>A phase depends on z only through z mod 4</h3>
++        <p>For a stack P and a residue, one evaluation of <code>drive</code> on P (it does not involve z) decides the phase for every zero block z = 4k+11 (or 4k+13): the outer sweeps are proved for every k, and the phase end is a chain of moves that do not depend on k (bounded walks on the tape left of the block <code>1^(6k+19)</code>, passes of state A or B over the whole block, and F passes back as in a sweep). The result is the next stack, z' = zmap(z) + c, and the exact step count. This is the reduction <code>py/drive.py</code> used with a stand-in zero block.</p>
++        <p class="where"><code>phase_sym</code>, <code>drive_ok</code>, <code>lean/Phase.lean</code></p>
+       </div>
+       <div class="card">
+-        <h3>The sweep rule</h3>
+-        <p>For all a, b and any tape L on the left: <code>L (00)^(a+2) (11)^(b+3) A&gt;</code> followed by blank tape reaches <code>L (00)^a 1^(2b+12) A&gt;</code> in 10b + 38 steps. This is one sweep of a phase: four 0s eaten, six 1s gained.</p>
+-        <p class="where"><code>sweep</code>, <code>lean/Sweep.lean</code> (written by <code>bbtools.symtm.prove</code>)</p>
++        <h3>No halt in the first 10<sup>319</sup> steps (900 phases)</h3>
++        <p>The phases chained from blank tape (the first starts at step 218 with z = 11), each one an instance of the reduction, with z and the step count carried exactly: 900 phases, about 1.47&middot;10<sup>319</sup> steps, without a halt. Evaluated by Lean's kernel. Phase starts, bonuses and stack length agree with <code>py/drive.py</code>.</p>
++        <p class="where"><code>no_halt_1e319</code>, <code>lean/Orbit.lean</code></p>
+       </div>
+     </div>
+     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
+@@ -144,6 +144,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+         <p>The same run, evaluated by compiled code.</p>
+         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+       </div>
++      <div class="card">
++        <h3>No halt in the first 10<sup>1763</sup> steps (5000 phases)</h3>
++        <p>The same chain for 5000 phases (z then has 882 digits, the stack 23,046 cells), evaluated by compiled code.</p>
++        <p class="where"><code>no_halt_1e1763</code>, <code>lean/Orbit.lean</code></p>
++      </div>
+     </div>
+     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
+     <div class="cards">
+@@ -157,16 +162,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+         <p>The phase structure (start <code>P 0^z B&gt;</code>, z' = zmap(z) + c) was checked cell for cell for the first 26 phases, with the true z, by <code>c/phase.c</code>; the phase starts are at steps 218, 546, 1220, 2618, 5394, 10908, &hellip; as in the plain simulator.</p>
+         <p class="where"><code>py/check_full.py</code>, <code>c/phase.c</code></p>
+       </div>
+-      <div class="card">
+-        <h3>Phases match direct simulation</h3>
+-        <p>The phase structure (start <code>P 0^z B&gt;</code>, z' = zmap(z) + c) was checked cell for cell for the first 21 phases, with the true z, by <code>c/phase.c</code>; the phase starts are at steps 218, 546, 1220, 2618, 5394, 10908, &hellip; as in the plain simulator.</p>
+-        <p class="where"><code>py/check_full.py</code>, <code>c/phase.c</code></p>
+-      </div>
+-      <div class="card">
+-        <h3>Phases match direct simulation</h3>
+-        <p>The phase structure (start <code>P 0^z B&gt;</code>, z' = zmap(z) + c) was checked cell for cell for the first 25 phases, with the true z, by <code>c/phase.c</code>; the phase starts are at steps 218, 546, 1220, 2618, 5394, 10908, &hellip; as in the plain simulator.</p>
+-        <p class="where"><code>py/check_full.py</code>, <code>c/phase.c</code></p>
+-      </div>
+       <div class="card">
+         <h3>No halt in the first 2.16&times;10<sup>163946</sup> steps (region-memo accelerator)</h3>
+         <p>The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran the mirrored table (so that the counter is at the left end), with blocks of 6 cells, from blank tape for 3601 seconds and reached step 2.16&times;10<sup>163946</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 5 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.</p>
+@@ -180,21 +175,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+         <p>Left of the start, the visited part of the tape stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.489).</p>
+         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
+       </div>
+-      <div class="card">
+-        <h3>No halt in the first 742 phases (about 10<sup>264</sup> steps)</h3>
+-        <p>Each phase is computed with a stand-in zero block of the same residue mod 4, larger than the prefix (rechecked every 25 phases with one twice as large), while the true z is carried exactly. No phase halts; z reaches 133 digits. The stand-in rests on the observation, not a proof, that a phase depends on z only through z mod 4 once z is large.</p>
+-        <p class="where"><code>py/drive.py</code></p>
+-      </div>
+-      <div class="card">
+-        <h3>No halt in the first 742 phases (about 10<sup>264</sup> steps)</h3>
+-        <p>Each phase is computed with a stand-in zero block of the same residue mod 4, larger than the prefix (rechecked every 25 phases with one twice as large), while the true z is carried exactly. No phase halts; z reaches 133 digits. The stand-in rests on the observation, not a proof, that a phase depends on z only through z mod 4 once z is large.</p>
+-        <p class="where"><code>py/drive.py</code></p>
+-      </div>
+-      <div class="card">
+-        <h3>No halt in the first 900 phases (about 10<sup>319</sup> steps)</h3>
+-        <p>Each phase is computed with a stand-in zero block of the same residue mod 4, larger than the prefix (rechecked every 25 phases with one twice as large), while the true z is carried exactly. No phase halts; z reaches 160 digits. The stand-in rests on the observation, not a proof, that a phase depends on z only through z mod 4 once z is large.</p>
+-        <p class="where"><code>py/drive.py</code></p>
+-      </div>
+     </div>
+     <h3><span class="tag t-open">open</span> Open</h3>
+     <div class="cards">
+@@ -210,10 +190,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
+ holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/lean/check.sh
+ gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA 1000000000
+ gcc -O2 -o phase holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/c/phase.c &amp;&amp; python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/drive.py 200 out.txt
+-python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/check_full.py out.txt 20 ./phase
+-gcc -O2 -o phase holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/c/phase.c &amp;&amp; python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/drive.py 200 out.txt
+-python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/check_full.py out.txt 20 ./phase
+-gcc -O2 -o phase holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/c/phase.c &amp;&amp; python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/drive.py 200 out.txt
+ python3 holdouts/1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA/py/check_full.py out.txt 20 ./phase</code></pre>
+   </section>
+   <footer>
+-- 
+2.43.0
+

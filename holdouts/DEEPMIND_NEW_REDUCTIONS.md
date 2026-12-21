@@ -9,7 +9,7 @@ are DeepMind's work; this note only reads them. The per-machine data is in
 own note, [`STACK_REDUCTION_TO_DECISION.md`](STACK_REDUCTION_TO_DECISION.md).
 
 **In short.** 226 open holdouts have one of the four newer reductions (168 segmented only, 29 one-sided, 22 word-run,
-6 odometer, 1 both segmented and word-run). None of them had a stack reduction, so 363 of the 511 open holdouts now
+6 odometer, 1 both segmented and word-run). None of them had a stack reduction, so 363 of the 511 holdouts then open
 have some DeepMind reduction. No reduction decides a machine by itself. What they give us:
 
 1. **One more pair of machines that may halt together.** `1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---` and

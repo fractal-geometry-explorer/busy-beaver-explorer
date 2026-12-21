@@ -1,0 +1,1224 @@
+// chain2x: C++ port of chain2.py / chain.py / lrdeep.py (thread "Port the deep-run engine to C++", 8 Dec 2026).
+//
+// Exact accelerated simulator for shuttles with an ACTIVE left side (hashlife-style oracles on nested regions) and a
+// PASSIVE right side (chain of finite transducers fed with ropes of states).  The algorithm, the rope hashing
+// (content interning by two polynomial hashes mod 2^61-1 and 2^89-1) and every decision of the Python engine are kept
+// one to one, so a run from the same state makes the same events, cuts and failing-symbol searches; only the memory
+// layout differs (dense arrays and open-addressing tables instead of Python dicts; ~10x less memory per entry).
+// Big numbers (steps, rope lengths, power counts) are fixed-width unsigned integers of NW 64-bit limbs with overflow
+// checks (overflow aborts the program: recompile with a larger -DNW).
+//
+// usage:
+//   chain2x MACHINE [--mirror] [--cl 4] [--cr 4] [--w 2] [--tmax T] [--ropecap N] [--memcap B] [--hardmem B]
+//           [--guess] [--events-out FILE] [--cold] [--check-ckpt]
+// Under longrun (LR_CKPT set): resumes from $LR_CKPT/state.txt (+ events.txt, cuts.txt), saves every LRDEEP_SAVE_S
+// seconds (default 240) at consistent points, exactly like lrdeep.py.  Without LR_CKPT it uses ./ckpt.
+// --tmax: stop (save, exit 0) once t >= T (for tests).  --events-out: also print each event's tape (check2 format).
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <cstdint>
+#include <cmath>
+#include <string>
+#include <vector>
+#include <array>
+#include <memory>
+#include <map>
+#include <unordered_map>
+#include <algorithm>
+#include <stdexcept>
+#include <functional>
+#include <fstream>
+#include <sstream>
+#include <ctime>
+#include <sys/time.h>
+#include <sys/stat.h>
+#include <unistd.h>
+#include <fcntl.h>
+#include <pthread.h>
+#include <malloc.h>
+
+typedef uint64_t u64;
+typedef uint32_t u32;
+typedef uint8_t u8;
+typedef unsigned __int128 u128;
+
+#ifndef NW
+#define NW 6
+#endif
+
+static void fatal(const char* m) { fprintf(stderr, "FATAL: %s\n", m); fflush(stderr); _exit(3); }
+
+// ---------------------------------------------------------------- fixed-width big unsigned
+struct U {
+    u64 w[NW];
+    U() { memset(w, 0, sizeof w); }
+    U(u64 x) { memset(w, 0, sizeof w); w[0] = x; }
+    bool zero() const { for (int i = 0; i < NW; i++) if (w[i]) return false; return true; }
+    bool small() const { for (int i = 1; i < NW; i++) if (w[i]) return false; return true; }
+    u64 lo() const { return w[0]; }
+    int cmp(const U& o) const {
+        for (int i = NW - 1; i >= 0; i--) if (w[i] != o.w[i]) return w[i] < o.w[i] ? -1 : 1;
+        return 0;
+    }
+    bool operator<(const U& o) const { return cmp(o) < 0; }
+    bool operator<=(const U& o) const { return cmp(o) <= 0; }
+    bool operator>(const U& o) const { return cmp(o) > 0; }
+    bool operator>=(const U& o) const { return cmp(o) >= 0; }
+    bool operator==(const U& o) const { return memcmp(w, o.w, sizeof w) == 0; }
+    bool operator!=(const U& o) const { return !(*this == o); }
+    U& operator+=(const U& o) {
+        u64 c = 0;
+        for (int i = 0; i < NW; i++) {
+            u128 s = (u128)w[i] + o.w[i] + c; w[i] = (u64)s; c = (u64)(s >> 64);
+        }
+        if (c) fatal("big number overflow (add): recompile with larger NW");
+        return *this;
+    }
+    U& operator+=(u64 x) {
+        u64 c = x;
+        for (int i = 0; i < NW && c; i++) { u128 s = (u128)w[i] + c; w[i] = (u64)s; c = (u64)(s >> 64); }
+        if (c) fatal("big number overflow (add): recompile with larger NW");
+        return *this;
+    }
+    U& operator-=(const U& o) {
+        u64 b = 0;
+        for (int i = 0; i < NW; i++) {
+            u128 d = (u128)w[i] - o.w[i] - b; w[i] = (u64)d; b = (u64)(d >> 64) ? 1 : 0;
+        }
+        if (b) fatal("big number underflow");
+        return *this;
+    }
+    friend U operator+(U a, const U& b) { a += b; return a; }
+    friend U operator-(U a, const U& b) { a -= b; return a; }
+    friend U operator*(const U& a, const U& b) {
+        u64 r[2 * NW]; memset(r, 0, sizeof r);
+        int na = NW, nb = NW;
+        while (na > 0 && !a.w[na - 1]) na--;
+        while (nb > 0 && !b.w[nb - 1]) nb--;
+        for (int i = 0; i < na; i++) {
+            u64 c = 0;
+            for (int j = 0; j < nb; j++) {
+                u128 s = (u128)a.w[i] * b.w[j] + r[i + j] + c; r[i + j] = (u64)s; c = (u64)(s >> 64);
+            }
+            r[i + nb] += c;
+        }
+        for (int i = NW; i < 2 * NW; i++) if (r[i]) fatal("big number overflow (mul): recompile with larger NW");
+        U o; memcpy(o.w, r, sizeof o.w); return o;
+    }
+    void shl1() {
+        if (w[NW - 1] >> 63) fatal("big number overflow (shl)");
+        for (int i = NW - 1; i > 0; i--) w[i] = (w[i] << 1) | (w[i - 1] >> 63);
+        w[0] <<= 1;
+    }
+    void shr1() { for (int i = 0; i < NW - 1; i++) w[i] = (w[i] >> 1) | (w[i + 1] << 63); w[NW - 1] >>= 1; }
+    int bits() const {
+        for (int i = NW - 1; i >= 0; i--) if (w[i]) return 64 * i + 64 - __builtin_clzll(w[i]);
+        return 0;
+    }
+    bool bit(int k) const { return (w[k >> 6] >> (k & 63)) & 1; }
+    // divide by small d, return remainder
+    u64 divsmall(u64 d) {
+        u128 r = 0;
+        for (int i = NW - 1; i >= 0; i--) { u128 c = (r << 64) | w[i]; w[i] = (u64)(c / d); r = c % d; }
+        return (u64)r;
+    }
+    double dbl() const { double x = 0; for (int i = NW - 1; i >= 0; i--) x = x * 18446744073709551616.0 + (double)w[i]; return x; }
+    std::string str() const {
+        if (zero()) return "0";
+        U x = *this; std::string s;
+        while (!x.zero()) {
+            u64 r = x.divsmall(10000000000000000000ULL);
+            char buf[24];
+            if (x.zero()) snprintf(buf, sizeof buf, "%llu", (unsigned long long)r);
+            else snprintf(buf, sizeof buf, "%019llu", (unsigned long long)r);
+            s = std::string(buf) + s;
+        }
+        return s;
+    }
+    static U parse(const std::string& s) {
+        U x;
+        for (char c : s) {
+            if (c < '0' || c > '9') fatal(("bad number " + s).c_str());
+            x = x * U(10); x += (u64)(c - '0');
+        }
+        return x;
+    }
+    u64 hash() const { u64 h = 0x9e3779b97f4a7c15ULL; for (int i = 0; i < NW; i++) h = (h ^ w[i]) * 0x100000001b3ULL + (h >> 29); return h; }
+};
+static void divmod(const U& a, const U& b, U& q, U& r) {
+    if (b.zero()) fatal("division by zero");
+    if (a.small() && b.small()) { q = U(a.w[0] / b.w[0]); r = U(a.w[0] % b.w[0]); return; }
+    if (b.small()) { q = a; r = U(q.divsmall(b.w[0])); return; }
+    q = U(); r = U();
+    for (int k = a.bits() - 1; k >= 0; k--) {
+        r.shl1(); if (a.bit(k)) r.w[0] |= 1;
+        if (r >= b) { r -= b; q.w[k >> 6] |= (1ULL << (k & 63)); }
+    }
+}
+
+static inline u64 mix64(u64 x) {
+    x += 0x9e3779b97f4a7c15ULL; x = (x ^ (x >> 30)) * 0xbf58476d1ce4e5b9ULL;
+    x = (x ^ (x >> 27)) * 0x94d049bb133111ebULL; return x ^ (x >> 31);
+}
+
+// ---------------------------------------------------------------- open-addressing map: index table + dense entries
+template <class K, class V, class H>
+struct FlatMap {
+    std::vector<std::pair<K, V>> ent;
+    std::vector<u32> slot;   // 0 = empty, else index+1
+    u64 mask = 0;
+    size_t size() const { return ent.size(); }
+    void clear() { std::vector<std::pair<K, V>>().swap(ent); std::vector<u32>().swap(slot); mask = 0; }
+    void grow() {
+        size_t cap = slot.empty() ? 16 : slot.size() * 2;
+        std::vector<u32>(cap, 0).swap(slot); mask = cap - 1;
+        for (size_t i = 0; i < ent.size(); i++) {
+            u64 p = H()(ent[i].first) & mask;
+            while (slot[p]) p = (p + 1) & mask;
+            slot[p] = (u32)(i + 1);
+        }
+    }
+    V* find(const K& k) {
+        if (slot.empty()) return nullptr;
+        u64 p = H()(k) & mask;
+        while (u32 s = slot[p]) {
+            if (ent[s - 1].first == k) return &ent[s - 1].second;
+            p = (p + 1) & mask;
+        }
+        return nullptr;
+    }
+    V& insert(const K& k, const V& v) {   // k must be absent
+        if ((ent.size() + 1) * 10 >= slot.size() * 7) grow();
+        if (ent.size() >= 0xfffffff0u) fatal("table too big");
+        ent.emplace_back(k, v);
+        u64 p = H()(k) & mask;
+        while (slot[p]) p = (p + 1) & mask;
+        slot[p] = (u32)ent.size();
+        return ent.back().second;
+    }
+    size_t bytes() const { return ent.capacity() * sizeof(std::pair<K, V>) + slot.capacity() * 4; }
+};
+
+// ---------------------------------------------------------------- machine
+struct Tr { int8_t wr, mv, nq; bool ok; };
+static std::vector<std::array<Tr, 2>> table_of(const std::string& m) {
+    std::vector<std::array<Tr, 2>> T;
+    size_t i = 0;
+    while (i < m.size()) {
+        std::string s = m.substr(i, 6); i += 7;
+        std::array<Tr, 2> row;
+        for (int r = 0; r < 2; r++) {
+            std::string t = s.substr(3 * r, 3);
+            if (t[2] == '-') row[r] = {0, 0, 0, false};
+            else row[r] = {(int8_t)(t[0] - '0'), (int8_t)(t[1] == 'R' ? 1 : -1), (int8_t)(t[2] - 'A'), true};
+        }
+        T.push_back(row);
+    }
+    return T;
+}
+static std::string mirror(const std::string& m) {
+    std::string o = m;
+    for (size_t i = 0; i < o.size(); i++)
+        if (i % 7 == 1 || i % 7 == 4) o[i] = o[i] == 'L' ? 'R' : o[i] == 'R' ? 'L' : o[i];   // '---' untouched
+    return o;
+}
+
+struct Trouble { std::string why; };
+struct StopEx { std::vector<u64> levels; int q; U steps; };
+
+// ---------------------------------------------------------------- modular arithmetic for the rope hashes
+static const u64 P1 = (1ULL << 61) - 1;
+static const u128 P2 = (((u128)1) << 89) - 1;
+static const u64 B1 = 1000003, B2 = 998244353;
+static inline u64 mul1(u64 a, u64 b) {
+    u128 x = (u128)a * b;
+    u64 r = (u64)(x & P1) + (u64)(x >> 61);
+    r = (r & P1) + (r >> 61);
+    if (r >= P1) r -= P1;
+    return r;
+}
+static inline u64 add1(u64 a, u64 b) { u64 r = a + b; if (r >= P1) r -= P1; return r; }
+static inline u128 mul2(u128 a, u128 b) {
+    u64 a0 = (u64)a, a1 = (u64)(a >> 64), b0 = (u64)b, b1 = (u64)(b >> 64);
+    u128 p00 = (u128)a0 * b0;
+    u128 p01 = (u128)a0 * b1 + (u128)a1 * b0;
+    u128 p11 = (u128)a1 * b1;
+    u128 t = p01 << 64;
+    u128 lo = p00 + t; u64 carry = lo < p00 ? 1 : 0;
+    u128 hi = (p01 >> 64) + p11 + carry;
+    u128 r = (lo & P2) + (lo >> 89) + (hi << 39);
+    r = (r & P2) + (r >> 89);
+    r = (r & P2) + (r >> 89);
+    while (r >= P2) r -= P2;
+    return r;
+}
+static inline u128 add2(u128 a, u128 b) { u128 r = a + b; if (r >= P2) r -= P2; return r; }
+static u64 pow1(u64 r, const U& n) {
+    u64 res = 1; int nb = n.bits();
+    for (int k = nb - 1; k >= 0; k--) { res = mul1(res, res); if (n.bit(k)) res = mul1(res, r); }
+    return res;
+}
+static u128 pow2(u128 r, const U& n) {
+    u128 res = 1; int nb = n.bits();
+    for (int k = nb - 1; k >= 0; k--) { res = mul2(res, res); if (n.bit(k)) res = mul2(res, r); }
+    return res;
+}
+static u64 mod1(const U& n) {
+    u64 b64 = mul1(1ULL << 32, 1ULL << 32);   // 2^64 mod P1
+    u64 r = 0;
+    for (int i = NW - 1; i >= 0; i--) r = add1(mul1(r, b64), n.w[i] % P1);
+    return r;
+}
+static u128 mod2(const U& n) {
+    u128 b64 = ((u128)1) << 64;   // < P2
+    u128 r = 0;
+    for (int i = NW - 1; i >= 0; i--) r = add2(mul2(r, b64), (u128)n.w[i]);
+    return r;
+}
+struct H64 { u64 operator()(u64 x) const { return mix64(x); } };
+struct H128 { u64 operator()(u128 x) const { return mix64((u64)x ^ mix64((u64)(x >> 64))); } };
+static FlatMap<u64, u64, H64> INV1;
+static FlatMap<u128, u128, H128> INV2;
+static u64 geo1(u64 r, const U& n) {
+    if (r == 1) return mod1(n);
+    u64* p = INV1.find(r); u64 inv;
+    if (!p) {
+        if (INV1.size() > (1u << 20)) INV1.clear();
+        U e(P1 - 2); inv = pow1(r - 1, e); INV1.insert(r, inv);
+    } else inv = *p;
+    return mul1((pow1(r, n) + P1 - 1) % P1, inv);
+}
+static u128 geo2(u128 r, const U& n) {
+    if (r == 1) return mod2(n);
+    u128* p = INV2.find(r); u128 inv;
+    if (!p) {
+        if (INV2.size() > (1u << 20)) INV2.clear();
+        U e; e.w[0] = (u64)(P2 - 2); e.w[1] = (u64)((P2 - 2) >> 64); inv = pow2(r - 1, e); INV2.insert(r, inv);
+    } else inv = *p;
+    return mul2((pow2(r, n) + P2 - 1) % P2, inv);
+}
+
+// ---------------------------------------------------------------- ropes (hash-consed words, interned by content)
+enum { K_EMPTY = 0, K_SYM = 1, K_CAT = 2, K_POW = 3 };
+struct RNode { u128 h2, p2; u64 h1, p1; U len; u32 a, b, rt; u8 kind; };
+struct PowX { U n, rc; };
+struct RKey { u64 h1; u128 h2; U len; bool operator==(const RKey& o) const { return h1 == o.h1 && h2 == o.h2 && len == o.len; } };
+struct PKey { u32 x; U n; bool operator==(const PKey& o) const { return x == o.x && n == o.n; } };
+struct HPK { u64 operator()(const PKey& k) const { return mix64(k.x ^ k.n.hash()); } };
+
+struct Ropes {
+    std::vector<RNode> nd;
+    std::vector<PowX> px;
+    std::vector<u32> slot; u64 mask = 0;
+    FlatMap<PKey, u32, HPK> pc;
+    Ropes() { RNode e{}; e.kind = K_EMPTY; e.p1 = 1; e.p2 = 1; e.rt = 0; nd.push_back(e); px.push_back(PowX{U(0), U(0)}); grow(); }
+    size_t size() const { return nd.size(); }
+    size_t bytes() const { return nd.capacity() * sizeof(RNode) + px.capacity() * sizeof(PowX) + slot.capacity() * 4 + pc.bytes(); }
+    static u64 hk(u64 h1, u128 h2) { return mix64(h1 ^ (u64)h2 ^ ((u64)(h2 >> 64) << 17)); }
+    void grow() {
+        size_t cap = slot.empty() ? 1024 : slot.size() * 2;
+        std::vector<u32>(cap, 0).swap(slot); mask = cap - 1;
+        for (size_t i = 1; i < nd.size(); i++) {
+            u64 p = hk(nd[i].h1, nd[i].h2) & mask;
+            while (slot[p]) p = (p + 1) & mask;
+            slot[p] = (u32)i;
+        }
+    }
+    const U& len(u32 r) const { return nd[r].len; }
+    U rc(u32 r) const { return nd[r].kind == K_POW && nd[r].b ? px[nd[r].b].rc : U(1); }
+    const U& n(u32 r) const { return px[nd[r].b].n; }
+    // returns existing id for this content or creates it
+    u32 mk(u8 kind, u32 a, u32 b, const U* npow, const U& ln, u64 h1, u128 h2, u64 p1, u128 p2) {
+        u64 p = hk(h1, h2) & mask;
+        while (u32 s = slot[p]) {
+            const RNode& x = nd[s];
+            if (x.h1 == h1 && x.h2 == h2 && x.len == ln) return s;
+            p = (p + 1) & mask;
+        }
+        if ((nd.size() + 1) * 10 >= slot.size() * 7) {
+            grow(); p = hk(h1, h2) & mask;
+            while (slot[p]) p = (p + 1) & mask;
+        }
+        if (nd.size() >= 0xfffffff0u) fatal("too many ropes");
+        u32 i = (u32)nd.size();
+        RNode x; x.h1 = h1; x.h2 = h2; x.p1 = p1; x.p2 = p2; x.len = ln; x.a = a; x.b = b; x.kind = kind;
+        if (kind == K_POW) {
+            x.rt = nd[a].rt;
+            x.b = (u32)px.size();
+            px.push_back(PowX{*npow, rc(a) * *npow});
+        } else x.rt = i;
+        nd.push_back(x);
+        slot[p] = i;
+        return i;
+    }
+    u32 sym(int q) { return mk(K_SYM, (u32)q, 0, nullptr, U(1), (u64)(q + 1), (u128)(q + 1), B1, (u128)B2); }
+    u32 cat(u32 x, u32 y) {
+        if (x == 0) return y;
+        if (y == 0) return x;
+        if (nd[x].rt == nd[y].rt) return pow(nd[x].rt, rc(x) + rc(y));
+        const RNode &X = nd[x], &Y = nd[y];
+        u64 h1 = add1(mul1(X.h1, Y.p1), Y.h1);
+        u128 h2 = add2(mul2(X.h2, Y.p2), Y.h2);
+        U ln = X.len + Y.len;
+        u64 p1 = mul1(X.p1, Y.p1); u128 p2 = mul2(X.p2, Y.p2);
+        return mk(K_CAT, x, y, nullptr, ln, h1, h2, p1, p2);
+    }
+    u32 pow(u32 x, const U& n) {
+        if (n.zero() || x == 0) return 0;
+        if (n == U(1)) return x;
+        U rcx = rc(x);
+        if (rcx > U(1)) return pow(nd[x].rt, rcx * n);
+        PKey k{x, n};
+        u32* v = pc.find(k);
+        if (v) return *v;
+        if (pc.size() > 200000) pc.clear();
+        u32 r = _pow(x, n);
+        pc.insert(k, r);
+        return r;
+    }
+    u32 _pow(u32 x, const U& n) {
+        RNode X = nd[x];
+        u64 h1 = mul1(X.h1, geo1(X.p1, n));
+        u128 h2 = mul2(X.h2, geo2(X.p2, n));
+        U ln = X.len * n;
+        return mk(K_POW, x, 0, &n, ln, h1, h2, pow1(X.p1, n), pow2(X.p2, n));
+    }
+    u32 seq(const std::vector<int>& s) { u32 r = 0; for (int q : s) r = cat(r, sym(q)); return r; }
+    u32 cats(std::vector<u32> parts) {
+        std::vector<u32> p2;
+        for (u32 p : parts) if (p) p2.push_back(p);
+        if (p2.empty()) return 0;
+        while (p2.size() > 1) {
+            std::vector<u32> nx;
+            for (size_t i = 0; i < p2.size(); i += 2) nx.push_back(i + 1 < p2.size() ? cat(p2[i], p2[i + 1]) : p2[i]);
+            p2.swap(nx);
+        }
+        return p2[0];
+    }
+    u32 prefix(u32 r, const U& p) {
+        if (p.zero()) return 0;
+        if (p >= nd[r].len) return r;
+        u8 k = nd[r].kind;
+        if (k == K_CAT) {
+            u32 a = nd[r].a, b = nd[r].b;
+            const U& la = nd[a].len;
+            if (p <= la) return prefix(a, p);
+            return cat(a, prefix(b, p - la));
+        }
+        if (k == K_POW) {
+            u32 x = nd[r].a;
+            U full, rem; divmod(p, nd[x].len, full, rem);
+            u32 pw = pow(x, full);
+            return cat(pw, prefix(x, rem));
+        }
+        fatal("prefix of a symbol");
+        return 0;
+    }
+};
+
+// ---------------------------------------------------------------- tape (cells with value 1; positions may be < 0)
+struct Tape {
+    std::vector<u8> c; long off = 0;
+    Tape() { c.assign(4096, 0); off = 2048; }
+    void fit(long x) {
+        while (x + off < 0) { size_t n = c.size(); std::vector<u8> d(2 * n, 0); memcpy(&d[n], &c[0], n); c.swap(d); off += n; }
+        while (x + off >= (long)c.size()) c.resize(c.size() * 2, 0);
+    }
+    int get(long x) const { long i = x + off; return (i < 0 || i >= (long)c.size()) ? 0 : c[i]; }
+    void set(long x, int v) { fit(x); c[x + off] = (u8)v; }
+    bool empty() const { for (u8 v : c) if (v) return false; return true; }
+    long mn() const { for (size_t i = 0; i < c.size(); i++) if (c[i]) return (long)i - off; return 0; }
+    long mx() const { for (size_t i = c.size(); i-- > 0;) if (c[i]) return (long)i - off; return 0; }
+};
+
+// ---------------------------------------------------------------- engine
+struct Engine;
+
+struct SKey { u32 r; u8 c; bool operator==(const SKey& o) const { return r == o.r && c == o.c; } };
+struct HSK { u64 operator()(const SKey& k) const { return mix64(((u64)k.r << 8) | k.c); } };
+struct SVal { U steps; u32 out; u8 c; };
+typedef std::array<int8_t, 8> Rho;   // -1 = unknown
+static Rho rho_empty() { Rho r; r.fill(-1); return r; }
+
+struct Side {
+    Engine* e; int od; int w;
+    std::vector<u8> blocks;            // block contents, bit i = cell i (inner to outer)
+    std::vector<Rho> rho;
+    std::vector<FlatMap<SKey, SVal, HSK>> memo;
+    bool guess = false;
+    Side(Engine* e_, int od_, int w_, const std::vector<u8>& bl) : e(e_), od(od_), w(w_), blocks(bl) {
+        rho.assign(bl.size(), rho_empty()); memo.resize(bl.size());
+    }
+    void ensure(size_t k) { while (blocks.size() <= k) { blocks.push_back(0); rho.push_back(rho_empty()); memo.emplace_back(); } }
+    void clear_memo() { for (auto& m : memo) m.clear(); }
+    Rho& inner_rho(size_t k);
+    int probe(size_t k, int q, int depth, const std::vector<u8>* bl);
+    void excursion(size_t k, u8 c, int q0, u8& cout, u32& rout, U& steps);
+    void process(size_t k, u8 c, u32 r, u8& cout, u32& rout, U& steps);
+    U run(u32 r, std::vector<u8>& out);   // throws Trouble
+    size_t bytes() const { size_t b = 0; for (auto& m : memo) b += m.bytes() + sizeof(m); return b; }
+};
+
+struct NKey { u64 c; u32 j, prev; bool operator==(const NKey& o) const { return c == o.c && j == o.j && prev == o.prev; } };
+struct HNK { u64 operator()(const NKey& k) const { return mix64(k.c ^ mix64(((u64)k.j << 32) | k.prev)); } };
+struct NInfo { u64 c; u32 j, prev; };
+struct MKey { u32 nid, rv; u8 q; bool operator==(const MKey& o) const { return nid == o.nid && rv == o.rv && q == o.q; } };
+struct HMK { u64 operator()(const MKey& k) const { return mix64(((u64)k.nid << 32) ^ ((u64)k.rv << 8) ^ k.q); } };
+struct MVal { U steps; u32 nid, rope; u8 q; };
+static const u32 NONE = 0xffffffffu;
+
+struct Tables {
+    Ropes R;
+    FlatMap<NKey, u32, HNK> nodes;
+    std::vector<NInfo> ninfo;
+    FlatMap<MKey, MVal, HMK> memo;
+    Rho core_rho;
+    std::unique_ptr<Side> Rs;
+};
+
+static long rss_bytes() {
+    FILE* f = fopen("/proc/self/statm", "r"); long a = 0, b = 0;
+    if (f) { if (fscanf(f, "%ld %ld", &a, &b) != 2) b = 0; fclose(f); }
+    return b * 4096;
+}
+static double now() { struct timeval tv; gettimeofday(&tv, 0); return tv.tv_sec + tv.tv_usec * 1e-6; }
+
+struct SearchHint { bool have = false; U t; long b = 0, h = 0; int q = 0; U len; u64 h1 = 0; u128 h2 = 0; U lo, hi, g; int phase = 0; };
+
+struct Engine {
+    std::string m; std::vector<std::array<Tr, 2>> T; int cl, cr, w;
+    Tape tape; long h = 0; int q = 0; U t;
+    U direct; long rebuilds = 0; bool halted = false; U halted_at;
+    long oracles = 0, excursions = 0, rho_changes = 0, flushes = 0, core_changes = 0;
+    size_t rope_cap = 1500000; long hard_mem = 0;
+    std::map<u64, u32> rvers; long rv_cache = -1;
+    std::map<std::string, long> fails;
+    bool has_b = false; long b = 0;
+    std::shared_ptr<Tables> tb;
+    std::map<long, std::shared_ptr<Tables>> cache;
+    u32 J = 0, top = 0;
+    long early_streak = 0, hint_used = 0;
+    bool guess_r = false;
+    SearchHint search_hint;
+    std::function<void(const SearchHint&)> on_search;
+    std::function<void(const std::string&)> log;
+    std::function<void()> on_event;   // called by the driver wrapper (lrdeep's se) before each step_engine
+
+    Engine(const std::string& m_, int cl_, int cr_, int w_) : m(m_), T(table_of(m_)), cl(cl_), cr(cr_), w(w_) {}
+    Ropes& R() { return tb->R; }
+    Side& Rs() { return *tb->Rs; }
+
+    // ---------- plain simulation
+    template <class F>
+    void dstep(long n, F count) {
+        long hh = h; int qq = q;
+        for (long i = 0; i < n; i++) {
+            int r = tape.get(hh); const Tr& tr = T[qq][r];
+            if (!tr.ok) { h = hh; q = qq; halted = true; halted_at = t + U(1); throw Trouble{"HALT"}; }
+            if (tr.wr != r) tape.set(hh, tr.wr);
+            hh += tr.mv; qq = tr.nq; t += 1; count(hh);
+        }
+        h = hh; q = qq; direct += (u64)n;
+    }
+    void dstep(long n) { dstep(n, [](long) {}); }
+
+    // ---------- cut
+    u32 node0(u64 core) {
+        NKey k{core, 0, NONE}; u32* p = tb->nodes.find(k);
+        if (p) return *p;
+        u32 i = (u32)tb->ninfo.size(); tb->nodes.insert(k, i); tb->ninfo.push_back(NInfo{core, 0, NONE}); return i;
+    }
+    u32 nodej(u32 j, u32 prev, u64 blk) {
+        NKey k{blk, j, prev}; u32* p = tb->nodes.find(k);
+        if (p) return *p;
+        u32 i = (u32)tb->ninfo.size(); tb->nodes.insert(k, i); tb->ninfo.push_back(NInfo{blk, j, prev}); return i;
+    }
+    std::vector<u64> levels_of(u32 nid) {
+        std::vector<u64> out;
+        while (nid != NONE) { const NInfo& x = tb->ninfo[nid]; out.push_back(x.c); nid = x.prev; }
+        std::reverse(out.begin(), out.end());
+        return out;
+    }
+    u64 core_bits(long bb) { u64 c = 0; for (int i = 0; i < cl + cr + 1; i++) if (tape.get(bb - cl + i)) c |= 1ULL << i; return c; }
+    u64 lblock(long x) { u64 c = 0; for (int i = 0; i < w; i++) if (tape.get(x - i)) c |= 1ULL << i; return c; }
+    u8 rblock(long x) { u8 c = 0; for (int i = 0; i < w; i++) if (tape.get(x + i)) c |= 1 << i; return c; }
+    void build(long nb) {
+        rv_cache = -1;
+        if (has_b && b == nb) { rebuild_keep(); return; }
+        if (has_b && tb) cache[b] = tb;
+        if (cache.count(nb) && cache.size() <= 8) {
+            tb = cache[nb]; b = nb; has_b = true;
+            rebuild_keep(); log("cut: b=" + std::to_string(nb) + " at t=" + t.str() + " (cached)"); return;
+        }
+        if (cache.size() > 8) cache.clear();
+        b = nb; has_b = true;
+        tb = std::make_shared<Tables>();
+        long lo = tape.empty() ? h : std::min(tape.mn(), h), hi = tape.empty() ? h : std::max(tape.mx(), h);
+        u32 nid = node0(core_bits(nb));
+        long x = nb - cl - 1; u32 j = 0;
+        while (x >= lo) { j++; nid = nodej(j, nid, lblock(x)); x -= w; }
+        J = j; top = nid;
+        std::vector<u8> Rb; x = nb + cr + 1;
+        while (x <= hi) { Rb.push_back(rblock(x)); x += w; }
+        tb->core_rho = rho_empty();
+        tb->Rs.reset(new Side(this, +1, w, Rb)); tb->Rs->guess = guess_r;
+        log("cut: b=" + std::to_string(nb) + " at t=" + t.str());
+    }
+    void rebuild_keep() {
+        long lo = std::min(tape.mn(), h), hi = std::max(tape.mx(), h);
+        u32 nid = node0(core_bits(b));
+        long x = b - cl - 1; u32 j = 0;
+        while (x >= lo) { j++; nid = nodej(j, nid, lblock(x)); x -= w; }
+        J = j; top = nid;
+        std::vector<u8> Rb; x = b + cr + 1;
+        while (x <= hi) { Rb.push_back(rblock(x)); x += w; }
+        Rs().blocks = Rb;
+        while (Rs().rho.size() < Rb.size()) { Rs().rho.push_back(rho_empty()); Rs().memo.emplace_back(); }
+    }
+    u32 rver() {
+        if (rv_cache >= 0) return (u32)rv_cache;
+        u64 k = 0;
+        for (int i = 0; i < 8; i++) k |= (u64)(u8)tb->core_rho[i] << (8 * i);
+        auto it = rvers.find(k);
+        u32 v;
+        if (it == rvers.end()) { v = (u32)rvers.size(); rvers[k] = v; } else v = it->second;
+        rv_cache = v; return v;
+    }
+    int rho_r(int qq) {
+        int r = tb->core_rho[qq];
+        if (r < 0) {
+            try { r = Rs().probe(0, qq, 0, nullptr); }
+            catch (Trouble&) { throw Trouble{"core rho unknown"}; }
+            tb->core_rho[qq] = (int8_t)r; rv_cache = -1;
+        }
+        return r;
+    }
+    // ---------- left side
+    // core_sim: returns new cells, exit state, steps; appends right symbols to out
+    void core_sim(u64 cells, int i, int qq, const U* budget, u64& cout, int& qx, u64& steps, std::vector<int>& out) {
+        int n = cl + cr + 1; steps = 0;
+        while (true) {
+            int c = (cells >> i) & 1; const Tr& tr = T[qq][c];
+            if (!tr.ok) throw Trouble{"halt in core"};
+            if (tr.wr) cells |= 1ULL << i; else cells &= ~(1ULL << i);
+            qq = tr.nq; i += tr.mv; steps++;
+            if (i < 0) { cout = cells; qx = qq; return; }
+            if (i >= n) {
+                if (budget && U((u64)out.size()) == *budget) { StopEx s; s.levels.push_back(cells); s.q = qq; s.steps = U(steps); throw s; }
+                out.push_back(qq); qq = rho_r(qq); i = n - 1;
+            }
+            if (steps > 10000000ULL) throw Trouble{"core runaway"};
+        }
+    }
+    MVal oracle(u32 nid, int qq) {
+        MKey k{nid, rver(), (u8)qq};
+        MVal* p = tb->memo.find(k);
+        if (p) return *p;
+        MVal v = run_level(nid, qq, -1, nullptr);
+        // rver may have changed during run_level (a guessed core answer); Python keys by the value before the run
+        tb->memo.insert(k, v); oracles++;
+        if (oracles % 50000 == 0 && hard_mem > 0 && rss_bytes() > hard_mem) throw Trouble{"memory guard"};
+        return v;
+    }
+    MVal run_level(u32 nid, int qq, int start, const U* budget) {
+        Ropes& Rp = R();
+        NInfo inf = tb->ninfo[nid];
+        u32 j = inf.j;
+        if (j == 0) {
+            u64 cells; int qx; u64 st; std::vector<int> out;
+            core_sim(inf.c, start < 0 ? 0 : start, qq, budget, cells, qx, st, out);
+            MVal v; v.nid = node0(cells); v.q = (u8)qx; v.steps = U(st); v.rope = Rp.seq(out);
+            return v;
+        }
+        u64 cells = inf.c; u32 prev = inf.prev; U steps; u64 dsteps = 0; std::vector<u32> ropes; U used;
+        int idx;
+        if (start < 0) idx = w - 1;
+        else {
+            MVal v;
+            try { v = run_level(prev, qq, start, budget); }
+            catch (StopEx& e) { e.levels.push_back(cells); throw; }
+            prev = v.nid; qq = v.q; steps += v.steps; ropes.push_back(v.rope); used += Rp.len(v.rope); idx = 0;
+        }
+        while (true) {
+            if (idx >= w) {
+                MVal v; v.nid = nodej(j, prev, cells); v.q = (u8)qq; steps += dsteps; v.steps = steps; v.rope = R().cats(ropes);
+                return v;
+            }
+            if (idx < 0) {
+                MVal v;
+                if (!budget) v = oracle(prev, qq);
+                else {
+                    v = oracle(prev, qq);
+                    if (!(used + R().len(v.rope) <= *budget)) {
+                        U nb = *budget - used;
+                        try { v = run_level(prev, qq, -1, &nb); }
+                        catch (StopEx& e) { e.steps += steps; e.steps += dsteps; e.levels.push_back(cells); throw; }
+                    }
+                }
+                prev = v.nid; qq = v.q; steps += v.steps; ropes.push_back(v.rope); used += R().len(v.rope); idx = 0;
+                continue;
+            }
+            int c = (cells >> idx) & 1; const Tr& tr = T[qq][c];
+            if (!tr.ok) throw Trouble{"halt in left block"};
+            if (tr.wr) cells |= 1ULL << idx; else cells &= ~(1ULL << idx);
+            qq = tr.nq; idx += tr.mv == -1 ? 1 : -1; dsteps++;
+        }
+    }
+    MVal event_run(const U* budget) {
+        int start = (int)(h - (b - cl));
+        return run_level(top, q, start, budget);
+    }
+    Tape materialise(const std::vector<u64>& levels, const std::vector<u8>& rbl) {
+        Tape tp;
+        u64 core = levels[0];
+        for (int i = 0; i < cl + cr + 1; i++) if ((core >> i) & 1) tp.set(b - cl + i, 1);
+        long x = b - cl - 1;
+        for (size_t l = 1; l < levels.size(); l++) {
+            for (int i = 0; i < w; i++) if ((levels[l] >> i) & 1) tp.set(x - i, 1);
+            x -= w;
+        }
+        x = b + cr + 1;
+        for (u8 c : rbl) { for (int i = 0; i < w; i++) if ((c >> i) & 1) tp.set(x + i, 1); x += w; }
+        return tp;
+    }
+    void flush_tables_ropecap() {
+        // like step_engine's rope cap: drop ropes, left memo and right memo (nodes stay)
+        tb->R = Ropes();
+        tb->memo.clear(); Rs().clear_memo(); flushes++;
+    }
+    // returns 1 committed, 0 fell back, -1 (Python None) handled a failure and is back in the core
+    int step_engine() {
+        if (R().size() > rope_cap) flush_tables_ropecap();
+        MVal ev = event_run(nullptr);
+        u32 rp = ev.rope;
+        std::vector<u8> rbl; U rst; bool ok = true;
+        try { rst = Rs().run(rp, rbl); }
+        catch (Trouble& e) { ok = false; fails[e.why.substr(0, 70)]++; }
+        if (ok) {
+            J += 1;
+            top = nodej(J, ev.nid, 0);
+            Rs().blocks = rbl;
+            t += ev.steps; t += rst;
+            std::vector<u64> levels = levels_of(top);
+            tape = materialise(levels, rbl);
+            h = b - cl - 1 - (long)(J - 1) * w; q = ev.q;
+            return 1;
+        }
+        Ropes& Rp = R();
+        SearchHint key; key.have = true; key.t = t; key.b = b; key.h = h; key.q = q; key.len = Rp.len(rp); key.h1 = Rp.nd[rp].h1; key.h2 = Rp.nd[rp].h2;
+        bool use = search_hint.have && search_hint.t == key.t && search_hint.b == key.b && search_hint.h == key.h &&
+                   search_hint.q == key.q && search_hint.len == key.len && search_hint.h1 == key.h1 && search_hint.h2 == key.h2;
+        U lo, hi, g; int phase;
+        if (use) { lo = search_hint.lo; hi = search_hint.hi; g = search_hint.g; phase = search_hint.phase; hint_used++; }
+        else { lo = U(0); hi = key.len; g = U(1); phase = 0; }
+        auto cb = [&]() { if (on_search) { SearchHint s = key; s.lo = lo; s.hi = hi; s.g = g; s.phase = phase; on_search(s); } };
+        std::vector<u8> tmp;
+        while (phase == 0 && g < hi) {
+            try { Rs().run(R().prefix(rp, g), tmp); lo = g; g.shl1(); }
+            catch (Trouble&) { hi = g - U(1); phase = 1; }
+            cb();
+        }
+        phase = 1;
+        while (lo < hi) {
+            U mid = lo + hi + U(1); mid.shr1();
+            try { Rs().run(R().prefix(rp, mid), tmp); lo = mid; }
+            catch (Trouble&) { hi = mid - U(1); }
+            cb();
+        }
+        U p = lo;
+        rst = Rs().run(R().prefix(rp, p), rbl);
+        std::vector<u64> levels; U lst; int qq;
+        try { event_run(&p); fatal("replay did not stop"); }
+        catch (StopEx& e) { levels = e.levels; lst = e.steps; qq = e.q; }
+        tape = materialise(levels, rbl);
+        h = b + cr + 1; q = qq; t += lst; t += rst;
+        excursions++;
+        std::vector<std::pair<long, int>> st0{{-1, qq}};
+        if (!dlearn(10000000, true, &st0, nullptr)) return 0;
+        if (p < U(64)) early_streak++; else early_streak = 0;
+        if (early_streak >= 1) dlearn(std::min(20000L << std::min(early_streak, 12L), 20000000L), false, nullptr, nullptr);
+        Counter cnt;
+        dlearn(20000, false, nullptr, &cnt);
+        long nb = choose(cnt);
+        if (nb != b) { build(nb); rebuilds++; dlearn(20000, false, nullptr, nullptr); }
+        if (!back_to_core()) return 0;
+        rebuild_keep();
+        return -1;
+    }
+    struct Counter {
+        std::unordered_map<long, long> m; std::vector<long> order;
+        void add(long x) { auto it = m.find(x); if (it == m.end()) { m[x] = 1; order.push_back(x); } else it->second++; }
+        long get(long x) const { auto it = m.find(x); return it == m.end() ? 0 : it->second; }
+    };
+    bool dlearn(long n, bool until_core, std::vector<std::pair<long, int>>* stack0, Counter* count) {
+        long hh = h; int qq = q;
+        long e0 = b + cr;
+        std::vector<std::pair<long, int>> stack; if (stack0) stack = *stack0;
+        for (long it = 0; it < n; it++) {
+            if (until_core && hh <= e0) break;
+            int r = tape.get(hh); const Tr& tr = T[qq][r];
+            if (!tr.ok) { h = hh; q = qq; halted = true; halted_at = t + U(1); throw Trouble{"HALT"}; }
+            if (tr.wr != r) tape.set(hh, tr.wr);
+            long h2 = hh + tr.mv; qq = tr.nq; t += 1; direct += 1;
+            if (h2 > hh && hh >= e0 && (hh - e0) % w == 0) {
+                stack.push_back({(hh - e0) / w - 1, qq});
+            } else if (h2 < hh && h2 >= e0 && (h2 - e0) % w == 0) {
+                long k = (h2 - e0) / w - 1;
+                while (!stack.empty() && stack.back().first > k) stack.pop_back();
+                if (!stack.empty() && stack.back().first == k) {
+                    int qo = stack.back().second; stack.pop_back();
+                    Rho* d;
+                    if (k == -1) d = &tb->core_rho;
+                    else { Rs().ensure(k); d = &Rs().rho[k]; }
+                    int old = (*d)[qo];
+                    if (old != qq) {
+                        if (old >= 0) {
+                            rho_changes++;
+                            if (rho_changes < 40) {
+                                char buf[200];
+                                snprintf(buf, sizeof buf, " boundary %ld: %c->%c was %c", k, 'A' + qo, 'A' + qq, 'A' + old);
+                                log("rho change at t=" + t.str() + buf);
+                            }
+                            Rs().clear_memo();
+                            if (k == -1) core_changes++;
+                        }
+                        (*d)[qo] = (int8_t)qq;
+                        if (k == -1) rv_cache = -1;
+                    }
+                }
+            }
+            hh = h2;
+            if (count) count->add(hh);
+        }
+        h = hh; q = qq;
+        if (until_core) return hh <= e0;
+        return true;
+    }
+    bool back_to_core(long cap = 1000000) {
+        long n = 0;
+        while (!(b - cl <= h && h <= b + cr)) { dstep(1); if (++n > cap) return false; }
+        return true;
+    }
+    long pick_pivot(long n) { Counter cnt; dstep(n, [&](long x) { cnt.add(x); }); return choose(cnt); }
+    long choose(const Counter& cnt) {
+        bool have = false; long bv = 0, bp = 0;
+        for (long p : cnt.order) {
+            long v = 0; for (long x = p - cl; x <= p + cr; x++) v += cnt.get(x);
+            if (!have || v > bv) { have = true; bv = v; bp = p; }
+        }
+        if (has_b) {
+            long v = 0; for (long x = b - cl; x <= b + cr; x++) v += cnt.get(x);
+            if ((double)v >= 0.9 * (double)bv) return b;
+        }
+        return bp;
+    }
+    // returns 0 = reached tmax, 1 = HALT
+    int run(const U& tmax, bool start_engine, long plain = 20000) {
+        bool engine = start_engine;
+        while (t < tmax) {
+            try {
+                if (!engine) {
+                    if (has_b) dlearn(plain, false, nullptr, nullptr); else dstep(plain);
+                    long nb = pick_pivot(20000);
+                    build(nb); rebuilds++;
+                    dlearn(20000, false, nullptr, nullptr);
+                    if (!back_to_core()) continue;
+                    build(nb);
+                    engine = true;
+                }
+                if (on_event) on_event();
+                int ok = step_engine();
+                if (ok == -1) { if (event_hook) event_hook(); continue; }
+                if (ok == 1) {
+                    events.push_back({t, tape.mx() - tape.mn() + 1});
+                    if (event_hook) event_hook();
+                    if (!back_to_core()) { engine = false; continue; }
+                    rebuild_keep();
+                } else engine = false;
+            } catch (Trouble& e) {
+                if (halted) return 1;
+                fails["engine: " + e.why.substr(0, 60)]++;
+                if (engine && e.why.find("core rho unknown") != std::string::npos) {
+                    try {
+                        dlearn(3000, false, nullptr, nullptr);
+                        if (back_to_core()) { rebuild_keep(); continue; }
+                    } catch (Trouble&) { if (halted) return 1; }
+                }
+                engine = false;
+            }
+        }
+        return 0;
+    }
+    std::vector<std::pair<U, long>> events;
+    std::function<void()> event_hook;
+};
+
+Rho& Side::inner_rho(size_t k) { return k == 0 ? e->tb->core_rho : rho[k - 1]; }
+
+int Side::probe(size_t k, int q, int depth, const std::vector<u8>* bl) {
+    if (depth > 400) throw Trouble{"probe depth"};
+    ensure(k);
+    if (!bl) bl = &blocks;
+    u8 cells = k < bl->size() ? (*bl)[k] : 0; int i = 0; long n = 0;
+    const auto& T = e->T;
+    while (true) {
+        int c = (cells >> i) & 1; const Tr& tr = T[q][c];
+        if (!tr.ok) throw Trouble{"halt in probe"};
+        if (tr.wr) cells |= 1 << i; else cells &= ~(1 << i);
+        q = tr.nq; i += tr.mv == od ? 1 : -1; n++;
+        if (n > 1000000) throw Trouble{"probe runaway"};
+        if (i == w) {
+            int r = rho[k][q];
+            if (r < 0) { r = probe(k + 1, q, depth + 1, bl); rho[k][q] = (int8_t)r; }
+            q = r; i = w - 1;
+        } else if (i < 0) return q;
+    }
+}
+
+void Side::excursion(size_t k, u8 c, int q, u8& cout, u32& rout, U& steps) {
+    u8 cells = c; int i = 0; long n = 0; std::vector<int> out; int q0 = q;
+    const auto& T = e->T;
+    while (true) {
+        int cv = (cells >> i) & 1; const Tr& tr = T[q][cv];
+        if (!tr.ok) throw Trouble{"halt"};
+        if (tr.wr) cells |= 1 << i; else cells &= ~(1 << i);
+        q = tr.nq; i += tr.mv == od ? 1 : -1; n++;
+        if (n > 1000000) throw Trouble{"runaway"};
+        if (i == w) {
+            out.push_back(q);
+            int r = rho[k][q];
+            if (r < 0) {
+                // noprobe is always set on the right side in chain2
+                if (!guess) throw Trouble{"rho unknown R block " + std::to_string(k)};
+                try { r = probe(k + 1, q, 0, nullptr); }
+                catch (Trouble&) { throw Trouble{"rho unknown R block " + std::to_string(k)}; }
+                rho[k][q] = (int8_t)r;
+            }
+            q = r; i = w - 1;
+        } else if (i < 0) {
+            Rho& ir = inner_rho(k);
+            if (ir[q0] != q) {
+                char buf[120];
+                snprintf(buf, sizeof buf, "response R block %zu: %c->%c, assumed %d", k, 'A' + q0, 'A' + q, (int)ir[q0]);
+                throw Trouble{buf};
+            }
+            cout = cells; rout = e->R().seq(out); steps = U((u64)n); return;
+        }
+    }
+}
+
+void Side::process(size_t k, u8 c, u32 r, u8& cout, u32& rout, U& steps) {
+    Ropes& R = e->R();
+    if (r == 0) { cout = c; rout = 0; steps = U(); return; }
+    SKey key{r, c};
+    SVal* p = memo[k].find(key);
+    if (p) { cout = p->c; rout = p->out; steps = p->steps; return; }
+    u8 kd = R.nd[r].kind; SVal v;
+    if (kd == K_SYM) {
+        excursion(k, c, (int)R.nd[r].a, v.c, v.out, v.steps);
+    } else if (kd == K_CAT) {
+        u32 a = R.nd[r].a, bb = R.nd[r].b;
+        u8 c1; u32 o1; U t1; process(k, c, a, c1, o1, t1);
+        u8 c2; u32 o2; U t2; process(k, c1, bb, c2, o2, t2);
+        v.c = c2; v.out = e->R().cat(o1, o2); v.steps = t1 + t2;
+    } else {
+        u32 x = R.nd[r].a; U n = R.n(r);
+        int seen[256]; for (int i = 0; i < 256; i++) seen[i] = -1;
+        seen[c] = 0; std::vector<u8> cs{c}; std::vector<u32> outs; std::vector<U> ts;
+        u8 cur = c; u64 i = 0; bool done = false;
+        while (U(i) < n) {
+            u8 c2; u32 o; U tt; process(k, cur, x, c2, o, tt);
+            outs.push_back(o); ts.push_back(tt); i++; cur = c2;
+            if (U(i) == n) break;
+            if (seen[cur] >= 0) {
+                u64 mu = seen[cur], lam = i - mu;
+                U rem = n - U(i);
+                U full = rem; u64 part = full.divsmall(lam);
+                Ropes& R2 = e->R();
+                u32 cyc = R2.cats(std::vector<u32>(outs.begin() + mu, outs.begin() + mu + lam));
+                U tc; for (u64 z = mu; z < mu + lam; z++) tc += ts[z];
+                u32 tail = R2.cats(std::vector<u32>(outs.begin() + mu, outs.begin() + mu + part));
+                U ttl; for (u64 z = mu; z < mu + part; z++) ttl += ts[z];
+                u32 all = R2.cats(outs);
+                u32 pw = R2.pow(cyc, full);
+                u32 out = R2.cats({all, pw, tail});
+                U sum; for (auto& z : ts) sum += z;
+                v.c = cs[mu + part]; v.out = out; v.steps = sum + tc * full + ttl;
+                done = true; break;
+            }
+            seen[cur] = (int)i; cs.push_back(cur);
+        }
+        if (!done) {
+            v.c = cur; v.out = e->R().cats(outs); U sum; for (auto& z : ts) sum += z; v.steps = sum;
+        }
+    }
+    memo[k].insert(key, v);
+    cout = v.c; rout = v.out; steps = v.steps;
+}
+
+U Side::run(u32 r, std::vector<u8>& out) {
+    out = blocks; U total; size_t k = 0;
+    while (r) {
+        ensure(k);
+        if (k >= out.size()) out.push_back(0);
+        u8 c; u32 o; U st; process(k, out[k], r, c, o, st);
+        out[k] = c; total += st; r = o; k++;
+        if (k > 5000) throw Trouble{"chain too long"};
+    }
+    return total;
+}
+
+static std::string rle(const Tape& tp, long h, int q) {
+    long lo = std::min(tp.mn(), h), hi = std::max(tp.mx(), h);
+    std::string out; long x = lo; bool first = true;
+    while (x <= hi) {
+        if (!first) out += ' ';
+        first = false;
+        if (x == h) { out += (char)('A' + q); out += '>'; out += (char)('0' + tp.get(x)); x++; continue; }
+        int v = tp.get(x); long n = 0;
+        while (x <= hi && x != h && tp.get(x) == v) { n++; x++; }
+        if (n == 1) out += (char)('0' + v);
+        else { out += (char)('0' + v); out += '^'; out += std::to_string(n); }
+    }
+    return out;
+}
+
+// ---------------------------------------------------------------- driver (lrdeep.py)
+static std::string ckdir() { const char* d = getenv("LR_CKPT"); std::string s = d ? d : "ckpt"; mkdir(s.c_str(), 0755); return s; }
+static void atomic_write(const std::string& name, const std::string& data) {
+    std::string p = ckdir() + "/" + name, tmp = p + ".tmp";
+    int fd = open(tmp.c_str(), O_WRONLY | O_CREAT | O_TRUNC, 0644);
+    if (fd < 0) fatal("cannot write checkpoint");
+    size_t off = 0;
+    while (off < data.size()) { ssize_t k = write(fd, data.data() + off, data.size() - off); if (k <= 0) fatal("write failed"); off += k; }
+    fsync(fd); close(fd);
+    if (rename(tmp.c_str(), p.c_str())) fatal("rename failed");
+}
+static bool read_file(const std::string& p, std::string& out) {
+    std::ifstream f(p, std::ios::binary); if (!f) return false;
+    std::stringstream ss; ss << f.rdbuf(); out = ss.str(); return true;
+}
+static std::string u128s(u128 x) { U u; u.w[0] = (u64)x; u.w[1] = (u64)(x >> 64); return u.str(); }
+static u128 parse128(const std::string& s) { U u = U::parse(s); return ((u128)u.w[1] << 64) | u.w[0]; }
+
+struct Args {
+    std::string machine; bool mir = false; int cl = 4, cr = 4, w = 2; std::string tmax; double ropecap = 0, memcap = 0, hardmem = 0;
+    bool guess = false, cold = false, check = false; std::string events_out; double report = 60;
+};
+
+static Engine* E = nullptr;
+static Args A;
+static std::string cuts_txt; static long ncuts = 0;
+static SearchHint saved_search;
+static double last_save = 0, SAVE_S = 240;
+static long mem_floor = 0;
+static FILE* evf = nullptr;
+static double t_start = 0, last_report = 0;
+
+static std::string fmt_g(const U& t) { char b[64]; snprintf(b, sizeof b, "%.6g", t.dbl()); return b; }
+
+static void save() {
+    Engine& e = *E;
+    std::string s = "chain2x-state 1\n";
+    s += "m " + A.machine + "\nmirror " + std::to_string(A.mir ? 1 : 0) + "\n";
+    s += "t " + e.t.str() + "\nh " + std::to_string(e.h) + "\nq " + std::to_string(e.q) + "\n";
+    s += "halted " + (e.halted ? e.halted_at.str() : std::string("-")) + "\n";
+    std::string tp; long n = 0;
+    for (size_t i = 0; i < e.tape.c.size(); i++) if (e.tape.c[i]) { tp += " " + std::to_string((long)i - e.tape.off); n++; }
+    s += "tape " + std::to_string(n) + tp + "\n";
+    if (e.has_b && e.tb && e.b - e.cl <= e.h && e.h <= e.b + e.cr) {
+        s += "eng " + std::to_string(e.b);
+        for (int i = 0; i < 6; i++) s += " " + std::to_string((int)e.tb->core_rho[i]);
+        s += " " + std::to_string(e.Rs().rho.size()) + "\n";
+        for (auto& r : e.Rs().rho) { for (int i = 0; i < 6; i++) s += (i ? " " : "") + std::to_string((int)r[i]); s += "\n"; }
+    } else s += "eng -\n";
+    const SearchHint& sh = saved_search;
+    if (sh.have) {
+        s += "search " + sh.t.str() + " " + std::to_string(sh.b) + " " + std::to_string(sh.h) + " " + std::to_string(sh.q) + " " +
+             sh.len.str() + " " + std::to_string(sh.h1) + " " + u128s(sh.h2) + " " + sh.lo.str() + " " + sh.hi.str() + " " +
+             sh.g.str() + " " + std::to_string(sh.phase) + "\n";
+    } else s += "search -\n";
+    std::string ev;
+    for (auto& x : e.events) ev += x.first.str() + " " + std::to_string(x.second) + "\n";
+    atomic_write("events.txt", ev);
+    atomic_write("cuts.txt", cuts_txt);
+    atomic_write("state.txt", s);
+    atomic_write("PROGRESS", "t=" + fmt_g(e.t) + " events=" + std::to_string(e.events.size()) + " cuts=" + std::to_string(ncuts) + " (C++)\n");
+    char buf[64]; snprintf(buf, sizeof buf, "%.3f\n", now());
+    atomic_write("COMMIT", buf);
+}
+
+static void report(const char* tag) {
+    Engine& e = *E;
+    fprintf(stdout, "[%s %.0fs] t=%s events=%zu J=%u hint=%ld oracles=%ld exc=%ld rhochg=%ld flushes=%ld ropes=%zu nodes=%zu memo=%zu rss=%.2fGB",
+            tag, now() - t_start, fmt_g(e.t).c_str(), e.events.size(), e.J, e.hint_used, e.oracles, e.excursions, e.rho_changes, e.flushes,
+            e.tb ? e.R().size() : 0, e.tb ? e.tb->ninfo.size() : 0, e.tb ? e.tb->memo.size() : 0, rss_bytes() / 1e9);
+    if (e.tb) {
+        size_t rs = 0, rsn = 0; for (auto& m : e.Rs().memo) { rs += m.bytes(); rsn += m.size(); }
+        size_t cb = 0; for (auto& c : e.cache) if (c.second != e.tb) { cb += c.second->R.bytes() + c.second->memo.bytes() + c.second->nodes.bytes(); for (auto& m : c.second->Rs->memo) cb += m.bytes(); }
+        fprintf(stdout, " MB[ropes=%.0f memo=%.0f nodes=%.0f rsmemo=%.0f(%zu) cache=%.0f(%zu) inv=%.0f]", e.R().bytes() / 1e6, e.tb->memo.bytes() / 1e6,
+                (e.tb->nodes.bytes() + e.tb->ninfo.capacity() * sizeof(NInfo)) / 1e6, rs / 1e6, rsn, cb / 1e6, e.cache.size(), (INV1.bytes() + INV2.bytes()) / 1e6);
+    }
+    int k = 0;
+    std::vector<std::pair<long, std::string>> f;
+    for (auto& x : e.fails) f.push_back({-x.second, x.first});
+    std::sort(f.begin(), f.end());
+    fprintf(stdout, " fails={");
+    for (auto& x : f) { if (k++ >= 4) break; fprintf(stdout, "%s'%s': %ld", k > 1 ? ", " : "", x.second.c_str(), -x.first); }
+    fprintf(stdout, "}\n"); fflush(stdout);
+}
+
+static std::vector<std::string> split(const std::string& s) { std::vector<std::string> v; std::istringstream is(s); std::string x; while (is >> x) v.push_back(x); return v; }
+
+static bool load_state(Engine& e, bool& warm) {
+    std::string d = ckdir(), s;
+    if (!read_file(d + "/state.txt", s)) return false;
+    std::istringstream is(s); std::string line; std::vector<std::string> tok;
+    std::getline(is, line); if (line != "chain2x-state 1") fatal("bad state.txt header");
+    bool have_eng = false; long eb = 0; Rho core = rho_empty(); std::vector<Rho> rho;
+    while (std::getline(is, line)) {
+        tok = split(line); if (tok.empty()) continue;
+        const std::string& k = tok[0];
+        if (k == "m") { if (tok[1] != A.machine) fatal("state.txt is for another machine"); }
+        else if (k == "mirror") { if ((tok[1] == "1") != A.mir) fatal("state.txt mirror flag differs"); }
+        else if (k == "t") e.t = U::parse(tok[1]);
+        else if (k == "h") e.h = atol(tok[1].c_str());
+        else if (k == "q") e.q = atoi(tok[1].c_str());
+        else if (k == "halted") { if (tok[1] != "-") { e.halted = true; e.halted_at = U::parse(tok[1]); } }
+        else if (k == "tape") { long n = atol(tok[1].c_str()); if ((long)tok.size() != n + 2) fatal("tape count"); for (long i = 0; i < n; i++) e.tape.set(atol(tok[2 + i].c_str()), 1); }
+        else if (k == "eng") {
+            if (tok[1] != "-") {
+                have_eng = true; eb = atol(tok[1].c_str());
+                for (int i = 0; i < 6; i++) core[i] = (int8_t)atoi(tok[2 + i].c_str());
+                long K = atol(tok[8].c_str());
+                for (long r = 0; r < K; r++) {
+                    std::getline(is, line); auto v = split(line); Rho x = rho_empty();
+                    for (int i = 0; i < 6; i++) x[i] = (int8_t)atoi(v[i].c_str());
+                    rho.push_back(x);
+                }
+            }
+        } else if (k == "search") {
+            if (tok[1] != "-") {
+                SearchHint& h = saved_search; h.have = true;
+                h.t = U::parse(tok[1]); h.b = atol(tok[2].c_str()); h.h = atol(tok[3].c_str()); h.q = atoi(tok[4].c_str());
+                h.len = U::parse(tok[5]); h.h1 = strtoull(tok[6].c_str(), 0, 10); h.h2 = parse128(tok[7]);
+                h.lo = U::parse(tok[8]); h.hi = U::parse(tok[9]); h.g = U::parse(tok[10]); h.phase = atoi(tok[11].c_str());
+            }
+        }
+    }
+    std::string ev;
+    if (read_file(d + "/events.txt", ev)) {
+        std::istringstream es(ev);
+        while (std::getline(es, line)) { auto v = split(line); if (v.size() == 2) e.events.push_back({U::parse(v[0]), atol(v[1].c_str())}); }
+    }
+    if (read_file(d + "/cuts.txt", cuts_txt)) { ncuts = std::count(cuts_txt.begin(), cuts_txt.end(), '\n') / 2; }
+    e.search_hint = saved_search;
+    if (have_eng && !A.cold) {
+        e.build(eb);
+        for (int i = 0; i < 8; i++) if (core[i] >= 0) e.tb->core_rho[i] = core[i];
+        for (size_t k = 0; k < rho.size(); k++) {
+            bool any = false; for (int i = 0; i < 6; i++) if (rho[k][i] >= 0) any = true;
+            if (any) { e.Rs().ensure(k); for (int i = 0; i < 6; i++) if (rho[k][i] >= 0) e.Rs().rho[k][i] = rho[k][i]; }
+        }
+        e.rv_cache = -1; warm = true;
+    }
+    return true;
+}
+
+static int main2() {
+    t_start = now();
+    std::string mm = A.mir ? mirror(A.machine) : A.machine;
+    Engine* e = new Engine(mm, A.cl, A.cr, A.w); E = e;
+    if (const char* s = getenv("LRDEEP_SAVE_S")) SAVE_S = atof(s);
+    e->log = [&](const std::string& msg) {
+        if (!e->tape.empty()) { cuts_txt += e->t.str() + " " + msg + "\n" + rle(e->tape, e->h, e->q) + "\n"; ncuts++; }
+    };
+    if (A.ropecap > 0) e->rope_cap = (size_t)A.ropecap;
+    e->guess_r = A.guess;
+    double memcap = A.memcap > 0 ? A.memcap : 4.5e9;
+    e->hard_mem = (long)(A.hardmem > 0 ? A.hardmem : 1.3 * memcap);
+    bool warm = false;
+    bool loaded = load_state(*e, warm);   // otherwise a fresh start: blank tape, t = 0
+    if (A.check) {
+        if (!loaded) { printf("no state.txt\n"); return 1; }
+        long span = e->tape.mx() - e->tape.mn() + 1;
+        if (!e->events.empty() && (e->events.back().first > e->t || span < e->events.back().second)) { printf("events after t or tape shrank\n"); return 1; }
+        printf("ok t=%s h=%ld q=%d cells=%ld events=%zu cuts=%ld warm=%d search=%d\n", e->t.str().c_str(), e->h, e->q,
+               (long)std::count(e->tape.c.begin(), e->tape.c.end(), 1), e->events.size(), ncuts, warm, saved_search.have);
+        return 0;
+    }
+    if (e->halted) { printf("already halted at %s\n", e->halted_at.str().c_str()); return 0; }
+    last_save = now(); last_report = now();
+    e->on_search = [&](const SearchHint& h) {
+        saved_search = h;
+        if (now() - last_save > SAVE_S) { save(); last_save = now(); }
+        if (now() - last_report > A.report) { report("search"); last_report = now(); }
+    };
+    // the memory-cap flush needs the old Side (its rho); do it properly here
+    e->on_event = [&]() {
+        if (now() - last_save > SAVE_S) { save(); last_save = now(); }
+        if (now() - last_report > A.report) { report("run"); last_report = now(); }
+        long rss = rss_bytes();
+        if ((double)rss > std::max(memcap, (double)mem_floor + 1.5e9)) {
+            std::shared_ptr<Tables> old = e->tb;
+            Rho core_keep = old->core_rho;
+            std::unique_ptr<Side> rs = std::move(old->Rs);
+            rs->clear_memo();
+            e->cache.clear(); e->tb.reset(); old.reset();
+            e->tb = std::make_shared<Tables>();
+            e->tb->core_rho = core_keep;
+            e->tb->Rs = std::move(rs);
+            e->rv_cache = -1;
+            malloc_trim(0);
+            e->rebuild_keep();
+            e->flushes++;
+            mem_floor = rss_bytes();
+            fprintf(stdout, "memcap flush at rss %.2f GB -> %.2f GB\n", rss / 1e9, mem_floor / 1e9); fflush(stdout);
+        }
+    };
+    e->event_hook = [&]() {
+        if (evf) {
+            Tape& tp = e->tape; long f = std::min(tp.mn(), e->h), l = std::max(tp.mx(), e->h);
+            std::string cells; for (long x = f; x <= l; x++) cells += (char)('0' + tp.get(x));
+            fprintf(evf, "%s %ld %d %s\n", e->t.str().c_str(), e->h - f, e->q, cells.c_str()); fflush(evf);
+        }
+    };
+    U tmax; if (!A.tmax.empty()) tmax = U::parse(A.tmax); else { for (int i = 0; i < NW; i++) tmax.w[i] = ~0ULL; }
+    int r = e->run(tmax, warm);
+    report("end");
+    save();
+    printf(r == 1 ? "HALT %s\n" : "T\n", e->halted_at.str().c_str());
+    return 0;
+}
+
+static void* thr(void* p) { *(int*)p = main2(); return nullptr; }
+
+int main(int argc, char** argv) {
+    if (argc < 2) { fprintf(stderr, "usage: chain2x MACHINE [options]\n"); return 2; }
+    A.machine = argv[1];
+    for (int i = 2; i < argc; i++) {
+        std::string a = argv[i];
+        auto nx = [&]() -> std::string { if (i + 1 >= argc) fatal("missing value"); return argv[++i]; };
+        if (a == "--mirror") A.mir = true;
+        else if (a == "--cl") A.cl = atoi(nx().c_str());
+        else if (a == "--cr") A.cr = atoi(nx().c_str());
+        else if (a == "--w") A.w = atoi(nx().c_str());
+        else if (a == "--tmax") { std::string s = nx(); if (s.find_first_of("e.") != std::string::npos) { char b[400]; snprintf(b, sizeof b, "%.0f", atof(s.c_str())); s = b; } A.tmax = s; }
+        else if (a == "--ropecap") A.ropecap = atof(nx().c_str());
+        else if (a == "--memcap") A.memcap = atof(nx().c_str());
+        else if (a == "--hardmem") A.hardmem = atof(nx().c_str());
+        else if (a == "--guess") A.guess = true;
+        else if (a == "--cold") A.cold = true;
+        else if (a == "--check-ckpt") A.check = true;
+        else if (a == "--events-out") { evf = fopen(nx().c_str(), "w"); }
+        else if (a == "--report") A.report = atof(nx().c_str());
+        else { fprintf(stderr, "unknown option %s\n", a.c_str()); return 2; }
+    }
+    if (A.cl + A.cr + 1 > 64 || A.w > 8) fatal("core must fit 64 cells and blocks 8 cells");
+    pthread_attr_t at; pthread_attr_init(&at); pthread_attr_setstacksize(&at, (size_t)4 << 30);
+    pthread_t th; int rc = 0;
+    if (pthread_create(&th, &at, thr, &rc)) fatal("thread");
+    pthread_join(th, nullptr);
+    return rc;
+}

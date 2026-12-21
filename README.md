@@ -2,6 +2,9 @@
 
 Explorations of six-state Busy Beaver machines.
 
+**Where things stand:** of bbchallenge's <!-- n:total -->608<!-- /n --> BB(6) holdouts, <!-- n:decided -->142<!-- /n --> are decided (<!-- n:halts -->46<!-- /n --> halt, <!-- n:nonhalting -->96<!-- /n --> never halt) and <!-- n:undecided -->466<!-- /n --> are undecided, <!-- n:undecided_on_list -->465<!-- /n --> of them still on bbchallenge's newer list of <!-- n:list -->515<!-- /n -->. Who decided which machine, when and how is on the
+[progress page](https://fractal-geometry-explorer.github.io/busy-beaver-explorer/holdouts/progress.html). Every count in this form is written by `holdouts/progress.py` from the machines' `status.json` files, and the tests fail when one is stale.
+
 ## Contents
 
 - [`bb6-holdout/`](bb6-holdout/): research on the holdout `1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE`, one of the
@@ -35,13 +38,17 @@ Explorations of six-state Busy Beaver machines.
   studied in Thomas Reus's vampire-family repository): proved in Lean that each machine halts iff an explicit map on
   (context, n) reaches a halting entry, and 2^18 passes of that map without a halt
   ([`README.md`](bb6-vampire-family/README.md)).
+- [`collatz-lhard/`](collatz-lhard/README.md): exploring a Lean formalization of the draft "Collatz prediction is
+  L-hard": the affine shift law, every finite computation of the draft for all parameter values, the Appendix B
+  twelve-slot machine running every word, the ORD walk up to five vertices; in Mathlib, Lemma 1's Fourier claim from
+  the coalescence estimate, path tracking and the deterministic steps of Appendix A; and a plan for the rest.
 - [`holdouts/ONE_LEMMA_AWAY.md`](holdouts/ONE_LEMMA_AWAY.md): the "one lemma away" board (6 December 2026): every open
   holdout whose halting question is reduced to one stated condition, the condition in one sentence, where the
   reduction is proved, and a shortlist of the cheapest wins (`holdouts/one_lemma_board.py` from
   `holdouts/one_lemma_away.json`).
 - [`holdouts/TECHNIQUES.md`](holdouts/TECHNIQUES.md): techniques that carry over between holdouts (9 December 2026):
   engines and speedups, ways of stating rules, Lean proof patterns, invariant searches, dead ends, and follow-ups.
-- [`holdouts/FAMILIES.md`](holdouts/FAMILIES.md): the 554 undecided holdouts regrouped (20 November 2026) into
+- [`holdouts/FAMILIES.md`](holdouts/FAMILIES.md): the undecided holdouts (<!-- n:undecided -->466<!-- /n --> today) regrouped into
   families that one proof technique could settle together, ranked, with the technique recommended for each.
 - [Ranking](https://fractal-geometry-explorer.github.io/busy-beaver-explorer/holdouts/ranking.html): every undecided
   holdout ranked by how close it is to a decision, with the next concrete step for each and the top ten recommended
@@ -54,6 +61,14 @@ Explorations of six-state Busy Beaver machines.
 - [`tools/collatz/TRIAGE.md`](tools/collatz/TRIAGE.md): the 98 Collatz-like holdouts (family R15) sorted by their next
   step (halt hunt, outside proof, prove the map, decode, number theory), with long halt-hunt runs; interactive version
   with an in-browser map runner: [`pages/holdouts/collatz-family.html`](pages/holdouts/collatz-family.html).
+- [`collatz-numerics/`](collatz-numerics/README.md): numerical checks of the Collatz L-hardness draft: Monte Carlo
+  of the coalescence rate (Appendix A), exact FFT checks of Lemma 1's Fourier step, and a test of the explainer page's
+  12-slot machine.
+- [`random-machines/`](random-machines/README.md): a separate question, about random machines rather than six-state
+  ones: what share of N-state, 2-symbol machines have halting independent of ZFC as N → ∞. The simulators (C), the
+  runs up to N = 10^8, the results tables and the status of the bounds (a proved floor of about N^−156, a routine
+  ceiling of 79.7%, and the unproved "stuck lemma" that would lower it). Explainer:
+  [random-machines page](https://fractal-geometry-explorer.github.io/busy-beaver-explorer/random-machines/).
 - [`crosscheck/`](crosscheck/README.md): an independent cross-check of the 85 decided holdouts (22 November 2026): an
   explicit table check of every name against busycoq's parser, every Rocq proof restated on busycoq's own definitions
   and rebuilt, a scan of all Coq and Lean files, and a new simulator. No discrepancy.

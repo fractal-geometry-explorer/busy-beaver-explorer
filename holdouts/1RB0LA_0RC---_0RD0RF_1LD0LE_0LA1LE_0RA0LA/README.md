@@ -118,6 +118,20 @@ from an invariant saying that the left part stays in a language like the one abo
 on a short first block (3, 5) make words such as `110100` that the run never has, and from there the abstraction
 reaches `111`. The invariant has to tie the stack to the blocks. That is the open step.
 
+**Segment-level closure (18 December 2026).** `py/segclosure.py` keeps the whole left part as pair runs, marks and
+seams, and every block. Each number is exact below T and otherwise "big" mod 4, and successors come from the proved
+templates on sampled representatives (exploratory, not sound). With T = 8 it reaches no halting configuration in
+400,000 abstract states, but it does not close: the left part gains short segments and the block list grows to 8,
+which the real run never does. Openings inside the stack happen on first blocks as short as 5 (4 times to 10^10
+steps), so no fixed bound on them holds. The tie between stack and blocks looks like busycoq PR 158's `Stack`:
+each pending frame carries an inequality between its pair count and the blocks it returns to
+(`holdouts/recent-proofs/pr158-inequality-transfer-dec18.md`).
+
+**Closure modulo one opening lemma (18 December 2026).** `tools/py/g13/winclosure.py` (the window closure, with
+two soundness fixes) closes with no halting configuration if every sub-round opens on a left part ending in `1010`
+(a run of at least two pairs), a statement that holds at every opening to 3·10^9 steps. Without it the closure
+reaches `111`. Details: `holdouts/recent-proofs/pr158-inequality-transfer-dec18.md`.
+
 ## Later
 
 1. Find an invariant at stop points that rules out the halt: the left part in a small language (the six-cell words

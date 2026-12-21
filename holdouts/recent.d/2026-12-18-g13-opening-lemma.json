@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-18",
+ "prs": [],
+ "kind": "progress",
+ "title": "Hole-wandering pair reduced to one opening lemma",
+ "text": "With two soundness fixes, the window closure of the hole-wandering machines (tools/py/g13/winclosure.py) closes with no halting configuration for 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA (1,075 abstract states) and 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB (1,031), assuming one statement: whenever a sub-round opens, the left part ends in 1010 (a pair run of at least two pairs). That holds at every opening to 3·10^9 steps (the shortest run opened on has 5 pairs). Without it the closure reaches 111, a halting shape. The third machine, ..._1RA0RE, is not covered.",
+ "rests": "untrusted Python closure over bbtools.symtm runs; the opening lemma is observed, not proved",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}

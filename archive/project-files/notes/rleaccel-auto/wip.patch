@@ -1,0 +1,595 @@
+From 291de75f27ea19b756af8cefad37513921b257c8 Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Thu, 3 Dec 2026 09:30:58 +0000
+Subject: [PATCH] rleaccel_auto: best-mode driver (WIP)
+
+---
+ tools/py/bbtools/rleaccel_auto.py    | 292 +++++++++++++++++++++++++++
+ tools/py/bbtools/rleaccel_rec.py     |  30 ++-
+ tools/py/bbtools/rleaccel_reprobe.py |  43 ++--
+ tools/tests/test_rleaccel_auto.py    | 116 +++++++++++
+ 4 files changed, 459 insertions(+), 22 deletions(-)
+ create mode 100644 tools/py/bbtools/rleaccel_auto.py
+ create mode 100644 tools/tests/test_rleaccel_auto.py
+
+diff --git a/tools/py/bbtools/rleaccel_auto.py b/tools/py/bbtools/rleaccel_auto.py
+new file mode 100644
+index 0000000..9e4ff2a
+--- /dev/null
++++ b/tools/py/bbtools/rleaccel_auto.py
+@@ -0,0 +1,292 @@
++"""Best-mode driver for rleaccel_rec: try every setting the run-length accelerators have, keep whichever goes furthest.
++
++The accelerators in this folder each add one way to compress or jump, and each helps on some machines and costs
++on others:
++
++  * block size K (rleaccel.Macro), the back symbol and the W-block back window (rleaccel.BackMacro, #708, #723);
++  * motif compression: repeated words of any width as tape symbols (rleaccel_motif.MotifSim, #714);
++  * rule options of rleaccel_rec.RecSim: affine (multiplying) rules, by default only the exponential ones (#721;
++    'a' keeps all, 'o' none) and residue splits (#713; 's' turns them off);
++  * converting the tape to another setting when a run stalls (rleaccel_reprobe, #715).
++
++`auto(m, budget)` runs them as a tournament.  A setting is a label: K, then 'b' or 'bW' for a back window, then 'm'
++for a motif tape, then ':' and option letters (e.g. '6b2', '2m', '3b:s').
++
++  1. Opening (a quarter of the budget): every setting starts from the blank tape, and successive halving keeps the
++     better half each round (equal time per survivor, halved field, so each round costs the same).
++  2. Main run: the winner runs on.  Every `window` seconds the run is checked; it has stalled when log10(steps) grew
++     by less than 0.5 per window, or by less than a quarter of its best window since the last switch.  The tape is
++     then converted to every other setting (other K, back width, motif tape, and the same setting with other rule
++     options), and those race the current run and the runner-up of the last race (which keep their proved rules),
++     again by successive halving.  The furthest goes on.  A race the current run wins doubles the window.
++  3. The result is the run that got furthest.  Its schedule (the settings and the macro steps where it switched)
++     reproduces it exactly: `replay(m, schedule, nmacro)`.
++
++Nothing here adds a rule or a step that the underlying simulators do not already prove: a run is a sequence of
++rleaccel_rec runs joined by conversions, and every conversion is checked cell for cell against the tape it replaces
++(rleaccel_reprobe.convert), with the same state, direction and step count.
++
++Trust level: trusted computation (Python), as for rleaccel_rec.  tools/tests/test_rleaccel_auto.py compares runs with
++switches to direct runs and checks that replayed schedules give the same run.
++
++usage: python3 tools/py/bbtools/rleaccel_rec.py MACHINE auto [SECONDS] [--window W]
++       python3 tools/py/bbtools/rleaccel_auto.py MACHINE [SECONDS] [--window W] [--json]
++       python3 tools/py/bbtools/rleaccel_auto.py MACHINE --replay '6b2@0,2m@81000,...' --macro N
++"""
++import json
++import math
++import re
++import sys
++import os
++import time
++
++try:
++    from .rleaccel_rec import RecSim, label
++    from .rleaccel_motif import MotifSim
++    from .rleaccel_reprobe import convert, NotConvertible
++except ImportError:
++    sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
++    from rleaccel_rec import RecSim, label  # noqa: E402
++    from rleaccel_motif import MotifSim  # noqa: E402
++    from rleaccel_reprobe import convert, NotConvertible  # noqa: E402
++
++OPEN_KS = (1, 2, 3, 4, 5, 6, 8)        # block sizes tried from the blank tape
++OPEN_BACKS = (0, 1, 2, 3)
++OPEN_MOTIF = (1, 2)                    # motif tapes tried from the blank tape
++SWITCH_KS = (1, 2, 3, 4, 5, 6, 8, 10, 12)
++SWITCH_MOTIF = (1, 2, 3)
++OPTS = ("a", "o", "s")                 # rule options tried as variants of the current setting
++
++LABEL_RE = re.compile(r"^(\d+)(?:b(\d*))?(?:m(\d*))?(?::([aos]+))?$")
++
++
++def parse(lab):
++    """'6b2:s' -> (6, 2, 0, 's'); '2m' -> (2, 0, 12, '')"""
++    g = LABEL_RE.match(lab)
++    if not g:
++        raise ValueError("bad setting %r" % lab)
++    k = int(g.group(1))
++    w = (int(g.group(2)) if g.group(2) else 1) if g.group(2) is not None else 0
++    mw = (int(g.group(3)) if g.group(3) else 12) if g.group(3) is not None else 0
++    o = g.group(4) or ""
++    if mw and w:
++        raise ValueError("motif tapes have no back window: %r" % lab)
++    if ("a" in o) + ("o" in o) > 1:
++        raise ValueError("affine 'all' and 'off' together: %r" % lab)
++    return k, w, mw, o
++
++
++def make_sim(m, lab):
++    """an empty simulator (blank tape) for the setting `lab`"""
++    k, w, mw, o = parse(lab)
++    aff = "all" if "a" in o else "off" if "o" in o else "exp"
++    s = MotifSim(m, k, maxw=mw, affine=aff) if mw else RecSim(m, k, back=w, affine=aff)
++    if "s" in o:
++        s.maxmod = 1
++    assert label(s) == lab or parse(label(s)) == parse(lab), (label(s), lab)
++    return s
++
++
++def convert_to(s, lab, m):
++    """s's tape, state and step count in the setting `lab` (no rules).  Raises NotConvertible."""
++    k, w, _, _ = parse(lab)
++    t = convert(s, k, w, m, make=lambda: make_sim(m, lab))
++    t.sched = s.sched + [(s.nmacro, lab)]
++    return t
++
++
++def finished(s):
++    return s.halted is not None or s.nonhalt is not None
++
++
++def stuck(s):
++    return getattr(s, "error", None) is not None or s.overflow is not None
++
++
++def lg(s):
++    return math.log10(max(s.steps, 1))
++
++
++def rank_key(s):
++    # a decided run first, then by steps; a run that cannot go on (overflow, error) after the live ones it ties
++    return (not finished(s), -s.steps, stuck(s))
++
++
++def run_for(s, seconds, chunk):
++    """run s for about `seconds` (in chunks of macro steps); an exception in the simulator ends that run (s.error)"""
++    t = time.time()
++    while not finished(s) and not stuck(s) and time.time() - t < seconds:
++        try:
++            s.run(s.nmacro + chunk)
++        except (NotConvertible, RecursionError, MemoryError, ValueError, KeyError, IndexError, ZeroDivisionError) as e:
++            s.error = "%s: %s" % (type(e).__name__, e)
++    return time.time() - t
++
++
++def halving(sims, budget, chunk=1000):
++    """successive halving: every survivor gets the same time per round, the better half goes on, and every round
++    gets an equal share of `budget`.  Returns all sims, best first (a decided run ends the tournament)."""
++    alive = list(sims)
++    out = []
++    rounds = max(1, math.ceil(math.log2(max(2, len(alive)))))
++    for _ in range(rounds):
++        each = budget / rounds / len(alive)
++        for s in alive:
++            run_for(s, each, chunk)
++            if finished(s):
++                rest = [x for x in alive if x is not s]
++                return [s] + sorted(rest, key=rank_key) + out
++        alive.sort(key=rank_key)
++        if len(alive) == 1:
++            break
++        keep = (len(alive) + 1) // 2
++        out = alive[keep:] + out
++        alive = alive[:keep]
++    return alive + out
++
++
++def opening(m, ks=OPEN_KS, backs=OPEN_BACKS, motif=OPEN_MOTIF):
++    labs = ["%d%s" % (k, "" if not w else "b" if w == 1 else "b%d" % w) for k in ks for w in backs]
++    labs += ["%dm" % k for k in motif]
++    sims = []
++    for lab in labs:
++        s = make_sim(m, lab)
++        s.sched = [(0, lab)]
++        sims.append(s)
++    return sims
++
++
++def switches(s, m, ks=SWITCH_KS, backs=OPEN_BACKS, motif=SWITCH_MOTIF, opts=OPTS):
++    """s's tape converted to every other setting it converts to"""
++    k0, w0, mw0, o0 = parse(label(s))
++    labs = ["%d%s" % (k, "" if not w else "b" if w == 1 else "b%d" % w) for k in ks for w in backs]
++    labs += ["%dm" % k for k in motif]
++    base = label(s).split(":")[0]
++    for o in opts:                     # the same tape and setting with one rule option toggled
++        if o in o0:
++            o2 = o0.replace(o, "")
++        else:
++            o2 = "".join(sorted(set(o0 + o) - ({"a", "o"} - {o} if o in "ao" else set())))
++        labs.append(base + (":" + o2 if o2 else ""))
++    out = []
++    for lab in labs:
++        if lab == label(s):
++            continue
++        try:
++            out.append(convert_to(s, lab, m))
++        except NotConvertible:
++            pass
++    return out
++
++
++def auto(m, budget, window=None, open_budget=None, race_budget=None, log=None, chunk=1000):
++    """run m for about `budget` seconds (see the module docstring).  Returns the run that got furthest; its
++    schedule is s.sched, a list of (nmacro, setting)."""
++    t0 = time.time()
++    base = window or max(5.0, budget / 10)
++    race_budget = race_budget or base / 3
++    ranked = halving(opening(m), open_budget or budget / 4, chunk)
++    s, spare = ranked[0], [x for x in ranked[1:2] if not stuck(x)]
++    if log:
++        log("opening: %s" % " ".join("%s:%.1f" % (label(x), lg(x)) for x in ranked[:8]))
++    window = base
++    best_gain = 0.0
++    mark_t, mark_lg = time.time(), lg(s)
++    while not finished(s) and not stuck(s) and time.time() - t0 < budget:
++        run_for(s, min(window, budget - (time.time() - t0)), 20 * chunk)
++        if time.time() - mark_t < window:
++            continue
++        rate = (lg(s) - mark_lg) / (time.time() - mark_t) * base
++        stalled = rate < 0.5 or rate < 0.25 * best_gain
++        best_gain = max(best_gain, rate)
++        if stalled and budget - (time.time() - t0) > race_budget:
++            before = lg(s)
++            ranked = halving([s] + spare + switches(s, m), race_budget, chunk)
++            best = ranked[0]
++            spare = [x for x in ranked[1:] if not stuck(x)][:1]
++            if best is not s:
++                if log:
++                    log("stall at 10^%.2f (gain %.2f per window): %s -> %s, now 10^%.2f" % (
++                        before, rate, label(s), label(best), lg(best)))
++                s = best
++                window = base
++                best_gain = 0.0
++            else:
++                window *= 2
++                if log:
++                    log("stall at 10^%.2f (gain %.2f per window): keep %s" % (before, rate, label(s)))
++        mark_t, mark_lg = time.time(), lg(s)
++    if spare and rank_key(spare[0]) < rank_key(s):
++        s = spare[0]
++    return s
++
++
++def sched_str(sched):
++    return ",".join("%s@%d" % (lab, at) for at, lab in sched)
++
++
++def parse_sched(text):
++    out = []
++    for part in text.split(","):
++        lab, at = part.split("@")
++        parse(lab)
++        out.append((int(at), lab))
++    return out
++
++
++def replay(m, sched, macro):
++    """rerun a schedule [(nmacro, setting)] to `macro` macro steps.  Rules are re-proved after each switch, as in the
++    original run, so this is the same run."""
++    s = make_sim(m, sched[0][1])
++    s.sched = sched[:1]
++    for at, lab in sched[1:]:
++        s.run(at)
++        if finished(s):
++            return s
++        s = convert_to(s, lab, m)
++    s.run(macro)
++    return s
++
++
++def summary(s, t0):
++    return {"setting": label(s), "schedule": sched_str(s.sched), "macro": s.nmacro, "log10": round(lg(s), 3),
++            "steps_digits": len(str(s.steps)), "seconds": round(time.time() - t0, 1), "rules": s.nrules,
++            "jumps": s.njumps, "result": "HALT" if s.halted else (s.nonhalt or s.overflow or getattr(s, "error", None)
++                                                                    or "open")}
++
++
++def main(argv):
++    sys.set_int_max_str_digits(0)
++    m = argv[0]
++    opts, pos = {}, []
++    i = 1
++    while i < len(argv):
++        if argv[i] == "--json":
++            opts["json"] = True
++            i += 1
++        elif argv[i].startswith("--"):
++            opts[argv[i][2:]] = argv[i + 1]
++            i += 2
++        else:
++            pos.append(argv[i])
++            i += 1
++    t0 = time.time()
++    if "replay" in opts:
++        sched = parse_sched(opts["replay"])
++        s = replay(m, sched, int(float(opts.get("macro", sched[-1][0] + 10 ** 6))))
++        s.sched = sched
++    else:
++        s = auto(m, float(pos[0]) if pos else 120, window=float(opts["window"]) if "window" in opts else None,
++                 log=None if opts.get("json") else lambda x: print("  %.0fs %s" % (time.time() - t0, x), flush=True))
++    r = summary(s, t0)
++    if opts.get("json"):
++        print(json.dumps(r))
++    else:
++        print("K", r["setting"], "macro", r["macro"], "log10steps %.3f" % r["log10"], "steps_digits",
++              r["steps_digits"], "%.0fs" % r["seconds"], r["result"])
++        print("schedule", r["schedule"])
++    return s
++
++
++if __name__ == "__main__":
++    main(sys.argv[1:])
+diff --git a/tools/py/bbtools/rleaccel_rec.py b/tools/py/bbtools/rleaccel_rec.py
+index 13a1f29..3fd3a11 100644
+--- a/tools/py/bbtools/rleaccel_rec.py
++++ b/tools/py/bbtools/rleaccel_rec.py
+@@ -39,8 +39,11 @@ usage: python3 tools/py/bbtools/rleaccel_rec.py MACHINE [K] [SECONDS] [--affine=
+        (or --macro N for a fixed macro count)
+        K with a trailing b (e.g. 2b) runs on the back-symbol macro machine (`rleaccel.BackMacro`, after Quick_Sim);
+        bW (e.g. 2b2) carries W blocks behind the head instead of one, so a turn reaching W blocks back is one step;
+-       K = auto first runs K = 1..6 with and without the back symbol for a quarter of SECONDS (or [PROBE] seconds:
+-       MACHINE auto SECONDS PROBE) and continues the one that got furthest; auto2 also probes the two-block window
++       K = auto runs the best-mode driver `rleaccel_auto` (every block size, back window, motif tape and rule option
++       from the blank tape by successive halving, then the winner, converted to another setting whenever it stalls)
++       and prints the schedule that reproduces the run (`rleaccel_auto.py MACHINE --replay SCHEDULE --macro N`);
++       K = probe only runs K = 1..6 with and without the back symbol for a quarter of SECONDS (or [PROBE] seconds:
++       MACHINE probe SECONDS PROBE) and continues the one that got furthest; probe2 also probes the two-block window
+ 
+ Trust level: trusted computation (Python); tools/tests/test_rleaccel_rec.py compares tape, state and step count with
+ direct runs, and the same check was run on 59 holdouts at three block sizes up to 3*10^9 steps (372 comparisons, 93
+@@ -362,6 +365,7 @@ class RecSim(Sim):
+         self.naff = 0           # affine rules proved
+         self.affjumps = 0
+         self.max_level = max_level
++        self.maxmod = MAXMOD    # largest modulus of a residue split (1: no splits)
+         # record=True keeps the replay of every proved rule, in the order proved, for `rleaccel_lean` (Lean proofs):
+         # (rule, start, events, end); start/end are (q, d, L, R) windows, events are
+         # ('basic', before, ns, nq, nd, st) | ('chain', before, ns, st) | ('rule', before, rule, xs, k)
+@@ -504,7 +508,7 @@ class RecSim(Sim):
+                 return self.try_prove(sig, old, nloops, split)
+             except NeedSplit as e:
+                 # rleaccel_lean has no residue conditions yet: a recorded run proves only unsplit rules
+-                if self.record or e.mod > MAXMOD or len(split) >= 3 or split.get(e.v, (1, 0))[0] >= e.mod:
++                if self.record or e.mod > self.maxmod or len(split) >= 3 or split.get(e.v, (1, 0))[0] >= e.mod:
+                     raise ProofFail("split")
+                 side, i = self._home_of(old, e.v)
+                 cur = (self.L if side == 0 else self.R)[-self.W:][i][1]
+@@ -863,7 +867,14 @@ def probe(m, budget, ks=(1, 2, 3, 4, 5, 6), chunk=5000, affine="exp", backs=(0,
+ 
+ 
+ def label(s):
+-    return "%d%s" % (s.k, "" if not s.back else "b" if s.back == 1 else "b%d" % s.back)
++    """'2', '2b', '2b3' (block size, back width); a motif tape adds 'm' (or 'mW' for words up to W cells other than 12),
++    and options other than the default add ':' and letters: a = affine 'all', o = affine 'off', s = no residue splits"""
++    t = "%d%s" % (s.k, "" if not s.back else "b" if s.back == 1 else "b%d" % s.back)
++    mw = getattr(s, "maxw", None)
++    if mw:
++        t += "m" if mw == 12 else "m%d" % mw
++    o = {"all": "a", "off": "o"}.get(getattr(s, "affine", "exp"), "") + ("s" if getattr(s, "maxmod", MAXMOD) == 1 else "")
++    return t + (":" + o if o else "")
+ 
+ 
+ def parse_k(ka):
+@@ -884,10 +895,17 @@ if __name__ == "__main__":
+     m = sys.argv[1]
+     ka = sys.argv[2] if len(sys.argv) > 2 else "2"
+     t0 = time.time()
+-    if ka in ("auto", "auto2"):
++    if ka == "auto":
++        try:
++            from .rleaccel_auto import main as auto_main
++        except ImportError:
++            from rleaccel_auto import main as auto_main
++        auto_main([m] + sys.argv[3:])
++        sys.exit(0)
++    if ka in ("probe", "probe2"):
+         budget = float(sys.argv[3]) if len(sys.argv) > 3 else 60
+         ranked = probe(m, float(sys.argv[4]) if len(sys.argv) > 4 else budget / 4, affine=aff_mode,
+-                       backs=(0, 1, 2) if ka == "auto2" else (0, 1))
++                       backs=(0, 1, 2) if ka == "probe2" else (0, 1))
+         print("probe:", " ".join("%s:%.1f" % (label(r), math.log10(max(r.steps, 1))) for r in ranked), flush=True)
+         s = ranked[0]
+     else:
+diff --git a/tools/py/bbtools/rleaccel_reprobe.py b/tools/py/bbtools/rleaccel_reprobe.py
+index 0c077ae..9154d04 100644
+--- a/tools/py/bbtools/rleaccel_reprobe.py
++++ b/tools/py/bbtools/rleaccel_reprobe.py
+@@ -55,8 +55,9 @@ def side_runs(s):
+     in outward order (right to left on the left side).  The infinite zero run is left out."""
+     L, R = s.stacks()
+     k = s.k
+-    left = [(bits(v, k)[::-1], c) for v, c in reversed(L[1:])]
+-    right = [(bits(v, k), c) for v, c in reversed(R[1:])]
++    cells = getattr(s.mm, "cells", None) or (lambda v: bits(v, k))    # a motif tape has words of any width
++    left = [(cells(v)[::-1], c) for v, c in reversed(L[1:])]
++    right = [(cells(v), c) for v, c in reversed(R[1:])]
+     for v, c in (L[0], R[0]):
+         assert v == 0 and c == INF, (v, c)
+     return left, right
+@@ -170,23 +171,31 @@ def same_tape(s, t):
+     return same_runs(la, lb) and same_runs(ra, rb)
+ 
+ 
+-def convert(s, k2, back2, m):
+-    """a new RecSim at block size k2 (back-symbol machine if back2) on the tape, state and step count of s.  Rules
+-    are not carried over (they are about k-blocks).  Raises NotConvertible."""
++def convert(s, k2, back2, m, make=None):
++    """a new RecSim at block size k2 on the tape, state and step count of s.  back2: False/0 for plain k2-blocks,
++    True/1 for the back-symbol machine, w >= 2 to carry w blocks behind the head.  make(): an empty simulator of that
++    block size and back width to fill in (default RecSim(m, k2, back=back2)), e.g. one with other options or a motif
++    tape.  Rules are not carried over (they are about k-blocks).  Raises NotConvertible."""
+     left, right = side_runs(s)
+     d = s.d
+     q = s.state()
+-    t = RecSim(m, k2, back=back2)
++    w = int(back2)
++    t = make() if make else RecSim(m, k2, back=w)
++    assert t.k == k2 and t.back == w, (t.k, t.back, k2, w)
+     skip = (0, 0)
+     b = 0
+-    if back2:
++    if w:
+         behind = left if d == 1 else right
+-        bc = Stream(behind).take(k2)
+-        if d == 1:
+-            bc = bc[::-1]           # outward order is right to left
+-        for c in bc:
+-            b = 2 * b + c
+-        skip = (k2, 0) if d == 1 else (0, k2)
++        bc = Stream(behind).take(w * k2)        # outward from the head: b_1 first
++        for i in range(w):
++            blk = bc[i * k2:(i + 1) * k2]
++            if d == 1:
++                blk = blk[::-1]         # outward order is right to left; a block's value reads left to right
++            v = 0
++            for c in blk:
++                v = 2 * v + c
++            b |= v << (i * k2)
++        skip = (w * k2, 0) if d == 1 else (0, w * k2)
+     nl = regroup(left, k2, skip[0])
+     nr = regroup(right, k2, skip[1])
+ 
+@@ -197,14 +206,14 @@ def convert(s, k2, back2, m):
+         return v
+     t.L = [[0, INF]] + [[val(blk[::-1]), c] for blk, c in reversed(nl)]
+     t.R = [[0, INF]] + [[val(blk), c] for blk, c in reversed(nr)]
+-    t.q = (q << k2) | b if back2 else q
++    t.q = (q << (w * k2)) | b if w else q
+     t.d = d
+     t.steps = s.steps
+     t.nmacro = s.nmacro
+     t.halted = s.halted
+     t.nonhalt = s.nonhalt
+     if not same_tape(s, t):
+-        raise AssertionError("conversion changed the tape: %s -> %d%s" % (label(s), k2, "b" if back2 else ""))
++        raise AssertionError("conversion changed the tape: %s -> %s" % (label(s), label(t)))
+     return t
+ 
+ 
+@@ -288,7 +297,9 @@ def adaptive(m, budget, window=None, probe_budget=None, first_probe=None, ks=KS,
+ 
+ 
+ def parse_label(x):
+-    return int(x.rstrip("b")), x.endswith("b")
++    """'2' -> (2, 0), '2b' -> (2, 1), '2b3' -> (2, 3)"""
++    k, b, w = x.partition("b")
++    return int(k), (int(w) if w else 1) if b else 0
+ 
+ 
+ def replay(m, sched, macro):
+diff --git a/tools/tests/test_rleaccel_auto.py b/tools/tests/test_rleaccel_auto.py
+new file mode 100644
+index 0000000..890c2cf
+--- /dev/null
++++ b/tools/tests/test_rleaccel_auto.py
+@@ -0,0 +1,116 @@
++"""Tests of bbtools.rleaccel_auto (best-mode driver: tournament of settings, conversions between block sizes, back
++windows, motif tapes and rule options): after a conversion, and after running on from it, tape, state, head position
++and step count must agree exactly with a direct run, and a replayed schedule must give the same run.
++
++usage: python3 tools/tests/test_rleaccel_auto.py
++"""
++import os
++import sys
++import unittest
++
++HERE = os.path.dirname(os.path.abspath(__file__))
++sys.path.insert(0, os.path.join(os.path.dirname(HERE), "py"))
++sys.path.insert(0, HERE)
++
++from bbtools.rleaccel_rec import label  # noqa: E402
++from bbtools.rleaccel_reprobe import NotConvertible, same_tape, side_runs  # noqa: E402
++from bbtools.rleaccel_auto import (parse, make_sim, convert_to, switches, auto, replay, halving, opening,  # noqa: E402
++                                   sched_str, parse_sched)
++from test_rleaccel_rec import direct_full, norm, BACK, LEVEL2, BB5  # noqa: E402
++from test_rleaccel import MACHINES  # noqa: E402
++
++
++def full(s):
++    """state, tape and head index for any simulator, motif tapes included"""
++    left, right = side_runs(s)
++    lt = "".join("".join(map(str, c)) * n for c, n in left)[::-1]
++    rt = "".join("".join(map(str, c)) * n for c, n in right)
++    return norm(s.state(), lt + rt, len(lt) - (1 if s.d == -1 else 0))
++
++
++class T(unittest.TestCase):
++    def test_labels(self):
++        for lab in ("1", "2b", "6b2", "3b3", "2m", "1m8", "4:a", "2b:os", "3m:s"):
++            self.assertEqual(label(make_sim(BB5, lab)), lab)
++        self.assertEqual(parse("6b2:s"), (6, 2, 0, "s"))
++        for bad in ("2bm", "2b2m", "x", "2:ao", "2:q"):
++            with self.assertRaises(ValueError):
++                parse(bad)
++
++    def test_convert_against_direct(self):
++        n = 0
++        for m in BACK + LEVEL2 + MACHINES[:2]:
++            for lab in ("1", "2b", "3b2", "2m", "4b3"):
++                s = make_sim(m, lab)
++                s.sched = [(0, lab)]
++                s.run(10 ** 9, stop=50000 + 7919 * s.k)
++                if s.steps > 10 ** 6 or s.halted is not None:
++                    continue
++                self.assertEqual(full(s), direct_full(m, s.steps), (m, lab))
++                for t in switches(s, m, ks=(1, 2, 3, 5, 6), backs=(0, 1, 2, 3), motif=(1, 2)):
++                    self.assertTrue(same_tape(s, t))
++                    self.assertEqual(full(t), full(s), (m, lab, label(t)))
++                    t.run(10 ** 9, stop=t.steps + 20000)
++                    if t.halted is None:
++                        self.assertEqual(full(t), direct_full(m, t.steps), (m, lab, label(t)))
++                        n += 1
++        self.assertGreater(n, 300)
++
++    def test_options_variants(self):
++        s = make_sim(LEVEL2[0], "2b")
++        s.sched = [(0, "2b")]
++        s.run(3000)
++        labs = {label(t) for t in switches(s, LEVEL2[0], ks=(2,), backs=(1,), motif=())}
++        self.assertEqual(labs, {"2b:a", "2b:o", "2b:s"})
++        t = convert_to(s, "2b:a", LEVEL2[0])
++        labs = {label(x) for x in switches(t, LEVEL2[0], ks=(2,), backs=(1,), motif=())}
++        self.assertEqual(labs, {"2b", "2b:o", "2b:as"})
++
++    def test_bb5_halts_after_conversions(self):
++        s = make_sim(BB5, "2b")
++        s.sched = [(0, "2b")]
++        n = 0
++        for at, want in ((2 * 10 ** 5, "3b2"), (10 ** 6, "2m"), (5 * 10 ** 6, "6b3:s"), (2 * 10 ** 7, "4")):
++            s.run(10 ** 9, stop=at)
++            self.assertIsNone(s.halted)
++            for lab in (want, "2m", "3b2", "6b3:s", "4", "1b3", "2b2:a", "1"):    # the wanted setting, else one that fits
++                if lab == label(s):
++                    continue
++                try:
++                    s = convert_to(s, lab, BB5)
++                    n += 1
++                    break
++                except NotConvertible:
++                    pass
++        self.assertGreaterEqual(n, 3)
++        s.run(10 ** 9)
++        self.assertIsNotNone(s.halted)
++        self.assertEqual(s.steps, 47176870)
++        again = replay(BB5, parse_sched(sched_str(s.sched)), 10 ** 9)
++        self.assertEqual((again.steps, again.halted is not None), (47176870, True))
++
++    def test_bb5_auto(self):
++        s = auto(BB5, 20.0, open_budget=4.0)
++        self.assertIsNotNone(s.halted)
++        self.assertEqual(s.steps, 47176870)
++
++    def test_halving_ranks(self):
++        sims = opening(BACK[0], ks=(1, 2, 6), backs=(0, 1), motif=(1,))
++        ranked = halving(sims, 2.0)
++        self.assertEqual(len(ranked), len(sims))
++        self.assertGreaterEqual(ranked[0].steps, max(s.steps for s in ranked[1:]) if ranked[0].halted is None else 0)
++
++    def test_auto_replay(self):
++        for m in (BACK[1], LEVEL2[0]):
++            s = auto(m, 6.0, window=1.0, open_budget=1.5, race_budget=0.6)
++            self.assertEqual(s.sched[0][0], 0)
++            if s.halted is None and s.nonhalt is None:
++                again = replay(m, parse_sched(sched_str(s.sched)), s.nmacro)
++                self.assertEqual(again.steps, s.steps)
++                self.assertTrue(same_tape(s, again))
++            if s.steps < 2 * 10 ** 6:
++                self.assertEqual(full(s), direct_full(m, s.steps))
++
++
++if __name__ == "__main__":
++    unittest.main()
+-- 
+2.43.0
+

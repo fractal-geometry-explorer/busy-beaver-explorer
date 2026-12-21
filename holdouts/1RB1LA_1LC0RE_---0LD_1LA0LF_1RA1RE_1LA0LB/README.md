@@ -173,9 +173,14 @@ Odds for the rest of the hunt: about 1% for the remaining factor of 2 to 10^14 a
 ## 100-times hunt, final stage: 10^14 applications of GA (15 December 2026)
 
 The longrun job reached its target at 19:58 UTC on 15 December. **No halt in the first 100,000,000,000,000 applications
-of GA, which is 317,242,375,220,361,976,034,510,500,469,310,114,545 (3.17·10^38) steps of the machine**; the tape then
+of GA, which is 997,807,109,062,238,902,961,259,715,332,846,537,457 (9.98·10^38) steps of the machine**; the tape then
 holds 99,264,037,327,483 ones. Over 175,976,472,431 lone-block events a random-number model expects 0.31 halts among
 numbers of 16 bits or more, and the near misses still match it (d=1: 1 seen, 0.92 expected; d=2: 1 and 1.2; d=3: 3 and
 2.5; d=4: 4 and 4.9; d=5: 6 and 9.8; d=6: 26 and 19.7; d=7: 44 and 39.4). Closest call: still application 22,477,566,
 lone block 10,485,757 (x + 3 = 5·2^21). The 100-times hunt is finished; a further factor of 10 would have about a 3%
 chance of a halt. Numbers: `tools/deep-hunts/unary-blocks/summary-1e14.json`.
+
+**Correction (20 December 2026).** The step count above first appeared as 317,242,375,220,361,976,034,510,500,469,310,114,545 (3.17·10^38): the program keeps the
+step count in 128 bits plus an overflow counter (`steps_hi` in the summary), and the write-up dropped the two
+overflows. The correct count, steps_hi·2^128 + machine_steps, is 997,807,109,062,238,902,961,259,715,332,846,537,457 (9.98·10^38) steps; the number of
+applications and everything else is unchanged.

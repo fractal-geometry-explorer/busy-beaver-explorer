@@ -184,6 +184,18 @@ arriving marker does with each (a marker reaching the generator, a fast marker r
 reaching a frozen passage). (2) With the merges and the rules above (now for any number of defects), the reachable
 wall forms are a finite set of templates, and if no template reaches `B> 0 1 1 1`, that is a non-halting proof.
 
+## Where fuel runs out (18 December 2026)
+
+A **birth** freezes the wall wherever it stands when the reservoir runs out. `py/levels/births.py` lists all 118
+births from blank tape to 7.1·10^73 steps (lifted simulator `lsim3.py`: exact to 4.2·10^16 steps, trusted jumps
+beyond; output in `data/births_census.txt`). 82 stop a drifting marker part way through a run of Y cells. In the 72
+runs with Y >= 1000 the uneaten part a/Y ranges from 0.02 to 0.97, and in 13-blocks it is 1 to 3 cells as late as
+round 2.8·10^34. The other 36 stop the wall in a generator phase, in the middle of a passage, or next to another
+frozen marker, at every scale. So busycoq PR 158's kind of invariant ("a call finishing inside a block leaves a large
+remainder") is false here. A closed template set has to list these wall shapes. What an inequality can still give
+is that births are spaced: each new marker starts with 3z + 1 fuel from a converted run z >= 51
+(`holdouts/recent-proofs/pr158-inequality-transfer-dec18.md`).
+
 ## Accelerated run (13 November 2026)
 
 Observed, not proved: the accelerated simulator `rsim.py` ran 1.25x10^14 steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 6 checkpoints, the last at 1.41x10^10 steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 546 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.

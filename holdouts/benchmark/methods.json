@@ -704,5 +704,10 @@
   "N2",
   "high",
   "N2: busycoq PR 158 (ddwalias): mirror and state renaming of 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB started in E; reuses its stack invariant and potential"
+ ],
+ "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF": [
+  "H1",
+  "high",
+  "Return436.v (busycoq PR 159, maintainer's simplified proof): counts returns of the left blank side and runs the evaluator recursively on a suffix to the halt"
  ]
 }

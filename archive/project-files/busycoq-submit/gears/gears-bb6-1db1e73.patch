@@ -1,0 +1,254 @@
+From f3690585054fa025b262c8119ad62427101b1b8a Mon Sep 17 00:00:00 2001
+From: fractal-geometry-explorer
+ <347630070+fractal-geometry-explorer@users.noreply.github.com>
+Date: Mon, 14 Dec 2026 03:24:36 +0000
+Subject: [PATCH] BB6: share the gear lemmas of SOC_Long49b in Gears.v
+
+Move gear, gear_one, pair_digit, gear_pair, turns and check_gear out of
+SOC_Long49b.v into a small library, generic in the machine, with two
+helpers (fixed, digit). SOC_Long49b.v now imports it (52 lines fewer).
+GearLetters.v uses it for the letter laws of two open tables, one line
+per letter.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014Lng7qBxGKe3RoyU5SbF14
+---
+ verify/GearLetters.v | 46 +++++++++++++++++++++++++++++
+ verify/Gears.v       | 69 ++++++++++++++++++++++++++++++++++++++++++++
+ verify/Makefile      |  2 +-
+ verify/SOC_Long49b.v | 56 +++--------------------------------
+ 4 files changed, 120 insertions(+), 53 deletions(-)
+ create mode 100644 verify/GearLetters.v
+ create mode 100644 verify/Gears.v
+
+diff --git a/verify/GearLetters.v b/verify/GearLetters.v
+new file mode 100644
+index 0000000..109eedd
+--- /dev/null
++++ b/verify/GearLetters.v
+@@ -0,0 +1,46 @@
++(* Letter laws of two open BB(6) tables as Gears (no decision): a call enters the
++   right half-tape at the hub and returns; each letter is a gear (Gears.v). *)
++From BusyCoq Require Import Individual62 Longitudinal Gears.
++Require Import String List PeanoNat Lia.
++Open Scope list.
++
++(* 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, also open from E and D
++   (1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD, 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE).
++   Calls enter in A with 1 on the left and return in B leaving 0. *)
++Module Tern.
++Definition tm := Eval compute in (TM_from_str "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC").
++Notation h := [((A,<[1]),(B,[0]))].
++Notation gear := (@Gears.gear tm).
++Notation seg k j := (segRLs tm (h^^k) (h^^j)).
++Notation dbl := [1;1;0;1;1;0]. Notation tr := [1;1;0;0].
++(* ternary digit 0110 -> 0010 -> 1110; two-phase letter 00110 <-> 11110 *)
++Definition tern (i:nat) := match i with O => [0;1;1;0] | S O => [0;0;1;0] | _ => [1;1;1;0] end.
++Definition pair2 (i:nat) := match i with O => [0;0;1;1;0] | _ => [1;1;1;1;0] end.
++Lemma blank_end : seg 1 0 [0;0] [1;1]. Proof. gear_small. Qed.
++Open Scope nat.
++
++Lemma gT : gear h h 3 1 tern. Proof. check_gear. Qed.
++Lemma gP : gear h h 2 2 pair2. Proof. check_gear. Qed.
++Lemma twice k : seg k (k*2) dbl dbl. Proof. apply fixed. check_gear. Qed.
++Lemma pass k : seg k (k*1) tr tr. Proof. apply fixed. check_gear. Qed.
++Lemma digit3 k : seg k (k/3) (tern 0) (tern (k mod 3)). Proof. exact (digit _ _ _ _ k gT ltac:(lia)). Qed.
++Lemma half k : seg k (k/2*2) (pair2 0) (pair2 (k mod 2)). Proof. exact (turns _ _ _ _ _ 0 k gP ltac:(lia)). Qed.
++End Tern.
++
++(* 1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE: calls enter in A and return in C
++   one cell further left. Binary digit 000 / 010 behind doublers 1110. *)
++Module BinDbl.
++Definition tm := Eval compute in (TM_from_str "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE").
++Notation h := [((A,@nil Sym),(C,@nil Sym))].
++Notation gear := (@Gears.gear tm).
++Notation seg k j := (segRLs tm (h^^k) (h^^j)).
++Notation dbl := [1;1;1;0]. Notation tr := [0;1;1;1;0].
++Definition bit (i:nat) := match i with O => [0;0;0] | _ => [0;1;0] end.
++Lemma blank_end : seg 1 0 [0;0] [0;1]. Proof. gear_small. Qed.
++Open Scope nat.
++
++Lemma gB : gear h h 2 1 bit. Proof. check_gear. Qed.
++Lemma twice k : seg k (k*2) dbl dbl. Proof. apply fixed. check_gear. Qed.
++Lemma pass k : seg k (k*1) tr tr. Proof. apply fixed. check_gear. Qed.
++Lemma bin k : seg k (k/2) (bit 0) (bit (k mod 2)). Proof. exact (digit _ _ _ _ k gB ltac:(lia)). Qed.
++End BinDbl.
+diff --git a/verify/Gears.v b/verify/Gears.v
+new file mode 100644
+index 0000000..f43b021
+--- /dev/null
++++ b/verify/Gears.v
+@@ -0,0 +1,69 @@
++(* Gears: digit-like words under repeated side calls (segRLs), shared from SOC_Long49b.v.
++   A gear has n phase words w 0 .. w (n-1); one u-call moves it one phase,
++   and a full turn passes b v-calls on to the right. *)
++From BusyCoq Require Import Individual62 Longitudinal.
++Require Import List PeanoNat Lia.
++Local Open Scope list.
++Local Open Scope nat.
++
++Definition pair_digit n (w z:nat -> list Sym) i := w (i mod n) ++ z (i/n).
++
++Section Gears.
++Context {tm:TM}.
++
++Definition gear u v n b (w:nat -> list Sym) :=
++  forall i p q j, i<n -> j<n -> i+p=j+q*n ->
++    segRLs tm (u^^p) (v^^(q*b)) (w i) (w j).
++
++Lemma gear_one u v n b w :
++  (forall i, i<n -> if Nat.eqb (S i) n then segRLs tm u (v^^b) (w i) (w 0)
++                     else segRLs tm u [] (w i) (w (S i))) ->
++  gear u v n b w.
++Proof.
++  intros step i p. revert i. induction p; intros i q j H K E.
++  - destruct q; [replace i with j by lia; constructor|nia].
++  - specialize (step i H). destruct (Nat.eqb_spec (S i) n).
++    + destruct q; [nia|]. rewrite Nat.mul_succ_l, Nat.add_comm, lpow_add.
++      eapply segRLs_trans; [exact step|]. apply IHp; nia.
++    + apply (segRLs_trans step). apply IHp; lia.
++Qed.
++
++(* A digit (b=1) in front of a gear makes a mixed-radix gear. *)
++Lemma gear_pair u v r n m b w z :
++  gear u v n 1 w -> gear v r m b z ->
++  gear u r (n*m) b (pair_digit n w z).
++Proof.
++  intros W Z i p q j H K E.
++  assert (n<>0) by nia.
++  pose proof (Nat.div_mod i n ltac:(lia)). pose proof (Nat.div_mod j n ltac:(lia)).
++  pose proof (Nat.mod_upper_bound i n ltac:(lia)).
++  pose proof (Nat.mod_upper_bound j n ltac:(lia)).
++  assert (T:i/n<=j/n+q*m).
++  { rewrite <- Nat.div_add by lia. apply Nat.Div0.div_le_mono; nia. }
++  eapply segRLs_concat.
++  - eapply W with (q:=j/n+q*m-i/n); nia.
++  - rewrite Nat.mul_1_r. apply Z; nia.
++Qed.
++
++Lemma turns u v n b w i p : gear u v n b w -> i<n ->
++  segRLs tm (u^^p) (v^^((i+p)/n*b)) (w i) (w ((i+p) mod n)).
++Proof.
++  intros G H. apply G; [lia|apply Nat.mod_upper_bound; lia|].
++  pose proof (Nat.div_mod (i+p) n ltac:(lia)). lia.
++Qed.
++
++(* One-phase gears: a letter that passes b calls for each call (b=2: a doubler). *)
++Lemma fixed u v b x k : gear u v 1 b (fun _ => x) -> segRLs tm (u^^k) (v^^(k*b)) x x.
++Proof. intros G. apply (G 0 k k 0); lia. Qed.
++
++(* k calls on a digit in phase 0 pass k/n calls. *)
++Lemma digit u v n w k : gear u v n 1 w -> 0<n ->
++  segRLs tm (u^^k) (v^^(k/n)) (w 0) (w (k mod n)).
++Proof. intros G H. pose proof (turns _ _ _ _ _ 0 k G H) as L. rewrite Nat.mul_1_r in L. exact L. Qed.
++End Gears.
++
++Ltac gear_small := apply BoundedConfig.segRLs_c_spec with (T:=100); vm_compute; reflexivity.
++(* Check every phase step of a gear by bounded simulation. *)
++Ltac check_gear :=
++  apply gear_one; intros i H;
++  repeat (destruct i as [|i]; [first [lia|gear_small]|]; try lia).
+diff --git a/verify/Makefile b/verify/Makefile
+index b9e6521..dfafa75 100644
+--- a/verify/Makefile
++++ b/verify/Makefile
+@@ -9,7 +9,7 @@ ALLVFILES := LibTactics.v Helper.v Pigeonhole.v TM.v Compute.v Flip.v Permute.v
+ 	BB33.v Individual33.v CTL33.v Inductive33.v TC33.v RWLAcc33.v \
+ 	RWLAcc.v TC.v RRBA.v Enumerate62.v Enumerate25.v Enumerate33.v \
+ 	EnumerateCorrectness.v EnumerateInstance.v EnumerateQueue.v EnumerateTNF.v Enumerate62Proof.v Enumerate25Proof.v Enumerate33Proof.v \
+-	Longitudinal.v QSymMap.v TMLR.v TMAddOneSymbol.v TMLocalHistory.v SimplTape.v NatMod.v ES_v2.v SeqTape.v UintArith.v SimplPow2.v LongitudinalEx.v BBinf.v BigUint.v RWLAcc_BigUint.v RWLAcc62_BigUint.v ES_v3.v NatMod_v2.v NatMod_v3.v DivModCases.v LongAcc.v LongLoop.v Inductive_inf.v LongN.v InfiniteRect.v LongitudinalHalt.v FastRev.v LongitudinalHalt25.v
++	Longitudinal.v QSymMap.v TMLR.v TMAddOneSymbol.v TMLocalHistory.v SimplTape.v NatMod.v ES_v2.v SeqTape.v UintArith.v SimplPow2.v LongitudinalEx.v BBinf.v BigUint.v RWLAcc_BigUint.v RWLAcc62_BigUint.v ES_v3.v NatMod_v2.v NatMod_v3.v DivModCases.v LongAcc.v LongLoop.v Inductive_inf.v LongN.v InfiniteRect.v LongitudinalHalt.v FastRev.v LongitudinalHalt25.v Gears.v
+ 	#BB52.v Individual52.v FixedBin.v ShiftOverflow.v ShiftOverflowBins.v Skelet15.v Skelet26.v Skelet33.v Skelet34.v Skelet35.v \
+ 	Skelet10.v Skelet17.v Skelet1.v Finned.v Finned1.v Finned2.v Finned3.v Finned4.v Finned5.v Extraction.v \
+ 	BB33.v Individual33.v BB33_494.v \
+diff --git a/verify/SOC_Long49b.v b/verify/SOC_Long49b.v
+index 6f5876a..a6b95b1 100644
+--- a/verify/SOC_Long49b.v
++++ b/verify/SOC_Long49b.v
+@@ -1,5 +1,5 @@
+ (* SOC20. A full round inserts 10 before a single 01B> ... <D10 service. *)
+-From BusyCoq Require Import Individual62 Longitudinal DivModCases.
++From BusyCoq Require Import Individual62 Longitudinal DivModCases Gears.
+ From BusyCoq Require Helper.
+ Require Import String List PeanoNat Wf_nat ZifyNat Lia.
+ Require NArith.
+@@ -61,40 +61,7 @@ Proof.
+   exists s. split; [apply round|]; assumption.
+ Qed.
+ 
+-(* n phases, b calls to the right per wrap. *)
+-Definition gear u v n b (w:nat -> list Sym) :=
+-  forall i p q j, i<n -> j<n -> i+p=j+q*n ->
+-    segRLs tm (u^^p) (v^^(q*b)) (w i) (w j).
+-
+-Lemma gear_one u v n b w :
+-  (forall i, i<n -> if Nat.eqb (S i) n then segRLs tm u (v^^b) (w i) (w 0)
+-                     else segRLs tm u [] (w i) (w (S i))) ->
+-  gear u v n b w.
+-Proof.
+-  intros step i p. revert i. induction p; intros i q j H K E.
+-  - destruct q; [replace i with j by lia; constructor|nia].
+-  - specialize (step i H). destruct (Nat.eqb_spec (S i) n).
+-    + destruct q; [nia|]. rewrite Nat.mul_succ_l, Nat.add_comm, lpow_add.
+-      eapply segRLs_trans; [exact step|]. apply IHp; nia.
+-    + apply (segRLs_trans step). apply IHp; lia.
+-Qed.
+-
+-Definition pair_digit n (w z:nat -> list Sym) i := w (i mod n) ++ z (i/n).
+-Lemma gear_pair u v r n m b w z :
+-  gear u v n 1 w -> gear v r m b z ->
+-  gear u r (n*m) b (pair_digit n w z).
+-Proof.
+-  intros W Z i p q j H K E.
+-  assert (n<>0) by nia.
+-  pose proof (Nat.div_mod i n ltac:(lia)). pose proof (Nat.div_mod j n ltac:(lia)).
+-  pose proof (Nat.mod_upper_bound i n ltac:(lia)).
+-  pose proof (Nat.mod_upper_bound j n ltac:(lia)).
+-  assert (T:i/n<=j/n+q*m).
+-  { rewrite <- Nat.div_add by lia. apply Nat.Div0.div_le_mono; nia. }
+-  eapply segRLs_concat.
+-  - eapply W with (q:=j/n+q*m-i/n); nia.
+-  - rewrite Nat.mul_1_r. apply Z; nia.
+-Qed.
++Notation gear := (@Gears.gear tm).
+ 
+ Definition dig i := if Nat.even i then d0 else d1.
+ Definition relay i := if Nat.even i then a0 else a1.
+@@ -103,9 +70,6 @@ Definition xb i := match i with 0 => xb0 | 1 => xb1 | 2 => xb2 | _ => xb3 end.
+ Definition base (b:bool) := if b then d0 else bp.
+ Definition mult (b:bool) := if b then 2 else 1.
+ 
+-Ltac check_gear :=
+-  apply gear_one; intros i H;
+-  repeat (destruct i as [|i]; [first [lia|small]|]; try lia).
+ Lemma gD : gear h h 2 1 dig. Proof. check_gear. Qed.
+ Lemma gN : gear h h 2 2 relay. Proof. check_gear. Qed.
+ Lemma gE : gear ha ha 2 1 eb. Proof. check_gear. Qed.
+@@ -167,22 +131,10 @@ Qed.
+ Lemma skip_zero p r y : run (1+p) (S0 >> r) y -> run p (S1 >> r) y.
+ Proof. apply cancel. econstructor; [intro; esx|constructor]. Qed.
+ 
+-Lemma turns u v n b w i p : gear u v n b w -> i<n ->
+-  segRLs tm (u^^p) (v^^((i+p)/n*b)) (w i) (w ((i+p) mod n)).
+-Proof.
+-  intros G H. apply G; [lia|apply Nat.mod_upper_bound; lia|].
+-  pose proof (Nat.div_mod (i+p) n ltac:(lia)). lia.
+-Qed.
+-
+ Lemma twice k : seg k (k*2) t t.
+-Proof. induction k; [constructor|]. rewrite Nat.mul_succ_l, Nat.add_comm.
+-  eapply segRLs_trans_add with (n1:=1) (n1':=2) (w3:=t); [small|assumption].
+-Qed.
++Proof. apply fixed. check_gear. Qed.
+ Lemma digit k : seg k (k/2) d0 (dig (k mod 2)).
+-Proof.
+-  pose proof (turns _ _ _ _ _ 0 k gD ltac:(lia)) as L.
+-  rewrite Nat.mul_1_r in L. exact L.
+-Qed.
++Proof. exact (Gears.digit _ _ _ _ k gD ltac:(lia)). Qed.
+ Lemma middle k : seg k (k/2*2) a0 (relay (k mod 2)).
+ Proof. exact (turns _ _ _ _ _ 0 k gN ltac:(lia)). Qed.
+ Lemma first1 k : seg (1+k) (1+k*2) [1;0;1;1]%sym t.
+-- 
+2.43.0
+

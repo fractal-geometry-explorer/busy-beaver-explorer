@@ -16,7 +16,7 @@
    "nonhalting": 1
   },
   "H1": {
-   "halts": 47,
+   "halts": 48,
    "nonhalting": 0
   },
   "H2": {
@@ -48,7 +48,7 @@
    "nonhalting": 4
   }
  },
- "total": 158,
+ "total": 159,
  "machines": [
   {
    "machine": "1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
@@ -99,7 +99,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 157 (compiled here)"
+    "busycoq PR 157 (merged)"
    ],
    "folder": "holdouts/1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD",
    "summary": "A bouncer whose 'chaotic wall' is a binary counter in Manchester code (digit 1 = 110111, 0 = 111110): one sweep is one count, proved in Lean for all block and carry lengths; a halt can only come at a counter overflow, and the next one is after about 10^893 steps. Decided outside: busycoq PR 157 (Rocq, compiled here) proves it never halts."
@@ -533,7 +533,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 137 (compiled here)"
+    "busycoq PR 137 (merged)"
    ],
    "folder": "holdouts/1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE",
    "summary": "Sweeps alternately complement the period-3 background; at the right end the list (100)^x 1011 [(010)^a 11]* (010)^n 01 has its last block shrinking by 2 per sweep and the inner blocks by multiples of 4, while the front counter x roughly doubles or drops by 5 and feeds new blocks into the list. Decided outside: busycoq PR 137 (Rocq, compiled here) proves it halts."
@@ -626,7 +626,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 157 (compiled here)"
+    "busycoq PR 157 (merged)"
    ],
    "folder": "holdouts/1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD---",
    "summary": "A counter whose digits are blocks of 3d+2 ones, incremented by one sweep of the head; a carry into an even leftmost block starts a nested run of the same counter inside the tape. Lean proves every sweep but the nested run as a whole, crosses the one nested run of the run so far, and gives no halt in 4·10^14 steps (C: 1.8·10^19). Decided outside: busycoq PR 157 (Rocq, compiled here) proves it never"
@@ -698,8 +698,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 106 (compiled here)",
-    "busycoq PR 106 (open)"
+    "busycoq PR 106 (merged)"
    ],
    "folder": "holdouts/1RB0LD_0RC0LE_1RD1RA_0RE1RF_1LF0RC_0LA---",
    "summary": "The tape is made of two words, 1 0^2 and 1 0 1^2 0, in runs separated by markers 1 0 1^2 0^2; the runs behave like nested counters, the outermost run on the left growing while inner ones are used up. Decided outside: busycoq PR 106 proves in Rocq that it halts (compiled here)."
@@ -936,7 +935,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 157 (compiled here)"
+    "busycoq PR 157 (merged)"
    ],
    "folder": "holdouts/1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---",
    "summary": "The same counter as 1RB0LC_1RC1RE_1RD0RA_0LE0RF_1RA0LD_1LD--- under renamed states: digits are blocks of 3d+2 ones, one sweep per increment, and a carry into an even leftmost block starts a nested run of the counter inside the tape. Lean gives no halt in 2.66·10^11 steps, up to the start of the third nested run. Accelerated run: no halt in 1.41e16 steps. Decided outside: busycoq PR 157 (Rocq, comp"
@@ -972,8 +971,7 @@
    "stack_reduced": true,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 102 (compiled here)",
-    "busycoq PR 102 (open)",
+    "busycoq PR 102 (merged)",
     "PR 102 (valu42)"
    ],
    "folder": "holdouts/1RB0LE_1RC1RB_1LD0RA_1LA1LC_0LC0LF_0RB---",
@@ -1032,6 +1030,24 @@
    ],
    "folder": "holdouts/1RB0LE_1RC1RE_0RD1RC_1LA0LB_1LF0RB_---1LD",
    "summary": "A Collatz-like map on all-ones tapes: from F at the left end of 1^N the machine regroups the ones in base 3 (blocks 1110, then 1^11 0, 1^35 0, ...) and returns to an all-ones tape 1^N' with N' about 4N/3 (8, 22, 42, 58, 90, 148, ...). Accelerated run: no halt in 6.99e17 steps. Decided outside: busycoq's maintainer proved in Rocq (BB6 33209bc, verify/FIBv7.v, compiled here at 69c20cb) that it never"
+  },
+  {
+   "machine": "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF",
+   "id": 147837,
+   "verdict": "halts",
+   "method": "H1",
+   "method_conf": "high",
+   "method_note": "Return436.v (busycoq PR 159, maintainer's simplified proof): counts returns of the left blank side and runs the evaluator recursively on a suffix to the halt",
+   "behaviour": "Unknown",
+   "on_608": true,
+   "on_515": true,
+   "stack_reduced": false,
+   "equivalence_used": false,
+   "proof": [
+    "busycoq PR 159 (merged)"
+   ],
+   "folder": "holdouts/1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF",
+   "summary": "The tape is a sea of 1010 carrying a dozen particles that a 2-bit gadget at the left end pushes around like a counter with carries; a halt needs a D-run, and D-runs have only happened when a rare trip reached the wall at the right end. Deepest run so far: no halt in 2.79&middot;10^21 steps (region-memo accelerator). Decided outside: busycoq PR 159, merged as Return436.v (Rocq, compiled here), prov"
   },
   {
    "machine": "1RB0LF_1LC0LA_---1RD_1RF1RE_1LF1RD_1LB0RE",
@@ -1246,8 +1262,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 53 (compiled here)",
-    "busycoq PR 53 (open)"
+    "busycoq PR 53 (merged)"
    ],
    "folder": "holdouts/1RB0RA_0RC0LE_1LD1RF_1LB1RD_1LD1LE_---1RA",
    "summary": "A recursive counter: B>0 1^(2k+1) 0 1^c climbs k = 1, 2, ... (each step twice as long, proved in Lean for c ≥ k) until k = c+1, then a reset rebuilds the list of blocks; halting needs B>0 1 0, not seen in 6 resets (to 10^75 steps). Sibling of 1RB0RA_0RC0LD_1LA1RF_1LE1LD_1LB1RE_---1RA. Deepest run so far: no halt in 10^75 steps."
@@ -1337,7 +1352,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 158 (compiled here)"
+    "busycoq PR 158 (merged)"
    ],
    "folder": "holdouts/1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC",
    "summary": "The tape is a row of units (10)^x 00 (10)^y 110 0 1^w; a unit with blank cells to its left moves y into x three pairs at a time, then turns into a wall of 1s and hands its w-block to the next unit as blank cells, and so on down the tape (cycle, phase, turn and return proved in Lean for all sizes); the joints between units: a table of 134 rules proved in Lean, covering every left turn to 5.1e36 ste"
@@ -1628,7 +1643,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 156 (compiled here)"
+    "busycoq PR 156 (merged)"
    ],
    "folder": "holdouts/1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA",
    "summary": "Two binary counters at a hub (left counts down, right counts up; counting rules proved in Lean); accelerated run to 1.16·10^10 steps, no halt; overflows not decoded. Accelerated run: no halt in 1.98e10 steps. Decided outside: busycoq PR 156 (Rocq, compiled here) proves it never halts."
@@ -1736,8 +1751,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 92 (compiled here)",
-    "busycoq PR 92 (open)"
+    "busycoq PR 92 (merged)"
    ],
    "folder": "holdouts/1RB0RE_1LC0LB_1RD0LB_1RF0LA_1RC---_0RA0LD",
    "summary": "Proved non-halting by others (Chilczuk, Rocq; not yet rebuilt here): an epoch counter whose stack grows about 8.8x per epoch; a finite closed set of 385 (pattern, remainder, parity) nodes covers every epoch. Decided outside: busycoq PR 92 proves in Rocq that it never halts (compiled here)."
@@ -2008,8 +2022,7 @@
    "stack_reduced": true,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 66 (compiled here)",
-    "busycoq PR 66 (open)",
+    "busycoq PR 66 (merged)",
     "PR 66 (Koshta)"
    ],
    "folder": "holdouts/1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_---1LC",
@@ -2303,7 +2316,7 @@
    "stack_reduced": false,
    "equivalence_used": false,
    "proof": [
-    "busycoq PR 158 (compiled here)"
+    "busycoq PR 158 (merged)"
    ],
    "folder": "holdouts/1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB",
    "summary": "A bouncer at the right end running a countdown (j+1, a-1, b+3 every two visits, in Lean); when a runs out an erase sweep (in Lean) turns it into a gap of 0s and a block of 1s, and the units to the left run the same countdown round inside them (the round on blank tape, in a gap and on a run of 1s, and k rounds at once, in Lean). Epoch map A' = 3A + 2 - d, d what the fixed sub-run in the gap takes f"

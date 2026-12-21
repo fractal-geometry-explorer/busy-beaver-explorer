@@ -1,0 +1,185 @@
+# 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF
+
+bbchallenge id 58953. One of the six-state holdouts whose halting from blank tape is open.
+
+| state | read 0 | read 1 |
+|---|---|---|
+| A | 1RB | 0LE |
+| B | 1RC | 1RB |
+| C | 1RD | 0RA |
+| D | 0RE | --- |
+| E | 1LF | 1LA |
+| F | 1LA | 1LF |
+
+## What it does
+
+**Sample point**: the head in A at the left end. The tape is then a list of blocks `1^k 0` with k odd and **every 0
+single**: k = 1 mod 4 in the left part, k = 1 or 3 mod 4 further right. Example at step 100,542 (each block as its k):
+
+    9 1 5 1 1 1 9 1 5 1 9 1 5 1 1 1 21 1 1 1 5 1 5 1 1 1 1 1 1 1 17 1 1 1 5 1 1 1 1 1 1 1 5 7 1 3 1 5 1 5 1 5 15 ...
+
+**Sweeps**: a bouncer. Leftward, F runs over 1s; at a 0 it fills it and A/E turn each `11` into `01` until the next 0.
+Rightward, B runs over 1s and A/B/C turn `0101` into `1110`. Each sweep rewrites the blocks from their neighbours,
+like one step of a cellular automaton: the space-time diagram is full of nested (Sierpinski-like) triangles. Most
+sweeps turn back inside the left part; the right part stays frozen until a rare deep sweep reaches the right end (steps
+1.9·10^6, 6.4·10^6, 1.9·10^7, 6.1·10^7, 1.9·10^8, 5.8·10^8: about 3.1 times apart, the logarithmic side). The depth of
+the sweeps behaves like the carries of a counter. No exact macro rule is known: the block values look chaotic.
+
+**Halting**: D on a 1 is the only halt; D comes only from C on a 0, C only from B on a 0. So it halts iff B meets
+`0 0 1`: a double zero inside the tape. In 10^9 steps B read a 0 followed by another 0 only 42 times, all at the blank
+right end; the closest call was `B> 0 1 0 0` (6 times).
+
+## Status
+
+Open. Lean reduces it to one list question: it halts only if the list machine `astep` fails from step 48 (`lean/Start.lean`).
+
+- **Lean, kernel** (`lean/Rules.lean`, from `py/rules.py`): `b_run`, `f_run`, `e_run`, `a_run` (the sweep rules),
+  `halt_shape` (`B> 0 0 1` reaches D on a 1 in 2 steps), `halt_after_shape`. `lean/Blank.lean`: no halt in 10^7 steps.
+- **Trusted**: no halt in 10^9 steps (triage); the double-zero count (`c/nbhd.c`). Twin: the right-end tapes are identical to those of
+  1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA, which takes 1.5 times as many steps (`c/tok.c`, observed).
+- **Heuristic**: the sweep picture, frozen right part, deep sweeps 3.1 times apart (`c/samples.c`).
+- **Computed, negative**: `bbtools.ctl` K = 2..6 closes but allows halts (its right automaton doubles with K); n-gram
+  CPS widths 3..7 fail.
+
+## Pascal's triangle (21 November 2026)
+
+This is the table of [`1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF`](../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/README.md) with the states renamed A→C, B→D, C→E, D→F, E→A, F→B, so that
+machine's Lean results hold here: one bounce maps the zone (a word in `u = 1110`, `v = 1111`) to the next row of
+Pascal's triangle mod 2, the rows have a closed form by Lucas' theorem, and a right turn at a frozen block of odd length
+followed by `0 1` halts (`bounce`, `closed_form`, `halts_of_odd` in `lean/Pascal.lean` and `lean/Lucas.lean`, written
+from the other machine's files by its `py/port_pascal.py`; in this machine's names the right turn is in A, the left
+sweep in E/F and the right sweep in B). In 10^9 steps of this run every right turn in A has a word in the 2-cell
+letters `11` and `01` right of the head (`c/twoletter.c` there, start state E of that table), so that never happens
+(observed). See the other machine's README for what the halting question reduces to.
+
+## The holdout as a question about lists (22 November 2026)
+
+The rest of the other machine's Lean reduction also holds here with the states renamed: `lean/Absorb.lean`,
+`Wall.lean`, `Crossing.lean`, `End.lean` and `Race.lean` are written from its files by `py/port_list.py` (state names in
+their prose are the other machine's; a right turn is A here, E there). So every right turn of this run is a state of
+the list machine `astep` (`T`, `T2`, or A on the last 1), each list step is at least one machine step (`astep_sim`), a
+clean far part never blocks a crossing (`far_even`), and a frozen word with a witness rules out both failure cases
+(`astep_T2_witness`).
+
+Only the start is this machine's own (`lean/Start.lean`, kernel):
+
+* `start`: the first right turn from blank tape is at step 48, A on the last 1, zone `b a b a a a` (nearest letter
+  first), prefix 1. Tape: `1 11 11 11 10 11 10 | 1`.
+* `not_halts_of_arun`: if `arun k (.EO [true, false, true, false, false, false] none true)` is defined for every `k`,
+  the machine never halts from blank tape.
+
+So the holdout is the same list question as the other machine's, from a different start state. Any result there that
+is stated for every list state in some class (an invariant closed under `astep`) holds here too; a proof of
+non-halting needs such an invariant that also contains this start.
+
+Observed (`py/listrun.py`, which runs the other machine's `py/listmachine.py` and `py/race.py` from this start):
+
+* `lockstep 2e8`: the list machine agrees with the real machine at all 17,546 right turns of the first 2·10^8 steps
+  (9,414 `T`, 8,113 `T2`, 19 `EO`).
+* `run 40000` (about 30 minutes): 40,000 list steps without failing (16,600 `T`, 23,381 `T2`, 19 `EO`), every far part
+  clean, zones up to 22,714 letters.
+* `race 40000`: 2,878 crossing turns with blank end, 2,874 with a witness. The other 4 are each the first bounce after
+  A reads the last 1 during a crossing (list steps 19, 875, 1,646, 5,335), with frozen word `0`; the list machine gets
+  past them. That is the same pattern as the other machine.
+
+**The windows (`lean/Window.lean`, ported).** The other machine's `window_W3` holds here: for every prefix and every
+clean far part, `EO (b a b a^6)` with a far part does not fail for 2 list steps and reaches a `Safe` state (the crossing
+is over, or the frozen word has a witness and the far part is clean). All 4 witness-less turns above come right after
+such an `EO` turn: at list steps 18, 874, 1,645 and 5,334 the near part is exactly `b a b a^6` and the far part is clean
+(observed). So in the first 40,000 list steps every crossing turn with blank end is covered by a Lean lemma about
+whole families of states. What stays open is the same as there: that witnesses never run out later in a crossing,
+which depends on the far parts the growing phase builds (`eo_W1_fails`: the near part alone is not enough).
+
+## Notes for later
+
+- The natural conjecture is "every 0 inside the tape stays single". It would prove non-halting. It is not a regular
+  invariant at window size 6; it may need the block values mod 4 (left part 1 mod 4) and the counter-like depth.
+- Find the exact one-sweep map on the list of block values (a CA rule on k mod 4?).
+
+## Reproduce
+
+```sh
+gcc -O2 -o samples holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/samples.c && ./samples 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF 200000 A L 100000 3
+gcc -O2 -o nbhd holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/nbhd.c && ./nbhd 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF 1000000000 B 0
+python3 holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/py/rules.py > holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/lean/Rules.lean
+python3 holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/py/port_list.py
+python3 holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/py/listrun.py run 40000
+```
+
+## Deciders tried (F11, 13 November 2026)
+
+None closes. Each reaches a halting configuration in its abstraction, which says nothing about halting.
+
+- n-gram CPS (`tools/c/ngramcps.c`), equal widths on both sides: a halting local configuration is reached with plain up to width 24, history 1 up to width 24, history 2 up to width 24, history 3 up to width 24, LRU history up to width 4 (larger widths ran out of the 150 s or 60 million configuration budget).
+- n-gram CPS with every cell tagged by its position mod p: fails for p = 2 up to width 20, p = 3 up to width 20, p = 4 up to width 20, p = 6 up to width 20.
+- n-gram CPS where each side also carries the state of a small automaton that has read that side from the far end (every automaton with up to 3 states on both sides, or 4 states on one side), with position mod 1..4 and widths 4, 6, 8: no closed set without a halt in all 120 parameter sets.
+- Run-length windows (the K nearest runs of equal macro cells on each side, run lengths kept exactly below T and mod M above): fails for all 72 parameter sets (cells of 1 to 4 bits, K = 2, 4, 6, T = 2, 4, M = 1, 2, 4).
+- Two-automaton closed tape language by SAT (a deterministic automaton reading each side inward, n states each, CaDiCaL): no solution for n = 2..8; n = 9 not finished in 150 s.
+
+## Where a halt can come from
+
+`lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one
+of: B with 0 under the head, 0 right, 1 two right.
+
+
+<!-- wiki-family 2026-12-03 -->
+## The six list orbits of the Wiki clusters (3 December 2026)
+
+Every machine of the two Wiki clusters (the Pascal table `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF` and its slow twin table `1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF`, each
+started in several states) follows the Pascal machine's list program `astep` (`lean/End.lean` there) from one of
+six starts. `holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp` is that machine's bit-parallel `c/bitlist.cpp` with the start as a parameter; it
+matches the byte version state for state for 20,000 list steps from each start (`verify`), and `tmfind`/`tmcheck` run
+the plain table from blank tape and check that the configuration of every list state occurs in the run, in order:
+
+| table, start state | holdout | first right turn (step) | list start `EO W none p` | list states matched (machine steps) |
+|---|---|---:|---|---:|
+| Pascal, A | `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF` | 12 | `b a`, 1 | 44,873 (10^9) |
+| Pascal, C (mirror) | `1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---` | 26 | `b a b a`, 1 | 44,920 (10^9) |
+| Pascal, D (mirror) | `1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB` | 46 | `b a b a a a`, 0 | 42,477 (10^9) |
+| Pascal, E | `1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF` | 48 | `b a b a a a`, 1 | 45,969 (10^9) |
+| Pascal, F | `1RB1RA_1RC0RF_0RD---_1LE1LF_1LF1LE_1RA0LD` (halts) | 11 | `b a`, 0 | the list program fails after 5,127 states ("even bounce blocked by far part", step 17,619,323); the machine halts at 17,825,053 |
+| twin, A | `1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF` | 14 | `b a`, 1 (= Pascal A) | 33,878 (10^9) |
+| twin, B | `1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD` | 29 | `b a b a`, 1 (= Pascal C) | 33,839 (10^9) |
+| twin, C (mirror) | `1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD` | 28 | `b a b a`, 0 (its own) | 37,666 (10^9) |
+| twin, E | `1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA` | 60 | `b a b a a a`, 1 (= Pascal E) | 32,425 (10^9) |
+| twin, F | `1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE` | 11 | `b a`, 0 (= Pascal F) until list state 5,127; then a new start | 5,127, then from step 26,845,278 another 28,672 (10^9) |
+
+(The twin table's run is compared in its state E, which `Twin.lean`'s `Sim` pairs with the Pascal machine's E on an
+identical tape.) So the Wiki's "same behaviour from every start state" (and DeepMind's "E1 sibling" labels) is
+literally true at the level of the list program, but it is **not an equivalence**: the six list orbits are different.
+`hashes` over the first 3·10^5 list states of the six starts (`A`, `C`, `D`, `E`, `baba:0`, the twin-F restart) finds
+no state in common between any two. Each machine is its own run of the same list program, and one non-halting
+argument covers the cluster only if it is an invariant closed under `astep` that contains all six starts.
+(`Twin.lean`'s `sim_step` is about the tables, not the start, so each twin-table machine follows its Pascal partner
+up to the first *break*; only for start A is it proved, `NoBreak.lean`, that the list hypothesis rules out breaks.)
+
+**Long run.** `/mnt/project-files/jobs/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF-pascal-list-1e8` (registered with `longrun.py`, 10^8 list steps, not run yet); `START=E ./startlist lr K` follows the checkpoint contract of `notes/long-runs.md`.
+
+## Pages
+
+- [`pages/holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/explainer.html`](../../pages/holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/explainer.html)
+- [`pages/holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/proof-status.html`](../../pages/holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/proof-status.html)
+
+## Check
+
+```sh
+. /etc/profile.d/lean.sh && holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/lean/check.sh
+```
+
+<!-- related machines: written by holdouts/related.py -->
+
+## Related machines
+
+Other holdouts of the list of 608 that are tied to this one. The comparison of tables is exact; everything about runs was checked on the first 10^7 steps of each machine and is an observation, not a proof (`holdouts/related.py`, `holdouts/related.json`).
+
+**Same table as the machines below, started in another state.** Renaming the states as shown turns this machine's table into the other one, the halting transition included. The other machine starts in its own state A, which is not this machine's A: its run from blank tape is the run of this table started in another state. These are different runs: in the first 10^7 steps of each, no configuration of this machine's run occurs in any of the others, even up to a shift of the tape. So each of these holdouts is its own halting question, and settling one does not settle another.
+
+- [`1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB`](../1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB/README.md): rename A→B, B→C, C→D, D→E, E→F, F→A and exchange left and right; it is this table started in state F, in a mirror
+- [`1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF`](../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/README.md): rename A→E, B→F, C→A, D→B, E→C, F→D; it is this table started in state C
+- [`1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---`](../1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---/README.md): rename A→C, B→D, C→E, D→F, E→A, F→B and exchange left and right; it is this table started in state E, in a mirror
+
+**Same tapes at another pace (observed, not proved).** Leave the states aside and compare only the tape and the place of the head. Then a large part of the first 10^7 configurations of this machine are configurations of the machines below, in the same order and up to the end of the run. The steps at which they occur differ, the tables are not renamings of each other, and equal tapes with different states may be continued differently, so this does not tie the halting questions together.
+
+- [`1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA`](../1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/README.md): 4,986,200 configurations, the last at step 6,657,506 here and step 10,000,000 there
+
+<!-- end of related machines -->

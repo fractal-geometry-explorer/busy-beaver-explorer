@@ -1,0 +1,28 @@
+# 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB
+
+summary: A bouncer over the background 1^8 00 / (011)^3 0 carrying gliders: each event at the slow right end makes the left end emit a glider, gliders drift right, merge, and trigger the next event; halting needs a C>1 at the left end.
+family field: Glider collider: a bouncer whose background carries gliders, with a counter at the slow end  group: G01
+verdict: The question is open. The head shuttles out from the left end over a periodic background, rewriting the word 1^8 00 as (011)^3 0 on the way right and back on the way left (shift rules proved in Lean). It turns back at the first defect of the background or passes it, depending on the defect's current shape, so the defects work like the digits of a counter, and the far right end is reached only when all of them let the head through. The defects also move, as gliders between a glider gun at the left end and a slowly growing structure at the right end. No map between macro configurations is known yet, so neither halting nor non-halting is in reach.
+claims: [kernel] The halting configurations | [kernel] No halt in the first 10,000 steps | [native] No halt in the first 107 steps | [trusted] No halt in the first 109 steps | [trusted] No halt in the first 8.12&times;1019 steps (exact macro run) | [kernel] The two sweeps over the background | [trusted] The right end grows in rare events | [trusted] Each right-end event makes the left end emit a glider | [trusted] Defects act as the digits of a counter | [heuristic] Gliders, merges and a counter | [heuristic] Where a halt would come from | [heuristic] Growth shape: exp/sqrt | [open] Does it halt from blank tape? | [trusted] Related holdouts
+open claim: Not known. Next step: Catalogue the glider shapes and their speeds, the merge rules, the reaction of the left end to an arriving signal and of the right end to an arriving glider; with that catalogue the run becomes a particle system that a program can accelerate (one step per glider event instead of per sweep), and the question becomes whether a defect of the right shape can ever reach the left end.
+explainer sections: ['background', 'gliders', 'halting', 'shape', 'related-machines']
+
+external: {"tracker": {"class": "Skelet 1-like Class 1"}}
+levgram: pass=False K=1 depth=63 compression=6.5 family=None depths=[0, 3491, 10349, 3461, 36, 30, 0, 4, 27, 28, 2, 30, 0, 53, 0, 2, 24, 28, 0, 26, 0, 51, 1, 0, 20, 28, 0, 24, 0, 39, 0, 3, 19, 26, 0, 18, 1, 40, 0, 4, 18, 19, 3, 22, 0, 33, 3, 3, 18, 16, 5, 18, 0, 37, 0, 4, 17, 19, 1, 18, 1, 31, 0, 3]
+auto-sweep.tsv: {'log10_steps': '11.533', 'macro_steps': '8502000', 'schedule': '8b2@0,10b@6149000,10b:o@7299000,10b@7964000', 'result': 'open', 'prev_deepest_claim_log10': '19.9'}
+affine-sweep.tsv: {'K': '6b', 'mode': 'exp', 'affine_rules': '0', 'affine_jumps': '0', 'log10_steps': '7.55', 'macro': '1440000', 'status': '-', 'mode_2': 'all', 'affine_rules_2': '0', 'affine_jumps_2': '0', 'log10_steps_2': '7.57', 'macro_2': '1526000', 'status_2': '-'}
+globcycle-sweep.tsv: {'K': '1', 'sample': 'turn', 'macro': '746496', 'log10steps': '5.9', 'candidate_proofs': '15', 'verdict': 'open'}
+globcycle-sweep.tsv: {'K': '2', 'sample': 'edge', 'macro': '13151232', 'log10steps': '7.46', 'candidate_proofs': '0', 'verdict': 'open'}
+fuzzscreen-sweep.tsv: {'width': '500', 'N': '7500000', 'left_seg': '1:1', 'right_seg': '1:1', 'real': '0/1', 'flip1': '9/50', 'flip3': '25/50', 'unif': '50/50', 'iid': '50/50', 'markov': '50/50', 'lat1': '50/50', 'lat2': '50/50', 'lat3': '43/50', 'lat4': '50/50', 'lat5': '50/50', 'lat6': '41/50'}
+lap-carry-screen.tsv: {'status': 'open', 'home_side': 'L', 'lap_rule': 'each-return', 'laps': '9381', 'carries': '82', 'longest_carry': '22', 'letters': '91', 'four_grams': '164', 'out_conflicts_r0': '12', 'out_conflicts_r16': '1', 'in_conflicts_r0': '9', 'in_conflicts_r16': '1'}
+rleaccel-cpp-sweep.tsv: {'K_15s': '6b', 'macro_15s': '163600000', 'log10_steps_15s': '9.609', 'status_15s': 'open'}
+iqs-sweep.tsv: {'status': 'TIMEOUT', 'loops': '37759', 'sec': '8.001', 'nonzeros': '929', 'omega_rules': '0', 'omega_plus_1_rules': '0', 'classification': 'UNDECIDED'}
+token-grammar-sweep.tsv: {'halt_reachable': '11', 'out_of_time': '1', 'hung': '0', 'no_seed': '0', 'closed': '0'}
+backwindow-screen.tsv: {'K': '6', 'sweep_back': '1', 'sweep_log10_30s': '8.08', 'w1_log10_5s': '7.69', 'w1_status': 'open', 'w2_log10_5s': '7.78', 'w2_status': 'open'}
+one-counter-ctl-sweep.tsv: {'abstractions': '648', 'proved': '0', 'survivors': '0', 'capped': '0'}
+busycoq_templates.counters: {"cls": "no counter-carry rule in use", "best": {}, "family": "F06"}
+regaccel: {"K": 6, "date": "2026-11-19", "digits": 9, "lead": "119843", "orient": "fwd", "result": "running", "seconds": 1200, "snap_bad": 0, "snap_steps": 2000000000, "snapshots": 41}
+related same_table: 1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF
+mention FAMILIES.md: …| [`1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB`](1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/README.md) | open | Skelet 1-like Class 1 | T72 (2) | F06 |  |…
+mention LEADS-50(5 Dec): …| 37 | 1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB and 1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF | Mirror pair (same bouncer over 1^8 00 / (011)^3 0 with gliders): tabulate glider creation, speeds and merges into a particle model and check it against the run. | One machine up to start state; a particle model is a reduced system the shared screens can take. …
+commit 2026-12-04 Two carry-screen leads: 1RB0LC_1LC0RE carry waves (halts iff a wave leaves with 2^t-2), 1RB0LD_1RC1RE runs the counter rule of 1RB1RC_1LC1LE (no halt in 10^703 sweeps) (#773)

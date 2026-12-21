@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-19",
+ "prs": [],
+ "kind": "halts",
+ "title": "busycoq merges a halting proof for 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF, and pull request 156",
+ "text": "wildfire032's busycoq <a href=\"https://github.com/ccz181078/busycoq/pull/159\">pull request 159</a> proves that 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF halts; the maintainer merged it on 18 December 2026 as the simplified Return436.v, which compiles here with Coq 8.20.1 (170 s, closed under the global context). The proof counts the head's returns to the blank left side and runs one checked evaluator recursively on a suffix. The same day the maintainer merged Dennis Koshta's <a href=\"https://github.com/ccz181078/busycoq/pull/156\">pull request 156</a> (1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA never halts) as a one-sided FAR certificate, SOC93.v.",
+ "rests": "coq",
+ "machines": [
+  "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF",
+  "1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA"
+ ]
+}

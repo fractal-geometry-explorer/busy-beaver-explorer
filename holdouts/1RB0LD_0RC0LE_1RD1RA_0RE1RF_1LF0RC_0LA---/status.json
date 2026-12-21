@@ -10,9 +10,9 @@
  "intro": [
   "This six-state machine was one of the bbchallenge holdouts. It halts: busycoq pull request 106 proves it in Rocq (compiled here). This page describes what its run looks like at the level of words and counters and how the proof follows it. The description before the proof comes from simulation; this repository's own work proves nothing beyond the bounded runs."
  ],
- "asof": "Status as of 19 November 2026.",
+ "asof": "21 December 2026",
  "verdict": [
-  "<b>Decided by an outside Rocq proof: it halts.</b> Busycoq pull request 106 (Alex Havrilla of DeepMind, 2026-11-19) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer has not yet reviewed it. Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
+  "<b>Decided by an outside Rocq proof: it halts.</b> Busycoq pull request 106 (Alex Havrilla of DeepMind, 2026-11-19) proves this in Rocq, and we compiled it here with Coq 8.20.1 on busycoq's BB6 branch: it uses no axioms (<code>Print Assumptions</code>), and its transition table is this machine. It is their proof, on busycoq's definitions of a machine and of halting, and busycoq's maintainer merged it into the BB6 branch on 20 December 2026 (2e09779), cutting it to 3,524 lines, and the merged file compiles here at 2e09779 (117 s, closed under the global context). Everything else on this page is what this repository found on its own, which by itself leaves the question open.",
   "<b>What this repository found on its own (background).</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 10<sup>9</sup>. The macro structure described below is observed in the simulation, not proved."
  ],
  "claims": [

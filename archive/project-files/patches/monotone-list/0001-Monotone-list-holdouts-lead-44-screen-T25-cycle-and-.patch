@@ -1,0 +1,606 @@
+From e0a5cc10509f990b244d323c2725bdfa5bc7533e Mon Sep 17 00:00:00 2001
+From: Claude <noreply@anthropic.com>
+Date: Sat, 5 Dec 2026 09:17:17 +0000
+Subject: [PATCH] Monotone-list holdouts: lead 44 screen; T25 cycle and halt
+ door, negative closed-set searches
+
+The order-based idea does not apply as stated (entries are eaten and created at the
+ends). For the table of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC one cycle is decoded
+on the run, and a halt needs a 111 ahead of the head, never seen in 10^9 steps on any
+of its three machines. tools/monolist: learned closed language with run counters, and
+backward k-induction for side window invariants; neither closes.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+Claude-Session: https://claude.ai/code/session_014Lng7re79HFdhXCWuLLYQq
+---
+ .../README.md                                 |  11 ++
+ .../README.md                                 |   6 +
+ .../README.md                                 |  11 ++
+ .../README.md                                 |  11 ++
+ .../README.md                                 |   6 +
+ .../README.md                                 |   6 +
+ .../recent-proofs/followup/monotone-list.md   | 136 ++++++++++++++++++
+ .../recent.d/2026-12-05-monotone-list.json    |  16 +++
+ tools/README.md                               |   1 +
+ tools/monolist/backwin.py                     |  74 ++++++++++
+ tools/monolist/chk111.c                       |  22 +++
+ tools/monolist/chkdoor.c                      |  20 +++
+ tools/monolist/ectl.cpp                       |  73 ++++++++++
+ tools/monolist/lwin.c                         |  22 +++
+ tools/monolist/rwin.c                         |  23 +++
+ 15 files changed, 438 insertions(+)
+ create mode 100644 holdouts/recent-proofs/followup/monotone-list.md
+ create mode 100644 holdouts/recent.d/2026-12-05-monotone-list.json
+ create mode 100644 tools/monolist/backwin.py
+ create mode 100644 tools/monolist/chk111.c
+ create mode 100644 tools/monolist/chkdoor.c
+ create mode 100644 tools/monolist/ectl.cpp
+ create mode 100644 tools/monolist/lwin.c
+ create mode 100644 tools/monolist/rwin.c
+
+diff --git a/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/README.md b/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/README.md
+index 44c6b4b..db70303 100644
+--- a/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/README.md
++++ b/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/README.md
+@@ -51,6 +51,17 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 1.40x10^9 steps fr
+ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC 400
+ ```
+ 
++## Monotone-list screen (5 December 2026)
++
++Observed, not proved ([`../recent-proofs/followup/monotone-list.md`](../recent-proofs/followup/monotone-list.md)). A cycle of the shared table: the last list entry is eaten into a unary
++counter at the right end, then one round trip per entry carries each complemented entry across the boundary, where it
++comes back 2 longer, paying 1 from the counter per turn; the tape is extended at the far end and the next cycle starts.
++A halt needs state C reading 1 with `1 1` on the two cells ahead of it (right of the head), so a `111` ahead of
++the head that starts under it in a state other than D; in 10^9 steps state C never has `11` ahead and no `111` is ever right of the head (except
++under the head in state D). An order on the list does not come for free: entries are eaten and created at the ends.
++A learned closed language with run counters and a backward k-induction from the window language right of the head
++(`tools/monolist/`) do not close.
++
+ ## Pages
+ 
+ - [`pages/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/explainer.html`](../../pages/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/explainer.html)
+diff --git a/holdouts/1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---/README.md b/holdouts/1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---/README.md
+index ef17230..89c3572 100644
+--- a/holdouts/1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---/README.md
++++ b/holdouts/1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---/README.md
+@@ -64,6 +64,12 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 2.60x10^9 steps fr
+ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD--- 400
+ ```
+ 
++## Monotone-list screen (5 December 2026)
++
++The order-based idea of lead 44 does not apply as stated: the big blocks of the pairs shrink, so no entrywise order is monotone. A learned closed language with run counters
++(`tools/monolist/ectl.cpp`, five settings) reaches a halt in its abstraction. Details:
++[`../recent-proofs/followup/monotone-list.md`](../recent-proofs/followup/monotone-list.md).
++
+ ## Pages
+ 
+ - [`pages/holdouts/1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---/explainer.html`](../../pages/holdouts/1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---/explainer.html)
+diff --git a/holdouts/1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB/README.md b/holdouts/1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB/README.md
+index 4923bff..e8e70c1 100644
+--- a/holdouts/1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB/README.md
++++ b/holdouts/1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB/README.md
+@@ -63,6 +63,17 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 1.43x10^9 steps fr
+ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB 400
+ ```
+ 
++## Monotone-list screen (5 December 2026)
++
++Observed, not proved ([`../recent-proofs/followup/monotone-list.md`](../recent-proofs/followup/monotone-list.md)). A cycle of the shared table, as seen on 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC (sides mirrored here if this start is mirrored): the last list entry is eaten into a unary
++counter at the right end, then one round trip per entry carries each complemented entry across the boundary, where it
++comes back 2 longer, paying 1 from the counter per turn; the tape is extended at the far end and the next cycle starts.
++A halt needs state B reading 1 with `1 1` on the two cells ahead of it (right of the head), so a `111` ahead of
++the head that starts under it in a state other than A; in 10^9 steps state B never has `11` ahead and no `111` is ever right of the head (except
++under the head in state A). An order on the list does not come for free: entries are eaten and created at the ends.
++A learned closed language with run counters and a backward k-induction from the window language right of the head
++(`tools/monolist/`) do not close.
++
+ ## Pages
+ 
+ - [`pages/holdouts/1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB/explainer.html`](../../pages/holdouts/1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB/explainer.html)
+diff --git a/holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/README.md b/holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/README.md
+index 9ba3f87..6c971ab 100644
+--- a/holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/README.md
++++ b/holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/README.md
+@@ -64,6 +64,17 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 1.90x10^9 steps fr
+ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD--- 400
+ ```
+ 
++## Monotone-list screen (5 December 2026)
++
++Observed, not proved ([`../recent-proofs/followup/monotone-list.md`](../recent-proofs/followup/monotone-list.md)). A cycle of the shared table, as seen on 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC (sides mirrored here if this start is mirrored): the last list entry is eaten into a unary
++counter at the left end, then one round trip per entry carries each complemented entry across the boundary, where it
++comes back 2 longer, paying 1 from the counter per turn; the tape is extended at the far end and the next cycle starts.
++A halt needs state A reading 1 with `1 1` on the two cells ahead of it (left of the head), so a `111` ahead of
++the head that starts under it in a state other than B; in 10^9 steps state A never has `11` ahead and no `111` is ever left of the head (except
++under the head in state B). An order on the list does not come for free: entries are eaten and created at the ends.
++A learned closed language with run counters and a backward k-induction from the window language left of the head
++(`tools/monolist/`) do not close.
++
+ ## Pages
+ 
+ - [`pages/holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/explainer.html`](../../pages/holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/explainer.html)
+diff --git a/holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/README.md b/holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/README.md
+index 7949e11..e18e4c2 100644
+--- a/holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/README.md
++++ b/holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/README.md
+@@ -65,6 +65,12 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 1.77x10^10 steps f
+ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC 400
+ ```
+ 
++## Monotone-list screen (5 December 2026)
++
++The order-based idea of lead 44 does not apply as stated: the separators move like carried digits, so the segment lengths go up and down. A learned closed language with run counters
++(`tools/monolist/ectl.cpp`, five settings) reaches a halt in its abstraction. Details:
++[`../recent-proofs/followup/monotone-list.md`](../recent-proofs/followup/monotone-list.md).
++
+ ## Pages
+ 
+ - [`pages/holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/explainer.html`](../../pages/holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/explainer.html)
+diff --git a/holdouts/1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB/README.md b/holdouts/1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB/README.md
+index 2ffa240..9b21935 100644
+--- a/holdouts/1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB/README.md
++++ b/holdouts/1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB/README.md
+@@ -49,6 +49,12 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 1.10x10^10 steps f
+ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB 400
+ ```
+ 
++## Monotone-list screen (5 December 2026)
++
++The order-based idea of lead 44 does not apply as stated: the separators move like carried digits, so the segment lengths go up and down. A learned closed language with run counters
++(`tools/monolist/ectl.cpp`, five settings) reaches a halt in its abstraction. Details:
++[`../recent-proofs/followup/monotone-list.md`](../recent-proofs/followup/monotone-list.md).
++
+ ## Pages
+ 
+ - [`pages/holdouts/1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB/explainer.html`](../../pages/holdouts/1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB/explainer.html)
+diff --git a/holdouts/recent-proofs/followup/monotone-list.md b/holdouts/recent-proofs/followup/monotone-list.md
+new file mode 100644
+index 0000000..45aaec8
+--- /dev/null
++++ b/holdouts/recent-proofs/followup/monotone-list.md
+@@ -0,0 +1,136 @@
++# The "monotone list" holdouts: an order-based attack (lead 44, 5 December 2026)
++
++The community tracker files six open holdouts under **Monotone list**. Lead 44 of the 5 December list proposed
++looking for an order on the list (block-wise domination) under which every sweep is monotone, and proving from it
++that the head never re-enters a halting context. This note records what came of that. **No machine was decided.**
++The idea does not apply as stated, the halt doors turn out to be very local, and two generic searches built for the
++job (below) do not close. Everything here comes from simulation (C simulators, `tools/monolist/`) unless it says
++otherwise.
++
++The six machines are three tables (`holdouts/related.json`):
++
++| table | machines (full TNF names) | the list |
++|---|---|---|
++| T25 | `1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC`, `1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB`, `1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---` (one table, three start states, one of them mirrored) | runs of `001` (even) separated by `0001`, complemented by every sweep |
++| T89 | `1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC`, `1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB` (one table, mirrored, two start states) | segments `x^k` (x = `10111110`) with separators that behave like carried digits |
++| alone | `1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---` | pairs of `(10)`-blocks (big x, small y) |
++
++## 1. Is the list monotone?
++
++Not in a sense that gives an order for free.
++
++- **1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---**: between left visits every pair (x, y) becomes (x − δ, y + δ). The
++  big blocks shrink; the list is not monotone in any entrywise order (README of the machine).
++- **T89**: the leading segment gains one word per sweep, but the separators between segments move like digits being
++  carried, so the segment lengths go up and down (README of 1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB).
++- **T25**: looked at closely here (section 2). Every entry that survives a cycle has grown by 2, but entries are also
++  eaten at the right end (they feed a counter) and created at the left end, so the list as a whole is not monotone
++  either; "every entry +2" holds only for the entries that are carried over.
++
++So the order would have to be on cycles, not sweeps, and to define it one needs the cycle map, which is exactly what
++is missing for all six machines.
++
++## 2. What a T25 cycle does (1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC)
++
++Write `a = 001`, `b = 0001` and their complements `c = 110`, `d = 1110`. At the start of a cycle the head has just
++complemented the whole tape on a rightward pass; the tape is a short left end, then the list as `d c^x1 d c^x2 ...`,
++then a long run `c^n` (the counter), and the head at the right end.
++
++1. **Refill.** The head bounces between the counter and the last list entry. Each bounce of three turns eats one `c`
++   of the last entry and adds to the counter (steps 330,842 to 335,437: the last entry `d c^4` is eaten while the
++   counter, written `0 1 a^n` at that moment, grows from `a^33` to `a^56`).
++2. **Conveyor.** The head then makes one round trip per list entry, from the right end to the boundary between the
++   complemented list (left) and the restored list (right) and back. Each round trip moves the last complemented entry
++   `d c^x` across the boundary, where it reappears as `b a^(x+2)`, and takes 1 from the counter on each of its two
++   turns. From the run (step: left part, head, right part; the first `0 1 a^n` is the restored list's front, the
++   last one the counter):
++
++        339,525   ... d c^18 d c^11 11 <B> 0 1 a^11 b a^12 b a^12 b a^12 b a^12 0 1 a^49
++        340,326   ... d c^18           <C> 1 a^12 b a^12 b a^12 b a^12 b a^12 b a^12 0 1 a^48
++        341,253   ... d c^4 d c^17 11  <B> 0 1 a^13 b a^12 b a^12 ... 0 1 a^47
++        342,250   ... d c^4            <C> 1 a^18 b a^14 b a^12 ... 0 1 a^46
++        344,632   ... d c^6            <C> 1 a^4 b a^20 b a^14 b a^12 ... 0 1 a^45
++
++   The entry `c^12` (shown half moved as `c^11 11`) settles as `a^14`, the entry `c^18` as `a^20`, and `c^4` is on its
++   way (`1 a^4`); the counter loses 1 per turn.
++
++   The turning point moves one entry to the left per round trip, so the cycle costs about (list length) x (tape
++   width) steps.
++3. **Left end.** When the boundary reaches the left end the head extends the tape to the left a number of times
++   (8 times at steps 13,379,860 to 13,494,513, each extension adding one `b`, that is one entry 0), and a new cycle
++   starts with a rightward pass that complements everything again.
++
++The irregular values in the list (a 16 or 18 among 4s and 6s) come from the left end, where runs of 0-entries are
++merged and recoded; that part was not decoded.
++
++**Halt door.** Only A reading 1 halts; A is entered only by E1 → 1RA, and E only by C1 → 0RE. So a halt at step t
++needs, at step t − 2, the head in state **C reading 1 with `1 1` on the two cells to its right**, so a `111` that
++starts under the head in a state other than D. Call "no `111` right of the head, except one starting under the head
++in state D" the side invariant; it implies that the machine never halts. From blank tape a `111` right of the head
++can only appear through C0 → 1LD with `C> 0 1 1` (which also breaks "C never has `11` ahead") or F0 → 1LB, and the
++latter is harmless because F always has the 0 just written by B to its right. Checked on all three T25 machines for 10^9 steps (`chkdoor.c`, `chk111.c`; for the two renamed starts the
++state is renamed and for the mirrored one the side is mirrored):
++
++| machine | state with `11` ahead | `111` ahead of the head (except under the head in the exempt state) |
++|---|---|---|
++| 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC | C: 0 times (C sees a 1 next 3,277,336 times) | 0 (exempt D: 1,630,880) |
++| 1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB | B: 0 times (3,267,156) | 0 (exempt A: 1,628,371) |
++| 1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD--- | A, mirrored: 0 times (3,272,223) | 0 (exempt B: 1,626,345) |
++
++So the three machines share one sufficient condition for never halting: **the side ahead of the sweeps never holds
++`111`**. In words: right of the head the tape is always in the uncomplemented form (`001`, `0001`, and short
++leftovers of the zig-zags), which has no `111`; the complemented words `1110` stay behind the head. The right side's
++language is small: of the 256 words of 8 cells, only 61 occur right of the head in 3·10^7 steps (102 of 1,024 for
++10 cells).
++
++**Robustness.** From the configuration at the start of the cycle at step 13,526,823, changing one list entry by ±1
++(making it odd) or setting it to 0, at three places (entries 5, 30 and 60 of 83), gives no halt in 3·10^8 steps
++(a throwaway script, not kept). The fuzz screen already found that single and triple bit flips never
++halt (`fuzzscreen-sweep.tsv`). The door is well guarded locally, but by a mechanism that no small automaton captures
++(next section).
++
++## 3. Two generic searches (both negative)
++
++**Learned closed language with run counters (`tools/monolist/ectl.cpp`).** A closed-set search in the style of
++`tools/c/dfa_ctl.cpp`, but with side automata whose states mean "last k cells, and the number of cells since the
++last marker word mod M" (markers `000`/`111` for T25, `00`/`11` otherwise), so that runs of `001` of even length are
++expressible. Edges are learned from the run and then every edge the closure asks for is added (a least fixed point,
++so sound). On all six machines with (K, k, M, markers) in {(3,6,6,`000,111`), (3,6,2,`00,11`), (3,6,4,`00,11`),
++(3,8,8,`000,111`), (3,6,12,`000,111`)}, and for the first T25 machine also K = 4 with k = 8 and 10: the closure
++reaches a halt within four rounds. The added edges let spurious tapes in (e.g. `11111`), which then grow.
++
++**Backward k-induction from a side invariant (`tools/monolist/backwin.py`).** Take J = "every k-window right of the
++head is one seen in the run" (plus the same on the left). J can only break at the cell next to the head, so the
++patterns that break it are a finite start set; the exact predecessor relation run backwards from them, pruning
++every pattern that already breaks J (sound by induction on the first failure), proves J if the tree dies. For
++1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC:
++
++| invariant | start patterns | tree size per level | stopped |
++|---|---|---|---|
++| right side only, k = 6 | 79 | 56, 62, 40, 42, 37 at level 5, then x1.25 per level | level 40 (69,274) |
++| right side only, k = 8 | 480 | 318, 355, 228, 211, 181, 203, ... then x1.25 per level | level 43 (439,633) |
++| right side only, k = 10 | 2,294 | 1,450, ..., 505 at level 7, then x1.28 per level | level 44 (439,283) |
++| both sides, k = 8 | 984 | 645, ..., 388 at level 6, then x1.2 per level | level 41 (236,220) |
++
++The tree first shrinks, then grows steadily: the surviving patterns follow a long rightward sweep backwards, and each
++backward step over a `001` or `0001` doubles the choices. Folding them needs counts of words (`a^n`), which is again
++the cycle map.
++
++## 4. What it would take
++
++For T25: the cycle map (refill, conveyor, left end) as Lean rules on lists of runs, then an invariant on lists that
++includes "every carried entry is even" and the shape of the left end. The conveyor round trip is the natural first
++rule (README item 1 of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC); the left-end recoding of 0-entries is the part not
++understood. Proving the side invariant "no `111` ahead of the head" is then a corollary that holds for all three start
++states. For T89 and 1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---, the list is not monotone, so an order-based argument
++would need a different potential (for 1RB0LA_0LC0RD the sums x + y of the pairs are the candidate).
++
++Reproduce (from `tools/monolist/`):
++
++```sh
++gcc -O3 -o chkdoor chkdoor.c && ./chkdoor 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC 1000000000 R C
++gcc -O3 -o chk111 chk111.c && ./chk111 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC 1000000000 R D
++g++ -O2 -o ectl ectl.cpp && ./ectl 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC 3 6 6 20000000 997 1000000 000,111
++gcc -O2 -o rwin rwin.c && ./rwin 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC 30000000 8 100003 12 > rw8.txt
++python3 backwin.py 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC 60 rw8.txt lw8.txt 300000   # lw8.txt from lwin.c
++```
+diff --git a/holdouts/recent.d/2026-12-05-monotone-list.json b/holdouts/recent.d/2026-12-05-monotone-list.json
+new file mode 100644
+index 0000000..96eeb01
+--- /dev/null
++++ b/holdouts/recent.d/2026-12-05-monotone-list.json
+@@ -0,0 +1,16 @@
++{
++ "date": "2026-12-05",
++ "prs": [],
++ "kind": "structure",
++ "title": "The monotone-list holdouts: no free order; one halt door for the three machines of one table",
++ "text": "Lead 44 (an order on the list under which every sweep is monotone) does not apply as stated: in all three tables entries are eaten or created at the ends (and for 1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD--- the big blocks shrink). For the table shared by 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC and its two siblings, one cycle is decoded on the run: the last entry is eaten into a unary counter, then one round trip per entry carries each complemented entry across, 2 longer, paying 1 per turn. A halt needs C reading 1 with 1 1 ahead (B, A in the siblings); in 10<sup>9</sup> steps of each no 111 ever appears ahead of the head except under it in one state, which would be enough for non-halting. A learned closed language with run counters and a backward k-induction from the side window language do not close (tools/monolist/).",
++ "rests": "computation",
++ "machines": [
++  "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC",
++  "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB",
++  "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---",
++  "1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC",
++  "1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB",
++  "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---"
++ ]
++}
+diff --git a/tools/README.md b/tools/README.md
+index 3d09873..d8ab16c 100644
+--- a/tools/README.md
++++ b/tools/README.md
+@@ -61,6 +61,7 @@ as they are and keeps only what is about its own machine.
+ | `tests/test_tools.py` | tests of all of the above (C against Python, known champions, symbolic against concrete, generated Lean compiled) | new |
+ | `far/` | busycoq's FAR closure (`verify/CTL.v`) reimplemented event for event in C++, a Coq writer for closed DFA tables, a C++ port of upstream's crossing-history generator (`SpaghettiS16FAR.v`, closes as in Coq) with ablations, and five generic learners of the DFA from a run (none closes yet; the upstream abstraction's width table is the part still machine-specific). See [`far/README.md`](far/README.md) | new (generalising busycoq BB6 69c20cb) |
+ | `wfar/` | weighted closed tape languages (a WFAR-style decider written here: weighted DFAs on both sides, an octagon over the two weights per abstract state, and an independent checker with a simulation cross-check). Closes random non-halters that plain 4+4-state automata do not; closes none of the 127 benchmark machines and none of the 499 open holdouts. See [`wfar/README.md`](wfar/README.md) | new |
++| `monolist/` | built for the monotone-list holdouts: `ectl.cpp`, a closed-set search whose side automata track the last k cells and the distance to the last marker word mod M, learned from the run and then completed by a sound least fixed point; `backwin.py`, backward k-induction for side window invariants (windows from `rwin.c` / `lwin.c`), pruned by induction on the first failure; `chk111.c` / `chkdoor.c`, the halt-door checks. Closes none of the six machines (`holdouts/recent-proofs/followup/monotone-list.md`) | new |
+ | `segreplay/` | segmented replay of a visit map: from a list of cases (or a Lean `Phases.lean`) it writes the Coq checker on machine integers, its generated correctness proof, a C runner and the Coq segments; also a perturbation probe that estimates expected halts per doubling of a run (see `segreplay/README.md`) | new (generalises the busycoq proof of 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC) |
+ 
+ The other machine's C exhaustive search itself (`bb6-holdout/csearch/nrefdfs2*.c`) runs that machine's mark model and
+diff --git a/tools/monolist/backwin.py b/tools/monolist/backwin.py
+new file mode 100644
+index 0000000..3026992
+--- /dev/null
++++ b/tools/monolist/backwin.py
+@@ -0,0 +1,74 @@
++"""backwin: backward k-induction for side window invariants.
++
++J = "every k-window strictly right of the head is in OKR, every kl-window strictly left of it is in OKL" (windows
++from rwin.c / lwin.c).  J can only break where a step writes the cell next to the head; those local patterns are the
++start set.  The search runs the exact predecessor relation on partial configurations (head at 0, known cells), and
++prunes every pattern whose known cells already break J: by induction on the first time J fails, such a pattern
++cannot be a real configuration before the failure.  If the tree dies at depth d and no pattern of depth < d matches
++the blank start, J holds on the whole run; since OKR contains no 111, the machines of the 1RB---_0RC0LF table then
++never halt.  On 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC it does not die (k = 6..10; about x1.25 per level).
++
++usage: python3 backwin.py MACHINE DEPTH OKR.txt OKL.txt MAXFRONTIER
++"""
++import sys,itertools
++m=sys.argv[1]; depth=int(sys.argv[2]); OKR=set(l.strip() for l in open(sys.argv[3]) if l.strip()); OKL=set(l.strip() for l in open(sys.argv[4]) if l.strip()); maxn=int(sys.argv[5])
++k=len(next(iter(OKR))); kl=len(next(iter(OKL)))
++T={}
++for qi,part in enumerate(m.split('_')):
++    for b in (0,1):
++        tr=part[3*b:3*b+3]
++        T[(qi,b)]=None if tr[0]=='-' else (int(tr[0]),1 if tr[1]=='R' else -1,'ABCDEF'.index(tr[2]))
++def violates(cells):
++    for o in cells:
++        if o>=1 and all((o+j) in cells for j in range(k)):
++            if ''.join(str(cells[o+j]) for j in range(k)) not in OKR: return True
++        if o<=-1 and all((o-j) in cells for j in range(kl)):
++            if ''.join(str(cells[o-kl+1+j]) for j in range(kl)) not in OKL: return True
++    return False
++def pre(cfg):
++    s2,cells=cfg; res=[]
++    for (s,r),tr in T.items():
++        if tr is None or tr[2]!=s2: continue
++        w,d,_=tr; p=-d
++        if cells.get(p,w)!=w: continue
++        nc=dict(cells); nc[p]=r
++        nc={kk-p:v for kk,v in nc.items()}
++        if violates(nc): continue
++        res.append((s,nc))
++    return res
++def show(c):
++    s,cells=c; lo=min(min(cells),0);hi=max(max(cells),0)
++    return ''.join(('%s>'%'ABCDEF'[s] if i==0 else '')+(str(cells[i]) if i in cells else '.') for i in range(lo,hi+1))
++assert not any('111' in x for x in OKR)
++start=[]
++for (s,r),tr in T.items():
++    if tr is None: continue
++    w,d,_=tr
++    if d==-1:
++        for tail in itertools.product((0,1),repeat=k-1):
++            win=str(w)+''.join(map(str,tail))
++            if win in OKR: continue
++            cells={0:r}; cells.update({1+j:v for j,v in enumerate(tail)})
++            if not violates(cells): start.append((s,cells))
++    else:
++        for head in itertools.product((0,1),repeat=kl-1):
++            win=''.join(map(str,head))+str(w)
++            if win in OKL: continue
++            cells={0:r}; cells.update({-(kl-1)+j:v for j,v in enumerate(head)})
++            if not violates(cells): start.append((s,cells))
++print('start patterns',len(start)); sys.stdout.flush()
++frontier=start
++def key(c): return (c[0],tuple(sorted(c[1].items())))
++for d in range(depth):
++    for c in frontier:
++        if c[0]==0 and all(v==0 for v in c[1].values()): print('MATCHES INITIAL at depth',d,show(c))
++    nf=[];seen=set()
++    for c in frontier:
++        for p in pre(c):
++            kk=key(p)
++            if kk not in seen: seen.add(kk); nf.append(p)
++    print(d+1,len(nf)); sys.stdout.flush()
++    frontier=nf
++    if not nf: print('TREE DIES at depth',d+1); break
++    if len(nf)>maxn: print('too big'); break
++for c in frontier[:10]: print(show(c))
+diff --git a/tools/monolist/chk111.c b/tools/monolist/chk111.c
+new file mode 100644
+index 0000000..0c80df4
+--- /dev/null
++++ b/tools/monolist/chk111.c
+@@ -0,0 +1,22 @@
++// chk111: at every step, check that no 111 starts at the head (offset 0) except in state X, and none starts at
++// offset 1, on side R (towards larger cells) or L. Any 111 on that side must have been created at offset 0 or 1
++// (from blank tape), so this checks the whole side.  usage: chk111 MACHINE STEPS R|L X
++#include <stdio.h>
++#include <stdlib.h>
++#define N (1<<26)
++unsigned char tape[N];
++int main(int argc,char**argv){
++  const char*m=argv[1]; long long T=atoll(argv[2]); char side=argv[3][0]; int X=argv[4][0]-'A';
++  int wr[6][2],mv[6][2],nx[6][2];
++  for(int s=0;s<6;s++)for(int r=0;r<2;r++){const char*p=m+s*7+r*3;
++    if(p[0]=='-'){nx[s][r]=-1;continue;} wr[s][r]=p[0]-'0'; mv[s][r]=p[1]=='R'?1:-1; nx[s][r]=p[2]-'A';}
++  long pos=N/2,lo=pos,hi=pos; int st=0; int dd= side=='R'?1:-1; long long viol0=0,viol1=0,exc=0;
++  for(long long t=0;t<T;t++){
++    int r=tape[pos]; if(nx[st][r]<0){printf("HALT at %lld\n",t);return 0;}
++    if(tape[pos]&&tape[pos+dd]&&tape[pos+2*dd]){ if(st==X) exc++; else { if(!viol0) printf("offset0 violation t=%lld state %c\n",t,'A'+st); viol0++; } }
++    if(tape[pos+dd]&&tape[pos+2*dd]&&tape[pos+3*dd]){ if(!viol1) printf("offset1 violation t=%lld state %c\n",t,'A'+st); viol1++; }
++    tape[pos]=wr[st][r]; pos+=mv[st][r]; st=nx[st][r]; if(pos<lo)lo=pos; if(pos>hi)hi=pos;
++    if(pos<100||pos>N-100){printf("tape overflow at %lld\n",t);return 1;}
++  }
++  printf("%s %lld steps: offset0 violations %lld, offset1 violations %lld, exception-state occurrences %lld, width %ld\n",m,T,viol0,viol1,exc,hi-lo+1);
++}
+diff --git a/tools/monolist/chkdoor.c b/tools/monolist/chkdoor.c
+new file mode 100644
+index 0000000..b2c68df
+--- /dev/null
++++ b/tools/monolist/chkdoor.c
+@@ -0,0 +1,20 @@
++// chkdoor: count the steps where state X has 1 1 on the two cells after the head (side R or L).  For
++// 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC (X = C, side R) every halt is preceded by such a step.
++// usage: chkdoor MACHINE STEPS R|L X
++#include <stdio.h>
++#include <stdlib.h>
++#define N (1<<26)
++unsigned char tape[N];
++int main(int argc,char**argv){
++  const char*m=argv[1]; long long T=atoll(argv[2]); char side=argv[3][0]; int X=argv[4][0]-'A';
++  int wr[6][2],mv[6][2],nx[6][2];
++  for(int s=0;s<6;s++)for(int r=0;r<2;r++){const char*p=m+s*7+r*3;
++    if(p[0]=='-'){nx[s][r]=-1;continue;} wr[s][r]=p[0]-'0'; mv[s][r]=p[1]=='R'?1:-1; nx[s][r]=p[2]-'A';}
++  long pos=N/2; int st=0; int dd= side=='R'?1:-1; long long v=0, x1=0, x0=0, x1o=0;
++  for(long long t=0;t<T;t++){
++    int r=tape[pos]; if(nx[st][r]<0){printf("HALT at %lld\n",t);return 0;}
++    if(st==X){ if(tape[pos+dd]&&tape[pos+2*dd]) v++; if(tape[pos+dd]) x1++; else x0++; }
++    tape[pos]=wr[st][r]; pos+=mv[st][r]; st=nx[st][r];
++  }
++  printf("%s %lld steps: state %c with 11 ahead: %lld (next cell 1: %lld, 0: %lld)\n",m,T,'A'+X,v,x1,x0);
++}
+diff --git a/tools/monolist/ectl.cpp b/tools/monolist/ectl.cpp
+new file mode 100644
+index 0000000..333e10e
+--- /dev/null
++++ b/tools/monolist/ectl.cpp
+@@ -0,0 +1,73 @@
++// ectl: closed-set search (as tools/c/dfa_ctl.cpp: exact window of 2K+1 cells, one automaton state per side) whose
++// side automata have fixed state semantics: (last k cells, number of cells since the last marker word, mod M; or
++// "no marker yet"). Edges are first learned from the run (every P steps up to Tlearn, both sides read from the far
++// end towards the head); then the closure is computed from the configuration at step Tseed, and every edge the
++// closure needs is added (a least fixed point, restarted after each batch). The languages only grow, so the result
++// is sound: CLOSED with no halt means the machine never halts. Prints "HALT reachable" with the abstract path when
++// the abstraction is too coarse.
++// usage: ectl MACHINE K k M Tlearn P Tseed [MARKERS]   (MARKERS: comma-separated bit words, default 000,111)
++// Built for the monotone-list lead (holdouts/recent-proofs/followup/monotone-list.md); closes none of its 6 machines.
++#include <bits/stdc++.h>
++using namespace std;
++int NS_[6][2],WR[6][2],MV[6][2];
++int k,M,NST;
++vector<pair<int,int>> MK; // (pattern bits, length)
++int stepst(int s,int c){ int suf=s/(M+1), cnt=s%(M+1); int x=(suf<<1)|c; int nsuf=x&((1<<k)-1); bool hit=false;
++  for(auto [p,l]:MK) if((x&((1<<l)-1))==p) hit=true; int nc;
++  if(hit) nc=0; else nc= cnt==M?M:(cnt+1)%M; return nsuf*(M+1)+nc; }
++struct Side{ vector<char> has[2]; vector<char> reach; vector<vector<pair<int,int>>> pre; int start;
++  void init(){has[0].assign(NST,0);has[1].assign(NST,0);start=0;}
++  void build(){ reach.assign(NST,0); reach[start]=1; vector<int> st{start};
++    while(!st.empty()){int s=st.back();st.pop_back(); for(int c=0;c<2;c++) if(has[c][s]){int t=stepst(s,c); if(!reach[t]){reach[t]=1;st.push_back(t);}}}
++    pre.assign(NST,{}); for(int s=0;s<NST;s++) if(reach[s]) for(int c=0;c<2;c++) if(has[c][s]) pre[stepst(s,c)].push_back({s,c}); }
++  int nreach(){int n=0;for(char x:reach)n+=x;return n;}
++};
++int main(int argc,char**argv){
++  const char*m=argv[1]; int K=atoi(argv[2]); k=atoi(argv[3]); M=atoi(argv[4]); long long TL=atoll(argv[5]),P=atoll(argv[6]),TS=atoll(argv[7]); int maxit=1000; { string ms=argc>8?argv[8]:"000,111"; stringstream ss(ms); string tok; while(getline(ss,tok,',')){int p=0; for(char ch:tok)p=p*2+(ch-'0'); MK.push_back({p,(int)tok.size()});} }
++  for(int q=0;q<6;q++)for(int y=0;y<2;y++){const char*p=m+q*7+y*3; if(p[0]=='-'){NS_[q][y]=-1;continue;} WR[q][y]=p[0]-'0';MV[q][y]=p[1]=='R'?1:-1;NS_[q][y]=p[2]-'A';}
++  NST=(1<<k)*(M+1); Side L,R; L.init();R.init();
++  int W=2*K+1;
++  // learn + seed
++  int SZ=1<<25; vector<uint8_t> t(SZ,0); long long h=SZ/2,lo=h,hi=h; int q=0; long long TT=max(TL,TS);
++  uint64_t seedw=0; int seedq=0; long long seedh=0,seedlo=0,seedhi=0; vector<uint8_t> seedtape;
++  for(long long i=0;i<=TT;i++){
++    if(i<=TL && i%P==0){ int s=L.start; for(long long x=lo-3;x<h;x++){int c=t[x]; L.has[c][s]=1; s=stepst(s,c);} s=R.start; for(long long x=hi+3;x>h;x--){int c=t[x]; R.has[c][s]=1; s=stepst(s,c);} }
++    if(i==TS){ seedq=q; seedh=h; seedlo=lo; seedhi=hi; }
++    if(i==TT) break;
++    int y=t[h]; int ns=NS_[q][y]; if(ns<0){printf("halts at %lld\n",i);return 1;} t[h]=WR[q][y]; h+=MV[q][y]; q=ns; lo=min(lo,h); hi=max(hi,h);
++  }
++  // re-simulate to seed (simple: rerun to TS)
++  { vector<uint8_t> t2(SZ,0); long long h2=SZ/2,lo2=h2,hi2=h2; int q2=0;
++    for(long long i=0;i<TS;i++){int y=t2[h2];int ns=NS_[q2][y]; t2[h2]=WR[q2][y]; h2+=MV[q2][y]; q2=ns; lo2=min(lo2,h2); hi2=max(hi2,h2);}
++    seedtape=t2; seedq=q2; seedh=h2; seedlo=lo2; seedhi=hi2; }
++  int it;
++  for(it=0;it<maxit;it++){
++    L.build(); R.build();
++    // seed
++    int sl=L.start; for(long long x=seedlo-3;x<seedh-K;x++){int c=seedtape[x]; if(!L.has[c][sl]){L.has[c][sl]=1;} sl=stepst(sl,c);} 
++    int sr=R.start; for(long long x=seedhi+3;x>seedh+K;x--){int c=seedtape[x]; if(!R.has[c][sr]){R.has[c][sr]=1;} sr=stepst(sr,c);} 
++    L.build(); R.build();
++    uint64_t w=0; for(int j=0;j<W;j++) w|=(uint64_t)seedtape[seedh-K+j]<<j;
++    // BFS
++    struct C{uint8_t q;uint64_t w;int sl,sr;};
++    auto key=[&](const C&c){return make_tuple(c.q,c.w,c.sl,c.sr);};
++    set<tuple<uint8_t,uint64_t,int,int>> seen; map<tuple<uint8_t,uint64_t,int,int>,tuple<uint8_t,uint64_t,int,int>> par;
++    deque<C> Q; C c0{(uint8_t)seedq,w,sl,sr}; Q.push_back(c0); seen.insert(key(c0));
++    int added=0; bool halt=false; C hc;
++    while(!Q.empty()){ C c=Q.front();Q.pop_front();
++      int y=(c.w>>K)&1; int ns=NS_[c.q][y]; if(ns<0){halt=true;hc=c;break;}
++      uint64_t w2=(c.w&~(1ULL<<K))|((uint64_t)WR[c.q][y]<<K);
++      vector<C> nx;
++      if(MV[c.q][y]>0){ int cc=w2&1; if(!L.has[cc][c.sl]){L.has[cc][c.sl]=1;added++;continue;} int a=stepst(c.sl,cc);
++        for(auto [st,cb]:R.pre[c.sr]) nx.push_back(C{(uint8_t)ns,(w2>>1)|((uint64_t)cb<<(W-1)),a,st}); }
++      else { int cc=(w2>>(W-1))&1; if(!R.has[cc][c.sr]){R.has[cc][c.sr]=1;added++;continue;} int a=stepst(c.sr,cc);
++        for(auto [st,cb]:L.pre[c.sl]) nx.push_back(C{(uint8_t)ns,((w2<<1)&((1ULL<<W)-1))|(uint64_t)cb,st,a}); }
++      for(auto&n:nx){auto kk=key(n); if(!seen.count(kk)){seen.insert(kk);par[kk]=key(c);Q.push_back(n);}}
++      if(seen.size()>50000000){printf("LIMIT\n");return 3;}
++    }
++    printf("iter %d: configs %zu, added %d edges, L states %d, R states %d\n",it,seen.size(),added,L.nreach(),R.nreach()); fflush(stdout);
++    if(halt){ printf("HALT reachable\n"); auto kk=key(hc); int n=0; while(par.count(kk)&&n<40){ auto [qq,ww,a,b]=kk; printf("  %c [",'A'+qq); for(int j=0;j<W;j++){if(j==K)putchar('<');putchar('0'+((ww>>j)&1));if(j==K)putchar('>');} printf("] sL=%d/%d sR=%d/%d\n",a/(M+1),a%(M+1),b/(M+1),b%(M+1)); kk=par[kk]; n++;} return 1; }
++    if(added==0){ printf("CLOSED: result NONHALT\n"); return 0; }
++  }
++  printf("no convergence\n"); return 4;
++}
+diff --git a/tools/monolist/lwin.c b/tools/monolist/lwin.c
+new file mode 100644
+index 0000000..492b058
+--- /dev/null
++++ b/tools/monolist/lwin.c
+@@ -0,0 +1,22 @@
++// lwin: as rwin.c, for the left side (offsets <= -1).  usage: lwin MACHINE T k P NEAR > windows.txt
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#define N (1<<25)
++unsigned char tape[N];
++int main(int argc,char**argv){
++  const char*m=argv[1]; long long T=atoll(argv[2]); int k=atoi(argv[3]); long long P=atoll(argv[4]); int near=atoi(argv[5]);
++  int wr[6][2],mv[6][2],nx[6][2];
++  for(int s=0;s<6;s++)for(int r=0;r<2;r++){const char*p=m+s*7+r*3;
++    if(p[0]=='-'){nx[s][r]=-1;continue;} wr[s][r]=p[0]-'0'; mv[s][r]=p[1]=='R'?1:-1; nx[s][r]=p[2]-'A';}
++  char *seen=calloc(1<<k,1); long pos=N/2,hi=pos,lo=pos; int st=0;
++  for(long long t=0;t<T;t++){
++    // near windows every step
++    for(int o=1;o<=near;o++){ int w=0; for(int j=0;j<k;j++) w=(w<<1)|tape[pos-o-k+1+j]; seen[w]=1; }
++    if(t%P==0){ for(long o=lo-k;o<=pos-k;o++){ int w=0; for(int j=0;j<k;j++) w=(w<<1)|tape[o+j]; seen[w]=1; } }
++    int r=tape[pos]; if(nx[st][r]<0){printf("HALT\n");return 0;}
++    tape[pos]=wr[st][r]; pos+=mv[st][r]; st=nx[st][r]; if(pos>hi)hi=pos; if(pos<lo)lo=pos;
++  }
++  int n=0; for(int w=0;w<(1<<k);w++) if(seen[w]){ n++; for(int j=k-1;j>=0;j--) putchar('0'+((w>>j)&1)); putchar('\n'); }
++  fprintf(stderr,"%d of %d windows seen\n",n,1<<k);
++}
+diff --git a/tools/monolist/rwin.c b/tools/monolist/rwin.c
+new file mode 100644
+index 0000000..876b203
+--- /dev/null
++++ b/tools/monolist/rwin.c
+@@ -0,0 +1,23 @@
++// rwin: print the k-windows seen strictly right of the head (offsets >= 1): every step for the NEAR nearest
++// offsets, and the whole right side every P steps.  usage: rwin MACHINE T k P NEAR > windows.txt
++#include <stdio.h>
++#include <stdlib.h>
++#include <string.h>
++#define N (1<<25)
++unsigned char tape[N];
++int main(int argc,char**argv){
++  const char*m=argv[1]; long long T=atoll(argv[2]); int k=atoi(argv[3]); long long P=atoll(argv[4]); int near=atoi(argv[5]);
++  int wr[6][2],mv[6][2],nx[6][2];
++  for(int s=0;s<6;s++)for(int r=0;r<2;r++){const char*p=m+s*7+r*3;
++    if(p[0]=='-'){nx[s][r]=-1;continue;} wr[s][r]=p[0]-'0'; mv[s][r]=p[1]=='R'?1:-1; nx[s][r]=p[2]-'A';}
++  char *seen=calloc(1<<k,1); long pos=N/2,hi=pos; int st=0;
++  for(long long t=0;t<T;t++){
++    // near windows every step
++    for(int o=1;o<=near;o++){ int w=0; for(int j=0;j<k;j++) w=(w<<1)|tape[pos+o+j]; seen[w]=1; }
++    if(t%P==0){ for(long o=pos+1;o<=hi+k;o++){ int w=0; for(int j=0;j<k;j++) w=(w<<1)|tape[o+j]; seen[w]=1; } }
++    int r=tape[pos]; if(nx[st][r]<0){printf("HALT\n");return 0;}
++    tape[pos]=wr[st][r]; pos+=mv[st][r]; st=nx[st][r]; if(pos>hi)hi=pos;
++  }
++  int n=0; for(int w=0;w<(1<<k);w++) if(seen[w]){ n++; for(int j=k-1;j>=0;j--) putchar('0'+((w>>j)&1)); putchar('\n'); }
++  fprintf(stderr,"%d of %d windows seen\n",n,1<<k);
++}
+-- 
+2.43.0
+
