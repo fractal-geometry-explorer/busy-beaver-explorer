@@ -194,6 +194,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The halting pattern (state B reading 1 1) does not occur in the counter passes; whether a rebuild can produce it is not known.</p>
         <p class="where">README</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 8702 visits to the tape ends show 132 different kinds of change (23 of them first seen in the second half); the 10 most common cover only 78%. A visit often changes the tape far from the end the head came from (32% of visits change a word in the far half; median 4 words changed, 90th percentile 10): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 5774 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: R-end visits B→E (2886 times): z0 → 3, rewriting b^* to 1 c^* at N0 | R-end visits E→F (897 times): x0 at M → x0 + 1; x1 at M → x1 − 2; z0 → 4, rewriting 1 c^* to b^* 010 at N1 | R-end visits E→F (538 times): x0 at M → x0 + 1; x1 at M → x1 + 6, rewriting c^* 1 c^* to 010 at N2.</p>
+        <p class="where"><code>holdouts/1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

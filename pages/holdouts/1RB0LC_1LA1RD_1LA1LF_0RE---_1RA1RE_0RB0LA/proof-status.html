@@ -199,6 +199,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The tape is runs <code>(01)^k</code> separated by single 0s, with k mostly 2, 5, 8 or 11. The block <code>(01010010101)^m</code> seen at the left end is a run of t<sub>5</sub> = <code>(01)^5 0</code> tokens read from another phase (not runs of 2 and 3); it grows (to 85 at step 1,448,288, to 339 at step 38,516,556) and is eaten back. Decoded on 9 December 2026: see the kernel claims above.</p>
         <p class="where"><code>py/snapshots.py</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 6806 visits to the tape ends show 2871 different kinds of change (1466 of them first seen in the second half); the 10 most common cover only 54%. A visit often changes the tape far from the end the head came from (36% of visits change a word in the far half; median 5 words changed, 90th percentile 7377): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The accelerated run (rleaccel_rec, setting 6b) reached about 10^6 steps. Commonest kinds: R-end visits A→E (1308 times): x0 at N0 → x0 − 1, rewriting nothing to 0 at N0 | R-end visits E→A (1267 times): z0 → 3; z1 → 3, rewriting d^* 01 to c^* d^* at N1 | L-end visits F→C (318 times): x0 at N4 → x0 + 1; z0 → 2, rewriting d^* 0 d^* 0 to c^* at N0.</p>
+        <p class="where"><code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

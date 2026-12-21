@@ -190,7 +190,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
-    <p class="empty">Nothing yet.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): mostly</h3>
+        <p>At 10^9 steps the visits to the tape ends follow 47 kinds of change, and the 10 most common cover 100% of them, so the run inside a phase is a short rule table (below). A visit often changes the tape far from the end the head came from (75% of visits change a word in the far half; median 3 words changed, 90th percentile 3): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The accelerated run (rleaccel_rec, setting 6b) reached about 10^219 steps. Commonest kinds: R-end visits D→D (9047 times): x0 at N4 → x0 + 1; x1 at N2 → x1 − 2; x2 at N0 → x2 + 3 | R-end visits D→D (761 times): x0 at F0 → x0 + 1; x1 at N6 → x1 − 2; x2 at N4 → x2 + 1; x3 at N2 → x3 − 1; x4 at N0 → x4 + 3 | R-end visits D→D (10 times): x0 at N2 → x0 − 2; x1 at N0 → x1 + 3; z0 → 2, rewriting 1010 to b^* 0 at N3.</p>
+        <p class="where"><code>holdouts/1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+    </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">

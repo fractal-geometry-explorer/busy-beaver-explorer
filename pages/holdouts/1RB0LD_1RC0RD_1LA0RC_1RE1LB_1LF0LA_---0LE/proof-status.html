@@ -184,6 +184,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The 26 November screen for the busycoq #115-#119 method flagged values {2, 5, 8} behind the wall word <code>7 7 1 1 2</code>. Each occurs exactly once per lap (2,910 times each in 3&middot;10<sup>7</sup> steps): they are the steps of one leftward zigzag through a <code>1^8</code> block in the copied body, not a carry returned from the far end.</p>
         <p class="where"><code>README.md</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 13011 visits to the tape ends show 3221 different kinds of change (1606 of them first seen in the second half); the 10 most common cover only 75%. Changes stay near the ends (only 25% of visits reach the far half; median 2 words changed). The number of words on the tape keeps growing (903 → 4315 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 5b) reached about 10^7 steps. Commonest kinds: L-end visits B→E (3250 times): x0 at N2 → x0 + 1, rewriting 11 g^* to 10 at N0 | L-end visits D→E (3249 times): no exponent moves, rewriting 1 g^* to 10101 at N0 | L-end visits E→B (3249 times): z0 → 3; z1 → 2; z2 → 2, rewriting 10101 d^* to 11 g^* a^* 011 g^* at N0.</p>
+        <p class="where"><code>holdouts/1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

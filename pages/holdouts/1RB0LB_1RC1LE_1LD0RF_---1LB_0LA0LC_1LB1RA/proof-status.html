@@ -186,6 +186,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.503). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.492).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 15710 visits to the tape ends show 2319 different kinds of change (1099 of them first seen in the second half); the 10 most common cover only 80%. Changes stay near the ends (only 2% of visits reach the far half; median 2 words changed). The number of words on the tape keeps growing (479 → 3744 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: L-end visits B→B (4302 times): no exponent moves, rewriting d^* 0 to 100100 at N0 | L-end visits B→C (2152 times): z0 → 3; z1 → 2, rewriting 100100 d^* to 10 d^* b^* at N0 | L-end visits B→C (2151 times): x0 at N2 → x0 + 2, rewriting 100100 to 10 at N0.</p>
+        <p class="where"><code>holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

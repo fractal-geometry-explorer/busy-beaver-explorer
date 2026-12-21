@@ -189,6 +189,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Left of the long run of <code>P</code> the tape is a row of groups <code>11 P^a s P^b s' P^c</code>, the separators <code>s, s'</code> being one of <code>111010</code>, <code>101111</code>, <code>101011</code>, <code>111111</code>. Each leftward sweep passes through the last few groups and changes their separators and lengths by one; the group lengths grow roughly geometrically from left to right. Right of the long run lie runs of <code>Q</code> (for example <code>Q^269 010101 Q^542</code> at 3&middot;10<sup>7</sup> steps); the nearest one loses 8 words every two round trips while the last group gains 8, and when it is used up a new group is built.</p>
         <p class="where"><code>c/sweeps.c</code>, <code>c/snap.c</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 8702 visits to the tape ends show 132 different kinds of change (23 of them first seen in the second half); the 10 most common cover only 78%. A visit often changes the tape far from the end the head came from (32% of visits change a word in the far half; median 4 words changed, 90th percentile 10): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 5774 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: R-end visits B→A (2886 times): z0 → 3, rewriting b^* to 1 c^* at N0 | R-end visits A→F (897 times): x0 at M → x0 + 1; x1 at M → x1 − 2; z0 → 4, rewriting 1 c^* to b^* 010 at N1 | R-end visits A→F (538 times): x0 at M → x0 + 1; x1 at M → x1 + 6, rewriting c^* 1 c^* to 010 at N2.</p>
+        <p class="where"><code>holdouts/1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

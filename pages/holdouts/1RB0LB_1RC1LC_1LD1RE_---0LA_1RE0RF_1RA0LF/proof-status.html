@@ -179,6 +179,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In the same run the zone behind the leading block grows with the tape and collapses to a few hundred blocks when the tape has grown about 4,000, 10,000, 30,000, 82,000, 218,000, 586,000, 1,568,000, 4,188,000, 11,188,000, 29,886,000 and 79,828,000 blocks of 8 cells to the left (steps 2.5&middot;10<sup>9</sup> to 1.0&middot;10<sup>18</sup>); successive ratios settle at 2.671. The twin 1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF shows the same kind of schedule with ratio 2.400.</p>
         <p class="where">README, section &ldquo;Counters-a pass&rdquo;</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 19998 visits to the tape ends show 2148 different kinds of change (914 of them first seen in the second half); the 10 most common cover only 76%. Changes stay near the ends (only 1% of visits reach the far half; median 2 words changed). The number of words on the tape keeps growing (144 → 965 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: L-end visits A→C (9975 times): z0 → 2, rewriting b^* 1 to 1 e^* at N0 | L-end visits C→A (1835 times): x0 at N6 → x0 + 1; z0 → 3; z1 → 3; z2 → y2 + 1, rewriting 1 e^* b^* a^* b^* 0101 to b^* 1 b^* a^* at N0 | L-end visits C→A (1300 times): z0 → 3; z1 → 3; z2 → y2 + 1; z3 → 2, rewriting 1 e^* b^* a^* 01 b^* 01100101 to b^* 1 b^* a^* b^* 0101 at N0.</p>
+        <p class="where"><code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

@@ -185,6 +185,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code></p>
       </div>
       <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 19999 visits to the tape ends show 66 different kinds of change (17 of them first seen in the second half); the 10 most common cover only 97%. Changes stay near the ends (only 0% of visits reach the far half; median 3 words changed). The accelerated run (rleaccel_rec, setting 2) reached about 10^9 steps; between its phase starts there are 31 kinds of change in 43 phases. Commonest kinds: R-end visits E→E (5746 times): x0 at N3 → x0 − 1; x1 at N1 → x1 + 2, rewriting 00 to 10 at N4 | R-end visits E→E (5744 times): x0 at N5 → x0 − 1; x1 at N1 → x1 + 2, rewriting 10 to 00 at N4 | R-end visits E→E (2908 times): x0 at N7 → x0 − 1; x1 at N5 → x1 + 1; x2 at N3 → x2 − 1; x3 at N1 → x3 + 2, rewriting 00 to 10 at M.</p>
+        <p class="where"><code>holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+      <div class="card">
         <h3>The marker stack (observed map)</h3>
         <p>Only the rightmost marker (00 or 10) is active. Per sweep its counters change: a and b<sub>1</sub> lose one in turn, b<sub>i</sub> gains (&minus;1)<sup>i</sup> for 2 &le; i &lt; k, and the last gains 2. An odd counter that reaches 3 becomes a new marker and a 4 is appended; when a or b<sub>1</sub> reaches 3 it is deleted with its marker, the marker before becomes active, and a 4 is appended. With no marker left, the left wall acts as one. Of 281 events between 9.2&middot;10<sup>8</sup> and 4&middot;10<sup>9</sup> steps the model reproduces the markers at 230 (counts within 13); the misses are transients, double events and the wall. Not proved, no decision.</p>
         <p class="where"><code>python3 holdouts/1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE/py/stack.py</code></p>
