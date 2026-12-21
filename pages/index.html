@@ -54,7 +54,12 @@ footer { font-size: 0.88rem; color: var(--muted); }
 
   <section>
     <h2>All 608 holdouts</h2>
+    <p><!-- n:decided -->142<!-- /n --> are decided (<!-- n:halts -->46<!-- /n --> halt, <!-- n:nonhalting -->96<!-- /n --> never halt) and <!-- n:undecided -->466<!-- /n --> are undecided.</p>
     <div class="cards">
+      <a class="card" href="holdouts/progress.html">
+        <b>Progress</b>
+        <span>How the decided machines were decided: a timeline of every decision, who proved it first (this repository, busycoq contributors, DeepMind), whether it was accepted upstream, and the proof technique.</span>
+      </a>
       <a class="card" href="holdouts/index.html">
         <b>The BB(6) holdout map</b>
         <span>Every machine bbchallenge left open, sorted by how its tape grows, each with an explainer that runs it in your browser and a ledger of what is known.</span>

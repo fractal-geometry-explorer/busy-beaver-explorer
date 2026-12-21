@@ -1,6 +1,6 @@
 # Machines whose halting questions are the same
 
-Can the 552 open holdouts be grouped so that one proof settles several of them? This page reports a search for
+Can the 552 holdouts open when this search was made be grouped so that one proof settles several of them? This page reports a search for
 pairs that provably halt together, beyond the relations already found by `related.py` (`related.json`: the same table
 with another start, the same run, slowed copies, the same tapes up to a shift or mirror). **The result is negative.
 No new pair could be proved cheaply, so 552 distinct open questions remain.** The tools stay in `tools/` for later
@@ -674,9 +674,9 @@ machine's README.
 
 ## Count
 
-Of the 552 open holdouts, none are newly proved equivalent here. The one-way implication
+Of the 552 holdouts then open, none are newly proved equivalent here. The one-way implication
 `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RB_0RC---` ⇒ `1RB0LB_0RC0LD_1LD1RE_0LA0RF_0RD1RF_0RC---` was already known, and
-both machines are claimed halting upstream. **552 distinct open questions remain.** Ten F05 twin pairs and six F05
+both machines are claimed halting upstream. **The 552 remained 552 distinct open questions.** Ten F05 twin pairs and six F05
 start-twin pairs (above; a seventh parts), and the G05 1010-sea mirror pair (above), now share questions under proved conditions: 31 machines in 14 classes, so
 for planning purposes they count as 14 questions, not 31. The relations in `related.json`
 still say which questions are likely to have the same answer and should be attacked together, but none of them is a

@@ -5,6 +5,10 @@ equivalence (`BB6_holdouts_608.txt`, 30 October 2026). Six of them have their ow
 repository (`bb6-*`); every other one has a folder here, named by its machine. The map of all of them is
 [`pages/holdouts/index.html`](../pages/holdouts/index.html).
 
+Today <!-- n:decided -->142<!-- /n --> of the <!-- n:total -->608<!-- /n --> are decided and <!-- n:undecided -->466<!-- /n --> are undecided (no proof checked here or merged upstream and compiled here; the same rule as `regroup.py`). That count, and every other one written as `<!-- n:NAME -->…<!-- /n -->` in a Markdown or HTML file, is written by
+[`progress.py`](progress.py), which also writes [`progress.json`](progress.json): for every decided machine, the first proof (date and author), whether it was accepted upstream, and its technique, shown on the
+[progress page](../pages/holdouts/progress.html). Run `python3 holdouts/progress.py` after changing a decision; `--check` (in the tests) fails when a count is stale.
+
 bbchallenge has since published a shorter list, 515 machines (`BB6_holdouts_515.txt`, received 30 November 2026), a
 strict subset of the 608. The 93 machines it dropped keep their folders; `external.json` marks each with `off_515`
 (the verdict upstream and where it was proved: 92 in busycoq's BB6 branch, one dropped as the duplicate of an
@@ -79,7 +83,7 @@ stated condition (a structural lemma, a pair condition such as `GoodPair` or `Ro
 the condition in one sentence. Edit `one_lemma_away.json` and run `python3 holdouts/one_lemma_board.py`; `--check`
 fails if a listed machine has since been decided, so the board cannot silently go stale.
 
-[`FAMILIES.md`](FAMILIES.md) (21 November 2026) groups the 522 machines not yet decided here into families that one
+[`FAMILIES.md`](FAMILIES.md) (21 November 2026) groups the machines not yet decided here (<!-- n:undecided -->466<!-- /n --> today, 522 in its first version) into families that one
 proof technique could settle together, from table distance (tables one transition apart, up to renaming and mirror)
 and shared mechanism, and ranks them. The outside proofs of busycoq PRs 43 to 68 were compiled on 21 November
 (`tools/coq/busycoq/prs-43-68`, 34 machines decided, PR 60's 836 native jobs included); the next recommendations are
@@ -109,7 +113,7 @@ everything about runs is an observation.
 
 Whether any of these relations can be *proved*, so that one proof settles several machines, is in
 [`EQUIVALENCES.md`](EQUIVALENCES.md): a re-sync bisimulation checked in Lean (`tools/lean/TM/Sync.lean`) closes for none
-of the open pairs, nor for 23 new candidates from a hash screen, so the 552 open holdouts remain 552 distinct questions.
+of the open pairs, nor for 23 new candidates from a hash screen, so the 552 holdouts open at the time remain 552 distinct questions.
 
 Holdouts one transition away from a table that DeepMind proved never halts are in
 [`DEEPMIND_NEIGHBOURS.md`](DEEPMIND_NEIGHBOURS.md): 10 open holdouts in 4 tables, none settled by DeepMind's proofs

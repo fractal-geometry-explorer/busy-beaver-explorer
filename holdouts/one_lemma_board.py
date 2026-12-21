@@ -109,7 +109,9 @@ def build():
     for t in TIER_ORDER:
         L.append(f"| [{TIER_HEAD[t]}](#{anchor(TIER_HEAD[t])}) | {data['tiers'][t]} | {n_q[t]} | {n_m[t]} |")
     L.append("")
-    L.append(f"In all, {len(covered)} of the {len(all_open)} open holdouts appear on the board. "
+    import progress  # the one count of undecided holdouts (progress.py), written as a marker it keeps current
+    n_und = progress.counts(progress.index_rows())["undecided"]
+    L.append(f"In all, {len(covered)} of the <!-- n:undecided -->{n_und:,}<!-- /n --> undecided holdouts appear on the board. "
              "The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one "
              "sentence there is a Collatz-like problem, not a lemma.")
     L.append("")

@@ -1060,6 +1060,7 @@ td.fm{white-space:nowrap;font-family:var(--mono);font-size:.75rem}
  <a href="families.html">families of the undecided machines</a>, each family with its mechanism, what is known and the
  technique that could settle it, the <a href="ranking.html">machines closest to being solved</a>, and
  <a href="negative-results.html">what has been tried on each machine</a> (every sweep, its parameters and outcome).
+ The <a href="progress.html">progress page</a> shows every decision so far: when, who proved it first and with which technique.
  The <a href="board.html">holdout board</a> puts every open machine's question, halting odds and last change in one
  filterable table, and <a href="collatz-hard.html">why these are Collatz-hard</a> explains why remainders cannot settle
  the orbit questions, and <a href="why-hard.html">why these machines are hard</a> gathers the four kinds of obstacle
