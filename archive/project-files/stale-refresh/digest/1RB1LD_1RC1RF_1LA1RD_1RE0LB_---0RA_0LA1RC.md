@@ -1,0 +1,31 @@
+# 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC
+
+summary: A base-4 countdown on a list of blocks of 101110, the same tape as 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD for 10^9 steps (observed); the twin's exact map reproduces every tick boundary of the first 6e9 steps. Deepest run so far: no halt in 2.24&middot;10<sup>73,459</sup> steps.
+family field: block-list countdown with base-4 separators  group: G06
+verdict: The question is open, and the run is an explicit map. In the first 109 steps this machine writes the same tape as 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD (observed, not proved). Nine tick and overflow rules are proved in Lean for both. The map of the twin, using this machine's transitions, reproduces every tick boundary of the first 6&middot;109 steps exactly.
+claims: [kernel] The halting configurations | [kernel] No halt in the first 10,000 steps | [native] No halt in the first 107 steps | [trusted] No halt in the first 109 steps | [heuristic] Growth shape: fixed/sqrt | [kernel] The ticks | [kernel] Overflow, for two and three blocks | [trusted] An exact map reproduces the run | [trusted] Same tape as its twin | [trusted] No halt in the first 1.55&times;1026352 steps (region-memo accelerator) | [trusted] No halt in the first 2.24&times;1073459 steps, in step with its twin (product run) | [trusted] No halt in the first 3.25&middot;1017 steps (accelerated run, blocks of 6 and a back symbol) | [heuristic] Why it is hard | [open] Does it halt from blank tape? | [trusted] Related holdouts
+open claim: Not known, the same as its twin. A proof of the twin correspondence would make every result about the twin hold here.
+explainer sections: ['shape', 'words', 'counter', 'events', 'twin', 'related-machines']
+
+external: {"tracker": {"class": "Skelet 1-like Class 1"}, "dm_stack": {"pr": 56, "commit": "9911f2d", "date": "2 December 2026", "path": "Accelerations/StackReduction/M_1RB1LD_1RC1RF_1LA1RD_1RE0LB_HHH0RA_0LA1RC.lean", "compiled": {"lean": "v4.35.0-rc4", "date": "3 December 2026", "at": "84769e6", "theorem": "BusyBeaver.M_1RB1LD_1RC1RF_1LA1RD_1RE0LB_HHH0RA_0LA1RC.has_stack_reduction", "axioms": ["propext", "Classical.choice", "Quot.sound"]}, "main": {"commit": "7089d03", "merge": "76a558a", "date": "3 December 2026", "identical": true}}}
+families.json: R04 Base-4 counters with countdown timers (Skelet 1-like) {"m": "1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC", "id": 157488, "st": "open", "tc": "Skelet 1-like Class 1", "old": "F01", "set": "T123", "set_size": 2, "folder": "holdouts/1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC", "pr": [], "map": false, "dm": ""}
+levgram: pass=False K=6 depth=12 compression=18.3 family=R04 depths=[0, 1, 369, 1034, 1289, 855, 334, 338, 264, 85, 13, 4, 3]
+auto-sweep.tsv: {'log10_steps': '12.488', 'macro_steps': '9522000', 'schedule': '6b@0', 'result': 'open', 'prev_accel_log10': '17.513', 'prev_deepest_claim_log10': '73459.4'}
+affine-sweep.tsv: {'K': '6b', 'mode': 'exp', 'affine_rules': '0', 'affine_jumps': '0', 'log10_steps': '9.78', 'macro': '376000', 'status': '-', 'mode_2': 'all', 'affine_rules_2': '0', 'affine_jumps_2': '0', 'log10_steps_2': '9.82', 'macro_2': '414000', 'status_2': '-'}
+globcycle-sweep.tsv: {'K': '1', 'sample': 'turn', 'macro': '2415616', 'log10steps': '6.38', 'candidate_proofs': '14', 'verdict': 'open'}
+globcycle-sweep.tsv: {'K': '6b', 'sample': 'edge', 'macro': '2561024', 'log10steps': '11.31', 'candidate_proofs': '12', 'verdict': 'open'}
+fuzzscreen-sweep.tsv: {'width': '503', 'N': '7590270', 'left_seg': '1:1', 'right_seg': '6:111010', 'real': '0/1', 'flip1': '10/50', 'flip3': '13/50', 'unif': '49/50', 'iid': '7/50', 'markov': '4/50', 'lat1': '11/50', 'lat2': '9/50', 'lat3': '7/50', 'lat4': '10/50', 'lat5': '9/50', 'lat6': '11/50', 'raw_signals': 'gaps: seg 0 (p=1 sea 1): 100% of 63 defect gaps divisible by 2; gaps: seg 0 (p=1 sea 1): 98% of 63 defect gaps divisible by 3'}
+lap-carry-screen.tsv: {'status': 'open', 'home_side': 'L', 'lap_rule': 'each-return', 'laps': '6845', 'carries': '18', 'longest_carry': '8', 'letters': '24', 'four_grams': '76', 'out_conflicts_r0': '4', 'out_conflicts_r16': '0', 'in_conflicts_r0': '4', 'in_conflicts_r16': '0'}
+rleaccel-cpp-sweep.tsv: {'K_15s': '6b', 'macro_15s': '52200000', 'log10_steps_15s': '14.069', 'status_15s': 'open', 'K_240s': '6b', 'macro_240s': '1041600000', 'log10_steps_240s': '17.514', 'status_240s': 'open'}
+iqs-sweep.tsv: {'status': 'LIMIT', 'loops': '50000', 'sec': '1.606', 'nonzeros': '11_581', 'omega_rules': '0', 'omega_plus_1_rules': '0', 'classification': 'UNDECIDED'}
+token-grammar-sweep.tsv: {'halt_reachable': '3', 'out_of_time': '8', 'hung': '1', 'no_seed': '0', 'closed': '0'}
+backwindow-screen.tsv: {'K': '6', 'sweep_back': '1', 'sweep_log10_30s': '10.95', 'w1_log10_5s': '9.96', 'w1_status': 'open', 'w2_log10_5s': '9.82', 'w2_status': 'open'}
+one-counter-ctl-sweep.tsv: {'abstractions': '648', 'proved': '0', 'survivors': '0', 'capped': '0'}
+busycoq_templates.counters: {"cls": "no counter-carry rule in use", "best": {}, "family": "F01"}
+regaccel: {"K": 6, "date": "2026-11-20", "digits": 26353, "lead": "155479", "orient": "fwd", "result": "running", "seconds": 3600, "snap_bad": 0, "snap_steps": 2000000000, "snapshots": 8}
+related same_table: 1RB1RF_1LC1RD_1RA1LD_1RE0LA_---0RC_0LC1RB
+related same_run: 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD
+mention FAMILIES.md: …| [`1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC`](1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC/README.md) | open | Skelet 1-like Class 1 | T123 (2) | F01 |  |…
+mention followup/iterated-quick-sim.md: …| `1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC` | 10^15.07 (rleaccel.cpp, K 6) | 10^17.51 (K 6, back) |…
+mention LEADS-50(5 Dec): …| 19 | 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD and 1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC | Prove the twins run the same tape (Lean, as for the F10 pair), then work out in closed form when the far end's last block wears away under the base-4 countdown (nine rules in Lean, map exact to 10^19 steps). | The README says halting can only come from the far end once its last block wears away: one event…
+commit 2026-12-04 Two carry-screen leads: 1RB0LC_1LC0RE carry waves (halts iff a wave leaves with 2^t-2), 1RB0LD_1RC1RE runs the counter rule of 1RB1RC_1LC1LE (no halt in 10^703 sweeps) (#773)

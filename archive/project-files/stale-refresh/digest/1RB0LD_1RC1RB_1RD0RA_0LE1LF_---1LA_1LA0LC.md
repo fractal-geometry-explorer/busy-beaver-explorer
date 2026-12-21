@@ -1,0 +1,25 @@
+# 1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC
+
+summary: Two-sided bouncer: at the left end the tape is a list of stretches (01)<sup>k</sup>, k mostly odd, separated by single 1s; the stretches near the left end merge and split from trip to trip while the rest is carried along. Open. Accelerated run: no halt in 2.45e10 steps.
+family field: list of (01)-stretches separated by single 1s, two-sided bouncer  group: G08
+verdict: The question is open. Lean proves the two sweeps over the (01) stretches and the situations that lead to a halt (kernel), and no halt in the first 107 steps (native_decide); the C simulator finds no halt in 109 steps. What it does. At the left end the tape reads (01)k&#8321; 1 (01)k&#8322; 1 (01)k&#8323; &hellip;, a list of numbers k, most of them odd (3 is the most common), with rare defects such as 10100. At the right end the same list appears in the words 1110, 1101, 1011, 0111. The sweeps translate between the two forms; the numbers near the left end change irregularly from trip to trip (stretches merge and split), while the list further right is carried along almost unchanged. Where a halt would come from. Only E reading a 0 halts; E is entered from D reading a 0, so 0 D&gt;0 halts. In 2&middot;108 steps E always reads a 1.
+claims: [kernel] The halting configurations | [kernel] No halt in the first 10,000 steps | [native] No halt in the first 107 steps | [trusted] No halt in the first 109 steps | [trusted] No halt in the first 2.45&middot;1010 steps (accelerated run, blocks of 4 and a back symbol) | [heuristic] Growth shape: sqrt/sqrt | [kernel] Shift rules | [kernel] The halting situations | [trusted] E never reads a 0 in 2&middot;108 steps | [trusted] Size of the tape description (family screen) | [heuristic] Proposed family: F11, defect gases and irregular zones | [open] Does it halt from blank tape?
+open claim: Not known. The list of numbers k changes at its left end in a way nobody has described; NGramCPS with n &le; 10 leaves it open.
+explainer sections: ['list', 'halt', 'screen', 'shape']
+
+external: {"tracker": {"class": "Unknown"}, "dm_onesided": {"pr": 68, "commit": "32b72d0", "date": "5 December 2026", "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LD_1RC1RB_1RD0RA_0LE1LF_HHH1LA_1LA0LC.lean", "compiled": {"lean": "v4.35.0-rc4", "date": "5 December 2026", "at": "32b72d0", "theorem": "BusyBeaver.M_1RB0LD_1RC1RB_1RD0RA_0LE1LF_HHH1LA_1LA0LC.has_one_sided_word_stack_reduction", "axioms": ["propext", "Classical.choice", "Quot.sound"]}}}
+levgram: pass=False K=4 depth=63 compression=1.5 family=None depths=[0, 0, 673, 752, 1314, 346, 219, 5, 36, 5, 23, 34, 7, 39, 10, 22, 7, 25, 17, 10, 19, 14, 9, 15, 15, 11, 11, 14, 8, 7, 6, 13, 10, 8, 5, 11, 7, 4, 6, 4, 3, 4, 1, 6, 2, 2, 4, 1, 3, 1, 1, 2, 2, 4, 2, 2, 1, 2, 1, 4, 1, 14, 0, 1]
+auto-sweep.tsv: {'log10_steps': '8.307', 'macro_steps': '8158000', 'schedule': '4b2@0,12b2@5102000,12b3@6264000,12b@7281000', 'result': 'open', 'prev_deepest_claim_log10': '9.0'}
+affine-sweep.tsv: {'K': '3b', 'mode': 'exp', 'affine_rules': '0', 'affine_jumps': '0', 'log10_steps': '6.65', 'macro': '1104000', 'status': '-', 'mode_2': 'all', 'affine_rules_2': '0', 'affine_jumps_2': '0', 'log10_steps_2': '6.63', 'macro_2': '1054000', 'status_2': '-'}
+globcycle-sweep.tsv: {'K': '1', 'sample': 'turn', 'macro': '9701376', 'log10steps': '6.99', 'candidate_proofs': '0', 'verdict': 'open'}
+globcycle-sweep.tsv: {'K': '2', 'sample': 'edge', 'macro': '3567616', 'log10steps': '6.88', 'candidate_proofs': '107', 'verdict': 'open'}
+fuzzscreen-sweep.tsv: {'width': '504', 'N': '7620480', 'left_seg': '1:1', 'right_seg': '1:0', 'real': '0/1', 'flip1': '2/50', 'flip3': '8/50', 'unif': '50/50', 'iid': '50/50', 'markov': '2/50', 'lat1': '48/50', 'lat2': '1/50', 'lat3': '0/50', 'lat4': '0/50', 'lat5': '2/50', 'lat6': '0/50', 'raw_signals': 'lattice: defects on lattice mod 3,4 never halt (lat1 96%)'}
+rleaccel-cpp-sweep.tsv: {'K_15s': '4b', 'macro_15s': '141400000', 'log10_steps_15s': '9.188', 'status_15s': 'open'}
+iqs-sweep.tsv: {'status': 'LIMIT', 'loops': '50000', 'sec': '7.893', 'nonzeros': '1_153', 'omega_rules': '0', 'omega_plus_1_rules': '0', 'classification': 'UNDECIDED'}
+token-grammar-sweep.tsv: {'halt_reachable': '6', 'out_of_time': '6', 'hung': '0', 'no_seed': '0', 'closed': '0'}
+backwindow-screen.tsv: {'K': '3', 'sweep_back': '1', 'sweep_log10_30s': '7.29', 'w1_log10_5s': '6.77', 'w1_status': 'open', 'w2_log10_5s': '6.84', 'w2_status': 'open'}
+one-counter-ctl-sweep.tsv: {'abstractions': '648', 'proved': '0', 'survivors': '0', 'capped': '0'}
+busycoq_templates.counters: {"cls": "no counter-carry rule in use", "best": {}, "family": "F09"}
+mention FAMILIES.md: …| [`1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC`](1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC/README.md) | open | Unknown | - | F09 |  |…
+commit 2026-12-04 Record test for late translated cyclers; open-holdout sweep (no cycle, 129 deeper runs) (#790)
+commit 2026-12-04 Two carry-screen leads: 1RB0LC_1LC0RE carry waves (halts iff a wave leaves with 2^t-2), 1RB0LD_1RC1RE runs the counter rule of 1RB1RC_1LC1LE (no halt in 10^703 sweeps) (#773)

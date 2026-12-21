@@ -1,0 +1,26 @@
+# 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA
+
+summary: Base 2 and base 3: one engine (D on cell 75) adds 3 to a binary counter on its left and 1 to a base-3 counter on its right every 4 visits; 7 rules proved for all sizes cover 97.9% of 9.2·10^7 events (99.8% with 176 mined ones); C meets 11 only at left-end visits.
+family field: two-ended counter, (10)^n left / 110 digits right  group: G11
+verdict: The question is open. The events follow seven rules proved in Lean for every size (97.9% of the 92 million events of the first 3&middot;109 steps; 99.8% with 176 rarer rules, also proved); none halts (each ends at the next event). Halting needs C on 1 1 1 (from the table); C has even seen 1 1 only 9 times in 3&middot;109 steps, 7 before the first event and 2 during reorganizations (steps 2,425,727 and 153,303,845).
+claims: [kernel] The halting configurations | [kernel] No halt in the first 10,000 steps | [native] No halt in the first 107 steps | [trusted] No halt in the first 109 steps | [heuristic] Growth shape: exp/exp | [kernel] The halt from the halting context | [kernel] Shift rules | [trusted] No halt in the first 100,000,000,000 steps | [trusted] Near misses | [trusted] The left end: a long run of 10 | [kernel] The counter rules, for every size | [kernel] 176 rarer events | [trusted] Coverage: 99.8% of the events | [trusted] Where C meets 1 1 | [heuristic] Visits to the left end | [open] Does it halt from blank tape? | [trusted] Related holdouts
+open claim: Not known. Halting needs C to meet 1 1 1, and the only places it meets 1 1 are right after the turns at the left end, where the third cell has always been a 0. Whether it always will depends on the irregular middle of the tape, whose rule is not known.
+explainer sections: ['shape', 'engine', 'layout', 'coverage', 'halt', 'open', 'related-machines']
+
+external: {"tracker": {"class": "Shift-overflow counter"}, "deepmind": {"kind": "cryptid", "path": "Accelerations/M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA.lean", "how": "IsOdometerCryptid"}, "dm_odometer": {"pr": 60, "commit": "eae1520", "date": "3 December 2026", "path": "Accelerations/OdometerReduction/M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA.lean", "compiled": {"lean": "v4.35.0-rc4", "date": "4 December 2026", "at": "eae1520", "theorem": "BusyBeaver.M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA.has_odometer_reduction", "axioms": ["propext", "Classical.choice", "Quot.sound"]}, "upgraded": "IsOdome
+families.json: R12 Two-word sweepers: base-3 and binary counters side by side {"m": "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA", "id": 139516, "st": "open", "tc": "Shift-overflow counter", "old": "F02", "set": "T7", "set_size": 6, "folder": "holdouts/1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA", "pr": [], "map": false, "dm": "cryptid"}
+levgram: pass=False K=3 depth=39 compression=1.1 family=R12 depths=[5, 9, 1, 0, 2, 0, 4, 2, 0, 2, 1, 1, 2, 2, 2, 1, 0, 6, 0, 1, 0, 2, 1, 0, 3, 2, 2, 2, 0, 1, 1, 0, 2, 0, 0, 0, 0, 0, 0, 1]
+auto-sweep.tsv: {'log10_steps': '8.813', 'macro_steps': '2168000', 'schedule': '8b3@0,12b2@862000,12b2:a@1617000', 'result': 'open', 'prev_deepest_claim_log10': '9.0'}
+affine-sweep.tsv: {'K': '4', 'mode': 'exp', 'affine_rules': '0', 'affine_jumps': '0', 'log10_steps': '6.45', 'macro': '806000', 'status': '-', 'mode_2': 'all', 'affine_rules_2': '0', 'affine_jumps_2': '0', 'log10_steps_2': '6.45', 'macro_2': '802000', 'status_2': '-'}
+globcycle-sweep.tsv: {'K': '1', 'sample': 'turn', 'macro': '1505280', 'log10steps': '6.18', 'candidate_proofs': '0', 'verdict': 'open'}
+globcycle-sweep.tsv: {'K': '2', 'sample': 'edge', 'macro': '3567616', 'log10steps': '6.84', 'candidate_proofs': '0', 'verdict': 'open'}
+fuzzscreen-sweep.tsv: {'width': '139', 'N': '2000000', 'left_seg': '2:10', 'right_seg': '1:0', 'real': '0/1', 'flip1': '2/50', 'flip3': '5/50', 'unif': '31/50', 'iid': '31/50', 'markov': '14/50', 'lat1': '19/50', 'lat2': '7/50', 'lat3': '1/50', 'lat4': '5/50', 'lat5': '3/50', 'lat6': '1/50'}
+rleaccel-cpp-sweep.tsv: {'K_15s': '6b', 'macro_15s': '26200000', 'log10_steps_15s': '8.714', 'status_15s': 'open'}
+iqs-sweep.tsv: {'status': 'LIMIT', 'loops': '50000', 'sec': '1.784', 'nonzeros': '39', 'omega_rules': '0', 'omega_plus_1_rules': '0', 'classification': 'UNDECIDED'}
+token-grammar-sweep.tsv: {'halt_reachable': '12', 'out_of_time': '0', 'hung': '0', 'no_seed': '0', 'closed': '0'}
+backwindow-screen.tsv: {'K': '4', 'sweep_back': '0', 'sweep_log10_30s': '6.92', 'w1_log10_5s': '7.08', 'w1_status': 'open', 'w2_log10_5s': '7.19', 'w2_status': 'open'}
+one-counter-ctl-sweep.tsv: {'abstractions': '648', 'proved': '0', 'survivors': '0', 'capped': '0'}
+busycoq_templates.counters: {"cls": "one counter", "best": {"L": {"side": "L", "q": "B", "M": "", "E": "0", "D1": "0101", "q2": "C", "M2": "", "F": "1", "D0": "0100", "cnt": 878190, "nmax": 18}}, "family": "F02"}
+related same_table: 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---
+mention FAMILIES.md: …| [`1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA`](1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA/README.md) | open | Shift-overflow counter | T7 (6) | F02 | DeepMind: cryptid |…
+commit 2026-12-04 Two carry-screen leads: 1RB0LC_1LC0RE carry waves (halts iff a wave leaves with 2^t-2), 1RB0LD_1RC1RE runs the counter rule of 1RB1RC_1LC1LE (no halt in 10^703 sweeps) (#773)
