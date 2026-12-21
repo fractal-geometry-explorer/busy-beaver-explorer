@@ -127,3 +127,31 @@ k = 20 to 26), so S1 needs the stated compute.
 
 Every run appends JSONL with one `scan` line per (k, s) (window, complete or not, counts) and one line per hit,
 so runs can be split over machines and merged; `analyze.py` only claims a lower bound where windows are complete.
+
+## 7. Widths 2 to 8 (21 December 2026)
+
+Encoding `X_i = 1 + 3^i H`. Every s was scanned with complete windows up to the k in the "exact through" column,
+so values at or below it are exact minima. Beyond it, s within 5 of k/2 was scanned to k = 46 with the 3·10^7
+values of smallest abs(C) per (k, s). Values found there are upper bounds, and "-" means not reached by k = 46.
+(`widths.py`; libraries in `results/w{n}_c1_lib.jsonl`.)
+
+| slots | exact through k | cheapest controlled move | blocks generate S_n | every permutation is a controlled difference | every 5-cycle is a controlled difference (Barrington) |
+|---|---|---|---|---|---|
+| 2 | 18 | **7** | **7** | **7** | n/a |
+| 3 | 19 | **11** | **12** | **14** | n/a |
+| 4 | 22 | **14** | **15** | **21** | n/a |
+| 5 | 23 | **18** | **19** | ≤ 28 | ≤ 27 |
+| 6 | 24 | **21** | **23** | ≤ 41 | ≤ 35 |
+| 7 | 25 | 26 to 28 | 26 to 28 | - (2,945 of 5,040 reached by 46) | - (392 of 504) |
+| 8 | 25 | 26 to 28 | 26 to 29 | - (941 of 40,320) | - (64 of 1,344) |
+
+Bold values are exact. For 7 and 8 slots, nothing but the identity exists up to k = 25.
+
+Checked end to end. Width 4: random 10-instruction programs with arbitrary permutations compile at 16.3 steps
+per instruction, and direct runs of the packed seeds agree. Widths 5 and 6: Barrington's AND of 4 bits (16
+instructions; on 5 of the 6 slots for width 6) costs 397 and 472 steps, and F(x) is correct on all 16 inputs
+(`test_widths_end_to_end`).
+
+Widths 2 to 4 have solvable groups, so they cannot run Barrington's construction. Width 5 is the cheapest
+width that can, and extra slots only raise the cost. Settling the open width-5 and width-6 values is search S1.
+For 7 and 8 slots the small-abs(C) windows run dry, as they do for 12 slots, so larger windows would be needed.

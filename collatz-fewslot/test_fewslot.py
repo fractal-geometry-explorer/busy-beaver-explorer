@@ -165,6 +165,33 @@ def test_barrington_F_end_to_end():
           f"F(x) correct on all 16 inputs")
 
 
+def test_widths_end_to_end():
+    """Width 4: arbitrary permutation programs. Width 6: Barrington's AND of 4 bits on 5 of the 6 slots, F(x)
+    computed directly. Both on the libraries of PLAN.md section 7."""
+    from itertools import permutations
+    from compile import (F, barrington_and, compile_program, evaluate_source, load_library, seed_for_F)
+    rng = random.Random(1)
+    enc, lib = load_library([HERE / "results" / "w4_c1_lib.jsonl"])
+    P = list(permutations(range(4)))
+    for _ in range(10):
+        prog = [(rng.randrange(4), rng.choice(P), rng.choice(P)) for _ in range(10)]
+        chunks, pi = compile_program(prog, lib, 4)
+        for _ in range(4):
+            bits = [rng.randint(0, 1) for _ in range(4)]
+            blocks = [c1 if bits[v] else c0 for v, c0, c1 in chunks]
+            L0 = rng.randrange(4)
+            assert run_program(enc, blocks, L0) == pi[evaluate_source(prog, bits, 4)[L0]]
+    enc, lib = load_library([HERE / "results" / "w6_c1_lib.jsonl"])
+    target = (1, 2, 3, 4, 0)
+    ext = lambda p: tuple(p) + (5,)
+    prog = [(v, ext(a), ext(b)) for v, a, b in barrington_and([0, 1, 2, 3], target)]
+    chunks, pi = compile_program(prog, lib, 6)
+    for v in range(16):
+        bits = [(v >> i) & 1 for i in range(4)]
+        blocks = [c1 if bits[var] else c0 for var, c0, c1 in chunks]
+        assert F(seed_for_F(enc, blocks, 0, pi[target[0]], pi[0])) == int(all(bits))
+
+
 def test_frame_rule():
     """The compiler rule in groups.py: sigma1^{-1} o sigma0 = pi (beta^{-1} alpha) pi^{-1}, new frame sigma0 pi alpha^{-1}."""
     from itertools import permutations
