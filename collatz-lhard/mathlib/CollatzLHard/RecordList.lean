@@ -172,19 +172,23 @@ theorem par_iff (X : Z2) (c : ℤ) (x : ℕ) (hx : x ≤ 1) :
 /-- **Soundness of Lemma 2 on 2-adic records**: along a reachable path, both records' parity sequences are fixed
 (prescribing one forces the other) and the final relation holds in the orientation recorded by `s`. -/
 theorem reach_sound {k : ℕ} {s : Bool} {p q : ℕ × ℤ} (h : L2.Reach k s p q) :
-    ∃ px py : ℕ → ℕ, ∀ X Y : Z2, Y = 3 ^ p.1 * X + p.2 →
+    ∃ px py : ℕ → ℕ, (∀ i, px i ≤ 1 ∧ py i ≤ 1) ∧ ∀ X Y : Z2, Y = 3 ^ p.1 * X + p.2 →
       ((∀ i < k, par (Tn i X) = px i) ∨ (∀ i < k, par (Tn i Y) = py i)) →
       (∀ i < k, par (Tn i X) = px i) ∧ (∀ i < k, par (Tn i Y) = py i) ∧
       (if s then Tn k X = 3 ^ q.1 * Tn k Y + q.2 else Tn k Y = 3 ^ q.1 * Tn k X + q.2) := by
   induction h with
   | refl p =>
-    refine ⟨fun _ => 0, fun _ => 0, fun X Y hY _ => ⟨by simp, by simp, ?_⟩⟩
+    refine ⟨fun _ => 0, fun _ => 0, fun _ => by simp, fun X Y hY _ => ⟨by simp, by simp, ?_⟩⟩
     simp [Tn, hY]
   | @step d c x p q k s hx hm _ ih =>
-    obtain ⟨px, py, ih⟩ := ih
+    obtain ⟨px, py, hb, ih⟩ := ih
     obtain ⟨d', c'⟩ := p
     let y : ℕ := if ((x : ℤ) + c) % 2 = 0 then 0 else 1
-    refine ⟨fun i => if i = 0 then x else px (i - 1), fun i => if i = 0 then y else py (i - 1), ?_⟩
+    refine ⟨fun i => if i = 0 then x else px (i - 1), fun i => if i = 0 then y else py (i - 1), ?_, ?_⟩
+    · intro i
+      rcases i with _ | i
+      · simp only [ite_true, y]; constructor; exact hx; split_ifs <;> omega
+      · simpa using hb i
     intro X Y hY hor
     simp only at hY
     have key : par X = x ↔ par Y = y := by
@@ -214,8 +218,8 @@ theorem reach_sound {k : ℕ} {s : Bool} {p q : ℕ × ℤ} (h : L2.Reach k s p 
       · simpa [Tn] using key.mp hx0
       · simpa [Tn] using h2 i (by omega)
   | @swap c k s q _ ih =>
-    obtain ⟨px, py, ih⟩ := ih
-    refine ⟨py, px, fun X Y hY hor => ?_⟩
+    obtain ⟨px, py, hb, ih⟩ := ih
+    refine ⟨py, px, fun i => (hb i).symm, fun X Y hY hor => ?_⟩
     simp only [pow_zero, one_mul] at hY
     obtain ⟨h1, h2, h3⟩ := ih Y X (by rw [hY]; push_cast; ring) hor.symm
     refine ⟨h2, h1, ?_⟩

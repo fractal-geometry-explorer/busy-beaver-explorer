@@ -82,3 +82,5 @@ import CollatzLHard
 #print axioms Collatz.Adic.hist_pair
 #print axioms Collatz.Adic.reach_sound
 #print axioms Collatz.Adic.track
+#print axioms Collatz.Adic.run_value
+#print axioms Collatz.Adic.pair_program
