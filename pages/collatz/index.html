@@ -260,14 +260,14 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <span class="ar">↓</span>
 <div><span><b>Output:</b> x, with F(x) = the answer to "does p come before q?"</span><span></span></div>
 </div></div>
-<p><b>AC⁰</b> and <b>TC⁰</b> are classes of circuits with a fixed number of layers, however large the input. AC⁰ circuits use AND, OR and NOT gates with any number of inputs. TC⁰ adds majority gates, which is exactly what is needed to add many numbers at once. Both sit far below L, so the converter only rearranges and adds. All the computing happens inside the Collatz steps.</p>
+<p><b>AC⁰</b> and <b>TC⁰</b> are classes of circuits with a fixed number of layers, however large the input. AC⁰ circuits use AND, OR and NOT gates with any number of inputs. TC⁰ adds majority gates, which is exactly what is needed to add many numbers at once. Both are contained in L. AC⁰ is known to be strictly weaker than TC⁰, and TC⁰ is believed, though not proven, to be much weaker than NC¹ and L. Either way, the converter only rearranges and adds. All the computing happens inside the Collatz steps.</p>
 <p>The conversion is <b>nonuniform</b>. The stored constants, the chosen blocks of digits, depend on the input size, and the draft proves they exist (largely by probability arguments) without saying how to find them quickly. It is also a <b>many-one</b> conversion: one input becomes one number x, and F(x) is the answer itself, with no further processing.</p>
 <h3>Where this sits</h3>
 <div class="pan" style="background:var(--bg)">
 <div class="nest"><div class="nl">P: polynomial time</div><div class="nd">Contains L. Whether L = P is open.</div>
  <div class="nest hl"><div class="nl">L: log space</div><div class="nd">ORD (the walk) is complete here. The draft claims F is L-hard.</div>
   <div class="nest"><div class="nl">NC¹: formulas of logarithmic depth</div><div class="nd">Barrington: equals programs over 5 slots. Stérin's earlier result: F is NC¹-hard.</div>
-   <div class="nest tl"><div class="nl">TC⁰: constant depth with majority gates</div><div class="nd">Strong enough to do the conversion.</div>
+   <div class="nest tl"><div class="nl">TC⁰: constant depth with majority gates</div><div class="nd">Strong enough to do the conversion. Whether TC⁰ is strictly smaller than NC¹ is open.</div>
     <div class="nest"><div class="nl">AC⁰: constant depth, AND/OR/NOT</div><div class="nd">Computes the switch bits.</div></div>
    </div>
   </div>
