@@ -135,16 +135,39 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <style>.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:760px){.charts{grid-template-columns:minmax(0,1fr)}}.charts svg{width:100%;height:260px;display:block}.charts h3{margin:0 0 4px;font-size:18px}</style>
 <div class="w">
 <h2>Many slots: steer the odd-step counts</h2>
-<p>With many slots, you can't hope to find moves that put every record back exactly where it started. Different slots take different numbers of odd steps, so their exponents drift apart. The draft stops fighting this. It lets every slot keep its <b>own exponent</b>, keeps the slots far apart on that axis, and <b>steers</b> them.</p>
-<p>Steering means choosing the next block of binary digits carefully. Each block is shared by all slots, but it moves each slot's odd-step count up or down by a different amount. The draft's key lemma shows that, once the exponents are far enough apart, some block can push the counts in any direction you like. The demo below does exactly this with real Collatz arithmetic: four records, blocks of 24 steps, and a plan (dashed) for where each exponent should go.</p>
+<h3>Why exact moves stop working</h3>
+<p>The machine above works because every move returns each record to exactly the form <span class="mono">1 + 3<sup>i</sup>·H</span>. A fixed program only ever needs a fixed number of slots. To run any log-space program, the number of slots has to grow with the size of the input, and exact moves get very hard to find as slots are added. The search behind the machine above found moves reaching every shuffle up to 6 slots, but at 7 and 8 slots it reached only part of the shuffles. With hundreds of slots, there's no hope of finding them.</p>
+<p>So the draft relaxes the rule. It no longer asks each record to come back to its own exponent after every block. Each record keeps <b>its own exponent a</b>, which wanders, and the construction only makes sure the exponents go where they're needed. That's called <b>steering</b>, and it rests on three facts.</p>
+<h3>Fact 1: the digits you choose decide the odd steps</h3>
+<p>Take one record <span class="mono">b + 3<sup>a</sup>·H</span> and choose the next block of k digits of H. By the last-digits section, the next k steps are now fixed. That includes how many of them are odd, call it u. After the block, the record is <span class="mono">b′ + 3<sup>a+u</sup>·H′</span>, so <b>its exponent grows by u</b>. Different digits give different u.</p>
+<h3>Fact 2: one block of digits acts differently on each record</h3>
+<p>All records share the same H, so one block of digits is chosen for all of them at once. But record i sees that block multiplied by its own 3<sup>a<sub>i</sub></sup>, and multiplying by a power of 3 scrambles the last digits. So the same block gives each record its own parity pattern and its own u. Flip the digits below and watch four records react to the same block in four different ways.</p>
+<div class="pan">
+<div class="row"><span class="small">Block of 8 digits of H (last digit on the right):</span></div>
+<div class="row" id="fbits" style="gap:4px;margin:8px 0"></div>
+<div class="row"><button id="frand">Random block</button><button id="fzero">All zeros</button></div>
+<div class="scroll"><table class="stack" id="ftab" style="margin-top:10px"></table></div>
+<p class="small mut" id="fnote" style="margin:6px 0 0"></p>
+</div>
+<h3>Fact 3: on average, half the steps are odd</h3>
+<p>Over a long block of random digits, about half the steps are odd, so every exponent grows by about k/2 per block of k steps. What matters is how far each record is ahead of or behind that average: its odd steps minus half the steps. Call that its <b>drift</b>. With random digits, each record's drift does a random walk. It wanders by about √k per block, in a direction nobody controls.</p>
+<h3>Putting them together: steering</h3>
+<p>Now choose each block on purpose instead of at random:</p>
+<ol>
+<li>Write down a plan: where each record's drift should be after every block. For example, bring two records together so they can be swapped, while keeping the rest apart.</li>
+<li>For the next block, try many candidate digit strings. Each one gives each record its own u (facts 1 and 2).</li>
+<li>Keep the candidate that moves every record closest to its plan, run it, and repeat for the next block.</li>
+</ol>
+<p>The draft's key lemma says this always succeeds once the exponents are far enough apart. Then the records react to a block almost independently, so some block pushes every record in whatever direction the plan needs. The demo below runs both versions with real Collatz arithmetic. It uses four records, blocks of 24 steps and 44 blocks. The dashed lines are the plan. The left chart picks each block at random. The right chart picks the best of 48 random candidates for each block.</p>
 <div class="pan">
 <div class="row"><button id="srun" class="pri">Run both</button><span class="small mut">Left: each block of digits chosen at random. Right: each block picked as the best of 48 random tries.</span></div>
 <div class="charts" style="margin-top:14px">
 <div><h3>Random digits: the counts wander</h3><svg id="schR" aria-label="Exponents under random digits"></svg></div>
 <div><h3>Chosen digits: the counts follow the plan</h3><svg id="schS" aria-label="Exponents under chosen digits"></svg></div>
 </div>
-<p class="small mut" id="snote" style="margin-bottom:0">Vertical axis: each record's odd-step count minus half the steps taken (its drift). Horizontal axis: blocks of 24 steps.</p>
+<p class="small mut" id="snote" style="margin-bottom:0">Vertical axis: each record's drift, its odd steps minus half the steps taken, offset so the four records start at 0, 48, 96 and 144. Horizontal axis: blocks of 24 steps.</p>
 </div>
+<p>On the left the lines wander off the plan. On the right they track it, even though every block is still a real string of digits shared by all four records. The swap section next uses exactly this: steering brings the two records to be swapped to the same exponent and keeps everyone else far away.</p>
 </div>
 </section>
 
@@ -374,6 +397,17 @@ function machine(){const i=+$('ms').value;$('mword').textContent=word.length?wor
 $('mn').addEventListener('change',()=>setWidth(+$('mn').value));
 $('mU').addEventListener('click',()=>{word.pop();machine()});$('mC').addEventListener('click',()=>{word=[];machine()});$('ms').addEventListener('change',machine);
 
+/* fact 2: one block, four records */
+const FA=[0,7,14,21];let fb=[1,0,1,1,0,0,1,0];
+function fdraw(){$('fbits').innerHTML=fb.map((v,j)=>`<button data-j="${j}" aria-pressed="${!!v}" style="min-width:0;width:34px;padding:6px 0;font-family:ui-monospace,Menlo,monospace;font-weight:800;${v?'background:var(--ink);color:var(--bg)':''}">${v}</button>`).join('');
+ $('fbits').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{fb[+b.dataset.j]^=1;fdraw()}));
+ const blk=BigInt('0b'+fb.join(''));let h='<thead><tr><th>Record</th><th>What it sees: 1 + 3<sup>a</sup> × block</th><th>8 steps</th><th>u</th><th>New a</th></tr></thead><tbody>';const us=[];
+ for(const a of FA){let x=1n+p3(a)*blk,u=0,rib='';const seen=x;for(let j=0;j<8;j++){const o=(x&1n)===1n;if(o)u++;rib+=`<span class="${o?'o':'e'}" style="padding:0 4px;border-radius:3px;margin-right:1px;font-size:12px">${o?'o':'e'}</span>`;x=T(x)}us.push(u);
+  h+=`<tr><td class="mono">1 + 3<sup>${a}</sup>·H</td><td class="mono">…${(seen&255n).toString(2).padStart(8,'0')}</td><td>${rib}</td><td><b>${u}</b></td><td>${a} + ${u} = <b>${a+u}</b></td></tr>`}
+ $('ftab').innerHTML=h+'</tbody>';
+ $('fnote').textContent=`Same block ${fb.join('')} for every record, yet the odd-step counts are ${us.join(', ')}. Only the last 8 digits of each record matter for these 8 steps, and the power of 3 makes those digits different for each record.`}
+$('frand').addEventListener('click',()=>{fb=fb.map(()=>Math.random()<.5?1:0);fdraw()});$('fzero').addEventListener('click',()=>{fb=fb.map(()=>0);fdraw()});
+
 /* steering */
 const L=24,NT=4,NC=44,A0=[0,48,96,144],COL=['var(--tl)','var(--cl)','var(--gd)','var(--mut)'];
 const tgt=(i,t)=>A0[i]+(i===1?16*Math.sin(Math.PI*t/NC*2):i===2?-16*Math.sin(Math.PI*t/NC*2):i===3?-12*Math.sin(Math.PI*t/NC):0);
@@ -436,7 +470,7 @@ function pack(){let tot=0n,h='';for(let j=0;j<NJ;j++){const term=((1n<<BigInt(KB
  h+=`<div class="tr tot"><span style="font-family:'Libre Franklin',sans-serif;font-size:14px">sum</span><div class="bits" style="color:var(--cl)">${tot.toString(2).padStart(KT,'0')}</div></div>`;$('terms').innerHTML=h;
  for(let j=0;j<NJ;j++)$('pk'+j).addEventListener('change',e=>{sel[j]=e.target.checked?1:0;pack()})}
 
-hero();twins();ddraw();dinv();dmap();newLine();setWidth(3);sw();stage();pack();drawChart($('schR'),[]);drawChart($('schS'),[]);
+hero();twins();fdraw();ddraw();dinv();dmap();newLine();setWidth(3);sw();stage();pack();drawChart($('schR'),[]);drawChart($('schS'),[]);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#hx,#tx,#tk').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
