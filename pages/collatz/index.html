@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How a Collatz number runs a program</title>
-<meta name="claude:search" content="An interactive explainer of a proposed proof that predicting the Collatz map is as hard as any log-space computation. Readers step through live demos: parity ribbons, numbers that share their last digits, a token walking a line, a working 3-slot Collatz machine, steering odd-step counts, and two numbers whose paths merge. Pink newspaper-graphics style with teal and claret.">
+<meta name="claude:search" content="An interactive explainer of a proposed proof that predicting the Collatz map is as hard as any log-space computation. Readers step through live demos: parity ribbons, numbers that share their last digits, a token walking a line, a working few-slot Collatz machine, steering odd-step counts, and two numbers whose paths merge. Pink newspaper-graphics style with teal and claret.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +45,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </style>
 <header class="band" style="padding-bottom:12px">
 <div class="w">
-<nav class="nav" aria-label="Sections"><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#slots">Slots</a><a href="#machine">3-slot machine</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#merge">Merging</a><a href="#pack">Packing</a><a href="#program">The program</a><a href="#status">What it proves</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#slots">Slots</a><a href="#machine">Few-slot machine</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#merge">Merging</a><a href="#pack">Packing</a><a href="#program">The program</a><a href="#status">What it proves</a></nav>
 <div class="hero" id="rule" style="margin-top:26px">
 <div>
 <h1>A Collatz number that runs a program</h1>
@@ -91,22 +91,22 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </section>
 
 <section class="band" id="machine">
-<style>.slots3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:16px 0}.slots3 div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(18px,4vw,26px);border:2px solid var(--ln)}.slots3 .st{border:3px solid var(--tl)}.slots3 .en{background:var(--cl);color:#fff;border-color:var(--cl)}.word{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:.08em;min-height:30px}.big{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}.perms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.perms figure{margin:0;text-align:center}.perms figcaption{font-size:14px;color:var(--mut)}.wire{width:100%;height:auto;display:block}.wirebox{overflow-x:auto;margin:6px 0 14px}.seedbr{margin-top:16px;border-top:1px solid var(--ln);padding-top:12px}.seedbr h3{margin:0 0 6px;font-size:18px}.seedbr table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.seedbr td,.seedbr th{padding:3px 8px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}.seedbr th{color:var(--mut);font-weight:600}.bitrows{font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;white-space:pre}.bitrows .z{opacity:.3}.bitrows .own{color:var(--tl);font-weight:800}.bitrows .sp{color:var(--mut)}.bitrows .sum{border-top:2px solid var(--ink);margin-top:3px;padding-top:3px;font-weight:800}</style>
+<style>.slotsN{display:grid;gap:4px;margin:16px auto}.slotsN div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(18px,4vw,26px);border:2px solid var(--ln)}.slotsN .st{border:3px solid var(--tl)}.slotsN .en{background:var(--cl);color:#fff;border-color:var(--cl)}.word{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:.08em;min-height:30px}.big{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}.perms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.perms figure{margin:0;text-align:center}.perms figcaption{font-size:14px;color:var(--mut)}.wire{width:100%;height:auto;display:block}.wirebox{overflow-x:auto;margin:6px 0 14px}.seedbr{margin-top:16px;border-top:1px solid var(--ln);padding-top:12px}.seedbr h3{margin:0 0 6px;font-size:18px}.seedbr table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.seedbr td,.seedbr th{padding:3px 8px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}.seedbr th{color:var(--mut);font-weight:600}.bitrows{font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;white-space:pre}.bitrows .z{opacity:.3}.bitrows .own{color:var(--tl);font-weight:800}.bitrows .sp{color:var(--mut)}.bitrows .sum{border-top:2px solid var(--ink);margin-top:3px;padding-top:3px;font-weight:800}</style>
 <div class="w">
-<h2>It works: a real 3-slot machine</h2>
-<p>Here is the smallest working example worth playing with. It has 3 slots, each holding a record <span class="mono">b + 3<sup>a</sup>·H</span> with b = 1 and a = the slot number, so slot i holds <span class="mono">1 + 3<sup>i</sup>·H</span>, and two moves found by an exhaustive computer search. Move A (11 Collatz steps) swaps slots 1 and 2. Move B (12 steps) swaps slots 0 and 1. Each move shuffles the slots and then puts every record back into the same form. Each picture below shows a move as wires: a record that starts in the slot on the left ends in the slot on the right.</p>
-<div class="perms"><figure><svg class="wire" id="wA" role="img" aria-label="Move A: slot 0 stays, slots 1 and 2 swap"></svg><figcaption><b>A</b>: 11 steps, 0→0, 1→2, 2→1</figcaption></figure><figure><svg class="wire" id="wB" role="img" aria-label="Move B: slots 0 and 1 swap, slot 2 stays"></svg><figcaption><b>B</b>: 12 steps, 0→1, 1→0, 2→2</figcaption></figure></div>
+<h2>It works: a real <span id="mnh">3</span>-slot machine</h2>
+<div class="row" style="margin-bottom:8px"><label for="mn">Number of slots</label><select id="mn"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
+<p id="mdesc"></p>
+<div class="perms" id="mperms"></div>
 <p>Build a sequence of moves below. The page computes one starting number, runs the Collatz rule on it for real, and reads off which slot the number lands in.</p>
 <div class="pan">
-<div class="row"><button id="mA" class="pri">Add move A</button><button id="mB" class="pri">Add move B</button><button id="mU">Undo</button><button id="mC">Clear</button><label for="ms">Token starts in slot</label><select id="ms"></select></div>
+<div class="row"><span id="mbtns" style="display:contents"></span><button id="mU">Undo</button><button id="mC">Clear</button><label for="ms">Token starts in slot</label><select id="ms"></select></div>
 <div class="word" id="mword" style="margin-top:12px"></div>
 <div class="wirebox"><svg class="wire" id="wT" role="img" aria-label="The moves chained as wires, and the total shuffle"></svg></div>
 <p id="wTt" class="small mut" style="margin:0 0 6px"></p>
-<div class="slots3" id="mslots" style="max-width:260px;margin-inline:auto"></div>
+<div class="slotsN" id="mslots"></div>
 <div id="mout" aria-live="polite"></div>
 <div id="mseed" class="seedbr"></div>
 </div>
-<p>Moves A and B together can make all six shuffles of the 3 slots, so this tiny machine can carry out any fixed program on 3 slots. The draft's appendix gives the same kind of example with 12 slots and much longer moves (54 and 62 steps). But any fixed number of slots is limited. Programs that use more memory need more slots as the input grows, and that's where the real difficulty starts.</p>
 </div>
 </section>
 
@@ -258,26 +258,41 @@ $('onew').addEventListener('click',newLine);$('oa').addEventListener('change',re
 /* slot axis (static) */
 {const ax=$('slotaxis');let h='';[10,26,42,58,74,90].forEach((p,i)=>{h+=`<div class="dot${i===2?' tok':''}" style="left:${p}%">${i}</div>`});h+='<span class="axl" style="left:0">fewer odd steps</span><span class="axl" style="right:0">more odd steps</span>';ax.innerHTML=h}
 
-/* 3-slot machine */
-const NS=3,BL={A:{k:11,s:4,C:55n,g:[0,2,1]},B:{k:12,s:5,C:35n,g:[1,0,2]}};
-let word=['A','B','A'];
-$('ms').innerHTML=[...Array(NS).keys()].map(i=>`<option value="${i}">${i}</option>`).join('');$('ms').value='0';
+/* few-slot machine: shortest moves from collatz-fewslot/results/w{n}_c1_lib.jsonl (records 1 + 3^i H) */
+const WD={2:{A:{k:7,s:3,C:-41n,g:[1,0]}},
+ 3:{A:{k:11,s:4,C:55n,g:[0,2,1]},B:{k:12,s:5,C:35n,g:[1,0,2]}},
+ 4:{A:{k:12,s:5,C:35n,g:[1,0,2,3]},B:{k:17,s:7,C:835n,g:[0,2,3,1]}},
+ 5:{A:{k:17,s:7,C:1039n,g:[0,1,3,2,4]},B:{k:21,s:9,C:9685n,g:[1,2,0,4,3]}}};
+const W0={2:['A','A','A'],3:['A','B','A'],4:['A','B','A'],5:['A','B','A']};
+let NS=3,BL=WD[3],word=[...W0[3]];
+const mapTxt=g=>g.map((x,i)=>i+'→'+x).join(', ');
+function setWidth(n){NS=n;BL=WD[n];word=[...W0[n]];$('mnh').textContent=n;
+ $('ms').innerHTML=[...Array(NS).keys()].map(i=>`<option value="${i}">${i}</option>`).join('');$('ms').value='0';
+ const mv=Object.keys(BL);
+ $('mbtns').innerHTML=mv.map(c=>`<button class="pri" data-mv="${c}">Add move ${c}</button>`).join('');
+ $('mbtns').querySelectorAll('button').forEach(b=>b.addEventListener('click',()=>{if(word.length<20){word.push(b.dataset.mv);machine()}}));
+ $('mperms').innerHTML=mv.map(c=>`<figure><svg class="wire" id="w${c}" role="img" aria-label="Move ${c}: ${mapTxt(BL[c].g)}"></svg><figcaption><b>${c}</b>: ${BL[c].k} steps, ${mapTxt(BL[c].g)}</figcaption></figure>`).join('');
+ $('mperms').style.gridTemplateColumns=`repeat(${mv.length},minmax(0,1fr))`;$('mperms').style.maxWidth=mv.length===1?'50%':'';
+ mv.forEach(c=>{wires($('w'+c),[c]);$('w'+c).style.minWidth='0'});
+ $('mslots').style.gridTemplateColumns=`repeat(${NS},minmax(0,1fr))`;$('mslots').style.maxWidth=NS*87+'px';
+ const how=mv.length===1?`one move found by an exhaustive computer search: A (${BL.A.k} Collatz steps) swaps the two slots`:`two moves found by an exhaustive computer search, the shortest pair that together can make every shuffle of the ${NS} slots: A (${BL.A.k} Collatz steps) and B (${BL.B.k} steps)`;
+ $('mdesc').innerHTML=`It has ${NS} slots, each holding a record <span class="mono">b + 3<sup>a</sup>·H</span> with b = 1 and a = the slot number, so slot i holds <span class="mono">1 + 3<sup>i</sup>·H</span>. There ${mv.length===1?'is':'are'} ${how}. Each move shuffles the slots and then puts every record back into the same form. Each picture below shows a move as wires: a record that starts in the slot on the left ends in the slot on the right.`;
+ machine()}
 function inv3pow(s,k){const M=1n<<BigInt(k);let y=3n;for(let i=0;i<14;i++)y=(y*(2n-3n*y))%M;y=((y%M)+M)%M;let r=1n,b=y,e=s;while(e>0){if(e&1)r=r*b%M;b=b*b%M;e>>=1}return r}
-function wires(svg,word,tok,total){const W=64,R=[18,48,78],cols=word.length;const tw=total&&cols>1?W+44:0;const w=40+cols*W+tw+30;
- let h='',pos=[0,1,2],G=[0,1,2];const ink='var(--mut)',hl='var(--cl)';
- const lab=(x,a)=>[0,1,2].map(i=>`<text x="${x}" y="${R[i]+5}" text-anchor="${a}" font-size="14" font-weight="800" fill="var(--ink)">${i}</text>`).join('');
+function wires(svg,word,tok,total){const W=64,R=[...Array(NS).keys()].map(i=>18+30*i),SL=[...Array(NS).keys()],yl=R[NS-1]+26,cols=word.length;const tw=total&&cols>1?W+44:0;const w=40+cols*W+tw+30;
+ let h='',G=[...SL];const ink='var(--mut)',hl='var(--cl)';
+ const lab=(x,a)=>SL.map(i=>`<text x="${x}" y="${R[i]+5}" text-anchor="${a}" font-size="14" font-weight="800" fill="var(--ink)">${i}</text>`).join('');
  h+=lab(24,'end');
- word.forEach((c,j)=>{const x0=32+j*W,x1=x0+W,g=BL[c].g;h+=`<text x="${(x0+x1)/2}" y="104" text-anchor="middle" font-size="13" font-weight="800" fill="var(--tl)">${c}</text>`;
-  const ls=[0,1,2].map(i=>({i,y0:R[i],y1:R[g[i]],on:tok!=null&&i===G[tok]}));ls.sort((a,b)=>a.on-b.on);
+ word.forEach((c,j)=>{const x0=32+j*W,x1=x0+W,g=BL[c].g;h+=`<text x="${(x0+x1)/2}" y="${yl}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--tl)">${c}</text>`;
+  const ls=SL.map(i=>({i,y0:R[i],y1:R[g[i]],on:tok!=null&&i===G[tok]}));ls.sort((a,b)=>a.on-b.on);
   for(const l of ls)h+=`<path d="M${x0} ${l.y0} C${x0+W/2} ${l.y0} ${x0+W/2} ${l.y1} ${x1} ${l.y1}" fill="none" stroke="${l.on?hl:ink}" stroke-width="${l.on?4:2}"/>`;
   G=G.map(x=>g[x])});
  const xe=32+cols*W;for(let j=0;j<=cols;j++)for(const y of R)h+=`<circle cx="${32+j*W}" cy="${y}" r="4" fill="var(--ink)"/>`;
- if(tw){const x0=xe+30,x1=x0+W-20;h+=`<line x1="${xe+15}" x2="${xe+15}" y1="8" y2="88" stroke="var(--ln)" stroke-width="2" stroke-dasharray="4 3"/><text x="${(x0+x1)/2}" y="104" text-anchor="middle" font-size="13" font-weight="800" fill="var(--cl)">total</text>`;
-  for(const i of [0,1,2]){const on=tok===i;h+=`<path d="M${x0} ${R[i]} C${(x0+x1)/2} ${R[i]} ${(x0+x1)/2} ${R[G[i]]} ${x1} ${R[G[i]]}" fill="none" stroke="${on?hl:ink}" stroke-width="${on?4:2}"/>`}
+ if(tw){const x0=xe+30,x1=x0+W-20;h+=`<line x1="${xe+15}" x2="${xe+15}" y1="8" y2="${R[NS-1]+10}" stroke="var(--ln)" stroke-width="2" stroke-dasharray="4 3"/><text x="${(x0+x1)/2}" y="${yl}" text-anchor="middle" font-size="13" font-weight="800" fill="var(--cl)">total</text>`;
+  for(const i of SL){const on=tok===i;h+=`<path d="M${x0} ${R[i]} C${(x0+x1)/2} ${R[i]} ${(x0+x1)/2} ${R[G[i]]} ${x1} ${R[G[i]]}" fill="none" stroke="${on?hl:ink}" stroke-width="${on?4:2}"/>`}
   for(const y of R)h+=`<circle cx="${x0}" cy="${y}" r="4" fill="var(--ink)"/><circle cx="${x1}" cy="${y}" r="4" fill="var(--ink)"/>`;h+=lab(x1+10,'start')}
  else h+=lab(xe+10,'start');
- svg.setAttribute('viewBox',`0 0 ${w} 112`);svg.style.maxWidth=Math.min(w*1.6,1000)+'px';svg.style.minWidth=Math.min(w,640)+'px';svg.innerHTML=h;return G}
-wires($('wA'),['A']);wires($('wB'),['B']);$('wA').style.minWidth=$('wB').style.minWidth='0';
+ svg.setAttribute('viewBox',`0 0 ${w} ${yl+8}`);svg.style.maxWidth=Math.min(w*1.6,1000)+'px';svg.style.minWidth=Math.min(w,640)+'px';svg.innerHTML=h;return G}
 function seedParts(i,k,r,x,b){const M=1n<<BigInt(k);let K=0,S=0,sum=0n,rows='',bits='';const nm=word.length>9?2:1;
  const lbl=(t)=>t.padEnd(8+nm,' ');
  word.forEach((c,j)=>{const B=BL[c];const W=k-K,Mw=1n<<BigInt(W);const piece=((inv3pow(S+B.s,W)*(((B.C%Mw)+Mw)%Mw))%Mw)<<BigInt(K);sum+=piece;
@@ -286,7 +301,7 @@ function seedParts(i,k,r,x,b){const M=1n<<BigInt(k);let K=0,S=0,sum=0n,rows='',b
   bits+=`<div>${lbl('piece '+(j+1))}${h}</div>`;K+=B.k});
  const rr=sum%M;bits+=`<div class="sum">${lbl('H')}${rr.toString(2).padStart(k,'0')}</div>`;
  $('mseed').innerHTML=`<h3>Where the starting number comes from</h3>
- <p class="small">Each move comes with three numbers from the search: its length <b>k</b> (Collatz steps), its odd-step count <b>s</b>, and a constant <b>C</b>. The constant is what makes the move work. Setting the last k bits of H to r = C ÷ 3<sup>s</sup>, worked out modulo 2<sup>k</sup> (3 has an inverse there), makes all three records come out of the k steps in the same form, shuffled, with new higher digits H′. Chaining moves stacks these pieces of H end to end.</p>
+ <p class="small">Each move comes with three numbers from the search: its length <b>k</b> (Collatz steps), its odd-step count <b>s</b>, and a constant <b>C</b>. The constant is what makes the move work. Setting the last k bits of H to r = C ÷ 3<sup>s</sup>, worked out modulo 2<sup>k</sup> (3 has an inverse there), makes all the records come out of the k steps in the same form, shuffled, with new higher digits H′. Chaining moves stacks these pieces of H end to end.</p>
  <div class="scroll"><table><tr><th>#</th><th>move</th><th>k</th><th>s</th><th>C</th><th>K</th><th>S</th></tr>${rows}</table></div>
  <p class="small" style="margin-top:12px">K and S count the steps and the odd steps of all the moves before this one, as in the packing section below. Each move owns the bits of H from bit K onward, so its piece is 2<sup>K</sup> × 3<sup>−S</sup> × r with r = C ÷ 3<sup>s</sup>, computed modulo 2<sup>${k}</sup>. Below are the pieces in binary. Each move's own bits are <span style="color:var(--tl);font-weight:800">bold teal</span>, the zeros to the right belong to earlier moves, and the grey bits to the left spill into later moves. Adding the pieces and keeping the last ${k} bits gives H.</p>
  <div class="scroll"><div class="bitrows">${bits}</div></div>
@@ -306,7 +321,7 @@ function machine(){const i=+$('ms').value;$('mword').textContent=word.length?wor
  seedParts(i,k,r,x,b);
  $('mout').innerHTML=`<p style="margin:0 0 6px">Starting number (slot ${i}'s record, a ${x.toString().length}-digit number):</p><div class="big">${esc(short(x))}</div>
  <p style="margin:10px 0 0">After <b>${k}</b> Collatz steps the number equals 1 + 3<sup>${land}</sup>·H′, where H′ is the new value of the higher digits, so it sits in <b style="color:var(--cl)">slot ${land}</b>. The moves predicted the path ${path.join(' → ')}, ending in slot <b>${g[i]}</b>${land===g[i]?'. They agree.':'.'}</p>`}
-$('mA').addEventListener('click',()=>{if(word.length<20){word.push('A');machine()}});$('mB').addEventListener('click',()=>{if(word.length<20){word.push('B');machine()}});
+$('mn').addEventListener('change',()=>setWidth(+$('mn').value));
 $('mU').addEventListener('click',()=>{word.pop();machine()});$('mC').addEventListener('click',()=>{word=[];machine()});$('ms').addEventListener('change',machine);
 
 /* steering */
@@ -371,7 +386,7 @@ function pack(){let tot=0n,h='';for(let j=0;j<NJ;j++){const term=((1n<<BigInt(KB
  h+=`<div class="tr tot"><span style="font-family:'Libre Franklin',sans-serif;font-size:14px">sum</span><div class="bits" style="color:var(--cl)">${tot.toString(2).padStart(KT,'0')}</div></div>`;$('terms').innerHTML=h;
  for(let j=0;j<NJ;j++)$('pk'+j).addEventListener('change',e=>{sel[j]=e.target.checked?1:0;pack()})}
 
-hero();twins();newLine();machine();sw();stage();pack();drawChart($('schR'),[]);drawChart($('schS'),[]);
+hero();twins();newLine();setWidth(3);sw();stage();pack();drawChart($('schR'),[]);drawChart($('schS'),[]);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#hx,#tx,#tk').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
