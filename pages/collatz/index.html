@@ -91,7 +91,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </section>
 
 <section class="band" id="machine">
-<style>.slots3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:16px 0}.slots3 div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(18px,4vw,26px);border:2px solid var(--ln)}.slots3 .st{border:3px solid var(--tl)}.slots3 .en{background:var(--cl);color:#fff;border-color:var(--cl)}.word{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:.08em;min-height:30px}.big{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}.perms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.perms figure{margin:0;text-align:center}.perms figcaption{font-size:14px;color:var(--mut)}.wire{width:100%;height:auto;display:block}.wirebox{overflow-x:auto;margin:6px 0 14px}</style>
+<style>.slots3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:16px 0}.slots3 div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(18px,4vw,26px);border:2px solid var(--ln)}.slots3 .st{border:3px solid var(--tl)}.slots3 .en{background:var(--cl);color:#fff;border-color:var(--cl)}.word{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:.08em;min-height:30px}.big{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}.perms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.perms figure{margin:0;text-align:center}.perms figcaption{font-size:14px;color:var(--mut)}.wire{width:100%;height:auto;display:block}.wirebox{overflow-x:auto;margin:6px 0 14px}.seedbr{margin-top:16px;border-top:1px solid var(--ln);padding-top:12px}.seedbr h3{margin:0 0 6px;font-size:18px}.seedbr table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.seedbr td,.seedbr th{padding:3px 8px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}.seedbr th{color:var(--mut);font-weight:600}.bitrows{font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;white-space:pre}.bitrows .z{opacity:.3}.bitrows .own{color:var(--tl);font-weight:800}.bitrows .sp{color:var(--mut)}.bitrows .sum{border-top:2px solid var(--ink);margin-top:3px;padding-top:3px;font-weight:800}</style>
 <div class="w">
 <h2>It works: a real 3-slot machine</h2>
 <p>Here is the smallest working example worth playing with. It has 3 slots, each holding the record <span class="mono">1 + 3<sup>i</sup>·H</span>, and two moves found by an exhaustive computer search. Move A (11 Collatz steps) swaps slots 1 and 2. Move B (12 steps) swaps slots 0 and 1. Each move shuffles the slots and then puts every record back into the same form. Each picture below shows a move as wires: a record that starts in the slot on the left ends in the slot on the right.</p>
@@ -104,6 +104,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <p id="wTt" class="small mut" style="margin:0 0 6px"></p>
 <div class="slots3" id="mslots" style="max-width:260px;margin-inline:auto"></div>
 <div id="mout" aria-live="polite"></div>
+<div id="mseed" class="seedbr"></div>
 </div>
 <p>Moves A and B together can make all six shuffles of the 3 slots, so this tiny machine can carry out any fixed program on 3 slots. The draft's appendix gives the same kind of example with 12 slots and much longer moves (54 and 62 steps). But any fixed number of slots is limited. Programs that use more memory need more slots as the input grows, and that's where the real difficulty starts.</p>
 </div>
@@ -277,16 +278,32 @@ function wires(svg,word,tok,total){const W=64,R=[18,48,78],cols=word.length;cons
  else h+=lab(xe+10,'start');
  svg.setAttribute('viewBox',`0 0 ${w} 112`);svg.style.maxWidth=Math.min(w*1.6,1000)+'px';svg.style.minWidth=Math.min(w,640)+'px';svg.innerHTML=h;return G}
 wires($('wA'),['A']);wires($('wB'),['B']);$('wA').style.minWidth=$('wB').style.minWidth='0';
+function seedParts(i,k,r,x,b){const M=1n<<BigInt(k);let K=0,S=0,sum=0n,rows='',bits='';const nm=word.length>9?2:1;
+ const lbl=(t)=>t.padEnd(8+nm,' ');
+ word.forEach((c,j)=>{const B=BL[c];S+=B.s;const W=k-K,Mw=1n<<BigInt(W);const piece=((inv3pow(S,W)*(((B.C%Mw)+Mw)%Mw))%Mw)<<BigInt(K);sum+=piece;
+  rows+=`<tr><td>${j+1}</td><td style="text-align:center"><b>${c}</b></td><td>${B.k}</td><td>${B.s}</td><td>${B.C}</td><td>${K}</td><td>${S}</td></tr>`;
+  const st=piece.toString(2).padStart(k,'0');let h='';for(let q=0;q<k;q++){const pos=k-1-q,cl=pos<K?'z':pos<K+B.k?'own':'sp';h+=`<span class="${cl}">${st[q]}</span>`}
+  bits+=`<div>${lbl('piece '+(j+1))}${h}</div>`;K+=B.k});
+ const rr=sum%M;bits+=`<div class="sum">${lbl('r')}${rr.toString(2).padStart(k,'0')}</div>`;
+ $('mseed').innerHTML=`<h3>Where the starting number comes from</h3>
+ <p class="small">Each move comes with three numbers from the search: its length <b>k</b> (Collatz steps), its odd-step count <b>s</b>, and a constant <b>C</b>. The constant is what makes the move work. Setting the last k bits of H to C ÷ 3<sup>s</sup>, worked out modulo 2<sup>k</sup> (3 has an inverse there), makes all three records come out of the k steps in the same form, shuffled. Chaining moves stacks these pieces of H end to end.</p>
+ <div class="scroll"><table><tr><th>#</th><th>move</th><th>k</th><th>s</th><th>C</th><th>start bit</th><th>S</th></tr>${rows}</table></div>
+ <p class="small" style="margin-top:12px">S is the total odd-step count through the end of each move. Each move owns the bits of H from its start bit onward, so its piece is 2<sup>start</sup> × (C ÷ 3<sup>S</sup>), computed modulo 2<sup>${k}</sup>. Below are the pieces in binary. Each move's own bits are <span style="color:var(--tl);font-weight:800">bold teal</span>, the zeros to the right belong to earlier moves, and the grey bits to the left spill into later moves. Adding the pieces and keeping the last ${k} bits gives r, the low digits of H.</p>
+ <div class="scroll"><div class="bitrows">${bits}</div></div>
+ <p class="small" style="margin-top:12px">The token starts in slot ${i}, so the starting number is slot ${i}'s record with H = r:</p>
+ <p class="mono" style="overflow-wrap:anywhere">x = 1 + 3<sup>${i}</sup> × ${short(r)} = ${short(x)}</p>
+ <p class="small mut" style="margin:0">Any H that ends in these ${k} bits works the same way, so r is the smallest choice. After the run, every record has the form 1 + 3<sup>j</sup>·b with b = ${short(b)}${rr===r?'':' (warning: the pieces did not add up to r)'}.</p>`}
 function machine(){const i=+$('ms').value;$('mword').textContent=word.length?word.join(' '):'(no moves yet)';
  {const G=wires($('wT'),word,i,true);$('wTt').innerHTML=word.length?`Total shuffle: ${G.map((x,j)=>j+'→'+x).join(', ')}. The red wire follows the token from slot ${i}.`:'';}
  let k=0,s=0,C=0n,g=[...Array(NS).keys()],path=[i];
  for(const c of word){const B=BL[c];C=p3(B.s)*C+(1n<<BigInt(k))*B.C;k+=B.k;s+=B.s;g=g.map(x=>B.g[x]);path.push(g[i])}
  let sl='';
- if(!word.length){for(let j=0;j<NS;j++)sl+=`<div class="${j===i?'st':''}">${j}</div>`;$('mslots').innerHTML=sl;$('mout').innerHTML='<p class="small mut">Add a move to build a program.</p>';return}
+ if(!word.length){for(let j=0;j<NS;j++)sl+=`<div class="${j===i?'st':''}">${j}</div>`;$('mslots').innerHTML=sl;$('mout').innerHTML='<p class="small mut">Add a move to build a program.</p>';$('mseed').innerHTML='';return}
  const M=1n<<BigInt(k);let r=(inv3pow(s,k)*(((C%M)+M)%M))%M;const b=(p3(s)*r-C)/M;
  const x=1n+p3(i)*r;let v=x;for(let t=0;t<k;t++)v=T(v);
  let land=-1;for(let j=0;j<NS;j++)if(v===1n+p3(j)*b){land=j;break}
  for(let j=0;j<NS;j++)sl+=`<div class="${j===land?'en':''} ${j===i?'st':''}">${j}</div>`;$('mslots').innerHTML=sl;
+ seedParts(i,k,r,x,b);
  $('mout').innerHTML=`<p style="margin:0 0 6px">Starting number (slot ${i}'s record, a ${x.toString().length}-digit number):</p><div class="big">${esc(short(x))}</div>
  <p style="margin:10px 0 0">After <b>${k}</b> Collatz steps the number equals 1 + 3<sup>${land}</sup>·b, so it sits in <b style="color:var(--cl)">slot ${land}</b>. The moves predicted the path ${path.join(' → ')}, ending in slot <b>${g[i]}</b>${land===g[i]?'. They agree.':'.'}</p>`}
 $('mA').addEventListener('click',()=>{if(word.length<20){word.push('A');machine()}});$('mB').addEventListener('click',()=>{if(word.length<20){word.push('B');machine()}});
