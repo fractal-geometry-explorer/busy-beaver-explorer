@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>How a Collatz number runs a program</title>
-<meta name="claude:search" content="An interactive explainer of a proposed proof that predicting the Collatz map is as hard as any log-space computation. Readers step through live demos: parity ribbons, numbers that share their last digits, a token walking a line, a working 12-slot Collatz machine, steering odd-step counts, and two numbers whose paths merge. Pink newspaper-graphics style with teal and claret.">
+<meta name="claude:search" content="An interactive explainer of a proposed proof that predicting the Collatz map is as hard as any log-space computation. Readers step through live demos: parity ribbons, numbers that share their last digits, a token walking a line, a working 3-slot Collatz machine, steering odd-step counts, and two numbers whose paths merge. Pink newspaper-graphics style with teal and claret.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Libre+Franklin:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
@@ -45,7 +45,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </style>
 <header class="band" style="padding-bottom:12px">
 <div class="w">
-<nav class="nav" aria-label="Sections"><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#program">The program</a><a href="#slots">Slots</a><a href="#machine">12-slot machine</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#merge">Merging</a><a href="#pack">Packing</a><a href="#status">What it proves</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#slots">Slots</a><a href="#machine">3-slot machine</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#merge">Merging</a><a href="#pack">Packing</a><a href="#program">The program</a><a href="#status">What it proves</a></nav>
 <div class="hero" id="rule" style="margin-top:26px">
 <div>
 <h1>A Collatz number that runs a program</h1>
@@ -78,55 +78,40 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="program" style="background:var(--pan)">
-<style>#ordsvg{width:100%;height:auto;display:block}.lamp{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;border:2px solid var(--ink)}</style>
-<div class="w">
-<h2>The program to run: walk a line</h2>
-<p>Which program should the number run? The draft picks a standard example that captures all of log-space. You're given a line of points joined by arrows, scrambled so you can't see the order, plus two points a and b. <b>Does a come before b?</b></p>
-<p>It's answered by a token that only follows arrows. Each round it moves one arrow forward. When it reaches the end it turns around and walks back. A flag flips whenever it arrives at b while going forward. Each move is a <em>conditional swap</em>: "if there's an arrow from v to w, swap these two positions". The input decides only which swaps are switched on.</p>
-<div class="pan" style="background:var(--bg)">
-<div class="row"><label for="oa">a</label><select id="oa"></select><label for="ob">b</label><select id="ob"></select><button id="ostep" class="pri">Next round</button><button id="oplay">Play</button><button id="onew">New scrambled line</button></div>
-<svg id="ordsvg" viewBox="0 0 700 250" role="img" aria-label="Scrambled line of seven points with a walking token"></svg>
-<p id="ostat" aria-live="polite" style="margin:0"></p>
-</div>
-<p>Notice that the walk never needs to remember much: where the token is, which way it's facing, one flag bit. That's what "log-space" means. If the Collatz map can carry out conditional swaps of positions, it can run this walk.</p>
-</div>
-</section>
-
-<section class="band" id="slots">
+<section class="band" id="slots" style="background:var(--pan)">
 <style>.axis{position:relative;height:110px;margin:20px 6px 8px;border-bottom:2px solid var(--ink)}.dot{position:absolute;bottom:-14px;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;background:var(--tl);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;transition:left .7s,opacity .5s,background .5s}.dot.tok{background:var(--cl);box-shadow:0 0 0 5px color-mix(in srgb,var(--cl) 30%,transparent)}.dot.gh{background:transparent;border:2px dashed var(--tl);color:var(--tl)}.axl{position:absolute;bottom:-44px;font-size:13px;color:var(--mut)}</style>
 <div class="w">
 <h2>Every slot is a possible number</h2>
-<p>Here's the trick that turns the Collatz map into a token machine. Start with one record for each slot: <span class="mono">3<sup>a₀</sup>·H, 3<sup>a₁</sup>·H, …</span>. Every record describes the <em>same</em> higher digits H, but with a different power of 3 in front. The starting number is built from the slot where the token begins. As the steps run, records move between slots exactly when a swap is switched on. The real number always sits in whichever slot holds the token.</p>
-<div class="pan">
+<p>Here's the trick that turns the Collatz map into a token machine. Start with one record for each slot: <span class="mono">3<sup>a₀</sup>·H, 3<sup>a₁</sup>·H, …</span>. Every record describes the <em>same</em> higher digits H, but with a different power of 3 in front. Think of the actual number as a token sitting in one of the slots. The starting number is built from the slot where the token begins. As the steps run, records move between slots exactly when a swap is switched on. The real number always sits in whichever slot holds the token.</p>
+<div class="pan" style="background:var(--bg)">
 <div class="axis" id="slotaxis"></div>
 <p class="small mut" style="margin-top:40px">Each dot is one slot's record, placed by its exponent a, the count of odd steps. The red dot is the slot holding the actual number. The others are "what the number would be" if the token were there.</p>
 </div>
 </div>
 </section>
 
-<section class="band" id="machine" style="background:var(--pan)">
-<style>.slots12{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:4px;margin:16px 0}.slots12 div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(11px,1.6vw,15px);border:2px solid var(--ln)}.slots12 .st{border:3px solid var(--tl)}.slots12 .en{background:var(--cl);color:#fff;border-color:var(--cl)}.word{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:.08em;min-height:30px}.big{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}</style>
+<section class="band" id="machine">
+<style>.slots3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:16px 0}.slots3 div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(18px,4vw,26px);border:2px solid var(--ln)}.slots3 .st{border:3px solid var(--tl)}.slots3 .en{background:var(--cl);color:#fff;border-color:var(--cl)}.word{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:.08em;min-height:30px}.big{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}</style>
 <div class="w">
-<h2>It works: a real 12-slot machine</h2>
-<p>The draft's appendix gives a small working example. It has 12 slots, each holding the record <span class="mono">1 + 3<sup>i</sup>·H</span>, and two moves, A (54 Collatz steps) and B (62 steps). Each move shuffles the slots in a fixed way and then puts every record back into the same form. Build a sequence of moves below. The page computes one starting number, runs the Collatz rule on it for real, and reads off which slot the number lands in.</p>
-<div class="pan" style="background:var(--bg)">
+<h2>It works: a real 3-slot machine</h2>
+<p>Here is the smallest working example worth playing with. It has 3 slots, each holding the record <span class="mono">1 + 3<sup>i</sup>·H</span>, and two moves found by an exhaustive computer search. Move A (11 Collatz steps) swaps slots 1 and 2. Move B (12 steps) swaps slots 0 and 1. Each move shuffles the slots and then puts every record back into the same form. Build a sequence of moves below. The page computes one starting number, runs the Collatz rule on it for real, and reads off which slot the number lands in.</p>
+<div class="pan">
 <div class="row"><button id="mA" class="pri">Add move A</button><button id="mB" class="pri">Add move B</button><button id="mU">Undo</button><button id="mC">Clear</button><label for="ms">Token starts in slot</label><select id="ms"></select></div>
 <div class="word" id="mword" style="margin-top:12px"></div>
-<div class="slots12" id="mslots"></div>
+<div class="slots3" id="mslots" style="max-width:260px;margin-inline:auto"></div>
 <div id="mout" aria-live="polite"></div>
 </div>
-<p>Moves A and B together can make every possible shuffle of the 12 slots, so this machine can carry out any fixed program on 12 slots. But 12 is a fixed number. Programs that use more memory need more slots as the input grows, and that's where the real difficulty starts.</p>
+<p>Moves A and B together can make all six shuffles of the 3 slots, so this tiny machine can carry out any fixed program on 3 slots. The draft's appendix gives the same kind of example with 12 slots and much longer moves (54 and 62 steps). But any fixed number of slots is limited. Programs that use more memory need more slots as the input grows, and that's where the real difficulty starts.</p>
 </div>
 </section>
 
-<section class="band" id="steer">
+<section class="band" id="steer" style="background:var(--pan)">
 <style>.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:760px){.charts{grid-template-columns:minmax(0,1fr)}}.charts svg{width:100%;height:260px;display:block}.charts h3{margin:0 0 4px;font-size:18px}</style>
 <div class="w">
 <h2>Many slots: steer the odd-step counts</h2>
 <p>With many slots, you can't hope to find moves that put every record back exactly where it started. Different slots take different numbers of odd steps, so their exponents drift apart. The draft stops fighting this. It lets every slot keep its <b>own exponent</b>, keeps the slots far apart on that axis, and <b>steers</b> them.</p>
 <p>Steering means choosing the next block of binary digits carefully. Each block is shared by all slots, but it moves each slot's odd-step count up or down by a different amount. The draft's key lemma shows that, once the exponents are far enough apart, some block can push the counts in any direction you like. The demo below does exactly this with real Collatz arithmetic: four records, blocks of 24 steps, and a plan (dashed) for where each exponent should go.</p>
-<div class="pan">
+<div class="pan" style="background:var(--bg)">
 <div class="row"><button id="srun" class="pri">Run both</button><span class="small mut">Left: each block of digits chosen at random. Right: each block picked as the best of 48 random tries.</span></div>
 <div class="charts" style="margin-top:14px">
 <div><h3>Random digits: the counts wander</h3><svg id="schR" aria-label="Exponents under random digits"></svg></div>
@@ -137,7 +122,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="swap" style="background:var(--pan)">
+<section class="band" id="swap">
 <style>.sw7{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:700px){.sw7{grid-template-columns:minmax(0,1fr)}}.sw7 .pan{margin:0;background:var(--bg)}.toggle{display:inline-flex;align-items:center;gap:10px;font-weight:600}.stagebar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.stagebar span{padding:4px 10px;border-radius:20px;font-size:14px;border:1px solid var(--ln)}.stagebar span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}</style>
 <div class="w">
 <h2>One switchable swap, in five stages</h2>
@@ -147,7 +132,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <div class="sw7" id="sw7" style="margin-top:12px"></div>
 </div>
 <p>That gadget swaps the two chosen records. It also leaves every other record in <em>two possible versions</em>, one for each value of the bit, which differ slightly. Before the next instruction, the two versions have to become the same again, so that later choices don't depend on the input. The whole swap runs in five stages:</p>
-<div class="pan" style="background:var(--bg)">
+<div class="pan">
 <div class="stagebar" id="stbar"></div>
 <div class="axis" id="swaxis" style="margin-bottom:46px"></div>
 <p id="sttext" aria-live="polite"></p>
@@ -157,12 +142,12 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="merge">
+<section class="band" id="merge" style="background:var(--pan)">
 <style>.mrib{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(3px,1fr);gap:1px;height:20px;margin:6px 0}.mrib i{display:block}.bars{display:grid;gap:8px;margin-top:14px}.bars .b{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}.bars .t{height:22px;background:var(--ln);border-radius:5px;overflow:hidden}.bars .f{height:100%;background:var(--cl)}</style>
 <div class="w">
 <h2>Merging the two versions</h2>
 <p>How do two versions of a record become one? By letting Collatz paths <b>merge</b>. Take any number and the next number up. Run both. Sooner or later they usually land on the same value after the same number of odd steps, and from then on they stay identical forever. The draft proves how fast this happens: the chance two paths are still apart after t steps falls like 1/√t.</p>
-<div class="pan">
+<div class="pan" style="background:var(--bg)">
 <div class="row"><button id="mg1" class="pri">Try one pair</button><button id="mg300">Run 300 pairs</button><span id="mgp" class="small mut"></span></div>
 <div id="mgout" style="margin-top:12px"></div>
 <div class="bars" id="mgbars"></div>
@@ -171,16 +156,31 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="pack" style="background:var(--pan)">
+<section class="band" id="pack">
 <style>.terms{font-family:ui-monospace,Menlo,monospace;font-size:clamp(9px,1.5vw,14px);display:grid;gap:4px}.terms .tr{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;align-items:center}.terms .bits{overflow-wrap:anywhere;letter-spacing:.04em}.terms .tot{border-top:2px solid var(--ink);padding-top:6px;font-weight:800}.terms label{font-family:"Libre Franklin",sans-serif;font-size:14px;display:flex;gap:6px;align-items:center}</style>
 <div class="w">
 <h2>Packing: the input picks terms of one sum</h2>
 <p>Because every later choice is the same whatever the input, the whole program can be written down ahead of time. Each block of digits contributes one term to a single big sum that gives the starting number. A switch chunk has two possible terms, and the input bit picks one. Building the starting number needs no simulation at all, just one big addition, which very shallow circuits can do.</p>
-<div class="pan" style="background:var(--bg)">
+<div class="pan">
 <div class="terms" id="terms"></div>
 <p class="small mut" style="margin-bottom:0">Toy sizes: five 8-digit chunks, using the paper's formula shape 2<sup>K</sup>·3<sup>−S</sup>·r. The real sum has astronomically many digits.</p>
 </div>
-<p>A final touch fixes the number's length. Six extra steps at the front (for example 64q + 4 → 9q + 1) pad the number so its digit count equals the number of steps the question asks about. Then F(x), odd or even after that many steps, is exactly the answer to "does a come before b?".</p>
+<p>A final touch fixes the number's length. Six extra steps at the front (for example 64q + 4 → 9q + 1) pad the number so its digit count equals the number of steps the question asks about. Then F(x), odd or even after that many steps, is exactly the answer the program gives. The next section shows the program the draft has in mind.</p>
+</div>
+</section>
+
+<section class="band" id="program" style="background:var(--pan)">
+<style>#ordsvg{width:100%;height:auto;display:block}.lamp{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;border:2px solid var(--ink)}</style>
+<div class="w">
+<h2>The program to run: walk a line</h2>
+<p>Which program should the number run? Everything above lets a starting number carry out a fixed list of conditional swaps. The draft picks a standard example that captures all of log-space. You're given a line of points joined by arrows, scrambled so you can't see the order, plus two points a and b. <b>Does a come before b?</b></p>
+<p>It's answered by a token that only follows arrows. Each round it moves one arrow forward. When it reaches the end it turns around and walks back. A flag flips whenever it arrives at b while going forward. Each move is a <em>conditional swap</em>: "if there's an arrow from v to w, swap these two positions". The input decides only which swaps are switched on.</p>
+<div class="pan" style="background:var(--bg)">
+<div class="row"><label for="oa">a</label><select id="oa"></select><label for="ob">b</label><select id="ob"></select><button id="ostep" class="pri">Next round</button><button id="oplay">Play</button><button id="onew">New scrambled line</button></div>
+<svg id="ordsvg" viewBox="0 0 700 250" role="img" aria-label="Scrambled line of seven points with a walking token"></svg>
+<p id="ostat" aria-live="polite" style="margin:0"></p>
+</div>
+<p>Notice that the walk never needs to remember much: where the token is, which way it's facing, one flag bit. That's what "log-space" means. Each round is a list of conditional swaps, exactly what the earlier sections build, so a Collatz number can run this walk.</p>
 </div>
 </section>
 
@@ -189,9 +189,9 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <div class="w">
 <h2>What this would prove, and what it doesn't</h2>
 <div class="claims">
-<div class="pan"><h3>The claim</h3><p>F is <b>L-hard</b>: every log-space problem converts to a question about F, using a very shallow circuit (nonuniform TC<sup>0</sup>). An earlier result in the same line was NC<sup>1</sup>-hardness, which uses a fixed number of slots, like the 12-slot machine above.</p></div>
+<div class="pan"><h3>The claim</h3><p>F is <b>L-hard</b>: every log-space problem converts to a question about F, using a very shallow circuit (nonuniform TC<sup>0</sup>). An earlier result in the same line was NC<sup>1</sup>-hardness, which uses a fixed number of slots, like the machine above (at least 5 slots are needed for that).</p></div>
 <div class="pan"><h3>The fine print</h3><p>The converting circuit carries built-in constants (the chosen blocks of digits), computed once for each input size. The draft proves good blocks exist but gives no fast way to find them. Every size involved is polynomial, but with astronomically large exponents.</p></div>
-<div class="pan"><h3>Status</h3><p>This is a draft, dated 19 December 2026, and not peer reviewed. Checks so far agree with it: the 7-step and 6-step identities, the 12-slot machine, and simulations of the merging rate. It doesn't claim anything about whether every Collatz path reaches 1.</p></div>
+<div class="pan"><h3>Status</h3><p>This is a draft, dated 19 December 2026, and not peer reviewed. Checks so far agree with it: the 7-step and 6-step identities, the paper's 12-slot example, and simulations of the merging rate. It doesn't claim anything about whether every Collatz path reaches 1.</p></div>
 </div>
 <p class="small mut" style="margin-top:22px">Based on the draft "A proposed L-hardness proof for Collatz prediction: moving affine state encodings and balanced coalescence" (19 December 2026). All demos compute live in your browser. The stage diagram in the swap section is schematic.</p>
 </div>
@@ -253,23 +253,23 @@ $('onew').addEventListener('click',newLine);$('oa').addEventListener('change',re
 /* slot axis (static) */
 {const ax=$('slotaxis');let h='';[10,26,42,58,74,90].forEach((p,i)=>{h+=`<div class="dot${i===2?' tok':''}" style="left:${p}%">${i}</div>`});h+='<span class="axl" style="left:0">fewer odd steps</span><span class="axl" style="right:0">more odd steps</span>';ax.innerHTML=h}
 
-/* 12-slot machine */
-const BL={A:{k:54,s:28,C:-104768838n,g:[3,0,2,6,5,7,1,4,10,8,9,11]},B:{k:62,s:33,C:419848232958n,g:[2,3,0,1,5,6,7,9,8,11,4,10]}};
+/* 3-slot machine */
+const NS=3,BL={A:{k:11,s:4,C:55n,g:[0,2,1]},B:{k:12,s:5,C:35n,g:[1,0,2]}};
 let word=['A','B','A'];
-$('ms').innerHTML=[...Array(12).keys()].map(i=>`<option value="${i}">${i}</option>`).join('');$('ms').value='5';
+$('ms').innerHTML=[...Array(NS).keys()].map(i=>`<option value="${i}">${i}</option>`).join('');$('ms').value='0';
 function inv3pow(s,k){const M=1n<<BigInt(k);let y=3n;for(let i=0;i<14;i++)y=(y*(2n-3n*y))%M;y=((y%M)+M)%M;let r=1n,b=y,e=s;while(e>0){if(e&1)r=r*b%M;b=b*b%M;e>>=1}return r}
 function machine(){const i=+$('ms').value;$('mword').textContent=word.length?word.join(' '):'(no moves yet)';
- let k=0,s=0,C=0n,g=[...Array(12).keys()],path=[i];
+ let k=0,s=0,C=0n,g=[...Array(NS).keys()],path=[i];
  for(const c of word){const B=BL[c];C=p3(B.s)*C+(1n<<BigInt(k))*B.C;k+=B.k;s+=B.s;g=g.map(x=>B.g[x]);path.push(g[i])}
  let sl='';
- if(!word.length){for(let j=0;j<12;j++)sl+=`<div class="${j===i?'st':''}">${j}</div>`;$('mslots').innerHTML=sl;$('mout').innerHTML='<p class="small mut">Add a move to build a program.</p>';return}
+ if(!word.length){for(let j=0;j<NS;j++)sl+=`<div class="${j===i?'st':''}">${j}</div>`;$('mslots').innerHTML=sl;$('mout').innerHTML='<p class="small mut">Add a move to build a program.</p>';return}
  const M=1n<<BigInt(k);let r=(inv3pow(s,k)*(((C%M)+M)%M))%M;const b=(p3(s)*r-C)/M;
  const x=1n+p3(i)*r;let v=x;for(let t=0;t<k;t++)v=T(v);
- let land=-1;for(let j=0;j<12;j++)if(v===1n+p3(j)*b){land=j;break}
- for(let j=0;j<12;j++)sl+=`<div class="${j===land?'en':''} ${j===i?'st':''}">${j}</div>`;$('mslots').innerHTML=sl;
+ let land=-1;for(let j=0;j<NS;j++)if(v===1n+p3(j)*b){land=j;break}
+ for(let j=0;j<NS;j++)sl+=`<div class="${j===land?'en':''} ${j===i?'st':''}">${j}</div>`;$('mslots').innerHTML=sl;
  $('mout').innerHTML=`<p style="margin:0 0 6px">Starting number (slot ${i}'s record, a ${x.toString().length}-digit number):</p><div class="big">${esc(short(x))}</div>
  <p style="margin:10px 0 0">After <b>${k}</b> Collatz steps the number equals 1 + 3<sup>${land}</sup>·b, so it sits in <b style="color:var(--cl)">slot ${land}</b>. The moves predicted the path ${path.join(' → ')}, ending in slot <b>${g[i]}</b>${land===g[i]?'. They agree.':'.'}</p>`}
-$('mA').addEventListener('click',()=>{if(word.length<14){word.push('A');machine()}});$('mB').addEventListener('click',()=>{if(word.length<14){word.push('B');machine()}});
+$('mA').addEventListener('click',()=>{if(word.length<20){word.push('A');machine()}});$('mB').addEventListener('click',()=>{if(word.length<20){word.push('B');machine()}});
 $('mU').addEventListener('click',()=>{word.pop();machine()});$('mC').addEventListener('click',()=>{word=[];machine()});$('ms').addEventListener('change',machine);
 
 /* steering */
