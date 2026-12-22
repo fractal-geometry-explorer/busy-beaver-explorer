@@ -45,7 +45,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </style>
 <header class="band" style="padding-bottom:12px">
 <div class="w">
-<nav class="nav" aria-label="Sections"><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#third">Dividing by 3</a><a href="#slots">Slots</a><a href="#machine">Few-slot machine</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#merge">Merging</a><a href="#pack">Packing</a><a href="#program">The program</a><a href="#logspace">Log space</a><a href="#status">What it proves</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#third">Dividing by 3</a><a href="#slots">Slots</a><a href="#machine">Few-slot machine</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#merge">Merging</a><a href="#pack">Packing</a><a href="#memory">Slots as memory</a><a href="#program">The program</a><a href="#logspace">Log space</a><a href="#status">What it proves</a></nav>
 <div class="hero" id="rule" style="margin-top:26px">
 <div>
 <h1>A Collatz number that runs a program</h1>
@@ -218,13 +218,42 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="program">
+<section class="band" id="memory">
+<style>.inbits{display:flex;gap:8px;flex-wrap:wrap}.inbits label{display:flex;gap:6px;align-items:center;font-family:ui-monospace,Menlo,monospace;font-weight:800}.prog{font-size:14px;margin:10px 0 0;padding-left:1.4em}.prog li{margin:2px 0}.prog li.off{color:var(--mut);text-decoration:line-through}.prog li.cur{font-weight:800;color:var(--cl)}.memgrid{display:grid;grid-template-columns:auto repeat(2,minmax(0,1fr));gap:6px;max-width:320px;margin:12px auto;font-size:14px;align-items:center}.memgrid .c{border:2px solid var(--ln);border-radius:10px;padding:8px 4px;text-align:center;font-family:ui-monospace,Menlo,monospace}.memgrid .c.tok{background:var(--cl);border-color:var(--cl);color:#fff;font-weight:800}.memgrid .h{text-align:center;color:var(--mut);font-size:13px}</style>
+<div class="w">
+<h2>Slots as memory: one live slot among many possible states</h2>
+<p>So far the slots have been an abstract list. This section shows why a list of slots, with a token in exactly one of them, is enough to imitate a computer's memory.</p>
+<h3>One slot for every possible state of memory</h3>
+<p>A computer's memory at any moment is just one of many possible contents. Give every possible content its own slot. Then "what the memory holds" is the same as "which slot the token is in". The other slots aren't wasted: each one is a state the computer could have been in on a different run. On any single run, exactly one slot is ever live.</p>
+<ul>
+<li><b>A binary variable</b>, such as a flag, doubles the number of slots: one copy of every slot with the flag off, one with it on.</li>
+<li><b>A multi-valued variable</b>, such as a vertex from 0 to n − 1, multiplies the number of slots by n.</li>
+<li><b>Several variables together</b> multiply. A slot's label is the tuple of all their values, like an address. The walk uses labels (vertex, direction, flag), so it needs n × 2 × 2 = 4n slots.</li>
+</ul>
+<p>This is where log space comes in. Memory of c·log<sub>2</sub> n bits has 2<sup>c·log<sub>2</sub> n</sup> = n<sup>c</sup> possible contents, so a log-space program needs only <b>polynomially many slots</b>. A program needing n bits of memory would need 2<sup>n</sup> slots, far too many to build a starting number from.</p>
+<h3>Instructions are shuffles, and the input only switches them</h3>
+<p>Every step of the program must become a shuffle of the slots, a permutation, because that is all a Collatz move can do. "Add 1 to v, wrapping around" is a cycle of the slots. "Flip the flag" swaps each slot with its partner. "Flip the flag if v = 0" swaps just one pair. An instruction like "set the flag to 0" isn't a shuffle, because it would merge two slots into one. Programs are written to avoid it, for example by undoing steps in reverse order, as the draft does at the end of the walk.</p>
+<p>The program itself, the list of shuffles, is fixed in advance. The <b>input</b> enters in only one way: each instruction is switched on or off by one input bit. In the starting number, that bit decides which of two stored constants fills that instruction's block of digits (the packing section). So the input parameters can be chosen freely, and only the constants they select change.</p>
+<div class="pan">
+<p class="small" style="margin-top:0">A tiny computer with a variable v ∈ {0, 1, 2} and a flag f ∈ {0, 1}: 3 × 2 = 6 slots, labelled (v, f). Set the input bits, then step through the fixed program.</p>
+<div class="inbits" id="mbits"></div>
+<ol class="prog" id="mprog"></ol>
+<div class="row" style="margin-top:8px"><button id="mstep" class="pri">Next instruction</button><button id="mrun">Run all</button><button id="mrst">Start over</button></div>
+<div class="memgrid" id="mgrid"></div>
+<div class="wirebox"><svg class="wire" id="mwire" role="img" aria-label="The six slots through the program, with the token's path"></svg></div>
+<p id="mmsg" class="small" aria-live="polite" style="margin:0"></p>
+</div>
+<p>Reading the answer works the same way in reverse: at the end, the program arranges for the token to sit in one of two known slots, and the starting number's last step tells which one. The next section uses exactly this setup for the walk along a line.</p>
+</div>
+</section>
+
+<section class="band" id="program" style="background:var(--pan)">
 <style>#ordsvg{width:100%;height:auto;display:block}.lamp{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;border:2px solid var(--ink)}</style>
 <div class="w">
 <h2>The program to run: walk a line</h2>
 <p>Which program should the number run? Everything above lets a starting number carry out a fixed list of conditional swaps. The draft picks a standard example that captures all of log-space. You're given a line of points joined by arrows, scrambled so you can't see the order, plus two points p and q. <b>Does p come before q?</b></p>
 <p>It's answered by a token that only follows arrows. Each round it moves one arrow forward. When it reaches the end it turns around and walks back. A flag flips whenever it arrives at q while going forward. Each move is a <em>conditional swap</em>: "if there's an arrow from v to w, swap these two positions". The input decides only which swaps are switched on.</p>
-<div class="pan">
+<div class="pan" style="background:var(--bg)">
 <div class="row"><label for="oa">p</label><select id="oa"></select><label for="ob">q</label><select id="ob"></select><button id="ostep" class="pri">Next round</button><button id="oplay">Play</button><button id="onew">New scrambled line</button></div>
 <svg id="ordsvg" viewBox="0 0 700 250" role="img" aria-label="Scrambled line of seven points with a walking token"></svg>
 <p id="ostat" aria-live="polite" style="margin:0"></p>
@@ -233,13 +262,13 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="logspace" style="background:var(--pan)">
+<section class="band" id="logspace">
 <style>.nest{border:2px solid var(--ln);border-radius:12px;padding:10px 12px 12px;margin-top:8px}.nest>.nl{font-weight:800;font-size:15px}.nest>.nd{font-size:13px;color:var(--mut);margin:2px 0 6px}.nest.hl{border-color:var(--cl)}.nest.hl>.nl{color:var(--cl)}.nest.tl{border-color:var(--tl)}.nest.tl>.nl{color:var(--tl)}.pipe{display:grid;gap:6px;margin-top:10px}.pipe>div{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--ln)}.pipe .cl{font-family:ui-monospace,Menlo,monospace;font-weight:800;text-align:right;color:var(--tl)}.pipe .ar{background:none;border:0;padding:0;text-align:center;color:var(--mut);display:block}.memt td{padding:3px 10px 3px 0;font-variant-numeric:tabular-nums}.memt td:last-child{text-align:right;font-weight:800}</style>
 <div class="w">
 <h2>Log space, and how hard the conversion is</h2>
 <h3>What "log space" means</h3>
 <p>Picture a program that may read its input as often as it likes but can't write on it, plus a small scratchpad. The program runs in <b>log space</b>, a class called <b>L</b>, if the scratchpad only needs about log<sub>2</sub> n bits for an input of size n, times a constant. That is enough for a few counters and a few pointers into the input, since a number up to n takes log<sub>2</sub> n bits to write down, but not enough to copy the input. The walk in the previous section fits: it keeps a vertex, a direction, a flag and a round counter. Slide n to compare its memory with the size of its input.</p>
-<div class="pan" style="background:var(--bg)">
+<div class="pan">
 <div class="row"><label for="lsn">Points on the line: n = <b id="lsv"></b></label><input id="lsn" type="range" min="3" max="40" value="10" style="flex:1 1 160px;border:0;padding:0"></div>
 <table class="memt small" style="margin-top:8px"><tbody id="lst"></tbody></table>
 <p class="small mut" id="lsnote" style="margin:6px 0 0"></p>
@@ -249,7 +278,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <p>A problem is <b>L-complete</b> if it is in L and every other problem in L can be converted into it by an even weaker kind of computation. Etessami showed in 1997 that the walk, called <b>ORD</b> ("does p come before q on this line?"), is L-complete, even for conversions that only copy and rearrange input bits. So if the Collatz question F can answer ORD, it can answer anything in L. That is what <b>L-hard</b> means.</p>
 <h3>How hard is the conversion from ORD to a starting number?</h3>
 <p>A hardness result is only meaningful if the conversion is much weaker than the class itself. Otherwise the converter could solve the problem on its own and hide the answer in x. Here the converter never runs the Collatz map and never follows the line. It works in three shallow stages:</p>
-<div class="pan" style="background:var(--bg)"><div class="pipe">
+<div class="pan"><div class="pipe">
 <div><span><b>Input:</b> the line's arrows and the points p, q</span><span></span></div>
 <span class="ar">↓</span>
 <div><span><b>Switch bits.</b> Each conditional swap is on if and only if one particular arrow is present. Reading these bits off the input needs no arithmetic at all.</span><span class="cl">AC⁰</span></div>
@@ -263,7 +292,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <p><b>AC⁰</b> and <b>TC⁰</b> are classes of circuits with a fixed number of layers, however large the input. AC⁰ circuits use AND, OR and NOT gates with any number of inputs. TC⁰ adds majority gates, which is exactly what is needed to add many numbers at once. Both are contained in L. AC⁰ is known to be strictly weaker than TC⁰, and TC⁰ is believed, though not proven, to be much weaker than NC¹ and L. Either way, the converter only rearranges and adds. All the computing happens inside the Collatz steps.</p>
 <p>The conversion is <b>nonuniform</b>. The stored constants, the chosen blocks of digits, depend on the input size, and the draft proves they exist (largely by probability arguments) without saying how to find them quickly. It is also a <b>many-one</b> conversion: one input becomes one number x, and F(x) is the answer itself, with no further processing.</p>
 <h3>Where this sits</h3>
-<div class="pan" style="background:var(--bg)">
+<div class="pan">
 <div class="nest"><div class="nl">P: polynomial time</div><div class="nd">Contains L. Whether L = P is open.</div>
  <div class="nest hl"><div class="nl">L: log space</div><div class="nd">ORD (the walk) is complete here. The draft claims F is L-hard.</div>
   <div class="nest"><div class="nl">NC¹: formulas of logarithmic depth</div><div class="nd">Barrington: equals programs over 5 slots. Stérin's earlier result: F is NC¹-hard.</div>
@@ -278,14 +307,14 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="status">
+<section class="band" id="status" style="background:var(--pan)">
 <style>.claims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:820px){.claims{grid-template-columns:minmax(0,1fr)}}.claims .pan{margin:0}.claims h3{margin:0 0 6px;font-size:19px}</style>
 <div class="w">
 <h2>What this would prove, and what it doesn't</h2>
 <div class="claims">
-<div class="pan"><h3>The claim</h3><p>F is <b>L-hard</b>: every log-space problem converts to a question about F, using a very shallow circuit (nonuniform TC<sup>0</sup>). An earlier result in the same line was NC<sup>1</sup>-hardness, which uses a fixed number of slots, like the machine above (at least 5 slots are needed for that).</p></div>
-<div class="pan"><h3>The fine print</h3><p>The converting circuit carries built-in constants (the chosen blocks of digits), computed once for each input size. The draft proves good blocks exist but gives no fast way to find them. Every size involved is polynomial, but with astronomically large exponents.</p></div>
-<div class="pan"><h3>Status</h3><p>This is a draft, dated 19 December 2026, and not peer reviewed. Checks so far agree with it: the 7-step and 6-step identities, the paper's 12-slot example, and simulations of the merging rate. It doesn't claim anything about whether every Collatz path reaches 1.</p></div>
+<div class="pan" style="background:var(--bg)"><h3>The claim</h3><p>F is <b>L-hard</b>: every log-space problem converts to a question about F, using a very shallow circuit (nonuniform TC<sup>0</sup>). An earlier result in the same line was NC<sup>1</sup>-hardness, which uses a fixed number of slots, like the machine above (at least 5 slots are needed for that).</p></div>
+<div class="pan" style="background:var(--bg)"><h3>The fine print</h3><p>The converting circuit carries built-in constants (the chosen blocks of digits), computed once for each input size. The draft proves good blocks exist but gives no fast way to find them. Every size involved is polynomial, but with astronomically large exponents.</p></div>
+<div class="pan" style="background:var(--bg)"><h3>Status</h3><p>This is a draft, dated 19 December 2026, and not peer reviewed. Checks so far agree with it: the 7-step and 6-step identities, the paper's 12-slot example, and simulations of the merging rate. It doesn't claim anything about whether every Collatz path reaches 1.</p></div>
 </div>
 <p class="small mut" style="margin-top:22px">Based on the draft "A proposed L-hardness proof for Collatz prediction: moving affine state encodings and balanced coalescence" (19 December 2026). All demos compute live in your browser. The stage diagram in the swap section is schematic.</p>
 </div>
@@ -379,6 +408,35 @@ function lsdraw(){const e=+$('lsn').value,n=2**e,lg=e;$('lsv').textContent=n.toL
  const mem=2*lg+3;$('lst').innerHTML=rows.map(([a,b])=>`<tr><td>${a}</td><td>${b.toLocaleString()} bits</td></tr>`).join('')+`<tr><td><b>Scratchpad total</b></td><td style="color:var(--cl)">${mem} bits</td></tr>`;
  $('lsnote').textContent=`The input is ${inBits.toLocaleString()} bits, but the walk never needs more than ${mem} bits of scratch memory. Doubling n adds only 2 bits.`}
 $('lsn').addEventListener('input',lsdraw);
+
+/* slots as memory */
+const MS=[];for(let v=0;v<3;v++)for(let f=0;f<2;f++)MS.push([v,f]);const mi=(v,f)=>v*2+f;
+const MP=[{bit:0,txt:'if x₁: v := v + 1 (mod 3)',g:([v,f])=>[(v+1)%3,f]},
+ {bit:1,txt:'if x₂: flip f',g:([v,f])=>[v,1-f]},
+ {bit:2,txt:'if x₃: flip f when v = 0',g:([v,f])=>[v,v===0?1-f:f]},
+ {bit:0,txt:'if x₁: v := v + 1 (mod 3)',g:([v,f])=>[(v+1)%3,f]},
+ {bit:3,txt:'if x₄: swap v = 1 and v = 2',g:([v,f])=>[v===1?2:v===2?1:v,f]}];
+let mx=[1,0,1,1],mt=0;
+function mperm(ins){return MS.map(st=>mi(...(mx[ins.bit]?ins.g(st):st)))}
+function mdraw(){$('mbits').innerHTML=mx.map((b,j)=>`<label><input type="checkbox" data-j="${j}" ${b?'checked':''} style="width:22px;min-height:22px"> x${'₁₂₃₄'[j]} = ${b}</label>`).join('');
+ $('mbits').querySelectorAll('input').forEach(e=>e.addEventListener('change',()=>{mx[+e.dataset.j]=e.checked?1:0;mt=0;mdraw()}));
+ $('mprog').innerHTML=MP.map((ins,j)=>`<li class="${mx[ins.bit]?'':'off'}${j===mt-1?' cur':''}">${ins.txt}${mx[ins.bit]?'':' (switched off)'}</li>`).join('');
+ let tok=0;const path=[0];for(let j=0;j<mt;j++){tok=mperm(MP[j])[tok];path.push(tok)}
+ let g='<div></div><div class="h">f = 0</div><div class="h">f = 1</div>';for(let v=0;v<3;v++){g+=`<div class="h">v = ${v}</div>`;for(let f=0;f<2;f++)g+=`<div class="c${mi(v,f)===tok?' tok':''}">(${v}, ${f})</div>`}$('mgrid').innerHTML=g;
+ /* wires */
+ const W=56,R=MS.map((_,i)=>16+i*24),cols=MP.length,w=70+cols*W+70;let h='';
+ const lab=(x,a)=>MS.map((st,i)=>`<text x="${x}" y="${R[i]+4}" text-anchor="${a}" font-size="11" font-family="ui-monospace,Menlo,monospace" fill="var(--ink)">(${st[0]},${st[1]})</text>`).join('');h+=lab(58,'end')+lab(70+cols*W+12,'start');
+ let pos=0;MP.forEach((ins,j)=>{const x0=64+j*W,x1=x0+W,g=mperm(ins),on=mx[ins.bit];
+  h+=`<text x="${(x0+x1)/2}" y="${R[5]+24}" text-anchor="middle" font-size="12" font-weight="800" fill="${on?'var(--tl)':'var(--mut)'}">${j+1}${on?'':' off'}</text>`;
+  const ls=MS.map((_,i)=>({i,on:j<mt&&i===pos}));ls.sort((a,b)=>a.on-b.on);
+  for(const l of ls)h+=`<path d="M${x0} ${R[l.i]} C${x0+W/2} ${R[l.i]} ${x0+W/2} ${R[g[l.i]]} ${x1} ${R[g[l.i]]}" fill="none" stroke="${l.on?'var(--cl)':'var(--mut)'}" stroke-width="${l.on?4:1.6}" ${on?'':'stroke-dasharray="3 3"'}/>`;
+  if(j<mt)pos=g[pos]});
+ for(let j=0;j<=cols;j++)for(const y of R)h+=`<circle cx="${64+j*W}" cy="${y}" r="3.5" fill="var(--ink)"/>`;
+ const sv=$('mwire');sv.setAttribute('viewBox',`0 0 ${w} ${R[5]+32}`);sv.style.maxWidth='640px';sv.style.minWidth='420px';sv.innerHTML=h;
+ const [v,f]=MS[tok];
+ $('mmsg').innerHTML=mt===0?`The token starts in slot (0, 0): v = 0 and f = 0. Press <b>Next instruction</b>.`:mt<MP.length?`After instruction ${mt}${mx[MP[mt-1].bit]?'':' (switched off, so nothing moved)'}, the token is in slot (${v}, ${f}), meaning v = ${v} and f = ${f}. Path so far: ${path.map(i=>'('+MS[i]+')').join(' → ')}.`:`Done. The token ends in slot (${v}, ${f}), so the computer's memory reads v = ${v}, f = ${f}. Change the input bits and run again: the program stays the same, and only the switches change.`;
+ $('mstep').disabled=mt>=MP.length}
+$('mstep').addEventListener('click',()=>{if(mt<MP.length){mt++;mdraw()}});$('mrun').addEventListener('click',()=>{mt=MP.length;mdraw()});$('mrst').addEventListener('click',()=>{mt=0;mdraw()});
 
 /* slot axis (static) */
 {const ax=$('slotaxis');let h='';[10,26,42,58,74,90].forEach((p,i)=>{h+=`<div class="dot${i===2?' tok':''}" style="left:${p}%">${i}</div>`});h+='<span class="axl" style="left:0">fewer odd steps</span><span class="axl" style="right:0">more odd steps</span>';ax.innerHTML=h}
@@ -528,7 +586,7 @@ function pack(){let tot=0n,h='';for(let j=0;j<NJ;j++){const term=((1n<<BigInt(KB
  h+=`<div class="tr tot"><span style="font-family:'Libre Franklin',sans-serif;font-size:14px">sum</span><div class="bits" style="color:var(--cl)">${tot.toString(2).padStart(KT,'0')}</div></div>`;$('terms').innerHTML=h;
  for(let j=0;j<NJ;j++)$('pk'+j).addEventListener('change',e=>{sel[j]=e.target.checked?1:0;pack()})}
 
-hero();twins();lsdraw();fdraw();ddraw();dinv();dmap();newLine();setWidth(3);sw();stage();pack();drawChart($('schR'),[]);drawChart($('schS'),[]);
+hero();twins();mdraw();lsdraw();fdraw();ddraw();dinv();dmap();newLine();setWidth(3);sw();stage();pack();drawChart($('schR'),[]);drawChart($('schS'),[]);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#hx,#tx,#tk').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
