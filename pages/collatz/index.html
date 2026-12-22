@@ -45,7 +45,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </style>
 <header class="band" style="padding-bottom:12px">
 <div class="w">
-<nav class="nav" aria-label="Sections"><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#slots">Slots</a><a href="#machine">Few-slot machine</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#merge">Merging</a><a href="#pack">Packing</a><a href="#program">The program</a><a href="#status">What it proves</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#third">Dividing by 3</a><a href="#slots">Slots</a><a href="#machine">Few-slot machine</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#merge">Merging</a><a href="#pack">Packing</a><a href="#program">The program</a><a href="#status">What it proves</a></nav>
 <div class="hero" id="rule" style="margin-top:26px">
 <div>
 <h1>A Collatz number that runs a program</h1>
@@ -78,19 +78,40 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="slots" style="background:var(--pan)">
+<section class="band" id="third" style="background:var(--pan)">
+<style>.dgrid{display:grid;gap:2px;font-family:ui-monospace,Menlo,monospace;font-size:15px;width:max-content;margin:12px 0}.dgrid div{width:22px;height:26px;display:grid;place-items:center;border-radius:4px}.dgrid .lb{width:auto;justify-content:end;padding-right:8px;font-family:"Libre Franklin",sans-serif;font-size:13px;color:var(--mut);white-space:nowrap}.dgrid .cur{outline:2px solid var(--cl)}.dgrid .yb{background:var(--tl);color:#fff;font-weight:800}.dgrid .cy{font-size:11px;color:var(--mut)}.dgrid .nb{font-weight:800}.dgrid .rule{border-top:2px solid var(--ink);border-radius:0}.dgrid .z{opacity:.35}.dgrid .hid{color:transparent;background:none}.invtab{font-family:ui-monospace,Menlo,monospace;font-size:14px;line-height:1.7;white-space:pre}.invtab b{color:var(--tl)}</style>
+<div class="w">
+<h2>Multiplying and dividing by 3 when only the last digits count</h2>
+<p>To make a record come out right, the machine has to choose the last k binary digits of H so that 3<sup>s</sup> times them ends in some given pattern. In other words, it has to <b>divide by 3, keeping only the last k digits</b>. Ordinary division fails when the number isn't a multiple of 3. But if only the last k digits matter, every number can be divided by 3, and the answer is unique.</p>
+<p>Start with multiplying. Since 3 = 2 + 1, the product 3y is y plus a copy of y shifted one place left, added from the right with carries. The last k digits of 3y depend only on the last k digits of y, so multiplying by 3 sends each possible ending of k digits to another one. The picture shows this for k = 3: every ending is hit exactly once, so nothing is lost and the shuffle can be run backwards.</p>
+<div class="pan" style="background:var(--bg)"><svg id="dmap" viewBox="0 0 320 150" style="width:100%;max-width:480px;display:block;margin:auto" role="img" aria-label="Times 3 sends each 3-digit ending to a different 3-digit ending"></svg></div>
+<p>Running it backwards is division by 3. Work from the right again. The last digit of 3y is just the last digit of y, so that digit of y is forced. Each next digit of y is then forced by the digit you want, the digit of y before it, and the carry. Switch between the two directions below and step through them.</p>
+<div class="pan" style="background:var(--bg)">
+<div class="row" role="radiogroup" aria-label="Direction"><label class="toggle"><input type="radio" name="dmode" value="mul" style="width:22px;min-height:22px"> Multiply by 3</label><label class="toggle"><input type="radio" name="dmode" value="div" checked style="width:22px;min-height:22px"> Divide by 3</label></div>
+<div class="row" style="margin-top:8px"><label for="dn" id="dnl">Divide</label><input id="dn" value="1" inputmode="numeric" style="width:7em"><label for="dk">by 3, keeping k = <b id="dkv">8</b> digits</label><input id="dk" type="range" min="2" max="24" value="8" style="flex:1 1 140px;border:0;padding:0"></div>
+<div class="row" style="margin-top:8px"><button id="dnext" class="pri">Next digit</button><button id="dall">All digits</button><button id="dreset">Start over</button></div>
+<div class="scroll"><div class="dgrid" id="dgrid"></div></div>
+<p id="dmsg" aria-live="polite" style="margin:0"></p>
+</div>
+<p>Try dividing 1. The answer, <span class="mono">…10101011</span>, is "one third" as far as the last k digits can tell: times 3 it gives <span class="mono">…00000001</span>. Its digits repeat 10 forever, so here are the first few lengths:</p>
+<div class="pan" style="background:var(--bg)"><div class="scroll"><div class="invtab" id="dinv"></div></div></div>
+<p>A multiple of 3 just gives its ordinary third (try 6 or 27). Dividing by 3<sup>s</sup> means doing this s times. In the next sections, "C ÷ 3<sup>s</sup>" and "3<sup>−S</sup>" always mean this kind of division, which is how the starting numbers are built without any trial and error.</p>
+</div>
+</section>
+
+<section class="band" id="slots">
 <style>.axis{position:relative;height:110px;margin:20px 6px 8px;border-bottom:2px solid var(--ink)}.dot{position:absolute;bottom:-14px;transform:translateX(-50%);width:28px;height:28px;border-radius:50%;background:var(--tl);color:#fff;font-weight:800;font-size:13px;display:grid;place-items:center;transition:left .7s,opacity .5s,background .5s}.dot.tok{background:var(--cl);box-shadow:0 0 0 5px color-mix(in srgb,var(--cl) 30%,transparent)}.dot.gh{background:transparent;border:2px dashed var(--tl);color:var(--tl)}.axl{position:absolute;bottom:-44px;font-size:13px;color:var(--mut)}</style>
 <div class="w">
 <h2>Every slot is a possible number</h2>
 <p>Here's the trick that turns the Collatz map into a token machine. Start with one record for each slot: <span class="mono">b₀ + 3<sup>a₀</sup>·H, b₁ + 3<sup>a₁</sup>·H, …</span>. Every record describes the <em>same</em> higher digits H, but with its own known part b and its own power of 3 in front. Think of the actual number as a token sitting in one of the slots. The starting number is built from the slot where the token begins. As the steps run, records move between slots exactly when a swap is switched on. The real number always sits in whichever slot holds the token.</p>
-<div class="pan" style="background:var(--bg)">
+<div class="pan">
 <div class="axis" id="slotaxis"></div>
 <p class="small mut" style="margin-top:40px">Each dot is one slot's record, placed by its exponent a, the count of odd steps. The red dot is the slot holding the actual number. The others are "what the number would be" if the token were there.</p>
 </div>
 </div>
 </section>
 
-<section class="band" id="machine">
+<section class="band" id="machine" style="background:var(--pan)">
 <style>.slotsN{display:grid;gap:4px;margin:16px auto}.slotsN div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(18px,4vw,26px);border:2px solid var(--ln)}.slotsN .st{border:3px solid var(--tl)}.slotsN .en{background:var(--cl);color:#fff;border-color:var(--cl)}.word{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:.08em;min-height:30px}.big{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}.perms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.perms figure{margin:0;text-align:center}.perms figcaption{font-size:14px;color:var(--mut)}.wire{width:100%;height:auto;display:block}.wirebox{overflow-x:auto;margin:6px 0 14px}.seedbr{margin-top:16px;border-top:1px solid var(--ln);padding-top:12px}.seedbr h3{margin:0 0 6px;font-size:18px}.seedbr table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.seedbr td,.seedbr th{padding:3px 8px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}.seedbr th{color:var(--mut);font-weight:600}.bitrows{font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;white-space:pre}.bitrows .z{opacity:.3}.bitrows .own{color:var(--tl);font-weight:800}.bitrows .sp{color:var(--mut)}.bitrows .sum{border-top:2px solid var(--ink);margin-top:3px;padding-top:3px;font-weight:800}</style>
 <div class="w">
 <h2>It works: a real <span id="mnh">3</span>-slot machine</h2>
@@ -98,7 +119,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <p id="mdesc"></p>
 <div class="perms" id="mperms"></div>
 <p>Build a sequence of moves below. The page computes one starting number, runs the Collatz rule on it for real, and reads off which slot the number lands in.</p>
-<div class="pan">
+<div class="pan" style="background:var(--bg)">
 <div class="row"><span id="mbtns" style="display:contents"></span><button id="mU">Undo</button><button id="mC">Clear</button><label for="ms">Token starts in slot</label><select id="ms"></select></div>
 <div class="word" id="mword" style="margin-top:12px"></div>
 <div class="wirebox"><svg class="wire" id="wT" role="img" aria-label="The moves chained as wires, and the total shuffle"></svg></div>
@@ -110,13 +131,13 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="steer" style="background:var(--pan)">
+<section class="band" id="steer">
 <style>.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px}@media(max-width:760px){.charts{grid-template-columns:minmax(0,1fr)}}.charts svg{width:100%;height:260px;display:block}.charts h3{margin:0 0 4px;font-size:18px}</style>
 <div class="w">
 <h2>Many slots: steer the odd-step counts</h2>
 <p>With many slots, you can't hope to find moves that put every record back exactly where it started. Different slots take different numbers of odd steps, so their exponents drift apart. The draft stops fighting this. It lets every slot keep its <b>own exponent</b>, keeps the slots far apart on that axis, and <b>steers</b> them.</p>
 <p>Steering means choosing the next block of binary digits carefully. Each block is shared by all slots, but it moves each slot's odd-step count up or down by a different amount. The draft's key lemma shows that, once the exponents are far enough apart, some block can push the counts in any direction you like. The demo below does exactly this with real Collatz arithmetic: four records, blocks of 24 steps, and a plan (dashed) for where each exponent should go.</p>
-<div class="pan" style="background:var(--bg)">
+<div class="pan">
 <div class="row"><button id="srun" class="pri">Run both</button><span class="small mut">Left: each block of digits chosen at random. Right: each block picked as the best of 48 random tries.</span></div>
 <div class="charts" style="margin-top:14px">
 <div><h3>Random digits: the counts wander</h3><svg id="schR" aria-label="Exponents under random digits"></svg></div>
@@ -127,17 +148,17 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="swap">
+<section class="band" id="swap" style="background:var(--pan)">
 <style>.sw7{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:700px){.sw7{grid-template-columns:minmax(0,1fr)}}.sw7 .pan{margin:0;background:var(--bg)}.toggle{display:inline-flex;align-items:center;gap:10px;font-weight:600}.stagebar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.stagebar span{padding:4px 10px;border-radius:20px;font-size:14px;border:1px solid var(--ln)}.stagebar span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}</style>
 <div class="w">
 <h2>One switchable swap, in five stages</h2>
 <p>The swap itself is a tiny exact calculation. Bring two records to the same exponent with offsets one apart. Then 7 Collatz steps turn 128H + 74, 75, 76 into 27H + 17, 16, 17, so shifting the start by one swaps which record comes out lower. The input bit chooses that shift.</p>
-<div class="pan">
+<div class="pan" style="background:var(--bg)">
 <div class="row"><label class="toggle"><input type="checkbox" id="swbit" style="width:24px;min-height:24px"> Input bit = 1 (shift by one)</label><button id="swq">Try different higher digits</button></div>
 <div class="sw7" id="sw7" style="margin-top:12px"></div>
 </div>
 <p>That gadget swaps the two chosen records. It also leaves every other record in <em>two possible versions</em>, one for each value of the bit, which differ slightly. Before the next instruction, the two versions have to become the same again, so that later choices don't depend on the input. The whole swap runs in five stages:</p>
-<div class="pan">
+<div class="pan" style="background:var(--bg)">
 <div class="stagebar" id="stbar"></div>
 <div class="axis" id="swaxis" style="margin-bottom:46px"></div>
 <p id="sttext" aria-live="polite"></p>
@@ -147,12 +168,12 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="merge" style="background:var(--pan)">
+<section class="band" id="merge">
 <style>.mrib{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(3px,1fr);gap:1px;height:20px;margin:6px 0}.mrib i{display:block}.bars{display:grid;gap:8px;margin-top:14px}.bars .b{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}.bars .t{height:22px;background:var(--ln);border-radius:5px;overflow:hidden}.bars .f{height:100%;background:var(--cl)}</style>
 <div class="w">
 <h2>Merging the two versions</h2>
 <p>How do two versions of a record become one? By letting Collatz paths <b>merge</b>. Take any number and the next number up. Run both. Sooner or later they usually land on the same value after the same number of odd steps, and from then on they stay identical forever. The draft proves how fast this happens: the chance two paths are still apart after t steps falls like 1/√t.</p>
-<div class="pan" style="background:var(--bg)">
+<div class="pan">
 <div class="row"><button id="mg1" class="pri">Try one pair</button><button id="mg300">Run 300 pairs</button><span id="mgp" class="small mut"></span></div>
 <div id="mgout" style="margin-top:12px"></div>
 <div class="bars" id="mgbars"></div>
@@ -161,12 +182,12 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="pack">
+<section class="band" id="pack" style="background:var(--pan)">
 <style>.terms{font-family:ui-monospace,Menlo,monospace;font-size:clamp(9px,1.5vw,14px);display:grid;gap:4px}.terms .tr{display:grid;grid-template-columns:7em minmax(0,1fr);gap:8px;align-items:center}.terms .bits{overflow-wrap:anywhere;letter-spacing:.04em}.terms .tot{border-top:2px solid var(--ink);padding-top:6px;font-weight:800}.terms label{font-family:"Libre Franklin",sans-serif;font-size:14px;display:flex;gap:6px;align-items:center}</style>
 <div class="w">
 <h2>Packing: the input picks terms of one sum</h2>
 <p>Because every later choice is the same whatever the input, the whole program can be written down ahead of time. Each block of digits contributes one term to a single big sum that gives the starting number. A switch chunk has two possible terms, and the input bit picks one. Building the starting number needs no simulation at all, just one big addition, which very shallow circuits can do.</p>
-<div class="pan">
+<div class="pan" style="background:var(--bg)">
 <div class="terms" id="terms"></div>
 <p class="small mut" style="margin-bottom:0">Toy sizes: five 8-digit chunks, using the paper's formula shape 2<sup>K</sup>·3<sup>−S</sup>·r, where K and S count the steps and odd steps before the chunk and r is the chunk's own residue. The real sum has astronomically many digits.</p>
 </div>
@@ -174,13 +195,13 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="program" style="background:var(--pan)">
+<section class="band" id="program">
 <style>#ordsvg{width:100%;height:auto;display:block}.lamp{display:inline-block;width:18px;height:18px;border-radius:50%;vertical-align:-3px;border:2px solid var(--ink)}</style>
 <div class="w">
 <h2>The program to run: walk a line</h2>
 <p>Which program should the number run? Everything above lets a starting number carry out a fixed list of conditional swaps. The draft picks a standard example that captures all of log-space. You're given a line of points joined by arrows, scrambled so you can't see the order, plus two points p and q. <b>Does p come before q?</b></p>
 <p>It's answered by a token that only follows arrows. Each round it moves one arrow forward. When it reaches the end it turns around and walks back. A flag flips whenever it arrives at q while going forward. Each move is a <em>conditional swap</em>: "if there's an arrow from v to w, swap these two positions". The input decides only which swaps are switched on.</p>
-<div class="pan" style="background:var(--bg)">
+<div class="pan">
 <div class="row"><label for="oa">p</label><select id="oa"></select><label for="ob">q</label><select id="ob"></select><button id="ostep" class="pri">Next round</button><button id="oplay">Play</button><button id="onew">New scrambled line</button></div>
 <svg id="ordsvg" viewBox="0 0 700 250" role="img" aria-label="Scrambled line of seven points with a walking token"></svg>
 <p id="ostat" aria-live="polite" style="margin:0"></p>
@@ -189,14 +210,14 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </div>
 </section>
 
-<section class="band" id="status">
+<section class="band" id="status" style="background:var(--pan)">
 <style>.claims{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}@media(max-width:820px){.claims{grid-template-columns:minmax(0,1fr)}}.claims .pan{margin:0}.claims h3{margin:0 0 6px;font-size:19px}</style>
 <div class="w">
 <h2>What this would prove, and what it doesn't</h2>
 <div class="claims">
-<div class="pan"><h3>The claim</h3><p>F is <b>L-hard</b>: every log-space problem converts to a question about F, using a very shallow circuit (nonuniform TC<sup>0</sup>). An earlier result in the same line was NC<sup>1</sup>-hardness, which uses a fixed number of slots, like the machine above (at least 5 slots are needed for that).</p></div>
-<div class="pan"><h3>The fine print</h3><p>The converting circuit carries built-in constants (the chosen blocks of digits), computed once for each input size. The draft proves good blocks exist but gives no fast way to find them. Every size involved is polynomial, but with astronomically large exponents.</p></div>
-<div class="pan"><h3>Status</h3><p>This is a draft, dated 19 December 2026, and not peer reviewed. Checks so far agree with it: the 7-step and 6-step identities, the paper's 12-slot example, and simulations of the merging rate. It doesn't claim anything about whether every Collatz path reaches 1.</p></div>
+<div class="pan" style="background:var(--bg)"><h3>The claim</h3><p>F is <b>L-hard</b>: every log-space problem converts to a question about F, using a very shallow circuit (nonuniform TC<sup>0</sup>). An earlier result in the same line was NC<sup>1</sup>-hardness, which uses a fixed number of slots, like the machine above (at least 5 slots are needed for that).</p></div>
+<div class="pan" style="background:var(--bg)"><h3>The fine print</h3><p>The converting circuit carries built-in constants (the chosen blocks of digits), computed once for each input size. The draft proves good blocks exist but gives no fast way to find them. Every size involved is polynomial, but with astronomically large exponents.</p></div>
+<div class="pan" style="background:var(--bg)"><h3>Status</h3><p>This is a draft, dated 19 December 2026, and not peer reviewed. Checks so far agree with it: the 7-step and 6-step identities, the paper's 12-slot example, and simulations of the merging rate. It doesn't claim anything about whether every Collatz path reaches 1.</p></div>
 </div>
 <p class="small mut" style="margin-top:22px">Based on the draft "A proposed L-hardness proof for Collatz prediction: moving affine state encodings and balanced coalescence" (19 December 2026). All demos compute live in your browser. The stage diagram in the swap section is schematic.</p>
 </div>
@@ -254,6 +275,35 @@ function stop(){if(timer){clearInterval(timer);timer=null;$('oplay').textContent
 $('ostep').addEventListener('click',()=>{stop();if(rnd>=N)resetWalk();else round()});
 $('oplay').addEventListener('click',()=>{if(timer){stop();return}if(rnd>=N)resetWalk();$('oplay').textContent='Pause';timer=setInterval(()=>{round();if(rnd>=N)stop()},900)});
 $('onew').addEventListener('click',newLine);$('oa').addEventListener('change',resetWalk);$('ob').addEventListener('change',resetWalk);
+
+/* dividing by 3 */
+let dst=0;const dmode=()=>document.querySelector('input[name=dmode]:checked').value;
+function dparse(){let n;try{n=BigInt($('dn').value.trim())}catch(e){return null}return n<0n?null:n}
+function dsolve(n,k){const y=[],c=[0];let prev=0;for(let i=0;i<k;i++){const ni=Number((n>>BigInt(i))&1n);const yi=((ni-prev-c[i])%2+2)%2;const sum=yi+prev+c[i];y.push(yi);c.push(sum>>1);prev=yi}return{y,c}}
+function dmul(n,k){const y=[],c=[0];let prev=0;for(let i=0;i<k;i++){const yi=Number((n>>BigInt(i))&1n),sum=yi+prev+c[i];y.push(yi);c.push(sum>>1);prev=yi}return{y,c}}
+function ddraw(){const n=dparse(),k=+$('dk').value,mul=dmode()==='mul';$('dkv').textContent=k;$('dnl').textContent=mul?'Multiply':'Divide';if(n===null){$('dmsg').textContent='Type a whole number, 0 or more.';return}
+ const {y,c}=mul?dmul(n,k):dsolve(n,k);const bit3=i=>(y[i]+(i?y[i-1]:0)+c[i])&1;const col=q=>k-1-q;let h='';const cell=(cl,t)=>`<div class="${cl}">${t}</div>`;
+ const row=(lab,f)=>{h+=cell('lb',lab);for(let q=0;q<k;q++){const i=col(q);h+=f(i)}};
+ const shown=i=>i<dst,cur=i=>i===dst-1;
+ row('carry',i=>cell('cy'+(shown(i)&&c[i]?'':' hid'),c[i]||''));
+ row('y',i=>cell((mul||shown(i)?'yb':'hid')+(cur(i)?' cur':''),y[i]));
+ row('+ 2y',i=>cell(i===0?'z':mul||shown(i-1)?'':'hid',i===0?0:y[i-1]));
+ row('= 3y',i=>cell('rule '+(shown(i)?'nb':'hid')+(cur(i)?' cur':''),bit3(i)));
+ if(!mul)row('want',i=>cell('nb'+(cur(i)?' cur':''),Number((n>>BigInt(i))&1n)));
+ $('dgrid').style.gridTemplateColumns=`auto repeat(${k},22px)`;$('dgrid').innerHTML=h;
+ const M=1n<<BigInt(k),Y=y.reduce((a,b,i)=>a+(BigInt(b)<<BigInt(i)),0n);
+ if(mul){const P=(3n*n)%M;$('dmsg').innerHTML=dst===0?`Multiply the last ${k} digits of ${n} by 3. Press <b>Next digit</b>.`:dst<k?`Digit ${dst-1}: ${y[dst-1]} from y, ${dst>1?y[dst-2]:0} from the shifted copy and carry ${c[dst-1]} make ${y[dst-1]+(dst>1?y[dst-2]:0)+c[dst-1]}, so the digit is <b>${bit3(dst-1)}</b> with carry ${c[dst]}.`:`Done: the last ${k} digits of 3 × ${n} are ${P.toString(2).padStart(k,'0')}, which is ${P}. Switch to <b>Divide by 3</b> and enter ${P} to get ${n%M} back.`}
+ else if(dst===0)$('dmsg').innerHTML=`Goal: a number y whose triple ends in the last ${k} digits of ${n}. Press <b>Next digit</b>.`;
+ else if(dst<k){const i=dst-1;$('dmsg').innerHTML=`Digit ${i}: the wanted digit is ${Number((n>>BigInt(i))&1n)}, the shifted copy gives ${i?y[i-1]:0} and the carry is ${c[i]}, so y's digit must be <b>${y[i]}</b>.`}
+ else $('dmsg').innerHTML=`Done: y = ${Y} (binary ${Y.toString(2).padStart(k,'0')}). Check: 3 × ${Y} = ${3n*Y}, whose last ${k} digits match ${n}${n%M===(3n*Y)%M?'':' (mismatch!)'}.${n%3n===0n&&n/3n<M?` Since ${n} is a multiple of 3, y is just ${n} ÷ 3 = ${n/3n}.`:''}`;
+ $('dnext').disabled=dst>=k}
+function dmap(){let h='';const X0=60,X1=260,Y=i=>14+i*17;
+ for(let v=0;v<8;v++){const w=(3*v)%8;h+=`<path d="M${X0} ${Y(v)} C160 ${Y(v)} 160 ${Y(w)} ${X1} ${Y(w)}" fill="none" stroke="var(--tl)" stroke-width="2"/>`}
+ for(let v=0;v<8;v++){const b=v.toString(2).padStart(3,'0');h+=`<circle cx="${X0}" cy="${Y(v)}" r="4" fill="var(--ink)"/><circle cx="${X1}" cy="${Y(v)}" r="4" fill="var(--ink)"/><text x="${X0-10}" y="${Y(v)+4}" text-anchor="end" font-size="12" font-family="ui-monospace,Menlo,monospace" fill="var(--ink)">${b}</text><text x="${X1+10}" y="${Y(v)+4}" font-size="12" font-family="ui-monospace,Menlo,monospace" fill="var(--ink)">${b}</text>`}
+ h+=`<text x="${X0}" y="${Y(7)+16}" text-anchor="middle" font-size="12" fill="var(--mut)">y</text><text x="${X1}" y="${Y(7)+16}" text-anchor="middle" font-size="12" fill="var(--mut)">3y</text>`;$('dmap').innerHTML=h}
+function dinv(){let h='';for(const k of [2,4,6,8,10,12,16]){const M=1n<<BigInt(k);let y=1n;for(let i=0;i<k;i++)y=y*(2n-3n*y)%M;y=(y%M+M)%M;h+=`k = ${String(k).padStart(2)}:  <b>${y.toString(2).padStart(k,'0')}</b>  × 3 = …${(3n*y%M).toString(2).padStart(k,'0')}\n`}$('dinv').innerHTML=h}
+$('dnext').addEventListener('click',()=>{dst=Math.min(dst+1,+$('dk').value);ddraw()});$('dall').addEventListener('click',()=>{dst=+$('dk').value;ddraw()});
+$('dreset').addEventListener('click',()=>{dst=0;ddraw()});document.querySelectorAll('input[name=dmode]').forEach(e=>e.addEventListener('change',()=>{dst=0;ddraw()}));$('dn').addEventListener('input',()=>{dst=0;ddraw()});$('dk').addEventListener('input',()=>{dst=0;ddraw()});
 
 /* slot axis (static) */
 {const ax=$('slotaxis');let h='';[10,26,42,58,74,90].forEach((p,i)=>{h+=`<div class="dot${i===2?' tok':''}" style="left:${p}%">${i}</div>`});h+='<span class="axl" style="left:0">fewer odd steps</span><span class="axl" style="right:0">more odd steps</span>';ax.innerHTML=h}
@@ -386,7 +436,7 @@ function pack(){let tot=0n,h='';for(let j=0;j<NJ;j++){const term=((1n<<BigInt(KB
  h+=`<div class="tr tot"><span style="font-family:'Libre Franklin',sans-serif;font-size:14px">sum</span><div class="bits" style="color:var(--cl)">${tot.toString(2).padStart(KT,'0')}</div></div>`;$('terms').innerHTML=h;
  for(let j=0;j<NJ;j++)$('pk'+j).addEventListener('change',e=>{sel[j]=e.target.checked?1:0;pack()})}
 
-hero();twins();newLine();setWidth(3);sw();stage();pack();drawChart($('schR'),[]);drawChart($('schS'),[]);
+hero();twins();ddraw();dinv();dmap();newLine();setWidth(3);sw();stage();pack();drawChart($('schR'),[]);drawChart($('schS'),[]);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#hx,#tx,#tk').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
