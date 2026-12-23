@@ -10,19 +10,19 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 21 December 2026.",
+ "asof": "Status as of 23 December 2026.",
  "verdict": [
-  "<b>The question is open, but the far end is now known to halt.</b> Lean proves the machine halts exactly when DeepMind's table 1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA halts from state C. On that table, a long untouched far digit block can be crossed in only one way from each side, so the far end of the tape evolves as a function of the number of crossings alone, whatever the chaotic near end does. An exact replay of the far end (cut from the real run, near end replaced by a fresh source of DeepMind calls) halts about 3.6&times;10<sup>7</sup> far units later, when the outermost far block runs out. So the machine halts unless its near end, from some point on, runs forever without crossing that block again; that liveness is not proved."
+  "<b>A full replay now reaches the halt, but it is a computation, not a proof.</b> Lean proves the machine halts exactly when DeepMind's table 1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA halts from state C. On that table, a long untouched far digit block can be crossed in only one way from each side, so the far end of the tape evolves as a function of the number of crossings alone, and an exact replay of the far end by itself halts when the outermost far block runs out (21 December). What was missing was that the chaotic near end keeps crossing that long. On 23 December an accelerated replay of the whole tape, near end included, ran from the same checkpoint through all four far events without the near end halting or stalling, and stopped in the configuration the far-end replay predicted: state E on a 1 at the far end. The replay keeps most of the 758,740 digit counts only as lower bounds and uses shortcuts checked on samples, so the question stays open until the run is checked exactly or proved."
  ],
  "halting_odds": {
-  "asof": "21 December 2026",
+  "asof": "23 December 2026",
   "log10_p_ever": null,
   "p_ever": "no model yet",
   "p_hunt": "unknown",
   "outlook": "likely halts",
   "route": "decode",
   "target": "unknown",
-  "model": "Far end: an exact function of the number of crossings of a long far digit block (one crossing state per side, computed); its exact replay halts. Near end: a Collatz-like counter whose only influence on the far end is whether it keeps crossing.",
+  "model": "Far end: an exact function of the number of crossings of a long far digit block (one crossing state per side, proved in Lean); its exact replay halts. Near end: a Collatz-like counter whose only influence on the far end is whether it keeps crossing; an accelerated replay of the whole tape (23 December, computed, sampled checks) shows it crossing until the far end halts.",
   "proof": "No random model yet.",
   "basis": "Status claim 'Halts if and only if DeepMind's table halts from state C'; LEMMA_ODDS.md lists it with no odds (a certificate question).",
   "confidence": "low"
@@ -95,9 +95,15 @@
    "where": "<code>holdouts/1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/statec/</code>: <code>python3 drive.py halt_pre.ck 2 5 log</code> reproduces the halt in seconds (same configuration as <code>halt_final.ck</code>); the full replay from <code>seed.ck</code> is <code>lr_far.py</code> (about 3 CPU hours)"
   },
   {
+   "level": "trusted",
+   "title": "Whole-tape replay reaches the halt (accelerated; lower-bound digits, checked on samples)",
+   "text": "The near end was simulated instead of replaced. <code>statec/nearlive/nl3.cpp</code> holds the tape of DeepMind's table (state-C orbit) as the count K of the block in front, the digits behind it, and the far end; between failing calls it applies DeepMind's closed-form batches, and it runs each failing call on a window of real tape with the engine of the far-end replay. Digits far behind the front are kept as origin values plus the number of calls received, and a digit whose count is far beyond anything that can be asked of it keeps only a lower bound of its length; any use of such a digit stops the program. Started from the 14 December true-orbit checkpoint, the run passes the same four far events as the far-end replay (the first three are over by failing calls 4.4, 23.8 and 29.1 million) and at failing call 117,256,850 the local run ends in state E on a cell with no transition, at the far end. The near end never halted by itself and never stalled. The halting tape agrees with the far-end replay's <code>halt_final.ck</code>, made by a different program: same state, the same 7 items right of the head and the same 68 items left of it, down to the digit the far-end replay was cut in (<code>halt_far.txt</code>). Limits: at the end 717,938 of 758,740 digits are lower bounds, so the final tape is not known in full and the program's own whole-tape confirmation of the halt could not run (it exits with its safety code, not its halt code); from the third far event on, each failing call is first run with round stand-ins for counts of millions of bits, a shortcut that is checked after every call and was compared with the real counts on 1.2 million of the 88 million failing calls it covers (identical, including the last 860,000 up to the halt); the simulator as a whole was compared with the exact engine on samples of up to 110,000 events, not on the whole run. 11.5 CPU hours.",
+   "where": "<code>holdouts/1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/statec/nearlive/</code> (<code>README.md</code>: programs, checks, run table, how to repeat the last 7 minutes from the last checkpoint)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Open. What is missing is near-end liveness: that the near end (a Collatz-like nested counter, growing to counts of 10<sup>2400</sup> and beyond) keeps crossing the far digit block about 3.6&times;10<sup>7</sup> more far units, instead of halting on its own (also a halt) or running forever without crossing. The crossing rule is now proved in Lean (<code>lean/CrossX.lean</code>); the step from it to 'the far end depends only on the number of crossings' (an induction over the run) is argued in prose, not yet formal.",
+   "text": "Open as a proof. The replay above computes a halt, but it rests on lower-bound digits and on shortcuts checked on samples. What would close it: an exact re-run of the near end (all digits kept, no stand-ins), or a proof that the near end (a Collatz-like nested counter, growing to counts of millions of bits) keeps crossing the far digit block for the remaining far units; plus, in Lean, the far end before its last 150 hand-backs and the run from blank tape to the checkpoint. The crossing rule is proved in Lean (<code>lean/CrossX.lean</code>).",
    "where": ""
   }
  ],

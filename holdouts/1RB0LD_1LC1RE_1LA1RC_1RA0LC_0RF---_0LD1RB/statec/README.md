@@ -23,3 +23,7 @@ Runs (21 Dec 2026): from `seed.ck`, far events when blocks of 4.6e5, 3.6e6 and 5
 the 2.99e7 block runs out, about 3.6e7 far units in total (about 3 CPU hours). A second run cut at 10^20 halts in the same configuration: everything right of the 10^16 cut digit is identical (68 items), only that digit's own count differs (its near part was eroded differently).
 The crossing rule is proved in Lean (`../lean/CrossX.lean`). Not proved: near-end liveness (the near end keeps crossing
 the cut digit), and the induction from the crossing rule to 'the far end depends only on the number of crossings'.
+
+Near end (23 Dec 2026): [`nearlive/`](nearlive/README.md) replays the whole tape with the near end simulated. It
+reaches the same halt at failing call 117,256,850 from `seed.ck`'s orbit; computed with lower-bound digits and sampled
+checks, not proved.
