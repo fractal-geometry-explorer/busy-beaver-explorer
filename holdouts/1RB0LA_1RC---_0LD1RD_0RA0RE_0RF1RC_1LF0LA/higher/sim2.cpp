@@ -46,10 +46,40 @@ static Big divsmall(const Big &a, uint32_t m, uint32_t *rem = nullptr) {
   if (rem) *rem = (uint32_t)c; r.trim(); return r;
 }
 static Big pow4(int k) { Big r(1); r.d.assign(k / 16 + 1, 0); r.d[k / 16] = 1u << (2 * (k % 16)); r.trim(); return r; }
-static string tostr(const Big &a) {
+static string tostr_dec(const Big &a) {
   if (a.zero()) return "0";
   string s; Big x = a; while (!x.zero()) { uint32_t r; x = divsmall(x, 1000000000u, &r); char buf[16]; if (x.zero()) snprintf(buf, 16, "%u", r); else snprintf(buf, 16, "%09u", r); s = string(buf) + s; }
   return s;
+}
+// Numbers beyond 64 bits are written compactly: "P<e>+<k>" / "P<e>-<k>" for 2^e +- k (k < 2^31), otherwise "0x<hex>".
+static string tostr(const Big &a) {
+  size_t n = a.d.size();
+  if (n <= 2) return tostr_dec(a);
+  uint32_t top = a.d[n - 1]; char buf[64];
+  if ((top & (top - 1)) == 0 && a.d[0] < (1u << 31)) {
+    bool ok = true; for (size_t i = 1; i + 1 < n; i++) if (a.d[i] != 0) { ok = false; break; }
+    if (ok) { snprintf(buf, 64, "P%zu+%u", 32 * (n - 1) + (size_t)__builtin_ctz(top), a.d[0]); return buf; }
+  }
+  if ((((uint64_t)top + 1) & (uint64_t)top) == 0 && a.d[0] >= (1u << 31)) {
+    bool ok = true; for (size_t i = 1; i + 1 < n; i++) if (a.d[i] != 0xFFFFFFFFu) { ok = false; break; }
+    if (ok) { snprintf(buf, 64, "P%zu-%llu", 32 * (n - 1) + (size_t)__builtin_popcount(top), (unsigned long long)(4294967296ULL - a.d[0])); return buf; }
+  }
+  string s2 = "0x"; snprintf(buf, 64, "%x", top); s2 += buf; s2.reserve(8 * n + 12);
+  for (size_t i = n - 1; i-- > 0;) { snprintf(buf, 64, "%08x", a.d[i]); s2 += buf; }
+  return s2;
+}
+static Big parsenum(const char *s, const char *e) {
+  if (s < e && *s == 'P') {
+    char *q; unsigned long ex = strtoul(s + 1, &q, 10); char sg = *q; unsigned long long k = strtoull(q + 1, 0, 10);
+    Big r; r.d.assign(ex / 32 + 1, 0); r.d[ex / 32] = 1u << (ex % 32);
+    return sg == '-' ? sub(r, Big(k)) : add(r, Big(k));
+  }
+  if (e - s > 2 && s[0] == '0' && s[1] == 'x') {
+    Big r; const char *p = e;
+    while (p > s + 2) { const char *q = p - 8 < s + 2 ? s + 2 : p - 8; uint32_t w = 0; for (const char *t = q; t < p; t++) { char c = *t; w = w * 16 + (c <= '9' ? c - '0' : (c | 32) - 'a' + 10); } r.d.push_back(w); p = q; }
+    r.trim(); return r;
+  }
+  Big b(0); for (const char *p = s; p < e; p++) { b = mulsmall(b, 10); b = add(b, Big((uint64_t)(*p - '0'))); } return b;
 }
 static double log2b(const Big &a) { if (a.zero()) return -1; double v = 0; int n = a.d.size(); v = a.d[n - 1]; if (n > 1) v = v * 4294967296.0 + a.d[n - 2]; return log2(v) + 32.0 * (n > 1 ? n - 2 : n - 1); }
 static string fm(const Big &a) { if (a.fits64() && a.lo() < 1000000) return tostr(a); char b[32]; snprintf(b, 32, "~2^%.2f", log2b(a)); return b; }
@@ -148,14 +178,14 @@ static bool try_jump() {
     Big Pp(0), Nn(0); // wv = Pp - Nn
     // wv computed by Horner over ws + [d0]
     {
-      Big acc; bool neg = false; // signed Horner using two accumulators
-      Big pos(0), ngt(0);
+      // base 4 digits packed straight into the limbs (a digit by digit Horner sum is quadratic in the digit count)
+      Big pos(0), ngt(0); int nd = n - qlen + 1; pos.d.assign(nd / 16 + 1, 0); ngt.d.assign(nd / 16 + 1, 0);
       for (int j = qlen; j <= n; j++) {
-        int d = (j == n) ? P.d0 : P.word[j];
-        pos = mulsmall(pos, 4); ngt = mulsmall(ngt, 4);
-        if (d > 0) pos = add(pos, Big(d)); else if (d < 0) ngt = add(ngt, Big(1));
+        int d = (j == n) ? P.d0 : P.word[j]; int pl = n - j;
+        if (d > 0) pos.d[pl / 16] |= (uint32_t)d << (2 * (pl % 16)); else if (d < 0) ngt.d[pl / 16] |= 1u << (2 * (pl % 16));
       }
-      Pp = pos; Nn = ngt; (void)acc; (void)neg;
+      pos.trim(); ngt.trim();
+      Pp = pos; Nn = ngt;
     }
     Big num = sub(mulsmall(pow4(Lw + 1), 2), Big(5)); uint32_t rem; Big third = divsmall(num, 3, &rem);
     Big Tt = add(third, Nn);
@@ -197,8 +227,8 @@ static void print_side(const vector<Run> &S, bool rev, int maxr) {
 
 
 static void save_side(FILE *f, const vector<Run> &S) { fprintf(f, "%zu", S.size()); for (auto &r : S) fprintf(f, " %d^%s", r.sym, tostr(cnt(r)).c_str()); fprintf(f, "\n"); }
-static Big bigdec(const char *s, const char *e) { Big b(0); for (const char *p = s; p < e; p++) { b = mulsmall(b, 10); b = add(b, Big((uint64_t)(*p - '0'))); } return b; }
-static bool load_side(FILE *f, vector<Run> &S) { size_t n; if (fscanf(f, "%zu", &n) != 1) return false; S.clear(); static char buf[1 << 16]; for (size_t i = 0; i < n; i++) { if (fscanf(f, "%65535s", buf) != 1) return false; int sym = buf[0] - '0'; Run r; r.sym = sym; Big b = bigdec(buf + 2, buf + strlen(buf)); if (b.fits64() && b.lo() < (1ULL << 61) && b.d.size() <= 2) { r.big = false; r.c = b.lo(); } else { r.big = true; r.c = 0; r.B = b; } S.push_back(r); } return true; }
+static Big bigdec(const char *s, const char *e) { return parsenum(s, e); }
+static bool load_side(FILE *f, vector<Run> &S) { size_t n; if (fscanf(f, "%zu", &n) != 1) return false; S.clear(); static string tok; for (size_t i = 0; i < n; i++) { int ch; while ((ch = getc(f)) == ' ' || ch == '\n') {} if (ch == EOF) return false; tok.clear(); while (ch != EOF && ch != ' ' && ch != '\n') { tok += (char)ch; ch = getc(f); } const char *buf = tok.c_str(); int sym = buf[0] - '0'; Run r; r.sym = sym; Big b = bigdec(buf + 2, buf + tok.size()); if (b.fits64() && b.lo() < (1ULL << 61) && b.d.size() <= 2) { r.big = false; r.c = b.lo(); } else { r.big = true; r.c = 0; r.B = b; } S.push_back(r); } return true; }
 int main(int argc, char **argv) {
   const char *tm = argv[1]; uint64_t MAXM = strtoull(argv[2], 0, 10); const char *flags = argc > 3 ? argv[3] : "mrn";
   bool fM = strchr(flags, 'm'), fR = strchr(flags, 'r'), fN = strchr(flags, 'n'); EXACT = strchr(flags, 'x');
@@ -212,7 +242,7 @@ int main(int argc, char **argv) {
     auto parse=[&](const char*s, vector<pair<int,string>>&v){ const char*p=s; while(*p){ while(*p==' ')p++; if(!*p)break; int sym=*p-'0'; p+=2; string num; while(*p&&*p!=' ') num+=*p++; v.push_back({sym,num}); } };
     auto arg=[&](const char*a){ string s; if(a[0]=='@'){ FILE*f=fopen(a+1,"r"); if(!f){ fprintf(stderr,"cannot open %s\n",a+1); exit(9);} char buf[65536]; size_t k; while((k=fread(buf,1,sizeof buf,f))>0) s.append(buf,k); fclose(f); while(!s.empty()&&(s.back()=='\n'||s.back()==' ')) s.pop_back(); } else s=a; return s; }; /* '@file' reads the runs from a file */
     vector<pair<int,string>> L,R; string sL=arg(argv[4]), sR=argc>5?arg(argv[5]):string(); parse(sL.c_str(),L); parse(sR.c_str(),R);
-    auto big=[&](const string&n){ Big b(0); for(char c:n){ b=mulsmall(b,10); b=add(b,Big((uint64_t)(c-'0'))); } return b; };
+    auto big=[&](const string&n){ return parsenum(n.c_str(), n.c_str()+n.size()); };
     for(auto&x:L) pushB(Lt,x.first,big(x.second));
     for(int i=(int)R.size()-1;i>=0;i--) pushB(Rt,R[i].first,big(R[i].second));
     st=2; h=pop1(Rt); havelast=true; lastdeb=strchr(flags,'P')?0:6;

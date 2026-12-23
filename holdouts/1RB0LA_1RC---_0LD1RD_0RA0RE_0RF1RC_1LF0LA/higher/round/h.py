@@ -4,8 +4,42 @@ HERE=os.path.dirname(os.path.abspath(__file__))
 class Deadline(Exception): pass
 TM='1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA'
 L0='1^3 0^1 1^2 0^1 1^5 0^1 1^17 0^2 1^3 0^1 1^3 0^1 1^2 0^1 1^3 0^1 1^3 0^1 1^1'
-def fmt(runs): return ' '.join(f'{a}^{b}' for a,b in runs if b)
-def parse(s): return [[int(x[0]),int(x[2:])] for x in s.split()]
+# Numbers beyond 64 bits travel to and from the simulator in compact form: "P<e>+<k>" / "P<e>-<k>" for 2^e +- k
+# (k < 2^31), otherwise hexadecimal. A chain block 2*4^j is then a dozen characters instead of 0.6 j decimal digits.
+class Pow:
+    """the number 2^e as a run length, kept symbolic (the chain rule makes hundreds of thousands of them)"""
+    __slots__=('e',)
+    def __init__(self,e): self.e=e
+    def __int__(self): return 1<<self.e
+    def __bool__(self): return True
+    def __gt__(self,o): return (1<<self.e)>o if self.e<4096 else True
+    def __str__(self): return 'P%d+0'%self.e
+def fnum(b):
+    if isinstance(b,Pow): return str(b)
+    if b<(1<<64): return str(b)
+    e=b.bit_length()-1; k=b-(1<<e)
+    if k<(1<<31): return 'P%d+%d'%(e,k)
+    k=(1<<(e+1))-b
+    if k<=(1<<31): return 'P%d-%d'%(e+1,k)
+    return hex(b)
+def pnum(t):
+    if t[0]=='P':
+        j=max(t.find('+'),t.find('-')); v=1<<int(t[1:j]); k=int(t[j+1:]); return v-k if t[j]=='-' else v+k
+    if t[:2]=='0x': return int(t,16)
+    return int(t)
+def fmt(runs): return ' '.join(f'{a}^{fnum(b)}' for a,b in runs if b)
+def parse(s): return [[int(x[0]),pnum(x[2:])] for x in s.split()]
+class LazyRuns:
+    """runs of a simulator line, converted to numbers one at a time (a long row of huge gaps never sits in memory whole);
+    add0 is added to the first run"""
+    def __init__(self,s,add0=0): self.t=s.split(); self.add0=add0
+    def __len__(self): return len(self.t)
+    def one(self,i):
+        x=self.t[i]; return [int(x[0]),pnum(x[2:])+(self.add0 if i==0 else 0)]
+    def __getitem__(self,i):
+        if isinstance(i,slice): return [self.one(j) for j in range(*i.indices(len(self.t)))]
+        if i<0: i+=len(self.t)
+        return self.one(i)
 def sim(r,macros=10**6,flags='Jx',L=L0,ckpt=None,deadline=None):
     if not isinstance(r,str): r=fmt(r)
     env=dict(os.environ)

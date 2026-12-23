@@ -70,7 +70,7 @@ def walker_tape(r,a=None):
     return norm(L), norm([[0,2*j+zz%2]]+W[i+1:])
 NOCHAIN=False
 NOSTANDIN=False
-TEXTMAX=3e8
+MEMMAX=6e9
 PH=10**7
 NOARRIVE=False
 def arrive(L1,r1,X0=4096):
@@ -194,16 +194,16 @@ def chain(line,L=None):
     """Overflow chain of a lone counter 1 2^(n-1) at its maximum on blank tape (checked against the simulator):
     X 1^W(n) 0^2 [1 2^(n-1)] 01  ->  X 1^(2*4^n) 0 1^2 0 1^W(n-1) 0^2 [1 2^(n-2)] 01,  W(2) = 20, W(n) = 4W(n-1)+9n+6,
     repeated down to n = 2. Returns the left side at n = 2 and the number of stages skipped."""
-    m=re.match(r'J \d+ pos \d+ n=(\d+) tp=L wall=(\d+) deb=\d+ dig=(\S+) R: FULL L:(.*) R:\s*$',line)
-    req(m is not None,'chain: line'); n=int(m[1]); w=int(m[2]); L=parse(m[4]) if L is None else L
+    m=re.match(r'J \d+ pos \S+ n=(\d+) tp=L wall=(\S+) deb=\d+ dig=(\S+) R: FULL L:(.*) R:\s*$',line)
+    req(m is not None,'chain: line'); n=int(m[1]); w=pnum(m[2]); L=parse(m[4]) if L is None else L
     req(m[3]=='1'+'2'*(n-1) and n>=2,'chain: not at maximum')
     W=2*4**n-3*n-6                  # W(2) = 20, W(n) = 4 W(n-1) + 9n + 6
     req(w==W,'chain: wall is not W(n)')
     tail=parse('0^2 1^3 0^1')+parse('1^3 0^1 1^2 0^1')*(n-1)+parse('1^3 0^1 1^3 0^1 1^1')
     req(L[-len(tail)-1:]==[[1,w]]+tail,'chain: tape shape'); X=L[:-len(tail)-1]; n0=n
-    while n>2:
-        req((w-9*n-6)%4==0 and w-9*n-6>0,'chain: wall'); X+=[[1,2*4**n],[0,1],[1,2],[0,1]]; w=(w-9*n-6)//4; n-=1
-    return X+[[1,w]]+[list(q) for q in TAIL2], n0-2
+    # the walls W(n) are a closed form (checked above for the first); the new blocks 2*4^n = 2^(2n+1) stay symbolic
+    X=X+[x for k in range(n,2,-1) for x in ([1,Pow(2*k+1)],[0,1],[1,2],[0,1])]
+    return X+[[1,20]]+[list(q) for q in TAIL2], n0-2
 def cycle(r, info=None, ck=None, deadline=None):
     try:
         r2,steps,st=model.cycle(r); return r2,'model'
@@ -252,7 +252,8 @@ def cycle(r, info=None, ck=None, deadline=None):
         Lc,nc=chain(out[-1],Lj)
         if info is not None: info['chain']=nc
         # the stretch after the chain needs every chain block as an exact number in the simulator's text input
-        req(0.3*nc*nc<TEXTMAX,'merge too large for the simulator: the %d chain blocks need about %d MB of decimal text'%(nc,0.3*nc*nc/1e6))
+        # the simulator holds every chain block as an exact number: nc^2/8 bytes
+        req(nc*nc/8<MEMMAX,'merge too large for the simulator: the %d chain blocks need about %d MB of memory'%(nc,nc*nc/8e6))
         Lcs,real=standin(Lc)
         out=sim('0^1',10**15,'Tx1r',L=fmt(Lcs),ckpt=ck and ck+'.p1b',deadline=deadline)
     if info is not None: info['short']=L1 is not None
@@ -261,13 +262,13 @@ def cycle(r, info=None, ck=None, deadline=None):
         req(real is None,'restart reached with stand-in blocks')
         g=parse(last.split(' R: ')[1]); g[0][1]+=1; return g,'sim'
     req(last.startswith('TDIG'),'P1: '+last[:60])
-    m=re.match(r'TDIG (\d+) tp=(.) n=(\d+) wall=(\d+) dig=(\S+) L:(.*) R:(.*)',last)
-    tp=m[2]; n=int(m[3])-1; wall=int(m[4]); dig=m[5]; L=unstand(parse(m[6]),real); R=parse(m[7])
-    if R and R[0][0]==0: R[0][1]+=1
-    else: R=[[0,1]]+R
-    R=norm(R)
-    if R==[[0,1]]: R=[]
-    st=dict(T=wall-2+sum(CL[c] for c in dig), v=sum(DV[c]*4**i for i,c in enumerate(dig)), n=n)
+    m=re.match(r'TDIG (\d+) tp=(.) n=(\d+) wall=(\S+) dig=(\S+) L:(.*) R:(.*)',last)
+    tp=m[2]; n=int(m[3])-1; wall=pnum(m[4]); dig=m[5]; L=unstand(parse(m[6]),real)
+    if m[7].split()[:1] and m[7].split(None,1)[0][0]=='0': R=LazyRuns(m[7],1)     # the head cell is the first zero
+    else: R=LazyRuns('0^1 '+m[7])
+    if len(R)==1 and R[0]==[0,1]: R=[]
+    del out,last,m
+    st=dict(T=wall-2+sum(CL[c] for c in dig), v=int(dig[::-1].replace('m','0'),4)-int(''.join('1' if c=='m' else '0' for c in reversed(dig)),4), n=n)
     t1=time.time()
     st,steps=tdig_run(st,R)
     W=st['T']-(7*st['n']+8)+2
