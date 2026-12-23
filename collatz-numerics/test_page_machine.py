@@ -1,20 +1,20 @@
-"""Checks the 12-slot Collatz machine on the explainer page (pages/collatz/index.html) against exact Python arithmetic.
+"""Checks the few-slot Collatz machine on the explainer page (pages/collatz/index.html) against exact Python arithmetic.
 
-The page's "12-slot Collatz machine" section composes the draft's Appendix B blocks A and B into one block (k, s, C),
-builds the starting number 1 + 3^i r, runs k Collatz steps in the browser, and reports which slot the result lands in.
-This test takes the page's own code for that section (the BL table, inv3pow and machine()), runs it in Node with a
-stub DOM for every word of up to MAXLEN moves and every starting slot, and checks that
+The page's few-slot machine section offers a machine of 2, 3, 4 or 5 slots (the WD table: for each width, the moves
+with their step count k, odd steps s, constant C and slot map g). It composes the chosen moves into one block
+(k, s, C), builds the starting number 1 + 3^i r, runs k Collatz steps in the browser, and reports which slot the
+result lands in. This test takes the page's own code for that section (the WD table, inv3pow and machine()), runs it
+in Node with a stub DOM for every width, every word of up to MAXLEN moves and every starting slot, and checks that
 
   * the page reports agreement (the landing slot equals the slot the moves predict), and
-  * the page's starting number, step count and landing slot equal an independent Python computation, which also
-    checks u_k(1 + 3^i r) = s + g(i) - i.
+  * the page's starting number, step count and landing slot equal an independent Python computation from the same
+    table, which also checks u_k(1 + 3^i r) = s + g(i) - i.
 
 Skipped if `node` is not installed.  usage: python3 collatz-numerics/test_page_machine.py   (a few seconds)
 """
 
 from __future__ import annotations
 
-import itertools
 import json
 import os
 import re
@@ -30,22 +30,15 @@ PAGE = os.path.join(REPO, "pages", "collatz", "index.html")
 NODE = shutil.which("node")
 MAXLEN = 6
 
-# Appendix B of the draft, independently of the page.
-BLOCKS = {
-    "A": (54, 28, -104768838, [3, 0, 2, 6, 5, 7, 1, 4, 10, 8, 9, 11]),
-    "B": (62, 33, 419848232958, [2, 3, 0, 1, 5, 6, 7, 9, 8, 11, 4, 10]),
-}
-
-
 def T(x: int) -> int:
     return (3 * x + 1) // 2 if x & 1 else x // 2
 
 
-def reference(word: str, i: int) -> dict:
+def reference(blocks: dict, ns: int, word: str, i: int) -> dict:
     """Compose the blocks of `word`, build 1 + 3^i r, run k steps; return the start, k and the landing slot."""
-    k, s, C, g = 0, 0, 0, list(range(12))
+    k, s, C, g = 0, 0, 0, list(range(ns))
     for c in word:
-        bk, bs, bC, bg = BLOCKS[c]
+        bk, bs, bC, bg = blocks[c]
         C = 3 ** bs * C + 2 ** k * bC  # C12 = 3^s2 C1 + 2^k1 C2
         k += bk
         s += bs
@@ -59,15 +52,15 @@ def reference(word: str, i: int) -> dict:
     for _ in range(k):
         u += v & 1
         v = T(v)
-    land = next((j for j in range(12) if v == 1 + 3 ** j * b), -1)
+    land = next((j for j in range(ns) if v == 1 + 3 ** j * b), -1)
     return {"x": str(x), "k": k, "land": land, "pred": g[i], "u": u, "u_want": s + g[i] - i}
 
 
 def page_section(html: str) -> str:
-    """The page's code for the 12-slot section: T, p3, BL, inv3pow and machine()."""
+    """The page's code for the few-slot section: T, p3, the WD table, inv3pow and machine()."""
     pieces = []
-    for pat in (r"const T=x=>[^\n]*\n", r"const P3=\[1n\];[^\n]*\n", r"const BL=\{[^\n]*\n",
-                r"function inv3pow\([^\n]*\n", r"function machine\(\)\{.*?\n(?=\$\('mA'\))"):
+    for pat in (r"const T=x=>[^\n]*\n", r"const P3=\[1n\];[^\n]*\n", r"const WD=\{.*?\}\};\n",
+                r"function inv3pow\([^\n]*\n", r"function machine\(\)\{.*?\n(?=\$\('mn'\))"):
         m = re.search(pat, html, re.S)
         if not m:
             raise AssertionError(f"page code not found: {pat}")
@@ -81,20 +74,36 @@ const $ = id => (els[id] = els[id] || { value: '', textContent: '', innerHTML: '
 const esc = s => String(s);
 let lastX = null;
 const short = x => { lastX = x; return x.toString(); };
-let word = [];
+let word = [], NS = 0, BL = {};
+// The drawings and the seed breakdown are not under test.
+const wires = (svg, w) => { let G = [...Array(NS).keys()]; for (const c of w) G = G.map(x => BL[c].g[x]); return G; };
+const seedParts = () => {};
 %SECTION%
 const out = [];
-for (const w of %WORDS%) {
-  for (let i = 0; i < 12; i++) {
-    word = w.split(''); $('ms').value = String(i); lastX = null;
-    machine();
-    const h = $('mout').innerHTML;
-    const k = +(/After <b>(\d+)<\/b>/.exec(h) || [0, -1])[1];
-    const land = +(/sits in <b[^>]*>slot (-?\d+)<\/b>/.exec(h) || [0, -2])[1];
-    out.push({ w, i, x: lastX === null ? null : lastX.toString(), k, land, agree: h.includes('They agree.') });
+const table = {};
+for (const n of Object.keys(WD)) {
+  NS = +n; BL = WD[n];
+  table[n] = {};
+  for (const c of Object.keys(BL)) table[n][c] = [BL[c].k, BL[c].s, BL[c].C.toString(), BL[c].g];
+  const moves = Object.keys(BL);
+  let words = moves.map(c => [c]), all = [];
+  for (let len = 1; len <= %MAXLEN%; len++) {
+    all = all.concat(words);
+    words = words.flatMap(w => moves.map(c => [...w, c]));
+  }
+  for (const w of all) {
+    for (let i = 0; i < NS; i++) {
+      word = [...w]; $('ms').value = String(i); lastX = null;
+      machine();
+      const h = $('mout').innerHTML;
+      const k = +(/After <b>(\d+)<\/b>/.exec(h) || [0, -1])[1];
+      const land = +(/sits in <b[^>]*>slot (-?\d+)<\/b>/.exec(h) || [0, -2])[1];
+      out.push({ n: NS, w: w.join(''), i, x: lastX === null ? null : lastX.toString(), k, land,
+                 agree: h.includes('They agree.') });
+    }
   }
 }
-console.log(JSON.stringify(out));
+console.log(JSON.stringify({ table, out }));
 """
 
 
@@ -103,8 +112,7 @@ class PageMachine(unittest.TestCase):
     def test_every_short_word(self):
         with open(PAGE, encoding="utf-8") as fh:
             section = page_section(fh.read())
-        words = ["".join(p) for n in range(1, MAXLEN + 1) for p in itertools.product("AB", repeat=n)]
-        js = DRIVER.replace("%SECTION%", section).replace("%WORDS%", json.dumps(words))
+        js = DRIVER.replace("%SECTION%", section).replace("%MAXLEN%", str(MAXLEN))
         with tempfile.NamedTemporaryFile("w", suffix=".js", delete=False) as fh:
             fh.write(js)
             path = fh.name
@@ -113,11 +121,18 @@ class PageMachine(unittest.TestCase):
         finally:
             os.unlink(path)
         self.assertEqual(res.returncode, 0, res.stderr)
-        rows = json.loads(res.stdout)
-        self.assertEqual(len(rows), 12 * len(words))
+        got = json.loads(res.stdout)
+        tables = {int(n): {c: (k, s, int(C), g) for c, (k, s, C, g) in bl.items()} for n, bl in got["table"].items()}
+        rows = got["out"]
+        self.assertEqual(sorted(tables), [2, 3, 4, 5])
+        want = sum(n * sum(len(bl) ** ln for ln in range(1, MAXLEN + 1)) for n, bl in tables.items())
+        self.assertEqual(len(rows), want)
+        for n, bl in tables.items():
+            for c, (k, s, C, g) in bl.items():
+                self.assertEqual(sorted(g), list(range(n)), f"width {n} move {c}: g is not a shuffle of the slots")
         for row in rows:
-            ref = reference(row["w"], row["i"])
-            with self.subTest(word=row["w"], slot=row["i"]):
+            ref = reference(tables[row["n"]], row["n"], row["w"], row["i"])
+            with self.subTest(width=row["n"], word=row["w"], slot=row["i"]):
                 self.assertEqual(ref["u"], ref["u_want"])
                 self.assertEqual(ref["land"], ref["pred"])
                 self.assertTrue(row["agree"])

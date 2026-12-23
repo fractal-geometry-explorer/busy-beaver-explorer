@@ -31,3 +31,7 @@ import CollatzLHard.Potential
 import CollatzLHard.Return
 import CollatzLHard.Tail
 import CollatzLHard.Coalescence
+import CollatzLHard.Integer
+import CollatzLHard.Reduction
+import CollatzLHard.Circuit
+import CollatzLHard.TC0

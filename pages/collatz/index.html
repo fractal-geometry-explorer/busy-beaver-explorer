@@ -45,7 +45,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </style>
 <header class="band" style="padding-bottom:12px">
 <div class="w">
-<nav class="nav" aria-label="Sections"><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#third">Dividing by 3</a><a href="#slots">Slots</a><a href="#machine">Few-slot machine</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#merge">Merging</a><a href="#pack">Packing</a><a href="#memory">Slots as memory</a><a href="#program">The program</a><a href="#logspace">Log space</a><a href="#status">What it proves</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#third">Dividing by 3</a><a href="#slots">Slots</a><a href="#machine">Few-slot machine</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#merge">Merging</a><a href="#pack">Packing</a><a href="#memory">Slots as memory</a><a href="#program">The program</a><a href="#compile">Compile your own</a><a href="#logspace">Log space</a><a href="#status">What it proves</a></nav>
 <div class="hero" id="rule" style="margin-top:26px">
 <div>
 <h1>A Collatz number that runs a program</h1>
@@ -258,11 +258,75 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <svg id="ordsvg" viewBox="0 0 700 250" role="img" aria-label="Scrambled line of seven points with a walking token"></svg>
 <p id="ostat" aria-live="polite" style="margin:0"></p>
 </div>
-<p>Notice that the walk never needs to remember much: where the token is, which way it's facing, one flag bit. That's what "log-space" means. Each round is a list of conditional swaps, exactly what the earlier sections build, so a Collatz number can run this walk.</p>
+<p>Notice that the walk never needs to remember much: where the token is, which way it's facing, one flag bit. That's what "log-space" means. Each round is a list of conditional swaps, exactly what the earlier sections build, so a Collatz number can run this walk. The real walk needs far too many slots to show here, but the next section runs the same pipeline on programs small enough to watch.</p>
 </div>
 </section>
 
-<section class="band" id="logspace">
+<section class="band" id="compile">
+<style>#cpsrc{font:15px/1.5 ui-monospace,Menlo,monospace;color:var(--ink);background:var(--bg);border:2px solid var(--ink);border-radius:10px;padding:10px 12px;width:100%;min-height:15em;resize:vertical;tab-size:2}#cpsrc:focus-visible{outline:3px solid var(--tl);outline-offset:2px}.cpgrid{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:clamp(14px,3vw,28px);align-items:start}@media(max-width:820px){.cpgrid{grid-template-columns:minmax(0,1fr)}}.cplang{font-size:14px;margin:0;padding-left:1.2em}.cplang li{margin:3px 0}.cperr{color:var(--cl);font-weight:600;min-height:1.6em;margin:6px 0 0}.cprib{display:flex;flex-wrap:wrap;gap:1px;margin:12px 0 6px}.cprib i{width:5px;height:16px;background:var(--ln);border-radius:1px}.cprib i.o{background:var(--cl)}.cprib i.e{background:var(--tl)}.cprib i.b{margin-left:6px}.cprib i.fin{width:16px;border-radius:50%;margin-left:6px}.cprib i.now{outline:2px solid var(--ink);outline-offset:1px}.cptab td,.cptab th{font-size:14px;white-space:nowrap}.cptab .pick{color:var(--cl);font-weight:800}.cptab .unp{color:var(--mut)}.cpstep{border-top:1px solid var(--ln);margin-top:16px;padding-top:12px}.cpstep h3{margin:0 0 6px;font-size:18px}</style>
+<div class="w">
+<h2>Try it: compile your own program</h2>
+<p>Here is the whole pipeline at toy size. Write a short program for a machine with 2 to 5 states. The page turns it into a starting number x for each input, runs the Collatz rule on x for as many steps as x has binary digits, and reads the answer off the last step. Nothing is simulated ahead of time: x is built only from stored constants, which came from an exhaustive computer search.</p>
+<div class="pan">
+<div class="cpgrid">
+<div>
+<div class="row" style="margin-bottom:8px"><label for="cpex">Example</label><select id="cpex" style="flex:1 1 200px"></select></div>
+<label for="cpsrc" class="small mut">Your program</label>
+<textarea id="cpsrc" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
+<p id="cperr" class="cperr small" aria-live="polite"></p>
+</div>
+<div>
+<p class="small" style="margin-top:0"><b>The language.</b> The machine has a token in one of its states. Each instruction shuffles the states, and one input bit decides whether it happens.</p>
+<ul class="cplang">
+<li><code>slots 3</code> gives the machine 3 states, numbered 0, 1, 2 (2 to 5 allowed).</li>
+<li><code>start 0</code> puts the token in state 0.</li>
+<li><code>if x1: swap 0 1</code> swaps states 0 and 1 when input bit x1 is 1.</li>
+<li><code>if x2: cycle 0 1 2</code> sends 0 to 1, 1 to 2 and 2 to 0. <code>(0 1 2)</code> means the same, and <code>(0 1)(2 3)</code> does two at once.</li>
+<li><code>if not x1: swap 1 2</code> and <code>if x1: swap 0 1 else: swap 1 2</code> also work. A shuffle with no <code>if</code> always happens.</li>
+<li><code>answer 1 2</code> says the answer is 1 when the token ends in state 1 or 2, and 0 otherwise.</li>
+<li>Text after <code>#</code> is a comment. Up to 8 input bits and 40 instructions.</li>
+</ul>
+</div>
+</div>
+<div id="cpout">
+<div class="cpstep">
+<h3>1. Set the input</h3>
+<div class="inbits" id="cpbits"></div>
+</div>
+<div class="cpstep">
+<h3>2. The compiled blocks</h3>
+<p class="small">Each instruction becomes one block of binary digits with two stored constants, one for each value of its input bit. Both give blocks of the same length, so the layout is the same for every input, and the input only picks constants. The constant picked by the current input is in red.</p>
+<div class="scroll"><table class="cptab" id="cptab"></table></div>
+<p class="small mut" id="cpnote" style="margin-bottom:0"></p>
+</div>
+<div class="cpstep">
+<h3>3. The starting number</h3>
+<div class="big" id="cpx"></div>
+<details class="small" style="margin-top:6px"><summary>Show every digit</summary><div class="big" id="cpxfull" style="margin-top:6px"></div></details>
+</div>
+<div class="cpstep">
+<h3>4. Run the Collatz rule</h3>
+<div class="row"><button id="cpplay" class="pri">Play</button><button id="cpnext">Next instruction</button><button id="cpfin">Finish</button><button id="cprst">Start over</button></div>
+<div class="cprib" id="cprib" role="img" aria-label="One cell for each Collatz step, coloured by odd or even"></div>
+<p class="small mut" style="margin:0 0 8px"><span class="o" style="padding:1px 6px;border-radius:5px">odd step</span> &nbsp;<span class="e" style="padding:1px 6px;border-radius:5px">even step</span> &nbsp; Gaps separate the six-step prefix, one block for each instruction, and the read-out. The round cell at the end is the answer.</p>
+<p id="cpstat" aria-live="polite" style="margin:0 0 4px"></p>
+<p class="mono small mut" id="cpcur" style="margin:0;overflow-wrap:anywhere"></p>
+<div class="wirebox"><svg class="wire" id="cpwire" role="img" aria-label="The states through the program, with the token's path as read from the number"></svg></div>
+<div id="cpans" class="ans" aria-live="polite"></div>
+</div>
+<div class="cpstep">
+<h3>5. Check every input</h3>
+<div class="row"><button id="cpall">Build and run x for every input</button><span id="cpallmsg" class="small" aria-live="polite"></span></div>
+<div class="scroll"><table class="cptab" id="cpalltab" style="margin-top:8px"></table></div>
+</div>
+</div>
+</div>
+<p><b>What the compiler does.</b> For each instruction it looks up the shortest pair of blocks whose two shuffles differ in exactly the way the instruction's two cases differ. The blocks themselves may also shuffle the slots in some fixed way, so the compiler keeps a table of which slot stands for which state. That table changes after each instruction, but it is the same for every input, so it never leaks into the starting number. At the end, a few read-out digits are chosen so that a few steps later the number is odd exactly when the token sits in an answer state. Then the six-step prefix from the packing section sets the number of digits.</p>
+<p class="small mut">The token's position in the picture is not taken from the program. It is read from the number itself: the count of odd steps so far, compared with the count the blocks expect, says which slot the number is in.</p>
+</div>
+</section>
+
+<section class="band" id="logspace" style="border-top:1px solid var(--ln)">
 <style>.nest{border:2px solid var(--ln);border-radius:12px;padding:10px 12px 12px;margin-top:8px}.nest>.nl{font-weight:800;font-size:15px}.nest>.nd{font-size:13px;color:var(--mut);margin:2px 0 6px}.nest.hl{border-color:var(--cl)}.nest.hl>.nl{color:var(--cl)}.nest.tl{border-color:var(--tl)}.nest.tl>.nl{color:var(--tl)}.pipe{display:grid;gap:6px;margin-top:10px}.pipe>div{display:grid;grid-template-columns:minmax(0,1fr) 5.5em;gap:10px;align-items:center;padding:8px 12px;border-radius:10px;background:var(--bg);border:1px solid var(--ln)}.pipe .cl{font-family:ui-monospace,Menlo,monospace;font-weight:800;text-align:right;color:var(--tl)}.pipe .ar{background:none;border:0;padding:0;text-align:center;color:var(--mut);display:block}.memt td{padding:3px 10px 3px 0;font-variant-numeric:tabular-nums}.memt td:last-child{text-align:right;font-weight:800}</style>
 <div class="w">
 <h2>Log space, and how hard the conversion is</h2>
@@ -586,7 +650,119 @@ function pack(){let tot=0n,h='';for(let j=0;j<NJ;j++){const term=((1n<<BigInt(KB
  h+=`<div class="tr tot"><span style="font-family:'Libre Franklin',sans-serif;font-size:14px">sum</span><div class="bits" style="color:var(--cl)">${tot.toString(2).padStart(KT,'0')}</div></div>`;$('terms').innerHTML=h;
  for(let j=0;j<NJ;j++)$('pk'+j).addEventListener('change',e=>{sel[j]=e.target.checked?1:0;pack()})}
 
-hero();twins();mdraw();lsdraw();fdraw();ddraw();dinv();dmap();newLine();setWidth(3);sw();stage();pack();drawChart($('schR'),[]);drawChart($('schS'),[]);
+/* compile widget core: begin (pure functions, no page access; checked against collatz-fewslot/compile.py by collatz-numerics/test_page_compile.py) */
+/* CT[n][d] = [k, s, C0, g0, C1]: the shortest pair of blocks of collatz-fewslot/results/w{n}_c1_lib.jsonl whose shuffles g0, g1 have difference d (first g0, then g1 backwards) */
+const CT={"2":{"01":[2,1,"0","01","0"],"10":[7,3,"3","01","-41"]},"3":{"012":[2,1,"0","012","0"],"021":[11,4,"163","012","55"],"102":[12,5,"123","012","35"],"120":[14,6,"35","021","-103"],"201":[14,6,"155","012","323"],"210":[14,6,"35","021","323"]},"4":{"0123":[2,1,"0","0123","0"],"0132":[17,7,"1969","0123","1039"],"0213":[14,6,"155","0123","35"],"0231":[17,7,"1039","0132","3117"],"0312":[17,7,"1969","0123","835"],"0321":[17,7,"1039","0132","835"],"1023":[14,6,"155","0123","105"],"1032":[17,7,"1039","0132","1363"],"1203":[14,6,"35","0213","105"],"1230":[17,7,"835","0231","1363"],"1302":[15,7,"502","0213","-305"],"1320":[19,8,"3117","0132","5845"],"2013":[14,6,"105","1023","35"],"2031":[15,7,"-305","1032","502"],"2103":[17,8,"1506","0213","2098"],"2130":[18,9,"-4462","0231","686"],"2301":[21,9,"38065","0312","5041"],"2310":[19,9,"2854","0321","-5999"],"3012":[17,7,"1363","1023","835"],"3021":[19,8,"-1109","1032","2505"],"3102":[18,9,"-90","0213","-4206"],"3120":[18,9,"-4462","0231","-4206"],"3201":[19,9,"-5999","1203","2854"],"3210":[19,9,"2854","0321","-9141"]},"5":{"01234":[2,1,"0","01234","0"],"01243":[19,8,"1969","01234","1039"],"01324":[19,8,"1969","01234","3117"],"01342":[19,8,"1039","01243","3117"],"01423":[19,8,"3117","01324","1039"],"01432":[22,11,"28206","02143","1070"],"02134":[18,9,"0","01234","-90"],"02143":[19,8,"1039","01243","1363"],"02314":[19,8,"3117","01324","1363"],"02341":[22,11,"1070","02341","0"],"02413":[21,9,"9351","01324","-1109"],"02431":[23,10,"9351","01243","32895"],"03124":[19,8,"1363","02134","3117"],"03142":[21,9,"-1109","02143","9351"],"03214":[23,10,"28053","01324","5041"],"03241":[21,10,"-1593","03142","13554"],"03412":[25,11,"145699","01423","13603"],"03421":[26,12,"468857","02431","278141"],"04123":[22,11,"0","01234","1070"],"04132":[23,10,"32895","03142","9351"],"04213":[21,10,"13554","02134","-1593"],"04231":[21,10,"327","02143","-1593"],"04312":[26,12,"278141","01324","468857"],"04321":[26,12,"94433","01342","468857"],"10234":[19,8,"1363","02134","1201"],"10243":[21,9,"3117","01243","8281"],"10324":[21,9,"9351","01324","8281"],"10342":[23,10,"69939","20143","5041"],"10423":[23,10,"5041","02314","69939"],"10432":[23,12,"-34526","01342","-8582"],"12034":[19,8,"1969","01234","1201"],"12043":[19,8,"1039","01243","1201"],"12304":[19,8,"3117","01324","1201"],"12340":[23,11,"-4779","03142","90442"],"12403":[23,10,"28053","01324","69939"],"12430":[24,11,"-41481","20431","46905"],"13024":[21,9,"5041","12034","9351"],"13042":[21,9,"9685","12043","9351"],"13204":[21,11,"1402","02314","5626"],"13240":[23,10,"32895","03142","6393"],"13402":[24,11,"156627","01324","-13705"],"13420":[25,11,"98685","03142","253431"],"14023":[24,11,"30933","01243","-41481"],"14032":[24,11,"64466","01234","-41481"],"14203":[25,11,"145699","01423","253431"],"14230":[23,10,"32895","03142","69939"],"14302":[24,11,"156627","01324","-41481"],"14320":[25,11,"57787","01342","253431"],"20134":[19,8,"1201","20134","1969"],"20143":[19,8,"1201","20134","1039"],"20314":[21,9,"9351","01324","5041"],"20341":[24,11,"-33597","10342","8505"],"20413":[21,9,"9351","01324","9685"],"20431":[24,11,"-41481","20431","64466"],"21034":[21,9,"4089","02134","5041"],"21043":[21,9,"4089","02134","9685"],"21304":[23,10,"5041","02314","15123"],"21340":[24,11,"-33597","10342","83270"],"21403":[23,10,"5041","02314","23431"],"21430":[24,11,"-41481","20431","164043"],"23014":[25,11,"36801","02134","28821"],"23041":[21,10,"-1593","03142","18882"],"23104":[25,11,"13603","02314","28821"],"23140":[23,11,"-67115","03241","-26135"],"23401":[26,12,"493413","10423","5867"],"23410":[27,11,"237331","10432","635029"],"24013":[21,10,"18882","12034","-1593"],"24031":[23,10,"32895","03142","23431"],"24103":[25,11,"174643","12304","98685"],"24130":[24,12,"-113278","03241","-81973"],"24301":[25,12,"-293783","12403","-14337"],"24310":[27,12,"195049","13402","50038"],"30124":[19,8,"1201","20134","3117"],"30142":[23,10,"69939","20143","28053"],"30214":[21,11,"5626","10324","1402"],"30241":[25,11,"57787","01342","174643"],"30412":[24,11,"-13705","20413","156627"],"30421":[24,11,"-41481","20431","156627"],"31024":[23,10,"15123","12034","5041"],"31042":[23,10,"23431","12043","5041"],"31204":[23,11,"6015","10324","90442"],"31240":[24,11,"-33597","10342","99135"],"31402":[25,13,"8830","02314","-320054"],"31420":[24,11,"-33597","10342","-13705"],"32014":[25,11,"28821","13024","13603"],"32041":[25,11,"98685","03142","174643"],"32104":[26,12,"278141","01324","5867"],"32140":[25,12,"-14337","03142","-16682"],"32401":[27,12,"195049","13402","34729"],"32410":[25,11,"253431","20431","28821"],"34012":[26,12,"5867","23104","493413"],"34021":[25,12,"-14337","03142","-293783"],"34102":[27,12,"34729","02314","195049"],"34120":[25,12,"-201345","03241","-293783"],"34201":[28,13,"-2444035","14230","2085266"],"34210":[27,12,"195049","13402","-131483"],"40123":[23,11,"6015","10324","-67115"],"40132":[24,11,"46905","12034","-41481"],"40213":[23,10,"6393","20134","32895"],"40231":[23,10,"69939","20143","32895"],"40312":[25,11,"145699","01423","40161"],"40321":[25,11,"40161","12340","253431"],"41023":[24,11,"66545","10243","-41481"],"41032":[24,11,"164043","10234","-41481"],"41203":[24,11,"99135","20314","-33597"],"41230":[26,12,"-100791","10342","-93879"],"41302":[24,11,"-13705","20413","-33597"],"41320":[24,11,"-33597","10342","-41481"],"42013":[23,11,"-26135","12034","-67115"],"42031":[24,12,"-81973","12043","-113278"],"42103":[25,12,"-16682","21304","-14337"],"42130":[27,12,"222327","03142","8521"],"42301":[25,12,"-293783","12403","-201345"],"42310":[27,12,"195049","13402","-28343"],"43012":[27,11,"635029","23104","237331"],"43021":[27,12,"50038","20143","195049"],"43102":[25,11,"28821","13024","253431"],"43120":[27,12,"-28343","20341","195049"],"43201":[27,12,"-131483","20413","195049"],"43210":[27,12,"195049","13402","760293"]}};
+const cpId=n=>[...Array(n).keys()],cpMul=(p,q)=>p.map(x=>q[x]),cpInv=p=>{const r=[];p.forEach((j,i)=>{r[j]=i});return r};
+const cpPre={1:4n,2:8n,4:24n,5:34n,7:49n,8:48n};
+function cpPerm(t,n){t=t.trim();const id=cpId(n);if(!t)throw 'a shuffle is missing';if(/^(nothing|skip)$/.test(t))return id;
+ let cyc=[],m;if(m=/^swap\s+(\d+)[\s,]+(\d+)$/.exec(t))cyc=[[+m[1],+m[2]]];
+ else if(m=/^cycle((?:[\s,]+\d+)+)$/.exec(t))cyc=[m[1].match(/\d+/g).map(Number)];
+ else if(/^(\(\s*\d+(?:[\s,]+\d+)*\s*\)\s*)+$/.test(t))cyc=t.match(/\([^)]*\)/g).map(c=>c.match(/\d+/g).map(Number));
+ else throw `can't read the shuffle "${t}". Use swap 0 1, cycle 0 1 2 or (0 1 2)`;
+ let p=id;for(const c of cyc){if(new Set(c).size!==c.length)throw `a state is repeated in "${t}"`;for(const v of c)if(v>=n)throw `state ${v} doesn't exist: with ${n} slots the states are 0 to ${n-1}`;
+  const q=[...id];c.forEach((v,i)=>{q[v]=c[(i+1)%c.length]});p=cpMul(p,q)}return p}
+function cpParse(src){const lines=src.split('\n').map(l=>l.replace(/#.*/,'').trim().toLowerCase());let n=3,start=0,yes=null,m;const ins=[];let nv=0,seenN=false;
+ for(const [i,l] of lines.entries())if(m=/^slots\s+(\d+)$/.exec(l)){if(seenN)return{error:`Line ${i+1}: "slots" appears twice.`};seenN=true;n=+m[1];if(n<2||n>5)return{error:`Line ${i+1}: the number of slots must be 2, 3, 4 or 5.`}}
+ for(const [i,l] of lines.entries()){if(!l||/^slots\s/.test(l))continue;const at=`Line ${i+1}: `;
+  try{if(m=/^start\s+(\d+)$/.exec(l)){start=+m[1];if(start>=n)throw `state ${start} doesn't exist: with ${n} slots the states are 0 to ${n-1}`}
+   else if(m=/^(?:answer|yes)((?:[\s,]+\d+)*)$/.exec(l)){yes=[...new Set((m[1].match(/\d+/g)||[]).map(Number))].sort();for(const v of yes)if(v>=n)throw `state ${v} doesn't exist: with ${n} slots the states are 0 to ${n-1}`}
+   else if(m=/^if\s+(not\s+)?x\s*(\d+)\s*(?:then|:)?\s*(.*?)(?:\s*else\s*:?\s*(.*))?$/.exec(l)){const v=+m[2];if(v<1||v>8)throw 'input bits are x1 to x8';
+    let on=cpPerm(m[3],n),off=m[4]===undefined?cpId(n):cpPerm(m[4],n);if(m[1])[on,off]=[off,on];ins.push({v:v-1,alpha:off,beta:on,txt:l});nv=Math.max(nv,v)}
+   else{const p=cpPerm(l,n);ins.push({v:-1,alpha:p,beta:p,txt:l})}}
+  catch(e){if(typeof e!=='string')throw e;return{error:at+e+'.'}}}
+ if(ins.length>40)return{error:'Keep it to 40 instructions.'};
+ if(yes===null)return{error:'Add a line such as "answer 1" to say which end states mean the answer is 1.'};
+ return{n,start,yes,ins,nv}}
+function cpCompile(P){const n=P.n;let pi=cpId(n);const chunks=[],frames=[pi];
+ for(const I of P.ins){const want=cpMul(cpMul(cpMul(cpInv(pi),I.alpha),cpInv(I.beta)),pi),e=CT[n][want.join('')];
+  chunks.push({k:e[0],s:e[1],C:[BigInt(e[2]),BigInt(e[4])]});pi=cpMul(cpMul(cpInv(I.alpha),pi),[...e[3]].map(Number));frames.push(pi)}
+ /* read-out: j more steps after which the record of slot p is odd exactly for the slots of the answer states (j >= 1 for an empty program, since the six-step prefix needs at least one step after it) */
+ const ys=new Set(P.yes.map(L=>pi[L]));
+ for(let j=P.ins.length?0:1;j<24;j++){const M=2**(j+1);for(let rho=0;rho<M;rho++){let ok=true;for(let p=0;p<n&&ok;p++){let v=(1+3**p*rho)%M;for(let t=0;t<j;t++)v=v%2?(3*v+1)/2:v/2;ok=(v%2===1)===ys.has(p)}
+  if(ok)return{chunks,frames,ro:{j,rho}}}}
+ throw new Error('no read-out block')}
+function cpEval(P,bits){let L=P.start;const path=[L];for(const I of P.ins){L=(I.v>=0&&bits[I.v]?I.beta:I.alpha)[L];path.push(L)}return{path,ans:P.yes.includes(L)?1:0}}
+function cpInv3(S,M){let y=1n,pw=3n**BigInt(S)%M;for(let b=1n;(1n<<b)<M;b*=2n)y=y*(2n-pw*y)%M;y=y*(2n-pw*y)%M;return((y%M)+M)%M}
+function cpSeed(P,Cp,bits){let K=0,S=0,C=0n;const bounds=[{K:0,S:0}],pick=[];
+ P.ins.forEach((I,i)=>{const B=Cp.chunks[i],b=I.v>=0&&bits[I.v]?1:0;pick.push(b);C=3n**BigInt(B.s)*C+(1n<<BigInt(K))*B.C[b];K+=B.k;S+=B.s;bounds.push({K,S})});
+ C+=(1n<<BigInt(K))*BigInt(Cp.ro.rho);K+=Cp.ro.j+1;
+ const M=1n<<BigInt(K),H0=(((C%M)+M)%M)*cpInv3(S,M)%M,y=(1n+3n**BigInt(P.start)*H0)%M;
+ const Kp=K-1,Nn=1n<<BigInt(Kp),lo=9n*Nn/2n,y0=y+((lo-y+M-1n)/M)*M;
+ for(const cand of [y0,y0+M])if(cand>=lo&&cand<9n*Nn&&cand%3n){const x=64n*(cand/9n)+cpPre[Number(cand%9n)];if(x.toString(2).length===Kp+6)return{x,N:Kp+6,K,S,bounds,pick,H0,y}}
+ throw new Error('no starting number of the right length')}
+function cpTrace(P,Cp,bits){const sd=cpSeed(P,Cp,bits),N=sd.N,vals=[sd.x],par=[],U=[0];let v=sd.x;
+ for(let t=0;t<N;t++){const o=Number(v&1n);par.push(o);U.push(U[t]+o);v=o?(3n*v+1n)>>1n:v>>1n;vals.push(v)}
+ const slot=sd.bounds.map(b=>P.start+U[6+b.K]-U[6]-b.S),tok=slot.map((p,i)=>Cp.frames[i].indexOf(p));
+ const segs=[{name:'prefix',from:0,to:6}];sd.bounds.slice(1).forEach((b,i)=>segs.push({name:'instruction '+(i+1),ins:i,from:6+sd.bounds[i].K,to:6+b.K}));
+ segs.push({name:'read-out',from:6+sd.bounds[P.ins.length].K,to:N});
+ return{...sd,vals,par,slot,tok,segs,F:Number(v&1n),ev:cpEval(P,bits)}}
+/* compile widget core: end */
+
+/* compile widget: page */
+const CPX=[['AND of two bits (3 slots)','# Is x1 AND x2 true?\n# The token leaves state 0 only when both bits are 1.\nslots 3\nstart 0\nif x1: swap 0 1\nif x2: swap 1 2\nif x1: swap 0 1\nif x2: swap 1 2\nanswer 1 2\n',[1,1]],
+ ['Do x1, x2, x3 have an odd number of ones? (2 slots)','# Each 1 flips the token between the two states.\nslots 2\nstart 0\nif x1: swap 0 1\nif x2: swap 0 1\nif x3: swap 0 1\nanswer 1\n',[1,0,0]],
+ ['Is the number of ones a multiple of 3? (3 slots)','# Each 1 moves the token one place round a ring of three.\nslots 3\nstart 0\nif x1: cycle 0 1 2\nif x2: cycle 0 1 2\nif x3: cycle 0 1 2\nif x4: cycle 0 1 2\nif x5: cycle 0 1 2\nanswer 0\n',[1,1,0,1,0]],
+ ['Is x1 x2 bigger than x3 x4, as two-digit binary numbers? (5 slots)','# States: 0 = equal so far, 1 = first is bigger, 2 = second is bigger.\n# First the high bits x1 and x3. Then the low bits x2 and x4, which only\n# move the token if it is still in state 0, into the spare states 3 and 4.\nslots 5\nstart 0\nif x1: swap 0 1\nif x3: cycle 0 2 1\nif x2: swap 0 3\nif x4: cycle 0 4 3\nanswer 1 3\n',[1,0,0,1]],
+ ['AND of four bits, Barrington style (5 slots)','# Barrington\'s trick: four 5-cycles that cancel unless all of them happen.\n# The token leaves state 0 only when x1, x2, x3 and x4 are all 1.\nslots 5\nstart 0\nif x1: (0 1 2 3 4)\nif x2: (0 2 3 1 4)\nif x1: (0 4 3 2 1)\nif x2: (0 4 1 3 2)\nif x3: (0 2 4 3 1)\nif x4: (0 2 3 1 4)\nif x3: (0 1 3 4 2)\nif x4: (0 4 1 3 2)\nif x1: (0 2 1 4 3)\nif x2: (0 1 4 2 3)\nif x1: (0 3 4 1 2)\nif x2: (0 3 2 4 1)\nif x3: (0 1 2 3 4)\nif x4: (0 3 1 2 4)\nif x3: (0 4 3 2 1)\nif x4: (0 4 2 1 3)\nanswer 1 2 3 4\n',[1,1,1,1]]];
+let cpP=null,cpC=null,cpR=null,cpT=0,cpTimer=null,cpDeb=null,cpCells=[],cpDrawn=0;const cpBits=[0,0,0,0,0,0,0,0];
+const cpCyc=p=>{const seen=new Set();let s='';p.forEach((_,i)=>{if(seen.has(i)||p[i]===i)return;const c=[i];for(let j=p[i];j!==i;j=p[j])c.push(j);c.forEach(x=>seen.add(x));s+='('+c.join(' ')+')'});return s||'nothing'};
+function cpStop(){if(cpTimer){clearInterval(cpTimer);cpTimer=null}$('cpplay').textContent='Play'}
+function cpBuild(){cpStop();let P;try{P=cpParse($('cpsrc').value)}catch(e){P={error:'This program could not be read.'}}
+ if(P.error){$('cperr').textContent=P.error;$('cpout').style.opacity=.35;$('cpout').inert=true;return}
+ $('cperr').textContent='';$('cpout').style.opacity='';$('cpout').inert=false;cpP=P;cpC=cpCompile(P);
+ $('cpbits').innerHTML=P.nv?[...Array(P.nv).keys()].map(j=>`<label><input type="checkbox" data-j="${j}" ${cpBits[j]?'checked':''} style="width:22px;min-height:22px"> x${j+1} = <span>${cpBits[j]}</span></label>`).join(''):'<span class="small mut">This program reads no input bits.</span>';
+ $('cpbits').querySelectorAll('input').forEach(e=>e.addEventListener('change',()=>{cpBits[+e.dataset.j]=e.checked?1:0;e.nextElementSibling.textContent=cpBits[+e.dataset.j];cpShow()}));
+ $('cpalltab').innerHTML='';$('cpallmsg').textContent='';cpShow()}
+function cpShow(){cpStop();const P=cpP,C=cpC,R=cpR=cpTrace(P,C,cpBits);cpT=0;
+ let h='<thead><tr><th>#</th><th>Instruction</th><th>Bit now</th><th>Steps k</th><th>Odd steps s</th><th>Constant if 0</th><th>Constant if 1</th><th>Slots for states 0…'+(P.n-1)+' afterwards</th></tr></thead><tbody>';
+ P.ins.forEach((I,i)=>{const B=C.chunks[i],b=R.pick[i],same=B.C[0]===B.C[1];h+=`<tr><td>${i+1}</td><td class="mono">${esc(I.txt)}</td><td>${I.v<0?'always':`x${I.v+1} = ${cpBits[I.v]}`}</td><td>${B.k}</td><td>${B.s}</td><td class="mono ${b===0||same?'pick':'unp'}">${B.C[0]}</td><td class="mono ${b===1||same?'pick':'unp'}">${B.C[1]}</td><td class="mono">${C.frames[i+1].join(' ')}</td></tr>`});
+ $('cptab').innerHTML=h+'</tbody>';
+ const kp=R.bounds[P.ins.length].K;
+ $('cpnote').textContent=`${P.ins.length} instruction${P.ins.length===1?'':'s'} take ${kp} steps. Then come ${C.ro.j+1} read-out digit${C.ro.j?'s':''} (${C.ro.rho.toString(2).padStart(C.ro.j+1,'0')}), which need ${C.ro.j} more step${C.ro.j===1?'':'s'} before the answer shows, and the 6-step prefix goes in front: ${R.N} steps in all, so x gets exactly ${R.N} binary digits.`;
+ const dec=R.x.toString();$('cpx').innerHTML=`x = ${esc(short(R.x))}<br><span class="small mut" style="font-family:'Libre Franklin',sans-serif">${dec.length} decimal digits, ${R.N} binary digits</span>`;$('cpxfull').textContent=dec;
+ let r='';const first=new Set(R.segs.filter(s=>s.to>s.from).map(s=>s.from));for(let t=0;t<R.N;t++)r+=`<i${t&&first.has(t)?' class="b"':''}></i>`;$('cprib').innerHTML=r+'<i class="fin"></i>';cpCells=[...$('cprib').children];cpDrawn=0;cpDraw()}
+function cpDraw(){const P=cpP,C=cpC,R=cpR,N=R.N,t=cpT,n=P.n;
+ if(t<cpDrawn){for(let q=t;q<=N;q++)cpCells[q].className=cpCells[q].className.replace(/\s*\b(o|e|now)\b/g,'')}
+ for(let q=Math.min(cpDrawn,t);q<t;q++)cpCells[q].classList.add(R.par[q]?'o':'e');
+ cpCells.forEach(c=>c.classList.remove('now'));if(t<N)cpCells[t].classList.add('now');else cpCells[N].classList.add(R.F?'o':'e');cpDrawn=t;
+ const nb=R.bounds.filter((b,i)=>i>0&&6+b.K<=t).length,started=t>=6;
+ /* wires: the shuffle each instruction applies for this input, and the token's path as read from the number */
+ const W=Math.max(34,Math.min(64,Math.floor(560/Math.max(1,P.ins.length)))),Y=[...Array(n).keys()].map(i=>18+28*i),yl=Y[n-1]+24,x0=30,w=x0+P.ins.length*W+64;let h='';
+ const lab=Y.map((y,i)=>`<text x="${x0-10}" y="${y+5}" text-anchor="end" font-size="14" font-weight="800" fill="var(--ink)">${i}</text><text x="${x0+P.ins.length*W+12}" y="${y+5}" font-size="12" fill="${P.yes.includes(i)?'var(--cl)':'var(--mut)'}" font-weight="${P.yes.includes(i)?800:400}">${P.yes.includes(i)?'→ 1':'→ 0'}</text>`).join('');
+ P.ins.forEach((I,j)=>{const g=I.v>=0&&cpBits[I.v]?I.beta:I.alpha,xa=x0+j*W,xb=xa+W,done=j<nb;h+=`<text x="${(xa+xb)/2}" y="${yl}" text-anchor="middle" font-size="12" font-weight="800" fill="var(--tl)">${j+1}</text>`;
+  const ls=Y.map((_,i)=>({i,on:done&&i===R.tok[j]}));ls.sort((a,b)=>a.on-b.on);
+  for(const l of ls)h+=`<path d="M${xa} ${Y[l.i]} C${xa+W/2} ${Y[l.i]} ${xa+W/2} ${Y[g[l.i]]} ${xb} ${Y[g[l.i]]}" fill="none" stroke="${l.on?'var(--cl)':'var(--mut)'}" stroke-width="${l.on?4:1.6}"/>`});
+ for(let j=0;j<=P.ins.length;j++)Y.forEach((y,i)=>{const on=started&&j<=nb&&R.tok[j]===i;h+=`<circle cx="${x0+j*W}" cy="${y}" r="${on?(j===nb?8:5):3.5}" fill="${on?'var(--cl)':'var(--ink)'}"/>`});
+ const sv=$('cpwire');sv.setAttribute('viewBox',`0 0 ${w} ${yl+8}`);sv.style.maxWidth=Math.min(w*1.5,1000)+'px';sv.style.minWidth=Math.min(w,640)+'px';sv.innerHTML=h+lab;
+ const seg=R.segs.find(s=>t>=s.from&&t<s.to)||R.segs[R.segs.length-1];let msg;const tokTxt=i=>R.tok[i]<0?`the odd-step count doesn't match any slot (mismatch!)`:`the odd-step count puts the number in slot ${R.slot[i]}, which stands for state ${R.tok[i]}`;
+ if(t===0)msg=`x has ${N} binary digits, so the question F asks about ${N} steps. Press <b>Play</b>.`;
+ else if(t<6)msg=`Step ${t} of ${N}: the six-step prefix, which only sets the number's length.`;
+ else if(t===N)msg=`Step ${N} of ${N}: done.`;
+ else if(nb&&6+R.bounds[nb].K===t)msg=`Step ${t} of ${N}: instruction ${nb} is finished, and ${tokTxt(nb)}.`;
+ else if(t===6)msg=`Step 6 of ${N}: the prefix is done. From here on the number shares its last digits with the record of slot ${P.start}, where the token starts in state ${P.start}.`;
+ else if(seg.name==='read-out')msg=`Step ${t} of ${N}: the read-out. The token is in state ${R.tok[P.ins.length]}, and these last steps turn that into odd or even.`;
+ else msg=`Step ${t} of ${N}: inside the block of instruction ${seg.ins+1} (<span class="mono">${esc(P.ins[seg.ins].txt)}</span>), step ${t-seg.from} of its ${seg.to-seg.from}.`;
+ $('cpstat').innerHTML=msg;$('cpcur').textContent='Current number: '+short(R.vals[t]);
+ if(t===N){const L=R.ev.path[P.ins.length],ok=R.F===R.ev.ans&&R.tok.every((x,i)=>x===R.ev.path[i]);
+  $('cpans').innerHTML=`After ${N} steps the number is ${R.F?'odd':'even'}, so F(x) = ${R.F}. <span style="font-weight:400;font-size:17px;display:block;margin-top:4px">Running your program directly, the token ends in state ${L}, so its answer is ${R.ev.ans}. ${ok?'They agree, and the token took the same path both ways.':'They do not agree (mismatch!).'}</span>`}
+ else $('cpans').textContent='';
+ $('cpnext').disabled=$('cpfin').disabled=t>=N}
+function cpAll(){const P=cpP,nv=P.nv,tot=1<<nv,rows=[];let bad=0,lens=new Set();
+ for(let m=0;m<tot;m++){const bits=[...Array(8).keys()].map(j=>m>>j&1),R=cpTrace(P,cpC,bits),ok=R.F===R.ev.ans&&R.tok.every((x,i)=>x===R.ev.path[i]);if(!ok)bad++;lens.add(R.N);rows.push([bits.slice(0,nv),R.x,R.F,R.ev.ans,ok])}
+ $('cpallmsg').textContent=bad?`${bad} of ${tot} inputs disagree (mismatch!).`:`${tot===1?'The one input agrees':`All ${tot} inputs agree`}: F(x) equals your program's answer, and ${tot===1?'the number has':'every x has exactly'} ${[...lens].join(' or ')} binary digits.`;
+ $('cpalltab').innerHTML=tot>32?'':'<thead><tr><th>Input'+(nv?' (x1…x'+nv+')':'')+'</th><th>Starting number x</th><th>F(x)</th><th>Program\'s answer</th></tr></thead><tbody>'+rows.map(r=>`<tr><td class="mono">${r[0].join(' ')||'none'}</td><td class="mono">${esc(short(r[1]))}</td><td><b style="color:${r[2]?'var(--cl)':'var(--tl)'}">${r[2]}</b></td><td>${r[3]}${r[4]?'':' (mismatch!)'}</td></tr>`).join('')+'</tbody>'}
+$('cpex').innerHTML=CPX.map((e,i)=>`<option value="${i}">${esc(e[0])}</option>`).join('')+'<option value="-1" hidden>Your own program</option>';
+function cpLoad(i){$('cpsrc').value=CPX[i][1];cpBits.fill(0);CPX[i][2].forEach((b,j)=>{cpBits[j]=b});cpBuild()}
+$('cpex').addEventListener('change',()=>{if(+$('cpex').value>=0)cpLoad(+$('cpex').value)});
+$('cpsrc').addEventListener('input',()=>{$('cpex').value='-1';clearTimeout(cpDeb);cpDeb=setTimeout(cpBuild,250)});
+$('cpplay').addEventListener('click',()=>{if(cpTimer){cpStop();return}if(cpT>=cpR.N)cpT=0;$('cpplay').textContent='Pause';const inc=Math.max(1,Math.ceil(cpR.N/160));
+ cpTimer=setInterval(()=>{cpT=Math.min(cpR.N,cpT+inc);cpDraw();if(cpT>=cpR.N)cpStop()},45)});
+$('cpnext').addEventListener('click',()=>{cpStop();const s=cpR.segs.find(s=>s.to>cpT);cpT=s?s.to:cpR.N;cpDraw()});
+$('cpfin').addEventListener('click',()=>{cpStop();cpT=cpR.N;cpDraw()});$('cprst').addEventListener('click',()=>{cpStop();cpT=0;cpDraw()});
+$('cpall').addEventListener('click',cpAll);
+
+hero();twins();mdraw();lsdraw();fdraw();ddraw();dinv();dmap();newLine();setWidth(3);sw();stage();pack();cpLoad(0);drawChart($('schR'),[]);drawChart($('schS'),[]);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#hx,#tx,#tk').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>

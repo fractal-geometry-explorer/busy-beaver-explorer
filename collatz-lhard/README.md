@@ -88,6 +88,14 @@ Each part has an `Axioms.lean` that prints the axioms of every main theorem: onl
 | App. A, tail | `Tail.PhiT_drift`, `tail` | combining the three potentials: **`Pr(τ ≥ n) ≤ C (1 + p + U₀)/√n`** |
 | **App. A** | `Coalescence.tail_log`, `coalescenceU`, `coalescence` | **the coalescence estimates, proved**: `Pr(τ > n) ≤ C (1 + p + √log(2 + \|z\|))/√n` (after `O(log \|z\|)` warm-up steps), which is `CoalescenceU` (used in Step 4) and estimate (1) (used in Lemma 1) |
 | **§6, unconditional** | `Coalescence.ord_hard_unconditional` | **`ord_hard` with both estimates discharged: no hypotheses remain** |
+| §6, "Matching the length" | `Integer.seedOf`, `seedOf_spec` | an **explicit** function: `seedOf K y` has exactly `K + 6` binary digits and `F (seedOf K y) = T^K(y) mod 2`, for every `K ≥ 0` and every integer `y` |
+| **§6, on natural numbers** | `Integer.ord_hard_integer` | **for every `n` there are `T` and natural numbers `c₀, δ_t < 2^(T+1)`, chosen from `n` alone, such that `x = seedOf T (c₀ + Σ_t [b_t] δ_t)` has exactly `T + 6` binary digits and `F x = [a precedes b]` for every ORD instance on `n` vertices** |
+| §6, six candidates | `Reduction.exists_good`, `ord_integer` | the same step without division or a case split on the sum: with `9⁻¹`, `3^D` and the six prefix pairs folded into natural-number advice `A_0, …, A_5`, `Δ_t`, the six candidates `X_i = (A_i + Σ_t [b_t] Δ_t) mod 2^(t+8)` have: some `X_i` has exactly `t + 7` binary digits, and every `X_i` with `t + 7` digits has `F(X_i) = [a precedes b]` |
+| wrapper, circuit model | `Circuit.Thr`, `Thr.bit` | `Thr d s f`: `f` is computed by a circuit of linear threshold gates of depth `≤ d` with `≤ s` gates; **every binary digit of `A + Σ_t [y_t] w_t` is a depth-2 threshold circuit with `2m + 3` gates** (iterated addition, any weights) |
+| wrapper, selection | `Circuit.Thr.select` | the first of six such sums (mod `2^(M+2)`) that has exactly `M + 1` digits, digit by digit, in depth 6 |
+| wrapper, input | `TC0.ordBits_src`, `srcList_thr` | **every control bit is one bit of the instance** (successor matrix entry, `v = a`, `v = b`) **or a constant**, and which one depends on `n` alone |
+| wrapper, size | `TC0.cost_poly` | the step count of `ord_hard_unconditional` (with `w = w₀ + 8n`) is at most `C n^e` |
+| **wrapper** | `TC0.collatz_ord_tc0` | **there are `C`, `e` such that for every `n ≥ 1` there are `N ≤ C n^e` output bits, each a threshold circuit of depth `6` with at most `C n^e` gates over the instance bits, and for every ORD instance on `n` vertices the number `x` they spell has exactly `N` binary digits and `F(x) = [a precedes b]`** |
 
 So every finite, exact computation in the draft is now a theorem for all values of its free parameters, and the
 Appendix B constant-width machine is proved to run any word.  **Lemma 1** (`lemma1`, also for 2-adic offsets),
@@ -98,10 +106,14 @@ hypotheses: `ord_hard_unconditional` says that for every `n` one seed family `c�
 `T`, chosen from `n` alone, decide ORD on `n` vertices through the parity after `T` Collatz steps.  No step of the draft
 failed; every scale inequality of Section 5 holds for `R = w²⁰L⁴`, `D = R³⁰`.
 
-What is not formalized is the complexity-theoretic wrapper: that the selected sum is TC⁰-computable
-(Hesse–Allender–Barrington), that ORD is L-complete (Etessami), and the final step from the 2-adic seed to an integer
-seed of the right bit length (the finite lemma `Finite.seed_length` covers the length matching, but it is not chained
-to `ord_hard_unconditional` in one statement).
+The step from the 2-adic seed to a natural number of the right bit length is `Integer.ord_hard_integer` (added by the
+referee pass, see `REFEREE.md`).  **The complexity wrapper is now formal as well, up to two citations**
+(`TC0.collatz_ord_tc0`, explained in `TC0.md`): ORD on `n` vertices many-one reduces to `F` by a family of circuits of
+linear threshold gates of depth 6 and size polynomial in `n`, whose only non-uniform part is the advice constants.
+The two facts that stay citations are that such families are TC⁰ in the majority-gate sense (Goldmann, Håstad,
+Razborov 1992; or Chandra, Stockmeyer, Vishkin 1984 for iterated addition directly), and that ORD is L-complete
+(Etessami 1997).  Every multiplication in the chain is by an advice constant, so the Hesse–Allender–Barrington theorem
+is not needed.
 
 Two small adjustments, neither affecting the argument: the hold that contracts the history bound sits at the end of
 each instruction (after Step 5) instead of in Step 1, so the boundary invariant includes `B_t ≤ 3(3/2)^L`; and
@@ -142,7 +154,8 @@ Estimate: 3,000–5,000 lines with Mathlib (`Real.sqrt`, `Finset` sums, maybe `M
 **4. Lemma 1, steering.**  Done, from estimate (1) (about 2,900 lines in `mathlib/`): Fourier analysis on
 `Z/NZ`, the dilation argument, the occupation bound with waiting times, Hoeffding, and separation of convex sets.
 
-**Not worth formalizing:** the complexity-theoretic wrapper.  Lean has no library for L, TC0 or nonuniform reductions.
+**Not worth formalizing** (the estimate at the time; the circuit part was formalized later in a small self-contained
+model, see `TC0.md`)**:** the complexity-theoretic wrapper.  Lean has no library for L, TC0 or nonuniform reductions.
 The useful formal statement is the concrete one: an explicit seed formula (a sum of advice constants selected by the
 input bits, then the six-step prefix) answers ORD on every instance.  That the formula is TC0-computable
 (Hesse–Allender–Barrington) and that ORD is L-complete (Etessami) stay as citations.

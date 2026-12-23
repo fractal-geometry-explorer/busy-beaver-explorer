@@ -58,3 +58,69 @@ Step 2 is where the difficulty sits. The highest block is reached only by long w
 gap of an earlier long walk (factor 3.5 per generation), while the counter grows 2.5 digits per digit read. The
 data say the balance holds by a wide margin (hundreds of lone ones spare after the first thousand rebuilds), but
 the rate of long walks depends on the dense low part, which is where the map behaves like a random walk.
+
+## Step 2 is not a growth-rate comparison (23 December 2026)
+
+An attempt to prove step 2 ended with the opposite finding: no comparison of sizes can give it, and no invariant of
+the counter's shape is preserved. Nothing in this section is proved; it says where the difficulty is and how large
+the margin is.
+
+**What decides the two parities.** A rebuild with j = 2i + 1 puts the new sentinel 7i + 4 digits above the old one.
+So the new sentinel has the same parity of position as the one before when i is even (j = 1 mod 4) and the other
+parity when i is odd (j = 3 mod 4). Call the two parities of position, counted from the start of the run, the two
+classes; at every rebuild one class sits in upper places and the other in lower places, and they swap. A walk that
+reaches the untouched sentinels (lone ones with at least 10 zeros on each side, so the borrow is pending) passes
+every lower-place one, and stops at the second upper-place one at the latest. To reach the top it needs the class
+in the upper place to have at most two members, the top sentinel included. So step 2 is this statement: the
+untouched sentinels never all fall into one class, up to two. Whether they do is decided by the sequence of
+i mod 2, and i is decided in the dense low part of the counter, where each rebuild computes (N >> j) − δ on digits
+left behind by earlier subtractions.
+
+**The sequence i mod 2 looks like coin flips.** `py/wall_margin.py 320500` (about 7 min) counts the runs of
+consecutive rebuilds with i even along the orbit from s4:
+
+| run length | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 | 13 | 14 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| how many | 89,874 | 42,250 | 19,767 | 9,363 | 4,383 | 2,089 | 998 | 480 | 217 | 122 | 40 | 21 | 8 | 6 | 3 |
+
+Each extra rebuild costs a factor of about 0.47, with no cut-off: the longest run so far is 14 and a longer run
+of 320,500 rebuilds would show longer ones. Nothing in the map forbids a run of any length. The header does not
+help either: in the first 8,000 rebuilds all eight combinations of old header, i mod 2 and new header occur, each
+in 10% to 16% of the rebuilds.
+
+**Why sizes do not settle it.** The sizes that could be compared grow at the same rate. A walk of j digits adds
+3.5 j digits on top, and the block that a later borrow makes out of its gap is read by one walk about 3.5 times as
+long; so the long walks and the counter both grow by 3.5 per generation and their ratio stays where it is (about
+9%). How far a long walk goes past its block is a count of lower-place sentinels in a row, which is the coin
+sequence again, not a size.
+
+**Why no invariant of the shape can work.** An invariant has to be kept by every rebuild from every state that
+satisfies it. The one of step 2 (both classes have at least three untouched members) is lost from a state where
+the newest sentinels all fell into one class and a long walk removes the older ones, and nothing about the shape
+excludes such a state: whether it is reached depends on the exact digits of the low part. The family also contains
+states that halt (N = 5889, n = 13, status page), and the run from blank tape itself had one walk that read to the
+top (the rebuild before s4). So a proof would have to follow the exact digits of an orbit whose low part mixes
+like a Collatz-type map. That is the class of question the repository parks (`holdouts/parked.json`, key `r15`).
+
+**The margin.** Untouched sentinels by class along the same run (the queue of the fast run: sentinels that no walk
+and no borrow has reached):
+
+| rebuild after s4 | digits of the down-counter | class 0 | class 1 |
+|---|---|---|---|
+| 1,000 | 80,387 | 294 | 261 |
+| 4,000 | 321,507 | 1,096 | 1,183 |
+| 16,000 | 1,332,432 | 5,105 | 5,137 |
+| 64,000 | 5,940,932 | 21,271 | 21,382 |
+| 256,000 | 27,596,087 | 88,176 | 87,502 |
+| 320,500 | 41,132,242 | 68,314 | 68,014 |
+
+From rebuild 20 on, the smaller class never held fewer than 9.3% of the number of rebuilds done (the low point is
+rebuild 246, classes of 26 and 23, just after the walk of 2,481 digits). The drop between the last two rows is the
+walk of 2,968,733 digits. In a coin model, the orbit stops only if some 68,000 sentinels in a row fall into one
+class, a chance of about 2^−68,000 (10^−20,000) from here on, and smaller at every later rebuild. This is the
+chance that the orbit of `nextS` stops, which is weaker than a halt: a halt also needs δ = (N >> j) + 1.
+
+**The two relatives.** `1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---` and `1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE`
+have the same obstacle in a simpler form (their walks stop at the first lone one in an even position, and the
+parity of a new sentinel is again j mod 4 of a walk over the debris of earlier subtractions); their READMEs record
+it. A port of a wall proof needs the wall proof first.

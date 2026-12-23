@@ -118,3 +118,11 @@ import CollatzLHard
 #print axioms Collatz.Chain.coalescenceU
 #print axioms Collatz.Chain.coalescence
 #print axioms Collatz.Adic.ord_hard_unconditional
+#print axioms Collatz.seedOf_spec
+#print axioms Collatz.Adic.ord_hard_integer
+#print axioms Collatz.Adic.ord_integer
+#print axioms Collatz.Circuit.Thr.bit
+#print axioms Collatz.Circuit.Thr.select
+#print axioms Collatz.Adic.ordBits_src
+#print axioms Collatz.Adic.cost_poly
+#print axioms Collatz.Adic.collatz_ord_tc0

@@ -1,0 +1,8 @@
+  210  0 1 T      k odd, slope <= 1      next chain as the theorem says   e.g. [9, 19, 21, 23, 25, 27]
+  203  0 T 1      k odd, slope <= 1      next chain as the theorem says   e.g. [22, 24, 26, 30, 32, 34]
+   43  other form                                                         e.g. [1, 3, 4, 5, 6, 7]
+    4  0 T 1      k odd, slope > 1       next chain differs               e.g. [8, 150, 223, 285]
+    2  0 T 1      k even, slope <= 1     next chain differs               e.g. [232, 294]
+    1  0 T 1      k odd, slope > 1       next chain as the theorem says   e.g. [28]
+    1  0 1 T      k even, slope <= 1     next chain differs               e.g. [159]
+overflows: 464; hypotheses of far_0T1 / far_01T met at 413; conclusion fails at 0 of those

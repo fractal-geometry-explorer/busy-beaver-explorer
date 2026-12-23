@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "page",
+ "title": "Collatz explainer: compile your own program into a starting number",
+ "text": "The <a href=\"../collatz/index.html#compile\">Collatz explainer</a> has a new section where you type a small branching program (a token on 2 to 5 states, each shuffle switched by one input bit). The page compiles it onto the few-slot blocks found by exhaustive search, builds the starting number x for the chosen input, runs the Collatz rule for as many steps as x has binary digits, and reads the answer F(x) off the last step, with the token's position read back from the number's odd-step count at each instruction. Five examples are included, up to Barrington's AND of four bits on 5 slots (409 steps).",
+ "rests": "collatz-numerics/test_page_compile.py: the page's own code run in Node agrees with collatz-fewslot/compile.py on the starting number for 64 random programs and every input, and F(x) equals the program's answer in exact Python arithmetic",
+ "machines": []
+}
