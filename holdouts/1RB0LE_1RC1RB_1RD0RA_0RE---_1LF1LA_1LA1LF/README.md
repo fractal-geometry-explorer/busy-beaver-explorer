@@ -31,7 +31,9 @@ right end; the closest call was `B> 0 1 0 0` (6 times).
 
 ## Status
 
-**Halts** (trusted computation, 21 December 2026). Lean reduces it to one list question: it halts only if the list machine `astep`
+**Halts** (Lean theorem `halts : HaltsFromBlank`, 23 December 2026; kernel-checked lemmas and 17 statements evaluated by
+compiled Lean code, section "The halt as a Lean theorem" below). First found by computation on 21 December 2026: Lean
+reduces the machine to one list question, it halts only if the list machine `astep`
 fails from step 48 (`lean/Start.lean`). It does fail, at list step 245,194,932, and the tape of that list state halts
 6,630,055,723 steps later (section "The list program fails" below).
 
@@ -122,8 +124,7 @@ the twin (on the same tape, `sim_at_D`) writes 0 and goes on (`break_one`). Run 
 
 **What this is and is not.** The decision still rests on computation: two programs for each half, agreeing, and a
 kernel-checked statement of what the two halves must show. It is not a Lean or Coq certificate of the computations
-themselves. A `native_decide` certificate would need the block evaluation of `c/pv.cpp` proved equal to `astep` in
-Lean and then about 7.6·10^13 word operations run inside Lean; not attempted.
+themselves. (Later the same day the two computations were redone inside Lean, next section.)
 
 **Checks of `c/pv.cpp`** (`./pv selftest 20000`): the sweeps below the cut against their bit-by-bit definition;
 328,145 random list states stepped as the literal `astep` does (and 71,855 on which both return none); for 81,998 of
@@ -137,6 +138,50 @@ with the same result.
     PV_STEPS=1024 PV_MT=128 PV_MX=4096 CK=pv.ck EXPECT=E.bin ./pv run E 245194932 h.bin     # about 8 core-hours
     PV_STEPS=1 ./pv run E.bin 245194933        # astep returns none
     g++ -O2 -o replay c/replay.cpp && ./replay E.bin 20000000000
+
+## The halt as a Lean theorem (23 December 2026)
+
+**Result.** `theorem halts : HaltsFromBlank` for 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF, accepted by Lean. Every
+reasoning step is checked by the kernel; the only other ingredient is `native_decide` on 17 closed Boolean
+statements, that is, compiled Lean code evaluating Lean functions whose meaning is proved (axioms: `propext`,
+`Classical.choice`, `Quot.sound` and one `native_decide` axiom per evaluated statement). No C++ result is trusted:
+the C++ programs only supply hints and the expected states, and a wrong hint or state makes an evaluation fail.
+
+- **The list run in 16 segments.** `segRun P N H H2 ps` (`lean/Seg.lean`) runs `N` steps of the list program
+  `astep` on a packed state: the last few hundred letters of the far list, the near part and part of the frozen word
+  as lists, the rest of the far list (every other letter is `a` there) and of the frozen word as two big numbers.
+  `segRun_sound`: its result is the state after `N` steps of `arun`, up to moving leading `a`s of a crossing's far
+  part to the near part, which does not change the tape (`cfg_nf`). The far part is taken through `J` sweeps at
+  once by one checked equation over GF(2): for the sweep constants `c`, `(1+y)^J Y = y^J u + C(c)` modulo
+  `y^(m+J)` pins the new far part `Y` (`bulk_blockG`, `lean/Bits.lean`; the candidate `Y = (y^J u + C)(1+y)^(2^T-J)`
+  is not trusted). The parities the short part needs come from two hint streams (one bit per list step each, from
+  `c/jump.cpp` and `c/pv.cpp`), and every hinted parity is compared with the true one before a block counts.
+  The 16 theorems `seg_A : segRun par (B - A) H_A H2_A B_A = some B_B` cover list steps 0 to 245,194,932 (15 segments
+  of 15,728,640 list steps and one of 9,265,332); the boundary states `B_X` are literals of up to 23 MB, read from
+  files by a small elaborator (`lean/CertLit.lean`). Each took 19 to 47 minutes of compiled evaluation
+  (8.3 core-hours in all, four at a time).
+- **The last stretch** (`lean/Tail.lean`). At list step 245,194,932 the even crossing bounce is blocked: the right
+  sweep over the far part comes back to the lone 1 in state A. From there the machine makes nine more passes over
+  the whole tape (A turns on a 1, left sweep from C, left end, right sweep back: `passG`, from the sweep lemmas of
+  the list program), the turning point moving two cells to the right each time, and then meets D on a 1 seven cells
+  left of where the stretch began. The few steps to the right of each turning point are run by a plain simulator on
+  a finite list of cells (`loc`, `loc_sound`). `tail_halts : firstRun ps = true -> Halts (cfg (absP ps))`, and
+  `firstRun B_245194932 = true` is the 17th evaluated statement (8 seconds).
+- **Assembly** (`Final.lean`, written by `cert/gen.py`; a copy is `data/cert/Final.lean`): the segments chain by `Reach.trans`, and
+  `halts_of_chain` (`lean/Chain.lean`) with `halts_of_list_run` gives the theorem. Log: `data/cert_final.log`;
+  per segment: `data/cert_segments.txt` (duration and the sha256 of each module text and hint file).
+
+**What it rests on.** The Lean kernel for all lemmas (`lean/check.sh`), and the Lean compiler for the 17 evaluations
+(level "native", as for the 10^7-step run of `lean/Blank.lean`). The boundary states and hints are not in the
+repository (about 0.4 GB); they are recomputed by the commands below, and the theorems are about the regenerated
+files, whose sha256 sums are in the logs.
+
+**To check** (about 20 core-hours, 5 hours on 4 cores; `cert/job.sh` is also the program of the four `longrun` jobs):
+
+    . /etc/profile.d/lean.sh
+    holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/cert/stage.sh /tmp/stage && cd /tmp/stage
+    for J in 0 1 2 3; do LR_CKPT=/tmp/ck$J bash job.sh $J & done; wait      # work folder /home/user/certwork
+    cert/final.sh /home/user/certwork /tmp/ck0 /tmp/ck1 /tmp/ck2 /tmp/ck3    # from the machine's folder
 
 ## Pascal's triangle (21 November 2026)
 

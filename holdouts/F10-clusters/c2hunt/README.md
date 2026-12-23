@@ -152,7 +152,7 @@ section above.
 **Checks.** (1) `model_micro.py` takes random small states of each kind (lists of up to five blocks with `|` and
 `y`, lengths up to 9), runs the machine itself from the exact configuration of the state and tests that it reaches
 the exact configuration the rule gives: 7,938 of 8,000 states have a rule and all 7,938 are reached, none
-differs. (2) `c2hunt table 5 3000000 | python3 model_check.py`: f(n) of the model equals the accelerator's value
+differs (and the same with lengths up to 54, `model_micro.py 9 3000 6`: 2,999 of 3,000, none differs). (2) `c2hunt table 5 3000000 | python3 model_check.py`: f(n) of the model equals the accelerator's value
 for **every n from 5 to 3,000,000** (2,999,996 starts, no mismatch, no state without a rule). (3) `model_check.py
 lists 1500`: for 1,500 random lists the model and the exact stepper agree, 1,427 on the next single tape and 73
 on a halt. These are checks on many cases; the rules are not proved for all lengths, and a few degenerate
@@ -190,9 +190,13 @@ does this (the halves of a class continue from the state where the class got stu
 | 21 | 7,574 | 5,716 | 38 | 0 | 0.1 s |
 | 30 | 336,956 | 254,905 | 55 | 0 | 1 s |
 | 36 | 4,148,536 | 3,167,412 | 63 (n = 61,605,503,103) | 0 | 11 s |
+| 56 | 18,808,183,936 | 14,357,988,738 | 103 (n = 37,784,707,407,297,363) | 0 | 15 core-hours |
 
-So **every single tape with fewer than 2^36 = 68,719,476,736 ones returns** (relative to the rules of the model),
-which also carries the run from the blank tape past n = 6.8·10^10 without following it. Checks: the Python and
+So **every single tape with fewer than 2^56 = 72,057,594,037,927,936 ones returns** (relative to the rules of the
+model), which also carries the run from the blank tape past n = 7.2·10^16 without following it. The K = 56 row
+is the sum of four checkpointed jobs (`…-c2-classes56-0` to `-3`, `./c2classes 56 24 PART 4`, 23 December), each
+finished with `stops=0`; their digests are `f28976b052382836`, `9d8fad0b646e170b`, `2086d30c475894b8` and
+`6f516bd29b9261af`. Checks: the Python and
 C++ versions agree on the number of undecided classes at every depth to 20; the C++ search gives the same digest
 with and without the "continue from the stuck state" shortcut (K = 21 `eed001b88961045e`, K = 36
 `53e1033fa8abfc82`); the four parts of a split run add up to the unsplit run.
@@ -221,9 +225,10 @@ Later on 23 December the exact orbit job went on to **n = 6,000,853,547** (661,6
 `dig=f26f43c1804d3a85`), and the first two scans to n = 1,423,440,000 and 3,417,640,000. They now serve as the
 reference for the model: `c2model orbit 3678880307` ends with `calls=405600000 dig=1e2f15e48f762a0d`, the digest
 of the exact job at the same point, so the model and the accelerator agree on all 405,600,000 returns of the run
-from the blank tape up to there. The exact jobs are paused; the class search replaces them. Four jobs
-`…-c2-classes56-0` to `-3` (`./c2classes 56 24 PART 4`) run the class search for **every n below 2^56**
-(about 7.2·10^16); their results will be added here when they finish.
+from the blank tape up to there. The exact orbit job was then paused at **n = 6,603,844,643** (728,080,000 returns, no halt,
+`dig=e55a2d5978372654`), and `c2model orbit 6603844643` ends with the same count and digest. On the third scan range
+`c2model scan 4400000001 5017640001` gives the exact job's `calls=617640000 dig=513fa0f5a347513d`. The exact jobs
+stay paused; the class search above replaces them.
 
 ## Files and checks
 
