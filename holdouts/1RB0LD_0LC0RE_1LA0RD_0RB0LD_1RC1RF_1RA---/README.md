@@ -825,6 +825,33 @@ but it is not true of every chain: on 18,954 random chains that begin `0 T 1` or
 a second block follows one or two rows behind the first; `py/budget/farend_random.py`). The run's second block is
 six or more rows behind the first in 336 of 464 epochs, and directly behind it in 8.
 
+**The far-end rule in Lean (`lean/FarEnd.lean`, kernel only; axioms `propext`, `Classical.choice`, `Quot.sound`).**
+For every chain in front of the far rows, with `casc` of `Ovf.lean`, a fill of the re-typed chain to its capacity
+(`n` calls absorbed, `n + 1` not) and the re-reader `rr` of `Reread.lean`:
+
+- `far_0T1`: **top run `k` odd, then `0 T 1` and one more digit: the next chain is a top run of `k` digits 1, then
+  `0 1 T`.**
+- `far_01T`: **top run `k` odd, then `0 1 T` and two more digits: the next chain is a top run of `k + 2` digits 1,
+  then `0 T`.**
+
+So along these two forms Φ = k + 2f never drops, `k` stays odd, and the top run gains two digits every second
+overflow. The proof follows the far rows through the cascade: they become a multiplier `t7` in front of `k + 2` or
+`k + 3` binary digits holding a number that is 2 mod 3 (`FarGood`, kept by every later row of the cascade,
+`fargood_cstep`), the multiplier passes calls three at a time, so at capacity the digits hold the largest number
+below the power of two that is 2 mod 3 (`max_fill`): `2^(K+2) − 3` or `2^(K+2) − 2` by the parity of `K`
+(`two_pow_mod3`), and those two bit patterns re-read as the two forms (`rr_far_odd`, `rr_far_even`). That is where
+the parity of `k` and the alternation come from. The one hypothesis on the rest of the chain is `Lip`: one more call
+at the head passes at most one more call to the far multiplier. `lip_of_slope` gives a check that can be computed
+(`slope F 1 ≤ 1`: every multiplier in front has two digits behind it, every junction one).
+
+On the run (`py/budget/farend_check.py`, `results/farend_check.txt`): 413 of the 464 overflows meet the hypotheses
+(203 of the form `0 T 1`, 210 of the form `0 1 T`), and the next chain is as the theorems say at all 413. Of the
+other 51, 43 start differently (short chains, `0 1 0 T`, `0 1 1 T`, or a second block within two rows of the first), 5 fail the slope
+check (the theorem's conclusion fails at 4 of them, so the hypothesis is needed), and 3 have `k` even. What the
+theorems do not give is the next chain's rows in front of the far rows: that the form after `0 1 T` is `0 T 1`
+followed by a digit again depends on the rows behind the first block, and the top run of the next *real* overflow
+is the predicted one only when the engine end does not reach it (451 of 458 pairs).
+
 **Where the blocks come from.** A break that reaches the engine keeps the number of blocks (415 of 415), and an
 absorbed overflow removes exactly two (43 of 43). Every other change happens at the engine end, between the predicted
 chain and the next real one: −5 to +8 blocks per epoch, +109 in all, against −86 from the absorbed overflows, net +23
@@ -837,8 +864,9 @@ on yet. The bound `k ≥ 4t + 2` that `ovf_long` needs is therefore not a budget
 the engine end adds blocks slowly (0.05 per epoch net) while the far end adds a digit per epoch, and the first
 half of that is the open rule for how many right-counter words the transient moves across the engine.
 
-**What is left of the lemma, in this form.** (1) Φ = k + 2f as a theorem for the chains the run has (needs a
-hypothesis on the rows just behind the first block). (2) A bound on the blocks the engine end adds per epoch, or a
+**What is left of the lemma, in this form.** (1) Φ = k + 2f is a theorem for the two main forms (`lean/FarEnd.lean`,
+413 of 464 overflows); left are the other forms and the link from one overflow to the next (the form and the
+slope check as invariants). (2) A bound on the blocks the engine end adds per epoch, or a
 room lemma that does not charge every block four bits: along every chain of the run, read from the top run toward the engine, the digits
 never fall more than 2 short of twice the blocks (464 of 464), so a prefix-density hypothesis may replace
 `k ≥ 4t + 2`. (3) The fill of the top run during a transient, which the record puts at 10 calls at most.
@@ -849,7 +877,7 @@ Open. Between overflows the run is three counters and a fixed 3-cell engine, in 
 (`lean/Engine.lean`, `counting`); every long P2 seen comes in an overflow's transient, with the chain empty. An
 overflow is a break cascade from the left end back to the engine (runs of digits in Lean, `lean/Cascade.lean`), and
 53 of 56 long P2s are a carry into the one right-counter cell it leaves out of step. Lean, kernel only: the halting configurations and 10^4 steps (`lean/Blank.lean`), the sweeps of the run
-(`lean/Rules.lean`), the event rules of the first regime for all sizes (`lean/Events.lean`), and where it can halt: exactly from `B> 1 1 1`, two steps before (`lean/HaltPred.lean`); a halt needs a long P2 window first (`lean/No111.lean`), and one whose +3 carries through the whole chain of counters to its left (`lean/LongP2.lean`, `lean/Chain.lean`); past the chain's far end a blank end absorbs one call and a `1 0` end halts (`lean/Overflow.lean`); an overflow leaves the chain's top run of k digits as k digits 0 with room 2^k − 1 (`lean/Reset.lean`), and re-types every region between it and the engine by a 14-entry break table, leaving a table chain whose room `pabsorb` computes, for every chain of Q0 rows whose top run has at least 4·(number of `110` blocks) + 2 digits (`lean/Break.lean`, `lean/Ovf.lean`, `lean/Room.lean`, `ovf_long`; all 464 overflows of the run meet it and match cell for cell, `py/transient/casc.py`); a filled re-typed chain reads back as an overflow chain two cells further out, and an absorbed overflow followed by a refill returns the chain to the overflow shape (`lean/Reread.lean`, `cycle_abs`; the front at the engine is still open). Computed: at every long P2 of the run the top run has taken at most 8 calls since its reset, against 2^k − 1 with k ≥ 18, and k + 2f never drops from one overflow to the next (`py/budget/`, found with `budgetlp`). Computed: the cascade of every chain the run has is a 6-state machine over the chain's rows (`py/transient/cascade_auto.py`). `native_decide`: 10^7
+(`lean/Rules.lean`), the event rules of the first regime for all sizes (`lean/Events.lean`), and where it can halt: exactly from `B> 1 1 1`, two steps before (`lean/HaltPred.lean`); a halt needs a long P2 window first (`lean/No111.lean`), and one whose +3 carries through the whole chain of counters to its left (`lean/LongP2.lean`, `lean/Chain.lean`); past the chain's far end a blank end absorbs one call and a `1 0` end halts (`lean/Overflow.lean`); an overflow leaves the chain's top run of k digits as k digits 0 with room 2^k − 1 (`lean/Reset.lean`), and re-types every region between it and the engine by a 14-entry break table, leaving a table chain whose room `pabsorb` computes, for every chain of Q0 rows whose top run has at least 4·(number of `110` blocks) + 2 digits (`lean/Break.lean`, `lean/Ovf.lean`, `lean/Room.lean`, `ovf_long`; all 464 overflows of the run meet it and match cell for cell, `py/transient/casc.py`); a filled re-typed chain reads back as an overflow chain two cells further out, and an absorbed overflow followed by a refill returns the chain to the overflow shape (`lean/Reread.lean`, `cycle_abs`; the front at the engine is still open). Computed: at every long P2 of the run the top run has taken at most 8 calls since its reset, against 2^k − 1 with k ≥ 18, and k + 2f never drops from one overflow to the next (`py/budget/`, found with `budgetlp`); for the two main forms of the far end that is a theorem (`lean/FarEnd.lean`, `far_0T1`, `far_01T`; 413 of 464 overflows meet its hypotheses). Computed: the cascade of every chain the run has is a 6-state machine over the chain's rows (`py/transient/cascade_auto.py`). `native_decide`: 10^7
 steps. C: no halt in 4·10^11 steps. Exact block-cycle accelerator (checked against C): no halt in 3.02·10^119 steps,
 704 near-misses, all `1 1 0` (`py/blockjump/`).
 
@@ -907,7 +935,8 @@ statement about the junk, and halting asks whether a sweep ever finds `1 1 1`.
 - `PREOV=preov.txt python3 py/budget/events.py FIRST LAST` logs each overflow's chain, the predicted next chain and the
   calls into the top run (`py/budget/results/events_5.4e279.txt`); `python3 py/budget/budget.py` runs `budgetlp` on
   them (`results/budget_5.4e279.txt`; needs numpy and scipy); `python3 py/budget/farend_random.py` tries the potential
-  `k + 2f` on random chains (`results/farend_random.txt`).
+  `k + 2f` on random chains (`results/farend_random.txt`); `python3 py/budget/farend_check.py` checks the
+  hypotheses and the conclusion of `lean/FarEnd.lean` at every overflow (`results/farend_check.txt`).
 - `c/w111kinds.c STEPS`: every `1 1 1` window by kind; `c/p2.c STEPS`: every P2 window and how the head comes back;
   `py/blockjump/lrjob111.py`: the accelerator as a `longrun` job with the P2 logger.
 - `py/blockjump/run.py TMAX LOG [START]`: the block-cycle accelerator (a `J` line per jump, a `T` line with the
