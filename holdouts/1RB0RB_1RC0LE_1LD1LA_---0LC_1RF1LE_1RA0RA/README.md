@@ -60,6 +60,8 @@ Python). Nothing proved here decides halting.
   Lean to a question about that map, though the map itself is still open. See
   [`../F10-doubling/README.md`](../F10-doubling/README.md).
 
+- DeepMind's cryptids PR 121 (open, 23 December; not compiled here) proves in Lean that the machine halts iff the orbit of the chain start `[5, 5, 1]` under its cycle map reaches a stack `L` with `1 + V(L)` a power of two, where `V(L) = sum c_i 2^i + 2^|L|`. Ported to Python (`py/cycle_pr121.py`, trusted): only the short tail after the stack's leading ones matters, and `1 + V(tail)` has about 20 bits after 40,000 cycles and shows no residue obstruction. See [`../recent-proofs/deepmind-pr121-dec23.md`](../recent-proofs/deepmind-pr121-dec23.md).
+
 ## Evidence and how to reproduce
 
 ```sh
