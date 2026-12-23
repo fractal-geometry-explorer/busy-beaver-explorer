@@ -6621,7 +6621,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "nearly",
      "threads": [
       "Decode the hole-wandering block triple"
@@ -6657,7 +6657,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "nearly",
      "threads": [
       "Decode the hole-wandering block triple"
