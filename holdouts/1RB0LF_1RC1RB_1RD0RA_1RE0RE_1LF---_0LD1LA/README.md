@@ -28,11 +28,13 @@ a 0 (moving left, which leaves a 0 under E). So it halts iff `C> 0 0 1` or `C> 0
 
 ## Status
 
-Open. The partner 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF halts (21 December 2026, trusted computation): its list
-program fails at list step 245,194,932, and its first break is its own halt on `D> 1`, 6,630,055,723 steps after the
-tape of that list state. There this machine stands on the same tape in D (`sim_at_D`), writes 0 and goes on
-(`break_one`); run on from there it does not halt in 3·10^10 steps (`c/halt.cpp` in the partner's folder). So the
-list hypothesis of `lean/NoBreakE.lean` is false, and this machine's question is now its run from that configuration.
+Open. The partner 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF halts (a Lean theorem since 23 December 2026, with
+compiled evaluation): its list program fails at list step 245,194,932, and its first break is its own halt on `D> 1`,
+6,630,055,723 steps after the tape of that list state. There this machine stands on the same tape in D (`sim_at_D`),
+writes 0 and goes on (`break_one`). Two steps later it is tied to the partner again, started in E on the break tape
+with two cells changed (`lean/AfterBreak.lean`), and that run of the partner is again a run of the Pascal list
+program, from a crossing state with a far part of 184,168,204 letters (section "After the break" below). So this
+machine's question is now: does the list program fail again from that state, and which break follows.
 
 - **Lean, kernel** (`lean/Rules.lean`, from `py/rules.py`): `b_run`, `a_right`, `b_right`, `a_left`, `f_left`,
   `d_left`, `halt_shape0`, `halt_shape1`, `halt_after_shape`. `lean/Blank.lean`: no halt in 10^7 steps.
@@ -128,6 +130,48 @@ in A) are ported to this start; all kernel-checked, axioms `propext`, `Classical
 
 So the two holdouts are one open statement (the list program never fails) for non-halting; "M halts iff P halts" is
 not proved (a break halts exactly one of them).
+
+## After the break (23 December 2026)
+
+What this machine does after the partner's halt, in three steps. "P" is the partner
+1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF, "M" this machine.
+
+**1. M is tied to P again, in Lean (kernel, `lean/AfterBreak.lean`).** The break is `D> 1 0` (checked on the raw
+tape: the cell after the 1 is 0). `after_break_one`: from `D> 1 0` M makes two steps and stands in F on the break tape
+with `1 0` replaced by `0 1`; P's state E on that same tape is paired with it (`Sim.same`). Call that configuration of
+P d*. `sim_or_break_from` is `sim_or_break` from any tied pair, and `not_halts_after_break`: if P's run from d* never
+reaches a break, M does not halt. On `D> 1 1` M would have halted at once (`after_break_one_one`). Since `Sim` holds
+from d* on, everything in `TwinE.lean` applies again: M halts only at the next break of P's run from d*, and only if
+that break is `D> 0 1` or `D> 1 1`; on `D> 1 0` the same hand-over repeats.
+
+**2. P's run from d* is a run of the list program again (trusted computation, `c/after_break.cpp`).** Raw tapes, no
+acceleration: P from d* and M from the break have identical configurations at the left end in 14 of 14 passes
+(about 7.4·10^8 steps of P a pass). P's first right turn after d*, 736,672,901 steps on, is the list state
+`T2` (a crossing) with |N| = 23, |O| = 184,168,204, p = 0, |s| = 5, r = 1, and the literal list step (`lit::astep`,
+`c/after_break_chk.cpp`) from that state gives the tapes of the raw run's right turns after 2, 3 and 4 list steps
+(4 of 4 saved turns agree; the turn after 1 list step is an `EO` state, not saved). So the zone that blocked the
+partner (184,168,219 letters) is now the far part of an ordinary crossing.
+
+**3. The list program run on from that state (trusted computation, the partner's `c/jump.cpp`, longrun job
+`1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA-pascal-jump-after-break`).** List steps are counted from the state of
+step 2 (list step 0). No failure in 533,791,058 list steps (23 December 2026, 15:33 UTC; the job is still
+running and its PROGRESS file has the current count). E reads the last 1 at list step 1 (during the first crossing),
+at 185,003,301 and 185,003,306 (zone 323,126,920 letters) and at 509,553,102 (zone 566,897,526 letters, nearest
+letters `1010001010100010`, the same sixteen as at the partner's fatal moment); each time the next crossing starts
+without a failure. The epochs are again about 1.75 times apart, and the run slows as the zone grows (the second epoch
+took about 95 minutes on one core, the third is expected to take about 5 hours). With the 254 MB checkpoint limit the
+job can go to a zone of about 2·10^9 letters, two more epochs. A failure would be recorded with its list state
+(`fail.bin`) and then needs the raw replay to see which break follows.
+
+Not done: the list states after the break are not derived in Lean (step 2 is a computation on one tape), and nothing
+bounds when the list program fails next.
+
+```sh
+cd holdouts/1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/c
+g++ -O3 -o after_break after_break.cpp && g++ -O3 -o after_break_chk after_break_chk.cpp
+./after_break CK 14 S        # CK: the partner's list state of step 245,194,932; about 20 minutes, 1 GB
+./after_break_chk S0.bin S1.bin S2.bin S3.bin
+```
 
 ## Pages
 
