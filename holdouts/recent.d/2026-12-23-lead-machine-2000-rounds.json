@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---: 2,000 rounds replayed without a halt; the tails are lists over 14 kinds of pieces",
+ "text": "py/fast_rounds.py replays the rounds of 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- without a rule per tape shape: shift rules on the concrete tape and many equal sweeps at once (a heuristic jump; it reproduces the two known round starts at exactly steps 1,842,640,229 and 4,516,954,072, and two jump margins agree on every round). 2,000 rounds take a minute and reach a step number of 1,067 digits with no halt; before, the rounds were followed to step 4.5 * 10^9. Every tail is a short list of runs of 01 separated by one of 14 kinds of words, with a counter that never exceeds 9. That is a language of tails, not a shape with a fixed number of parameters: 147 tail shapes and 421 kinds of round-to-round change so far, both still growing, so no finite rule table and no proof for the family yet. The machine stays open.",
+ "rests": "trusted computation with a heuristic jump; nothing here is proved",
+ "machines": [
+  "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---"
+ ]
+}

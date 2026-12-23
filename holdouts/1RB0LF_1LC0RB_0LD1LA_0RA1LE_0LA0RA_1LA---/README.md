@@ -75,6 +75,18 @@ Open.
   the run has not shown); the seven new rules are each used once or in one phase, so they add no testable relation.
   Each round so far has brought a tail shape of its own, so adding rules shape by shape does not close the set: a
   closed set needs the tails as one parametric family.
+- **2,000 rounds, and the tails as one family** (23 December 2026, `py/fast_rounds.py`; computed, not proved): a
+  replay that needs no rule per tape shape (shift rules on the concrete tape, and many equal sweeps taken at once)
+  reproduces the round starts N = 19199 and N = 28802 at exactly steps 1,842,640,229 and 4,516,954,072 and goes on
+  through 2,000 rounds in a minute, to a step number of 1,067 digits, without a halt. The tails do not grow into
+  ever new kinds: every tail is a short list of runs of `01` (at most 5 runs of 40 or more copies) separated by one
+  of 14 kinds of words (`0`, `1`, `1 1`, `0 0 1 (011)^k` with k from 0 to 9, some followed by `0 1`). So the family
+  is a language over these pieces, not a shape with a fixed number of parameters, and the number of tail shapes
+  keeps growing with the number of pieces (147 shapes in 2,000 rounds). A round is not a change of a fixed number
+  of front pieces either: sorted by N mod 4 and the pieces that change, there are 421 kinds of change in 2,000
+  rounds and new ones still appear after round 1,900. No rules for the whole family are proved; a proof needs the
+  round as a transducer on the list of pieces (the form used for the mirror machine
+  `1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---`), not one rule per shape.
 - **Trusted**: no halt in 10^9 steps; the near-miss count (`c/nbhd.c`); the round start at step 4,516,954,072.
 - **Open**: the round map is not closed: new tail shapes keep appearing (TD at 19199, another at 28802).
 
@@ -90,6 +102,7 @@ Open.
 ```sh
 gcc -O2 -o tok holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/tok.c && ./tok 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 2000000000 A 1 L 0 100000 1 | grep '| 1x4 2 1x'   # round starts
 gcc -O2 -o nbhd holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/nbhd.c && ./nbhd 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 1000000000 A 1
+python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/fast_rounds.py 2000 --tails   # 2,000 rounds and the pieces of the tails (1 minute)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/closure_gaps.py   # the closure test; --lean writes lean/Closure.lean
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/exponent_relations.py   # relations among the exponents of the rule uses (5 minutes)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/rules.py > holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/lean/Rules.lean
