@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "Long-P2 budget for 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---: the top counter takes at most 8 calls before a long P2",
+ "text": "The overflow events of 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- (471 overflows to 5.41*10^279 steps) were logged and given to budgetlp. At every long P2 the top run of the counter chain has taken at most 8 calls since its reset, against 2^k - 1 with k at least 18, and budgetlp returns the separating budgets k - bN - 1 >= 0 and k - 4t - bN - 3 >= 0. It also finds a monotone quantity for the far end, k + 2f, which never drops from one overflow to the next. No budget in the logged features gives k >= 4t + 2 by induction: the 110 blocks enter and leave at the engine end, and that rule is still open.",
+ "rests": "trusted computation (exact LP answers checked on every recorded event; not proved)",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---"
+ ]
+}
