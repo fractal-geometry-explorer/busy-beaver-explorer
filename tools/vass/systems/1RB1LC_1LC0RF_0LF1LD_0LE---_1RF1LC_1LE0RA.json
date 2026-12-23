@@ -1,0 +1,532 @@
+{
+"machine": "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA",
+"threshold": 5,
+"modes": [
+{
+"rule": "visit_L_1",
+"shape": "0^inf C> (011)^v0+2 (1)^v1+2 0^inf",
+"after": "0^inf F> 1 (011)^v0+3 (1)^v1 0^inf",
+"counters": [
+"v0",
+"v1"
+],
+"steps": "6 * v0 + 18",
+"full_tape": true,
+"observed": 6633
+},
+{
+"rule": "visit_L_3",
+"shape": "0^inf F> 1 (011)^v1+2 (1)^v2+2 0^inf",
+"after": "0^inf C> (011)^v1+3 (1)^v2 0^inf",
+"counters": [
+"v1",
+"v2"
+],
+"steps": "6 * v1 + 14",
+"full_tape": true,
+"observed": 6634
+},
+{
+"rule": "visit_L_2",
+"shape": "0^inf C> (011)^v0+2 (1)^v1+2 0 R",
+"after": "0^inf F> 1 (011)^v0+3 (1)^v1 0 R",
+"counters": [
+"v0",
+"v1"
+],
+"steps": "6 * v0 + 18",
+"full_tape": false,
+"observed": 3364
+},
+{
+"rule": "visit_L_4",
+"shape": "0^inf F> 1 (011)^v1+2 (1)^v2+2 0 R",
+"after": "0^inf C> (011)^v1+3 (1)^v2 0 R",
+"counters": [
+"v1",
+"v2"
+],
+"steps": "6 * v1 + 14",
+"full_tape": false,
+"observed": 3364
+}
+],
+"edges": [
+{
+"from": 0,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+0
+],
+"res": [],
+"to": 1,
+"A": [
+[
+"0",
+"0"
+],
+[
+"3",
+"0"
+]
+],
+"b": [
+"0",
+"7"
+],
+"level": "observed",
+"info": {
+"samples": 40,
+"max_steps_seen": 356
+}
+},
+{
+"from": 0,
+"lo": [
+0,
+1
+],
+"hi": [
+null,
+1
+],
+"res": [],
+"to": 2,
+"A": [
+[
+"0",
+"0"
+],
+[
+"3",
+"0"
+]
+],
+"b": [
+"2",
+"3"
+],
+"level": "observed",
+"info": {
+"samples": 40,
+"max_steps_seen": 644
+}
+},
+{
+"from": 0,
+"lo": [
+0,
+2
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 1,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"1",
+"-2"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 1,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+0
+],
+"res": [],
+"to": 0,
+"A": [
+[
+"0",
+"0"
+],
+[
+"3",
+"0"
+]
+],
+"b": [
+"2",
+"3"
+],
+"level": "observed",
+"info": {
+"samples": 40,
+"max_steps_seen": 382
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+1
+],
+"hi": [
+null,
+1
+],
+"res": [],
+"to": 3,
+"A": [
+[
+"0",
+"0"
+],
+[
+"3",
+"0"
+]
+],
+"b": [
+"0",
+"7"
+],
+"level": "observed",
+"info": {
+"samples": 40,
+"max_steps_seen": 622
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+2
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 0,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"1",
+"-2"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 2,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+0
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "chain",
+"info": {}
+},
+{
+"from": 2,
+"lo": [
+0,
+1
+],
+"hi": [
+null,
+1
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"samples": 40,
+"max_steps_seen": 389
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+2
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 3,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"1",
+"-2"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 3,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+0
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "chain",
+"info": {}
+},
+{
+"from": 3,
+"lo": [
+0,
+1
+],
+"hi": [
+null,
+1
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"samples": 40,
+"max_steps_seen": 390
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+2
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": 2,
+"A": [
+[
+"1",
+"0"
+],
+[
+"0",
+"1"
+]
+],
+"b": [
+"1",
+"-2"
+],
+"level": "chain",
+"info": {}
+}
+],
+"init": null,
+"notes": [],
+"screen": {
+"machine": "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA",
+"rules": 4,
+"counters": 2,
+"context_rules": 2,
+"rule_instances_checked": 42,
+"rule_check_failures": [],
+"run": {
+"steps": 1000000000,
+"visits": 41234,
+"halted": null
+},
+"t_events": 9.0,
+"context_rules_made_whole": 0,
+"context_words": {
+"visit_L_2": {
+"matches": 200,
+"distinct_contexts": 200,
+"rules_added": 0
+},
+"visit_L_4": {
+"matches": 200,
+"distinct_contexts": 200,
+"rules_added": 0
+}
+},
+"t_build": 12.0,
+"proved": {
+"edges": {
+"chain:GAP": 4,
+"chain:PEEK": 2,
+"chain:rule": 4
+},
+"pure_vass": true
+},
+"late_visits_matching": "200 of 200",
+"inits": {
+"first": {
+"step": 55,
+"mode": 1,
+"v": [
+0,
+4
+]
+},
+"late": {
+"step": 984210733,
+"mode": 1,
+"v": [
+13071,
+1891
+]
+}
+},
+"forward_proved": {
+"first": {
+"status": "door",
+"rules": 2,
+"jumps": 0,
+"mode": 1,
+"v": [
+2,
+0
+],
+"door": {
+"to": "GAP",
+"guard": "0 <= v2 <= 1",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 945,
+"jumps": 1,
+"mode": 0,
+"v": [
+14016,
+1
+],
+"door": {
+"to": "GAP",
+"guard": "0 <= v1 <= 1",
+"why": ""
+}
+}
+},
+"closed": {
+"edges": {
+"chain:PEEK": 2,
+"chain:rule": 4,
+"observed:PEEK": 2,
+"observed:rule": 4
+},
+"seconds": 22.3,
+"all_exact": true,
+"doors": 4,
+"halt_doors": []
+},
+"forward_closed": {
+"first": {
+"status": "door",
+"rules": 18,
+"jumps": 1,
+"mode": 2,
+"v": [
+12,
+1
+],
+"door": {
+"to": "PEEK",
+"guard": "v1 = 1",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 21971,
+"jumps": 2,
+"mode": 3,
+"v": [
+21027,
+1
+],
+"door": {
+"to": "PEEK",
+"guard": "v2 = 1",
+"why": ""
+}
+}
+},
+"t_forward": 22.3,
+"replay_late": "199 of 199",
+"backward": {
+"halt": {
+"targets": 0,
+"status": "no such door"
+},
+"any_door": {
+"targets": 4,
+"first": {
+"status": "in-set",
+"exact": true,
+"search": "exact",
+"boxes": 151
+},
+"late": {
+"status": "in-set",
+"exact": false,
+"search": "widened",
+"boxes": 53
+}
+}
+},
+"notes": [],
+"seconds": 22.9
+}
+}

@@ -1,0 +1,179 @@
+{
+"machine": "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA",
+"threshold": 2,
+"modes": [
+{
+"rule": "visit_L_1",
+"shape": "0^inf D> 1 0 1 0 (10)^v0 1 0 1 0 0 R",
+"after": "0^inf C> 1 1 0 0 1 0 1 1 0 1 1 0 1 0 (10)^v0 0 R",
+"counters": [
+"v0"
+],
+"steps": "54",
+"full_tape": false,
+"observed": 491
+}
+],
+"edges": [
+{
+"from": 0,
+"lo": [
+0
+],
+"hi": [
+null
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"samples": 40,
+"max_steps_seen": 3917
+}
+}
+],
+"init": null,
+"notes": [],
+"screen": {
+"machine": "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA",
+"rules": 1,
+"counters": 1,
+"context_rules": 1,
+"rule_instances_checked": 12,
+"rule_check_failures": [],
+"run": {
+"steps": 1000000000,
+"visits": 1290,
+"halted": null
+},
+"t_events": 13.7,
+"context_rules_made_whole": 0,
+"context_words": {
+"visit_L_1": {
+"matches": 200,
+"distinct_contexts": 100,
+"rules_added": 0
+}
+},
+"t_build": 14.2,
+"proved": {
+"edges": {
+"chain:GAP": 1
+},
+"pure_vass": true
+},
+"late_visits_matching": "100 of 200",
+"inits": {
+"first": {
+"step": 599,
+"mode": 0,
+"v": [
+6
+]
+},
+"late": {
+"step": 615563400,
+"mode": 0,
+"v": [
+930
+]
+}
+},
+"forward_proved": {
+"first": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+6
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+930
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": ""
+}
+}
+},
+"closed": {
+"edges": {
+"observed:PEEK": 1
+},
+"seconds": 15.1,
+"all_exact": true,
+"doors": 1,
+"halt_doors": []
+},
+"forward_closed": {
+"first": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+6
+],
+"door": {
+"to": "PEEK",
+"guard": "always",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+930
+],
+"door": {
+"to": "PEEK",
+"guard": "always",
+"why": ""
+}
+}
+},
+"t_forward": 15.1,
+"replay_late": "0 of 99",
+"backward": {
+"halt": {
+"targets": 0,
+"status": "no such door"
+},
+"any_door": {
+"targets": 1,
+"first": {
+"status": "in-set",
+"exact": true,
+"search": "exact",
+"boxes": 1
+},
+"late": {
+"status": "in-set",
+"exact": true,
+"search": "exact",
+"boxes": 1
+}
+}
+},
+"notes": [],
+"seconds": 15.1
+}
+}

@@ -1,0 +1,229 @@
+{
+"machine": "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC",
+"threshold": 6,
+"modes": [
+{
+"rule": "visit_L_1",
+"shape": "0^inf C> 1 (10)^v1+2 1 (10)^v3+2 1 R",
+"after": "0^inf C> 1 (10)^v1+4 0 (10)^v3+1 1 R",
+"counters": [
+"v1",
+"v3"
+],
+"steps": "6 * v1 + 28",
+"full_tape": false,
+"observed": 4991
+},
+{
+"rule": "visit_L_2",
+"shape": "0^inf C> 1 (10)^v1+2 1 (10)^v3+2 0 R",
+"after": "0^inf C> 1 (10)^v1+4 0 (10)^v3+1 0 R",
+"counters": [
+"v1",
+"v3"
+],
+"steps": "6 * v1 + 28",
+"full_tape": false,
+"observed": 4997
+}
+],
+"edges": [
+{
+"from": 0,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"samples": 64,
+"max_steps_seen": 47
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"samples": 64,
+"max_steps_seen": 47
+}
+}
+],
+"init": null,
+"notes": [
+"ambiguous match of visit_L_1"
+],
+"screen": {
+"machine": "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC",
+"rules": 2,
+"counters": 2,
+"context_rules": 2,
+"rule_instances_checked": 28,
+"rule_check_failures": [],
+"run": {
+"steps": 1000000000,
+"visits": 39943,
+"halted": null
+},
+"t_events": 9.3,
+"context_rules_made_whole": 0,
+"context_words": {
+"visit_L_1": {
+"matches": 199,
+"distinct_contexts": 199,
+"rules_added": 0
+},
+"visit_L_2": {
+"matches": 100,
+"distinct_contexts": 100,
+"rules_added": 0
+}
+},
+"t_build": 21.0,
+"proved": {
+"edges": {
+"chain:GAP": 2
+},
+"pure_vass": true
+},
+"late_visits_matching": "100 of 200",
+"inits": {
+"first": {
+"step": 168,
+"mode": 0,
+"v": [
+0,
+0
+]
+},
+"late": {
+"step": 992224547,
+"mode": 0,
+"v": [
+1860,
+0
+]
+}
+},
+"forward_proved": {
+"first": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+0,
+0
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+1860,
+0
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": ""
+}
+}
+},
+"closed": {
+"edges": {
+"observed:PEEK": 2
+},
+"seconds": 41.4,
+"all_exact": true,
+"doors": 2,
+"halt_doors": []
+},
+"forward_closed": {
+"first": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+0,
+0
+],
+"door": {
+"to": "PEEK",
+"guard": "always",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+1860,
+0
+],
+"door": {
+"to": "PEEK",
+"guard": "always",
+"why": ""
+}
+}
+},
+"t_forward": 41.4,
+"replay_late": "0 of 99",
+"backward": {
+"halt": {
+"targets": 0,
+"status": "no such door"
+},
+"any_door": {
+"targets": 2,
+"first": {
+"status": "in-set",
+"exact": true,
+"search": "exact",
+"boxes": 1
+},
+"late": {
+"status": "in-set",
+"exact": true,
+"search": "exact",
+"boxes": 1
+}
+}
+},
+"notes": [
+"ambiguous match of visit_L_1"
+],
+"seconds": 41.4
+}
+}

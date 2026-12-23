@@ -1,0 +1,1007 @@
+{
+"machine": "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---",
+"threshold": 7,
+"modes": [
+{
+"rule": "visit_L_1",
+"shape": "0^inf A> (10)^v0+2 1 (10)^v2+2 0 (101)^v4+2 0 (10)^v6+2 1 0^inf",
+"after": "0^inf A> (10)^v0+5 1 (10)^v2 0 (101)^v4+3 0 (10)^v6+2 1 0^inf",
+"counters": [
+"v0",
+"v2",
+"v4",
+"v6"
+],
+"steps": "14 * v0 + 8 * v2 + 81",
+"full_tape": true,
+"observed": 6762
+},
+{
+"rule": "visit_L_2",
+"shape": "0^inf A> (10)^v0+2 1 (10)^v2+2 0 (101)^v4+2 0 (10)^v6+2 1 (10)^v8+2 0 1 0 1 0^inf",
+"after": "0^inf A> (10)^v0+5 1 (10)^v2 0 (101)^v4+3 0 (10)^v6+2 1 (10)^v8+2 0 1 0 1 0^inf",
+"counters": [
+"v0",
+"v2",
+"v4",
+"v6",
+"v8"
+],
+"steps": "14 * v0 + 8 * v2 + 81",
+"full_tape": true,
+"observed": 3404
+},
+{
+"rule": "visit_L_3",
+"shape": "0^inf A> (10)^v0+2 1 (10)^v2+2 0 (101)^v4+2 0^inf",
+"after": "0^inf A> (10)^v0+5 1 (10)^v2 0 (101)^v4+3 0^inf",
+"counters": [
+"v0",
+"v2",
+"v4"
+],
+"steps": "14 * v0 + 8 * v2 + 81",
+"full_tape": true,
+"observed": 24
+},
+{
+"rule": "visit_L_4",
+"shape": "0^inf A> (10)^v0+2 1 (10)^v2+2 0 (10)^v4+2 1 0^inf",
+"after": "0^inf A> (10)^v0+5 1 (10)^v2 0 1 0 1 1 0 1 0 (10)^v4 1 0^inf",
+"counters": [
+"v0",
+"v2",
+"v4"
+],
+"steps": "14 * v0 + 8 * v2 + 81",
+"full_tape": true,
+"observed": 6
+},
+{
+"rule": "visit_L_5",
+"shape": "0^inf A> (10)^v0+2 1 (10)^v2+2 0 (10)^v4+2 1 R",
+"after": "0^inf A> (10)^v0+5 1 (10)^v2 0 1 0 1 1 0 1 0 (10)^v4 1 R",
+"counters": [
+"v0",
+"v2",
+"v4"
+],
+"steps": "14 * v0 + 8 * v2 + 81",
+"full_tape": false,
+"observed": 4
+}
+],
+"edges": [
+{
+"from": 0,
+"lo": [
+0,
+0,
+0,
+0
+],
+"hi": [
+null,
+0,
+null,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 64,
+"seen": [
+"1",
+"2",
+"3",
+"4"
+]
+}
+},
+{
+"from": 0,
+"lo": [
+0,
+1,
+0,
+0
+],
+"hi": [
+null,
+1,
+null,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 64,
+"seen": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"LIMIT"
+]
+}
+},
+{
+"from": 0,
+"lo": [
+0,
+2,
+0,
+0
+],
+"hi": [
+null,
+null,
+null,
+null
+],
+"res": [],
+"to": 0,
+"A": [
+[
+"1",
+"0",
+"0",
+"0"
+],
+[
+"0",
+"1",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"1",
+"0"
+],
+[
+"0",
+"0",
+"0",
+"1"
+]
+],
+"b": [
+"3",
+"-2",
+"1",
+"0"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 1,
+"lo": [
+0,
+0,
+0,
+0,
+0
+],
+"hi": [
+null,
+0,
+null,
+null,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 256,
+"seen": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"LIMIT"
+]
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+1,
+0,
+0,
+0
+],
+"hi": [
+null,
+1,
+null,
+null,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 256,
+"seen": [
+"0",
+"1",
+"2",
+"3",
+"4",
+"LIMIT"
+]
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+2,
+0,
+0,
+0
+],
+"hi": [
+null,
+null,
+null,
+null,
+null
+],
+"res": [],
+"to": 1,
+"A": [
+[
+"1",
+"0",
+"0",
+"0",
+"0"
+],
+[
+"0",
+"1",
+"0",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"1",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"0",
+"1",
+"0"
+],
+[
+"0",
+"0",
+"0",
+"0",
+"1"
+]
+],
+"b": [
+"3",
+"-2",
+"1",
+"0",
+"0"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 2,
+"lo": [
+0,
+0,
+0
+],
+"hi": [
+null,
+0,
+null
+],
+"res": [
+[
+2,
+2,
+0
+]
+],
+"to": 0,
+"A": [
+[
+"0",
+"0",
+"0"
+],
+[
+"1",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"3/2"
+]
+],
+"b": [
+"2",
+"3",
+"0",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 32,
+"max_steps_seen": 433
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+0,
+0
+],
+"hi": [
+null,
+0,
+null
+],
+"res": [
+[
+2,
+2,
+1
+]
+],
+"to": 2,
+"A": [
+[
+"0",
+"0",
+"0"
+],
+[
+"1",
+"0",
+"3/2"
+],
+[
+"0",
+"0",
+"0"
+]
+],
+"b": [
+"2",
+"19/2",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 32,
+"max_steps_seen": 954
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+1,
+0
+],
+"hi": [
+null,
+1,
+null
+],
+"res": [
+[
+2,
+2,
+0
+]
+],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 32,
+"seen": [
+"0",
+"2",
+"3",
+"4",
+"LIMIT"
+]
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+1,
+0
+],
+"hi": [
+null,
+1,
+null
+],
+"res": [
+[
+2,
+2,
+1
+]
+],
+"to": 3,
+"A": [
+[
+"0",
+"0",
+"0"
+],
+[
+"1",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"3/2"
+]
+],
+"b": [
+"2",
+"2",
+"11/2"
+],
+"level": "observed",
+"info": {
+"samples": 32,
+"max_steps_seen": 459
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+2,
+0
+],
+"hi": [
+null,
+null,
+null
+],
+"res": [],
+"to": 2,
+"A": [
+[
+"1",
+"0",
+"0"
+],
+[
+"0",
+"1",
+"0"
+],
+[
+"0",
+"0",
+"1"
+]
+],
+"b": [
+"3",
+"-2",
+"1"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 3,
+"lo": [
+0,
+0,
+0
+],
+"hi": [
+null,
+null,
+0
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 64,
+"seen": [
+"0",
+"2",
+"3",
+"4",
+"LIMIT"
+]
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+0,
+1
+],
+"hi": [
+null,
+null,
+1
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 64,
+"seen": [
+"0",
+"1",
+"2",
+"4"
+]
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+0,
+2
+],
+"hi": [
+null,
+0,
+2
+],
+"res": [],
+"to": 3,
+"A": [
+[
+"0",
+"0",
+"0"
+],
+[
+"1",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"0"
+]
+],
+"b": [
+"2",
+"10",
+"4"
+],
+"level": "observed",
+"info": {
+"samples": 8,
+"max_steps_seen": 1039
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+0,
+3
+],
+"hi": [
+null,
+0,
+null
+],
+"res": [],
+"to": 2,
+"A": [
+[
+"1",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"1"
+],
+[
+"0",
+"0",
+"0"
+]
+],
+"b": [
+"11",
+"-3",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 56,
+"max_steps_seen": 684
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+1,
+2
+],
+"hi": [
+null,
+1,
+null
+],
+"res": [],
+"to": 4,
+"A": [
+[
+"0",
+"0",
+"0"
+],
+[
+"1",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"0"
+]
+],
+"b": [
+"2",
+"2",
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 64,
+"max_steps_seen": 419
+}
+},
+{
+"from": 3,
+"lo": [
+0,
+2,
+2
+],
+"hi": [
+null,
+null,
+null
+],
+"res": [],
+"to": 0,
+"A": [
+[
+"1",
+"0",
+"0"
+],
+[
+"0",
+"1",
+"0"
+],
+[
+"0",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"1"
+]
+],
+"b": [
+"3",
+"-2",
+"0",
+"-2"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 4,
+"lo": [
+0,
+0,
+0
+],
+"hi": [
+null,
+0,
+null
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "chain",
+"info": {}
+},
+{
+"from": 4,
+"lo": [
+0,
+1,
+0
+],
+"hi": [
+null,
+1,
+null
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"samples": 64,
+"max_steps_seen": 308
+}
+},
+{
+"from": 4,
+"lo": [
+0,
+2,
+0
+],
+"hi": [
+null,
+null,
+null
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "chain",
+"info": {}
+}
+],
+"init": null,
+"notes": [
+"ambiguous match of visit_L_5",
+"visit_L_2: grid threshold lowered from 7 to 6 (5 counters)"
+],
+"screen": {
+"machine": "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---",
+"rules": 5,
+"counters": 5,
+"context_rules": 1,
+"rule_instances_checked": 51,
+"rule_check_failures": [],
+"run": {
+"steps": 1000000000,
+"visits": 10250,
+"halted": null
+},
+"t_events": 9.9,
+"context_rules_made_whole": 0,
+"context_words": {
+"visit_L_5": {
+"matches": 0,
+"distinct_contexts": 0,
+"rules_added": 0
+}
+},
+"t_build": 25.2,
+"proved": {
+"edges": {
+"chain:GAP": 6,
+"chain:PEEK": 2,
+"chain:rule": 4
+},
+"pure_vass": true
+},
+"late_visits_matching": "200 of 200",
+"inits": {
+"first": {
+"step": 538,
+"mode": 2,
+"v": [
+2,
+7,
+0
+]
+},
+"late": {
+"step": 966912962,
+"mode": 1,
+"v": [
+7055,
+8094,
+2350,
+6396,
+9
+]
+}
+},
+"forward_proved": {
+"first": {
+"status": "door",
+"rules": 3,
+"jumps": 0,
+"mode": 2,
+"v": [
+11,
+1,
+3
+],
+"door": {
+"to": "GAP",
+"guard": "0 <= v2 <= 1",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 4047,
+"jumps": 1,
+"mode": 1,
+"v": [
+19196,
+0,
+6397,
+6396,
+9
+],
+"door": {
+"to": "GAP",
+"guard": "0 <= v2 <= 1",
+"why": ""
+}
+}
+},
+"closed": {
+"edges": {
+"chain:PEEK": 2,
+"chain:rule": 4,
+"observed:GAP": 7,
+"observed:PEEK": 1,
+"observed:rule": 6
+},
+"seconds": 65.3,
+"all_exact": false,
+"doors": 10,
+"halt_doors": []
+},
+"forward_closed": {
+"first": {
+"status": "door",
+"rules": 10,
+"jumps": 0,
+"mode": 0,
+"v": [
+20,
+1,
+5,
+8
+],
+"door": {
+"to": "GAP",
+"guard": "v2 = 1",
+"why": "unfit"
+}
+},
+"late": {
+"status": "door",
+"rules": 4047,
+"jumps": 1,
+"mode": 1,
+"v": [
+19196,
+0,
+6397,
+6396,
+9
+],
+"door": {
+"to": "GAP",
+"guard": "v2 = 0",
+"why": "unfit"
+}
+}
+},
+"t_forward": 65.3,
+"replay_late": "199 of 199",
+"backward": {
+"halt": {
+"targets": 0,
+"status": "no such door"
+},
+"any_door": {
+"targets": 10,
+"first": {
+"status": "in-set",
+"exact": false,
+"search": "widened",
+"boxes": 35
+},
+"late": {
+"status": "in-set",
+"exact": false,
+"search": "widened",
+"boxes": 34
+}
+}
+},
+"notes": [
+"ambiguous match of visit_L_5",
+"visit_L_2: grid threshold lowered from 7 to 6 (5 counters)"
+],
+"seconds": 66.0
+}
+}

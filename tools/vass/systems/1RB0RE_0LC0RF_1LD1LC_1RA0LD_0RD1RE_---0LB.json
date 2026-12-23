@@ -1,0 +1,181 @@
+{
+"machine": "1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB",
+"threshold": 8,
+"modes": [
+{
+"rule": "visit_L_1",
+"shape": "0^inf C> (1)^v0+2 0 (11110)^v2+2 0 R",
+"after": "0^inf D> (1)^v0+6 0 0 1 0 (11110)^v2+1 0 R",
+"counters": [
+"v0",
+"v2"
+],
+"steps": "2 * v0 + 18",
+"full_tape": false,
+"observed": 7
+},
+{
+"rule": "visit_R_2",
+"shape": "L 0 (100)^v0 1 0 0 1 0 E> 0 0^inf",
+"after": "L 0 (100)^v0 1 0 0 1 1 0 1 1 E> 0 0^inf",
+"counters": [
+"v0"
+],
+"steps": "11",
+"full_tape": false,
+"observed": 370
+}
+],
+"edges": [
+{
+"from": 0,
+"lo": [
+0,
+0
+],
+"hi": [
+null,
+null
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"samples": 64,
+"max_steps_seen": 1414
+}
+},
+{
+"from": 1,
+"lo": [
+0
+],
+"hi": [
+null
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"samples": 40,
+"max_steps_seen": 395
+}
+}
+],
+"init": null,
+"notes": [
+"ambiguous match of visit_R_2"
+],
+"screen": {
+"machine": "1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB",
+"rules": 2,
+"counters": 2,
+"context_rules": 2,
+"rule_instances_checked": 26,
+"rule_check_failures": [],
+"run": {
+"steps": 1000000000,
+"visits": 19115,
+"halted": null
+},
+"t_events": 9.2,
+"context_rules_made_whole": 0,
+"context_words": {
+"visit_L_1": {
+"matches": 0,
+"distinct_contexts": 0,
+"rules_added": 0
+},
+"visit_R_2": {
+"matches": 9,
+"distinct_contexts": 9,
+"rules_added": 0
+}
+},
+"t_build": 9.8,
+"proved": {
+"edges": {
+"chain:GAP": 2
+},
+"pure_vass": true
+},
+"late_visits_matching": "0 of 200",
+"inits": {
+"first": {
+"step": 697,
+"mode": 0,
+"v": [
+1,
+1
+]
+}
+},
+"forward_proved": {
+"first": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+1,
+1
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": ""
+}
+}
+},
+"closed": {
+"edges": {
+"observed:PEEK": 2
+},
+"seconds": 11.1,
+"all_exact": true,
+"doors": 2,
+"halt_doors": []
+},
+"forward_closed": {
+"first": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+1,
+1
+],
+"door": {
+"to": "PEEK",
+"guard": "always",
+"why": ""
+}
+}
+},
+"t_forward": 11.1,
+"backward": {
+"halt": {
+"targets": 0,
+"status": "no such door"
+},
+"any_door": {
+"targets": 2,
+"first": {
+"status": "in-set",
+"exact": true,
+"search": "exact",
+"boxes": 1
+}
+}
+},
+"notes": [
+"ambiguous match of visit_R_2"
+],
+"seconds": 11.1
+}
+}

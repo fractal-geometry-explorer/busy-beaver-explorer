@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "screen",
+ "title": "Visit rules as vector addition systems: a screen of the 36 machines with Lean visit rules, no decision",
+ "text": "New tools/vass reads a machine's generated Lean visit rules as a counter system (one mode per rule shape, the exponents as counters), drafts the missing exit rules by simulating the machine from each exit, and runs backward coverability and an accelerated forward run. On the 36 machines of the 21 December decode pass the proved rules chain into each other on 13, and on 9 the system reproduces every later matching visit of the real run. Every chain is a vector addition system, but every exit is a test that a counter is small, and what happens there is not a linear counter update on any machine: the closed systems stop at tape the rules do not describe (28 machines) or at an exit map that is not affine by residue (6), as on 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---, whose odd exit is a 3/2-type map. No halting exit was found and no machine is decided. Table: holdouts/VASS_SCREEN.md.",
+ "rests": "trusted computation for the chain (checked on a grid of exponent values and against 200 late visits of the real run); the draft exit rules are fitted to simulated samples, not proved",
+ "machines": [
+  "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---"
+ ]
+}
