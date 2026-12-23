@@ -200,6 +200,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Both ends grow logarithmically; the visits to the left end come at exponentially spaced times.</p>
         <p class="where">records of <code>tools/c/tmrun.c</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 99 visits to the tape ends show 81 different kinds of change (35 of them first seen in the second half); the 10 most common cover only 28%. A visit often changes the tape far from the end the head came from (92% of visits change a word in the far half; median 12 words changed, 90th percentile 37): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 66 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 4b, about 10^7 steps) gave too few end visits to compare. Commonest kinds: R-end visits C→C (9 times): x0 at N1 → x0 + 1; z0 → 2; z1 → 2; z2 → 3, rewriting 1 d^* to 10 g^* f^* g^* at F0 | R-end visits D→B (3 times): x0 at N1 → x0 + 2, rewriting 101 to 1 at N0 | R-end visits C→C (3 times): x0 at F1 → x0 − 1; x1 at N1 → x1 + 1; z0 → 3, rewriting nothing to 0 g^* at F4.</p>
+        <p class="where"><code>holdouts/1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

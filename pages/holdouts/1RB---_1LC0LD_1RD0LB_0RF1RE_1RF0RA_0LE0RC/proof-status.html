@@ -179,6 +179,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Read as runs W = 0111 and w = 01 with markers a, b, c between them, the list ends W^X w^Y; the steady phase uses up the W's one per round trip. Then the head walks back: each W run with marker a becomes w^(2n+7) and its marker c, up to the first run behind marker b, where the walk turns and the runs are halved back. The markers behave like digits, and the last run grows about 1.5 times per walk and is then frozen as a new digit (61,627 cells at 9.3&middot;10<sup>10</sup> steps). Seen in every walk up to 2.9&middot;10<sup>11</sup> steps; not proved, and it does not decide the machine.</p>
         <p class="where"><code>python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/runs.py</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 10137 visits to the tape ends show 22 different kinds of change (12 of them first seen in the second half); the 10 most common cover only 100%. Changes stay near the ends (only 0% of visits reach the far half; median 3 words changed). The number of words on the tape keeps growing (2911 → 14681 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 4b) reached about 10^14 steps. Commonest kinds: R-end visits B→B (3828 times): x0 at N5 → x0 − 1; x1 at N4 → x1 + 2; x2 at N1 → x2 + 1 | R-end visits B→B (3565 times): x0 at N1 → x0 + 3, rewriting 0 c^* to nothing at N3 | R-end visits B→B (1487 times): x0 at N4 → x0 + 2; x1 at N1 → x1 + 1, rewriting 0 c^* to nothing at N6.</p>
+        <p class="where"><code>holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

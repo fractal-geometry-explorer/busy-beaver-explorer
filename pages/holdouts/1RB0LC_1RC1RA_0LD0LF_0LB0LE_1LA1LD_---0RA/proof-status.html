@@ -195,6 +195,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The tape has three parts. Far left: the <code>10</code> background of a bouncer that grows to the left like the square root of the step count. Far right (the slow side, 115 cells right of the start after 10<sup>9</sup> steps): a periodic pattern <code>(1111 0 1 0 1 0)</code> repeated, which only grows by a cell now and then. In between: one or two <em>solid blocks</em> of 1s, thousands of cells long, separated by stretches of <code>10</code>.</p>
         <p class="where">README; <code>tmrun</code>, <code>tokrun</code> runs</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 19998 visits to the tape ends show 193 different kinds of change (23 of them first seen in the second half); the 10 most common cover only 99%. Changes stay near the ends (only 1% of visits reach the far half; median 2 words changed). The number of words on the tape keeps growing (38 → 121 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 4b) reached about 10^19 steps; between its phase starts there are 103 kinds of change in 123 phases, and 11 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8). Commonest kinds: L-end visits D→D (19380 times): x0 at N1 → x0 + 3; x1 at N3 → x1 − 1 | L-end visits E→E (134 times): x0 at N0 → 3·x0 + 2; x1 at N2 → x1 − x0 | R-end visits C→B (84 times): x0 at N1 → x0 − 1, rewriting 110 to 11110 at N0.</p>
+        <p class="where"><code>holdouts/1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

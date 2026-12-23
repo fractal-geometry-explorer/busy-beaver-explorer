@@ -168,6 +168,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Collatz-like</h3>
         <p>The tail length is multiplied by about 5/4 at each carry and by about 3 at each walker pass; which branch a carry takes depends on q mod 4 and on how much the item before can give. Halting configurations exist among the deep carries (for example the items (0,1) (3,3) (1,1) with a tail of 10 groups halt after 1,164 steps; <code>py/walker.py check</code> runs it), so whether the run ever reaches one is a question about this map.</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): mostly</h3>
+        <p>At 10^9 steps the visits to the tape ends follow 73 kinds of change, and the 10 most common cover 99% of them, so the run inside a phase is a short rule table (below). A visit often changes the tape far from the end the head came from (35% of visits change a word in the far half; median 2 words changed, 90th percentile 2): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 13322 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 3b) reached about 10^76 steps; between its phase starts there are 22 kinds of change in 22 phases. Commonest kinds: R-end visits C→C (3289 times): x0 at M → x0 − 3; x1 at N0 → x1 − 1; z0 → 2; z1 → 3, rewriting nothing to 0 b^* 0 b^* at N0 | R-end visits C→C (3286 times): x0 at M → x0 + 4; x1 at M → x1 − 1 | L-end visits A→D (18 times): z0 → 4, rewriting b^* 0 b^* 0 b^* 0 to a^* at N0.</p>
+        <p class="where"><code>holdouts/1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

@@ -78,6 +78,12 @@ resolve it with `git rm --cached <file>` for each (the deletion wins) and carry 
 
 ## Families of the undecided machines
 
+[`BRAINSTORM_INDEX.md`](BRAINSTORM_INDEX.md) (23 December 2026) lists every item of every past brainstorm or leads
+list (468 items in 13 lists) with what became of it: the patch and pull request, the thread, or the later result notes
+on the same machines. Look a machine or an idea up before starting on it:
+`python3 holdouts/brainstorm_index/lookup.py <machine name or words>`
+([`brainstorm_index/README.md`](brainstorm_index/README.md)).
+
 [`ONE_LEMMA_AWAY.md`](ONE_LEMMA_AWAY.md) (6 December 2026) lists every open machine whose question is reduced to one
 stated condition (a structural lemma, a pair condition such as `GoodPair` or `RoundGood`, or a halts-iff orbit), with
 the condition in one sentence. Edit `one_lemma_away.json` and run `python3 holdouts/one_lemma_board.py`; `--check`

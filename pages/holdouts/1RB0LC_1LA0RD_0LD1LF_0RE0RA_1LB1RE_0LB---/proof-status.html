@@ -175,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At each reset the tape is a list of blocks. Loading gives x = 3n<sub>1</sub> + 7; converting turns a block y into 5y &minus; 14 for 2y &minus; 7 of budget, so 13 &rarr; 51 &rarr; 241 &rarr; 1191 &rarr; 5941 &rarr; 29691 exactly; the rest of the budget appends blocks 11 and 21 and then one 13 per 6. A block the budget splits merges with the next at the following pass (646 T108 241 became 4642). The large late resets of 3&middot;10<sup>9</sup> steps match; the first blocks agree at 4 of 9 resets. Not proved, no decision.</p>
         <p class="where"><code>python3 holdouts/1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/py/levels.py</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 19998 visits to the tape ends show 77 different kinds of change (19 of them first seen in the second half); the 10 most common cover only 68%. Changes stay near the ends (only 21% of visits reach the far half; median 3 words changed). The number of words on the tape keeps growing (44 → 1173 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^8 steps. Commonest kinds: L-end visits A→A (4527 times): x0 at N1 → x0 + 1; x1 at N3 → x1 − 1, rewriting 1 to 1001 at N2 | L-end visits A→A (4527 times): x0 at N1 → x0 + 2, rewriting 1001 to 1 at N2 | L-end visits A→A (865 times): x0 at N1 → x0 − 1; x1 at M → x1 + 3, rewriting 1001 to 1 at M.</p>
+        <p class="where"><code>holdouts/1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

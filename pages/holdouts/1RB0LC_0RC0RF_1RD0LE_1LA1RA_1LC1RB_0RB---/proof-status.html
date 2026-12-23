@@ -195,6 +195,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Observed: by step 1.45&middot;10<sup>18</sup> ten blocks have stopped growing, at 189, 633, 40,231, 8,119, 92,784, 5,890,876, 1,188,875, 19,851,057, 48,010,873 and 11,795,336 copies, in that order. Each grew by a factor of at least 7/5 per lap for 1 to about 15 laps before it stopped; what stops a block is not known. The stopped blocks are not all frozen: the fifth gains one copy every second lap (92,784 to 92,808) and the seventh loses copies slowly (1,188,875 to 1,188,870).</p>
         <p class="where">README (table), <code>py/laps_1e16.txt</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): mostly</h3>
+        <p>At 10^9 steps the visits to the tape ends follow 58 kinds of change, and the 10 most common cover 99% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 10% of visits reach the far half; median 4 words changed). The accelerated run (rleaccel_rec, setting 4b) reached about 10^16 steps; between its phase starts there are 13 kinds of change in 13 phases. Commonest kinds: R-end visits D→A (3996 times): z0 → 3, rewriting nothing to 0 b^* at N0 | R-end visits A→A (3474 times): x0 at N5 → x0 + 1; x1 at N2 → x1 + 1, rewriting 0 b^* to nothing at N1 | R-end visits A→A (3470 times): x0 at N3 → x0 + 1; x1 at N1 → x1 − 2; x2 at N0 → x2 − 1; z0 → 3, rewriting nothing to 010 b^* at N0.</p>
+        <p class="where"><code>holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

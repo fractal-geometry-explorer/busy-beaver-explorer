@@ -216,6 +216,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The corrections c to exact doubling repeat from phase to phase: phase 4 has 177, −347, 93, 113, 9, 93, −179, 197, −179, 113, 9, 9, 361, −395, 29; phase 5 starts with five more records (29, 221, 241, 9, 9) and then repeats 177, −347, 93, 113, 9, 93, −179, 197, −179, 113, 9 up to step 222,918,842,017, each record 7.7 times longer than its match in phase 4. Extrapolated, phase 5 ends near 10<sup>12</sup> steps. A phase end, where the left end is rewritten, is where the halting context would have to appear.</p>
         <p class="where"><code>tmrun M 2.5e11 records 100000</code> (the 2.2·10<sup>11</sup> steps recorded), <code>periods.py rec E</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 153 visits to the tape ends show 108 different kinds of change (44 of them first seen in the second half); the 10 most common cover only 35%. A visit often changes the tape far from the end the head came from (79% of visits change a word in the far half; median 5 words changed, 90th percentile 33): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 51 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 3b, about 10^7 steps) gave too few end visits to compare. Commonest kinds: R-end visits B→C (8 times): x0 at N2 → x0 + 3, rewriting 0 a^* to 00 at N1 | R-end visits B→C (7 times): x0 at N1 → x0 − 1; x1 at N0 → x1 + 1, rewriting nothing to 00 at N0 | R-end visits E→E (7 times): x0 at F0 → x0 + 12; x1 at N1 → x1 + 1, rewriting 0 a^* to nothing at F1.</p>
+        <p class="where"><code>holdouts/1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

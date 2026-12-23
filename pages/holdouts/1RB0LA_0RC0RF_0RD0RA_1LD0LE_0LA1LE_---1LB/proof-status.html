@@ -172,13 +172,18 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The run stays inside the rules to round 17,970</h3>
-        <p>10<sup>5</sup> moves of <code>fast</code> from the third round start, evaluated by Lean's kernel, with the exact state reached. By the tested step counts that is machine step 1.94&middot;10<sup>13</sup>; the step count itself is not proved, only that the state is a configuration of the run from blank tape (<code>fast_reach</code>).</p>
+        <p>10<sup>5</sup> moves of <code>fast</code> from the third round start, evaluated by Lean's kernel, with the exact state reached. By the tested step counts that is machine step 1.94&middot;10<sup>13</sup>; the step count itself is not proved, only that the state is a configuration of the run from blank tape (<code>fast_reach</code>). Since the inner rules the 10<sup>5</sup> moves are checked in four pieces of 25,000 (<code>fast_kernel_1</code> to <code>_4</code>), because one kernel evaluation needed more than 9 GB; the statement is unchanged.</p>
         <p class="where"><code>fast_kernel</code>, <code>lean/AtmFast.lean</code></p>
       </div>
       <div class="card">
         <h3>Nine short-run rules: the left end is always inside the rules</h3>
         <p>The arithmetic machine now also moves when a seam lies on a run of no pair or one pair (eight frame moves, by the general glider step <code>a_pop</code> and four new pieces) and when an even stretch meets a last block of 3. All are part of <code>next</code> and proved in <code>next_sound</code>. With them a round start with any first block (1, 2, 3 included) is an ordinary round, so a chain of quarter rounds at the left end cannot leave the rules.</p>
         <p class="where"><code>next</code>, <code>shortEnd</code>, <code>a_split2</code>, <code>a_split0</code>, <code>a_end0</code>, <code>a_end3</code>, <code>lean/Atm.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Inner short runs are rules: three 1s in a row, short blocks, last blocks of 1 and 5</h3>
+        <p>The arithmetic machine now also moves when two seams lie on empty runs (the left part ends in <code>1 1 1</code>: the split leaves a block of 3 behind the new first block, blocks [k, 3, b1, ...]), when a seam on at most one pair lies over a seam on an empty run, when a sweep lands on a block of 1 or 2 (one landing lemma for every block, <code>land_gen</code>), when it lands with one pair in hand, and when the last block is 1 or 5. All are cases of <code>next_sound</code>.</p>
+        <p class="where"><code>next_sound</code>, <code>land_gen</code>, <code>lean/Atm.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -233,7 +238,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The arithmetic machine equals the real run to 10<sup>15</sup> steps</h3>
-        <p>One move agrees with the machine (left part, blocks, step count) on all 23,351 of 30,000 random stop configurations inside the domain; all 66,978 round starts from the third to 10<sup>15</sup> steps agree in step number and blocks with an exact run-length simulator.</p>
+        <p>One move agrees with the machine (left part, blocks, step count) on all 24,973 of 30,000 random stop configurations inside the domain; all 66,978 round starts from the third to 10<sup>15</sup> steps agree in step number and blocks with an exact run-length simulator.</p>
         <p class="where"><code>tools/py/g13/atm/atmtest.py</code>, <code>atmcheck.py</code>, <code>rsim.py</code></p>
       </div>
       <div class="card">
@@ -257,9 +262,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tools/py/g13/atm/chains.py</code>, <code>atmtest.py</code></p>
       </div>
       <div class="card">
-        <h3>What is still outside the rules</h3>
-        <p>From random round starts (first block from 1, later blocks from 3) the moves that remain outside the rules all need a short run away from the left end: a split on an empty run over a seam (the left part then ends in <code>1 1 1</code> and an inner block of 1 or 2 can appear; in every example a block of exactly 4 was crossed on an odd stretch), two short runs on top of each other, or a last block of 3 over a run of fewer than 4 pairs. From 100,000 random starts with blocks up to 12, 60 and 400 the first happens 74, 5 and 2 times. In the run to 2&middot;10<sup>10</sup> rounds no run of fewer than 7 pairs ever opens.</p>
+        <h3>What was outside the rules after the nine short-run rules</h3>
+        <p>From random round starts (first block from 1, later blocks from 3) the moves that remain outside the rules all need a short run away from the left end: a split on an empty run over a seam (the left part then ends in <code>1 1 1</code> and an inner block of 1 or 2 can appear; in every example a block of exactly 4 was crossed on an odd stretch), two short runs on top of each other, or a last block of 3 over a run of fewer than 4 pairs. From 100,000 random starts with blocks up to 12, 60 and 400 the first happens 74, 5 and 2 times. In the run to 2&middot;10<sup>10</sup> rounds no run of fewer than 7 pairs ever opens. Since the fourth part of 23 December all of these but one are rules (next entries).</p>
         <p class="where"><code>tools/py/g13/atm/census.py</code>, <code>atm.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>One case is left outside the rules</h3>
+        <p>From 100,000 random round starts with later blocks of at least 3, six rounds each, the only move outside the rules is: the first sweep crosses every block, the last block is exactly 3 and the block before it is at most 6 (first block at most 5 for two blocks), such as [1, 3], [3, 3], [7, 4, 3]. The real machine goes on from them. One move agrees with the real machine for all 23 short-run kinds on 300,000 random stacks with empty runs. The halt of this machine is a crossing into a block of one cell, and "three 1s in a row" is the move that makes inner blocks of 1 or 2; 160,000 random small starts with later blocks of at least 3 were followed exactly and none halts.</p>
+        <p class="where"><code>tools/py/g13/atm/census.py</code>, <code>atmtest.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
@@ -289,7 +299,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Every move of the run is proved, and non-halting is reduced to one statement about an arithmetic machine (<code>no_halt_of_atm</code>). That statement is Collatz-like: the rules leave their domain only on a run or block below 8, and whether one turns up depends on the residues of the runs at every level of the stack. <b>Next step (23 December 2026, night).</b> Chains of quarter rounds have no bound, but at the left end they are harmless: the short-run rules cover every first block. What is left is the same question one level up: show that away from the left end no run of fewer than 3 pairs lies under a mark when it opens (no sub-round opens on a first block of 3 and crosses it; no block of exactly 4 is crossed on an odd stretch). A sub-round opens on what the gliders of the runs above have added, so this needs a relation between a run under a mark and the blocks to its right when it opens; the conserved 2&middot;b1 + r of 21 December is such a relation for one level. The twin 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA has the same rules but for two moves.</p>
+        <p>Not known. Every move of the run is proved, and non-halting is reduced to one statement about an arithmetic machine (<code>no_halt_of_atm</code>). That statement is Collatz-like: the rules leave their domain only on a run or block below 8, and whether one turns up depends on the residues of the runs at every level of the stack. <b>Next step (23 December 2026, fourth part).</b> The inner cases are rules now: three 1s in a row, landings on blocks of 1 and 2, last blocks of 1 and 5. From random round starts one case is left outside (a last block of exactly 3 behind a block of at most 6), and the machine goes on there. What is missing for a proof is a set of states that the rules keep: "every later block is at least 3" fails after three 1s in a row, so the set must be stated with the stack (which runs may be empty under a seam, how short a block may be given the run that will cross it). The twin 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA has the same rules but for two moves.</p>
       </div>
     </div>
   </section>
@@ -312,7 +322,8 @@ python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB fa
 python3 tools/py/g13/atm/quarter.py
 python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB 2 200000 0
 python3 tools/py/g13/atm/chains.py 1 64 320
-python3 tools/py/g13/atm/census.py 1 40000 60 6</code></pre>
+python3 tools/py/g13/atm/census.py 1 40000 60 6
+python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB 4 300000 0</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB/status.json</code>; edit that file and rebuild rather than editing this page.</p>

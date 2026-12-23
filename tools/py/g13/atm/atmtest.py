@@ -36,7 +36,7 @@ def main():
     res = collections.Counter(); bad = []
     low = int(sys.argv[4]) if len(sys.argv) > 4 else 1
     for _ in range(int(sys.argv[3]) if len(sys.argv) > 3 else 30000):
-        depth = random.randint(0, 3)
+        depth = random.randint(0, 3 if low else 4)
         S = [[random.randint(low, 7 if low else 5), 'B' if d == 0 else random.choice('MS')] for d in range(depth)]
         frame = depth > 0 and random.random() < 0.5
         if frame and random.random() < 0.5:

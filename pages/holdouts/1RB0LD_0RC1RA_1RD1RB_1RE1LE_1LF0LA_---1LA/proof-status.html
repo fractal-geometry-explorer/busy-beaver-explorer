@@ -189,6 +189,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Left of the start the tape is a sequence of the words <code>001010 (01)^3 1^6</code>, <code>(00101)^k 1^4</code>, <code>0 1^7</code> and a few others; right of the start, words such as <code>1010 111 010110 (101)^3 (01101)^3</code> and <code>(10110)^4 (11010)^3 1</code>. Long stretches are periodic for a while (e.g. <code>((00101)^3 1^4 001010 (01)^3 1^6)^7</code> at step 9,863,880) and are then rewritten.</p>
         <p class="where"><code>py/snapshots.py</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 12991 visits to the tape ends show 8870 different kinds of change (4228 of them first seen in the second half); the 10 most common cover only 25%. A visit often changes the tape far from the end the head came from (34% of visits change a word in the far half; median 203 words changed, 90th percentile 2552): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 6017 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^6 steps. Commonest kinds: R-end visits B→C (1838 times): x0 at N2 → x0 + 2, rewriting 0 c^* to 01 at N1 | L-end visits A→F (368 times): x0 at N0 → x0 − 3; x1 at N2 → x1 − 3; z0 → 2, rewriting 0 to b^* at N1 | L-end visits A→A (216 times): x0 at N0 → x0 − 2; x1 at M → x1 − 1; z0 → 2; z1 → 5; z2 → 3; z3 → 7; z4 → 2; z5 → 3; z6 → 2; z7 → 2, rewriting i^* 1 f^* c^* b^* 0 c^* 0 c^* b^* 0 to b^* 0 c^* b^* 0 c^* i^* 101 i^* 1 i^* 1 f^* at N3.</p>
+        <p class="where"><code>holdouts/1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

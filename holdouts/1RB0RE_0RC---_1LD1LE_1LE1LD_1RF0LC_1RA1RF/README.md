@@ -476,15 +476,17 @@ orbits halt" paragraph above is consistent with this: a perturbation changes the
 different one. A proof for start A would need that statement for the far parts the machine really builds; proving it
 for every clean far part is not possible as stated, since a far part can be chosen to leave a deep defect.
 
-**A prediction ahead of the exact run (registered 23 December 2026, not yet tested).** The block-jump run stopped at
-list step 2,134,386,343 inside an epoch. The near-end orbit says that its next event (E reads the last 1) comes with no
-crossing in between, at a zone of about 1.6·10^9 letters of even length, with the 96 nearest letters
+**A prediction ahead of the exact run, confirmed (23 December 2026).** The block-jump run stopped at list step
+2,134,386,343 inside an epoch. The near-end orbit said that its next event (E reads the last 1) comes with no crossing
+in between, at a zone of about 1.6·10^9 letters of even length, with the 96 nearest letters
 
     101000101010001000001010101010101000101010101010000010101010100010001000101010000000000000001010
 
-The prediction was written to `/mnt/project-files/notes/pascal-near-end/prediction-start-A.txt` before the exact run
-was continued (longrun job `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF-pascal-next-event`, about 85 minutes from the
-paused checkpoint). Its outcome is not in this text yet. For start D the next exact event (predicted: near end
+This was written to `/mnt/project-files/notes/pascal-near-end/prediction-start-A.txt` before the exact run was
+continued from the paused checkpoint (longrun job `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF-pascal-next-event`, 70
+minutes). The exact run: at list step 2,163,447,882 E reads the last 1, no crossing since the checkpoint, zone
+1,625,003,842 letters (even), and the 96 nearest letters are the predicted ones, all 96. This is the 47th event of the
+exact run and the first one predicted before it was computed. For start D the next exact event (predicted: near end
 `1010000000010001`, odd zone length, after the crossing with a blank end) needs about 5.4·10^8 more list steps and a
 checkpoint above the storage cap, and has not been run.
 

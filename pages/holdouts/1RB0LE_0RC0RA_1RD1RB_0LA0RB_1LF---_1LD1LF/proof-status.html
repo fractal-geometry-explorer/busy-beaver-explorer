@@ -179,6 +179,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Right of the start the tape is a sequence of runs <code>(01)^k 0</code> with k = 12 most of the time, 3 or 21 now and then, and 9, 15 or 18 in the youngest part near the right end, which is a long run <code>(01)^126 (10)^16 1</code> at step 2&middot;10<sup>7</sup>. Left of the start it is a sequence of units <code>000 (110100)^k 110 (010011)^j 01</code> with k = 3 or 6 and j = 4 or 7. The settled lengths differ by multiples of 3, and no period is visible in the order of the units.</p>
         <p class="where"><code>py/snapshots.py</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 6236 visits to the tape ends show 2813 different kinds of change (1401 of them first seen in the second half); the 10 most common cover only 55%. A visit often changes the tape far from the end the head came from (45% of visits change a word in the far half; median 16 words changed, 90th percentile 7710): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1406 → 10166 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: L-end visits F→D (1258 times): x0 at N0 → x0 + 2; x1 at N1 → x1 + 1 | L-end visits D→D (623 times): x0 at M → x0 − 1; x1 at M → x1 + 1, rewriting nothing to 01 at M | L-end visits A→F (492 times): x0 at N4 → x0 + 1; z0 → 2; z1 → 2; z2 → 2; z3 → 2; z4 → 2; z5 → 2; z6 → 2; z7 → 2; z8 → 2, rewriting 1 a^* 0 d^* to d^* c^* d^* 01 c^* d^* 01 c^* d^* 01 c^* d^* 01 at N0.</p>
+        <p class="where"><code>holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

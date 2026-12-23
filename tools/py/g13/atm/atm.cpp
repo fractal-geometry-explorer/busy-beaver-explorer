@@ -1,9 +1,11 @@
 // The round of the hole-wandering machines as arithmetic: atm.py in C++, with plain pops batched and exact machine
 // step counts (128 bits).  It starts at the third round start [12, 6], 284 steps from blank tape, and stops with
 // DEGENERATE when a move is outside the domain of the rules, which is the domain of `next` in lean/Atm.lean.
-// The short-run rules (a seam on a run of no pair or one pair, a last block of 3) are included and counted.
+// The short-run rules (a seam on a run of no pair or one pair, three 1s in a row, a last block of 3 or 1, landings
+// on blocks of one or two cells or from one pair over a mark) are included and counted.
 //
-// usage: atm <0|1> <max rounds> [report every [max moves]]
+// usage: atm <0|1> <max rounds> [report every [max moves [b1,b2,...]]]
+//   with a list of blocks the run starts at that round start, at step 0 (max moves -1: no limit); for tests
 //   0 = 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA, 1 = 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB
 // Each report line gives the round, the exact step count, the width (sum of the blocks) and, over the rounds since
 // the last report, the smallest first, middle and last block at a round start, the smallest first block and odd
@@ -23,6 +25,7 @@ static std::string s128(u128 x){ if(!x) return "0"; std::string s; while(x){ s.i
 int main(int argc,char**argv){
   int twin=atoi(argv[1]); ll maxr=atoll(argv[2]); ll every=argc>3?atoll(argv[3]):0; ll maxm=argc>4?atoll(argv[4]):-1, nmoves=0;
   std::vector<It> S; std::vector<ll> B={12,6}; bool frame=false; u128 steps=284; ll rounds=2;
+  if(argc>5){ B.clear(); for(char*p=argv[5];*p;){ B.push_back(strtoll(p,&p,10)); if(*p==',') p++; } steps=0; rounds=0; }
   // statistics
   ll minob1=1LL<<62; ll nopen=0, nsub=0, maxdepth=0, minodd=1LL<<62, minrun=1LL<<62, minlast=1LL<<62, minb1=1LL<<62, minmid=1LL<<62, maxblocks=0;
   u128 cnt[16]={0}; ll small_b1[16]={0}; ll hist_run[16]={0}; ll hist_odd[16]={0};
@@ -84,21 +87,26 @@ int main(int argc,char**argv){
         }
         if(!last){
           S.back().n+=s/2-2;
-          if(S.back().n<0){deg="land, short";break;}
-          ll c=B[i+1]; if(c<3){deg="land on a block shorter than 3";break;}
+          ll c=B[i+1]; if(c<1){deg="land on an empty block";break;}
+          bool one=false;   // one pair over a mark: the mark goes too and the run below opens
+          if(S.back().n<0){ if(S.back().n==-1 && S.back().sep=='M'){ S.pop_back(); one=true; nshort++; } else {deg="land, short";break;} }
+          if(c<3) nshort++;
           std::vector<ll> nb; nb.push_back(c);
           for(size_t q=i+2;q<B.size();q++) nb.push_back(B[q]);
           if(nb.size()>1) nb[1]+=3; else nb.push_back(3);
-          B.swap(nb); steps+=8+3*nc+2*tot+6*(u128)c; cnt[1]++; break;
+          B.swap(nb); steps+=8+3*nc+2*tot+6*(u128)c; cnt[1]++; if(one) goto opened_not_frame; break;
         }
         S.back().n+=s/2-4;
         if(S.back().n==-2 && S.back().sep=='M' && S[S.size()-2].n>=4){ S.pop_back(); S.back().n-=3; B.assign({1LL,9LL}); steps+=27+3*nc+2*tot; nshort++; break; }
+        if(S.back().n==-1 && S.back().sep=='M'){ S.pop_back(); B.assign({1LL,6LL}); steps+=18+3*nc+2*tot; nshort++; goto opened_not_frame; }
+        if(S.back().n==-3 && S.back().sep=='M' && S[S.size()-2].n>=2){ S.pop_back(); S.back().n-=2; B.assign({4LL,3LL}); steps+=35+3*nc+2*tot; nshort++; break; }
         if(S.back().n<0){deg="even end, short";break;}
         B.assign({1LL,6LL}); steps+=18+3*nc+2*tot; cnt[2]++; break;
       }
       if(deg) break;
       frame=true; if((ll)S.size()>maxdepth) maxdepth=S.size();
       continue;
+      opened_not_frame: continue;
     }
     ll r=S.back().n; char sep=S.back().sep;
     if(B.size()<2||B[0]<1||B[1]<1){deg="frame move with fewer than two blocks";break;}
@@ -115,7 +123,12 @@ int main(int argc,char**argv){
         nshort++;
         if(lo.sep=='B'){ steps+=11+6*(u128)B[0]; S.clear(); bump(2,1); frame=false; continue; }
         if(lo.sep=='M'){ steps+=11+6*(u128)B[0]; S.pop_back(); S.pop_back(); bump(2,1); frame=false; continue; }
-        if(S[S.size()-3].n<1){deg="seam pop on two empty runs";break;}
+        if(S[S.size()-3].n<1){
+          char s3=S[S.size()-3].sep;
+          if(s3=='B'){ steps+=12+6*(u128)B[0]; S.clear(); bump(3,1); frame=false; continue; }
+          if(s3=='M'){ steps+=12+6*(u128)B[0]; S.pop_back(); S.pop_back(); S.pop_back(); bump(3,1); frame=false; continue; }
+          deg="seam pop on three empty runs";break;
+        }
         steps+=12+6*(u128)B[0]; S.pop_back(); S.pop_back(); S.back().n-=1; bump(3,1); continue;
       }
       steps+=10+6*(u128)B[0]; S.pop_back(); bump(1,1); frame=false; cnt[6]++; continue;
@@ -128,12 +141,26 @@ int main(int argc,char**argv){
       if(lo.n==1){
         if(lo.sep=='B'){ steps+=11; S.clear(); B.insert(B.begin(),1); B[1]+=3; frame=false; continue; }
         if(lo.sep=='M'){ steps+=11; S.pop_back(); S.pop_back(); B.insert(B.begin(),1); B[1]+=3; frame=false; continue; }
-        if(S[S.size()-3].n<1){deg="split on a run of 1 over a seam on an empty run";break;}
+        if(S[S.size()-3].n<1){
+          char s3=S[S.size()-3].sep;
+          if(s3=='B'){ steps+=12; S.clear(); B.insert(B.begin(),2); B[1]+=3; frame=false; continue; }
+          if(s3=='M'){ steps+=12; S.pop_back(); S.pop_back(); S.pop_back(); B.insert(B.begin(),2); B[1]+=3; frame=false; continue; }
+          deg="split on a run of 1 over two seams on empty runs";break;
+        }
         steps+=12; S.pop_back(); S.pop_back(); S.back().n-=1; B.insert(B.begin(),2); B[1]+=3; continue;
       }
       if(lo.sep=='B'){ steps+=36+6*(u128)B[0]; S.clear(); bump(3,1); frame=false; continue; }
       if(lo.sep=='M' && S[S.size()-3].n>=4){ steps+=20; S.pop_back(); S.pop_back(); S.back().n-=3; B.insert(B.begin(),1); B[1]+=6; continue; }
-      deg=lo.sep=='S'?"split on an empty run over a seam (three 1s in a row)":"split on an empty run over a mark on a short run"; break;
+      if(lo.sep=='S' && S.size()>=3){   // three 1s in a row
+        It l3=S[S.size()-3];
+        if(l3.n>=2){ steps+=12; S.pop_back(); S.pop_back(); S.back().n-=2; B.insert(B.begin(),{1LL,3LL}); continue; }
+        if(l3.n==1 && l3.sep=='B'){ steps+=12; S.clear(); B.insert(B.begin(),{1LL,3LL}); frame=false; continue; }
+        if(l3.n==1 && l3.sep=='M'){ steps+=12; S.pop_back(); S.pop_back(); S.pop_back(); B.insert(B.begin(),{1LL,3LL}); frame=false; continue; }
+        if(l3.n==1 && S[S.size()-4].n>=1){ steps+=13; S.pop_back(); S.pop_back(); S.pop_back(); S.back().n-=1; B.insert(B.begin(),{2LL,3LL}); continue; }
+        if(l3.n==0 && l3.sep=='B'){ steps+=37; S.clear(); B[0]+=3; B.insert(B.begin(),3LL); frame=false; continue; }
+        deg="three 1s in a row on a short run"; break;
+      }
+      deg="split on an empty run over a mark on a short run"; break;
     }
     steps+=9+6*(u128)B[0]; S.pop_back(); bump(0,1); frame=false; cnt[9]++; continue;
   }

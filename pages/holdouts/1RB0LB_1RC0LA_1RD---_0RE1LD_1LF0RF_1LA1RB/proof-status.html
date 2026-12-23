@@ -224,6 +224,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.473). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.077).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 11226 visits to the tape ends show 8188 different kinds of change (3515 of them first seen in the second half); the 10 most common cover only 1%. A visit often changes the tape far from the end the head came from (30% of visits change a word in the far half; median 213 words changed, 90th percentile 2200): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (776 → 4553 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: L-end visits D→B (21 times): x0 at N2 → x0 + 4; x1 at N3 → x1 + 4, rewriting 0 b^* to nothing at N0 | L-end visits A→A (7 times): x0 at N0 → x0 − 3; x1 at N1 → x1 + 2, rewriting nothing to 1 at N0 | L-end visits A→B (7 times): x0 at N1 → x0 + 4; x1 at N2 → x1 − 4; x2 at N4 → x2 + 4, rewriting 1 to nothing at N0.</p>
+        <p class="where"><code>holdouts/1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

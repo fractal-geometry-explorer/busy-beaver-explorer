@@ -99,8 +99,34 @@ theorem fast_reach (K : Nat) (a : AState) (h : iterF K start = some a) : ∃ t, 
   obtain ⟨t, _, ht⟩ := iterA_reach k start a hs
   exact ⟨_, steps_seq trans init_start ht⟩
 
+/-- Moves of `fast` compose. -/
+theorem iterF_add : ∀ (j k : Nat) (a a' : AState), iterF j a = some a' → iterF (j + k) a = iterF k a' := by
+  intro j
+  induction j with
+  | zero => intro k a a' h; cases h; rw [Nat.zero_add]
+  | succ j ih =>
+    intro k a a' h
+    rw [show j + 1 + k = (j + k) + 1 by omega]
+    simp only [iterF] at h ⊢
+    cases e : fast a with
+    | none => rw [e] at h; cases h
+    | some a₁ => rw [e] at h; exact ih k a₁ a' h
+
+theorem fast_kernel_1 : iterF 25000 start = some ⟨[(3145, .bot)], true, [18873, 3]⟩ := by decide +kernel
+
+theorem fast_kernel_2 : iterF 25000 ⟨[(3145, .bot)], true, [18873, 3]⟩ = some ⟨[(12814, .bot)], true, [24801, 3]⟩ := by decide +kernel
+
+theorem fast_kernel_3 : iterF 25000 ⟨[(12814, .bot)], true, [24801, 3]⟩ = some ⟨[(9439, .bot)], false, [14163, 42483]⟩ := by decide +kernel
+
+theorem fast_kernel_4 : iterF 25000 ⟨[(9439, .bot)], false, [14163, 42483]⟩ = some ⟨[(32637, .bot)], false, [8880, 26634]⟩ := by decide +kernel
 /-- The first 100000 moves of `fast` stay in the domain (Lean's kernel): round 17,820 of the run, machine step 1.74·10^13 by the step counts of `atm.py` (tested, not proved). -/
-theorem fast_kernel : iterF 100000 start = some ⟨[(32637, .bot)], false, [8880, 26634]⟩ := by decide +kernel
+theorem fast_kernel : iterF 100000 start = some ⟨[(32637, .bot)], false, [8880, 26634]⟩ := by
+  have h2 : iterF (25000 + 25000) start = some ⟨[(12814, .bot)], true, [24801, 3]⟩ := by
+    rw [iterF_add _ _ _ _ fast_kernel_1]; exact fast_kernel_2
+  have h3 : iterF (25000 + 25000 + 25000) start = some ⟨[(9439, .bot)], false, [14163, 42483]⟩ := by
+    rw [iterF_add _ _ _ _ h2]; exact fast_kernel_3
+  rw [show 100000 = 25000 + 25000 + 25000 + 25000 from rfl, iterF_add _ _ _ _ h3]
+  exact fast_kernel_4
 
 /-- The first 100000000 moves of `fast` stay in the domain (compiled evaluation, `native_decide`): round 17,931,685 of the run, machine step 1.78·10^22 by the step counts of `atm.py` (tested, not proved). -/
 theorem fast_native : iterF 100000000 start = some ⟨[(9485230, .mark), (41102669, .bot)], true, [1, 6]⟩ := by native_decide

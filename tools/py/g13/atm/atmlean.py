@@ -41,6 +41,17 @@ def pieces(m, P):
         ("a_pop", "L 0 1^k 0 1 E> 0 1^p+2 0 1 R", "L E> 0 1^k+p+2 0 1 1 1 1 R", "The glider step."),
         ("a_pop1", "L 0 1^k 0 1 E> 0 1 0 1 R", "L E> 0 1^k+1 0 1 1 1 1 R",
          "The glider step on a first block of one cell."),
+        ("a_landm", "L 0 1 0 C> 0 1^c+3 0 R", "L E> 0 1^c+3 0 1 1 1 R",
+         "The landing with one pair behind the head (the general form of `a_land`)."),
+        ("a_landm1", "L 0 1 0 C> 0 1 0 R", "L E> 0 1 0 1 1 1 R", "The landing on a block of one cell."),
+        ("a_landm2", "L 0 1 0 C> 0 1 1 0 R", "L E> 0 1 1 0 1 1 1 R", "The landing on a block of two cells."),
+        ("a_end5", "L 0 1 0 1 0 1 0 C> 0^inf", "L E> 0 1 0 1 1 1 1 1 1 0^inf",
+         "An even stretch of four cells at the right end, after a crossing (a last block of 5)."),
+        ("a_end1", "L 1 0 1 0 0 1 0 C> 0^inf", "L 1 E> 0 1 1 1 1 0 1 1 1 0^inf",
+         "An empty stretch at the right end, after a crossing (a last block of one cell)."),
+        ("a_three", "L 0 1 0 1 1 1 E> 0 1 R", "L E> 0 1 0 1 1 1 0 1 R", "Three 1s in a row: a block of 3 appears."),
+        ("a_three2", "L 0 1 1 0 1 1 1 E> 0 1 R", "L E> 0 1 1 0 1 1 1 0 1 R", "Three 1s in a row after a seam."),
+        ("a_three0", "0^inf 1 1 1 E> 0 1^p+1 0 R", "0^inf E> 0 1 1 1 0 1^p+4 0 R", "Three 1s in a row at the left end."),
         ("a_end3", "L 0 1 0 1 0 1 0 0 1 0 1 0 C> 0^inf", "L 0 1 E> 0 1 0 1 1 1 1 1 1 1 1 1 0^inf",
          "An even stretch of two cells at the right end, after a crossing (a last block of 3)."),
         ("a_split", "L 0 1 0 1 1 E> 0 1^p+1 0 1 R", "L E> 0 1 0 1^p+4 0 1 R", "The split."),
@@ -68,7 +79,7 @@ def lean_bools(B):
     return "[" + ", ".join(out) + "]"
 
 
-FASTK, FASTN = 10**5, 10**8
+FASTK, FASTN, FASTPARTS = 10**5, 10**8, 4
 
 
 def sci(x):
@@ -83,6 +94,26 @@ def fast(m, P):
         exe = os.path.join(d, "atm")
         subprocess.run(["g++", "-O2", "-o", exe, os.path.join(HERE, "atm.cpp")], check=True)
         sub = dict(MACHINE=m)
+        # the kernel run is checked in FASTPARTS pieces: one `decide +kernel` over all of it needs too much memory
+        part = FASTK // FASTPARTS; mids = ["start"]; chunks = []
+        for i in range(1, FASTPARTS + 1):
+            out = subprocess.run([exe, str(idx), str(10**15), "0", str(part * i)], check=True, capture_output=True,
+                                 text=True).stdout.splitlines()
+            mids.append([x for x in out if x.startswith("LEAN ")][0][5:])
+            chunks.append("theorem fast_kernel_%d : iterF %d %s = some %s := by decide +kernel\n"
+                          % (i, part, mids[i - 1], mids[i]))
+        sub["FASTKCHUNKS"] = "\n".join(chunks).rstrip("\n")
+        lines = []
+        for i in range(2, FASTPARTS + 1):
+            prev = "fast_kernel_1" if i == 2 else "h%d" % (i - 1)
+            sm = " + ".join([str(part)] * i)
+            if i < FASTPARTS:
+                lines.append("  have h%d : iterF (%s) start = some %s := by\n"
+                             "    rw [iterF_add _ _ _ _ %s]; exact fast_kernel_%d" % (i, sm, mids[i], prev, i))
+            else:
+                lines.append("  rw [show %d = %s from rfl, iterF_add _ _ _ _ %s]\n  exact fast_kernel_%d"
+                             % (FASTK, sm, prev, i))
+        sub["FASTKPROOF"] = "\n".join(lines)
         for tag, k in (("K", FASTK), ("N", FASTN)):
             out = subprocess.run([exe, str(idx), str(10**15), "0", str(k)], check=True, capture_output=True,
                                  text=True).stdout.splitlines()

@@ -205,6 +205,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>On tapes of the shape seen just before the blocks <code>110011</code> run out, with a random number in place of the counter (200 samples each): the part of the tape right of the remaining digits takes 114 different values for numbers of up to 6 digits, 524 for up to 12 and 1,221 for up to 24, and its longest value grows from 60 to 90 cells. A finite set of classes (the method that proved 1RB0RD_1RC0LF_1LA0LB_---1RE_1LB1RA_0LC0RA) therefore does not cover the S1 epochs; a proof would need an invariant over all digit strings. None of the 600 samples halts.</p>
         <p class="where"><code>py/closure/epochmap.py unwind 1 200 6</code>, <code>unwind 2 200 12</code>, <code>unwind 3 200 24</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 12749 visits to the tape ends show 240 different kinds of change (3 of them first seen in the second half); the 10 most common cover only 66%. A visit often changes the tape far from the end the head came from (74% of visits change a word in the far half; median 3 words changed, 90th percentile 6): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 8153 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 5b) reached about 10^7 steps. Commonest kinds: L-end visits A→A (2651 times): x0 at N2 → x0 + 1; x1 at M → x1 − 1; z0 → 2, rewriting nothing to 1 f^* at M | L-end visits A→A (2642 times): x0 at N2 → x0 + 1; x1 at F7 → x1 − 1; z0 → 2, rewriting nothing to 1 f^* at M | L-end visits A→A (637 times): x0 at N2 → x0 + 1; x1 at F5 → x1 − 3; z0 → 2, rewriting 10 to 1 f^* at F6.</p>
+        <p class="where"><code>holdouts/1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

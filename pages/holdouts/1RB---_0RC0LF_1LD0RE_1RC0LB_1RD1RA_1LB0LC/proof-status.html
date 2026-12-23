@@ -175,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Observed, not proved: the accelerated simulator <code>rsim.py</code> ran 1.40&times;10<sup>9</sup> steps from blank tape without reaching a halting transition. Its tape, state and head position were equal to those of a plain C simulator at 4 checkpoints, the last at 1.00&times;10<sup>9</sup> steps. Of these steps, the part after the last checkpoint rests on the simulator alone, including 61 trip-level jumps: a jump applies many identical round trips at once after seeing the same tape shape recur with constant count changes, which is validated against direct simulation but not proved.</p>
         <p class="where"><code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 9778 visits to the tape ends show 1215 different kinds of change (381 of them first seen in the second half); the 10 most common cover only 65%. Changes stay near the ends (only 7% of visits reach the far half; median 1 words changed). The number of words on the tape keeps growing (1 → 9260 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: R-end visits C→C (2966 times): x0 at N0 → x0 − 1; z0 → 3, rewriting nothing to 0 e^* at N0 | R-end visits C→C (1515 times): z0 → 2; z1 → 2, rewriting 100 to e^* 0 e^* 0 at M | R-end visits C→C (1481 times): x0 at M → x0 − 1; z0 → 2, rewriting nothing to 100 e^* 0 at M.</p>
+        <p class="where"><code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

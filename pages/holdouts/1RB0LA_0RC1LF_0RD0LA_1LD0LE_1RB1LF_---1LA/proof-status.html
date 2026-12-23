@@ -186,6 +186,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.423). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.515).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 18983 visits to the tape ends show 5463 different kinds of change (2840 of them first seen in the second half); the 10 most common cover only 53%. Changes stay near the ends (only 5% of visits reach the far half; median 6 words changed). The number of words on the tape keeps growing (1 → 2101 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: R-end visits C→C (5981 times): x0 at N4 → x0 + 3; z0 → 6, rewriting a^* to 0 b^* at N3 | R-end visits C→C (2987 times): z0 → 6; z1 → 3; z2 → 2; z3 → 2; z4 → 2; z5 → 3; z6 → 2; z7 → 4; z8 → 2; z9 → 3; z10 → 2, rewriting a^* c^* a^* b^* 0 b^* to 0 b^* 0 b^* 0 b^* a^* 0 b^* 0 b^* 0 b^* 0 b^* a^* b^* a^* at M | R-end visits C→C (186 times): x0 at M → x0 − 6; x1 at M → x1 + 2; x2 at M → x2 − 4; x3 at M → x3 + 3; x4 at M → x4 + 4; x5 at M → x5 + 3; x6 at M → x6 + 3; x7 at M → x7 + 1; x8 at M → x8 − 3; x9 at M → x9 − 4; x10 at M → x10 − 2; z0 → 6; …, rewriting a^* b^* 0 g^* b^* 0 b^* 0 b^* 0 b^* a^* 0 b^* 0 b^* 0 b^* 0 b^* a^* b^* 0 b^* to 0 b^* 0 b^* 0 b^* a^* b^* 0 g^* b^* a^* c^* a^* b^* a^* at M.</p>
+        <p class="where"><code>holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

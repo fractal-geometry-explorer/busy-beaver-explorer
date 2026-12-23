@@ -179,6 +179,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Bouncer: the right end gains 3 cells per sweep; the tape is long runs of the word 0111 separated by short junctions and solid runs of 1s, which are rewritten each time the head reaches the slowly growing left end (no regular pattern found).</p>
         <p class="where">README; <code>tools/c/tokrun.c</code>-style samples</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 19998 visits to the tape ends show 890 different kinds of change (172 of them first seen in the second half); the 10 most common cover only 94%. A visit often changes the tape far from the end the head came from (26% of visits change a word in the far half; median 5 words changed, 90th percentile 5): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (18 → 60 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 5b) reached about 10^7 steps. Commonest kinds: R-end visits C→B (9839 times): x0 at N2 → x0 + 1, rewriting 0 d^* to 0010 at N1 | R-end visits B→C (8386 times): x0 at M → x0 + 3; x1 at M → x1 − 1; x2 at N2 → x2 + 1; x3 at N1 → x3 − 1; z0 → 2, rewriting 0010 to 0 d^* at N0 | R-end visits B→C (287 times): x0 at F3 → x0 + 3; x1 at M → x1 − 1; x2 at N2 → x2 + 1; x3 at N1 → x3 − 1; z0 → 2, rewriting 0010 to 0 d^* at N0.</p>
+        <p class="where"><code>holdouts/1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

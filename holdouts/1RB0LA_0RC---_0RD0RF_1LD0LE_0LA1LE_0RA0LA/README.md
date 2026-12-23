@@ -204,7 +204,7 @@ the level of whole runs, not of 51 templates.
 
 **Checked (trusted computation).** `atm.py` is the same function in Python, with the exact step count of each move
 (10 + 6·b1 for a pop, 2 per cell swept, and so on; fitted and tested, not proved). `atmtest.py` compares one move
-with the machine on 30,000 random stop configurations: 23,985 inside the domain, all agree in left part, blocks and
+with the machine on 30,000 random stop configurations: 26,302 inside the domain, all agree in left part, blocks and
 steps. `atmcheck.py` compares every round start to 10^15 steps with `rsim.py`, an exact run-length simulator that
 needs no rule table (it agrees with a plain run at every stop point to 3·10^6 steps and at all 685 round starts to
 10^9): 68,703 round starts agree, in step number and blocks. `atm.cpp` is the fast version (plain pops batched):
@@ -339,6 +339,64 @@ statement would have to tie the length of a run under a mark to the blocks to it
 conserved quantity of 21 December (2·b1 + r along a frame on a mark) does that for one level and two blocks, and is
 the place to start.
 
+## Inner short runs: three 1s in a row, short blocks, short last blocks (23 December 2026, fourth part)
+
+The cases 1, 2 and 4 of the list above, and half of case 3, are now moves of `next`, proved in `next_sound`.
+
+**One description of the frame moves.** Read the left part from the frame as blocks of 1s: the frame's own 1, then
+the run tops. The first left block is 1 (a pair run follows), 2 (a seam on an empty run) or 3 (two seams on empty
+runs, "three 1s in a row"). A left block of 1 is a glider (b1 + 1, b2 + 3). A left block of 2 is the split: the
+next left block k moves to the right as a new first block, giving [k, b1 + 3, b2, ...]. A left block of 3 does the
+same with a block of 3 behind it: [k, 3, b1, b2, ...], and the old first block b1 stays as it is. So after "three
+1s" an inner block can be 1 or 2. The landing is also one fact for every block: `L 0 1 0 C> 0 1^c 0 R` becomes
+`L E> 0 1^c 0 1 1 1 R` for every c ≥ 1 (`land_gen`), so a sweep may land on a block of 1 or 2.
+
+| state (top of the stack first) | what changes |
+|---|---|
+| frame, (0, seam) (0, seam) on a run of at least 2 pairs | both seams go, the run loses 2 pairs; blocks [1, 3, b1, ...] |
+| the same on a last pair over the left end, or over a mark | the round or sub-round is over; blocks [1, 3, b1, ...] |
+| the same on a last pair over a seam | the run below loses a pair; blocks [2, 3, b1, ...] |
+| frame, (0, seam) (0, seam) on an empty bottom run | the round is over; blocks [3, b1 + 3, b2, ...] |
+| frame, (1, seam) (0, seam) on an empty run over the left end or a mark | b1 + 3, b2 + 3; round or sub-round over |
+| frame, (0, seam) (1, seam) on an empty run over the left end or a mark | blocks [2, b1 + 3, b2, ...]; round or sub-round over |
+| sweep lands on a block of 1 or 2 | as for longer blocks |
+| sweep lands with one pair in hand over a mark | the mark goes, the run below opens next |
+| sweep: even stretch of 1 at the right end (a last block of 1), run under the mark at least 2 pairs | that run loses 2 pairs; blocks [4, 3] |
+| sweep: even stretch of 3 at the right end (a last block of 5) | the mark goes; blocks [1, 6] |
+
+`atm.py`, `atm.cpp` and `lean/Atm.lean` have the same rules. `atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 4 300000 0` compares one move with
+the real machine on random stacks with empty runs up to depth 4: all 23 short-run kinds occur and agree. On the
+default test 26,302 of 30,000 random configurations are now inside the rules (26,302 before). The run
+itself still uses none of the short-run rules (0 in 3·10^8 rounds), so the long runs are unchanged. The larger
+`next` makes one kernel evaluation of 10^5 moves need more than 9 GB, so `fast_kernel` is now proved from four
+pieces of 25,000 moves (`fast_kernel_1` to `_4`, joined by `iterF_add`); the statement is the same.
+
+**What is left outside the rules.** From 100,000 random round starts with later blocks of at least 3
+(`census.py`, 40,000 with blocks up to 12, 40,000 up to 60, 20,000 up to 400, six rounds each) one case is left:
+the first sweep crosses every block, the last block is exactly 3, and the block before it is at most 6 (for a
+two-block start: the first block is at most 5). Examples: [1, 3], [3, 3], [5, 3], [7, 4, 3], [29, 56, 6, 3]; 649, 25
+and 1 starts. The real machine goes on from them ([1, 3] gives the round start [9, 3], [3, 3] and [5, 3] give
+[1, 9]). With 3 pairs under the mark ([5, 3], [5, 6, 3]) the rule for longer runs holds as it stands, and with 2
+pairs ([3, 3], [7, 4, 3]) the run and its mark go and no frame is left, with the same step count; with 1 pair
+([1, 3]) the round is a different one. These are not yet in `next`. Nothing else left the rules: in particular no move after "three 1s in a row", no
+crossing of a block of exactly 4 and no landing on a short block.
+With blocks of 1 and 2 allowed everywhere at the start, 7% of 40,000 starts with blocks up to 7 still leave the
+rules: the same even end, deeper stacks of empty runs (three seams on empty runs, a split on an empty run over a
+mark with fewer than 4 pairs below).
+
+**A halting start with inner blocks of 1.** If inner blocks of 1 are allowed at a round start, the remaining
+case can halt this machine: the start [5, 1, 1, 1, 3] halts after 240 steps (1 of 40,000 random starts with blocks
+from 1 to 7; the other 2,892 that leave the rules go on). So an invariant has to exclude a row of inner blocks of 1
+in front of a last block of 3. No start with later blocks of at least 3 halts: 160,000 random small ones were
+followed with the exact simulator.
+
+**What a proof needs now.** The rules are no longer the obstacle at any place the census reaches; the reduction
+`no_halt_of_atm` needs a set of states that the rules keep. "Every later block is at least 3" is false after three
+1s in a row, so the set has to be stated with the stack: which runs may be empty under a seam, and how short a
+block may be given the run that will cross it. The last block is a multiple of 3 and at least 6 along the run
+(least value seen at a round start in 10^15 steps: 6), and middle blocks are at least 14, so the remaining even
+end is far from the run; turning that into an invariant is the open step.
+
 ## Later
 
 Items 2 and 3 of the 9 December list are done (section "The round as arithmetic": the moves are chained in Lean as
@@ -349,6 +407,8 @@ the arithmetic machine, and plain pops are batched in `atm.py` and `atm.cpp`). W
    blocks fall to 2), so an invariant has to tie the residues of blocks and runs at every level of the stack.
    Since the night of 23 December the left end is covered for every first block (section "Short runs"), so the
    statement only concerns runs and blocks away from the left end.
+   Since the fourth part of 23 December the inner cases are rules too (section "Inner short runs"); what is
+   missing is a set of states that the rules keep.
 2. A weaker target that would already be new: a potential that bounds how far the first block can fall in a chain
    of `split` rounds by the residues of the runs involved (the chain 8883, 2221, 555, 139, 35, 9, 2 divides by 4
    each round; each step needs the bottom run to open and its sub-round to end in a `split`).
@@ -402,6 +462,7 @@ python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA | 
 python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA fast | diff - holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/lean/AtmFast.lean   # needs g++
 python3 tools/py/g13/atm/quarter.py                  # a quarter round gives a first block of (b+1)/4 rounded down
 python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 2 200000 0   # the short-run rules: stacks with empty runs
+python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 4 300000 0   # all 23 short-run kinds, stacks of empty runs up to depth 4
 python3 tools/py/g13/atm/chains.py 0 64 320           # chains of quarter rounds from two-block starts; none leaves the rules
 python3 tools/py/g13/atm/census.py 0 40000 60 6       # what is still outside the rules
 ```
