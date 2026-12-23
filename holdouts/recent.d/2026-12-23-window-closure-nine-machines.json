@@ -1,0 +1,19 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "Window-closure screen on the nine other machines of the coverage pass: none closes",
+ "text": "For each of the nine machines the windows of the tape at the turns were collected over 10^9 steps at 8, 12 and 16 cells, and tools/sweep-transducer/closure.py asked whether the set of tapes built from seen windows is closed under the sweeps and excludes the halt. It is not closed for any machine at any of the three lengths. For seven machines the window sets are fixed from 5.12 * 10^8 to 10^9 steps; for 1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA and 1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA they still grow. Table in tools/sweep-transducer/README.md. No machine is decided.",
+ "rests": "trusted computation (kgrams.cpp, closure.py)",
+ "machines": [
+  "1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---",
+  "1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---",
+  "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA",
+  "1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---",
+  "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---",
+  "1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---",
+  "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA",
+  "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA",
+  "1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---"
+ ]
+}

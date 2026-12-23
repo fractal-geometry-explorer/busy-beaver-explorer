@@ -62,3 +62,24 @@ python3 tools/sweep-transducer/report.py  1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE
 ```
 
 A report for 3·10^7 steps takes 10 to 40 seconds; 3·10^8 steps about a minute per machine.
+
+## Window-closure screen on the ten machines of the coverage pass (23 December 2026, negative)
+
+`kgrams TM 1000000000 3 K` and then `closure.py TM WINDOWS K 3`, for K = 8, 12 and 16 cells. The counts are the windows
+of the tape at the turns (with the head windows); "fixed" means the same count at 5.12 * 10^8 and at 10^9 steps.
+"Closed" asks whether "every window is a seen window" is preserved by all sweeps and excludes the halt.
+**No machine closes at any of the three lengths.** The lead machine `1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---`
+(131, 303, 520 windows, fixed, not closed) is in its own README. The sets are small and stable, so the run has a
+regular local look; what the windows do not hold is the order and the lengths of the pieces.
+
+| machine | K = 8 | K = 12 | K = 16 | set from 5.12 * 10^8 to 10^9 steps | closed, 8 | closed, 12 | closed, 16 |
+|---|---|---|---|---|---|---|---|
+| `1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---` | 170 | 370 | 649 | fixed | no | no | no |
+| `1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---` | 286 | 743 | 1,564 | fixed | no | no | no |
+| `1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA` | 417 | 1,565 | 4,316 | still growing | no | no | no |
+| `1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---` | 289 | 739 | 1,399 | fixed | no | no | no |
+| `1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---` | 236 | 603 | 1,184 | fixed | no | no | no |
+| `1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---` | 260 | 637 | 1,196 | fixed | no | no | no |
+| `1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA` | 211 | 480 | 856 | fixed | no | no | no |
+| `1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA` | 165 | 354 | 628 | still growing | no | no | no |
+| `1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---` | 258 | 581 | 1,021 | fixed | no | no | no |
