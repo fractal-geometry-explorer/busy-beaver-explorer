@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "progress",
  "title": "budgetlp run over 45 counter maps proved in Lean: no linear potential excludes a halting rule",
- "text": "A new exporter reads each machine's counter map from its Lean file and splits it into guarded affine rules. 43 maps of 41 machines export (39 open, 2 known to halt and kept as controls), and each export agrees with Lean's own evaluation at 120 orbit states. budgetlp finds no potential for any of them at residue moduli up to 6, alone or as a conjunction; for three machines all halting cases but one are excluded. Two maps are not affine at a fixed modulus. Note: holdouts/recent-proofs/followup/budgetlp-batch-dec23.md.",
+ "text": "A new exporter reads each machine's counter map from its Lean file and splits it into guarded affine rules. 43 maps of 41 machines export (39 open, 2 known to halt and kept as controls), and each export agrees with Lean's own evaluation at 120 orbit states. budgetlp finds no potential for any of them at residue moduli up to 6, alone or as a conjunction; for three machines all halting cases but one are excluded. Two maps are not affine at a fixed modulus. Note: holdouts/recent-proofs/followup/budgetlp-batch-dec23.md. Follow-up on those three (1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD, 1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE, 1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE): moduli up to 12, 4 and 3 with up to 30 minutes for the multiplier stage, and potentials with one piece per rule or per pair of rules, still leave the same halting case.",
  "rests": "tools/py/budgetlp/batch (LP search with exact rational checks; the 0/1 multiplier stage is time-limited); a negative screen, nothing proved",
  "machines": [
   "1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD",
