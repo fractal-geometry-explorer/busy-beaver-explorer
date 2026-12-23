@@ -398,6 +398,13 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   (walker at level 28,089, old counter 15,572 digits) takes 16 minutes and gives a main counter of 43,664 digits,
   again walker level + remaining digits + 3. Merges so far: cycles 2, 6, 14, 30, 90, 266, 938, 1962, 5482;
   epochs 7, 22, 52, 115, 238, 708, 2,102, 7,443, 15,572, 43,664. No side condition of the model has failed.
+- **The merge at cycle 18,826.** Here the walker (level 106,584) meets the remains of the 43,664-digit counter,
+  whose tail contains a double blank. Walker and remains then form one lone counter that is not at its maximum, so
+  there is no overflow chain; it counts on to a merged counter with top digit 2 and 150,250 digits (again walker
+  level + remaining digits + 3). The jump simulator first stalled here for 80 minutes: `sim2.cpp` refused counters
+  of more than 100,000 digits (a fixed bound in `parse_rect`) and stepped plainly. With the bound raised the stretch
+  takes 2.5 seconds; the whole merge takes 86 minutes, 80 of them the plain simulation of the remains (`p3rem.c`,
+  quadratic in the number of digits). Epochs so far: ..., 43,664, 150,250.
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall

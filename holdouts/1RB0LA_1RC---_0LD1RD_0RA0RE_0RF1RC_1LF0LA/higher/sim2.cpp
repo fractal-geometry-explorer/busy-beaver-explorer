@@ -103,7 +103,7 @@ static bool parse_rect(Parse &P) {
     if (i < 0 || Lt[i].sym != 0) return false;
     if (rgt(Lt[i], 1)) break;
     i--;
-    if (ones.size() > 200000) return false;
+    if (ones.size() > 200000000) return false;
   }
   size_t nb;
   if (ones.size() % 2 == 1) { if (ones.back() != 3) return false; P.tp = 'L'; nb = ones.size() - 1; }
