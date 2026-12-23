@@ -210,7 +210,8 @@ int main(int argc, char **argv) {
   int lastn = -1; size_t lastdeb = 0; bool havelast = false;
   if (argc > 4) { // init: argv[4] = L runs "1^3 0^1 ..." (outer to inner), argv[5] = R runs (near to far), state C, head reads first R sym
     auto parse=[&](const char*s, vector<pair<int,string>>&v){ const char*p=s; while(*p){ while(*p==' ')p++; if(!*p)break; int sym=*p-'0'; p+=2; string num; while(*p&&*p!=' ') num+=*p++; v.push_back({sym,num}); } };
-    vector<pair<int,string>> L,R; parse(argv[4],L); if(argc>5) parse(argv[5],R);
+    auto arg=[&](const char*a){ string s; if(a[0]=='@'){ FILE*f=fopen(a+1,"r"); if(!f){ fprintf(stderr,"cannot open %s\n",a+1); exit(9);} char buf[65536]; size_t k; while((k=fread(buf,1,sizeof buf,f))>0) s.append(buf,k); fclose(f); while(!s.empty()&&(s.back()=='\n'||s.back()==' ')) s.pop_back(); } else s=a; return s; }; /* '@file' reads the runs from a file */
+    vector<pair<int,string>> L,R; string sL=arg(argv[4]), sR=argc>5?arg(argv[5]):string(); parse(sL.c_str(),L); parse(sR.c_str(),R);
     auto big=[&](const string&n){ Big b(0); for(char c:n){ b=mulsmall(b,10); b=add(b,Big((uint64_t)(c-'0'))); } return b; };
     for(auto&x:L) pushB(Lt,x.first,big(x.second));
     for(int i=(int)R.size()-1;i>=0;i--) pushB(Rt,R[i].first,big(R[i].second));
