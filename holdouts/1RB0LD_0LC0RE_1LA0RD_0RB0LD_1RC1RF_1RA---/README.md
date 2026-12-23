@@ -852,6 +852,44 @@ theorems do not give is the next chain's rows in front of the far rows: that the
 followed by a digit again depends on the rows behind the first block, and the top run of the next *real* overflow
 is the predicted one only when the engine end does not reach it (451 of 458 pairs).
 
+**The chain as counter levels (`py/budget/levels.py`; computed, exact on every case tried, not proved).** The two
+forms above are the first case of a rule for the whole chain. Cut the chain at its blocks: each piece is a binary
+counter (a *level*) of `d` digits with its lowest digit next to the block on its engine side, and a block passes
+three calls to the level behind it for each call it gets. Write `e` for a level's room, `2^d − 1 −` its value; the
+chain is the list `(d_1, e_1), …, (d_n, e_n)`, far end first. The top run with `0` behind it is the level
+`(k + 1, 1)`, with `0 1` behind it the level `(k + 2, 2)`. Let `m_j = 2^(d_j)·(m_(j−1) div 3) + e_j` (the calls
+level `j` and everything behind it still take) and `j_j = m_j mod 3`. Then, for an overflow whose break reaches the
+engine:
+
+- **every block moves one row toward the engine, except a block with `j_j = 0`, which stays.** So the top level
+  gains a digit per overflow, the level at the engine loses one, a level between two blocks keeps its size unless
+  exactly one of the two stays, and the number of blocks and the number of rows are kept;
+- **the rooms at the next overflow are arithmetic.** Level `j` restarts at the value 2 (0 if its block stays) and
+  the chain fills to capacity: far end first, `c_j = (2^(d'_j)·(c_(j−1) + 1) − 1 − u_j) div 3` is the most block
+  `j` may pass, and then each level, engine end first, takes all it can. For the top level this gives room
+  `2^(d'_1) mod 3`, never 0, which is `far_0T1` / `far_01T`: the top block never stays. Further in, the room of
+  level `j` depends on the sizes of all the levels behind it through the divisions by 3, and which blocks stay
+  looks random (1,338 of 4,669
+  block visits in the run, 29%).
+
+A block that stays is caught up by the block behind it. When the level between them is empty, the second block
+meets the answer of the first: `j = 2` passes the break on, `j = 0` or `1` absorbs the overflow there, and the two
+blocks and the levels on both sides become one level of `d_(a−1) + d_(a+1) + 1` digits, while the levels in front
+keep their sizes. That is the "absorbed overflow removes two blocks" above.
+
+Checked against `casc` + refill + re-read: at all 420 overflows of the run that reach the engine the rule gives the
+next chain exactly, sizes and rooms; at all 44 absorbed ones it gives which block absorbs and the sizes (the rooms
+after an absorbed overflow are not in the rule yet). On 29,273 random chains with levels of 0 to 8 digits and rooms
+up to 6: 22,594 of 22,594 reaching the engine exact, 4,937 of 4,937 absorbed with the right block and sizes; 1,742
+chains that end in a block at the engine are not covered (the run has none)
+(`results/levels_run.txt`, `results/levels_random.txt`).
+
+What this says about the open lemma: between overflows the chain's own dynamics is now closed (blocks walk to the
+engine one row per overflow, stall a third of the time, and annihilate in pairs when one catches another), the top
+level only grows, and blocks never appear inside the chain. The level at the engine shrinks by one digit per
+overflow, so everything the lemma still needs is at the engine end: how many rows the transient hands back to that
+level, and with how many blocks.
+
 **Where the blocks come from.** A break that reaches the engine keeps the number of blocks (415 of 415), and an
 absorbed overflow removes exactly two (43 of 43). Every other change happens at the engine end, between the predicted
 chain and the next real one: −5 to +8 blocks per epoch, +109 in all, against −86 from the absorbed overflows, net +23
@@ -937,6 +975,8 @@ statement about the junk, and halting asks whether a sweep ever finds `1 1 1`.
   them (`results/budget_5.4e279.txt`; needs numpy and scipy); `python3 py/budget/farend_random.py` tries the potential
   `k + 2f` on random chains (`results/farend_random.txt`); `python3 py/budget/farend_check.py` checks the
   hypotheses and the conclusion of `lean/FarEnd.lean` at every overflow (`results/farend_check.txt`).
+  `python3 py/budget/levels.py run` / `random SEED N` checks the level rule (block moves, sizes, rooms) against
+  `casc` + refill + re-read (`results/levels_run.txt`, `results/levels_random.txt`).
 - `c/w111kinds.c STEPS`: every `1 1 1` window by kind; `c/p2.c STEPS`: every P2 window and how the head comes back;
   `py/blockjump/lrjob111.py`: the accelerator as a `longrun` job with the P2 logger.
 - `py/blockjump/run.py TMAX LOG [START]`: the block-cycle accelerator (a `J` line per jump, a `T` line with the
