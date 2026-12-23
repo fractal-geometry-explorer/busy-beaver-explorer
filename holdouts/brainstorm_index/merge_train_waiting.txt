@@ -1,0 +1,15 @@
+ckpack-checkpoint-packers.patch
+coverage-checker.patch
+f01-transducers-lean.patch
+f10-cluster-decodes.patch
+g13-round-arithmetic.patch
+hunt-value.patch
+mutant-neighbours-item20.patch
+pascal-copybits-not-automatic.patch
+random-ceiling-proof.patch
+smtinv.patch
+t14-trip-pushdown.patch
+technique-matching.patch
+translated-counter-mark-positions.patch
+two-global-events-bounded-fall.patch
+two-global-events-window.patch
