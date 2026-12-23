@@ -6,7 +6,7 @@ TM='1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA'
 L0='1^3 0^1 1^2 0^1 1^5 0^1 1^17 0^2 1^3 0^1 1^3 0^1 1^2 0^1 1^3 0^1 1^3 0^1 1^1'
 # Numbers beyond 64 bits travel to and from the simulator in compact form: "P<e>+<k>" / "P<e>-<k>" for 2^e +- k
 # (k < 2^31), otherwise hexadecimal. A chain block 2*4^j is then a dozen characters instead of 0.6 j decimal digits.
-from sp import SP, pack, mk
+from sp import SP, pack, mk, Shared, run
 def Pow(e):
     """the number 2^e as a run length, in compact form when large (the chain rule makes hundreds of thousands of them)"""
     return mk(1,e,0)
@@ -26,20 +26,6 @@ def pnum(t):
     if t[:2]=='0x': return pack(int(t,16))
     return int(t)
 def fmt(runs): return ' '.join(f'{a}^{fnum(b)}' for a,b in runs if b)
-class Shared(list):
-    """a run [symbol, length] with a small length, one object for all its occurrences (a tape of a large merge has
-    tens of millions of them); equal to the plain list, and any change of it raises"""
-    __slots__=()
-    def _ro(self,*a,**k): raise TypeError('a shared run is read-only: copy it with list()')
-    __setitem__=__delitem__=__iadd__=__imul__=append=extend=insert=pop=remove=sort=reverse=clear=_ro
-_SH={}
-def run(a,b):
-    """the run [a,b]: shared and read-only for a small length, a fresh list otherwise"""
-    if type(b) is int and 0<=b<4096:
-        r=_SH.get((a,b))
-        if r is None: r=_SH[(a,b)]=Shared((a,b))
-        return r
-    return [a,b]
 def parse(s): return [[int(x[0]),pnum(x[2:])] for x in s.split()]
 def parse_shared(s):
     """parse with shared read-only objects for the runs with small lengths (see run)"""

@@ -321,4 +321,4 @@ def cycle(r, info=None, ck=None, deadline=None, arr=None):
         last=out[-1]; req(last.startswith('RESTART'),'P3: '+last[:60])
         g=parse(last.split(' R: ')[1]); g[0]=[g[0][0],g[0][1]+1]
     if info is not None: info.update(tp=tp,n0=n,n=st['n'],steps=len(steps),t1=t1-t0,t3=time.time()-t1,wall=W)
-    return [[a,pack(b)] for a,b in g],'merge'
+    return [run(a,pack(b)) for a,b in g],'merge'

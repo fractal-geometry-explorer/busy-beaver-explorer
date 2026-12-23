@@ -3,7 +3,7 @@
 of the 6e9-macro-step dump (restart index 89). State and log live in $LR_CKPT (longrun contract)."""
 import sys, time, pickle, os, json, glob, zlib
 from h import *; import hyb, model
-from sp import SP, pack
+from sp import SP, pack, run
 CK=os.environ.get('LR_CKPT','ckpt'); os.makedirs(CK,exist_ok=True)
 SF=os.path.join(CK,'far_state.pkl'); LF=os.path.join(CK,'far_log.jsonl')
 DEAD=float(os.environ.get('LR_DEADLINE',time.time()+3600))-90
@@ -64,7 +64,7 @@ if any(not notable(e) for e in S['log']):
     old=S['log']; S['log']=[]
     for e in old: (S['log'].append(e) if notable(e) else fold(e))
     del old
-B=[[a,pack(b)] for a,b in reversed(S['r'])]; S['r']=None         # the tape far end first: model cycles change only its near end (model.cycle_rev)
+B=[run(a,pack(b)) for a,b in reversed(S['r'])]; S['r']=None         # the tape far end first: model cycles change only its near end (model.cycle_rev)
 def save_state():
     S['r']=B[::-1]; save(S); S['r']=None
 while time.time()<DEAD:
