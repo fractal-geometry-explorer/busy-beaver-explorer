@@ -87,6 +87,22 @@ Open.
   rounds and new ones still appear after round 1,900. No rules for the whole family are proved; a proof needs the
   round as a transducer on the list of pieces (the form used for the mirror machine
   `1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---`), not one rule per shape.
+- **The run as two sweep transducers** (23 December 2026, `py/sweeps.py`, `lean/Sweeps.lean`; the mirror machine's
+  `py/sweeps.py` with this table): while it sweeps, the head never goes back more than two cells behind the farthest
+  cell of the sweep, so one move reads one cell ahead with a window of at most two cells behind: 11 states
+  (direction, state, window), 22 entries, each checked in Lean against the machine. **Lean, kernel**: `halts_iff`,
+  the machine halts from blank tape if and only if the frame map reaches a left sweep in state F onto a 1.
+  **What a halt is on the list.** A left sweep reads the cells to its left, nearest first, with five states:
+  P (A, window 10), Q (A, window 01), S (A, window 11), E and F. P: 0 to E, 1 to F. E: 0 to Q, 1 to P. Q: 0 to S,
+  1 to F. S: 0 turns the sweep, 1 to F. F: 0 to P, 1 halts. So from P the sweep reads the two-cell words `10` and
+  `01` and stays in P, `00` goes to Q, and it halts exactly when it reads `11` where a word starts (in P, Q or S).
+  The right sweep writes what the next left sweep reads, so the question is whether a right sweep ever leaves `11`
+  at such a place; in the run it has not (`py/fast_rounds.py`, 2,000 rounds).
+  **Trusted**: the run-length form of the transducers (`sweeps.py`, runs of gaps) agrees with direct simulation
+  after every move to 2 * 10^7 steps (`sweeps.py check 20000000`), and its 18 round starts to 2 * 10^12 steps are
+  those of `py/fast_rounds.py`, step for step and cell for cell (two programs that share no code).
+  Not done: an invariant on the list that excludes `11` at a word start. The round changes run lengths by a
+  Collatz-like rule, so such an invariant has to speak about the lengths, not only about the order of the pieces.
 - **Trusted**: no halt in 10^9 steps; the near-miss count (`c/nbhd.c`); the round start at step 4,516,954,072.
 - **Open**: the round map is not closed: new tail shapes keep appearing (TD at 19199, another at 28802).
 
@@ -102,6 +118,7 @@ Open.
 ```sh
 gcc -O2 -o tok holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/tok.c && ./tok 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 2000000000 A 1 L 0 100000 1 | grep '| 1x4 2 1x'   # round starts
 gcc -O2 -o nbhd holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/nbhd.c && ./nbhd 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 1000000000 A 1
+python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/sweeps.py table; python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/sweeps.py events 2e12   # the transducers; round starts (2 minutes)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/fast_rounds.py 2000 --tails   # 2,000 rounds and the pieces of the tails (1 minute)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/closure_gaps.py   # the closure test; --lean writes lean/Closure.lean
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/exponent_relations.py   # relations among the exponents of the rule uses (5 minutes)
