@@ -424,6 +424,26 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   490,000 marks with numbers of up to a million bits): `Z2` in closed form instead of a sum, the bound test `cap`
   answered from bit lengths where they decide it, and one error message no longer formatted at every mark. Half of
   that climb then takes 160 seconds; before, the cycle had not finished in an hour.
+- **The merge at cycle 61,834.** The model reaches cycle 61,833 with no failed side condition. At cycle 61,834 a
+  walker at level 343,792 arrives at the remains of the 150,250-digit counter. The arrival and the overflow chain
+  (150,248 stages) are computed by their rules; in the stretch after the chain the walker turns every chain block
+  `1^(2*4^j)` into a mark of the next staircase, and this is still done by the jump simulator. Three changes make
+  it feasible: (1) the simulator reads and writes numbers beyond 64 bits in compact form (`P<e>+<k>` for
+  `2^e + k`, `P<e>-<k>`, otherwise hexadecimal), so a chain block is a dozen characters instead of up to 90,000
+  decimal digits; `hyb.chain` keeps the blocks symbolic (`h.Pow`) and the gaps of the result line are converted
+  one at a time (`h.LazyRuns`). (2) The simulator's jump rule computed the counter value digit by digit with
+  big-number multiplications at every jump, quadratic in the digit count; the digits are now packed straight into
+  the limbs. The stretch at cycle 5,482 went from 426 s to 3 s with the same result. (3) The trail blocks left of
+  the walker's wall, which the stretch does not touch, go to the simulator as small stand-ins. With these the
+  merge takes about 20 minutes and 5 GB (5 minutes climb, 8 minutes simulator, 6 minutes for the merged counter's
+  run through 150,250 marks): the merged counter has 494,045 digits (343,792 + 150,250 + 3). Checked: the merges
+  at cycles 938, 1,962 and 5,482 give the same tapes as the previous code, and `check.py` matches on its 30
+  restarts. The merge at 61,834 itself has no second computation to compare with. The size guard remains
+  (`merge too large for the simulator` when the chain blocks would need more than 6 GB as exact numbers), so the
+  next merge of this kind, with a chain of about 494,000 stages, needs a closed form for the stretch after the
+  chain: at every merge seen so far its result is a counter with low digits `1 2^(c+1)` for a chain of `c` stages
+  facing marks whose gaps are the chain blocks minus 2, but the high digits, the wall and the first gap are not
+  yet expressed by a formula.
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall
