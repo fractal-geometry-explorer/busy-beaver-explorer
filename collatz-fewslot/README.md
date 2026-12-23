@@ -19,7 +19,7 @@ python3 collatz-fewslot/compile.py collatz-fewslot/results/n5_c1_lib.jsonl --ran
 
 Complete lists and optimality (PLAN.md section 9): `exact.py` with `rscan.c` enumerates every block of a given
 length by its residue mod 2^k, which is far cheaper than scanning C. On `X_i = 1 + 3^i H`, 27 steps per Barrington
-instruction is optimal for 5 slots and 33 for 6; among offsets in {1, 2}^5, 26 is optimal.
+instruction is optimal for 5 slots, 33 for 6 and 39 for 7; among offsets in {1, 2}^5, 26 is optimal.
 
 ```sh
 python3 collatz-fewslot/exact.py run --n 5 --k 1-30 --out results/exact/x.jsonl   # every block, about 1 core-minute

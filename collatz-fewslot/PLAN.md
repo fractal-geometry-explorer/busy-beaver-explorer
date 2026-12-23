@@ -142,7 +142,7 @@ values of smallest abs(C) per (k, s). Values found there are upper bounds, and "
 | 4 | 22 | **14** | **15** | **21** | n/a |
 | 5 | 30 | **18** | **19** | **28** | **27** |
 | 6 | 35 | **21** | **23** | **35** | **33** |
-| 7 | 37 | **28** | **28** | more than 37 (4,149 of 5,040 reached by 37) | more than 37 (472 of 504) |
+| 7 | 41 | **28** | **28** | more than 41 (5,038 of 5,040 reached by 41) | **39** |
 | 8 | 34 | **28** | **29** | more than 34 (36 of 40,320) | more than 34 (8 of 1,344) |
 
 *(Rows 5 to 8 updated 23 December 2026 from the complete lists of section 9. The first version of this table had
@@ -224,9 +224,10 @@ controlled instruction.
   permutation at **28** and not at 27. The pilot's upper bounds were already optimal.
 - 6 slots: every 5-cycle (on any 5 of the 6 slots) at **33**, every permutation at **35**. The earlier upper
   bounds were 35 and 41; the complete lists hold many blocks whose C is outside the small-abs(C) windows.
-- 7 slots: first controlled move and first generating set both at exactly **28**. Complete through 37 steps:
-  472 of the 504 five-cycles and 4,149 of the 5,040 permutations are controlled differences, so both constants
-  are at least 38. The older windowed search had not reached either by 46.
+- 7 slots: first controlled move and first generating set both at exactly **28**. Every 5-cycle (on any 5 of
+  the 7 slots) is a controlled difference at exactly **39** steps (488 of 504 at 38). Complete through 41 steps:
+  5,038 of the 5,040 permutations are controlled differences (5,023 at 40), so that constant is at least 42. The
+  older windowed search had reached neither by 46. (Long-run job `collatz-fewslot-7slots-exact` for k = 38 on.)
 - 8 slots: first controlled move at exactly **28**, S8 generated at **29**. Complete through 34: 8 of 1,344
   five-cycles.
 
@@ -251,8 +252,7 @@ The exact compiler gives the same cost on the complete lists as on the older lib
 instruction for anchor 1 and 22.9 for offsets (1, 1, 1, 2, 2) on the same 20 random programs), so the complete
 lists change the optimality statements and the 6-slot constants, not the compiled cost on 5 slots.
 
-**Not done.** Exact 7-slot constants need complete scans to about 40 steps (about 4 core-hours for k = 38 to 40
-at the measured rate). A bound over all offset vectors, not only those in {1, 2}^5, would need an argument that
+**Not done.** A bound over all offset vectors, not only those in {1, 2}^5, would need an argument that
 limits the offsets; none is known here. Two-form blocks (section 8, item 2) are supported by `rscan.c` and
 `exact.py` (`--to-offsets`, `--to-exps`) but were not scanned.
 
