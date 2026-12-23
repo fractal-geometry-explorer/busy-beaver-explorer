@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "lean",
+ "title": "Visit rules of 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- extended to 5 * 10^9 steps: 32 rules, and the run leaves them again at step 10,536,575,943",
+ "text": "The coverage pass was run on the first 5 * 10^9 steps of 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---: seven new Lean-proved rules for the tail shapes after step 1,842,345,659, 32 rules in all, every one of the 25,588 visits covered. Followed rule by rule, the run now goes through 38,090 rule uses to step 10,536,575,943 and there meets a configuration that matches no rule start again. The exponent relations found before still hold and still are not an invariant (713 of 761 small new instances kept). Each round so far brings a tail shape of its own, so the rule table does not close shape by shape. cover.py gets a two-minute limit per proof attempt (one search on a 70,000-cell tape ran for over 20 minutes). The machine stays open.",
+ "rests": "Lean 4 kernel for each rule; the replay and the relations are trusted computation",
+ "machines": [
+  "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---"
+ ]
+}

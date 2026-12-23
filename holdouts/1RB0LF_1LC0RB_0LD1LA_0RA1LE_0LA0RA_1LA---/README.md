@@ -51,24 +51,58 @@ Open.
   `sweep0`, `first`, the eight conversions `convA` ... `convH`. `lean/Round.lean`: `sweeps` (k sweeps at once),
   `round_A`, `round_B`, `round_C`, `round_D`, `reach_19199`, `no_halt_1842640229` (no halt in the first
   1,842,640,229 steps).
-- **Closure test of the visit rules** (23 December 2026, `py/closure_gaps.py`, `lean/Closure.lean`): the 26 rules of
-  `lean/VisitRules.lean` cover every visit of the first 10^9 steps, but their starts, with free exponents, are not a
-  closed set. 17 rules send every instance tried back into the starts; the ends of the other 9 leave them in 1,018
-  of the small instances tried. Five of those halt: `0^inf E> 1 (101)^(v1+2) 0 (10)^3 1 1 (101)^2 0 (10)^3 0^inf`,
-  an instance of the start of the proved rule `leg_L_23`, halts for v1 = 0, 1, 2, 3, 7 (Lean, kernel: `halts_0` ...
-  `halts_7`). So an invariant has to restrict the exponents (residues, or relations between blocks); the block shapes
-  alone are not an invariant. None of these configurations is known to be reached from blank tape.
-- **Exponent relations** (23 December 2026, `py/exponent_relations.py`; computed, not proved): followed rule by rule,
-  the 26 visit rules carry the run through 14,082 uses to step 1,842,345,659, where the configuration matches no rule
-  start (the new tail of the round N = 19199). At the uses, most exponents are fixed and the others obey linear
-  relations: in the counting phase (`visit_L_1`, 6,762 uses, and `visit_L_2`, 7,253 uses) always v0 = 3 v4 + 5,
-  so v0 = 2 mod 3, and in `visit_L_2` also 2 v0 - 5 v2 - 16 v4 + 10 v6 = 0 with v2 even and v6 = 0 mod 3;
-  the start of `leg_L_23` occurs only with v1 = 0, v7 = 8, v3 = 3 v5 and a single 1 to its right (four times, as a
-  second match where the replay applies `visit_L_8`; the script prints the rules it applies). All five halting instances of the closure test break these
-  relations (v7 = 1, v3 = 1, v5 = 0, blank tape to the right). The relations are still not an invariant: of 761 new
-  instances that satisfy them, the rules send 713 to a start that satisfies its relations again and 48 not (all at
-  phase changes, for exponent values the run has not shown), and the run itself leaves the 26 starts at the step
-  above. A closed set needs the rules of the new tail shapes first.
+- **Visit rules to 5 * 10^9 steps** (23 December 2026, `COVERAGE.md`, `lean/VisitRules.lean`): 32 rules, every one of
+  the 25,588 visits of the first 5 * 10^9 steps is an instance of a rule or of a chain of rules. Seven of them are for
+  the tail shapes that come after step 1,842,345,659 (the round N = 19199 and the next one); the 25 others are the
+  rules of the 10^9-step file under new numbers (`py/visit_rules.json` lists name, start and end).
+- **Closure test of the visit rules** (`py/closure_gaps.py`, `lean/Closure.lean`; on the 26 rules of the 10^9-step
+  file, with their old numbers): their starts, with free exponents, are not a closed set. 17 rules send every
+  instance tried back into the starts; the ends of the other 9 leave them in 1,018 of the small instances tried.
+  Five of those halt: `0^inf E> 1 (101)^(v1+2) 0 (10)^3 1 1 (101)^2 0 (10)^3 0^inf`, an instance of the start of
+  the proved rule `leg_L_29` (`leg_L_23` in the old file), halts for v1 = 0, 1, 2, 3, 7 (Lean, kernel: `halts_0` ...
+  `halts_7`). So an invariant has to restrict the exponents; the block shapes alone are not an invariant. None of
+  these configurations is known to be reached from blank tape.
+- **Exponent relations** (`py/exponent_relations.py`; computed, not proved): followed rule by rule, the 32 rules
+  carry the run through 38,090 uses to step 10,536,575,943, where the configuration (190,471 cells) again matches
+  no rule start (with the 26 rules it stopped at step 1,842,345,659). At the uses, most exponents are fixed and the
+  others obey linear relations: in the first counting phases (`visit_L_3`, 6,762 uses, and `visit_L_2`, 7,253 uses)
+  always v0 = 3 v4 + 5, so v0 = 2 mod 3, and in `visit_L_2` also 2 v0 - 5 v2 - 16 v4 + 10 v6 = 0 with v2 even and
+  v6 = 0 mod 3; the two counting phases after step 1,842,345,659 (`visit_L_1`, `visit_L_4`) each keep 2 v0 + 3 v2
+  equal to a constant of their own round (57,601 and 86,419). The start of `leg_L_29` occurred, to 1.8 * 10^9 steps,
+  only with v1 = 0, v7 = 8, v3 = 3 v5 and a single 1 to its right. All five halting instances break these relations.
+  The relations are still not an invariant: of 761 new instances with exponents up to 40 that satisfy them, the
+  rules send 713 to a start that satisfies its relations again and 48 not (at phase changes, for exponent values
+  the run has not shown); the seven new rules are each used once or in one phase, so they add no testable relation.
+  Each round so far has brought a tail shape of its own, so adding rules shape by shape does not close the set: a
+  closed set needs the tails as one parametric family.
+- **2,000 rounds, and the tails as one family** (23 December 2026, `py/fast_rounds.py`; computed, not proved): a
+  replay that needs no rule per tape shape (shift rules on the concrete tape, and many equal sweeps taken at once)
+  reproduces the round starts N = 19199 and N = 28802 at exactly steps 1,842,640,229 and 4,516,954,072 and goes on
+  through 2,000 rounds in a minute, to a step number of 1,067 digits, without a halt. The tails do not grow into
+  ever new kinds: every tail is a short list of runs of `01` (at most 5 runs of 40 or more copies) separated by one
+  of 14 kinds of words (`0`, `1`, `1 1`, `0 0 1 (011)^k` with k from 0 to 9, some followed by `0 1`). So the family
+  is a language over these pieces, not a shape with a fixed number of parameters, and the number of tail shapes
+  keeps growing with the number of pieces (147 shapes in 2,000 rounds). A round is not a change of a fixed number
+  of front pieces either: sorted by N mod 4 and the pieces that change, there are 421 kinds of change in 2,000
+  rounds and new ones still appear after round 1,900. No rules for the whole family are proved; a proof needs the
+  round as a transducer on the list of pieces (the form used for the mirror machine
+  `1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---`), not one rule per shape.
+- **The run as two sweep transducers** (23 December 2026, `py/sweeps.py`, `lean/Sweeps.lean`; the mirror machine's
+  `py/sweeps.py` with this table): while it sweeps, the head never goes back more than two cells behind the farthest
+  cell of the sweep, so one move reads one cell ahead with a window of at most two cells behind: 11 states
+  (direction, state, window), 22 entries, each checked in Lean against the machine. **Lean, kernel**: `halts_iff`,
+  the machine halts from blank tape if and only if the frame map reaches a left sweep in state F onto a 1.
+  **What a halt is on the list.** A left sweep reads the cells to its left, nearest first, with five states:
+  P (A, window 10), Q (A, window 01), S (A, window 11), E and F. P: 0 to E, 1 to F. E: 0 to Q, 1 to P. Q: 0 to S,
+  1 to F. S: 0 turns the sweep, 1 to F. F: 0 to P, 1 halts. So from P the sweep reads the two-cell words `10` and
+  `01` and stays in P, `00` goes to Q, and it halts exactly when it reads `11` where a word starts (in P, Q or S).
+  The right sweep writes what the next left sweep reads, so the question is whether a right sweep ever leaves `11`
+  at such a place; in the run it has not (`py/fast_rounds.py`, 2,000 rounds).
+  **Trusted**: the run-length form of the transducers (`sweeps.py`, runs of gaps) agrees with direct simulation
+  after every move to 2 * 10^7 steps (`sweeps.py check 20000000`), and its 18 round starts to 2 * 10^12 steps are
+  those of `py/fast_rounds.py`, step for step and cell for cell (two programs that share no code).
+  Not done: an invariant on the list that excludes `11` at a word start. The round changes run lengths by a
+  Collatz-like rule, so such an invariant has to speak about the lengths, not only about the order of the pieces.
 - **Trusted**: no halt in 10^9 steps; the near-miss count (`c/nbhd.c`); the round start at step 4,516,954,072.
 - **Open**: the round map is not closed: new tail shapes keep appearing (TD at 19199, another at 28802).
 
@@ -84,6 +118,8 @@ Open.
 ```sh
 gcc -O2 -o tok holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/tok.c && ./tok 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 2000000000 A 1 L 0 100000 1 | grep '| 1x4 2 1x'   # round starts
 gcc -O2 -o nbhd holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/nbhd.c && ./nbhd 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 1000000000 A 1
+python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/sweeps.py table; python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/sweeps.py events 2e12   # the transducers; round starts (2 minutes)
+python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/fast_rounds.py 2000 --tails   # 2,000 rounds and the pieces of the tails (1 minute)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/closure_gaps.py   # the closure test; --lean writes lean/Closure.lean
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/exponent_relations.py   # relations among the exponents of the rule uses (5 minutes)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/rules.py > holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/lean/Rules.lean

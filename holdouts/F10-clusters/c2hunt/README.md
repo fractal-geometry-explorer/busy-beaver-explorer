@@ -159,6 +159,48 @@ on a halt. These are checks on many cases; the rules are not proved for all leng
 situations (an empty block under a sweep, `| |` under a pinch away from the blank end) have no rule: the model
 raises `Unknown` there, and no single tape in the range reaches one.
 
+## Whole residue classes at once (`classes.py`, `c2classes.cpp`)
+
+Because the model only tests parities and compares block lengths with small constants, it can be run on a whole
+class n = r + 2^d t (every t ≥ 1) with each block length kept as c0 + c1·t. While c1 is even the parity of the
+block is the same for all t and the run goes on. When a class reaches a single tape, **f(n) = n + 3j holds for all
+its members** as a derivation from the rules of the model; when a rule needs the parity of a block with c1 odd (or
+a comparison that depends on t), the class is split into its two halves modulo 2^(d+1). The first classes:
+
+    n ≡ 0 (mod 2):                  f(n) = n + 3        (one pinch, one walk)
+    n ≡ 1 (mod 4):                  f(n) = n + 6
+    n ≡ 11 (mod 16), 7, 23 (mod 32): f(n) = n + 9
+    n ≡ 3 (mod 32):                 f(n) = n + 12
+
+This explains the dyadic counts of the Results section (1/2, 1/4, 1/8, 1/32, 1/32 for j = 1 to 5 are sums of
+decided classes), and it gives the undecided share exactly: 25% modulo 2^3, 9.375% modulo 2^5, 2.73% modulo 2^10,
+0.714% modulo 2^15, 0.184% modulo 2^20 (1,930 classes). The number of undecided classes grows by a factor of about
+1.52 per binary digit, so the starts whose call is not settled by their low digits form a set of dimension about
+log2(1.52) = 0.6, and no depth settles all of them: the classes show no repeating pattern (the stuck states have
+unrelated odd slopes), which is the Collatz-like core of this machine.
+
+**Every single tape below 2^K.** A number n with 2^d ≤ n < 2^(d+1) is covered by the class of its low d digits if
+that class is decided at some depth ≤ d. So the search goes down the tree of undecided classes, and for each class
+r modulo 2^d that must be split it also runs the one number n = r + 2^d that no deeper class covers. With that,
+every n from 2 up to 2^K is settled by about 3·1.52^K class runs instead of 2^K calls. `c2classes K D0 PART NPARTS`
+does this (the halves of a class continue from the state where the class got stuck):
+
+| K | classes run | numbers run | largest j | halts | time |
+|---|---|---|---|---|---|
+| 21 | 7,574 | 5,716 | 38 | 0 | 0.1 s |
+| 30 | 336,956 | 254,905 | 55 | 0 | 1 s |
+| 36 | 4,148,536 | 3,167,412 | 63 (n = 61,605,503,103) | 0 | 11 s |
+
+So **every single tape with fewer than 2^36 = 68,719,476,736 ones returns** (relative to the rules of the model),
+which also carries the run from the blank tape past n = 6.8·10^10 without following it. Checks: the Python and
+C++ versions agree on the number of undecided classes at every depth to 20; the C++ search gives the same digest
+with and without the "continue from the stuck state" shortcut (K = 21 `eed001b88961045e`, K = 36
+`53e1033fa8abfc82`); the four parts of a split run add up to the unsplit run.
+
+`c2model.cpp` is the model for single numbers in C++ with the commands, checkpoint and digest of `c2hunt.cpp`. Its
+table equals the accelerator's for every n from 2 to 3,000,000, and `c2model orbit 20000000` ends with the same
+`calls=2205115 dig=12999c317109a1ee` as the exact run, at about ten times the speed.
+
 ## Long runs
 
 Four checkpointed jobs (`notes/long-runs.md`) ran for two chunks on 23 December and were then paused, with no halt:
@@ -175,6 +217,14 @@ Four checkpointed jobs (`notes/long-runs.md`) ran for two chunks on 23 December 
 The jobs are resumable (`longrun.py retry`, then `run`; a checkpoint is a few kilobytes): the orbit toward 10^11
 and the scans to 6.4·10^9. Each `PROGRESS` line carries an FNV digest of the f values for independent reruns.
 
+Later on 23 December the exact orbit job went on to **n = 6,000,853,547** (661,600,000 returns, no halt,
+`dig=f26f43c1804d3a85`), and the first two scans to n = 1,423,440,000 and 3,417,640,000. They now serve as the
+reference for the model: `c2model orbit 3678880307` ends with `calls=405600000 dig=1e2f15e48f762a0d`, the digest
+of the exact job at the same point, so the model and the accelerator agree on all 405,600,000 returns of the run
+from the blank tape up to there. The exact jobs are paused; the class search replaces them. Four jobs
+`…-c2-classes56-0` to `-3` (`./c2classes 56 24 PART 4`) run the class search for **every n below 2^56**
+(about 7.2·10^16); their results will be added here when they finish.
+
 ## Files and checks
 
     g++ -O2 -w -o c2hunt holdouts/F10-clusters/c2hunt/c2hunt.cpp
@@ -187,6 +237,9 @@ and the scans to 6.4·10^9. Each `PROGRESS` line carries an FNV digest of the f 
     ./c2hunt table 5 200000 | python3 holdouts/F10-clusters/c2hunt/model_check.py   # agree 199996 mismatch 0 no rule 0
     python3 holdouts/F10-clusters/c2hunt/model_micro.py 4 8000   # every rule against the machine (2 minutes)
     python3 holdouts/F10-clusters/c2hunt/model.py 73743 400      # the states of the near-miss call
+    python3 holdouts/F10-clusters/c2hunt/classes.py 14 list      # the decided classes modulo 2^14 (20 s)
+    g++ -O2 -w -o c2model holdouts/F10-clusters/c2hunt/c2model.cpp && ./c2model orbit 20000000   # same FINAL line as c2hunt, 2 s
+    g++ -O2 -w -o c2classes holdouts/F10-clusters/c2hunt/c2classes.cpp && ./c2classes 36 20 0 1  # dig=53e1033fa8abfc82 (11 s)
 
 `orbit` and `scan` write `state.txt` and `PROGRESS` in the current directory (or `$LR_CKPT`) and resume from them;
 `verify.py` checks a checkpoint. `c2first N0 N1` prints the smallest first block per call (`c2first -1 0 1 < list`

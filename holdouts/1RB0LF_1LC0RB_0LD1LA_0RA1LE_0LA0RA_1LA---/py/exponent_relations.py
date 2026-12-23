@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 """Relations among the exponents at the real uses of the visit rules, and whether the rules preserve them.
 
-Usage (from the repository root; about 5 minutes, most of it the replay):
+Usage (from the repository root; about 35 minutes with the 32 rules, nearly all of it the replay):
     python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/exponent_relations.py [rel|res|min]
 
 1. Replay.  From `0^inf 1 B> 0^inf` (step 1) the run is followed rule by rule: a rule of `lean/VisitRules.lean`
    whose start matches is applied (the rules are theorems, so every configuration met is on the real run), with
-   the step counts of the theorems.  The 26 rules carry the run through 14,082 uses to step 1,842,345,659; the
-   configuration there matches no rule start (the new tail of the round N = 19199, see the README).
+   the step counts of the theorems.  The 32 rules of the 5 * 10^9-step file carry the run through 38,090 uses to
+   step 10,536,575,943; the configuration there matches no rule start (a new tail again).  With the 26 rules of
+   the 10^9-step file it stopped at step 1,842,345,659 after 14,082 uses.
 2. Relations.  For each rule (and each shape of the open tape `R`, cut into runs of 101 and of 10) the exponents
    of its uses give: the exponents that never change, the linear relations among the others (exact, by rational
    elimination), residues, least values.  Rules used a handful of times give weak evidence; the counts are printed.
@@ -17,11 +18,12 @@ Usage (from the repository root; about 5 minutes, most of it the replay):
    relations.  Modes: `rel` constants and linear relations (residues only for rules with 20 or more uses), `res`
    residues everywhere, `min` also the least values seen.
 
-Result (23 December 2026): rel 713 of 761 kept, res 560 of 600, min 574 of 613.  The relations are not an
-invariant: the ends that fail are at the phase changes, for exponents the run has not shown; and the run itself
-leaves the 26 rule starts at step 1,842,345,659, so no restriction of these starts alone can be closed.
+Result (23 December 2026): rel 713 of 761 kept (the same with 26 and with 32 rules: the new rules are used with
+exponents far outside the box), res 560 of 600 and min 574 of 613 (26 rules).  The relations are not an invariant:
+the ends that fail are at the phase changes, for exponents the run has not shown; and the run itself leaves the
+rule starts again at the step above, so no restriction of these starts alone can be closed.
 """
-import collections, importlib.util, itertools, math, os, random, re, sys
+import collections, importlib.util, itertools, json, math, os, random, re, sys
 from fractions import Fraction as F
 
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -46,7 +48,11 @@ def cregex(p):
         else: r += re.escape(it[1])
     return re.compile(r), names
 rules = []
-for n, a, b in cg.RULES:
+# the rule table: py/visit_rules.json (name, start, end of each theorem of lean/VisitRules.lean, written with the
+# rule file) when it is there, otherwise the 26 rules of the first coverage pass
+_RJ = os.path.join(HERE, "visit_rules.json")
+RULES = [tuple(r) for r in json.load(open(_RJ))] if os.path.exists(_RJ) else cg.RULES
+for n, a, b in RULES:
     pa, pb = cg.parse(a), cg.parse(b)
     rules.append((n, cregex(pa), pb))
 def matches(w):
@@ -184,7 +190,7 @@ def member(w):
     return out
 def build(key, d):
     n, sig = key
-    pa = next(cg.parse(a) for m, a, b in cg.RULES if m == n)
+    pa = next(cg.parse(a) for m, a, b in RULES if m == n)
     R = "".join({"(101)": "101", "(10)": "10"}[t.split("^")[0]] * d[t.split("^")[1]] if "^" in t else t for t in sig.split()) + "Z"
     w = ""
     for it in pa:
