@@ -445,6 +445,19 @@ inner block of 2. A closed set that contains the run could therefore be "no inne
 nothing found so far explains why the run keeps away from it: blocks of 4 are made by ordinary moves, and whether
 one is crossed depends on the parities of all blocks before it in the sweep.
 
+## The sister machine halts from round starts with later blocks of at least 3 (23 December 2026, sixth part)
+
+For `1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB` the round starts [5, 4, 5, 9, 9], [5, 4, 9, 8, 6], [5, 4, 8, 7, 7], [13, 4, 5, 9, 9] and [29, 4, 17, 6]
+halt (exact simulator, 1,372 to 1,852 steps): a block of 4 behind an odd first block is crossed, the round ends
+with an inner block of 1, and the next sweep runs into it. This machine goes on from the same starts (a block of 1
+can be crossed here), but they are the starts that break "later blocks at least 3" for it too.
+
+One round from every small round start (`tools/py/g13/atm/onemap.py 0 10 5`, 46,800 starts of 2 to 5 blocks,
+first block up to 10, later blocks 3 to 10): the next round start has a later block below 3 for 50 starts, all
+among the 4,360 whose first sweep crosses an inner block of 4, none among the 42,440 others. "No inner block of 4
+is crossed" is not kept by a round either: 676 of the 42,440 lead to a round start that crosses one
+([3, 8] gives [1, 4, 12, 3]). So the closed set is not a condition on block sizes or on the first sweep alone.
+
 ## Later
 
 Items 2 and 3 of the 9 December list are done (section "The round as arithmetic": the moves are chained in Lean as
@@ -515,6 +528,7 @@ python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 2 
 python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 4 300000 0   # all 23 short-run kinds, stacks of empty runs up to depth 4
 python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 5 60000 end3   # the last block of 3 behind short blocks
 python3 tools/py/g13/atm/orbits.py 0 1000 3000000 60 14 3000    # orbits of small round starts (larger arguments: the table in the README)
+python3 tools/py/g13/atm/onemap.py 0 10 5                    # one round from every small round start: what goes wrong, and where
 python3 tools/py/g13/atm/chains.py 0 64 320           # chains of quarter rounds from two-block starts; none leaves the rules
 python3 tools/py/g13/atm/census.py 0 40000 60 6       # what is still outside the rules
 ```
