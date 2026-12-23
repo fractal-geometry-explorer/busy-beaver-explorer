@@ -1,0 +1,47 @@
+{
+ "dir": "holdouts/1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Sweeps",
+  "Rules",
+  "HalvingRules",
+  "Halving"
+ ],
+ "lean_exit": 0,
+ "lemmas": 13,
+ "instances": 154,
+ "confirmed": 153,
+ "exact": 96,
+ "mismatches": [],
+ "unconfirmed": [
+  "H25221.W_pow_halts j=13 R=TM.app [false, true, true, true] TM.blan..: not there after 20000000 steps"
+ ],
+ "big": 2,
+ "skipped": {
+  "binder type not filled": 1
+ },
+ "tables": {
+  "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA": 154
+ },
+ "other_theorems": 57,
+ "halts": 21,
+ "skip_detail": [
+  "H25221.halts_of_steps: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H25221.W_pow_halts": 10,
+  "H25221.W_two_halts": 12,
+  "H25221.blank_to_W1": 12,
+  "H25221.e_off": 12,
+  "H25221.half_four": 12,
+  "H25221.half_round": 12,
+  "H25221.halve": 12,
+  "H25221.halve_W": 12,
+  "H25221.round_ones": 12,
+  "H25221.rounds": 12,
+  "H25221.sweep_lC_01_0": 12,
+  "H25221.sweep_lD_10_1": 12,
+  "H25221.two_to_halt": 12
+ }
+}

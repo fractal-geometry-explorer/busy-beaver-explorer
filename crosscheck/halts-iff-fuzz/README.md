@@ -52,8 +52,42 @@ No lemma disagreed with its machine. Every flag that came up was traced to the s
   (the targets are in the thousands of cells or exponential in a parameter); smaller states of the same
   specs are confirmed.
 
-`pending/round_130046.py` (the round map of `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---`) is written but not
-run: the driver did not get through its first 100 map steps in 7 minutes.
+`pending/` holds two specs that are written but did not finish: `node_100726.py` (the replay-certificate
+map of `1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD`; Lean ran out of its 9 minutes on the certificate data,
+and once out of memory beside other jobs) and `clockphase_98843.py` (the mirrored clock-phase map of
+`1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`; no orbit state within 25 minutes, twice).
+
+## Second pass: the entries without a spec, and every run lemma
+
+Three more kinds of test, added the same day:
+
+- **Maps that needed a computable form.** The clock-and-word phase map (`CP.next`) picks least witnesses by
+  classical choice; `specs/clockphase_*.py` compute the same value by counting P-steps (`Piter` is monotone)
+  and run `CP.xrun` with a fuel cap in place of the unbounded `xrunC`. The count is my code, not the
+  kernel's, so a mismatch there would first be a question about the spec. The stack map `phi` is run on the
+  table of `Table.lean` from each of the four start states (`specs/stack_*.py`), the base 31/10 walk on
+  `wstep` (`specs/walk_66813.py`), and the replay certificate on `nextN` (`specs/node_100726.py`).
+- **The round map of `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---`** was not slow: its words triple in length
+  every round, so round 7 is past 10^9 steps and the driver was asked for round 100. With the cap at 8 it
+  runs.
+- **Every run lemma of a folder** (`rules.py`). For the entries whose halts-iff has no map to run, and as a
+  second net under all the others: Lean lists every theorem of the folder whose statement ends in a run of
+  a table (`steps n c = some c'`, `∃ n, ... steps n c = some c'`, `TM.Plus`, `TM.Star`, `TM.Halts`, or a
+  folder's own name for one of these), fills the binders with random numbers, cells and tapes, and the C
+  checker runs the table from `c`: it must be at `c'` after exactly `n` steps, or within the budget when the
+  statement gives no count, or halt. A hypothesis `f x = y` is solved rather than guessed: `f x` is
+  computed and `y` read off it, so `next_sound`-style lemmas are tested on the map's own values; other
+  hypotheses are evaluated and the draw repeated until they hold. The table is read from the term in the
+  statement, so lemmas about a twin or mirrored table run on that table. Results are in the last table of
+  `RESULTS.md`; "run lemmas not tested" counts the statements with a binder of a type the fuzzer cannot fill
+  (a configuration, a function) or hypotheses that no draw met.
+
+Second pass, same day: 9 more specs (three clock-phase maps, the stack map from its four starts, the base
+31/10 walk, the round map of the first entry) with no mismatch, and `rules.py` on all 122 folders of the
+orbit tier: 8,734 run lemmas, 104,730 random instances, 104,698 confirmed (96,038 with the exact step
+count, 1,232 halts), 0 mismatches. The 32 unconfirmed instances are statements without a step count whose
+run is longer than the budget. The clock-phase orbits stop at map step 24 to 28, where my caps on the
+P-step count and the fuel are reached.
 
 ## Negative controls
 
@@ -63,6 +97,9 @@ at map step 97 with a wait of 10^9 steps against 294 before. With every halt rep
 start, the fuzz test reports 5 mismatches. So both tests catch an error, and a rare error is caught by the
 fuzz test even where the orbit never meets it.
 
+`controls/rules_wrong_table.*`: `rules.py --control` runs a table with one transition changed. Of 158
+instances that the true table confirms, none is confirmed.
+
 ## Limits
 
 - An orbit matched to map step k says nothing beyond k. Maps with fine steps stop at the 10^7 map-step cap
@@ -70,28 +107,26 @@ fuzz test even where the orbit never meets it.
 - The fuzz test covers small states (parameters summing to at most 3,000 for the seeds).
 - A reduction that goes through a second table (a twin or a frame conjugate) is tested on that table; the
   image map between the two tables is not.
-- Not covered, with the reason, per entry of the orbit tier:
+- Entries still without a map test (their folders' run lemmas are tested by `rules.py`, see the coverage
+  list in `RESULTS.md`):
   - one-direction invariants with no map to run (`not_halts_of_...`): the two anomaly-counter entries, the
     rule-102 bulk, the (1110)^n particle system, the blocks of zeros, the round defect, the base-5 wall
     counters, the 33-rule chunk model;
   - the halts-iff is in Coq, and Lean has only the abstract model: the two binary counters;
-  - the map is not computable as written (classical choice): the clock-and-word phase maps
-    (`tools/lean/TM/ClockPhase.lean`);
   - twins with rule lemmas only: three of the four machines of the 3-adic phase orbit have `Phase.lean` and
     no map of their own (the map tested is that of `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---`);
-  - replay certificates checked by `native_decide`, no map: Q = 3M - 1;
-  - maps in several pieces that would need a hand-written composition: the stack map (`descend`, the bottom
-    cases and `retAll` on a twin table), the base 31/10 walk, and the two remaining event maps
-    (`1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC` by certificate tables,
+  - the two remaining event maps (`1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC` by certificate tables,
     `1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC` by a criterion on the raw run);
   - the F05 plan and its start twins: only the visit rule `go_spec` is tested (on the frame-A table, with
-    its step count), not the plan's invariant.
+    its step count), not the plan's invariant;
+  - `1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA`, the mirrored sibling of the replay-certificate machine.
 
 ## Running
 
     sudo bash scripts/setup-lean.sh          # once: Lean 4.34.0
     crosscheck/halts-iff-fuzz/one.sh specs/map_74998.py      # builds the modules the spec imports, then tests
     crosscheck/halts-iff-fuzz/run_all.sh specs/*.py          # three at a time, skipping specs with a result
+    crosscheck/halts-iff-fuzz/rules_all.sh holdouts/<machine>/lean ...   # the run lemmas of whole folders
     python3 crosscheck/halts-iff-fuzz/report.py              # RESULTS.md
 
 `FUZZ_ARGS` passes options to `fuzz.py` (`--budget`, `--fuzz`, `--per`, `--dense`, `--cap`, `--seed`). One

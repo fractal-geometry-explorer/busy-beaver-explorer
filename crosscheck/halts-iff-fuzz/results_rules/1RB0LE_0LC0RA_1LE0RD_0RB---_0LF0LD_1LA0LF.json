@@ -1,0 +1,54 @@
+{
+ "dir": "holdouts/1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Events",
+  "Tokens",
+  "Total",
+  "Link",
+  "Need",
+  "Fuel"
+ ],
+ "lean_exit": 0,
+ "lemmas": 12,
+ "instances": 144,
+ "confirmed": 144,
+ "exact": 144,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "error": 1,
+  "hypothesis not decidable": 1,
+  "binder type not filled": 2
+ },
+ "tables": {
+  "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF": 144
+ },
+ "other_theorems": 299,
+ "skip_detail": [
+  "F36869.round9: error: symTape: stuck at fun i =>",
+  "L36869.round: a hypothesis is not decidable by evaluation",
+  "L36869.seq: a binder of a type the fuzzer does not fill",
+  "L36869.seq3: a binder of a type the fuzzer does not fill"
+ ],
+ "errors": [
+  "F36869.round9: error: symTape: stuck at fun i =>"
+ ],
+ "lemma_instances": {
+  "H36869.a_right_001": 12,
+  "H36869.a_right_01": 12,
+  "H36869.b_right_10": 12,
+  "H36869.b_right_100": 12,
+  "H36869.c_right_10": 12,
+  "H36869.d_right_01": 12,
+  "H36869.ev_c_m0": 12,
+  "H36869.ev_c_m1": 12,
+  "H36869.ev_c_m2": 12,
+  "H36869.ev_w_m0": 12,
+  "H36869.ev_w_m1": 12,
+  "H36869.ev_w_m2": 12
+ }
+}

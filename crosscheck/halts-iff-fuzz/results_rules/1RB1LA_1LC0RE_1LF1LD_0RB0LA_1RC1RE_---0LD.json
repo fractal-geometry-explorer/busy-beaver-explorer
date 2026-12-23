@@ -1,0 +1,63 @@
+{
+ "dir": "holdouts/1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Macro",
+  "Collatz",
+  "Bound",
+  "Axioms",
+  "Preimage"
+ ],
+ "lean_exit": 0,
+ "lemmas": 26,
+ "instances": 312,
+ "confirmed": 312,
+ "exact": 192,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 5
+ },
+ "tables": {
+  "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD": 312
+ },
+ "other_theorems": 201,
+ "skip_detail": [
+  "H101957.reach1_of: a binder of a type the fuzzer does not fill",
+  "H101957.reach1_trans: a binder of a type the fuzzer does not fill",
+  "H101957.reach_of_reach1: a binder of a type the fuzzer does not fill",
+  "H101957.reach_refl: a binder of a type the fuzzer does not fill",
+  "H101957.reach_trans: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H101957.bounce": 12,
+  "H101957.even_rule": 12,
+  "H101957.init_X": 12,
+  "H101957.odd_rule": 12,
+  "H101957.orbit_reach": 12,
+  "H101957.r_cyc": 12,
+  "H101957.r_dend": 12,
+  "H101957.r_dmid": 12,
+  "H101957.r_endE": 12,
+  "H101957.r_endE0": 12,
+  "H101957.r_endO": 12,
+  "H101957.r_endO0": 12,
+  "H101957.r_halt": 12,
+  "H101957.r_init": 12,
+  "H101957.r_send": 12,
+  "H101957.r_send0": 12,
+  "H101957.r_start": 12,
+  "H101957.r_zero": 12,
+  "H101957.r_zig": 12,
+  "H101957.r_zig0": 12,
+  "H101957.scycle": 12,
+  "H101957.sendstep": 12,
+  "H101957.shifts": 12,
+  "H101957.zero_rule": 12,
+  "H101957.zigs": 12,
+  "H101957.zigstep": 12
+ }
+}

@@ -1,0 +1,72 @@
+{
+ "dir": "holdouts/1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Model"
+ ],
+ "lean_exit": 0,
+ "lemmas": 41,
+ "instances": 492,
+ "confirmed": 492,
+ "exact": 480,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "no draw satisfied the hypotheses": 1,
+  "binder type not filled": 1
+ },
+ "tables": {
+  "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD": 492
+ },
+ "other_theorems": 124,
+ "skip_detail": [
+  "H28830.halts_of_orbit: no draw satisfied the hypotheses",
+  "H28830.rule_some: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H28830.blank_to_X": 12,
+  "H28830.r_x_bulk": 12,
+  "H28830.r_x_one": 12,
+  "H28830.r_x_three": 12,
+  "H28830.r_x_two": 12,
+  "H28830.r_x_zero0": 12,
+  "H28830.r_xe_00": 12,
+  "H28830.r_xe_1": 12,
+  "H28830.r_xe_2": 12,
+  "H28830.r_xe_3": 12,
+  "H28830.r_xe_4": 12,
+  "H28830.r_xe_big": 12,
+  "H28830.r_y_bulk": 12,
+  "H28830.r_y_zero": 12,
+  "H28830.r_ye": 12,
+  "H28830.r_z_1": 12,
+  "H28830.r_z_3": 12,
+  "H28830.r_z_4": 12,
+  "H28830.r_z_5": 12,
+  "H28830.r_z_big": 12,
+  "H28830.reach": 12,
+  "H28830.x_bulk": 12,
+  "H28830.x_one": 12,
+  "H28830.x_three": 12,
+  "H28830.x_two": 12,
+  "H28830.x_zero0": 12,
+  "H28830.xe_00": 12,
+  "H28830.xe_1": 12,
+  "H28830.xe_2": 12,
+  "H28830.xe_3": 12,
+  "H28830.xe_4": 12,
+  "H28830.xe_big": 12,
+  "H28830.y_bulk": 12,
+  "H28830.y_zero": 12,
+  "H28830.ye": 12,
+  "H28830.z_1": 12,
+  "H28830.z_3": 12,
+  "H28830.z_4": 12,
+  "H28830.z_5": 12,
+  "H28830.z_big": 12,
+  "H28830.z_halt": 12
+ }
+}

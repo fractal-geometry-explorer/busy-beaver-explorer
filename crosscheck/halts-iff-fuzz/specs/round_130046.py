@@ -12,4 +12,6 @@ def fzCfg (s : List H130046.Tok) : Config := rcfg (cellsW s)
 def fzNext (s : List H130046.Tok) : Fz.ResT (List H130046.Tok) := match next s with | some t => .ok t | none => .out
 def fzDom (s : List H130046.Tok) : Bool := true
 """
-ORBIT_KMAX = 100  # the map is slow to evaluate on its long states
+ORBIT_KMAX = 8  # a word triples in length every round: round 7 is past 10^9 steps
+SEEDS = ["[H130046.Tok.V, H130046.Tok.K, H130046.Tok.Q]", "[H130046.Tok.V, H130046.Tok.Q, H130046.Tok.K, H130046.Tok.Q]", "[H130046.Tok.V, H130046.Tok.V, H130046.Tok.K, H130046.Tok.K, H130046.Tok.Q, H130046.Tok.Q]"]
+SEED_MAXLEN = 500

@@ -1,0 +1,61 @@
+{
+ "dir": "holdouts/1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Wave",
+  "WaveTwin"
+ ],
+ "lean_exit": 0,
+ "lemmas": 24,
+ "instances": 288,
+ "confirmed": 288,
+ "exact": 156,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 4,
+  "hypothesis not decidable": 2
+ },
+ "tables": {
+  "1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD": 288
+ },
+ "other_theorems": 192,
+ "skip_detail": [
+  "H100296.Reach.of_steps: a binder of a type the fuzzer does not fill",
+  "H100296.Reach.refl: a binder of a type the fuzzer does not fill",
+  "H100296.Reach.trans: a binder of a type the fuzzer does not fill",
+  "H100296.halts_of_reach: a binder of a type the fuzzer does not fill",
+  "H100296.next_none: a hypothesis is not decidable by evaluation",
+  "H100296.wave_none: a hypothesis is not decidable by evaluation"
+ ],
+ "halts": 24,
+ "lemma_instances": {
+  "H100296.Z_zero_halts": 12,
+  "H100296.e0": 12,
+  "H100296.e1": 12,
+  "H100296.fin": 12,
+  "H100296.halt": 12,
+  "H100296.mid": 12,
+  "H100296.ret0": 12,
+  "H100296.ret1": 12,
+  "H100296.retAll": 12,
+  "H100296.retS": 12,
+  "H100296.st": 12,
+  "H100296.st'": 12,
+  "H100296.start": 12,
+  "H100296.start'": 12,
+  "H100296.waveL_none": 12,
+  "H100296.zend0": 12,
+  "H100296.zend0'": 12,
+  "H100296.zend1": 12,
+  "H100296.zend1'": 12,
+  "H100296.zig": 12,
+  "H100296.zig'": 12,
+  "H100296.zigs": 12,
+  "H100296.zspec": 12,
+  "H100296.zspec'": 12
+ }
+}

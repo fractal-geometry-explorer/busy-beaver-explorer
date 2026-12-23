@@ -1,0 +1,54 @@
+{
+ "dir": "holdouts/1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Round"
+ ],
+ "lean_exit": 0,
+ "lemmas": 22,
+ "instances": 264,
+ "confirmed": 264,
+ "exact": 216,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 2,
+  "no draw satisfied the hypotheses": 1
+ },
+ "tables": {
+  "1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC": 264
+ },
+ "other_theorems": 109,
+ "skip_detail": [
+  "H91443.chain: a binder of a type the fuzzer does not fill",
+  "H91443.chain_pos: a binder of a type the fuzzer does not fill",
+  "H91443.halts_of_orbit: no draw satisfied the hypotheses"
+ ],
+ "lemma_instances": {
+  "H91443.blank_to_E": 12,
+  "H91443.finish": 12,
+  "H91443.finish'": 12,
+  "H91443.reach": 12,
+  "H91443.round_some": 12,
+  "H91443.start0": 12,
+  "H91443.start0'": 12,
+  "H91443.start0z": 12,
+  "H91443.start0z'": 12,
+  "H91443.start0z_small": 12,
+  "H91443.start0z_small'": 12,
+  "H91443.start1": 12,
+  "H91443.start1'": 12,
+  "H91443.start2": 12,
+  "H91443.start2'": 12,
+  "H91443.start2_small": 12,
+  "H91443.start2_small'": 12,
+  "H91443.sweep": 12,
+  "H91443.sweep'": 12,
+  "H91443.sweeps": 12,
+  "H91443.sweeps_finish": 12,
+  "H91443.to_halt": 12
+ }
+}

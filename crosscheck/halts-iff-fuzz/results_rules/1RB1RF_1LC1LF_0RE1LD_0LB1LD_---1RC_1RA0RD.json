@@ -1,0 +1,71 @@
+{
+ "dir": "holdouts/1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Pass",
+  "Norm",
+  "Pieces",
+  "Phases",
+  "Partner",
+  "Odd"
+ ],
+ "lean_exit": 0,
+ "lemmas": 28,
+ "instances": 336,
+ "confirmed": 336,
+ "exact": 252,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 4,
+  "error": 1
+ },
+ "tables": {
+  "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD": 336
+ },
+ "other_theorems": 374,
+ "skip_detail": [
+  "H149707.halts_of_haltsAt: a binder of a type the fuzzer does not fill",
+  "H149707.next_sound: a binder of a type the fuzzer does not fill",
+  "H149707.partner_halts_39: error: symTape: stuck at fun n => (H149707.PS 0 39).r (n + 1)",
+  "H149707.reach_iter: a binder of a type the fuzzer does not fill",
+  "H149707.steps_eq_of: a binder of a type the fuzzer does not fill"
+ ],
+ "errors": [
+  "H149707.partner_halts_39: error: symTape: stuck at fun n => (H149707.PS 0 39).r (n + 1)"
+ ],
+ "halts": 24,
+ "lemma_instances": {
+  "H149707.cycle": 12,
+  "H149707.init_ps": 12,
+  "H149707.pass_end": 12,
+  "H149707.pass_plain": 12,
+  "H149707.pass_start": 12,
+  "H149707.pc_end": 12,
+  "H149707.pc_end1": 12,
+  "H149707.pc_end2": 12,
+  "H149707.pc_end3": 12,
+  "H149707.pc_end4": 12,
+  "H149707.pc_halt0": 12,
+  "H149707.pc_halt1": 12,
+  "H149707.pc_init": 12,
+  "H149707.pc_one1": 12,
+  "H149707.pc_one2": 12,
+  "H149707.pc_ps0": 12,
+  "H149707.pc_ps02": 12,
+  "H149707.pc_reb1": 12,
+  "H149707.pc_reb2": 12,
+  "H149707.pc_round": 12,
+  "H149707.pc_start": 12,
+  "H149707.ps_22_3_halts": 12,
+  "H149707.ps_halts": 12,
+  "H149707.q_round": 12,
+  "H149707.q_rounds": 12,
+  "H149707.round": 12,
+  "H149707.rounds": 12,
+  "H149707.zip_halt": 12
+ }
+}

@@ -1,0 +1,68 @@
+{
+ "dir": "holdouts/1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "CRule",
+  "MapThm",
+  "Chain",
+  "Early",
+  "NoTame"
+ ],
+ "lean_exit": 0,
+ "lemmas": 32,
+ "instances": 384,
+ "confirmed": 384,
+ "exact": 252,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 4
+ },
+ "tables": {
+  "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD": 384
+ },
+ "skip_detail": [
+  "H26350.Adv.join: a binder of a type the fuzzer does not fill",
+  "H26350.Reach.join: a binder of a type the fuzzer does not fill",
+  "H26350.adv_of: a binder of a type the fuzzer does not fill",
+  "H26350.reach_of: a binder of a type the fuzzer does not fill"
+ ],
+ "other_theorems": 311,
+ "lemma_instances": {
+  "H26350.cyc0": 12,
+  "H26350.cyc1": 12,
+  "H26350.cycN0": 12,
+  "H26350.cycN1": 12,
+  "H26350.cyc_0": 12,
+  "H26350.cyc_1": 12,
+  "H26350.endA0": 12,
+  "H26350.endA1": 12,
+  "H26350.endA1z": 12,
+  "H26350.endAp": 12,
+  "H26350.fin_0": 12,
+  "H26350.fin_1": 12,
+  "H26350.orbit_reach": 12,
+  "H26350.ph1_0": 12,
+  "H26350.ph1_1": 12,
+  "H26350.ruleA0": 12,
+  "H26350.ruleA0x1": 12,
+  "H26350.ruleA1": 12,
+  "H26350.ruleA1x1": 12,
+  "H26350.ruleA1z": 12,
+  "H26350.ruleAp": 12,
+  "H26350.ruleB0": 12,
+  "H26350.ruleB1": 12,
+  "H26350.ruleC0": 12,
+  "H26350.ruleC0n0": 12,
+  "H26350.ruleC1": 12,
+  "H26350.ruleC1n0": 12,
+  "H26350.ruleR0": 12,
+  "H26350.ruleR1": 12,
+  "H26350.start": 12,
+  "H26350.toHalt0": 12,
+  "H26350.toHalt1": 12
+ }
+}

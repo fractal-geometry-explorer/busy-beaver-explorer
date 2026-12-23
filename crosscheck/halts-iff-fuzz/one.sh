@@ -8,8 +8,10 @@ import importlib.util, os, re, subprocess, sys
 sp = importlib.util.spec_from_file_location("s", sys.argv[1]); m = importlib.util.module_from_spec(sp); sp.loader.exec_module(m)
 root = os.path.abspath("../..")
 d = os.path.join(root, m.DIR)
-line = [l for l in open(os.path.join(d, "check.sh")).read().splitlines() if "check.sh" in l and not l.startswith("#")][-1]
+line = [l for l in open(os.path.join(d, "check.sh")).read().replace("\\\n", " ").splitlines() if "check.sh" in l and not l.startswith("#")][-1]
 files = [w for w in line.split() if w.endswith(".lean")]
+if getattr(m, "FULL_CHECK", False):  # a folder with its own build steps: run its check.sh whole
+    sys.exit(subprocess.run(["bash", os.path.join(d, "check.sh")]).returncode)
 need = max(files.index(i.replace(".", "/") + ".lean") for i in m.IMPORTS)
 r = subprocess.run(["bash", os.path.join(root, "tools/lean/check.sh"), d] + files[:need + 1])
 sys.exit(r.returncode)

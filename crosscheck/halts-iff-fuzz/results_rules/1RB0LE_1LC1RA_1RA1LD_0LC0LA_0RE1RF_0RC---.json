@@ -1,0 +1,42 @@
+{
+ "dir": "holdouts/1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "DMRules",
+  "DMMap",
+  "Criterion",
+  "Batch"
+ ],
+ "lean_exit": 0,
+ "lemmas": 16,
+ "instances": 192,
+ "confirmed": 192,
+ "exact": 192,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {},
+ "tables": {
+  "1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---": 192
+ },
+ "other_theorems": 146,
+ "lemma_instances": {
+  "H9516.blank_start": 12,
+  "H9516.r0_C": 12,
+  "H9516.r10_C": 12,
+  "H9516.r11_C_0": 12,
+  "H9516.r11_C_1": 12,
+  "H9516.r1_C_0": 12,
+  "H9516.r1_C_1": 12,
+  "H9516.r2_C_0": 12,
+  "H9516.r2_C_1": 12,
+  "H9516.r3_C": 12,
+  "H9516.r4_C": 12,
+  "H9516.r5_C": 12,
+  "H9516.r6_C": 12,
+  "H9516.r7_C": 12,
+  "H9516.r8_C": 12,
+  "H9516.r9_C": 12
+ }
+}

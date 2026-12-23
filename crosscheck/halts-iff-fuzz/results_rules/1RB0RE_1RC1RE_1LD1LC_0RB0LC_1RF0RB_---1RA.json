@@ -1,0 +1,37 @@
+{
+ "dir": "holdouts/1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Route",
+  "BitModel"
+ ],
+ "lean_exit": 0,
+ "lemmas": 12,
+ "instances": 144,
+ "confirmed": 144,
+ "exact": 120,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {},
+ "tables": {
+  "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA": 144
+ },
+ "other_theorems": 83,
+ "lemma_instances": {
+  "H98995.exc": 12,
+  "H98995.left_block": 12,
+  "H98995.left_end": 12,
+  "H98995.left_ones": 12,
+  "H98995.right_A": 12,
+  "H98995.right_E": 12,
+  "H98995.right_F": 12,
+  "H98995.right_block": 12,
+  "H98995.right_end": 12,
+  "H98995.shift_zero": 12,
+  "H98995.start": 12,
+  "H98995.sweep": 12
+ }
+}

@@ -1,0 +1,50 @@
+{
+ "dir": "holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Orbit",
+  "Closed",
+  "NoTame"
+ ],
+ "lean_exit": 0,
+ "lemmas": 17,
+ "instances": 204,
+ "confirmed": 204,
+ "exact": 120,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 2
+ },
+ "tables": {
+  "1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE": 204
+ },
+ "skip_detail": [
+  "H167198.Reaches.tr: a binder of a type the fuzzer does not fill",
+  "H167198.reaches_of: a binder of a type the fuzzer does not fill"
+ ],
+ "other_theorems": 158,
+ "halts": 12,
+ "lemma_instances": {
+  "H167198.blank_to_X22": 12,
+  "H167198.dend": 12,
+  "H167198.double": 12,
+  "H167198.dstart": 12,
+  "H167198.final": 12,
+  "H167198.final'": 12,
+  "H167198.finish": 12,
+  "H167198.halt_zero": 12,
+  "H167198.inner": 12,
+  "H167198.inner_iter": 12,
+  "H167198.p2a": 12,
+  "H167198.p2b": 12,
+  "H167198.p2c": 12,
+  "H167198.remainder": 12,
+  "H167198.tohalt": 12,
+  "H167198.transfer": 12,
+  "H167198.transfer_iter": 12
+ }
+}

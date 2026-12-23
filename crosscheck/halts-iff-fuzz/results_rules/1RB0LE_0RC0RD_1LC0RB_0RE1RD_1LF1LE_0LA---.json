@@ -1,0 +1,55 @@
+{
+ "dir": "holdouts/1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Cascade"
+ ],
+ "lean_exit": 0,
+ "lemmas": 22,
+ "instances": 264,
+ "confirmed": 264,
+ "exact": 168,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "no draw satisfied the hypotheses": 1,
+  "binder type not filled": 2
+ },
+ "tables": {
+  "1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---": 264
+ },
+ "other_theorems": 139,
+ "halts": 12,
+ "skip_detail": [
+  "H95916.halts_of_orbit_none: no draw satisfied the hypotheses",
+  "H95916.halts_of_reach: a binder of a type the fuzzer does not fill",
+  "H95916.reach_trans: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H95916.atom": 12,
+  "H95916.atom1": 12,
+  "H95916.blank_to_wall": 12,
+  "H95916.d_run": 12,
+  "H95916.dgap": 12,
+  "H95916.e_run": 12,
+  "H95916.even_end": 12,
+  "H95916.even_halt": 12,
+  "H95916.even_next": 12,
+  "H95916.halve": 12,
+  "H95916.halving": 12,
+  "H95916.merge_run": 12,
+  "H95916.odd_finish": 12,
+  "H95916.odd_run": 12,
+  "H95916.past_end": 12,
+  "H95916.rounds": 12,
+  "H95916.sweep_one": 12,
+  "H95916.sweep_wall": 12,
+  "H95916.wall_end": 12,
+  "H95916.wall_halving": 12,
+  "H95916.wall_merge": 12,
+  "H95916.wall_start": 12
+ }
+}

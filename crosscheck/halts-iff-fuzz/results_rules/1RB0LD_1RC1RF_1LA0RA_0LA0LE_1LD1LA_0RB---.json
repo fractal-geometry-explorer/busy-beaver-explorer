@@ -1,0 +1,42 @@
+{
+ "dir": "holdouts/1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Macro",
+  "Reduce",
+  "OrbitRun",
+  "Axioms",
+  "DeepMindMap"
+ ],
+ "lean_exit": 0,
+ "lemmas": 14,
+ "instances": 168,
+ "confirmed": 168,
+ "exact": 168,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {},
+ "tables": {
+  "1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---": 168
+ },
+ "other_theorems": 143,
+ "lemma_instances": {
+  "H141950.end0": 12,
+  "H141950.end0s": 12,
+  "H141950.end0z": 12,
+  "H141950.end1": 12,
+  "H141950.end1s": 12,
+  "H141950.end1z": 12,
+  "H141950.end2": 12,
+  "H141950.end2s": 12,
+  "H141950.end2z": 12,
+  "H141950.init_wall": 12,
+  "H141950.next_sound": 12,
+  "H141950.sweep": 12,
+  "H141950.sweep_cells": 12,
+  "H141950.sweeps": 12
+ }
+}

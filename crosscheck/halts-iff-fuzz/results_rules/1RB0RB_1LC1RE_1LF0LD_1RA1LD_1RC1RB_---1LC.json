@@ -1,0 +1,65 @@
+{
+ "dir": "holdouts/1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Steps",
+  "Map",
+  "Bound",
+  "Doucette",
+  "PowMod",
+  "Preimage"
+ ],
+ "lean_exit": 0,
+ "lemmas": 26,
+ "instances": 312,
+ "confirmed": 312,
+ "exact": 288,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "no draw satisfied the hypotheses": 1,
+  "binder type not filled": 3
+ },
+ "tables": {
+  "1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC": 312
+ },
+ "other_theorems": 386,
+ "halts": 24,
+ "skip_detail": [
+  "H53489.go_reach: no draw satisfied the hypotheses",
+  "H53489.halts_of_steps: a binder of a type the fuzzer does not fill",
+  "H53489.iterate: a binder of a type the fuzzer does not fill",
+  "H53489.steps_conv: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H53489.caseE": 12,
+  "H53489.caseO": 12,
+  "H53489.caseP1": 12,
+  "H53489.caseP3a0": 12,
+  "H53489.caseP3as": 12,
+  "H53489.caseP3b0": 12,
+  "H53489.caseP3bs": 12,
+  "H53489.drift": 12,
+  "H53489.drift_n": 12,
+  "H53489.endO": 12,
+  "H53489.finalE": 12,
+  "H53489.finalE'": 12,
+  "H53489.halts_family": 12,
+  "H53489.initE": 12,
+  "H53489.initO": 12,
+  "H53489.loop": 12,
+  "H53489.loop_n": 12,
+  "H53489.p3a0": 12,
+  "H53489.p3as": 12,
+  "H53489.p3b0": 12,
+  "H53489.p3bs": 12,
+  "H53489.round": 12,
+  "H53489.round_n": 12,
+  "H53489.start": 12,
+  "H53489.start_S": 12,
+  "H53489.to_halt": 12
+ }
+}

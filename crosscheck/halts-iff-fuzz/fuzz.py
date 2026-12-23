@@ -210,7 +210,8 @@ def lean_t(spec, body, lines=None, timeout=7200):
         r = subprocess.run([leanrun.LEAN, f], capture_output=True, text=True, timeout=timeout,
                            env=dict(os.environ, LEAN_PATH=":".join(path)), cwd=d)
     if r.returncode != 0:
-        raise RuntimeError("lean failed:\n" + r.stdout[-3000:] + r.stderr[-3000:])
+        errs = [x for x in r.stdout.splitlines() if "error" in x][:8]
+        raise RuntimeError("lean failed (exit %d):\n" % r.returncode + "\n".join(e[:400] for e in errs) + "\n" + r.stdout[-600:] + r.stderr[-1500:])
     return [x for x in r.stdout.splitlines() if x.strip()]
 
 

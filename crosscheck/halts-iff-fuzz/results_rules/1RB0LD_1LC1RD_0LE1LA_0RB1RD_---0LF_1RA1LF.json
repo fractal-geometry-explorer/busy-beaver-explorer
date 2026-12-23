@@ -1,0 +1,47 @@
+{
+ "dir": "holdouts/1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Macro",
+  "Reduce",
+  "MacroRun",
+  "SameOrbit",
+  "Axioms"
+ ],
+ "lean_exit": 0,
+ "lemmas": 14,
+ "instances": 168,
+ "confirmed": 168,
+ "exact": 144,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 1
+ },
+ "tables": {
+  "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF": 168
+ },
+ "other_theorems": 251,
+ "halts": 12,
+ "skip_detail": [
+  "H141594.halts_of_steps: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H141594.dblock": 12,
+  "H141594.dissolve": 12,
+  "H141594.drun": 12,
+  "H141594.even_gap": 12,
+  "H141594.halts_of_mrun": 12,
+  "H141594.init_gap": 12,
+  "H141594.mstep_sound": 12,
+  "H141594.odd_gap": 12,
+  "H141594.round": 12,
+  "H141594.round2": 12,
+  "H141594.round_gap": 12,
+  "H141594.rounds_gap": 12,
+  "H141594.runN_sound": 12,
+  "H141594.sweep_start": 12
+ }
+}

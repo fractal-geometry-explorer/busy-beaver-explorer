@@ -1,0 +1,66 @@
+{
+ "dir": "holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Phase",
+  "Table",
+  "StackRules",
+  "Stack",
+  "Twins",
+  "StackTime"
+ ],
+ "lean_exit": 0,
+ "lemmas": 18,
+ "instances": 216,
+ "confirmed": 216,
+ "exact": 204,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 14
+ },
+ "tables": {
+  "1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---": 156,
+  "1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD": 60
+ },
+ "other_theorems": 240,
+ "skip_detail": [
+  "H47099.PlusGe.of_steps: a binder of a type the fuzzer does not fill",
+  "H47099.PlusGe.trans: a binder of a type the fuzzer does not fill",
+  "H47099.PlusGe.trans_plus: a binder of a type the fuzzer does not fill",
+  "H47099.bot_sound: a binder of a type the fuzzer does not fill",
+  "H47099.carry_sound: a binder of a type the fuzzer does not fill",
+  "H47099.desc_step: a binder of a type the fuzzer does not fill",
+  "H47099.descend_sound: a binder of a type the fuzzer does not fill",
+  "H47099.phi_sound: a binder of a type the fuzzer does not fill",
+  "H47099.phi_time: a binder of a type the fuzzer does not fill",
+  "H47099.reach: a binder of a type the fuzzer does not fill",
+  "H47099.retAll_sound: a binder of a type the fuzzer does not fill",
+  "H47099.torbit_reach: a binder of a type the fuzzer does not fill",
+  "H47099.trip1: a binder of a type the fuzzer does not fill",
+  "H47099.trips: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H47099.blankA": 12,
+  "H47099.blankC": 12,
+  "H47099.blankD": 12,
+  "H47099.blankF": 12,
+  "H47099.s_botT": 12,
+  "H47099.s_botZ": 12,
+  "H47099.s_desc": 12,
+  "H47099.s_fin": 12,
+  "H47099.s_fin0": 12,
+  "H47099.s_ret": 12,
+  "H47099.s_start1": 12,
+  "H47099.s_trip": 12,
+  "H47099.s_zero": 12,
+  "H78977.drain": 12,
+  "H78977.drain_X": 12,
+  "H78977.drain_iter": 12,
+  "H78977.first": 12,
+  "H78977.first_X": 12
+ }
+}

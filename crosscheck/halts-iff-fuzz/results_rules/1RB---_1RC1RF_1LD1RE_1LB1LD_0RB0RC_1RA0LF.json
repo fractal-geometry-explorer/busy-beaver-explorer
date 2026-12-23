@@ -1,0 +1,56 @@
+{
+ "dir": "holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "MirrorMachine",
+  "MirrorRules",
+  "MirrorClock",
+  "MirrorBridge",
+  "HaltPred",
+  "PhaseMap"
+ ],
+ "lean_exit": 0,
+ "lemmas": 16,
+ "instances": 192,
+ "confirmed": 192,
+ "exact": 168,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 1,
+  "hypothesis not decidable": 4
+ },
+ "tables": {
+  "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF": 144,
+  "1LB---_1LC1LF_1RD1LE_1RB1RD_0LB0LC_1LA0RF": 48
+ },
+ "other_theorems": 146,
+ "skip_detail": [
+  "H98843B.of_mirror: a binder of a type the fuzzer does not fill",
+  "H98843B.tick: a hypothesis is not decidable by evaluation",
+  "H98843B.tick_right_end: a hypothesis is not decidable by evaluation",
+  "H98843M.chain: a hypothesis is not decidable by evaluation",
+  "H98843M.tick_left_end: a hypothesis is not decidable by evaluation"
+ ],
+ "lemma_instances": {
+  "H98843.back_D_1_1": 12,
+  "H98843.back_F_1_1": 12,
+  "H98843.halt_ctx": 12,
+  "H98843.run_B_100": 12,
+  "H98843.run_B_1110_0": 12,
+  "H98843.run_C_100": 12,
+  "H98843.run_C_1000_0": 12,
+  "H98843.run_E_0001_01": 12,
+  "H98843.run_E_001": 12,
+  "H98843.run_E_0111": 12,
+  "H98843.run_E_1110": 12,
+  "H98843.run_F_001": 12,
+  "H98843B.spec._proof_5": 12,
+  "H98843B.spec._proof_6": 12,
+  "H98843M.rule_merge": 12,
+  "H98843M.rule_sweep": 12
+ }
+}

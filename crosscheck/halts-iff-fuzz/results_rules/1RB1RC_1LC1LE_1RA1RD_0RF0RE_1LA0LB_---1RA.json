@@ -1,0 +1,59 @@
+{
+ "dir": "holdouts/1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Macro",
+  "Reduction"
+ ],
+ "lean_exit": 0,
+ "lemmas": 17,
+ "instances": 202,
+ "confirmed": 201,
+ "exact": 108,
+ "mismatches": [],
+ "unconfirmed": [
+  "H174634.orbit_reached n=21 s=H174634.S2.r 24269 14: not there after 20000000 steps"
+ ],
+ "big": 2,
+ "skipped": {
+  "binder type not filled": 8,
+  "no draw satisfied the hypotheses": 1
+ },
+ "tables": {
+  "1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA": 202
+ },
+ "other_theorems": 114,
+ "skip_detail": [
+  "H174634.Reaches.run: a binder of a type the fuzzer does not fill",
+  "H174634.Run.trans: a binder of a type the fuzzer does not fill",
+  "H174634.halts_of_orbit_none: no draw satisfied the hypotheses",
+  "H174634.halts_of_reaches: a binder of a type the fuzzer does not fill",
+  "H174634.halts_of_run: a binder of a type the fuzzer does not fill",
+  "H174634.reaches_of_eq: a binder of a type the fuzzer does not fill",
+  "H174634.round: a binder of a type the fuzzer does not fill",
+  "H174634.round_halt: a binder of a type the fuzzer does not fill",
+  "H174634.run_of_eq: a binder of a type the fuzzer does not fill"
+ ],
+ "halts": 12,
+ "lemma_instances": {
+  "H174634.blank_start": 12,
+  "H174634.endEven": 12,
+  "H174634.endOdd": 12,
+  "H174634.endOdd0": 12,
+  "H174634.entry": 12,
+  "H174634.orbit_reached": 10,
+  "H174634.pass": 12,
+  "H174634.pass_run": 12,
+  "H174634.round_even": 12,
+  "H174634.round_odd": 12,
+  "H174634.round_odd0": 12,
+  "H174634.round_zeven": 12,
+  "H174634.round_zodd": 12,
+  "H174634.start": 12,
+  "H174634.start_blank": 12,
+  "H174634.zEven": 12,
+  "H174634.zOdd": 12
+ }
+}
