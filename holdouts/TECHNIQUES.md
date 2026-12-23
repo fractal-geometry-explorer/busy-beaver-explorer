@@ -123,6 +123,12 @@ The proofs that closed this month all started from a rule statement short enough
   (`Hybrid.verified` turns any decoder into a sound reader by comparing written-out configurations). A folder
   supplies `cfg`, `F` with its soundness, `toF` and a decoder; `halts_iff` and `hrun_orbit` come for free. Used by
   the three Hybrid.lean files of follow-up 1.
+- **The run-length simulator stops exactly when the machine halts** (`tools/lean/TM/RLEIff.lean`, 23 December).
+  `halts_iff_runP`: for every table, every word list and every sound jump rule, the machine halts from a
+  configuration if and only if the simulator of `TM/RLE.lean` (with zero-step moves taken as one step) stops. No
+  hypothesis. This is the table-independent part of a macro-engine halts-iff such as the F07 one for
+  `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`; a folder adds its proved rules as the jump, and the theorem says only as
+  much as those rules do. The proved word rules of that machine do not hold for the other F07 tables.
 - **Safety side conditions by exact pushdown reachability** (the automatic exit-state tool, `NOTES-eng3.md` and
   `scratch/eng3/ctl/` in the same project folder). To show "a local run never exits in states other than C, for every
   tail": keep the tape left of the head **exactly as a stack**, cut the right side to its nearest K cells, and compute

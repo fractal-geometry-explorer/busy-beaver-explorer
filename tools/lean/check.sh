@@ -94,6 +94,9 @@ for f in Cut Open Cover CoverTape; do
   echo "== tools/lean/TM/$f.lean"
   build "$HERE" "TM/$f.lean"
 done
+# TM.RLEIff (the run-length simulator stops exactly when the machine halts) is imported directly too.
+echo "== tools/lean/TM/RLEIff.lean"
+build "$HERE" TM/RLEIff.lean
 # TM.Tiling (sweep transducers as checked tilings) is imported directly too.
 echo "== tools/lean/TM/Tiling.lean"
 build "$HERE" TM/Tiling.lean
