@@ -1,0 +1,34 @@
+{
+ "dir": "holdouts/1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules"
+ ],
+ "lean_exit": 0,
+ "lemmas": 11,
+ "instances": 132,
+ "confirmed": 132,
+ "exact": 132,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {},
+ "tables": {
+  "1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---": 132
+ },
+ "other_theorems": 49,
+ "lemma_instances": {
+  "H47099.start": 12,
+  "H47099.start_run": 12,
+  "H47099.trip": 12,
+  "H47099.trips": 12,
+  "H47099.two_blank": 12,
+  "H47099.two_dec": 12,
+  "H47099.two_merge": 12,
+  "H47099.two_trip": 12,
+  "H47099.zero_blank": 12,
+  "H47099.zero_dec": 12,
+  "H47099.zero_merge": 12
+ }
+}

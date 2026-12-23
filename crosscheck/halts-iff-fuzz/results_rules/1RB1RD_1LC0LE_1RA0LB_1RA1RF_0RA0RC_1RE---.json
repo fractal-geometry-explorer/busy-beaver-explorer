@@ -1,0 +1,24 @@
+{
+ "dir": "holdouts/1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Cycle"
+ ],
+ "lean_exit": 0,
+ "lemmas": 1,
+ "instances": 12,
+ "confirmed": 12,
+ "exact": 12,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {},
+ "tables": {
+  "1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---": 12
+ },
+ "other_theorems": 38,
+ "lemma_instances": {
+  "H58362.cycle": 12
+ }
+}

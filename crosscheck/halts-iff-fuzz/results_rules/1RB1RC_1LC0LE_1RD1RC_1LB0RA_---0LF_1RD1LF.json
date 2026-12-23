@@ -1,0 +1,61 @@
+{
+ "dir": "holdouts/1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Shifts",
+  "Rules",
+  "Wave"
+ ],
+ "lean_exit": 0,
+ "lemmas": 26,
+ "instances": 310,
+ "confirmed": 310,
+ "exact": 168,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 3,
+  "hypothesis not decidable": 1
+ },
+ "tables": {
+  "1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF": 310
+ },
+ "other_theorems": 136,
+ "skip_detail": [
+  "H41157.Reach.of_steps: a binder of a type the fuzzer does not fill",
+  "H41157.Reach.trans: a binder of a type the fuzzer does not fill",
+  "H41157.halts_of_reach: a binder of a type the fuzzer does not fill",
+  "H41157.next_none: a hypothesis is not decidable by evaluation"
+ ],
+ "halts": 34,
+ "lemma_instances": {
+  "H41157.W_even": 12,
+  "H41157.W_odd": 12,
+  "H41157.W_one_halts": 12,
+  "H41157.cfin": 12,
+  "H41157.cross_ones_left": 12,
+  "H41157.cross_ones_right": 12,
+  "H41157.cs": 12,
+  "H41157.cs'": 12,
+  "H41157.cycle": 12,
+  "H41157.cycle'": 12,
+  "H41157.halt1": 12,
+  "H41157.start": 12,
+  "H41157.start'": 12,
+  "H41157.sweep": 12,
+  "H41157.w2z": 12,
+  "H41157.w2z'": 12,
+  "H41157.waveL_none": 12,
+  "H41157.wave_none": 10,
+  "H41157.zend0": 12,
+  "H41157.zend0'": 12,
+  "H41157.zend1": 12,
+  "H41157.zend1'": 12,
+  "H41157.zig": 12,
+  "H41157.zigA": 12,
+  "H41157.zigB": 12,
+  "H41157.zigs": 12
+ }
+}

@@ -1,0 +1,43 @@
+{
+ "dir": "holdouts/1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "DMRules",
+  "DMMap"
+ ],
+ "lean_exit": 0,
+ "lemmas": 19,
+ "instances": 228,
+ "confirmed": 228,
+ "exact": 216,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {},
+ "tables": {
+  "1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE": 228
+ },
+ "other_theorems": 136,
+ "lemma_instances": {
+  "H89542.a0c1": 12,
+  "H89542.a0c1_0": 12,
+  "H89542.a0d": 12,
+  "H89542.a0d_0": 12,
+  "H89542.a1_00": 12,
+  "H89542.a1_01": 12,
+  "H89542.a1_0d": 12,
+  "H89542.blank_A": 12,
+  "H89542.e0": 12,
+  "H89542.e1": 12,
+  "H89542.e2": 12,
+  "H89542.h00": 12,
+  "H89542.h0c": 12,
+  "H89542.o0": 12,
+  "H89542.p1": 12,
+  "H89542.round": 12,
+  "H89542.rounds": 12,
+  "H89542.runD": 12,
+  "H89542.sA": 12
+ }
+}

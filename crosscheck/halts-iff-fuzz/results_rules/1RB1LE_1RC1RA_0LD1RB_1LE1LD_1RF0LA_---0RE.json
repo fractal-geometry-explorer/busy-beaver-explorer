@@ -1,0 +1,73 @@
+{
+ "dir": "holdouts/1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "EPhase",
+  "Pieces",
+  "Norm",
+  "Phases",
+  "Fatal",
+  "Ones",
+  "Doubling"
+ ],
+ "lean_exit": 0,
+ "lemmas": 31,
+ "instances": 372,
+ "confirmed": 372,
+ "exact": 264,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 5,
+  "hypothesis not decidable": 1
+ },
+ "tables": {
+  "1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE": 372
+ },
+ "other_theorems": 501,
+ "skip_detail": [
+  "H137865.Reach.join: a binder of a type the fuzzer does not fill",
+  "H137865.next_sound: a binder of a type the fuzzer does not fill",
+  "H137865.ones_fatal_all: a hypothesis is not decidable by evaluation",
+  "H137865.reach_iter: a binder of a type the fuzzer does not fill",
+  "H137865.reach_of: a binder of a type the fuzzer does not fill",
+  "H137865.steps_eq_of: a binder of a type the fuzzer does not fill"
+ ],
+ "halts": 24,
+ "lemma_instances": {
+  "H137865.bounce": 12,
+  "H137865.bounces": 12,
+  "H137865.e_halts": 12,
+  "H137865.endQ": 12,
+  "H137865.ephase": 12,
+  "H137865.finish": 12,
+  "H137865.init_r": 12,
+  "H137865.loopQ": 12,
+  "H137865.ones_fatal": 12,
+  "H137865.pc_e": 12,
+  "H137865.pc_eh0": 12,
+  "H137865.pc_eh1": 12,
+  "H137865.pc_end": 12,
+  "H137865.pc_end3": 12,
+  "H137865.pc_end4": 12,
+  "H137865.pc_init": 12,
+  "H137865.pc_r0": 12,
+  "H137865.pc_r00": 12,
+  "H137865.pc_r1": 12,
+  "H137865.pc_r10": 12,
+  "H137865.pc_r11": 12,
+  "H137865.pc_round": 12,
+  "H137865.pc_rx": 12,
+  "H137865.pc_rx0": 12,
+  "H137865.pc_t0": 12,
+  "H137865.pc_t1": 12,
+  "H137865.pc_t2": 12,
+  "H137865.q_round": 12,
+  "H137865.q_rounds": 12,
+  "H137865.start": 12,
+  "H137865.startE": 12
+ }
+}

@@ -1,0 +1,71 @@
+{
+ "dir": "holdouts/1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "EventRules",
+  "Events",
+  "Far"
+ ],
+ "lean_exit": 0,
+ "lemmas": 28,
+ "instances": 336,
+ "confirmed": 336,
+ "exact": 168,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 13
+ },
+ "tables": {
+  "1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB": 336
+ },
+ "other_theorems": 209,
+ "skip_detail": [
+  "H134427.Reach.reaches: a binder of a type the fuzzer does not fill",
+  "H134427.Reach.trans: a binder of a type the fuzzer does not fill",
+  "H134427.Reaches.trans: a binder of a type the fuzzer does not fill",
+  "H134427.arr_sem: a binder of a type the fuzzer does not fill",
+  "H134427.evOrbit_reaches: a binder of a type the fuzzer does not fill",
+  "H134427.evT_sem: a binder of a type the fuzzer does not fill",
+  "H134427.event_sem: a binder of a type the fuzzer does not fill",
+  "H134427.halts_pre: a binder of a type the fuzzer does not fill",
+  "H134427.orbit_reaches: a binder of a type the fuzzer does not fill",
+  "H134427.reach_of: a binder of a type the fuzzer does not fill",
+  "H134427.reach_of': a binder of a type the fuzzer does not fill",
+  "H134427.reach_reaches: a binder of a type the fuzzer does not fill",
+  "H134427.reaches_reach: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H134427.a_crawl": 12,
+  "H134427.a_end": 12,
+  "H134427.a_pass": 12,
+  "H134427.blank_first": 12,
+  "H134427.c_fold": 12,
+  "H134427.c_odd": 12,
+  "H134427.c_one": 12,
+  "H134427.c_oneE": 12,
+  "H134427.c_oneO": 12,
+  "H134427.c_pass": 12,
+  "H134427.c_shift": 12,
+  "H134427.c_split": 12,
+  "H134427.c_split1": 12,
+  "H134427.c_two": 12,
+  "H134427.c_zero": 12,
+  "H134427.c_zeroE": 12,
+  "H134427.c_zeroO": 12,
+  "H134427.crawl": 12,
+  "H134427.r_odd": 12,
+  "H134427.r_one": 12,
+  "H134427.r_oneE": 12,
+  "H134427.r_oneO": 12,
+  "H134427.r_shift": 12,
+  "H134427.r_split": 12,
+  "H134427.r_two": 12,
+  "H134427.r_zero": 12,
+  "H134427.r_zeroE": 12,
+  "H134427.r_zeroO": 12
+ }
+}

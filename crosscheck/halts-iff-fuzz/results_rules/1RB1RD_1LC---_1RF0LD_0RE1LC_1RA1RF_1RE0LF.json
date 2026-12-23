@@ -1,0 +1,48 @@
+{
+ "dir": "holdouts/1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Macro",
+  "Frame",
+  "Orbit"
+ ],
+ "lean_exit": 0,
+ "lemmas": 18,
+ "instances": 216,
+ "confirmed": 216,
+ "exact": 216,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "binder type not filled": 1
+ },
+ "tables": {
+  "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF": 216
+ },
+ "other_theorems": 134,
+ "skip_detail": [
+  "H139327.plus_of_steps: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H139327.cd_cross": 12,
+  "H139327.ds_pos": 12,
+  "H139327.ds_zero": 12,
+  "H139327.e_one": 12,
+  "H139327.ef_cross": 12,
+  "H139327.es_one": 12,
+  "H139327.es_three": 12,
+  "H139327.es_two": 12,
+  "H139327.f_erase": 12,
+  "H139327.fs_four": 12,
+  "H139327.fs_ones": 12,
+  "H139327.fs_three": 12,
+  "H139327.fs_two": 12,
+  "H139327.fs_zero": 12,
+  "H139327.init_start": 12,
+  "H139327.ls_even": 12,
+  "H139327.ls_odd": 12,
+  "H139327.ls_one": 12
+ }
+}

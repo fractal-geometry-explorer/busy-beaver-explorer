@@ -1,0 +1,51 @@
+{
+ "dir": "holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Sweeps",
+  "Rules",
+  "Clock",
+  "HaltPred",
+  "Tokens",
+  "Counts",
+  "Round"
+ ],
+ "lean_exit": 0,
+ "lemmas": 5,
+ "instances": 60,
+ "confirmed": 60,
+ "exact": 60,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {
+  "hypothesis not decidable": 2,
+  "error": 2,
+  "binder type not filled": 3
+ },
+ "tables": {
+  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---": 60
+ },
+ "other_theorems": 291,
+ "skip_detail": [
+  "H130046.chain: a hypothesis is not decidable by evaluation",
+  "H130046.hub1: error: symTape: stuck at fun n => TM.app [false, false, false, true, true] TM.blank (n + 1)",
+  "H130046.hub2: error: symTape: stuck at fun n => TM.app [false, true, true] TM.blank (n + 1)",
+  "H130046.next_sound: a binder of a type the fuzzer does not fill",
+  "H130046.reach_iter: a binder of a type the fuzzer does not fill",
+  "H130046.round_step: a binder of a type the fuzzer does not fill",
+  "H130046.tick_left_end: a hypothesis is not decidable by evaluation"
+ ],
+ "errors": [
+  "H130046.hub1: error: symTape: stuck at fun n => TM.app [false, false, false, true, true] TM.blank (n + 1)",
+  "H130046.hub2: error: symTape: stuck at fun n => TM.app [false, true, true] TM.blank (n + 1)"
+ ],
+ "lemma_instances": {
+  "H130046.blank_to_round0": 12,
+  "H130046.hub3": 12,
+  "H130046.rule_merge": 12,
+  "H130046.rule_sweep": 12,
+  "H130046.sweep_A1": 12
+ }
+}

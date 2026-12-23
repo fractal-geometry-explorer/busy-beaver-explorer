@@ -1,0 +1,19 @@
+{
+ "dir": "holdouts/1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/lean",
+ "modules": [
+  "Machine",
+  "Blank"
+ ],
+ "lean_exit": 0,
+ "lemmas": 0,
+ "instances": 0,
+ "confirmed": 0,
+ "exact": 0,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {},
+ "tables": {},
+ "other_theorems": 37,
+ "lemma_instances": {}
+}

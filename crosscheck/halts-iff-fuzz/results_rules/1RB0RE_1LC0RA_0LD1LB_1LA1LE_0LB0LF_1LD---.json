@@ -1,0 +1,66 @@
+{
+ "dir": "holdouts/1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Macro",
+  "Remnant"
+ ],
+ "lean_exit": 0,
+ "lemmas": 27,
+ "instances": 322,
+ "confirmed": 322,
+ "exact": 298,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 14,
+ "skipped": {
+  "binder type not filled": 5,
+  "no draw satisfied the hypotheses": 4
+ },
+ "tables": {
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---": 322
+ },
+ "other_theorems": 146,
+ "skip_detail": [
+  "H145615.case_two_c: a binder of a type the fuzzer does not fill",
+  "H145615.case_zero_g: a binder of a type the fuzzer does not fill",
+  "H145615.case_zero_g0: a binder of a type the fuzzer does not fill",
+  "H145615.glue: no draw satisfied the hypotheses",
+  "H145615.iter_correct: no draw satisfied the hypotheses",
+  "H145615.p0: no draw satisfied the hypotheses",
+  "H145615.p1: no draw satisfied the hypotheses",
+  "H145615.phase_correct: a binder of a type the fuzzer does not fill",
+  "H145615.reach_trans: a binder of a type the fuzzer does not fill"
+ ],
+ "lemma_instances": {
+  "H145615.a_right": 12,
+  "H145615.b_right": 12,
+  "H145615.case_one_nil": 12,
+  "H145615.case_two_0": 12,
+  "H145615.case_two_1": 12,
+  "H145615.case_two_nil": 12,
+  "H145615.case_zero_nil": 12,
+  "H145615.init_S12": 12,
+  "H145615.one": 12,
+  "H145615.one_00": 12,
+  "H145615.orbit_reaches": 10,
+  "H145615.phase0": 12,
+  "H145615.phase1": 12,
+  "H145615.phase2_clean": 12,
+  "H145615.restart": 12,
+  "H145615.restartT": 12,
+  "H145615.round": 12,
+  "H145615.round'": 12,
+  "H145615.rounds": 12,
+  "H145615.rounds_rs": 12,
+  "H145615.start": 12,
+  "H145615.two_0": 12,
+  "H145615.two_1": 12,
+  "H145615.two_b": 12,
+  "H145615.two_c": 12,
+  "H145615.zero": 12,
+  "H145615.zero_r": 12
+ }
+}

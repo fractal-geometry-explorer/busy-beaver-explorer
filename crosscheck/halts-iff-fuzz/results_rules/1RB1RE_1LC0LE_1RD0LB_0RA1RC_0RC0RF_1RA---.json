@@ -1,0 +1,44 @@
+{
+ "dir": "holdouts/1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Macro"
+ ],
+ "lean_exit": 0,
+ "lemmas": 20,
+ "instances": 240,
+ "confirmed": 240,
+ "exact": 240,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {},
+ "tables": {
+  "1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---": 240
+ },
+ "other_theorems": 46,
+ "lemma_instances": {
+  "H116343.aa00": 12,
+  "H116343.aa01": 12,
+  "H116343.aa10": 12,
+  "H116343.aa110": 12,
+  "H116343.bb00": 12,
+  "H116343.bb01": 12,
+  "H116343.bb10": 12,
+  "H116343.bb11": 12,
+  "H116343.cc0": 12,
+  "H116343.cc1": 12,
+  "H116343.cycle": 12,
+  "H116343.cycle0": 12,
+  "H116343.dd0": 12,
+  "H116343.dd1": 12,
+  "H116343.q0_long": 12,
+  "H116343.q0_unit": 12,
+  "H116343.q2_blank": 12,
+  "H116343.q2_long": 12,
+  "H116343.q2_zero": 12,
+  "H116343.units_blank": 12
+ }
+}

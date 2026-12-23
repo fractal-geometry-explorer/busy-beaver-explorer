@@ -44,6 +44,37 @@ out += ["", "## Needs a look", ""] + ([f"- {x}" for x in flags] or ["Nothing."])
 out += ["", "## Outside the hypothesis", "",
         "States outside the lemma's hypothesis where the map's value and the raw run differ. The lemma does not speak "
         "there, so these are not errors; they show that the hypothesis is needed.", ""] + [f"- {x}" for x in outside]
+# the run lemmas of whole folders (rules.py)
+rules = {}
+rrows, rflags = [], []
+for p in sorted(glob.glob(os.path.join(here, "results_rules", "*.json"))):
+    r = json.load(open(p))
+    m = os.path.basename(os.path.dirname(r["dir"]))
+    rules[m] = r
+    sk = ", ".join(f"{v} {k}" for k, v in sorted(r["skipped"].items())) or "none"
+    rrows.append(f"| `{m}` | {r['lemmas']} | {r['instances']} | {r['confirmed']} | {r['exact']} | {r.get('halts', 0)} | "
+                 f"{len(r['mismatches'])} / {len(r['unconfirmed'])} | {sk} |")
+    for x in r["mismatches"]:
+        rflags.append(f"`{m}`: rule MISMATCH: {x}")
+    for x in r["unconfirmed"][:3]:
+        rflags.append(f"`{m}`: rule unconfirmed: {x}")
+for p in sorted(glob.glob(os.path.join(here, "results_rules", "*.txt"))):
+    if not os.path.exists(p[:-4] + ".json"):
+        rflags.append(f"`{os.path.basename(p)[:-4]}`: rules.py did not finish (build failure or time limit)")
+if rrows:
+    tot = lambda k: sum(r.get(k, 0) for r in rules.values())
+    i = out.index("## Needs a look")
+    out[i + 2:i + 2] = [f"- {x}" for x in rflags] + ([""] if rflags else [])
+    if rflags and out[i + 2 + len(rflags) + 1:i + 2 + len(rflags) + 2] == ["Nothing."]:
+        del out[i + 2 + len(rflags) + 1]
+    out += ["", "## Run lemmas, folder by folder (rules.py)", "",
+            f"{len(rrows)} folders: {tot('lemmas')} lemmas, {tot('instances')} random instances, {tot('confirmed')} confirmed "
+            f"({tot('exact')} with the exact step count, {tot('halts')} halts), "
+            f"{sum(len(r['mismatches']) for r in rules.values())} mismatches, "
+            f"{sum(len(r['unconfirmed']) for r in rules.values())} unconfirmed.", "",
+            "| machine | lemmas | instances | confirmed | exact count | halts | mismatch / unconfirmed | run lemmas not tested |",
+            "|---|---|---|---|---|---|---|---|"] + rrows
+
 # coverage of the orbit tier of holdouts/one_lemma_away.json
 import importlib.util
 have = {}
@@ -59,7 +90,8 @@ for e in entries:
     full += len(got) == len(e["machines"]); none += not got; part += 0 < len(got) < len(e["machines"])
     out.append(f"- **{e['title']}**")
     for m in e["machines"]:
-        out.append(f"  - `{m}`: " + (", ".join(have[m]) if m in have else "no spec"))
+        rl = f"{rules[m]['lemmas']} run lemmas" if m in rules and rules[m]["lemmas"] else ""
+        out.append(f"  - `{m}`: " + "; ".join(x for x in [", ".join(have[m]) if m in have else "no spec", rl] if x))
 out.insert(out.index("## Coverage of the orbit tier") + 3,
            f"{len(entries)} entries: {full} with a spec for every machine, {part} for some, {none} for none.")
 print("coverage:", len(entries), "entries;", full, "full,", part, "partial,", none, "none")

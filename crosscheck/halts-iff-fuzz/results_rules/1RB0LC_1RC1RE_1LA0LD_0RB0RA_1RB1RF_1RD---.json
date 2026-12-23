@@ -1,0 +1,31 @@
+{
+ "dir": "holdouts/1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---/lean",
+ "modules": [
+  "Machine",
+  "Blank",
+  "Rules",
+  "Phase"
+ ],
+ "lean_exit": 0,
+ "lemmas": 7,
+ "instances": 84,
+ "confirmed": 84,
+ "exact": 60,
+ "mismatches": [],
+ "unconfirmed": [],
+ "big": 0,
+ "skipped": {},
+ "tables": {
+  "1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---": 84
+ },
+ "other_theorems": 53,
+ "lemma_instances": {
+  "H104936.drain": 12,
+  "H104936.drain_X": 12,
+  "H104936.drain_iter": 12,
+  "H104936.end0": 12,
+  "H104936.first": 12,
+  "H104936.first_X": 12,
+  "H104936.phase_zero": 12
+ }
+}
