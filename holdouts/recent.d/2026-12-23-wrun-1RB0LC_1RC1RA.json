@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD: no halt in 2.67·10^15 steps, from an exact simulator on runs of words",
+ "text": "A new simulator keeps this machine's tape as runs of words (its period-10 background and the period-4 wedge) and crosses a run at once whenever one copy is crossed in the same state. It agrees with direct simulation and takes the no-halt bound from 3.42·10^10 to 2.67·10^15 steps in 12 minutes. Over ten cycles the wedge peak is exactly 375, 1129, 3386, 10143, 30444, 91329, 273986, 821950, 2465843, 7397521 words: three times the last with a correction between −15 and +15. The tape at the start of each cycle is roughly three times the previous one, domain by domain. The table of wall kinds and collisions, and an exact cycle map, are still open.",
+ "rests": "exact simulation checked against direct simulation to 2.9·10^9 steps; the cycle pattern is an observation, nothing proved",
+ "machines": [
+  "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD"
+ ]
+}

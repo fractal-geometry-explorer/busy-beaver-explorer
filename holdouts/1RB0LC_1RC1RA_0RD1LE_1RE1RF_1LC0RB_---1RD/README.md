@@ -57,43 +57,92 @@ Levels: kernel = checked by Lean's kernel; native = Lean with `native_decide`; t
 
 ## The wedge at the right end triples each cycle (23 December 2026)
 
-Observed, not proved (`c/wedge.c`, output of a 6·10^10-step run in `c/wedge_6e10.txt`; found through the grammar
-read-out, `../F11_GRAMMAR.md`). The *wedge* is the stretch `(1110)^n` at the right end of the tape. Counting time
-in *records* (the tape grows by one cell at the right per record), the wedge goes through cycles of two phases:
+Observed, not proved (found through the grammar read-out, `../F11_GRAMMAR.md`; exact numbers from `c/wrun.cpp`, see
+the next section). The *wedge* is the stretch `(1110)^n` at the right end of the tape. Counting time in *records*
+(the tape grows by one cell at the right per record), the wedge goes through cycles of two phases:
 
-- **Refill.** Every record lengthens the wedge by one cell. This lasts while the head, on its way back, meets the
-  same wall; the domain `(1011101111)^m` left of the wedge loses one word every 8 records.
-- **Drain.** The wedge loses one word (4 cells) every 16 records and the domain left of it gains two words every 16
-  records, until the wedge is gone.
+- **Refill.** Every record lengthens the wedge by one cell (four records per word).
+- **Drain.** The wedge loses one word every 16 records and the domain left of it gains two words every 16 records,
+  until the wedge is gone.
 
-| cycle | wedge empty at record T | peak at record M | peak P (cells) | P − 3·(previous P) | T − 3·(previous T) |
+| cycle | wedge empty at record T | peak at record M | step of the peak | peak P (words) | P − 3·(previous P) |
 |---|---|---|---|---|---|
-| 1 | 1,312 | 1,824 | 509 | −1 | −80 |
-| 2 | 3,856 | 5,360 | 1,490 | −37 | −80 |
-| 3 | 11,312 | 15,856 | 4,513 | +43 | −256 |
-| 4 | 33,904 | 47,456 | 13,536 | −3 | −32 |
-| 5 | 101,600 | 142,192 | 40,568 | −40 | −112 |
-| 6 | 304,448 | 426,240 | 121,771 | +67 | −352 |
+| 1 | 3,811 | 5,354 | 7,044,316 | 375 |  |
+| 2 | 11,296 | 15,855 | 62,393,355 | 1,129 | +4 |
+| 3 | 33,869 | 47,448 | 559,950,530 | 3,386 | −1 |
+| 4 | 101,566 | 142,181 | 5,031,957,501 | 10,143 | −15 |
+| 5 | 304,411 | 426,230 | 45,257,857,204 | 30,444 | +15 |
+| 6 | 913,276 | 1,278,635 | 407,321,926,691 | 91,329 | −3 |
+| 7 | 2,739,841 | 3,835,828 | 3,665,810,015,098 | 273,986 | −1 |
+| 8 | 8,219,546 | 11,507,389 | 32,991,944,051,713 | 821,950 | −8 |
+| 9 | 24,658,531 | 34,521,946 | 296,925,707,195,608 | 2,465,843 | −7 |
+| 10 | 73,975,376 | 103,565,503 | 2,672,324,840,500,211 | 7,397,521 | −8 |
 
-(Sampled every 16 records, so T and M are exact to 16. Cycle 6 peaks at step 45,260,231,958.)
+So for nine cycles, to step 2.67·10^15, the peak is three times the previous peak with a correction between −15 and
++15 words. Two relations are exact in nine of the ten cycles: M = T + 4P + 43 (the refill adds one
+word every four records) and next T = M + 16P − 58 (the drain removes one word every 16 records), so next
+T = T + 20P − 15. The one exception is the wedge-empty moment T = 33,869, which comes 8 records late in both. What
+is not fixed is the length of the refill, that is P given the tape at T: P ≈ 3T/20, and this is where the
+irregular correction enters.
 
-Two relations hold in every cycle to within the sampling: the peak is the length of the refill, P = M − T, and the
-drain takes four records per cell, next T = M + 4P. The third, that the refill lasts three quarters of the previous
-drain (next P = 3P), holds only up to a correction: −1, −37, +43, −3, −40, +67 cells. Together they give M ≈ 7T/5
-and next T ≈ 3T.
+At the moment the wedge is empty the tape ends in one large domain of the background, `(1111101110)^N`. The runs of
+20 or more copies in the right part of the tape at those moments (`wrun --tape`; rightmost last, all of them the
+background in one of its rotations):
+
+| record T | … large runs, right end last |
+|---|---|
+| 3,811 | 40, 31, 61, **183** |
+| 11,296 | 27, 56, 134, 99, 179, **560** |
+| 33,869 | … 78, 169, 37, 426, 275, 559, **1689** |
+| 101,566 | … 150, 65, 245, 493, 141, 1268, 844, 1697, **5067** |
+| 304,411 | … 103, 136, 91, 467, 172, 774, 1482, 414, 3803, 2546, 5060, **15217** |
+| 913,276 | … 325, 410, 305, 1424, 522, 2321, 4443, 1258, 11411, 7609, 15220, **45660** |
+
+N is three times the last N with corrections +11, +9, 0, +16, +9. The three runs before it are close to N/4, N/6
+and N/3 (from the third cycle on), and further left the list is roughly three times the list of the cycle before
+(4443 ≈ 3·1482, 2321 ≈ 3·774, 1424 ≈ 3·467) with a few runs inserted or merged. The tape is roughly, not exactly,
+self-similar from cycle to cycle.
 
 **This is not an exact counter map.** The factor 3 comes from the fixed speeds of the two walls nearest the right
-end. The correction comes from what the returning wall meets further left: the tape is a list of a dozen or more
-domains of the period-10 background in different phases, separated by walls of several shapes, and the head reaches
-the deeper ones on the binary ruler schedule described above. The correction is small (below 70 cells while P grows
-to 121,771) but it is not constant, not periodic in six cycles, and each further cycle costs nine times more steps,
-so direct runs cannot fit it. An exact map needs the table of wall kinds, their speeds and their collisions; that
-is the "domains and gliders" step already listed under further work, and nothing here is ready for a Lean proof
-beyond the sweep rules already in `lean/Rules.lean`.
+end. The correction comes from what the returning wall meets further left: a list of domains of the background in
+different phases, separated by walls of several shapes, which the head reaches on the binary ruler schedule
+described above. An exact cycle map would be a map on that whole list. The crossing rules below are its "speeds";
+the table of wall kinds and their collisions is not done.
+
+## An exact simulator on runs of words (23 December 2026)
+
+`c/wrun.cpp` keeps the tape as two stacks of runs `(word, count)`, the words being whatever repeats (the background
+`1111101110` in its rotations and sweep phases, the wedge `1110`, pairs such as `10`). When the head faces a run it
+tries to cross it at once: it simulates one copy alone, and failing that one, two, … copies together with as many
+cells behind the head, and uses the rule if the head leaves on the far side in the state it came in with and the
+cells behind are restored. Each rule is a finite check and the result is exact; otherwise the head takes one cell.
+Cells left behind are folded back into runs. `c/check_wrun.sh` compares it with direct simulation (step count at
+every 1000th record up to 2.9·10^9 steps, 15 s); it also reproduces the six wedge cycles measured directly up to
+4.5·10^10 steps (`c/wedge.c`, `c/wedge_6e10.txt`).
+
+It reaches 130,000,000 records, past step 2.67·10^15, in 12 minutes with no halt (`c/wrun_extrema_1.3e8.txt`); the
+earlier accelerator stopped at 3.42·10^10. In a run of 3,000,000 records (2·10^12 steps) it uses 47 crossing rules,
+and these carry almost all copies crossed:
+
+| head | word | cells behind | becomes | steps per copy |
+|---|---|---|---|---|
+| E, leftward | `1111101110` | | `1110101110` | 22 |
+| B, rightward | `1110101110` | `1111011111` | `1111101110` | 18 |
+| E, leftward | `1110` | | `1110` | 8 |
+| B, rightward | `1110` | `1111` | `1110` | 8 |
+| C, leftward | `1111011101` | | `1101011101` | 22 |
+| A, rightward | `1101011101` | `1111101111` | `1111011101` | 18 |
+| A, rightward | `0101110111` | | `1101110111` | 18 |
+| C, leftward | `1101110111` | `1101110111` | `0101110111` | 22 |
+
+("Cells behind" are read from the head outwards.) `./wrun MACHINE RECORDS --rules` lists all of them with their use
+counts. These are shift rules of the same kind as those in `lean/Rules.lean` and could be proved the same way.
 
 ```sh
-gcc -O2 -o /tmp/wedge holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/c/wedge.c
-/tmp/wedge 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD 3000000000   # 13 s, cycles 1 to 4
+holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/c/check_wrun.sh
+g++ -O2 -o /tmp/wrun holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/c/wrun.cpp
+/tmp/wrun 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD 3000000 --extrema     # 10 s: cycles 1 to 6
+/tmp/wrun 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD 304411 --every 1000000000 --tape   # the tape when the wedge is empty
 ```
 
 ## Further work

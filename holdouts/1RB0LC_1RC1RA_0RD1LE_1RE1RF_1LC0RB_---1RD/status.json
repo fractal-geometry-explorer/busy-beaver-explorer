@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 23 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The head shuttles out from the right end over the background word <code>1110111110</code>, which it rewrites in a second phase and back (proved in Lean). It turns back at a defect or passes it depending on the defect's shape, and the excursions follow the ruler sequence of a binary counter whose bits are the defects. At the left end sits a unary counter <code>(0111)^n</code>: n grows by one at each of the rare events at that end (17 events between 3929 and 2.27&middot;10<sup>9</sup> steps, n from 6 to 22). Between the ends, domains of another pattern grow at the right end and dissolve into gliders that travel left."
  ],
@@ -24,7 +24,7 @@
   "target": "unknown",
   "model": "Glider collider with a unary counter at the slow end; the domains, gliders and how they feed the counter are not decoded, so there is no halting mechanism to randomize.",
   "proof": "No random model yet.",
-  "basis": "none (status: next step is to identify the domain types; no halt in 3.42*10^10 steps)",
+  "basis": "none (status: next step is to identify the domain types; no halt in 2.67*10^15 steps)",
   "confidence": "low"
  },
  "claims": [
@@ -63,6 +63,12 @@
    "title": "No halt in the first 3.42&middot;10<sup>10</sup> steps (accelerated run, blocks of 4 and a back symbol)",
    "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,710,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 3.42&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD 4b 2710000000</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 2.67&middot;10<sup>15</sup> steps (word-run simulator)",
+   "text": "The simulator <code>c/wrun.cpp</code> keeps the tape as runs of arbitrary words (the period-10 background in its phases, the period-4 wedge) and crosses a whole run at once when one copy, alone or with the cells just behind the head, is crossed in the same state; every such rule is a finite check made when it is first used. It agrees with direct simulation on the step count at every 1000th new right end up to 2.9&middot;10<sup>9</sup> steps, and on the six wedge cycles measured directly up to 4.5&middot;10<sup>10</sup> steps. It runs 130,000,000 new right ends from blank tape without a halt in 12 minutes; the last wedge peak it reports is at step 2,672,324,840,500,211.",
+   "where": "<code>holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/c/check_wrun.sh</code>; <code>g++ -O2 -o wrun c/wrun.cpp && ./wrun 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD 130000000 --extrema</code>"
   },
   {
    "level": "kernel",
@@ -128,8 +134,8 @@
   "facts": [
    {
     "level": "trusted",
-    "value": "3.42&middot;10<sup>10</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol)."
+    "value": "2.67&middot;10<sup>15</sup> steps",
+    "text": "No halt in the word-run simulator (runs of the background words crossed at once; checked against direct simulation)."
    },
    {
     "level": "kernel",
@@ -195,6 +201,6 @@
   ]
  },
  "family": "Glider collider with a unary counter (0111)^n at the slow end",
- "summary": "A bouncer over the period-10 background 0 1^3 0 1^5; the slow left end holds a unary counter (0111)^n that gains one copy at each rare event (n = 22 at 2.3*10^9 steps), fed by gliders and domains coming from the right end. Accelerated run: no halt in 3.42e10 steps.",
+ "summary": "A bouncer over the period-10 background 0 1^3 0 1^5; the slow left end holds a unary counter (0111)^n that gains one copy at each rare event (n = 22 at 2.3*10^9 steps), fed by gliders and domains coming from the right end. Accelerated run: no halt in 2.67e15 steps.",
  "decision": "open"
 }
