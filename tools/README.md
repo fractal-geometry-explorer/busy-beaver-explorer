@@ -129,3 +129,4 @@ tools/c/run_parts.sh 64 4 out ./windowscan MACHINE A 24 1000 && python3 tools/py
 Conventions: step counts are bbchallenge's (the halting transition counts); `steps n c = some c'` in Lean is n
 ordinary transitions. A trust level is part of every result: Lean kernel, `native_decide`, trusted computation,
 heuristic.
+| `grammar/` | **grammar compression of head-turn sequences**: one token per head turn, Re-Pair with run-length rules that carry their exponents as parameters, and a read-out of the run as nested loops with a law per parameter (constant, affine in the loop index, irregular); lossless (`selftest.sh`). Results for the 29 undecoded F11 machines in `holdouts/F11_GRAMMAR.md` | brainstorm-50 item 28 |
