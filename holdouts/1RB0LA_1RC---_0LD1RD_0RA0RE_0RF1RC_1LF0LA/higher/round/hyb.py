@@ -2,7 +2,7 @@ import subprocess,os
 import re
 """Hybrid cycle: value model; at a merge, the jump simulator for (arrival -> merged counter) and (overflow -> restart),
 the value model for the merged counter's run through the staircase."""
-from h import *; import model, re, time
+from h import *; import h, model, re, time
 from model import M, Z2, cap, NDv, req, Fail, norm
 E_=model.E
 RL={'m':'0110111','0':'011011','1':'01110111','2':'0111011','3':'011101111'}   # digit cells, left to right
@@ -20,7 +20,7 @@ def tdig_run(st, W):
     while True:
         if i>=len(W): break
         Z=W[i][1]-carry; req(W[i][0]==0 and Z>=0,'tdig: gap expected')
-        if carry==0 and W[i:i+4]==E_ and not odd:
+        if carry==0 and not odd and Z==E_[0][1] and W[i:i+4]==E_:
             req(st['v']%4==0,'tdig E mod 4'); req(cap(st['v']+3,st['n']),'tdig E cap')
             req(i+4>=len(W) or (W[i+4][0]==0 and W[i+4][1]>=5),'tdig E: 5 zeros behind')
             st['T']+=25; st['v']=64*st['v']+191; st['n']+=3; steps.append('E'); i+=4; carry=1; continue
@@ -32,8 +32,9 @@ def tdig_run(st, W):
             st['T']+=11+2*K; st['v']=4*(v-2)+K; st['n']=n+1; steps.append('odd'); odd=False; zz-=2*K
         last = i+1>=len(W)
         if last: break
-        c=M(st['n'])-st['v']; req(zz//2<=c,'tdig: overflow before the end of the staircase')
-        st['T']+=2*(zz//2); st['v']+=zz//2
+        hz=zz//2; nv=st['v']+hz     # nv <= M(n), decided from the size where possible (M(n) >= 2^(2n+1) for n >= 1)
+        req((st['n']>=1 and 0<=nv and nv.bit_length()<=2*st['n']+1) or nv<=M(st['n']),'tdig: overflow before the end of the staircase')
+        st['T']+=2*hz; st['v']=nv
         req(W[i+1]==[1,6],'tdig: mark expected')
         if zz%2: odd=True; i+=2; carry=4; continue
         st['T']+=6; st['v']*=4; st['n']+=1; steps.append('even'); i+=2
@@ -71,6 +72,8 @@ def walker_tape(r,a=None):
 NOCHAIN=False
 NOSTANDIN=False
 MEMMAX=6e9
+NOSWEEP=False; SWEEPMIN=12; KEEP=2
+SWEEPSTAND=[[0,77],[1,6],[0,6],[1,12],[0,2],[1,4]]
 PH=10**7
 NOARRIVE=False
 def arrive(L1,r1,X0=4096):
@@ -204,10 +207,12 @@ def chain(line,L=None):
     # the walls W(n) are a closed form (checked above for the first); the new blocks 2*4^n = 2^(2n+1) stay symbolic
     X=X+[x for k in range(n,2,-1) for x in ([1,Pow(2*k+1)],[0,1],[1,2],[0,1])]
     return X+[[1,20]]+[list(q) for q in TAIL2], n0-2
-def cycle(r, info=None, ck=None, deadline=None):
-    try:
-        r2,steps,st=model.cycle(r); return r2,'model'
-    except model.Arrive as e: arr=e
+def cycle(r, info=None, ck=None, deadline=None, arr=None):
+    """one cycle of the restart tape r; arr: the Arrive already raised for r by the model (the climb is not redone)"""
+    if arr is None:
+        try:
+            r2,steps,st=model.cycle(r); return r2,'model'
+        except model.Arrive as e: arr=e
     t0=time.time()
     L1,r1=walker_tape(r,arr)
     fl='Tx1r' if NOCHAIN else 'JFSTx1r'
@@ -234,6 +239,7 @@ def cycle(r, info=None, ck=None, deadline=None):
     def unstand(L,real):
         if real is None: return L
         big,pre=real
+        req(h.TOUCH[0] is not None and h.TOUCH[0]>=len(pre),'the simulator read a stand-in trail block')
         for j,(ix,k) in enumerate(big):
             if ix+3>=len(L) or L[ix]!=[1,PH+j] or L[ix+1:ix+4]!=[[0,1],[1,2],[0,1]]:
                 raise Fail('trail block %d of %d (run %d) was touched'%(j,len(big),ix))
@@ -252,10 +258,29 @@ def cycle(r, info=None, ck=None, deadline=None):
         Lc,nc=chain(out[-1],Lj)
         if info is not None: info['chain']=nc
         # the stretch after the chain needs every chain block as an exact number in the simulator's text input
-        # the simulator holds every chain block as an exact number: nc^2/8 bytes
-        req(nc*nc/8<MEMMAX,'merge too large for the simulator: the %d chain blocks need about %d MB of memory'%(nc,nc*nc/8e6))
         Lcs,real=standin(Lc)
-        out=sim('0^1',10**15,'Tx1r',L=fmt(Lcs),ckpt=ck and ck+'.p1b',deadline=deadline)
+        if nc<SWEEPMIN or NOSWEEP:
+            # the simulator holds every chain block as an exact number: nc^2/8 bytes
+            req(nc*nc/8<MEMMAX,'merge too large for the simulator: the %d chain blocks need about %d MB of memory'%(nc,nc*nc/8e6))
+            out=sim('0^1',10**15,'Tx1r',L=fmt(Lcs),ckpt=ck and ck+'.p1b',deadline=deadline)
+        else:
+            # After the chain the head sweeps left over the blocks, 16 steps a block: in state F on the last 1 of
+            #   ... 1^B(k+1) 0 1^2 0 1^B(k) | 1^6 0^(B(k-1)-2) 1^6 ...   it goes to   ... 1^B(k+1) | 1^6 0^(B(k)-2) 1^6 0^(B(k-1)-2) ...
+            # (B(k) = 2*4^k), from the bottom ... 0^30 1^6 0^6 1^12 0^2 1^4. The simulator starts in the middle of this
+            # sweep with the top KEEP blocks left; the marks behind the first gap are stand-ins, and the run reports
+            # that it never read them.
+            kk=nc+3-KEEP; base=len(Lcs)-len(TAIL2)-1-4*nc; cutL=base+4*(nc+2-kk)+1
+            req(all(Lcs[base+4*j][1]==Pow(2*(nc+2-j)+1) for j in (0,1,nc-1)) and Lcs[base+4*nc]==[1,20],'sweep: chain blocks')
+            Rs=[[1,7],[0,(1<<(2*kk-1))-2],[1,6]]+SWEEPSTAND
+            out=sim(fmt(Rs),10**15,'Tx1r',L=fmt(Lcs[:cutL]),ckpt=ck and ck+'.p1b',deadline=deadline,st='F')
+            req(out[-1].startswith('TDIG'),'sweep: '+out[-1][:60])
+            req(h.TOUCH[1] is not None and h.TOUCH[1]>=len(SWEEPSTAND),'sweep: the simulator read a stand-in mark')
+            head,sep,Rt=out[-1].partition(' R:'); Rt=Rt.split(); ns=len(SWEEPSTAND)
+            req([[int(x[0]),pnum(x[2:])] for x in Rt[-ns:]]==SWEEPSTAND and len(Rt)>ns,'sweep: stand-in marks changed')
+            # the true marks behind: gaps B(k)-2 for k = kk-2 .. 1, then 1^12 0^2 1^4
+            rest=[t for k in range(kk-2,1,-1) for t in ('0^P%d-2'%(2*k+1),'1^6')]+['0^6','1^12','0^2','1^4']
+            out=[head+sep+' '+' '.join(Rt[:-ns]+rest)]
+            if info is not None: info['sweep']=nc-KEEP
     if info is not None: info['short']=L1 is not None
     last=out[-1]
     if last.startswith('RESTART'):      # no merged counter seen: plain fallback result
@@ -282,4 +307,4 @@ def cycle(r, info=None, ck=None, deadline=None):
         last=out[-1]; req(last.startswith('RESTART'),'P3: '+last[:60])
         g=parse(last.split(' R: ')[1]); g[0][1]+=1
     if info is not None: info.update(tp=tp,n0=n,n=st['n'],steps=len(steps),t1=t1-t0,t3=time.time()-t1,wall=W)
-    return g,'merge'
+    return [[a,pack(b)] for a,b in g],'merge'

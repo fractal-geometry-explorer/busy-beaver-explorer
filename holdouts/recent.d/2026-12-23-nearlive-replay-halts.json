@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "A whole-tape replay of 1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB reaches the halt",
+ "text": "Two days ago the far end of this machine's tape was shown to halt provided the chaotic near end keeps handing the head over. Now the near end has been simulated too, with an accelerated program that keeps most digit counts only as lower bounds. From the 14 December checkpoint it runs through all four far events, 117,256,850 failing calls, and stops in the predicted halting configuration; the near end never halted by itself and never stalled. This is a computed halt, checked against the exact engine on samples, not a proof, so the machine stays listed as open.",
+ "rests": "computed",
+ "machines": [
+  "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB"
+ ]
+}

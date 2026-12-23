@@ -118,6 +118,19 @@ computed by the same simulator in Python (`py/farsim.py`) and ends in the exact 
 Still open: near-end liveness, the far end before those 150 hand-backs in Lean, and the run from blank tape to the
 checkpoint in Lean.
 
+**The whole tape replayed (23 December)**: [`statec/nearlive/`](statec/nearlive/README.md). The near end is simulated
+instead of replaced: DeepMind's closed-form batches between failing calls, each failing call run on a window of real
+tape, digits far behind the front kept as origin values plus calls received, and digits that cannot run out for a
+long time kept only as lower bounds (any use of one stops the program). From the 14 December checkpoint the run goes
+through the same four far events and at failing call 117,256,850 ends in state E on a cell with no transition at the
+far end, in the far-end replay's halting configuration (same 7 items right of the head, same 68 items left of it,
+`statec/nearlive/halt_far.txt`). The near end never halted by itself and never stalled. This is a computed halt, not
+a proof: 717,938 of the 758,740 digits are lower bounds at the end, counts of millions of bits are replaced by round
+stand-ins inside a failing call (checked after each call, compared with the real counts on 1.2 million of 88 million
+calls), and the simulator was compared with the exact engine on samples only. Still open: an exact re-run or a proof
+of the near end, the far end before those 150 hand-backs in Lean, and the run from blank tape to the checkpoint in
+Lean.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/explainer.html`](../../pages/holdouts/1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/explainer.html)

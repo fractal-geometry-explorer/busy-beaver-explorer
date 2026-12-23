@@ -2,12 +2,14 @@
 """Value-level round model of 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA (pure part: lone walkers, no remains)."""
 import sys
 from collections import Counter
-def M(n): return (2 * 4**(n + 1) - 5) // 3
+from sp import SP, pack, mk
+def M(n): return ((1 << (2 * n + 3)) - 5) // 3          # (2*4^(n+1) - 5)/3
 def Z2(N): return 0 if N == 0 else 12 + (2 * 4**(N + 1) - 32) // 3      # = 12 + sum of 2*4^j for j = 2..N
 def KS(N, x):
     out = []
-    while N >= 2: out.append(x + 3 * N + 9); x = 2 * 4**N - 3 * N - 8; N -= 1
-    if N == 1: out.append(x + 12)
+    # 2*4^N - 3N - 8 goes in compact form (sp.py): the n gaps of a staircase never exist as plain numbers
+    while N >= 2: out.append(pack(x + 3 * N + 9)); x = mk(1, 2 * N + 1, -3 * N - 8); N -= 1
+    if N == 1: out.append(pack(x + 12))
     return out[::-1]
 def S3B(ks):
     out = []
@@ -51,7 +53,7 @@ def derive(W):
         req(a >= 0, 'overflow at n < 2'); req(3 * (st['v'] + c) == 2 * 4**(a + 3) - 5, 'overflow max')
         req(2 * a + 9 <= I <= 4**(a + 2), 'overflow I'); req((3 * I - 5 - 4**(a + 2)) % 3 == 0, 'overflow v')
         log('over', n, I, I - (2 * a + 9))
-        st['ks'] = [st['T'] + 2 * c - (4 * a + 7)] + st['ks']; st['T'] = 4 * a + 1 + 2 * I
+        st['ks'] = [pack(st['T'] + 2 * c - (4 * a + 7))] + st['ks']; st['T'] = 4 * a + 1 + 2 * I
         st['v'] = (3 * I - 5 - 4**(a + 2)) // 3; st['n'] = a + 1; steps.append('overflow'); st['since'] = 0
     def zeros(I, zz):
         while True:
@@ -92,7 +94,7 @@ def derive(W):
                 'small overflow: next gap')
             V = 12 * J - 20 + 3 * K - 4**(a + 3); req(V % 3 == 0, 'overflow v'); req(cap(V // 3, a + 2), 'small overflow cap')
             log('overe', n, J)
-            st['ks'] = [st['T'] + 2 * c - (4 * a + 7)] + st['ks']; st['T'] = 4 * a + 7 + 2 * J + 2 * K
+            st['ks'] = [pack(st['T'] + 2 * c - (4 * a + 7))] + st['ks']; st['T'] = 4 * a + 7 + 2 * J + 2 * K
             st['v'] = V // 3; steps.append('overe'); st['since'] = 0
             i += 2; carry = 2 * K; continue
         if r: return st, steps, r[0], r[1], i
@@ -114,5 +116,32 @@ def cycle(r):
     req(full[-1] >= 46, 'end: kl')
     log('death', n, rest if gi < len(W) else None)
     P = [[0, full[-1] - 24], [1, 6]] + S3B(full[:-1]) + E
-    if gi < len(W): return norm(P + [[0, rest]] + W[gi + 1:gi + 3]) + W[gi + 3:], steps, st      # the far part is untouched
+    if gi < len(W): return norm(P + [[0, pack(rest)]] + W[gi + 1:gi + 3]) + W[gi + 3:], steps, st      # the far part is untouched
     return norm(P), steps, st
+
+class Near:
+    """a tape stored far end first (a stack whose top is the restart's first gap), read as near-to-far runs"""
+    def __init__(s, B, first): s.B = B; s.n = len(B); s.first = first
+    def __len__(s): return s.n
+    def __getitem__(s, i):
+        if isinstance(i, slice): return [s[j] for j in range(*i.indices(s.n))]
+        return s.first if i == 0 else s.B[s.n - 1 - i]
+def cycle_rev(B):
+    """cycle() on a tape stored far end first, changed in place: a cycle touches only the near end, so its cost does
+    not grow with the length of the tape. Returns (steps, st); raises like cycle() before changing anything."""
+    req(B == [] or (B[-1][0] == 0 and B[-1][1] >= 26), 'restart: first gap >= 26')
+    W = Near(B, [0, B[-1][1] - 21]) if B else []
+    st, steps, c, rest, gi = derive(W)
+    ks = st['ks']; n = st['n']; x = st['T'] + 2 * c - (7 * n + 8)
+    req(n >= 1, 'end: n >= 1')
+    full = KS(n, x) + ks
+    req(full[-1] >= 46, 'end: kl')
+    log('death', n, rest if gi < len(W) else None)
+    P = [[0, full[-1] - 24], [1, 6]] + S3B(full[:-1]) + E
+    if gi < len(W):
+        new = norm(P + [[0, pack(rest)]] + W[gi + 1:gi + 3])
+        del B[max(0, len(B) - (gi + 3)):]
+    else:
+        new = norm(P); del B[:]
+    B.extend(reversed(new))
+    return steps, st

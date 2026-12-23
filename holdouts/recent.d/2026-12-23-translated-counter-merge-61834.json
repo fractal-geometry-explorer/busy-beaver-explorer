@@ -3,8 +3,8 @@
  "prs": [],
  "kind": "computation",
  "title": "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA: the merge at cycle 61,834 computed, counter of 494,045 digits",
- "text": "For 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA the merge at cycle 61,834, where the model run had stopped for size, is now computed: a walker at level 343,792 absorbs the remains of the 150,250-digit counter through a 150,248-stage overflow chain, and the merged counter has 494,045 digits. The jump simulator now reads and writes huge block lengths in compact form, and a quadratic step in its jump rule was removed (one stretch went from 426 s to 3 s). The merge takes about 20 minutes and 5 GB. The stretch after the chain is still simulated, not a closed rule, so the next merge of this kind will hit the size limit again.",
- "rests": "exact round model (higher/round) with the jump simulator for one stretch of each merge; same tapes as the previous code on the merges at cycles 938, 1,962 and 5,482 and on check.py; the merge at 61,834 has no independent cross-check; not a proof",
+ "text": "For 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA the merge at cycle 61,834, where the model run had stopped for size, is now computed: a walker at level 343,792 absorbs the remains of the 150,250-digit counter through a 150,248-stage overflow chain, and the merged counter has 494,045 digits. The stretch after the chain turned out to be a regular sweep (16 steps per chain block, each block becoming one mark) followed by one pass through the walker; the sweep is now a rule, so chain blocks are never held as numbers and later merges of this kind are not limited by memory. The jump simulator also lost two quadratic steps and reports which tape cells it read, which makes the stand-in blocks rigorous.",
+ "rests": "exact round model (higher/round) with the jump simulator for two stretches of each merge; the sweep rule gives the same tapes as full simulation at the merges of cycles 90, 266, 938, 1,962, 5,482 and 61,834; the merge at 61,834 has no check independent of the simulator; not a proof",
  "machines": [
   "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
  ]

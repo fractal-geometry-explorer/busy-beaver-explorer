@@ -1,0 +1,90 @@
+Halting configuration at the far end: this replay (nl_partial_0.ck, failing call 117,256,850) and the
+far-end-only run (../halt_final.ck). Items are "word count(hex)"; L is listed from the head outwards
+(towards the near end), R from the head outwards (towards the far end).
+
+header (state 4 = E), both: q 4 0
+
+R, identical in both (7 items):
+  1 b
+  0 1
+  1 5
+  0 1
+  1 8
+  0 1
+  1 2
+
+L, the 68 items next to the head, identical in both:
+  1 1
+  0 1
+  1 1
+  0 1
+  1 1
+  0 1
+  010101010 6cd372459
+  1 1
+  0 1
+  1 1
+  0 1
+  1 1
+  0 2
+  1 1
+  0 1
+  1 1
+  0 1
+  1 1
+  010101010 e4e575f8
+  1 1
+  0 1
+  1 1
+  0 1
+  1 1
+  0 2
+  1 1
+  0 1
+  1 1
+  0 1
+  1 1
+  010101010 38c15e7cac
+  1 1
+  0 1
+  1 1
+  0 1
+  1 1
+  0 2
+  1 1
+  0 1
+  1 1
+  0 1
+  1 1
+  010101010 3e04d0c8fc8
+  1 1
+  0 1
+  1 1
+  0 1
+  1 1
+  0 1
+  1 1
+  0 1
+  1 1
+  010101010 3079ae1e6504
+  1 1
+  0 1
+  1 1
+  010101010 6437cac26662
+  1 1
+  0 1
+  1 1
+  0 1
+  1 1
+  0 2
+  1 1
+  0 1
+  1 1
+  0 1
+  1 1
+
+item 69, the first difference (the digit the far-end-only run was cut in):
+  this replay:   010101010 e0f9df2b4a1c5b
+  far end only:  010101010 e0f9df2bb01977
+
+this replay has 379 items in L, the far-end-only run 86.

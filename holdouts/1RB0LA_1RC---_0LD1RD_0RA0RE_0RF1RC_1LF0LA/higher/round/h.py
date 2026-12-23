@@ -6,16 +6,14 @@ TM='1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA'
 L0='1^3 0^1 1^2 0^1 1^5 0^1 1^17 0^2 1^3 0^1 1^3 0^1 1^2 0^1 1^3 0^1 1^3 0^1 1^1'
 # Numbers beyond 64 bits travel to and from the simulator in compact form: "P<e>+<k>" / "P<e>-<k>" for 2^e +- k
 # (k < 2^31), otherwise hexadecimal. A chain block 2*4^j is then a dozen characters instead of 0.6 j decimal digits.
-class Pow:
-    """the number 2^e as a run length, kept symbolic (the chain rule makes hundreds of thousands of them)"""
-    __slots__=('e',)
-    def __init__(self,e): self.e=e
-    def __int__(self): return 1<<self.e
-    def __bool__(self): return True
-    def __gt__(self,o): return (1<<self.e)>o if self.e<4096 else True
-    def __str__(self): return 'P%d+0'%self.e
+from sp import SP, pack, mk
+def Pow(e):
+    """the number 2^e as a run length, in compact form when large (the chain rule makes hundreds of thousands of them)"""
+    return mk(1,e,0)
 def fnum(b):
-    if isinstance(b,Pow): return str(b)
+    if isinstance(b,SP):
+        if b.s>0 and isinstance(b.d,int) and abs(b.d)<(1<<31): return 'P%d%+d'%(b.e,b.d)
+        b=int(b)
     if b<(1<<64): return str(b)
     e=b.bit_length()-1; k=b-(1<<e)
     if k<(1<<31): return 'P%d+%d'%(e,k)
@@ -24,8 +22,8 @@ def fnum(b):
     return hex(b)
 def pnum(t):
     if t[0]=='P':
-        j=max(t.find('+'),t.find('-')); v=1<<int(t[1:j]); k=int(t[j+1:]); return v-k if t[j]=='-' else v+k
-    if t[:2]=='0x': return int(t,16)
+        j=max(t.find('+'),t.find('-')); k=int(t[j+1:]); return mk(1,int(t[1:j]),-k if t[j]=='-' else k)
+    if t[:2]=='0x': return pack(int(t,16))
     return int(t)
 def fmt(runs): return ' '.join(f'{a}^{fnum(b)}' for a,b in runs if b)
 def parse(s): return [[int(x[0]),pnum(x[2:])] for x in s.split()]
@@ -40,10 +38,13 @@ class LazyRuns:
         if isinstance(i,slice): return [self.one(j) for j in range(*i.indices(len(self.t)))]
         if i<0: i+=len(self.t)
         return self.one(i)
-def sim(r,macros=10**6,flags='Jx',L=L0,ckpt=None,deadline=None):
+TOUCH=[None,None]      # deepest run index read on each side in the last sim() call (see sim2.cpp)
+def sim(r,macros=10**6,flags='Jx',L=L0,ckpt=None,deadline=None,st=None):
     if not isinstance(r,str): r=fmt(r)
     env=dict(os.environ)
     if ckpt: env['SIM_CKPT']=ckpt
+    env.pop('SIM_ST',None)
+    if st is not None: env['SIM_ST']=str('ABCDEF'.index(st))
     import time
     to=None if deadline is None else max(1,deadline-time.time())
     tmp=[]
@@ -55,6 +56,7 @@ def sim(r,macros=10**6,flags='Jx',L=L0,ckpt=None,deadline=None):
     except subprocess.TimeoutExpired: raise Deadline()
     finally:
         for p in tmp: os.remove(p)
+    m=re.search(r'TOUCH (-?\d+) (-?\d+)',out.stderr); TOUCH[:]=[int(m[1]),int(m[2])] if m else [None,None]
     return out.stdout.strip().split('\n')
 def restarts(r,macros,L=L0):
     """true right sides (head cell included) at the RESTART lines"""
