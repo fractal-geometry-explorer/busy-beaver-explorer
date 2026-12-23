@@ -100,6 +100,24 @@
   "counter_phases": 0,
   "residual_params": 353640,
   "residual_size": 362808,
+  "tolerant": {
+   "landmarks": 284991,
+   "landmark_share": 0.1126,
+   "landmark_kinds": 3,
+   "glue_kinds": 1847,
+   "counter_share": 0.0,
+   "counter_phases": 0,
+   "phase_loops": []
+  },
+  "program": {
+   "loops": 0,
+   "instructions": 0,
+   "share": 0.0,
+   "exits": {},
+   "carried": 0,
+   "new": 0,
+   "instruction_use": {}
+  },
   "machine": "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE",
   "steps": 1000000000,
   "halted": false,
@@ -239,6 +257,140 @@
   "counter_phases": 28,
   "residual_params": 46201,
   "residual_size": 50397,
+  "tolerant": {
+   "landmarks": 25337,
+   "landmark_share": 0.9555,
+   "landmark_kinds": 7,
+   "glue_kinds": 1675,
+   "counter_share": 0.0346,
+   "counter_phases": 9,
+   "phase_loops": [
+    {
+     "copies": 159,
+     "share": 0.0121,
+     "columns": {
+      "const": 3,
+      "glue-varied": 2,
+      "affine": 1,
+      "glue-const": 3,
+      "irregular": 1
+     },
+     "slopes": [
+      1
+     ]
+    },
+    {
+     "copies": 35,
+     "share": 0.0114,
+     "columns": {
+      "const": 4,
+      "glue-varied": 2,
+      "glue-const": 2,
+      "affine/2": 1
+     },
+     "slopes": []
+    },
+    {
+     "copies": 17,
+     "share": 0.0027,
+     "columns": {
+      "affine": 1,
+      "glue-varied": 1,
+      "glue-const": 1,
+      "const": 1
+     },
+     "slopes": [
+      1
+     ]
+    },
+    {
+     "copies": 13,
+     "share": 0.0026,
+     "columns": {
+      "const": 4,
+      "glue-const": 3,
+      "glue-varied": 2,
+      "affine": 1
+     },
+     "slopes": [
+      1
+     ]
+    },
+    {
+     "copies": 69,
+     "share": 0.0022,
+     "columns": {
+      "const": 3,
+      "glue-varied": 2,
+      "affine": 1,
+      "glue-const": 3,
+      "irregular": 1
+     },
+     "slopes": [
+      1
+     ]
+    },
+    {
+     "copies": 8,
+     "share": 0.0015,
+     "columns": {
+      "const": 3,
+      "glue-varied": 2,
+      "affine": 1,
+      "glue-const": 3,
+      "irregular": 1
+     },
+     "slopes": [
+      1
+     ]
+    },
+    {
+     "copies": 17,
+     "share": 0.0013,
+     "columns": {
+      "const": 3,
+      "glue-varied": 2,
+      "affine": 1,
+      "glue-const": 2
+     },
+     "slopes": [
+      1
+     ]
+    },
+    {
+     "copies": 17,
+     "share": 0.0005,
+     "columns": {
+      "const": 3,
+      "glue-varied": 2,
+      "affine": 1,
+      "glue-const": 2
+     },
+     "slopes": [
+      1
+     ]
+    }
+   ]
+  },
+  "program": {
+   "loops": 9,
+   "instructions": 6,
+   "share": 0.0346,
+   "exits": {
+    "unknown": 8,
+    "exhausted": 1
+   },
+   "carried": 6,
+   "new": 12,
+   "instruction_use": {
+    "I1": 1,
+    "I2": 3,
+    "I3": 2,
+    "I4": 1,
+    "I5": 1,
+    "I6": 1
+   }
+  },
   "machine": "1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF",
   "steps": 332995268,
   "halted": false,
@@ -335,6 +487,24 @@
   "counter_phases": 0,
   "residual_params": 4249016,
   "residual_size": 7214037,
+  "tolerant": {
+   "landmarks": 278556,
+   "landmark_share": 0.1835,
+   "landmark_kinds": 9,
+   "glue_kinds": 148659,
+   "counter_share": 0.0,
+   "counter_phases": 0,
+   "phase_loops": []
+  },
+  "program": {
+   "loops": 0,
+   "instructions": 0,
+   "share": 0.0,
+   "exits": {},
+   "carried": 0,
+   "new": 0,
+   "instruction_use": {}
+  },
   "machine": "1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC",
   "steps": 427293781,
   "halted": false,
@@ -432,6 +602,24 @@
   "counter_phases": 0,
   "residual_params": 1382618,
   "residual_size": 1449530,
+  "tolerant": {
+   "landmarks": 1448335,
+   "landmark_share": 0.9014,
+   "landmark_kinds": 4,
+   "glue_kinds": 10643,
+   "counter_share": 0.0,
+   "counter_phases": 0,
+   "phase_loops": []
+  },
+  "program": {
+   "loops": 0,
+   "instructions": 0,
+   "share": 0.0,
+   "exits": {},
+   "carried": 0,
+   "new": 0,
+   "instruction_use": {}
+  },
   "machine": "1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA",
   "steps": 597217283,
   "halted": false,
@@ -583,6 +771,254 @@
   "counter_phases": 78,
   "residual_params": 263193,
   "residual_size": 301977,
+  "tolerant": {
+   "landmarks": 107103,
+   "landmark_share": 0.9025,
+   "landmark_kinds": 67,
+   "glue_kinds": 4300,
+   "counter_share": 0.822,
+   "counter_phases": 197,
+   "phase_loops": [
+    {
+     "copies": 335,
+     "share": 0.0444,
+     "columns": {
+      "irregular": 2,
+      "glue-const": 6,
+      "const": 3,
+      "affine": 2,
+      "glue-varied": 1
+     },
+     "slopes": [
+      -4,
+      2
+     ]
+    },
+    {
+     "copies": 239,
+     "share": 0.0372,
+     "columns": {
+      "const": 5,
+      "glue-const": 5,
+      "affine": 2
+     },
+     "slopes": [
+      -4,
+      2
+     ]
+    },
+    {
+     "copies": 308,
+     "share": 0.0323,
+     "columns": {
+      "affine": 4,
+      "glue-const": 6,
+      "const": 3,
+      "glue-varied": 1
+     },
+     "slopes": [
+      -4,
+      -2,
+      -2,
+      2
+     ]
+    },
+    {
+     "copies": 149,
+     "share": 0.0275,
+     "columns": {
+      "affine": 4,
+      "glue-varied": 1,
+      "glue-const": 7,
+      "const": 5
+     },
+     "slopes": [
+      -4,
+      -2,
+      -2,
+      2
+     ]
+    },
+    {
+     "copies": 103,
+     "share": 0.0236,
+     "columns": {
+      "affine": 4,
+      "glue-const": 13,
+      "const": 9,
+      "glue-varied": 1
+     },
+     "slopes": [
+      -4,
+      -1,
+      -1,
+      2
+     ]
+    },
+    {
+     "copies": 55,
+     "share": 0.0227,
+     "columns": {
+      "affine/2": 2,
+      "glue-const": 36,
+      "glue-period2": 1,
+      "const": 23,
+      "affine": 2
+     },
+     "slopes": [
+      -4,
+      2
+     ]
+    },
+    {
+     "copies": 48,
+     "share": 0.0189,
+     "columns": {
+      "const": 29,
+      "glue-varied": 1,
+      "glue-const": 44,
+      "affine": 2
+     },
+     "slopes": [
+      -4,
+      2
+     ]
+    },
+    {
+     "copies": 239,
+     "share": 0.017,
+     "columns": {
+      "irregular": 2,
+      "glue-const": 6,
+      "const": 3,
+      "affine": 2,
+      "glue-varied": 1
+     },
+     "slopes": [
+      -4,
+      2
+     ]
+    }
+   ]
+  },
+  "program": {
+   "loops": 197,
+   "instructions": 106,
+   "share": 0.822,
+   "exits": {
+    "exhausted": 197
+   },
+   "carried": 1969,
+   "new": 403,
+   "instruction_use": {
+    "I1": 17,
+    "I2": 1,
+    "I3": 21,
+    "I4": 17,
+    "I5": 5,
+    "I6": 5,
+    "I7": 1,
+    "I8": 2,
+    "I9": 1,
+    "I10": 4,
+    "I11": 1,
+    "I12": 1,
+    "I13": 1,
+    "I14": 2,
+    "I15": 1,
+    "I16": 1,
+    "I17": 1,
+    "I18": 1,
+    "I19": 3,
+    "I20": 1,
+    "I21": 1,
+    "I22": 1,
+    "I23": 1,
+    "I24": 2,
+    "I25": 3,
+    "I26": 1,
+    "I27": 2,
+    "I28": 1,
+    "I29": 1,
+    "I30": 3,
+    "I31": 1,
+    "I32": 1,
+    "I33": 1,
+    "I34": 2,
+    "I35": 1,
+    "I36": 2,
+    "I37": 2,
+    "I38": 2,
+    "I39": 1,
+    "I40": 1,
+    "I41": 1,
+    "I42": 1,
+    "I43": 1,
+    "I44": 1,
+    "I45": 1,
+    "I46": 1,
+    "I47": 1,
+    "I48": 1,
+    "I49": 1,
+    "I50": 1,
+    "I51": 1,
+    "I52": 1,
+    "I53": 3,
+    "I54": 1,
+    "I55": 1,
+    "I56": 1,
+    "I57": 2,
+    "I58": 1,
+    "I59": 1,
+    "I60": 1,
+    "I61": 1,
+    "I62": 1,
+    "I63": 1,
+    "I64": 1,
+    "I65": 1,
+    "I66": 1,
+    "I67": 1,
+    "I68": 1,
+    "I69": 5,
+    "I70": 1,
+    "I71": 1,
+    "I72": 1,
+    "I73": 1,
+    "I74": 1,
+    "I75": 1,
+    "I76": 1,
+    "I77": 1,
+    "I78": 1,
+    "I79": 3,
+    "I80": 1,
+    "I81": 1,
+    "I82": 1,
+    "I83": 1,
+    "I84": 3,
+    "I85": 1,
+    "I86": 1,
+    "I87": 1,
+    "I88": 1,
+    "I89": 1,
+    "I90": 1,
+    "I91": 2,
+    "I92": 1,
+    "I93": 1,
+    "I94": 2,
+    "I95": 2,
+    "I96": 1,
+    "I97": 1,
+    "I98": 1,
+    "I99": 1,
+    "I100": 1,
+    "I101": 1,
+    "I102": 1,
+    "I103": 1,
+    "I104": 1,
+    "I105": 1,
+    "I106": 1
+   }
+  },
   "machine": "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---",
   "steps": 300029591,
   "halted": false,
@@ -682,6 +1118,150 @@
   "counter_phases": 0,
   "residual_params": 780778,
   "residual_size": 891489,
+  "tolerant": {
+   "landmarks": 6915,
+   "landmark_share": 0.8236,
+   "landmark_kinds": 5,
+   "glue_kinds": 1189,
+   "counter_share": 0.2882,
+   "counter_phases": 48,
+   "phase_loops": [
+    {
+     "copies": 10,
+     "share": 0.0119,
+     "columns": {
+      "affine": 4,
+      "glue-const": 4,
+      "glue-varied": 4
+     },
+     "slopes": [
+      1,
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 10,
+     "share": 0.0117,
+     "columns": {
+      "affine": 4,
+      "glue-const": 4,
+      "glue-varied": 4
+     },
+     "slopes": [
+      1,
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 10,
+     "share": 0.0114,
+     "columns": {
+      "affine": 4,
+      "glue-const": 4,
+      "glue-varied": 4
+     },
+     "slopes": [
+      1,
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 10,
+     "share": 0.0111,
+     "columns": {
+      "affine": 4,
+      "glue-const": 4,
+      "glue-varied": 4
+     },
+     "slopes": [
+      1,
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 10,
+     "share": 0.0109,
+     "columns": {
+      "affine": 4,
+      "glue-const": 4,
+      "glue-varied": 4
+     },
+     "slopes": [
+      1,
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 10,
+     "share": 0.0106,
+     "columns": {
+      "affine": 4,
+      "glue-const": 4,
+      "glue-varied": 4
+     },
+     "slopes": [
+      1,
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 10,
+     "share": 0.0103,
+     "columns": {
+      "affine": 4,
+      "glue-const": 4,
+      "glue-varied": 4
+     },
+     "slopes": [
+      1,
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 10,
+     "share": 0.0101,
+     "columns": {
+      "affine": 4,
+      "glue-const": 4,
+      "glue-varied": 4
+     },
+     "slopes": [
+      1,
+      1,
+      2,
+      2
+     ]
+    }
+   ]
+  },
+  "program": {
+   "loops": 48,
+   "instructions": 1,
+   "share": 0.2882,
+   "exits": {
+    "unknown": 47,
+    "run end": 1
+   },
+   "carried": 30,
+   "new": 158,
+   "instruction_use": {
+    "I1": 48
+   }
+  },
   "machine": "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA",
   "steps": 228731888,
   "halted": false,
@@ -778,6 +1358,24 @@
   "counter_phases": 0,
   "residual_params": 1503369,
   "residual_size": 2119311,
+  "tolerant": {
+   "landmarks": 4118,
+   "landmark_share": 0.3757,
+   "landmark_kinds": 6,
+   "glue_kinds": 1214,
+   "counter_share": 0.0,
+   "counter_phases": 0,
+   "phase_loops": []
+  },
+  "program": {
+   "loops": 0,
+   "instructions": 0,
+   "share": 0.0,
+   "exits": {},
+   "carried": 0,
+   "new": 0,
+   "instruction_use": {}
+  },
   "machine": "1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA",
   "steps": 274086536,
   "halted": false,
@@ -875,6 +1473,164 @@
   "counter_phases": 0,
   "residual_params": 112052,
   "residual_size": 117137,
+  "tolerant": {
+   "landmarks": 53925,
+   "landmark_share": 0.9929,
+   "landmark_kinds": 5,
+   "glue_kinds": 1502,
+   "counter_share": 0.7547,
+   "counter_phases": 15,
+   "phase_loops": [
+    {
+     "copies": 859,
+     "share": 0.3979,
+     "columns": {
+      "affine": 5,
+      "glue-const": 6,
+      "affine/2": 1,
+      "glue-period2": 1,
+      "irregular": 2
+     },
+     "slopes": [
+      -1,
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 430,
+     "share": 0.1837,
+     "columns": {
+      "const": 2,
+      "irregular": 2,
+      "affine/2": 1,
+      "glue-const": 2,
+      "glue-period2": 1,
+      "affine": 1
+     },
+     "slopes": [
+      1
+     ]
+    },
+    {
+     "copies": 528,
+     "share": 0.0837,
+     "columns": {
+      "affine": 5,
+      "glue-const": 6,
+      "affine/2": 1,
+      "glue-period2": 1,
+      "irregular": 2
+     },
+     "slopes": [
+      -1,
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 113,
+     "share": 0.045,
+     "columns": {
+      "const": 2,
+      "irregular": 2,
+      "affine/2": 1,
+      "glue-const": 2,
+      "glue-period2": 1,
+      "affine": 1
+     },
+     "slopes": [
+      1
+     ]
+    },
+    {
+     "copies": 157,
+     "share": 0.0221,
+     "columns": {
+      "const": 2,
+      "irregular": 2,
+      "affine/2": 1,
+      "glue-const": 1,
+      "glue-period2": 1,
+      "affine": 1,
+      "glue-varied": 1
+     },
+     "slopes": [
+      1
+     ]
+    },
+    {
+     "copies": 151,
+     "share": 0.008,
+     "columns": {
+      "affine": 5,
+      "glue-const": 6,
+      "affine/2": 1,
+      "glue-period2": 1,
+      "irregular": 2
+     },
+     "slopes": [
+      -1,
+      2,
+      2,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 16,
+     "share": 0.0063,
+     "columns": {
+      "const": 2,
+      "irregular": 3,
+      "affine": 1,
+      "glue-varied": 2,
+      "glue-const": 1
+     },
+     "slopes": [
+      2
+     ]
+    },
+    {
+     "copies": 48,
+     "share": 0.0023,
+     "columns": {
+      "const": 2,
+      "irregular": 2,
+      "affine/2": 1,
+      "glue-const": 1,
+      "glue-period2": 1,
+      "affine": 1,
+      "glue-varied": 1
+     },
+     "slopes": [
+      1
+     ]
+    }
+   ]
+  },
+  "program": {
+   "loops": 15,
+   "instructions": 4,
+   "share": 0.7547,
+   "exits": {
+    "unknown": 11,
+    "exhausted": 3,
+    "run end": 1
+   },
+   "carried": 37,
+   "new": 15,
+   "instruction_use": {
+    "I1": 1,
+    "I2": 1,
+    "I3": 6,
+    "I4": 7
+   }
+  },
   "machine": "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD",
   "steps": 399924424,
   "halted": false,
@@ -970,6 +1726,43 @@
   "counter_phases": 0,
   "residual_params": 2328947,
   "residual_size": 3356943,
+  "tolerant": {
+   "landmarks": 1907885,
+   "landmark_share": 0.0323,
+   "landmark_kinds": 4,
+   "glue_kinds": 188365,
+   "counter_share": 0.0,
+   "counter_phases": 1,
+   "phase_loops": [
+    {
+     "copies": 22,
+     "share": 0.0,
+     "columns": {
+      "glue-varied": 1,
+      "irregular": 3,
+      "glue-const": 4,
+      "affine": 2
+     },
+     "slopes": [
+      -4,
+      4
+     ]
+    }
+   ]
+  },
+  "program": {
+   "loops": 1,
+   "instructions": 1,
+   "share": 0.0,
+   "exits": {
+    "exhausted": 1
+   },
+   "carried": 0,
+   "new": 0,
+   "instruction_use": {
+    "I1": 1
+   }
+  },
   "machine": "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---",
   "steps": 1000000000,
   "halted": false,
@@ -1075,6 +1868,24 @@
   "counter_phases": 0,
   "residual_params": 2303476,
   "residual_size": 2335596,
+  "tolerant": {
+   "landmarks": 839478,
+   "landmark_share": 0.4709,
+   "landmark_kinds": 8,
+   "glue_kinds": 6351,
+   "counter_share": 0.0,
+   "counter_phases": 0,
+   "phase_loops": []
+  },
+  "program": {
+   "loops": 0,
+   "instructions": 0,
+   "share": 0.0,
+   "exits": {},
+   "carried": 0,
+   "new": 0,
+   "instruction_use": {}
+  },
   "machine": "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF",
   "steps": 743077568,
   "halted": false,
@@ -1176,6 +1987,24 @@
   "counter_phases": 0,
   "residual_params": 1974195,
   "residual_size": 2133677,
+  "tolerant": {
+   "landmarks": 7097,
+   "landmark_share": 0.1489,
+   "landmark_kinds": 2,
+   "glue_kinds": 2161,
+   "counter_share": 0.0,
+   "counter_phases": 0,
+   "phase_loops": []
+  },
+  "program": {
+   "loops": 0,
+   "instructions": 0,
+   "share": 0.0,
+   "exits": {},
+   "carried": 0,
+   "new": 0,
+   "instruction_use": {}
+  },
   "machine": "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---",
   "steps": 282873900,
   "halted": false,
@@ -1271,6 +2100,82 @@
   "counter_phases": 0,
   "residual_params": 102374,
   "residual_size": 127615,
+  "tolerant": {
+   "landmarks": 47920,
+   "landmark_share": 0.992,
+   "landmark_kinds": 7,
+   "glue_kinds": 8165,
+   "counter_share": 0.0088,
+   "counter_phases": 3,
+   "phase_loops": [
+    {
+     "copies": 217,
+     "share": 0.0084,
+     "columns": {
+      "glue-varied": 3,
+      "affine": 4,
+      "glue-const": 9,
+      "const": 6,
+      "irregular": 2
+     },
+     "slopes": [
+      1,
+      1,
+      1,
+      1
+     ]
+    },
+    {
+     "copies": 33,
+     "share": 0.0002,
+     "columns": {
+      "glue-varied": 3,
+      "irregular": 2,
+      "glue-const": 1,
+      "affine": 2
+     },
+     "slopes": [
+      1,
+      1
+     ]
+    },
+    {
+     "copies": 20,
+     "share": 0.0002,
+     "columns": {
+      "glue-const": 6,
+      "affine": 8,
+      "glue-varied": 2
+     },
+     "slopes": [
+      -1,
+      -1,
+      -1,
+      -1,
+      3,
+      3,
+      3,
+      3
+     ]
+    }
+   ]
+  },
+  "program": {
+   "loops": 3,
+   "instructions": 3,
+   "share": 0.0088,
+   "exits": {
+    "unknown": 2,
+    "run end": 1
+   },
+   "carried": 12,
+   "new": 8,
+   "instruction_use": {
+    "I1": 1,
+    "I2": 1,
+    "I3": 1
+   }
+  },
   "machine": "1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF",
   "steps": 300016207,
   "halted": false,
@@ -1409,6 +2314,86 @@
   "counter_phases": 27,
   "residual_params": 52835,
   "residual_size": 58666,
+  "tolerant": {
+   "landmarks": 27869,
+   "landmark_share": 0.942,
+   "landmark_kinds": 7,
+   "glue_kinds": 2010,
+   "counter_share": 0.0504,
+   "counter_phases": 4,
+   "phase_loops": [
+    {
+     "copies": 148,
+     "share": 0.0446,
+     "columns": {
+      "glue-const": 3,
+      "const": 3,
+      "affine": 2,
+      "glue-varied": 2
+     },
+     "slopes": [
+      -1,
+      1
+     ]
+    },
+    {
+     "copies": 17,
+     "share": 0.0051,
+     "columns": {
+      "glue-const": 2,
+      "const": 3,
+      "glue-varied": 2,
+      "affine": 1
+     },
+     "slopes": [
+      1
+     ]
+    },
+    {
+     "copies": 20,
+     "share": 0.0004,
+     "columns": {
+      "glue-const": 3,
+      "const": 3,
+      "irregular": 1,
+      "glue-varied": 2,
+      "affine": 1
+     },
+     "slopes": [
+      1
+     ]
+    },
+    {
+     "copies": 17,
+     "share": 0.0003,
+     "columns": {
+      "glue-const": 2,
+      "const": 3,
+      "glue-varied": 2,
+      "affine": 1
+     },
+     "slopes": [
+      1
+     ]
+    }
+   ]
+  },
+  "program": {
+   "loops": 4,
+   "instructions": 2,
+   "share": 0.0504,
+   "exits": {
+    "unknown": 2,
+    "exhausted": 1,
+    "run end": 1
+   },
+   "carried": 8,
+   "new": 5,
+   "instruction_use": {
+    "I1": 2,
+    "I2": 2
+   }
+  },
   "machine": "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---",
   "steps": 332846354,
   "halted": false,
@@ -1606,6 +2591,201 @@
   "counter_phases": 26,
   "residual_params": 65864,
   "residual_size": 67636,
+  "tolerant": {
+   "landmarks": 114659,
+   "landmark_share": 0.9957,
+   "landmark_kinds": 3,
+   "glue_kinds": 415,
+   "counter_share": 0.7904,
+   "counter_phases": 28,
+   "phase_loops": [
+    {
+     "copies": 165,
+     "share": 0.2463,
+     "columns": {
+      "const": 20,
+      "glue-const": 28,
+      "affine": 24
+     },
+     "slopes": [
+      -16,
+      -16,
+      -16,
+      -16,
+      -4,
+      -4,
+      2,
+      2,
+      4,
+      4,
+      8,
+      8
+     ]
+    },
+    {
+     "copies": 233,
+     "share": 0.1469,
+     "columns": {
+      "const": 9,
+      "glue-const": 9,
+      "affine": 7
+     },
+     "slopes": [
+      -8,
+      -8,
+      -2,
+      4,
+      4,
+      8,
+      8
+     ]
+    },
+    {
+     "copies": 77,
+     "share": 0.1049,
+     "columns": {
+      "const": 20,
+      "glue-const": 27,
+      "affine": 22,
+      "glue-varied": 1,
+      "irregular": 2
+     },
+     "slopes": [
+      -16,
+      -16,
+      -16,
+      -16,
+      -4,
+      -4,
+      2,
+      2,
+      8,
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "copies": 95,
+     "share": 0.069,
+     "columns": {
+      "glue-const": 9,
+      "affine": 7,
+      "const": 8
+     },
+     "slopes": [
+      -8,
+      -8,
+      -2,
+      8,
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "copies": 233,
+     "share": 0.0502,
+     "columns": {
+      "glue-const": 9,
+      "affine": 7,
+      "const": 8
+     },
+     "slopes": [
+      -8,
+      -8,
+      -2,
+      8,
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "copies": 58,
+     "share": 0.0345,
+     "columns": {
+      "const": 9,
+      "glue-const": 9,
+      "affine": 7
+     },
+     "slopes": [
+      -8,
+      -8,
+      -2,
+      4,
+      4,
+      8,
+      8
+     ]
+    },
+    {
+     "copies": 46,
+     "share": 0.0253,
+     "columns": {
+      "const": 9,
+      "glue-varied": 1,
+      "irregular": 2,
+      "glue-const": 11,
+      "affine": 8
+     },
+     "slopes": [
+      -8,
+      -8,
+      -2,
+      1,
+      4,
+      4,
+      8,
+      8
+     ]
+    },
+    {
+     "copies": 80,
+     "share": 0.019,
+     "columns": {
+      "glue-const": 8,
+      "affine": 7,
+      "const": 5
+     },
+     "slopes": [
+      -4,
+      -4,
+      -1,
+      4,
+      4,
+      4,
+      4
+     ]
+    }
+   ]
+  },
+  "program": {
+   "loops": 28,
+   "instructions": 12,
+   "share": 0.7904,
+   "exits": {
+    "unknown": 25,
+    "exhausted": 2,
+    "run end": 1
+   },
+   "carried": 134,
+   "new": 150,
+   "instruction_use": {
+    "I1": 4,
+    "I2": 1,
+    "I3": 3,
+    "I4": 3,
+    "I5": 4,
+    "I6": 2,
+    "I7": 2,
+    "I8": 2,
+    "I9": 3,
+    "I10": 1,
+    "I11": 2,
+    "I12": 1
+   }
+  },
   "machine": "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB",
   "steps": 499549984,
   "halted": false,
@@ -1719,6 +2899,220 @@
   "counter_phases": 4,
   "residual_params": 582561,
   "residual_size": 600026,
+  "tolerant": {
+   "landmarks": 545353,
+   "landmark_share": 0.4232,
+   "landmark_kinds": 4,
+   "glue_kinds": 1161,
+   "counter_share": 0.0049,
+   "counter_phases": 16,
+   "phase_loops": [
+    {
+     "copies": 12,
+     "share": 0.001,
+     "columns": {
+      "glue-const": 41,
+      "affine": 40,
+      "const": 11,
+      "irregular": 1
+     },
+     "slopes": [
+      -52,
+      -48,
+      -48,
+      -48,
+      -36,
+      -36,
+      -36,
+      -16,
+      -12,
+      -12,
+      -12,
+      -12
+     ]
+    },
+    {
+     "copies": 9,
+     "share": 0.0008,
+     "columns": {
+      "glue-const": 41,
+      "affine": 39,
+      "irregular": 2,
+      "const": 11
+     },
+     "slopes": [
+      -52,
+      -48,
+      -48,
+      -48,
+      -36,
+      -36,
+      -36,
+      -16,
+      -12,
+      -12,
+      -12,
+      -12
+     ]
+    },
+    {
+     "copies": 8,
+     "share": 0.0007,
+     "columns": {
+      "glue-const": 41,
+      "affine": 40,
+      "const": 11,
+      "irregular": 1
+     },
+     "slopes": [
+      -52,
+      -48,
+      -48,
+      -48,
+      -36,
+      -36,
+      -36,
+      -16,
+      -12,
+      -12,
+      -12,
+      -12
+     ]
+    },
+    {
+     "copies": 21,
+     "share": 0.0006,
+     "columns": {
+      "const": 4,
+      "glue-const": 11,
+      "irregular": 3,
+      "affine": 9,
+      "glue-varied": 1
+     },
+     "slopes": [
+      -12,
+      -4,
+      4,
+      4,
+      4,
+      4,
+      12,
+      12,
+      12
+     ]
+    },
+    {
+     "copies": 15,
+     "share": 0.0004,
+     "columns": {
+      "const": 4,
+      "glue-const": 12,
+      "irregular": 1,
+      "affine": 11
+     },
+     "slopes": [
+      -16,
+      -12,
+      -4,
+      -4,
+      4,
+      4,
+      4,
+      4,
+      12,
+      12,
+      12
+     ]
+    },
+    {
+     "copies": 8,
+     "share": 0.0002,
+     "columns": {
+      "const": 4,
+      "glue-const": 12,
+      "irregular": 1,
+      "affine": 11
+     },
+     "slopes": [
+      -16,
+      -12,
+      -4,
+      -4,
+      4,
+      4,
+      4,
+      4,
+      12,
+      12,
+      12
+     ]
+    },
+    {
+     "copies": 8,
+     "share": 0.0002,
+     "columns": {
+      "const": 4,
+      "glue-const": 12,
+      "irregular": 1,
+      "affine": 11
+     },
+     "slopes": [
+      -16,
+      -12,
+      -4,
+      -4,
+      4,
+      4,
+      4,
+      4,
+      12,
+      12,
+      12
+     ]
+    },
+    {
+     "copies": 8,
+     "share": 0.0002,
+     "columns": {
+      "const": 4,
+      "glue-const": 12,
+      "irregular": 1,
+      "affine": 11
+     },
+     "slopes": [
+      -16,
+      -12,
+      -4,
+      -4,
+      4,
+      4,
+      4,
+      4,
+      12,
+      12,
+      12
+     ]
+    }
+   ]
+  },
+  "program": {
+   "loops": 16,
+   "instructions": 4,
+   "share": 0.0049,
+   "exits": {
+    "exhausted": 2,
+    "unknown": 13,
+    "run end": 1
+   },
+   "carried": 5,
+   "new": 65,
+   "instruction_use": {
+    "I1": 2,
+    "I2": 6,
+    "I3": 3,
+    "I4": 5
+   }
+  },
   "machine": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB",
   "steps": 1000000000,
   "halted": false,
@@ -1854,6 +3248,41 @@
   "counter_phases": 14,
   "residual_params": 503336,
   "residual_size": 508371,
+  "tolerant": {
+   "landmarks": 508311,
+   "landmark_share": 0.247,
+   "landmark_kinds": 4,
+   "glue_kinds": 930,
+   "counter_share": 0.1342,
+   "counter_phases": 1,
+   "phase_loops": [
+    {
+     "copies": 3452,
+     "share": 0.1342,
+     "columns": {
+      "affine": 1,
+      "const": 1,
+      "glue-varied": 1
+     },
+     "slopes": [
+      -4
+     ]
+    }
+   ]
+  },
+  "program": {
+   "loops": 1,
+   "instructions": 1,
+   "share": 0.1342,
+   "exits": {
+    "exhausted": 1
+   },
+   "carried": 0,
+   "new": 0,
+   "instruction_use": {
+    "I1": 1
+   }
+  },
   "machine": "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD",
   "steps": 1000000000,
   "halted": false,
@@ -1951,6 +3380,24 @@
   "counter_phases": 0,
   "residual_params": 4691412,
   "residual_size": 7586390,
+  "tolerant": {
+   "landmarks": 1940348,
+   "landmark_share": 0.0194,
+   "landmark_kinds": 6,
+   "glue_kinds": 554124,
+   "counter_share": 0.0,
+   "counter_phases": 0,
+   "phase_loops": []
+  },
+  "program": {
+   "loops": 0,
+   "instructions": 0,
+   "share": 0.0,
+   "exits": {},
+   "carried": 0,
+   "new": 0,
+   "instruction_use": {}
+  },
   "machine": "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF",
   "steps": 609913337,
   "halted": false,
@@ -2050,6 +3497,24 @@
   "counter_phases": 0,
   "residual_params": 4996346,
   "residual_size": 5612362,
+  "tolerant": {
+   "landmarks": 929217,
+   "landmark_share": 0.0093,
+   "landmark_kinds": 3,
+   "glue_kinds": 129098,
+   "counter_share": 0.0,
+   "counter_phases": 0,
+   "phase_loops": []
+  },
+  "program": {
+   "loops": 0,
+   "instructions": 0,
+   "share": 0.0,
+   "exits": {},
+   "carried": 0,
+   "new": 0,
+   "instruction_use": {}
+  },
   "machine": "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC",
   "steps": 267684645,
   "halted": false,
@@ -2149,6 +3614,110 @@
   "counter_phases": 0,
   "residual_params": 3301678,
   "residual_size": 3928054,
+  "tolerant": {
+   "landmarks": 157726,
+   "landmark_share": 0.3207,
+   "landmark_kinds": 21,
+   "glue_kinds": 82385,
+   "counter_share": 0.249,
+   "counter_phases": 242,
+   "phase_loops": [
+    {
+     "copies": 48,
+     "share": 0.0061,
+     "columns": {
+      "glue-varied": 2,
+      "affine/3": 2,
+      "glue-const": 1
+     },
+     "slopes": []
+    },
+    {
+     "copies": 33,
+     "share": 0.0043,
+     "columns": {
+      "glue-varied": 2,
+      "affine/3": 2,
+      "glue-const": 1
+     },
+     "slopes": []
+    },
+    {
+     "copies": 48,
+     "share": 0.0043,
+     "columns": {
+      "glue-varied": 2,
+      "affine/3": 2,
+      "glue-const": 1
+     },
+     "slopes": []
+    },
+    {
+     "copies": 36,
+     "share": 0.0042,
+     "columns": {
+      "glue-varied": 2,
+      "affine/3": 2,
+      "glue-const": 1
+     },
+     "slopes": []
+    },
+    {
+     "copies": 33,
+     "share": 0.0034,
+     "columns": {
+      "glue-varied": 2,
+      "affine/3": 2,
+      "glue-const": 1
+     },
+     "slopes": []
+    },
+    {
+     "copies": 24,
+     "share": 0.0033,
+     "columns": {
+      "glue-varied": 2,
+      "affine/3": 2,
+      "glue-const": 1
+     },
+     "slopes": []
+    },
+    {
+     "copies": 24,
+     "share": 0.0033,
+     "columns": {
+      "glue-varied": 2,
+      "affine/3": 2,
+      "glue-const": 1
+     },
+     "slopes": []
+    },
+    {
+     "copies": 48,
+     "share": 0.0032,
+     "columns": {
+      "glue-varied": 2,
+      "affine/3": 2,
+      "glue-const": 1
+     },
+     "slopes": []
+    }
+   ]
+  },
+  "program": {
+   "loops": 242,
+   "instructions": 1,
+   "share": 0.249,
+   "exits": {
+    "unknown": 241,
+    "run end": 1
+   },
+   "carried": 470,
+   "new": 12,
+   "instruction_use": {
+    "I1": 242
+   }
+  },
   "machine": "1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC",
   "steps": 250033289,
   "halted": false,
@@ -2248,6 +3817,24 @@
   "counter_phases": 0,
   "residual_params": 1439921,
   "residual_size": 1804394,
+  "tolerant": {
+   "landmarks": 421794,
+   "landmark_share": 0.7189,
+   "landmark_kinds": 4,
+   "glue_kinds": 81496,
+   "counter_share": 0.0,
+   "counter_phases": 0,
+   "phase_loops": []
+  },
+  "program": {
+   "loops": 0,
+   "instructions": 0,
+   "share": 0.0,
+   "exits": {},
+   "carried": 0,
+   "new": 0,
+   "instruction_use": {}
+  },
   "machine": "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC",
   "steps": 300078374,
   "halted": false,
@@ -2347,6 +3934,24 @@
   "counter_phases": 0,
   "residual_params": 1934542,
   "residual_size": 2097140,
+  "tolerant": {
+   "landmarks": 5671,
+   "landmark_share": 0.1453,
+   "landmark_kinds": 2,
+   "glue_kinds": 2508,
+   "counter_share": 0.0,
+   "counter_phases": 0,
+   "phase_loops": []
+  },
+  "program": {
+   "loops": 0,
+   "instructions": 0,
+   "share": 0.0,
+   "exits": {},
+   "carried": 0,
+   "new": 0,
+   "instruction_use": {}
+  },
   "machine": "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---",
   "steps": 282816377,
   "halted": false,
@@ -2443,6 +4048,135 @@
   "counter_phases": 0,
   "residual_params": 1870662,
   "residual_size": 2271183,
+  "tolerant": {
+   "landmarks": 21067,
+   "landmark_share": 0.5315,
+   "landmark_kinds": 4,
+   "glue_kinds": 4512,
+   "counter_share": 0.4778,
+   "counter_phases": 269,
+   "phase_loops": [
+    {
+     "copies": 29,
+     "share": 0.0059,
+     "columns": {
+      "glue-varied": 1,
+      "affine": 2,
+      "glue-const": 1
+     },
+     "slopes": [
+      -2,
+      2
+     ]
+    },
+    {
+     "copies": 29,
+     "share": 0.0059,
+     "columns": {
+      "glue-varied": 1,
+      "affine": 2,
+      "glue-const": 1
+     },
+     "slopes": [
+      -2,
+      2
+     ]
+    },
+    {
+     "copies": 29,
+     "share": 0.0057,
+     "columns": {
+      "glue-varied": 1,
+      "affine": 2,
+      "glue-const": 1
+     },
+     "slopes": [
+      -2,
+      2
+     ]
+    },
+    {
+     "copies": 29,
+     "share": 0.0053,
+     "columns": {
+      "glue-varied": 1,
+      "affine": 2,
+      "glue-const": 1
+     },
+     "slopes": [
+      -2,
+      2
+     ]
+    },
+    {
+     "copies": 29,
+     "share": 0.0053,
+     "columns": {
+      "glue-varied": 1,
+      "affine": 2,
+      "glue-const": 1
+     },
+     "slopes": [
+      -2,
+      2
+     ]
+    },
+    {
+     "copies": 25,
+     "share": 0.0053,
+     "columns": {
+      "glue-varied": 1,
+      "affine": 2,
+      "glue-const": 1
+     },
+     "slopes": [
+      -2,
+      2
+     ]
+    },
+    {
+     "copies": 29,
+     "share": 0.0051,
+     "columns": {
+      "glue-varied": 1,
+      "affine": 2,
+      "glue-const": 1
+     },
+     "slopes": [
+      -2,
+      2
+     ]
+    },
+    {
+     "copies": 29,
+     "share": 0.0047,
+     "columns": {
+      "glue-varied": 1,
+      "affine": 2,
+      "glue-const": 1
+     },
+     "slopes": [
+      -2,
+      2
+     ]
+    }
+   ]
+  },
+  "program": {
+   "loops": 269,
+   "instructions": 2,
+   "share": 0.4778,
+   "exits": {
+    "unknown": 7,
+    "exhausted": 262
+   },
+   "carried": 220,
+   "new": 48,
+   "instruction_use": {
+    "I1": 7,
+    "I2": 262
+   }
+  },
   "machine": "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB",
   "steps": 199998124,
   "halted": false,
@@ -2541,6 +4275,24 @@
   "counter_phases": 0,
   "residual_params": 537794,
   "residual_size": 810503,
+  "tolerant": {
+   "landmarks": 24648,
+   "landmark_share": 0.8559,
+   "landmark_kinds": 8,
+   "glue_kinds": 1967,
+   "counter_share": 0.0,
+   "counter_phases": 0,
+   "phase_loops": []
+  },
+  "program": {
+   "loops": 0,
+   "instructions": 0,
+   "share": 0.0,
+   "exits": {},
+   "carried": 0,
+   "new": 0,
+   "instruction_use": {}
+  },
   "machine": "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA",
   "steps": 367968027,
   "halted": false,
@@ -2724,6 +4476,191 @@
   "counter_phases": 0,
   "residual_params": 906396,
   "residual_size": 966307,
+  "tolerant": {
+   "landmarks": 154106,
+   "landmark_share": 0.8411,
+   "landmark_kinds": 8,
+   "glue_kinds": 10544,
+   "counter_share": 0.5882,
+   "counter_phases": 28,
+   "phase_loops": [
+    {
+     "copies": 19,
+     "share": 0.0515,
+     "columns": {
+      "const": 61,
+      "glue-const": 38,
+      "affine": 6
+     },
+     "slopes": [
+      4,
+      4,
+      4,
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "copies": 20,
+     "share": 0.0513,
+     "columns": {
+      "const": 45,
+      "glue-const": 35,
+      "irregular": 16,
+      "glue-varied": 3,
+      "affine": 6
+     },
+     "slopes": [
+      4,
+      4,
+      4,
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "copies": 20,
+     "share": 0.0488,
+     "columns": {
+      "const": 49,
+      "glue-const": 38,
+      "affine": 6,
+      "irregular": 12
+     },
+     "slopes": [
+      4,
+      4,
+      4,
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "copies": 20,
+     "share": 0.0436,
+     "columns": {
+      "const": 45,
+      "glue-const": 35,
+      "irregular": 16,
+      "glue-varied": 3,
+      "affine": 6
+     },
+     "slopes": [
+      4,
+      4,
+      4,
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "copies": 18,
+     "share": 0.0416,
+     "columns": {
+      "irregular": 16,
+      "glue-const": 38,
+      "const": 45,
+      "affine": 6
+     },
+     "slopes": [
+      4,
+      4,
+      4,
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "copies": 19,
+     "share": 0.0391,
+     "columns": {
+      "irregular": 24,
+      "glue-const": 35,
+      "const": 37,
+      "glue-varied": 3,
+      "affine": 6
+     },
+     "slopes": [
+      4,
+      4,
+      4,
+      8,
+      8,
+      8
+     ]
+    },
+    {
+     "copies": 16,
+     "share": 0.0301,
+     "columns": {
+      "const": 21,
+      "irregular": 6,
+      "glue-const": 15,
+      "glue-varied": 3,
+      "affine": 6
+     },
+     "slopes": [
+      3,
+      3,
+      3,
+      6,
+      6,
+      6
+     ]
+    },
+    {
+     "copies": 18,
+     "share": 0.0287,
+     "columns": {
+      "const": 45,
+      "glue-const": 47,
+      "irregular": 24,
+      "glue-varied": 3,
+      "affine": 6
+     },
+     "slopes": [
+      4,
+      4,
+      4,
+      8,
+      8,
+      8
+     ]
+    }
+   ]
+  },
+  "program": {
+   "loops": 28,
+   "instructions": 14,
+   "share": 0.5882,
+   "exits": {
+    "unknown": 27,
+    "run end": 1
+   },
+   "carried": 463,
+   "new": 115,
+   "instruction_use": {
+    "I1": 1,
+    "I2": 8,
+    "I3": 2,
+    "I4": 1,
+    "I5": 1,
+    "I6": 1,
+    "I7": 1,
+    "I8": 2,
+    "I9": 1,
+    "I10": 1,
+    "I11": 1,
+    "I12": 1,
+    "I13": 4,
+    "I14": 3
+   }
+  },
   "machine": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB",
   "steps": 290588454,
   "halted": false,
@@ -2820,6 +4757,131 @@
   "counter_phases": 0,
   "residual_params": 5536586,
   "residual_size": 5833731,
+  "tolerant": {
+   "landmarks": 1812727,
+   "landmark_share": 0.0181,
+   "landmark_kinds": 6,
+   "glue_kinds": 50537,
+   "counter_share": 0.0094,
+   "counter_phases": 2879,
+   "phase_loops": [
+    {
+     "copies": 15,
+     "share": 0.0,
+     "columns": {
+      "glue-varied": 1,
+      "affine/2": 2,
+      "glue-const": 1
+     },
+     "slopes": []
+    },
+    {
+     "copies": 9,
+     "share": 0.0,
+     "columns": {
+      "glue-const": 3,
+      "affine": 2,
+      "const": 2,
+      "glue-varied": 1,
+      "irregular": 2
+     },
+     "slopes": [
+      -6,
+      -6
+     ]
+    },
+    {
+     "copies": 9,
+     "share": 0.0,
+     "columns": {
+      "glue-const": 3,
+      "affine": 2,
+      "const": 2,
+      "glue-varied": 1,
+      "irregular": 2
+     },
+     "slopes": [
+      -6,
+      -6
+     ]
+    },
+    {
+     "copies": 8,
+     "share": 0.0,
+     "columns": {
+      "glue-const": 3,
+      "affine": 2,
+      "const": 2,
+      "glue-varied": 1,
+      "irregular": 2
+     },
+     "slopes": [
+      -6,
+      -6
+     ]
+    },
+    {
+     "copies": 8,
+     "share": 0.0,
+     "columns": {
+      "glue-const": 3,
+      "affine": 2,
+      "const": 2,
+      "glue-varied": 1,
+      "irregular": 2
+     },
+     "slopes": [
+      -6,
+      -6
+     ]
+    },
+    {
+     "copies": 9,
+     "share": 0.0,
+     "columns": {
+      "glue-varied": 1,
+      "affine/2": 2,
+      "glue-const": 1
+     },
+     "slopes": []
+    },
+    {
+     "copies": 11,
+     "share": 0.0,
+     "columns": {
+      "glue-varied": 1,
+      "affine/2": 2,
+      "glue-const": 1
+     },
+     "slopes": []
+    },
+    {
+     "copies": 9,
+     "share": 0.0,
+     "columns": {
+      "glue-varied": 1,
+      "affine/2": 2,
+      "glue-const": 1
+     },
+     "slopes": []
+    }
+   ]
+  },
+  "program": {
+   "loops": 2879,
+   "instructions": 2,
+   "share": 0.0094,
+   "exits": {
+    "unknown": 2878,
+    "run end": 1
+   },
+   "carried": 57,
+   "new": 2840,
+   "instruction_use": {
+    "I1": 2860,
+    "I2": 19
+   }
+  },
   "machine": "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---",
   "steps": 571599566,
   "halted": false,
@@ -2919,6 +4981,24 @@
   "counter_phases": 0,
   "residual_params": 1987235,
   "residual_size": 2486174,
+  "tolerant": {
+   "landmarks": 584173,
+   "landmark_share": 0.6107,
+   "landmark_kinds": 4,
+   "glue_kinds": 110369,
+   "counter_share": 0.0,
+   "counter_phases": 0,
+   "phase_loops": []
+  },
+  "program": {
+   "loops": 0,
+   "instructions": 0,
+   "share": 0.0,
+   "exits": {},
+   "carried": 0,
+   "new": 0,
+   "instruction_use": {}
+  },
   "machine": "1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA",
   "steps": 300079697,
   "halted": false,
@@ -3056,6 +5136,57 @@
   "counter_phases": 21,
   "residual_params": 51266,
   "residual_size": 55953,
+  "tolerant": {
+   "landmarks": 26940,
+   "landmark_share": 0.8997,
+   "landmark_kinds": 7,
+   "glue_kinds": 2806,
+   "counter_share": 0.0029,
+   "counter_phases": 2,
+   "phase_loops": [
+    {
+     "copies": 16,
+     "share": 0.0017,
+     "columns": {
+      "glue-varied": 2,
+      "affine": 1,
+      "const": 1
+     },
+     "slopes": [
+      1
+     ]
+    },
+    {
+     "copies": 27,
+     "share": 0.0011,
+     "columns": {
+      "glue-const": 3,
+      "const": 3,
+      "irregular": 1,
+      "glue-varied": 2,
+      "affine": 1
+     },
+     "slopes": [
+      1
+     ]
+    }
+   ]
+  },
+  "program": {
+   "loops": 2,
+   "instructions": 2,
+   "share": 0.0029,
+   "exits": {
+    "unknown": 1,
+    "run end": 1
+   },
+   "carried": 0,
+   "new": 2,
+   "instruction_use": {
+    "I1": 1,
+    "I2": 1
+   }
+  },
   "machine": "1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---",
   "steps": 333086567,
   "halted": false,
@@ -3154,6 +5285,134 @@
   "counter_phases": 42,
   "residual_params": 3365317,
   "residual_size": 3817057,
+  "tolerant": {
+   "landmarks": 665011,
+   "landmark_share": 0.0816,
+   "landmark_kinds": 6,
+   "glue_kinds": 69882,
+   "counter_share": 0.0002,
+   "counter_phases": 41,
+   "phase_loops": [
+    {
+     "copies": 22,
+     "share": 0.0,
+     "columns": {
+      "glue-const": 3,
+      "affine": 3
+     },
+     "slopes": [
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 16,
+     "share": 0.0,
+     "columns": {
+      "glue-const": 3,
+      "affine": 3
+     },
+     "slopes": [
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 14,
+     "share": 0.0,
+     "columns": {
+      "glue-const": 3,
+      "affine": 3
+     },
+     "slopes": [
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 12,
+     "share": 0.0,
+     "columns": {
+      "glue-const": 3,
+      "affine": 3
+     },
+     "slopes": [
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 12,
+     "share": 0.0,
+     "columns": {
+      "glue-const": 3,
+      "affine": 3
+     },
+     "slopes": [
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 12,
+     "share": 0.0,
+     "columns": {
+      "glue-const": 3,
+      "affine": 3
+     },
+     "slopes": [
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 10,
+     "share": 0.0,
+     "columns": {
+      "glue-const": 3,
+      "affine": 3
+     },
+     "slopes": [
+      1,
+      2,
+      2
+     ]
+    },
+    {
+     "copies": 10,
+     "share": 0.0,
+     "columns": {
+      "glue-const": 3,
+      "affine": 3
+     },
+     "slopes": [
+      1,
+      2,
+      2
+     ]
+    }
+   ]
+  },
+  "program": {
+   "loops": 41,
+   "instructions": 1,
+   "share": 0.0002,
+   "exits": {
+    "unknown": 40,
+    "run end": 1
+   },
+   "carried": 117,
+   "new": 3,
+   "instruction_use": {
+    "I1": 41
+   }
+  },
   "machine": "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB",
   "steps": 278639795,
   "halted": false,
@@ -3253,6 +5512,24 @@
   "counter_phases": 0,
   "residual_params": 3202641,
   "residual_size": 3961494,
+  "tolerant": {
+   "landmarks": 940479,
+   "landmark_share": 0.3681,
+   "landmark_kinds": 7,
+   "glue_kinds": 166155,
+   "counter_share": 0.0,
+   "counter_phases": 0,
+   "phase_loops": []
+  },
+  "program": {
+   "loops": 0,
+   "instructions": 0,
+   "share": 0.0,
+   "exits": {},
+   "carried": 0,
+   "new": 0,
+   "instruction_use": {}
+  },
   "machine": "1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD",
   "steps": 300070430,
   "halted": false,

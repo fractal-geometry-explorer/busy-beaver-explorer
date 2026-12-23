@@ -191,6 +191,9 @@ Record these before retrying them. Each line gives the evidence.
 - **Regular languages over raw cells** (CTL, SAT automata up to 11 states a side, n-gram CPS at every practical width,
   FAR, ARMC 0 of 76 on the benchmark gate, WFAR, one-counter CTL, pdfar, rlepds): no open holdout closed. The
   invariants that do exist need about a hundred states or counter arithmetic.
+  The same holds at the level of sweeps (23 December, `F01_TRANSDUCERS.md`): for three F01 machines the 12-cell
+  windows of the tape at turns stay fixed from 4·10^7 to 10^10 steps, yet "all windows are seen windows" is not closed
+  under the proved sweep and turn tables, because a sweep's outcome depends on run lengths mod 3.
 - **Finite-key abstract graphs for chaotic tails** (rule-102 end layer, `c/absg2.c`). The graph doubles every round
   (293,000 nodes at round 13), while real tails have about 7,000 keys. The invariant has to be a regular language over
   particle skeletons of unbounded length. That is the XOR-word engine now in progress (`rule102-endlayer/xorengine/PLAN.md`).
