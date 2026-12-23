@@ -1,3 +1,4 @@
+import re
 """Hybrid cycle: value model; at a merge, the jump simulator for (arrival -> merged counter) and (overflow -> restart),
 the value model for the merged counter's run through the staircase."""
 from h import *; import model, re, time
@@ -60,14 +61,36 @@ def walker_tape(r):
     for k in reversed(st['ks']): L+=[[1,k+2],[0,1],[1,2],[0,1]]
     L+=[[1,x+2]]+runs_of('0'+'0111'+''.join(RL[c] for c in reversed(dig))+'01')
     return norm(L), norm([[0,2*j+zz%2]]+W[i+1:])
+NOCHAIN=False
+TAIL2=parse('0^2 1^3 0^1 1^3 0^1 1^2 0^1 1^3 0^1 1^3 0^1 1^1')
+def chain(line):
+    """Overflow chain of a lone counter 1 2^(n-1) at its maximum on blank tape (checked against the simulator):
+    X 1^W(n) 0^2 [1 2^(n-1)] 01  ->  X 1^(2*4^n) 0 1^2 0 1^W(n-1) 0^2 [1 2^(n-2)] 01,  W(2) = 20, W(n) = 4W(n-1)+9n+6,
+    repeated down to n = 2. Returns the left side at n = 2 and the number of stages skipped."""
+    m=re.match(r'J \d+ pos \d+ n=(\d+) tp=L wall=(\d+) deb=\d+ dig=(\S+) R: FULL L:(.*) R:\s*$',line)
+    req(m is not None,'chain: line'); n=int(m[1]); w=int(m[2]); L=parse(m[4])
+    req(m[3]=='1'+'2'*(n-1) and n>=2,'chain: not at maximum')
+    W=20
+    for j in range(3,n+1): W=4*W+9*j+6
+    req(w==W,'chain: wall is not W(n)')
+    tail=parse('0^2 1^3 0^1')+parse('1^3 0^1 1^2 0^1')*(n-1)+parse('1^3 0^1 1^3 0^1 1^1')
+    req(L[-len(tail)-1:]==[[1,w]]+tail,'chain: tape shape'); X=L[:-len(tail)-1]; n0=n
+    while n>2:
+        req((w-9*n-6)%4==0 and w-9*n-6>0,'chain: wall'); X+=[[1,2*4**n],[0,1],[1,2],[0,1]]; w=(w-9*n-6)//4; n-=1
+    return X+[[1,w]]+[list(q) for q in TAIL2], n0-2
 def cycle(r, info=None, ck=None, deadline=None):
     try:
         r2,steps,st=model.cycle(r); return r2,'model'
     except model.Arrive: pass
     t0=time.time()
     L1,r1=walker_tape(r)
-    if L1 is None: out=sim(r,10**15,'Tx1r',ckpt=ck and ck+'.p1',deadline=deadline)
-    else: out=sim(r1,10**15,'Tx1r',L=fmt(L1),ckpt=ck and ck+'.p1',deadline=deadline)
+    fl='Tx1r' if NOCHAIN else 'JFSTx1r'
+    if L1 is None: out=sim(r,10**15,fl,ckpt=ck and ck+'.p1',deadline=deadline)
+    else: out=sim(r1,10**15,fl,L=fmt(L1),ckpt=ck and ck+'.p1',deadline=deadline)
+    if out[-1].startswith('J '):        # the old counter, at its maximum on blank tape: skip its overflow chain
+        Lc,nc=chain(out[-1])
+        if info is not None: info['chain']=nc
+        out=sim('0^1',10**15,'Tx1r',L=fmt(Lc),ckpt=ck and ck+'.p1b',deadline=deadline)
     if info is not None: info['short']=L1 is not None
     last=out[-1]
     if last.startswith('RESTART'):      # no merged counter seen: plain fallback result
