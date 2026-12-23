@@ -51,24 +51,30 @@ Open.
   `sweep0`, `first`, the eight conversions `convA` ... `convH`. `lean/Round.lean`: `sweeps` (k sweeps at once),
   `round_A`, `round_B`, `round_C`, `round_D`, `reach_19199`, `no_halt_1842640229` (no halt in the first
   1,842,640,229 steps).
-- **Closure test of the visit rules** (23 December 2026, `py/closure_gaps.py`, `lean/Closure.lean`): the 26 rules of
-  `lean/VisitRules.lean` cover every visit of the first 10^9 steps, but their starts, with free exponents, are not a
-  closed set. 17 rules send every instance tried back into the starts; the ends of the other 9 leave them in 1,018
-  of the small instances tried. Five of those halt: `0^inf E> 1 (101)^(v1+2) 0 (10)^3 1 1 (101)^2 0 (10)^3 0^inf`,
-  an instance of the start of the proved rule `leg_L_23`, halts for v1 = 0, 1, 2, 3, 7 (Lean, kernel: `halts_0` ...
-  `halts_7`). So an invariant has to restrict the exponents (residues, or relations between blocks); the block shapes
-  alone are not an invariant. None of these configurations is known to be reached from blank tape.
-- **Exponent relations** (23 December 2026, `py/exponent_relations.py`; computed, not proved): followed rule by rule,
-  the 26 visit rules carry the run through 14,082 uses to step 1,842,345,659, where the configuration matches no rule
-  start (the new tail of the round N = 19199). At the uses, most exponents are fixed and the others obey linear
-  relations: in the counting phase (`visit_L_1`, 6,762 uses, and `visit_L_2`, 7,253 uses) always v0 = 3 v4 + 5,
-  so v0 = 2 mod 3, and in `visit_L_2` also 2 v0 - 5 v2 - 16 v4 + 10 v6 = 0 with v2 even and v6 = 0 mod 3;
-  the start of `leg_L_23` occurs only with v1 = 0, v7 = 8, v3 = 3 v5 and a single 1 to its right (four times, as a
-  second match where the replay applies `visit_L_8`; the script prints the rules it applies). All five halting instances of the closure test break these
-  relations (v7 = 1, v3 = 1, v5 = 0, blank tape to the right). The relations are still not an invariant: of 761 new
-  instances that satisfy them, the rules send 713 to a start that satisfies its relations again and 48 not (all at
-  phase changes, for exponent values the run has not shown), and the run itself leaves the 26 starts at the step
-  above. A closed set needs the rules of the new tail shapes first.
+- **Visit rules to 5 * 10^9 steps** (23 December 2026, `COVERAGE.md`, `lean/VisitRules.lean`): 32 rules, every one of
+  the 25,588 visits of the first 5 * 10^9 steps is an instance of a rule or of a chain of rules. Seven of them are for
+  the tail shapes that come after step 1,842,345,659 (the round N = 19199 and the next one); the 25 others are the
+  rules of the 10^9-step file under new numbers (`py/visit_rules.json` lists name, start and end).
+- **Closure test of the visit rules** (`py/closure_gaps.py`, `lean/Closure.lean`; on the 26 rules of the 10^9-step
+  file, with their old numbers): their starts, with free exponents, are not a closed set. 17 rules send every
+  instance tried back into the starts; the ends of the other 9 leave them in 1,018 of the small instances tried.
+  Five of those halt: `0^inf E> 1 (101)^(v1+2) 0 (10)^3 1 1 (101)^2 0 (10)^3 0^inf`, an instance of the start of
+  the proved rule `leg_L_29` (`leg_L_23` in the old file), halts for v1 = 0, 1, 2, 3, 7 (Lean, kernel: `halts_0` ...
+  `halts_7`). So an invariant has to restrict the exponents; the block shapes alone are not an invariant. None of
+  these configurations is known to be reached from blank tape.
+- **Exponent relations** (`py/exponent_relations.py`; computed, not proved): followed rule by rule, the 32 rules
+  carry the run through 38,090 uses to step 10,536,575,943, where the configuration (190,471 cells) again matches
+  no rule start (with the 26 rules it stopped at step 1,842,345,659). At the uses, most exponents are fixed and the
+  others obey linear relations: in the first counting phases (`visit_L_3`, 6,762 uses, and `visit_L_2`, 7,253 uses)
+  always v0 = 3 v4 + 5, so v0 = 2 mod 3, and in `visit_L_2` also 2 v0 - 5 v2 - 16 v4 + 10 v6 = 0 with v2 even and
+  v6 = 0 mod 3; the two counting phases after step 1,842,345,659 (`visit_L_1`, `visit_L_4`) each keep 2 v0 + 3 v2
+  equal to a constant of their own round (57,601 and 86,419). The start of `leg_L_29` occurred, to 1.8 * 10^9 steps,
+  only with v1 = 0, v7 = 8, v3 = 3 v5 and a single 1 to its right. All five halting instances break these relations.
+  The relations are still not an invariant: of 761 new instances with exponents up to 40 that satisfy them, the
+  rules send 713 to a start that satisfies its relations again and 48 not (at phase changes, for exponent values
+  the run has not shown); the seven new rules are each used once or in one phase, so they add no testable relation.
+  Each round so far has brought a tail shape of its own, so adding rules shape by shape does not close the set: a
+  closed set needs the tails as one parametric family.
 - **Trusted**: no halt in 10^9 steps; the near-miss count (`c/nbhd.c`); the round start at step 4,516,954,072.
 - **Open**: the round map is not closed: new tail shapes keep appearing (TD at 19199, another at 28802).
 

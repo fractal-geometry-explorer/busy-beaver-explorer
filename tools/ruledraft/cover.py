@@ -30,6 +30,7 @@ import argparse
 import collections
 import json
 import os
+import signal
 import re
 import subprocess
 import sys
@@ -49,6 +50,13 @@ from bbtools.machine import Machine  # noqa: E402
 MAX_MOVES = int(os.environ.get("COVER_MAX_MOVES", 20000))   # symbolic moves (steps and shift rules) in one rule
 MAX_PROOF = int(os.environ.get("COVER_MAX_PROOF", 150000))  # characters of one theorem: longer ones (a long run from one fixed tape) cost Lean gigabytes
 MAX_PROOF_ITER = int(os.environ.get("COVER_MAX_PROOF_ITER", 400000))  # the same for a rule with its loop lemmas
+ATTEMPT_SECONDS = int(os.environ.get("COVER_ATTEMPT_SECONDS", 120))   # one proof search (all its tries)
+
+
+class _TimeUp(BaseException):
+    pass
+
+
 MAX_LITERAL = 200   # a rule with no variable may not hold a longer literal block (164 copies: 13 s of Lean; 1,688: never)
 MAX_FILE = int(os.environ.get("COVER_MAX_FILE", 1000000))  # characters of one VisitRules.lean (see trim)
 # How a variable block of word w with observed exponent k is written, tried in this order when the run gets stuck
@@ -195,12 +203,31 @@ def render(spec, vocab, side, state, whole):
 class Cover:
     def __init__(self, m, budget=1400, log=None, iterate=True, iter_chains=False):
         self.iterate, self.iter_chains = iterate, iter_chains
+        self.window_attempt = self.timed(self.window_attempt)
+        self.open_attempt = self.timed(self.open_attempt)
+        self.iter_attempt = self.timed(self.iter_attempt)
         self.m, self.mm = m, Machine.parse(m)
         self.budget, self.t0 = budget, time.time()
         self.log = log or (lambda *a: None)
         self.proved, self.rules = [], []      # JSON entries, and the matching data of the same rules
         self.evs = self.toks = self.vocab = self.pairs = None
         self.covered, self.fails = set(), {}
+
+    def timed(self, fn):
+        """An attempt with a time limit: on tapes of tens of thousands of cells one search can take hours."""
+        def f(pair):
+            def stop(*_):
+                raise _TimeUp()
+            old = signal.signal(signal.SIGALRM, stop)
+            signal.setitimer(signal.ITIMER_REAL, ATTEMPT_SECONDS)
+            try:
+                return fn(pair)
+            except _TimeUp:
+                return None, None, ["time limit of %d s for one attempt" % ATTEMPT_SECONDS]
+            finally:
+                signal.setitimer(signal.ITIMER_REAL, 0)
+                signal.signal(signal.SIGALRM, old)
+        return f
 
     def late(self):
         return time.time() - self.t0 > self.budget

@@ -55,6 +55,13 @@ def kind_of_open(u):
     return clip(why, 120) or "not proved"
 
 
+def pw(steps):
+    """1e9 -> '10^9', 5e9 -> '5 * 10^9'"""
+    e = len(str(int(steps))) - 1
+    k = int(steps) // 10 ** e
+    return ("10^%d" % e) if int(steps) == 10 ** e else ("%d * 10^%d" % (k, e)) if int(steps) == k * 10 ** e else num(int(steps))
+
+
 def machine_md(d, lean):
     m, run, batch = d["machine"], d["run"], d["batch"]
     hits_b, hits_r = batch.get("hits", {}), run.get("hits", {})
@@ -63,17 +70,17 @@ def machine_md(d, lean):
              "(item 17 of the 23 December brainstorm). The rules are the theorems of [`lean/VisitRules.lean`](lean/VisitRules.lean); "
              "which rule applies to which visit of the run is computed, not proved.")
     L.append("")
-    L.append("**The batch's window** (the last %s visits of 10^9 steps): its %d rules covered %s of %s pairs of "
+    L.append("**The batch's window** (the last %s visits of %s steps): its %d rules covered %s of %s pairs of "
              "consecutive visits to the same end; %s were left. Now %s are covered by one rule each%s." % (
-                 num(batch["pairs"] + 2), batch["batch_rules"], num(batch["batch_covered"]), num(batch["pairs"]),
+                 num(batch["pairs"] + 2), pw(d.get("steps", 1e9)), batch["batch_rules"], num(batch["batch_covered"]), num(batch["pairs"]),
                  num(batch["pairs"] - batch["batch_covered"]), num(batch["covered"]),
                  "" if batch["covered"] + batch["chains"] == batch["pairs"] and not batch["chains"] else
                  ", %s by a chain of rules, and %s are not covered" % (num(batch["chains"]), num(batch["uncovered"]))))
     L.append("")
-    L.append("**The whole run** (every visit from blank tape to 10^9 steps): %s pairs. %s are instances of one "
+    L.append("**The whole run** (every visit from blank tape to %s steps): %s pairs. %s are instances of one "
              "`visit_` rule. %s more are chains: the leg to the other end, %s visits there that are each an instance "
              "of a rule, and the leg back. %s." % (
-                 num(run["pairs"]), num(run["covered"]), num(run["chains"]),
+                 pw(d.get("steps", 1e9)), num(run["pairs"]), num(run["covered"]), num(run["chains"]),
                  num(run["chain_links"] - 2 * run["chains"]),
                  "**None is left uncovered**" if not run["uncovered"] else "**%s are not covered** (listed below)" % num(run["uncovered"])))
     L.append("")
@@ -154,7 +161,7 @@ def main():
                    "batch_covered": batch["covered"], "batch_chains": batch["chains"], "batch_uncovered": batch["uncovered"],
                    "run_pairs": run["pairs"], "run_covered": run["covered"], "run_chains": run["chains"],
                    "run_chain_links": run["chain_links"], "run_uncovered": run["uncovered"], "rules": len(d["proved"]),
-                   "rules_by_kind": nk, "max_file": d.get("max_file"), "open_kinds": kinds, "left_out": d.get("left_out"),
+                   "rules_by_kind": nk, "steps": d.get("steps", 1e9), "max_file": d.get("max_file"), "open_kinds": kinds, "left_out": d.get("left_out"),
                    "run_left_out": run.get("left_out"), "lean": lean.get(m), "seconds": d["seconds"]}
         rows.append((m, data[m]))
     L = ["# Coverage pass over the ten machines whose visit rules covered 90% or more (23 December 2026)", ""]
@@ -195,6 +202,11 @@ def main():
                  "this file size their proofs push out more one-off rules than they bring in." % (
                      len(it), max(x["max_file"] for _, x in rows if x.get("max_file")) / 1e6,
                      ", ".join("`%s`" % m for m, _, _ in it)))
+        L.append("")
+    longer = [(m, x["steps"]) for m, x in rows if x.get("steps", 1e9) != 1e9]
+    if longer:
+        L.append("**Longer runs.** %s: the pass was run again on a longer run, and the row below is for that run." % (
+            "; ".join("`%s` to %s steps" % (m, pw(st)) for m, st in longer)))
         L.append("")
     L.append("**What this does and does not say.** A rule is a theorem: from every tape of its start shape the machine "
              "reaches the tape of its end shape. That the visits of the run are instances of the rules is computed "
