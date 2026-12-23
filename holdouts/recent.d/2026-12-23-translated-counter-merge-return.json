@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA: whole merges in minutes, main epoch of 43,664 digits",
+ "text": "For 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA the two remaining slow stretches of a merge are shortened: the merged counter's return to the restart has a closed form for its marks and gap, with the remains computed by plain simulation on a small tape, and the walker's arrival is run by plain simulation on a reduced tape. Both agree with the jump simulator on 114 synthetic cases and on every recorded merge. The model run passes the merge at cycle 5482 in 16 minutes and reaches a main counter of 43,664 digits with no halt condition.",
+ "rests": "checked against the jump simulator (higher/round/back_check.py, check.py); not a proof",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
+ ]
+}

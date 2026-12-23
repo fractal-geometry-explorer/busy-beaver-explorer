@@ -1,3 +1,4 @@
+import subprocess,os
 import re
 """Hybrid cycle: value model; at a merge, the jump simulator for (arrival -> merged counter) and (overflow -> restart),
 the value model for the merged counter's run through the staircase."""
@@ -62,6 +63,57 @@ def walker_tape(r):
     L+=[[1,x+2]]+runs_of('0'+'0111'+''.join(RL[c] for c in reversed(dig))+'01')
     return norm(L), norm([[0,2*j+zz%2]]+W[i+1:])
 NOCHAIN=False
+NOARRIVE=False
+def arrive(L1,r1,X0=4096):
+    """The walker's arrival at the remains, by plain simulation (arrive.c) on a reduced tape: trail blocks dropped and
+    the walker's wall replaced by 1^X0. The stretch does not touch anything left of the wall and changes the wall
+    only by a few cells (checked against the jump simulator). Returns the left side at the first moment the machine
+    is in state C on blank tape, or None."""
+    exe=os.path.join(HERE,'arrive')
+    if not os.path.exists(exe): return None
+    p=len(P0); nb=0
+    while p+4*nb+3<len(L1) and L1[p+4*nb][0]==1 and L1[p+4*nb+1:p+4*nb+4]==[[0,1],[1,2],[0,1]]: nb+=1
+    j=p+4*nb
+    if L1[:p]!=[list(q) for q in P0] or j>=len(L1) or L1[j][0]!=1 or L1[j][1]<100: return None
+    import tempfile
+    d=tempfile.mkdtemp()
+    try:
+        open(os.path.join(d,'L'),'w').write(fmt([[1,X0]]+L1[j+1:])); open(os.path.join(d,'R'),'w').write(fmt(r1))
+        out=subprocess.run([exe,os.path.join(d,'L'),os.path.join(d,'R')],capture_output=True,text=True).stdout.split('\n')
+    finally:
+        import shutil; shutil.rmtree(d)
+    hd=out[0].split()
+    if len(hd)!=6 or hd[0]!='steps' or int(hd[5])<X0//2: return None      # the head must stay away from the wall's left end
+    Lp=parse(out[1][2:])
+    if Lp[0]!=[1,int(hd[3])]: return None
+    return L1[:j]+[[1,L1[j][1]+Lp[0][1]-X0]]+Lp[1:]
+HERE=os.path.dirname(os.path.abspath(__file__))
+NOREM=False
+_REM={}
+def rem(n):
+    """remains left by the merged counter with n digits 2 (plain simulation, chk p3rem.c; independent of the wall and of the left side)"""
+    if n not in _REM:
+        exe=os.path.join(HERE,'p3rem')
+        out=subprocess.run([exe,str(n)],capture_output=True,text=True).stdout.strip().split('\n')
+        req(len(out)==2 and out[0].split()[2:6]==['first','1296','mark','6'] and out[0].split()[-1]==str(3*n+6) and out[1].startswith('REM: 1^7'),'rem: '+out[0][:80])
+        _REM[n]=parse(out[1][5:])
+    return [list(q) for q in _REM[n]]
+def back(X,W,tp,n):
+    """The merged counter (top digit tp, n digits 2, lowest digit 1) at its maximum on blank tape, wall W, left side
+    X = P0 + trail blocks 1^k 0 1^2 0: the next restart is  0^(k1-26) 1^6, 0^(k-2) 1^6 for each later block,
+    0^G REM(n), with G = W+3n+6 for tp = 2 and W + 2*4^(n+1) + 3n+7 for tp = 1. Returns None if the shape is another."""
+    X=norm(X); p=[list(q) for q in P0]
+    if not os.path.exists(os.path.join(HERE,'p3rem')): return None      # not built: the caller falls back to the jump simulator
+    if tp not in '12' or X[:len(p)]!=p or (len(X)-len(p))%4 or len(X)==len(p): return None
+    ks=[]
+    for j in range(len(p),len(X),4):
+        if X[j][0]!=1 or X[j+1:j+4]!=[[0,1],[1,2],[0,1]]: return None
+        ks.append(X[j][1])
+    if ks[0]<26+26: return None
+    g=[[0,ks[0]-26],[1,6]]
+    for k in ks[1:]: g+=[[0,k-2],[1,6]]
+    G=W+3*n+6 if tp=='2' else W+2*4**(n+1)+3*n+7
+    return g+[[0,G]]+rem(n)
 TAIL2=parse('0^2 1^3 0^1 1^3 0^1 1^2 0^1 1^3 0^1 1^3 0^1 1^1')
 def chain(line):
     """Overflow chain of a lone counter 1 2^(n-1) at its maximum on blank tape (checked against the simulator):
@@ -85,6 +137,11 @@ def cycle(r, info=None, ck=None, deadline=None):
     t0=time.time()
     L1,r1=walker_tape(r)
     fl='Tx1r' if NOCHAIN else 'JFSTx1r'
+    if L1 is not None and not NOARRIVE:
+        Lh=arrive(L1,r1)
+        if Lh is not None:
+            L1,r1=Lh,[[0,1]]
+            if info is not None: info['arrive']=True
     if L1 is None: out=sim(r,10**15,fl,ckpt=ck and ck+'.p1',deadline=deadline)
     else: out=sim(r1,10**15,fl,L=fmt(L1),ckpt=ck and ck+'.p1',deadline=deadline)
     if out[-1].startswith('J '):        # the old counter, at its maximum on blank tape: skip its overflow chain
@@ -110,8 +167,10 @@ def cycle(r, info=None, ck=None, deadline=None):
     k=max(j for j,(a,b) in enumerate(L) if a==1 and b==wall)
     tail=runs_of('0'+RL[tp]+RL['2']*st['n']+RL['1']+'01')
     L2=norm(L[:k]+[[1,W]]+tail)
-    out=sim('0^1',10**15,'Px1r',L=fmt(L2),ckpt=ck and ck+'.p3',deadline=deadline)
-    last=out[-1]; req(last.startswith('RESTART'),'P3: '+last[:60])
-    g=parse(last.split(' R: ')[1]); g[0][1]+=1
+    g=None if NOREM else back(L[:k],W,tp,st['n'])
+    if g is None:
+        out=sim('0^1',10**15,'Px1r',L=fmt(L2),ckpt=ck and ck+'.p3',deadline=deadline)
+        last=out[-1]; req(last.startswith('RESTART'),'P3: '+last[:60])
+        g=parse(last.split(' R: ')[1]); g[0][1]+=1
     if info is not None: info.update(tp=tp,n0=n,n=st['n'],steps=len(steps),t1=t1-t0,t3=time.time()-t1,wall=W)
     return g,'merge'

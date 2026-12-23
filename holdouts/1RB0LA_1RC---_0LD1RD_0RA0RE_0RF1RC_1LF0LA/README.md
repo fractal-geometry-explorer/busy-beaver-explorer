@@ -372,6 +372,37 @@ whole (very long) left side. The stages follow one rule:
 - A proof would be an induction on n on top of the counting lemma; the rule has the same shape as the lone
   walker's overflow step with other constants.
 
+### The merge shortcut, second part: the merged counter's return (23 December 2026, later)
+
+After the merged counter (top digit `tp`, `n` digits 2, lowest digit 1) reaches its maximum on blank tape, the
+machine makes `n` passes over it and returns to `L0`. With the left side `X = P0` + trail blocks `1^k 0 1^2 0`
+and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
+
+    0^(k1-26) 1^6,   0^(k-2) 1^6 for each later block,   0^G REM(n)
+    G = W + 3n + 6 (tp = 2),   G = W + 2*4^(n+1) + 3n + 7 (tp = 1)
+
+- **`REM(n)`** is `1^7 (0 1^6)^k` followed by a short tail, the same for both top digits and independent of `W`
+  and `X`. On every pass the wall grows by 3 and the digits right of a marker are incremented like a counter;
+  the tail is that small counter after the last pass (`n - k` grows like log n: `/9/7`, `/9//7`, `/3/3/3/7`, ...
+  for n = 3, 4, 5). It is computed by plain simulation on a small tape (`higher/round/p3rem.c`, about 32 n^2
+  steps: 1 s for n = 2,101, 50 s for n = 15,571) instead of the jump simulator on the real tape (10 minutes).
+- **Checked, not proved.** `higher/round/back_check.py`: 114 synthetic tapes (both top digits, n = 3..40, several
+  walls, one or three blocks) against the jump simulator. Real run: with both shortcuts the model reproduces the
+  earlier results exactly from restart 89 to 5475, including the merges at 90, 266, 938 and 1962.
+- **The arrival too.** The stretch from the walker's arrival to the old counter's first counting state is short in
+  machine steps (about 100 per walker digit) but slow in the jump simulator, whose steps slow down on very long
+  tapes. It touches nothing left of the walker's wall and moves the wall by a few cells only, so `hyb.arrive`
+  runs it by plain simulation (`higher/round/arrive.c`) with the trail blocks dropped and a short wall, and
+  splices the result back. Checked against the jump simulator on every recorded merge.
+- **Result.** With the three shortcuts the merge at cycle 1962 takes 99 seconds, and the merge at cycle 5482
+  (walker at level 28,089, old counter 15,572 digits) takes 16 minutes and gives a main counter of 43,664 digits,
+  again walker level + remaining digits + 3. Merges so far: cycles 2, 6, 14, 30, 90, 266, 938, 1962, 5482;
+  epochs 7, 22, 52, 115, 238, 708, 2,102, 7,443, 15,572, 43,664. No side condition of the model has failed.
+- **Towards a proof.** The first shortcut is the lone-top sibling's `Overflow.overflow_gap` (Coq, proved there)
+  with `c = 0`, `I = 4^n` and this machine's constants; it needs that machine's parametric stack (about 2,900
+  lines) ported to this machine's 35 local rules. The return stretch has no Coq counterpart yet; its natural
+  statement is one pass (wall + 3, marker one digit left, one increment of the tail counter) iterated n times.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html)
@@ -388,4 +419,5 @@ python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passrel.py 1000000
 g++ -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/sim2 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/sim2.cpp && (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 check.py)   # round model against the jump simulator, 30 restarts, 1 min
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 margins.py 3000)   # margins by level on the pure run and their closed forms, 30 s
 gcc -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.c && python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.py   # the merge shortcut rule by plain simulation, n = 3..11, 15 s
+(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && g++ -O2 -o sim2 ../sim2.cpp && gcc -O2 -o p3rem p3rem.c && gcc -O2 -o arrive arrive.c && python3 back_check.py && python3 check.py)   # the merged counter's return, closed form against the jump simulator, 114 cases
 ```
