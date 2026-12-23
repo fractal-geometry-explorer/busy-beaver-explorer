@@ -1,4 +1,4 @@
-import Trip
+import Ext
 import TM.RLE
 import TM.RLEIff
 
@@ -298,14 +298,53 @@ structure CN where
 def CN.cfg (s : CN) : Config :=
   tripStart s.y s.q s.r s.ts (den s.L) (rep (s.n + 1) a6 (cons false (cons false (cons true blank))))
 
-/-- One conveyor step. -/
+/-- Read `Lz x L1` off a side: an odd number of `011`, then `0111 0111`. -/
+def parseLz (L : Side) : Option (Nat × Side) :=
+  match stripRep c3 rfuel L with
+  | (g, s1) =>
+    if g % 2 = 0 ∧ 2 ≤ g then
+      match expect [true, false, true, true, true] s1 with
+      | some L1 => some ((g - 2) / 2, L1)
+      | none => none
+    else none
+
+theorem lz_eq (x : Nat) (Y : Tape) :
+    rep (2 * x + 2) c3 (app [true, false, true, true, true] Y) = Lz x Y := by
+  rw [show 2 * x + 2 = 2 * (x + 1) by omega, rep_double_word, ← rep_app_comm]; rfl
+
+theorem parseLz_spec {L L1 : Side} {x : Nat} (h : parseLz L = some (x, L1)) : den L = Lz x (den L1) := by
+  unfold parseLz at h
+  have e := stripRep_spec c3 rfuel L
+  generalize stripRep c3 rfuel L = p at e h
+  obtain ⟨g, s1⟩ := p
+  simp only at e h
+  split at h
+  · next hc =>
+    split at h
+    · next L1' he =>
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl⟩ := h
+      rw [e, expect_spec he, ← lz_eq]
+      congr 1
+      omega
+    · cases h
+  · cases h
+
+/-- One step of the conveyor: the ordinary one, the one next to two 0-entries, or the one at a block of
+0-entries (`Ext.lean`). -/
 def cstep (s : CN) : Option CN :=
   match s.n with
   | 0 => none
   | n + 1 =>
     match parseLx s.L with
     | some (x, L1) => some ⟨(c3, 1) :: L1, x + 1, s.y, s.r, n, s.q :: s.ts⟩
-    | none => none
+    | none =>
+      match parseLz s.L with
+      | some (x, L1) => some ⟨([true], 1) :: L1, x + 1, s.y, s.r, n, s.q :: s.ts⟩
+      | none =>
+        match expect [true, false, true, true, true] s.L with
+        | some L1 => some ⟨([true], 1) :: L1, 0, s.y, s.r, n, s.q :: s.ts⟩
+        | none => none
 
 theorem cstep_spec {s s' : CN} (h : cstep s = some s') : ∃ k, 0 < k ∧ steps k s.cfg = some s'.cfg := by
   obtain ⟨L, y, q, r, n, ts⟩ := s
@@ -320,7 +359,19 @@ theorem cstep_spec {s s' : CN} (h : cstep s = some s') : ∃ k, 0 < k ∧ steps 
       have := conveyor_step_pos x y q r n ts (den L1)
       simp only [CN.cfg, parseLx_spec hp]
       exact this
-    · cases h
+    · split at h
+      · next x L1 hp =>
+        cases h
+        have := conveyor_step_z_pos x y q r n ts (den L1)
+        simp only [CN.cfg, parseLz_spec hp]
+        exact this
+      · split at h
+        · next L1 hp =>
+          cases h
+          have := ext_step_pos y q r n ts (den L1)
+          simp only [CN.cfg, expect_spec hp]
+          exact this
+        · cases h
 
 /-- Conveyor steps while they apply; the number made. -/
 def cloop : Nat → CN → CN × Nat

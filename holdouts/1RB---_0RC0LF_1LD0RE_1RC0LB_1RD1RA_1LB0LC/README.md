@@ -135,11 +135,23 @@ jumps the run moves almost cell by cell, and the trusted accelerated run above i
 is that the conveyor, the largest part of a cycle, is now one proved move of a run that provably stops exactly when
 the machine halts, so the open part of the cycle is what the run still does cell by cell.
 
-**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 1,004 conveyor steps of this exact shape
-occur, in chains of up to 75, and they cover 14,554,358 steps (73%). A compiled copy of the Lean run made 10^6 moves
-(17 jumps, 250 conveyor steps, longest chain 36), and the configuration after each of its 17 jumps is the
-configuration of the direct simulation after the same number of conveyor steps. From state D and from state C the
-jump also fires (193 and 129 conveyor steps in 600,000 moves).
+**Two more steps of the same kind** (23 December 2026, later; `lean/Ext.lean`, on the one-block runs of
+`lean/TripRules2.lean` from `lean/trip2.py`). `conveyor_step` needs two `110` in the complemented entry before the
+carried one. `conveyor_step_z` is the step when the carried entry `1110 (110)^(2x+1)` stands after two 0-entries
+`1110 1110`: both are used up and `1` is left before the boundary. `ext_step` is the step when nothing is left to
+carry and `1110 1` stands before the boundary: the `1110` is used up and the new front entry is a single `001`. In
+both, as in `conveyor_step`, the old front `a^(2y+1)` becomes the entry `a^(2y+2)` and the counter loses two `001`,
+for a list of any length; so the three chain, and the jump of `Engine.lean` takes whichever applies. With them a
+chain runs through the block of 0-entries at the left end until the counter is used up (for example the chain of
+46 steps that ends at step 2,766,656 with the counter at `a^3`). What the run
+still does cell by cell is the end of the counter, the last pass that complements the list, the refill, and the
+first conveyor steps of the next cycle (while the restored list has fewer than two entries).
+
+**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 1,092 steps of these three shapes occur,
+in chains of up to 75, and they cover 15,930,442 steps (80%; `conveyor_step` alone: 1,004 steps, 73%). A compiled
+copy of the Lean run made 10^6 moves (23 jumps, 379 steps, longest chain 46), and the configuration after each of
+its 23 jumps is the configuration of the direct simulation after the same number of steps. From state D and from
+state C the jump also fires.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh

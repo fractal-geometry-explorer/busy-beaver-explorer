@@ -21,18 +21,17 @@ def parse(tape,pos,lo,hi):
     # returns predicted (left cells nearest-first up to lo, right cells to hi) after one conveyor step, or None
     p=pos-1
     if not(tape[p]==1 and tape[p-1]==1): return None
-    p-=2; m=0
-    while tape[p]==0 and tape[p-1]==1 and tape[p-2]==1: m+=1; p-=3
-    if tape[p]!=1 or m==0: return None
-    m-=1; p+=3
-    if m%2==0: return None
-    x=(m-1)//2
-    if not(tape[p]==0 and tape[p-1]==1 and tape[p-2]==1 and tape[p-3]==1): return None
-    p-=4
-    for _ in range(2):
-        if not(tape[p]==0 and tape[p-1]==1 and tape[p-2]==1): return None
-        p-=3
-    L1end=p  # L1 = cells p, p-1, ...
+    p-=2; m=0; p0=p
+    def at(p,cells): return all(tape[p-i]==c for i,c in enumerate(cells))
+    while at(p,(0,1,1)): m+=1; p-=3
+    x=None
+    if m>=2 and m%2==0 and at(p,(1,0,1,1,0,1,1)):      # conveyor_step
+        x=(m-2)//2; lead=[1,1,0,1,1]; L1end=p-7
+    elif m>=2 and m%2==0 and at(p,(1,0,1,1,1)):        # conveyor_step_z
+        x=(m-2)//2; lead=[1,1,1]; L1end=p-5
+    elif at(p0,(1,0,1,1,1)):                           # ext_step
+        x=-1; lead=[1,1,1]; L1end=p0-5
+    if x is None: return None
     q=pos
     if not(tape[q]==0 and tape[q+1]==1): return None
     q+=2
@@ -59,7 +58,7 @@ def parse(tape,pos,lo,hi):
     right=[0,1]+[0,0,1]*(2*x+3)+[0]+[0,0,1]*(2*y+3)
     for g in groups: right+= [0]+[0,0,1]*g
     right+=[0,1]+[0,0,1]*(m-2)
-    left=[1,1,0,1,1]+[tape[i] for i in range(L1end,lo-1,-1)]
+    left=lead+[tape[i] for i in range(L1end,lo-1,-1)]
     return left,right,len(groups),m
 
 
