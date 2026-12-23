@@ -1,0 +1,221 @@
+{
+ "tasks": {
+  "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD|d0|N6": {
+   "N": 6,
+   "instances": 835,
+   "controls": 252,
+   "vars": 5,
+   "result": "none",
+   "bad_pieces": 8,
+   "left": [
+    "ps | ps.c1 - 1 >= 0 \u2227 ps.c1 - 1 == 0  -> BAD:halt",
+    "q | q.R0 - 1 >= 0 \u2227 -q.m1 + 1 >= 0 \u2227 q.R0 - 2 >= 0  -> BAD:halt"
+   ],
+   "seconds": 541.2,
+   "pieces": 2,
+   "transitions": 24,
+   "init_step": 79,
+   "task_seconds": 541.5
+  },
+  "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD|d0|N4": {
+   "N": 4,
+   "instances": 285,
+   "controls": 80,
+   "vars": 5,
+   "result": "none",
+   "bad_pieces": 8,
+   "left": [
+    "ps | ps.c1 - 1 >= 0 \u2227 ps.c1 - 1 == 0  -> BAD:halt"
+   ],
+   "seconds": 93.7,
+   "pieces": 2,
+   "transitions": 24,
+   "init_step": 79,
+   "task_seconds": 93.9
+  },
+  "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD|d0|N8": {
+   "N": 8,
+   "instances": 1849,
+   "controls": 576,
+   "vars": 5,
+   "result": "none",
+   "bad_pieces": 8,
+   "left": [
+    "ps | ps.c1 - 1 >= 0 \u2227 ps.c1 - 1 == 0  -> BAD:halt",
+    "q | q.R0 - 1 >= 0 \u2227 -q.m1 + 1 >= 0 \u2227 q.R0 - 2 >= 0  -> BAD:halt"
+   ],
+   "seconds": 1083.6,
+   "pieces": 2,
+   "transitions": 24,
+   "init_step": 79,
+   "task_seconds": 1084.0
+  },
+  "1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE|d0|N3": {
+   "N": 3,
+   "instances": 519,
+   "controls": 207,
+   "vars": 28,
+   "result": "none",
+   "bad_pieces": 8,
+   "left": [
+    "h | h.l0 - 1 >= 0 \u2227 h.r2 - 1 >= 0 \u2227 h.m1 == 0 \u2227 h.r2 - 1 == 0  -> BAD:halt"
+   ],
+   "seconds": 2795.4,
+   "pieces": 11,
+   "transitions": 75,
+   "init_step": 79,
+   "task_seconds": 2795.8
+  },
+  "1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE|d0|N2": {
+   "N": 2,
+   "instances": 220,
+   "controls": 16,
+   "vars": 4,
+   "result": "none",
+   "bad_pieces": 41,
+   "left": [
+    "s | s.x22 - 1 >= 0 \u2227 -s.x00 + 3 >= 0 \u2227 -s.x00 + 2 >= 0 \u2227 -s.x00 + 1 >= 0 \u2227 -s.x00 >= 0 \u2227 s.x00 == 0 \u2227 s.x11 - 12 >= 0 \u2227 s.x22 - 2 >= 0 \u2227 -s.x22 + 2 >= 0 \u2227 s.x22 - 2 == 0 \u2227 -s.x33 >= 0 \u2227 s.x33 == 0  -> BAD:stuck",
+    "s | s.x22 - 1 >= 0 \u2227 -s.x00 + 3 >= 0 \u2227 -s.x00 + 2 >= 0 \u2227 -s.x00 + 1 >= 0 \u2227 s.x00 - 1 == 0 \u2227 s.x11 - 12 >= 0 \u2227 -s.x22 + 1 >= 0 \u2227 s.x00 - 1 >= 0 \u2227 s.x11 - 2 >= 0 \u2227 s.x11 - 4 >= 0 \u2227 s.x11 - 5 >= 0 \u2227 s.x11 - 6 >= 0 \u2227 s.x11 - 7 >= 0 \u2227 s.x11 - 8 >= 0 \u2227 s.x11 - 9 >= 0 \u2227 s.x11 - 10 >= 0 \u2227 s.x11 - 11 >= 0 \u2227 ",
+    "s | s.x22 - 1 >= 0 \u2227 -s.x00 + 3 >= 0 \u2227 -s.x00 + 2 >= 0 \u2227 -s.x00 + 1 >= 0 \u2227 s.x00 - 1 == 0 \u2227 s.x11 - 12 >= 0 \u2227 s.x22 - 2 >= 0 \u2227 -s.x22 + 2 >= 0 \u2227 s.x22 - 2 == 0 \u2227 -s.x33 >= 0 \u2227 s.x33 == 0  -> BAD:stuck"
+   ],
+   "seconds": 445.4,
+   "pieces": 1,
+   "transitions": 98,
+   "init_step": 79,
+   "task_seconds": 450.5
+  },
+  "1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE|d0|N4": {
+   "N": 4,
+   "instances": 979,
+   "controls": 464,
+   "vars": 28,
+   "result": "none",
+   "bad_pieces": 8,
+   "left": [
+    "h | h.l0 - 1 >= 0 \u2227 h.r2 - 1 >= 0 \u2227 h.m1 == 0 \u2227 h.r2 - 1 == 0  -> BAD:halt"
+   ],
+   "seconds": 3677.4,
+   "pieces": 11,
+   "transitions": 75,
+   "init_step": 79,
+   "task_seconds": 3677.9
+  },
+  "1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE|d0|N3": {
+   "N": 3,
+   "instances": 489,
+   "controls": 81,
+   "vars": 4,
+   "result": "none",
+   "bad_pieces": 41,
+   "left": [
+    "s | s.x22 - 1 >= 0 \u2227 -s.x00 + 3 >= 0 \u2227 -s.x00 + 2 >= 0 \u2227 -s.x00 + 1 >= 0 \u2227 -s.x00 >= 0 \u2227 s.x00 == 0 \u2227 s.x11 - 12 >= 0 \u2227 s.x22 - 2 >= 0 \u2227 -s.x22 + 2 >= 0 \u2227 s.x22 - 2 == 0 \u2227 -s.x33 >= 0 \u2227 s.x33 == 0  -> BAD:stuck",
+    "s | s.x22 - 1 >= 0 \u2227 -s.x00 + 3 >= 0 \u2227 -s.x00 + 2 >= 0 \u2227 -s.x00 + 1 >= 0 \u2227 s.x00 - 1 == 0 \u2227 s.x11 - 12 >= 0 \u2227 -s.x22 + 1 >= 0 \u2227 s.x00 - 1 >= 0 \u2227 s.x11 - 2 >= 0 \u2227 s.x11 - 4 >= 0 \u2227 s.x11 - 5 >= 0 \u2227 s.x11 - 6 >= 0 \u2227 s.x11 - 7 >= 0 \u2227 s.x11 - 8 >= 0 \u2227 s.x11 - 9 >= 0 \u2227 s.x11 - 10 >= 0 \u2227 s.x11 - 11 >= 0 \u2227 ",
+    "s | s.x22 - 1 >= 0 \u2227 -s.x00 + 3 >= 0 \u2227 -s.x00 + 2 >= 0 \u2227 -s.x00 + 1 >= 0 \u2227 s.x00 - 1 == 0 \u2227 s.x11 - 12 >= 0 \u2227 s.x22 - 2 >= 0 \u2227 -s.x22 + 2 >= 0 \u2227 s.x22 - 2 == 0 \u2227 -s.x33 >= 0 \u2227 s.x33 == 0  -> BAD:stuck"
+   ],
+   "seconds": 785.0,
+   "pieces": 1,
+   "transitions": 98,
+   "init_step": 79,
+   "task_seconds": 789.4
+  },
+  "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD|d1|N2": {
+   "N": 2,
+   "instances": 126,
+   "controls": 172,
+   "vars": 67,
+   "result": "none",
+   "bad_pieces": 8,
+   "left": [
+    "ps#1 | ps#1.c1 - 1 >= 0 \u2227 ps#1.c1 - 1 == 0  -> BAD:halt"
+   ],
+   "seconds": 466.7,
+   "pieces": 24,
+   "transitions": 52,
+   "init_step": 79,
+   "task_seconds": 467.3
+  },
+  "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD|d0|N12": {
+   "N": 12,
+   "instances": 5845,
+   "controls": 1872,
+   "vars": 5,
+   "result": "none",
+   "bad_pieces": 8,
+   "left": [
+    "ps | ps.c1 - 1 >= 0 \u2227 ps.c1 - 1 == 0  -> BAD:halt",
+    "q | -q.R0 >= 0 \u2227 q.R0 == 0 \u2227 q.m1 - 2 >= 0 \u2227 -q.c2 + 4 >= 0 \u2227 -q.c2 >= 0 \u2227 -q.c2 + 1 >= 0 \u2227 -q.c2 + 2 >= 0 \u2227 -q.c2 + 3 >= 0 \u2227 -q.R0 + 1 >= 0  -> BAD:halt",
+    "q | q.R0 - 1 >= 0 \u2227 -q.m1 + 1 >= 0 \u2227 q.R0 - 2 >= 0  -> BAD:halt",
+    "q | q.R0 - 1 >= 0 \u2227 q.m1 - 2 >= 0 \u2227 -q.c2 + 2 >= 0 \u2227 q.R0 - 2 >= 0 \u2227 -q.c2 >= 0 \u2227 -q.c2 + 1 >= 0  -> BAD:halt"
+   ],
+   "seconds": 4312.2,
+   "pieces": 2,
+   "transitions": 24,
+   "init_step": 79,
+   "task_seconds": 4312.4
+  },
+  "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD|d1|N3": {
+   "N": 3,
+   "instances": 510,
+   "controls": 558,
+   "vars": 67,
+   "result": "none",
+   "bad_pieces": 8,
+   "left": [
+    "ps#1 | ps#1.c1 - 1 >= 0 \u2227 ps#1.c1 - 1 == 0  -> BAD:halt"
+   ],
+   "seconds": 1838.7,
+   "pieces": 24,
+   "transitions": 52,
+   "init_step": 79,
+   "task_seconds": 1839.4
+  },
+  "1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE|d1|N1": {
+   "N": 1,
+   "instances": 120,
+   "controls": 75,
+   "vars": 207,
+   "result": "none",
+   "bad_pieces": 8,
+   "left": [
+    "h#42 | h#42.l0 - 1 >= 0 \u2227 h#42.r2 - 1 >= 0 \u2227 h#42.m1 == 0 \u2227 h#42.r2 - 1 == 0  -> BAD:halt"
+   ],
+   "seconds": 2171.3,
+   "pieces": 75,
+   "transitions": 128,
+   "init_step": 79,
+   "task_seconds": 2172.5
+  },
+  "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD|d2|N1": {
+   "N": 1,
+   "instances": 94,
+   "controls": 52,
+   "vars": 141,
+   "result": "none",
+   "bad_pieces": 8,
+   "left": [
+    "ps#1#1 | ps#1#1.c1 - 1 >= 0 \u2227 ps#1#1.c1 - 1 == 0  -> BAD:halt"
+   ],
+   "seconds": 968.0,
+   "pieces": 52,
+   "transitions": 102,
+   "init_step": 79,
+   "task_seconds": 968.7
+  },
+  "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD|d1|N4": {
+   "N": 4,
+   "instances": 710,
+   "controls": 1296,
+   "vars": 67,
+   "result": "none",
+   "bad_pieces": 8,
+   "left": [
+    "ps#1 | ps#1.c1 - 1 >= 0 \u2227 ps#1.c1 - 1 == 0  -> BAD:halt"
+   ],
+   "seconds": 3526.2,
+   "pieces": 24,
+   "transitions": 52,
+   "init_step": 79,
+   "task_seconds": 3526.7
+  }
+ }
+}

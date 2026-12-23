@@ -159,6 +159,62 @@ dividing n + 2) and `1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC` (a base-6 digit 
 
 Rule numbers refer to `rule_text` of the machine's entry in `budgetlp-batch-dec23.json`.
 
+## Follow-up on the three closest machines (23 December, later)
+
+Three machines had all halting cases but one (or three) excluded in the batch. They were pushed further in
+three directions: higher residue moduli with the 0/1 multiplier stage given up to 30 minutes per search
+instead of 8 to 45 seconds, a potential with **one piece per rule** (each rule of the map becomes a control
+of its own with its own slopes, and a transition from piece i to piece j carries both guards), and one piece
+per **pair of consecutive rules** (the same refinement applied twice, which is what a two-step induction
+needs). Code: `tools/py/budgetlp/batch/piecewise.py`, queue for the longrun tool: `longsearch.py`.
+
+**No potential was found for any of the three.** The same halting case survives every template:
+
+- `1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD`: the case `.ps _ 1` (phase `ps` with c = 1). Along the orbit
+  the round `ps a c -> ps (2a+2) (c-2a-2)` (for c large enough) takes c down in steps that depend on a, and
+  the machine halts exactly when the remainder is 1; c is odd on 37 of the first 809 `ps` states, so parity
+  does not exclude it, and the residue of c modulo 4, 6, 8 or 12 does not either.
+- `1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE`: the case `h` with l >= 1, m = 0, r = 1 (rule 42 of the export).
+- `1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE`: three cases, all with b >= 12 and a in {0, 1}: the two
+  uncovered states (a, b, 2, 0) with a = 0 and a = 1, and one case with a = 1, c = 1 (rules 51, 97, 94).
+
+| machine | template | modulus | controls | rule instances | result | halting cases left | minutes |
+|---|---|---|---|---|---|---|---|
+| `1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD` | one potential per shape | 4 | 80 | 285 | none | 1 of 8 | 2 |
+| `1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD` | one potential per shape | 6 | 252 | 835 | none | 2 of 8 | 9 |
+| `1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD` | one potential per shape | 8 | 576 | 1849 | none | 2 of 8 | 18 |
+| `1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD` | one potential per shape | 12 | 1872 | 5845 | none | 4 of 8 | 72 |
+| `1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD` | one piece per rule | 2 | 172 | 126 | none | 1 of 8 | 8 |
+| `1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD` | one piece per rule | 3 | 558 | 510 | none | 1 of 8 | 31 |
+| `1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD` | one piece per rule | 4 | 1296 | 710 | none | 1 of 8 | 59 |
+| `1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD` | one piece per pair of rules | 1 | 52 | 94 | none | 1 of 8 | 16 |
+| `1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE` | one potential per shape | 3 | 207 | 519 | none | 1 of 8 | 47 |
+| `1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE` | one potential per shape | 4 | 464 | 979 | none | 1 of 8 | 61 |
+| `1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE` | one piece per rule | 1 | 75 | 120 | none | 1 of 8 | 36 |
+| `1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE` | one potential per shape | 2 | 16 | 220 | none | 3 of 41 | 8 |
+| `1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE` | one potential per shape | 3 | 81 | 489 | none | 3 of 41 | 13 |
+
+How to read the table. "Halting cases left" counts the halting or uncovered rules that no potential excludes
+even when the potentials already found for the other cases are assumed. A search that took less than 30
+minutes ended on its own: within the template (slopes bounded by 64, multipliers 0 or 1 per rule) there is no
+potential. The longer ones may have been cut by the 30-minute limit of the first attempt or the 225-second
+limit of each later one, which is also why the largest moduli show more cases left than the small ones; those
+rows are weaker evidence. Not finished when the run
+was closed after about three and a half hours on 4 cores, so no statement is made about them: one piece per
+rule at modulus 2 for `1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE`, one piece per rule at modulus 1 for
+`1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE` (98 pieces, 41 of them halting; over 70 minutes without an
+answer), modulus 6 and modulus 4 with one potential per shape for these two, and one piece per pair of rules
+at modulus 2 for `1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD`. Raw results: `budgetlp-closest3-dec23.json`.
+
+Positive control: the self-test has a toy map (`zig`) whose halting case lies between two parts of the orbit,
+so that no single linear potential exists at modulus 1; the search with one piece per rule finds one, and it
+passes the exact check and the orbit check.
+
+What this means: for these three machines the remaining halting case is not excluded by any inequality that
+is linear in the counters on each rule, with residues up to the moduli in the table. Excluding it needs an
+invariant of a different kind (for the first machine, a statement about the exact remainder of c after a
+round, which behaves like a Collatz-type parity sequence).
+
 ## Reproduce
 
     cd tools/py
@@ -168,3 +224,6 @@ Rule numbers refer to `rule_text` of the machine's entry in `budgetlp-batch-dec2
 
 Needs numpy, scipy and, for `--lean`, Lean 4.34 (`scripts/setup-lean.sh`). About 40 minutes on 4 cores; each
 map writes its own result file, so `--resume` continues an interrupted run.
+
+Follow-up searches: `python3 -m budgetlp.batch.piecewise MACHINE_PREFIX --depth 0|1|2 --mods N --time-limit 1800`
+(minutes to more than an hour each; `budgetlp.batch.longsearch` queues them for the longrun tool).

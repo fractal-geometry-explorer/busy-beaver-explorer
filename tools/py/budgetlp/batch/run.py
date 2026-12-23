@@ -33,7 +33,8 @@ from .leanmap import Module, Parser, tokenize, Evaluator, IntOps, Unsupported, N
 from .symexec import extract, classify_result, Shapes, tighten, lcm, _untuple
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-HOLDOUTS = os.path.normpath(os.path.join(HERE, "..", "..", "..", "..", "holdouts"))
+HOLDOUTS = os.environ.get("BUDGETLP_HOLDOUTS") or os.path.normpath(
+    os.path.join(HERE, "..", "..", "..", "..", "holdouts"))
 SKIP_FILES = ("Machine.lean", "Blank.lean", "Rules.lean", "RSimRun.lean", "RSimLong.lean")
 
 

@@ -140,12 +140,15 @@ values of smallest abs(C) per (k, s). Values found there are upper bounds, and "
 | 2 | 18 | **7** | **7** | **7** | n/a |
 | 3 | 19 | **11** | **12** | **14** | n/a |
 | 4 | 22 | **14** | **15** | **21** | n/a |
-| 5 | 23 | **18** | **19** | ≤ 28 | ≤ 27 |
-| 6 | 24 | **21** | **23** | ≤ 41 | ≤ 35 |
-| 7 | 25 | 26 to 28 | 26 to 28 | - (2,945 of 5,040 reached by 46) | - (392 of 504) |
-| 8 | 25 | 26 to 28 | 26 to 29 | - (941 of 40,320) | - (64 of 1,344) |
+| 5 | 30 | **18** | **19** | **28** | **27** |
+| 6 | 35 | **21** | **23** | **35** | **33** |
+| 7 | 41 | **28** | **28** | more than 41 (5,038 of 5,040 reached by 41) | **39** |
+| 8 | 34 | **28** | **29** | more than 34 (36 of 40,320) | more than 34 (8 of 1,344) |
 
-Bold values are exact. For 7 and 8 slots, nothing but the identity exists up to k = 25.
+*(Rows 5 to 8 updated 23 December 2026 from the complete lists of section 9. The first version of this table had
+exact through 23 to 25, and upper bounds 28 / 27 for 5 slots and 41 / 35 for 6.)*
+
+Bold values are exact. For 7 slots nothing but the identity exists up to k = 25, and for 8 slots up to k = 27.
 
 Checked end to end. Width 4: random 10-instruction programs with arbitrary permutations compile at 16.3 steps
 per instruction, and direct runs of the packed seeds agree. Widths 5 and 6: Barrington's AND of 4 bits (16
@@ -153,7 +156,7 @@ instructions; on 5 of the 6 slots for width 6) costs 397 and 472 steps, and F(x)
 (`test_widths_end_to_end`).
 
 Widths 2 to 4 have solvable groups, so they cannot run Barrington's construction. Width 5 is the cheapest
-width that can, and extra slots only raise the cost. Settling the open width-5 and width-6 values is search S1.
+width that can, and extra slots only raise the cost. The width-5 and width-6 values are settled in section 9.
 For 7 and 8 slots the small-abs(C) windows run dry, as they do for 12 slots, so larger windows would be needed.
 
 ## 8. Making the search more flexible (21 December 2026)
@@ -193,3 +196,140 @@ Summary for 5 slots (Barrington): the cheapest so far is offsets (1, 1, 1, 2, 2)
 about 22 steps per instruction with exact compilation, down from 24 at the start of this section. Nothing tried
 changed the picture qualitatively. The large gains came from compiling exactly and from the comparison with the
 many-slot method, not from the new encodings.
+
+## 9. Optimality: complete lists by residue (23 December 2026)
+
+**The method.** A block `(k, s, C)` is determined by its residue `r = 3^{-s} C mod 2^k`, and r also determines
+the block: s and beta are read off the k-step trajectories of `x_i = b_i + 3^{a_i} r`, and `C = 3^s r - 2^k beta`.
+So the `2^k` residues are a complete list of candidates for length k, for every s, every C and every permutation
+at once. Scanning C over the windows of section 3 tries about `(3/2)^k` times as many candidates. `rscan.c` runs
+through the residues sharing trajectory prefixes (r and r + 2^j agree for j steps), at about 12 ns per residue:
+all 5-slot blocks up to 30 steps take one core-minute, where search S1 was costed at 10 core-hours for k = 26.
+`exact.py` re-checks every block with `ladder.realized` and writes the JSONL format of `search.py`
+(`results/exact/`), so `widths.py`, `analyze.py` and `compile.py` read the lists unchanged.
+
+**Checks.** For 6 encodings and every k up to 12, three enumerations give the same blocks: `rscan.c`, the same
+rule in Python integers, and every C of every complete window with `ladder.realized` (`exact.py selftest`).
+Every block in the older libraries of `results/` within the scanned range is in the complete lists, with the same
+smallest abs(C). Both are in `test_fewslot.py`.
+
+**What a lower bound here means.** Each statement is for one fixed encoding and for single blocks: with
+`X_i = b_i + 3^i H` and the stated offsets, no pair of blocks sharing a `(k, s)` with k below the bound has the
+required difference. It is not a bound over all encodings, and not a bound on other ways of building a
+controlled instruction.
+
+**Results, encoding `X_i = 1 + 3^i H`.** The table of section 7 is now exact for 5 and 6 slots:
+
+- 5 slots: every 5-cycle is a controlled difference at **27** steps and not at 26 (22 of the 24 at 26); every
+  permutation at **28** and not at 27. The pilot's upper bounds were already optimal.
+- 6 slots: every 5-cycle (on any 5 of the 6 slots) at **33**, every permutation at **35**. The earlier upper
+  bounds were 35 and 41; the complete lists hold many blocks whose C is outside the small-abs(C) windows.
+- 7 slots: first controlled move and first generating set both at exactly **28**. Every 5-cycle (on any 5 of
+  the 7 slots) is a controlled difference at exactly **39** steps (488 of 504 at 38). Complete through 41 steps:
+  5,038 of the 5,040 permutations are controlled differences (5,023 at 40), so that constant is at least 42. The
+  older windowed search had reached neither by 46. (Long-run job `collatz-fewslot-7slots-exact` for k = 38 on.)
+- 8 slots: first controlled move at exactly **28**, S8 generated at **29**. Complete through 34: 8 of 1,344
+  five-cycles.
+
+**Results, 5 slots, other offsets.** All 32 offset vectors in {1, 2}^5, complete through 28 steps
+(`results/exact/offsets12_5slots.json`; three of them through 30):
+
+| offsets | cheapest controlled move | blocks generate S5 | every permutation | every 5-cycle (Barrington) |
+|---|---|---|---|---|
+| 1,1,1,1,1 | 18 | 19 | 28 | 27 |
+| 2,2,2,2,2 | 16 | 19 | 28 | 26 |
+| 1,1,1,2,2 | 15 | 20 | 26 | 26 |
+| 1,1,1,1,2 | 14 | 19 | 26 | 26 |
+| 2,2,1,2,2 and 2,2,2,1,2 | 19 | 22, 21 | more than 28 | 27 |
+| 1,1,2,1,2 | **12** | 21 | more than 28 | 28 |
+| the other 25 | 16 to 24 | 18 to 25 | more than 28 | 28 (three of them) or more than 28 |
+
+So **26 steps per Barrington instruction is optimal among offsets in {1, 2}^5** with exponents 0 to 4: three
+encodings reach it and none has every 5-cycle at 25. The same holds for "every permutation": 26 is the least.
+The cheapest single controlled move among them is 12 steps, with offsets (1, 1, 2, 1, 2).
+
+The exact compiler gives the same cost on the complete lists as on the older libraries (24.1 greedy steps per
+instruction for anchor 1 and 22.9 for offsets (1, 1, 1, 2, 2) on the same 20 random programs), so the complete
+lists change the optimality statements and the 6-slot constants, not the compiled cost on 5 slots.
+
+**Not done.** A bound over all offset vectors, not only those in {1, 2}^5, would need an argument that
+limits the offsets; none is known here. Two-form blocks (section 8, item 2) are supported by `rscan.c` and
+`exact.py` (`--to-offsets`, `--to-exps`) but were not scanned.
+
+## 10. The searches of section 6, run completely (23 December 2026)
+
+The window scans of section 6 were started and then stopped: the residue method of section 9 lists every block
+of a length at once, so S1 to S3 were rerun as complete lists (`sweep.py`, `multiform.py`; data in
+`results/sweep/`). Every statement below is for exponents `a_i = i` on 5 slots and is complete up to the stated
+length; every block was re-checked with `ladder.realized`.
+
+**S1** is settled by section 9: 27 steps for anchor 1, 26 for anchor 2.
+
+**S2, uniform anchors.** All anchors c from -20 to 20, complete through 28 steps (`uniform_k28.jsonl`): only
+c = 1 and c = 2 have any block other than the identity. The anchors on a cycle of T (0, -1, -5, -7, -10, -17)
+have identity blocks only, and every other anchor has no block at all.
+
+**S3, unequal offsets.** 3,000 random offset vectors in [-12, 12]^5, complete through 21 steps: no block, except
+identity blocks for one vector that lies on the cycle (-5, -7, -10). Offsets taken from the small cycles of T do
+work, and mix: all 16,807 vectors in {0, -1, 1, 2, -5, -7, -10}^5 were scanned (`cycles7_k25.jsonl` keeps the
+429 with any block). A vector was dropped when fewer than 2 distinct permutations had appeared by 21 steps (23 for
+the first 476); the 93 survivors are complete through 25 steps. Three of them have every 5-cycle as a controlled
+difference at **25** steps, one better than the best of {1, 2}^5, and none reaches 24:
+
+| offsets | cheapest controlled move | blocks generate S5 | every permutation | every 5-cycle (Barrington) |
+|---|---|---|---|---|
+| 0, 2, -1, -5, -10 | 19 | 19 | 26 | **25** |
+| 0, 2, 2, 2, -1 | 20 | 20 | 27 | **25** |
+| 0, 1, -1, -1, -10 | 18 | 20 | more than 27 | **25** |
+
+(complete lists through 27 steps in `results/sweep/w5_o*.jsonl`). Their compiled cost is no better than before:
+22.2 to 23.5 steps per instruction on the 20 random programs of section 8, against 22.4 for (1, 1, 1, 2, 2).
+Barrington's AND of 4 bits costs 357 to 378 steps and F(x) is correct on all 16 inputs.
+
+**Changing the form at every instruction** (section 8, item 2, now complete). `multiform.py` lists every block
+from one offset vector to another and computes the least K for which a set S of forms is closed: from every form
+of S, every 5-cycle is the difference of two blocks of at most K steps, sharing a (k, s), that land in one form
+of S.
+
+- Offsets in {1, 2}^5, all 1,024 ordered pairs, complete through 26 steps (`forms12_pairs.jsonl`): **25** steps
+  with a closed set of 17 forms, against 26 for any single one. For all permutations it stays at 26.
+- The 93 forms above, all 8,649 ordered pairs, complete through 24 steps (`forms93_pairs_k24.jsonl`, 5-cycle
+  differences only): **24** steps, and not 23. A closed set of two forms suffices:
+  `(0, 2, -1, -5, -10)` and `(1, 1, 1, 1, 2)`. With the four libraries cut at 24 steps
+  (`w5_formAtoB.jsonl`, `w5_formBtoA.jsonl` and the two single-form lists), the exact compiler runs the 20 random
+  programs at 21.8 steps per instruction with no chunk over 24, and AND of 4 bits in 351 steps with F(x) correct
+  on all 16 inputs (`test_section10`).
+
+So the worst-case cost of a Barrington instruction on 5 slots went 27 (anchor 1) to 26 (offsets in {1, 2}) to
+**25** (one form with offsets from several cycles) to **24** (two alternating forms). The average compiled cost
+moved less, from 22.4 to 21.8.
+
+**Is 23 reachable?** No, within everything that could be scanned. `rscan_any.c` leaves the target offsets open:
+for each residue whose exponents fit, the slot that lands on exponent 0 fixes beta for each choice of its offset,
+and the other target offsets follow. One run per source form then lists the blocks to every target form, so all
+ordered pairs of a large family cost one scan per form (`allpairs.py`; it reproduces the closed set of 77 forms
+at 24 steps on the 93 forms above).
+
+- All 16,807 forms with offsets in {0, -1, 1, 2, -5, -7, -10}^5, every ordered pair, complete through 23 steps:
+  **no closed set at 23**. 14,164 of the forms have every 5-cycle as a difference by 23 steps into *some* target,
+  but the targets do not close up: deleting forms that lack a 5-cycle inside the surviving set empties it in four
+  rounds (16,665, 14,124, 10,724, 3,122, 0).
+- Targets widened to the 18 values of the four cycles (adding -17, -25, -37, -55, -82, -41, -61, -91, -136, -68,
+  -34), and every new form reached as the target of a 5-cycle pair scanned as a source in turn, until no new form
+  appears: 19,108 forms, 2,301 of them with offsets from the long cycle. Again **no closed set at 23** (the
+  deletion takes ten rounds; `results/sweep/closed23_summary.json`). Since the forms reachable from a member of
+  a closed set are themselves a closed set, this shows: no closed set at 23 steps with offsets from these four
+  cycles contains any of the 19,108 forms, in particular any form with all offsets in the three short cycles.
+
+So **24 is the floor** for exponents 0 to 4 and offsets from the cycles 0, -1, (1, 2), (-5, -7, -10), under the
+worst-case measure. The pair lists behind this are about 340 MB and are not stored; `allpairs.py scan` rebuilds
+them in about 6 core-hours.
+
+**Limits of these statements.** Not covered: closed sets made only of forms that use the long negative cycle
+and are not reachable from the short-cycle forms; offsets that are not on a cycle (none gave any block in the
+samples, which is an observation, not a proof); exponents with gaps; and compilers that avoid bad frames instead
+of handling every 5-cycle from every form (the measure here is the worst case).
+
+**S4** (12 slots) was not run. A 12-slot block needs more than 40 steps, and 2^k residues are out of reach
+there, while the C windows of section 6 miss most blocks (section 9). Exact 7-slot constants are being computed by
+the long-run job `collatz-fewslot-7slots-exact` of the lower-bounds work.

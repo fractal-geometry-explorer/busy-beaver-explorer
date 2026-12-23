@@ -46,10 +46,19 @@ binary digits of the block lengths.
 
 ## Long runs
 
-Four checkpointed jobs (`notes/long-runs.md`), started 23 December:
-`1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA----c2-orbit` follows the orbit to n = 10^11, and `…-c2-scan-0`, `-1`, `-2`
-compute f for every n from 4·10^8 to 6.4·10^9. Each `PROGRESS` line carries an FNV digest of the f values for
-independent reruns.
+Four checkpointed jobs (`notes/long-runs.md`) ran for two chunks on 23 December and were then paused, with no halt:
+
+* `1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA----c2-orbit` followed the orbit from n = 2 to **n = 3,678,880,307**
+  (405,600,000 returns, mean j = 3.02, largest j = 53 at n = 446,698,511). By the n³ scaling that is about 8·10^27
+  steps of the machine. `PROGRESS`: `calls=405600000 stops=0 maxj=53 dig=1e2f15e48f762a0d`.
+* `…-c2-scan-0`, `-1`, `-2` computed f for every n in [400,000,001, 1,022,860,000], [2,400,000,001, 3,023,120,000]
+  and [4,400,000,001, 5,017,640,000]: 1.86·10^9 more starts, none halts, largest j = 53. With the first scan, **every
+  n up to 1,022,860,000** returns to a single tape. The dyadic counts hold exactly on aligned ranges (of the
+  623,120,000 starts of the second range: 311,560,000 with j = 1, 155,780,000 with j = 2, 77,890,000 with j = 3,
+  19,472,500 each with j = 4 and j = 5).
+
+The jobs are resumable (`longrun.py retry`, then `run`; a checkpoint is a few kilobytes): the orbit toward 10^11
+and the scans to 6.4·10^9. Each `PROGRESS` line carries an FNV digest of the f values for independent reruns.
 
 ## Files and checks
 

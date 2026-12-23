@@ -281,6 +281,92 @@ def test_frame_rule():
         assert want in differences([s0, s1])
 
 
+def test_residue_scan():
+    """exact.py / rscan.c: complete block lists by residue agree with both exact enumerations (by residue in
+    Python and by C over complete windows), and a fresh scan reproduces the stored 5-slot list up to k = 22."""
+    import json
+    import exact
+    exact.cmd_selftest(None)
+    enc = Encoding.standard(5)
+    stored = {}
+    for line in open(HERE / "results" / "exact" / "w5_c1.jsonl"):
+        d = json.loads(line)
+        if d["type"] == "hit" and d["k"] <= 22:
+            stored[(d["k"], d["s"], tuple(d["g"]))] = (d["C"], d["count"])
+    fresh = {}
+    for k in range(1, 23):
+        for rec in exact.records(enc, enc, False, k, exact.scan_k(enc, enc, k, jobs=2)):
+            if rec["type"] == "hit":
+                fresh[(k, rec["s"], tuple(rec["g"]))] = (rec["C"], rec["count"])
+    assert fresh == stored and len(stored) > 50
+
+
+def test_exact_values():
+    """The optimality statements of PLAN.md section 9, recomputed from the stored complete lists."""
+    from widths import measures
+    ex = HERE / "results" / "exact"
+    got = {(r["b"]): (r["exact_through"], r["ctl"], r["gen"], r["all"], r["b5"])
+           for r in measures(sorted(ex.glob("w*.jsonl")))}
+    want = {(1,) * 2: (30, 7, 7, 7, None), (1,) * 3: (30, 11, 12, 14, None), (1,) * 4: (30, 14, 15, 21, None),
+            (1,) * 5: (30, 18, 19, 28, 27), (1,) * 6: (35, 21, 23, 35, 33), (1,) * 7: (41, 28, 28, None, 39),
+            (1,) * 8: (34, 28, 29, None, None), (2,) * 5: (30, 16, 19, 28, 26),
+            (1, 1, 1, 2, 2): (30, 15, 20, 26, 26), (1, 1, 1, 1, 2): (30, 14, 19, 26, 26)}
+    assert got == want, got
+    import json
+    rows = json.loads((ex / "offsets12_5slots.json").read_text())
+    assert len(rows) == 32 and all(r["exact_through"] >= 28 for r in rows)
+    assert min(r["b5"] for r in rows if r["b5"]) == 26 and min(r["ctl"] for r in rows) == 12
+
+
+def test_section10():
+    """PLAN.md section 10: 25 steps on one form, 24 with two alternating forms, and a 24-step-chunk program run.
+    Also rscan_any.c (targets left open) against multiform's pair lists for three source forms."""
+    import subprocess
+    import allpairs
+    subprocess.run(["gcc", "-O3", "-march=native", "-o", allpairs.EXE, str(HERE / "rscan_any.c")], check=True)
+    import json as _json
+    stored = {}
+    for line in open(HERE / "results" / "sweep" / "forms12_pairs.jsonl"):
+        d = _json.loads(line)
+        stored[(tuple(d["b"]), tuple(d["B"]))] = {q: k for q, k in d["diff"].items()
+                                                  if cycle_type(tuple(int(c) for c in q)) == (5,) and k <= 22}
+    for b in ((1, 1, 1, 1, 2), (2, 2, 2, 2, 2), (1, 2, 1, 2, 2)):
+        got = allpairs.one((b, [1, 2], 22))["diff"]
+        for (src, B), want in stored.items():
+            if src == b:
+                assert got.get(",".join(map(str, B)), {}) == want, (b, B)
+    import itertools
+    import json
+    from compile import F, barrington_and, compile_dp, load_forms, seed_for_F
+    from multiform import analyze
+    from widths import measures
+    sw = HERE / "results" / "sweep"
+    got = {r["b"]: (r["exact_through"], r["b5"]) for r in measures(sorted(sw.glob("w5_o*.jsonl")))}
+    assert got == {(0, 2, -1, -5, -10): (27, 25), (0, 2, 2, 2, -1): (27, 25), (0, 1, -1, -1, -10): (27, 25)}, got
+    rows = [json.loads(l) for l in open(sw / "cycles7_k25.jsonl")]
+    assert min(r["b5"] for r in rows if r["b5"]) == 25 and sum(r["b5"] == 25 for r in rows) == 3
+    uni = [json.loads(l) for l in open(sw / "uniform_k28.jsonl")]
+    assert len(uni) == 41 and sorted(r["b"][0] for r in uni if r["perms"] > 1) == [1, 2]
+    r12 = analyze(sw / "forms12_pairs.jsonl")
+    assert r12["five_cycles"]["K"] == 25 and r12["five_cycles"]["single_form_K"] == 26
+    r93 = analyze(sw / "forms93_pairs_k24.jsonl")
+    assert r93["five_cycles"]["K"] == 24
+    assert {(0, 2, -1, -5, -10), (1, 1, 1, 1, 2)} <= set(r93["five_cycles"]["closed_set"])
+    summ = json.loads((sw / "closed23_summary.json").read_text())
+    assert all(v["closed_set_at_23"] == 0 and v["targets_all_scanned"] for v in summ.values())
+    libs = load_forms([sw / "w5_o02-1-5-10.jsonl", HERE / "results" / "exact" / "w5_o11112.jsonl",
+                       sw / "w5_formAtoB.jsonl", sw / "w5_formBtoA.jsonl"])
+    libs = {key: {ks: v for ks, v in lib.items() if ks[0] <= 24} for key, lib in libs.items()}
+    A = Encoding((0, 2, -1, -5, -10), tuple(range(5)))
+    target = (1, 2, 3, 4, 0)
+    chunks, pi, form, cost = compile_dp(barrington_and([0, 1, 2, 3], target), libs, 5, A)
+    assert cost == 351 and max(c[1][0] for c in chunks) <= 24
+    for bits in itertools.product([0, 1], repeat=4):
+        blocks = [c1 if bits[v] else c0 for v, c0, c1, _, _ in chunks]
+        x = seed_for_F(A, blocks, 0, pi[target[0]], pi[0], end_enc=form)
+        assert F(x) == int(all(bits))
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

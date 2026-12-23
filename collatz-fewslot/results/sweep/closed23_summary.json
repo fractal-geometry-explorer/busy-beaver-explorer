@@ -1,0 +1,80 @@
+{
+ "cycles7": {
+  "sources": 16807,
+  "sources_with_long_cycle_offsets": 0,
+  "kmax": 23,
+  "with_a_5cycle_difference": 16665,
+  "with_all_24_to_some_target": 14164,
+  "deletion_rounds_at_23": [
+   [
+    16665,
+    2541
+   ],
+   [
+    14124,
+    3400
+   ],
+   [
+    10724,
+    7602
+   ],
+   [
+    3122,
+    3122
+   ]
+  ],
+  "closed_set_at_23": 0,
+  "targets_all_scanned": true
+ },
+ "cycles18_reached": {
+  "sources": 19108,
+  "sources_with_long_cycle_offsets": 2301,
+  "kmax": 23,
+  "with_a_5cycle_difference": 18859,
+  "with_all_24_to_some_target": 17039,
+  "deletion_rounds_at_23": [
+   [
+    18859,
+    1841
+   ],
+   [
+    17018,
+    689
+   ],
+   [
+    16329,
+    260
+   ],
+   [
+    16069,
+    703
+   ],
+   [
+    15366,
+    825
+   ],
+   [
+    14541,
+    1553
+   ],
+   [
+    12988,
+    4220
+   ],
+   [
+    8768,
+    6780
+   ],
+   [
+    1988,
+    1977
+   ],
+   [
+    11,
+    11
+   ]
+  ],
+  "closed_set_at_23": 0,
+  "targets_all_scanned": true
+ }
+}

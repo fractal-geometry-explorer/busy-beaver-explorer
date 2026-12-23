@@ -1,4 +1,4 @@
-"""Self test of the batch exporter on four toy maps with known answers (about 5 s).
+"""Self test of the batch exporter on five toy maps with known answers (about 10 s).
 
 usage (from tools/py):  python3 -m budgetlp.batch.selftest
 """
@@ -23,6 +23,14 @@ def par (a b : Nat) : Option (Nat × Nat) :=
 /-- Two halting cases that no single inequality excludes; a >= 1 and b >= 1 together do. -/
 def two (a b : Nat) : Option (Nat × Nat) :=
   if a = 0 then none else if b = 0 then none else some (a + 1, b + 1)
+
+/-- The flag b is 0 or 2 on the orbit, and the halt sits at b = 1 between them: no single linear potential
+at modulus 1, but one piece per rule works. -/
+def zig (a b : Nat) : Option (Nat × Nat) :=
+  if b = 0 then some (a + 1, 2)
+  else if b = 2 then some (a, 0)
+  else if a < 4 then some (0, 1)
+  else none
 
 inductive St where
   | L (n : Nat)
@@ -52,6 +60,13 @@ def main():
                 assert t["N"] == n and t["verified_exact"] and t["orbit_violation"] is None, t
                 assert (t["result"] == "conjunction") == (entry == "two"), t
             print("%-5s %s%s" % (entry, r["status"], "" if n is None else " at modulus %d" % n))
+        from .piecewise import search
+        spec = dict(m="toy", entry="zig", start="(5, 0)")
+        r = R.work((spec, [1], 60, False, 30))
+        assert r["status"] == "none", r
+        e = search(spec, 1, [1], 30, steps=60, log=lambda *x: None)["tries"][0]
+        assert e["result"] in ("budget", "conjunction") and e["verified_exact"] and e["orbit_violation"] is None, e
+        print("zig   none with one potential, %s with one piece per rule" % e["result"])
     print("budgetlp batch self test ok")
 
 
