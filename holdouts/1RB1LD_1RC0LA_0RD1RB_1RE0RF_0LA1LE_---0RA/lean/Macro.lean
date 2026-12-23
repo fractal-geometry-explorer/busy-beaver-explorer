@@ -156,6 +156,50 @@ theorem r_leftJ (n : Nat) (L R : Tape) :
   have h2 : steps 1 ⟨rep (n + 1) [true, true] (cons true (cons true (cons false (cons false (L))))), cons true (R), .C⟩ = some ⟨cons true (rep (n + 1) [true, true] (cons true (cons true (cons false (cons false (L)))))), R, .B⟩ := rfl
   exact steps_congr trans hn (steps_seq trans h0 (steps_seq trans h1 (h2)))
 
+/-- The turn below for D 0. -/
+theorem r_turnB0 (L R : Tape) :
+    steps (9) ⟨cons true (cons true (cons true (cons false (cons false (L))))), cons true (cons true (R)), .B⟩ = some ⟨cons false (cons true (cons false (cons false (L)))), cons true (cons true (cons false (R))), .E⟩ := by
+  have hn : 9 = 9 := by omega
+  have h0 : steps 9 ⟨cons true (cons true (cons true (cons false (cons false (L))))), cons true (cons true (R)), .B⟩ = some ⟨cons false (cons true (cons false (cons false (L)))), cons true (cons true (cons false (R))), .E⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+/-- A left sweep that meets 11 turns on the D word behind it: cfgL (11 l) (D (n+1) r) to cfgR ((10)^(n+2) l) r.  Not a PR 82 rule. -/
+theorem r_turnB (n : Nat) (L R : Tape) :
+    steps (10 * n + 19) ⟨cons true (cons true (cons true (rep (n) [true, true] (cons true (cons true (cons false (cons false (L)))))))), cons true (cons true (R)), .B⟩ = some ⟨cons false (cons true (cons false (cons false (L)))), cons true (cons true (cons false (rep (n) [true, false] (cons true (cons false (R)))))), .E⟩ := by
+  have hn : 10 + (0 + ((n) * 10 + (9))) = 10 * n + 19 := by omega
+  have h0 : steps 10 ⟨cons true (cons true (cons true (rep (n) [true, true] (cons true (cons true (cons false (cons false (L)))))))), cons true (cons true (R)), .B⟩ = some ⟨cons true (rep (n) [true, true] (cons true (cons true (cons false (cons false (L)))))), cons false (cons true (cons true (cons false (R)))), .E⟩ := rfl
+  have h1 : steps 0 ⟨cons true (rep (n) [true, true] (cons true (cons true (cons false (cons false (L)))))), cons false (cons true (cons true (cons false (R)))), .E⟩ = some ⟨rep (n) [true, true] (cons true (cons true (cons true (cons false (cons false (L)))))), cons false (cons true (cons true (cons false (R)))), .E⟩ := by
+    simp only [steps_zero, show cons true (rep (n) [true, true] (cons true (cons true (cons false (cons false (L)))))) = rep (n) [true, true] (cons true (cons true (cons true (cons false (cons false (L)))))) from
+      rep_rotate (n) [true] [true, true] [true, true] rfl (cons true (cons true (cons false (cons false (L)))))]
+  have c2 : ∀ L R : Tape, steps 10 ⟨app [true, true] L, app [false, true] R, .E⟩ = some ⟨L, app [false, true] (app [true, false] R), .E⟩ := fun _ _ => rfl
+  have g2 : ∀ (n : Nat) (L R : Tape), steps (n * 10) ⟨rep n [true, true] L, (cons false (cons true (R))), .E⟩ = some ⟨L, (cons false (cons true (rep n [true, false] R))), .E⟩ := fun n => cross_l trans c2 n
+  have h2 : steps ((n) * 10) ⟨rep (n) [true, true] (cons true (cons true (cons true (cons false (cons false (L)))))), cons false (cons true (cons true (cons false (R)))), .E⟩ = some ⟨cons true (cons true (cons true (cons false (cons false (L))))), cons false (cons true (rep (n) [true, false] (cons true (cons false (R))))), .E⟩ :=
+    g2 (n) (cons true (cons true (cons true (cons false (cons false (L)))))) (cons true (cons false (R)))
+  have h3 : steps 9 ⟨cons true (cons true (cons true (cons false (cons false (L))))), cons false (cons true (rep (n) [true, false] (cons true (cons false (R))))), .E⟩ = some ⟨cons false (cons true (cons false (cons false (L)))), cons true (cons true (cons false (rep (n) [true, false] (cons true (cons false (R)))))), .E⟩ := rfl
+  exact steps_congr trans hn (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (h3))))
+
+/-- The even turn below for D 0. -/
+theorem r_evenB0 (L R : Tape) :
+    steps (24) ⟨cons true (cons true (cons true (cons true (cons false (cons false (L)))))), cons true (cons true (R)), .B⟩ = some ⟨cons true (cons true (cons true (cons false (L)))), cons true (cons false (cons true (cons false (R)))), .B⟩ := by
+  have hn : 24 = 24 := by omega
+  have h0 : steps 24 ⟨cons true (cons true (cons true (cons true (cons false (cons false (L)))))), cons true (cons true (R)), .B⟩ = some ⟨cons true (cons true (cons true (cons false (L)))), cons true (cons false (cons true (cons false (R)))), .B⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+/-- The same turn on an even run of ones: cfgL (11 l) (1 D (n+1) r) to cfgL ((10)^(n+3) l) (10 r).  Not a PR 82 rule. -/
+theorem r_evenB (n : Nat) (L R : Tape) :
+    steps (10 * n + 34) ⟨cons true (cons true (cons true (cons true (rep (n) [true, true] (cons true (cons true (cons false (cons false (L))))))))), cons true (cons true (R)), .B⟩ = some ⟨cons true (cons true (cons true (cons false (L)))), cons true (cons false (cons true (cons false (rep (n) [true, false] (cons true (cons false (R))))))), .B⟩ := by
+  have hn : 11 + (0 + ((n) * 10 + (23))) = 10 * n + 34 := by omega
+  have h0 : steps 11 ⟨cons true (cons true (cons true (cons true (rep (n) [true, true] (cons true (cons true (cons false (cons false (L))))))))), cons true (cons true (R)), .B⟩ = some ⟨cons true (rep (n) [true, true] (cons true (cons true (cons false (cons false (L)))))), cons true (cons false (cons true (cons true (cons false (R))))), .A⟩ := rfl
+  have h1 : steps 0 ⟨cons true (rep (n) [true, true] (cons true (cons true (cons false (cons false (L)))))), cons true (cons false (cons true (cons true (cons false (R))))), .A⟩ = some ⟨rep (n) [true, true] (cons true (cons true (cons true (cons false (cons false (L)))))), cons true (cons false (cons true (cons true (cons false (R))))), .A⟩ := by
+    simp only [steps_zero, show cons true (rep (n) [true, true] (cons true (cons true (cons false (cons false (L)))))) = rep (n) [true, true] (cons true (cons true (cons true (cons false (cons false (L)))))) from
+      rep_rotate (n) [true] [true, true] [true, true] rfl (cons true (cons true (cons false (cons false (L)))))]
+  have c2 : ∀ L R : Tape, steps 10 ⟨app [true, true] L, app [true, false, true] R, .A⟩ = some ⟨L, app [true, false, true] (app [true, false] R), .A⟩ := fun _ _ => rfl
+  have g2 : ∀ (n : Nat) (L R : Tape), steps (n * 10) ⟨rep n [true, true] L, (cons true (cons false (cons true (R)))), .A⟩ = some ⟨L, (cons true (cons false (cons true (rep n [true, false] R)))), .A⟩ := fun n => cross_l trans c2 n
+  have h2 : steps ((n) * 10) ⟨rep (n) [true, true] (cons true (cons true (cons true (cons false (cons false (L)))))), cons true (cons false (cons true (cons true (cons false (R))))), .A⟩ = some ⟨cons true (cons true (cons true (cons false (cons false (L))))), cons true (cons false (cons true (rep (n) [true, false] (cons true (cons false (R)))))), .A⟩ :=
+    g2 (n) (cons true (cons true (cons true (cons false (cons false (L)))))) (cons true (cons false (R)))
+  have h3 : steps 23 ⟨cons true (cons true (cons true (cons false (cons false (L))))), cons true (cons false (cons true (rep (n) [true, false] (cons true (cons false (R)))))), .A⟩ = some ⟨cons true (cons true (cons true (cons false (L)))), cons true (cons false (cons true (cons false (rep (n) [true, false] (cons true (cons false (R))))))), .B⟩ := rfl
+  exact steps_congr trans hn (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (h3))))
+
 /-- A call at the 1 that ends this machine's tape: cfgR l (1000 r) to cfgL l (D0 D0 1 r).  Not a PR 82 rule. -/
 theorem r_end (L R : Tape) :
     steps (29) ⟨cons false (cons true (cons false (cons false (cons true (cons false (cons false (cons false (L)))))))), cons true (R), .E⟩ = some ⟨cons true (cons true (cons true (cons false (cons false (cons true (cons false (cons false (cons true (L))))))))), R, .B⟩ := by

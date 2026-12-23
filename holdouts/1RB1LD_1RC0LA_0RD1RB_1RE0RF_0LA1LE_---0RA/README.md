@@ -293,14 +293,18 @@ any size. One move is one machine step on this tape, then as many run rules as a
 | `mRetJ`, `mRetL` | a run of `PL (3n+1)` comes back as blocks `D (3n+6)` of the next level, for `2n+1` calls each | PR 82 `returnsP_J`, `returnsP_L` |
 | `callsF` | the calls are paid by the reservoir: two blocks `100` per call while it lasts (`calls_collision`), and two new blocks per call at the `1` that ends the tape (`calls_end`) | PR 82, and `r_end` |
 | `mZ`, `mZJ` | the head crosses the reservoir, turning `100` into `110`, and comes back | new: `r_Z`, `r_ZJ` |
+| `mLoopL`, `mLoopJ` | a word `(10)^b (111)^c` written as plain cells makes all its calls together | PR 82 `loopL`, `loopJ` |
+| `mTurnB`, `mEvenB` | a left sweep that meets `11` turns on the block behind it, for a block alone and for a block with one more `1` in front | new: `r_turnB`, `r_evenB` |
+| `mLeftW` | the left rule for one word `S n` written as plain cells | PR 82 `rule_left`, `rule_leftJ` |
 
 Where no rule applies the engine steps cell by cell, so it never gets stuck, and it stops only on the halting
 transition. `r_end`, `r_Z` and `r_ZJ` are not in busycoq PR 82: its table has blank tape where this one keeps a
-single `1` at the reservoir end, and they are what this table does there.
+single `1` at the reservoir end, and they are what this table does there. `r_turnB` and `r_evenB` are not PR 82 rules
+either; they came from profiling which cell steps the engine still made.
 
 The files, in the order `lean/check.sh` checks them:
 
-- `lean/Macro.lean`: the 12 base rules for one word, for every parameter and every tape around them. Written by
+- `lean/Macro.lean`: the 16 base rules for one word, for every parameter and every tape around them. Written by
   `py/macro_rules.py` with `tools/py/bbtools/symtm.py`.
 - `lean/Calls.lean`: runs of words, calls and returns, by hand after Section 2 of PR 82's Rocq file.
 - `lean/Engine.lean`: the items, the engine, `F_sound` (a move is at least one machine step and nothing else) and
@@ -308,12 +312,13 @@ The files, in the order `lean/check.sh` checks them:
 - `lean/EngineRun.lean`: prints the axioms of `halts_iff`, and runs the engine (`lean --run`).
 
 This is the 21 December conclusion turned into a statement. The top end has no model of its own, so the engine
-models the whole counter and leaves both ends to cell steps. It is slower per move than PR 82's engine (`engine/OD2.v`,
-not proved for this table), which has rules for single words too, but the tape still grows exponentially in the
-number of moves: `lean --run EngineRun.lean N` gives
-1,373,666 cells after 2,000,000 moves and 573,806,404,502 cells (2^39) after 30,000,000 moves (6 minutes, Lean's
-interpreter), without stopping. Since the width grows like the square root of the step count, that is roughly
-10^23 machine steps (an estimate; the engine does not count steps).
+models the whole counter and leaves both ends to cell steps. The first version had only the first five rows of the table and reached 573,806,404,502 cells (2^39) in
+30,000,000 moves. The last three rows (added the same day, after profiling) are rules for single words, and with
+them the tape grows much faster per move: `lean --run EngineRun.lean N` gives
+50,254,631,344,255,353 cells (2^55) after 2,000,000 moves (74 seconds, Lean's interpreter) and about 6.08·10^29
+cells (2^98) after 10,000,000 moves (8 minutes), without stopping. Since the width grows like the square root of
+the step count, that is roughly 10^59 machine steps (an estimate; the engine does not count steps). The cell steps
+that remain are mostly sweeps over a run of `PL` words with a defect in front (PR 82's defect rules, not ported).
 
 **The two holdouts with the same table.** `halts_iff_node` is the same theorem from any tape and state the engine
 can write down. `lean/Siblings.lean` (written by `py/siblings.py`) uses it for
@@ -321,10 +326,10 @@ can write down. `lean/Siblings.lean` (written by `py/siblings.py`) uses it for
 started in state D) and [`1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE`](../1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE/README.md)
 (started in state B): each halts from blank tape if and only if the engine, started on the empty tape in that state,
 stops (`H42170Sib.halts_iff`, `H160345Sib.halts_iff`). `lean --run EngineRun.lean 2000000 D` and `... B` run those
-starts: 1,614,976 and 1,154,953 cells after 2,000,000 moves, no stop.
+starts: 144,233,479,721,340,508 (2^57) and 117,952,797,999,530,551 (2^56) cells after 2,000,000 moves, no stop.
 
 `py/macroeng.py` is the Python prototype used to find the rule set. Its `check` mode replays every rule it applies
-cell by cell (run to 150,000 moves).
+cell by cell (run to 30,000 moves with the full rule set).
 
 ## Pages
 

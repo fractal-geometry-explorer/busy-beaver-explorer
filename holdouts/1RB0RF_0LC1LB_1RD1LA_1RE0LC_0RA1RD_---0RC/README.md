@@ -49,7 +49,7 @@ This machine is the table of [`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`](../1R
 in that table's state D. That folder's `lean/Engine.lean` has a macro engine proved for every tape and every state,
 and its `lean/Siblings.lean` proves `H42170Sib.halts_iff`: this machine halts from blank tape if and only if the engine,
 started on the empty tape in state D, stops. Kernel only, no hypothesis. `lean --run EngineRun.lean 2000000 D` in
-that folder makes 2,000,000 engine moves without stopping, to a tape of 1,614,976 cells. The machine is still open.
+that folder makes 2,000,000 engine moves without stopping, to a tape of 144,233,479,721,340,508 cells (2^57). The machine is still open.
 
 ## Pages
 
