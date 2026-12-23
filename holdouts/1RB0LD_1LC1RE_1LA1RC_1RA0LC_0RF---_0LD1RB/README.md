@@ -108,6 +108,16 @@ fresh call source `U W^(10^3000)`) gives three far events and then a halt (E rea
 predicted. The machine therefore halts unless its near end at some point runs forever without crossing the cut digit
 again. `cd statec && bash build.sh && python3 drive.py halt_pre.ck 2 5 log` reproduces the last step.
 
+**Joining the two ends (23 December)**: [`CHAIN.md`](CHAIN.md). `tools/lean/TM/Cut.lean` proves, for any machine,
+that a far end which halts when it is handed the head often enough, together with a near end that hands the head
+back, makes the machine halt; each end is proved for every tape on the other side. `tools/lean/TM/Open.lean` is a
+checked simulator for a tape with an unknown side. With them `lean/FarTail.lean` proves in the kernel that the far
+end, from 150 hand-backs before its halt, halts for every near tape that hands the head back 150 times (4 kinds of
+hand-back). The far end's whole run from `statec/halt_pre.ck` (83,282 hand-backs, the last 10,408 far units) is
+computed by the same simulator in Python (`py/farsim.py`) and ends in the exact engine's halting configuration.
+Still open: near-end liveness, the far end before those 150 hand-backs in Lean, and the run from blank tape to the
+checkpoint in Lean.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/explainer.html`](../../pages/holdouts/1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/explainer.html)

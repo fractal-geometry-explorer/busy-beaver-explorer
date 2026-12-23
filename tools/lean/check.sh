@@ -88,6 +88,11 @@ build "$HERE" TM.lean
 # TM.Hybrid is imported directly (not through TM.lean), so adding it changes no other module's key.
 echo "== tools/lean/TM/Hybrid.lean"
 build "$HERE" TM/Hybrid.lean
+# TM.Cut and TM.Open (two ends joined at a cut; the simulator for a tape with an unknown side), imported directly too.
+for f in Cut Open; do
+  echo "== tools/lean/TM/$f.lean"
+  build "$HERE" "TM/$f.lean"
+done
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4; do
