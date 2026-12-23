@@ -123,6 +123,56 @@ theorem evenB (n : Nat) (l r : Tape) :
     exact Reach.of (r_evenB n r l) (by simp [cfgL, Dt, rot11])
       (by rw [rep10_end]; simp [cfgL])
 
+/-! The defect rules of PR 82 (a `10` in front of two blocks that do not pair), and three more of its rules. -/
+
+theorem defect0 (m : Nat) (l r : Tape) :
+    Reach (cfgR l (cons true (cons false (Dt 0 (Dt m r))))) (cfgJ l (Dt (m + 2) (cons true (cons false r)))) := by
+  exact Reach.of (r_defect0 m r l) (by simp [cfgR, cfgL, cfgJ, Dt, rot11, rot10, rot01]) (by simp [cfgR, cfgL, cfgJ, Dt, rot11, rot10, rot01])
+
+theorem defect1 (m : Nat) (l r : Tape) :
+    Reach (cfgR l (cons true (cons false (Dt 1 (Dt m r)))))
+      (cfgL l (Dt 0 (Dt 0 (Dt (m + 1) (cons true (cons false r)))))) := by
+  exact Reach.of (r_defect1 m r l) (by simp [cfgR, cfgL, cfgJ, Dt, rot11, rot10, rot01]) (by simp [cfgR, cfgL, cfgJ, Dt, rot11, rot10, rot01])
+
+theorem defect2 (n m : Nat) (l r : Tape) :
+    Reach (cfgR l (cons true (cons false (Dt (n + 2) (Dt m r)))))
+      (cfgR (rep (m + 2) [true, false] (rep n [true, true]
+        (cons true (cons false (cons true (cons true (cons false (cons true l))))))))
+        (cons true (cons false r))) := by
+  exact Reach.of (r_defect2 m n r l) (by simp [cfgR, cfgL, cfgJ, Dt, rot11, rot10, rot01])
+    (by rw [rep10_end]; simp [cfgR, rot11])
+
+theorem paired (n : Nat) (l r : Tape) :
+    Reach (cfgR l (cons true (cons false (cons true (cons false (Dt n r))))))
+      (cfgR (rep n [true, false] (cons true (cons true (cons false (cons true
+        (cons true (cons false (cons true l)))))))) r) := by
+  cases n with
+  | zero => exact ⟨_, r_paired0 r l⟩
+  | succ n => exact Reach.of (r_paired n r l) (by simp [cfgR, cfgL, cfgJ, Dt, rot11, rot10, rot01]) (by simp [cfgR])
+
+theorem even1 (n : Nat) (l r : Tape) :
+    Reach (cfgR l (cons true (Dt n r))) (cfgL l (Dt (n + 1) (cons true (cons false r)))) := by
+  exact Reach.of (r_even n r l) (by simp [cfgR, cfgL, cfgJ, Dt, rot11, rot10, rot01]) (by simp [cfgR, cfgL, cfgJ, Dt, rot11, rot10, rot01])
+
+theorem collB (l r : Tape) :
+    Reach (cfgL (cons false (cons false (cons true (cons true (cons false (cons true l)))))) r)
+      (cfgJ l (cons true (cons true (cons true (cons true r))))) :=
+  ⟨_, r_collB r l⟩
+
+/-- State B walks over `(01)^k` and leaves `(11)^k`. -/
+theorem scanB (k : Nat) : ∀ L R : Tape,
+    Reach ⟨L, rep k [false, true] R, .B⟩ ⟨rep k [true, true] L, R, .B⟩ := by
+  induction k with
+  | zero => intro L R; exact Reach.refl _
+  | succ k ih =>
+    intro L R
+    have h1 : Reach ⟨L, rep (k + 1) [false, true] R, .B⟩ ⟨cons true (cons true L), rep k [false, true] R, .B⟩ :=
+      ⟨2, rfl⟩
+    have h2 := ih (cons true (cons true L)) R
+    rw [show rep k [true, true] (cons true (cons true L)) = rep (k + 1) [true, true] L from
+      rep_app_comm k [true, true] L] at h2
+    exact Reach.trans' h1 h2
+
 theorem end1 (l r : Tape) :
     Reach (cfgR l (cons true (cons false (cons false (cons false r))))) (cfgL l (Dt 0 (Dt 0 (cons true r)))) :=
   ⟨_, r_end r l⟩

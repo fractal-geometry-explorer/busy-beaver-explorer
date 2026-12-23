@@ -954,6 +954,285 @@ theorem mLeftW_sound {n n' : Node} (h : mLeftW n = some n') : Reach n.cfg n'.cfg
     · cases h
   · cases h
 
+/-! ## PR 82's defect rules and four more rules on plain cells
+
+`mDefect` is PR 82's three defect rules (a `10` in front of two blocks that do not pair), `mPaired` its `rule_paired`
+for one `1010`, `mEven` its `rule_even`. `mScanB` is state B walking over `(01)^k`; `mCollB` and `mFinB` are
+`rule_collision` and `rule_finishP` for words written as plain cells.
+-/
+
+/-- Take one block `D m` off the front. -/
+def popD : List Item → Option (Nat × List Item)
+  | .run .D m (k + 1) :: r => some (m, push (.run .D m k) r)
+  | _ => none
+
+theorem popD_spec {xs ys : List Item} {m : Nat} (h : popD xs = some (m, ys)) (T : Tape) :
+    den xs T = Dt m (den ys T) := by
+  unfold popD at h
+  split at h
+  · next m' k r =>
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨h1, h2⟩ := h
+    subst h1; subst h2
+    simp only [den_push, den, pw]; rfl
+  · cases h
+
+def mDefect (n : Node) : Option Node :=
+  if n.q = .E then
+    match strip [true] n.R, after [false, true, false, false, true, false] n.L with
+    | some l, some r0 =>
+      match popD r0 with
+      | some (a, r1) =>
+        match popD r1 with
+        | some (m, r2) =>
+          match a with
+          | 0 => some ⟨push (.bits [true, true, false, false])
+              (push (.run .D (m + 2) 1) (push (.bits [true, false]) r2)), l, .C⟩
+          | 1 => some ⟨push (.bits [true, true]) (push (.run .D 0 2)
+              (push (.run .D (m + 1) 1) (push (.bits [true, false]) r2))), l, .B⟩
+          | a + 2 => some ⟨push (.bits [false, true, false, false]) (push (.bits [true, false]) r2),
+              push (.bits (true :: (lrep (m + 2) [true, false] ++ (lrep a [true, true]
+                ++ [true, false, true, true, false, true])))) l, .E⟩
+        | none => none
+      | none => none
+    | _, _ => none
+  else none
+
+def mPaired (n : Node) : Option Node :=
+  if n.q = .E then
+    match strip [true] n.R, after [false, true, false, false, true, false, true, false] n.L with
+    | some l, some r0 =>
+      match popD r0 with
+      | some (d, r1) =>
+        some ⟨push (.bits [false, true, false, false]) r1,
+          push (.bits (true :: (lrep d [true, false] ++ [true, true, false, true, true, false, true]))) l, .E⟩
+      | none => none
+    | _, _ => none
+  else none
+
+def mEven (n : Node) : Option Node :=
+  if n.q = .E then
+    match strip [true] n.R, after [false, true, false, false, true] n.L with
+    | some l, some r0 =>
+      match popD r0 with
+      | some (d, r1) =>
+        some ⟨push (.bits [true, true]) (push (.run .D (d + 1) 1) (push (.bits [true, false]) r1)), l, .B⟩
+      | none => none
+    | _, _ => none
+  else none
+
+def mScanB (n : Node) : Option Node :=
+  if n.q = .B then
+    match n.R with
+    | .bits w :: xs =>
+      match takeW [false, true] w.length w with
+      | (a + 1, v) => some ⟨push (.bits (lrep (a + 1) [true, true])) n.L, push (.bits v) xs, .B⟩
+      | _ => none
+    | _ => none
+  else none
+
+def mCollB (n : Node) : Option Node :=
+  if n.q = .B then
+    match strip [false, false, true, true, false, true] n.R, after [true, true] n.L with
+    | some l, some r =>
+      match popD r with
+      | some (d, r1) => some ⟨push (.bits [true, true, false, false]) (push (.run .D (d + 2) 1) r1), l, .C⟩
+      | none => some ⟨push (.bits [true, true, false, false, true, true, true, true]) r, l, .C⟩
+    | _, _ => none
+  else none
+
+def mFinB (n : Node) : Option Node :=
+  if n.q = .B then
+    match n.R, after [true, true] n.L with
+    | .bits w :: xs, some r =>
+      match takeW [true, false] w.length w with
+      | (a + 1, v) =>
+        match stripL [false, true, true, false, true] v with
+        | some v' => some ⟨push (.bits [true, true, false, false]) (push (.run .D (a + 1) 1) r), push (.bits v') xs, .C⟩
+        | none => none
+      | _ => none
+    | _, _ => none
+  else none
+
+theorem mDefect_sound {n n' : Node} (h : mDefect n = some n') : Reach n.cfg n'.cfg := by
+  unfold mDefect at h
+  split at h
+  · next hq =>
+    split at h
+    · next l r0 hs ha =>
+      split at h
+      · next a r1 h1 =>
+        split at h
+        · next m r2 h2 =>
+          have e1 : n.cfg = cfgR (den l blank) (cons true (cons false (Dt a (Dt m (den r2 blank))))) := by
+            simp only [Node.cfg, hq, strip_spec hs, after_spec ha, popD_spec h1, popD_spec h2]; rfl
+          rw [e1]
+          split at h
+          · simp only [Option.some.injEq] at h
+            subst h
+            have e2 : (Node.mk (push (.bits [true, true, false, false])
+                (push (.run .D (m + 2) 1) (push (.bits [true, false]) r2))) l .C).cfg
+                = cfgJ (den l blank) (Dt (m + 2) (cons true (cons false (den r2 blank)))) := by
+              simp only [Node.cfg, den_push, den]; rfl
+            rw [e2]
+            exact defect0 m _ _
+          · simp only [Option.some.injEq] at h
+            subst h
+            have e2 : (Node.mk (push (.bits [true, true]) (push (.run .D 0 2)
+                (push (.run .D (m + 1) 1) (push (.bits [true, false]) r2)))) l .B).cfg
+                = cfgL (den l blank) (Dt 0 (Dt 0 (Dt (m + 1) (cons true (cons false (den r2 blank)))))) := by
+              simp only [Node.cfg, den_push, den]; rfl
+            rw [e2]
+            exact defect1 m _ _
+          · next a' =>
+            simp only [Option.some.injEq] at h
+            subst h
+            have e2 : (Node.mk (push (.bits [false, true, false, false]) (push (.bits [true, false]) r2))
+                (push (.bits (true :: (lrep (m + 2) [true, false] ++ (lrep a' [true, true]
+                  ++ [true, false, true, true, false, true])))) l) .E).cfg
+                = cfgR (rep (m + 2) [true, false] (rep a' [true, true]
+                    (cons true (cons false (cons true (cons true (cons false (cons true (den l blank)))))))))
+                  (cons true (cons false (den r2 blank))) := by
+              simp only [Node.cfg, den_push, den, app_cons, app_lrep]; rfl
+            rw [e2]
+            exact defect2 a' m _ _
+        · cases h
+      · cases h
+    · cases h
+  · cases h
+
+theorem mPaired_sound {n n' : Node} (h : mPaired n = some n') : Reach n.cfg n'.cfg := by
+  unfold mPaired at h
+  split at h
+  · next hq =>
+    split at h
+    · next l r0 hs ha =>
+      split at h
+      · next d r1 h1 =>
+        simp only [Option.some.injEq] at h
+        subst h
+        have e1 : n.cfg = cfgR (den l blank)
+            (cons true (cons false (cons true (cons false (Dt d (den r1 blank)))))) := by
+          simp only [Node.cfg, hq, strip_spec hs, after_spec ha, popD_spec h1]; rfl
+        have e2 : (Node.mk (push (.bits [false, true, false, false]) r1)
+            (push (.bits (true :: (lrep d [true, false] ++ [true, true, false, true, true, false, true]))) l) .E).cfg
+            = cfgR (rep d [true, false] (cons true (cons true (cons false (cons true
+                (cons true (cons false (cons true (den l blank))))))))) (den r1 blank) := by
+          simp only [Node.cfg, den_push, den, app_cons, app_lrep]; rfl
+        rw [e1, e2]
+        exact paired d _ _
+      · cases h
+    · cases h
+  · cases h
+
+theorem mEven_sound {n n' : Node} (h : mEven n = some n') : Reach n.cfg n'.cfg := by
+  unfold mEven at h
+  split at h
+  · next hq =>
+    split at h
+    · next l r0 hs ha =>
+      split at h
+      · next d r1 h1 =>
+        simp only [Option.some.injEq] at h
+        subst h
+        have e1 : n.cfg = cfgR (den l blank) (cons true (Dt d (den r1 blank))) := by
+          simp only [Node.cfg, hq, strip_spec hs, after_spec ha, popD_spec h1]; rfl
+        have e2 : (Node.mk (push (.bits [true, true]) (push (.run .D (d + 1) 1) (push (.bits [true, false]) r1))) l .B).cfg
+            = cfgL (den l blank) (Dt (d + 1) (cons true (cons false (den r1 blank)))) := by
+          simp only [Node.cfg, den_push, den]; rfl
+        rw [e1, e2]
+        exact even1 d _ _
+      · cases h
+    · cases h
+  · cases h
+
+theorem mScanB_sound {n n' : Node} (h : mScanB n = some n') : Reach n.cfg n'.cfg := by
+  unfold mScanB at h
+  split at h
+  · next hq =>
+    split at h
+    · next w xs hR =>
+      split at h
+      · next a v ht =>
+        simp only [Option.some.injEq] at h
+        subst h
+        have ew : ∀ T : Tape, app w T = rep (a + 1) [false, true] (app v T) := by
+          intro T
+          have := takeW_spec [false, true] w.length w T
+          rw [ht] at this
+          exact this
+        have e1 : n.cfg = ⟨den n.L blank, rep (a + 1) [false, true] (den (.bits v :: xs) blank), .B⟩ := by
+          simp only [Node.cfg, hq, hR, den, ew]
+        have e2 : (Node.mk (push (.bits (lrep (a + 1) [true, true])) n.L) (push (.bits v) xs) .B).cfg
+            = ⟨rep (a + 1) [true, true] (den n.L blank), den (.bits v :: xs) blank, .B⟩ := by
+          simp only [Node.cfg, den_push, den, lrep_den]
+        rw [e1, e2]
+        exact scanB (a + 1) _ _
+      · cases h
+    · cases h
+  · cases h
+
+theorem mCollB_sound {n n' : Node} (h : mCollB n = some n') : Reach n.cfg n'.cfg := by
+  unfold mCollB at h
+  split at h
+  · next hq =>
+    split at h
+    · next l r hs ha =>
+      have e1 : n.cfg = cfgL (cons false (cons false (cons true (cons true (cons false (cons true (den l blank)))))))
+          (den r blank) := by
+        simp only [Node.cfg, hq, strip_spec hs, after_spec ha]; rfl
+      rw [e1]
+      split at h
+      · next d r1 h1 =>
+        simp only [Option.some.injEq] at h
+        subst h
+        have e2 : (Node.mk (push (.bits [true, true, false, false]) (push (.run .D (d + 2) 1) r1)) l .C).cfg
+            = cfgJ (den l blank) (cons true (cons true (cons true (cons true (den r blank))))) := by
+          simp only [Node.cfg, den_push, den, popD_spec h1]; rfl
+        rw [e2]
+        exact collB _ _
+      · simp only [Option.some.injEq] at h
+        subst h
+        have e2 : (Node.mk (push (.bits [true, true, false, false, true, true, true, true]) r) l .C).cfg
+            = cfgJ (den l blank) (cons true (cons true (cons true (cons true (den r blank))))) := by
+          simp only [Node.cfg, den_push, den]; rfl
+        rw [e2]
+        exact collB _ _
+    · cases h
+  · cases h
+
+theorem mFinB_sound {n n' : Node} (h : mFinB n = some n') : Reach n.cfg n'.cfg := by
+  unfold mFinB at h
+  split at h
+  · next hq =>
+    split at h
+    · next w xs r hR ha =>
+      split at h
+      · next a v ht =>
+        split at h
+        · next v' hv =>
+          simp only [Option.some.injEq] at h
+          subst h
+          have ew : ∀ T : Tape, app w T = rep (a + 1) [true, false]
+              (cons false (cons true (cons true (cons false (cons true (app v' T)))))) := by
+            intro T
+            have := takeW_spec [true, false] w.length w T
+            rw [ht, stripL_spec _ v v' hv, app_append] at this
+            exact this
+          have e1 : n.cfg = cfgL (rep (a + 1) [true, false]
+              (cons false (cons true (cons true (cons false (cons true (den (.bits v' :: xs) blank)))))))
+              (den r blank) := by
+            simp only [Node.cfg, hq, hR, after_spec ha, den, ew]; rfl
+          have e2 : (Node.mk (push (.bits [true, true, false, false]) (push (.run .D (a + 1) 1) r))
+              (push (.bits v') xs) .C).cfg = cfgJ (den (.bits v' :: xs) blank) (Dt (a + 1) (den r blank)) := by
+            simp only [Node.cfg, den_push, den]; rfl
+          rw [e1, e2]
+          exact finishP a _ _
+        · cases h
+      · cases h
+    · cases h
+  · cases h
+
 /-- The first run rule that applies. -/
 def macroStep (n : Node) : Option Node :=
   match mRight n with
@@ -978,7 +1257,19 @@ def macroStep (n : Node) : Option Node :=
                     | some m => some m
                     | none => match mEvenB n with
                       | some m => some m
-                      | none => mLeftW n
+                      | none => match mLeftW n with
+                        | some m => some m
+                        | none => match mDefect n with
+                          | some m => some m
+                          | none => match mPaired n with
+                            | some m => some m
+                            | none => match mEven n with
+                              | some m => some m
+                              | none => match mScanB n with
+                                | some m => some m
+                                | none => match mCollB n with
+                                  | some m => some m
+                                  | none => mFinB n
 
 theorem macroStep_sound {n n' : Node} (h : macroStep n = some n') : Reach n.cfg n'.cfg := by
   unfold macroStep at h
@@ -1004,7 +1295,19 @@ theorem macroStep_sound {n n' : Node} (h : macroStep n = some n') : Reach n.cfg 
                     · next e => cases h; exact mTurnB_sound e
                     · split at h
                       · next e => cases h; exact mEvenB_sound e
-                      · exact mLeftW_sound h
+                      · split at h
+                        · next e => cases h; exact mLeftW_sound e
+                        · split at h
+                          · next e => cases h; exact mDefect_sound e
+                          · split at h
+                            · next e => cases h; exact mPaired_sound e
+                            · split at h
+                              · next e => cases h; exact mEven_sound e
+                              · split at h
+                                · next e => cases h; exact mScanB_sound e
+                                · split at h
+                                  · next e => cases h; exact mCollB_sound e
+                                  · exact mFinB_sound h
 
 /-- Run rules, as long as one applies (at most `f` of them). -/
 def accel : Nat → Node → Node

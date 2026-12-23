@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "tool",
+ "title": "Lean: PR 82's defect rules proved for the F07 macro engine",
+ "text": "The macro engine of 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA gains busycoq PR 82's three defect rules, its paired and even rules, and three rules on plain cells, each proved for this table. The halts-iff theorems are unchanged. 300,000 engine moves now reach a tape of about 2·10^35 cells (2^117) in 80 seconds; before, 10,000,000 moves reached 2^98. No stop; the three machines with this table stay open.",
+ "rests": "Lean kernel (axioms propext, Quot.sound) for the rules; the run is Lean's interpreter",
+ "machines": [
+  "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA",
+  "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC",
+  "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE"
+ ]
+}
