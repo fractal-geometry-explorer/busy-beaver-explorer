@@ -281,6 +281,43 @@ def test_frame_rule():
         assert want in differences([s0, s1])
 
 
+def test_residue_scan():
+    """exact.py / rscan.c: complete block lists by residue agree with both exact enumerations (by residue in
+    Python and by C over complete windows), and a fresh scan reproduces the stored 5-slot list up to k = 22."""
+    import json
+    import exact
+    exact.cmd_selftest(None)
+    enc = Encoding.standard(5)
+    stored = {}
+    for line in open(HERE / "results" / "exact" / "w5_c1.jsonl"):
+        d = json.loads(line)
+        if d["type"] == "hit" and d["k"] <= 22:
+            stored[(d["k"], d["s"], tuple(d["g"]))] = (d["C"], d["count"])
+    fresh = {}
+    for k in range(1, 23):
+        for rec in exact.records(enc, enc, False, k, exact.scan_k(enc, enc, k, jobs=2)):
+            if rec["type"] == "hit":
+                fresh[(k, rec["s"], tuple(rec["g"]))] = (rec["C"], rec["count"])
+    assert fresh == stored and len(stored) > 50
+
+
+def test_exact_values():
+    """The optimality statements of PLAN.md section 9, recomputed from the stored complete lists."""
+    from widths import measures
+    ex = HERE / "results" / "exact"
+    got = {(r["b"]): (r["exact_through"], r["ctl"], r["gen"], r["all"], r["b5"])
+           for r in measures(sorted(ex.glob("w*.jsonl")))}
+    want = {(1,) * 2: (30, 7, 7, 7, None), (1,) * 3: (30, 11, 12, 14, None), (1,) * 4: (30, 14, 15, 21, None),
+            (1,) * 5: (30, 18, 19, 28, 27), (1,) * 6: (35, 21, 23, 35, 33), (1,) * 7: (37, 28, 28, None, None),
+            (1,) * 8: (34, 28, 29, None, None), (2,) * 5: (30, 16, 19, 28, 26),
+            (1, 1, 1, 2, 2): (30, 15, 20, 26, 26), (1, 1, 1, 1, 2): (30, 14, 19, 26, 26)}
+    assert got == want, got
+    import json
+    rows = json.loads((ex / "offsets12_5slots.json").read_text())
+    assert len(rows) == 32 and all(r["exact_through"] >= 28 for r in rows)
+    assert min(r["b5"] for r in rows if r["b5"]) == 26 and min(r["ctl"] for r in rows) == 12
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):
