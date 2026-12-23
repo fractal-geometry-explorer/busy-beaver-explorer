@@ -3,7 +3,7 @@
 The draft *A proposed L-hardness proof for Collatz prediction* (research draft, 19 December 2026; `collatz_logspace.pdf`
 in the project files) claims that F(x) = T^bitlength(x)(x) mod 2, with T(x) = x/2 or (3x+1)/2, is L-hard under
 nonuniform TC0 reductions. These scripts test numerically the analytic estimates it rests on, and check the explainer
-page's live 12-slot demo. They were first written during the review of the draft (20 December 2026); that code did
+page's live few-slot demo. They were first written during the review of the draft (20 December 2026); that code did
 not survive, so this is a rewrite from the draft and the review's reported numbers, which it reproduces.
 
 Related work elsewhere in the repository: the exact finite claims (seven-step switch, six-step prefix, mod-8 table,
@@ -14,7 +14,7 @@ Lemma 2 path, Appendix B blocks and S12, the ORD walk) are proved in Lean in `co
 |---|---|
 | `coalescence.py` | Monte Carlo for estimate (1) / Appendix A: Pr(H and H + z not yet met with equal odd counts by t), by direct integer runs and by the Appendix A chain (p, Z) |
 | `fourier_lemma1.py` | exact FFT checks of the facts Lemma 1's Fourier step uses, for t = 10..20 |
-| `test_page_machine.py` | runs the explainer page's own 12-slot machine code in Node for every word of up to 6 moves and every slot, against exact Python |
+| `test_page_machine.py` | runs the explainer page's own few-slot machine code (2 to 5 slots) in Node for every word of up to 6 moves and every slot, against exact Python |
 | `test_page_compile.py` | runs the explainer page's compile-your-own-program widget in Node: its block table against `collatz-fewslot/results`, its starting number x against `collatz-fewslot/compile.py` for random programs on 2 to 5 slots and every input, and F(x) against the program's answer (about 7 s; a step of CI job `collatz-numerics`) |
 | `test_numerics.py` | fast checks of all three (about 1 s; CI job `collatz-numerics`) |
 
