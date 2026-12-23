@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE: no potential in two counters; three charges met once in 2.0*10^12 steps",
+ "text": "The race behind the parity law of the 0-runs was modelled as two counters per lone 1 (visits it still survives, distance of the nearest charge). A linear bound fits all 984 recorded lives, but the token rules do not keep it: 284 of 3,182 configurations with a charge placed where the bound holds reach the law-breaking shape. A scan of all 1,098 real defect events shows that a lone 1 is born exactly when two charges cross a chain of 3, and that a halt then needs a third charge; three charges met once, at step 1,876,022,816,647, at the right end of the tape where the next chain was 17 long. With a chain of 3 there the token machine reaches the law-breaking shape. Still open.",
+ "rests": "trusted computation (token machine in C and Python; the token rules were checked against the tape to 3*10^8 steps)",
+ "machines": [
+  "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE"
+ ]
+}
