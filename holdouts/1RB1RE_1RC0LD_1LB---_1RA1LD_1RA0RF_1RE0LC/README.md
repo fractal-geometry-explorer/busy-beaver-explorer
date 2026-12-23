@@ -106,6 +106,10 @@ Open.
 - **Heuristic:** it never halts (the precursor of the halt does not occur in 3.2·10^9 opportunities).
 - **Open:** the two global conditions left by the round lemma: the block never runs out, and no round reads back to
   the left end of the region.
+  A second try (23 Dec) found no monotone quantity for either. For the block the missing statement is now about the
+  round map alone: no region found, by exhaustive and adversarial search, makes the block fall more than 4 words
+  (trusted searches, not a proof; in 3·10^7 rounds the fall is 4 on 68 occasions and never 5). See the last section of
+  [`region/README.md`](region/README.md).
 
 ## Next steps
 

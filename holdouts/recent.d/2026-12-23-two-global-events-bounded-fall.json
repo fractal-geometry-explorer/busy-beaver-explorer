@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "Two global events: no monotone quantity found for 1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC; the block's fall looks bounded by 4 for every region",
+ "text": "Second attempt at the two growth facts of 1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC (the block never runs out; no round reads back to the start-up word). Neither is proved. New: the machine after start-up is a toppling process on one row of digits 0, 1, 2 with a token; the gain/loss sequence of the block has a grammar (never a loss followed by no change, never four losses in a row) that also holds on random regions; over 3*10^7 rounds the block falls 4 words on 68 occasions and never 5; and an exhaustive search over all regions (bits chosen when first read, up to 31 bits), periodic regions, annealing and a beam search find no region that loses more than 4. So the first fact would follow from a bounded-fall statement about the round map alone, which is not proved and whose potential is not local.",
+ "rests": "trusted computation (exact simulators cross-checked; searches are evidence, not a proof)",
+ "machines": [
+  "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC"
+ ]
+}

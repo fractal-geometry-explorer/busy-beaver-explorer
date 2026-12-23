@@ -167,3 +167,76 @@ gcc -O2 -o /tmp/psim ../c/psim.c && /tmp/psim 10000 1 /tmp/L1e4.txt && /tmp/psim
 python3 global22.py closure /tmp/L1e5.txt && python3 global22.py lp /tmp/L1e4.txt 6 3000     # about 2 minutes, needs scipy
 KLOG=1 /tmp/rounds 30000000 1 - 0 0 | awk '$1=="K"{k=$3;if(k>m)m=k;if(m-k>d){d=m-k;print d,$2,k}}'   # drawdown 4 at round 1498303
 ```
+
+## The two global facts, second try: the block's drawdown (23 Dec 2026, brainstorm item 10)
+
+Item 10 asked again for each fact as a monotone quantity. Neither is proved. What is new is a sharper picture of
+fact 1 (the block never runs out), a simpler statement of the machine, and exact search tools over all regions.
+
+**The machine as one row of digits** (`digits.py`, checked against the pair moves). Left of the head read the pairs
+`0`, `1` as digits 0, 1; right of the head read `a`, `0`, `1` as digits 0, 1, 2 and `b` as a token. Then:
+
+    D (moving left):   1 -> 2, go on;      0 -> 1, turn into E
+    E (moving right):  0, 1: pass;         a 2 with x on its left:    1 2 -> 0 0     0 2 -> 2 b       then D, left of the pair
+                       the token b with y on its right:   b 0 -> 2 b    b 2 -> 2 1    b b -> 2 1    b 1 -> HALT    then D
+
+A round appends `2 1` at the right end and relaxes until every digit is 0 or 1 again: a one-dimensional
+toppling process. No weighted digit sum is conserved by all moves (the linear system for position weights λ^p has
+only the trivial solution), so it is not a positional number system.
+
+**The gain/loss sequence has a grammar.** Write G, 0, L for a round that changes the block by +1, 0, -1. Over
+3·10^7 rounds from round 1,000 (`fastround.c`, `blockstats.py`): 16,969,367 G, 4,796,099 0, 8,234,533 L, and the
+words `L0`, `00`, `LLLL`, `LGLL`, `0GLL` never occur. They do not occur on random regions either (114,000 rounds on
+2,000 random regions of 3,000 bits, `digits.py random 2000 60`), so they look like properties of the round map, not
+of the orbit. The grammar alone does not bound the loss: the graph of the n-grams that occur (n ≤ 8) has cycles of
+negative sum.
+
+**The drawdown has a cliff at 3, and 4 needs a coincidence.** Let f be the number of words the block still loses
+before it is back at its present length. Over the 3·10^7 rounds f = 0, 1, 2, 3, 4 on 18,351,805 / 9,274,488 /
+2,152,691 / 218,812 / 204 rounds, never 5. (The 7 Dec note counts the fall below the running maximum, which is 4
+once; falls of 4 from a lower level are more frequent.) A fall of 3 is one `LLL`. A fall of 4 is two `LLL` with a
+net gain of only 2 between them: of the 75,753 gaps between consecutive `LLL`, 68 gain 2, 6 gain 3, and all others
+gain 4 or more. A fall of 5 needs two such gaps in a row (about 0.06 expected in this run if they were independent),
+and emptying a block of 131 words needs about 64 in a row. The change over w rounds has mean 0.2912 w and standard
+deviation about 0.54 √w (w = 100: min +7, mean 29.1, sd 5.4; w = 1,000: min +216, sd 17.0), and its lower tail is
+thinner than a normal one (w = 50: min -1, which is 4.1 sd, in 3·10^7 windows).
+
+**No region found loses more than 4 words** (searches over all regions, not the orbit):
+
+- `lazy.c`: exhaustive, each bit of the region chosen both ways when it is first read, following only runs that stay
+  below the starting block. With at most 31 bits read (939,073,469 nodes, 3 minutes): the deepest loss is 3, no halt.
+  The tree is infinite (a single round can read arbitrarily far through isolated zeros; the open leaves grow by a
+  factor 1.36 a bit), so this is not a proof.
+- All periodic regions of period up to 16 (3,000 bits, 200 rounds each; this and the next search were one-off
+  scripts, not kept): at most 3 losses in a row, drawdown at most 4.
+- Annealing 3,000 to 4,000 random bits to minimise the block (300 rounds) or the change over 30 rounds: drawdown 4,
+  change -2, no better than random sampling.
+- `beam.c` (round by round, 10 new bits a round, 20,000 states kept): never beyond a loss of 3, and after 16 rounds
+  every surviving state is back to a loss of 1 or 2.
+- From the real fall of 4 after round 1,498,283: the 392 bits the excursion has read force the next six rounds
+  (G L G G G L) whatever lies below (`beam.c` with a seed), and 800,000 mutations of the last 700 bits at the peak
+  give falls of 0 to 4, never 5.
+
+So fact 1 would follow from a statement about the round map alone: **for every region, the block never falls more
+than D words below any earlier value** (D = 4 fits everything above; the orbit has k ≥ 131 from round 400). Then
+k minus the largest future loss is the monotone quantity the item asks for. But that potential is not local: the
+last 48 bits of the region leave it undetermined for 9,091 of the 550,013 endings seen in 10^6 rounds (64 bits:
+1,721 of 884,171), so a finite window cannot carry it and the earlier window methods (`streak4.py`) had to fail. Whether D is
+finite is open: the data fit a hard bound and also a fall of 5 about once in 10^9 rounds.
+
+**Fact 2** (no round reads back to the start-up word) got no new handle. For arbitrary regions it is false (a region
+of isolated zeros is read to its end in one round), so it has to use what the rounds write, and no closed
+description of that is known.
+
+What a proof of the bounded fall would need: an abstraction of the region that survives the rounds without cutting
+a window, for instance the left side as the state of a finite automaton read from the far end (found by refinement),
+with the right side kept exactly as in `roundsafe.py`.
+
+```sh
+gcc -O2 -o /tmp/psim ../c/psim.c && /tmp/psim 1000 1 /tmp/L1e3.txt > /dev/null
+gcc -O2 -o /tmp/fastround fastround.c && /tmp/fastround /tmp/L1e3.txt 1000000 -1      # end k=292621 ln=831866, as psim at round 1,001,000
+/tmp/fastround /tmp/L1e3.txt 30000000 0 | python3 blockstats.py                       # 2 minutes
+python3 digits.py check 300 && python3 digits.py random 2000 60                       # 25 s
+gcc -O2 -o /tmp/lazy lazy.c && /tmp/lazy 24 9 | tail -3                               # 1 s; 31 bits: 3 minutes
+gcc -O2 -o /tmp/beam beam.c && /tmp/beam 10 20000 16                                  # 15 s
+```
