@@ -128,6 +128,15 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <div id="mout" aria-live="polite"></div>
 <div id="mseed" class="seedbr"></div>
 </div>
+<h3 id="readout" style="margin-top:28px">Reading out the answer</h3>
+<p>There's a catch at the end. The question F only asks whether the final number is odd or even. But every slot's record 1 + 3<sup>i</sup>·H has the same parity, because 3<sup>i</sup> is odd. Right when the moves finish, the number's parity says nothing about which slot it's in.</p>
+<p>A few extra steps fix this. Two records in slots i and j differ by 3<sup>i</sup>·H − 3<sup>j</sup>·H, a power of 3 times (3<sup>d</sup> − 1)·H with d = |i − j|. If H is odd, that difference has only a few factors of 2: exactly one when d is odd, and a few more when d is even. So the two numbers share only their last few binary digits, and they differ at the next one. By the last-digits rule they take identical steps while those shared digits last, and then their parities split. Pick two slots and an odd H to watch it happen.</p>
+<div class="pan">
+<div class="row"><label for="rdi">Slot i</label><select id="rdi"></select><label for="rdj">slot j</label><select id="rdj"></select><label for="rdh">H =</label><input id="rdh" value="1" inputmode="numeric" style="width:6em"></div>
+<div class="scroll"><table class="stack" id="rdtab" style="margin-top:10px"></table></div>
+<p id="rdmsg" class="small" aria-live="polite" style="margin:6px 0 0"></p>
+</div>
+<p>So the starting number gets one more short block at the bottom of the final H, the <b>read-out</b>. Its digits are chosen so that, that many steps after the moves end, the number is odd exactly when the token sits in the "yes" slot. The six-step prefix from the packing section then makes that the very last step F looks at, so F(x) is the program's answer. The draft shows that the read-out needs only about log(number of slots) extra digits, because the shared digits of two different records run out that fast.</p>
 </div>
 </section>
 
@@ -243,7 +252,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <div class="wirebox"><svg class="wire" id="mwire" role="img" aria-label="The six slots through the program, with the token's path"></svg></div>
 <p id="mmsg" class="small" aria-live="polite" style="margin:0"></p>
 </div>
-<p>Reading the answer works the same way in reverse: at the end, the program arranges for the token to sit in one of two known slots, and the starting number's last step tells which one. The next section uses exactly this setup for the walk along a line.</p>
+<p>Reading the answer works the same way in reverse: at the end, the program arranges for the token to sit in one of two known slots, and a short read-out block makes the final parity tell which one (see <a href="#readout">reading out the answer</a>). The next section uses exactly this setup for the walk along a line.</p>
 </div>
 </section>
 
@@ -501,6 +510,21 @@ function mdraw(){$('mbits').innerHTML=mx.map((b,j)=>`<label><input type="checkbo
  $('mmsg').innerHTML=mt===0?`The token starts in slot (0, 0): v = 0 and f = 0. Press <b>Next instruction</b>.`:mt<MP.length?`After instruction ${mt}${mx[MP[mt-1].bit]?'':' (switched off, so nothing moved)'}, the token is in slot (${v}, ${f}), meaning v = ${v} and f = ${f}. Path so far: ${path.map(i=>'('+MS[i]+')').join(' → ')}.`:`Done. The token ends in slot (${v}, ${f}), so the computer's memory reads v = ${v}, f = ${f}. Change the input bits and run again: the program stays the same, and only the switches change.`;
  $('mstep').disabled=mt>=MP.length}
 $('mstep').addEventListener('click',()=>{if(mt<MP.length){mt++;mdraw()}});$('mrun').addEventListener('click',()=>{mt=MP.length;mdraw()});$('mrst').addEventListener('click',()=>{mt=0;mdraw()});
+
+/* read-out: parities of two slots split */
+$('rdi').innerHTML=$('rdj').innerHTML=[0,1,2,3,4].map(i=>`<option>${i}</option>`).join('');$('rdj').value='1';
+function rddraw(){const i=+$('rdi').value,j=+$('rdj').value;let H;try{H=BigInt($('rdh').value.trim())}catch(e){$('rdmsg').textContent='Type a whole number.';return}
+ if(H<1n||H%2n===0n){$('rdmsg').textContent='Use an odd H, 1 or more.';$('rdtab').innerHTML='';return}
+ if(i===j){$('rdmsg').textContent='Pick two different slots.';$('rdtab').innerHTML='';return}
+ const X=1n+p3(i)*H,Y=1n+p3(j)*H;let d=X>Y?X-Y:Y-X,v=0;while(d%2n===0n){d/=2n;v++}
+ const n=v+1;let x=X,y=Y,h='<thead><tr><th>Step</th><th>Slot '+i+'</th><th>Slot '+j+'</th><th>Parities</th></tr></thead><tbody>';
+ for(let t=0;t<=n;t++){const ox=(x&1n)===1n,oy=(y&1n)===1n,same=ox===oy;
+  const cel=(z,o)=>`<td class="mono">${esc(short(z))} <span class="${o?'o':'e'}" style="padding:0 5px;border-radius:3px;font-size:12px">${o?'odd':'even'}</span></td>`;
+  h+=`<tr${t===v?' style="outline:2px solid var(--cl)"':''}><td>${t}</td>${cel(x,ox)}${cel(y,oy)}<td>${same?'same':'<b style="color:var(--cl)">split</b>'}</td></tr>`;x=T(x);y=T(y)}
+ $('rdtab').innerHTML=h+'</tbody>';
+ const bx=X.toString(2),by=Y.toString(2);
+ $('rdmsg').innerHTML=`The records are ${X} and ${Y} (binary …${bx.slice(-Math.min(bx.length,v+3))} and …${by.slice(-Math.min(by.length,v+3))}). Their difference has exactly ${v} factor${v===1?'':'s'} of 2, so they share ${v===1?'only their last binary digit':`their last ${v} binary digits`}. They take ${v===1?'the same first step':`the same ${v} steps`}, and at step ${v} one is odd and the other is even.`}
+['rdi','rdj','rdh'].forEach(id=>$(id).addEventListener('input',rddraw));
 
 /* slot axis (static) */
 {const ax=$('slotaxis');let h='';[10,26,42,58,74,90].forEach((p,i)=>{h+=`<div class="dot${i===2?' tok':''}" style="left:${p}%">${i}</div>`});h+='<span class="axl" style="left:0">fewer odd steps</span><span class="axl" style="right:0">more odd steps</span>';ax.innerHTML=h}
@@ -762,7 +786,7 @@ $('cpnext').addEventListener('click',()=>{cpStop();const s=cpR.segs.find(s=>s.to
 $('cpfin').addEventListener('click',()=>{cpStop();cpT=cpR.N;cpDraw()});$('cprst').addEventListener('click',()=>{cpStop();cpT=0;cpDraw()});
 $('cpall').addEventListener('click',cpAll);
 
-hero();twins();mdraw();lsdraw();fdraw();ddraw();dinv();dmap();newLine();setWidth(3);sw();stage();pack();cpLoad(0);drawChart($('schR'),[]);drawChart($('schS'),[]);
+hero();twins();rddraw();mdraw();lsdraw();fdraw();ddraw();dinv();dmap();newLine();setWidth(3);sw();stage();pack();cpLoad(0);drawChart($('schR'),[]);drawChart($('schS'),[]);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#hx,#tx,#tk').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
