@@ -1,0 +1,33 @@
+{
+ "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE": {
+  "machine": "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE",
+  "theorem": "Macro.lean: halts_iff_mstep (mstep_sound, mstep_halt for every state)",
+  "spec": "macro_155226.py",
+  "orbit": {
+   "matched": 26,
+   "last_k": 25,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 298033237,
+   "last_raw": 536400220,
+   "seeking_k": 26,
+   "wait": 463599780
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 600,
+   "inside_ok": 577,
+   "inside_halt": 23,
+   "inside_out": 0,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 85
+ }
+}

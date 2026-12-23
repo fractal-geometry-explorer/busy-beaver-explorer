@@ -1,0 +1,30 @@
+{
+ "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA": {
+  "machine": "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA",
+  "theorem": "Map.lean: halts_iff (round_ok, round_halt for every a c)",
+  "spec": "map_35366.py",
+  "orbit": {
+   "matched": 26,
+   "last_k": 25,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "seeking_k": 26
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 254,
+   "inside_ok": 241,
+   "inside_halt": 13,
+   "inside_out": 346,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 23
+ }
+}

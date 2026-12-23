@@ -1,0 +1,30 @@
+{
+ "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB": {
+  "machine": "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB",
+  "theorem": "Map.lean: halts_iff (G on every node v gs bs)",
+  "spec": "map_140043.py",
+  "orbit": {
+   "matched": 441,
+   "last_k": 1060868,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "seeking_k": 1098756
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 600,
+   "inside_ok": 572,
+   "inside_halt": 28,
+   "inside_out": 0,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 51
+ }
+}

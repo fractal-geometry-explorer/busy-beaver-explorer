@@ -1,0 +1,31 @@
+{
+ "1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD": {
+  "machine": "1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD",
+  "theorem": "Reduction.lean: round_next and round_halt for roundMap (behind halts_iff)",
+  "spec": "roundmap_176107.py",
+  "orbit": {
+   "matched": 1,
+   "last_k": 0,
+   "raw_steps": 51,
+   "end": "map undefined at orbit state 0",
+   "mismatch": null,
+   "max_gap": 51,
+   "last_raw": 51
+  },
+  "fuzz": {
+   "tested": 23,
+   "inside": 16,
+   "inside_ok": 16,
+   "inside_halt": 0,
+   "inside_out": 7,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 4
+ }
+}

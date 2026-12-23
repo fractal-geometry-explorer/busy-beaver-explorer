@@ -1,0 +1,30 @@
+{
+ "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC": {
+  "machine": "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC",
+  "theorem": "Blocks.lean: halts_iff (next_sound, none_halts for every block frame)",
+  "spec": "blocks_40644.py",
+  "orbit": {
+   "matched": 394,
+   "last_k": 1640250,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "seeking_k": 1749600
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 436,
+   "inside_ok": 417,
+   "inside_halt": 19,
+   "inside_out": 0,
+   "outside": 164,
+   "outside_agree": 164,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 55
+ }
+}

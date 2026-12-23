@@ -1,0 +1,30 @@
+{
+ "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD": {
+  "machine": "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD",
+  "theorem": "DMMap.lean: deepmind_halts_iff (step_enc for every state of DeepMind's map)",
+  "spec": "dmmap_25239.py",
+  "orbit": {
+   "matched": 383,
+   "last_k": 42628,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "seeking_k": 44996
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 345,
+   "inside_ok": 298,
+   "inside_halt": 47,
+   "inside_out": 0,
+   "outside": 255,
+   "outside_agree": 255,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 47
+ }
+}

@@ -1,0 +1,30 @@
+{
+ "1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---": {
+  "machine": "1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---",
+  "theorem": "Cascade.lean: halts_iff (orbit of F on lists of block sizes)",
+  "spec": "cascade_95916.py",
+  "orbit": {
+   "matched": 318,
+   "last_k": 1650,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "seeking_k": 1800
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 535,
+   "inside_ok": 526,
+   "inside_halt": 9,
+   "inside_out": 0,
+   "outside": 65,
+   "outside_agree": 64,
+   "outside_differ": 1,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 36
+ }
+}

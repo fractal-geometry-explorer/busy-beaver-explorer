@@ -1,0 +1,36 @@
+{
+ "1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA": {
+  "machine": "1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA",
+  "theorem": "NEGATIVE CONTROL: the true map with every halt replaced by a jump to the start",
+  "spec": "wrong_halt.py",
+  "orbit": {
+   "matched": 383,
+   "last_k": 42628,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "seeking_k": 44996
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 540,
+   "inside_ok": 535,
+   "inside_halt": 0,
+   "inside_out": 60,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [
+    "state 2 1 0: map says ok 1 1 4; raw run: halt after 35 steps",
+    "state 2 3 0: map says ok 1 1 4; raw run: halt after 43 steps",
+    "state 2 5 0: map says ok 1 1 4; raw run: halt after 51 steps",
+    "state 2 33 0: map says ok 1 1 4; raw run: halt after 163 steps",
+    "state 2 57 0: map says ok 1 1 4; raw run: halt after 259 steps"
+   ],
+   "unconfirmed": []
+  },
+  "seconds": 39
+ }
+}

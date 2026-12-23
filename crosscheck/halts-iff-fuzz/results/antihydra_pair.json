@@ -1,0 +1,33 @@
+{
+ "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA": {
+  "machine": "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA",
+  "theorem": "Macro.lean: halts_iff (nxt_sound, nxt_halt for a \u2265 2): the Antihydra walk",
+  "spec": "antihydra_pair.py",
+  "orbit": {
+   "matched": 21,
+   "last_k": 20,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 512866868,
+   "last_raw": 923178016,
+   "seeking_k": 21,
+   "wait": 76821984
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 565,
+   "inside_ok": 555,
+   "inside_halt": 10,
+   "inside_out": 0,
+   "outside": 35,
+   "outside_agree": 19,
+   "outside_differ": 16,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 31
+ }
+}

@@ -1,0 +1,32 @@
+{
+ "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF": {
+  "machine": "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF",
+  "theorem": "Frame.lean: halts_iff (next_sound for every token state)",
+  "spec": "frame_139327.py",
+  "orbit": {
+   "matched": 493,
+   "last_k": 19398660,
+   "raw_steps": 124977453,
+   "end": "map step cap (10000000)",
+   "mismatch": null,
+   "max_gap": 3923254,
+   "last_raw": 124977453
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 600,
+   "inside_ok": 593,
+   "inside_halt": 7,
+   "inside_out": 0,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": [],
+   "other_lines": 4
+  },
+  "seconds": 99
+ }
+}

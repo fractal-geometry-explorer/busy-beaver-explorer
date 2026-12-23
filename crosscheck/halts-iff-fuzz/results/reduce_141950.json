@@ -1,0 +1,35 @@
+{
+ "1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---": {
+  "machine": "1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---",
+  "theorem": "Reduce.lean: not_halts_of_orbit (next_sound on C z y with its step count; only the no-halt direction is proved)",
+  "spec": "reduce_141950.py",
+  "orbit": {
+   "matched": 30,
+   "last_k": 29,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 348111630,
+   "last_raw": 795518817,
+   "seeking_k": 30,
+   "wait": 204481183
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 599,
+   "inside_ok": 599,
+   "inside_halt": 0,
+   "inside_out": 1,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": [],
+   "other_lines": 4,
+   "costs": 599
+  },
+  "seconds": 30
+ }
+}

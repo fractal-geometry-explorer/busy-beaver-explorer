@@ -1,0 +1,33 @@
+{
+ "1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA": {
+  "machine": "1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA",
+  "theorem": "Reset.lean: halts_iff (next on Ph x c six)",
+  "spec": "reset_130861.py",
+  "orbit": {
+   "matched": 33,
+   "last_k": 32,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 250150654,
+   "last_raw": 456191287,
+   "seeking_k": 33,
+   "wait": 543808713
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 238,
+   "inside_ok": 233,
+   "inside_halt": 5,
+   "inside_out": 0,
+   "outside": 362,
+   "outside_agree": 355,
+   "outside_differ": 7,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 37
+ }
+}
