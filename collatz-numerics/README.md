@@ -15,6 +15,7 @@ Lemma 2 path, Appendix B blocks and S12, the ORD walk) are proved in Lean in `co
 | `coalescence.py` | Monte Carlo for estimate (1) / Appendix A: Pr(H and H + z not yet met with equal odd counts by t), by direct integer runs and by the Appendix A chain (p, Z) |
 | `fourier_lemma1.py` | exact FFT checks of the facts Lemma 1's Fourier step uses, for t = 10..20 |
 | `test_page_machine.py` | runs the explainer page's own 12-slot machine code in Node for every word of up to 6 moves and every slot, against exact Python |
+| `test_page_compile.py` | runs the explainer page's compile-your-own-program widget in Node: its block table against `collatz-fewslot/results`, its starting number x against `collatz-fewslot/compile.py` for random programs on 2 to 5 slots and every input, and F(x) against the program's answer (about 7 s; a step of CI job `collatz-numerics`) |
 | `test_numerics.py` | fast checks of all three (about 1 s; CI job `collatz-numerics`) |
 
 ```sh

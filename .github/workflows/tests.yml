@@ -170,5 +170,7 @@ jobs:
       - uses: actions/checkout@v5
       - name: Install numpy
         run: sudo apt-get update -q && sudo apt-get install -y -q python3-numpy
+      - name: Collatz explainer's compile-your-own-program widget (page code in Node against collatz-fewslot)
+        run: python3 collatz-numerics/test_page_compile.py
       - name: Collatz L-hardness numerics (coalescence chain, Lemma 1 Fourier facts, explainer 12-slot machine)
         run: python3 collatz-numerics/test_numerics.py
