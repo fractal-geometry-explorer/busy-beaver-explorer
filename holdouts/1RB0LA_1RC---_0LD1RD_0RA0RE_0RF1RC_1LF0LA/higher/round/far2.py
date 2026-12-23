@@ -6,13 +6,40 @@ from h import *; import hyb, model
 CK=os.environ.get('LR_CKPT','ckpt'); os.makedirs(CK,exist_ok=True)
 SF=os.path.join(CK,'far_state.pkl'); LF=os.path.join(CK,'far_log.jsonl')
 DEAD=float(os.environ.get('LR_DEADLINE',time.time()+3600))-90
+class ZOut:                      # pickle straight into a zlib stream: the pickled state (several GB) never sits in memory
+    def __init__(s,f): s.f=f; s.c=zlib.compressobj(6)
+    def write(s,b): s.f.write(s.c.compress(b)); return len(b)
+    def close(s): s.f.write(s.c.flush())
+class ZIn:
+    def __init__(s,f): s.f=f; s.d=zlib.decompressobj(); s.buf=bytearray(); s.p=0; s.eof=False
+    def fill(s,n):                  # make n bytes available behind the read position, if the stream has them
+        while len(s.buf)-s.p<n and not s.eof:
+            if s.p>(1<<22): del s.buf[:s.p]; s.p=0
+            c=s.f.read(1<<20)
+            if not c: s.buf+=s.d.flush(); s.eof=True
+            else: s.buf+=s.d.decompress(c)
+    def read(s,n=-1):
+        if n<0: n=1<<62
+        s.fill(n); out=bytes(s.buf[s.p:s.p+n]); s.p+=len(out); return out
+    def readinto(s,b):
+        n=len(b); s.fill(n); k=min(n,len(s.buf)-s.p); b[:k]=s.buf[s.p:s.p+k]; s.p+=k; return k
+    def readline(s):
+        while True:
+            i=s.buf.find(b'\n',s.p)
+            if i>=0 or s.eof: break
+            s.fill(len(s.buf)-s.p+1)
+        i=len(s.buf) if i<0 else i+1
+        out=bytes(s.buf[s.p:i]); s.p=i; return out
 def load():
-    if os.path.exists(SF+'.z'): return pickle.loads(zlib.decompress(open(SF+'.z','rb').read()))
+    if os.path.exists(SF+'.z'):
+        with open(SF+'.z','rb') as f: return pickle.load(ZIn(f))
     if os.path.exists(SF): return pickle.load(open(SF,'rb'))      # older, uncompressed checkpoints
     g=parse(open(os.path.join(HERE,'seed_restart.txt')).read().split(' R: ')[1]); g[0][1]+=1
     return dict(k=89,r=g,log=[])
 def save(S):
-    tmp=SF+'.tmp'; open(tmp,'wb').write(zlib.compress(pickle.dumps(S),6)); os.replace(tmp,SF+'.z')      # the tape's big numbers compress about 300-fold
+    tmp=SF+'.tmp'
+    with open(tmp,'wb') as f: z=ZOut(f); pickle.dump(S,z,protocol=4); z.close()
+    os.replace(tmp,SF+'.z')      # the tape's big numbers compress about 300-fold
     if os.path.exists(SF): os.remove(SF)
     tmp=LF+'.tmp'; open(tmp,'w').write(''.join(json.dumps(x)+'\n' for x in S['log'])); os.replace(tmp,LF)
     for f in glob.glob(os.path.join(CK,'sim_*')):

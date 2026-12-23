@@ -91,6 +91,12 @@ static bool rgt(const Run &r, uint64_t v) { return r.big || r.c > v; }
 bool EXACT = false;
 int T_w[6][2], T_d[6][2], T_q[6][2]; bool T_h[6][2];
 vector<Run> Lt, Rt; int h = 0, st = 0;
+// Deepest run of each side that was ever read (index from the far end; -1: the blank beyond the given tape). Runs
+// below these indices had no influence on the run, so a caller may replace them by stand-ins. Written to stderr
+// at exit as "TOUCH <L index> <R index>".
+static long minLi = 1L << 60, minRi = 1L << 60;
+static inline void touched(const vector<Run> &S) { long ix = (long)S.size() - 1; long &m = (&S == &Lt) ? minLi : minRi; if (ix < m) m = ix; }
+static void print_touch() { fprintf(stderr, "TOUCH %ld %ld\n", minLi, minRi); }
 uint64_t jumps = 0, macro = 0;
 
 static void pushn(vector<Run> &S, int sym, uint64_t n) {
@@ -105,6 +111,7 @@ static void pushB(vector<Run> &S, int sym, const Big &n) {
   else { Run r; r.sym = sym; r.big = true; r.c = 0; r.B = n; S.push_back(r); }
 }
 static int pop1(vector<Run> &S) {
+  touched(S);
   if (S.empty()) return 0;
   Run &t = S.back(); int sym = t.sym;
   if (t.big) { t.B = sub(t.B, Big(1)); if (t.B.fits64() && t.B.lo() < (1ULL << 62)) { t.c = t.B.lo(); t.big = false; t.B.d.clear(); } }
@@ -122,8 +129,9 @@ static const int RLa[5] = {3, 2, 3, 2, 3}, RLb[5] = {2, 2, 3, 3, 4}; // index d+
 static const int CL[5] = {7, 6, 8, 7, 9};
 
 struct Parse { vector<int> word; int d0; char tp; int zi; };
-static bool parse_rect(Parse &P) {
-  int i = (int)Lt.size() - 1;
+static int g_pi;
+static bool parse_rect0(Parse &P) {
+  int &i = g_pi; i = (int)Lt.size() - 1;
   if (i < 0 || Lt[i].sym != 1 || Lt[i].big || Lt[i].c != 1) return false; i--;
   if (i < 0 || Lt[i].sym != 0 || Lt[i].big || Lt[i].c != 1) return false; i--;
   static vector<uint64_t> ones; ones.clear();
@@ -148,6 +156,7 @@ static bool parse_rect(Parse &P) {
   P.d0 = dig[0]; P.word.assign(dig.rbegin(), dig.rend() - 1); // top first, excluding d0
   P.zi = i; return true;
 }
+static bool parse_rect(Parse &P) { bool r = parse_rect0(P); long ix = g_pi < 0 ? -1 : g_pi; if (ix < minLi) minLi = ix; return r; }
 static bool ok_scan(const vector<int> &w, size_t from, int lowc) {
   bool s = false;
   for (size_t j = from; j <= w.size(); j++) {
@@ -163,7 +172,7 @@ static bool try_jump() {
   if (P.d0 == -1) return false;
   if (h != 0) return false;
   // zeros available from head (head cell is 0): z = 1 + R top zero run; infinite if R empty or only zeros
-  bool zinf = false; Big z;
+  bool zinf = false; Big z; touched(Rt);
   if (Rt.empty()) zinf = true;
   else if (Rt.back().sym == 0) { if (Rt.size() == 1) zinf = true; else z = add(Big(1), cnt(Rt.back())); }
   else z = Big(1);
@@ -171,9 +180,33 @@ static bool try_jump() {
   int lowc = (P.d0 == 2 || P.d0 == 3) ? 3 : P.d0;
   // prefix check for 3 in Q: first index of a 3
   int first3 = n; for (int j = 0; j < n; j++) if (P.word[j] == 3) { first3 = j; break; }
+  // Tables for all suffixes at once (one pass each; scanning per Lw made a jump quadratic in the digit count):
+  // okv[q] = ok_scan(word, q, lowc); nx[q] = first index j >= q whose digit differs from the maximum pattern
+  // (2 above the lowest digit, 1 at the lowest), n + 1 if none.
+  static vector<char> okv; static vector<int> nx; okv.assign(n + 2, 1); nx.assign(n + 2, n + 1);
+  {
+    bool f0 = true, f1 = true;
+    for (int j = n; j >= 0; j--) {
+      int d = (j == n) ? lowc : P.word[j];
+      if (d == 3) { bool g1 = f0; f0 = false; f1 = g1; } else if (d != 2) { f0 = f1; }
+      okv[j] = f0;
+      int dd = (j == n) ? P.d0 : P.word[j];
+      nx[j] = (dd != ((j == n) ? 1 : 2)) ? j : nx[j + 1];
+    }
+  }
+  long zbits = 0; if (!zinf && !z.zero()) { uint32_t top = z.d.back(); zbits = 32L * (z.d.size() - 1) + (32 - __builtin_clz(top)); }
   for (int Lw = n; Lw >= 0; Lw--) {
     int qlen = n - Lw; if (qlen > first3) break; // Q must not contain 3; Q grows as Lw decreases
-    if (!ok_scan(P.word, qlen, lowc)) continue;
+    if (!okv[qlen]) continue;
+    // k = sum over positions of (pattern digit - digit) * 4^pos; its sign and size follow from the leading difference,
+    // at position p: the lower positions sum to less than 4^p in absolute value, and k >= (2/3) 4^p - 1 when positive.
+    {
+      int jn = nx[qlen];
+      if (jn > n) continue;                                   // k = 0
+      int dd = (jn == n) ? P.d0 : P.word[jn]; int e = ((jn == n) ? 1 : 2) - dd; long p = n - jn;
+      if (e < 0) continue;                                    // k < 0
+      if (!zinf && p >= 2 && 2 * p >= zbits) continue;        // 2k >= 4^p > z
+    }
     // k = (2*4^(Lw+1)-5)/3 - wv(ws+[d0])
     Big Pp(0), Nn(0); // wv = Pp - Nn
     // wv computed by Horner over ws + [d0]
@@ -230,6 +263,7 @@ static void save_side(FILE *f, const vector<Run> &S) { fprintf(f, "%zu", S.size(
 static Big bigdec(const char *s, const char *e) { return parsenum(s, e); }
 static bool load_side(FILE *f, vector<Run> &S) { size_t n; if (fscanf(f, "%zu", &n) != 1) return false; S.clear(); static string tok; for (size_t i = 0; i < n; i++) { int ch; while ((ch = getc(f)) == ' ' || ch == '\n') {} if (ch == EOF) return false; tok.clear(); while (ch != EOF && ch != ' ' && ch != '\n') { tok += (char)ch; ch = getc(f); } const char *buf = tok.c_str(); int sym = buf[0] - '0'; Run r; r.sym = sym; Big b = bigdec(buf + 2, buf + tok.size()); if (b.fits64() && b.lo() < (1ULL << 61) && b.d.size() <= 2) { r.big = false; r.c = b.lo(); } else { r.big = true; r.c = 0; r.B = b; } S.push_back(r); } return true; }
 int main(int argc, char **argv) {
+  atexit(print_touch);
   const char *tm = argv[1]; uint64_t MAXM = strtoull(argv[2], 0, 10); const char *flags = argc > 3 ? argv[3] : "mrn";
   bool fM = strchr(flags, 'm'), fR = strchr(flags, 'r'), fN = strchr(flags, 'n'); EXACT = strchr(flags, 'x');
   for (int q = 0; q < 6; q++) for (int b = 0; b < 2; b++) {
@@ -245,7 +279,7 @@ int main(int argc, char **argv) {
     auto big=[&](const string&n){ return parsenum(n.c_str(), n.c_str()+n.size()); };
     for(auto&x:L) pushB(Lt,x.first,big(x.second));
     for(int i=(int)R.size()-1;i>=0;i--) pushB(Rt,R[i].first,big(R[i].second));
-    st=2; h=pop1(Rt); havelast=true; lastdeb=strchr(flags,'P')?0:6;
+    st=getenv("SIM_ST")?atoi(getenv("SIM_ST")):2; h=pop1(Rt); havelast=true; lastdeb=strchr(flags,'P')?0:6;
   }
   const char *CK = getenv("SIM_CKPT"); uint64_t CKE = getenv("SIM_CKPT_EVERY") ? strtoull(getenv("SIM_CKPT_EVERY"), 0, 10) : 300000000ULL; uint64_t nextck = 0;
   if (CK) { FILE *f = fopen(CK, "r"); if (f) { unsigned long long a, b; int c, d, e, g, hl; if (fscanf(f, "%llu %llu %d %d %d %d %d", &a, &b, &c, &d, &e, &g, &hl) == 7 && load_side(f, Lt) && load_side(f, Rt)) { macro = a; jumps = b; st = c; h = d; lastn = e; lastdeb = g; havelast = hl; fprintf(stderr, "resumed at macro %llu\n", a); } else { fprintf(stderr, "bad checkpoint\n"); return 9; } fclose(f); } nextck = macro + CKE; }
@@ -275,6 +309,7 @@ int main(int argc, char **argv) {
     int w = T_w[st][h], d = T_d[st][h], nq = T_q[st][h];
     if (nq == st) {
       vector<Run> &src = d == 1 ? Rt : Lt; vector<Run> &dst = d == 1 ? Lt : Rt;
+      touched(src);
       if (!src.empty() && src.back().sym == h) {
         Run &t = src.back();
         if (!t.big && t.c < (1ULL << 61)) { uint64_t c = t.c + 1; src.pop_back(); pushn(dst, w, c); }

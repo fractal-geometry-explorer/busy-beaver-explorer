@@ -40,10 +40,13 @@ class LazyRuns:
         if isinstance(i,slice): return [self.one(j) for j in range(*i.indices(len(self.t)))]
         if i<0: i+=len(self.t)
         return self.one(i)
-def sim(r,macros=10**6,flags='Jx',L=L0,ckpt=None,deadline=None):
+TOUCH=[None,None]      # deepest run index read on each side in the last sim() call (see sim2.cpp)
+def sim(r,macros=10**6,flags='Jx',L=L0,ckpt=None,deadline=None,st=None):
     if not isinstance(r,str): r=fmt(r)
     env=dict(os.environ)
     if ckpt: env['SIM_CKPT']=ckpt
+    env.pop('SIM_ST',None)
+    if st is not None: env['SIM_ST']=str('ABCDEF'.index(st))
     import time
     to=None if deadline is None else max(1,deadline-time.time())
     tmp=[]
@@ -55,6 +58,7 @@ def sim(r,macros=10**6,flags='Jx',L=L0,ckpt=None,deadline=None):
     except subprocess.TimeoutExpired: raise Deadline()
     finally:
         for p in tmp: os.remove(p)
+    m=re.search(r'TOUCH (-?\d+) (-?\d+)',out.stderr); TOUCH[:]=[int(m[1]),int(m[2])] if m else [None,None]
     return out.stdout.strip().split('\n')
 def restarts(r,macros,L=L0):
     """true right sides (head cell included) at the RESTART lines"""

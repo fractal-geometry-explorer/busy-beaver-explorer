@@ -2,7 +2,7 @@
 """Value-level round model of 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA (pure part: lone walkers, no remains)."""
 import sys
 from collections import Counter
-def M(n): return (2 * 4**(n + 1) - 5) // 3
+def M(n): return ((1 << (2 * n + 3)) - 5) // 3          # (2*4^(n+1) - 5)/3
 def Z2(N): return 0 if N == 0 else 12 + (2 * 4**(N + 1) - 32) // 3      # = 12 + sum of 2*4^j for j = 2..N
 def KS(N, x):
     out = []

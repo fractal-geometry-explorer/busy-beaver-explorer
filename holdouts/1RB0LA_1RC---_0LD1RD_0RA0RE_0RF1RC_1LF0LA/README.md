@@ -438,12 +438,24 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   merge takes about 20 minutes and 5 GB (5 minutes climb, 8 minutes simulator, 6 minutes for the merged counter's
   run through 150,250 marks): the merged counter has 494,045 digits (343,792 + 150,250 + 3). Checked: the merges
   at cycles 938, 1,962 and 5,482 give the same tapes as the previous code, and `check.py` matches on its 30
-  restarts. The merge at 61,834 itself has no second computation to compare with. The size guard remains
-  (`merge too large for the simulator` when the chain blocks would need more than 6 GB as exact numbers), so the
-  next merge of this kind, with a chain of about 494,000 stages, needs a closed form for the stretch after the
-  chain: at every merge seen so far its result is a counter with low digits `1 2^(c+1)` for a chain of `c` stages
-  facing marks whose gaps are the chain blocks minus 2, but the high digits, the wall and the first gap are not
-  yet expressed by a formula.
+  restarts.
+- **The sweep after the chain as a rule.** Traced step by step at the cycle-90 merge, the stretch after the chain
+  has two parts. First the head sweeps left over the chain blocks, 16 steps a block: in state F on the last 1 of
+  `... 1^B(k+1) 0 1^2 0 1^B(k) | 1^6 0^(B(k-1)-2) 1^6 ...` it goes to `... 1^B(k+1) | 1^6 0^(B(k)-2) 1^6 0^(B(k-1)-2) ...`
+  (`B(k) = 2*4^k`), starting from the bottom `... 0^30 1^6 0^6 1^12 0^2 1^4`. Then it passes once through the
+  walker, which takes zeros from the first gap only. `hyb.cycle` now starts the simulator in the middle of the
+  sweep (new start-state option `SIM_ST`) with the top two blocks left, the first gap exact and stand-ins for all
+  marks behind it, and puts the true marks back afterwards; no block of the chain is held as a number any more.
+  The simulator now reports the deepest run it read on each side (`TOUCH` on stderr), so the stand-ins are not
+  merely unchanged but provably unread, both these marks and the trail blocks left of the wall. Checked: equal
+  tapes with and without the rule at the merges of cycles 90, 266, 938, 1,962, 5,482 and 61,834, and
+  `check.py` and `back_check.py` match. The merged counter's run through the marks (`tdig_run`) no longer computes
+  a power per mark (six times faster at cycle 5,482), and the simulator's jump rule finds its jump length from
+  one pass over the digits instead of one pass per candidate length (walker pass at cycle 5,482: 2.5 s to 0.2 s,
+  same output). What is still simulated in a merge: the arrival remainder and the walker pass after the sweep.
+- **Run state.** `far2.py` writes and reads its checkpoint as a stream (pickling the multi-GB state in memory
+  doubled the footprint; one run was killed for memory at cycle 76,211 while a comparison ran beside it, and
+  resumed from its checkpoint).
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall
