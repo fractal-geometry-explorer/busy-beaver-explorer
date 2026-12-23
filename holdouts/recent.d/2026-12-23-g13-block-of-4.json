@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "negative",
+ "title": "Hole-wandering pair: the run keeps away from the block of 4 only statistically",
+ "text": "For 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB and 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA: in 10^10 rounds of the run from blank tape no inner block below 16 cells is crossed, and the few small values all occur in the first 10^8 rounds. On 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB the tails behind a crossed block of 4 that go wrong in one round are a short list (7 tails of 22 or 23 cells, 15 of at most 62 cells). No condition kept by the rules separates the run from them: a chain of k quarter rounds needs only that the base-4 digits of the first block are +1 or -1.",
+ "rests": "trusted C++ run of 10^10 rounds per machine and one-round searches",
+ "machines": [
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB",
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA"
+ ]
+}

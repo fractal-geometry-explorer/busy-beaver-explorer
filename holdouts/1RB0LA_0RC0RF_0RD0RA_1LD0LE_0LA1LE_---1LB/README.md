@@ -348,6 +348,42 @@ The run from blank tape is far from all of this. In its first 2·10^10 rounds th
 is crossed in 10^15 steps. A proof along these lines would need a set that keeps a distance from the block of 4,
 and nothing found so far prevents first blocks from falling (they reach 6 at round starts and 2 at sub-openings).
 
+## How the run relates to the block of 4 (23 December 2026, seventh part)
+
+**How an inner block of 4 can arise.** The moves make a later block of 4 in one way that matters: a split puts the
+old first block b1 behind the new one as b1 + 3, so a split on a first block of 1 makes a 4. `atm.cpp` now counts
+the small values along the run. In 10^10 rounds of the run from blank tape: no inner block below 16 cells is ever
+crossed; first block below 16 at a split: twice (4 and 9); least later block below 16 at an opening: 12 openings (3, 6, 9, 12, 15); block below 16 landed on: 4 times. All of these happen in the first 10^8 rounds; between
+round 10^8 and round 10^10 there is none.
+
+**The bad tails behind a crossed block of 4 are a short list.** `tools/py/g13/atm/tails.py 1 44 30` runs one round
+from every [a, 4, tail] with a = 3, 5, 9, tails of two blocks from 3 to 44 and of three blocks from 3 to 30 (71,148
+starts). The result does not depend on a:
+
+- 7 tails end the round with an inner block of 1 (the next round start is [·, ·, 1, 28, 6]): [17, 6], [4, 11, 7],
+  [5, 9, 9], [8, 7, 7], [9, 8, 6], [12, 3, 7], [13, 7, 3]. Each has 22 or 23 cells.
+- 15 tails leave the rules (deeper stacks of empty runs): [4, 18, 26], [8, 14, 26], [12, 10, 26], [16, 6, 26] and
+  eleven that begin with 20; the largest has 62 cells.
+- every other tail is harmless (68,631), or its round does not end within the cap (2,451).
+
+So in the range searched the danger behind a crossed block of 4 is a tail of a fixed small size, not a family that
+grows with the tape. This is one round only: the tails that lead to one of these in a later round are not mapped.
+
+**Is there a stronger condition that the run satisfies and the rules keep?** Not one that I can state. What the run
+satisfies is a margin that grows with the tape: after round 10^9 the smallest first block, middle block, odd
+stretch and opened run in each window of 10^9 rounds are in the thousands to millions (width 10^10 to 10^11). But
+the margin is statistical. A first block b falls to (b + 1)/4 rounded down in a quarter round, and a chain of k
+quarter rounds needs b = 4^k·c + e_0 + 4·e_1 + ... + 4^(k-1)·e_(k-1) with every e_j = +1 or -1 (each first block in the
+chain must be odd): a condition on the base-4 digits of b that the rules do nothing to prevent (chains of 10 and 11 occur). Such chains
+bring first blocks down by a factor 4^k with frequency about 10^-k, which is the power law of the small first
+blocks, and they are the only way found for a first block of 1 to reach a split in a large tape. So the distance from the block of 4 is not kept by any
+rule; it is only very unlikely to be used up: a chain of the order of 17 quarter rounds would be needed at the width
+reached, and the longest seen in 10^10 rounds is 10.
+
+**What a proof would need instead.** Either a reason why the digit condition fails for the first blocks the run
+makes (they are built by gliders from run lengths, so this is a statement about run lengths mod
+powers of 4), or the full list of states that lead to a bad tail, in every later round, shown to be unreachable.
+
 ## Later
 
 Items 2 and 3 of the 9 December list are done (section "The round as arithmetic": the moves are chained in Lean as
@@ -417,6 +453,7 @@ python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB 4 
 python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB 5 60000 end3   # the last block of 3 behind short blocks
 python3 tools/py/g13/atm/orbits.py 1 1000 300000 60 14 3000    # orbits of small round starts (larger arguments: the table in the README)
 python3 tools/py/g13/atm/onemap.py 1 10 5                    # one round from every small round start: what goes wrong, and where
+python3 tools/py/g13/atm/tails.py 1 44 30                    # the tails behind a crossed block of 4 that go wrong in one round
 python3 tools/py/g13/atm/chains.py 1 64 320           # chains of quarter rounds from two-block starts; none leaves the rules
 python3 tools/py/g13/atm/census.py 1 40000 60 6       # what is still outside the rules
 ```
