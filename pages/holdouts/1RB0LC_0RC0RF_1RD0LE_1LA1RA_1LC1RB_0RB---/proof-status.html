@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 13 November 2026.</p>
+    <p class="asof">Status as of 23 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -126,6 +126,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Sweep rules</h3>
+        <p>Fifteen rules over words of 1 to 4 cells, each for every n and every tape around. Twelve are the rules of the same-table partner 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC turned around; three were found here. Two of them make up almost all of the run: C, on a 1, goes left over (1110)<sup>n</sup> and leaves (1000)<sup>n</sup> (12 steps a word), and B, on a 0, goes right over (0100)<sup>n</sup> and leaves (0111)<sup>n</sup> (4 steps a word).</p>
+        <p class="where"><code>lean/Rules.lean</code> (from <code>py/rules.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>One table for two machines</h3>
+        <p>This machine's table is the table of 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC read in a mirror, with that machine's states A, B, C, D, E, F renamed to D, A, B, F, C, E. So this machine halts from blank tape if and only if that table halts from blank tape when started in its state B. The two runs are different, and nothing here says the two machines halt together.</p>
+        <p class="where"><code>is_mirror</code>, <code>halts_iff</code>, <code>lean/Mirror.lean</code> (from <code>py/mirror.py</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -137,6 +147,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
+      <div class="card">
+        <h3>The rules cover 99.75% of the run</h3>
+        <p>Of the first 10<sup>8</sup> steps from blank tape, 99.75% are copies of the fifteen rules: 74.75% the leftward rule over 1110, 24.90% the rightward rule over 0100. The partner's twelve rules alone cover 62%. The rest is the turns at block borders and at the two ends, which are not proved.</p>
+        <p class="where"><code>py/coverage.py 1e8</code></p>
+      </div>
       <div class="card">
         <h3>The shape of the run from blank tape</h3>
         <p>The E-events at the left end up to 1.93&middot;10<sup>10</sup> steps have the form described: a frozen prefix <code>(10)^2 (0100)^189 (10)^3 (0010)^633 (01)^2</code> since step 9.1&middot;10<sup>6</sup>, then <code>(0001)^n</code> with n = 13, 159, 363, 649, 1050, 1612, 2398, 3499, 5039, 7197, 10215, 14443, 20361, 28645, 40230, then a short tail (<code>0^5 1^2</code>, <code>(001)^2 1</code>, <code>0^2 1^2</code>, &hellip;). At the last event the tail is <code>0^2 (10)^2 (0010)^7 0^2 1^2</code>, which looks like the start of a new level.</p>
@@ -193,7 +208,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check.sh
-python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/events.py 2e10</code></pre>
+python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/events.py 2e10
+python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/rules.py --check
+python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/coverage.py 1e8</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/status.json</code>; edit that file and rebuild rather than editing this page.</p>
