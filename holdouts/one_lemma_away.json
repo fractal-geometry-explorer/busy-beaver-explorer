@@ -907,7 +907,7 @@
     "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA",
     "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC"
    ],
-   "condition": "Missing: a level invariant of the higher counter (epochs, map n -> 2n + 8, the trail left of the wall). Halting is already proved equivalent to reaching D>0 0 1, C>1 0 1 or E>0 1 0.",
+   "condition": "Missing: a level invariant of the higher counter (epochs, map n -> 2n + 8, the trail left of the wall) with exact gap arithmetic. No invariant that forgets gap lengths works: for the first two machines, marks at particular exact distances halt the machine (anygaps_cex.py in each folder), and the lone-top proof of the second is stuck on one exact non-coincidence. Halting is already proved equivalent to reaching D>0 0 1, C>1 0 1 or E>0 1 0.",
    "proved": "The halting configuration (Lean); the lower counter is Coq-proved upstream.",
    "odds": "H"
   },

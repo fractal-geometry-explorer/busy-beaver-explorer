@@ -217,7 +217,9 @@ Tools in `higher/` (`sim2.cpp` = `busycoq/epochsim.cpp` plus starting from any c
   at least 40 and any later gaps (odd ones included) never halt in 3·10^6 macro steps (`higher/fuzz2.py`; a first
   gap of 16 does halt in the startup), and 40 random lists with staircase ends stay inside the grammar for 10^6
   macro steps (`higher/closefuzz.py`).
-- **Proof plan:** a closed-set argument over this grammar. The walker steps are busycoq's generic lemmas; new pieces
+- **Correction (23 December 2026):** the grammar is not closed under the machine: some mark positions inside it
+  make the machine halt, so the plan below cannot work as stated. See "Mark positions matter" further down.
+- **Proof plan (superseded):** a closed-set argument over this grammar. The walker steps are busycoq's generic lemmas; new pieces
   are absorbing at both gap parities and through E, the restart at P for any r (replacing `seed`), the startup when
   the first mark is at least 40 away, and the merge of a lone counter of any state with the remains. The merge is the
   one hard piece.
@@ -250,6 +252,41 @@ proved for this machine in `HoldRules.v`.
   `f488_fits`), and the 52 -> 115 walker fits `f248_walker` (`f248_fits`). Still open: the first half for remains
   with a D3 digit or a `Zl D3` tail (the 22 -> 52 epoch), and the general case of walkers whose re-paired digits end
   in D0, D1 or D2, which no real merge needs.
+
+## Mark positions matter (23 December 2026)
+
+Lead 11 of the 23 December list asked to carry the lone-top proof of
+`1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA` over to this machine. There is no finished proof to carry: that machine
+is still open at one exact non-coincidence (see its README, "Open (the remaining gap)"). What does carry over is its
+negative finding, that gap sizes matter, and it refutes the grammar plan above.
+
+- **Counterexamples inside the grammar.** From the restart tape `L0 C> r` (the left part every restart has since
+  macro step 13,213), the right side `r = 0^g 1^6` followed by blank tape makes the machine halt for `g = 3994`
+  (after 271,808 steps) and `g = 4001` (594,435 steps). Among `g = 1..6000` the only other halts within 300,000
+  macro steps of the jump simulator are the known start-up cases 16 and 23. Plain simulation: `higher/anygaps_cex.py` (2 s). The earlier random screens
+  (`fuzz2.py`, `closefuzz.py`) missed these because the windows are two values wide.
+- **What goes wrong.** The walker that starts at `L0` on blank tape builds a 6-digit counter, counts it down and
+  dies 3,978 cells to the right, where its last counter `1 2` is at its maximum. 3994 = 3978 + 16 and
+  4001 = 3978 + 23: the machine halts when a walker dies with a mark exactly 16 or 23 cells ahead, the same two
+  distances as at `L0` itself. One cell more or less and the mark is absorbed harmlessly.
+- **More marks, more windows.** With two marks, `r = 0^a 1^6 0^b 1^6`, the halting pairs lie on lines `4a + b =`
+  const (absorbing a mark multiplies what the counter still needs by 4): (3970, 90), (3972, 82), ..., (3990, 10),
+  each with a twin 7 cells on, and a few isolated pairs. `higher/gapscan_two_marks.txt` lists the 223 halting pairs
+  with `a` in 3890..4010 and `b` up to 90 (`higher/gapscan.py`, jump simulator).
+- **A real restart, one gap changed.** The right side of the restart at macro step 13,213 with its first gap
+  changed from 1257 to 3487 halts after 373,027 steps (plain simulation, same script). Changing that gap to any
+  other value in 1..4000 except 16, 23 and 3994 does not halt within 400,000 macro steps.
+- **Where the real run stands.** A dying walker leaves the staircase end `0^6 1^12 0^2 1^4` where it died; the halt
+  is a mark 2 cells behind it. In the restart dumps of the real run the gap behind every staircase end is at least
+  36,098 cells: 17 distinct gaps in 3·10^8 macro steps (`higher/deathgaps.py`), 35 in the 6·10^9 macro steps of
+  the project notes, the others between 4^13.3 and 4^238.9. Several are (22/15)·4^k plus a much smaller term for k = 29, 61,
+  123 and 219 (five of them at k = 61, the smaller term growing 16-fold from one to the next), so the gaps follow
+  a law, which is not yet written down.
+- **Consequence.** No invariant that forgets the gap lengths can prove this machine: non-halting needs the exact
+  position of every walker's death relative to the marks, for all levels of the hierarchy, which is the same kind
+  of statement the lone-top machine is stuck on. The pieces already in Coq (the counting lemma, the 35 local
+  rules, the four real merges) stay valid; what is missing is exact level arithmetic including the debris, not a
+  closed set.
 
 ## Pages
 
