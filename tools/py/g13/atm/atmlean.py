@@ -41,7 +41,17 @@ def pieces(m, P):
         ("a_pop", "L 0 1^k 0 1 E> 0 1^p+2 0 1 R", "L E> 0 1^k+p+2 0 1 1 1 1 R", "The glider step."),
         ("a_pop1", "L 0 1^k 0 1 E> 0 1 0 1 R", "L E> 0 1^k+1 0 1 1 1 1 R",
          "The glider step on a first block of one cell."),
+        ("a_end3", "L 0 1 0 1 0 1 0 0 1 0 1 0 C> 0^inf", "L 0 1 E> 0 1 0 1 1 1 1 1 1 1 1 1 0^inf",
+         "An even stretch of two cells at the right end, after a crossing (a last block of 3)."),
         ("a_split", "L 0 1 0 1 1 E> 0 1^p+1 0 1 R", "L E> 0 1 0 1^p+4 0 1 R", "The split."),
+        ("a_split2", "L 0 1 1 0 1 1 E> 0 1^p+1 0 1 R", "L E> 0 1 1 0 1^p+4 0 1 R",
+         "The split on a run of one pair over a seam."),
+        ("a_split0", "L 0 1 0 1 0 1 0 0 1 1 E> 0 1^p+1 0 1 R", "L 0 1 E> 0 1 0 1^p+7 0 1 R",
+         "The split on a run of no pair over a mark."),
+        ("a_end0", "0^inf 1 1 E> 0 1^p+2 0 1 R", "0^inf E> 0 1^p+5 0 1 1 1 1 R",
+         "A seam with no pair left at the left end."),
+        ("a_end01", "0^inf 1 1 E> 0 1 0 1 R", "0^inf E> 0 1 1 1 1 0 1 1 1 1 R",
+         "A seam with no pair left at the left end, on a first block of one cell."),
     ]
 
 

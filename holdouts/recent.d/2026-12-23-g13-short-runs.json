@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "lean",
+ "title": "Hole-wandering pair: chains of quarter rounds have no bound, and at the left end they are harmless",
+ "text": "For 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA and 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB: ordinary two-block round starts run a chain of quarter rounds all the way down ([1205, 1129] gives first blocks 301, 75, 19, 5, 1), so no bound on the chains exists at the level of round starts. But when the first block reaches 1 or 3 the machine plays an ordinary short round: nine more rules of the arithmetic machine (a seam on a run of no pair or one pair; a last block of 3 met on an even stretch) are proved in Lean (next_sound in lean/Atm.lean). With them every round start with a first block from 1 and later blocks from 3 is inside the rules at the left end; of 32,768 two-block starts, 30 left the rules before and none does now. What is still outside needs a run of fewer than 3 pairs under a mark away from the left end (a block of exactly 4 crossed on an odd stretch); in the runs to 2·10^10 rounds the shortest run that opens has 5 and 7 pairs. Both machines stay open.",
+ "rests": "Lean kernel for the nine rules; trusted Python for the chain search, the census of remaining cases and the comparison with the exact simulator on 200,000 random configurations",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}

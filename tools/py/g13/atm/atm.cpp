@@ -1,6 +1,7 @@
 // The round of the hole-wandering machines as arithmetic: atm.py in C++, with plain pops batched and exact machine
 // step counts (128 bits).  It starts at the third round start [12, 6], 284 steps from blank tape, and stops with
 // DEGENERATE when a move is outside the domain of the rules, which is the domain of `next` in lean/Atm.lean.
+// The short-run rules (a seam on a run of no pair or one pair, a last block of 3) are included and counted.
 //
 // usage: atm <0|1> <max rounds> [report every [max moves]]
 //   0 = 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA, 1 = 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB
@@ -28,6 +29,7 @@ int main(int argc,char**argv){
   const char*deg=0; ll hb1[70]={0}, hodd[70]={0}, hlast[70]={0}, hmid[70]={0}; ll curw=18; ll nrs=0,nodd=0,nmid=0;
   auto lg=[&](ll x){ int k=0; ll q=curw/(x>0?x:1); while(q>1){q>>=1;k++;} return k; };
   // quarter rounds: the bottom run opens and its sub-round ends in a split, so the first block b comes back as (b+1)/4 rounded down
+  ll nshort=0;   // moves by the short-run rules (a seam pop or split on a run of fewer than 1 or 2 pairs)
   ll pb=0, chain=0, maxchain=0, nqbad=0, hchain[64]={0}, c3[8]={0}; bool bopen=false, bsplit=false;
   auto bump=[&](ll k,ll j){ B[0]+=k; if(B.size()>1) B[1]+=3*j; else B.push_back(3*j); };
   while(true){
@@ -90,6 +92,7 @@ int main(int argc,char**argv){
           B.swap(nb); steps+=8+3*nc+2*tot+6*(u128)c; cnt[1]++; break;
         }
         S.back().n+=s/2-4;
+        if(S.back().n==-2 && S.back().sep=='M' && S[S.size()-2].n>=4){ S.pop_back(); S.back().n-=3; B.assign({1LL,9LL}); steps+=27+3*nc+2*tot; nshort++; break; }
         if(S.back().n<0){deg="even end, short";break;}
         B.assign({1LL,6LL}); steps+=18+3*nc+2*tot; cnt[2]++; break;
       }
@@ -105,11 +108,33 @@ int main(int argc,char**argv){
     }
     if(r==1){
       if(sep=='M'){ steps+=10+6*(u128)B[0]; S.pop_back(); bump(1,1); frame=false; cnt[4]++; continue; }
-      if(sep=='S'){ steps+=11+6*(u128)B[0]; S.pop_back(); if(S.back().n<1){deg="seam pop on an empty run";break;} S.back().n-=1; bump(2,1); cnt[5]++; continue; }
+      if(sep=='S'){
+        It&lo=S[S.size()-2];
+        if(lo.n>=1){ steps+=11+6*(u128)B[0]; S.pop_back(); S.back().n-=1; bump(2,1); cnt[5]++; continue; }
+        // the short-run rules: the run below is empty
+        nshort++;
+        if(lo.sep=='B'){ steps+=11+6*(u128)B[0]; S.clear(); bump(2,1); frame=false; continue; }
+        if(lo.sep=='M'){ steps+=11+6*(u128)B[0]; S.pop_back(); S.pop_back(); bump(2,1); frame=false; continue; }
+        if(S[S.size()-3].n<1){deg="seam pop on two empty runs";break;}
+        steps+=12+6*(u128)B[0]; S.pop_back(); S.pop_back(); S.back().n-=1; bump(3,1); continue;
+      }
       steps+=10+6*(u128)B[0]; S.pop_back(); bump(1,1); frame=false; cnt[6]++; continue;
     }
     if(sep=='M'){ steps+=9+6*(u128)B[0]; S.pop_back(); if(S.back().n<1){deg="mark pop on an empty run";break;} S.back().n-=1; bump(0,1); cnt[7]++; continue; }
-    if(sep=='S'){ steps+=11; S.pop_back(); if(S.back().n<2){deg="split on a short run";break;} S.back().n-=2; if(S.size()==1) bsplit=true; B.insert(B.begin(),1); B[1]+=3; cnt[8]++; continue; }
+    if(sep=='S'){
+      It lo=S[S.size()-2];
+      if(lo.n>=2){ steps+=11; S.pop_back(); S.back().n-=2; if(S.size()==1) bsplit=true; B.insert(B.begin(),1); B[1]+=3; cnt[8]++; continue; }
+      nshort++;
+      if(lo.n==1){
+        if(lo.sep=='B'){ steps+=11; S.clear(); B.insert(B.begin(),1); B[1]+=3; frame=false; continue; }
+        if(lo.sep=='M'){ steps+=11; S.pop_back(); S.pop_back(); B.insert(B.begin(),1); B[1]+=3; frame=false; continue; }
+        if(S[S.size()-3].n<1){deg="split on a run of 1 over a seam on an empty run";break;}
+        steps+=12; S.pop_back(); S.pop_back(); S.back().n-=1; B.insert(B.begin(),2); B[1]+=3; continue;
+      }
+      if(lo.sep=='B'){ steps+=36+6*(u128)B[0]; S.clear(); bump(3,1); frame=false; continue; }
+      if(lo.sep=='M' && S[S.size()-3].n>=4){ steps+=20; S.pop_back(); S.pop_back(); S.back().n-=3; B.insert(B.begin(),1); B[1]+=6; continue; }
+      deg=lo.sep=='S'?"split on an empty run over a seam (three 1s in a row)":"split on an empty run over a mark on a short run"; break;
+    }
     steps+=9+6*(u128)B[0]; S.pop_back(); bump(0,1); frame=false; cnt[9]++; continue;
   }
   if(deg){ printf("DEGENERATE %s at round %lld steps %s; blocks",deg,rounds,s128(steps).c_str()); for(ll b:B) printf(" %lld",b); printf("; stack"); for(auto&x:S) printf(" %c%lld",x.sep,x.n); printf("\n"); }
@@ -123,5 +148,6 @@ int main(int argc,char**argv){
   printf("log2(width/x) histograms, k: first block at round start (%lld) / last block / middle blocks (%lld) / odd stretches crossed (%lld)\n",nrs,nmid,nodd); for(int k=0;k<45;k++) printf("  %d: %lld %lld %lld %lld\n",k,hb1[k],hlast[k],hmid[k],hodd[k]);
   printf("rounds by (first block odd, bottom run opened, split on the bottom run):"); for(int i=0;i<8;i++) if(c3[i]) printf(" %d%d%d:%lld",i&1,(i>>1)&1,(i>>2)&1,c3[i]); printf("; quarter rounds whose next first block is not (b+1)/4 rounded down: %lld\n",nqbad);
   printf("chains of consecutive quarter rounds, length:count"); for(int i=0;i<64;i++) if(hchain[i]) printf(" %d:%lld",i,hchain[i]); printf("\n");
+  printf("moves by the short-run rules: %lld\n",nshort);
   printf("sub-openings %lld, max stack items %lld, max blocks at a round start %lld, min middle block at a round start %lld, min last block %lld\n",nsub,maxdepth,maxblocks,minmid,minlast);
 }
