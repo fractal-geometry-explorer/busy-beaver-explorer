@@ -1,6 +1,6 @@
 # 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF
 
-bbchallenge id 58953. One of the six-state holdouts. **It halts** (trusted computation, 21 December 2026; see below).
+bbchallenge id 58953. One of the six-state holdouts. **It halts** (trusted computation, 21 December 2026, checked a second way on 23 December; see below).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -57,12 +57,12 @@ start at list step 52,826. Epochs end at list steps ..., 887,530, 1,555,356, 2,7
 
 The tape `cfg` of the last list state (about 7.4·10^8 cells), run with the plain simulator (`c/halt.cpp`), halts after
 6,630,055,723 steps, on D reading a 1 (the Pascal table's B), with **322,296,372 ones** on the tape. There is no break
-(D with a 1 in one of the two cells ahead) before that. From blank tape that is about 8·10^16 steps in all (8 steps
-per letter swept, summed over all bounces): an estimate, not an exact count.
+(D with a 1 in one of the two cells ahead) before that. From blank tape that is 38,327,816,444,997,519 transitions in all, and the halting step is number
+38,327,816,444,997,520 (exact count, 23 December; section below).
 
 What it rests on: the Lean simulation of the list program (each list step is a stretch of the machine's run:
 `lean/Start.lean` and the ported list files), the computed orbit, and the final direct run. The halt is not a Lean or
-Coq certificate.
+Coq certificate. Both computations were redone independently on 23 December (next section).
 
 **How (`c/jump.cpp`): block jumps.** Store the zone far end first. Away from the near end a plain bounce maps it to
 `Z' = x^2 Z/(1+x^2) + b·x/(1+x^2)` over GF(2), with `b` = 1 xor the zone's parity: even and odd positions never mix,
@@ -91,6 +91,52 @@ the twin (on the same tape, `sim_at_D`) writes 0 and goes on (`break_one`). Run 
     g++ -O3 -march=native -fopenmp -o jump c/jump.cpp && START=E LB=12 ./jump run 245194932 E.bin   # ~20 min
     g++ -O3 -march=native -o halt c/halt.cpp && ./halt E.bin 10000000000
     TWIN=1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA H2=30000000000 ./halt E.bin 10000000000
+
+## The halt checked a second way (23 December 2026)
+
+**Result.** Everything in the section above reproduces, with programs that share no code with `c/jump.cpp`:
+
+- **The last stretch.** `c/replay.cpp` builds the tape of `cfg` of the failing list state from the Lean definition
+  (`lit.h`: `cfg`, `astep` and their parts written out literally) and runs this machine's own table
+  `1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF`. It halts after 6,630,055,723 transitions, in D reading a 1, with
+  322,296,372 ones on the tape, and D never has a 1 in the two cells ahead before that (no break). The literal
+  `astep` returns none on that state: the right sweep over the far part (184,168,205 letters) of an even crossing
+  bounce reaches its near end in state E.
+- **The 245,194,932 list steps.** `c/pv.cpp` runs the list program bounce by bounce with no closed form for many
+  bounces (no Lucas theorem, no power series). A sweep of the far list is `Z'[0] = 0`, `Z'[k+1] = Z'[k] xor q[k]`,
+  `q[k] = c xor Z[0] xor ... xor Z[k-1]`, with `c` one bit made from the far list's parity; it is causal from the far
+  end. So for a block of about 1,000 list steps the program first runs the last few hundred letters, the near part
+  and the frozen word literally, taking each sweep's parity from a hint file, and then takes the rest of the far
+  list through the same sweeps in cache-sized pieces, which gives the true parity before each sweep. Every hinted
+  parity is checked against it (184,132,481 checks, none failed), so a wrong hint can only stop the program. The hints
+  (one bit per list step) are written by `c/jump.cpp` with `HINT=file`. Run in 34 segments between checkpoints of
+  `c/jump.cpp` (7.8 core-hours): at the end of every segment the state is identical to the block-jump
+  program's, up to the failing state itself (`data/pv_segments.txt`).
+- **Exact step count.** `c/pv.cpp` also counts the machine steps of every list step. From the first right turn
+  (step 48) to the failing list state that is 38,327,809,814,941,748 steps, so the machine makes
+  **38,327,816,444,997,519 transitions from blank tape** (about 3.832·10^16) and the halting step is number 38,327,816,444,997,520.
+  The earlier figure of 8·10^16 was a rough estimate.
+- **Lean, kernel** (`lean/HaltCert.lean`): `arun_steps_fin` (a finite run of the list program is a run of the
+  machine) and `halts_of_list_run`: if `arun k (EO [b,a,b,a,a,a] none true) = some S` and the machine halts from
+  `cfg S`, it halts from blank tape. The two hypotheses are exactly the two computations above.
+
+**What this is and is not.** The decision still rests on computation: two programs for each half, agreeing, and a
+kernel-checked statement of what the two halves must show. It is not a Lean or Coq certificate of the computations
+themselves. A `native_decide` certificate would need the block evaluation of `c/pv.cpp` proved equal to `astep` in
+Lean and then about 7.6·10^13 word operations run inside Lean; not attempted.
+
+**Checks of `c/pv.cpp`** (`./pv selftest 20000`): the sweeps below the cut against their bit-by-bit definition;
+328,145 random list states stepped as the literal `astep` does (and 71,855 on which both return none); for 81,998 of
+them the raw machine run from `cfg a` for the counted number of steps is exactly at `cfg (astep a)`; 20,000 list steps
+of the real orbit against the literal `astep`; the machine from blank tape is at `cfg` of list state 3,000 after
+exactly 48 + 5,875,837 steps. The first 3·10^6 list steps were also run with four different block sizes and margins,
+with the same result.
+
+    g++ -O3 -march=native -o pv c/pv.cpp && ./pv selftest 20000
+    g++ -O3 -march=native -fopenmp -o jump c/jump.cpp && START=E LB=12 HINT=h.bin ./jump run 245194932 E.bin
+    PV_STEPS=1024 PV_MT=128 PV_MX=4096 CK=pv.ck EXPECT=E.bin ./pv run E 245194932 h.bin     # about 8 core-hours
+    PV_STEPS=1 ./pv run E.bin 245194933        # astep returns none
+    g++ -O2 -o replay c/replay.cpp && ./replay E.bin 20000000000
 
 ## Pascal's triangle (21 November 2026)
 

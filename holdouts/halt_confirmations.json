@@ -110,12 +110,17 @@
   "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF": {
    "kind": "exact-run",
    "ran": "here",
-   "text": "Lean (lean/Start.lean and the ported list files) puts the run on the Pascal list program from EO [b,a,b,a,a,a] p = 1; that program, run exactly with block jumps (each jump is an algebraic identity over GF(2), checked state for state against the plain program and reproduced with three block sizes), fails at list step 245,194,932, and the tape of that list state halts 6,630,055,723 steps later in a plain run.",
+   "text": "Lean (lean/Start.lean and the ported list files) puts the run on the Pascal list program from EO [b,a,b,a,a,a] p = 1; that program, run exactly with block jumps (each jump is an algebraic identity over GF(2), checked state for state against the plain program and reproduced with three block sizes), fails at list step 245,194,932, and the tape of that list state halts 6,630,055,723 steps later in a plain run. Redone on 23 December 2026 with independent programs: c/pv.cpp (no closed form; every hinted parity checked) reaches the identical list state at the end of each of 34 segments, c/replay.cpp halts from it after the same 6,630,055,723 transitions, and lean/HaltCert.lean (halts_of_list_run, kernel) proves that these two finite facts give the halt. Exact length: 38,327,816,444,997,519 transitions from blank tape.",
    "where": [
     "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/jump.cpp",
     "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/halt.cpp",
     "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp",
-    "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/lean/Start.lean"
+    "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/lean/Start.lean",
+    "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/pv.cpp",
+    "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/lit.h",
+    "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/replay.cpp",
+    "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/lean/HaltCert.lean",
+    "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/data/pv_segments.txt"
    ]
   }
  },
