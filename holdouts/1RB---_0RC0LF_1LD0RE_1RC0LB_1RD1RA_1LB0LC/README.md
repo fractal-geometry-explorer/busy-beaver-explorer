@@ -160,14 +160,23 @@ head ends in state B at a boundary `1 1` with the new counter `(001)^(2r+8p+13)`
 sizes are compared, and the list may have any length. The jump takes the step that finishes the counter, the pass
 and the turnaround as one move.
 
-**What the run still does cell by cell** (observed on the cycle that ends near step 2,830,000): the start-up, about
-ten short trips from the boundary with the counter as the only entry on the right (step 2,823,711) to the first
-chain shape with two restored entries (step 2,827,901); the first of them is a sweep to the left. Also not covered
-yet: the steps when the restored list on the right holds a 0-entry (the direct run confirms 13 more steps of that
-kind in the first 2·10^7 steps), and the shapes with frozen boundaries in the early cycles.
+**The start-up of a cycle** (`lean/TripRules3.lean`, `startup`; `lean/Start.lean`, `startup_trip`). After the
+turnaround the counter `(001)^(2n+5)` is the only entry right of the boundary. About thirty short trips later the
+three nearest blocks of the list on the left, `(110)^A`, `(110)^B`, `(110)^C` as they are printed (nearest first),
+have become the front `(001)^C` and the entries `(001)^(B+2)` and `(001)^(A+2)` on the right, the fourth block has
+lost one `110`, and the counter is unchanged: the boundary shape of the conveyor step again. This is one rule with
+five parameters and no comparison of sizes (30i + 78k + 36n + 102x + 674 steps), found by a symbolic run and
+checked by the kernel; it fits all 12 cycles that start in the first 2·10^7 steps (observed). The jump takes it and
+goes on with the conveyor steps. With it the jump closes the cycle: chain, end of the counter, turnaround, start-up,
+chain.
 
-**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 1,107 moves of these shapes occur, in
-chains of up to 77, and they cover 16,434,983 steps (82%; `conveyor_step` alone with counters from `(001)^5`: 1,004
+**What the run still does cell by cell.** About 17% of the steps, spread over all cycles (between 0% and 31% of
+each window of 2·10^6 steps; observed). Known kinds: the steps when the restored list on the right holds a 0-entry
+(the direct run confirms 13 more steps of that kind in the first 2·10^7 steps), and the shapes with frozen
+boundaries in the early cycles. The rest has not been sorted yet.
+
+**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 1,132 moves of these shapes occur, in
+chains of up to 224, and they cover 16,538,077 steps (83%; `conveyor_step` alone with counters from `(001)^5`: 1,004
 steps, 73%). A compiled copy of the Lean run made 10^6 moves (26 jumps), and the configuration after each of its
 26 jumps is the configuration of the direct simulation after the same number of moves. From state D and from
 state C the jump also fires.

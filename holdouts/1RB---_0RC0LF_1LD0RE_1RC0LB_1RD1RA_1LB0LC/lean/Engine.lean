@@ -1,4 +1,5 @@
 import Turn
+import Start
 import TM.RLE
 import TM.RLEIff
 
@@ -569,41 +570,208 @@ theorem cend_spec {s : CN} {c : RCfg St} (h : cend s = some c) : ∃ k, 0 < k �
           exact steps_seq trans h1 h2
         · cases h
 
-/-- The jump rule: at the boundary shape, every step that applies, at once, and the step that finishes the
-counter after them when it applies. -/
+/-! ## The start-up of a cycle (`Start.lean`) -/
+
+/-- A block of the list on the left, nearest cell first: `(011)^(2m+3) 1`, that is `(011011)^(m+1) 0111`. -/
+def parseBlk (s : Side) : Option (Nat × Side) :=
+  match stripRep c3 rfuel s with
+  | (g, s1) =>
+    if g % 2 = 1 ∧ 3 ≤ g then
+      match expect [true] s1 with
+      | some s2 => some ((g - 3) / 2, s2)
+      | none => none
+    else none
+
+theorem blk_eq (m : Nat) (Y : Tape) :
+    rep (2 * m + 3) c3 (cons true Y) = rep (m + 1) [false, true, true, false, true, true] (app [false, true, true, true] Y) := by
+  rw [show 2 * m + 3 = 2 * (m + 1) + 1 by omega, rep_add, rep_double_word]; rfl
+
+theorem parseBlk_spec {s s2 : Side} {m : Nat} (h : parseBlk s = some (m, s2)) :
+    den s = rep (m + 1) [false, true, true, false, true, true] (app [false, true, true, true] (den s2)) := by
+  unfold parseBlk at h
+  have e := stripRep_spec c3 rfuel s
+  generalize stripRep c3 rfuel s = p at e h
+  obtain ⟨g, s1⟩ := p
+  simp only at e h
+  split at h
+  · next hc =>
+    split at h
+    · next s2' he =>
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl⟩ := h
+      rw [e, expect_spec he, ← blk_eq]
+      congr 1
+      omega
+    · cases h
+  · cases h
+
+/-- The counter as the only entry on the right: `0 1 (001)^(2n+5)`, then blank. -/
+def parseCounter (r : Side) : Option Nat :=
+  match expect [false, true] r with
+  | none => none
+  | some r1 =>
+    match stripRep a3 rfuel r1 with
+    | (g, r2) => if g % 2 = 1 ∧ 5 ≤ g ∧ isBlank r2 = true then some ((g - 5) / 2) else none
+
+theorem parseCounter_spec {r : Side} {n : Nat} (h : parseCounter r = some n) :
+    den r = cons false (cons true (rep (n + 2) a6 (cons false (cons false (cons true blank))))) := by
+  unfold parseCounter at h
+  split at h
+  · cases h
+  · next r1 he =>
+    have e := stripRep_spec a3 rfuel r1
+    generalize stripRep a3 rfuel r1 = p at e h
+    obtain ⟨g, r2⟩ := p
+    simp only at e h
+    split at h
+    · next hc =>
+      cases h
+      rw [expect_spec he, e, den_isBlank r2 hc.2.2, ← a_odd]
+      show cons false (cons true (rep g a3 blank)) = _
+      congr 3
+      omega
+    · cases h
+
+/-- The four nearest blocks of the list on the left of the boundary the turnaround leaves. -/
+def parseLeft4 (l : Side) : Option (Nat × Nat × Nat × Nat × Side) :=
+  match expect [true, true, true, false, true, true, false, true, true] l with
+  | none => none
+  | some s0 =>
+    match parseBlk s0 with
+    | none => none
+    | some (x, s1) =>
+      match parseBlk s1 with
+      | none => none
+      | some (k, s2) =>
+        match parseBlk s2 with
+        | none => none
+        | some (i, s3) =>
+          match parseBlk s3 with
+          | none => none
+          | some (j, s4) => some (x, k, i, j, s4)
+
+theorem parseLeft4_spec {l s4 : Side} {x k i j : Nat} (h : parseLeft4 l = some (x, k, i, j, s4)) :
+    den l = app [true, true, true, false, true, true, false, true, true]
+      (rep (x + 1) [false, true, true, false, true, true] (app [false, true, true, true]
+      (rep (k + 1) [false, true, true, false, true, true] (app [false, true, true, true]
+      (rep (i + 1) [false, true, true, false, true, true] (app [false, true, true, true]
+      (rep (j + 1) [false, true, true, false, true, true] (app [false, true, true, true] (den s4))))))))) := by
+  unfold parseLeft4 at h
+  split at h
+  · cases h
+  · next s0 h0 =>
+    split at h
+    · cases h
+    · next x' s1 h1 =>
+      split at h
+      · cases h
+      · next k' s2 h2 =>
+        split at h
+        · cases h
+        · next i' s3 h3 =>
+          split at h
+          · cases h
+          · next j' s4' h4 =>
+            simp only [Option.some.injEq, Prod.mk.injEq] at h
+            obtain ⟨rfl, rfl, rfl, rfl, rfl⟩ := h
+            rw [expect_spec h0, parseBlk_spec h1, parseBlk_spec h2, parseBlk_spec h3, parseBlk_spec h4]
+
+/-- Read the boundary the turnaround leaves and take the start-up: the boundary shape after it. -/
+def startJ (c : RCfg St) : Option CN :=
+  if c.st = .B then
+    match parseLeft4 c.l with
+    | none => none
+    | some (x, k, i, j, s4) =>
+      match parseCounter c.r with
+      | none => none
+      | some n => some ⟨(c3, 2 * j + 1) :: pushCells [false, true, true, true] s4, i + 1, k + 1, x + 2, n + 2, []⟩
+  else none
+
+theorem startJ_spec {c : RCfg St} {s : CN} (h : startJ c = some s) : ∃ k, 0 < k ∧ steps k c.toCfg = some s.cfg := by
+  obtain ⟨l, r, st⟩ := c
+  unfold startJ at h
+  split at h
+  · next hst =>
+    simp only at hst
+    subst hst
+    split at h
+    · cases h
+    · next x k i j s4 hl =>
+      split at h
+      · cases h
+      · next n hr =>
+        cases h
+        simp only at hl hr
+        refine ⟨30 * i + 78 * k + 36 * n + 102 * x + 674, by omega, ?_⟩
+        show steps _ (⟨den l, den r, St.B⟩ : Config) = _
+        rw [parseLeft4_spec hl, parseCounter_spec hr, startup_trip]
+        simp only [CN.cfg, den_cons, den_pushCells]
+        have lj : rep (2 * j + 1) c3 (app [false, true, true, true] (den s4)) =
+            app [false, true, true] (rep j [false, true, true, false, true, true] (app [false, true, true, true] (den s4))) := by
+          rw [Nat.add_comm, rep_add, rep_double_word]; rfl
+        rw [lj]
+  · cases h
+
+/-- From the boundary shape: the conveyor steps, then the step that finishes the counter if it has come to that. -/
+def tailJ (s : CN) : RCfg St × Nat :=
+  match cloop rfuel s with
+  | (t, j) =>
+    match cend t with
+    | some c' => (c', j + 1)
+    | none => (ofCN t, j)
+
+theorem tailJ_spec (s : CN) : ∃ k, (tailJ s).2 ≤ k ∧ steps k s.cfg = some (tailJ s).1.toCfg := by
+  unfold tailJ
+  obtain ⟨k, hk, hsteps⟩ := cloop_spec rfuel s
+  generalize cloop rfuel s = p at hk hsteps ⊢
+  obtain ⟨t, j⟩ := p
+  simp only at hk hsteps ⊢
+  split
+  · next ce he =>
+    obtain ⟨k2, p2, h2⟩ := cend_spec he
+    exact ⟨k + k2, (by show j + 1 ≤ k + k2; omega), steps_seq trans hsteps h2⟩
+  · exact ⟨k, hk, by rw [ofCN_spec]; exact hsteps⟩
+
+/-- The jump rule: at the boundary shape, as many conveyor steps as apply, and the end of the cycle if the counter
+is used up; at the boundary the turnaround leaves, the start-up of the next cycle first. The number counts the
+steps taken. -/
 def jump (c : RCfg St) : Option (RCfg St × Nat) :=
   match toCN c with
   | some s =>
-    match cloop rfuel s with
-    | (t, j) =>
-      match cend t with
-      | some c' => some (c', j + 1)
-      | none => if j = 0 then none else some (ofCN t, j)
-  | none => none
+    match tailJ s with
+    | (c', j) => if j = 0 then none else some (c', j)
+  | none =>
+    match startJ c with
+    | some s =>
+      match tailJ s with
+      | (c', j) => some (c', j + 1)
+    | none => none
 
 theorem jump_ok : JumpOK trans jump := by
   intro c c' n h
   unfold jump at h
   split at h
   · next s hs =>
-    obtain ⟨k, hk, hsteps⟩ := cloop_spec rfuel s
-    generalize cloop rfuel s = p at hk hsteps h
+    obtain ⟨k, hk, hsteps⟩ := tailJ_spec s
+    generalize tailJ s = p at hk hsteps h
     obtain ⟨t, j⟩ := p
     simp only at hk hsteps h
     split at h
-    · next ce he =>
-      simp only [Option.some.injEq, Prod.mk.injEq] at h
+    · cases h
+    · simp only [Option.some.injEq, Prod.mk.injEq] at h
       obtain ⟨rfl, rfl⟩ := h
-      obtain ⟨k2, p2, h2⟩ := cend_spec he
       rw [toCN_spec hs]
-      exact ⟨k + k2, by omega, steps_seq trans hsteps h2⟩
-    · split at h
-      · cases h
-      · simp only [Option.some.injEq, Prod.mk.injEq] at h
-        obtain ⟨rfl, rfl⟩ := h
-        rw [toCN_spec hs, ofCN_spec]
-        exact ⟨k, hk, hsteps⟩
-  · cases h
+      exact ⟨k, hk, hsteps⟩
+  · split at h
+    · next s hs =>
+      obtain ⟨k1, p1, h1⟩ := startJ_spec hs
+      obtain ⟨k, hk, hsteps⟩ := tailJ_spec s
+      generalize tailJ s = p at hk hsteps h
+      obtain ⟨t, j⟩ := p
+      simp only [Option.some.injEq, Prod.mk.injEq] at hk hsteps h
+      obtain ⟨rfl, rfl⟩ := h
+      exact ⟨k1 + k, by omega, steps_seq trans h1 hsteps⟩
+    · cases h
 
 /-- The words the simulator folds literal cells into. -/
 def ws : List (List Bool) := [a3, c3]

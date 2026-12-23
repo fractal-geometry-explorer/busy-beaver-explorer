@@ -69,6 +69,30 @@ def parse(tape,pos,lo,hi):
     return left,right,len(groups),m
 
 
+def parse_start(tape,pos,lo,hi):
+    # Start.lean: the boundary the turnaround leaves (the counter is the only entry on the right, four blocks
+    # (011)^(2m+3) 1 on the left) and the boundary shape after the start-up
+    p=pos-1
+    for c in (1,1,1,0,1,1,0,1,1):
+        if tape[p]!=c: return None
+        p-=1
+    bl=[]
+    for _ in range(4):
+        g=0
+        while tape[p]==0 and tape[p-1]==1 and tape[p-2]==1: g+=1; p-=3
+        if g%2==0 or g<3 or tape[p]!=1: return None
+        bl.append((g-3)//2); p-=1
+    x,k,i,j=bl
+    q=pos
+    if not(tape[q]==0 and tape[q+1]==1): return None
+    q+=2; m=0
+    while tape[q]==0 and tape[q+1]==0 and tape[q+2]==1: m+=1; q+=3
+    if m%2==0 or m<5 or any(tape[q:hi+2]): return None
+    left=[1,1,0,1,1]+[0,1,1,0,1,1]*j+[0,1,1,1]+[tape[t] for t in range(p,lo-1,-1)]
+    right=[0,1]+[0,0,1]*(2*i+3)+[0]+[0,0,1]*(2*k+5)+[0]+[0,0,1]*(2*x+7)+[0,1]+[0,0,1]*m
+    return left,right
+
+
 def trim(l):
     l = list(l)
     while l and l[-1] == 0:
@@ -112,7 +136,7 @@ def main():
                             sys.exit(1)
                         compared += 1
             if pred is None:
-                r = parse(tape, pos, lo, hi)
+                r = parse(tape, pos, lo, hi) or parse_start(tape, pos, lo, hi)
                 if r:
                     pred = (r[0], r[1])
                     t0 = steps
