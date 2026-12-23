@@ -140,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In the state names of 1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---, the tape at each event is a stack of levels <code>1^n (01)^m</code> with the head in state C at the right end. A map phi (trips, zero, and a carry that walks through every level with two 1s) is proved to take each stack it covers to a later configuration of the machine. 1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC--- reaches the stack <code>[(4,3)]</code> from blank tape in 32 steps, so it halts only if the orbit of phi from there reaches a stack phi does not cover (small levels with two 1s, or level 1 with at most one 1).</p>
         <p class="where"><code>phi_sound</code>, <code>not_halts_from</code>, <code>lean/Stack.lean</code>; <code>not_halts47099</code>, <code>lean/Twins.lean</code> (in holdouts/1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD)</p>
       </div>
+      <div class="card">
+        <h3>The sweep transducers are exact</h3>
+        <p>Lean checks each of the 26 rightward and 9 leftward transitions learned from the first 3&middot;10<sup>8</sup> steps against the table (<code>sweepR_ok</code>, <code>sweepL_ok</code>) and proves that every path of either transducer is the machine's run across the word it reads, in every tape around it: the head crosses the two ends of the word in the states the path's first and last crossing sequences list, and the word ends as the path's output (<code>sweepR_run</code>, <code>sweepL_run</code>). 4 cycles are stated as block rewrites <code>u<sup>k</sup></code> &rarr; <code>v<sup>k</sup></code> for every k, for example <code>01</code> &rarr; <code>01</code> (rightward, <code>rewriteR_1</code>); <code>01</code> &rarr; <code>10</code> (leftward, <code>rewriteL_1</code>). Not proved: that the run from blank tape only makes sweeps the transducers accept, and where a sweep turns.</p>
+        <p class="where"><code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

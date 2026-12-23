@@ -130,6 +130,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Leftward, B, C, D and F cross runs of the rotations of <code>v = 10100100</code> and leave the matching rotations of <code>u = 11111010</code>; A and B cross <code>(01)<sup>n</sup></code> and <code>(10)<sup>n</sup></code> rightward, B and C fill them with 1s leftward.</p>
         <p class="where"><code>v_b1</code> ... <code>v_c3</code>, <code>a_right</code>, <code>b_right</code>, <code>b_left</code>, <code>c_left</code>, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The sweep transducers are exact</h3>
+        <p>Lean checks each of the 26 rightward and 13 leftward transitions learned from the first 3&middot;10<sup>8</sup> steps against the table (<code>sweepR_ok</code>, <code>sweepL_ok</code>) and proves that every path of either transducer is the machine's run across the word it reads, in every tape around it: the head crosses the two ends of the word in the states the path's first and last crossing sequences list, and the word ends as the path's output (<code>sweepR_run</code>, <code>sweepL_run</code>). 9 cycles are stated as block rewrites <code>u<sup>k</sup></code> &rarr; <code>v<sup>k</sup></code> for every k, for example <code>10101111</code> &rarr; <code>00100101</code> (rightward, <code>cycleR_1</code>); <code>10</code> &rarr; <code>11</code> (leftward, <code>rewriteL_1</code>). Not proved: that the run from blank tape only makes sweeps the transducers accept, and where a sweep turns.</p>
+        <p class="where"><code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

@@ -164,5 +164,23 @@ then checked on the turns of a run to 10^8 steps that come after the fitted part
   zone with rules over several turns.
 - For the T122 pair, find the count that decides the rightward turn inside the runs of 1s.
 - Prove the halting windows as invariants of the sweep shapes ("word w is always followed by b in this phase").
-- Lean: the soundness of a checked tiling (a sequence of checked tiles that agree on their shared boundaries is the
-  machine's run) is one general lemma; with it, each transducer becomes a theorem about every input it accepts.
+
+## In Lean (23 December)
+
+The last step above is done. `tools/lean/TM/Tiling.lean` proves, for any machine, that cell tiles which agree on
+their shared boundaries are the machine's run on the whole word (`Tile.append`, `Tile.appendR`), in every tape
+around the word. A *tile* of a block of cells says how the head crosses its two boundaries (the two crossing
+sequences) and what the block holds afterwards; it is defined from runs of the machine, and one cell's tile is
+decided by running the table on it (`check`, `check_sound`).
+
+`tools/sweep-transducer/leangen.py` writes `lean/Transducers.lean` in each of the 15 folders from a run of 3·10^8
+steps (so the 5 crossing sequences that only the longer run meets are included):
+
+- `sweepR_ok`, `sweepL_ok`: every learned transition is the table's action on its cell, by `decide`;
+- `sweepR_run`, `sweepL_run`: every path of a transducer is the machine's sweep over the word it reads;
+- `rewriteR_i`, `rewriteL_i`: a cycle through a state with a single crossing, as an ordinary run
+  `L p> u^k R → L v^k p> R` for every k; `cycleR_i`, `cycleL_i`: the other cycles, as tiles. The words of a cycle
+  may be a rotation of the ones in the tables above, because the theorem starts the cycle at a single-crossing state.
+
+All 15 files compile with the axioms `propext` and `Quot.sound` only. What stays an observation: that the run from
+blank tape only makes sweeps the transducers accept (closure), and the turn rules.

@@ -93,6 +93,9 @@ for f in Cut Open; do
   echo "== tools/lean/TM/$f.lean"
   build "$HERE" "TM/$f.lean"
 done
+# TM.Tiling (sweep transducers as checked tilings) is imported directly too.
+echo "== tools/lean/TM/Tiling.lean"
+build "$HERE" TM/Tiling.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4; do

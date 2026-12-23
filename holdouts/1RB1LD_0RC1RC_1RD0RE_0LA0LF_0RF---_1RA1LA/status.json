@@ -120,6 +120,12 @@
    "where": "<code>holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code>"
   },
   {
+   "level": "kernel",
+   "title": "The sweep transducers are exact",
+   "text": "Lean checks each of the 21 rightward and 15 leftward transitions learned from the first 3&middot;10<sup>8</sup> steps against the table (<code>sweepR_ok</code>, <code>sweepL_ok</code>) and proves that every path of either transducer is the machine's run across the word it reads, in every tape around it: the head crosses the two ends of the word in the states the path's first and last crossing sequences list, and the word ends as the path's output (<code>sweepR_run</code>, <code>sweepL_run</code>). 13 cycles are stated as block rewrites <code>u<sup>k</sup></code> &rarr; <code>v<sup>k</sup></code> for every k, for example <code>011</code> &rarr; <code>111</code> (rightward, <code>cycleR_1</code>); <code>111</code> &rarr; <code>101</code> (leftward, <code>rewriteL_1</code>). Not proved: that the run from blank tape only makes sweeps the transducers accept, and where a sweep turns.",
+   "where": "<code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code>"
+  },
+  {
    "level": "open",
    "title": "The zone and the halting question",
    "text": "A halt needs the right-moving zigzag (states A, B, C, E, F) to find <code>1 1</code> where the 3-periodic tape has its 0; in the body the proved rules exclude it. The zone at the left end (a few walls such as <code>1110</code> and runs of ones, rewritten at each phase end, depending on how the front arrives, i.e. on the residue of the length) is not decoded, so whether it can ever present that pattern is open.",
