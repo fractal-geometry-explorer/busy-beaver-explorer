@@ -32,6 +32,7 @@ int main(int argc,char**argv){
   const char*deg=0; ll hb1[70]={0}, hodd[70]={0}, hlast[70]={0}, hmid[70]={0}; ll curw=18; ll nrs=0,nodd=0,nmid=0;
   auto lg=[&](ll x){ int k=0; ll q=curw/(x>0?x:1); while(q>1){q>>=1;k++;} return k; };
   // quarter rounds: the bottom run opens and its sub-round ends in a split, so the first block b comes back as (b+1)/4 rounded down
+  ll ninner[4]={0,0,0,0};   // inner blocks of 2 and of 4 cells crossed (odd stretch 1 or 3 behind a mark)
   ll nshort=0;   // moves by the short-run rules (a seam pop or split on a run of fewer than 1 or 2 pairs)
   ll pb=0, chain=0, maxchain=0, nqbad=0, hchain[64]={0}, c3[8]={0}; bool bopen=false, bsplit=false;
   auto bump=[&](ll k,ll j){ B[0]+=k; if(B.size()>1) B[1]+=3*j; else B.push_back(3*j); };
@@ -76,6 +77,7 @@ int main(int argc,char**argv){
         bool last=(i==B.size()-1);
         if((s&1) && !last){
           if(s<minodd) minodd=s; if(s<16) hist_odd[s]++; hodd[lg(s)]++; nodd++;
+          if(i>=1 && s<=3) ninner[s]++;
           if(B[i+1]<(twin?2:1)){deg="cross into a short block";break;}
           S.back().n+=(s-1)/2; S.push_back({1,'M'}); tot+=s; nc++; i++; s=B[i]-1; continue;
         }
@@ -97,7 +99,24 @@ int main(int argc,char**argv){
           B.swap(nb); steps+=8+3*nc+2*tot+6*(u128)c; cnt[1]++; if(one) goto opened_not_frame; break;
         }
         S.back().n+=s/2-4;
-        if(S.back().n==-2 && S.back().sep=='M' && S[S.size()-2].n>=4){ S.pop_back(); S.back().n-=3; B.assign({1LL,9LL}); steps+=27+3*nc+2*tot; nshort++; break; }
+        if(S.back().n==-2 && S.back().sep=='M'){
+          // a last block of 3 after a crossing: by the run under the mark (u pairs on sp) and what lies below it
+          size_t z=S.size(); ll u=S[z-2].n; char sp=S[z-2].sep; ll bn=z>=3?S[z-3].n:-1; char bs=z>=3?S[z-3].sep:0;
+          int fr=-1; ll add=0;
+          if(u>=3){ S.pop_back(); S.back().n-=3; B.assign({1LL,9LL}); add=27; fr=1; }
+          else if(u==2 && sp=='B'){ S.clear(); B.assign({1LL,9LL}); add=27; fr=0; }
+          else if(u==2 && sp=='M'){ S.pop_back(); S.pop_back(); B.assign({1LL,9LL}); add=27; fr=0; }
+          else if(u==2 && bn>=1){ S.pop_back(); S.pop_back(); S.back().n-=1; B.assign({2LL,9LL}); add=28; fr=1; }
+          else if(u==2 && bn==0 && bs=='B'){ S.clear(); B.assign({2LL,9LL}); add=28; fr=0; }
+          else if(u==2 && bn==0 && bs=='M'){ S.pop_back(); S.pop_back(); S.pop_back(); B.assign({2LL,9LL}); add=28; fr=0; }
+          else if(u==1 && sp=='B'){ S.clear(); B.assign({9LL,3LL}); add=88; fr=0; }
+          else if(u==1 && sp=='S' && bn>=2){ S.pop_back(); S.pop_back(); S.back().n-=2; B.assign({1LL,3LL,6LL}); add=28; fr=1; }
+          else if(u==1 && sp=='S' && bn==1 && bs=='B'){ S.clear(); B.assign({1LL,3LL,6LL}); add=28; fr=0; }
+          else if(u==1 && sp=='S' && bn==1 && bs=='M'){ S.pop_back(); S.pop_back(); S.pop_back(); B.assign({1LL,3LL,6LL}); add=28; fr=0; }
+          else if(u==1 && sp=='S' && bn==0 && bs=='B'){ S.clear(); B.assign({3LL,9LL}); add=53; fr=0; }
+          if(fr<0){deg="even end, short";break;}
+          steps+=add+3*nc+2*tot; nshort++; if(fr) break; goto opened_not_frame;
+        }
         if(S.back().n==-1 && S.back().sep=='M'){ S.pop_back(); B.assign({1LL,6LL}); steps+=18+3*nc+2*tot; nshort++; goto opened_not_frame; }
         if(S.back().n==-3 && S.back().sep=='M' && S[S.size()-2].n>=2){ S.pop_back(); S.back().n-=2; B.assign({4LL,3LL}); steps+=35+3*nc+2*tot; nshort++; break; }
         if(S.back().n<0){deg="even end, short";break;}
@@ -176,5 +195,6 @@ int main(int argc,char**argv){
   printf("rounds by (first block odd, bottom run opened, split on the bottom run):"); for(int i=0;i<8;i++) if(c3[i]) printf(" %d%d%d:%lld",i&1,(i>>1)&1,(i>>2)&1,c3[i]); printf("; quarter rounds whose next first block is not (b+1)/4 rounded down: %lld\n",nqbad);
   printf("chains of consecutive quarter rounds, length:count"); for(int i=0;i<64;i++) if(hchain[i]) printf(" %d:%lld",i,hchain[i]); printf("\n");
   printf("moves by the short-run rules: %lld\n",nshort);
+  printf("inner blocks crossed: of 2 cells %lld, of 4 cells %lld\n",ninner[1],ninner[3]);
   printf("sub-openings %lld, max stack items %lld, max blocks at a round start %lld, min middle block at a round start %lld, min last block %lld\n",nsub,maxdepth,maxblocks,minmid,minlast);
 }

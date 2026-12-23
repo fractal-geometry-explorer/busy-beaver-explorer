@@ -180,9 +180,11 @@ def step(S, frame, B, P):
             return 'open_land', True, 8 + 3 * crossed + 2 * swept + 6 * c
         if t < 4:
             # a last block of 3 met after a crossing: the run under the mark loses three pairs
-            if t == 2 and S[-1][1] == 'M' and S[-2][0] >= 4:
-                S.pop(); S[-1][0] -= 3; B[:] = [1, 9]
-                return 'open_end3', True, 27 + 3 * crossed + 2 * swept
+            if t == 2 and S[-1][1] == 'M':
+                r = end3(S)
+                if r:
+                    B[:] = r[2]
+                    return r[0], r[1], r[3] + 3 * crossed + 2 * swept
             if t == 3 and S[-1][1] == 'M':
                 S.pop(); B[:] = [1, 6]
                 return 'open_end5', False, 18 + 3 * crossed + 2 * swept
@@ -192,6 +194,52 @@ def step(S, frame, B, P):
             raise Degenerate('even end on a short run')
         S[-1][0] = t - 4; B[:] = [1, 6]
         return 'open_evenend', True, 18 + 3 * crossed + 2 * swept
+
+
+def end3(S):
+    """an even stretch of 2 at the right end after a crossing (a last block of 3): by the run under the mark (u pairs
+    on separator sp) and what lies below it.  Changes S; returns (kind, frame, blocks, steps) or None."""
+    u, sp = S[-2]
+    if u >= 3:
+        S.pop(); S[-1][0] -= 3
+        return 'open_end3', True, [1, 9], 27
+    below = S[-3] if len(S) >= 3 else None
+    if u == 2:
+        if sp == 'B':
+            del S[:]
+            return 'open_end3_2end', False, [1, 9], 27
+        if sp == 'M':
+            S.pop(); S.pop()
+            return 'open_end3_2mark', False, [1, 9], 27
+        if below[0] >= 1:
+            S.pop(); S.pop(); S[-1][0] -= 1
+            return 'open_end3_2seam', True, [2, 9], 28
+        if below[1] == 'B':
+            del S[:]
+            return 'open_end3_2seam_end', False, [2, 9], 28
+        if below[1] == 'M':
+            S.pop(); S.pop(); S.pop()
+            return 'open_end3_2seam_mark', False, [2, 9], 28
+        return None
+    if u == 1:
+        if sp == 'B':
+            del S[:]
+            return 'open_end3_1end', False, [9, 3], 88
+        if sp == 'M':
+            return None
+        if below[0] >= 2:
+            S.pop(); S.pop(); S[-1][0] -= 2
+            return 'open_end3_1seam', True, [1, 3, 6], 28
+        if below[0] == 1 and below[1] == 'B':
+            del S[:]
+            return 'open_end3_1seam_end', False, [1, 3, 6], 28
+        if below[0] == 1 and below[1] == 'M':
+            S.pop(); S.pop(); S.pop()
+            return 'open_end3_1seam_mark', False, [1, 3, 6], 28
+        if below[0] == 0 and below[1] == 'B':
+            del S[:]
+            return 'open_end3_1seam_end0', False, [3, 9], 53
+    return None
 
 
 def run(P, nrounds, on_round=None, state=None, steps=START_STEPS):

@@ -3,9 +3,10 @@ to 14 cells), one move of the arithmetic machine against the exact simulator run
 blocks and step count.  Prints, per kind of move, how many agreed, and how many random states were outside the
 domain.
 
-With a fourth argument 0 the runs below the top may be empty (the short-run rules).
+With a fourth argument 0 the runs below the top may be empty (the short-run rules); with end3 the states are
+openings whose sweep crosses every block and ends on a last block of 3 behind short blocks.
 
-usage: atmtest.py <machine> [seed] [trials] [0]"""
+usage: atmtest.py <machine> [seed] [trials] [0|end3]"""
 import collections
 import os
 import random
@@ -34,7 +35,8 @@ def main():
     m = sys.argv[1]; P = atm.MACHINES[m]
     random.seed(int(sys.argv[2]) if len(sys.argv) > 2 else 1)
     res = collections.Counter(); bad = []
-    low = int(sys.argv[4]) if len(sys.argv) > 4 else 1
+    end3 = sys.argv[4:] == ['end3']
+    low = 0 if end3 else int(sys.argv[4]) if len(sys.argv) > 4 else 1
     for _ in range(int(sys.argv[3]) if len(sys.argv) > 3 else 30000):
         depth = random.randint(0, 3 if low else 4)
         S = [[random.randint(low, 7 if low else 5), 'B' if d == 0 else random.choice('MS')] for d in range(depth)]
@@ -42,6 +44,9 @@ def main():
         if frame and random.random() < 0.5:
             S[-1][0] = random.randint(0, 2)
         B = [random.randint(1, 14) for _ in range(random.randint(1, 4))]
+        if end3:        # an opening whose sweep ends on a last block of 3 behind short blocks
+            frame = False
+            B = [random.choice([1, 3, 5, 7, 9])] + [random.choice([2, 4, 6, 8]) for _ in range(random.randint(0, 2))] + [3]
         S0 = [list(x) for x in S]; B0 = list(B)
         got = machine_next(m, atm.cells(S, frame), B)
         try:
