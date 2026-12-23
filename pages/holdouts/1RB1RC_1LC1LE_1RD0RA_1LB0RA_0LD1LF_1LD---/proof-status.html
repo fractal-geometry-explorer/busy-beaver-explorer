@@ -199,6 +199,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The small counters next to an emptied counter come from the front of the list, which drains ever more slowly: only a carry that runs through the whole list reaches it, about once in 2<sup>m&minus;1</sup> visits with m counters. Their sizes stay in the thousands (x = 2,984 near visit 2<sup>577</sup>, 1,186 near 2<sup>1158</sup>). Over all slot rebuilds the sum of 1/x is 0.227, but only 0.0013 after visit 2<sup>30</sup> and 2&middot;10<sup>&minus;5</sup> after 2<sup>2000</sup>; treating x as random, the chance of a future x = 1 is below 10<sup>&minus;3</sup>, and an x = 1 halts the machine only sometimes.</p>
         <p class="where"><code>py/accel.py far</code>, README</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): mostly</h3>
+        <p>At 10^9 steps the visits to the tape ends follow 59 kinds of change, and the 10 most common cover 99% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 3% of visits reach the far half; median 2 words changed). The accelerated run (rleaccel_rec, setting 2b) reached about 10^8 steps; between its phase starts there are 13 kinds of change in 994 phases, a candidate phase map, and 4 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8). Commonest kinds: R-end visits C→C (9979 times): x0 at N3 → x0 − 1; x1 at N1 → x1 + 3 | R-end visits C→C (4981 times): x0 at N5 → x0 − 1; x1 at N1 → x1 + 3 | R-end visits C→C (2479 times): x0 at N7 → x0 − 1; x1 at N1 → x1 + 3.</p>
+        <p class="where"><code>holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

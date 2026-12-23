@@ -157,6 +157,73 @@ theorem a_end3 (L : Tape) :
   have h0 : steps 24 ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons false (cons true (cons false (cons true (cons false (L)))))))))))), blank, .C⟩ = some ⟨cons true (cons false (L)), cons false (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank)))))))))))), .E⟩ := rfl
   exact steps_congr trans (a := 24) (by omega) (h0)
 
+/-- A last block of 3 when the run under the mark has three pairs on a seam. -/
+theorem a_end3s (L : Tape) :
+    steps (24) ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons false (cons true (cons false (cons true (cons true (L)))))))))))), blank, .C⟩ = some ⟨cons true (cons true (L)), cons false (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank)))))))))))), .E⟩ := by
+  have h0 : steps 24 ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons false (cons true (cons false (cons true (cons true (L)))))))))))), blank, .C⟩ = some ⟨cons true (cons true (L)), cons false (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank)))))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 24) (by omega) (h0)
+
+/-- A last block of 3 when the bottom run under the mark has two pairs. -/
+theorem a_end3_2end :
+    steps (24) ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons false (cons true (blank))))))))), blank, .C⟩ = some ⟨blank, cons false (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank)))))))))))), .E⟩ := by
+  have h0 : steps 24 ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons false (cons true (blank))))))))), blank, .C⟩ = some ⟨blank, cons false (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank)))))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 24) (by omega) (h0)
+
+/-- A last block of 3 when the run under the mark has two pairs on a mark. -/
+theorem a_end3_2mark (L : Tape) :
+    steps (24) ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons false (cons true (cons false (L)))))))))), blank, .C⟩ = some ⟨L, cons false (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank)))))))))))), .E⟩ := by
+  have h0 : steps 24 ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons false (cons true (cons false (L)))))))))), blank, .C⟩ = some ⟨L, cons false (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank)))))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 24) (by omega) (h0)
+
+/-- A last block of 3 when the run under the mark has two pairs on a seam. -/
+theorem a_end3_2seam (L : Tape) :
+    steps (25) ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons false (cons true (cons true (cons false (cons true (L)))))))))))), blank, .C⟩ = some ⟨cons true (L), cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank))))))))))))), .E⟩ := by
+  have h0 : steps 25 ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons false (cons true (cons true (cons false (cons true (L)))))))))))), blank, .C⟩ = some ⟨cons true (L), cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank))))))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 25) (by omega) (h0)
+
+/-- The same on an empty bottom run. -/
+theorem a_end3_2seam_end :
+    steps (25) ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons false (cons true (cons true (blank)))))))))), blank, .C⟩ = some ⟨blank, cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank))))))))))))), .E⟩ := by
+  have h0 : steps 25 ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons false (cons true (cons true (blank)))))))))), blank, .C⟩ = some ⟨blank, cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank))))))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 25) (by omega) (h0)
+
+/-- The same on an empty run over a mark. -/
+theorem a_end3_2seam_mark (L : Tape) :
+    steps (25) ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons false (cons true (cons true (cons false (L))))))))))), blank, .C⟩ = some ⟨L, cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank))))))))))))), .E⟩ := by
+  have h0 : steps 25 ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons false (cons true (cons true (cons false (L))))))))))), blank, .C⟩ = some ⟨L, cons false (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank))))))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 25) (by omega) (h0)
+
+set_option maxRecDepth 4000 in
+/-- A last block of 3 when the bottom run under the mark has one pair. -/
+theorem a_end3_1end :
+    steps (85) ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (blank))))))), blank, .C⟩ = some ⟨blank, cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (blank)))))))))))))), .E⟩ := by
+  have h0 : steps 85 ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (blank))))))), blank, .C⟩ = some ⟨blank, cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (blank)))))))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 85) (by omega) (h0)
+
+/-- A last block of 3 when the run under the mark has one pair on a seam. -/
+theorem a_end3_1seam (L : Tape) :
+    steps (25) ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons false (cons true (L)))))))))))), blank, .C⟩ = some ⟨cons true (L), cons false (cons true (cons false (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (blank))))))))))))), .E⟩ := by
+  have h0 : steps 25 ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons false (cons true (L)))))))))))), blank, .C⟩ = some ⟨cons true (L), cons false (cons true (cons false (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (blank))))))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 25) (by omega) (h0)
+
+/-- The same on the last pair of the bottom run. -/
+theorem a_end3_1seam_end :
+    steps (25) ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons true (cons false (cons true (blank)))))))))), blank, .C⟩ = some ⟨blank, cons false (cons true (cons false (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (blank))))))))))))), .E⟩ := by
+  have h0 : steps 25 ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons true (cons false (cons true (blank)))))))))), blank, .C⟩ = some ⟨blank, cons false (cons true (cons false (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (blank))))))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 25) (by omega) (h0)
+
+/-- The same on a last pair over a mark. -/
+theorem a_end3_1seam_mark (L : Tape) :
+    steps (25) ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons false (L))))))))))), blank, .C⟩ = some ⟨L, cons false (cons true (cons false (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (blank))))))))))))), .E⟩ := by
+  have h0 : steps 25 ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons true (cons false (cons true (cons false (L))))))))))), blank, .C⟩ = some ⟨L, cons false (cons true (cons false (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (blank))))))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 25) (by omega) (h0)
+
+/-- The same on an empty bottom run. -/
+theorem a_end3_1seam_end0 :
+    steps (50) ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons true (blank)))))))), blank, .C⟩ = some ⟨blank, cons false (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank)))))))))))))), .E⟩ := by
+  have h0 : steps 50 ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons true (blank)))))))), blank, .C⟩ = some ⟨blank, cons false (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank)))))))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 50) (by omega) (h0)
+
 /-- The split. -/
 theorem a_split (p : Nat) (L R : Tape) :
     steps (11) ⟨cons true (cons true (cons false (cons true (cons false (L))))), cons false (rep (p + 1) [true] (cons false (cons true (R)))), .E⟩ = some ⟨L, cons false (cons true (cons false (cons true (cons true (cons true (rep (p + 1) [true] (cons false (cons true (R))))))))), .E⟩ := by
@@ -236,10 +303,24 @@ def bump3 : List Nat → List Nat
   | [] => [3]
   | d :: B => (d + 3) :: B
 
-/-- An even stretch at the right end that leaves fewer than four pairs: a last block of 3 met after a crossing, when the
-run below the mark has at least four pairs, or a last block of 1, when it has at least two. -/
+/-- An even stretch at the right end that leaves fewer than four pairs.  Two pairs after a crossing are a last block
+of 3: what happens depends on the run under the mark (three pairs or more: it loses three; two or one: by its separator
+and the run below).  One pair is a last block of 1, three pairs a last block of 5. -/
 def shortEnd : Nat → Sep → List (Nat × Sep) → Option AState
   | 2, .mark, (u + 4, sp) :: X => some ⟨(u + 1, sp) :: X, true, [1, 9]⟩
+  | 2, .mark, (3, .seam) :: X => some ⟨(0, .seam) :: X, true, [1, 9]⟩
+  | 2, .mark, (3, .mark) :: X => some ⟨(0, .mark) :: X, true, [1, 9]⟩
+  | 2, .mark, (3, .bot) :: X => some ⟨(0, .bot) :: X, true, [1, 9]⟩
+  | 2, .mark, (2, .bot) :: _ => some ⟨[], false, [1, 9]⟩
+  | 2, .mark, (2, .mark) :: X => some ⟨X, false, [1, 9]⟩
+  | 2, .mark, (2, .seam) :: (n + 1, sp) :: X => some ⟨(n, sp) :: X, true, [2, 9]⟩
+  | 2, .mark, (2, .seam) :: (0, .bot) :: _ => some ⟨[], false, [2, 9]⟩
+  | 2, .mark, (2, .seam) :: (0, .mark) :: X => some ⟨X, false, [2, 9]⟩
+  | 2, .mark, (1, .bot) :: _ => some ⟨[], false, [9, 3]⟩
+  | 2, .mark, (1, .seam) :: (n + 2, sp) :: X => some ⟨(n, sp) :: X, true, [1, 3, 6]⟩
+  | 2, .mark, (1, .seam) :: (1, .bot) :: _ => some ⟨[], false, [1, 3, 6]⟩
+  | 2, .mark, (1, .seam) :: (1, .mark) :: X => some ⟨X, false, [1, 3, 6]⟩
+  | 2, .mark, (1, .seam) :: (0, .bot) :: _ => some ⟨[], false, [3, 9]⟩
   | 1, .mark, (u + 2, sp) :: X => some ⟨(u, sp) :: X, true, [4, 3]⟩
   | 3, .mark, X => some ⟨X, false, [1, 6]⟩
   | _, _, _ => none
@@ -341,6 +422,77 @@ theorem rightOf_hole (B : List Nat) : ∃ R, rightOf B = cons false R ∧ rightO
   | nil => exact ⟨blank, cons_false_blank.symm, rfl⟩
   | cons d B => exact ⟨rep d [true] (rightOf B), rfl, rfl⟩
 
+/-- The short even ends are runs of the machine: after the sweep the head is in state C on blank tape. -/
+theorem shortEnd_sound (T : Nat) (sp : Sep) (X : List (Nat × Sep)) (a' : AState) (h : shortEnd T sp X = some a') :
+    ∃ k, steps k ⟨leftOf ((T, sp) :: X), blank, .C⟩ = some a'.cfg := by
+  unfold shortEnd at h
+  split at h
+  · cases h
+    have := @a_end3
+    simp only [AState.cfg, if_true, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨_, this _⟩
+  · cases h
+    have := @a_end3s
+    simp only [AState.cfg, if_true, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨_, this _⟩
+  · cases h
+    have := @a_end3
+    simp only [AState.cfg, if_true, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨_, this _⟩
+  · cases h
+    have := a_end3 blank
+    simp only [AState.cfg, if_true, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨_, this⟩
+  · cases h
+    have := a_end3_2end
+    simp only [AState.cfg, if_true, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨_, this⟩
+  · cases h
+    have := @a_end3_2mark
+    simp only [AState.cfg, if_true, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨_, this _⟩
+  · cases h
+    have := @a_end3_2seam
+    simp only [AState.cfg, if_true, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨_, this _⟩
+  · cases h
+    have := a_end3_2seam_end
+    simp only [AState.cfg, if_true, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨_, this⟩
+  · cases h
+    have := @a_end3_2seam_mark
+    simp only [AState.cfg, if_true, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨_, this _⟩
+  · cases h
+    have := a_end3_1end
+    simp only [AState.cfg, if_true, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨_, this⟩
+  · cases h
+    have := @a_end3_1seam
+    simp only [AState.cfg, if_true, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨_, this _⟩
+  · cases h
+    have := a_end3_1seam_end
+    simp only [AState.cfg, if_true, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨_, this⟩
+  · cases h
+    have := @a_end3_1seam_mark
+    simp only [AState.cfg, if_true, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨_, this _⟩
+  · cases h
+    have := a_end3_1seam_end0
+    simp only [AState.cfg, if_true, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨_, this⟩
+  · cases h
+    have := @a_end1
+    simp only [AState.cfg, if_true, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨_, this _⟩
+  · cases h
+    have := @a_end5
+    simp only [AState.cfg, if_true, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨_, this _⟩
+  · cases h
+
 /-- The landing on a block of any length from 1, with one pair behind the head. -/
 theorem land_gen (c : Nat) (L R : Tape) :
     ∃ n, steps n ⟨cons false (cons true (cons false L)), cons false (rep (c + 1) [true] (cons false R)), .C⟩ =
@@ -387,36 +539,12 @@ theorem sweepA_sound : ∀ (rest : List Nat) (t : Nat) (sp : Sep) (X : List (Nat
         simp only [leftOf_succ]
         exact a_evenend _
       · rw [if_neg hT] at h
-        unfold shortEnd at h
-        split at h
-        · rename_i u sp' X' e
-          cases h
-          refine ⟨4 * q + 24, ?_⟩
-          rw [ones_even]
-          refine steps_seq trans (a_sweep q _ _) ?_
-          rw [← leftOf_add, show q + t = 2 by omega]
-          have := a_end3 (cons true (leftOf ((u, sp') :: X')))
-          simp only [AState.cfg, if_true, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
-          exact this
-        · rename_i u sp' X' e
-          cases h
-          refine ⟨4 * q + 32, ?_⟩
-          rw [ones_even]
-          refine steps_seq trans (a_sweep q _ _) ?_
-          rw [← leftOf_add, show q + t = 1 by omega]
-          have := a_end1 (leftOf ((u, sp') :: X'))
-          simp only [AState.cfg, if_true, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
-          exact this
-        · rename_i X' _ _ _ e
-          cases h
-          refine ⟨4 * q + 15, ?_⟩
-          rw [ones_even]
-          refine steps_seq trans (a_sweep q _ _) ?_
-          rw [← leftOf_add, show q + t = 3 by omega]
-          have := a_end5 (leftOf X')
-          simp only [AState.cfg, Bool.false_eq_true, if_false, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
-          exact this
-        · cases h
+        obtain ⟨k, hk⟩ := shortEnd_sound _ _ _ _ h
+        refine ⟨4 * q + k, ?_⟩
+        rw [ones_even]
+        refine steps_seq trans (a_sweep q _ _) ?_
+        rw [← leftOf_add, Nat.add_comm q t]
+        exact hk
   | cons c rest ih =>
     intro t sp X s a h
     simp only [sweepA] at h

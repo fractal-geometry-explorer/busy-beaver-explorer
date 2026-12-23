@@ -92,6 +92,12 @@
    "where": "<code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code>, section on the F02/F03 pair"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): open-ended",
+   "text": "At 10^9 steps the 92 visits to the tape ends show 91 different kinds of change (46 of them first seen in the second half); the 10 most common cover only 12%. A visit often changes the tape far from the end the head came from (90% of visits change a word in the far half; median 17 words changed, 90th percentile 33): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 48 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 5b, about 10^6 steps) gave too few end visits to compare. Commonest kinds: L-end visits A→E (2 times): z0 → 4, rewriting d^* 1011 to a^* 1 at N1 | R-end visits B→B (1 times): z0 → 2, rewriting 10 to 1 a^* at N0 | L-end visits C→A (1 times): z0 → 3, rewriting 11 to 1 d^* 101 at N0.",
+   "where": "<code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
    "level": "open",
    "title": "The rule, and the question itself",
    "text": "Not known: how the junctions move (which turns digits of one base into the other), hence when the left end next grows, and whether the machine halts (it halts only in state F reading a 1).",
@@ -179,6 +185,17 @@
      "<p>After 10<sup>9</sup> steps the tape spans 236 cells (179 left of the start, 53 right), with a density of 1s of 0.436.</p>",
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>left</td><td>523,487,739</td><td><code>C&gt;0 0^2 1 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0^3 1 0 1 0 1 0^3 1 0^3 1 0^3 1 0 1^2 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0^3 1 0 1 0 1 0^3 1 0 1^2 0^3 1 0 1 0 1 0 1^2 0^3 1 0 1 0 1 0 1^2 0^3 1 0 1 0 1 0 1 0 1 0^3 1 0^3 1 0 1^2 0 1 0 1 0^3 1 0^3 1 0^3 1 0^3 1 0^3 1 0^3 1 0^3 1 0 1 0 1 0 1 0 1 0 1 0 1 0^3 1 0 1^2 0^3 1 0^3 1 0^3 1 0 1^2 0^3 1 0 1^2 0</code></td></tr><tr><td>left</td><td>769,125,378</td><td><code>C&gt;0 0^2 1 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1^2 0 1 0 1 0 1 0 1 0^3 1 0 1 0 1 0 1 0 1 0 1^2 0 1^2 0^3 1 0 1 0 1 0^3 1 0 1^2 0^3 1 0 1 0 1 0^3 1 0 1 0 1 0 1^2 0^3 1 0 1 0 1 0 1^2 0^3 1 0^3 1 0 1^2 0 1 0 1 0 1 0 1 0^3 1 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0^3 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0^3 1 0^3 1 0 1 0 1 0^3 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0^3</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the 92 visits to the tape ends show 91 different kinds of change (46 of them first seen in the second half); the 10 most common cover only 12%. A visit often changes the tape far from the end the head came from (90% of visits change a word in the far half; median 17 words changed, 90th percentile 33): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 48 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 5b, about 10<sup>6</sup> steps) gave too few end visits to compare.</p>",
+     "<p>Words: <code>a = 01</code>, <code>b = 1000</code>, <code>c = 101</code>, <code>d = 0</code>, <code>e = 0101010</code>, <code>f = 1010101</code>, <code>g = 01000101</code>, <code>h = 01010101010</code>, <code>i = 01011000101</code>, <code>j = 010</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>2</td><td>L A→E</td><td>none</td><td>at N1: <code>d^* 1011</code> &rarr; <code>a^* 1</code></td><td>z0 → 4</td></tr><tr><td>1</td><td>R B→B</td><td>none</td><td>at N0: <code>10</code> &rarr; <code>1 a^*</code></td><td>z0 → 2</td></tr><tr><td>1</td><td>L C→A</td><td>none</td><td>at N0: <code>11</code> &rarr; <code>1 d^* 101</code></td><td>z0 → 3</td></tr><tr><td>1</td><td>L A→E</td><td>none</td><td>at N1: <code>d^* 101</code> &rarr; <code>a^*</code></td><td>z0 → 4</td></tr><tr><td>1</td><td>R B→B</td><td>none</td><td>at N0: <code>∅</code> &rarr; <code>j^* 1</code></td><td>z0 → 2</td></tr><tr><td>1</td><td>L E→A</td><td>none</td><td>at N1: <code>a^*</code> &rarr; <code>d^* 1011 d^* 101</code></td><td>z0 → 3; z1 → 3</td></tr></tbody></table></div>"
     ]
    }
   ]

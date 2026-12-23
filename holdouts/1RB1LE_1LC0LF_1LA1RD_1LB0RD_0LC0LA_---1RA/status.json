@@ -116,6 +116,12 @@
    "where": "<code>tools/py/bbtools/triage.py</code>"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): scattered",
+   "text": "At 10^9 steps the 163 visits to the tape ends show 69 different kinds of change (22 of them first seen in the second half); the 10 most common cover only 62%. A visit often changes the tape far from the end the head came from (27% of visits change a word in the far half; median 3 words changed, 90th percentile 11): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 51 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 2b, about 10^7 steps) gave too few end visits to compare. Commonest kinds: L-end visits A→E (47 times): x0 at N1 → x0 + 5, rewriting 10 to nothing at N0 | L-end visits E→A (20 times): x0 at N0 → x0 − 1; x1 at N2 → x1 + 4; x2 at N3 → x2 − 2, rewriting nothing to 10 at N0 | L-end visits E→E (9 times): x0 at N2 → x0 + 4; x1 at N4 → x1 + 4; x2 at N5 → x2 − 2.",
+   "where": "<code>holdouts/1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. A token model (the digits as blocks <code>1^(4j+1)</code> and runs of <code>0 1</code>, rules proved for all digit words) is the next step; then the overflow law and the epoch change as theorems.",
@@ -248,6 +254,17 @@
      "<p>After 10<sup>9</sup> steps the tape spans 420 cells (349 left of the start, 50 right), with a density of 1s of 0.581.</p>",
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>left</td><td>606,248,946</td><td><code>E&gt;0 1 0 1^81 0 1^61 0 1 0 1 0 1 0 1 0 1 0 1^9 0 1 0 1 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1^9 0 1 0 1^5 0 1^5 0 1^5 0 1 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^13 0 1^5 0 1^5 0 1 0 1^5 0 1 0 1^5 0 1^9 0 1 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1^5 0 1^5 0 1^5 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1 0 1^4</code></td></tr><tr><td>left</td><td>698,523,614</td><td><code>E&gt;0 1 0 1^85 0 1^61 0 1 0 1 0 1 0 1 0 1 0 1^13 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1^9 0 1 0 1^5 0 1^5 0 1^5 0 1 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^13 0 1^5 0 1^5 0 1 0 1^5 0 1 0 1^5 0 1^9 0 1 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1^5 0 1^5 0 1^5 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1 0 1^4</code></td></tr><tr><td>left</td><td>883,072,970</td><td><code>E&gt;0 1 0 1^89 0 1^61 0 1 0 1 0 1 0 1 0 1 0 1^17 0 1^5 0 1^5 0 1 0 1 0 1^9 0 1 0 1^5 0 1^5 0 1^5 0 1 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^13 0 1^5 0 1^5 0 1 0 1^5 0 1 0 1^5 0 1^9 0 1 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1^5 0 1^5 0 1^5 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^5 0 1^5 0 1 0 1 0 1 0 1^4</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the 163 visits to the tape ends show 69 different kinds of change (22 of them first seen in the second half); the 10 most common cover only 62%. A visit often changes the tape far from the end the head came from (27% of visits change a word in the far half; median 3 words changed, 90th percentile 11): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 51 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 2b, about 10<sup>7</sup> steps) gave too few end visits to compare.</p>",
+     "<p>Words: <code>a = 1</code>, <code>b = 01</code>, <code>c = 101111</code>, <code>d = 10111110</code>, <code>e = 0</code>, <code>f = 1000</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>47</td><td>L A→E</td><td>N1 a</td><td>at N0: <code>10</code> &rarr; <code>∅</code></td><td>x0 at N1 → x0 + 5</td></tr><tr><td>20</td><td>L E→A</td><td>N0 a, N2 a, N3 b</td><td>at N0: <code>∅</code> &rarr; <code>10</code></td><td>x0 at N0 → x0 − 1; x1 at N2 → x1 + 4; x2 at N3 → x2 − 2</td></tr><tr><td>9</td><td>L E→E</td><td>N2 a, N4 a, N5 b</td><td></td><td>x0 at N2 → x0 + 4; x1 at N4 → x1 + 4; x2 at N5 → x2 − 2</td></tr><tr><td>5</td><td>R D→B</td><td>N2 a</td><td>at N1: <code>e^* 1</code> &rarr; <code>∅</code></td><td>x0 at N2 → x0 + 9</td></tr><tr><td>5</td><td>L E→E</td><td>N2 a, N6 a, N7 b</td><td></td><td>x0 at N2 → x0 + 4; x1 at N6 → x1 + 4; x2 at N7 → x2 − 2</td></tr><tr><td>4</td><td>L A→E</td><td>N1 b</td><td>at N0: <code>1</code> &rarr; <code>a^*</code></td><td>x0 at N1 → x0 − 1; z0 → 6</td></tr></tbody></table></div>"
     ]
    }
   ]

@@ -98,6 +98,12 @@
    "where": "<code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): mostly",
+   "text": "At 10^9 steps the visits to the tape ends follow 59 kinds of change, and the 10 most common cover 99% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 3% of visits reach the far half; median 2 words changed). The accelerated run (rleaccel_rec, setting 2b) reached about 10^8 steps; between its phase starts there are 21 kinds of change in 993 phases, a candidate phase map. Commonest kinds: L-end visits B→B (9979 times): x0 at N1 → x0 + 3; x1 at N3 → x1 − 1 | L-end visits B→B (4981 times): x0 at N1 → x0 + 3; x1 at N5 → x1 − 1 | L-end visits B→B (2479 times): x0 at N1 → x0 + 3; x1 at N7 → x1 − 1.",
+   "where": "<code>holdouts/1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. It halts exactly when state F reads a 1; whether the reshuffled lists ever produce that is the open question. <b>Next step (5 December 2026).</b> Fit the reshuffle: the flip between the solid and sparse spellings is understood, so log the list of block lengths before and after each inner-bouncer pass and fit how the <code>00</code> marker changes them. The region-memo run reaches 4.79&times;10<sup>177</sup> steps, so plenty of passes are available. DeepMind's stack reduction (PR 58, compiled here) is a reduced system proved in Lean where the pass could be stated; its three same-table partners are worth screening for a shared map.",
@@ -174,6 +180,17 @@
      "<p>After 10<sup>9</sup> steps the tape spans 81,707 cells (60,742 left of the start, 52 right), with a density of 1s of 0.525.</p>",
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>left</td><td>955,094,077</td><td><code>D&gt;0 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>left</td><td>970,757,095</td><td><code>D&gt;0 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>left</td><td>986,533,309</td><td><code>D&gt;0 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the visits to the tape ends follow 59 kinds of change, and the 10 most common cover 99% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 3% of visits reach the far half; median 2 words changed). The accelerated run (rleaccel_rec, setting 2b) reached about 10<sup>8</sup> steps; between its phase starts there are 21 kinds of change in 993 phases, a candidate phase map.</p>",
+     "<p>Words: <code>a = 10</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>9979</td><td>L B→B</td><td>N1 a, N3 a</td><td></td><td>x0 at N1 → x0 + 3; x1 at N3 → x1 − 1</td></tr><tr><td>4981</td><td>L B→B</td><td>N1 a, N5 a</td><td></td><td>x0 at N1 → x0 + 3; x1 at N5 → x1 − 1</td></tr><tr><td>2479</td><td>L B→B</td><td>N1 a, N7 a</td><td></td><td>x0 at N1 → x0 + 3; x1 at N7 → x1 − 1</td></tr><tr><td>2156</td><td>L B→B</td><td>N1 a, M a</td><td></td><td>x0 at N1 → x0 + 3; x1 at M → x1 − 1</td></tr><tr><td>120</td><td>L B→B</td><td>N1 a, F7 a</td><td></td><td>x0 at N1 → x0 + 3; x1 at F7 → x1 − 1</td></tr><tr><td>65</td><td>L B→B</td><td>N1 a, F5 a</td><td></td><td>x0 at N1 → x0 + 3; x1 at F5 → x1 − 1</td></tr></tbody></table></div>"
     ]
    },
    {

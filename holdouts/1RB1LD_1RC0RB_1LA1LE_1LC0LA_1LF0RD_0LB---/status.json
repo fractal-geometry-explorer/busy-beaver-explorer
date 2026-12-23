@@ -122,6 +122,12 @@
    "where": "<code>tools/py/bbtools/triage.py</code>"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): too few events",
+   "text": "No direct-run table.",
+   "where": "<code>holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. A token model (the digits as gaps of 0s left of the head and blocks on the right, rules proved for all digit words) is the next step; then the overflow law and the epoch change as theorems.",
@@ -254,6 +260,15 @@
      "<p>After 10<sup>9</sup> steps the tape spans 134 cells (125 left of the start, 8 right), with a density of 1s of 0.381.</p>",
      "",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/DRAFT_RULES.md</code>.</p>",
+     "<p>No direct-run table.</p>"
     ]
    }
   ]

@@ -194,6 +194,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A halt (like a full reset) needs an exact relation between the block length n and the first block b of the tail (near n = 4b; of 3,072 tapes with two-block tails 41 halt, almost all on such a line, whatever the second block is). n grows by a factor of about 3 per event, so if the fits behave like chance the probability of a halt per event falls like 1/n and the sum over all events converges: the machine probably never halts.</p>
         <p class="where">README (fourth pass)</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): no-words</h3>
+        <p>33% of the tape is not covered by repeated words of up to 12 cells, so the word view itself does not fit: the structure, if any, is in longer or irregular words. A visit often changes the tape far from the end the head came from (77% of visits change a word in the far half; median 2 words changed, 90th percentile 20): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 13350 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 3b) reached about 10^74 steps; between its phase starts there are 26 kinds of change in 28 phases, and 1 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8). Commonest kinds: L-end visits F→F (3281 times): x0 at M → x0 − 1; x1 at M → x1 + 4 | L-end visits F→F (1437 times): z0 → 2; z1 → 2, rewriting nothing to 0 b^* 0 b^* at F0 | L-end visits F→F (1218 times): x0 at M → x0 − 4; x1 at M → ? (Δ -4..1); x2 at M → ? (Δ -4..1); x3 at M → x3 + 4; x4 at M → x4 − 4; x5 at M → x5 + 4; z0 → 2; z1 → 2, rewriting nothing to b^* 0 b^* 0 at M.</p>
+        <p class="where"><code>holdouts/1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

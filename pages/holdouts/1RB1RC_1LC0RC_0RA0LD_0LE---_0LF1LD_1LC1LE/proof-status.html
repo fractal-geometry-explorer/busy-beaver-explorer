@@ -195,6 +195,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code></p>
       </div>
       <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 19999 visits to the tape ends show 100 different kinds of change (14 of them first seen in the second half); the 10 most common cover only 94%. Changes stay near the ends (only 1% of visits reach the far half; median 3 words changed). The accelerated run (rleaccel_rec, setting 2) reached about 10^9 steps; between its phase starts there are 28 kinds of change in 38 phases, and 10 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8). Commonest kinds: L-end visits E→E (5778 times): x0 at N1 → x0 + 2; x1 at N3 → x1 − 1, rewriting 00 to 01 at N4 | L-end visits E→E (5776 times): x0 at N1 → x0 + 2; x1 at N5 → x1 − 1, rewriting 01 to 00 at N4 | L-end visits E→E (2285 times): x0 at N1 → x0 + 2; x1 at N3 → x1 − 1; x2 at N5 → x2 + 1; x3 at M → x3 − 1, rewriting 01 to 00 at M.</p>
+        <p class="where"><code>holdouts/1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+      <div class="card">
         <h3>Halting needs a wall to run into a frozen 01 wall</h3>
         <p>Observed in random tests, not proved: the halt comes when the first wall reaches the next wall with no single separator in between and that wall was frozen in phase <code>01</code>; they merge into <code>0001</code>, which leaves a lone 1 that stops the next left sweep. Into a frozen <code>00</code> wall the merge is harmless. Of 1,408 random meetings with a <code>01</code> wall 1,367 halt within 40 bounces (the rest leave the debris frozen); of 1,499 with a <code>00</code> wall 1,478 end harmlessly (the rest meet a <code>01</code> wall later).</p>
         <p class="where"><code>py/wwmeet.py</code>, <code>py/psim.py</code></p>

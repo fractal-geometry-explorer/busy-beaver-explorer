@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "negative",
+ "title": "Hole-wandering twin: round starts with ordinary blocks that halt",
+ "text": "For 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB: the round starts [5, 4, 5, 9, 9], [5, 4, 9, 8, 6], [5, 4, 8, 7, 7], [13, 4, 5, 9, 9] and [29, 4, 17, 6] halt after 1,372 to 1,852 steps. A block of 4 behind a crossed prefix leaves an inner block of 1, and the next sweep runs into it. So \"later blocks at least 3\" is not a safe set. Of 46,800 small round starts the only ones that go wrong in one round cross an inner block of 4, on 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA as well, but that condition is not kept by a round. The run from blank tape stays far from such starts in 2·10^10 rounds.",
+ "rests": "trusted exact simulator for the halts; trusted C++ and Python for the searches",
+ "machines": [
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB",
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA"
+ ]
+}

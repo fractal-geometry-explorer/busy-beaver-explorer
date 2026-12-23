@@ -188,6 +188,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>No tick can halt (Lean), so a halt needs a restructure to write <code>1 0 B&gt;1</code>. Seven restructures have been run (five of them checked cell by cell) and the weaker word <code>0 B&gt;1</code> never appeared, so the risk is not a matter of chance per restructure but of a local invariant that appears to hold.</p>
         <p class="where">the claims above</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 81 visits to the tape ends show 66 different kinds of change (33 of them first seen in the second half); the 10 most common cover only 28%. A visit often changes the tape far from the end the head came from (51% of visits change a word in the far half; median 3 words changed, 90th percentile 9): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 39 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 2b) reached about 10^7 steps. Commonest kinds: L-end visits D→D (3 times): x0 at N1 → x0 − 5; z0 → 2, rewriting nothing to 0 d^* 1 at N1 | L-end visits D→D (3 times): x0 at N2 → x0 + 4; x1 at F3 → x1 − 2; x2 at F2 → x2 + 4 | L-end visits D→D (3 times): x0 at N2 → x0 + 4; x1 at M → x1 − 2; x2 at M → x2 + 4.</p>
+        <p class="where"><code>holdouts/1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

@@ -179,6 +179,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Both ends grow; the tape is long stretches of a 9-cell block (011111011 near the left, 111111100 near the right) interrupted by many short defects whose arrangement changes irregularly from sweep to sweep.</p>
         <p class="where">README; <code>tools/c/tokrun.c</code>-style samples</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 8798 visits to the tape ends show 485 different kinds of change (388 of them first seen in the second half); the 10 most common cover only 73%. Changes stay near the ends (only 0% of visits reach the far half; median 3 words changed). The accelerated run (rleaccel_rec, setting 3b) reached about 10^6 steps; between its phase starts there are 17 kinds of change in 54 phases, and 2 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8). Commonest kinds: R-end visits B→A (2025 times): x0 at N2 → x0 + 5, rewriting c^* b^* to nothing at N1 | R-end visits A→B (1013 times): x0 at N2 → ? (Δ -2..4); x1 at N1 → ? (Δ -1..9); x2 at N0 → 7; z0 → 2; z1 → 2, rewriting nothing to c^* b^* at N0 | R-end visits B→A (791 times): x0 at N1 → x0 − 2; x1 at N0 → x1 + 3.</p>
+        <p class="where"><code>holdouts/1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

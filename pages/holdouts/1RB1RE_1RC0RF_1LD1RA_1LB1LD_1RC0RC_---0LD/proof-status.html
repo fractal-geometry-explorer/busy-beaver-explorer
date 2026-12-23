@@ -199,6 +199,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The machine halts when F reads a 0, and F is entered only from B reading a 1 (B1 → 0RF). In the first 3·10<sup>6</sup> steps B reads a 1 413,979 times, always with a 1 to its right.</p>
         <p class="where">direct simulation</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 7540 visits to the tape ends show 1088 different kinds of change (468 of them first seen in the second half); the 10 most common cover only 47%. Changes stay near the ends (only 0% of visits reach the far half; median 5 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^6 steps; between its phase starts there are 3 kinds of change in 3 phases, a candidate phase map. Commonest kinds: R-end visits C→C (1343 times): x0 at N3 → x0 + 3; x1 at N1 → x1 + 1; z0 → 2, rewriting e^* to a^* 0 at N4 | L-end visits B→D (392 times): x0 at N0 → x0 + 3; x1 at N1 → x1 − 2 | L-end visits D→D (392 times): x0 at N0 → x0 + 6; x1 at N1 → x1 − 4.</p>
+        <p class="where"><code>holdouts/1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

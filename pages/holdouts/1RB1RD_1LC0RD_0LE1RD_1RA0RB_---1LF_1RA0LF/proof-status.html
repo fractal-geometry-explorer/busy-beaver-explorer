@@ -169,7 +169,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
-    <p class="empty">Nothing yet.</p>
+    <div class="cards">
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 4584 visits to the tape ends show 1152 different kinds of change (574 of them first seen in the second half); the 10 most common cover only 75%. Changes stay near the ends (only 18% of visits reach the far half; median 6 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^6 steps. Commonest kinds: L-end visits F→F (573 times): x0 at N1 → x0 − 4; x1 at N3 → x1 + 1; z0 → 3, rewriting d^* to b^* at N2 | L-end visits F→F (573 times): x0 at N1 → x0 + 2; x1 at N2 → x1 − 1; x2 at N3 → x2 − 2; x3 at N5 → x3 − 3; x4 at N7 → x4 − 4; z0 → 2; z1 → 2; z2 → 6; z3 → 2, rewriting b^* to d^* 0 b^* c^* d^* at N4 | L-end visits F→F (573 times): x0 at N1 → x0 − 2; z0 → 2; z1 → 5; z2 → 2; z3 → 9; z4 → 2, rewriting b^* c^* d^* 0 b^* c^* to d^* c^* d^* c^* b^* 0 at N2.</p>
+        <p class="where"><code>holdouts/1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+    </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">

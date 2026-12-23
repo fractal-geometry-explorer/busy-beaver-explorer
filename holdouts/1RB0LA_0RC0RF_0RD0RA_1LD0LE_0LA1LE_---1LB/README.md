@@ -88,7 +88,7 @@ reads 0, the halt).
 the first 10^4 moves in the kernel, `moves_native` the first 10^7 by `native_decide`.
 
 **Checked (trusted computation).** `tools/py/g13/atm/atmtest.py`: one move against the machine on 30,000 random stop
-configurations, 24,973 inside the domain, all agree (left part, blocks, step count). `atmcheck.py`: all 66,978
+configurations, 25,065 inside the domain, all agree (left part, blocks, step count). `atmcheck.py`: all 66,978
 round starts from the third to 10^15 steps agree with the exact run-length simulator `rsim.py`, in step number and
 blocks. `atm.cpp` (plain pops batched, exact step counts):
 
@@ -227,7 +227,7 @@ same with a block of 3 behind it: [k, 3, b1, b2, ...], and the old first block b
 
 `atm.py`, `atm.cpp` and `lean/Atm.lean` have the same rules. `atmtest.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB 4 300000 0` compares one move with
 the real machine on random stacks with empty runs up to depth 4: all 23 short-run kinds occur and agree. On the
-default test 24,973 of 30,000 random configurations are now inside the rules (24,973 before). The run
+default test 25,065 of 30,000 random configurations are now inside the rules (25,065 before). The run
 itself still uses none of the short-run rules (0 in 3·10^8 rounds), so the long runs are unchanged. The larger
 `next` makes one kernel evaluation of 10^5 moves need more than 9 GB, so `fast_kernel` is now proved from four
 pieces of 25,000 moves (`fast_kernel_1` to `_4`, joined by `iterF_add`); the statement is the same.
@@ -258,6 +258,96 @@ at round starts (the odd end of this machine makes [4, 3]), but middle blocks ar
 in 10^15 steps and the run has made no move outside the rules in 2·10^10 rounds; turning that into an invariant is
 the open step.
 
+## The last block of 3, and the search for a closed set (23 December 2026, fifth part)
+
+**The remaining case is a rule.** An even stretch of 2 at the right end after a crossing is a last block of 3. What
+the machine does depends on the run under the mark (u pairs) and on what that run stands on:
+
+| run under the mark | on | what changes |
+|---|---|---|
+| 3 pairs or more | anything | the mark goes, the run loses 3 pairs, frame; blocks [1, 9] (as before, now from 3 pairs) |
+| 2 pairs | the left end, or a mark | run and mark go, no frame; blocks [1, 9] |
+| 2 pairs | a seam | run and seam go; the run below loses a pair (frame), or ends with the left end or its mark; blocks [2, 9] |
+| 1 pair | the left end | the round is over; blocks [9, 3] |
+| 1 pair | a seam, the run below at least 2 pairs | that run loses 2 pairs, frame; blocks [1, 3, 6] |
+| 1 pair | a seam on a last pair over the left end or a mark | round or sub-round over; blocks [1, 3, 6] |
+| 1 pair | a seam on an empty bottom run | the round is over; blocks [3, 9] |
+
+Eleven new cases of `shortEnd`, proved in `shortEnd_sound` from eleven pieces (`a_end3s`, `a_end3_2end`, ...;
+`a_end3_1end` is a concrete run of 85 steps). `atmtest.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB 5 60000 end3` compares them with the real machine
+on openings that end on a last block of 3 behind short blocks: 40,694 inside the rules, all agree. Not covered: one
+pair on a mark (the block before the last is 2), and deeper stacks of short runs under a seam.
+
+With this, **no random round start with later blocks of at least 3 leaves the rules**: 0 of the 100,000 starts of
+`census.py` in six rounds (649, 25 and 1 before). On the default test 25,065 of 30,000 configurations are
+inside the rules.
+
+**The search for a closed set.** `tools/py/g13/atm/orbits.py` runs every small round start for 1,000 rounds with
+`atm.cpp`: all two-block starts up to 200 or 100, all three-block starts up to 30, and 60,000 random starts of four
+to six blocks up to 40. 2,518 and 2,119 of the starts were stopped by the cap on moves: their round does not end (the
+nesting loop from starts like [2, 43], inside the rules).
+
+| starts | later blocks | rounds | leave the rules | reach a round start with a later block of 1 or 2 | cross an inner block of 4 |
+|---|---|---|---|---|---|
+| 123,120 | at least 3 | 1.12·10^8 | 0 | 0 | 1,942 |
+| 89,880 | at least 5 | 8.2·10^7 | 0 | 0 | 7 |
+
+So for this machine no orbit in the search breaks "every later block is at least 3" at a round start, and
+none leaves the rules. That is a candidate closed set at round starts, but only a candidate: the sister machine
+`1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA`, which shares all but two moves, breaks it from 5 of 316,960 starts, each time after an inner block of 4
+is crossed, and this machine crosses inner blocks of 4 too.
+
+For the run from blank tape the same counter is 0: no inner block of 4 is crossed in the first 10^15 steps, and no
+inner block of 2. A closed set that contains the run could therefore be "no inner block of 4 is ever crossed", but
+nothing found so far explains why the run keeps away from it: blocks of 4 are made by ordinary moves, and whether
+one is crossed depends on the parities of all blocks before it in the sweep.
+
+## Halting round starts, and what a closed set must exclude (23 December 2026, sixth part)
+
+**"Every later block is at least 3" is not safe for this machine.** The fifth part found no orbit that breaks it;
+a search aimed at a block of 4 behind a fully crossed prefix does. These round starts halt (exact simulator):
+
+| round start | halts after |
+|---|---|
+| [5, 4, 5, 9, 9] | 1,372 steps |
+| [5, 4, 9, 8, 6] | 1,432 steps |
+| [5, 4, 8, 7, 7] | 1,548 steps |
+| [13, 4, 5, 9, 9] | 1,454 steps |
+| [29, 4, 17, 6] | 1,852 steps |
+
+The route is always the same: the first round ends in a round start with an inner block of 1 ([5, 4, 8, 7, 7] gives
+[1, 6, 1, 28, 6]), and the next sweep crosses the blocks in front of it and runs into it. With 3 in place of 5 as
+first block the same round gives [1, 3, 1, 28, 6], which does not halt at once.
+
+**What goes wrong in one round** (`tools/py/g13/atm/onemap.py 1 10 5`, all 46,800 round starts of 2 to 5
+blocks, first block up to 10, later blocks 3 to 10). The next round start has a later block below 3 for 12 starts.
+All 12 are among the 4,360 starts whose first sweep crosses an inner block of 4; none is among the 42,440 others.
+But "the first sweep crosses no inner block of 4" is not kept either: 659 of those 42,440 lead to a round start
+that does cross one ([3, 9, 3] gives [1, 4, 12, 3]). 1,015 have a round that does not end within 300,000 moves
+(the nesting loop, inside the rules).
+
+**Orbits, 1,000 rounds each** (`orbits.py` and variations of it with other sets of starts):
+
+| starts | halt | leave the rules otherwise | reach a later block of 1 or 2 | cross an inner 4 |
+|---|---|---|---|---|
+| all 25,200 of 2 to 5 blocks, first 1 to 9, later 3 to 9 | 3 | 0 | 9 more | 3,062 |
+| 120,000 random with a block of 4 behind a crossed prefix | 7 | 11 | 17 more | all |
+| all 56,160 of 2 to 5 blocks, first 1 to 12, later 5 to 12 | 0 | 0 | 0 | 7 |
+| 300,000 random of 4 to 6 blocks, later 5 to 40 | 0 | 0 | 0 | (not counted) |
+
+**What this says about a closed set.** It must exclude [5, 4, 5, 9, 9], so it cannot be a lower bound of 3 or 4 on
+the later blocks. A lower bound of 5 is kept by every orbit tried (356,160 starts, about 3·10^8 rounds) as far as
+halting and blocks below 3 go, but it is not a closed set: a split on a first block of 1 makes a middle block of
+4, and 7 of the small starts later cross one. So the set would have to be "later blocks at least 5, or a block of 4
+in a harmless place", and the harmless places are not characterised: whether a crossed 4 leads to a block of 1
+depends on the blocks behind it (the tails 5 9 9, 9 8 6, 8 7 7 and 17 6 above). No residue condition helps: along
+the run the last block is a multiple of 3, but middle blocks and the first block take every residue mod 2 and 3.
+
+The run from blank tape is far from all of this. In its first 2·10^10 rounds the smallest odd stretch crossed is
+9, the smallest middle block at a round start 27, the shortest run opened 7 pairs, and no inner block of 4 or 2
+is crossed in 10^15 steps. A proof along these lines would need a set that keeps a distance from the block of 4,
+and nothing found so far prevents first blocks from falling (they reach 6 at round starts and 2 at sub-openings).
+
 ## Later
 
 Items 2 and 3 of the 9 December list are done (section "The round as arithmetic": the moves are chained in Lean as
@@ -270,6 +360,8 @@ the arithmetic machine, and plain pops are batched in `atm.py` and `atm.cpp`). W
    statement only concerns runs and blocks away from the left end.
    Since the fourth part of 23 December the inner cases are rules too (section "Inner short runs"); what is
    missing is a set of states that the rules keep.
+   The fifth part of 23 December made the last case a rule and searched for such a set among conditions on block
+   sizes: none is closed (section "The last block of 3").
 2. A weaker target that would already be new: a potential that bounds how far the first block can fall in a chain
    of `split` rounds by the residues of the runs involved (the chain 8883, 2221, 555, 139, 35, 9, 2 divides by 4
    each round; each step needs the bottom run to open and its sub-round to end in a `split`).
@@ -322,6 +414,9 @@ python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB fa
 python3 tools/py/g13/atm/quarter.py                  # a quarter round gives a first block of (b+1)/4 rounded down
 python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB 2 200000 0   # the short-run rules: stacks with empty runs
 python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB 4 300000 0   # all 23 short-run kinds, stacks of empty runs up to depth 4
+python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB 5 60000 end3   # the last block of 3 behind short blocks
+python3 tools/py/g13/atm/orbits.py 1 1000 300000 60 14 3000    # orbits of small round starts (larger arguments: the table in the README)
+python3 tools/py/g13/atm/onemap.py 1 10 5                    # one round from every small round start: what goes wrong, and where
 python3 tools/py/g13/atm/chains.py 1 64 320           # chains of quarter rounds from two-block starts; none leaves the rules
 python3 tools/py/g13/atm/census.py 1 40000 60 6       # what is still outside the rules
 ```

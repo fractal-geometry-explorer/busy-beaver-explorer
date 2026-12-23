@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "lean",
+ "title": "Hole-wandering pair: the last block of 3 is a rule; no closed set among block sizes",
+ "text": "For 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA and 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB: the last case that random round starts reached outside the rules (a last block of 3 behind a short block) is now eleven proved cases, and none of 100,000 random round starts leaves the rules. A search for a closed set ran hundreds of thousands of small round starts for 1,000 rounds each. For 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA, 5 of 316,960 starts with later blocks of at least 3 break that condition, always after crossing an inner block of 4; for 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB, none of 123,120 does. The run from blank tape crosses no inner block of 4 in 10^15 steps.",
+ "rests": "Lean kernel for the rules; trusted C++ and Python for the orbit search and the comparison with the exact simulator",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}

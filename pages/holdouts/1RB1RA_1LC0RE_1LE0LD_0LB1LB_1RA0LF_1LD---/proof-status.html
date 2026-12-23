@@ -189,6 +189,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The width is 19,664 at step 3.95&middot;10<sup>8</sup> and 69,788 at step 4.80&middot;10<sup>9</sup>, about &radic;t.</p>
         <p class="where">this page</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): no-words</h3>
+        <p>45% of the tape is not covered by repeated words of up to 12 cells, so the word view itself does not fit: the structure, if any, is in longer or irregular words. A visit often changes the tape far from the end the head came from (51% of visits change a word in the far half; median 6 words changed, 90th percentile 17): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (341 → 4921 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: L-end visits B→D (6335 times): x0 at N2 → x0 + 1, rewriting d^* 0 to 0100 at N0 | L-end visits D→B (1623 times): x0 at N1 → x0 − 1; x1 at M → x1 − 2; x2 at M → x2 + 4; x3 at M → x3 − 5; x4 at M → x4 + 3; x5 at M → 4; x6 at M → ? (Δ -2..3); x7 at M → 5; x8 at M → x8 + x7 − 4; x9 at M → x9 + 3; z0 → 2, rewriting 0100 to d^* 0 at N0 | L-end visits D→B (1382 times): x0 at N1 → x0 − 1; x1 at M → 4; x2 at M → ? (no small affine law); x3 at M → ? (no small affine law); x4 at M → x4 − 1/4·x1 + 9/2; x5 at M → x5 + 3; z0 → 2, rewriting 0100 to d^* 0 at N0.</p>
+        <p class="where"><code>holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
