@@ -1,0 +1,100 @@
+"""Compact big numbers. The tapes of this machine hold hundreds of thousands of run lengths of the form 2^e + d with
+a small d (staircase gaps 2*4^j - 2, trail gaps 2^k + small): as plain integers they need n^2/4 bytes for a staircase
+of n steps. SP stores s*2^e + d (s = +1 or -1, |d| < 2^(e-1), d an integer or again an SP) and behaves like an integer:
+the common steps (adding a small number, halving, doubling, parity, comparing sizes) work on the compact form, every
+other operation computes with the plain integer and packs the result again. pack() is the only way in."""
+SMALL = 512            # numbers below 2^SMALL stay plain integers
+GAIN = 128             # pack only when d is at least GAIN bits shorter than the number
+def sgn(x): return x.s if isinstance(x, SP) else (x > 0) - (x < 0)
+def blen(x): return x.bit_length()
+def mk(s, e, d):
+    """s*2^e + d as SP if it keeps the shape, else through the plain integer"""
+    if e >= SMALL and blen(d) <= e - 2: return SP(s, e, d)
+    return pack((s << e) + int(d))
+def pack(v):
+    if isinstance(v, SP) or not isinstance(v, int) or isinstance(v, bool): return v
+    n = v.bit_length()
+    if n < SMALL: return v
+    s = 1 if v > 0 else -1; a = v if s > 0 else -v
+    d = a - (1 << (n - 1)); e = n - 1
+    if d.bit_length() > n - 2: d = a - (1 << n); e = n          # the upper half of the octave: nearer to 2^n
+    if d.bit_length() > n - GAIN: return v
+    return SP(s, e, pack(d if s > 0 else -d))
+class SP:
+    __slots__ = ('s', 'e', 'd')
+    def __init__(self, s, e, d): self.s = s; self.e = e; self.d = d
+    def __reduce__(self): return (SP, (self.s, self.e, self.d))
+    def __int__(self): return (self.s << self.e) + int(self.d)
+    __index__ = __int__
+    def __bool__(self): return True
+    def bit_length(self): return self.e + 1 if sgn(self.d) * self.s >= 0 else self.e
+    def __repr__(self): return 'SP(%+d*2^%d%s)' % (self.s, self.e, '' if self.d == 0 else ' + %r' % (self.d if blen(self.d) < 200 else '[%d bits]' % blen(self.d),))
+    __str__ = __repr__
+    def __format__(self, f): return format(int(self), f)
+    def __hash__(self): return hash(int(self))
+    def __neg__(self): return SP(-self.s, self.e, -self.d)
+    def __pos__(self): return self
+    def __abs__(self): return self if self.s > 0 else -self
+    # ---- comparisons
+    def _cmp(self, o):
+        if not isinstance(o, (int, SP)): return None
+        so = sgn(o)
+        if self.s != so: return 1 if self.s > so else -1
+        la, lb = self.bit_length(), blen(o)
+        if la != lb: return self.s if la > lb else -self.s
+        if isinstance(o, SP) and o.e == self.e:           # same leading power: the offsets decide
+            a, b = self.d, o.d
+            if isinstance(a, SP): c = a._cmp(b)
+            elif isinstance(b, SP): c = -b._cmp(a)
+            else: c = (a > b) - (a < b)
+            return c
+        a, b = int(self), int(o); return (a > b) - (a < b)
+    def __eq__(self, o):
+        c = self._cmp(o); return NotImplemented if c is None else c == 0
+    def __ne__(self, o):
+        c = self._cmp(o); return NotImplemented if c is None else c != 0
+    def __lt__(self, o):
+        c = self._cmp(o); return NotImplemented if c is None else c < 0
+    def __le__(self, o):
+        c = self._cmp(o); return NotImplemented if c is None else c <= 0
+    def __gt__(self, o):
+        c = self._cmp(o); return NotImplemented if c is None else c > 0
+    def __ge__(self, o):
+        c = self._cmp(o); return NotImplemented if c is None else c >= 0
+    # ---- arithmetic
+    def __add__(self, o):
+        if isinstance(o, int) and not isinstance(o, SP):
+            if o.bit_length() <= self.e - GAIN // 2 and blen(self.d) <= self.e - GAIN // 2: return mk(self.s, self.e, self.d + o)
+            return pack(int(self) + o)
+        if isinstance(o, SP): return pack(int(self) + int(o))
+        return NotImplemented
+    __radd__ = __add__
+    def __sub__(self, o):
+        if isinstance(o, (int, SP)): return self + (-o)
+        return NotImplemented
+    def __rsub__(self, o):
+        if isinstance(o, (int, SP)): return (-self) + o
+        return NotImplemented
+    def __mul__(self, o):
+        if isinstance(o, int) and not isinstance(o, SP):
+            if o == 0: return 0
+            if o > 0 and o & (o - 1) == 0: j = o.bit_length() - 1; return SP(self.s, self.e + j, self.d * o)
+            return pack(int(self) * o)
+        if isinstance(o, SP): return pack(int(self) * int(o))
+        return NotImplemented
+    __rmul__ = __mul__
+    def __floordiv__(self, o):
+        if isinstance(o, int) and not isinstance(o, SP) and o > 0 and o & (o - 1) == 0:
+            j = o.bit_length() - 1; return mk(self.s, self.e - j, self.d // o)       # 2^e is divisible: the floor falls on d
+        if isinstance(o, (int, SP)): return pack(int(self) // int(o))
+        return NotImplemented
+    def __rfloordiv__(self, o):
+        if isinstance(o, (int, SP)): return pack(int(o) // int(self))
+        return NotImplemented
+    def __mod__(self, o):
+        if isinstance(o, int) and not isinstance(o, SP) and 0 < o < (1 << 62): return (self.s * pow(2, self.e, o) + self.d % o) % o
+        if isinstance(o, (int, SP)): return pack(int(self) % int(o))
+        return NotImplemented
+    def __rmod__(self, o):
+        if isinstance(o, (int, SP)): return pack(int(o) % int(self))
+        return NotImplemented

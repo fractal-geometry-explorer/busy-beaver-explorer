@@ -456,6 +456,18 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
 - **Run state.** `far2.py` writes and reads its checkpoint as a stream (pickling the multi-GB state in memory
   doubled the footprint; one run was killed for memory at cycle 76,211 while a comparison ran beside it, and
   resumed from its checkpoint).
+- **Compact numbers and in-place cycles.** After the merge the run stopped twice for memory. Cause: every 2^k
+  cycles the walker climbs its whole staircase (peak level 130,942 at cycle 78,218, 261,886 at cycle 94,602), and
+  the model wrote each of the n gaps `2*4^j - 2` it leaves as a plain integer, n^2/4 bytes (17 GB at 94,602); the
+  stored tape held the same staircase (3 GB at cycle 88,650). `higher/round/sp.py` stores `s*2^e + d` with a small
+  `d` and behaves like an integer (small additions, halving, doubling, parity and size comparisons work on the
+  compact form, anything else goes through the plain integer and is packed again; 2 million operations checked
+  against plain integers). `model.KS` builds the staircase gaps in this form, tapes and checkpoints hold them.
+  `model.cycle_rev` does a cycle in place on the tape stored far end first, so a cycle costs what it changes, not
+  the tape's length (300 cycles on the 990,000-run tape: 0.4 s instead of 31 s, same tapes and margins).
+  Check: `far2.py` started from the seed replays the whole history in minutes, and its log agrees with the
+  original run's on every one of the 88,561 cycles 90 to 88,650 (run count, peak, death gap, all margins, merge
+  levels), with the same tape at cycle 61,833 as the plain-integer code.
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall

@@ -207,10 +207,12 @@ def chain(line,L=None):
     # the walls W(n) are a closed form (checked above for the first); the new blocks 2*4^n = 2^(2n+1) stay symbolic
     X=X+[x for k in range(n,2,-1) for x in ([1,Pow(2*k+1)],[0,1],[1,2],[0,1])]
     return X+[[1,20]]+[list(q) for q in TAIL2], n0-2
-def cycle(r, info=None, ck=None, deadline=None):
-    try:
-        r2,steps,st=model.cycle(r); return r2,'model'
-    except model.Arrive as e: arr=e
+def cycle(r, info=None, ck=None, deadline=None, arr=None):
+    """one cycle of the restart tape r; arr: the Arrive already raised for r by the model (the climb is not redone)"""
+    if arr is None:
+        try:
+            r2,steps,st=model.cycle(r); return r2,'model'
+        except model.Arrive as e: arr=e
     t0=time.time()
     L1,r1=walker_tape(r,arr)
     fl='Tx1r' if NOCHAIN else 'JFSTx1r'
@@ -268,7 +270,7 @@ def cycle(r, info=None, ck=None, deadline=None):
             # sweep with the top KEEP blocks left; the marks behind the first gap are stand-ins, and the run reports
             # that it never read them.
             kk=nc+3-KEEP; base=len(Lcs)-len(TAIL2)-1-4*nc; cutL=base+4*(nc+2-kk)+1
-            req(all(isinstance(Lcs[base+4*j][1],Pow) and Lcs[base+4*j][1].e==2*(nc+2-j)+1 for j in (0,1,nc-1)) and Lcs[base+4*nc]==[1,20],'sweep: chain blocks')
+            req(all(Lcs[base+4*j][1]==Pow(2*(nc+2-j)+1) for j in (0,1,nc-1)) and Lcs[base+4*nc]==[1,20],'sweep: chain blocks')
             Rs=[[1,7],[0,(1<<(2*kk-1))-2],[1,6]]+SWEEPSTAND
             out=sim(fmt(Rs),10**15,'Tx1r',L=fmt(Lcs[:cutL]),ckpt=ck and ck+'.p1b',deadline=deadline,st='F')
             req(out[-1].startswith('TDIG'),'sweep: '+out[-1][:60])
@@ -305,4 +307,4 @@ def cycle(r, info=None, ck=None, deadline=None):
         last=out[-1]; req(last.startswith('RESTART'),'P3: '+last[:60])
         g=parse(last.split(' R: ')[1]); g[0][1]+=1
     if info is not None: info.update(tp=tp,n0=n,n=st['n'],steps=len(steps),t1=t1-t0,t3=time.time()-t1,wall=W)
-    return g,'merge'
+    return [[a,pack(b)] for a,b in g],'merge'

@@ -3,6 +3,7 @@
 of the 6e9-macro-step dump (restart index 89). State and log live in $LR_CKPT (longrun contract)."""
 import sys, time, pickle, os, json, glob, zlib
 from h import *; import hyb, model
+from sp import SP, pack
 CK=os.environ.get('LR_CKPT','ckpt'); os.makedirs(CK,exist_ok=True)
 SF=os.path.join(CK,'far_state.pkl'); LF=os.path.join(CK,'far_log.jsonl')
 DEAD=float(os.environ.get('LR_DEADLINE',time.time()+3600))-90
@@ -47,24 +48,31 @@ def save(S):
 if '--check' in sys.argv:
     S=load(); assert isinstance(S['k'],int) and S['r'] and S['r'][0][0]==0; print('ok, at restart',S['k'],'log',len(S['log'])); sys.exit(0)
 def short(x):                    # numbers beyond 60 digits are logged by their size only
+    if isinstance(x,SP): return '~2^%d'%x.bit_length()
     return str(x) if not isinstance(x,int) or abs(x)<10**60 else '~2^%d'%x.bit_length()
 S=load(); lastsave=time.time()
+B=[[a,pack(b)] for a,b in reversed(S['r'])]; S['r']=None         # the tape far end first: model cycles change only its near end (model.cycle_rev)
+def save_state():
+    S['r']=B[::-1]; save(S); S['r']=None
 while time.time()<DEAD:
     model.LOG=[]; info={}; t1=time.time(); k=S['k']
-    try: r2,how=hyb.cycle(S['r'],info,ck=os.path.join(CK,'sim_%d'%(k+1)),deadline=DEAD)
+    try:
+        try: model.cycle_rev(B); how='model'
+        except model.Arrive as a:
+            r2,how=hyb.cycle(B[::-1],info,ck=os.path.join(CK,'sim_%d'%(k+1)),deadline=DEAD,arr=a); B=r2[::-1]; del r2
     except Deadline: print('deadline inside cycle',k+1,flush=True); break
     except model.Fail as e:
-        print('cycle',k+1,'FAIL',e,flush=True); S['log'].append(dict(cycle=k+1,how='FAIL',why=str(e))); save(S); sys.exit(0)
+        print('cycle',k+1,'FAIL',e,flush=True); S['log'].append(dict(cycle=k+1,how='FAIL',why=str(e))); save_state(); sys.exit(0)
     ev={}
     for e in model.LOG:
         m=e[-1]
         if m is not None and (e[0] not in ev or m<ev[e[0]][0]): ev[e[0]]=(m,e[1])
     d=[x for x in model.LOG if x[0]=='death']
-    S['log'].append(dict(cycle=k+1,how=how,runs=len(r2),peak=d[0][1] if d else None,death_gap=short(d[0][2]) if d and d[0][2] is not None else None,
-        mins={a:[short(b[0]),b[1]] for a,b in ev.items()},merge={a:(short(b) if isinstance(b,int) and b>10**15 else b) for a,b in info.items()},secs=round(time.time()-t1,1)))
-    S['k']=k+1; S['r']=r2
+    S['log'].append(dict(cycle=k+1,how=how,runs=len(B),peak=d[0][1] if d else None,death_gap=short(d[0][2]) if d and d[0][2] is not None else None,
+        mins={a:[short(b[0]),b[1]] for a,b in ev.items()},merge={a:(short(b) if isinstance(b,(int,SP)) and not isinstance(b,bool) and b>10**15 else b) for a,b in info.items()},secs=round(time.time()-t1,1)))
+    S['k']=k+1
     if how!='model' or time.time()-lastsave>120:
-        save(S); lastsave=time.time()
-        print('restart',S['k'],how,'runs',len(r2),{a:b for a,b in info.items() if a!='wall'},flush=True)
-save(S); print('saved at restart',S['k'])
+        save_state(); lastsave=time.time()
+        print('restart',S['k'],how,'runs',len(B),{a:b for a,b in info.items() if a!='wall'},flush=True)
+save_state(); print('saved at restart',S['k'])
 while True: time.sleep(5)      # chunk over: wait for the wrapper to stop us (state is saved)
