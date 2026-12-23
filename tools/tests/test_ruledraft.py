@@ -1,6 +1,6 @@
 """Tests of tools/ruledraft: evsnap's token output agrees with the cells it reads, the reader finds the known
 two-rule table of a simple counter, the law finder recovers an affine law and a residue split, and autoprove's
-rules (when Lean is installed) compile.
+rules (when Lean is installed) compile, and the coverage pass (cover.py) covers every visit of a short run.
 
 usage: python3 tools/tests/test_ruledraft.py   (about a minute; the Lean part is skipped without lean)
 """
@@ -74,6 +74,30 @@ class TestRuledraft(unittest.TestCase):
         p = subprocess.run([os.path.join(repo, "tools", "lean", "check.sh"), d, "Machine.lean", "VisitRules.lean"],
                            capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stdout[-2000:] + p.stderr[-2000:])
+
+    def test_cover_render(self):
+        import cover
+        vocab = ["011", "1"]
+        spec = [(0, ("v0", 8, 3, "gback")), (1, 7), ("0", 1)]
+        self.assertEqual(cover.render(spec, vocab, "L", "C", False), "0^inf C> (011011011)^v0+2 0 1 1 0 1 1 (1)^7 0 R")
+        self.assertEqual(cover.render([(1, ("v0", 5, 1, "plain"))], vocab, "R", "A", True), "0^inf (1)^v0+4 A> 1 0^inf")
+        self.assertIsNone(cover.render([(1, ("v0", 0, 2, "front"))], vocab, "R", "A", True))
+        tk = cover.retokenize([("100" * 9 + "11", 1)], vocab)
+        self.assertEqual([(vocab[s] if isinstance(s, int) else s, k) for s, k in tk], [("100", 9), ("11", 1)])
+
+    def test_cover_whole_run(self):
+        # every visit of the first 3e7 steps: the two batch rules, the phase changes (among them (011)^n -> 1^(3n+2))
+        # and the chains over the left end's visits
+        import cover
+        res = cover.cover(M, 3e7, budget=600)
+        run = res["run"]
+        self.assertEqual(run["uncovered"], 0, run["open"])
+        self.assertEqual(run["covered"] + run["chains"], run["pairs"])
+        self.assertGreater(run["chains"], 5)
+        self.assertEqual(res["proved"][0]["how"], "batch")
+        self.assertTrue(any(p["how"] == "open" and "(111)^v0" in p["end"] for p in res["proved"]), "tripling rule")
+        self.assertTrue(any(p["how"] == "leg" for p in res["proved"]))
+        self.assertEqual(sum(run["hits"][p["name"]] for p in res["proved"] if p["how"] != "leg"), run["covered"])
 
 
 if __name__ == "__main__":

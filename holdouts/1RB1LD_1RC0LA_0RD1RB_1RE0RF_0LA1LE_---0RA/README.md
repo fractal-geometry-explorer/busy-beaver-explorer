@@ -332,6 +332,24 @@ started in state D) and [`1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE`](../1RB0LE_
 stops (`H42170Sib.halts_iff`, `H160345Sib.halts_iff`). `lean --run EngineRun.lean 300000 D` and `... B` run those
 starts: about 4.6·10^54 (2^181) and 5.9·10^32 (2^108) cells after 300,000 moves, no stop.
 
+**Where the engine could stop (23 December 2026, observed, not proved).** The engine stops only on a cell step,
+and the table halts only when C reads 0 with 1 then 0 next. With the full rule set, `py/rawcensus.py` logs every
+cell step of 1,500,000 prototype moves (a tape of more than 2^100 cells) from each of the three start states A, D
+and B:
+
+- The cell steps use the same 24 windows (state and three cells from the head) from all three starts, all seen
+  within the first 230 moves. None is next to a halt: D reads a 1 only with a 1 after it, and F only reads 1.
+- At a cell step, B and C read a 0 only at the blank end of the tape, with nothing but blank from the head on. Inside
+  the tape, every 0 that B meets is taken by a rule (`mScanB`, `mCollB`, `mFinB`).
+- The rules hand over to C only on cells `101`, and to B on a 0 only at the blank end.
+
+So a stop would need the words toward the top end to begin `0010` when the engine is in a left sweep (state B) or
+`010` after a return (state C), and in these runs they begin with 0 only where a rule covers it. This is not an
+invariant yet. Wider windows do not settle: 8 cells left and 10 right of the head give 780, 911 and 844 windows
+for the three starts, still growing at the end, and only 678 are common to all three. That agrees with the 21
+December result: the order of the words near the head is copied up from the levels below, so a closed set of engine
+states has to describe the whole counter, not the cells near the head.
+
 `py/macroeng.py` is the Python prototype used to find the rule set. Its `check` mode replays every rule it applies
 cell by cell (run to 8,000 moves with the full rule set; the replay gets long quickly).
 

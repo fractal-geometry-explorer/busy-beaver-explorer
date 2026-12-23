@@ -1,0 +1,33 @@
+{
+ "1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC": {
+  "machine": "1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC",
+  "theorem": "Round.lean: halts_iff (next on E m k)",
+  "spec": "round_91443.py",
+  "orbit": {
+   "matched": 26,
+   "last_k": 25,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 403673163,
+   "last_raw": 922171167,
+   "seeking_k": 26,
+   "wait": 77828833
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 600,
+   "inside_ok": 594,
+   "inside_halt": 6,
+   "inside_out": 0,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 28
+ }
+}

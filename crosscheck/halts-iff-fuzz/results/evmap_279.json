@@ -1,0 +1,44 @@
+{
+ "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC": {
+  "machine": "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC",
+  "theorem": "EvIff.lean: halts_iff (hstep for every state of the event map)",
+  "spec": "evmap_279.py",
+  "orbit": {
+   "matched": 19,
+   "last_k": 18,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 90745603,
+   "last_raw": 166760732,
+   "seeking_k": 19,
+   "wait": 833239268
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 600,
+   "inside_ok": 589,
+   "inside_halt": 2,
+   "inside_out": 0,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": [
+    "state H279.S.k6 445 1512 21 8: map says ok H279.S.k7 3358 1845 22 8; raw run not there after 20000000 steps",
+    "state H279.S.k6 445 1517 17 3: map says ok H279.S.k7 3368 1850 18 3; raw run not there after 20000000 steps",
+    "state H279.S.k6 450 1512 17 3: map says ok H279.S.k7 3360 1849 18 3; raw run not there after 20000000 steps",
+    "state H279.S.k6 445 1517 21 3: map says ok H279.S.k7 3368 1850 22 3; raw run not there after 20000000 steps",
+    "state H279.S.k6 445 1521 17 3: map says ok H279.S.k7 3376 1854 18 3; raw run not there after 20000000 steps",
+    "state H279.S.k3 590 1068 18 3: map says ok H279.S.k4 2581 1512 17 3; raw run not there after 20000000 steps",
+    "state H279.S.k6 445 1512 17 3: map says ok H279.S.k7 3358 1845 18 3; raw run not there after 20000000 steps",
+    "state H279.S.k6 445 1511 17 3: map says ok H279.S.k7 3356 1844 18 3; raw run not there after 20000000 steps",
+    "state H279.S.k6 445 1519 17 3: map says ok H279.S.k7 3372 1852 18 3; raw run not there after 20000000 steps"
+   ],
+   "other_lines": 4
+  },
+  "seconds": 43
+ }
+}

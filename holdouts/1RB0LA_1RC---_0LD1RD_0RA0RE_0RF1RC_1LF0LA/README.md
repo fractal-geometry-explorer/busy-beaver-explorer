@@ -322,6 +322,32 @@ instead of tape cells. It is checked against the jump simulator, not proved.
   which the model computes but does not explain. That is the open statement of the lone-top sibling plus the
   merge arithmetic; neither is done.
 
+### Margins at every level of the pure run (23 December 2026, later)
+
+`higher/round/margins.py` runs the model on the pure run (walkers from blank tape right of `L0`, no main-counter
+remains) and tabulates every side condition by level; 10,000 cycles were run, levels up to 8,126 digits.
+
+- **The safety statement.** A walker with `n` digits that reaches its maximum with `J` half-cells of gap left
+  is safe if `J >= 2n + 5`; a `J` of 0..4 is the halting case. An odd mark needs `K >= 2n + 5`.
+- **Ruler levels.** At `n = 2^(j+3) - 3` (5, 13, 29, 61, 125, 253) three things repeat in every cycle that reaches
+  the level: the odd-mark margin is exactly 2 (`K = 2n + 7`); the short overflow has `J = n + 14` (27, 43, 75,
+  139, 267; the model's `overe` step, `n >= 13`); and the ordinary overflows have small values in closed form,
+  `J_0 = 19(n+3) + 137`, `J_(i+1) = 16 J_i + 3(n+3) - 39` (checked for n = 29, 61, 125; n = 5 has 19 and 289,
+  n = 13 has 441, 7065, ... with step `16 J + 9`). So the smallest margins are 4 at level 5 and grow linearly:
+  410, 682, 1226, 2314 at levels 13, 29, 61, 125.
+- **All other levels.** Every other arrival has `J` above `4^(n/2)`, mostly within a factor 64 of `4^n`, and
+  every other odd mark has a margin above `10^6`: no near miss in 10,000 cycles.
+- **Births.** The first visit to a level is different each time: level 253 starts with a one-off chain 1062,
+  19998, 322974, ... (margin 551) interleaved with the regular 5001, 80745, ... A proof has to cover these
+  first visits for every level; this is where the lone-top sibling `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA`
+  is stuck too. The regular part (the closed forms above) looks provable by induction on the level.
+- **One more main epoch in the real run.** The long run of `far2.py` went on: cycle 938 merges a walker at level
+  5,338 with the 2,102-digit remains into a main counter of 7,443 digits (again walker level + remaining digits
+  + 3), and restarts 939..1961 pass with no failed side condition. The next merge is at cycle 1962. Merges so
+  far: cycles 2, 6, 14, 30, 90, 266, 938, 1962; epochs 7, 22, 52, 115, 238, 708, 2,102, 7,443.
+- This is the pure run. The real run adds the merges with the main counter's remains; its margins over restarts
+  1..937 are the same small values (2, 4, 27, 43) at the same levels.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html)
@@ -336,4 +362,5 @@ python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passmap.py 1RB0LA_
 gcc -O2 -o /tmp/crit holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/c/crit.c && /tmp/crit 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 1000000000 D   # how often D reads a 0 (add `show` for the tapes)
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passrel.py 1000000000   # how many passes are proved passes, ~1 min
 g++ -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/sim2 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/sim2.cpp && (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 check.py)   # round model against the jump simulator, 30 restarts, 1 min
+(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 margins.py 3000)   # margins by level on the pure run and their closed forms, 30 s
 ```

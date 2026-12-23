@@ -93,11 +93,51 @@ theorem a_pop1 (k : Nat) (L R : Tape) :
   have h2 : steps 1 ⟨cons false (L), cons true (rep (k) [true] (cons false (cons true (cons true (cons true (cons true (R))))))), .E⟩ = some ⟨L, cons false (cons true (rep (k) [true] (cons false (cons true (cons true (cons true (cons true (R)))))))), .E⟩ := rfl
   exact steps_congr trans (a := 14 + ((k) * 1 + (1))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (h2)))
 
+/-- An even stretch of two cells at the right end, after a crossing (a last block of 3). -/
+theorem a_end3 (L : Tape) :
+    steps (24) ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons false (cons true (cons false (cons true (cons false (L)))))))))))), blank, .C⟩ = some ⟨cons true (cons false (L)), cons false (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank)))))))))))), .E⟩ := by
+  have h0 : steps 24 ⟨cons false (cons true (cons false (cons true (cons false (cons false (cons true (cons false (cons true (cons false (cons true (cons false (L)))))))))))), blank, .C⟩ = some ⟨cons true (cons false (L)), cons false (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (cons true (blank)))))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 24) (by omega) (h0)
+
 /-- The split. -/
 theorem a_split (p : Nat) (L R : Tape) :
     steps (11) ⟨cons true (cons true (cons false (cons true (cons false (L))))), cons false (rep (p + 1) [true] (cons false (cons true (R)))), .E⟩ = some ⟨L, cons false (cons true (cons false (cons true (cons true (cons true (rep (p + 1) [true] (cons false (cons true (R))))))))), .E⟩ := by
   have h0 : steps 11 ⟨cons true (cons true (cons false (cons true (cons false (L))))), cons false (rep (p + 1) [true] (cons false (cons true (R)))), .E⟩ = some ⟨L, cons false (cons true (cons false (cons true (cons true (cons true (rep (p + 1) [true] (cons false (cons true (R))))))))), .E⟩ := rfl
   exact steps_congr trans (a := 11) (by omega) (h0)
+
+/-- The split on a run of one pair over a seam. -/
+theorem a_split2 (p : Nat) (L R : Tape) :
+    steps (12) ⟨cons true (cons true (cons false (cons true (cons true (cons false (L)))))), cons false (rep (p + 1) [true] (cons false (cons true (R)))), .E⟩ = some ⟨L, cons false (cons true (cons true (cons false (cons true (cons true (cons true (rep (p + 1) [true] (cons false (cons true (R)))))))))), .E⟩ := by
+  have h0 : steps 12 ⟨cons true (cons true (cons false (cons true (cons true (cons false (L)))))), cons false (rep (p + 1) [true] (cons false (cons true (R)))), .E⟩ = some ⟨L, cons false (cons true (cons true (cons false (cons true (cons true (cons true (rep (p + 1) [true] (cons false (cons true (R)))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 12) (by omega) (h0)
+
+/-- The split on a run of no pair over a mark. -/
+theorem a_split0 (p : Nat) (L R : Tape) :
+    steps (20) ⟨cons true (cons true (cons false (cons false (cons true (cons false (cons true (cons false (cons true (cons false (L)))))))))), cons false (rep (p + 1) [true] (cons false (cons true (R)))), .E⟩ = some ⟨cons true (cons false (L)), cons false (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (rep (p + 1) [true] (cons false (cons true (R)))))))))))), .E⟩ := by
+  have h0 : steps 20 ⟨cons true (cons true (cons false (cons false (cons true (cons false (cons true (cons false (cons true (cons false (L)))))))))), cons false (rep (p + 1) [true] (cons false (cons true (R)))), .E⟩ = some ⟨cons true (cons false (L)), cons false (cons true (cons false (cons true (cons true (cons true (cons true (cons true (cons true (rep (p + 1) [true] (cons false (cons true (R)))))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 20) (by omega) (h0)
+
+/-- A seam with no pair left at the left end. -/
+theorem a_end0 (p : Nat) (R : Tape) :
+    steps (6 * p + 48) ⟨cons true (cons true (blank)), cons false (rep (p + 2) [true] (cons false (cons true (R)))), .E⟩ = some ⟨blank, cons false (cons true (cons true (cons true (cons true (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (cons true (R)))))))))))), .E⟩ := by
+  have h0 : steps 29 ⟨cons true (cons true (blank)), cons false (rep (p + 2) [true] (cons false (cons true (R)))), .E⟩ = some ⟨cons false (cons false (cons true (cons true (cons true (cons true (blank)))))), rep (p + 2) [true] (cons false (cons true (R))), .D⟩ := rfl
+  have c1 : ∀ L R : Tape, steps 5 ⟨app [false, false] L, app [true] R, .D⟩ = some ⟨app [false, false] (app [true] L), R, .D⟩ := fun _ _ => rfl
+  have g1 : ∀ (n : Nat) (L R : Tape), steps (n * 5) ⟨(cons false (cons false (L))), rep n [true] R, .D⟩ = some ⟨(cons false (cons false (rep n [true] L))), R, .D⟩ := fun n => cross_r trans c1 n
+  have h1 : steps ((p + 2) * 5) ⟨cons false (cons false (cons true (cons true (cons true (cons true (blank)))))), rep (p + 2) [true] (cons false (cons true (R))), .D⟩ = some ⟨cons false (cons false (rep (p + 2) [true] (cons true (cons true (cons true (cons true (blank))))))), cons false (cons true (R)), .D⟩ :=
+    g1 (p + 2) (cons true (cons true (cons true (cons true (blank))))) (cons false (cons true (R)))
+  have h2 : steps 4 ⟨cons false (cons false (rep (p + 2) [true] (cons true (cons true (cons true (cons true (blank))))))), cons false (cons true (R)), .D⟩ = some ⟨rep (p) [true] (cons true (cons true (cons true (cons true (blank))))), cons true (cons false (cons true (cons true (cons true (cons true (R)))))), .E⟩ := rfl
+  have c3 : ∀ L R : Tape, steps 1 ⟨app [true] L, app [true] R, .E⟩ = some ⟨L, app [true] (app [true] R), .E⟩ := fun _ _ => rfl
+  have g3 : ∀ (n : Nat) (L R : Tape), steps (n * 1) ⟨rep n [true] L, (cons true (R)), .E⟩ = some ⟨L, (cons true (rep n [true] R)), .E⟩ := fun n => cross_l trans c3 n
+  have h3 : steps ((p) * 1) ⟨rep (p) [true] (cons true (cons true (cons true (cons true (blank))))), cons true (cons false (cons true (cons true (cons true (cons true (R)))))), .E⟩ = some ⟨cons true (cons true (cons true (cons true (blank)))), cons true (rep (p) [true] (cons false (cons true (cons true (cons true (cons true (R))))))), .E⟩ :=
+    g3 (p) (cons true (cons true (cons true (cons true (blank))))) (cons false (cons true (cons true (cons true (cons true (R))))))
+  have h4 : steps 5 ⟨cons true (cons true (cons true (cons true (blank)))), cons true (rep (p) [true] (cons false (cons true (cons true (cons true (cons true (R))))))), .E⟩ = some ⟨blank, cons false (cons true (cons true (cons true (cons true (cons true (rep (p) [true] (cons false (cons true (cons true (cons true (cons true (R)))))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 29 + ((p + 2) * 5 + (4 + ((p) * 1 + (5))))) (by omega) (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (h4)))))
+
+/-- A seam with no pair left at the left end, on a first block of one cell. -/
+theorem a_end01 (R : Tape) :
+    steps (42) ⟨cons true (cons true (blank)), cons false (cons true (cons false (cons true (R)))), .E⟩ = some ⟨blank, cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (R)))))))))), .E⟩ := by
+  have h0 : steps 42 ⟨cons true (cons true (blank)), cons false (cons true (cons false (cons true (R)))), .E⟩ = some ⟨blank, cons false (cons true (cons true (cons true (cons true (cons false (cons true (cons true (cons true (cons true (R)))))))))), .E⟩ := rfl
+  exact steps_congr trans (a := 42) (by omega) (h0)
 
 /-! ## The round as arithmetic
 
@@ -138,13 +178,19 @@ def bump3 : List Nat → List Nat
   | [] => [3]
   | d :: B => (d + 3) :: B
 
+/-- An even stretch at the right end that leaves fewer than four pairs: a last block of 3 met after a crossing, when the
+run below the mark has at least four pairs. -/
+def shortEnd : Nat → Sep → List (Nat × Sep) → Option AState
+  | 2, .mark, (u + 4, sp) :: X => some ⟨(u + 1, sp) :: X, true, [1, 9]⟩
+  | _, _, _ => none
+
 /-- The sweep of an opening: the top run `t` on separator `sp` (stack `X` below), `s` ones ahead, then `rest`. -/
 def sweepA (t : Nat) (sp : Sep) (X : List (Nat × Sep)) (s : Nat) : List Nat → Option AState
   | [] =>
     if s % 2 = 1 then
       if 2 ≤ t + s / 2 then some ⟨(t + s / 2 - 2, sp) :: X, true, [4, 3]⟩ else none
     else
-      if 4 ≤ t + s / 2 then some ⟨(t + s / 2 - 4, sp) :: X, true, [1, 6]⟩ else none
+      if 4 ≤ t + s / 2 then some ⟨(t + s / 2 - 4, sp) :: X, true, [1, 6]⟩ else shortEnd (t + s / 2) sp X
   | c :: rest =>
     if s % 2 = 1 then
       if 2 ≤ c then sweepA 1 .mark ((t + s / 2, sp) :: X) (c - 1) rest else none
@@ -167,6 +213,20 @@ def next : AState → Option AState
   | ⟨(0, .seam) :: (n + 2, sp) :: S, true, (b + 1) :: (c + 1) :: B⟩ => some ⟨(n, sp) :: S, true, 1 :: (b + 4) :: (c + 1) :: B⟩
   -- no pair at the left end
   | ⟨(0, .bot) :: _, true, (b + 1) :: (c + 1) :: B⟩ => some ⟨[], false, (b + 1) :: (c + 4) :: B⟩
+  -- the same moves on short runs: the last pair over a seam that lies on an empty run
+  | ⟨(1, .seam) :: (0, .bot) :: _, true, (b + 1) :: (c + 1) :: B⟩ => some ⟨[], false, (b + 3) :: (c + 4) :: B⟩
+  | ⟨(1, .seam) :: (0, .mark) :: S, true, (b + 1) :: (c + 1) :: B⟩ => some ⟨S, false, (b + 3) :: (c + 4) :: B⟩
+  | ⟨(1, .seam) :: (0, .seam) :: (n + 1, sp) :: S, true, (b + 1) :: (c + 1) :: B⟩ =>
+    some ⟨(n, sp) :: S, true, (b + 4) :: (c + 4) :: B⟩
+  -- the split on a run of one pair
+  | ⟨(0, .seam) :: (1, .bot) :: _, true, (b + 1) :: (c + 1) :: B⟩ => some ⟨[], false, 1 :: (b + 4) :: (c + 1) :: B⟩
+  | ⟨(0, .seam) :: (1, .mark) :: S, true, (b + 1) :: (c + 1) :: B⟩ => some ⟨S, false, 1 :: (b + 4) :: (c + 1) :: B⟩
+  | ⟨(0, .seam) :: (1, .seam) :: (n + 1, sp) :: S, true, (b + 1) :: (c + 1) :: B⟩ =>
+    some ⟨(n, sp) :: S, true, 2 :: (b + 4) :: (c + 1) :: B⟩
+  -- the split on an empty run (over a seam it is outside the rules: that makes three 1s in a row)
+  | ⟨(0, .seam) :: (0, .bot) :: _, true, (b + 1) :: (c + 1) :: B⟩ => some ⟨[], false, (b + 4) :: (c + 4) :: B⟩
+  | ⟨(0, .seam) :: (0, .mark) :: (n + 4, sp) :: S, true, (b + 1) :: (c + 1) :: B⟩ =>
+    some ⟨(n + 1, sp) :: S, true, 1 :: (b + 7) :: (c + 1) :: B⟩
   -- an opening on a run, and at the left end
   | ⟨(n + 1, sp) :: S, false, (b + 1) :: B⟩ => sweepA 1 .seam ((n, sp) :: S) (b + 1) B
   | ⟨[], false, (b + 1) :: B⟩ => sweepA 1 .bot [] (b + 1) B
@@ -233,7 +293,19 @@ theorem sweepA_sound : ∀ (rest : List Nat) (t : Nat) (sp : Sep) (X : List (Nat
         rw [← leftOf_add, show q + t = (t + q - 4) + 4 by omega]
         simp only [leftOf_succ]
         exact a_evenend _
-      · rw [if_neg hT] at h; cases h
+      · rw [if_neg hT] at h
+        unfold shortEnd at h
+        split at h
+        · rename_i u sp' X' e
+          cases h
+          refine ⟨4 * q + 24, ?_⟩
+          rw [ones_even]
+          refine steps_seq trans (a_sweep q _ _) ?_
+          rw [← leftOf_add, show q + t = 2 by omega]
+          have := a_end3 (cons true (leftOf ((u, sp') :: X')))
+          simp only [AState.cfg, if_true, Nat.succ_eq_add_one, leftOf_succ, leftOf, rightOf_cons, rightOf, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+          exact this
+        · cases h
   | cons c rest ih =>
     intro t sp X s a h
     simp only [sweepA] at h
@@ -350,6 +422,78 @@ theorem next_sound (a a' : AState) (h : next a = some a') : ∃ n, steps (n + 1)
       have := a_pop 0 p (blank) (rep c [true] (rightOf B))
       simp only [AState.cfg, if_true, leftOf_succ, leftOf, rightOf_cons, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
       exact ⟨0 + 6 * p + 20, this⟩
+  · -- the last pair over a seam on the empty bottom run
+    rename_i tl b c B
+    cases h
+    cases b with
+    | zero =>
+      have := a_pop1 2 (blank) (rep c [true] (rightOf B))
+      simp only [AState.cfg, if_true, leftOf_succ, leftOf, rightOf_cons, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+      exact ⟨2 + 14, this⟩
+    | succ p =>
+      have := a_pop 2 p (blank) (rep c [true] (rightOf B))
+      simp only [AState.cfg, if_true, leftOf_succ, leftOf, rightOf_cons, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+      exact ⟨2 + 6 * p + 20, this⟩
+  · -- the last pair over a seam on an empty run over a mark
+    rename_i S b c B
+    cases h
+    cases b with
+    | zero =>
+      have := a_pop1 2 (leftOf S) (rep c [true] (rightOf B))
+      simp only [AState.cfg, if_true, leftOf_succ, leftOf, rightOf_cons, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+      exact ⟨2 + 14, this⟩
+    | succ p =>
+      have := a_pop 2 p (leftOf S) (rep c [true] (rightOf B))
+      simp only [AState.cfg, if_true, leftOf_succ, leftOf, rightOf_cons, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+      exact ⟨2 + 6 * p + 20, this⟩
+  · -- the last pair over a seam on an empty run over a seam
+    rename_i n sp S b c B
+    cases h
+    cases b with
+    | zero =>
+      have := a_pop1 3 (cons true (leftOf ((n, sp) :: S))) (rep c [true] (rightOf B))
+      simp only [AState.cfg, if_true, leftOf_succ, leftOf, rightOf_cons, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+      exact ⟨3 + 14, this⟩
+    | succ p =>
+      have := a_pop 3 p (cons true (leftOf ((n, sp) :: S))) (rep c [true] (rightOf B))
+      simp only [AState.cfg, if_true, leftOf_succ, leftOf, rightOf_cons, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+      exact ⟨3 + 6 * p + 20, this⟩
+  · -- the split on the last pair of the bottom run
+    rename_i tl b c B
+    cases h
+    have := a_split b (blank) (rep c [true] (rightOf B))
+    simp only [AState.cfg, if_true, leftOf_succ, leftOf, rightOf_cons, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨10, this⟩
+  · -- the split on a run of one pair over a mark
+    rename_i S b c B
+    cases h
+    have := a_split b (leftOf S) (rep c [true] (rightOf B))
+    simp only [AState.cfg, if_true, leftOf_succ, leftOf, rightOf_cons, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨10, this⟩
+  · -- the split on a run of one pair over a seam
+    rename_i n sp S b c B
+    cases h
+    have := a_split2 b (cons true (leftOf ((n, sp) :: S))) (rep c [true] (rightOf B))
+    simp only [AState.cfg, if_true, leftOf_succ, leftOf, rightOf_cons, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨11, this⟩
+  · -- the split on the empty bottom run
+    rename_i tl b c B
+    cases h
+    cases b with
+    | zero =>
+      have := a_end01 (rep c [true] (rightOf B))
+      simp only [AState.cfg, if_true, leftOf_succ, leftOf, rightOf_cons, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+      exact ⟨41, this⟩
+    | succ p =>
+      have := a_end0 p (rep c [true] (rightOf B))
+      simp only [AState.cfg, if_true, leftOf_succ, leftOf, rightOf_cons, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+      exact ⟨6 * p + 47, this⟩
+  · -- the split on an empty run over a mark
+    rename_i n sp S b c B
+    cases h
+    have := a_split0 b (cons true (leftOf ((n, sp) :: S))) (rep c [true] (rightOf B))
+    simp only [AState.cfg, if_true, leftOf_succ, leftOf, rightOf_cons, rep_succ, rep_zero, app_cons, app_nil, cons_false_blank] at this ⊢
+    exact ⟨19, this⟩
   · -- an opening on a run
     rename_i n sp S b B
     obtain ⟨m, hm⟩ := sweepA_sound B 1 .seam ((n, sp) :: S) (b + 1) a' h

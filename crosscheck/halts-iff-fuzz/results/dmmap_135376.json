@@ -1,0 +1,30 @@
+{
+ "1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC": {
+  "machine": "1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC",
+  "theorem": "DMMap.lean: halts_iff (step_state for every C k a b)",
+  "spec": "dmmap_135376.py",
+  "orbit": {
+   "matched": 373,
+   "last_k": 18948,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "seeking_k": 21316
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 600,
+   "inside_ok": 528,
+   "inside_halt": 72,
+   "inside_out": 0,
+   "outside": 0,
+   "outside_agree": 0,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 41
+ }
+}

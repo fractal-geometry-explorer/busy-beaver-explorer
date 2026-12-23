@@ -1,0 +1,30 @@
+{
+ "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE": {
+  "machine": "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE",
+  "theorem": "Map.lean: halts_iff_orbit (map_step for every p and r \u2265 1)",
+  "spec": "map_107208.py",
+  "orbit": {
+   "matched": 48,
+   "last_k": 47,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "seeking_k": 48
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 583,
+   "inside_ok": 563,
+   "inside_halt": 20,
+   "inside_out": 0,
+   "outside": 17,
+   "outside_agree": 0,
+   "outside_differ": 17,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 30
+ }
+}

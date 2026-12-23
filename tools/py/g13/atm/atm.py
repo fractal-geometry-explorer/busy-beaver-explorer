@@ -11,6 +11,9 @@ the domain of the rules.  The rules and their domain are exactly the function `n
 move is proved to be a run of the Turing machine (`next_sound`).  The step counts are fitted and checked by
 atmtest.py, not proved.
 
+The moves named pop_seam_*, split1_*, split0_* and open_end3 are the short-run rules: a seam on a run of no pair
+or one pair, and a last block of 3 met on an even stretch.  The run from blank tape has not used them.
+
 Machines: 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA, and 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB, which differs
 in two places: an odd stretch at the right end leaves one pair less and blocks [4, 3] (not [3, 3]), and crossing
 into a block of a single cell halts (so a crossed block needs two cells).
@@ -57,10 +60,21 @@ def step(S, frame, B, P):
                 S.pop(); B[0] += 1; B[1] += 3
                 return 'pop_mark', False, 10 + 6 * b
             if sep == 'S':
-                if len(S) < 2 or S[-2][0] < 1:
-                    raise Degenerate('seam pop on an empty run')
-                S.pop(); S[-1][0] -= 1; B[0] += 2; B[1] += 3
-                return 'pop_seam', True, 11 + 6 * b
+                if S[-2][0] >= 1:
+                    S.pop(); S[-1][0] -= 1; B[0] += 2; B[1] += 3
+                    return 'pop_seam', True, 11 + 6 * b
+                # the run below is empty: its separator decides
+                low = S[-2][1]
+                if low == 'B':
+                    del S[:]; B[0] += 2; B[1] += 3
+                    return 'pop_seam_end', False, 11 + 6 * b
+                if low == 'M':
+                    S.pop(); S.pop(); B[0] += 2; B[1] += 3
+                    return 'pop_seam_mark', False, 11 + 6 * b
+                if S[-3][0] < 1:
+                    raise Degenerate('seam pop on two empty runs')
+                S.pop(); S.pop(); S[-1][0] -= 1; B[0] += 3; B[1] += 3
+                return 'pop_seam_seam', True, 12 + 6 * b
             del S[:]; B[0] += 1; B[1] += 3
             return 'last', False, 10 + 6 * b
         if sep == 'M':
@@ -69,10 +83,28 @@ def step(S, frame, B, P):
             S.pop(); S[-1][0] -= 1; B[1] += 3
             return 'pop0_mark', True, 9 + 6 * b
         if sep == 'S':
-            if len(S) < 2 or S[-2][0] < 2:
-                raise Degenerate('split on a run shorter than 2')
-            S.pop(); S[-1][0] -= 2; B[:] = [1, b + 3] + B[1:]
-            return 'split', True, 11
+            if S[-2][0] >= 2:
+                S.pop(); S[-1][0] -= 2; B[:] = [1, b + 3] + B[1:]
+                return 'split', True, 11
+            n, low = S[-2]
+            if n == 1:
+                if low == 'B':
+                    del S[:]; B[:] = [1, b + 3] + B[1:]
+                    return 'split1_end', False, 11
+                if low == 'M':
+                    S.pop(); S.pop(); B[:] = [1, b + 3] + B[1:]
+                    return 'split1_mark', False, 11
+                if S[-3][0] < 1:
+                    raise Degenerate('split on a run of 1 over a seam on an empty run')
+                S.pop(); S.pop(); S[-1][0] -= 1; B[:] = [2, b + 3] + B[1:]
+                return 'split1_seam', True, 12
+            if low == 'B':
+                del S[:]; B[0] += 3; B[1] += 3
+                return 'split0_end', False, 36 + 6 * b
+            if low == 'M' and S[-3][0] >= 4:
+                S.pop(); S.pop(); S[-1][0] -= 3; B[:] = [1, b + 6] + B[1:]
+                return 'split0_mark', True, 20
+            raise Degenerate('split on an empty run over a %s' % ('seam: three 1s in a row' if low == 'S' else 'mark on a short run'))
         del S[:]; B[1] += 3
         return 'last0', False, 9 + 6 * b
     # an opening
@@ -111,6 +143,10 @@ def step(S, frame, B, P):
             S[-1][0] = t - 2; B[:] = [c] + rest
             return 'open_land', True, 8 + 3 * crossed + 2 * swept + 6 * c
         if t < 4:
+            # a last block of 3 met after a crossing: the run under the mark loses three pairs
+            if t == 2 and S[-1][1] == 'M' and S[-2][0] >= 4:
+                S.pop(); S[-1][0] -= 3; B[:] = [1, 9]
+                return 'open_end3', True, 27 + 3 * crossed + 2 * swept
             raise Degenerate('even end on a short run')
         S[-1][0] = t - 4; B[:] = [1, 6]
         return 'open_evenend', True, 18 + 3 * crossed + 2 * swept

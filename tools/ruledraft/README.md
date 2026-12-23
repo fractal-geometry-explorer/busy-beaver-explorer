@@ -13,11 +13,14 @@ Built for the batch decode pass of 21 December 2026 (item 20 of `notes/brainstor
 | `batch.py`, `provebatch.py` | the three programs over a list of machines, four (or `-j`) at a time, one JSON per machine |
 | `leanretry.py` | recompiles a machine's `VisitRules.lean` and drops the rules on which Lean times out, recording them under `lean_dropped` |
 | `report.py` | writes each machine's `DRAFT_RULES.md`, `holdouts/DECODE_PASS.md` and `holdouts/decode_pass.json` from the batch results |
+| `cover.py` | the coverage pass (23 December 2026, [`holdouts/COVERAGE_PASS.md`](../../holdouts/COVERAGE_PASS.md)): keeps autoprove's rules and goes on through every pair of consecutive visits of the first 10^9 steps that no rule covers. It adds *open* rules, whose end is what the symbolic run reaches after the observed number of steps (so a phase change such as `(011)^n` to `1^(3n+2)` is a rule), searches block by block how each block has to be written for the run to go through, and proves the legs between the two ends so that a far-end visit spanning a whole phase is a chain of proved rules. `--write --check` rewrites the machine's `VisitRules.lean` |
+| `coverreport.py` | writes each machine's `COVERAGE.md`, `holdouts/COVERAGE_PASS.md` and `holdouts/coverage_pass.json` from the results of `cover.py` |
 
 ```sh
 python3 tools/ruledraft/ruledraft.py MACHINE                    # draft table from 10^9 direct steps
 python3 tools/ruledraft/deepview.py MACHINE --budget 60         # the same on the accelerated run
 python3 tools/ruledraft/autoprove.py MACHINE --write --check    # prove the visit rules that hold (needs Lean)
+python3 tools/ruledraft/cover.py MACHINE --json out.json --write --check   # every visit of 10^9 steps (minutes)
 ```
 
 **What the verdicts mean.** `drafted`: at most 12 kinds and 95% of visits in kinds seen at least three times.

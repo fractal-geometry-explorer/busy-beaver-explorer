@@ -1,0 +1,33 @@
+{
+ "1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA": {
+  "machine": "1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA",
+  "theorem": "Reduction.lean: halts_iff (next on r n m and z k)",
+  "spec": "reduction_174634.py",
+  "orbit": {
+   "matched": 22,
+   "last_k": 21,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 392850460,
+   "last_raw": 707176542,
+   "seeking_k": 22,
+   "wait": 292823458
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 180,
+   "inside_ok": 176,
+   "inside_halt": 4,
+   "inside_out": 0,
+   "outside": 420,
+   "outside_agree": 420,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 27
+ }
+}

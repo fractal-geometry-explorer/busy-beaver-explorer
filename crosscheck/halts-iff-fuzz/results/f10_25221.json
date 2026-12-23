@@ -1,0 +1,33 @@
+{
+ "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA": {
+  "machine": "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA",
+  "theorem": "F10-doubling/lean/Doubling.lean: haltsX_iff (soundX for every Good frame of the shared map F10.nxt)",
+  "spec": "f10_25221.py",
+  "orbit": {
+   "matched": 414,
+   "last_k": 236804,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 62379379,
+   "last_raw": 988297045,
+   "seeking_k": 246276,
+   "wait": 11702955
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 420,
+   "inside_ok": 419,
+   "inside_halt": 1,
+   "inside_out": 0,
+   "outside": 180,
+   "outside_agree": 166,
+   "outside_differ": 14,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 117
+ }
+}

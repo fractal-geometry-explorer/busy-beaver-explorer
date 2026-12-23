@@ -1,0 +1,30 @@
+{
+ "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB": {
+  "machine": "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB",
+  "theorem": "Map.lean: halts_iff (map_step for every (side, n, k))",
+  "spec": "emap_132148.py",
+  "orbit": {
+   "matched": 361,
+   "last_k": 11844,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "seeking_k": 12436
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 262,
+   "inside_ok": 252,
+   "inside_halt": 10,
+   "inside_out": 0,
+   "outside": 338,
+   "outside_agree": 338,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 31
+ }
+}

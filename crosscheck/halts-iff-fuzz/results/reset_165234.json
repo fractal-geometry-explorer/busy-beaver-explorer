@@ -1,0 +1,33 @@
+{
+ "1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA": {
+  "machine": "1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA",
+  "theorem": "Reset.lean: halts_iff (F on the nodes z t and rs d)",
+  "spec": "reset_165234.py",
+  "orbit": {
+   "matched": 22,
+   "last_k": 21,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 300168521,
+   "last_raw": 528344515,
+   "seeking_k": 22,
+   "wait": 471655485
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 187,
+   "inside_ok": 181,
+   "inside_halt": 6,
+   "inside_out": 0,
+   "outside": 413,
+   "outside_agree": 413,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 21
+ }
+}

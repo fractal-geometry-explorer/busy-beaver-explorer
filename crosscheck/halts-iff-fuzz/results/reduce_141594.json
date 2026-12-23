@@ -1,0 +1,33 @@
+{
+ "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF": {
+  "machine": "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF",
+  "theorem": "Reduce.lean: halts_iff (mstep on gap b ls rs with Inv)",
+  "spec": "reduce_141594.py",
+  "orbit": {
+   "matched": 384,
+   "last_k": 44996,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 204984158,
+   "last_raw": 658013711,
+   "seeking_k": 47364,
+   "wait": 341986289
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 335,
+   "inside_ok": 335,
+   "inside_halt": 0,
+   "inside_out": 0,
+   "outside": 252,
+   "outside_agree": 252,
+   "outside_differ": 0,
+   "outside_out": 13,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 51
+ }
+}

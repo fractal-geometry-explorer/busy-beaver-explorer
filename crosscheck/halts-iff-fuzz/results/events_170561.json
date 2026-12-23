@@ -1,0 +1,33 @@
+{
+ "1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB": {
+  "machine": "1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB",
+  "theorem": "Events.lean: halts_iff (F: an event, or one machine step, on run-length states)",
+  "spec": "events_170561.py",
+  "orbit": {
+   "matched": 307,
+   "last_k": 522,
+   "raw_steps": 1000000000,
+   "end": "budget",
+   "mismatch": null,
+   "max_gap": 423700581,
+   "last_raw": 978909659,
+   "seeking_k": 559,
+   "wait": 21090341
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 322,
+   "inside_ok": 313,
+   "inside_halt": 9,
+   "inside_out": 0,
+   "outside": 278,
+   "outside_agree": 278,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 27
+ }
+}

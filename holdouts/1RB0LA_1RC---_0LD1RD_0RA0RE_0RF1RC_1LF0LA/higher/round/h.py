@@ -1,4 +1,5 @@
-import subprocess,re,os
+import subprocess,re,os,sys
+sys.set_int_max_str_digits(0)
 HERE=os.path.dirname(os.path.abspath(__file__))
 class Deadline(Exception): pass
 TM='1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA'
@@ -11,8 +12,15 @@ def sim(r,macros=10**6,flags='Jx',L=L0,ckpt=None,deadline=None):
     if ckpt: env['SIM_CKPT']=ckpt
     import time
     to=None if deadline is None else max(1,deadline-time.time())
-    try: out=subprocess.run([os.path.join(HERE,'sim2'),TM,str(macros),flags,L,r],capture_output=True,text=True,env=env,timeout=to)
+    tmp=[]
+    def arg(s):                     # long tapes go through a file ('@file'): one argument is limited to 128 KB
+        if len(s)<100000: return s
+        import tempfile
+        fd,p=tempfile.mkstemp(suffix='.runs'); os.write(fd,s.encode()); os.close(fd); tmp.append(p); return '@'+p
+    try: out=subprocess.run([os.path.join(HERE,'sim2'),TM,str(macros),flags,arg(L),arg(r)],capture_output=True,text=True,env=env,timeout=to)
     except subprocess.TimeoutExpired: raise Deadline()
+    finally:
+        for p in tmp: os.remove(p)
     return out.stdout.strip().split('\n')
 def restarts(r,macros,L=L0):
     """true right sides (head cell included) at the RESTART lines"""

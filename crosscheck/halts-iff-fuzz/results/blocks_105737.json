@@ -1,0 +1,31 @@
+{
+ "1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE": {
+  "machine": "1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE",
+  "theorem": "Blocks.lean: halts_iff (next_sound, none_halts for every block frame)",
+  "spec": "blocks_105737.py",
+  "orbit": {
+   "matched": 493,
+   "last_k": 19398660,
+   "raw_steps": 58718674,
+   "end": "map step cap (10000000)",
+   "mismatch": null,
+   "max_gap": 1839438,
+   "last_raw": 58718674
+  },
+  "fuzz": {
+   "tested": 600,
+   "inside": 396,
+   "inside_ok": 361,
+   "inside_halt": 35,
+   "inside_out": 0,
+   "outside": 204,
+   "outside_agree": 204,
+   "outside_differ": 0,
+   "outside_out": 0,
+   "big": 0,
+   "mismatches": [],
+   "unconfirmed": []
+  },
+  "seconds": 336
+ }
+}

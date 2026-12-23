@@ -204,7 +204,7 @@ the level of whole runs, not of 51 templates.
 
 **Checked (trusted computation).** `atm.py` is the same function in Python, with the exact step count of each move
 (10 + 6·b1 for a pop, 2 per cell swept, and so on; fitted and tested, not proved). `atmtest.py` compares one move
-with the machine on 30,000 random stop configurations: 23,767 inside the domain, all agree in left part, blocks and
+with the machine on 30,000 random stop configurations: 23,985 inside the domain, all agree in left part, blocks and
 steps. `atmcheck.py` compares every round start to 10^15 steps with `rsim.py`, an exact run-length simulator that
 needs no rule table (it agrees with a plain run at every stop point to 3·10^6 steps and at all 685 round starts to
 10^9): 68,703 round starts agree, in step number and blocks. `atm.cpp` is the fast version (plain pops batched):
@@ -280,6 +280,65 @@ much further:
 - `fast_native`: 10^8 moves by `native_decide`, to round 17,931,685 (machine step 1.78·10^22). That is past the 3.94·10^21 and
   5.39·10^21 steps of the old accelerated runs, now at the level of compiled Lean.
 
+## Short runs: the chain at the left end is harmless (23 December 2026, night)
+
+**No bound on the chains.** `tools/py/g13/atm/chains.py` follows the quarter rounds from every two-block round start.
+Ordinary starts run a chain all the way down: [1205, 1129] goes through first blocks 301, 75, 19, 5 to the round
+start [1, 1920, 444], and [299, 117] through 75, 19, 5 to [1, 360, 84]. About one start in 8^k has a chain of k
+rounds, whatever the size of the blocks, so nothing about the blocks at a round start can bound the chains: the
+first parity condition is a condition on the binary digits of b, and the other two can be met by choosing the second
+block. With the rules of the morning (run below a seam at least 1 pair for `pop_seam`, 2 for `split`) such a chain
+left the rules when it reached a first block of 1 or 3: 30 of the 32,768 starts [b, c] with b odd, 64 ≤ b, c < 320.
+
+**What the machine does there.** It goes on in the same way. The glider step is one fact for every length:
+`L 0 1^k 0 1 E> 0 1^(p+2) 0 1` becomes `L E> 0 1^(k+p+2) 0 1 1 1 1` (`a_pop` in `lean/Atm.lean`, any k), and a seam
+next to an empty run is just a longer stretch of 1s. So `next` now has nine more moves, all proved in `next_sound`:
+
+| state (top of the stack first) | what changes |
+|---|---|
+| frame, (1, seam) on an empty bottom run | the round is over; b1 + 2, b2 + 3 |
+| frame, (1, seam) on an empty run over a mark | both go with the mark; b1 + 2, b2 + 3; the run below opens |
+| frame, (1, seam) on an empty run over a seam | both go, the run below loses a pair; b1 + 3, b2 + 3 |
+| frame, (0, seam) on the last pair of the bottom run | the round is over; blocks [1, b1 + 3, b2, ...] |
+| frame, (0, seam) on one pair over a mark | both go with the mark; blocks [1, b1 + 3, b2, ...]; the run below opens |
+| frame, (0, seam) on one pair over a seam | both go, the run below loses a pair; blocks [2, b1 + 3, b2, ...] |
+| frame, (0, seam) on an empty bottom run | the round is over; b1 + 3, b2 + 3 |
+| frame, (0, seam) on an empty run over a mark, the run below it at least 4 pairs | both go, that run loses 3 pairs; blocks [1, b1 + 6, b2, ...] |
+| sweep: an even stretch of 2 at the right end after a crossing (a last block of 3), the run under the mark at least 4 pairs | the mark goes, that run loses 3 pairs; blocks [1, 9] |
+
+With them **every round start with blocks [b1 ≥ 1, later blocks ≥ 3] is inside the rules as far as the left end goes**:
+none of the 32,768 starts above leaves the rules during its chain (nor any with 1024 ≤ b, c < 1280), and a first
+block of 1, 2 or 3 at a round start is an ordinary round. The chains of quarter rounds at the left end, the ones
+counted in the section above, cannot stop the reduction any more. The run itself has not used a short-run rule in
+10^9 rounds (`atm.cpp` counts them), so `moves_kernel`, `fast_native` and the long runs are unchanged.
+
+**What is still outside the rules** (`tools/py/g13/atm/census.py`, random round starts with later blocks ≥ 3):
+
+1. frame, (0, seam) on an empty run over a seam: the left part ends in `1 1 1`, the split makes blocks
+   [1, 3, b1, ...], and b1 (which may be 1 or 2) becomes an inner block. This is the first case that breaks "later
+   blocks are at least 3". In every example a block of exactly 4 was crossed on an odd stretch (stretch 3, a run of
+   2 pairs under a mark away from the left end), then that run opened and its sub-round ended in a split;
+2. frame, a seam on at most one pair over a seam on an empty run, and (0, seam) on an empty run over a mark with
+   fewer than 4 pairs below: two short runs on top of each other;
+3. a last block of 3 met on an even stretch when the run under the last mark has fewer than 4 pairs;
+4. a sweep that lands on a block shorter than 3: only after case 1.
+
+From 40,000 random round starts with blocks up to 12, 40,000 up to 60 and 20,000 up to 400, six rounds each, case 1
+happens 25, 10 and 2 times and the others less, apart from last blocks of 5, which the run cannot have (every rule
+sets the last block to 3, 6 or 9 or adds 3 to it, so it is a multiple of 3 from [12, 6] on).
+
+**What a bound would need.** Not a bound on first blocks at round starts: those are free to fall to 1. It needs the
+same statement one level up: *away from the left end, no run of fewer than 3 pairs lies under a mark when it
+opens*, which comes to: a sub-round never opens on a first block of 3 that it then crosses, and no block of exactly
+4 is crossed on an odd stretch. A sub-round opens on b1 + 1 right after `pop_mark`, and b1 there is what the gliders
+of the runs above have added, so a small first block at a sub-opening needs a short run above a short run: the
+quarter chain again, but now every step also needs the run below the seam to be short when the frame comes back to
+it. In the run to 2·10^10 rounds the shortest run that ever opened has 5 pairs, the smallest odd stretch
+crossed is 5, and after round 10^9 both stay above 1,000. An inductive
+statement would have to tie the length of a run under a mark to the blocks to its right at the time it opens; the
+conserved quantity of 21 December (2·b1 + r along a frame on a mark) does that for one level and two blocks, and is
+the place to start.
+
 ## Later
 
 Items 2 and 3 of the 9 December list are done (section "The round as arithmetic": the moves are chained in Lean as
@@ -288,6 +347,8 @@ the arithmetic machine, and plain pops are batched in `atm.py` and `atm.cpp`). W
 1. **The open statement** is the hypothesis of `no_halt_of_atm` in `lean/Atm.lean`: the arithmetic machine never
    leaves its domain from [12, 6]. No bound on blocks or runs at a round start is kept by the round map (first
    blocks fall to 2), so an invariant has to tie the residues of blocks and runs at every level of the stack.
+   Since the night of 23 December the left end is covered for every first block (section "Short runs"), so the
+   statement only concerns runs and blocks away from the left end.
 2. A weaker target that would already be new: a potential that bounds how far the first block can fall in a chain
    of `split` rounds by the residues of the runs involved (the chain 8883, 2221, 555, 139, 35, 9, 2 divides by 4
    each round; each step needs the bottom run to open and its sub-round to end in a `split`).
@@ -340,6 +401,9 @@ g++ -O2 -o /tmp/atm tools/py/g13/atm/atm.cpp && /tmp/atm 0 1000000000 100000000 
 python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA | diff - holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/lean/Atm.lean
 python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA fast | diff - holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/lean/AtmFast.lean   # needs g++
 python3 tools/py/g13/atm/quarter.py                  # a quarter round gives a first block of (b+1)/4 rounded down
+python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 2 200000 0   # the short-run rules: stacks with empty runs
+python3 tools/py/g13/atm/chains.py 0 64 320           # chains of quarter rounds from two-block starts; none leaves the rules
+python3 tools/py/g13/atm/census.py 0 40000 60 6       # what is still outside the rules
 ```
 
 ## Accelerated run
