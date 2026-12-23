@@ -26,6 +26,12 @@ RULES = [
     ('arrive0', 'L 1 1 0 0 1 1 0 1 1 1 0 1 (101101)^y 1 0 1 D> 1 1 0 0 0 1 0 0 1 0 0 R',
      'L 1 1 B> 0 1 001 0001 (001001)^y+1 0001 0 0 1 0 0 R',
      'Its end: the marker has become `0001`.'),
+    ('turn_one', 'L D> 0 1 0 0 1 1 (001001)^q+1 0 1 001 0^inf',
+     'L 1 0 1 D> 1 1 0 0 0 1 0 0 1 0 0 (100100)^q 1 0 1 0^inf',
+     'The last entry and the turn at a counter of one `001`: the head still comes back.'),
+    ('turn_zero', 'L D> 0 1 0 0 1 1 (001001)^q+1 0 1 0^inf',
+     'L 1 0 1 D> 1 1 0 0 0 1 0 0 1 0 0 (100100)^q 1 0^inf',
+     'The same with no counter left: the `0 1` after the last entry is used up.'),
 ]
 
 DOC = """# More turns of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC near the boundary

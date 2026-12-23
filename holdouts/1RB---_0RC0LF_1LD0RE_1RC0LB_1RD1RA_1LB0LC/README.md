@@ -146,18 +146,25 @@ chain runs through the block of 0-entries at the left end until the counter is d
 steps are proved for every odd counter from `(001)^3` on; for example the chain of 47 steps that ends at step
 2,781,228 with the counter at `a`).
 
-**What the run still does cell by cell** (observed on the cycle that ends near step 2,830,000; about 8% of that
-cycle). Two more round trips finish the counter: symbolic runs show that the turn at the right end works the same
-with a counter of one `001` and with none (`L D> 010011 (001001)^(q+1) 0 1 001 0^inf` and the same without the
-`001` both come back in 24q+37 steps), so the double trip still returns to the boundary shape, now with no `0 1`
-and no counter after the last entry. From there the next pass does not come back: the head stays at the right end
-and the refill eats the last entries into a new counter, and the first conveyor steps of the next cycle run while
-the restored list has fewer than two entries. These are the next branches to prove.
+**The step that finishes the counter** (`lean/End.lean`). The turn at the right end works the same with a counter
+of one `001` and with none (`turn_one`, `turn_zero`: both come back in 24q+37 steps). So with the counter at a
+single `001` the double round trip still returns to the boundary shape, now with nothing after the last entry, no
+`0 1` and no counter (`tripEnd`; `end_step_x`, `end_step_z`, `end_step_e` for the three cases of the left side, for
+a list of any length). The jump takes this step after a chain when it applies.
 
-**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 1,100 steps of these three shapes occur,
-in chains of up to 76, and they cover 16,059,212 steps (80%; `conveyor_step` alone with counters from `(001)^5`:
-1,004 steps, 73%). A compiled copy of the Lean run made 10^6 moves (24 jumps, 427 steps, longest chain 47), and the
-configuration after each of its 24 jumps is the configuration of the direct simulation after the same number of
+**What the run still does cell by cell** (observed on the cycle that ends near step 2,830,000). From `tripEnd` the
+next pass does not come back. It leaves the last two entries merged at the right end (`a^20 b a^18` became
+`1110 (110)^21 0 (110)^17 11`), and the refill then eats that one entry: every third visit of C to the right end
+the entry loses one `110` and the counter gains four, until the entry is gone (counter 17 + 4·21 = 101; no sizes
+are compared). Five more visits to the right end follow, then the boundary shape with the front entry only, and
+about ten short trips while the restored list has no entry or one, before the first chain shape with two entries
+(step 2,827,901). Also not covered yet: the same steps when the restored list on the right holds a 0-entry (the
+direct run confirms 13 more steps of that kind in the first 2·10^7 steps).
+
+**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 1,107 steps of these shapes occur, in
+chains of up to 77, and they cover 16,188,314 steps (81%; `conveyor_step` alone with counters from `(001)^5`: 1,004
+steps, 73%). A compiled copy of the Lean run made 10^6 moves (26 jumps, 433 steps, longest chain 48), and the
+configuration after each of its 26 jumps is the configuration of the direct simulation after the same number of
 steps. From state D and from state C the jump also fires.
 
 ```sh

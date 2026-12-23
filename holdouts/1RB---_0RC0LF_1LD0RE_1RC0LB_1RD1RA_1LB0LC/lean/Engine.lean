@@ -1,4 +1,4 @@
-import Ext
+import End
 import TM.RLE
 import TM.RLEIff
 
@@ -456,12 +456,80 @@ theorem ofCN_spec (s : CN) : (ofCN s).toCfg = s.cfg := by
   show (⟨den _, den (mkRight _ _ _), St.B⟩ : Config) = _
   rw [den_mkRight, rightDen_trip, CN.cfg, tripStart_eq]; rfl
 
-/-- The jump rule: at the boundary shape, every conveyor step that applies, at once. -/
+/-- The right side of `tripEnd` as runs: nothing after the last entry. -/
+def mkRightEnd (m0 : Nat) (gs : List Nat) : Side :=
+  ([false], 1) :: ([true], 1) :: (a3, m0) :: grpS gs []
+
+theorem den_mkRightEnd (y q r : Nat) (ts : List Nat) :
+    den (mkRightEnd (2 * y + 1) ((2 * q + 3) :: (ts.map (fun t => 2 * t + 3) ++ [2 * r + 3]))) =
+      cons false (cons true (rep y a6 (cons false (cons false (cons true (cons false (cons false (cons false (cons true
+        (fE q (sq fE ts (rep (r + 1) a6 blank)))))))))))) := by
+  simp only [mkRightEnd, den_cons, den_grpS, den_nil, groups]
+  rw [groups_tail, grp, a_odd]; rfl
+
+/-- The boundary shape with nothing after the last entry, as runs. -/
+def ofEnd (L : Side) (y q r : Nat) (ts : List Nat) : RCfg St :=
+  ⟨([true], 1) :: ([true], 1) :: L, mkRightEnd (2 * y + 1) ((2 * q + 3) :: (ts.map (fun t => 2 * t + 3) ++ [2 * r + 3])), .B⟩
+
+theorem ofEnd_spec (L : Side) (y q r : Nat) (ts : List Nat) : (ofEnd L y q r ts).toCfg = tripEnd y q r ts (den L) := by
+  show (⟨den _, den (mkRightEnd _ _), St.B⟩ : Config) = _
+  rw [den_mkRightEnd]; rfl
+
+/-- The step that finishes the counter (`End.lean`), when the counter is a single `001`. -/
+def cend (s : CN) : Option (RCfg St) :=
+  match s.n with
+  | 0 =>
+    match parseLx s.L with
+    | some (x, L1) => some (ofEnd ((c3, 1) :: L1) (x + 1) s.y s.r (s.q :: s.ts))
+    | none =>
+      match parseLz s.L with
+      | some (x, L1) => some (ofEnd (([true], 1) :: L1) (x + 1) s.y s.r (s.q :: s.ts))
+      | none =>
+        match expect [true, false, true, true, true] s.L with
+        | some L1 => some (ofEnd (([true], 1) :: L1) 0 s.y s.r (s.q :: s.ts))
+        | none => none
+  | _ + 1 => none
+
+theorem cend_spec {s : CN} {c : RCfg St} (h : cend s = some c) : ∃ k, 0 < k ∧ steps k s.cfg = some c.toCfg := by
+  obtain ⟨L, y, q, r, n, ts⟩ := s
+  unfold cend at h
+  cases n with
+  | succ n => cases h
+  | zero =>
+    simp only at h
+    split at h
+    · next x L1 hp =>
+      cases h
+      have := end_step_x x y q r ts (den L1)
+      rw [ofEnd_spec]
+      simp only [CN.cfg, parseLx_spec hp]
+      exact this
+    · split at h
+      · next x L1 hp =>
+        cases h
+        have := end_step_z x y q r ts (den L1)
+        rw [ofEnd_spec]
+        simp only [CN.cfg, parseLz_spec hp]
+        exact this
+      · split at h
+        · next L1 hp =>
+          cases h
+          have := end_step_e y q r ts (den L1)
+          rw [ofEnd_spec]
+          simp only [CN.cfg, expect_spec hp]
+          exact this
+        · cases h
+
+/-- The jump rule: at the boundary shape, every step that applies, at once, and the step that finishes the
+counter after them when it applies. -/
 def jump (c : RCfg St) : Option (RCfg St × Nat) :=
   match toCN c with
   | some s =>
     match cloop rfuel s with
-    | (t, j) => if j = 0 then none else some (ofCN t, j)
+    | (t, j) =>
+      match cend t with
+      | some c' => some (c', j + 1)
+      | none => if j = 0 then none else some (ofCN t, j)
   | none => none
 
 theorem jump_ok : JumpOK trans jump := by
@@ -474,11 +542,18 @@ theorem jump_ok : JumpOK trans jump := by
     obtain ⟨t, j⟩ := p
     simp only at hk hsteps h
     split at h
-    · cases h
-    · simp only [Option.some.injEq, Prod.mk.injEq] at h
+    · next ce he =>
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
       obtain ⟨rfl, rfl⟩ := h
-      rw [toCN_spec hs, ofCN_spec]
-      exact ⟨k, hk, hsteps⟩
+      obtain ⟨k2, p2, h2⟩ := cend_spec he
+      rw [toCN_spec hs]
+      exact ⟨k + k2, by omega, steps_seq trans hsteps h2⟩
+    · split at h
+      · cases h
+      · simp only [Option.some.injEq, Prod.mk.injEq] at h
+        obtain ⟨rfl, rfl⟩ := h
+        rw [toCN_spec hs, ofCN_spec]
+        exact ⟨k, hk, hsteps⟩
   · cases h
 
 /-- The words the simulator folds literal cells into. -/

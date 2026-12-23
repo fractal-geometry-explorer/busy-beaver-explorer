@@ -45,19 +45,19 @@ def parse(tape,pos,lo,hi):
     while True:
         if tape[q]==0 and tape[q+1]==0:
             m,q2=cnt(q+1)
-            if m%2==0 or m<3: return None
+            if m%2==0 or m<3: return None   # 0-entries on the right are not covered in Lean yet
             groups.append(m); q=q2
         elif tape[q]==0 and tape[q+1]==1:
             q+=2; break
         else: return None
     if len(groups)<2: return None
     m,q=cnt(q)
-    if m%2==0 or m<3: return None
+    if m%2==0: return None
     if any(tape[q:hi+2]): return None
     # predicted: left nearest-first = 1,1,0,1,1,L1 ; right
     right=[0,1]+[0,0,1]*(2*x+3)+[0]+[0,0,1]*(2*y+3)
     for g in groups: right+= [0]+[0,0,1]*g
-    right+=[0,1]+[0,0,1]*(m-2)
+    if m>=3: right+=[0,1]+[0,0,1]*(m-2)   # at m == 1 nothing is left after the last entry (End.lean)
     left=lead+[tape[i] for i in range(L1end,lo-1,-1)]
     return left,right,len(groups),m
 
