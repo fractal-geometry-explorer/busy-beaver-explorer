@@ -118,3 +118,5 @@ import CollatzLHard
 #print axioms Collatz.Chain.coalescenceU
 #print axioms Collatz.Chain.coalescence
 #print axioms Collatz.Adic.ord_hard_unconditional
+#print axioms Collatz.seedOf_spec
+#print axioms Collatz.Adic.ord_hard_integer

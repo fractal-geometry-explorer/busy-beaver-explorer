@@ -31,3 +31,4 @@ import CollatzLHard.Potential
 import CollatzLHard.Return
 import CollatzLHard.Tail
 import CollatzLHard.Coalescence
+import CollatzLHard.Integer

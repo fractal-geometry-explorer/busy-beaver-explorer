@@ -88,6 +88,8 @@ Each part has an `Axioms.lean` that prints the axioms of every main theorem: onl
 | App. A, tail | `Tail.PhiT_drift`, `tail` | combining the three potentials: **`Pr(τ ≥ n) ≤ C (1 + p + U₀)/√n`** |
 | **App. A** | `Coalescence.tail_log`, `coalescenceU`, `coalescence` | **the coalescence estimates, proved**: `Pr(τ > n) ≤ C (1 + p + √log(2 + \|z\|))/√n` (after `O(log \|z\|)` warm-up steps), which is `CoalescenceU` (used in Step 4) and estimate (1) (used in Lemma 1) |
 | **§6, unconditional** | `Coalescence.ord_hard_unconditional` | **`ord_hard` with both estimates discharged: no hypotheses remain** |
+| §6, "Matching the length" | `Integer.seedOf`, `seedOf_spec` | an **explicit** function: `seedOf K y` has exactly `K + 6` binary digits and `F (seedOf K y) = T^K(y) mod 2`, for every `K ≥ 0` and every integer `y` |
+| **§6, on natural numbers** | `Integer.ord_hard_integer` | **for every `n` there are `T` and natural numbers `c₀, δ_t < 2^(T+1)`, chosen from `n` alone, such that `x = seedOf T (c₀ + Σ_t [b_t] δ_t)` has exactly `T + 6` binary digits and `F x = [a precedes b]` for every ORD instance on `n` vertices** |
 
 So every finite, exact computation in the draft is now a theorem for all values of its free parameters, and the
 Appendix B constant-width machine is proved to run any word.  **Lemma 1** (`lemma1`, also for 2-adic offsets),
@@ -98,10 +100,11 @@ hypotheses: `ord_hard_unconditional` says that for every `n` one seed family `c�
 `T`, chosen from `n` alone, decide ORD on `n` vertices through the parity after `T` Collatz steps.  No step of the draft
 failed; every scale inequality of Section 5 holds for `R = w²⁰L⁴`, `D = R³⁰`.
 
-What is not formalized is the complexity-theoretic wrapper: that the selected sum is TC⁰-computable
-(Hesse–Allender–Barrington), that ORD is L-complete (Etessami), and the final step from the 2-adic seed to an integer
-seed of the right bit length (the finite lemma `Finite.seed_length` covers the length matching, but it is not chained
-to `ord_hard_unconditional` in one statement).
+The step from the 2-adic seed to a natural number of the right bit length is `Integer.ord_hard_integer` (added by the
+referee pass, see `REFEREE.md`).  What is not formalized is the complexity-theoretic wrapper: that the map from the
+control bits to `x` is a threshold circuit (a sum of selected advice constants, then `seedOf`: reduce modulo
+`2^(T+1)`, compare, add a constant, divide by 9), and that ORD is L-complete (Etessami).  Every multiplication in the
+chain is by an advice constant, so the Hesse–Allender–Barrington theorem is not needed.
 
 Two small adjustments, neither affecting the argument: the hold that contracts the history bound sits at the end of
 each instruction (after Step 5) instead of in Step 1, so the boundary invariant includes `B_t ≤ 3(3/2)^L`; and
