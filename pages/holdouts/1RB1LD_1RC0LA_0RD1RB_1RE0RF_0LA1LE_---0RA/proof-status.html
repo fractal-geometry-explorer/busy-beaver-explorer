@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 21 December 2026.</p>
+    <p class="asof">Status as of 23 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open.</b> The tape is a reservoir of <code>100</code> blocks followed by levels of blocks 1<sup>6j+1</sup>00, a counter with one digit per level. busycoq PR 82's rules run it as rounds that halve each level into the next. Inside the tape, the round map is three local tables, observed to 300,000 fast steps. A halt could only come from a cell-by-cell step at either end of the tape, and every near miss seen, out to a tape of about 10<sup>262</sup> cells, is blocked. Direct simulation: no halt in 10<sup>12</sup> steps (block accelerator).</p>
+      <p><b>Open.</b> The tape is a reservoir of <code>100</code> blocks followed by levels of blocks 1<sup>6j+1</sup>00, a counter with one digit per level. busycoq PR 82's rules run it as rounds that halve each level into the next. Inside the tape, the round map is three local tables, observed to 300,000 fast steps. A halt could only come from a cell-by-cell step at either end of the tape, and every near miss seen, out to a tape of about 10<sup>262</sup> cells, is blocked. Direct simulation: no halt in 10<sup>12</sup> steps (block accelerator). Proved in Lean (<code>halts_iff</code>): the machine halts from blank tape if and only if a macro engine made of proved rules stops; this restates the question, it does not answer it.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -129,6 +129,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The travelling rewrite of a level, for every level and length</h3>
         <p>For every j and c: A going left over c blocks <code>1^(6j+1) 00</code> (with <code>10</code> next to the head) rewrites each as the unit <code>110 (10)^(3j)</code>, of the same length, and C going right over c such units (with a <code>1</code> behind the head) rewrites each back as a block, written <code>00 1^(6j+1)</code> from the left. One block is a symbolic rule (30j+5 and 6j+7 steps); a level follows by induction on c. Checked by Lean's kernel. The turns at the two ends of a cycle (at the reservoir, and inside a higher level, where the head turns at a different place each cycle) are not proved yet.</p>
         <p class="where"><code>crossA</code>, <code>crossC</code>, <code>lean/Levels.lean</code>; <code>block_A</code>, <code>block_C</code>, <code>lean/Rules.lean</code> (written by <code>py/rules.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>Halts if and only if the macro engine stops</h3>
+        <p>The tape is kept as two lists of plain cells and runs w<sup>k</sup> of the words D n (the block 1<sup>2n+1</sup> 00), S n, PL n and 110, with k of any size. One move of the engine is one machine step followed by the run rules that apply: a run of blocks is swept and comes back, a run of blocks is paired off, a run of pairs comes back as blocks of the next level for 2n+1 calls each, the calls are paid by the reservoir (two blocks per call, or two new blocks at the 1 that ends the tape), and the head crosses the reservoir. Each rule is a theorem for every count and every tape around it (12 base rules by symbolic simulation, the rest by induction, after busycoq PR 82), and where none applies the engine steps cell by cell. So the engine never gets stuck, a move is at least one machine step, and it stops only on the halting transition: the machine halts from blank tape if and only if the engine does. No hypothesis; axioms <code>propext</code> and <code>Quot.sound</code>. The question itself stays open.</p>
+        <p class="where"><code>halts_iff</code>, <code>F_sound</code>, <code>lean/Engine.lean</code>; rules in <code>lean/Macro.lean</code>, <code>lean/Calls.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

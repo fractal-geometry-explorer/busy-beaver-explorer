@@ -57,6 +57,8 @@ Stopped at: the shape of the tape (above) only. Next steps:
 
 ## Status
 
+**23 December 2026.** `halts_iff` (`lean/Engine.lean`): the machine halts from blank tape if and only if a macro engine with proved rules stops. Kernel only, no hypothesis. The machine is still open.
+
 **7 December 2026.** The counter's rule is now an observed map (below, `py/levels.py`): at each phase change every level takes half the count of the level before. Not proved; the machine is still open.
 
 Open. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the
@@ -268,6 +270,54 @@ VU=1 K=3 engine/topsim treal 33554432 4 8; VU=1 K=3 engine/topsim cclosure st.tx
 engine/edges 33554432 > e.txt; python3 engine/zone_rules.py e.txt   # rewrites of the top words
 ```
 
+## Macro engine and halts-iff in Lean (23 December 2026)
+
+`lean/Engine.lean` is a macro engine for this machine with its soundness proved, and the theorem
+
+```lean
+theorem halts_iff : HaltsFromBlank ↔ ∃ k, run k node0 = none
+```
+
+The machine halts from blank tape if and only if the engine, started on the empty tape, stops. There is no
+hypothesis, and the proof uses the kernel alone (axioms `propext` and `Quot.sound`). The machine is still open:
+the theorem moves the halting question to the engine, it does not answer it.
+
+The engine keeps the tape as two lists of items, nearest the head first. An item is a stretch of plain cells or a
+run `w^k` of one word, where `w` is `D n` (the block `1^(2n+1) 00`), `S n`, `PL n` or `110`, and `k` is a number of
+any size. One move is one machine step on this tape, then as many run rules as apply:
+
+| rule | what it does | from |
+|---|---|---|
+| `mRight`, `mLeft` | a run of blocks `D n` becomes a run of `S n` on the sweep down, and comes back on the way up | PR 82 `rule_right`, `rule_left` |
+| `mPairs` | a run of `D (n+2)` is paired off into half as many `PL n` | PR 82 `pairsR` |
+| `mRetJ`, `mRetL` | a run of `PL (3n+1)` comes back as blocks `D (3n+6)` of the next level, for `2n+1` calls each | PR 82 `returnsP_J`, `returnsP_L` |
+| `callsF` | the calls are paid by the reservoir: two blocks `100` per call while it lasts (`calls_collision`), and two new blocks per call at the `1` that ends the tape (`calls_end`) | PR 82, and `r_end` |
+| `mZ`, `mZJ` | the head crosses the reservoir, turning `100` into `110`, and comes back | new: `r_Z`, `r_ZJ` |
+
+Where no rule applies the engine steps cell by cell, so it never gets stuck, and it stops only on the halting
+transition. `r_end`, `r_Z` and `r_ZJ` are not in busycoq PR 82: its table has blank tape where this one keeps a
+single `1` at the reservoir end, and they are what this table does there.
+
+The files, in the order `lean/check.sh` checks them:
+
+- `lean/Macro.lean`: the 12 base rules for one word, for every parameter and every tape around them. Written by
+  `py/macro_rules.py` with `tools/py/bbtools/symtm.py`.
+- `lean/Calls.lean`: runs of words, calls and returns, by hand after Section 2 of PR 82's Rocq file.
+- `lean/Engine.lean`: the items, the engine, `F_sound` (a move is at least one machine step and nothing else) and
+  `halts_iff`.
+- `lean/EngineRun.lean`: prints the axioms of `halts_iff`, and runs the engine (`lean --run`).
+
+This is the 21 December conclusion turned into a statement. The top end has no model of its own, so the engine
+models the whole counter and leaves both ends to cell steps. It is slower per move than PR 82's engine (`engine/OD2.v`,
+not proved for this table), which has rules for single words too, but the tape still grows exponentially in the
+number of moves: `lean --run EngineRun.lean N` gives
+1,373,666 cells after 2,000,000 moves and 573,806,404,502 cells (2^39) after 30,000,000 moves (6 minutes, Lean's
+interpreter), without stopping. Since the width grows like the square root of the step count, that is roughly
+10^23 machine steps (an estimate; the engine does not count steps).
+
+`py/macroeng.py` is the Python prototype used to find the rule set. Its `check` mode replays every rule it applies
+cell by cell (run to 150,000 moves).
+
 ## Pages
 
 - [`pages/holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/explainer.html`](../../pages/holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/explainer.html)
@@ -279,6 +329,7 @@ engine/edges 33554432 > e.txt; python3 engine/zone_rules.py e.txt   # rewrites o
 . /etc/profile.d/lean.sh && holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/check.sh
 gcc -O2 -o /tmp/tmrun tools/c/tmrun.c && /tmp/tmrun 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA 100000000000     # running 100000000000 195666
 python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/blockrun.py --check 3e6     # block accelerator against a direct run
+python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/macroeng.py 150000 check   # prototype engine, every run rule replayed cell by cell
 python3 holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/py/phasemap.py                 # levels at the logged phase changes
 ```
 
