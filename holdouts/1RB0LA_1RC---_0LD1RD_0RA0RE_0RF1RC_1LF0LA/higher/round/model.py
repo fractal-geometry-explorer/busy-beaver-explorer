@@ -101,7 +101,8 @@ def derive(W):
 def cycle(r):
     """r = right side at a restart L0 C> r (first run = gap). Returns the next restart's right side."""
     req(r == [] or (r[0][0] == 0 and r[0][1] >= 26), 'restart: first gap >= 26')
-    W = norm([[0, r[0][1] - 21]] + r[1:]) if r else []
+    # r is a normalised run list (every restart tape is), so W is too: no pass over the whole tape
+    W = ([[0, r[0][1] - 21]] + r[1:]) if r else []
     st, steps, c, rest, gi = derive(W)
     ks = st['ks']; n = st['n']; x = st['T'] + 2 * c - (7 * n + 8)
     req(n >= 1, 'end: n >= 1')
@@ -109,5 +110,5 @@ def cycle(r):
     req(full[-1] >= 46, 'end: kl')
     log('death', n, rest if gi < len(W) else None)
     P = [[0, full[-1] - 24], [1, 6]] + S3B(full[:-1]) + E
-    if gi < len(W): P += [[0, rest]] + W[gi + 1:]
+    if gi < len(W): return norm(P + [[0, rest]] + W[gi + 1:gi + 3]) + W[gi + 3:], steps, st      # the far part is untouched
     return norm(P), steps, st

@@ -417,6 +417,9 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   `higher/round/rem_check.py`: the rule equals the plain simulation for every n up to 300 and for n = 1,000, 3,001,
   12,000 and 20,011, and it equals the remains of the 150,250-digit merge as computed by `p3rem.c` in the run.
   The rule was found from the data and is not derived from the machine's transitions.
+  The model also no longer walks over the whole tape at every cycle (`model.cycle` re-normalised all 358,000 runs
+  twice per cycle; restart tapes are already normalised and the far part is untouched): 24 times faster at that
+  size, identical tapes on 150 cycles from cycle 22,373, and `check.py` and `margins.py` unchanged.
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall
