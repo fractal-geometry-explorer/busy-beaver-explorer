@@ -208,3 +208,8 @@ blocks seen by n = 2,600, each about half the one before), so the rules for thos
 or more, or comparisons between neighbouring blocks. A blind closure over all shapes from random lengths blew up (too
 many shapes the run never uses), so the next step is to learn the three-block rules with the oracle at mod 4 and mod 8,
 restricted to shapes in `inner_all.txt`, and then look for one recursive rule for a list of halving blocks.
+
+**Decodes of C3, C4, C6, C7 (23 December).** `decode/README.md` has one decode per remaining cluster: an exact,
+checked model for the C4 machine (trip rule, halting condition "a front block of one 1", no halt in 3.4·10^17 steps)
+and for the C3 machine (three counters, Collatz-like outer map), and partial descriptions for C6 and C7. All of it
+rests on trusted computation.
