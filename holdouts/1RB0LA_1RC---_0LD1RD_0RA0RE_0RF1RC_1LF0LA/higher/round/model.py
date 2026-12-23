@@ -3,7 +3,7 @@
 import sys
 from collections import Counter
 def M(n): return (2 * 4**(n + 1) - 5) // 3
-def Z2(N): return 0 if N == 0 else 12 + sum(2 * 4**j for j in range(2, N + 1))
+def Z2(N): return 0 if N == 0 else 12 + (2 * 4**(N + 1) - 32) // 3      # = 12 + sum of 2*4^j for j = 2..N
 def KS(N, x):
     out = []
     while N >= 2: out.append(x + 3 * N + 9); x = 2 * 4**N - 3 * N - 8; N -= 1
@@ -22,7 +22,11 @@ def norm(runs):
     return o
 E = [[0, 6], [1, 12], [0, 2], [1, 4]]
 SEED = [[0, 3], [1, 6]] + E
-def cap(v, n): return 3 * v < 2 * (4**(n + 1) - 1)
+def cap(v, n):
+    b = v.bit_length()          # quick answers from the size: v < 2^(2n+1) is inside, v >= 4^(n+1) is outside
+    if n >= 1 and b <= 2 * n + 1: return True
+    if b >= 2 * n + 3: return False
+    return 3 * v < 2 * (4**(n + 1) - 1)
 def NDv(V, n):
     w = V // 4
     if V % 4 == 0 and (3 * w + 4**n == 1 or 6 * w == 4**n + 2): return False
@@ -93,7 +97,7 @@ def derive(W):
             i += 2; carry = 2 * K; continue
         if r: return st, steps, r[0], r[1], i
         if i + 1 < len(W) and W[i + 1] != [1, 6]: raise Arrive(st, steps, i, zz)
-        req(i + 1 < len(W) and W[i + 1] == [1, 6], 'mark expected: %r' % (W[i + 1:i + 3],))
+        if not (i + 1 < len(W) and W[i + 1] == [1, 6]): req(False, 'mark expected: %r' % (W[i + 1:i + 3],))      # message built only on failure
         if zz % 2: odd = True; i += 2; carry = 4; continue
         req(cap(st['v'], st['n']), 'even cap'); st['T'] += 6; st['v'] *= 4; st['n'] += 1; steps.append('even'); st['since'] = 0
         i += 2
