@@ -398,10 +398,15 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   (walker at level 28,089, old counter 15,572 digits) takes 16 minutes and gives a main counter of 43,664 digits,
   again walker level + remaining digits + 3. Merges so far: cycles 2, 6, 14, 30, 90, 266, 938, 1962, 5482;
   epochs 7, 22, 52, 115, 238, 708, 2,102, 7,443, 15,572, 43,664. No side condition of the model has failed.
-- **Towards a proof.** The first shortcut is the lone-top sibling's `Overflow.overflow_gap` (Coq, proved there)
-  with `c = 0`, `I = 4^n` and this machine's constants; it needs that machine's parametric stack (about 2,900
-  lines) ported to this machine's 35 local rules. The return stretch has no Coq counterpart yet; its natural
-  statement is one pass (wall + 3, marker one digit left, one increment of the tail counter) iterated n times.
+- **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
+  development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
+  (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall
+  `W(n) = 2*4^n - 3n - 6` of a real merge every block it leaves is `1^(2*4^j)`, as in the rule above. `HoldChain.v`
+  needs only `TCGenH.v` up to `s2_run` and `HoldRules.v`; it was compiled against that prefix of `TCGenH.v`
+  (20 seconds), because the full `TCGenH.v` did not finish within 90 minutes on the 4-core machine used here
+  (it stalls in the late lemma before `Section Glue`). The walker's arrival is covered by `merge_half` only for
+  remains without a `D3` digit. The return stretch has no Coq counterpart yet; its natural statement is one pass
+  (wall + 3, marker one digit left, one increment of the tail counter) iterated n times.
 
 ## Pages
 

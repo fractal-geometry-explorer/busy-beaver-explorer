@@ -1,17 +1,19 @@
 #!/usr/bin/env python3
 """Long-run driver: iterate the hybrid cycle map of 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA from the last restart
 of the 6e9-macro-step dump (restart index 89). State and log live in $LR_CKPT (longrun contract)."""
-import sys, time, pickle, os, json, glob
+import sys, time, pickle, os, json, glob, zlib
 from h import *; import hyb, model
 CK=os.environ.get('LR_CKPT','ckpt'); os.makedirs(CK,exist_ok=True)
 SF=os.path.join(CK,'far_state.pkl'); LF=os.path.join(CK,'far_log.jsonl')
 DEAD=float(os.environ.get('LR_DEADLINE',time.time()+3600))-90
 def load():
-    if os.path.exists(SF): return pickle.load(open(SF,'rb'))
+    if os.path.exists(SF+'.z'): return pickle.loads(zlib.decompress(open(SF+'.z','rb').read()))
+    if os.path.exists(SF): return pickle.load(open(SF,'rb'))      # older, uncompressed checkpoints
     g=parse(open(os.path.join(HERE,'seed_restart.txt')).read().split(' R: ')[1]); g[0][1]+=1
     return dict(k=89,r=g,log=[])
 def save(S):
-    tmp=SF+'.tmp'; pickle.dump(S,open(tmp,'wb')); os.replace(tmp,SF)
+    tmp=SF+'.tmp'; open(tmp,'wb').write(zlib.compress(pickle.dumps(S),6)); os.replace(tmp,SF+'.z')      # the tape's big numbers compress about 300-fold
+    if os.path.exists(SF): os.remove(SF)
     tmp=LF+'.tmp'; open(tmp,'w').write(''.join(json.dumps(x)+'\n' for x in S['log'])); os.replace(tmp,LF)
     for f in glob.glob(os.path.join(CK,'sim_*')):
         if not os.path.basename(f).startswith('sim_%d.'%(S['k']+1)): os.remove(f)
