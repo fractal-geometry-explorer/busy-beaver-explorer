@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 23 December 2026.",
  "verdict": [
   "<b>The question is open, and it is now the Pascal machine's question.</b> This table is the table of <a href=\"../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html\">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a> in a mirror, started in state C: every bounce writes the next row of Pascal's triangle mod 2, an odd frozen block halts, and the machine never halts if that machine's list program never fails from <code>EO [b, a, b, a] none 1</code> (all Lean, kernel). The list program ran 10<sup>6</sup> steps from there without failing."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "23 December 2026",
   "log10_p_ever": null,
-  "p_ever": "not computed (perturbed Pascal list orbits fail at 0.5 to 1% per crossing; this orbit has no dangerous crossing in 10^6 list steps)",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "model",
-  "target": "coin",
-  "model": "The Pascal machine in a mirror started in state C (Lean): it never halts if the list program never fails from EO [b, a, b, a]. Perturbed list orbits fail at 0.5 to 1% per crossing (class H), but this orbit has had no crossing turn with blank end at all in 10^6 list steps, so its own hazard is not known.",
-  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
-  "basis": "Status claims 'The holdout is the Pascal machine's list program, from another start' and '10^6 list steps, no crossing turn with blank end'; LEMMA_ODDS.md ('The Pascal list machine never fails', class H).",
+  "p_ever": "no halt in the near-end orbit (deterministic model; the same 17-cycle as the Pascal machine's own start)",
+  "p_hunt": "about 0: the model has no failure in 3,000 epochs",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "word",
+  "model": "The near-end orbit of the Pascal list program from EO [b, a, b, a], p = 1 falls into the same cycle of 17 epoch-end words as the start of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF and never fails. Not checked against a long exact run from this start.",
+  "proof": "The same statement as for the Pascal machine (the zone is clean except near the head at epoch ends) plus a finite check of the 17-cycle would prove non-halting.",
+  "basis": "README of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF, 'The near end runs on its own' (c/nearend.cpp), 23 December 2026",
   "confidence": "low"
  },
  "claims": [
@@ -123,6 +123,12 @@
    "title": "10<sup>6</sup> list steps, no crossing turn with blank end",
    "text": "The C++ list machine of the Pascal machine, started here, takes 10<sup>6</sup> list steps without failing (zone up to 623,187 letters). None of its 27 <code>EO</code> turns comes during a crossing, so no crossing turn with blank end occurs at all.",
    "where": "<code>c/mirror_lm.sh C 1000000</code> in the folder of 1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB"
+  },
+  {
+   "level": "heuristic",
+   "title": "The near end repeats with period 17 (near-end orbit, 23 December 2026)",
+   "text": "The list program's zone is long, but a crossing reads it from the near end outwards, and at an epoch end the zone is clean except within a few dozen letters of the head. So the nearest K letters at one epoch end fix the nearest 1.7 K letters at the next (computed; it rests on one unproved statement: defects coming from the far part die out before they matter). The near-end orbit keeps only the nearest 2,500 letters, runs each epoch with several random far parts and accepts a letter only where all agree. From this machine's start <code>EO [b, a, b, a]</code>, p = 1, the near end falls into the same cycle of 17 epoch-end words as the Pascal machine's own start, in the same order, and no failure occurs in 3,000 epochs. Prediction: the list program never fails from this start and the machine never halts. Not a proof.",
+   "where": "<code>c/nearend.cpp</code> and <code>py/nearend_check.py</code> in <code>holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</code>; README there, 'The near end runs on its own'"
   },
   {
    "level": "open",

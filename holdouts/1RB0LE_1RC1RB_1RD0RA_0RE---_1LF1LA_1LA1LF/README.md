@@ -43,6 +43,8 @@ fails from step 48 (`lean/Start.lean`). It does fail, at list step 245,194,932, 
 - **Computed, negative**: `bbtools.ctl` K = 2..6 closes but allows halts (its right automaton doubles with K); n-gram
   CPS widths 3..7 fail.
 
+**The near-end orbit finds this halt (23 December 2026).** The README of `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF` ("The near end runs on its own", `c/nearend.cpp`) follows only the nearest 2,500 letters of the zone. From this start (`START=E`) it stops at the same epoch with the same failure and the same 96 near letters as the exact run, and the real table run on that near end halts in state B, 21 cells left of the right end, for every far part tried. The same near end is predicted for `1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB` at a zone of about 2·10^18 letters (unconfirmed).
+
 ## The list program fails (21 December 2026)
 
 **Result.** Run exactly from the start of `lean/Start.lean` (`EO [b,a,b,a,a,a]`, p = 1), `astep` returns none at list

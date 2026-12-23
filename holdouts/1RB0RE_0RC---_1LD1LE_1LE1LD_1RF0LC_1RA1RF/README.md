@@ -414,6 +414,84 @@ only because their checkpoints reached the storage cap). But the start E orbit (
 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF halts: the lemma "the list machine never fails" is false for one start, so
 the perturbed hazard above is a real possibility here too.
 
+**The near end runs on its own (23 December 2026, `c/nearend.cpp`).** The list of 1.5·10^9 letters has a short
+description after all, but it is not a description of the bulk. Call an *epoch end* a list state whose frozen word is
+empty: E on the last 1 with no far part, or a crossing that starts without that event.
+
+* *The bulk is a recording that is never read back in the same epoch.* Store the zone far end first, `U` its odd
+  class (the 4-cell word) and `E` its even class. A plain bounce is `U'[q] = 1 ^ par(E) ^ XOR_{i >= q} U[i]` and
+  `E'[q] = XOR_{i < q} E[i]`: when the even class is zero away from the head, the letters near the head depend only on
+  letters nearer still. After `J` plain bounces the far `J` letters are the subset-sum (Sierpinski) transform of the
+  bounce parities, `U[q] = XOR_{e subset of q} b_{J-1-e}` with `b_j` = 1 xor the zone's parity at bounce `j`
+  (checked on the epoch ending at list step 153,048: every `q < 3,000` and 1,200 sampled `q` up to `J` = 36,304
+  agree, and half of 800 sampled `q` beyond, as for unrelated bits). The transform is a bijection, and `U` and its
+  transform are both incompressible (xz 1.00 at 3·10^5 and 5·10^5 letters, half ones). So the bulk has no shorter
+  description than itself, and storing only the odd class (half the bits; at every epoch end checked the even class
+  is zero beyond the 20 letters nearest the head) is the best a checkpoint of the bulk can do.
+* *Defects are short-lived.* A letter of the even class is born at the head, moves two letters per bounce while the
+  zone grows three, and makes the right sweep stop on it, which cuts the zone there. In 36,242 plain turns of two
+  epochs the lowest such letter was within 4 letters of the head 89% of the time, within 16 letters 98.8%, and never
+  deeper than 39 (roughly halving every 3 to 4 letters).
+* *A crossing reads the zone from the near end outwards.* An even bounce replaces the far part by its running XOR
+  taken from the near end, so the far part's letters down to depth `d` always depend only on the starting zone down
+  to depth `d` (exact). What the crossing writes first, from the near end of the old zone, is the bottom of the
+  frozen word, which the growing phase reads last.
+
+Together: the nearest `K` letters of the zone at an epoch end are a function of the nearest letters at the epoch end
+before, as soon as the defects left over from the far part have died out. The first two steps of that argument are
+exact; the dying out is observed. `c/nearend.cpp` runs this *near-end orbit*: the exact list machine until the zone
+has `Kmax` letters, then epoch after epoch keeping only the nearest (at most `Kmax`) letters, with a random clean word
+of a few thousand letters as far part. Each epoch is run for several far parts and both prefixes; they must give the
+same events and agree on the next start (they agree on about 1.7 `K` letters, of which `Kmax` are kept). An epoch
+costs a few milliseconds whatever the real zone's size.
+
+| start | machine | recorded E events reproduced | what the near-end orbit does next |
+|---|---|---|---|
+| A | this machine | 46 of 46 (to list step 1,233,086,260; 31 of them after the exact start-up) | from the event at list step 1,233,086,260 on, the start of every epoch equals the start 17 epoch ends earlier on its nearest 2,250 letters (7,200 with `Kmax` = 8,000); no failure in 3,000 epochs |
+| C | 1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA--- | (not compared) | the same 17 words in the same order (compared on their nearest 96 letters), from the 9th epoch end after its list step 5,118 |
+| D | 1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB | 49 of 49 (to list step 1,954,156,993; 34 after the start-up) | 24 more epoch ends, then the list program stops ("F reaches the blank end inside a crossing", zone about 10^13.9 letters); the real table run from that tape is a list state again 17 letters later; 22 epoch ends after that it stops for good (below), zone about 10^18.3 letters |
+| E | 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF | the known failure | stops at the fifth bounce of the epoch at 10^8.2 letters with "even bounce blocked by the far part": the exact run's failure at list step 245,194,932 (zone 184,168,219 letters), from the same 96 nearest letters |
+| `ba`, 0 | 1RB1RA_1RC0RF_0RD---_1LE1LF_1LF1LE_1RA0LD (the table from state F; known to halt at step 17,825,053) | the known failure at list state 5,127 | stops with "even bounce blocked by the far part" and halts, 5 cells left of the right end |
+| `baba`, 0 | the list start of 1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD (slow twin table, observed) | (not compared) | period 17 from the 18th epoch end after list step 4,473; no failure in 3,000 epochs |
+
+`python3 py/nearend_check.py ./nearend A data/jump-events-A.txt` (and `D`, `data/jump-events-D.txt`) does the
+comparison with the events the exact jump runs recorded. The outcomes are the same for `Kmax` = 1,000, 2,500, 5,000
+and 8,000, 3 to 8 far parts and other seeds; with `Kmax` = 600 the far parts stop agreeing and the program says so.
+
+*What stops start E, and will stop start D.* At the fatal epoch end the zone's nearest 17 letters,
+`10100010101000101`, carry 7 ones, all in the even class, and the odd class has no 1 nearer than depth 27. The first
+bounce finds no place to stop, the whole zone becomes the far part with its near end one letter out of step, three odd
+bounces eat three of its `b`s and the first even bounce is blocked. Run with the real table from that list state,
+every far part tried (6 lengths, both prefixes) halts in state B on a 1, 21 cells left of the right end, after 18
+steps per cell of tape: the exact run of start E did the same (6,630,055,723 steps on 3.7·10^8 cells). Start D
+reaches this same epoch end (the same nearest 2,500 letters) 81 epoch ends after its list step 4,577: its near end
+has joined start E's.
+
+*What this is.* Not a proof. For start A it is a computed prediction that the list program never fails and the
+machine never halts, with a finite object behind it: 17 words of a few thousand letters that the epoch map permutes.
+For start D it is a prediction that the machine halts when its zone has about 2·10^18 letters, of the order of
+10^37 steps, out of reach of any run (the paused exact runs are at 1.5·10^9 letters). Both rest on one unproved
+statement: at the end of a growing phase the zone is clean except for letters the near-end orbit sees. The "perturbed
+orbits halt" paragraph above is consistent with this: a perturbation changes the near end, and then the orbit is a
+different one. A proof for start A would need that statement for the far parts the machine really builds; proving it
+for every clean far part is not possible as stated, since a far part can be chosen to leave a deep defect.
+
+**A prediction ahead of the exact run (registered 23 December 2026, not yet tested).** The block-jump run stopped at
+list step 2,134,386,343 inside an epoch. The near-end orbit says that its next event (E reads the last 1) comes with no
+crossing in between, at a zone of about 1.6·10^9 letters of even length, with the 96 nearest letters
+
+    101000101010001000001010101010101000101010101010000010101010100010001000101010000000000000001010
+
+The prediction was written to `/mnt/project-files/notes/pascal-near-end/prediction-start-A.txt` before the exact run
+was continued (longrun job `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF-pascal-next-event`, about 85 minutes from the
+paused checkpoint). Its outcome is not in this text yet. For start D the next exact event (predicted: near end
+`1010000000010001`, odd zone length, after the crossing with a blank end) needs about 5.4·10^8 more list steps and a
+checkpoint above the storage cap, and has not been run.
+
+    g++ -O2 -fopenmp -o nearend c/nearend.cpp
+    START=A ./nearend orbit 3000 2500 1500 4        # about 2 minutes; START=C, D, E likewise
+    python3 py/nearend_check.py ./nearend A data/jump-events-A.txt
+
 **Safe and dangerous epochs (observed, 25 November 2026, `c/bitlist.cpp`).** Each epoch ends when E reads the last 1
 with no far part. The whole zone then becomes the far part of the next crossing. Usually the crossing starts at once,
 with a 1 at the right end (`r = 1`), and then no crossing turn has a blank end, so no witness is needed. In the first

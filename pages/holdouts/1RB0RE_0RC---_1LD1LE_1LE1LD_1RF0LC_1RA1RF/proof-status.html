@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 21 December 2026.</p>
+    <p class="asof">Status as of 23 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -311,6 +311,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Growth shape: exp/sqrt</h3>
         <p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.501). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.064).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The near end repeats with period 17 (near-end orbit, 23 December 2026)</h3>
+        <p>The list program's zone is long, but a crossing reads it from the near end outwards, and at an epoch end the zone is clean except within a few dozen letters of the head. So the nearest K letters at one epoch end fix the nearest 1.7 K letters at the next (computed; it rests on one unproved statement: defects coming from the far part die out before they matter). The near-end orbit keeps only the nearest 2,500 letters, runs each epoch with several random far parts and accepts a letter only where all agree. From this start it reproduces all 46 recorded events of the exact run to list step 2.1&middot;10<sup>9</sup> (15 by the exact start-up, 31 by the near end alone), and from the epoch end at list step 1,233,086,260 on the nearest 2,250 letters repeat exactly with period 17 epochs (7,200 letters when 8,000 are kept). No failure in 3,000 further epochs. The same result for 1,000 to 8,000 kept letters, 3 to 8 far parts and other seeds. Prediction: the list program never fails from this start and the machine never halts. Not a proof.</p>
+        <p class="where"><code>c/nearend.cpp</code> and <code>py/nearend_check.py</code> in <code>holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</code>; README there, 'The near end runs on its own'</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

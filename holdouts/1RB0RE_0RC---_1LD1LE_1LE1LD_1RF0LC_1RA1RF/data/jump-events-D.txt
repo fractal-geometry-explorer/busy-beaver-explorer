@@ -1,0 +1,49 @@
+list step 0: E reads the last 1, no crossing, zone 6 letters, p 0, near 101000
+list step 6: E reads the last 1, no crossing, zone 16 letters, p 1, near 1010001010100000
+list step 12: E reads the last 1, no crossing, zone 23 letters, p 1, near 1010010000010101
+list step 17: E reads the last 1, no crossing, zone 32 letters, p 0, near 1010000000001000
+list step 39: E reads the last 1, no crossing, zone 50 letters, p 1, near 1010010000101000
+list step 44: E reads the last 1, during a crossing, zone 9 letters, p 0, near 101000000
+list step 93: E reads the last 1, no crossing, zone 95 letters, p 0, near 1010000000010001
+list step 98: E reads the last 1, no crossing, zone 104 letters, p 0, near 1010000000001010
+list step 216: E reads the last 1, no crossing, zone 200 letters, p 1, near 1010001010100010
+list step 440: E reads the last 1, no crossing, zone 378 letters, p 0, near 1010001010001000
+list step 830: E reads the last 1, no crossing, zone 676 letters, p 1, near 1010010010000000
+list step 835: E reads the last 1, during a crossing, zone 9 letters, p 0, near 101000000
+list step 1433: E reads the last 1, during a crossing, zone 9 letters, p 0, near 101000000
+list step 2594: E reads the last 1, no crossing, zone 2028 letters, p 1, near 1010000000001000
+list step 4577: E reads the last 1, no crossing, zone 3522 letters, p 1, near 1010010000101000
+list step 4582: E reads the last 1, during a crossing, zone 9 letters, p 1, near 101000000
+list step 8080: E reads the last 1, no crossing, zone 6131 letters, p 1, near 1010000000010001
+list step 8085: E reads the last 1, no crossing, zone 6140 letters, p 1, near 1010000000001010
+list step 14221: E reads the last 1, no crossing, zone 10706 letters, p 1, near 1010001010100010
+list step 25387: E reads the last 1, no crossing, zone 19162 letters, p 1, near 1010001010001000
+list step 44847: E reads the last 1, no crossing, zone 33746 letters, p 0, near 1010010010000000
+list step 44852: E reads the last 1, during a crossing, zone 9 letters, p 0, near 101000000
+list step 78911: E reads the last 1, no crossing, zone 59339 letters, p 1, near 1010000000010100
+list step 78916: E reads the last 1, no crossing, zone 59348 letters, p 0, near 1010000000001010
+list step 138057: E reads the last 1, no crossing, zone 103670 letters, p 0, near 1010001010100010
+list step 242126: E reads the last 1, no crossing, zone 181732 letters, p 1, near 1010001010001000
+list step 424810: E reads the last 1, no crossing, zone 318819 letters, p 1, near 1010010001000001
+list step 424815: E reads the last 1, no crossing, zone 318828 letters, p 1, near 1010000000001000
+list step 747571: E reads the last 1, no crossing, zone 561692 letters, p 0, near 1010001010100000
+list step 1310248: E reads the last 1, no crossing, zone 984210 letters, p 1, near 1010010000100000
+list step 1310253: E reads the last 1, during a crossing, zone 9 letters, p 0, near 101000000
+list step 2297155: E reads the last 1, no crossing, zone 1725146 letters, p 1, near 1010000000001010
+list step 4030243: E reads the last 1, no crossing, zone 3026445 letters, p 0, near 1010010001010101
+list step 4030248: E reads the last 1, no crossing, zone 3026454 letters, p 0, near 1010000000001000
+list step 7068318: E reads the last 1, no crossing, zone 5309034 letters, p 0, near 1010100000001010
+list step 12406612: E reads the last 1, no crossing, zone 9319523 letters, p 1, near 1010010000010000
+list step 12406617: E reads the last 1, no crossing, zone 9319532 letters, p 1, near 1010000000001000
+list step 21759963: E reads the last 1, no crossing, zone 16344526 letters, p 0, near 1010100000001000
+list step 38174529: E reads the last 1, no crossing, zone 28672800 letters, p 1, near 1010001010100010
+list step 66975430: E reads the last 1, no crossing, zone 50306870 letters, p 1, near 1010001010001000
+list step 117513754: E reads the last 1, no crossing, zone 88268716 letters, p 0, near 1010010001000000
+list step 206180544: E reads the last 1, no crossing, zone 154868010 letters, p 1, near 1010001010100010
+list step 361775139: E reads the last 1, no crossing, zone 271744144 letters, p 1, near 1010100000101000
+list step 634783572: E reads the last 1, no crossing, zone 476818083 letters, p 1, near 1010010000010001
+list step 634783577: E reads the last 1, no crossing, zone 476818092 letters, p 0, near 1010000000001000
+list step 1113755513: E reads the last 1, no crossing, zone 836582653 letters, p 1, near 1010100000001000
+list step 1113755528: E reads the last 1, no crossing, zone 836582672 letters, p 0, near 1010000000001000
+list step 1954156988: E reads the last 1, no crossing, zone 1467849736 letters, p 1, near 1010010000101000
+list step 1954156993: E reads the last 1, during a crossing, zone 9 letters, p 1, near 101000000

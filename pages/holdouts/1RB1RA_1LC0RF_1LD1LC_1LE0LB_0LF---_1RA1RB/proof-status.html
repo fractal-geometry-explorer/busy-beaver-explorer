@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 21 December 2026.</p>
+    <p class="asof">Status as of 23 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -272,6 +272,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The run stays in a small set of rows</h3>
         <p>Changing one far block of the tape at step 3&middot;10<sup>5</sup> by 2, 4 or 8 cells, or adding or deleting single 1s, never led to a halt in 6&middot;10<sup>5</sup> more steps (30 trials each); adding 1 or 3 cells to a block left of the head led to a halt in 16 of 30 trials. Random rows of odd blocks halt quickly in more than half of the trials.</p>
         <p class="where"><code>py/perturb.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The near-end orbit predicts a halt at about 2&middot;10<sup>18</sup> letters, unconfirmed (23 December 2026)</h3>
+        <p>The list program's zone is long, but a crossing reads it from the near end outwards, and at an epoch end the zone is clean except within a few dozen letters of the head. So the nearest K letters at one epoch end fix the nearest 1.7 K letters at the next (computed; it rests on one unproved statement: defects coming from the far part die out before they matter). The near-end orbit keeps only the nearest 2,500 letters, runs each epoch with several random far parts and accepts a letter only where all agree. From this machine's start it reproduces all 49 recorded events of the exact run to list step 2.9&middot;10<sup>9</sup> (15 by the exact start-up, 34 by the near end alone). Continued, the list program fails at a zone of about 10<sup>13.9</sup> letters with 'F reaches the blank end inside a crossing'; the real table does not halt there and re-enters the list program with a clean zone 17 letters longer. At a zone of about 10<sup>18.3</sup> letters (of the order of 10<sup>37</sup> machine steps) the near end is, on all 2,500 letters kept, the one at which 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF halts, and the real table run on it halts for every far part tried. The same outcome for 1,000 to 8,000 kept letters and other seeds. This predicted halt is unconfirmed: no exact run can reach it, and it rests on the unproved statement above.</p>
+        <p class="where"><code>c/nearend.cpp</code> and <code>py/nearend_check.py</code> in <code>holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</code>; README there, 'The near end runs on its own'</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
