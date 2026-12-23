@@ -7,6 +7,8 @@ question that ZFC can neither prove nor refute, as N → ∞? This folder holds 
 
 [`HANDOFF.md`](HANDOFF.md) is the most detailed status note: what is proved, what is open, the large-N numbers and how
 to continue the runs.
+[`STEP_B.md`](STEP_B.md) is a later note (23 December) on one open step, the length of copied runs: an exact measurement
+up to N = 10⁷ and a partial proof.
 
 ## Where the bounds stand
 
@@ -35,7 +37,7 @@ Every result names its model.
 
 ## Contents
 
-- `src/`: every program. Build any of them with `gcc -O3 -march=native -o X X.c -lm`. All 69 C files compile with gcc.
+- `src/`: every program. Build any of them with `gcc -O3 -march=native -o X X.c -lm`. All 70 C files compile with gcc.
   - `tm.c`: the first full simulator (independent halts). Exact deciders for halting, cyclers (Brent's method,
     verified cell by cell) and translated cyclers (record-to-record tape comparison). Usage:
     `tm N samples budget_multiplier seed`; the budget is max(20,000, multiplier × N) steps. Prints
@@ -52,6 +54,8 @@ Every result names its model.
   - `minimal.c`: the history-free model of the escape-time blow-up (it does not blow up).
   - `clone*.c`, `runs*.c`, `drift.c`, `inward*.c`, `dwell.c`, `path*.c`, `mfac.c`, `mind*.c`, `srw*.c`, `edge*.c`,
     `adv*.c`: the random-walk lemma for the head's path (edge terms, copied runs, elephant-walk drift).
+  - `exactm.c`, `coins.c`, `ideal_run_law.py`, `exact_summary.py`, `exact_tables.py`, `coins_summary.py`: the exact
+    conditional law of the copied-run length and its coin-matching anatomy ([`STEP_B.md`](STEP_B.md)).
   - `sim.py`: the first quick Python prototype (fixed 20,000-step budget; superseded by `tm.c`).
   - `run1e7.sh`: the batch driver used for the 10⁷ runs (paths inside it are from the original machine).
 - `proofs/`: written-out arguments.
@@ -68,6 +72,7 @@ Every result names its model.
     of 10,000 machines per N, budget 100 × N, with budget-sensitivity reruns at the bottom;
   - `halting_share_from_coupling.csv`: halting share in all three models from the coupling identity, N = 10² to 10⁸;
   - `table_use_tail_by_N.csv`, `reachable_concentration.csv`, `trap_hazard_*.csv`, `limit_estimate_from_late_hazard.csv`;
+  - `exact_*.csv` and `coin_matching_by_cell_class.csv`: the tables of [`STEP_B.md`](STEP_B.md);
   - `notebook.ipynb` and `log.md`: the recorded analysis cells.
 
   The raw outputs of earlier experiments (`raw_other.zip`, 17 MB) are not committed; they are in the project's files.

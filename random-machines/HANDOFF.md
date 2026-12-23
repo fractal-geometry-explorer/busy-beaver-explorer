@@ -35,6 +35,7 @@ Three random models are used throughout:
    - *Open:* show the stopping rule (runs end on a mismatch) doesn't bias which history stretches are replayed. The measured bias halves the drift, which is the safe direction.
 2. **(B) Cumulative near-maximum count, O(√T).** Charging argument plus Doob's inequality; "new maximum within 2 steps with p ≈ 1/4" is rigorous after fresh steps.
    - *Open:* bounded conditional mean copied-run length, uniformly over pasts. Measured worst past 7.75 (N = 10⁵) and 5.45 (N = 10⁶). The second moment is NOT bounded.
+   - *Update, 23 December:* [`STEP_B.md`](STEP_B.md) computes this conditional mean exactly, up to N = 10⁷. Away from the tape edge it is the same for every past up to N^−1/2 (4.25 at x = 0.02; exactly 4 in the limit of an empty table), and the k⁻² tail and unbounded second moment come from a few trap-like start states per past. At edge pasts, with runs cut at a fifth of the history, the mean is about 14. Not proved; reduced to the window-sum lemma plus an edge term.
 3. Also not written up: non-coin cells. The path lemma for spliced itineraries turned out not to be routine: `proofs/SPLICED.md` (23 December) proves the counting part, states the lemma as a conjecture (weight falls by a factor of about 5x to 10x per splice, measured) and names the two facts it needs, one of which is the non-coin bookkeeping.
 
 **Clone-test evidence** (about 4,000 fixed pasts, re-run thousands of times; files clone_test_*.csv):
@@ -54,7 +55,7 @@ Three random models are used throughout:
 - The share rises about 5 points per factor of 10 in N, still at 10⁸.
 - The early trap hazard falls with N (×0.57–0.79 per decade below x = 0.35), and so does the late hazard up to x ≈ 0.5.
 - Rough limit from the late hazard: 0.42–0.51 with one halting transition, 0.55–0.63 for the Busy Beaver count, both on the low side.
-- Copied runs: mean 4.6–4.7; tail about k⁻². Long runs are narrow sweeps, not loops.
+- Copied runs: mean 4.6–4.7; tail about k⁻². Long runs are narrow sweeps, not loops. (Corrected in `STEP_B.md`: the tail falls faster than any power, plus a plateau of trap-like starts.)
 
 The 10⁸ runs were still in progress, seeds 5001–5200 (two streams; data/h_1e8.txt holds the 139 finished). To continue, run seeds after the last ones in that file. Rerun any seed that was interrupted, rather than skipping it, because slow machines use more of the table.
 
@@ -65,6 +66,7 @@ The 10⁸ runs were still in progress, seeds 5001–5200 (two streams; data/h_1e
   - `tm0stop.c`: the same, stopping at x = XSTOP.
   - `clone*.c`: clone tests. `clone6.c` is the latest (drift, near-maximum, history slope).
   - `runs*.c`: copied-run statistics.
+  - `exactm.c`, `coins.c`: exact conditional run-length law past by past, and the coin-matching tallies (see `STEP_B.md`).
   - `mfac.c` / `mind*.c`: term A factors on machine paths.
   - `reach2.c`: reachable-set concentration.
 
