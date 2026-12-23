@@ -1,0 +1,16 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "lemma",
+ "title": "A verified coverage and closure checker in Lean; first use: the 54 event rules of the two-word sweeper family cover every event and lead to an event again",
+ "text": "tools/lean/TM/Cover.lean proves one generic checker for statements of the kind 'these rules cover every configuration of this regular set, and each rule's result is in the set again': the set is a regular expression, the rules are patterns (literal words, repeated words, gaps), and kernel-checked computations show that the set lies inside the union of the left sides and that every right side lands in a target set. First use: for the six machines of the two-word sweeper family, lean/EventCover.lean proves that every event (N and M of any size, M not all ones or R with room for + 3) matches one of the 54 event theorems and that the machine then reaches the next event without halting. Until now the 54 cases were exhaustive only by construction of the generator. The event with M all ones and R full (the change of era) stays outside the set, so no machine is decided by this.",
+ "rests": "kernel",
+ "machines": [
+  "1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---"
+ ]
+}
