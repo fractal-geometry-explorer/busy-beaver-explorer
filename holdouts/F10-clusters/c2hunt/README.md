@@ -73,7 +73,7 @@ neighbour and is large again. A call halts when the first block is halved down t
   proof has to use the values.
 * **Real calls do come close.** For n = 73,743 = 2^16 + 2^13 + 15 the list reaches `28766 x | 13982 | 13182 | 11230 |
   6619`, and the first block then goes 28766 → 14382 → 7190 → 3594 → 1796 → 897 → 452 → 226 → 113 → 57 → 29 before
-  the last merge (28766 + 2 = 2^5 · 899, and the five even steps are a → a/2 − 1). The call returns f = 73,816.
+  the last merge (28766 + 2 = 2^5 · 899, and the five even steps are a → a/2 − 1). The call returns f = 73,818.
   `c2first.cpp` records the smallest first block of each call. Writing depth = log2(n / (a_min + 2)): for n from
   1,000 to 3·10^7 the depth is below 5 for all but 549 starts, 6 or more for 105, 7 or more for 7, and 11.2 and 11.5
   for two (n = 73,743 and n = 26,819,167). A halt needs a depth of about log2 n.
@@ -121,6 +121,44 @@ shapes (two blocks, four and more), so that "the first block is halved k times i
 congruences on the list. (3) A reason those congruences cannot hold about log2 n times for a list that comes from
 a single tape. Step (3) is the hard part and may be out of reach.
 
+## The whole call as arithmetic on the list (`model.py`)
+
+`model.py` is the machine between two single tapes with every bounce done in closed form. The tape is a list of
+blocks (k units `10`) and markers (`|`, `y`, `x`), and a state is that list with the head in one of three places:
+
+* `EV2 list`: the head in state C two cells left of the first 1, about to sweep right;
+* `P(L, K, m, R)`: the tape `L K | m x R`, the head in state D at the `|` (a pinch);
+* `W(L, K, a, R)`: the tape `L K y a x R`, the head in state E in the `y` (a walk).
+
+The rules, with `R + n` meaning n more units on the block that starts R (a new block if R starts with a marker):
+
+| from | to |
+|---|---|
+| `P`, m even | m/2 bounces give `L (K + m/2) | x (R + m/2)`; the head then runs **left** through the block K + m/2 + 1, with `| (R + m/2)` behind it |
+| `P`, m odd | (m − 1)/2 bounces, then the markers fuse: `L (K + (m−1)/2) y (R + (m+3)/2)`, and the head sweeps **right** over the rest |
+| `W` | a bounces, then the `y` and the `x` cancel: the blocks K and R + a merge into one of K + (first block of R) + a + 3 units, and the head runs **left** out of it |
+| sweep right | passes blocks and `|`. At the right end the last block c becomes `(c − 1) x`. At a `y` after a block J: the `y` becomes `|` and J becomes `(J − 1) x`. At an `x` after a block J: J becomes `(J − 1) x` with one unit moved to its right. In all three the head then runs left through that block. A lone 1 at the right end starts a walk of length 0. |
+| run left through a block of b + 1 units, meeting `|` | a pinch `P` with m = b (K is the block before the `|`) |
+| run left through a block of b + 1 units, meeting `y` | a walk `W` with a = b |
+| run left through a block of b + 1 units, meeting the blank end | a walk against the blank end: the block goes over to its right neighbour, `EV2 (b + 2 + next block) …` |
+| leaving a merged block B to the left | blank end: `EV2 B …`. A `|`: the head passes it and runs on through the block before it. A `y`: the `y` turns into `| |`, the head sweeps right from there and comes back as a pinch with K = 0, which turns `Q | | m x` into `Q y (m − 1) x` and leaves through Q. |
+| `EV2 a …` | sweep right over `| (a + 1) …` |
+
+So every test is "block or which marker" or the parity of one block, and every number is a sum or a half. The
+machine halts in exactly two places of this model: a sweep to the right that **runs into `| |`**, and a pinch
+`| | m x` at the blank end. Both need a block between two markers to be used up first, which is the route of the
+section above.
+
+**Checks.** (1) `model_micro.py` takes random small states of each kind (lists of up to five blocks with `|` and
+`y`, lengths up to 9), runs the machine itself from the exact configuration of the state and tests that it reaches
+the exact configuration the rule gives: 7,938 of 8,000 states have a rule and all 7,938 are reached, none
+differs. (2) `c2hunt table 5 3000000 | python3 model_check.py`: f(n) of the model equals the accelerator's value
+for **every n from 5 to 3,000,000** (2,999,996 starts, no mismatch, no state without a rule). (3) `model_check.py
+lists 1500`: for 1,500 random lists the model and the exact stepper agree, 1,427 on the next single tape and 73
+on a halt. These are checks on many cases; the rules are not proved for all lengths, and a few degenerate
+situations (an empty block under a sweep, `| |` under a pinch away from the blank end) have no rule: the model
+raises `Unknown` there, and no single tape in the range reaches one.
+
 ## Long runs
 
 Four checkpointed jobs (`notes/long-runs.md`) ran for two chunks on 23 December and were then paused, with no halt:
@@ -146,6 +184,9 @@ and the scans to 6.4·10^9. Each `PROGRESS` line carries an FNV digest of the f 
     g++ -O2 -w -o c2deep holdouts/F10-clusters/c2hunt/c2deep.cpp && ./c2deep 7 3000 60
     python3 holdouts/F10-clusters/c2hunt/lists.py 47         # the block lists of one call
     python3 holdouts/F10-clusters/c2hunt/halting_lists.py    # which small lists halt (about 2 minutes)
+    ./c2hunt table 5 200000 | python3 holdouts/F10-clusters/c2hunt/model_check.py   # agree 199996 mismatch 0 no rule 0
+    python3 holdouts/F10-clusters/c2hunt/model_micro.py 4 8000   # every rule against the machine (2 minutes)
+    python3 holdouts/F10-clusters/c2hunt/model.py 73743 400      # the states of the near-miss call
 
 `orbit` and `scan` write `state.txt` and `PROGRESS` in the current directory (or `$LR_CKPT`) and resume from them;
 `verify.py` checks a checkpoint. `c2first N0 N1` prints the smallest first block per call (`c2first -1 0 1 < list`
