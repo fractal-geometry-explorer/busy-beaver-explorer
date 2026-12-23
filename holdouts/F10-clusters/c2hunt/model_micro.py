@@ -3,7 +3,7 @@
 Every model state is an exact configuration (tape, head, state).  For a state s this runs the machine from the
 configuration of s and checks that it reaches the configuration of model.step(s).
 
-    python3 model_micro.py            random small states of every kind
+    python3 model_micro.py [SEED N SCALE]    N random states of every kind, lengths up to 9 * SCALE
     python3 model_micro.py show P '5 |' 3 4 '| 6'      print the turns from one state (kind L K m R)
 """
 import sys, random, model
@@ -49,10 +49,13 @@ def reach(s, t, maxsteps=200000, trace=False):
         p += mv; q = nq
     return None
 
+SC = int(sys.argv[3]) if len(sys.argv) > 3 and sys.argv[1] != 'show' else 1
+ri = lambda a, b: random.randint(a, b * SC)
+
 def rnd_list(nmax=3):
     t = []
     for i in range(random.randint(0, nmax)):
-        t += [random.randint(1, 7), random.choice(['|', '|', 'y'])]
+        t += [ri(1, 7), random.choice(['|', '|', 'y'])]
     return t
 
 if __name__ == '__main__':
@@ -66,17 +69,17 @@ if __name__ == '__main__':
     for it in range(int(sys.argv[2]) if len(sys.argv) > 2 else 3000):
         kind = random.choice(['EV2', 'P', 'W'])
         if kind == 'EV2':
-            t = rnd_list(); s = ('EV2', [random.randint(1, 5), random.choice(['|', 'y'])] + t + [random.randint(1, 9)] + random.choice([[], [], ['x']]))
+            t = rnd_list(); s = ('EV2', [ri(1, 5), random.choice(['|', 'y'])] + t + [ri(1, 9)] + random.choice([[], [], ['x']]))
         else:
             L = rnd_list(2)
             if random.random() < .3: L = ['|'] + L
-            if random.random() < .15: L = L + [random.randint(1, 6), '|', '|']
-            R = random.choice([[], [], [random.randint(1, 6)], ['|', random.randint(1, 6)], [random.randint(1, 5), '|', random.randint(1, 6)], ['|', random.randint(1, 6), 'x']])
-            s = (kind, L, random.randint(0 if kind == 'P' else 1, 8), random.randint(0, 9), R)
+            if random.random() < .15: L = L + [ri(1, 6), '|', '|']
+            R = random.choice([[], [], [ri(1, 6)], ['|', ri(1, 6)], [ri(1, 5), '|', ri(1, 6)], ['|', ri(1, 6), 'x']])
+            s = (kind, L, ri(0 if kind == 'P' else 1, 8), ri(0, 9), R)
         try: t = model.step(s)
         except model.Unknown as e: C['no rule: ' + str(e.args[0])] += 1; continue
         except Exception as e: C['error ' + type(e).__name__] += 1; ex.setdefault('error', s); continue
-        r = reach(s, t)
+        r = reach(s, t, 200000 * SC * SC)
         key = kind + ' ' + ('ok' if isinstance(r, int) else 'halts first' if r == 'HALT' else 'NOT REACHED')
         C[key] += 1; ex.setdefault(key, (s, t))
     for k, v in sorted(C.items()): print(v, k, ex.get(k, '') if 'NOT' in k or 'halt' in k or 'error' in k else '')
