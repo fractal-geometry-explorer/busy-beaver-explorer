@@ -57,7 +57,11 @@ def derive(W):
         st['v'] = (3 * I - 5 - 4**(a + 2)) // 3; st['n'] = a + 1; steps.append('overflow'); st['since'] = 0
     def zeros(I, zz):
         while True:
-            v, n = st['v'], st['n']; c = M(n) - v
+            v, n = st['v'], st['n']
+            if n >= 1:              # I <= M(n) - v decided from the size alone where possible: M(n) >= 2^(2n+1)
+                nv = v + I
+                if nv < 0 or nv.bit_length() <= 2 * n + 1: inc(I); return None
+            c = M(n) - v
             if I <= c: inc(I); return None
             if zz >= 2 * c + Z2(n) + 9: return (c, zz - (2 * c + Z2(n) + 9))
             req(n >= 2, 'overflow at n = 1')

@@ -65,8 +65,8 @@ class SP:
     def __add__(self, o):
         if isinstance(o, int) and not isinstance(o, SP):
             if o.bit_length() <= self.e - GAIN // 2 and blen(self.d) <= self.e - GAIN // 2: return mk(self.s, self.e, self.d + o)
-            return pack(int(self) + o)
-        if isinstance(o, SP): return pack(int(self) + int(o))
+            return (self.s << self.e) + int(self.d) + o       # a plain integer: whoever stores it packs it
+        if isinstance(o, SP): return (self.s << self.e) + int(self.d) + int(o)
         return NotImplemented
     __radd__ = __add__
     def __sub__(self, o):
