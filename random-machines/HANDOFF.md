@@ -16,7 +16,7 @@ Three random models are used throughout:
 
 ## What is proved
 
-- **Reachability ceiling.** θ ≈ 0.797 solves θ = 1 − e^(−2θ). Provably non-halting share ≥ 20.3% (Busy Beaver count and one halting transition) and 67.1% (independent halts), so undecidable ≤ 79.7% (32.9% for independent halts). The reachable share concentrates at θ with spread 0.52/√N (measured, N = 10³–10⁶).
+- **Reachability ceiling.** θ ≈ 0.797 solves θ = 1 − e^(−2θ). Provably non-halting share ≥ 20.3% (Busy Beaver count and one halting transition) and 67.1% (independent halts), so undecidable ≤ 79.7% (32.9% for independent halts). The reachable share concentrates at θ with spread 0.52/√N (measured, N = 10³–10⁶). Written out in full in `proofs/CEILING.md` (23 December), with error term O(√(log N / N)).
 - **Coupling identity.** P(halt) = E|U|/2N with one halting transition; 1 − E[(1−p)^|U|] otherwise. U is the set of transitions a halt-free machine ever uses, and x = |U|/2N.
 - **Birthday lower bounds:** halt ≳ 1.25/√N; cycler ≳ 0.08/√N; translated cycler ≳ N^(−3/4).
 - **Lazy-revelation reduction:** E|T| ≤ E[S′(L)].
@@ -35,7 +35,7 @@ Three random models are used throughout:
    - *Open:* show the stopping rule (runs end on a mismatch) doesn't bias which history stretches are replayed. The measured bias halves the drift, which is the safe direction.
 2. **(B) Cumulative near-maximum count, O(√T).** Charging argument plus Doob's inequality; "new maximum within 2 steps with p ≈ 1/4" is rigorous after fresh steps.
    - *Open:* bounded conditional mean copied-run length, uniformly over pasts. Measured worst past 7.75 (N = 10⁵) and 5.45 (N = 10⁶). The second moment is NOT bounded.
-3. Also not written up: the path lemma for spliced itineraries, and non-coin cells.
+3. Also not written up: non-coin cells. The path lemma for spliced itineraries turned out not to be routine: `proofs/SPLICED.md` (23 December) proves the counting part, states the lemma as a conjecture (weight falls by a factor of about 5x to 10x per splice, measured) and names the two facts it needs, one of which is the non-coin bookkeeping.
 
 **Clone-test evidence** (about 4,000 fixed pasts, re-run thousands of times; files clone_test_*.csv):
 - The random-walk constant fails for some pasts (edge pasts, 2.5–4×), but a constant C ≈ 1.7 works and doesn't grow with N.

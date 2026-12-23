@@ -17,7 +17,7 @@ one.
 | statement | status |
 |---|---|
 | independent share ≥ c·N^−(k+1), where k is the size of the smallest known ZFC-independent machine. k = 155 on the bbchallenge wiki as of December 2026, so the bound is about N^−156 (the original write-up used Riebel's 745). | proved (copy the machine onto k of the N states) |
-| independent share ≤ 79.7% + o(1) in the Busy Beaver count and with exactly one halting transition; ≤ 32.9% + o(1) when each transition halts with probability 1/(4N+1) | routine but not written out (reachability in a random 2-out digraph, θ = 1 − e^−2θ ≈ 0.797, Karp 1990) |
+| independent share ≤ 79.7% + o(1) in the Busy Beaver count and with exactly one halting transition; ≤ 32.9% + o(1) when each transition halts with probability 1/(4N+1) | proved, with error O(√(log N / N)): [`proofs/CEILING.md`](proofs/CEILING.md) (reachability in a random 2-out digraph, θ = 1 − e^−2θ ≈ 0.797; checked by `src/ceiling_check.py`) |
 | P(halt) = E\|U\|/2N with one halting transition, where U is the set of transitions a halt-free machine ever uses | proved (coupling) |
 | P(halt) ≳ 1.25/√N, P(cycler) ≳ 0.08/√N, P(translated cycler) ≳ N^−3/4 | proved (birthday estimates) |
 | "stuck lemma": after a fresh transition, the chance of never using another is ≤ K/N | **conjecture**, supported by direct trap counts; would give halting ≥ a constant and independent ≤ about 57.5% |
@@ -54,6 +54,12 @@ Every result names its model.
     `adv*.c`: the random-walk lemma for the head's path (edge terms, copied runs, elephant-walk drift).
   - `sim.py`: the first quick Python prototype (fixed 20,000-step budget; superseded by `tm.c`).
   - `run1e7.sh`: the batch driver used for the 10⁷ runs (paths inside it are from the original machine).
+- `proofs/`: written-out arguments.
+  - [`CEILING.md`](proofs/CEILING.md): the full proof of the 79.7% (and 32.9%) ceiling. `src/ceiling_check.py`
+    recomputes its numbers exactly and by direct simulation (`results/ceiling_exact.csv`).
+  - [`SPLICED.md`](proofs/SPLICED.md): the path lemma for spliced itineraries. The counting part is proved; the lemma
+    itself is stated as a conjecture with the two facts it still needs. `src/lazy3.c` measures the trap weight by
+    number of splices (`results/spliced_by_count.csv`).
 - `data/`: raw outputs of the halt-free runs. In `h_N.txt` each line is `M class used visited steps`, with class
   1 = cycler, 2 = translated cycler, 3 = undecided (budget or tape), 4 = stopped at XSTOP. `s035_*` are runs stopped at
   x = 0.35; `coin*` are trap-count experiments.

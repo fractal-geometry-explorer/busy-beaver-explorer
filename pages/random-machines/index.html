@@ -70,7 +70,7 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 <p>Nobody knows the limit. This page sets out what can be proved, what simulations of more than 300,000 random machines show, and the one unproved lemma that would move the proven bound. Every demo below runs in your browser.</p>
 <div class="big">
 <div><b>&ge; c&middot;N<sup>&minus;156</sup></b><span>proved floor on the independent share, from the smallest known independent machine (155 states)</span></div>
-<div><b>&le; 79.7%</b><span>ceiling on the independent share for large N: routine to prove, not yet written out</span></div>
+<div><b>&le; 79.7%</b><span>proved ceiling on the independent share for large N</span></div>
 <div><b>0.2%</b><span>share left undecided in simulation at N = 100,000 once the step budget is raised to 1,000&times;N</span></div>
 </div>
 <p class="small mut">One fact drives everything here: <b>a halting machine is never independent</b>, because writing out its run proves that it halts. So the independent machines are non-halting machines whose non-halting ZFC can't prove. To cap their share you need a floor on machines that are <em>provably</em> settled, and a ceiling on halting doesn't give one.</p>
@@ -159,8 +159,8 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 <p>Fix a machine M with k states whose non-halting is independent of ZFC. An N-state machine that copies M's table on its start state plus k &minus; 1 other states is also independent, because its other states are never reached. Fixing those 2k transitions costs a factor of about (4N)<sup>&minus;2k</sup>; choosing which states play M's roles gains about N<sup>k&minus;1</sup>. So the independent share is at least c&middot;N<sup>&minus;(k+1)</sup>.</p>
 <p>Yedidia and Aaronson's machine had 7,910 states (2016); Riebel's had 745 (2023), which is the figure the original write-up used. The bbchallenge wiki lists 155 states as of 12 December 2026, so k = 155 and the floor is about N<sup>&minus;156</sup>. It tends to 0, and no argument of this kind can give a constant: hard-wiring any fixed behaviour forces specific transitions, each of probability about 1/N.</p>
 
-<h3>A ceiling: halting transitions nobody can reach <span class="tag t-routine">routine, not written out</span></h3>
-<p>Draw the table as a graph: each state has two arrows, one per symbol read, to the states it moves to. If the halting transition belongs to a state you can't reach from the start state, the machine can never halt, and checking this is a finite search that ZFC can do. In a random graph with two random arrows per state (the halting transition has no arrow, which changes nothing in the limit), a share &theta; &asymp; 0.797 of the states is reachable, where &theta; solves &theta; = 1 &minus; e<sup>&minus;2&theta;</sup> (the standard exploration argument, as in Karp 1990).</p>
+<h3>A ceiling: halting transitions nobody can reach <span class="tag t-proved">proved</span></h3>
+<p>Draw the table as a graph: each state has two arrows, one per symbol read, to the states it moves to. If the halting transition belongs to a state you can't reach from the start state, the machine can never halt, and checking this is a finite search that ZFC can do. In a random graph with two random arrows per state (the halting transition has no arrow, which changes nothing in the limit), a share &theta; &asymp; 0.797 of the states is reachable, where &theta; solves &theta; = 1 &minus; e<sup>&minus;2&theta;</sup> (an exploration argument; the <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/random-machines/proofs/CEILING.md">full proof</a> is written out, with an error term of order &radic;(log N / N)).</p>
 <p>The single halting transition belongs to a uniformly random state, so it is unreachable with probability 1 &minus; &theta; &asymp; 20.3%. Those machines provably never halt, so <b>the independent share is at most 79.7% + o(1)</b>.</p>
 <div class="pan">
 <p style="margin-top:0">Check it: draw random tables and count how often the halting transition is unreachable from the start state.</p>
@@ -207,7 +207,7 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 <thead><tr><th>statement</th><th>status</th></tr></thead>
 <tbody>
 <tr><td>Independent share &ge; c&middot;N<sup>&minus;156</sup></td><td><span class="tag t-proved">proved</span></td></tr>
-<tr><td>Independent share &le; 79.7% + o(1)</td><td><span class="tag t-routine">routine, not written out</span></td></tr>
+<tr><td>Independent share &le; 79.7% + o(1)</td><td><span class="tag t-proved">proved</span></td></tr>
 <tr><td>P(halt) = E|U|/2N; birthday floors; visited share 1 &minus; e<sup>&minus;2x</sup></td><td><span class="tag t-proved">proved</span></td></tr>
 <tr><td>Random-walk lemma for a simple random walk (window sum &le; about 24)</td><td><span class="tag t-proved">proved</span></td></tr>
 <tr><td>Stuck lemma, giving independent &le; about 65.4%</td><td><span class="tag t-conj">conjecture</span></td></tr>
