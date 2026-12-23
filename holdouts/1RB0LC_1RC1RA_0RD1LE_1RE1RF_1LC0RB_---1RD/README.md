@@ -55,6 +55,47 @@ A halt needs F reading 0, which the background never offers. Whether some glider
 
 Levels: kernel = checked by Lean's kernel; native = Lean with `native_decide`; trusted = a computation in this repository (C or Python) that is not formally verified; heuristic = an argument or an observation of pictures, not a proof.
 
+## The wedge at the right end triples each cycle (23 December 2026)
+
+Observed, not proved (`c/wedge.c`, output of a 6·10^10-step run in `c/wedge_6e10.txt`; found through the grammar
+read-out, `../F11_GRAMMAR.md`). The *wedge* is the stretch `(1110)^n` at the right end of the tape. Counting time
+in *records* (the tape grows by one cell at the right per record), the wedge goes through cycles of two phases:
+
+- **Refill.** Every record lengthens the wedge by one cell. This lasts while the head, on its way back, meets the
+  same wall; the domain `(1011101111)^m` left of the wedge loses one word every 8 records.
+- **Drain.** The wedge loses one word (4 cells) every 16 records and the domain left of it gains two words every 16
+  records, until the wedge is gone.
+
+| cycle | wedge empty at record T | peak at record M | peak P (cells) | P − 3·(previous P) | T − 3·(previous T) |
+|---|---|---|---|---|---|
+| 1 | 1,312 | 1,824 | 509 | −1 | −80 |
+| 2 | 3,856 | 5,360 | 1,490 | −37 | −80 |
+| 3 | 11,312 | 15,856 | 4,513 | +43 | −256 |
+| 4 | 33,904 | 47,456 | 13,536 | −3 | −32 |
+| 5 | 101,600 | 142,192 | 40,568 | −40 | −112 |
+| 6 | 304,448 | 426,240 | 121,771 | +67 | −352 |
+
+(Sampled every 16 records, so T and M are exact to 16. Cycle 6 peaks at step 45,260,231,958.)
+
+Two relations hold in every cycle to within the sampling: the peak is the length of the refill, P = M − T, and the
+drain takes four records per cell, next T = M + 4P. The third, that the refill lasts three quarters of the previous
+drain (next P = 3P), holds only up to a correction: −1, −37, +43, −3, −40, +67 cells. Together they give M ≈ 7T/5
+and next T ≈ 3T.
+
+**This is not an exact counter map.** The factor 3 comes from the fixed speeds of the two walls nearest the right
+end. The correction comes from what the returning wall meets further left: the tape is a list of a dozen or more
+domains of the period-10 background in different phases, separated by walls of several shapes, and the head reaches
+the deeper ones on the binary ruler schedule described above. The correction is small (below 70 cells while P grows
+to 121,771) but it is not constant, not periodic in six cycles, and each further cycle costs nine times more steps,
+so direct runs cannot fit it. An exact map needs the table of wall kinds, their speeds and their collisions; that
+is the "domains and gliders" step already listed under further work, and nothing here is ready for a Lean proof
+beyond the sweep rules already in `lean/Rules.lean`.
+
+```sh
+gcc -O2 -o /tmp/wedge holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/c/wedge.c
+/tmp/wedge 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD 3000000000   # 13 s, cycles 1 to 4
+```
+
 ## Further work
 
 Identify the domain types at the right end and their erosion, the gliders they release, and how a glider increments the counter; then accelerate the run event by event.
