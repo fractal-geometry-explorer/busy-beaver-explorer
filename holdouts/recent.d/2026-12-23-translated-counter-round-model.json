@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA: exact round model, main epochs of 708 and 2,102 digits",
+ "text": "A value-level model of one whole restart-to-restart cycle of 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA reproduces all 88 cycles between the simulator's first 90 restarts, merges included. Iterated further it reaches restart 937 without a halt and finds main-counter epochs of 708 and 2,102 digits after 238, so the rule n to 2n+8 does not continue. The smallest margins to a halt stay at 2 and 4, at level 5, in every cycle.",
+ "rests": "model checked against the jump simulator (higher/round/check.py); not a proof",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
+ ]
+}

@@ -288,6 +288,40 @@ negative finding, that gap sizes matter, and it refutes the grammar plan above.
   rules, the four real merges) stay valid; what is missing is exact level arithmetic including the debris, not a
   closed set.
 
+## The exact round model (23 December 2026)
+
+`higher/round/` is a model of one whole cycle, from one restart `L0 C> r` to the next, that works on numbers
+instead of tape cells. It is checked against the jump simulator, not proved.
+
+- **State.** While a lone walker counts, the tape left of it is fixed by four values: the list of trail blocks
+  `ks`, the trail length `T`, the counter value `v` and the digit count `n` (the digits are the unique expansion
+  of `v` with digits -1, 0, 1, 2; checked on 2,796 jump states). `model.py` has the same five steps as the
+  lone-top sibling's `py/round_check.py` (plain increment, even mark, odd mark, overflow, overflow at a staircase
+  end), with this machine's constants: an even mark adds 6 to `T` and multiplies the value by 4; the staircase end
+  `0^6 1^12 0^2 1^4` gives `T + 25`, `v -> 64v + 191`, `n + 3`; a walker that dies at its maximum leaves
+  `0^(kl-24) 1^6`, its trail as marks, and a new staircase end.
+- **Merges.** When the walker reaches the remains of the old main counter the model hands over to the jump
+  simulator for two short stretches (arrival to the merged counter, and the overflow back to `L0`); the merged
+  counter's long run through the staircase is done by the same value rules (`hyb.py`). Merged digit count =
+  walker digits + remaining digits + 2.
+- **Agreement.** All 88 cycles between the first 90 restarts of the simulator (6·10^9 macro steps) are reproduced
+  exactly, including the four merges. `higher/round/check.py` repeats this for the first 30 restarts in a minute.
+- **Beyond the simulator.** `far2.py` iterates the model from restart 89. Restarts 90..937: no step's side
+  condition fails, so no halt. Two more main epochs: cycle 90 merges a walker at level 467 with the 238-digit
+  remains into a counter of 708 digits, cycle 266 gives 2,102 digits. The epochs so far are 7, 22, 52, 115,
+  238, 708, 2,102; the rule n -> 2n + 8 stops at 238. `far_log_90_937.tsv` has one line per cycle.
+- **Structure between merges.** The level at which the walker of a cycle dies follows the ruler sequence
+  5, 13, 5, 29, 5, 13, 5, 61, ... (2^(j+3) - 3), with the gap behind the new staircase end near 4^13.4, 4^30,
+  4^61.5, 4^123.5 for levels 5, 13, 29, 61, and the distance to the main counter's remains for the higher ones.
+- **Margins.** The halting cases are a step whose side condition fails by a fixed small amount. Over cycles
+  1..937 the smallest margins are: odd mark 2 (always at level 5), overflow 4 (level 5; 410 at level 13, 682 at
+  level 29), overflow at a staircase end 27 (level 13) and 43 (level 29), death gap and staircase gap at least
+  4^13.39. They repeat identically from cycle to cycle at the low levels and grow with the level, the same
+  picture as for `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA`.
+- **What is still missing.** A proof needs these margins for every level and every cycle, including the merges,
+  which the model computes but does not explain. That is the open statement of the lone-top sibling plus the
+  merge arithmetic; neither is done.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html)
@@ -301,4 +335,5 @@ negative finding, that gap sizes matter, and it refutes the grammar plan above.
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passmap.py 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 1000000000   # the pass map, ~1 min
 gcc -O2 -o /tmp/crit holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/c/crit.c && /tmp/crit 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 1000000000 D   # how often D reads a 0 (add `show` for the tapes)
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passrel.py 1000000000   # how many passes are proved passes, ~1 min
+g++ -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/sim2 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/sim2.cpp && (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 check.py)   # round model against the jump simulator, 30 restarts, 1 min
 ```
