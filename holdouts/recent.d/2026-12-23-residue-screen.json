@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "progress",
+ "title": "No orbit map can be followed by residues alone: a screen of 43 maps",
+ "text": "Brainstorm item 25 asked whether hunts could carry only residues and skip the big numbers, which is the one thing that could bring a coin machine's next decision within reach. A new screen (tools/sweep/residue) perturbs one number of a real orbit state by a multiple of a modulus and counts how many events keep their branch, sizes and small remainders. Of the 28 maps with big numbers, 21 use up 0.13 to 3.3 bits of low digits per event and 6 use up 0.91 to 0.98 bits of leading digits, in each case more than the number gains, so the residue to carry is the whole number. One map needs fewer digits than it gains, and its chance of halting is negligible. All 13 coin machines stay out of reach; the nearest decision, the next run-out of 1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC, needs two exact integers of 25 GB each.",
+ "rests": "measured on one stretch of each real orbit (3,000 events at 6,000 bits) and on five synthetic maps with known answers; rates are observations, not proofs",
+ "machines": [
+  "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC",
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---",
+  "1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA",
+  "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB"
+ ]
+}
