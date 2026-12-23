@@ -493,6 +493,9 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   the merge's memory above the resting tape falls from about 2,100 MB to 430 MB. The resting tape of the run
   (`model.cycle_rev`, `far2.py`) uses the same shared runs; they are saved as plain lists. Replay of cycles
   119,179 to 127,370 including the merge gives the same tape, with 248 MB at rest instead of 358 MB.
+- **Cycle 2,093,706.** The next walker reached the remains at level 16,744,909 and ran to its maximum as a counter
+  of 16,744,910 digits with nothing absorbed (no chain, no further digits; the same kind of event as
+  at cycle 18,826, level 150,249). 363 s, memory peak 8.3 GB. Computed once, not cross-checked.
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall
