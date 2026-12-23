@@ -63,7 +63,7 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 
 <header class="band" style="padding-bottom:14px">
 <div class="w">
-<nav class="nav" aria-label="Sections"><a href="#question">The question</a><a href="#models">The model</a><a href="#try">Run a machine</a><a href="#sims">Simulations</a><a href="#table">Table use</a><a href="#bounds">Proved bounds</a><a href="#stuck">The stuck lemma</a><a href="#status">Status</a><a href="#code">Code and data</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#question">The question</a><a href="#models">The model</a><a href="#try">Run a machine</a><a href="#sims">Simulations</a><a href="#small">Small N, exactly</a><a href="#table">Table use</a><a href="#bounds">Proved bounds</a><a href="#stuck">The stuck lemma</a><a href="#status">Status</a><a href="#code">Code and data</a></nav>
 <div id="question" style="margin-top:26px">
 <h1>How many random Turing machines are independent of ZFC?</h1>
 <p>Take all Turing machines with <b>N</b> states and two symbols and exactly one halting transition, start each on a blank tape, and ask: does it halt? For some machines the answer can't be proved or refuted in ZFC, the usual axioms of mathematics. What share of machines are like that, as <b>N</b> grows?</p>
@@ -130,6 +130,24 @@ canvas{display:block;max-width:100%;height:auto;image-rendering:pixelated;border
 <h3>The undecided share is an artifact of the budget</h3>
 <p>At a fixed budget of 100&times;N the undecided share creeps up with N, to 1.24% at N = 100,000. Rerunning those same 10,000 machines with a budget of 1,000&times;N left only 20 undecided (0.2%); the rest were slow translated cyclers.</p>
 <p>At each N this is a statistical <em>upper</em> estimate of the independent share: at N = 300, 18 undecided out of 10,000 means the share is below about 0.3% with 95% confidence. Simulation can't tell whether the share tends to 0 or to a positive constant, and it can never show that a particular machine is independent. Truly independent machines are probably astronomically rare at these sizes.</p>
+</div>
+</section>
+
+<section class="band" id="small">
+<div class="w">
+<h2>Small N, exactly</h2>
+<p>For 2 to 5 states there is nothing to sample. The longest halting times are proved (6, 21, 107 and 47,176,870 steps), so a machine that runs longer never halts, and every machine can be sorted. An enumeration of all machines of each size, 63.4 trillion of them at N = 5, gives the exact shares. With one halting transition:</p>
+<div class="scroll"><table>
+<thead><tr><th>N</th><th>halts</th><th>cycler</th><th>translated cycler</th><th>other non-halting</th><th>halts, sampled</th></tr></thead>
+<tbody>
+<tr><td>2</td><td>42.480%</td><td>2.051%</td><td>55.469%</td><td>0</td><td>42.21%</td></tr>
+<tr><td>3</td><td>38.275%</td><td>3.556%</td><td>58.108%</td><td>0.062%</td><td>38.38%</td></tr>
+<tr><td>4</td><td>35.446%</td><td>4.578%</td><td>59.871%</td><td>0.105%</td><td></td></tr>
+<tr><td>5</td><td>33.361%</td><td>5.316%</td><td>61.187%</td><td>0.137%</td><td>33.18%</td></tr>
+</tbody></table></div>
+<p>The sampled runs agree with the exact values. Small machines sit on the falling side of the dip described below: the halting share drops from 42.5% at N = 2 to about 15.6% near N = 300, and climbs back to the N = 5 value only between N = 10<sup>6</sup> and 10<sup>7</sup>. The formula <span class="math">P</span>(halt) = <span class="math">E</span>|<span class="math">U</span>| / 2<span class="math">N</span> of the next section holds as an exact equality of fractions at each of these sizes.</p>
+<p>All of these machines are settled, and the two loop checks settle nearly all of them. The last column is machines that never halt without ever looping: 0.14% at N = 5 (an upper bound there, because loops were searched for over a limited number of steps). In the Busy Beaver count the halting shares are 47.184%, 45.132%, 43.518% and 42.193%; of the 63,403,380,965,376 five-state machines, exactly 26,751,695,615,616 halt.</p>
+<p class="small mut">Method, checks and code: <a href="https://github.com/fractal-geometry-explorer/busy-beaver-explorer/tree/main/random-machines#small-n-exactly-n--2-to-5">the Small N section of the README</a>. The same halting and cycler counts come out of a one-by-one simulation of every table for N = 2 and 3.</p>
 </div>
 </section>
 
