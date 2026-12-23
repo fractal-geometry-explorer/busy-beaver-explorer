@@ -2,8 +2,8 @@
  "date": "2026-12-23",
  "prs": [],
  "kind": "lemma",
- "title": "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: every transfer start with two or more movers on the right is taken by a theorem",
- "text": "lean/StartCover.lean lists the 21 transfer theorems as one relation and proves by an arithmetic case split that, with a mover below the top gap and a right block of two or more movers whose next gap is at least 2, every start is an instance of one of them, for every gap, fuel and run on Q. With one mover on the right, every start is taken or lies in an explicit open list of fuel and gap combinations. Until now this rested on a scan of sample starts. It is about one start at a time; the whole-tape invariant is still open.",
+ "title": "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: every transfer start with a mover below the top gap is taken by a theorem",
+ "text": "lean/StartCover.lean lists 40 transfer theorems as one relation and proves by an arithmetic case split that, with a mover below the top gap, every start is an instance of one of them, for every gap, fuel, run on Q and right block. lean/NextAny.lean supplies the missing cases: the 14 theorems in which the fuel runs out, for a next gap of one pair and for no next mover. Until now this rested on a scan of sample starts. It is about one start at a time; the whole-tape invariant is still open.",
  "rests": "kernel",
  "machines": [
   "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---"
