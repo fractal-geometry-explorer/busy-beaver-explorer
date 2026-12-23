@@ -18,7 +18,8 @@ sys.path.insert(0, HERE)
 import cover  # noqa: E402
 
 SHOWN = 40   # uncovered visits listed per machine
-HOW = {"batch": "batch", "window": "window", "open": "open", "observed tape": "observed tape", "leg": "leg"}
+HOW = {"batch": "batch", "window": "window", "open": "open", "observed tape": "observed tape", "leg": "leg",
+       "iterated": "iterated"}
 
 
 def num(n):
@@ -89,13 +90,14 @@ def machine_md(d, lean):
     for p in d["proved"]:
         nk[p["how"]] = nk.get(p["how"], 0) + 1
     L.append("**Rules:** %d (%s). %s" % (
-        len(d["proved"]), ", ".join("%d %s" % (nk[k], k) for k in ("batch", "window", "open", "observed tape", "leg") if k in nk),
+        len(d["proved"]), ", ".join("%d %s" % (nk[k], k) for k in ("batch", "window", "open", "iterated", "observed tape", "leg") if k in nk),
         "Lean compiles the file." if lean and lean.get("ok") else
         ("**Lean does not compile the file.**" if lean else "")))
     L.append("")
     L.append("- *batch*: found by the batch decode pass (at least three visits, exponents change by constants).")
     L.append("- *window*: the same kind of rule for a visit seen once or twice.")
     L.append("- *open*: the end is what the symbolic run reaches, so new exponents are sums and multiples of old ones (a phase change).")
+    L.append("- *iterated*: an open rule whose run goes through an inner loop: one round is proved for all block sizes, `k` rounds by induction on `k`, and the rule uses as many rounds as the shrinking block allows.")
     L.append("- *observed tape*: no variable at all: the run from this one tape, checked by Lean's kernel. It covers its visit and generalises nothing.")
     L.append("- *leg*: from a visit to one end to the next visit to the other end; used in chains.")
     L.append("")
@@ -152,7 +154,7 @@ def main():
                    "batch_covered": batch["covered"], "batch_chains": batch["chains"], "batch_uncovered": batch["uncovered"],
                    "run_pairs": run["pairs"], "run_covered": run["covered"], "run_chains": run["chains"],
                    "run_chain_links": run["chain_links"], "run_uncovered": run["uncovered"], "rules": len(d["proved"]),
-                   "rules_by_kind": nk, "open_kinds": kinds, "left_out": d.get("left_out"),
+                   "rules_by_kind": nk, "max_file": d.get("max_file"), "open_kinds": kinds, "left_out": d.get("left_out"),
                    "run_left_out": run.get("left_out"), "lean": lean.get(m), "seconds": d["seconds"]}
         rows.append((m, data[m]))
     L = ["# Coverage pass over the ten machines whose visit rules covered 90% or more (23 December 2026)", ""]
@@ -181,6 +183,19 @@ def main():
                  num(sum(n for k, n in tot.items() if k not in ("chain", "not tried (time budget)", "left out"))),
                  num(tot.get("chain", 0)), num(tot.get("not tried (time budget)", 0)), num(tot.get("left out", 0))))
     L.append("")
+    it = [(m, x["rules_by_kind"].get("iterated", 0), x["left_out"]) for m, x in rows if x.get("max_file")]
+    if it:
+        L.append("**Second step, iterated rules** ([`tools/ruledraft/itersym.py`](../tools/ruledraft/itersym.py)). "
+                 "Where the symbolic run comes back to the same shape with exponents shifted by constants, one round "
+                 "is proved for all exponents and `k` rounds by induction on `k`; visit rules and legs that pass "
+                 "through such a loop are then theorems like the others. These proofs are long (100,000 to 280,000 "
+                 "characters each), so the step is used on the %d machines where it lowers the uncovered count with "
+                 "a rule file of at most %.0f MB (%s); the other machines keep the files of the first step, held "
+                 "under 1 MB. On a partly covered machine that is not listed the loops are found as well, but at "
+                 "this file size their proofs push out more one-off rules than they bring in." % (
+                     len(it), max(x["max_file"] for _, x in rows if x.get("max_file")) / 1e6,
+                     ", ".join("`%s`" % m for m, _, _ in it)))
+        L.append("")
     L.append("**What this does and does not say.** A rule is a theorem: from every tape of its start shape the machine "
              "reaches the tape of its end shape. That the visits of the run are instances of the rules is computed "
              "(pattern and step count), not proved, and it is a statement about the first 10^9 steps only: a later "

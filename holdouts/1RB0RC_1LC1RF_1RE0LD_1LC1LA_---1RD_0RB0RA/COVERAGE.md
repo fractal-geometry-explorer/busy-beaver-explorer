@@ -13,6 +13,7 @@ Written by `tools/ruledraft/coverreport.py` from the run of `tools/ruledraft/cov
 - *batch*: found by the batch decode pass (at least three visits, exponents change by constants).
 - *window*: the same kind of rule for a visit seen once or twice.
 - *open*: the end is what the symbolic run reaches, so new exponents are sums and multiples of old ones (a phase change).
+- *iterated*: an open rule whose run goes through an inner loop: one round is proved for all block sizes, `k` rounds by induction on `k`, and the rule uses as many rounds as the shrinking block allows.
 - *observed tape*: no variable at all: the run from this one tape, checked by Lean's kernel. It covers its visit and generalises nothing.
 - *leg*: from a visit to one end to the next visit to the other end; used in chains.
 
