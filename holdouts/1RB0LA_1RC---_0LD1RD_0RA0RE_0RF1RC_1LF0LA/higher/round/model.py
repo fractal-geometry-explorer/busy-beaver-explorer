@@ -2,7 +2,7 @@
 """Value-level round model of 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA (pure part: lone walkers, no remains)."""
 import sys
 from collections import Counter
-from sp import SP, pack, mk
+from sp import SP, pack, mk, terms, sum_shifted
 def M(n): return ((1 << (2 * n + 3)) - 5) // 3          # (2*4^(n+1) - 5)/3
 def Z2(N): return 0 if N == 0 else 12 + (2 * 4**(N + 1) - 32) // 3      # = 12 + sum of 2*4^j for j = 2..N
 def KS(N, x):
@@ -43,6 +43,49 @@ LOG = None
 def log(*a):
     if LOG is not None: LOG.append(a)
 
+BIG = 1 << 64; MINB = 32; NOBATCH = False
+def leM(u, N):                      # u <= M(N), from the size where possible
+    if u < 0: return True
+    b = u.bit_length()
+    return b <= 2 * N + 1 or (b <= 2 * N + 2 and 3 * u <= (1 << (2 * N + 3)) - 5)
+def batchable(Z, v, n):
+    """cheap test before batch(): a large even gap whose own step is a plain one"""
+    if NOBATCH or n < 1 or not (isinstance(Z, SP) or Z >= BIG) or Z % 2: return False
+    u = v + Z // 2
+    return geL(u, n) and leM(u, n)
+def geL(u, n): return u >= 0 or (-u).bit_length() <= 2 * n + 2      # u > -4^(n+1): what cap() asks of a negative value
+def batch(W, i, v, n):
+    """A run of plain steps of a climb, done at once. From gap index i, as long as the tape shows  0^g 1^6  with g even
+    and large, a step is: u = v + g/2, required -4^(n+1) < u <= M(n); then v = 4u, T += g + 6, n += 1. With
+    u' = 4u + g'/2 and g'/2 >= 8: u' <= M(n+1) = 4 M(n) + 5 gives u <= M(n), so the upper bound at the last step of a
+    run implies it at every step before; and u/4^n never decreases, so the lower bound at the first step implies it
+    at every later one. Only the first and the last u are computed (the last as one sum of shifted terms). Returns (m, new v, increase of T), or the gap index up to which no
+    batch is possible."""
+    L = len(W); gaps = []; j = i
+    while j + 1 < L:
+        a = W[j]; g = a[1]
+        if a[0] != 0 or not (isinstance(g, SP) or g >= BIG) or g % 2 or W[j + 1] != [1, 6]: break
+        gaps.append(g); j += 2
+    if n < 1 or len(gaps) < MINB or not geL(v + gaps[0] // 2, n): return j
+    hs = [g // 2 for g in gaps]
+    def ulast(m):
+        pairs = [(2 * (m - 1), v)]
+        for k in range(m): terms(hs[k], 2 * (m - 1 - k), pairs)
+        return sum_shifted(pairs)
+    ok = leM
+    m = len(gaps); u = ulast(m)
+    if not ok(u, n + m - 1):        # the longest prefix that passes (the condition is monotone)
+        lo, hi = 0, m
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            if ok(ulast(mid), n + mid - 1): lo = mid
+            else: hi = mid
+        m = lo
+        if m < MINB: return j
+        u = ulast(m)
+    pairs = []
+    for k in range(m): terms(gaps[k], 0, pairs)
+    return m, 4 * u, sum_shifted(pairs) + 6 * m
 def derive(W):
     """W = runs after the seed. Returns final state, steps, c, rest, index of the gap where the walker dies."""
     st = dict(ks=[], T=64, v=2111, n=5); steps = []
@@ -57,7 +100,11 @@ def derive(W):
         st['v'] = (3 * I - 5 - 4**(a + 2)) // 3; st['n'] = a + 1; steps.append('overflow'); st['since'] = 0
     def zeros(I, zz):
         while True:
-            v, n = st['v'], st['n']; c = M(n) - v
+            v, n = st['v'], st['n']
+            if n >= 1:              # I <= M(n) - v decided from the size alone where possible: M(n) >= 2^(2n+1)
+                nv = v + I
+                if nv < 0 or nv.bit_length() <= 2 * n + 1: inc(I); return None
+            c = M(n) - v
             if I <= c: inc(I); return None
             if zz >= 2 * c + Z2(n) + 9: return (c, zz - (2 * c + Z2(n) + 9))
             req(n >= 2, 'overflow at n = 1')
@@ -65,10 +112,16 @@ def derive(W):
             if J < 2 * n + 5: return ('small', c, J)
             over(c, J); I -= c + J; zz -= 2 * (c + J)
             if I == 0: return None
-    i = 0; carry = 1; odd = False
+    i = 0; carry = 1; odd = False; nob = 0
     while True:
         Z = W[i][1] - carry if i < len(W) else None
         if Z is not None: req(W[i][0] == 0 and Z >= 0, 'gap expected')
+        if Z is not None and carry == 0 and not odd and i >= nob and batchable(Z, st['v'], st['n']):
+            b = batch(W, i, st['v'], st['n'])
+            if isinstance(b, tuple):
+                st['T'] += b[2]; st['v'] = b[1]; st['n'] += b[0]; steps.extend(['inc', 'even'] * b[0]); st['since'] = 0
+                i += 2 * b[0]; continue
+            nob = i + 2 * MINB          # a short run or a short passing prefix: step by step for a while
         if Z is not None and carry == 0 and W[i:i + 4] == E:
             req(not odd, 'odd marker before E'); req(st['v'] % 4 == 0, 'E mod 4'); req(cap(st['v'] + 3, st['n']), 'E cap')
             req(i + 4 >= len(W) or (W[i + 4][0] == 0 and W[i + 4][1] >= 5), 'E: 5 zeros behind')

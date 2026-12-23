@@ -468,6 +468,25 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   Check: `far2.py` started from the seed replays the whole history in minutes, and its log agrees with the
   original run's on every one of the 88,561 cycles 90 to 88,650 (run count, peak, death gap, all margins, merge
   levels), with the same tape at cycle 61,833 as the plain-integer code.
+- **Climbs in batches; merges at cycles 127,370 and 357,514.** With the compact numbers the run went on: at cycle
+  127,370 a walker at level 523,774 absorbed the 494,045-digit counter (chain of 494,043 stages, by the sweep
+  rule), giving 1,017,822 digits; at cycle 357,514 a walker at level 1,840,582 absorbed that one, giving
+  2,858,407 digits. The second took 63 minutes, with cost growing as the square of the level, because a climb
+  updated the walker's value (millions of bits) at every mark. `model.batch` does a run of plain steps at once.
+  On a stretch `0^g 1^6` with `g` even and large a step is `u = v + g/2`, required `-4^(n+1) < u <= M(n)`, then
+  `v = 4u`, `T += g + 6`, `n += 1`. Since `u' = 4u + g'/2`, the upper bound at the last step implies it at all
+  earlier ones (`M(n+1) = 4M(n) + 5`) and the lower bound at the first step implies it at all later ones
+  (`u/4^n` never decreases), so only the first and last `u` are computed, the last as one sum of shifted terms.
+  The same batch serves the merged counter's run through its marks. Check: replay from the seed with batches,
+  log equal to the step-by-step run on all 162,433 cycles 90 to 162,522 (both merges included); the climb to
+  level 261,886 takes 5 s instead of 48 s, the merge at 127,370 three minutes instead of nine.
+- **Merge at cycle 1,045,130.** A walker at level 5,499,940 absorbed the 2,858,407-digit counter (2,858,405
+  blocks by the chain rule, 2,858,403 by the sweep rule), giving 8,358,350 digits, in 420 s. The first attempt ran
+  out of memory at 13.8 GB: the merge driver built the full digit tape of the merged counter although only the
+  fallback path reads it, and kept every intermediate tape (16 million runs each) alive to the end. Both are fixed
+  (peak now about 8 GB). The run log keeps only notable cycles and a summary of the rest, and the simulator's
+  position field sums small run lengths apart (it was quadratic on tapes with millions of runs). This merge was
+  computed once and is not cross-checked.
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall

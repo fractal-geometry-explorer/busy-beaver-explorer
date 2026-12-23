@@ -65,8 +65,8 @@ class SP:
     def __add__(self, o):
         if isinstance(o, int) and not isinstance(o, SP):
             if o.bit_length() <= self.e - GAIN // 2 and blen(self.d) <= self.e - GAIN // 2: return mk(self.s, self.e, self.d + o)
-            return pack(int(self) + o)
-        if isinstance(o, SP): return pack(int(self) + int(o))
+            return (self.s << self.e) + int(self.d) + o       # a plain integer: whoever stores it packs it
+        if isinstance(o, SP): return (self.s << self.e) + int(self.d) + int(o)
         return NotImplemented
     __radd__ = __add__
     def __sub__(self, o):
@@ -98,3 +98,21 @@ class SP:
     def __rmod__(self, o):
         if isinstance(o, (int, SP)): return pack(int(o) % int(self))
         return NotImplemented
+
+def terms(x, shift, out):
+    """append x * 2^shift to out as (shift, small value) pairs"""
+    while isinstance(x, SP): out.append((shift + x.e, x.s)); x = x.d
+    if x: out.append((shift, x))
+def sum_shifted(pairs, W=1 << 16):
+    """sum of value << shift over the pairs: buckets of W bits, then joined by halves (shifts and additions only)"""
+    b = {}; big = []
+    for sh, val in pairs:
+        if val.bit_length() > 4 * W: big.append(val << sh); continue      # a huge value: added once at the end, not
+        k = sh // W; b[k] = b.get(k, 0) + (val << (sh % W))              # dragged through every addition of its bucket
+    if not b: return sum(big)
+    ks = sorted(b)
+    def f(lo, hi):
+        if hi - lo == 1: return b[ks[lo]]
+        mid = (lo + hi) // 2
+        return f(lo, mid) + (f(mid, hi) << ((ks[mid] - ks[lo]) * W))
+    return (f(0, len(ks)) << (ks[0] * W)) + sum(big)
