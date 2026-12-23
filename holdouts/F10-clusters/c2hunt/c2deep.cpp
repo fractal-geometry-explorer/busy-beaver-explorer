@@ -51,7 +51,7 @@ int main(int argc, char **argv) {
             m++;
         }
         depthhist[m]++;
-        if (m == maxbits) { long long j = J(r); if (j >= 0) jdeep[j < 199 ? j : 199]++; }
+        if (m == maxbits) { if (getenv("TIPS")) printf("TIP %s\n", d128(r).c_str()); long long j = J(r); if (j >= 0) jdeep[j < 199 ? j : 199]++; }
     }
     printf("# walks %d maxbits %d evals %llu halts %llu stops %llu maxj %llu\n# depth reached:", walks, maxbits, nev, nhalt, nlim, maxj);
     for (int i = 0; i <= maxbits; i++) if (depthhist[i]) printf(" %d:%llu", i, depthhist[i]);
