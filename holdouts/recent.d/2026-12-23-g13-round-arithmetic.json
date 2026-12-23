@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "reduction",
+ "title": "Hole-wandering pair: the whole run as an arithmetic machine, proved in Lean; round starts do not stay large",
+ "text": "For 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA and 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB the run from the third round start is a dozen rules on a stack of pair-run lengths and the list of blocks. lean/Atm.lean proves every rule for all lengths (next_sound) and the reduction no_halt_of_atm: if the arithmetic machine never leaves its domain from [12, 6], the machine never halts. The arithmetic machine runs 20,000,000,000 rounds (2.46·10^31 steps) and 20,000,000,000 rounds (2.66·10^31 steps) inside its domain; the earlier records were 3.94·10^21 and 5.39·10^21 steps. The planned induction over rounds is refuted: first blocks at a round start fall by a factor 4 several rounds in a row (8883, 2221, 555, 139, 35, 9, 2 near step 7.6·10^11 of the first machine), so 'blocks at a round start are large' is no invariant; it holds as a 3/2-power law of chance. Both machines stay open; the open statement is Collatz-like.",
+ "rests": "Lean kernel for the rules and the reduction; trusted C++ and Python for the long runs and the comparison with an exact simulator to 10^15 steps; the power law is a fit over 10^9 rounds",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}

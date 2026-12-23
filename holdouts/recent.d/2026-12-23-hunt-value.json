@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "survey",
+ "title": "Which orbit hunts are worth running: no halt is expected within a CPU-week on any of the 56 orbit entries",
+ "text": "For the 124 machines of the board's 56 orbit entries, holdouts/HUNT_VALUE.md works out what one more CPU-week of hunting is worth under each machine's own random model, from the depth reached and the measured speed of its fastest engine. No hunt is expected to end within a CPU-week: the shortest median wait is about 3 CPU-years. Ten orbits have a chance of 1% or more per week; the best four that no thread is running (1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---, 1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE, the F10 list map of 1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA and 1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA, and the token map of 1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF) add up to about a 30% chance of one halt for four core-weeks, if the models are right; three of them have already missed 3 or more expected hits. 13 machines are coin machines whose next decision is out of reach, 60 have a chance of ever halting below one in a thousand, 31 have no model. The token map was run on to 5*10^12 steps without a halt.",
+ "rests": "heuristic (random models fitted to near-miss counts; speeds from finished longrun jobs)",
+ "machines": [
+  "1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---",
+  "1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE",
+  "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA",
+  "1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA",
+  "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF"
+ ]
+}

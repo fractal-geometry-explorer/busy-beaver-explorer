@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 4 December 2026.</p>
+    <p class="asof">Status as of 23 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -217,6 +217,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The bits look like coin flips: a cryptid</h3>
         <p>In 3&middot;10<sup>10</sup> steps (47,133 sweeps) 27,089 off-phase domains appeared. The chance one survives another sweep is about one half, the longest lived 17 sweeps, and long lives do not cluster at powers of 2. Flipping one bulk digit of the tape at 3&middot;10<sup>8</sup> steps (201 positions, 10<sup>9</sup> steps each) gave no halt. If the bits are like coin flips, 303 in a row is expected after about 2<sup>300</sup> sweeps, near 10<sup>200</sup> steps. On that model the machine halts eventually, far beyond any simulation, and deciding it means knowing whether one column of a Pascal triangle mod 2 (with the digits the zone feeds in) ever holds 303 zeros in a row.</p>
         <p class="where">project notes <code>closedsets/defectsea/NOTES.md</code> (measured on the main machine; the sibling has the same macro map and the same zone counts)</p>
+      </div>
+      <div class="card">
+        <h3>The copy-bit stream is not an automatic sequence</h3>
+        <p>One sweep of the bulk is a prefix XOR, which suggested that the copy bits might form a 2-automatic sequence, for which &ldquo;never 303 in a row&rdquo; could be decided by an automaton. They do not. The stream read off the real machine for 2&middot;10<sup>11</sup> steps (121,746 sweeps) has the largest possible 2-kernel and 3-kernel at every depth the data reaches (2,047 classes at depth 10 in base 2), every block of 12 bits, 55,181 of the 65,536 blocks of 16 bits (a fair coin gives about 55,280), one bit of entropy per sweep, run lengths that halve step by step (longest run of copy bits: 17) and linear complexity 19,999 over GF(2) on its first 40,000 bits. An automatic sequence has a finite kernel and zero entropy. The prefix-XOR argument fails because the zone chooses the digits it feeds the triangle from the stream itself. So the 303 condition is a statement about a coin-like orbit, not something a decision procedure for automatic sequences can settle.</p>
+        <p class="where"><code>c/copybits.c</code>, <code>py/stream.py</code>, <code>data/copybits_*.txt</code> in the folder of 1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD; README, &ldquo;The copy-bit stream is not automatic&rdquo;</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

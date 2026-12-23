@@ -188,7 +188,7 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
-**Evidence.** The bits look like coin flips (longest zone domain 17 sweeps in 3·10^10 steps), so a halt, if any, is near 10^200 steps: this is a cryptid stated as a lemma.
+**Evidence.** The bits look like coin flips (longest zone domain 17 sweeps in 3·10^10 steps), so a halt, if any, is near 10^200 steps: this is a cryptid stated as a lemma. The copy-bit stream is not automatic (23 December 2026): over 121,746 sweeps it has the largest possible 2-kernel at every depth, one bit of entropy per sweep and linear complexity N/2, so no automaton check can decide the condition.
 
 ### Every change of stage returns to the stage layout
 
@@ -1240,7 +1240,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 
 ### Translated counters: the higher level
 
-**Condition.** Missing: a level invariant of the higher counter (epochs, map n -> 2n + 8, the trail left of the wall). Halting is already proved equivalent to reaching D>0 0 1, C>1 0 1 or E>0 1 0.
+**Condition.** Missing: a level invariant of the higher counter (epochs, map n -> 2n + 8, the trail left of the wall) with exact gap arithmetic. No invariant that forgets gap lengths works: for the first two machines, marks at particular exact distances halt the machine (anygaps_cex.py in each folder), and the lone-top proof of the second is stuck on one exact non-coincidence. Halting is already proved equivalent to reaching D>0 0 1, C>1 0 1 or E>0 1 0.
 
 **Machines (3).**
 

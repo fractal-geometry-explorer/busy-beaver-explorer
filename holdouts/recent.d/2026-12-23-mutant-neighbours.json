@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "negative",
+ "title": "Screen: no undecided machine is one transition from a newly proved one",
+ "text": "The 13 machines decided by the busycoq proofs merged since 14 December (pull requests 157, 158, 159, 156, 137, 53, 66, 92, 102, 106) were compared with all 466 undecided machines over every renaming and both orientations, counting only transitions still in use after a 3*10^8 step run. None is one transition away; the only close ones are the known PR 159 twin (same table) and the PR 93 family (two transitions from PR 102's machine). Against all 142 decided machines there are 5 same-table and 19 one-step pairs, all in known families. Note: holdouts/recent-proofs/followup/mutant-neighbours-dec23.md; tool: tools/mutant-neighbours/.",
+ "rests": "trusted computation (table comparison; the dead/live split of transitions is a heuristic)",
+ "machines": []
+}

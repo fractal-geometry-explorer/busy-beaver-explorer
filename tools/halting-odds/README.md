@@ -43,3 +43,14 @@ use two more targets: `blocked` (a halting arm's neighbours occur all the time a
 `holdouts/odds_calibration.json`; the write-up is [holdouts/ODDS_CALIBRATION.md](../../holdouts/ODDS_CALIBRATION.md).
 
     python3 tools/halting-odds/calibrate.py .
+
+## What a week of hunting is worth (23 December 2026)
+
+`hunt_value.py` turns the rows of the board's 56 orbit entries into the chance of a halt within one CPU-week and a
+median wait, from the depth reached and the measured speed of each machine's fastest engine, and writes
+[`holdouts/HUNT_VALUE.md`](../../holdouts/HUNT_VALUE.md) and `holdouts/hunt_value.json`. The depths, speeds and rates
+of the hunts with a real chance are hand-set in its `HUNT` table: update a row there when a hunt goes deeper, then
+
+```sh
+python3 tools/halting-odds/hunt_value.py
+```

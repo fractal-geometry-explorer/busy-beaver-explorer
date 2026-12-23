@@ -1,0 +1,190 @@
+# One decode per remaining F10 cluster (23 December)
+
+The clustering of the 14 F10 machines (`../README.md`) left four clusters without a decode: C3, C4, C6 and C7.
+This folder holds one decode attempt for one machine of each. Two came out complete at the level of an exact,
+checked model (C4, C3); two are partial (C6, C7). Nothing here is a proof and nothing is in Lean: every statement
+below **rests on trusted computation** (plain simulation, or a model compared with plain simulation), and each one
+says how far it was checked. No machine changes status.
+
+| cluster | machine | result |
+|---|---|---|
+| C4 | `1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC` | complete trip rule, halting condition, model checked against 4·10^10 direct steps, run to 3.4·10^17 steps without a halt |
+| C3 | `1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA` | three-counter machine with a Collatz-like outer map; fitted rule tables reproduce 1,275 of 1,275 edge events; the set of shapes does not close |
+| C6 | `1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA` | partial: kink encoding and the three common regimes of a left-end turn; collisions not decoded |
+| C7 | `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE` | partial: block shape and the two inner laws that cover 93% of the turns |
+
+## C4: `1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC`
+
+**Canonical tape.** `0 1^k [D] R`: a run of k ones at the left, the head in state D on the first cell of R, and R a
+word that parses into the tokens `11` and `100`.
+
+**One trip** (from one such tape to the next). k decreases by 2, and R is rewritten at the first place where the greedy
+parse into `11` | `100` fails:
+
+* next cell is `0`: that `0` becomes `111`;
+* next cells are `101`: they become `10010`
+
+(cells beyond the right end are 0). A trip takes 8·(tokens passed) + 2 steps in the first case and + 8 in the
+second. The fit of this step formula has residual 0 on 14,743 trips.
+
+**Visit.** When k reaches −1 the head visits the left end (tape `0 R`, state E on a new left cell), one extra step.
+After a visit the tape is `0 1^n1 00100 1^n2 …` and the next round starts with k = n1 and R = `1^(n2+5) …`.
+
+**Queue picture.** In run-length form R is a list of pairs (n ones, z zeros), and a trip does one of
+
+| first pair that is not (odd, 2) | effect |
+|---|---|
+| n even | n += 3, z −= 1 (merge with the next pair when z reaches 0) |
+| n odd, z = 1 | (n,1)(n',z') becomes (n,2)(1,1)(n'−1,z') |
+| n odd, z ≥ 3 | (n,z) becomes (n,2)(3,z−3) |
+
+So the tape is a queue of odd blocks `1^odd` separated by `00100`. Each visit creates one even block (a carrier) at
+the second block; the carrier moves right, three trips per block, adding 3 to a block on entering and 3 on leaving.
+The front block of size n1 pays for (n1+1)/2 trips. Carriers often stop mid-queue and are absorbed by the next
+carrier. Leftover trips extend a reservoir `(00111)*` at the right end.
+
+**Halting condition.** The only halting transition is B reading 1. It is reached exactly when, at a visit, the first
+run of 1s is followed by exactly one 0 and then a 1. With the normal separator `00100` that needs a front block of a
+single 1 followed by an odd second block (oracle: n1 = 1 with n2 odd halts at the next visit; n1 = 1 with n2 even
+and n1 = 2…8 do not).
+
+**Checks.**
+
+* `c4/model4.py` (cell-level Python model): 855 of 855 visits of a direct run to 2·10^8 steps.
+* `c4/qsim2.cpp` (run-length model, exact step count in 128-bit integers) against `c4/direct.c`: all 7,083 visits
+  compared up to step 39,987,820,256 agree in tape hash and in step count (visit 7,086 is at exactly that step in
+  both).
+* Long model run (`c4/run_4M.txt`): 4,194,304 visits, 17,045,235,573 trips, 3.382477·10^17 steps, no halt and no
+  configuration outside the rule table. At the end the tape has 12,403,081 cells, the queue 4,098 pairs, and the
+  front block is 12,197. The smallest front block over the last doubling of visits was 8,597 (6,071 and 4,283 in
+  the two doublings before). The front block grows like 5.95·sqrt(visits).
+
+**What would settle it.** Non-halting follows from "the front block at a visit is never 1". Empirically the front
+block is about 6 times the number of blocks and its minimum over each doubling grows by √2, so the halt is very
+unlikely, but the proof needs an invariant of the queue (a lower bound on the second block in terms of the queue
+length), which is not found yet. The model makes that question cheap to study.
+
+Rebuild: `g++ -O2 -o qsim2 c4/qsim2.cpp; ./qsim2 4194304 0`; `./qsim2 7090 2` prints the step of
+every visit; `gcc -O2 -o direct c4/direct.c` is the plain simulator that prints the same hashes.
+
+## C3: `1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA`
+
+**Alphabet.** a = `10`, b = `110`. All tapes at the events below are words in a, b with a few single cells.
+
+**Inner rounds.** Between a left structure with u ones and the right end the machine runs rounds on three counters
+(u, number of a's v, number of b's w):
+
+* phase α: (u, v, w) → (u+1, v−2, w+1), until the a's run out, when `b^w` is rewritten to about `a^(3w/2)`;
+* phase β: (u, v, w) → (u−3, v, w+1).
+
+Together they give a Collatz-like map of two numbers, roughly (x, y) → (3x/4 + 3y/2 + c, x/6 + c') with the
+constants depending on residues.
+
+**Fitted rules at descent-turn events** (state B; exact affine rules by residue, each fitted and tested on random
+samples with the cell-level oracle `gen/oracle4.c`):
+
+| shape | rule |
+|---|---|
+| `0 a^x 0 a b^y 1`, x ≡ 0 (mod 6) | `0 a^2 b^(2x/3+y+1) 1` |
+| x ≡ 1 | `0 a^(3x/4+3y/2+13/4 or 15/4) 0 a b^(x/6−7/6) 1` |
+| x ≡ 2 | `0 a^2 b 0 a b^(2x/3+y−1/3) 1` |
+| x ≡ 3 | `0 a^2 b a^(3x/4+3y/2+11/4 or 9/4) 0 a b^(x/6−3/2) 1` |
+| x ≡ 4 | `0 a^2 b^(2x/3+y+4/3) 1` |
+| x ≡ 5 | `0 a^(3x/4+3y/2+9/4 or 11/4) 0 a b^(x/6−5/6) 1` |
+| `0 a^2 b^n 1`, n ≡ 0, 4 (mod 8) | `0 a^2 b a^(9n/8+3 or 7/2) 0 a b^(n/4−1) 1` |
+| n ≡ 1, 2, 5, 6 | `0 a^2 b^(n+2) 1` |
+| n ≡ 3, 7 | `0 a^(9n/8+29/8 or 33/8) 0 a b^(n/4−3/4) 1` |
+| `0 a^2 b a^x 0 a b^y 1` | `0 a^2 b^4 a^(x−2) 0 a b^y 1` |
+| main loop `a^x 0 a b^y a^z 0 a b^c 1` | (x+6, y+1, z−2, c) per cycle |
+
+("or" stands for the two values that make the exponent an integer; the full residue is x mod 12, y mod 2.) The
+complete tables for 500 shapes are in `c3/rules_bfs500.txt`.
+
+**Phases.** Loop phases start at the shape `0 a^2 b^3 1 b a^z 0 a b^c 1` with (z, c) = (84, 18), (323, 71),
+(1236, 274), (3846, 854), (11892, 2642), (36552, 8122), (112116, 24914), (343668, 76370), (1052616, 233914):
+growth by 3.07 to 3.85 per phase, z/c about 4.5 (`c3/phases.txt`, from the model; the ninth phase starts at
+model event 510,417, with no halt up to there).
+
+**Halting.** The halt (A reading 1) needs C to read four 1s in a row. None of the 500 fitted shapes has a halting
+branch.
+
+**Checks.**
+
+* `gen/model.py` (lazy model: fit a rule table for every shape met, cell-level oracle for small tapes, random spot
+  checks): 1,300 events, 54 shapes, 1,278 rule steps, 22 oracle steps, 27 spot checks passed. It produced 1,275
+  left-edge tapes, and all 1,275 are the first 1,275 state-B left-edge tapes, in order, of a direct run to 3·10^9
+  steps.
+* Breadth-first closure from the start shape (`gen/run_c3.py 500`): 500 shapes processed, every one fitted, no
+  exception, no halting branch, 893 shapes still queued.
+
+**What is missing.** The shape set does not close: the left part of the tape is a stack of segments
+`a^x 0 a b^y`, and small constants (`b^3`, `b^4`, `a^2`) create new shapes without bound in the blind closure. A
+proof needs the rules restated for "stack of segments + active segment" rather than per shape. The outer map is
+Collatz-like, so even with that the machine would stay open; the gain is a fast exact model.
+
+## C6 (partial): `1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA`
+
+**Encoding.** At left-end turns (state D) the tape is the background `0101…` with kinks K2 = `11` and K3 = `111`.
+Write it as a list `[gap] kink [gap] kink …`, gap = number of isolated 1s between kinks (`c6/k6.py`). In 3·10^8
+steps (11,454 left-end turns) no `00` ever appears inside the tape and no run of 1s longer than 3: only K2 (133,363
+occurrences over all turns) and K3 (3,488,053). The halt (F reading 0, reached as D on `00`) therefore needs a
+`00` that this run never forms. A comb is `K3 ([3] K3)*`.
+
+**Three common regimes of one left-end turn** (counts over the run):
+
+| before | after | count |
+|---|---|---|
+| `g K3 …` | `g−1 K2 1 K2 …` | 3,639 |
+| `g1 K2 1 K2 g2 K2 g3 …` | `g1+3 K3 g2−2 K2 g3+2 …` | 3,517 |
+| `g1 K2 1 K3 g2 (K2 3 K3 g)* K2 3 K3 0 K2 1 comb` | g1−2, g2−2, the comb gains one `K3 3` | about 3,900 |
+
+A rightward sweep turns `(01)(01)` into `0111` and turns back at a kink depending on parity; most sweeps do not reach
+the right end (312 right-end events against 2,703 left-end events in 3·10^7 steps). The right end is
+`K3 [4] K2 [0]` or `K3 [5] K2 [4]`. At step 299,940,489 the tape has 708 kinks and the largest gap is 3,903.
+
+**Not decoded.** When the gaps g1, g2 run out the kinks collide; `c6/k6b.py` finds 146 distinct local changes of
+this kind and they are not yet a rule table. Without it there is no model, so this is a description, not a decode.
+
+## C7 (partial): `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE`
+
+Logged with the mirrored machine (`gen/mirror.py`, `gen/turns.c`), so "left" below is this machine's right end,
+where nearly all activity is. Events are the turns after which the head goes further in than at the turn before.
+
+**Shapes.** With P = `101`, Q = `011001`, S = `101011`, U = `010110`:
+
+* B-shape: `| 0 P^p Q^q T` (nothing on the outer side), T a tail made of `(011)^5 U^r (110)^4 (101100)^s …`;
+* E-shape: `S^n 1010 | 10 P^p Q^q T`.
+
+**Inner laws** (3·10^8 steps, 13,103 turns):
+
+| law | count |
+|---|---|
+| B-shape: (p, q) → (p+5, q−2) and (p+3, q−1) alternately, so 8 P for every 3 Q | 8,442 |
+| E-shape: (n, p, q) → (n−1, p+4, q−1) or (n−1, p+6, q−2) | 3,733 |
+| other turns (ends of a Q-block, the tail T, changes of shape) | 928 |
+
+**Cycle.** In the B-shape the Q-block is eaten into the P-block (q Q become about 8q/3 P). When Q runs out the head
+works through the tail T and builds the stack `S^n` on the outer side; the E-shape then takes the stack down one S per
+turn while rebuilding P and Q from the tail side. When the stack is gone one long sweep rewrites `S^n` into `U^n` and
+then `Q^n` (for example `S^322 101 | U^43 …` → `| U^323 …` → `| 0 P^5 Q^320 …`), and the B-shape starts again with a
+larger q. This is the growth by about 4/3 per phase noted in the machine's README. The halt is C reading 0, after
+B reads 0 and moves left.
+
+**Not decoded.** The 928 other turns: what happens to the tail T at each phase change (T gets one more group per
+phase and the exponent of U goes 9, 12, 15, 25, 41 … from phase to phase by a rule not yet fitted). The fitter in `gen/` should handle it,
+since the alphabet P, Q, S, U and the tail groups are explicit now; that is the next step for this cluster.
+
+## Tools (`gen/`)
+
+| file | use |
+|---|---|
+| `oracle4.c` | descent-turn oracle: stdin lines `MACHINE STATE G MAXSTEPS LEFT RIGHT`, prints the tape at the next turn |
+| `oracle3.c` | the same for resting events at the edge |
+| `turns.c` | log of major turns of a direct run |
+| `fitlib.py`, `closure.py` | fit an exact affine rule per residue class for a shape (moduli up to 24), breadth-first closure over shapes |
+| `model.py` | lazy model: fitted rules with oracle fallback and random spot checks |
+| `c3model.py`, `run_c3.py` | the C3 model and closure run |
+| `mirror.py`, `pc.py` | mirror a machine; compress a tape into periodic blocks for reading |
+
+Build the oracles next to the scripts: `gcc -O2 -o gen/oracle4 gen/oracle4.c; gcc -O2 -o gen/oracle3 gen/oracle3.c;
+gcc -O2 -o gen/turns gen/turns.c`.
