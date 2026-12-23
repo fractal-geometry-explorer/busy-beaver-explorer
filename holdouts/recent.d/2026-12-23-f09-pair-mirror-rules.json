@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "lean",
+ "title": "The F09 same-table pair 1RB0LC_0RC0RF / 1RB1LB_1LC0RE: one table in Lean, and sweep rules that cover 99.7% of both runs",
+ "text": "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- had no rules in Lean; its same-table partner 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC had twelve. Lean now proves, in both folders, that each table is the other read in a mirror, so each machine halts if and only if the other's table halts from a second start state (D and B). The twelve rules were turned around and proved for the first machine. Counting rule copies in the run showed they cover 62% of its steps; three more rules, among them the long sweep over 1110, bring that to 99.75% of the first 10<sup>8</sup> steps, and to 99.64% on the partner's run, which got the three rules too. What is not proved is the turns between the sweeps, a quarter of a percent of the steps. Of the other F09 same-table pairs, one was already tied in Lean (Lockstep.lean) and one is decided on both sides by outside proofs.",
+ "rests": "Lean kernel for the rules and the mirror (both check.sh pass); the coverage figures are a computation (py/coverage.py)",
+ "machines": [
+  "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---",
+  "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC"
+ ]
+}

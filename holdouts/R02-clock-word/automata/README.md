@@ -121,6 +121,75 @@ walks over most of the word outside ticks. In real trips on random L1 words of 3
 55 cells deep on average outside ticks, and up to the whole word. So a regular invariant for T14 needs a precise
 language for the visited side of a trip, not just for the words.
 
+## The trip as a pushdown system, and what no automaton can certify (23 December 2026)
+
+Item 8 of the 23 December brainstorm asked to describe a trip as a sweep transducer (the learner of
+`tools/sweep-transducer`) and compose it with the two ticks. **Outcome: neither T14 machine is decided.** A trip is
+not a sweep transducer, and the lemma "P keeps L1" is out of reach of every closed-set certificate, however large.
+What is left for automata is plain non-halting, and the proof that P keeps L1 has to be structural (rules on digit
+words with counters). Tools in `pds/`, raw output in `out/pds.txt`. Everything below is on the mirror images, where
+the word is right of the head; the two machines have the same trip.
+
+**1. No sweep transducer.** `pds/cross.c` counts how often the head crosses each cell boundary during a trip on a
+random word of L1. With digits up to 2 the largest count is 112 and does not grow with the length of the word; with
+digits up to 6 it reaches 815,740. An inner clock of level j crosses its part of the word 2^j times, so the crossing
+sequences are unbounded and the Shepherdson construction gives no finite transducer.
+
+**2. The unvisited side is easy.** `pds/rx.py`: in 2,000 random trips, at every step, the tape more than 4 cells
+right of the head is a suffix of a word of L1 (runs of 1 or 2 mod 4, single 0s, last run 2 mod 4). All the difficulty
+is left of the head.
+
+**3. Wrong returns are clock states.** The 5,981 "wrong" returns among the words of at most 40 cells
+(`out/closeL1.txt`) are `E> 1^(6+4j) 0 W'` with j > 0 and W' in L1 in the samples printed by `pds/wr.py`: the inner
+clock ticked into the region. They are tick starts, not failures of the language.
+
+**4. An exact check of the left side.** `pds/trippds.cpp` treats a trip as a pushdown system: the stack is the exact
+tape left of the head, the control is the state, up to K known cells right of the head, and the state of the L1
+automaton on the cells never read (read lazily, every predecessor). post* with summaries is exact for the left side,
+so nothing is lost there, which was the weak point of `c/tripchk.cpp` and `c/tripmac.cpp`. Result: abstract halts for
+every K (162 halting heads at K = 8, 768 at K = 12). They come from a long zigzag, which pushes more than K
+rewritten cells out of the window; the L1 state then forgets what lay beyond. Keeping the last runs as well (classes
+of 2 or 3 runs with repeat counts) makes the start set explode (10^7 heads) before it helps: the rewritten stretch
+right of the head has no bounded description either (22,877 shapes in 1,500 trips, `0* 1 0* 3 0* ...`).
+
+**5. Fooling sets: "returns stay in L1" has no finite certificate.** Take configurations (u, s, v) met inside real
+trips (u left of the head, v from the head on). Two of them with the same state conflict if a swapped configuration
+(u_i, s, v_j) or (u_j, s, v_i) is bad. Configurations that pairwise conflict must lie in pairwise different
+rectangles L x {s} x R of any closed set, so the size of such a set is a lower bound on (left states) x (right
+states) of any finite-automata-reduction or two-sided DFA certificate. `pds/rows.cpp` with `FOOL=n`:
+
+| bad means | samples | largest pairwise-conflicting set found (by state A..F) |
+|---|---|---|
+| halts | 1,500 | 1, 2, 2, 2, 2, 3 |
+| halts | 3,000 | 1, 3, 2, 2, 2, 3 |
+| halts, or returns with a word outside L1 | 1,500 | 21, 39, 78, 43, 64, 44 |
+| halts, or returns with a word outside L1 | 3,000 | 42, 74, 128, 77, 86, 110 |
+
+The second kind doubles when the sample doubles: the lemma "every return is in L1" needs unboundedly many
+rectangles (measured, not proved). This is why the SAT and explicit searches of the sections above, which all asked
+for L1 at the return, found nothing. Non-halting alone shows no such obstruction, and neither does the real run from
+blank tape (`pds/fool.cpp`, 400 configurations of the first 10^8 steps, swapped pairs run 20,000 steps: largest set
+2, for both machines).
+
+**6. Learning the automaton from halting behaviour.** `pds/rows.cpp` also counts the classes of right tapes under
+the experiments "does u s> v halt": 20 classes among 20,000 right tapes with 256 left contexts, 68 with 1,024 (and
+11,580 when the outcome includes the returned word). `pds/cegar.cpp` turns this into a search on the whole machine
+from blank tape: the right DFA is the set of classes under a growing list of experiments, post* checks it exactly,
+and an abstract halting path adds the experiments that separate the tapes it confused. It refines for 20 rounds
+(278 classes) and then one experiment (`111101000001 D>`) splits the classes without end (more than 4,000). With the
+clock side abstracted instead of the word side it diverges at round 12. The halting behaviour of arbitrary tapes is
+too fine a congruence; a certificate would have to be coarser than it and finer than L1, and nothing here finds one.
+
+**What this leaves.** (a) "P keeps L1" as an induction on digit words: the forward pass (`1^m B> 1^c 0 1^d 0`
+becomes `1^(m-1) 0^(c-2) 1^(d+5) B>` for c >= 2), the zigzag (C and E alternate leftward, turning a block of n ones
+into about n/2 digits 0), and the inner ticks, written as rules with counters in the style of the ticks. (b) Halting
+inside a trip happens only when the zigzag ends with E on a 0 that has `1 0 1` to its left (hand analysis of the
+table: B reads `1` behind `1 0` only after `E> 0`), so the safety half is a parity statement about the block the
+zigzag runs over.
+
+Files: `pds/trippds.cpp` (K as argument), `pds/rows.cpp`, `pds/fool.cpp`, `pds/cegar.cpp`, `pds/cross.c`,
+`pds/sim.py`, `pds/rx.py`, `pds/wr.py`; `out/pds.txt`.
+
 ## Files
 
 - `c/texh.c`: every word of n cells, one trip each (returns, wrong returns, exits by state, halts).

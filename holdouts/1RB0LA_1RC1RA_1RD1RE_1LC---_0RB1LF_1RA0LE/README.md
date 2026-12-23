@@ -13,7 +13,7 @@ bbchallenge id 124869. One of the six-state holdouts whose halting from blank ta
 
 ## Status
 
-Open. Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `C> 0 1`, four contexts that lead to it and 7 shift rules (`lean/Rules.lean`, kernel); the converse, every configuration that halts 1, 2 or 3 steps later (`lean/HaltPred.lean`, kernel). On the token machine (`lean/Tokens.lean`, kernel): the parity law can break only through one shape, a defect followed by a lone 1 and a finite gap; the irregular lengths move as conserved charges (section "The charge life cycle"), so the law is one race between charges and rare lone 1s. Scars planted at real defect events reach that shape about 1% of the time and then halt on the real machine, so the race is not won by structure (section "Planted scars"). C: no halt in 20,000,000,000 steps; the gap-parity law (below) holds in 3·10^9 steps.
+Open. Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `C> 0 1`, four contexts that lead to it and 7 shift rules (`lean/Rules.lean`, kernel); the converse, every configuration that halts 1, 2 or 3 steps later (`lean/HaltPred.lean`, kernel). On the token machine (`lean/Tokens.lean`, kernel): the parity law can break only through one shape, a defect followed by a lone 1 and a finite gap; the irregular lengths move as conserved charges (section "The charge life cycle"), so the law is one race between charges and rare lone 1s. Scars planted at real defect events reach that shape about 1% of the time and then halt on the real machine, so the race is not won by structure (section "Planted scars"). No potential in two counters (visits a scar has left, distance of the nearest charge) is kept by the token rules, and at step 1,876,022,816,647 the run had three charges in one place, one chain length away from that shape (section "The race as two counters"). C: no halt in 20,000,000,000 steps; the gap-parity law (below) holds in 3·10^9 steps.
 
 ## What it does
 
@@ -60,6 +60,7 @@ Automata tried (none closes):
 - `py/charge_closure.py`: the closed set over charge skeletons, `python3 py/charge_closure.py 8 2 10 2000`.
 - `lean/Tokens.lean`: the token machine, `good_step`, `good_no_halt` and the charge table (`ch_*`).
 - `c/plant.c`: the token machine in C with scar planting, `./plant 1.3e11 2e8 dump.txt` (about 25 minutes); `py/plant_tapes.py dump.txt` turns the planted configurations that reached Danger into tapes and `c/tmfrom.c` runs them on the machine, `./tmfrom 20000000000 < tapes.txt` (section "Planted scars").
+- `py/race_counters.py` and `c/race.c`: the two-counter record of scar lives, the search for a linear potential, and the scan of every real stop at a defect (section "The race as two counters"; commands in the file headers).
 - `py/parity_ctl.py`: the closed-language explorer of "The parity law", `python3 py/parity_ctl.py WL WR`.
 - `c/far.c`: the finite-automata-reduction search, `./far M 7` and `./far M 7 m` (shared by the batch).
 - The near-miss counts come from `c/ctxcount.c` and `c/forbid.c` in
@@ -224,16 +225,68 @@ closure over charge skeletons (windows of 2 and 3 items, project notes) indeed k
 The parity law holds in the run because scar births are rare and thinning (3 by 5·10^9 steps, none in the next
 factor of 400) and each one carries a hazard of about 1%.
 
+## The race as two counters (23 December)
+
+Brainstorm item 9 of 23 December asked to model the race between a charge and the head at a lone 1 as two
+counters and to search for a potential with `tools/py/budgetlp`. Outcome: **no proof.** A linear potential fits
+everything recorded, but the token rules do not keep it, and at step 1,876,022,816,647 the real run was a single cell away
+from a tape that halts.
+
+**The two counters.** For a scar (an interior lone 1 with gap z): v = (z − 2)/4, the visits of the head it still
+survives, and d, the number of token slots between the scar and the nearest charge on its left (gap, chain, gap,
+chain, ..., head gap, open block, closed blocks; the missing blocks beyond the left end count as charged, so d is
+finite). Danger is the state d = 0: a charged gap directly left of the scar. A charged open block arriving at the
+scar (d = 1) is fatal when v >= 1 and harmless when v = 0. `py/race_counters.py lives` records (v, d) at the birth
+and at every visit of 1,043 planted scars (the dump of `c/plant.c`) and of the three real ones.
+
+**A potential fits the record.** `py/race_counters.py fit` tries every a·d + b·v + c >= 0 with |a|, |b| <= 30 that
+is true at the real states, false at Danger and kept by each of the 425 distinct recorded steps
+(v, d) -> (v', d') of 984 lives (62 planted lives left out: 55 longer than 3·10^6 stops, 7 scars whose own gap is charged). 300
+pass; the simplest are **d >= 4v + 1** and d >= 5v + 1. The real scars have (v, d) = (2, 11), (2, 12), (1, 12),
+(0, 9); (0, 28), (0, 29); (0, 43), (0, 44). `budgetlp`'s `separate` finds no inequality that splits the states of
+closed lives from the states of lives that reach Danger: (v, d) = (3, 9) occurs in both.
+
+**The rules do not keep it.** `py/race_counters.py induct` takes each planted birth with v >= 1 and charges one
+more left block (b -> b + 2) at d = 4v + 1, ..., 4v + 10, where the bound holds. Of 3,182 such
+configurations (lives cut at 3·10^5 stops), 284 reach Danger and 539 break the bound. The
+distance to a charge is not a counter the rules respect: one trip of the head between two visits can bring a
+charge from 15 slots away, or from the left end, which the real run touches on every trip during the one real
+scar life with v > 0 (the first, born at step 137,524). So the fit above reflects how few charges were near a
+recorded scar, not a law, and a proof would again need the position of every charge, as in "Planted scars".
+
+**What the real run shows** (`c/race.c`, `./race events 1.3e11`, all 1,098 stops at a defect up to step
+2,014,990,151,678):
+- The next chain has a finite gap at 1,046 of them, and at 649 of those it is a chain of 3.
+- The defect's own chain k is even (a second charge) at 18 events. Three of these meet a chain of 3 with a finite
+  gap, and those three are exactly the three scar births: the defect turns the 3 into a 2, comes back, and the
+  second meeting leaves the lone 1. So a scar is born when a pair of charges crosses a chain of 3.
+- The open block is charged (c = 3 mod 4, a third charge) at 4 events. The five real visits to a scar all had
+  c = 1 mod 4.
+- **Both at once happened once: step 1,876,022,816,647** (stop 121,034,401,127): c = 15, defect chain 10, and after
+  it the last chain of the tape, 17 ones before the blank end. Three charges in one place. Nothing came of it
+  because the next chain was the end chain.
+- The same configuration with that last chain cut into a chain of 3, a gap and the rest (`3 2, 13`; `3 6, 11`;
+  `3 10, 9`; `3 2, 3 2, 9`; `./race follow 4e10`): in all four a scar is born 317,455,206 stops later with an
+  even defect chain, so with a charged gap beside it, and Danger follows 11,923,368,732 stops
+  (184,812,928,270 steps) after the cut. The first variant is the real tape
+  with a single 1 removed from the last alternation; started there (`py/plant_tapes.py`, `c/tmfrom.c`) **the real
+  machine halts after 184,812,931,886 steps**.
+
+So the halting question for this machine now reads: does a group of three charges ever cross a chain of 3 away
+from the right end (or does a charge reach a longer-lived scar in time)? Each ingredient occurs in the run.
+Stops at a defect come at 130 to 330 per factor of 10 in steps, pairs at 1 to 4, and the one triple so far sat at the right end, where 9 of
+the 18 pairs were. This is a count, not a rate estimate: one event is too few for one.
+
 ## Next steps
 
-The planted scars (above) show that the race between charges and scars is not won by structure, so the two routes
-of 9 December (bound the births, or a closed set with a visits-left counter per scar) would need the exact
-position of every charge. What can still be measured: whether scar births go on at all (a longer token run with
-`c/plant.c`, with the longrun tool), and the hazard of births that look like the real ones (two of the three real
-births came 14 and 22 macro steps after a defect whose chain k was even, a charge cluster). If births stop, the
-machine never halts but no proof is in sight; if they go on at a rate like log t with a hazard near 1%, it halts at
-an astronomically late time. Thread notes and tools: project folders `parity-law/`, `lifecycle/` and
-`planted-scars/`.
+A potential in two counters is ruled out (above), and so are closed sets (earlier sections). What is left is to
+watch the run: `./race events` with the longrun tool to 10^14 steps and beyond (the token machine does about
+1.3·10^9 steps per second, so 10^14 steps is about a day), logging every stop at a defect. The questions are
+whether triples (charged open block, even defect chain) keep occurring, whether one occurs away from the right
+end, and whether a fourth scar is born. If a triple crosses an interior chain of 3 the machine halts about
+10^11 steps later, so this is also a halt hunt. A proof of non-halting would need a law for when the left end
+emits charges and where they go, which nothing here gives. Thread notes and tools: project folders `parity-law/`,
+`lifecycle/`, `planted-scars/` and `two-counter-race/`.
 
 ## Pages
 

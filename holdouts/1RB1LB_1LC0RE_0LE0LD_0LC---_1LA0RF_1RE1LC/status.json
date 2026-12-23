@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 23 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The left side is a list of segments x<sup>n</sup> (x = 1110) separated by <code>1 0 11 0</code> and <code>00</code> markers. Lean proves the twelve shift rules the sweeps use; the cascade is only observed."
+  "<b>The question is open.</b> The left side is a list of segments x<sup>n</sup> (x = 1110) separated by <code>1 0 11 0</code> and <code>00</code> markers. Lean proves fifteen shift rules, whose copies make up 99.6% of the steps of the run, and that the table is that of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- in a mirror; the cascade is only observed."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -67,8 +67,20 @@
   {
    "level": "kernel",
    "title": "Shift rules",
-   "text": "Twelve rules over words of 2 and 4 cells, each for every n and every tape around; e.g. F turns (0111)<sup>n</sup> into (0010)<sup>n</sup> going right (12 steps a word), C turns (0010)<sup>n</sup> back into (1110)<sup>n</sup> going left.",
+   "text": "Fifteen rules over words of 1 to 4 cells, each for every n and every tape around; e.g. F turns (0111)<sup>n</sup> into (0010)<sup>n</sup> going right (12 steps a word), C turns (0010)<sup>n</sup> back into (1110)<sup>n</sup> going left. Three were added on 23 December 2026, among them the rightward sweep that is three quarters of the run: E, on a 1, goes right over (0111)<sup>n</sup> and leaves (0001)<sup>n</sup>.",
    "where": "<code>lean/Rules.lean</code> (from <code>py/rules.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "One table for two machines",
+   "text": "This machine's table is the table of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- read in a mirror, with that machine's states A, B, C, D, E, F renamed to B, C, E, A, F, D. So this machine halts from blank tape if and only if that table halts from blank tape when started in its state D. The two runs are different, and nothing here says the two machines halt together.",
+   "where": "<code>is_mirror</code>, <code>halts_iff</code>, <code>lean/Mirror.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The rules cover 99.64% of the run",
+   "text": "Of the first 3&middot;10<sup>7</sup> steps from blank tape, 99.64% are copies of the fifteen rules: 74.64% the rightward rule over 0111, 24.85% the leftward rule over 0010. The turns between the sweeps are not proved.",
+   "where": "<code>py/coverage.py 3e7 D</code> in the folder of 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- (the table in the mirror)"
   },
   {
    "level": "heuristic",
@@ -133,7 +145,7 @@
    },
    {
     "level": "kernel",
-    "value": "12 shift rules",
+    "value": "15 shift rules",
     "text": "Proved for all lengths."
    },
    {

@@ -43,19 +43,56 @@ See [decode/NOTES.md](decode/NOTES.md) (observed, not proved).
 |---|---|---|
 | kernel | the halting configurations (F1); no halt in 10⁴ steps | `lean/Blank.lean` (generated) |
 | native | no halt in 10⁷ steps | `lean/Blank.lean` |
+| kernel | 15 sweep rules, each for every n and every tape around (see below) | `lean/Rules.lean` (from `py/rules.py`) |
+| kernel | this table is the table of 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC in a mirror; this machine halts if and only if that table halts when started in its state B | `is_mirror`, `halts_iff`, `lean/Mirror.lean` (from `py/mirror.py`) |
 | trusted | the shape of the E-events up to 1.93·10¹⁰ steps | `py/events.py 2e10` |
+
+## The sweeps, carried over from the same-table partner (23 December 2026)
+
+This machine and 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC are one table: read the partner's table in a mirror and
+rename its states A, B, C, D, E, F to D, A, B, F, C, E. `lean/Mirror.lean` proves it (`is_mirror`, 12 cases by `rfl`)
+and concludes that this machine halts from blank tape if and only if the partner's table halts from blank tape when
+started in its state B (`halts_iff`). The partner's folder has the same file the other way round (its question is this
+table started in D). The two runs are different, so this does not say that the two machines halt together.
+
+The partner had twelve shift rules in Lean. `py/rules.py` turns each around (left and right exchanged, words reversed,
+states renamed) and proves it again for this machine: `lean/Rules.lean`, kernel only, every n and every tape around.
+`py/coverage.py` then counts how much of this machine's run consists of copies of those rules:
+
+| rules | share of the first 10⁸ steps |
+|---|---|
+| the partner's twelve, mirrored | 62% (only three of them are ever used) |
+| with three more, found here | 99.75% |
+
+The three new rules are `shift_C_1110_l` (C, standing on a 1, goes left over `(1110)^n` and leaves `(1000)^n`, 12
+steps a word), `shift_C_110_l` (the same over `(110)^n`, leaving `(100)^n`) and `shift_A_0_l` (A, on a 1, goes left
+over `0^n` and leaves `1^n`). Two rules make up almost all of the run:
+
+    L (1110)^n C> 1 R   ->   L C> 1 (1000)^n R      74.75% of the steps   (shift_C_1110_l)
+    L B> 0 (0100)^n R   ->   L (0111)^n B> 0 R      24.90% of the steps   (shift_B_0_0100_r, the partner's shift_C_0010_l)
+
+So a round trip is B going right, turning `0010` words into `0111`, and C coming back, turning `1110` into `1000`.
+What is left, a quarter of a percent of the steps, is the turns at the block borders and the two ends, which are not
+proved. The same count on the partner's run (`py/coverage.py 3e7 D`, the table started in D) gives 99.64% with the
+same two rules in front, so the three new rules went back to the partner's folder too. Its old list covered only
+the leftward one of its two long sweeps.
 
 ## Reproduce
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/lean/check.sh
 python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/events.py 2e10      # about 3 min
+python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/rules.py --check    # every rule against the machine, n = 0..6
+python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/coverage.py 1e8     # share of the run made of rule copies, 25 s
+python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/coverage.py 3e7 D   # the same for the partner's run
 ```
 
 ## Further work
 
 More than a day. The next steps:
 
+- Prove the turns between the two long sweeps (15 rules now cover 99.75% of the steps; the turns are the rest) and
+  compose one round trip as a map on the block list.
 - Find a finer sampling (the right-end B-events look regular) and the exact rule for one sweep, with the tail.
 - Understand when a level freezes and a new word starts (0100, then 0010, then 0001, and now perhaps a fourth level),
   and how halting (F1 read) could happen.

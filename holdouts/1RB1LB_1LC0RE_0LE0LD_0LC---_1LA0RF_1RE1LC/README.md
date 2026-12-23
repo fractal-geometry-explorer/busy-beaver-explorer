@@ -32,6 +32,22 @@ See [decode/NOTES.md](decode/NOTES.md): a list of frozen segments x^S separated 
 `lean/Rules.lean` (from `py/rules.py`): twelve shift rules over 2- and 4-cell words, found by a symbolic search,
 each for every n and every tape around.
 
+**Three more rules and the mirror (23 December 2026).** Counting the steps of the run that are copies of a rule
+(`python3 ../1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/coverage.py 3e7 D`, which runs this machine's table in
+the mirror) showed that, of the two long sweeps of a round trip, the twelve rules cover only the leftward one. Three rules were added, and now 99.64% of
+the first 3·10⁷ steps are rule copies:
+
+    L E> 1 (0111)^n R   ->   L (0001)^n E> 1 R      74.64% of the steps   (shift_E_0111_r, 12 steps a word)
+    L (0010)^n C> 0 R   ->   L C> 0 (1110)^n R      24.85% of the steps   (shift_C_0010_l)
+
+with `shift_E_011_r` (the same over `(011)^n`) and `shift_B_0_r` (B, on a 1, goes right over `0^n` and leaves `1^n`).
+The turns between the sweeps are not proved.
+
+`lean/Mirror.lean` (from `py/mirror.py` in the partner's folder): this machine's table is the table of
+1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- read in a mirror with its states A, B, C, D, E, F renamed to B, C, E, A, F,
+D (`is_mirror`), and this machine halts from blank tape if and only if that table halts from blank tape when started
+in its state D (`halts_iff`). The two runs are different; nothing says they halt together.
+
 ## Halting
 
 Only D1 halts. Open. n-gram CPS (widths 3..7) fails; no halt in 10^9 steps (C).

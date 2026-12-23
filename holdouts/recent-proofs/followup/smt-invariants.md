@@ -2,7 +2,8 @@
 
 Item 14 of `notes/brainstorm-50-dec23.md`: generalise `budgetlp` from one linear potential to conjunctions of
 linear inequalities and residues, learned from runs and counterexamples. **Result: a working tool
-(`tools/py/smtinv`), checked on four problems whose answer is known, and no new invariant for any machine.**
+(`tools/py/smtinv`), checked on four problems whose answer is known, and no new invariant that decides a machine,
+also after a run over all 45 Lean counter maps.**
 Evidence level: computed. Each invariant below is a Z3 result whose generated Lean lemmas compile (core Lean
 4.34, `omega`); they are statements about counter programs that Lean files elsewhere already relate to the
 machines, and nothing here changes a machine's status.
@@ -29,6 +30,29 @@ Z3 5.5.0, 4 cores, 60 s per program and per solver. `python3 -m smtinv.examples.
 | control `Good` of 1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA | invariant, 12.9 s | invariant, 0.7 s | 53 classes by the small values of `a`, `b`, `c`; the class `a = 1, b = 1, c = 0` is not among them (Lean: `b >= 3` unless `a = b = 1` and `c >= 1`). 588 lemmas, 73 s |
 | control `Valid` of 1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE | invariant, 1.9 s | invariant, 0.2 s | `i >= 1`, `j >= 1`, `J` in {0, 1}, with tighter bounds in some of the 7 classes. 149 lemmas, 3 s |
 | the nine exact maps of `tools/chc/maps.py` with their halting case as the bad region (1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA, 1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB, 1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC, 1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA, 1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---, 1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB, 1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE, 1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC, 1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD) | none (each returns a halting state that its best invariant still contains) | no answer | nothing, as `horn-solvers.md` predicts: the halting sets of these maps are thin arithmetic sets. Only the first map finished the whole search (no 2 new inequalities with slopes up to 3, 17 s); the others hit the 60 s limit inside it |
+
+## All 45 Lean counter maps (second run, same day)
+
+The budgetlp batch of brainstorm item 16 reads every counter map that Lean proves faithful to a machine (45 maps,
+43 machines) and splits it into guarded affine rules. `smtinv/examples/lean_maps.py` feeds the same rules to
+smtinv, 45 s per question; the table is in [`smt-invariants-lean-maps.md`](smt-invariants-lean-maps.md).
+
+- **No halting question is settled.** For none of the maps is there an inductive invariant of this shape that
+  excludes every halting case. 43 exports reproduce the map's run; 2 maps are not exported (a residue modulus of
+  1024 or 1296 in the exporter). 7 maps ran out of time in the fixpoint (too many classes), the rest in or after
+  the search for new inequalities.
+- **Single cases.** On 12 maps the invariant excludes some of the bad cases and leaves others, for example 7 of
+  8 for 1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD (only its case `r1` can halt) and 4 of 6 for
+  1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD. This agrees with what the budgetlp batch finds one potential at a
+  time, with small differences both ways: smtinv also excludes the stuck case `r10` of
+  1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA and case `r16` of 1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD (classes
+  by small values), budgetlp excludes case `r28` of the latter and 30 cases of
+  1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE, where smtinv's fixpoint runs out of time. Taken together, every
+  bad case of 1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD except `r2` is excluded. These are statements about
+  the maps (computed, not in Lean), and they do not change any machine's status.
+- **Domain lemmas.** Only three maps label their stuck cases apart from their halting cases. For two of them
+  (`Good` and `orbit_dom`, the controls above, now read from Lean instead of transcribed by hand) the domain
+  invariant is found; the third, 1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE, runs out of time.
 
 ## What this adds to what we had
 

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "reduction",
+ "title": "Lean: 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA halts if and only if a verified macro engine stops",
+ "text": "For the F07 machine 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA, lean/Engine.lean defines a macro engine on run-length tapes (cell steps plus run rules for sweeping, pairing and returning the counter's blocks, with the calls paid by the reservoir) and proves halts_iff: the machine halts from blank tape if and only if the engine stops. No hypothesis, kernel only. The rules are busycoq PR 82's, proved again for this table, and three new ones for the 1 that ends its tape. The machine stays open.",
+ "rests": "Lean kernel (axioms propext, Quot.sound)",
+ "machines": [
+  "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA"
+ ]
+}

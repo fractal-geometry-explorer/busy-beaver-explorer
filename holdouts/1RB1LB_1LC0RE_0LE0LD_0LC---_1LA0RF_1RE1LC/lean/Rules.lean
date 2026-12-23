@@ -10,96 +10,141 @@ open TM
 theorem shift_E_0001_l (n : Nat) (L R : Tape) :
     steps (4 * n) ⟨rep (n) [true, false, false, false] (L), cons false (R), .E⟩ = some ⟨L, cons false (rep (n) [false, true, true, true] (R)), .E⟩ := by
   have c0 : ∀ L R : Tape, steps 4 ⟨app [true, false, false, false] L, app [false] R, .E⟩ = some ⟨L, app [false] (app [false, true, true, true] R), .E⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 4) ⟨rep n [true, false, false, false] L, (cons false (R)), .E⟩ = some ⟨L, (cons false (rep n [false, true, true, true] R)), .E⟩ := fun n => cross_l trans c0 n
   have h0 : steps ((n) * 4) ⟨rep (n) [true, false, false, false] (L), cons false (R), .E⟩ = some ⟨L, cons false (rep (n) [false, true, true, true] (R)), .E⟩ :=
-    cross_l trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans (a := (n) * 4) (by omega) (h0)
 
 /-- C crosses (0010)^n leftwards in 4*n steps. -/
 theorem shift_C_0010_l (n : Nat) (L R : Tape) :
     steps (4 * n) ⟨rep (n) [false, true, false, false] (L), cons false (R), .C⟩ = some ⟨L, cons false (rep (n) [true, true, true, false] (R)), .C⟩ := by
   have c0 : ∀ L R : Tape, steps 4 ⟨app [false, true, false, false] L, app [false] R, .C⟩ = some ⟨L, app [false] (app [true, true, true, false] R), .C⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 4) ⟨rep n [false, true, false, false] L, (cons false (R)), .C⟩ = some ⟨L, (cons false (rep n [true, true, true, false] R)), .C⟩ := fun n => cross_l trans c0 n
   have h0 : steps ((n) * 4) ⟨rep (n) [false, true, false, false] (L), cons false (R), .C⟩ = some ⟨L, cons false (rep (n) [true, true, true, false] (R)), .C⟩ :=
-    cross_l trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans (a := (n) * 4) (by omega) (h0)
 
 /-- D crosses (01)^n leftwards in 2*n steps. -/
 theorem shift_D_01_l (n : Nat) (L R : Tape) :
     steps (2 * n) ⟨rep (n) [true, false] (L), cons false (R), .D⟩ = some ⟨L, cons false (rep (n) [false, false] (R)), .D⟩ := by
   have c0 : ∀ L R : Tape, steps 2 ⟨app [true, false] L, app [false] R, .D⟩ = some ⟨L, app [false] (app [false, false] R), .D⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨rep n [true, false] L, (cons false (R)), .D⟩ = some ⟨L, (cons false (rep n [false, false] R)), .D⟩ := fun n => cross_l trans c0 n
   have h0 : steps ((n) * 2) ⟨rep (n) [true, false] (L), cons false (R), .D⟩ = some ⟨L, cons false (rep (n) [false, false] (R)), .D⟩ :=
-    cross_l trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans (a := (n) * 2) (by omega) (h0)
 
 /-- F crosses (01)^n rightwards in 2*n steps. -/
 theorem shift_F_01_r (n : Nat) (L R : Tape) :
     steps (2 * n) ⟨L, rep (n) [false, true] (R), .F⟩ = some ⟨rep (n) [false, true] (L), R, .F⟩ := by
   have c0 : ∀ L R : Tape, steps 2 ⟨app [] L, app [false, true] R, .F⟩ = some ⟨app [] (app [false, true] L), R, .F⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨(L), rep n [false, true] R, .F⟩ = some ⟨(rep n [false, true] L), R, .F⟩ := fun n => cross_r trans c0 n
   have h0 : steps ((n) * 2) ⟨L, rep (n) [false, true] (R), .F⟩ = some ⟨rep (n) [false, true] (L), R, .F⟩ :=
-    cross_r trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans (a := (n) * 2) (by omega) (h0)
 
 /-- B crosses (0100)^n leftwards in 4*n steps. -/
 theorem shift_B_0100_l (n : Nat) (L R : Tape) :
     steps (4 * n) ⟨rep (n) [false, false, true, false] (L), cons false (R), .B⟩ = some ⟨L, cons false (rep (n) [true, true, false, true] (R)), .B⟩ := by
   have c0 : ∀ L R : Tape, steps 4 ⟨app [false, false, true, false] L, app [false] R, .B⟩ = some ⟨L, app [false] (app [true, true, false, true] R), .B⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 4) ⟨rep n [false, false, true, false] L, (cons false (R)), .B⟩ = some ⟨L, (cons false (rep n [true, true, false, true] R)), .B⟩ := fun n => cross_l trans c0 n
   have h0 : steps ((n) * 4) ⟨rep (n) [false, false, true, false] (L), cons false (R), .B⟩ = some ⟨L, cons false (rep (n) [true, true, false, true] (R)), .B⟩ :=
-    cross_l trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans (a := (n) * 4) (by omega) (h0)
 
 /-- D crosses (0110)^n leftwards in 8*n steps. -/
 theorem shift_D_0110_l (n : Nat) (L R : Tape) :
     steps (8 * n) ⟨rep (n) [false, true, true, false] (L), cons false (R), .D⟩ = some ⟨L, cons false (rep (n) [false, true, true, true] (R)), .D⟩ := by
   have c0 : ∀ L R : Tape, steps 8 ⟨app [false, true, true, false] L, app [false] R, .D⟩ = some ⟨L, app [false] (app [false, true, true, true] R), .D⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 8) ⟨rep n [false, true, true, false] L, (cons false (R)), .D⟩ = some ⟨L, (cons false (rep n [false, true, true, true] R)), .D⟩ := fun n => cross_l trans c0 n
   have h0 : steps ((n) * 8) ⟨rep (n) [false, true, true, false] (L), cons false (R), .D⟩ = some ⟨L, cons false (rep (n) [false, true, true, true] (R)), .D⟩ :=
-    cross_l trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans (a := (n) * 8) (by omega) (h0)
 
 /-- F crosses (0111)^n rightwards in 12*n steps. -/
 theorem shift_F_0111_r (n : Nat) (L R : Tape) :
     steps (12 * n) ⟨L, rep (n) [false, true, true, true] (R), .F⟩ = some ⟨rep (n) [false, true, false, false] (L), R, .F⟩ := by
   have c0 : ∀ L R : Tape, steps 12 ⟨app [] L, app [false, true, true, true] R, .F⟩ = some ⟨app [] (app [false, true, false, false] L), R, .F⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 12) ⟨(L), rep n [false, true, true, true] R, .F⟩ = some ⟨(rep n [false, true, false, false] L), R, .F⟩ := fun n => cross_r trans c0 n
   have h0 : steps ((n) * 12) ⟨L, rep (n) [false, true, true, true] (R), .F⟩ = some ⟨rep (n) [false, true, false, false] (L), R, .F⟩ :=
-    cross_r trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans (a := (n) * 12) (by omega) (h0)
 
 /-- C crosses (10)^n leftwards in 2*n steps. -/
 theorem shift_C_10_l (n : Nat) (L R : Tape) :
     steps (2 * n) ⟨rep (n) [false, true] (L), cons true (R), .C⟩ = some ⟨L, cons true (rep (n) [false, false] (R)), .C⟩ := by
   have c0 : ∀ L R : Tape, steps 2 ⟨app [false, true] L, app [true] R, .C⟩ = some ⟨L, app [true] (app [false, false] R), .C⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨rep n [false, true] L, (cons true (R)), .C⟩ = some ⟨L, (cons true (rep n [false, false] R)), .C⟩ := fun n => cross_l trans c0 n
   have h0 : steps ((n) * 2) ⟨rep (n) [false, true] (L), cons true (R), .C⟩ = some ⟨L, cons true (rep (n) [false, false] (R)), .C⟩ :=
-    cross_l trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans (a := (n) * 2) (by omega) (h0)
 
 /-- E crosses (10)^n rightwards in 2*n steps. -/
 theorem shift_E_10_r (n : Nat) (L R : Tape) :
     steps (2 * n) ⟨L, rep (n) [true, false] (R), .E⟩ = some ⟨rep (n) [true, false] (L), R, .E⟩ := by
   have c0 : ∀ L R : Tape, steps 2 ⟨app [] L, app [true, false] R, .E⟩ = some ⟨app [] (app [true, false] L), R, .E⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨(L), rep n [true, false] R, .E⟩ = some ⟨(rep n [true, false] L), R, .E⟩ := fun n => cross_r trans c0 n
   have h0 : steps ((n) * 2) ⟨L, rep (n) [true, false] (R), .E⟩ = some ⟨rep (n) [true, false] (L), R, .E⟩ :=
-    cross_r trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans (a := (n) * 2) (by omega) (h0)
 
 /-- A crosses (1000)^n leftwards in 4*n steps. -/
 theorem shift_A_1000_l (n : Nat) (L R : Tape) :
     steps (4 * n) ⟨rep (n) [false, false, false, true] (L), cons true (R), .A⟩ = some ⟨L, cons true (rep (n) [true, false, true, true] (R)), .A⟩ := by
   have c0 : ∀ L R : Tape, steps 4 ⟨app [false, false, false, true] L, app [true] R, .A⟩ = some ⟨L, app [true] (app [true, false, true, true] R), .A⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 4) ⟨rep n [false, false, false, true] L, (cons true (R)), .A⟩ = some ⟨L, (cons true (rep n [true, false, true, true] R)), .A⟩ := fun n => cross_l trans c0 n
   have h0 : steps ((n) * 4) ⟨rep (n) [false, false, false, true] (L), cons true (R), .A⟩ = some ⟨L, cons true (rep (n) [true, false, true, true] (R)), .A⟩ :=
-    cross_l trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans (a := (n) * 4) (by omega) (h0)
 
 /-- B crosses (1001)^n leftwards in 8*n steps. -/
 theorem shift_B_1001_l (n : Nat) (L R : Tape) :
     steps (8 * n) ⟨rep (n) [true, false, false, true] (L), cons false (R), .B⟩ = some ⟨L, cons false (rep (n) [true, true, false, true] (R)), .B⟩ := by
   have c0 : ∀ L R : Tape, steps 8 ⟨app [true, false, false, true] L, app [false] R, .B⟩ = some ⟨L, app [false] (app [true, true, false, true] R), .B⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 8) ⟨rep n [true, false, false, true] L, (cons false (R)), .B⟩ = some ⟨L, (cons false (rep n [true, true, false, true] R)), .B⟩ := fun n => cross_l trans c0 n
   have h0 : steps ((n) * 8) ⟨rep (n) [true, false, false, true] (L), cons false (R), .B⟩ = some ⟨L, cons false (rep (n) [true, true, false, true] (R)), .B⟩ :=
-    cross_l trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans (a := (n) * 8) (by omega) (h0)
 
 /-- C crosses (1100)^n leftwards in 8*n steps. -/
 theorem shift_C_1100_l (n : Nat) (L R : Tape) :
     steps (8 * n) ⟨rep (n) [false, false, true, true] (L), cons true (R), .C⟩ = some ⟨L, cons true (rep (n) [true, true, true, false] (R)), .C⟩ := by
   have c0 : ∀ L R : Tape, steps 8 ⟨app [false, false, true, true] L, app [true] R, .C⟩ = some ⟨L, app [true] (app [true, true, true, false] R), .C⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 8) ⟨rep n [false, false, true, true] L, (cons true (R)), .C⟩ = some ⟨L, (cons true (rep n [true, true, true, false] R)), .C⟩ := fun n => cross_l trans c0 n
   have h0 : steps ((n) * 8) ⟨rep (n) [false, false, true, true] (L), cons true (R), .C⟩ = some ⟨L, cons true (rep (n) [true, true, true, false] (R)), .C⟩ :=
-    cross_l trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans (a := (n) * 8) (by omega) (h0)
+
+/-- E, on a 1, crosses (0111)^n rightwards and leaves (0001)^n: 12 steps a word. -/
+theorem shift_E_0111_r (n : Nat) (L R : Tape) :
+    steps (12 * n) ⟨L, cons true (rep (n) [false, true, true, true] (R)), .E⟩ = some ⟨rep (n) [true, false, false, false] (L), cons true (R), .E⟩ := by
+  have c0 : ∀ L R : Tape, steps 12 ⟨L, cons true (app [false, true, true, true] R), .E⟩ = some ⟨app [true, false, false, false] L, cons true R, .E⟩ := fun _ _ => rfl
+  induction n generalizing L with
+  | zero => rfl
+  | succ n ih =>
+    have h₂ := ih (app [true, false, false, false] L)
+    rw [rep_app_comm] at h₂
+    exact steps_congr trans (a := 12 + 12 * n) (by omega) (steps_seq trans (c0 L (rep n [false, true, true, true] R)) h₂)
+
+/-- E, on a 1, crosses (011)^n rightwards and leaves (001)^n: 7 steps a word. -/
+theorem shift_E_011_r (n : Nat) (L R : Tape) :
+    steps (7 * n) ⟨L, cons true (rep (n) [false, true, true] (R)), .E⟩ = some ⟨rep (n) [true, false, false] (L), cons true (R), .E⟩ := by
+  have c0 : ∀ L R : Tape, steps 7 ⟨L, cons true (app [false, true, true] R), .E⟩ = some ⟨app [true, false, false] L, cons true R, .E⟩ := fun _ _ => rfl
+  induction n generalizing L with
+  | zero => rfl
+  | succ n ih =>
+    have h₂ := ih (app [true, false, false] L)
+    rw [rep_app_comm] at h₂
+    exact steps_congr trans (a := 7 + 7 * n) (by omega) (steps_seq trans (c0 L (rep n [false, true, true] R)) h₂)
+
+/-- B, on a 1, crosses 0^n rightwards and leaves 1^n: 3 steps a cell. -/
+theorem shift_B_0_r (n : Nat) (L R : Tape) :
+    steps (3 * n) ⟨L, cons true (rep (n) [false] (R)), .B⟩ = some ⟨rep (n) [true] (L), cons true (R), .B⟩ := by
+  have c0 : ∀ L R : Tape, steps 3 ⟨L, cons true (app [false] R), .B⟩ = some ⟨app [true] L, cons true R, .B⟩ := fun _ _ => rfl
+  induction n generalizing L with
+  | zero => rfl
+  | succ n ih =>
+    have h₂ := ih (app [true] L)
+    rw [rep_app_comm] at h₂
+    exact steps_congr trans (a := 3 + 3 * n) (by omega) (steps_seq trans (c0 L (rep n [false] R)) h₂)
 
 end H149506

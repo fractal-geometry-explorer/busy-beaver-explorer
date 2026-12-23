@@ -787,6 +787,41 @@ python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/cases.py          
 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
 ```
 
+## Which starts a theorem takes, as a Lean case split (23 December 2026)
+
+**Short answer.** With a mover below the left block's top gap and a right block of two or more movers whose next
+gap is at least 2, every transfer start is taken by a theorem, for every gap, every fuel and every run on Q of at
+least 2 pairs: `two_movers_taken` in `lean/StartCover.lean`. Until now this was a scan of a grid of sample starts
+(`py/cases.py`). With a right block of one mover, `one_mover_taken_or_open` says every start is taken or lies in
+the explicit list `Open1`. This is about one start at a time. The whole-tape invariant is still open.
+
+**How it is stated.** Every transfer start is one shape, `Cfgm false c n0 (f :: rest) L`: the top gap `c`, the run
+`n0` on Q, the fuel `f`, the other gaps of the right block and the tape below the top gap. `Taken a b` has one
+constructor per transfer theorem (21 of them, from `Copy`, `Drain`, `Nest`, `Unnest`, `FuelGap`, `Boundary` and
+`Cases`), with that theorem's own start and end, read from the Lean files by `py/gen_startcover.py`; `taken_runs`
+gives the run. The case split is arithmetic on `c` and `f` (parities and differences), proved with `omega`:
+
+| fuel `f` | gap `c` | theorem |
+|---|---|---|
+| 0 | 0; at least 1 | `nest_head_zero0`; `nest_head_zero` |
+| 1 | 0; 1; at least 2 | `p1_zero_head`; `eq_one_head`; `nest_head_one` |
+| even, at least 2 | above `f`; `f`; `f - 1`; `f - 2`; `f - 3`; below | `nest_head_even`; `eq_even_head`; `fuel_gap_head_any`; `copy_even_f2`; `copy_odd_f3`; `copy_even` or `copy_odd` |
+| odd, at least 3 | above `f`; `f`; `f - 1`; `f - 2`; below | `nest_head_odd`; `eq_odd_head`; `p1_even_head`; `p2_odd_head`; `copy_even` or `copy_odd` |
+
+**One mover in the right block.** Taken: a copy (`f` at least `c + 3` for even `c`, `c + 4` for odd `c`), a drain or
+merge (`c` at least `f + 3` for even `f`, `f + 2` for odd `f`, `f` at least 2), and `fuel_gap_solo`. Open (`Open1`):
+fuel 0 or 1; even fuel with the gap from 3 below it to 2 above it; odd fuel with the gap from 2 below it to 1 above
+it.
+
+**Not in these two theorems.** A next gap of 1 in the right block, and a frozen bit or the left end below the top
+gap (`unnest_*`, `bot_start`, `merge_res` and the other boundary theorems take some of those starts). The regular-set
+checker `tools/lean/TM/Cover.lean` does not apply here, because the conditions compare two counters.
+
+```sh
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_startcover.py holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/StartCover.lean
+holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html`](../../pages/holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/explainer.html)
