@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 21 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and it is now tied to <a href="../1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/explainer.html">1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF</a> in Lean.</b> This machine is a slowed-down copy of that one up to the first <em>break</em> (the partner in D with a 1 in one of the two cells ahead), and one of the two halts exactly when a break comes (<code>halts_or_iff_break</code>). The partner's own Lean reduction (it never halts if its list program never fails from step 48) rules out every break too, so the same list statement proves that <b>neither</b> machine halts (<code>not_halts_of_arun</code>, kernel). The list program has not failed in the runs so far (observed).</p>
+      <p><b>The question is open, and the partner <a href="../1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/explainer.html">1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF</a> halts.</b> This machine is a slowed-down copy of that one up to the first <em>break</em> (the partner in D with a 1 in one of the two cells ahead), and one of the two halts exactly when a break comes (<code>halts_or_iff_break</code>, kernel). On 21 December 2026 the partner's list program was found to fail (list step 245,194,932, trusted computation), and the partner's first break is its own halt, on <code>D&gt; 1</code> (6,630,055,723 steps after the tape that list state describes). There the two machines stand on the same tape in D; the partner halts and this machine writes 0 and goes on (<code>break_one</code>). Run on from that configuration it does not halt in 3&middot;10<sup>10</sup> steps. Whether it ever halts is a new question about that one configuration (about 7.4&middot;10<sup>8</sup> cells wide).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -206,6 +206,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where">sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet</p>
       </div>
       <div class="card">
+        <h3>The partner halts at its first break, and this machine goes on</h3>
+        <p>The Pascal list program fails from the partner's start (list step 245,194,932; see <a href="../1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/explainer.html">1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF</a>). Run on from the tape of the last list state, the partner meets its first break 6,630,055,723 steps later, and it is its halt: D on a 1 (with 322,296,372 ones on the tape). By <code>sim_or_break</code> and <code>sim_at_D</code> this machine stands then on the same tape in D, and by <code>break_one</code> it writes 0 and goes on. Run on from there with the plain simulator it does not halt in 3&middot;10<sup>10</sup> steps; the head stays within the cells the partner used.</p>
+        <p class="where"><code>TWIN=1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA H2=30000000000 ./halt fail.bin 10000000000</code> (<code>c/halt.cpp</code> in 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF)</p>
+      </div>
+      <div class="card">
         <h3>The list program reproduces the run (3 December 2026)</h3>
         <p>Started from this machine's first right turn (twin table from E: list orbit of Pascal E (that is 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF's list orbit)), the Pascal machine's list program <code>astep</code> gives configurations that all occur, in order, in the plain run from blank tape: 32,425 list states in 10<sup>9</sup> steps.</p>
         <p class="where"><code>tmcheck</code>/<code>tmfind</code> of <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/startlist.cpp</code></p>
@@ -238,7 +243,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. By <code>not_halts_of_arun</code> (Lean) it is enough that the Pascal list program never fails from <a href="../1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/explainer.html">1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF</a>'s first right turn; that settles both machines. A halt of the partner alone would not settle this one.</p>
+        <p>Not known. The partner's list program fails, so <code>not_halts_of_arun</code> no longer helps; the partner halts at a break where this machine goes on. This machine halts if and only if its run from that configuration (this table in D on the partner's halting tape) halts.</p>
       </div>
     </div>
   </section>

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-21",
+ "prs": [],
+ "kind": "decision",
+ "title": "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF halts: the Pascal list program fails at list step 245,194,932",
+ "text": "An exact block-jump version of the Pascal list program (c/jump.cpp: away from the head the zone evolves by U -> b/(1+y) + yU/(1+y) over GF(2), so up to 4,096 bounces are jumped at once; about 1,000 times faster, checked state for state against the plain program) ran the start-E orbit, which Lean ties to this machine (lean/Start.lean), to a failure of astep at list step 245,194,932: an even crossing bounce blocked by its far part, four list steps after E read the last 1 with a zone of 184,168,219 letters. The tape of that list state halts 6,630,055,723 steps later, on D reading a 1, with 322,296,372 ones; about 8*10^16 steps from blank (estimate). Reruns with other block sizes reach the byte-identical failing state. The slow twin 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA goes on at that break (break_one) and stays open; the Pascal starts A and D are being run further.",
+ "rests": "trusted computation (exact accelerated list program; Lean simulation of the list program; direct run of the last 6.6*10^9 steps)",
+ "machines": [
+  "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF",
+  "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA"
+ ]
+}

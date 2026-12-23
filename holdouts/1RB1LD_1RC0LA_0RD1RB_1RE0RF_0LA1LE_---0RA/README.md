@@ -175,6 +175,99 @@ direct simulation up to 9.2 million steps.
 For a much deeper run, see `holdouts/REDUCED_EQUIVALENCE_SCREEN.md`: busycoq PR 82's engine, ported to this table
 (`OD2.v`), runs 33,554,432 fast steps without a halt, to a tape of about 10^262 cells.
 
+## Top-end-only simulator (21 December 2026)
+
+The round tables above stop at the top end, so `engine/topsim.ml` looks at the top end on its own (brainstorm-30
+item 17). A top-end state is an engine state with the head at the top end. Its *window* is every word above the first
+level run with more than 4 blocks; that run and everything below it is the *stub*. `topsim` keeps the window exactly,
+grafts it onto a stub cut from another real engine state (words above 8 shift with the boundary level), and runs PR 82's
+engine to the next top-end visit. In the abstract form a word D(n) is written `R+o` when n = 3B+o for the boundary level
+B, as its value when n ≤ 8, and as `X0`/`X1`/`X2` (n mod 3) otherwise; counts above 4 are written `n`.
+
+What it shows (all observed on the engine, not proved):
+
+- **The window only listens to the tape below during a round.** Over 33,554,432 fast steps the head visits the top end
+  125,798 times; 4,115 of the steps between visits contain a level return (a round), the rest are short top-end work
+  such as the countdown of one top word by 1 every 5 visits. Grafting 280 real windows onto random stubs (1,120
+  grafts): in all 1,016 grafts of steps without a return the next window is the same as in the real run; all 90
+  disagreements are in steps with a return, where the level just below the window brings in its gap and its halved
+  count (the gap moves up one level per round, as in the gap table above).
+- **No finite closed set at the word level.** A breadth-first search of abstract windows, each step grafted onto 3
+  random real stubs:
+  - with any stub, the number of windows grows by about 1.5 per step (127,360 at depth 17), and the top drifts to 14
+    sparse levels and offsets up to R+43, while the real run never has more than 4 sparse levels or offsets past R+24;
+  - with stubs whose boundary run has at least 14 blocks, the window keeps the real run's shape (offsets ≤ R+23) but
+    still gains about 3,500 new windows per step (63,343 at depth 57).
+
+  The real run itself never repeats much either: 12,853 distinct abstract windows in 125,798 visits, still growing at
+  the end. The window is a string of about 9 to 25 words over about 90 kinds, and every round rewrites it.
+- **No local (k-gram) closed set.** The real run's windows use 89 word kinds, 1,444 pairs and 7,430 triples of adjacent
+  words in 33,554,432 fast steps (the pair list has almost stopped growing). Sampling windows from these lists
+  (weighted by frequency), one engine step leaves the pair list in 16% and the triple list in 44% of 4,000 samples. Such
+  lists allow level words in impossible orders, so an invariant needs at least the level order and, by the drift above,
+  the sizes of the levels below.
+- **No halt in the model.** In about 760,000 simulated top steps (the searches plus the samples) the engine never
+  stopped. Every near miss at the top (C reading 0 with a 1 next) has a 1 in the deciding third cell: `01 S0 ...` (an
+  S word starts with 1), `0 1 1101 1`, and, only with arbitrary stubs, `01 1 0 1`.
+
+**Grammar screen (same day).** A grammar for the window instead of a list, with the count law taken from the real run:
+
+- *Count law.* The boundary run always has at least twice the blocks of the lowest sparse level above it; with no
+  sparse level it has 5 to 17 blocks (mostly 5 or 6). So the bound is two-sided.
+- *Pieces.* Read with each `R` word relabelled against the next level below it (so level order is built in), a
+  level together with the words below it down to the next level takes only 1,433 forms in 33,554,432 fast steps (the
+  last 30% of the run adds 19). The words above the top level do not settle: 10,506 forms, still growing.
+- *Junk order matters.* If those top words may come in any order (`sclosure`), the engine halts on some samples: the
+  halting windows carry raw words `1`, `0`, `10` in places the real run never puts them. So any invariant must keep the
+  real order of the raw words near the head.
+- *Zone-tagged pairs and triples* (`tclosure`; words tagged by zone: above the first empty-level header, among the
+  empty-level headers, among the levels) with the count law: widening the grammar by every new pair or triple and
+  sampling again, the share of samples that stay inside rises to 99.3% (pairs) and about 88% after 6 rounds (triples,
+  still rising), with no halt in about 75,000 samples. But in every round 4 to 7% of samples produce a word the real
+  run never shows. With pairs these are repeated raw words near the head (`10 10`, `1100`, `11 11`); with triples they
+  are almost only a level two levels up, skipping an empty level, holding 2 to 4 blocks (`L2^k`), under every count rule
+  tried (×2, ×4, ×6 lower bounds, or counts drawn from the real run given the lowest sparse level). Making each level
+  with its gap one symbol does not remove it.
+
+So the remaining gap is the joint law of the counts of the sparse top levels: they must come from the halving map
+(⌊c/2⌋ or one less) applied to a small counter state for the top two or three levels, not from independent draws.
+
+**With real counts (same day, `cclosure`).** Taking the level skeleton (each sparse level with its count) and the
+whole lower tape from one of 1,581 real states, and drawing only the words from the grammar (zone-tagged triples,
+each level with its gap one symbol, learned on 33,554,432 fast steps: 14,580 triples over 772 symbols), the words the
+real run never shows fall to about 0.2% of runs (5 to 7% with sampled counts), and the skipped-level runs with
+several blocks almost vanish. Widening for 10 rounds, the share of runs leaving the triples falls from 17% to about
+4%, and the grammar grows by about 80 triples (0.5%) a round. No halt in about 50,000 such runs. Making the small top
+words one free class does not help: raw-word escapes come back unless the two words after each raw word stay exact.
+So with the halving map's real counts the grammar is close to closed. What still grows is the order of the small
+words above the top level.
+
+**Where the small top words come from (same day, `engine/zone_rules.py`).** Over the first 33,554,432 fast steps
+(125,798 top-end visits) the words above the top level number 3 to 24. Between visits without a level return only the
+first 3 to 9 words change, and five rewrites (small words exact, long words as variables) cover 85% of these visits
+and ten cover 95%. They form one five-visit cycle near the head that takes 1 off the word after it each time round
+(`0 1 11 D4 D2 10 D2 D0^2 v -> D1 D3 D0^2 D3 D0^2 v-1`). The rest are the same cycle starting again after a round.
+So between rounds the order of the small words never changes. A level return rewrites the whole zone (4 to 19 words),
+and the result is not set by the zone: of 32 zones (with the top level and its count) seen more than once before a
+return, 30 gave two different results. With the three words below the top level added, no zone gives two results.
+The new zone holds the words from just below the top level, brought up with small words between them. So the order of
+the small top words is copied up from below in each round, and no rule for the top end on its own can give it. A
+closed set has to carry the top level together with the words under it, which is the multi-level counter itself.
+
+```sh
+sh engine/build.sh BUSYCOQ/verify          # also builds engine/topsim
+engine/topsim dump 600000 150000 20 > st.txt     # 98 real top-end states to cut stubs from
+engine/topsim check st.txt 4 8                   # graft test
+engine/topsim bfs st.txt 3 4 8 150000            # free stubs; add a last argument 14 for stubs with >= 14 boundary blocks
+engine/topsim real 33554432 4 8                  # k-gram lists of the real run (about 30 minutes)
+engine/topsim closure st.txt 2 4 8 4000 w        # k-gram closure sample
+engine/topsim rreal 3000000 4 8                  # bcount.txt (boundary count against lowest sparse level count)
+K=3 engine/topsim treal 33554432 4 8             # zone-tagged triples (tgram.txt)
+K=3 BC=bcount.txt engine/topsim tclosure st.txt 4 8 2000 5 2 40 w 1   # one widening round (writes tgram_next.txt)
+VU=1 K=3 engine/topsim treal 33554432 4 8; VU=1 K=3 engine/topsim cclosure st.txt 4 8 2000 1   # real counts
+engine/edges 33554432 > e.txt; python3 engine/zone_rules.py e.txt   # rewrites of the top words
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/explainer.html`](../../pages/holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/explainer.html)

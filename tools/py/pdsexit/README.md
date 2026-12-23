@@ -16,8 +16,9 @@ Packaged from the eng3 work on `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---` (proj
 | `pdsexit.py` | the command line: machine, start family, K in; exit states, halts and a Lean certificate out |
 | `lean.py` | the certificate: epsilon-free, merged automaton, checked in Python the way Lean checks it, then written as one Lean file against `tools/lean/TM/PdsExit.lean` (chunked `decide +kernel`) |
 | `zone.py` | the Zone simulators of `holdouts/*/lean/Zone.lean`: can `astep` answer `stuck` because the head meets the block in a way no rule covers? |
+| `generic.py` | the same post* for any pushdown system given by a rule function, an independent re-check (`check_closed`), and a one-counter front end (`counter_wrap`: a counter kept exactly on the stack, exact steps below `G0`, a uniform step above). Used for the fronts of `1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC` (`decode/FRONTS-PUSHDOWN.md` there) |
 
-Tests: `tools/tests/test_pdsexit.py` (under a second). Lean: `tools/lean/TM/PdsExit.lean` (library),
+Tests: `tools/tests/test_pdsexit.py` (under a second), `tools/tests/test_pdsexit_generic.py`. Lean: `tools/lean/TM/PdsExit.lean` (library),
 `tools/lean/Test/PdsBB4.lean` (a generated example).
 
 ## The command line

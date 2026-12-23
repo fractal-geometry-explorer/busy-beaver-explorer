@@ -13,7 +13,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 21 December 2026.",
  "verdict": [
   "<b>The question is open, and it is now the Pascal machine's question.</b> This table is the table of <a href=\"../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html\">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a> in a mirror, started in state D: every bounce writes the next row of Pascal's triangle mod 2, an odd frozen block halts, and the machine never halts if that machine's list program never fails from <code>EO [b, a, b, a, a, a] none 0</code> (all Lean, kernel). The list program ran 10<sup>6</sup> steps from there without failing."
  ],
@@ -162,6 +162,12 @@
    "title": "6.49&middot;10<sup>7</sup> list steps without a failure (long run)",
    "text": "The same C++ list machine (<code>astep</code> of the Pascal table), started from D and continued under the checkpointed long-run job <code>1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB-pascal-list-1e8</code>, took 64,915,541 list steps without a failure of <code>astep</code> (previous bound 6.57&middot;10<sup>6</sup>); the zone then held 43,812,313 letters. The run was capped there on 5 December 2026 because it had slowed to about 1.5&middot;10<sup>6</sup> list steps per two hours; it resumes from its last checkpoint with <code>longrun.py retry</code>.",
    "where": "longrun job <code>1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB-pascal-list-1e8</code> (stopped at 7&middot;10<sup>7</sup> cap; checkpoint generation 224)"
+  },
+  {
+   "level": "trusted",
+   "title": "No failure of the list program in 2.9&middot;10<sup>9</sup> list steps (block jumps, 21&ndash;22 December 2026)",
+   "text": "The exact block-jump list program <code>c/jump.cpp</code> of <a href=\"../1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/explainer.html\">1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF</a> (away from the head the zone evolves by U &rarr; b/(1+y) + yU/(1+y) over GF(2), so thousands of bounces are jumped at once; checked state for state against the plain program) runs the start-D orbit for 2,888,060,586 list steps (48 E events) without a failure of <code>astep</code>. From list step 1,954,156,993 it went through a crossing of 1.47&middot;10<sup>9</sup> letters whose near end was blank on every one of its roughly 6.6&middot;10<sup>8</sup> turns, the only place the failure &ldquo;F reaches blank end inside a crossing&rdquo; can occur, and none failed (crossing blocks take blank-end turns since 22 December; rechecked against single stepping, byte-identical). The job was paused at 2,888,060,586 only because its checkpoint reached the storage cap, and it can resume. It is a different orbit from start E (p = 0 here, p = 1 there; no common state). The same program run from 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF's start (EO [b,a,b,a,a,a], p = 1) does fail, at list step 245,194,932, and that machine halts: so the list lemma is false for one start, and these orbits are hunts with a real chance of a halt.",
+   "where": "long-run job <code>1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB-pascal-jump-D</code>; <code>START=D LB=14 ./jump lr 20000000000</code>"
   },
   {
    "level": "open",

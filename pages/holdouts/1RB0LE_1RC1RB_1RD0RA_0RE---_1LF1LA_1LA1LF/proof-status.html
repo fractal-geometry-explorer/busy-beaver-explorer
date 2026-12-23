@@ -81,14 +81,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF</p>
     <h1>What is known about 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF</h1>
     <p class="machine">1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF</p>
-    <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
+    <p class="stand computed"><b>Computed, not proved: it halts</b><span>An exact accelerated computation in this repository finds this. It is not a Lean proof of the whole run; the ledger below says what each part rests on.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 21 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is always blocks 1<sup>k</sup>&nbsp;0 separated by single zeros, and the machine halts exactly if B meets <code>0 0 1</code>: a double zero inside the tape (proved shape: Lean). This is the table of <a href="../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a> started in another state, and that machine's whole Lean reduction carries over: the holdout is now one question about one list program. If the list machine <code>astep</code> never fails from this run's first right turn (step 48), the machine never halts (<code>not_halts_of_arun</code>, Lean). It has not failed in 40,000 list steps (observed). The same statement also settles the slow twin <a href="../1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/explainer.html">1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA</a>: Lean proves that machine is a slowed copy of this one up to the first break, and that the list hypothesis rules out every break (<code>not_halts_of_arun</code> in its <code>lean/NoBreakE.lean</code>).</p>
+      <p><b>It halts</b> (trusted computation, 21 December 2026). Lean reduces the machine to one list program <code>astep</code> started at its first right turn (step 48) and proves that each list step is a stretch of the machine's own run. Run exactly, that program fails at list step 245,194,932: four list steps after E reads the last 1 with a zone of 184,168,219 letters, an even crossing bounce is blocked by its far part. The tape rebuilt from that list state halts after 6,630,055,723 more steps, on D reading a 1, with 322,296,372 ones on the tape. That makes about 8&middot;10<sup>16</sup> steps from blank tape (an estimate from the zone sizes; the exact count is not computed). The orbit was computed with an exact block-jump version of the list program (the far part of the zone evolves by a fixed linear map over GF(2)), checked state for state against the plain one and reproduced byte for byte with other block sizes. This is not a Lean or Coq certificate. The slow twin <a href="../1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/explainer.html">1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA</a> does not halt with it: its first break is this halt, where the twin writes 0 and goes on.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -161,7 +161,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The slow twin 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA follows this run</h3>
-        <p>In <a href="../1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/explainer.html">1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA</a>'s folder: that machine is a slowed-down copy of this one (one step here is one or three steps there, on the same tape) up to the first <em>break</em>, this machine in D with a 1 in one of the two cells ahead; one of the two halts if and only if a break comes; and this machine's list reduction, re-checked for a watched copy of this table that halts at breaks, rules out every break. So if the list program never fails from step 48, neither machine halts.</p>
+        <p>In <a href="../1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/explainer.html">1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA</a>'s folder: that machine is a slowed-down copy of this one (one step here is one or three steps there, on the same tape) up to the first <em>break</em>, this machine in D with a 1 in one of the two cells ahead; one of the two halts if and only if a break comes; and this machine's list reduction, re-checked for a watched copy of this table that halts at breaks, rules out every break. So if the list program never fails from step 48, neither machine halts. The list program does fail (list step 245,194,932), and the first break of this run is its halt (D on a 1, <code>break_one</code>), where the twin writes 0 and goes on; run on from there it does not halt in 3&middot;10<sup>10</sup> steps, so the twin's question stays open.</p>
         <p class="where"><code>sim_step</code>, <code>halts_or_iff_break</code>, <code>not_halts_of_arun</code>: <code>lean/TwinE.lean</code>, <code>lean/JointE.lean</code>, <code>lean/NoBreakE.lean</code> in 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA</p>
       </div>
     </div>
@@ -206,7 +206,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where">sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet</p>
       </div>
       <div class="card">
-        <h3>The list machine has not failed</h3>
+        <h3>The list program fails at list step 245,194,932, and the machine halts</h3>
+        <p>Run from the start of <code>lean/Start.lean</code> (<code>EO [b,a,b,a,a,a]</code>, p = 1, the first right turn at step 48), <code>astep</code> returns none at list step 245,194,932 (counting as <code>c/startlist.cpp</code> does): E has just read the last 1 at list step 245,194,928 with no crossing and a zone of 184,168,219 letters (nearest letters <code>1010001010100010</code>), the zone becomes the far part of a crossing, and four bounces later an even bounce is blocked by that far part. On the way: 135,803,200 plain turns, 109,391,693 crossing turns and 39 times E on the last 1; the epochs end at list steps 14,748,926, 25,877,469, 45,402,993, 79,644,783, 139,738,814 and 245,194,928 (about 1.75 times apart). The tape <code>cfg</code> of the last list state, run with the plain simulator, halts after 6,630,055,723 steps, in this table's D (the Pascal table's B) reading a 1, with 322,296,372 ones on the tape; there is no break before the halt.</p>
+        <p class="where"><code>START=E ./jump lr 20000000000</code> (<code>c/jump.cpp</code>, long-run job <code>1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF-pascal-jump-E</code>, 17 minutes); <code>./halt fail.bin 10000000000</code> (<code>c/halt.cpp</code>)</p>
+      </div>
+      <div class="card">
+        <h3>An exact list program with block jumps</h3>
+        <p>Store the zone far end first. Away from the near end a bounce maps it to Z' = x<sup>2</sup>Z/(1+x<sup>2</sup>) + b&middot;x/(1+x<sup>2</sup>) over GF(2), with b one bit (the zone's parity): even and odd positions never mix, the even class gets no constant, and a sweep can stop at position k only where Z'[k] = Z'[k+1] = 1. So once the even class is zero below a cut a, no bounce stops below a and the odd class U runs U &rarr; b/(1+y) + yU/(1+y). The part above a needs from below only the parity of U at each bounce, which by Lucas' theorem is a subset sum over a window of U/(1+y<sup>Q</sup>), plus a sum over the earlier b's. <code>c/jump.cpp</code> runs the near end (and, in crossings, the near part and the near end of the far part) with the exact bit-parallel bounce of <code>c/startlist.cpp</code>, and jumps the rest up to 4,096 bounces at a time; anything else is done by the exact step. Checked: state for state against <code>c/startlist.cpp</code> for 10<sup>6</sup> list steps from starts A, D and E; the same full state as the exact run of 1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB's orbit at list step 65,124,403, and after 20,000 exact steps from this orbit's list steps 1.5&middot;10<sup>8</sup> (a crossing) and 2.32&middot;10<sup>8</sup> (a plain phase); runs with jump sizes 2<sup>10</sup>, 2<sup>12</sup>, 2<sup>13</sup> and different margins reach the byte-identical failing state. It is about 1,000 times faster than the plain list program at these sizes.</p>
+        <p class="where"><code>START=E LB=9 MARGIN=512 ./jump test 1000000 3000</code>; <code>c/jump.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>The list machine did not fail in the first 40,000 list steps</h3>
         <p>The Python list machine agrees with the real machine at every one of the 17,546 right turns of the first 2&middot;10<sup>8</sup> steps (9,414 ordinary, 8,113 crossing, 19 with A on the last 1). Run on its own from step 48 it takes 40,000 list steps (16,600 ordinary turns, 23,381 crossing turns, 19 with A on the last 1) without failing; the far part is clean at every crossing turn and the zone grows to 22,714 letters. Of its 2,878 crossing turns with blank end, 2,874 have a witness in the frozen word; the other 4 are each the first bounce after A reads the last 1 during a crossing, with frozen word <code>0</code>, and the list machine gets past them.</p>
         <p class="where"><code>py/listrun.py</code> (the other machine's <code>py/listmachine.py</code> and <code>py/race.py</code> from this start)</p>
       </div>
@@ -240,12 +250,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
-    <div class="cards">
-      <div class="card open">
-        <h3>Does it halt from blank tape?</h3>
-        <p>Not known. It halts exactly if a double zero (followed by a 1) forms inside the tape and B reaches it. By the ported Lean reduction, it suffices to show that the list machine never fails from step 48; the same question is being worked on for <a href="../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a>, where what remains is to show that witnesses never run out later in a crossing; an invariant closed under the list machine that contains both start states would settle both machines.</p>
-      </div>
-    </div>
+    <p class="empty">Nothing yet.</p>
   </section>
   <section aria-labelledby="h-check">
     <h2 id="h-check">Check it yourself</h2>
@@ -253,7 +258,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF 1000000000
 gcc -O2 -o nbhd holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/nbhd.c &amp;&amp; ./nbhd 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF 1000000000 B 0
-python3 holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/py/route.py        # rewrites lean/Route.lean</code></pre>
+python3 holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/py/route.py        # rewrites lean/Route.lean
+g++ -O3 -march=native -fopenmp -o jump holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/jump.cpp &amp;&amp; START=E LB=12 ./jump run 245194932 E.bin   # about 20 minutes; saves the state before the failing step
+g++ -O3 -march=native -o halt holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/halt.cpp &amp;&amp; ./halt E.bin 10000000000</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/status.json</code>; edit that file and rebuild rather than editing this page.</p>

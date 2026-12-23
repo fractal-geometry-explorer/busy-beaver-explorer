@@ -816,7 +816,19 @@ def main():
             if prev is not None:
                 pst, pg0, pg, pf, pn, pll, prl, pi, pgaps, prgaps = prev
                 k = pll - ll
-                if pg < pf <= pg + 1: res['fuel ends with the gap (f = g + 1)'] += 1
+                if pg < pf <= pg + 1:
+                    # the gap and the fuel run out together (lean/FuelGap.lean, proved for S1 and an odd gap): Q
+                    # and its run become a mover 3g + 8 at the bottom of the right block, on a 1; with movers behind
+                    # the fuel Q walks over the next one h and a transfer starts on the one after it, as in a
+                    # nesting; with none, Q walks over the new mover and M[m ..] 0 2 M[6g + 15, 4] follows
+                    if pst != 1 or pg % 2 == 0: want = None
+                    elif len(prgaps) == 1: want = (2, pgaps[1] - 2, 6 * pg + 15)
+                    else:
+                        h = prgaps[1]; nx = prgaps[2] if len(prgaps) >= 3 else 3 * pg + 8
+                        want = (1, nx, 2 * h) if h % 2 == 1 else (0, nx - 1, 2 * h + 3)
+                    if want is None: bad.append((pi, 'S%d' % pst, pg, pf, 'fuel ends with the gap: no rule'))
+                    elif (st, sh[0], f) == want: res['fuel ends with the gap, as predicted'] += 1
+                    else: bad.append((pi, 'S%d' % pst, pg, pf, 'fuel ends with the gap predicted', want, 'got', (st, sh[0], f)))
                 elif pf > sum(pgaps[:k]) + 1 and k >= 1 and rl == prl + k:
                     s_, outs = pst, []
                     for j in range(k):

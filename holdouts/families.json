@@ -1,7 +1,7 @@
 {
  "_source": "holdouts/regroup.py, 9 December 2026. Families of the undecided holdouts (standing open, cryptid or pr on the index) that one proof technique could settle together; ranked R01 first. 'set' is the table set (single-linkage at table distance <= 1 up to renaming and mirror; T1 is the largest, and table_sets names each by its smallest member); 'old' is the 13 November family; 'pending' are the machines whose only proof is an uncompiled outside pull request.",
  "asof": "9 December 2026",
- "undecided": 466,
+ "undecided": 465,
  "families": [
   {
    "id": "R01",
@@ -1474,24 +1474,6 @@
      "threads": []
     },
     {
-     "m": "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF",
-     "id": 58953,
-     "st": "open",
-     "tc": "Chaotic 1dCA-like in bell",
-     "old": "F11",
-     "set": "T19",
-     "set_size": 4,
-     "folder": "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "model",
-     "tier": "lemma",
-     "threads": [
-      "Fit and prove the Sierpinski sweep pair"
-     ]
-    },
-    {
      "m": "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA",
      "id": 139893,
      "st": "open",
@@ -1504,7 +1486,7 @@
      "map": false,
      "dm": "",
      "route": "model",
-     "tier": "lemma",
+     "tier": "",
      "threads": [
       "Fit and prove the Sierpinski sweep pair"
      ]
@@ -8012,6 +7994,12 @@
    "folder": "holdouts/1RB0LE_1RC0LD_1RD1RA_1RE0RB_0LA0RF_1LE---"
   },
   {
+   "m": "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF",
+   "family": "R05",
+   "st": "computed",
+   "folder": "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF"
+  },
+  {
    "m": "1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF",
    "family": "F11",
    "st": "outside",
@@ -8387,7 +8375,6 @@
   "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---": "R14",
   "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---": "R15",
   "1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---": "F01",
-  "1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF": "R05",
   "1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---": "R03",
   "1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---": "R15",
   "1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF": "F11",

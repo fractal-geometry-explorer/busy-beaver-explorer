@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-21",
+ "prs": [],
+ "kind": "lemma",
+ "title": "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: every rebuild start in the run has a Lean theorem",
+ "text": "Toward exhaustiveness for brainstorm item 6. <code>lean/Boundary.lean</code> adds the eleven rare transfer starts (two-mover nestings, fuel 2 or 3 pairs past the gap, three reservoir shapes, two one-block merges at the left end); <code>py/cover.py</code> matches all 21,913 starts to 1.88&times;10<sup>12</sup> steps against the theorems and finds none uncovered. Kernel, axioms propext and Quot.sound. Open: the whole-tape invariant.",
+ "rests": "Lean kernel; py/cover.py",
+ "machines": [
+  "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---"
+ ]
+}

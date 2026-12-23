@@ -37,3 +37,9 @@ proofs give halts iff the map reaches `none`). They come from near-miss logs (`t
 use two more targets: `blocked` (a halting arm's neighbours occur all the time and the arm never) and `receding`
 (approaches die out). `log10_p_ever` is `null` for them. `inject.py` writes both files' rows; a machine in
 `odds_data.py` keeps that row.
+
+**Calibration.** `calibrate.py` scores every decided machine against the last `halting_odds` row it had while open
+(read from git history) and tallies the 8 December snapshot by target, route and confidence. It writes
+`holdouts/odds_calibration.json`; the write-up is [holdouts/ODDS_CALIBRATION.md](../../holdouts/ODDS_CALIBRATION.md).
+
+    python3 tools/halting-odds/calibrate.py .

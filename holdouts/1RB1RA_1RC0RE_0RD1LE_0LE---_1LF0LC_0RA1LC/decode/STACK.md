@@ -115,7 +115,7 @@ automatic attempt (add every new front word a pass produces, then check the gram
 `(32)^n` that the real run never makes. The grammar needs a minimum run length between fronts (the real run has at
 least 2 almost everywhere) and the meeting words, written out by hand.
 
-## The fronts are the bits of a binary counter (16 December 2026)
+## The fronts are the digits of a counter (16 December 2026)
 
 A trip stops at the first front that blocks B, and only the fronts up to that one change. Counting over 11,300
 trips after the start-up (every 7th of 80,212, `/mnt/project-files/notes/f09-decode-item36/stack/` scripts):
@@ -127,10 +127,14 @@ trips after the start-up (every 7th of 80,212, `/mnt/project-files/notes/f09-dec
 - A front that blocks becomes passable (`3 1 -> 1 1`, `3 -> 1`), and a front that is crossed becomes blocking
   (`1 1 -> 3`, `1 -> 3 1`).
 
-So, reading blocking as 0 and passable as 1, each trip adds one to a binary number whose digits are the fronts,
-nearest the head first: the passable fronts in front of the first blocking one flip back to blocking (the carry), and
-the first blocking one flips to passable. The k-th front is reached on one trip in 2^k, which is why deeper fronts
-move more slowly (NOTES.md: "one front per level"). This is observed, not proved.
+**Correction (21 December 2026): base 4, not binary.** An earlier version of this section read blocking as 0 and
+passable as 1 and called the fronts the bits of a binary counter, with front k reached on one trip in 2^k. That is
+wrong. Each front steps through the four phases `3 1 -> 1 1 -> 3 -> 1` once per arrival. B crosses `1` but turns
+right after it, so a trip goes on to the next front only when it meets phase `1 1`, one arrival in four. The fronts
+are base-4 digits. The counter-model thread measured this on the real run (trips 20,000 to 40,000): front 1 changes
+on every trip, front 2 on 0.250 of them, front 3 on 0.054 (`decode/FRONTS-PUSHDOWN.md`). That thread also finds
+that the count of `13` between two neighbouring fronts never grows: it drops by 1 for every four passes of the
+left front. This is observed, not proved.
 
 **The left end.** The head's run shrinks by one `13` every two trips: a plain separator `1 4` walks to the head
 (`4 (13)^3 14`, `1 (13)^3 14`, `4 (13)^2 14`, ...). When it arrives the start value is 5 for one trip, then 2,
@@ -141,7 +145,7 @@ Births are rare (twice in the last 20,000 trips of the 10^9 run).
 41 tail words, start value 2 or 5 only with at least three `13` first) does not close: the exact check fails on
 short words where the start value and the fronts near the head do not match as they do in the real run. Any closed
 language has to carry the counter: which fronts are blocking, and that the start value (1 or 4) matches the phase of
-the first front. Windows and gap rules cannot see that; a grammar with one bit per front might.
+the first front. Windows and gap rules cannot see that; a grammar that keeps each front's phase might.
 
 **Bit for the first front (second attempt).** In the real run the start value fixes the first front: start 1 goes
 with a blocking first front (`3`, `3 1`; 7,911 of about 7,920 samples) and start 4 with a passable one (`1`, `1 1`;
@@ -150,9 +154,34 @@ produces, still does not close: after 40 rounds the grammar has 291 separators a
 by whole families, `(1114 13)^n` between runs and `(132)^n` in the tail. Each comes from placing census words next
 to each other in ways the real run never does; the abstraction then feeds them back as new fronts. So a token grammar
 with a bounded alphabet of front words does not seem to be enough: the real constraint is how far apart the fronts
-are, which grows with their level (about 2^k runs for the k-th front). The next attempt should carry counts: a front
+are, which grows with their level. The next attempt should carry counts: a front
 list with distances, and a proof that the k-th front never comes closer than a few runs to the (k+1)-th.
 
+
+## Fronts with their distances (21 December 2026)
+
+Scripts in `decode/fronts/`.
+
+**Census** (`fgap.c`, 3·10^10 macro steps, 513,115 trips, every 7th trip after the first 2,000). There are never
+more than 7 fronts. Counting copies of `13` between front k and front k+1 (k = 0 nearest the head, right-end tail
+left out), the smallest gaps are 1, 0, 1, 2, 2, 5 for k = 0 to 5. So the deeper fronts stay apart, and meetings
+happen only among the first three, the fast digits of the base-4 counter. In the run to 3·10^9 steps (`fmerge.c` in the
+project notes) each meeting is the first front in phase `1` one `13` behind the next. The two become one front
+(`1 [1] 3 -> 3`), or a word such as `3111` that later becomes `3 3` and disappears (the carry), and the gaps add.
+
+**Meeting table** (`meeting_table.py`, output `meeting_table.txt`). Two fronts `f1 (13)^g f2` for all 16 pairs of
+phases `31 11 3 1` and g = 0 to 4, between runs of 7 and 40, with the start value that goes with `f1` (1 if it
+blocks, 4 if not). In all 80 cases one front or none is left after at most 18 trips, and none halts. Over a wider
+grid, 5,376 cases (g up to 5, both start values, runs of 1 to 15, 1,500 trips each), there are also no halts.
+
+**Random words with 1 to 5 fronts** (`random_fronts.py`: the 14 common front words, gaps of 0 to 20 tokens mixing
+`13` and `14`, 1,000 trips each). There were 1,500 words with no halt when every `0` front has a `13` right before
+it. Without that rule, 4 of 400 halted, each with `0` right after `14` or after another front.
+
+What this suggests for a proof: a state made of a list of (front phase, gap) pairs with bounded length, the counter
+rule from the previous section for trips that meet no other front, and the meeting table for gaps under 5. The last
+piece is a bound showing that a `0` front is always preceded by `13`. Another thread models a pair of fronts with
+the gap as a counter (`/mnt/project-files/notes/f09-fronts-onecounter/`).
 
 ## Next steps
 
@@ -160,7 +189,7 @@ list with distances, and a proof that the k-th front never comes closer than a f
    inductions.
 2. State the front cycle as a lemma on `pass_map`: `X^m s X^n -> X^(m+1) s' X^(n-1)` for each phase `s`, for all
    `m, n` (a finite check on the transducer once `X^m` is read as a loop).
-3. Give the grammar one bit per front (blocking or passable) and tie the start value to the first front, then
+3. Give the grammar one base-4 digit (the phase) per front and tie the start value to the first front, then
    check it exactly. Write the token grammar by hand (minimum gap 2, the meeting words from the separator census) and check it with
    the exact product check of `decode/window_closure.py`, adapted from windows to the grammar's automaton.
 4. Enumerate front meetings as words `s X^j s'` with small `j` and run `pass_map` on them until the fronts separate

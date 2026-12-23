@@ -20,3 +20,5 @@ Used for `holdouts/EMBEDDING_SCREEN.md`.
   ev out.json` lists matching pairs. `affchk.py out.json BB6_holdouts_608.txt ids5.txt ./tapeat` rebuilds the tape
   at each pair's last match (`tapeat.c`: run a machine n steps, print the run-length tape) and counts repeated
   1-run lengths, which separates real stretches from `(10)^k` coincidences.
+- `decided_pairs.py` + `decided_since_dec04.txt`: the 21 December rerun; keeps the raw (`join.py`) and stretched
+  (`affjoin.py`) pairs of one open and one decided holdout, with statuses read from the `status.json` files.
