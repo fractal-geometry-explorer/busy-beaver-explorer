@@ -125,9 +125,18 @@ class Shared(list):
     __setitem__=__delitem__=__iadd__=__imul__=append=extend=insert=pop=remove=sort=reverse=clear=_ro
 _SH={}
 def run(a,b):
-    """the run [a,b]: shared and read-only for a small length, a fresh list otherwise"""
-    if type(b) is int and 0<=b<4096:
+    """the run [a,b]: one shared read-only object for a small length, and for a length below 2^256 that is among the
+    first million seen, compact numbers included (the staircases repeat the same gaps); a fresh list otherwise"""
+    if type(b) is int and 0<=b and (b<4096 or b.bit_length()<=256):
         r=_SH.get((a,b))
-        if r is None: r=_SH[(a,b)]=Shared((a,b))
+        if r is None:
+            if b>=4096 and len(_SH)>=1000000: return [a,b]
+            r=_SH[(a,b)]=Shared((a,b))
+        return r
+    if type(b) is SP and -4096<b.d<4096*4096:       # a staircase gap 2^e - small: the same ones come back in every staircase
+        k=(a,b.s,b.e,b.d); r=_SH.get(k)
+        if r is None:
+            if len(_SH)>=1000000: return [a,b]
+            r=_SH[k]=Shared((a,b))
         return r
     return [a,b]
