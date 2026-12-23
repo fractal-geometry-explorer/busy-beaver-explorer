@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA: the remains of a merge follow a three-case counting rule",
+ "text": "For 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA the remains that a merged counter leaves behind, until now computed by a plain simulation quadratic in the number of digits (80 minutes for 150,250 digits), follow a short rule: one step per digit, in which a signal passes through the double blanks of the tail and either merges a short cell, shifts a long one, or adds a blank at the end. The rule reproduces the simulated remains for every size up to 300, for four larger sizes up to 20,011, and for the 150,250-digit merge of the run. It makes the last slow step of a merge instant.",
+ "rests": "rule found from data and checked against plain simulation (higher/round/rem_check.py); not derived from the transition table; not a proof",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
+ ]
+}

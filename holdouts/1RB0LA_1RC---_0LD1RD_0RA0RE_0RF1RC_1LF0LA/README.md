@@ -408,6 +408,18 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   `p3rem.c` now saves its state (bit-packed tape, about 1 MB for 500,000 digits) every 5 minutes and at the chunk
   deadline, and resumes from it, so the remains of a later merge can be computed across 2-hour chunks. An
   interrupted run (18 interruptions, 12,000 digits) gives the same output as an uninterrupted one.
+- **The remains in closed form.** `REM(n)` no longer needs the plain simulation. `REM(1) = 1^7 0 1^6 0 1^3 0^2 1^7`,
+  and each further digit adds one cell `0 1^6` after the leading `1^7` and sends one signal through the double
+  blanks from left to right. At `1^a 0^2 1^b` with `a = 3` the piece `0 1^3 0^2 1^3` becomes `1^6` and the signal
+  dies; with `a >= 6` the piece `1^6 0^2 1^3` becomes `0 1^3 0 1^6` and the signal goes on; a signal that reaches
+  the end puts one blank before the final `1^7`. So the tail of the remains is a counter that is stepped once per
+  digit (`hyb.rem_rule`, 3 seconds for a million digits; the tail never exceeds 20 runs up to there).
+  `higher/round/rem_check.py`: the rule equals the plain simulation for every n up to 300 and for n = 1,000, 3,001,
+  12,000 and 20,011, and it equals the remains of the 150,250-digit merge as computed by `p3rem.c` in the run.
+  The rule was found from the data and is not derived from the machine's transitions.
+  The model also no longer walks over the whole tape at every cycle (`model.cycle` re-normalised all 358,000 runs
+  twice per cycle; restart tapes are already normalised and the far part is untouched): 24 times faster at that
+  size, identical tapes on 150 cycles from cycle 22,373, and `check.py` and `margins.py` unchanged.
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall

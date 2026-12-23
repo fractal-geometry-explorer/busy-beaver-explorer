@@ -188,30 +188,30 @@ left and an odd counter `(001)^(2n+5)`, a round trip of each kind (and the turn 
 across: it becomes the odd front entry `a^(2x+3)`, the old front `a^(2y+1)` becomes the entry `a^(2y+2)`, the
 entry before it on the left loses one `110` into the new `11`, and the counter loses two `001`. The result is the
 same shape again. -/
-theorem conveyor_step (x y q r n : Nat) (ts : List Nat) (L1 : Tape) :
-    ∃ k, steps k (tripStart y q r ts (Lx x L1) (rep (n + 2) [false, false, true, false, false, true] (cons false (cons false (cons true blank))))) =
+theorem conveyor_step_pos (x y q r n : Nat) (ts : List Nat) (L1 : Tape) :
+    ∃ k, 0 < k ∧ steps k (tripStart y q r ts (Lx x L1) (rep (n + 1) [false, false, true, false, false, true] (cons false (cons false (cons true blank))))) =
       some (tripStart (x + 1) y r (q :: ts) (cons false (cons true (cons true L1)))
-        (rep (n + 1) [false, false, true, false, false, true] (cons false (cons false (cons true blank))))) := by
+        (rep (n) [false, false, true, false, false, true] (cons false (cons false (cons true blank))))) := by
   -- the first kind
-  obtain ⟨k1, h1⟩ := round_trip_odd y q r (n + 1) ts (Lx x L1)
+  obtain ⟨k1, h1⟩ := round_trip_odd y q r (n) ts (Lx x L1)
   -- the turn near the boundary
-  have h2 := turn_t x y L1 (sq hE (q :: ts) (Rt r (rep (n + 1) [false, false, true, false, false, true] (cons false (cons false (cons true blank))))))
+  have h2 := turn_t x y L1 (sq hE (q :: ts) (Rt r (rep (n) [false, false, true, false, false, true] (cons false (cons false (cons true blank))))))
   -- the start of the second kind
   have h3 := a_start x y (cons false (cons true (cons true L1)))
     (fE q (sq fE ts (rep (r + 1) [false, false, true, false, false, true] (cons false (cons true
-      (rep (n + 2) [false, false, true, false, false, true] blank))))))
-  obtain ⟨k4, h4⟩ := pass_even (Lfa x (cons false (cons true (cons true L1)))) y r (n + 1) (q :: ts)
+      (rep (n + 1) [false, false, true, false, false, true] blank))))))
+  obtain ⟨k4, h4⟩ := pass_even (Lfa x (cons false (cons true (cons true L1)))) y r (n) (q :: ts)
   have h5 := a_arrive x (cons false (cons true (cons true L1)))
-    (sq hE (y :: q :: ts) (Rt r (rep (n + 1) [false, false, true, false, false, true] blank)))
+    (sq hE (y :: q :: ts) (Rt r (rep (n) [false, false, true, false, false, true] blank)))
   -- glue: the end of each piece is the start of the next, up to re-bracketing
   have e2 : steps (18 * x + 6 * y + 34) ⟨app [true, false, true] (front y (Lx x L1)),
-      UB (sq hE (q :: ts) (Rt r (rep (n + 1) [false, false, true, false, false, true] (cons false (cons false (cons true blank)))))), .D⟩ =
+      UB (sq hE (q :: ts) (Rt r (rep (n) [false, false, true, false, false, true] (cons false (cons false (cons true blank)))))), .D⟩ =
       some ⟨cons true (cons true (cons false (cons true (cons true L1)))), cons false (cons true (rep (x + 1) [false, false, true, false, false, true]
         (cons false (cons false (cons true (cons true (rep (y + 1) [false, false, true, false, false, true] (cons false (cons false (cons false (cons true
         (fE q (sq fE ts (rep (r + 1) [false, false, true, false, false, true] (cons false (cons true
-          (rep (n + 2) [false, false, true, false, false, true] blank))))))))))))))))), .B⟩ := by
+          (rep (n + 1) [false, false, true, false, false, true] blank))))))))))))))))), .B⟩ := by
     refine h2.trans ?_
-    have ea := app00100_sq (q :: ts) (Rt r (rep (n + 1) [false, false, true, false, false, true] (cons false (cons false (cons true blank)))))
+    have ea := app00100_sq (q :: ts) (Rt r (rep (n) [false, false, true, false, false, true] (cons false (cons false (cons true blank)))))
     rw [app00100_Rt] at ea
     simp only [sq_cons, app_cons, app_nil] at ea
     simp only [sq_cons]
@@ -220,21 +220,30 @@ theorem conveyor_step (x y q r n : Nat) (ts : List Nat) (L1 : Tape) :
   have e3 : steps (6 * x + 18 * y + 30) ⟨cons true (cons true (cons false (cons true (cons true L1)))), cons false (cons true (rep (x + 1) [false, false, true, false, false, true]
         (cons false (cons false (cons true (cons true (rep (y + 1) [false, false, true, false, false, true] (cons false (cons false (cons false (cons true
         (fE q (sq fE ts (rep (r + 1) [false, false, true, false, false, true] (cons false (cons true
-          (rep (n + 2) [false, false, true, false, false, true] blank))))))))))))))))), .B⟩ =
+          (rep (n + 1) [false, false, true, false, false, true] blank))))))))))))))))), .B⟩ =
       some ⟨gE y (Lfa x (cons false (cons true (cons true L1)))), UR (sq fE (q :: ts) (rep (r + 1) [false, false, true, false, false, true] (cons false (cons true
-          (rep (n + 2) [false, false, true, false, false, true] blank))))), .D⟩ := h3
+          (rep (n + 1) [false, false, true, false, false, true] blank))))), .D⟩ := h3
   have e5 : steps (6 * x + 9) ⟨app [true, false, true] (Lfa x (cons false (cons true (cons true L1)))),
-      UB (sq hE (y :: q :: ts) (Rt r (rep (n + 1) [false, false, true, false, false, true] blank))), .D⟩ =
+      UB (sq hE (y :: q :: ts) (Rt r (rep (n) [false, false, true, false, false, true] blank))), .D⟩ =
       some (tripStart (x + 1) y r (q :: ts) (cons false (cons true (cons true L1)))
-        (rep (n + 1) [false, false, true, false, false, true] (cons false (cons false (cons true blank))))) := by
+        (rep (n) [false, false, true, false, false, true] (cons false (cons false (cons true blank))))) := by
     refine h5.trans ?_
-    have ea := app00100_sq (y :: q :: ts) (Rt r (rep (n + 1) [false, false, true, false, false, true] blank))
+    have ea := app00100_sq (y :: q :: ts) (Rt r (rep (n) [false, false, true, false, false, true] blank))
     rw [app00100_Rt] at ea
     simp only [sq_cons, app_cons, app_nil] at ea
     unfold tripStart
     simp only [sq_cons]
     rw [ea]
     simp only [r001, rep_succ, app_cons, app_nil]
-  exact ⟨_, steps_seq trans (steps_seq trans (steps_seq trans (steps_seq trans h1 e2) e3) h4) e5⟩
+  refine ⟨_, ?_, steps_seq trans (steps_seq trans (steps_seq trans (steps_seq trans h1 e2) e3) h4) e5⟩
+  omega
+
+/-- The conveyor step without the remark that it takes at least one step. -/
+theorem conveyor_step (x y q r n : Nat) (ts : List Nat) (L1 : Tape) :
+    ∃ k, steps k (tripStart y q r ts (Lx x L1) (rep (n + 2) [false, false, true, false, false, true] (cons false (cons false (cons true blank))))) =
+      some (tripStart (x + 1) y r (q :: ts) (cons false (cons true (cons true L1)))
+        (rep (n + 1) [false, false, true, false, false, true] (cons false (cons false (cons true blank))))) := by
+  obtain ⟨k, _, h⟩ := conveyor_step_pos x y q r (n + 1) ts L1
+  exact ⟨k, h⟩
 
 end H29687

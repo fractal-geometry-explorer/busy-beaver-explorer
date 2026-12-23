@@ -131,6 +131,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The short round trips at the right end (refill), one whole conveyor step for a list of entries of any length (two round trips and the turn between them return to the same boundary shape, front odd, entries even, counter odd, the counter two 001 shorter), the zig-zag over a 0-entry, and the turn at the right end when the counter holds one 001 or none, which hands over to the refill. Not yet proved: the turn next to a 0-entry, the turn at a frozen boundary, the extension round trip and the end of the refill, so the cycle map is not closed.</p>
         <p class="where"><code>lean/Refill.lean</code>, <code>lean/Trip.lean</code> (<code>conveyor_step</code>), <code>lean/Turns.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Halts if and only if the accelerated run stops</h3>
+        <p>The run-length simulator of the shared library with one jump rule added: at the boundary shape it applies, as often as the counter and the left side allow, the conveyor step or one of its two variants at 0-entries (<code>conveyor_step</code>, <code>conveyor_step_z</code>, <code>ext_step</code>, each proved for a list of any length), one list operation per step. Lean proves, with no hypothesis, that the machine halts from blank tape if and only if this run stops (<code>halts_iff</code>; axioms propext, Quot.sound). In a direct simulation of the first 2&middot;10<sup>7</sup> steps the jumps cover 80% of the steps (observed). This does not decide the machine, and the run is slow between jumps.</p>
+        <p class="where"><code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Engine.lean</code>, <code>lean/Ext.lean</code>, on <code>tools/lean/TM/RLEIff.lean</code>; <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

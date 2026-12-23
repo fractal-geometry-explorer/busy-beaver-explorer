@@ -1,0 +1,131 @@
+#!/usr/bin/env python3
+"""Check the jump rule of lean/Engine.lean against a direct simulation.
+
+usage: engine_check.py STEPS [DUMP]
+
+Runs the machine STEPS steps from blank tape, cell by cell.  Each time the tape has the boundary shape that the
+jump rule reads (state B on `0 1`, `1 1` on the left, the entries and an odd counter on the right, an odd
+complemented entry on the left), it predicts the tape after one conveyor step and waits for the run to reach it.
+Prints how many conveyor steps were confirmed and how many steps of the run they cover.
+
+With DUMP (the output of `lean --run lean/EngineRun.lean N A dump`), every configuration the Lean run printed
+after a jump is compared with the configuration of the direct run after the same number of conveyor steps.
+"""
+import sys
+
+T = {'A': [(1, 1, 'B'), None], 'B': [(0, 1, 'C'), (0, -1, 'F')], 'C': [(1, -1, 'D'), (0, 1, 'E')],
+     'D': [(1, 1, 'C'), (0, -1, 'B')], 'E': [(1, 1, 'D'), (1, 1, 'A')], 'F': [(1, -1, 'B'), (0, -1, 'C')]}
+
+
+def parse(tape,pos,lo,hi):
+    # returns predicted (left cells nearest-first up to lo, right cells to hi) after one conveyor step, or None
+    p=pos-1
+    if not(tape[p]==1 and tape[p-1]==1): return None
+    p-=2; m=0; p0=p
+    def at(p,cells): return all(tape[p-i]==c for i,c in enumerate(cells))
+    while at(p,(0,1,1)): m+=1; p-=3
+    x=None
+    if m>=2 and m%2==0 and at(p,(1,0,1,1,0,1,1)):      # conveyor_step
+        x=(m-2)//2; lead=[1,1,0,1,1]; L1end=p-7
+    elif m>=2 and m%2==0 and at(p,(1,0,1,1,1)):        # conveyor_step_z
+        x=(m-2)//2; lead=[1,1,1]; L1end=p-5
+    elif at(p0,(1,0,1,1,1)):                           # ext_step
+        x=-1; lead=[1,1,1]; L1end=p0-5
+    if x is None: return None
+    q=pos
+    if not(tape[q]==0 and tape[q+1]==1): return None
+    q+=2
+    def cnt(q):
+        m=0
+        while tape[q]==0 and tape[q+1]==0 and tape[q+2]==1: m+=1; q+=3
+        return m,q
+    m,q=cnt(q)
+    if m%2==0: return None
+    y=(m-1)//2; groups=[]
+    while True:
+        if tape[q]==0 and tape[q+1]==0:
+            m,q2=cnt(q+1)
+            if m%2==0 or m<3: return None   # 0-entries on the right are not covered in Lean yet
+            groups.append(m); q=q2
+        elif tape[q]==0 and tape[q+1]==1:
+            q+=2; break
+        else: return None
+    if len(groups)<2: return None
+    m,q=cnt(q)
+    if m%2==0: return None
+    if any(tape[q:hi+2]): return None
+    # predicted: left nearest-first = 1,1,0,1,1,L1 ; right
+    right=[0,1]+[0,0,1]*(2*x+3)+[0]+[0,0,1]*(2*y+3)
+    for g in groups: right+= [0]+[0,0,1]*g
+    if m>=3: right+=[0,1]+[0,0,1]*(m-2)   # at m == 1 nothing is left after the last entry (End.lean)
+    left=lead+[tape[i] for i in range(L1end,lo-1,-1)]
+    return left,right,len(groups),m
+
+
+def trim(l):
+    l = list(l)
+    while l and l[-1] == 0:
+        l.pop()
+    return l
+
+
+def main():
+    n = int(sys.argv[1])
+    dump = {}
+    if len(sys.argv) > 2:
+        for line in open(sys.argv[2]):
+            f = line.split()
+            if f and f[0] == 'J':
+                dump[int(f[1])] = (f[2].rstrip('0'), f[3].rstrip('0') if len(f) > 3 else '')
+    size = 400000
+    tape = bytearray(size)
+    pos = size // 2
+    st = 'A'
+    lo = hi = pos
+    steps = 0
+    pred = None
+    conv = covered = t0 = 0
+    chain = longest = 0
+    compared = 0
+    while steps < n:
+        if st == 'B' and tape[pos] == 0:
+            if pred is not None:
+                left = trim(tape[i] for i in range(pos - 1, lo - 1, -1))
+                right = trim(tape[pos:hi + 1])
+                if left == trim(pred[0]) and right == trim(pred[1]):
+                    conv += 1
+                    chain += 1
+                    longest = max(longest, chain)
+                    covered += steps - t0
+                    pred = None
+                    if conv in dump:
+                        got = (''.join(map(str, left)), ''.join(map(str, right)))
+                        if got != dump[conv]:
+                            print('MISMATCH with the Lean run after', conv, 'conveyor steps')
+                            sys.exit(1)
+                        compared += 1
+            if pred is None:
+                r = parse(tape, pos, lo, hi)
+                if r:
+                    pred = (r[0], r[1])
+                    t0 = steps
+                else:
+                    chain = 0
+        tr = T[st][tape[pos]]
+        if tr is None:
+            print('HALT at step', steps)
+            break
+        tape[pos] = tr[0]
+        pos += tr[1]
+        st = tr[2]
+        steps += 1
+        lo = min(lo, pos)
+        hi = max(hi, pos)
+    print('steps', steps, ' conveyor steps confirmed', conv, ' steps they cover', covered,
+          ' longest chain', longest, ' tape', hi - lo + 1)
+    if dump:
+        print('configurations of the Lean run compared:', compared, 'of', len(dump))
+
+
+if __name__ == '__main__':
+    main()

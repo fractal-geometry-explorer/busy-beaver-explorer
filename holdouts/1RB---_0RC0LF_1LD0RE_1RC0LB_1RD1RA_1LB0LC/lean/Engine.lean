@@ -1,0 +1,576 @@
+import End
+import TM.RLE
+import TM.RLEIff
+
+/-! # An accelerated run of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC, and a halts-iff with no hypothesis
+
+The run-length simulator of `TM.RLE` with one jump rule added: at the boundary shape of `Trip.lean` it reads the
+whole right side as a list of entries and applies `conveyor_step` as many times in a row as the left side and the
+counter allow, at the cost of one list operation per conveyor step (each of which is two round trips over the whole
+list). `jump_ok` is its soundness, and `halts_iff` follows from `TM.halts_iff_runP`: the machine halts from blank
+tape if and only if this run stops. -/
+
+namespace H29687
+
+open TM
+
+/-- The word `001`. -/
+abbrev a3 : List Bool := [false, false, true]
+/-- The word `011` (the complemented `110`, nearest cell first on the left). -/
+abbrev c3 : List Bool := [false, true, true]
+/-- The word `001001`. -/
+abbrev a6 : List Bool := [false, false, true, false, false, true]
+
+/-- The fuel of the readers below; more than any side has runs. -/
+def rfuel : Nat := 1000000
+
+/-! ## Reading a side -/
+
+/-- Copies of `w` at the front of a side, counted greedily: whole runs of `w` or `w w`, else cell by cell. -/
+def stripRep (w : List Bool) : Nat → Side → Nat × Side
+  | 0, s => (0, s)
+  | _ + 1, [] => (0, [])
+  | f + 1, (w', n) :: s' =>
+    if w' = w then
+      match stripRep w f s' with
+      | (a, t) => (a + n, t)
+    else if w' = w ++ w then
+      match stripRep w f s' with
+      | (a, t) => (a + 2 * n, t)
+    else
+      match peel w.length ((w', n) :: s') with
+      | (u, s1) =>
+        if u = w then
+          match stripRep w f s1 with
+          | (a, t) => (a + 1, t)
+        else (0, (w', n) :: s')
+
+theorem stripRep_spec (w : List Bool) : ∀ (f : Nat) (s : Side),
+    den s = rep (stripRep w f s).1 w (den (stripRep w f s).2)
+  | 0, s => rfl
+  | _ + 1, [] => rfl
+  | f + 1, (w', n) :: s' => by
+    unfold stripRep
+    split
+    · next h =>
+      subst h
+      have ih := stripRep_spec w' f s'
+      generalize stripRep w' f s' = p at ih ⊢
+      obtain ⟨a, t⟩ := p
+      simp only at ih ⊢
+      rw [den_cons, Nat.add_comm, rep_add, ← ih]
+    · split
+      · next h =>
+        subst h
+        have ih := stripRep_spec w f s'
+        generalize stripRep w f s' = p at ih ⊢
+        obtain ⟨a, t⟩ := p
+        simp only at ih ⊢
+        rw [den_cons, Nat.add_comm, rep_add, rep_double_word, ← ih]
+      · have e := peel_spec w.length ((w', n) :: s')
+        generalize peel w.length ((w', n) :: s') = c at e ⊢
+        obtain ⟨u, s1⟩ := c
+        simp only at e ⊢
+        split
+        · next h =>
+          subst h
+          have ih := stripRep_spec u f s1
+          generalize stripRep u f s1 = p at ih ⊢
+          obtain ⟨a, t⟩ := p
+          simp only at ih ⊢
+          rw [rep_succ, ← ih]
+          exact e
+        · rfl
+
+/-- The side after the cells `u`, when it starts with them. -/
+def expect (u : List Bool) (s : Side) : Option Side :=
+  if (peel u.length s).1 = u then some (peel u.length s).2 else none
+
+theorem expect_spec {u : List Bool} {s s' : Side} (h : expect u s = some s') : den s = app u (den s') := by
+  unfold expect at h
+  split at h
+  · next hu =>
+    cases h
+    have e := peel_spec u.length s
+    rw [hu] at e
+    exact e
+  · cases h
+
+/-- A side with only 0s. -/
+def isBlank (s : Side) : Bool := s.all fun p => p.1.all fun b => b == false
+
+theorem app_zeros_blank : ∀ (w : List Bool), (w.all fun b => b == false) = true → app w blank = blank
+  | [], _ => rfl
+  | b :: w, h => by
+    simp only [List.all_cons, Bool.and_eq_true, beq_iff_eq] at h
+    rw [app_cons, app_zeros_blank w h.2, h.1, cons_false_blank]
+
+theorem rep_zeros_blank (w : List Bool) (h : (w.all fun b => b == false) = true) : ∀ n, rep n w blank = blank
+  | 0 => rfl
+  | n + 1 => by rw [rep_succ, rep_zeros_blank w h n, app_zeros_blank w h]
+
+theorem den_isBlank : ∀ (s : Side), isBlank s = true → den s = blank
+  | [], _ => rfl
+  | (w, n) :: s, h => by
+    simp only [isBlank, List.all_cons, Bool.and_eq_true] at h
+    rw [den_cons, den_isBlank s (by simpa [isBlank] using h.2), rep_zeros_blank w h.1]
+
+/-! ## The right side as a list -/
+
+/-- Entries `0 (001)^g`, in reading order, before `X`. -/
+def groups : List Nat → Tape → Tape
+  | [], X => X
+  | g :: gs, X => cons false (rep g a3 (groups gs X))
+
+/-- The right side of the boundary shape: `0 1 (001)^m0`, the entries, `0 1`, the counter `(001)^mc`, blank. -/
+def rightDen (m0 : Nat) (gs : List Nat) (mc : Nat) : Tape :=
+  cons false (cons true (rep m0 a3 (groups gs (cons false (cons true (rep mc a3 blank))))))
+
+/-- Read entries while the side goes on with `0 0`. -/
+def readGroups : Nat → Side → List Nat × Side
+  | 0, s => ([], s)
+  | f + 1, s =>
+    match peel 1 s with
+    | (u, s1) =>
+      if u = [false] ∧ (pop s1).1 = false then
+        match stripRep a3 rfuel s1 with
+        | (g, s2) =>
+          match readGroups f s2 with
+          | (gs, s3) => (g :: gs, s3)
+      else ([], s)
+
+theorem readGroups_spec : ∀ (f : Nat) (s : Side), den s = groups (readGroups f s).1 (den (readGroups f s).2)
+  | 0, s => rfl
+  | f + 1, s => by
+    unfold readGroups
+    have e := peel_spec 1 s
+    generalize peel 1 s = c at e ⊢
+    obtain ⟨u, s1⟩ := c
+    simp only at e ⊢
+    split
+    · next h =>
+      have e2 := stripRep_spec a3 rfuel s1
+      generalize stripRep a3 rfuel s1 = p at e2 ⊢
+      obtain ⟨g, s2⟩ := p
+      have ih := readGroups_spec f s2
+      generalize readGroups f s2 = p2 at ih ⊢
+      obtain ⟨gs, s3⟩ := p2
+      simp only at e2 ih ⊢
+      simp only [groups]
+      rw [← ih, ← e2, e, h.1]
+      rfl
+    · rfl
+
+/-- Read the right side of the boundary shape: the front entry, the entries, the counter. -/
+def parseRight (r : Side) : Option (Nat × List Nat × Nat) :=
+  match expect [false, true] r with
+  | none => none
+  | some s1 =>
+    match stripRep a3 rfuel s1 with
+    | (m0, s2) =>
+      match readGroups rfuel s2 with
+      | (gs, s3) =>
+        match expect [false, true] s3 with
+        | none => none
+        | some s4 =>
+          match stripRep a3 rfuel s4 with
+          | (mc, s5) => if isBlank s5 then some (m0, gs, mc) else none
+
+theorem parseRight_spec {r : Side} {m0 mc : Nat} {gs : List Nat} (h : parseRight r = some (m0, gs, mc)) :
+    den r = rightDen m0 gs mc := by
+  unfold parseRight at h
+  split at h
+  · cases h
+  · next s1 h1 =>
+    have e1 := stripRep_spec a3 rfuel s1
+    generalize stripRep a3 rfuel s1 = p at e1 h
+    obtain ⟨m0', s2⟩ := p
+    simp only at h
+    have e2 := readGroups_spec rfuel s2
+    generalize readGroups rfuel s2 = p2 at e2 h
+    obtain ⟨gs', s3⟩ := p2
+    simp only at e1 e2 h
+    split at h
+    · cases h
+    · next s4 h2 =>
+      have e3 := stripRep_spec a3 rfuel s4
+      generalize stripRep a3 rfuel s4 = p3 at e3 h
+      obtain ⟨mc', s5⟩ := p3
+      simp only at e3 h
+      split at h
+      · next hb =>
+        simp only [Option.some.injEq, Prod.mk.injEq] at h
+        obtain ⟨rfl, rfl, rfl⟩ := h
+        unfold rightDen
+        rw [expect_spec h1, e1, e2, expect_spec h2, e3, den_isBlank _ hb]
+        rfl
+      · cases h
+
+/-- The right side of `tripStart`. -/
+def rightT (y q r : Nat) (ts : List Nat) (C : Tape) : Tape :=
+  cons false (cons true (rep y a6 (cons false (cons false (cons true (cons false (cons false (cons false (cons true
+    (fE q (sq fE ts (rep (r + 1) a6 (cons false (cons true C))))))))))))))
+
+theorem tripStart_eq (y q r : Nat) (ts : List Nat) (L C : Tape) :
+    tripStart y q r ts L C = ⟨cons true (cons true L), rightT y q r ts C, .B⟩ := rfl
+
+theorem a_odd (y : Nat) (X : Tape) : rep (2 * y + 1) a3 X = rep y a6 (cons false (cons false (cons true X))) := by
+  rw [rep_add, rep_double_word]; rfl
+
+theorem grp (t : Nat) (X : Tape) :
+    cons false (rep (2 * t + 3) a3 X) = app [false, false, false, true] (rep (t + 1) a6 X) := by
+  rw [show 2 * t + 3 = 1 + 2 * (t + 1) by omega, rep_add, rep_double_word]; rfl
+
+theorem groups_tail (r : Nat) (Z : Tape) : ∀ (ts : List Nat),
+    groups (ts.map (fun t => 2 * t + 3) ++ [2 * r + 3]) Z = app [false, false, false, true] (sq fE ts (rep (r + 1) a6 Z))
+  | [] => by simp only [List.map_nil, List.nil_append, groups, sq_nil]; exact grp r Z
+  | t :: ts => by
+    simp only [List.map_cons, List.cons_append, groups, sq_cons]
+    rw [groups_tail r Z ts, grp]; rfl
+
+theorem rightDen_trip (y q r n : Nat) (ts : List Nat) :
+    rightDen (2 * y + 1) ((2 * q + 3) :: (ts.map (fun t => 2 * t + 3) ++ [2 * r + 3])) (2 * n + 1) =
+      rightT y q r ts (rep n a6 (cons false (cons false (cons true blank)))) := by
+  unfold rightDen rightT
+  simp only [groups]
+  rw [groups_tail, grp, a_odd, a_odd]; rfl
+
+/-- The right side written as runs. -/
+def grpS : List Nat → Side → Side
+  | [], X => X
+  | g :: gs, X => ([false], 1) :: (a3, g) :: grpS gs X
+
+theorem den_grpS : ∀ (gs : List Nat) (X : Side), den (grpS gs X) = groups gs (den X)
+  | [], _ => rfl
+  | g :: gs, X => by simp only [grpS, den_cons, groups, den_grpS gs X]; rfl
+
+def mkRight (m0 : Nat) (gs : List Nat) (mc : Nat) : Side :=
+  ([false], 1) :: ([true], 1) :: (a3, m0) :: grpS gs [([false], 1), ([true], 1), (a3, mc)]
+
+theorem den_mkRight (m0 : Nat) (gs : List Nat) (mc : Nat) : den (mkRight m0 gs mc) = rightDen m0 gs mc := by
+  simp only [mkRight, den_cons, den_grpS, den_nil, rightDen]; rfl
+
+/-! ## The left side -/
+
+/-- Read `Lx x L1` off a side: an odd number of `011`, then `0111 011 011`. -/
+def parseLx (L : Side) : Option (Nat × Side) :=
+  match stripRep c3 rfuel L with
+  | (g, s1) =>
+    if g % 2 = 0 ∧ 2 ≤ g then
+      match expect [true, false, true, true, false, true, true] s1 with
+      | some L1 => some ((g - 2) / 2, L1)
+      | none => none
+    else none
+
+theorem lx_eq (x : Nat) (Y : Tape) :
+    rep (2 * x + 2) c3 (app [true, false, true, true, false, true, true] Y) = Lx x Y := by
+  rw [show 2 * x + 2 = 2 * (x + 1) by omega, rep_double_word, ← rep_app_comm]; rfl
+
+theorem parseLx_spec {L L1 : Side} {x : Nat} (h : parseLx L = some (x, L1)) : den L = Lx x (den L1) := by
+  unfold parseLx at h
+  have e := stripRep_spec c3 rfuel L
+  generalize stripRep c3 rfuel L = p at e h
+  obtain ⟨g, s1⟩ := p
+  simp only at e h
+  split at h
+  · next hc =>
+    split at h
+    · next L1' he =>
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl⟩ := h
+      rw [e, expect_spec he, ← lx_eq]
+      congr 1
+      omega
+    · cases h
+  · cases h
+
+/-! ## Conveyor steps on a parsed configuration -/
+
+/-- The boundary shape, parsed: the left side after `1 1`, and the parameters of `tripStart`. -/
+structure CN where
+  L : Side
+  y : Nat
+  q : Nat
+  r : Nat
+  n : Nat
+  ts : List Nat
+
+def CN.cfg (s : CN) : Config :=
+  tripStart s.y s.q s.r s.ts (den s.L) (rep s.n a6 (cons false (cons false (cons true blank))))
+
+/-- Read `Lz x L1` off a side: an odd number of `011`, then `0111 0111`. -/
+def parseLz (L : Side) : Option (Nat × Side) :=
+  match stripRep c3 rfuel L with
+  | (g, s1) =>
+    if g % 2 = 0 ∧ 2 ≤ g then
+      match expect [true, false, true, true, true] s1 with
+      | some L1 => some ((g - 2) / 2, L1)
+      | none => none
+    else none
+
+theorem lz_eq (x : Nat) (Y : Tape) :
+    rep (2 * x + 2) c3 (app [true, false, true, true, true] Y) = Lz x Y := by
+  rw [show 2 * x + 2 = 2 * (x + 1) by omega, rep_double_word, ← rep_app_comm]; rfl
+
+theorem parseLz_spec {L L1 : Side} {x : Nat} (h : parseLz L = some (x, L1)) : den L = Lz x (den L1) := by
+  unfold parseLz at h
+  have e := stripRep_spec c3 rfuel L
+  generalize stripRep c3 rfuel L = p at e h
+  obtain ⟨g, s1⟩ := p
+  simp only at e h
+  split at h
+  · next hc =>
+    split at h
+    · next L1' he =>
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl⟩ := h
+      rw [e, expect_spec he, ← lz_eq]
+      congr 1
+      omega
+    · cases h
+  · cases h
+
+/-- One step of the conveyor: the ordinary one, the one next to two 0-entries, or the one at a block of
+0-entries (`Ext.lean`). -/
+def cstep (s : CN) : Option CN :=
+  match s.n with
+  | 0 => none
+  | n + 1 =>
+    match parseLx s.L with
+    | some (x, L1) => some ⟨(c3, 1) :: L1, x + 1, s.y, s.r, n, s.q :: s.ts⟩
+    | none =>
+      match parseLz s.L with
+      | some (x, L1) => some ⟨([true], 1) :: L1, x + 1, s.y, s.r, n, s.q :: s.ts⟩
+      | none =>
+        match expect [true, false, true, true, true] s.L with
+        | some L1 => some ⟨([true], 1) :: L1, 0, s.y, s.r, n, s.q :: s.ts⟩
+        | none => none
+
+theorem cstep_spec {s s' : CN} (h : cstep s = some s') : ∃ k, 0 < k ∧ steps k s.cfg = some s'.cfg := by
+  obtain ⟨L, y, q, r, n, ts⟩ := s
+  unfold cstep at h
+  cases n with
+  | zero => cases h
+  | succ n =>
+    simp only at h
+    split at h
+    · next x L1 hp =>
+      cases h
+      have := conveyor_step_pos x y q r n ts (den L1)
+      simp only [CN.cfg, parseLx_spec hp]
+      exact this
+    · split at h
+      · next x L1 hp =>
+        cases h
+        have := conveyor_step_z_pos x y q r n ts (den L1)
+        simp only [CN.cfg, parseLz_spec hp]
+        exact this
+      · split at h
+        · next L1 hp =>
+          cases h
+          have := ext_step_pos y q r n ts (den L1)
+          simp only [CN.cfg, expect_spec hp]
+          exact this
+        · cases h
+
+/-- Conveyor steps while they apply; the number made. -/
+def cloop : Nat → CN → CN × Nat
+  | 0, s => (s, 0)
+  | f + 1, s =>
+    match cstep s with
+    | some s' =>
+      match cloop f s' with
+      | (t, j) => (t, j + 1)
+    | none => (s, 0)
+
+theorem cloop_spec : ∀ (f : Nat) (s : CN), ∃ k, (cloop f s).2 ≤ k ∧ steps k s.cfg = some (cloop f s).1.cfg
+  | 0, s => ⟨0, Nat.le_refl _, rfl⟩
+  | f + 1, s => by
+    unfold cloop
+    split
+    · next s' h =>
+      obtain ⟨k1, p1, h1⟩ := cstep_spec h
+      obtain ⟨k2, p2, h2⟩ := cloop_spec f s'
+      generalize cloop f s' = p at p2 h2 ⊢
+      obtain ⟨t, j⟩ := p
+      exact ⟨k1 + k2, by simp only at p2 ⊢; omega, steps_seq trans h1 h2⟩
+    · exact ⟨0, Nat.le_refl _, rfl⟩
+
+/-- Read a run configuration as the boundary shape. -/
+def toCN (c : RCfg St) : Option CN :=
+  if c.st = .B then
+    match expect [true, true] c.l with
+    | none => none
+    | some L =>
+      match parseRight c.r with
+      | none => none
+      | some (m0, gs, mc) =>
+        match gs.map (fun g => (g - 3) / 2) with
+        | q :: rest =>
+          match rest.reverse with
+          | r :: rts =>
+            if m0 = 2 * (m0 / 2) + 1 ∧ mc = 2 * (mc / 2) + 1 ∧
+                gs = (2 * q + 3) :: (rts.reverse.map (fun t => 2 * t + 3) ++ [2 * r + 3]) then
+              some ⟨L, m0 / 2, q, r, mc / 2, rts.reverse⟩
+            else none
+          | [] => none
+        | [] => none
+  else none
+
+theorem toCN_spec {c : RCfg St} {s : CN} (h : toCN c = some s) : c.toCfg = s.cfg := by
+  obtain ⟨l, r, st⟩ := c
+  unfold toCN at h
+  split at h
+  · next hst =>
+    simp only at hst
+    subst hst
+    split at h
+    · cases h
+    · next L hl =>
+      split at h
+      · cases h
+      · next m0 gs mc hr =>
+        split at h
+        · next q rest hq =>
+          split at h
+          · next r' rts hrv =>
+            split at h
+            · next hc =>
+              cases h
+              obtain ⟨h0, hm, hg⟩ := hc
+              simp only at hl hr
+              show (⟨den l, den r, St.B⟩ : Config) = _
+              rw [CN.cfg, tripStart_eq, ← rightDen_trip, ← h0, ← hm, ← hg, ← parseRight_spec hr, expect_spec hl]
+              rfl
+            · cases h
+          · cases h
+        · cases h
+  · cases h
+
+/-- Write the boundary shape as runs. -/
+def ofCN (s : CN) : RCfg St :=
+  ⟨([true], 1) :: ([true], 1) :: s.L,
+    mkRight (2 * s.y + 1) ((2 * s.q + 3) :: (s.ts.map (fun t => 2 * t + 3) ++ [2 * s.r + 3])) (2 * s.n + 1), .B⟩
+
+theorem ofCN_spec (s : CN) : (ofCN s).toCfg = s.cfg := by
+  show (⟨den _, den (mkRight _ _ _), St.B⟩ : Config) = _
+  rw [den_mkRight, rightDen_trip, CN.cfg, tripStart_eq]; rfl
+
+/-- The right side of `tripEnd` as runs: nothing after the last entry. -/
+def mkRightEnd (m0 : Nat) (gs : List Nat) : Side :=
+  ([false], 1) :: ([true], 1) :: (a3, m0) :: grpS gs []
+
+theorem den_mkRightEnd (y q r : Nat) (ts : List Nat) :
+    den (mkRightEnd (2 * y + 1) ((2 * q + 3) :: (ts.map (fun t => 2 * t + 3) ++ [2 * r + 3]))) =
+      cons false (cons true (rep y a6 (cons false (cons false (cons true (cons false (cons false (cons false (cons true
+        (fE q (sq fE ts (rep (r + 1) a6 blank)))))))))))) := by
+  simp only [mkRightEnd, den_cons, den_grpS, den_nil, groups]
+  rw [groups_tail, grp, a_odd]; rfl
+
+/-- The boundary shape with nothing after the last entry, as runs. -/
+def ofEnd (L : Side) (y q r : Nat) (ts : List Nat) : RCfg St :=
+  ⟨([true], 1) :: ([true], 1) :: L, mkRightEnd (2 * y + 1) ((2 * q + 3) :: (ts.map (fun t => 2 * t + 3) ++ [2 * r + 3])), .B⟩
+
+theorem ofEnd_spec (L : Side) (y q r : Nat) (ts : List Nat) : (ofEnd L y q r ts).toCfg = tripEnd y q r ts (den L) := by
+  show (⟨den _, den (mkRightEnd _ _), St.B⟩ : Config) = _
+  rw [den_mkRightEnd]; rfl
+
+/-- The step that finishes the counter (`End.lean`), when the counter is a single `001`. -/
+def cend (s : CN) : Option (RCfg St) :=
+  match s.n with
+  | 0 =>
+    match parseLx s.L with
+    | some (x, L1) => some (ofEnd ((c3, 1) :: L1) (x + 1) s.y s.r (s.q :: s.ts))
+    | none =>
+      match parseLz s.L with
+      | some (x, L1) => some (ofEnd (([true], 1) :: L1) (x + 1) s.y s.r (s.q :: s.ts))
+      | none =>
+        match expect [true, false, true, true, true] s.L with
+        | some L1 => some (ofEnd (([true], 1) :: L1) 0 s.y s.r (s.q :: s.ts))
+        | none => none
+  | _ + 1 => none
+
+theorem cend_spec {s : CN} {c : RCfg St} (h : cend s = some c) : ∃ k, 0 < k ∧ steps k s.cfg = some c.toCfg := by
+  obtain ⟨L, y, q, r, n, ts⟩ := s
+  unfold cend at h
+  cases n with
+  | succ n => cases h
+  | zero =>
+    simp only at h
+    split at h
+    · next x L1 hp =>
+      cases h
+      have := end_step_x x y q r ts (den L1)
+      rw [ofEnd_spec]
+      simp only [CN.cfg, parseLx_spec hp]
+      exact this
+    · split at h
+      · next x L1 hp =>
+        cases h
+        have := end_step_z x y q r ts (den L1)
+        rw [ofEnd_spec]
+        simp only [CN.cfg, parseLz_spec hp]
+        exact this
+      · split at h
+        · next L1 hp =>
+          cases h
+          have := end_step_e y q r ts (den L1)
+          rw [ofEnd_spec]
+          simp only [CN.cfg, expect_spec hp]
+          exact this
+        · cases h
+
+/-- The jump rule: at the boundary shape, every step that applies, at once, and the step that finishes the
+counter after them when it applies. -/
+def jump (c : RCfg St) : Option (RCfg St × Nat) :=
+  match toCN c with
+  | some s =>
+    match cloop rfuel s with
+    | (t, j) =>
+      match cend t with
+      | some c' => some (c', j + 1)
+      | none => if j = 0 then none else some (ofCN t, j)
+  | none => none
+
+theorem jump_ok : JumpOK trans jump := by
+  intro c c' n h
+  unfold jump at h
+  split at h
+  · next s hs =>
+    obtain ⟨k, hk, hsteps⟩ := cloop_spec rfuel s
+    generalize cloop rfuel s = p at hk hsteps h
+    obtain ⟨t, j⟩ := p
+    simp only at hk hsteps h
+    split at h
+    · next ce he =>
+      simp only [Option.some.injEq, Prod.mk.injEq] at h
+      obtain ⟨rfl, rfl⟩ := h
+      obtain ⟨k2, p2, h2⟩ := cend_spec he
+      rw [toCN_spec hs]
+      exact ⟨k + k2, by omega, steps_seq trans hsteps h2⟩
+    · split at h
+      · cases h
+      · simp only [Option.some.injEq, Prod.mk.injEq] at h
+        obtain ⟨rfl, rfl⟩ := h
+        rw [toCN_spec hs, ofCN_spec]
+        exact ⟨k, hk, hsteps⟩
+  · cases h
+
+/-- The words the simulator folds literal cells into. -/
+def ws : List (List Bool) := [a3, c3]
+
+/-- The start of the run from blank tape. -/
+def start : RCfg St := ⟨[], [], .A⟩
+
+/-- The empty tape in state `q`. -/
+def startAt (q : St) : RCfg St := ⟨[], [], q⟩
+
+/-- The same for the empty tape in any state (the runs of the two same-table holdouts, `Siblings.lean`). -/
+theorem halts_iff_at (q : St) : Halts trans (blankCfg q) ↔ ∃ k, runP trans ws jump k (startAt q) = true :=
+  halts_iff_runP trans ws jump_ok (startAt q)
+
+/-- **The machine halts from blank tape if and only if the accelerated run stops.** No hypothesis. -/
+theorem halts_iff : HaltsFromBlank ↔ ∃ k, runP trans ws jump k start = true :=
+  halts_iff_runP trans ws jump_ok start
+
+end H29687

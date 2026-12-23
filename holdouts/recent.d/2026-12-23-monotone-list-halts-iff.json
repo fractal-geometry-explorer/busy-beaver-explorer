@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "reduction",
+ "title": "Lean: a halts-iff with no hypothesis for the monotone-list table (three F07 machines)",
+ "text": "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC halts from blank tape if and only if an accelerated run stops: the shared run-length simulator plus one proved jump that applies the conveyor step (two round trips over the whole list) as often as it applies. The same holds for the two holdouts on the same table, from their start states. The jumps cover 73% of the first 2e7 steps. The machines stay open and the run is slow between jumps.",
+ "rests": "Lean kernel (axioms propext, Quot.sound)",
+ "machines": [
+  "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC",
+  "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB",
+  "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---"
+ ]
+}

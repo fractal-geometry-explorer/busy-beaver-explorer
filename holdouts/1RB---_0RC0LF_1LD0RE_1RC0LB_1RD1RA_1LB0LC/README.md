@@ -116,6 +116,62 @@ end when the counter holds one `001` or none (`exhaust_one`, `exhaust_zero`) end
 head then goes on right in state C instead of returning), the turn at a frozen boundary, the extension round trip
 and the end of the refill.
 
+## Halts-iff with no hypothesis, and conveyor steps as one jump (23 December 2026)
+
+`lean/Engine.lean` adds one jump rule to the run-length simulator of the shared library (`tools/lean/TM/RLE.lean`).
+At the boundary shape of `lean/Trip.lean` (state B on `0 1`, `1 1` on its left) the rule reads the right side as a
+list (the odd front entry, the even entries, the odd counter) and the left side as complemented entries, and applies
+`conveyor_step` as often as the counter and the left side allow, one list operation per conveyor step. Each conveyor
+step is two round trips over the whole list. Lean proves the rule sound (`jump_ok`) and, with no hypothesis,
+
+    the machine halts from blank tape  if and only if  this run stops        (halts_iff; axioms propext, Quot.sound)
+
+`lean/Siblings.lean` gives the same statement for the two holdouts on this table:
+[`1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB`](../1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB/README.md) (the run started in state D) and
+[`1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---`](../1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/README.md) (state C, mirrored).
+
+**What it does not give.** This does not decide any of the three machines, and it is not a fast simulator: between
+jumps the run moves almost cell by cell, and the trusted accelerated run above is far ahead of it. The theorem's use
+is that the conveyor, the largest part of a cycle, is now one proved move of a run that provably stops exactly when
+the machine halts, so the open part of the cycle is what the run still does cell by cell.
+
+**Two more steps of the same kind** (23 December 2026, later; `lean/Ext.lean`, on the one-block runs of
+`lean/TripRules2.lean` from `lean/trip2.py`). `conveyor_step` needs two `110` in the complemented entry before the
+carried one. `conveyor_step_z` is the step when the carried entry `1110 (110)^(2x+1)` stands after two 0-entries
+`1110 1110`: both are used up and `1` is left before the boundary. `ext_step` is the step when nothing is left to
+carry and `1110 1` stands before the boundary: the `1110` is used up and the new front entry is a single `001`. In
+both, as in `conveyor_step`, the old front `a^(2y+1)` becomes the entry `a^(2y+2)` and the counter loses two `001`,
+for a list of any length; so the three chain, and the jump of `Engine.lean` takes whichever applies. With them a
+chain runs through the block of 0-entries at the left end until the counter is down to a single `001` (the three
+steps are proved for every odd counter from `(001)^3` on; for example the chain of 47 steps that ends at step
+2,781,228 with the counter at `a`).
+
+**The step that finishes the counter** (`lean/End.lean`). The turn at the right end works the same with a counter
+of one `001` and with none (`turn_one`, `turn_zero`: both come back in 24q+37 steps). So with the counter at a
+single `001` the double round trip still returns to the boundary shape, now with nothing after the last entry, no
+`0 1` and no counter (`tripEnd`; `end_step_x`, `end_step_z`, `end_step_e` for the three cases of the left side, for
+a list of any length). The jump takes this step after a chain when it applies.
+
+**What the run still does cell by cell** (observed on the cycle that ends near step 2,830,000). From `tripEnd` the
+next pass does not come back. It leaves the last two entries merged at the right end (`a^20 b a^18` became
+`1110 (110)^21 0 (110)^17 11`), and the refill then eats that one entry: every third visit of C to the right end
+the entry loses one `110` and the counter gains four, until the entry is gone (counter 17 + 4·21 = 101; no sizes
+are compared). Five more visits to the right end follow, then the boundary shape with the front entry only, and
+about ten short trips while the restored list has no entry or one, before the first chain shape with two entries
+(step 2,827,901). Also not covered yet: the same steps when the restored list on the right holds a 0-entry (the
+direct run confirms 13 more steps of that kind in the first 2·10^7 steps).
+
+**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 1,107 steps of these shapes occur, in
+chains of up to 77, and they cover 16,188,314 steps (81%; `conveyor_step` alone with counters from `(001)^5`: 1,004
+steps, 73%). A compiled copy of the Lean run made 10^6 moves (26 jumps, 433 steps, longest chain 48), and the
+configuration after each of its 26 jumps is the configuration of the direct simulation after the same number of
+steps. From state D and from state C the jump also fires.
+
+```sh
+. /etc/profile.d/lean.sh && holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh
+python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/engine_check.py 20000000
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/explainer.html`](../../pages/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/explainer.html)
