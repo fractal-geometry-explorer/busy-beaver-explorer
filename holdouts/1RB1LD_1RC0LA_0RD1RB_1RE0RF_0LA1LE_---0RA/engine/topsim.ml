@@ -30,6 +30,8 @@
      ./topsim cclosure st.txt C K TRIALS [SEED] real counts: the level skeleton (levels with their counts) and the
                                                 stub come from a real state, only the words are drawn from tgram.txt
                                                 (use VU=1 K=3; CLS=1 makes small top words one class)
+     ./topsim chunt st.txt C K TARGET SEED0     the same sampler as a long hunt in batches with checkpoints (env CHAIN=n:
+                                                n further top-end visits per sample); keeps every engine stop
    Every run also lists the top near misses (state C reading 0 with a 1 next, left side short) and any state where
    the engine has no next step. All results are observations about the engine, not proofs. *)
 open Od2
@@ -540,6 +542,87 @@ let () =
     let oc = open_out "tgram_next.txt" in
     Hashtbl.iter (fun x c -> Printf.fprintf oc "%d\t%s\n" c x) g; Hashtbl.iter (fun x c -> Printf.fprintf oc "%d\t%s\n" c x) bad; close_out oc;
     Hashtbl.iter (fun k v -> Printf.printf "NEARMISS %d %s\n" v k) nm
+  | "chunt" ->
+    (* long hunt with real counts (longrun contract): cclosure's sampler in batches of 2,000 trials, seed = SEED0 + batch,
+       fixed grammar tgram.txt; env CHAIN=n runs the engine n further top-end visits after each sample. Any state where
+       the engine has no next step is kept, with the full start state, in nones.txt. State: chunt.ckpt in $LR_CKPT. *)
+    let kk = try int_of_string (Sys.getenv "K") with _ -> 3 in
+    let chain = try int_of_string (Sys.getenv "CHAIN") with _ -> 0 in
+    let st = read_states Sys.argv.(2) in let ns = Array.length st in
+    cC := int_of_string Sys.argv.(3); kK := int_of_string Sys.argv.(4);
+    let target = int_of_string Sys.argv.(5) and seed0 = int_of_string Sys.argv.(6) in
+    let g = Hashtbl.create 1000 and succ = Hashtbl.create 1000 and vun = Hashtbl.create 100 in
+    let ic = open_in "tgram.txt" in
+    (try while true do match String.split_on_char '\t' (input_line ic) with
+      | [c; x] -> Hashtbl.replace g x (int_of_string c); let w = String.split_on_char ' ' x in
+          let a = String.concat " " (take (kk-1) w) and b = List.nth w (kk-1) in
+          Hashtbl.replace succ a ((b, Stdlib.max 1 (int_of_string c)) :: (try Hashtbl.find succ a with Not_found -> []));
+          List.iter (fun t -> if String.length t > 2 && t.[0] = 'v' then begin
+             let hd = List.hd (String.split_on_char '_' t) in
+             let l = try Hashtbl.find vun hd with Not_found -> [] in if not (List.mem t l) then Hashtbl.replace vun hd (t :: l) end) w
+      | _ -> () done with End_of_file -> ()); close_in ic;
+    let pick l = let tot = List.fold_left (fun a (_,c) -> a + c) 0 l in let r = ref (Random.int tot) in
+        Stdlib.fst (List.find (fun (_,c) -> r := !r - c; !r < 0) l) in
+    let dir = try Sys.getenv "LR_CKPT" with Not_found -> "." in
+    let atomic name f = let p = Filename.concat dir name in let oc = open_out_bin (p ^ ".tmp") in f oc; close_out oc; Sys.rename (p ^ ".tmp") p in
+    (* counters: 0 batch, 1 trials, 2 in-grammar, 3 outside, 4 genfail, 5 none at the sampled step, 6 none in the chain,
+       7 fail/cap, 8 chain steps run *)
+    let cnt = Array.make 9 0 and nones = ref [] and secs0 = ref 0.0 in
+    (let p = Filename.concat dir "chunt.ckpt" in if Sys.file_exists p then begin
+       let ic = open_in_bin p in let (c, n, t, nmi) : int array * string Stdlib.List.t * float * (string * int) Stdlib.List.t = Marshal.from_channel ic in close_in ic;
+       Array.blit c 0 cnt 0 9; nones := n; secs0 := t; List.iter (fun (k,v) -> Hashtbl.replace nm k v) nmi end);
+    let t0 = Unix.gettimeofday () -. !secs0 in let last = ref (Unix.gettimeofday ()) in
+    let save () =
+      let secs = Unix.gettimeofday () -. t0 in
+      atomic "chunt.ckpt" (fun oc -> Marshal.to_channel oc (cnt, !nones, secs, Hashtbl.fold (fun k v a -> (k,v) :: a) nm []) []);
+      atomic "nones.txt" (fun oc -> List.iter (fun l -> output_string oc l; output_char oc '\n') (List.rev !nones));
+      atomic "nearmiss.txt" (fun oc -> Hashtbl.iter (fun k v -> Printf.fprintf oc "%d\t%s\n" v k) nm);
+      atomic "PROGRESS" (fun oc -> Printf.fprintf oc "batch %d: %d trials of %d, %d runs (in-grammar %d, outside %d), genfail %d, NO-NEXT-STEP %d at the sampled step and %d in %d chain steps, fail %d, %.0f s\n"
+        cnt.(0) cnt.(1) target (cnt.(2)+cnt.(3)) cnt.(2) cnt.(3) cnt.(4) cnt.(5) cnt.(6) cnt.(8) cnt.(7) secs) in
+    let bump i = cnt.(i) <- cnt.(i) + 1 in
+    let note kind why seq m toks = if List.length !nones < 300 then
+      nones := Printf.sprintf "%s batch %d | %s | sample: %s | start: %s %s" kind cnt.(0) why (String.concat " " seq) (mode_s m) (String.concat " " (List.map tok_s toks)) :: !nones in
+    while cnt.(1) < target do
+      Random.init (seed0 + cnt.(0));
+      for _ = 1 to 2000 do
+        bump 1;
+        let (m, t) = st.(Random.int ns) in
+        match tbody m t, window t with
+        | Some real, Some (_, b2, stub) ->
+          let mtok = List.hd real in
+          let vs = List.filter (fun x -> String.length x > 2 && x.[0] = 'v') real in
+          let rec walk ctx n acc = if n > 45 then None else
+            match Hashtbl.find_opt succ (String.concat " " ctx) with None -> None | Some l ->
+              let b = pick l in if b = ">" || (String.length b > 2 && b.[0] = 'v') then Some (List.rev acc) else walk (List.tl ctx @ [b]) (n+1) (b :: acc) in
+          let starts = Hashtbl.fold (fun a _ acc -> if List.hd (String.split_on_char ' ' a) = mtok then a :: acc else acc) succ [] in
+          let starts = List.sort compare starts in
+          if starts = [] then bump 4 else begin
+          let c0 = String.split_on_char ' ' (List.nth starts (Random.int (List.length starts))) in
+          match walk c0 0 (List.rev (List.tl c0)) with None -> bump 4 | Some top ->
+          let vs' = List.map (fun v -> let hd = List.hd (String.split_on_char '_' v) in
+            match Hashtbl.find_opt vun hd with Some l -> List.nth l (Random.int (List.length l)) | None -> v) vs in
+          let seq = (mtok :: top @ vs') @ [">"] in
+          if List.exists (fun x -> not (Hashtbl.mem g x)) (kgrams kk seq) then bump 4 else begin
+          let body = List.concat_map untagm (top @ vs') in
+          let toks0 = concretize b2 (unrelabel body) @ stub in
+          let go s = try run1 ~cap:300000 s with Stack_overflow -> RNone "stack" in
+          match go (mk_state m toks0) with
+          | REdge s' ->
+            (match tbody s'.fs_mode (edge_toks s') with
+             | Some o -> if List.for_all (fun x -> Hashtbl.mem g x) (kgrams kk o) then bump 2 else bump 3
+             | None -> bump 7);
+            let s = ref s' and j = ref 0 in
+            (try while !j < chain do incr j; bump 8;
+               match go !s with REdge s2 -> s := s2
+               | RNone why -> bump 6; note (Printf.sprintf "CHAIN(%d)" !j) why seq m toks0; raise Exit
+               | RCap -> raise Exit done with Exit -> ())
+          | RNone why -> bump 5; note "FIRST" why seq m toks0
+          | RCap -> bump 7 end end
+        | _ -> bump 7
+      done;
+      bump 0;
+      if Unix.gettimeofday () -. !last > 150.0 then (save (); last := Unix.gettimeofday ())
+    done; save (); print_endline "TARGET REACHED"
   | "cclosure" ->
     (* real counts: the level skeleton (L words with their counts) and the stub come from a real state; the words above
        the top level are a k-gram walk, each level's gap is a level unit with the same L word, all from tgram.txt (VU=1) *)

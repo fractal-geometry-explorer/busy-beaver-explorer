@@ -15,7 +15,8 @@ cd "$B"
 sed -i 's/^type int (\* AXIOM TO BE REALIZED \*)/type int = Stdlib.Int.t/' od2.ml od2.mli
 sed -i 's/Uint63\.of_int/(fun x->x)/g' od2.ml
 ocamlfind ocamlopt -c od2.mli od2.ml
-cp "$H/topsim_common.ml" "$H/topsim.ml" . && ocamlfind ocamlopt -package zarith -linkpkg od2.cmx topsim_common.ml topsim.ml -o "$H/topsim"
+cp "$H/topsim_common.ml" "$H/topsim.ml" . && ocamlfind ocamlopt -package zarith,unix -linkpkg od2.cmx topsim_common.ml topsim.ml -o "$H/topsim"
+ocamlfind ocamlopt -package zarith,unix -linkpkg od2.cmx topsim_common.cmx "$H/hunt.ml" -o "$H/hunt"   # long halt hunt with checkpoints
 for p in rules nearmiss edges; do
   cp "$H/$p.ml" . && ocamlfind ocamlopt -package zarith -linkpkg od2.cmx $p.ml -o "$H/$p"
 done

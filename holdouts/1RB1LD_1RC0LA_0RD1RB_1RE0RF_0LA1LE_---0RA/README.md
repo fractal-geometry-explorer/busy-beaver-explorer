@@ -353,6 +353,42 @@ states has to describe the whole counter, not the cells near the head.
 `py/macroeng.py` is the Python prototype used to find the rule set. Its `check` mode replays every rule it applies
 cell by cell (run to 8,000 moves with the full rule set; the replay gets long quickly).
 
+## The engine and the top-end model as hunters (23 December 2026)
+
+Two long hunts on the tools above (brainstorm-50 item 27). Both are observations on PR 82's engine extracted to OCaml;
+the engine's soundness for this table is not proved.
+
+- **The real run, 30 times further.** `engine/hunt` runs the engine from the blank tape with checkpoints. It reached
+  1,000,000,000 fast steps without a halt (7.5 core-hours); the old limit was 33,554,432. The tape is then about
+  2^4784 (10^1440) cells, against 10^262 before, and the largest level word is D(8589). At 33,554,432 fast steps it
+  gives the same tape size as the earlier run (2^873 cells), and a run that is killed and resumed gives the same
+  state digest as an uninterrupted one. Cost per fast step grows with the state (96,000 steps a second at the start,
+  about 25,000 at the end), so each further doubling costs about four times more.
+- **Near misses of the real run.** C read 0 with a 1 next 16,197 times. In 16,177 the next cell is the first cell of
+  an S0 word and in 20 it is the first cell of a `1101` run, the same two contexts as before; no third context turned
+  up. The count grows like the number of rounds (2,978 at 33,554,432 fast steps).
+- **The model, one step per sample.** `topsim chunt` is `cclosure` (real level counts and lower tape, top words
+  drawn from the widened triple grammar) as a long run in batches. 11,038,000 trials gave 5,153,234 runs of one
+  top-end step (the other trials draw a window outside the grammar and are dropped). The engine never stopped.
+  95.6% of the runs end inside the grammar, 4.4% outside, as in the 50,000-run screen. Near misses: 13,995 at an S0
+  word, 14 at a `1101` run, and 5 of the kind `01 1 0 1`, which the 21 December screen saw only with arbitrary
+  lower tapes; its deciding cell is a 1 too.
+- **The model, 20 further visits per sample** (`CHAIN=20`). 424,629 sampled windows, each followed for 20 more
+  top-end visits on the engine: 8,492,580 steps, no stop. Near misses: 250,461 at an S0 word, 1,232 at a `1101` run,
+  52 of the kind `01 1 0 1`.
+
+So neither the real run to 10^1440 cells nor 13.6 million model steps from grammar-sampled windows found a halt or a
+new near-miss context. The checkpoints are the longrun jobs `1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA-engine-hunt`
+(done) and `-model-hunt-1step`, `-model-hunt-chain20` (paused, resumable).
+
+```sh
+LR_CKPT=ck engine/hunt run 1000000000      # checkpoint every 150 s in $LR_CKPT; STOP.txt if the engine has no next step
+LR_CKPT=ck engine/hunt verify              # replay the last 100,000 fast steps of the checkpoint
+LR_CKPT=ck engine/hunt info                # tape length and largest level
+VU=1 K=3 LR_CKPT=ck engine/topsim chunt st.txt 4 8 40000000 100000            # needs tgram.txt (the treal grammar)
+VU=1 K=3 CHAIN=20 LR_CKPT=ck engine/topsim chunt st.txt 4 8 4000000 5000000
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/explainer.html`](../../pages/holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/explainer.html)

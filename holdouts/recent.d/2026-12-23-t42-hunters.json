@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "hunt",
+ "title": "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA: no halt in 1,000,000,000 fast steps of the engine (tape about 10^1440 cells), none in 13.6 million model steps",
+ "text": "engine/hunt runs busycoq PR 82's engine from the blank tape with checkpoints: 1,000,000,000 fast steps without a halt, 30 times past the earlier 33,554,432, to a tape of about 10^1440 cells. All 16,197 near misses (C reading 0 with a 1 next) are of the two blocked kinds already known. The top-end model as a hunter (topsim chunt: real level counts, top words drawn from the widened triple grammar): 5,153,234 windows run one top-end step and 424,629 windows followed for 20 more visits, no engine stop, one further near-miss kind (01 1 0 1), also blocked.",
+ "rests": "observation (simulation with busycoq PR 82's engine extracted to OCaml; the engine's soundness for this table is not proved)",
+ "machines": [
+  "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA"
+ ]
+}
