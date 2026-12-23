@@ -19,9 +19,13 @@ What is proved here (for every tape around the word, by `TM.Tiling`):
   crosses the two ends of the word exactly as the first and last crossing sequences say, and the word ends as
   the path's output.  So the transducers are exact on every input they accept, not only on the sweeps seen.
 * `rewriteR_i`, `rewriteL_i`, `cycleR_i`, `cycleL_i`: the cycles of the transducers as block rewrites `u^k → v^k`.
+* `turnR_ok`, `turnL_ok`, `excursionR_run`, `excursionL_run`: the turns.  A turn tile is the turning cell with the
+  crossings of the arriving sweep and of the leaving sweep on one side and none on the other; a sweep, a turn
+  tile and the sweep back are one run of the machine that never passes the turning cell.
 
-What is not proved: that the run from blank tape only ever makes sweeps these transducers accept, and where
-a sweep turns.  Those are observations of the run (see `TRANSDUCERS.md`).
+What is not proved: that the run from blank tape only ever makes sweeps and turns of these tables (closure).
+That is an observation of the run (see `TRANSDUCERS.md`); a proof of it would show the machine never halts,
+since no transition or turn tile here contains the halting instruction.
 -/
 
 namespace H107251
@@ -99,6 +103,40 @@ sweep over the reverse of `u`. -/
 theorem sweepL_run {s t : List St} {u u' : List Bool} (h : Path sweepL s u u' t) :
     Tile trans .R t u.reverse s u'.reverse :=
   path_tileL sweepL_ok h
+
+/-- The turn tiles of sweeps that arrive rightwards: crossing sequence of the arriving sweep beside the turning cell,
+the cell before, the cell after, crossing sequence of the leaving sweep.  They cover 7,317 of the 7,317 turns
+between two long sweeps of the run. -/
+def turnR : List (Trans St) := [
+  ([.B], false, true, [.A]),
+  ([.F], false, false, [.A]),
+  ([.F], false, false, [.A, .F, .A])]
+
+/-- The turn tiles of sweeps that arrive leftwards: crossing sequence of the arriving sweep beside the turning cell,
+the cell before, the cell after, crossing sequence of the leaving sweep.  They cover 8,033 of the 8,033 turns
+between two long sweeps of the run. -/
+def turnL : List (Trans St) := [
+  ([.A], false, false, [.B, .B, .E]),
+  ([.A], false, true, [.B]),
+  ([.B], true, false, [.E])]
+
+theorem turnR_ok : checkTurnR trans turnR = true := by decide
+
+theorem turnL_ok : checkTurnL trans turnL = true := by decide
+
+/-- Out and back on the right: a path of `sweepR` over `u`, a turn tile on the next cell `a`, and a path of
+`sweepL` back over what was written.  It is the machine's run: the head enters `u` from the left, never passes
+the turning cell, and leaves `u` to the left; `u a` has become `v.reverse b`. -/
+theorem excursionR_run {s t t' s' : List St} {u u₁ v : List Bool} {a b : Bool} (hs : s.length % 2 = 1)
+    (p₁ : Path sweepR s u u₁ t) (hm : (t, a, b, t') ∈ turnR) (p₂ : Path sweepL t' u₁.reverse v s') :
+    Tile trans .L (s ++ s') (u ++ [a]) [] (v.reverse ++ [b]) :=
+  excursionR sweepR_ok sweepL_ok turnR_ok hs p₁ hm p₂
+
+/-- Out and back on the left: the mirror. -/
+theorem excursionL_run {s t t' s' : List St} {u u₁ v : List Bool} {a b : Bool} (ht : t.length % 2 = 1)
+    (p₁ : Path sweepL s u.reverse u₁ t) (hm : (t, a, b, t') ∈ turnL) (p₂ : Path sweepR t' u₁.reverse v s') :
+    Tile trans .R [] ([a] ++ u) (s ++ s') ([b] ++ v) :=
+  excursionL sweepR_ok sweepL_ok turnL_ok ht p₁ hm p₂
 
 /-- Block rewrite of a rightward sweep: `10` becomes `01` (crossing states B E). -/
 theorem rewriteR_1 (k : Nat) :

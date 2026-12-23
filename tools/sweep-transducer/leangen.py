@@ -9,7 +9,7 @@ the report is a block rewrite (`rewriteR_i`, `rewriteL_i` when a state of the cy
 `cycleR_i`, `cycleL_i`).  Also writes a one-line JSON summary to stdout.
 """
 import sys, os, re, json
-from analyze import parse_tm, certify, cycles, run
+from analyze import parse_tm, certify, certify_turn, cycles, run, turns
 HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 B = {0: 'false', 1: 'true'}
@@ -22,6 +22,9 @@ def main(tm, N=300000000):
     tr, _ = run(tm, N)
     bad = [t for t in tr if certify(T, 1 if t['d'] == 'R' else -1, t['L'], t['i'], t['o'], t['R']) is not True]
     assert not bad, bad
+    caps = turns(tm, N)
+    good = [c for c in caps if certify_turn(T, 1 if c['d'] == 'R' else -1, c['L'], c['i'], c['o'], c['R']) is True]
+    capn = {d: (sum(c['n'] for c in good if c['d'] == d), sum(c['n'] for c in caps if c['d'] == d)) for d in 'RL'}
     ldir = os.path.join(ROOT, 'holdouts', tm, 'lean')
     ns = re.search(r'^namespace (\S+)', open(os.path.join(ldir, 'Machine.lean')).read(), re.M).group(1)
     out = []; P = out.append
@@ -41,9 +44,13 @@ def main(tm, N=300000000):
     P('* `sweepR_run`, `sweepL_run`: every path of a transducer is the machine\'s run on the word it reads: the head')
     P('  crosses the two ends of the word exactly as the first and last crossing sequences say, and the word ends as')
     P('  the path\'s output.  So the transducers are exact on every input they accept, not only on the sweeps seen.')
-    P('* `rewriteR_i`, `rewriteL_i`, `cycleR_i`, `cycleL_i`: the cycles of the transducers as block rewrites `u^k → v^k`.\n')
-    P('What is not proved: that the run from blank tape only ever makes sweeps these transducers accept, and where')
-    P('a sweep turns.  Those are observations of the run (see `TRANSDUCERS.md`).')
+    P('* `rewriteR_i`, `rewriteL_i`, `cycleR_i`, `cycleL_i`: the cycles of the transducers as block rewrites `u^k → v^k`.')
+    P('* `turnR_ok`, `turnL_ok`, `excursionR_run`, `excursionL_run`: the turns.  A turn tile is the turning cell with the')
+    P('  crossings of the arriving sweep and of the leaving sweep on one side and none on the other; a sweep, a turn')
+    P('  tile and the sweep back are one run of the machine that never passes the turning cell.\n')
+    P('What is not proved: that the run from blank tape only ever makes sweeps and turns of these tables (closure).')
+    P('That is an observation of the run (see `TRANSDUCERS.md`); a proof of it would show the machine never halts,')
+    P('since no transition or turn tile here contains the halting instruction.')
     P('-/\n')
     P(f'namespace {ns}\n\nopen TM TM.Tiling\n')
     for d, name, doc in (('R', 'sweepR', 'rightward sweeps (near side = left)'), ('L', 'sweepL', 'leftward sweeps (near side = right)')):
@@ -63,7 +70,27 @@ def main(tm, N=300000000):
     P("theorem sweepL_run {s t : List St} {u u' : List Bool} (h : Path sweepL s u u' t) :")
     P("    Tile trans .R t u.reverse s u'.reverse :=")
     P('  path_tileL sweepL_ok h\n')
-    summ = {'machine': tm, 'steps': N, 'statesR': nst['R'], 'statesL': nst['L'], 'transR': cnt['R'], 'transL': cnt['L'], 'rewrites': []}
+    for d, name, doc in (('R', 'turnR', 'rightwards'), ('L', 'turnL', 'leftwards')):
+        P(f'/-- The turn tiles of sweeps that arrive {doc}: crossing sequence of the arriving sweep beside the turning cell,')
+        P(f'the cell before, the cell after, crossing sequence of the leaving sweep.  They cover {fmt_n(capn[d][0])} of the {fmt_n(capn[d][1])} turns')
+        P('between two long sweeps of the run. -/')
+        P(f'def {name} : List (Trans St) := [')
+        P(',\n'.join(f'  ({seq(t["L"])}, {B[t["i"]]}, {B[t["o"]]}, {seq(t["R"])})' for t in good if t['d'] == d) + ']\n')
+    P('theorem turnR_ok : checkTurnR trans turnR = true := by decide\n')
+    P('theorem turnL_ok : checkTurnL trans turnL = true := by decide\n')
+    P('/-- Out and back on the right: a path of `sweepR` over `u`, a turn tile on the next cell `a`, and a path of')
+    P('`sweepL` back over what was written.  It is the machine\'s run: the head enters `u` from the left, never passes')
+    P('the turning cell, and leaves `u` to the left; `u a` has become `v.reverse b`. -/')
+    P("theorem excursionR_run {s t t' s' : List St} {u u₁ v : List Bool} {a b : Bool} (hs : s.length % 2 = 1)")
+    P("    (p₁ : Path sweepR s u u₁ t) (hm : (t, a, b, t') ∈ turnR) (p₂ : Path sweepL t' u₁.reverse v s') :")
+    P("    Tile trans .L (s ++ s') (u ++ [a]) [] (v.reverse ++ [b]) :=")
+    P('  excursionR sweepR_ok sweepL_ok turnR_ok hs p₁ hm p₂\n')
+    P('/-- Out and back on the left: the mirror. -/')
+    P("theorem excursionL_run {s t t' s' : List St} {u u₁ v : List Bool} {a b : Bool} (ht : t.length % 2 = 1)")
+    P("    (p₁ : Path sweepL s u.reverse u₁ t) (hm : (t, a, b, t') ∈ turnL) (p₂ : Path sweepR t' u₁.reverse v s') :")
+    P("    Tile trans .R [] ([a] ++ u) (s ++ s') ([b] ++ v) :=")
+    P('  excursionL sweepR_ok sweepL_ok turnL_ok ht p₁ hm p₂\n')
+    summ = {'machine': tm, 'steps': N, 'statesR': nst['R'], 'statesL': nst['L'], 'transR': cnt['R'], 'transL': cnt['L'], 'rewrites': [], 'turnsR': [len([c for c in good if c['d']=='R']), len([c for c in caps if c['d']=='R'])] + list(capn['R']), 'turnsL': [len([c for c in good if c['d']=='L']), len([c for c in caps if c['d']=='L'])] + list(capn['L'])}
     for d in 'RL':
         E = [(t['L'], t['R'], t['i'], t['o'], t['n']) for t in tr if t['d'] == d]
         cs = sorted(cycles(E), key=lambda c: -min(e[4] for e in c))

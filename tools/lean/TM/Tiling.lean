@@ -23,6 +23,9 @@ the cell ends up holding `b` and the far boundary has crossing sequence `t`.  Th
 * `Path T s u u' t`: the transducer with transitions `T` goes from `s` to `t` reading `u` and writing `u'`.
   `path_tileR` / `path_tileL`: if every transition is a tile of its cell, every path is a tile of its word.
   So a checked transducer describes the machine exactly on every input it accepts.
+* `Tile.seq`: tiles compose in time.  `excursionR`, `excursionL`: a sweep, a checked *turn tile* (the turning
+  cell with the crossings of the arriving and of the leaving sweep on one side and none on the other) and the
+  sweep back are one tile: the head goes out over a word, turns and comes back, never passing the turning cell.
 * `Tile.run`, `Run.cross`, and their mirrors: a path between crossing sequences of length one is an ordinary run of
   the machine across the word, and a cycle is a block rewrite `u^k → u'^k`.
 
@@ -220,6 +223,46 @@ theorem Tile.nil : ∀ (s : List Q) (side : Side), Tile δ side s [] s []
   | p :: s, .L => .LR (show Run δ .L p [] .R p [] from Go.refl δ _) (Tile.nil s .R)
   | p :: s, .R => .RL (show Run δ .R p [] .L p [] from Go.refl δ _) (Tile.nil s .L)
 
+/-! ## One sweep after another -/
+
+/-- The other side. -/
+def Side.flip : Side → Side
+  | .L => .R
+  | .R => .L
+
+/-- The side the head is on after a tile that starts on `e` with left crossings `ls`. -/
+def fin (e : Side) (ls : List Q) : Side := if ls.length % 2 = 0 then e else e.flip
+
+/-- Tiles compose in time: if the head, after the crossings of the first tile, goes on with those of the second,
+the crossing sequences are concatenated. -/
+theorem Tile.seq {e : Side} {ls rs ls₂ rs₂ : List Q} {w w₁ w₂ : List Bool}
+    (h₁ : Tile δ e ls w rs w₁) (h₂ : Tile δ (fin e ls) ls₂ w₁ rs₂ w₂) :
+    Tile δ e (ls ++ ls₂) w (rs ++ rs₂) w₂ := by
+  induction h₁ with
+  | done side w => simpa [fin] using h₂
+  | @LR p q w w' w'' ls rs hr _ ih =>
+    refine .LR hr (ih ?_)
+    have e : fin Side.R ls = fin Side.L (p :: ls) := by
+      unfold fin; simp only [List.length_cons]
+      rcases Nat.mod_two_eq_zero_or_one ls.length with h | h <;>
+        simp [h, Nat.add_mod, Side.flip]
+    rw [e]; exact h₂
+  | @LL p q w w' w'' ls rs hr _ ih =>
+    refine .LL hr (ih ?_)
+    have e : fin Side.L ls = fin Side.L (p :: q :: ls) := by
+      unfold fin; simp only [List.length_cons]
+      rcases Nat.mod_two_eq_zero_or_one ls.length with h | h <;>
+        simp [h, Nat.add_mod]
+    rw [e]; exact h₂
+  | @RL p q w w' w'' ls rs hr _ ih =>
+    refine .RL hr (ih ?_)
+    have e : fin Side.L ls = fin Side.R (q :: ls) := by
+      unfold fin; simp only [List.length_cons]
+      rcases Nat.mod_two_eq_zero_or_one ls.length with h | h <;>
+        simp [h, Nat.add_mod, Side.flip]
+    rw [e]; exact h₂
+  | @RR p q w w' w'' ls rs hr _ ih => exact .RR hr (ih h₂)
+
 /-! ## One cell -/
 
 theorem run_cell_R {p s : Q} {a b : Bool} (h : δ p a = some (b, .R, s)) (e : Side) :
@@ -413,6 +456,46 @@ theorem path_tileL {T : List (Trans Q)} (hT : checkAllL δ T = true) {s t : List
     have := List.all_eq_true.mp hT _ hm
     have hc : Tile δ .R t [a] s [b] := check_sound _ _ _ _ _ _ (by simpa using this)
     simpa using ih.appendR hc
+
+/-- Every turn tile of sweeps that arrive rightwards: on the turning cell holding `a`, the left boundary is crossed
+by the arriving sweep's sequence and then the leaving sweep's, the right boundary never. -/
+def checkTurnR (δ : Q → Bool → Option (Bool × Dir × Q)) (T : List (Trans Q)) : Bool :=
+  T.all fun t => check δ (t.1.length + t.2.2.2.length + 1) .L (t.1 ++ t.2.2.2) t.2.1 [] == some t.2.2.1
+
+/-- Every turn tile of sweeps that arrive leftwards (the mirror). -/
+def checkTurnL (δ : Q → Bool → Option (Bool × Dir × Q)) (T : List (Trans Q)) : Bool :=
+  T.all fun t => check δ (t.1.length + t.2.2.2.length + 1) .R [] t.2.1 (t.1 ++ t.2.2.2) == some t.2.2.1
+
+/-- An excursion to the right: a rightward sweep over `u` (a path of `TR` from `s` to `t`), a turn on the next cell
+`a` (a turn tile `(t, a, b, t')`), and the leftward sweep back over what the first sweep wrote (a path of `TL` from
+`t'` to `s'`, writing `v` right to left).  The head never passes the turning cell, and the left boundary of `u` is
+crossed by `s` and then `s'`.  An odd `s` says the first sweep ends on the far side, as every sweep does. -/
+theorem excursionR {TR TL C : List (Trans Q)} (hR : checkAllR δ TR = true) (hL : checkAllL δ TL = true)
+    (hC : checkTurnR δ C = true) {s t t' s' : List Q} {u u₁ v : List Bool} {a b : Bool}
+    (hs : s.length % 2 = 1) (p₁ : Path TR s u u₁ t) (hm : (t, a, b, t') ∈ C) (p₂ : Path TL t' u₁.reverse v s') :
+    Tile δ .L (s ++ s') (u ++ [a]) [] (v.reverse ++ [b]) := by
+  have h₁ := path_tileR hR p₁
+  have h₂ : Tile δ .R s' u₁ t' v.reverse := by simpa using path_tileL hL p₂
+  have h₃ : Tile δ .L (s ++ s') u (t ++ t') v.reverse :=
+    h₁.seq (by simpa [fin, hs, Side.flip] using h₂)
+  have hc := List.all_eq_true.mp hC _ hm
+  have h₄ : Tile δ .L (t ++ t') [a] [] [b] := check_sound _ _ _ _ _ _ (by simpa using hc)
+  exact h₃.append h₄
+
+/-- An excursion to the left: a leftward sweep over `u` (tape order; a path of `TL` from `s` to `t` reading
+`u.reverse`), a turn on the cell `a` to its left, and the rightward sweep back.  An odd `t` says the first sweep ends on the far side. -/
+theorem excursionL {TR TL C : List (Trans Q)} (hR : checkAllR δ TR = true) (hL : checkAllL δ TL = true)
+    (hC : checkTurnL δ C = true) {s t t' s' : List Q} {u u₁ v : List Bool} {a b : Bool}
+    (ht : t.length % 2 = 1) (p₁ : Path TL s u.reverse u₁ t) (hm : (t, a, b, t') ∈ C)
+    (p₂ : Path TR t' u₁.reverse v s') :
+    Tile δ .R [] ([a] ++ u) (s ++ s') ([b] ++ v) := by
+  have h₁ : Tile δ .R t u s u₁.reverse := by simpa using path_tileL hL p₁
+  have h₂ := path_tileR hR p₂
+  have h₃ : Tile δ .R (t ++ t') u (s ++ s') v :=
+    h₁.seq (by simpa [fin, ht, Side.flip] using h₂)
+  have hc := List.all_eq_true.mp hC _ hm
+  have h₄ : Tile δ .R [] [a] (t ++ t') [b] := check_sound _ _ _ _ _ _ (by simpa using hc)
+  exact h₄.appendR h₃
 
 /-- Chain the given transitions of `T` from state `s`: the word read, the word written and the last state
 (`none` if one of them is not in `T` or does not start where the one before ends). -/

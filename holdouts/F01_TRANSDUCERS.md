@@ -182,5 +182,45 @@ steps (so the 5 crossing sequences that only the longer run meets are included):
   `L p> u^k R → L v^k p> R` for every k; `cycleR_i`, `cycleL_i`: the other cycles, as tiles. The words of a cycle
   may be a rotation of the ones in the tables above, because the theorem starts the cycle at a single-crossing state.
 
-All 15 files compile with the axioms `propext` and `Quot.sound` only. What stays an observation: that the run from
-blank tape only makes sweeps the transducers accept (closure), and the turn rules.
+- `turnR_ok`, `turnL_ok`: the *turn tiles*, checked the same way. A turn tile is the turning cell with the crossings
+  of the arriving sweep followed by those of the leaving sweep on one side, and no crossing on the other.
+- `excursionR_run`, `excursionL_run`: a sweep, a turn tile and the sweep back are one run of the machine: the head
+  goes out over a word, turns and comes back, never passing the turning cell (`TM.Tiling.excursionR`, from
+  `Tile.seq`: tiles compose in time).
+
+All 15 files compile with the axioms `propext` and `Quot.sound` only.
+
+### Turns need very few tiles
+
+The walls above describe a turn by the tape around it (up to 471 windows). As tiles, turns are much simpler: the
+crossing sequence the sweep arrives with already says that it will turn. Over 3·10^8 steps, 1 to 3 turn tiles per
+direction cover every turn between two sweeps of at least 30 cells:
+
+| machine | tiles, arriving rightwards | turns covered | tiles, arriving leftwards | turns covered |
+|---|---|---|---|---|
+| `1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC` | 3 | 8,293 | 2 | 8,305 |
+| `1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA` | 3 | 67,989 | 1 | 71,146 |
+| `1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---` | 1 | 7,430 | 2 | 7,429 |
+| `1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---` | 3 | 8,293 | 2 | 8,305 |
+| `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD` | 2 | 201,097 | 2 | 205,382 |
+| `1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB` | 2 | 7,557 | 1 | 7,958 |
+| `1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---` | 2 | 6,956 | 3 | 6,947 |
+| `1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA` | 2 | 20,384 | 1 | 20,369 |
+| `1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE` | 3 | 37,420 | 1 | 39,804 |
+| `1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB` | 3 | 7,317 | 3 | 8,033 |
+| `1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA` | 2 | 15,868 | 2 | 11,462 |
+| `1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA` | 1 | 12,696 | 1 | 12,723 |
+| `1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE` | 1 | 7,232 | 2 | 6,850 |
+| `1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB` | 2 | 14,834 | 2 | 11,013 |
+| `1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE` | 3 | 37,362 | 1 | 39,744 |
+
+So each machine's run, as far as it was followed, is a chain of entries from three small checked tables (two
+transducers and the turn tiles), glued by equal crossing sequences. Which entry applies where is not local: a
+sweep's crossing sequences are fixed only by the whole sweep and its turn.
+
+### What stays an observation
+
+Closure: that the run from blank tape only ever makes sweeps and turns of these tables. No entry contains the
+halting instruction, so closure would prove the machine never halts; it is as hard as the machine. The tables turn
+the question into one about words: is the set of tapes reachable by chained excursions closed? The short sweeps
+(under 30 cells, mostly at the start of the run) are not in the tables either.

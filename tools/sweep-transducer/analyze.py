@@ -24,6 +24,22 @@ def certify(T, d, Lseq, inp, out, Rseq):
             li+=1
             if li==len(Lseq): return False
             st=Lseq[li]; li+=1
+def certify_turn(T, d, sin, inp, out, sout):
+    """A turn tile: the turning cell of a sweep in direction d; the near boundary is crossed by sin then sout
+    (time order), the far boundary never."""
+    s=sin+sout; sym=inp; i=0
+    while i<len(s):
+        tr=T[(s[i],sym)]
+        if tr is None: return 'halt'
+        w,mv,ns=tr; sym=w
+        if mv==d or i+1>=len(s) or s[i+1]!=ns: return False
+        i+=2
+    return sym==out
+def turns(tm, N=30000000, H=8, minlen=30):
+    """The turn tiles of the run: dicts d (direction of the arriving sweep), L (its crossing sequence beside the
+    turning cell), i, o (the cell before and after), R (the leaving sweep's sequence), n (count)."""
+    o=subprocess.run([os.path.join(os.path.dirname(os.path.abspath(__file__)),'xseq'),tm,str(N),str(H),str(minlen)],capture_output=True,text=True,env={'DUMP':'1'}).stdout
+    return [dict(d=p[1],L=p[2],i=int(p[3]),o=int(p[5]),R=p[6],n=int(p[7][1:])) for p in (l.split() for l in o.splitlines()) if p[0]=='C']
 def run(tm, N=30000000, H=8, minlen=30):
     o=subprocess.run([os.path.join(os.path.dirname(os.path.abspath(__file__)),'xseq'),tm,str(N),str(H),str(minlen)],capture_output=True,text=True,env={'DUMP':'1'}).stdout
     tr=[]
@@ -31,7 +47,7 @@ def run(tm, N=30000000, H=8, minlen=30):
         p=line.split()
         if p[0]=='T':
             tr.append(dict(d=p[1],L=p[2],i=int(p[3]),o=int(p[5]),R=p[6],n=int(p[7][1:])))
-    return tr, [l for l in o.splitlines() if not l.startswith('T ')]
+    return tr, [l for l in o.splitlines() if not l.startswith(('T ','C '))]
 def cycles(edges, maxlen=24):
     # edges: list of (u,v,i,o,n); simple cycles via DFS from each min node
     adj=collections.defaultdict(list)

@@ -29,7 +29,7 @@ exactly on every input it accepts, not only on the inputs seen.
 In Lean, the last two sentences are `TM.Tiling.path_tileR` and `path_tileL` (`tools/lean/TM/Tiling.lean`), and `leangen.py`
 writes the checked transducers of a machine as `lean/Transducers.lean`.
 
-What the tool does **not** do: it learns where sweeps turn (`walls.py`) but does not prove that rule, and it does not prove that the learned transducers are closed (that the run never needs a new
+What the tool does **not** do: it learns where sweeps turn (`walls.py`) but does not prove that rule (the turn itself is exact: `xseq` also learns *turn tiles*, lines `C` of its dump, the turning cell with the crossings of the arriving and the leaving sweep, and `analyze.certify_turn` and Lean check them), and it does not prove that the learned transducers are closed (that the run never needs a new
 crossing sequence). The second is measured by re-running ten times longer.
 
 ## Files
