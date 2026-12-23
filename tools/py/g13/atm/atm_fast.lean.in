@@ -99,8 +99,23 @@ theorem fast_reach (K : Nat) (a : AState) (h : iterF K start = some a) : ∃ t, 
   obtain ⟨t, _, ht⟩ := iterA_reach k start a hs
   exact ⟨_, steps_seq trans init_start ht⟩
 
+/-- Moves of `fast` compose. -/
+theorem iterF_add : ∀ (j k : Nat) (a a' : AState), iterF j a = some a' → iterF (j + k) a = iterF k a' := by
+  intro j
+  induction j with
+  | zero => intro k a a' h; cases h; rw [Nat.zero_add]
+  | succ j ih =>
+    intro k a a' h
+    rw [show j + 1 + k = (j + k) + 1 by omega]
+    simp only [iterF] at h ⊢
+    cases e : fast a with
+    | none => rw [e] at h; cases h
+    | some a₁ => rw [e] at h; exact ih k a₁ a' h
+
+FASTKCHUNKS
 /-- The first FASTK moves of `fast` stay in the domain (Lean's kernel): FASTKNOTE. -/
-theorem fast_kernel : iterF FASTK start = some FSTATEK := by decide +kernel
+theorem fast_kernel : iterF FASTK start = some FSTATEK := by
+FASTKPROOF
 
 /-- The first FASTN moves of `fast` stay in the domain (compiled evaluation, `native_decide`): FASTNNOTE. -/
 theorem fast_native : iterF FASTN start = some FSTATEN := by native_decide
