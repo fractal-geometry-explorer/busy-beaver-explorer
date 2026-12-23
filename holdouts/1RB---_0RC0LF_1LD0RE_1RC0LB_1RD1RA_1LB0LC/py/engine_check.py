@@ -93,6 +93,24 @@ def parse_start(tape,pos,lo,hi):
     return left,right
 
 
+def parse_shift(tape,pos,lo,hi):
+    # Start.lean, shift_step: 1 1 D> 0 1 (001)^g1 1 (001)^g2 0 (001)^g3, g1 and g2 even, g3 odd
+    if not(tape[pos-1]==1 and tape[pos-2]==1 and tape[pos]==0 and tape[pos+1]==1): return None
+    def cnt(q):
+        m=0
+        while tape[q]==0 and tape[q+1]==0 and tape[q+2]==1: m+=1; q+=3
+        return m,q
+    g1,q=cnt(pos+2)
+    if g1%2 or g1<2 or tape[q]!=1: return None
+    g2,q=cnt(q+1)
+    if g2%2 or g2<2 or tape[q]!=0: return None
+    g3,q=cnt(q+1)
+    if g3%2==0 or g3<3: return None
+    left=[1,1]+[0,1,1]*(g1+1)+[1]+[tape[t] for t in range(pos-3,lo-1,-1)]
+    right=[0,1]+[0,0,1]*g2+[1]+[0,0,1]*(g3-1)+list(tape[q:hi+1])
+    return left,right
+
+
 def trim(l):
     l = list(l)
     while l and l[-1] == 0:
@@ -119,8 +137,8 @@ def main():
     chain = longest = 0
     compared = 0
     while steps < n:
-        if st == 'B' and tape[pos] == 0:
-            if pred is not None:
+        if (st == 'B' or st == 'D') and tape[pos] == 0:
+            if pred is not None and pred[2] == st:
                 left = trim(tape[i] for i in range(pos - 1, lo - 1, -1))
                 right = trim(tape[pos:hi + 1])
                 if left == trim(pred[0]) and right == trim(pred[1]):
@@ -136,9 +154,12 @@ def main():
                             sys.exit(1)
                         compared += 1
             if pred is None:
-                r = parse(tape, pos, lo, hi) or parse_start(tape, pos, lo, hi)
+                if st == 'B':
+                    r = parse(tape, pos, lo, hi) or parse_start(tape, pos, lo, hi)
+                else:
+                    r = parse_shift(tape, pos, lo, hi)
                 if r:
-                    pred = (r[0], r[1])
+                    pred = (r[0], r[1], st)
                     t0 = steps
                 else:
                     chain = 0

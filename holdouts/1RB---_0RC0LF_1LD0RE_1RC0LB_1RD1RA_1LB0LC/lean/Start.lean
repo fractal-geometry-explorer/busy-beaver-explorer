@@ -39,4 +39,29 @@ theorem startup_trip (i j k n x : Nat) (L : Tape) :
   simp only [tripStart, fE, sq, e1, e2, e3, rep_succ, app_cons, app_nil] at h ⊢
   exact h
 
+/-- **One step of the transfer back.** When the list on the left has run out, the entries on the right go back to
+the left one at a time, unchanged: at `1 1 D> 0 1 (001)^(2u+2) 1 (001)^(2v+2) 0 (001)^(2w+3)` the entry
+`(001)^(2u+2)` becomes the block `(011)^(2u+3) 1` on the left (nearest cell first), and the next entry loses one
+`001` and gets the marker `1`. No sizes are compared, and what follows on either side is arbitrary. -/
+theorem shift_step (u v w : Nat) (L R : Tape) :
+    steps (6 * u + 12 * v + 24)
+      ⟨cons true (cons true L), cons false (cons true (rep (u + 1) [false, false, true, false, false, true] (cons true
+        (rep (v + 1) [false, false, true, false, false, true] (cons false
+        (rep (w + 1) [false, false, true, false, false, true] (cons false (cons false (cons true R))))))))), .D⟩ =
+      some ⟨cons true (cons true (rep (u + 1) [false, true, true, false, true, true] (app [false, true, true, true] L))),
+        cons false (cons true (rep (v + 1) [false, false, true, false, false, true] (cons true
+        (rep (w + 1) [false, false, true, false, false, true] R)))), .D⟩ := by
+  have e1 : ∀ (m : Nat) (Y : Tape), cons false (rep m [false, true, false, false, true, false] Y) =
+      rep m [false, false, true, false, false, true] (cons false Y) :=
+    fun m Y => rep_rotate m [false] [false, true, false, false, true, false] [false, false, true, false, false, true] rfl Y
+  have e3 : ∀ (m : Nat) (Y : Tape), cons false (cons false (cons true (rep m [false, false, true, false, false, true] Y))) =
+      rep m [false, false, true, false, false, true] (cons false (cons false (cons true Y))) :=
+    fun m Y => rep_rotate m [false, false, true] [false, false, true, false, false, true] [false, false, true, false, false, true] rfl Y
+  have el : cons false (cons true (rep (u + 1) [true, false, true, true, false, true] (cons true (cons true L)))) =
+      rep (u + 1) [false, true, true, false, true, true] (app [false, true, true, true] L) :=
+    rep_rotate (u + 1) [false, true] [true, false, true, true, false, true] [false, true, true, false, true, true] rfl
+      (cons true (cons true L))
+  rw [shift u v w L R, el]
+  simp only [e1, e3, rep_succ, app_cons, app_nil]
+
 end H29687

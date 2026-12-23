@@ -1,4 +1,5 @@
-"""Generate TripRules3.lean for 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC: the start-up of a cycle as one rule.
+"""Generate TripRules3.lean for 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC: the start-up of a cycle as one rule, and
+the steps of the transfer back.
 
 usage: python3 trip3.py > TripRules3.lean
 """
@@ -20,9 +21,14 @@ RULES = [
      'thirty short trips later the three nearest blocks of the list on the left have become the new front and '
      'the two entries of the list on the right, the fourth block has lost one `110`, and the counter is '
      'unchanged: the boundary shape of the conveyor step.'),
+    ('shift', 'L 1 1 D> 0 1 (001001)^u+1 1 (001001)^v+1 0 (001001)^w+1 001 R',
+     'L 1 (110110)^u+1 110 1 1 D> 0 1 (001001)^v+1 1 (001001)^w+1 R',
+     'One step of the transfer back, when the list on the left has run out: the entry `(001)^(2u+2)` at the '
+     'boundary becomes the block `1 (110)^(2u+3)` on the left, and the next entry `(001)^(2w+3)` loses one `001` '
+     'and gets the marker `1` in front. The entries are not compared.'),
 ]
 
-DOC = """# The start-up of a cycle of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC
+DOC = """# The start-up of a cycle of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC, and the transfer back
 
 Written by `bbtools.symtm.prove` (the trace of a symbolic run, checked by the kernel), from `trip3.py`."""
 

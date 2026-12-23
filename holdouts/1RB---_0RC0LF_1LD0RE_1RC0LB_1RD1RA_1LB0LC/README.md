@@ -170,16 +170,24 @@ checked by the kernel; it fits all 12 cycles that start in the first 2·10^7 ste
 goes on with the conveyor steps. With it the jump closes the cycle: chain, end of the counter, turnaround, start-up,
 chain.
 
-**What the run still does cell by cell.** About 17% of the steps, spread over all cycles (between 0% and 31% of
-each window of 2·10^6 steps; observed). Known kinds: the steps when the restored list on the right holds a 0-entry
-(the direct run confirms 13 more steps of that kind in the first 2·10^7 steps), and the shapes with frozen
-boundaries in the early cycles. The rest has not been sorted yet.
+**The transfer back** (`lean/TripRules3.lean`, `shift`; `lean/Start.lean`, `shift_step`). A chain of conveyor
+steps ends in one of two ways: the counter is used up (the turnaround above), or the list on the left runs out.
+In the second case the entries on the right go back to the left one at a time, unchanged, in short trips near the
+boundary: at `1 1 D> 0 1 (001)^(2u+2) 1 (001)^(2v+2) 0 (001)^(2w+3)` the entry `(001)^(2u+2)` becomes the block
+`1 (110)^(2u+3)` on the left, and the next entry loses one `001` and gets the marker `1` (6u + 12v + 24 steps). No
+sizes are compared and both contexts are arbitrary. The jump applies it as often as the next entry allows. At the
+end of the list the last block is fed into the counter by the same refill as in the turnaround, four `001` for each
+`110`, and the run arrives at the boundary of the start-up (observed; not in the jump yet).
 
-**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 1,132 moves of these shapes occur, in
-chains of up to 224, and they cover 16,538,077 steps (83%; `conveyor_step` alone with counters from `(001)^5`: 1,004
-steps, 73%). A compiled copy of the Lean run made 10^6 moves (26 jumps), and the configuration after each of its
-26 jumps is the configuration of the direct simulation after the same number of moves. From state D and from
-state C the jump also fires.
+**What the run still does cell by cell.** About 7% of the steps (observed): the beginning of the transfer back
+(from the last conveyor step to the first shape above), its end (the last entries and the refill), the steps when
+the restored list on the right holds a 0-entry, and the shapes with frozen boundaries in the early cycles.
+
+**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 17,339 moves of these shapes occur
+(most of them steps of the transfer back), and they cover 18,604,003 steps (93%; `conveyor_step` alone with
+counters from `(001)^5`: 1,004 steps, 73%). A compiled copy of the Lean run made 300,000 moves (282 jumps, 5,254
+steps of these shapes), and the configuration after each of its 282 jumps is the configuration of the direct
+simulation after the same number of steps of these shapes. From state D and from state C the jump also fires.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh

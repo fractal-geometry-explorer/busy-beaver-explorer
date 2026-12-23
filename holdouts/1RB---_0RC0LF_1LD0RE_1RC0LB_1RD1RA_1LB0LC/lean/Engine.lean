@@ -732,9 +732,158 @@ theorem tailJ_spec (s : CN) : ∃ k, (tailJ s).2 ≤ k ∧ steps k s.cfg = some 
     exact ⟨k + k2, (by show j + 1 ≤ k + k2; omega), steps_seq trans hsteps h2⟩
   · exact ⟨k, hk, by rw [ofCN_spec]; exact hsteps⟩
 
+/-! ## The transfer back (`Start.lean`, `shift_step`) -/
+
+/-- The shape of the transfer back, parsed: `L 1 1 D> 0 1 (001)^(2u+2) 1 (001)^(2v+2) R`. -/
+structure SN where
+  L : Side
+  u : Nat
+  v : Nat
+  R : Side
+
+def SN.cfg (s : SN) : Config :=
+  ⟨cons true (cons true (den s.L)),
+    cons false (cons true (rep (s.u + 1) a6 (cons true (rep (s.v + 1) a6 (den s.R))))), .D⟩
+
+/-- One step of the transfer: the next entry on the right must be `0 (001)^g` with `g` odd, at least 3. -/
+def sstep (s : SN) : Option SN :=
+  match expect [false] s.R with
+  | none => none
+  | some r1 =>
+    match stripRep a3 rfuel r1 with
+    | (g, r2) =>
+      if g % 2 = 1 ∧ 3 ≤ g then
+        some ⟨(c3, 2 * (s.u + 1)) :: pushCells [false, true, true, true] s.L, s.v, (g - 3) / 2, r2⟩
+      else none
+
+theorem sstep_spec {s s' : SN} (h : sstep s = some s') : ∃ k, 0 < k ∧ steps k s.cfg = some s'.cfg := by
+  obtain ⟨L, u, v, R⟩ := s
+  unfold sstep at h
+  simp only at h
+  split at h
+  · cases h
+  · next r1 he =>
+    have e := stripRep_spec a3 rfuel r1
+    generalize stripRep a3 rfuel r1 = p at e h
+    obtain ⟨g, r2⟩ := p
+    simp only at e h
+    split at h
+    · next hc =>
+      cases h
+      refine ⟨6 * u + 12 * v + 24, by omega, ?_⟩
+      have eg : rep g a3 (den r2) = rep ((g - 3) / 2 + 1) a6 (cons false (cons false (cons true (den r2)))) := by
+        rw [← a_odd]; congr 1; omega
+      simp only [SN.cfg, den_cons, den_pushCells]
+      rw [expect_spec he, e, eg, rep_double_word]
+      exact shift_step u v ((g - 3) / 2) (den L) (den r2)
+    · cases h
+
+def sloop : Nat → SN → SN × Nat
+  | 0, s => (s, 0)
+  | f + 1, s =>
+    match sstep s with
+    | some s' =>
+      match sloop f s' with
+      | (t, j) => (t, j + 1)
+    | none => (s, 0)
+
+theorem sloop_spec : ∀ (f : Nat) (s : SN), ∃ k, (sloop f s).2 ≤ k ∧ steps k s.cfg = some (sloop f s).1.cfg
+  | 0, s => ⟨0, Nat.le_refl _, rfl⟩
+  | f + 1, s => by
+    unfold sloop
+    split
+    · next s' h =>
+      obtain ⟨k1, p1, h1⟩ := sstep_spec h
+      obtain ⟨k2, p2, h2⟩ := sloop_spec f s'
+      generalize sloop f s' = p at p2 h2 ⊢
+      obtain ⟨t, j⟩ := p
+      exact ⟨k1 + k2, by simp only at p2 ⊢; omega, steps_seq trans h1 h2⟩
+    · exact ⟨0, Nat.le_refl _, rfl⟩
+
+/-- An even run of `001`, at least two. -/
+def evenRun (r : Side) : Option (Nat × Side) :=
+  match stripRep a3 rfuel r with
+  | (g, r1) => if g % 2 = 0 ∧ 2 ≤ g then some (g / 2 - 1, r1) else none
+
+theorem evenRun_spec {r r1 : Side} {u : Nat} (h : evenRun r = some (u, r1)) : den r = rep (u + 1) a6 (den r1) := by
+  unfold evenRun at h
+  have e := stripRep_spec a3 rfuel r
+  generalize stripRep a3 rfuel r = p at e h
+  obtain ⟨g, r1'⟩ := p
+  simp only at e h
+  split at h
+  · next hc =>
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    obtain ⟨m, hm⟩ : ∃ m, g = 2 * (m + 1) := ⟨g / 2 - 1, by omega⟩
+    subst hm
+    rw [e, rep_double_word, show 2 * (m + 1) / 2 - 1 + 1 = m + 1 by omega]
+    rfl
+  · cases h
+
+/-- Read a run configuration as the shape of the transfer back. -/
+def toSN (c : RCfg St) : Option SN :=
+  if c.st = .D then
+    match expect [true, true] c.l with
+    | none => none
+    | some L =>
+      match expect [false, true] c.r with
+      | none => none
+      | some r0 =>
+        match evenRun r0 with
+        | none => none
+        | some (u, r1) =>
+          match expect [true] r1 with
+          | none => none
+          | some r2 =>
+            match evenRun r2 with
+            | none => none
+            | some (v, R) => some ⟨L, u, v, R⟩
+  else none
+
+theorem toSN_spec {c : RCfg St} {s : SN} (h : toSN c = some s) : c.toCfg = s.cfg := by
+  obtain ⟨l, r, st⟩ := c
+  unfold toSN at h
+  split at h
+  · next hst =>
+    simp only at hst
+    subst hst
+    split at h
+    · cases h
+    · next L hl =>
+      split at h
+      · cases h
+      · next r0 h0 =>
+        split at h
+        · cases h
+        · next u r1 h1 =>
+          split at h
+          · cases h
+          · next r2 h2 =>
+            split at h
+            · cases h
+            · next v R h3 =>
+              cases h
+              simp only at hl h0
+              show (⟨den l, den r, St.D⟩ : Config) = _
+              rw [SN.cfg, expect_spec hl, expect_spec h0, evenRun_spec h1, expect_spec h2, evenRun_spec h3]
+              rfl
+  · cases h
+
+/-- Write the shape of the transfer back as runs. -/
+def ofSN (s : SN) : RCfg St :=
+  ⟨([true], 1) :: ([true], 1) :: s.L,
+    ([false], 1) :: ([true], 1) :: (a3, 2 * (s.u + 1)) :: ([true], 1) :: (a3, 2 * (s.v + 1)) :: s.R, .D⟩
+
+theorem ofSN_spec (s : SN) : (ofSN s).toCfg = s.cfg := by
+  obtain ⟨L, u, v, R⟩ := s
+  show (⟨den (([true], 1) :: ([true], 1) :: L),
+    den (([false], 1) :: ([true], 1) :: (a3, 2 * (u + 1)) :: ([true], 1) :: (a3, 2 * (v + 1)) :: R), St.D⟩ : Config) = _
+  simp only [den_cons, SN.cfg, rep_double_word] <;> rfl
+
 /-- The jump rule: at the boundary shape, as many conveyor steps as apply, and the end of the cycle if the counter
-is used up; at the boundary the turnaround leaves, the start-up of the next cycle first. The number counts the
-steps taken. -/
+is used up; at the boundary the turnaround leaves, the start-up of the next cycle first; at the shape of the
+transfer back, as many of its steps as apply. The number counts the steps taken. -/
 def jump (c : RCfg St) : Option (RCfg St × Nat) :=
   match toCN c with
   | some s =>
@@ -745,7 +894,12 @@ def jump (c : RCfg St) : Option (RCfg St × Nat) :=
     | some s =>
       match tailJ s with
       | (c', j) => some (c', j + 1)
-    | none => none
+    | none =>
+      match toSN c with
+      | some s =>
+        match sloop rfuel s with
+        | (t, j) => if j = 0 then none else some (ofSN t, j)
+      | none => none
 
 theorem jump_ok : JumpOK trans jump := by
   intro c c' n h
@@ -771,7 +925,19 @@ theorem jump_ok : JumpOK trans jump := by
       simp only [Option.some.injEq, Prod.mk.injEq] at hk hsteps h
       obtain ⟨rfl, rfl⟩ := h
       exact ⟨k1 + k, by omega, steps_seq trans h1 hsteps⟩
-    · cases h
+    · split at h
+      · next s hs =>
+        obtain ⟨k, hk, hsteps⟩ := sloop_spec rfuel s
+        generalize sloop rfuel s = p at hk hsteps h
+        obtain ⟨t, j⟩ := p
+        simp only at hk hsteps h
+        split at h
+        · cases h
+        · simp only [Option.some.injEq, Prod.mk.injEq] at h
+          obtain ⟨rfl, rfl⟩ := h
+          rw [toSN_spec hs, ofSN_spec]
+          exact ⟨k, hk, hsteps⟩
+      · cases h
 
 /-- The words the simulator folds literal cells into. -/
 def ws : List (List Bool) := [a3, c3]
