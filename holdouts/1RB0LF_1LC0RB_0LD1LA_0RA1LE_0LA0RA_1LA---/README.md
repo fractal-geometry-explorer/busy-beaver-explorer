@@ -58,6 +58,17 @@ Open.
   an instance of the start of the proved rule `leg_L_23`, halts for v1 = 0, 1, 2, 3, 7 (Lean, kernel: `halts_0` ...
   `halts_7`). So an invariant has to restrict the exponents (residues, or relations between blocks); the block shapes
   alone are not an invariant. None of these configurations is known to be reached from blank tape.
+- **Exponent relations** (23 December 2026, `py/exponent_relations.py`; computed, not proved): followed rule by rule,
+  the 26 visit rules carry the run through 14,082 uses to step 1,842,345,659, where the configuration matches no rule
+  start (the new tail of the round N = 19199). At the uses, most exponents are fixed and the others obey linear
+  relations: in the counting phase (`visit_L_1`, 6,762 uses, and `visit_L_2`, 7,253 uses) always v0 = 3 v4 + 5,
+  so v0 = 2 mod 3, and in `visit_L_2` also 2 v0 - 5 v2 - 16 v4 + 10 v6 = 0 with v2 even and v6 = 0 mod 3;
+  the start of `leg_L_23` occurs only with v1 = 0, v7 = 8, v3 = 3 v5 and a single 1 to its right (four times, as a
+  second match where the replay applies `visit_L_8`; the script prints the rules it applies). All five halting instances of the closure test break these
+  relations (v7 = 1, v3 = 1, v5 = 0, blank tape to the right). The relations are still not an invariant: of 761 new
+  instances that satisfy them, the rules send 713 to a start that satisfies its relations again and 48 not (all at
+  phase changes, for exponent values the run has not shown), and the run itself leaves the 26 starts at the step
+  above. A closed set needs the rules of the new tail shapes first.
 - **Trusted**: no halt in 10^9 steps; the near-miss count (`c/nbhd.c`); the round start at step 4,516,954,072.
 - **Open**: the round map is not closed: new tail shapes keep appearing (TD at 19199, another at 28802).
 
@@ -74,6 +85,7 @@ Open.
 gcc -O2 -o tok holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/tok.c && ./tok 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 2000000000 A 1 L 0 100000 1 | grep '| 1x4 2 1x'   # round starts
 gcc -O2 -o nbhd holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/nbhd.c && ./nbhd 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 1000000000 A 1
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/closure_gaps.py   # the closure test; --lean writes lean/Closure.lean
+python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/exponent_relations.py   # relations among the exponents of the rule uses (5 minutes)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/rules.py > holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/lean/Rules.lean
 ```
 
