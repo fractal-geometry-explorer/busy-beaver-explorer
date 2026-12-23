@@ -298,11 +298,13 @@ the cases the reset map does not cover are no longer a hypothesis: they are cell
 are its first moves.
 
 **How far the map answers (23 December 2026).** `lean --run lean/OrbitProbe.lean N` applies `orbitStep` along the
-orbit from the blank tape and stops at the first reset the map has no answer for. In a 28-minute run of Lean's
-interpreter (a computation, not a proof) it answered every reset through number 4,001, past the 2,999 that
-`py/reset_sim.py` followed. So no reset on the orbit is known to be uncovered, and up to there the hybrid run never
-needs a cell step. The cases the map does not cover (the `end-partial` ending, bottom parks, the halting lists of
-`py/halt_check.py`) have only been seen on digit lists the orbit has not met.
+orbit from the blank tape and stops at the first reset the map has no answer for. A long run of it in Lean's
+interpreter (a computation, not a proof; 3 hours, with checkpoints, as the job
+`1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB-reset-map-reach` of the project's long-run tool) answered every reset
+through number 8,543 and was stopped there because its state had grown to 150 MB (26,496 runs of digits). The
+Python rule `py/reset_sim.py` had followed 2,999. So no reset on the orbit is known to be uncovered, and up to there
+the hybrid run never needs a cell step. The cases the map does not cover (the `end-partial` ending, bottom parks,
+the halting lists of `py/halt_check.py`) have only been seen on digit lists the orbit has not met.
 
 The machine is still open. The theorem moves the halting question to the hybrid run and does not answer it; a halt
 can only come from a cell step in a reset the map does not cover.
