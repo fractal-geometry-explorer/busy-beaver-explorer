@@ -420,6 +420,10 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   The model also no longer walks over the whole tape at every cycle (`model.cycle` re-normalised all 358,000 runs
   twice per cycle; restart tapes are already normalised and the far part is untouched): 24 times faster at that
   size, identical tapes on 150 cycles from cycle 22,373, and `check.py` and `margins.py` unchanged.
+  Three more changes for the cycle in which a walker climbs through the whole remains (cycle 61,834, about
+  490,000 marks with numbers of up to a million bits): `Z2` in closed form instead of a sum, the bound test `cap`
+  answered from bit lengths where they decide it, and one error message no longer formatted at every mark. Half of
+  that climb then takes 160 seconds; before, the cycle had not finished in an hour.
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall

@@ -57,9 +57,63 @@ def parse(tape,pos,lo,hi):
     # predicted: left nearest-first = 1,1,0,1,1,L1 ; right
     right=[0,1]+[0,0,1]*(2*x+3)+[0]+[0,0,1]*(2*y+3)
     for g in groups: right+= [0]+[0,0,1]*g
-    if m>=3: right+=[0,1]+[0,0,1]*(m-2)   # at m == 1 nothing is left after the last entry (End.lean)
+    right+=[0,1]+[0,0,1]*(m-2)
     left=lead+[tape[i] for i in range(L1end,lo-1,-1)]
+    if m==1:
+        # End.lean then Turn.lean: the step that finishes the counter, the pass right and the turnaround
+        ts=[(g-3)//2 for g in [2*y+3]+groups]
+        rd=left[2:][::-1]+[1,1,1,0]+[1,1,0,1,1,0]*(x+1)+[1]
+        for t in ts[:-2]: rd+=[1,0,1,1,0,1,1,1,0,1]+[1,0,1,1,0,1]*t
+        rd+=[1,0,1,1,0,1,1,1]
+        return rd[::-1],[0,1]+[0,0,1]*(2*ts[-1]+8*ts[-2]+13),len(groups),m
     return left,right,len(groups),m
+
+
+def parse_start(tape,pos,lo,hi):
+    # Start.lean: the boundary the turnaround leaves (the counter is the only entry on the right, four blocks
+    # (011)^(2m+3) 1 on the left) and the boundary shape after the start-up
+    p=pos-1
+    for c in (1,1,1,0,1,1,0,1,1):
+        if tape[p]!=c: return None
+        p-=1
+    bl=[]
+    for _ in range(4):
+        g=0
+        while tape[p]==0 and tape[p-1]==1 and tape[p-2]==1: g+=1; p-=3
+        if g%2==0 or g<3 or tape[p]!=1: return None
+        bl.append((g-3)//2); p-=1
+    x,k,i,j=bl
+    q=pos
+    if not(tape[q]==0 and tape[q+1]==1): return None
+    q+=2; m=0
+    while tape[q]==0 and tape[q+1]==0 and tape[q+2]==1: m+=1; q+=3
+    if m%2==0 or m<5 or any(tape[q:hi+2]): return None
+    left=[1,1,0,1,1]+[0,1,1,0,1,1]*j+[0,1,1,1]+[tape[t] for t in range(p,lo-1,-1)]
+    right=[0,1]+[0,0,1]*(2*i+3)+[0]+[0,0,1]*(2*k+5)+[0]+[0,0,1]*(2*x+7)+[0,1]+[0,0,1]*m
+    return left,right
+
+
+def parse_shift(tape,pos,lo,hi):
+    # Start.lean, shift_step: 1 1 D> 0 1 (001)^g1 1 (001)^g2 0 (001)^g3, g1 and g2 even, g3 odd
+    if not(tape[pos-1]==1 and tape[pos-2]==1 and tape[pos]==0 and tape[pos+1]==1): return None
+    def cnt(q):
+        m=0
+        while tape[q]==0 and tape[q+1]==0 and tape[q+2]==1: m+=1; q+=3
+        return m,q
+    g1,q=cnt(pos+2)
+    if g1%2 or g1<2 or tape[q]!=1: return None
+    g2,q=cnt(q+1)
+    if g2%2 or g2<2: return None
+    old=[tape[t] for t in range(pos-3,lo-1,-1)]
+    if not any(tape[q:hi+2]):
+        # transfer_end: nothing follows the two entries; the refill leads to the boundary of the start-up
+        return [1,1,1]+old,[0,1]+[0,0,1]*(4*g1+g2+3),'B'
+    if tape[q]!=0: return None
+    g3,q=cnt(q+1)
+    if g3%2==0 or g3<3: return None
+    left=[1,1]+[0,1,1]*(g1+1)+[1]+old
+    right=[0,1]+[0,0,1]*g2+[1]+[0,0,1]*(g3-1)+list(tape[q:hi+1])
+    return left,right,'D'
 
 
 def trim(l):
@@ -88,8 +142,8 @@ def main():
     chain = longest = 0
     compared = 0
     while steps < n:
-        if st == 'B' and tape[pos] == 0:
-            if pred is not None:
+        if (st == 'B' or st == 'D') and tape[pos] == 0:
+            if pred is not None and pred[2] == st:
                 left = trim(tape[i] for i in range(pos - 1, lo - 1, -1))
                 right = trim(tape[pos:hi + 1])
                 if left == trim(pred[0]) and right == trim(pred[1]):
@@ -105,9 +159,12 @@ def main():
                             sys.exit(1)
                         compared += 1
             if pred is None:
-                r = parse(tape, pos, lo, hi)
+                if st == 'B':
+                    r = parse(tape, pos, lo, hi) or parse_start(tape, pos, lo, hi)
+                else:
+                    r = parse_shift(tape, pos, lo, hi)
                 if r:
-                    pred = (r[0], r[1])
+                    pred = (r[0], r[1], r[2] if st == 'D' else 'B')
                     t0 = steps
                 else:
                     chain = 0

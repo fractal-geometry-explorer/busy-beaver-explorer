@@ -32,6 +32,17 @@ RULES = [
     ('turn_zero', 'L D> 0 1 0 0 1 1 (001001)^q+1 0 1 0^inf',
      'L 1 0 1 D> 1 1 0 0 0 1 0 0 1 0 0 (100100)^q 1 0^inf',
      'The same with no counter left: the `0 1` after the last entry is used up.'),
+    ('last_head', 'L D> 0 1 0 0 1 1 (001001)^r+1 0^inf',
+     'L 1 0 110 110 0 110 (110110)^r 11 C> 0^inf',
+     'The last pass when nothing follows the last entry: the entry becomes the seed of the new counter, '
+     '`0 (110)^(2r+1) 11`, and the head stays at the right end.'),
+    ('refill3o', 'L 110 110 0 110 (110110)^m 11 C> 0^inf',
+     'L 110 0 110 (110110)^m+2 11 C> 0^inf',
+     'One refill step at an odd counter: the entry on the left loses one `110`, the counter gains four.'),
+    ('refill_tail', 'L 110 1110 110 0 110 (110110)^m 11 C> 0^inf',
+     'L 110 1 1 1 B> 0 1 (001001)^m+2 001 0^inf',
+     'The end of the refill: the last `110` of the entry and its `1110` are used up and the head is at the '
+     'boundary `1 1` with the counter as the only entry on the right.'),
 ]
 
 DOC = """# More turns of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC near the boundary

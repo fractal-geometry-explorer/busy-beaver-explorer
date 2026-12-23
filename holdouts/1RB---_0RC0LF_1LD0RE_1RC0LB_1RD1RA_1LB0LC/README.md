@@ -152,20 +152,47 @@ single `001` the double round trip still returns to the boundary shape, now with
 `0 1` and no counter (`tripEnd`; `end_step_x`, `end_step_z`, `end_step_e` for the three cases of the left side, for
 a list of any length). The jump takes this step after a chain when it applies.
 
-**What the run still does cell by cell** (observed on the cycle that ends near step 2,830,000). From `tripEnd` the
-next pass does not come back. It leaves the last two entries merged at the right end (`a^20 b a^18` became
-`1110 (110)^21 0 (110)^17 11`), and the refill then eats that one entry: every third visit of C to the right end
-the entry loses one `110` and the counter gains four, until the entry is gone (counter 17 + 4·21 = 101; no sizes
-are compared). Five more visits to the right end follow, then the boundary shape with the front entry only, and
-about ten short trips while the restored list has no entry or one, before the first chain shape with two entries
-(step 2,827,901). Also not covered yet: the same steps when the restored list on the right holds a 0-entry (the
-direct run confirms 13 more steps of that kind in the first 2·10^7 steps).
+**The turnaround** (`lean/Turn.lean`, `turnaround`, `full_turn`). From `tripEnd` the next pass does not come
+back. The head crosses the entries as before; at the last entry `a^(2r+2)` it stays at the right end with that
+entry as the seed of the new counter, the refill eats the entry `a^(2p+2)` before it (`refill3o` iterated by
+induction, then `refill_tail`: each step moves one `110` out of the entry and adds four to the counter), and the
+head ends in state B at a boundary `1 1` with the new counter `(001)^(2r+8p+13)` as the only entry on its right. No
+sizes are compared, and the list may have any length. The jump takes the step that finishes the counter, the pass
+and the turnaround as one move.
 
-**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 1,107 steps of these shapes occur, in
-chains of up to 77, and they cover 16,188,314 steps (81%; `conveyor_step` alone with counters from `(001)^5`: 1,004
-steps, 73%). A compiled copy of the Lean run made 10^6 moves (26 jumps, 433 steps, longest chain 48), and the
-configuration after each of its 26 jumps is the configuration of the direct simulation after the same number of
-steps. From state D and from state C the jump also fires.
+**The start-up of a cycle** (`lean/TripRules3.lean`, `startup`; `lean/Start.lean`, `startup_trip`). After the
+turnaround the counter `(001)^(2n+5)` is the only entry right of the boundary. About thirty short trips later the
+three nearest blocks of the list on the left, `(110)^A`, `(110)^B`, `(110)^C` as they are printed (nearest first),
+have become the front `(001)^C` and the entries `(001)^(B+2)` and `(001)^(A+2)` on the right, the fourth block has
+lost one `110`, and the counter is unchanged: the boundary shape of the conveyor step again. This is one rule with
+five parameters and no comparison of sizes (30i + 78k + 36n + 102x + 674 steps), found by a symbolic run and
+checked by the kernel; it fits all 12 cycles that start in the first 2·10^7 steps (observed). The jump takes it and
+goes on with the conveyor steps. With it the jump closes the cycle: chain, end of the counter, turnaround, start-up,
+chain.
+
+**The transfer back** (`lean/TripRules3.lean`, `shift`; `lean/Start.lean`, `shift_step`). A chain of conveyor
+steps ends in one of two ways: the counter is used up (the turnaround above), or the list on the left runs out.
+In the second case the entries on the right go back to the left one at a time, unchanged, in short trips near the
+boundary: at `1 1 D> 0 1 (001)^(2u+2) 1 (001)^(2v+2) 0 (001)^(2w+3)` the entry `(001)^(2u+2)` becomes the block
+`1 (110)^(2u+3)` on the left, and the next entry loses one `001` and gets the marker `1` (6u + 12v + 24 steps). No
+sizes are compared and both contexts are arbitrary. The jump applies it as often as the next entry allows.
+
+**The end of the transfer back** (`lean/Start.lean`, `transfer_end`). When nothing follows the two entries at the
+boundary, `1 1 D> 0 1 (001)^(2u+2) 1 (001)^(2v+2)`, the first becomes a block on the left and the second the seed
+of the new counter (`tend`), and the refill of the turnaround (`refill_loop` of `Turn.lean`, by induction) feeds
+the block into the counter, four `001` for each `110`. The run arrives at the boundary of the start-up with the
+counter `(001)^(8u+2v+13)` as the only entry on the right, for any `u` and `v`. So both ways a chain can end lead
+to the start-up, and the jump follows both.
+
+**What the run still does cell by cell.** About 4.5% of the steps (observed): the beginning of the transfer back
+(from the last conveyor step to the first shape above), the steps when the restored list on the right holds a
+0-entry, and the shapes with frozen boundaries in the early cycles.
+
+**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 17,359 moves of these shapes occur
+(most of them steps of the transfer back), and they cover 19,098,123 steps (95.5%; `conveyor_step` alone with
+counters from `(001)^5`: 1,004 steps, 73%). A compiled copy of the Lean run made 300,000 moves (338 jumps, 7,348
+steps of these shapes), and the configuration after each of its 338 jumps is the configuration of the direct
+simulation after the same number of steps of these shapes. From state D and from state C the jump also fires.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh
