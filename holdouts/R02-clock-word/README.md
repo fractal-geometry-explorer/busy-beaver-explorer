@@ -194,6 +194,16 @@ of the clock batch whose odds were "not estimated"), the whole run is now one ma
   - So the open question is a word question: which fronts can P leave at a failed tick. The fronts are far from
     random, since they repeat exactly. The halting chance is small for this reason, not because it was measured.
 
+## Automaton search on the maps (21 December 2026)
+
+`automata/README.md`. Finite-automata reduction from blank tape (`far/farcheck.cpp`, new `BLANK=1`) with window,
+run-length and run-learned DFAs on both sides finds no invariant for any of the eight machines with a proved map.
+Single trips do halt on some words (T45 often, T14 for 863 of the 2^24 words of 24 cells), so the word cannot be
+forgotten. For the T14 pair every word of the orbit lies in a small regular language L1 (runs of 1s of length 1
+or 2 mod 4, single 0s, the last run 2 mod 4), on which no trip halts and P stays in L1 for every word of up to
+40 cells. Proving that trip lemma for all lengths with automata has not worked yet, because
+the trips contain whole inner clocks.
+
 ## Files
 
 - `py/clockx.py`, `py/runx.py`, `py/runall.sh`, `py/gen_clockx.py`: the six new clock registrations, checks, runs, Lean.

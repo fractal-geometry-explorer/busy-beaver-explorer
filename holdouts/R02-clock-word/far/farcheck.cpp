@@ -3,6 +3,8 @@
 // Prints CLOSED (an invariant: no halt from the start for any word) or HALT reachable (the abstraction allows a halt).
 // Environment: LEFTPRE=cells puts those cells left of the head at the start; MIRROR=1 swaps left and right (the DFA
 // then reads the word side; argv[5] = cells between the word and the head).
+// BLANK=1 (21 Dec 2026): the run from blank tape instead of from an arbitrary word (the far side after PREFIX is all
+// 0s, and with MIRROR only DFA state 0 starts).  usage: BLANK=1 farcheck MACHINE A "" DFAFILE [""]
 // usage: farcheck MACHINE STARTSTATE PREFIX DFAFILE [MIRRORPREFIX]   (dfa_window.py writes window DFAs)
 #include <bits/stdc++.h>
 using namespace std;
@@ -39,9 +41,9 @@ int main(int argc,char**argv){
   if(getenv("MIRROR")){ // argv[5] = left prefix (cells, far first) after an arbitrary word; pre = head + right cells then blank
     vector<int> lp; for(char*p=argv[5];*p;p++) lp.push_back(*p-'0');
     vector<char> R(n,0); vector<int> stk={0}; R[0]=1; while(!stk.empty()){int q=stk.back();stk.pop_back(); for(int c=0;c<2;c++) if(!R[D[q][c]]){R[D[q][c]]=1;stk.push_back(D[q][c]);}}
-    for(int p=0;p<n;p++) if(R[p]){ int q=p; for(int c:lp) q=D[q][c]; addeps(Nid(q,q0s),Sbase);} 
+    for(int p=0;p<n;p++) if(R[p] && (!getenv("BLANK") || p==0)){ int q=p; for(int c:lp) q=D[q][c]; addeps(Nid(q,q0s),Sbase);} 
     addeps(Sbase+pre.size(),Z);
-  } else { int q=0; if(getenv("LEFTPRE")) for(char*p=getenv("LEFTPRE");*p;p++) q=D[q][*p-'0']; addeps(Nid(q,q0s),Sbase); addeps(Sbase+pre.size(),U); }
+  } else { int q=0; if(getenv("LEFTPRE")) for(char*p=getenv("LEFTPRE");*p;p++) q=D[q][*p-'0']; addeps(Nid(q,q0s),Sbase); addeps(Sbase+pre.size(),getenv("BLANK")?Z:U); }
   for(int f=0;f<6;f++)for(int b=0;b<2;b++){ if(th[f][b]||td[f][b]<0)continue; int w=tw[f][b],t=tt[f][b];
     for(int q=0;q<n;q++) addeps(Nid(D[q][w],t),Bid(q,f,b)); }
   long facts=0;

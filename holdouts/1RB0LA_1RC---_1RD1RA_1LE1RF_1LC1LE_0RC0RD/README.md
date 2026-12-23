@@ -82,6 +82,9 @@ of invariant that closes there (a word language with a rational potential).
 - Lean (kernel): `Blank.lean`, `Rules.lean` (seven sweep rules), `MirrorRules.lean` (sweep, increment, finish),
   `MirrorClock.lean` (`tick`, for every j, conditional on the excursions), `MirrorBridge.lean` (back to the machine),
   `MirrorInstance.lean` (the run from blank tape goes through 4 ticks of the theorem).
+- Lean (kernel, 21 December 2026): `MirrorTick2.lean`, the tick of the second regime for every level (`tick2`):
+  `L 0 0 0 0 1 1 D> 1^(5+4n) 0 W` reaches `L 1 1 D> 1^(9+4n) 0 W'` in exactly E + 102·2^n − 4 steps whenever W
+  reaches W' by 2^(n+1) excursions of total cost E (sweep `rule_sweep2`, the counter `cnt (n+1)`, finish `rule_fin2`).
 - Trusted: no halt in 3e9 steps (`tmrun`); CTL with K=6 closed (`bbtools.ctl`); `counter.py tmcheck 1e9`.
 - Open: the word map P in the long run, the rebuild rule, halting.
 
