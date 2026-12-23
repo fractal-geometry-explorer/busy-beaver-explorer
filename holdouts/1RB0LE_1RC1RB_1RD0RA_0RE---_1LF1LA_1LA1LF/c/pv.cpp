@@ -65,6 +65,12 @@ struct Hints { long long start=0, count=0; vector<u64> b; bool have=false;
   bool has(long long i)const{ return have && i>=start && i<start+count; }
   int get(long long i)const{ long long k=i-start; return (b[k>>6]>>(k&63))&1; } };
 
+// Second hint stream (for the Lean certificate, lean/Seg.lean `sched3`): at every list step that is a multiple of
+// g_per the cut a0 (in pairs) is put g_D pairs from the near end of the far list (plus the near part in a crossing),
+// rounded down to g_rnd; the bit of a sweeping step is the parity of the odd letters below a0 before that sweep.
+static size_t g_a0=0, g_D=262144, g_per=65536, g_rnd=65536; static bool g_h2=false; static long long g_h2start=0; static vector<u64> g_h2bits;
+static vector<uint8_t> g_Sfar; static size_t g_farWords=0;
+#define SNAPFAR(b0) if(g_h2 && (b0)==g_farWords){ g_Sfar.resize(J); for(size_t jj=0;jj<J;jj++) g_Sfar[jj]=(cm[jj]!=0) != (cp[jj]!=0); }
 struct Params { size_t marginT=256, marginX=8192, maxSteps=2048, maxWin=1u<<20; bool noBulk=false; };
 struct Stats { long long blocks=0, levels=0, hintChecks=0, firstChecks=0, bigWindow=0, underflow=0; u128 wordLevels=0; double tWin=0,tBulk=0,tConv=0; };
 static string failWhy;
@@ -76,7 +82,7 @@ static string failWhy;
 static void bulkPassScalar(vector<u64>&U,const vector<uint8_t>&cp,vector<uint8_t>&Strue){
   size_t J=cp.size(), nw=U.size(); vector<u64> cm(J); for(size_t j=0;j<J;j++) cm[j]=cp[j]?~0ULL:0;
   const size_t CH=1024;
-  for(size_t b0=0;b0<nw;b0+=CH){ size_t e=min(nw,b0+CH); u64*u=U.data();
+  for(size_t b0=0;b0<nw;b0+=CH){ SNAPFAR(b0) size_t e=min(nw,b0+CH); u64*u=U.data();
     for(size_t j=0;j<J;j++){ u64 m=cm[j];
       for(size_t w=b0;w<e;w++){ u64 pre=pfx(u[w]); u[w]=(pre<<1)^m; m^=(u64)((long long)pre>>63); }
       cm[j]=m; } }
@@ -88,7 +94,7 @@ static void bulkPass(vector<u64>&U,const vector<uint8_t>&cp,vector<uint8_t>&Stru
   if(!pxInit){ for(int k=0;k<256;k++){ int v=0,q=0; for(int i=0;i<8;i++){ v|=q<<i; q^=(k>>i)&1; } PX[k]=v; } pxInit=true; }
   size_t J=cp.size(), nw=U.size(); vector<uint8_t> cm(J); for(size_t j=0;j<J;j++) cm[j]=cp[j]?0xFF:0;   // 0xFF iff c xor parity so far
   const size_t CH=1024; const __m512i ones=_mm512_set1_epi64(-1);
-  for(size_t b0=0;b0<nw;b0+=CH){ size_t e=min(nw,b0+CH), e8=b0+((e-b0)&~(size_t)7); u64*u=U.data();
+  for(size_t b0=0;b0<nw;b0+=CH){ SNAPFAR(b0) size_t e=min(nw,b0+CH), e8=b0+((e-b0)&~(size_t)7); u64*u=U.data();
     for(size_t j=0;j<J;j++){ uint8_t m=cm[j]; size_t w=b0;
       for(;w<e8;w+=8){ __m512i x=_mm512_loadu_si512((const void*)(u+w));
         __m512i lo=_mm512_clmulepi64_epi128(x,ones,0x00), hi=_mm512_clmulepi64_epi128(x,ones,0x01);
@@ -110,6 +116,8 @@ static void bulkPassNaive(vector<u64>&U,const vector<uint8_t>&cp,vector<uint8_t>
 static int block(State&st,long long maxSteps,const Hints&H,const Params&P,Stats&S){
   auto t0=chrono::steady_clock::now();
   canonFull(st);
+  if(g_h2){ if(st.i%(long long)g_per==0){ size_t L=st.n+(st.crossing()?st.N.size():0); g_a0=((L/2>g_D?L/2-g_D:0)/g_rnd)*g_rnd; }
+    maxSteps=min<long long>(maxSteps,(long long)g_per-st.i%(long long)g_per); }
   // cut
   size_t margin = st.crossing()? P.marginX : P.marginT; size_t a = st.n>margin ? ((st.n-margin)&~(size_t)127) : 0; if(P.noBulk) a=0;
   vector<u64> U(a/128); int S0=0;
@@ -187,7 +195,9 @@ static int block(State&st,long long maxSteps,const Hints&H,const Params&P,Stats&
   if(done==0){ fprintf(stderr,"internal: empty block at list step %lld\n",st.i); exit(5); }
   auto t2=chrono::steady_clock::now();
   // the part below the cut, through the same sweeps; check every parity that was used
-  if(a>0 && !cps.empty()){ vector<uint8_t> St; bulkPass(U,cps,St); S.wordLevels+=(u128)U.size()*cps.size();
+  if(g_h2 && !cps.empty()){ if(2*g_a0>a || (g_a0&65535)){ fprintf(stderr,"second hints: the cut a0 = %zu pairs does not fit below the window cut %zu at list step %lld\n",g_a0,a,st.i); exit(6); } g_farWords=g_a0/64; g_Sfar.assign(cps.size(),0); }
+  if(a>0 && !cps.empty()){ vector<uint8_t> St; bulkPass(U,cps,St);
+    if(g_h2) for(size_t j=0;j<cps.size();j++) if(g_Sfar[j]){ long long k=lvStep[j]-g_h2start; if((size_t)(k>>6)>=g_h2bits.size()) g_h2bits.resize((k>>6)+1,0); g_h2bits[k>>6]|=1ULL<<(k&63); } S.wordLevels+=(u128)U.size()*cps.size();
     for(size_t j=0;j<cps.size();j++){ S.hintChecks++; if(St[j]!=Simp[j]){ fprintf(stderr,"HINT MISMATCH at list step %lld (sweep %zu of its block): parity below the cut is %d, the hint implies %d\n",lvStep[j],j,(int)St[j],(int)Simp[j]); exit(4); } } }
   auto t3=chrono::steady_clock::now();
   S.levels+=cps.size(); S.blocks++;
@@ -253,7 +263,7 @@ static bool rawCheck(const lit::AS&a,const lit::AS&b,u64 ms){ lit::L La,Ra,Lb,Rb
   return true; }
 
 int main(int argc,char**argv){
-  if(argc<2){ puts("usage: pv selftest | pv run START UNTIL [hint files...]   (env: EXPECT=jump state to compare with at UNTIL, CK=checkpoint file, PV_STEPS, PV_MT, PV_MX, NOBULK=1, FAILOUT=file)"); return 1; }
+  if(argc<2){ puts("usage: pv selftest | pv run START UNTIL [hint files...]   (env: EXPECT=jump state to compare with at UNTIL, CK=checkpoint file, HINT2=file for the second hints, PV_STEPS, PV_MT, PV_MX, NOBULK=1, FAILOUT=file)"); return 1; }
   string mode=argv[1];
   if(mode=="bench"){ size_t nw=atol(argv[2]), J=atol(argv[3]); vector<u64> U(nw); mt19937_64 g(1); for(auto&x:U) x=g(); vector<uint8_t> cp(J),S; for(auto&c:cp) c=g()&1;
     for(int v=0;v<2;v++){ vector<u64> V=U; auto t0=chrono::steady_clock::now(); if(v) bulkPass(V,cp,S); else bulkPassScalar(V,cp,S); double el=chrono::duration<double>(chrono::steady_clock::now()-t0).count();
@@ -292,10 +302,11 @@ int main(int argc,char**argv){
   if(mode=="run"){
     Params P; if(getenv("PV_STEPS")) P.maxSteps=atol(getenv("PV_STEPS")); if(getenv("PV_MT")) P.marginT=atol(getenv("PV_MT")); if(getenv("PV_MX")) P.marginX=atol(getenv("PV_MX")); if(getenv("NOBULK")) P.noBulk=true;
     State st; Stats S; string start=argv[2]; long long until=atoll(argv[3]); Hints H; for(int k=4;k<argc;k++) H.add(argv[k]);
-    const char*CK=getenv("CK"); bool resumed=false;
+    const char*CK=getenv("CK"); bool resumed=false; if(getenv("PV_D")) g_D=atol(getenv("PV_D")); if(getenv("PV_PER")) g_per=atol(getenv("PV_PER"));
     if(CK && loadPV(CK,st,S)){ resumed=true; printf("resumed from %s at list step %lld\n",CK,st.i); }
     else if(start=="E") st=startE(); else if(!loadJump(start.c_str(),st)){ printf("cannot load %s\n",start.c_str()); return 2; }
     if(!resumed) printf("start: list step %lld, digest %016llx\n",st.i,(unsigned long long)digest(st));
+    if(getenv("HINT2")){ if(st.i%(long long)g_per){ puts("HINT2 needs a start that is a multiple of 65536 list steps"); return 2; } g_h2=true; g_h2start=st.i; }
     auto t0=chrono::steady_clock::now(), tl=t0, tp=t0; long long i0=st.i; bool failed=false;
     auto line=[&](const char*tag){ double el=chrono::duration<double>(chrono::steady_clock::now()-t0).count();
       printf("%s list step %lld kind %s far %zu near %zu frozen %zu p %d | blocks %lld sweeps %lld parity checks %lld + %lld big-window %lld | machine steps since start %s | win %.0fs bulk %.0fs conv %.0fs | %.0f s\n",tag,st.i,
@@ -307,6 +318,7 @@ int main(int argc,char**argv){
       if(chrono::duration<double>(now-tp).count()>60){ line("  at"); tp=now; }
       if(CK && chrono::duration<double>(now-tl).count()>240){ savePV(CK,st,S); tl=now; } }
     if(CK && !failed) savePV(CK,st,S);
+    if(g_h2){ long long cnt=st.i-g_h2start; g_h2bits.resize((cnt+63)/64,0); FILE*f=fopen(getenv("HINT2"),"wb"); long long hd[2]={g_h2start,cnt}; fwrite(hd,8,2,f); fwrite(g_h2bits.data(),8,g_h2bits.size(),f); fclose(f); }
     line(failed?"FAILS at":"reached");
     printf("digest %016llx\n",(unsigned long long)digest(st));
     if(failed){ printf("astep returns none at list step %lld: %s\n",st.i,failWhy.c_str()); }

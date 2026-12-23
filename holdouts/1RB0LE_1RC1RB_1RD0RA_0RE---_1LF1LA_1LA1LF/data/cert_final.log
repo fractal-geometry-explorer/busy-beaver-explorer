@@ -1,0 +1,23 @@
+lean exit 0 after 8 s
+'H58953.halts' depends on axioms: [propext,
+ Classical.choice,
+ Quot.sound,
+ H58953.seg_0._native.native_decide.ax_1_1,
+ H58953.seg_110100480._native.native_decide.ax_1_1,
+ H58953.seg_125829120._native.native_decide.ax_1_1,
+ H58953.seg_141557760._native.native_decide.ax_1_1,
+ H58953.seg_15728640._native.native_decide.ax_1_1,
+ H58953.seg_157286400._native.native_decide.ax_1_1,
+ H58953.seg_173015040._native.native_decide.ax_1_1,
+ H58953.seg_188743680._native.native_decide.ax_1_1,
+ H58953.seg_204472320._native.native_decide.ax_1_1,
+ H58953.seg_220200960._native.native_decide.ax_1_1,
+ H58953.seg_235929600._native.native_decide.ax_1_1,
+ H58953.seg_31457280._native.native_decide.ax_1_1,
+ H58953.seg_47185920._native.native_decide.ax_1_1,
+ H58953.seg_62914560._native.native_decide.ax_1_1,
+ H58953.seg_78643200._native.native_decide.ax_1_1,
+ H58953.seg_94371840._native.native_decide.ax_1_1,
+ H58953.tail_245194932._native.native_decide.ax_1_1]
+084f8a962b6ebe90420757cd72b80d2b9fa2a2266101fa00adb4a3131902d106  Final.lean
+c541b72b416ffcef51741317ea86dc76db95b9b3db39ed2dfc5d2d12053f5185  B245194932.lean
