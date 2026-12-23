@@ -85,6 +85,9 @@ tape; `no_halt_1e95`, no halt in the first 10^95 steps, by kernel evaluation of 
 **Heuristic.** Resets 8 to 10, the level-up rule, and the reset rule of `py/reset_sim.py`, which follows the orbit
 through 2,999 resets without a halt (below).
 
+**Lean, halts-iff** (`lean/Hybrid.lean`, 23 December 2026): `halts_iff_hybrid`, the machine halts from blank tape if
+and only if the hybrid run (the proved map, with cell steps where it has no answer) reaches `halt`. No hypothesis.
+
 **Open.** Whether it halts. The Lean reset map covers the cases the orbit has met so far, and some digit lists that
 the orbit has not met halt; nothing yet shows that the orbit stays in the covered cases forever.
 
@@ -277,6 +280,25 @@ random ones gives a phase that emits nothing in 6,477 of 6,540 tries. So the orb
 way: every phase's counter is at least about 1.38 times the bounces it needs to emit its first digit (resets 2 to
 150; the ratio reaches 10^0.14 at resets 15 and 52 and goes no lower). That inequality looks like something an
 invariant could prove. Even with it, the bottom-park equation above would remain.
+
+## Halts-iff with no hypothesis (23 December 2026)
+
+`lean/Hybrid.lean` (axioms `propext`, `Classical.choice`, `Quot.sound`):
+
+```lean
+theorem halts_iff_hybrid : HaltsFromBlank ↔ ∃ k, hrun k ks0 = .halt
+```
+
+The machine halts from blank tape if and only if the hybrid run from the first left-end visit `[1, 2, 1]` reaches
+`halt`. The hybrid run (`tools/lean/TM/Hybrid.lean`) applies the proved map `orbitStep` (the round trips of the
+simple phase, then the reset map) at a left-end visit. Where the reset map has no answer, it writes the tape out,
+runs the machine one step at a time, and reads the tape back as a left-end visit as soon as it is one again. So
+the cases the reset map does not cover are no longer a hypothesis: they are cell steps of the same run.
+`hrun_of_orbit` says that while `orbitStep` answers, the hybrid run is its orbit, so the 101 resets of `lean/Run.lean`
+are its first moves.
+
+The machine is still open. The theorem moves the halting question to the hybrid run and does not answer it; a halt
+can only come from a cell step in a reset the map does not cover.
 
 ## Pages
 

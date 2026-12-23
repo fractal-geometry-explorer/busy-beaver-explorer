@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 7 December 2026.",
+ "asof": "Status as of 23 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves (kernel) the simple round trip for every digit list: a 2 is inserted after the first digit and the last digit loses 1. It also proves the reset rule as a function on digit lists, and by evaluating it along the orbit Lean's kernel shows that the machine does not halt in its first 10<sup>95</sup> steps (101 resets; compiled evaluation: 10<sup>986</sup> steps, 1,001 resets); DeepMind's Lean reduction to a run-length stack system is compiled here but decides nothing. Computed: no halt in the first 2.93&middot;10<sup>10</sup> steps; between resets every transition follows that rule (289 of 297 transitions), and the seventh reset, which runs from step 9,477,912 to step 29,332,144,810, ends without a halt. An accelerated run (validated, not proved) follows resets 8, 9 and 10, the last ending near step 1.84&middot;10<sup>15</sup>: at each of them nearly every digit moves up one level of a base-3 ladder. An empirical rule for a whole reset, checked against the real machine on resets 1 to 10 (it predicted the tenth exactly) and on random small digit lists, follows the orbit through 2,999 resets without a halt. Some other digit lists do halt in a reset, so the question is whether the orbit ever reaches one."
+  "<b>The question is open.</b> Lean proves (kernel) the simple round trip for every digit list: a 2 is inserted after the first digit and the last digit loses 1. It also proves the reset rule as a function on digit lists, and by evaluating it along the orbit Lean's kernel shows that the machine does not halt in its first 10<sup>95</sup> steps (101 resets; compiled evaluation: 10<sup>986</sup> steps, 1,001 resets); DeepMind's Lean reduction to a run-length stack system is compiled here but decides nothing. Computed: no halt in the first 2.93&middot;10<sup>10</sup> steps; between resets every transition follows that rule (289 of 297 transitions), and the seventh reset, which runs from step 9,477,912 to step 29,332,144,810, ends without a halt. An accelerated run (validated, not proved) follows resets 8, 9 and 10, the last ending near step 1.84&middot;10<sup>15</sup>: at each of them nearly every digit moves up one level of a base-3 ladder. An empirical rule for a whole reset, checked against the real machine on resets 1 to 10 (it predicted the tenth exactly) and on random small digit lists, follows the orbit through 2,999 resets without a halt. Some other digit lists do halt in a reset, so the question is whether the orbit ever reaches one. <b>23 December 2026:</b> Lean proves with no hypothesis that the machine halts if and only if a hybrid run (the proved map, with cell steps where it has no answer) reaches a halt; the machine is still open."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -69,6 +69,12 @@
    "title": "No halt in the first 10<sup>95</sup> steps",
    "text": "Lean's kernel evaluates <code>orbitFrom</code> from the blank tape through the left-end visit after the 101st reset (about 90 seconds). The last 1 of that tape lies about 1.2&middot;10<sup>95</sup> cells right of the head, and after n steps from the blank tape every cell more than n away from the head is blank, so the machine runs at least 10<sup>95</sup> steps without halting.",
    "where": "<code>no_halt_1e95</code> (<code>lean/Run.lean</code>), <code>steps_ge_of_visit</code> (<code>lean/Bound.lean</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "Halts if and only if the hybrid run halts",
+   "text": "The hybrid run applies the proved map from one left-end visit to the visit after the next reset. Where the reset map has no answer it runs the machine one cell step at a time on the written-out tape and reads the tape back as a left-end visit as soon as it is one again. Lean proves, with no hypothesis, that the machine halts from blank tape if and only if this run reaches a halt (<code>halts_iff_hybrid</code>; axioms propext, Classical.choice, Quot.sound). While the map answers, the hybrid run is the map's orbit (<code>hrun_of_orbit</code>). This does not decide the machine.",
+   "where": "<code>holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/lean/Hybrid.lean</code>, on <code>tools/lean/TM/Hybrid.lean</code>; <code>sh holdouts/1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB/lean/check.sh</code>"
   },
   {
    "level": "native",
