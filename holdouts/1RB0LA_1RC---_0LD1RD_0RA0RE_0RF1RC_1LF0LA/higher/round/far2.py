@@ -19,6 +19,8 @@ def save(S):
         if not os.path.basename(f).startswith('sim_%d.'%(S['k']+1)): os.remove(f)
 if '--check' in sys.argv:
     S=load(); assert isinstance(S['k'],int) and S['r'] and S['r'][0][0]==0; print('ok, at restart',S['k'],'log',len(S['log'])); sys.exit(0)
+def short(x):                    # numbers beyond 60 digits are logged by their size only
+    return str(x) if not isinstance(x,int) or abs(x)<10**60 else '~2^%d'%x.bit_length()
 S=load(); lastsave=time.time()
 while time.time()<DEAD:
     model.LOG=[]; info={}; t1=time.time(); k=S['k']
@@ -31,8 +33,8 @@ while time.time()<DEAD:
         m=e[-1]
         if m is not None and (e[0] not in ev or m<ev[e[0]][0]): ev[e[0]]=(m,e[1])
     d=[x for x in model.LOG if x[0]=='death']
-    S['log'].append(dict(cycle=k+1,how=how,runs=len(r2),peak=d[0][1] if d else None,death_gap=str(d[0][2]) if d and d[0][2] is not None else None,
-        mins={a:[str(b[0]),b[1]] for a,b in ev.items()},merge={a:(str(b) if isinstance(b,int) and b>10**15 else b) for a,b in info.items()},secs=round(time.time()-t1,1)))
+    S['log'].append(dict(cycle=k+1,how=how,runs=len(r2),peak=d[0][1] if d else None,death_gap=short(d[0][2]) if d and d[0][2] is not None else None,
+        mins={a:[short(b[0]),b[1]] for a,b in ev.items()},merge={a:(short(b) if isinstance(b,int) and b>10**15 else b) for a,b in info.items()},secs=round(time.time()-t1,1)))
     S['k']=k+1; S['r']=r2
     if how!='model' or time.time()-lastsave>120:
         save(S); lastsave=time.time()

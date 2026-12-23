@@ -42,16 +42,22 @@ def tdig_run(st, W):
     return st, steps
 P0=[[1,3],[0,1],[1,2],[0,1],[1,5],[0,1]]
 def expand(v,n):
-    s=''
-    for i in range(n+1):
-        d=v%4
-        if d==3: d=-1
-        s+='m012'[d+1]; v=(v-d)//4
-    return s if v==0 else None
-def walker_tape(r):
+    """digits (lowest first, in m012) of the unique expansion of v with n+1 digits from {-1,0,1,2}; None if there is none.
+    v + (4^(n+1)-1)/3 has the same digits, each raised by one, as a plain base-4 number: linear time."""
+    u=v+(4**(n+1)-1)//3
+    if u<0 or u.bit_length()>2*n+2: return None
+    hx='%x'%u; out=[]
+    for ch in reversed(hx):
+        x=int(ch,16); out.append('m012'[x&3]); out.append('m012'[x>>2])
+    out+=['m']*(n+1-len(out))
+    if any(c!='m' for c in out[n+1:]): return None
+    return ''.join(out[:n+1])
+def walker_tape(r,a=None):
     """tape of the lone walker a few increments before it reaches the remains (digits = the unique expansion of its value)"""
-    try: model.cycle(r); return None,None
-    except model.Arrive as a: st=a.st; i=a.i; zz=a.zz; W=norm([[0,r[0][1]-21]]+r[1:])
+    if a is None:
+        try: model.cycle(r); return None,None
+        except model.Arrive as e: a=e
+    st=a.st; i=a.i; zz=a.zz; W=[[0,r[0][1]-21]]+r[1:]         # r is normalised
     n=st['n']; j=4+(st['v']-1)%4
     if st.get('since',0)<2*n+12+j or zz<2*j+2: return None,None
     v=st['v']-j; T=st['T']-2*j; dig=expand(v,n)
@@ -63,6 +69,9 @@ def walker_tape(r):
     L+=[[1,x+2]]+runs_of('0'+'0111'+''.join(RL[c] for c in reversed(dig))+'01')
     return norm(L), norm([[0,2*j+zz%2]]+W[i+1:])
 NOCHAIN=False
+NOSTANDIN=False
+TEXTMAX=3e8
+PH=10**7
 NOARRIVE=False
 def arrive(L1,r1,X0=4096):
     """The walker's arrival at the remains, by plain simulation (arrive.c) on a reduced tape: trail blocks dropped and
@@ -181,15 +190,14 @@ def back(X,W,tp,n,ck=None,deadline=None):
     G=W+3*n+6 if tp=='2' else W+2*4**(n+1)+3*n+7
     return g+[[0,G]]+rem(n,ck,deadline)
 TAIL2=parse('0^2 1^3 0^1 1^3 0^1 1^2 0^1 1^3 0^1 1^3 0^1 1^1')
-def chain(line):
+def chain(line,L=None):
     """Overflow chain of a lone counter 1 2^(n-1) at its maximum on blank tape (checked against the simulator):
     X 1^W(n) 0^2 [1 2^(n-1)] 01  ->  X 1^(2*4^n) 0 1^2 0 1^W(n-1) 0^2 [1 2^(n-2)] 01,  W(2) = 20, W(n) = 4W(n-1)+9n+6,
     repeated down to n = 2. Returns the left side at n = 2 and the number of stages skipped."""
     m=re.match(r'J \d+ pos \d+ n=(\d+) tp=L wall=(\d+) deb=\d+ dig=(\S+) R: FULL L:(.*) R:\s*$',line)
-    req(m is not None,'chain: line'); n=int(m[1]); w=int(m[2]); L=parse(m[4])
+    req(m is not None,'chain: line'); n=int(m[1]); w=int(m[2]); L=parse(m[4]) if L is None else L
     req(m[3]=='1'+'2'*(n-1) and n>=2,'chain: not at maximum')
-    W=20
-    for j in range(3,n+1): W=4*W+9*j+6
+    W=2*4**n-3*n-6                  # W(2) = 20, W(n) = 4 W(n-1) + 9n + 6
     req(w==W,'chain: wall is not W(n)')
     tail=parse('0^2 1^3 0^1')+parse('1^3 0^1 1^2 0^1')*(n-1)+parse('1^3 0^1 1^3 0^1 1^1')
     req(L[-len(tail)-1:]==[[1,w]]+tail,'chain: tape shape'); X=L[:-len(tail)-1]; n0=n
@@ -199,28 +207,62 @@ def chain(line):
 def cycle(r, info=None, ck=None, deadline=None):
     try:
         r2,steps,st=model.cycle(r); return r2,'model'
-    except model.Arrive: pass
+    except model.Arrive as e: arr=e
     t0=time.time()
-    L1,r1=walker_tape(r)
+    L1,r1=walker_tape(r,arr)
     fl='Tx1r' if NOCHAIN else 'JFSTx1r'
     if L1 is not None and not NOARRIVE:
         Lh=arrive(L1,r1)
         if Lh is not None:
             L1,r1=Lh,[[0,1]]
             if info is not None: info['arrive']=True
+    real=None
+    def standin(L):
+        """(L with small stand-ins PH+q for the huge trail blocks, ([(index, real length)], prefix)), or (L, None)"""
+        if NOSTANDIN: return L,None
+        walls=[ix for ix,x in enumerate(L) if x[0]==1 and x[1]>10**30 and L[ix+1:ix+2]==[[0,2]]]
+        if not walls: return L,None
+        # trail blocks 1^k 0 1^2 0 left of the walker's wall only: the blocks right of it (made by the chain rule) are
+        # turned into digits by the walker and must keep their exact lengths
+        big=[(ix,x[1]) for ix,x in enumerate(L[:walls[0]]) if x[0]==1 and x[1]>10**30 and L[ix+1:ix+4]==[[0,1],[1,2],[0,1]]]
+        if not big: return L,None
+        cut=big[-1][0]+1
+        Ls=[list(x) for x in L[:cut]]+L[cut:]
+        for j,(ix,_) in enumerate(big): Ls[ix][1]=PH+j
+        if info is not None: info.setdefault('standin',[]).append(len(big))
+        return Ls,(big,[list(x) for x in Ls[:cut]])
+    def unstand(L,real):
+        if real is None: return L
+        big,pre=real
+        for j,(ix,k) in enumerate(big):
+            if ix+3>=len(L) or L[ix]!=[1,PH+j] or L[ix+1:ix+4]!=[[0,1],[1,2],[0,1]]:
+                raise Fail('trail block %d of %d (run %d) was touched'%(j,len(big),ix))
+        L=[list(x) for x in L[:len(pre)]]+L[len(pre):]
+        for ix,k in big: L[ix][1]=k
+        return L
+    # The trail blocks left of the wall are not touched in these stretches and are huge numbers (hundreds of thousands
+    # of digits): the simulator gets small stand-ins and the real lengths are put back afterwards.
     if L1 is None: out=sim(r,10**15,fl,ckpt=ck and ck+'.p1',deadline=deadline)
-    else: out=sim(r1,10**15,fl,L=fmt(L1),ckpt=ck and ck+'.p1',deadline=deadline)
+    else:
+        L1s,real=standin(L1)
+        out=sim(r1,10**15,fl,L=fmt(L1s),ckpt=ck and ck+'.p1',deadline=deadline)
     if out[-1].startswith('J '):        # the old counter, at its maximum on blank tape: skip its overflow chain
-        Lc,nc=chain(out[-1])
+        m0=re.match(r'(.* L: )(.*?)( R:.*)?$',out[-1])
+        Lj=unstand(parse(m0[2]),real)                     # real blocks back before the chain rule adds its own
+        Lc,nc=chain(out[-1],Lj)
         if info is not None: info['chain']=nc
-        out=sim('0^1',10**15,'Tx1r',L=fmt(Lc),ckpt=ck and ck+'.p1b',deadline=deadline)
+        # the stretch after the chain needs every chain block as an exact number in the simulator's text input
+        req(0.3*nc*nc<TEXTMAX,'merge too large for the simulator: the %d chain blocks need about %d MB of decimal text'%(nc,0.3*nc*nc/1e6))
+        Lcs,real=standin(Lc)
+        out=sim('0^1',10**15,'Tx1r',L=fmt(Lcs),ckpt=ck and ck+'.p1b',deadline=deadline)
     if info is not None: info['short']=L1 is not None
     last=out[-1]
     if last.startswith('RESTART'):      # no merged counter seen: plain fallback result
+        req(real is None,'restart reached with stand-in blocks')
         g=parse(last.split(' R: ')[1]); g[0][1]+=1; return g,'sim'
     req(last.startswith('TDIG'),'P1: '+last[:60])
     m=re.match(r'TDIG (\d+) tp=(.) n=(\d+) wall=(\d+) dig=(\S+) L:(.*) R:(.*)',last)
-    tp=m[2]; n=int(m[3])-1; wall=int(m[4]); dig=m[5]; L=parse(m[6]); R=parse(m[7])
+    tp=m[2]; n=int(m[3])-1; wall=int(m[4]); dig=m[5]; L=unstand(parse(m[6]),real); R=parse(m[7])
     if R and R[0][0]==0: R[0][1]+=1
     else: R=[[0,1]]+R
     R=norm(R)

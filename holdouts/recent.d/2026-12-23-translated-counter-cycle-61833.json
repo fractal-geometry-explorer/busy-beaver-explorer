@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA: model run to cycle 61,833, stopped at the next merge by tape size",
+ "text": "For 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA the model run now reaches cycle 61,833 with no halt condition (it was at 18,826): the model no longer walks the whole tape each cycle and its climbs are faster. At cycle 61,834 a walker at level 343,792 meets the remains of the 150,250-digit counter. The arrival and a 150,248-stage overflow chain are computed, but the next stretch still goes through the jump simulator, which would need about 7 GB of decimal text for the chain blocks, so the run stops there cleanly. The predicted merged counter has about 494,000 digits; this is not computed.",
+ "rests": "exact round model (higher/round), checks against the jump simulator on small merges; the stop is a size limit of the tooling, not a property of the machine; not a proof",
+ "machines": [
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA"
+ ]
+}

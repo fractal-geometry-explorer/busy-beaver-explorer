@@ -424,6 +424,18 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   490,000 marks with numbers of up to a million bits): `Z2` in closed form instead of a sum, the bound test `cap`
   answered from bit lengths where they decide it, and one error message no longer formatted at every mark. Half of
   that climb then takes 160 seconds; before, the cycle had not finished in an hour.
+- **Where the run stops: the merge at cycle 61,834.** The model reaches cycle 61,833 with no failed side condition.
+  At cycle 61,834 a walker at level 343,792 arrives at the remains of the 150,250-digit counter. The arrival and
+  the overflow chain (150,248 stages) are computed, but the stretch after the chain, in which the walker turns every
+  chain block `1^(2*4^j)` into a digit, is still done by the jump simulator, and it needs each of the 150,000 blocks
+  as an exact decimal number in its text input: about 7 GB of text and several GB of integers. `hyb.cycle` now stops
+  there with `merge too large for the simulator` instead of running out of memory (the first attempt was killed at
+  16 GB). Going further needs a closed form for that stretch (at the cycle-938 merge its result is a counter whose
+  low digits are `1 2^(c+1)` for a chain of `c` stages, above them the walker's digits) and block lengths kept in
+  symbolic form. Also changed for this merge: the digit expansion of the walker's value is linear (and handles the
+  negative values that occur), the climb is not computed a second time, and the trail blocks left of the walker's
+  wall, which this stretch does not touch, go to the simulator as small stand-ins (identical result with and without
+  stand-ins at the cycle-938 merge).
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall
