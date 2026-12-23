@@ -75,6 +75,13 @@ under the head in state B). An order on the list does not come for free: entries
 A learned closed language with run counters and a backward k-induction from the window language left of the head
 (`tools/monolist/`) do not close.
 
+## Halts-iff through the shared table (23 December 2026)
+
+This machine is the table of [`1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC`](../1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/README.md) with the states renamed and mirrored; its run from blank tape is that
+table's run from state C. `holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Siblings.lean` proves, with no hypothesis, that it halts from blank
+tape if and only if the accelerated run of `Engine.lean` there (the run-length simulator with the proved conveyor
+jump), started on the empty tape in state C, stops (axioms propext, Quot.sound). This does not decide the machine.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/explainer.html`](../../pages/holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/explainer.html)

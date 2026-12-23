@@ -116,6 +116,36 @@ end when the counter holds one `001` or none (`exhaust_one`, `exhaust_zero`) end
 head then goes on right in state C instead of returning), the turn at a frozen boundary, the extension round trip
 and the end of the refill.
 
+## Halts-iff with no hypothesis, and conveyor steps as one jump (23 December 2026)
+
+`lean/Engine.lean` adds one jump rule to the run-length simulator of the shared library (`tools/lean/TM/RLE.lean`).
+At the boundary shape of `lean/Trip.lean` (state B on `0 1`, `1 1` on its left) the rule reads the right side as a
+list (the odd front entry, the even entries, the odd counter) and the left side as complemented entries, and applies
+`conveyor_step` as often as the counter and the left side allow, one list operation per conveyor step. Each conveyor
+step is two round trips over the whole list. Lean proves the rule sound (`jump_ok`) and, with no hypothesis,
+
+    the machine halts from blank tape  if and only if  this run stops        (halts_iff; axioms propext, Quot.sound)
+
+`lean/Siblings.lean` gives the same statement for the two holdouts on this table:
+[`1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB`](../1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB/README.md) (the run started in state D) and
+[`1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---`](../1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/README.md) (state C, mirrored).
+
+**What it does not give.** This does not decide any of the three machines, and it is not a fast simulator: between
+jumps the run moves almost cell by cell, and the trusted accelerated run above is far ahead of it. The theorem's use
+is that the conveyor, the largest part of a cycle, is now one proved move of a run that provably stops exactly when
+the machine halts, so the open part of the cycle is what the run still does cell by cell.
+
+**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 1,004 conveyor steps of this exact shape
+occur, in chains of up to 75, and they cover 14,554,358 steps (73%). A compiled copy of the Lean run made 10^6 moves
+(17 jumps, 250 conveyor steps, longest chain 36), and the configuration after each of its 17 jumps is the
+configuration of the direct simulation after the same number of conveyor steps. From state D and from state C the
+jump also fires (193 and 129 conveyor steps in 600,000 moves).
+
+```sh
+. /etc/profile.d/lean.sh && holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh
+python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/engine_check.py 20000000
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/explainer.html`](../../pages/holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/explainer.html)

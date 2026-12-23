@@ -188,8 +188,8 @@ left and an odd counter `(001)^(2n+5)`, a round trip of each kind (and the turn 
 across: it becomes the odd front entry `a^(2x+3)`, the old front `a^(2y+1)` becomes the entry `a^(2y+2)`, the
 entry before it on the left loses one `110` into the new `11`, and the counter loses two `001`. The result is the
 same shape again. -/
-theorem conveyor_step (x y q r n : Nat) (ts : List Nat) (L1 : Tape) :
-    ∃ k, steps k (tripStart y q r ts (Lx x L1) (rep (n + 2) [false, false, true, false, false, true] (cons false (cons false (cons true blank))))) =
+theorem conveyor_step_pos (x y q r n : Nat) (ts : List Nat) (L1 : Tape) :
+    ∃ k, 0 < k ∧ steps k (tripStart y q r ts (Lx x L1) (rep (n + 2) [false, false, true, false, false, true] (cons false (cons false (cons true blank))))) =
       some (tripStart (x + 1) y r (q :: ts) (cons false (cons true (cons true L1)))
         (rep (n + 1) [false, false, true, false, false, true] (cons false (cons false (cons true blank))))) := by
   -- the first kind
@@ -235,6 +235,15 @@ theorem conveyor_step (x y q r n : Nat) (ts : List Nat) (L1 : Tape) :
     simp only [sq_cons]
     rw [ea]
     simp only [r001, rep_succ, app_cons, app_nil]
-  exact ⟨_, steps_seq trans (steps_seq trans (steps_seq trans (steps_seq trans h1 e2) e3) h4) e5⟩
+  refine ⟨_, ?_, steps_seq trans (steps_seq trans (steps_seq trans (steps_seq trans h1 e2) e3) h4) e5⟩
+  omega
+
+/-- The conveyor step without the remark that it takes at least one step. -/
+theorem conveyor_step (x y q r n : Nat) (ts : List Nat) (L1 : Tape) :
+    ∃ k, steps k (tripStart y q r ts (Lx x L1) (rep (n + 2) [false, false, true, false, false, true] (cons false (cons false (cons true blank))))) =
+      some (tripStart (x + 1) y r (q :: ts) (cons false (cons true (cons true L1)))
+        (rep (n + 1) [false, false, true, false, false, true] (cons false (cons false (cons true blank))))) := by
+  obtain ⟨k, _, h⟩ := conveyor_step_pos x y q r n ts L1
+  exact ⟨k, h⟩
 
 end H29687
