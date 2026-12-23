@@ -240,3 +240,42 @@ python3 digits.py check 300 && python3 digits.py random 2000 60                 
 gcc -O2 -o /tmp/lazy lazy.c && /tmp/lazy 24 9 | tail -3                               # 1 s; 31 bits: 3 minutes
 gcc -O2 -o /tmp/beam beam.c && /tmp/beam 10 20000 16                                  # 15 s
 ```
+
+## The bounded fall: how much a proof has to remember (23 Dec 2026, follow-up)
+
+Tried: prove "no region makes the block fall more than 4 words" by a finite closed set of abstract states. Not
+proved. What the attempt shows:
+
+- **The falls of 4 are one routine.** Of the 68 falls of 4 in 3·10^7 rounds, 65 are the same word
+  `0LLL GLGLGGLGLG 0LLL`, 2 are `0LLL GGLG 0LLL` and 1 is `0LLL GLGGLG 0LLL`; 64 of them go on with `GLGGGLGGLG0L`.
+  In general `LLL` is preceded by `GLG0` (87%) and followed by `GLGGGL` (61%): the end of the region runs a small
+  set of routines, and deep reads choose between them.
+- **A window of 64 pairs is enough while rounds read little.** `win.c` keeps the last m pairs of the region and
+  the words lost so far, treats everything below the window as free again after each round (so every real run is a
+  path of the abstract graph), and follows only states below the starting block. If no round may read more than 8
+  pairs below what is known, the graph closes: m = 64 gives 46,005 states and m = 96 gives 2,558,389, both with a
+  worst fall of 4. With m = 16, 24, 32 or 48 it does not (false falls of 10 and more, as `streak4.py` found).
+- **No fixed window is enough when rounds read deeper.** With 10 new pairs a round and m = 64 the graph has
+  2,338,146 states and a fall of 5. That path is not a real region: `guide.c` (exact search, nothing forgotten, forced
+  along the path's 30 tails) matches 8 rounds and then no choice of bits continues it. The window forgot pairs that
+  the excursion itself had written. Rounds that read more than the budget are cut in both runs (2.5·10^6 and
+  4.4·10^8 cuts), so neither run is a proof.
+
+So a proof needs two things the window does not have: it must keep every pair written since the fall began (falls
+last up to 30 rounds), and it must treat rounds that read arbitrarily deep symbolically. For the second, the
+leftward run of D is a table on the units `0^z 1^m` of the region read from the right (digits as in the section
+above, W written left to right):
+
+    z = 1, m ≥ 1:   00 2^(m-1), D goes on            z = 2, m ≥ 2:   2 00b 2^(m-2), D goes on
+    z = 3, m ≥ 2:   00 00b 2^(m-2), D goes on        z ≥ 2, m = 1 or z ≥ 4:   the second (fourth) zero becomes 1 and E turns right
+
+and E moving right is `00 -> 00`, `00b 2 -> 1001`, `00b 0 -> 1 (and 00b again)`, `00 2 -> back as 00b`, so a round is
+a leftward run to the first turning unit followed by passes to the right that can bounce. Whether these passes
+compose to a finite-state map (which would make the bounded fall decidable by automata) is the open step.
+
+```sh
+gcc -O2 -o /tmp/win win.c && /tmp/win 64 8 9 | tail -1          # 5 s: closed with 46005 states, worst loss 4
+/tmp/win 64 10 9 | grep -v done > /tmp/w10.txt                  # 3.5 minutes, 4 GB: worst loss 5, with the path back
+awk '/loss 5 reached/{p=1;next} /^m=/{p=0} p' /tmp/w10.txt | tac > /tmp/path5.txt
+gcc -O2 -o /tmp/guide guide.c && /tmp/guide /tmp/path5.txt 10 | tail -1     # not real: deepest match 8 of 30 rounds
+```
