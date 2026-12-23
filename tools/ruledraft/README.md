@@ -14,6 +14,7 @@ Built for the batch decode pass of 21 December 2026 (item 20 of `notes/brainstor
 | `leanretry.py` | recompiles a machine's `VisitRules.lean` and drops the rules on which Lean times out, recording them under `lean_dropped` |
 | `report.py` | writes each machine's `DRAFT_RULES.md`, `holdouts/DECODE_PASS.md` and `holdouts/decode_pass.json` from the batch results |
 | `cover.py` | the coverage pass (23 December 2026, [`holdouts/COVERAGE_PASS.md`](../../holdouts/COVERAGE_PASS.md)): keeps autoprove's rules and goes on through every pair of consecutive visits of the first 10^9 steps that no rule covers. It adds *open* rules, whose end is what the symbolic run reaches after the observed number of steps (so a phase change such as `(011)^n` to `1^(3n+2)` is a rule), searches block by block how each block has to be written for the run to go through, and proves the legs between the two ends so that a far-end visit spanning a whole phase is a chain of proved rules. `--write --check` rewrites the machine's `VisitRules.lean` |
+| `itersym.py` | inner loops for `cover.py`: the symbolic run notices that its configuration has come back to the same shape with exponents shifted by constants (one block shrinks, another grows), proves one round for all exponents (`…_cyc<i>`), `k` rounds by induction on `k` (`…_iter<i>`, step count `…_time<i>` by recursion) and jumps as many rounds as the shrinking block allows. Shapes are compared in a normal form (primitive words in their least rotation, literal stretches folded, neighbouring repeats merged); each re-bracketing is a Lean step of its own. Rules found this way are the *iterated* rules |
 | `coverreport.py` | writes each machine's `COVERAGE.md`, `holdouts/COVERAGE_PASS.md` and `holdouts/coverage_pass.json` from the results of `cover.py` |
 
 ```sh
@@ -21,6 +22,8 @@ python3 tools/ruledraft/ruledraft.py MACHINE                    # draft table fr
 python3 tools/ruledraft/deepview.py MACHINE --budget 60         # the same on the accelerated run
 python3 tools/ruledraft/autoprove.py MACHINE --write --check    # prove the visit rules that hold (needs Lean)
 python3 tools/ruledraft/cover.py MACHINE --json out.json --write --check   # every visit of 10^9 steps (minutes)
+python3 tools/ruledraft/cover.py MACHINE --json out.json --max-file 3000000 --write --check   # a larger rule file (default 1 MB)
+python3 tools/ruledraft/cover.py MACHINE --no-iterate ...   # without inner loops (the first version of the pass)
 ```
 
 **What the verdicts mean.** `drafted`: at most 12 kinds and 95% of visits in kinds seen at least three times.

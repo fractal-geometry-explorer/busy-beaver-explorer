@@ -1,6 +1,7 @@
 """Tests of tools/ruledraft: evsnap's token output agrees with the cells it reads, the reader finds the known
 two-rule table of a simple counter, the law finder recovers an affine law and a residue split, and autoprove's
-rules (when Lean is installed) compile, and the coverage pass (cover.py) covers every visit of a short run.
+rules (when Lean is installed) compile, the coverage pass (cover.py) covers every visit of a short run, and a rule
+with an inner loop (itersym.py) compiles.
 
 usage: python3 tools/tests/test_ruledraft.py   (about a minute; the Lean part is skipped without lean)
 """
@@ -74,6 +75,34 @@ class TestRuledraft(unittest.TestCase):
         p = subprocess.run([os.path.join(repo, "tools", "lean", "check.sh"), d, "Machine.lean", "VisitRules.lean"],
                            capture_output=True, text=True)
         self.assertEqual(p.returncode, 0, p.stdout[-2000:] + p.stderr[-2000:])
+
+    @unittest.skipUnless(shutil.which("lean"), "lean not installed")
+    def test_iterated_rule(self):
+        """An inner loop: the round lemma, k rounds by induction and the visit rule that uses them, in Lean."""
+        import cover
+        m = "1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---"
+        c = cover.Cover(m)
+        it = R.draft(m, 3e5, 10 ** 7, keep=True)["_int"]
+        c.evs, c.vocab, c.pairs = it["evs"], list(it["vocab"]), []
+        c.toks = [cover.retokenize(t, c.vocab) for t in it["toks"]]
+        pair = (730, 731)      # steps 251,824 to 259,845: no visit to either end, 12 rounds of a loop
+        self.assertEqual(c.evs[731]["step"] - c.evs[730]["step"], 8021)
+        th, rule = c.open_rule(pair, 12, iterate=True)
+        self.assertTrue(th, rule)
+        self.assertEqual(len(rule["loops"]), 1)
+        self.assertTrue(c.matches(rule, pair))
+        for part in ("theorem rule_cyc1", "def rule_time1", "theorem rule_iter1", "induction k", "theorem rule "):
+            self.assertIn(part, th)
+        d = tempfile.mkdtemp()
+        repo = os.path.dirname(os.path.dirname(HERE))
+        shutil.copy(os.path.join(repo, "holdouts", m, "lean", "Machine.lean"), d)
+        txt = cover.symtm.rules_file("Machine", cover.autoprove.machine_ns(m), [th], "test")
+        with open(os.path.join(d, "VisitRules.lean"), "w") as f:
+            f.write(txt.replace("\nnamespace ", "\nset_option maxHeartbeats 4000000\nset_option maxRecDepth 100000\n\nnamespace ", 1))
+        p = subprocess.run([os.path.join(repo, "tools", "lean", "check.sh"), d, "Machine.lean", "VisitRules.lean"],
+                           capture_output=True, text=True)
+        shutil.rmtree(d, ignore_errors=True)
+        self.assertEqual(p.returncode, 0, (p.stdout + p.stderr)[-2000:])
 
     def test_cover_render(self):
         import cover

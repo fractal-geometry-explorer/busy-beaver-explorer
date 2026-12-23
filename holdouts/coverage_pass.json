@@ -21,13 +21,14 @@
     "open": 17,
     "leg": 9
    },
+   "max_file": null,
    "open_kinds": {},
    "left_out": null,
    "run_left_out": null,
    "lean": {
     "ok": true,
     "seconds": 1,
-    "mtime": 1797995141.4020634,
+    "mtime": 1798005318.5040472,
     "rules": 48
    },
    "seconds": 43.4
@@ -36,42 +37,43 @@
    "batch_pairs": 19998,
    "batch_rules": 4,
    "batch_covered_before": 18971,
-   "batch_covered": 19783,
-   "batch_chains": 0,
-   "batch_uncovered": 215,
+   "batch_covered": 19920,
+   "batch_chains": 29,
+   "batch_uncovered": 49,
    "run_pairs": 93747,
-   "run_covered": 91931,
-   "run_chains": 3,
-   "run_chain_links": 30,
-   "run_uncovered": 1813,
-   "rules": 31,
+   "run_covered": 93121,
+   "run_chains": 238,
+   "run_chain_links": 85876,
+   "run_uncovered": 388,
+   "rules": 49,
    "rules_by_kind": {
     "batch": 4,
     "window": 3,
-    "open": 22,
-    "leg": 2
+    "open": 4,
+    "iterated": 22,
+    "leg": 16
    },
+   "max_file": 3000000,
    "open_kinds": {
-    "chain": 1278,
-    "not tried (time budget)": 322,
-    "inner loop": 210
+    "inner loop": 1,
+    "chain": 3
    },
    "left_out": {
-    "rules": 8,
-    "characters": 298029,
-    "limit": 1000000
+    "rules": 194,
+    "characters": 24436692,
+    "limit": 3000000
    },
    "run_left_out": {
-    "pairs": 2,
-    "chains": 1
+    "pairs": 356,
+    "chains": 28
    },
    "lean": {
     "ok": true,
     "seconds": 55,
-    "mtime": 1797998908.9273431,
-    "rules": 31
+    "mtime": 1798006841.1006405,
+    "rules": 49
    },
-   "seconds": 1401.2
+   "seconds": 1516.3
   },
   "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---": {
    "batch_pairs": 10248,
@@ -92,13 +94,14 @@
     "window": 5,
     "leg": 7
    },
+   "max_file": null,
    "open_kinds": {},
    "left_out": null,
    "run_left_out": null,
    "lean": {
     "ok": true,
     "seconds": 1,
-    "mtime": 1797995141.4041352,
+    "mtime": 1798005318.5047789,
     "rules": 26
    },
    "seconds": 57.0
@@ -122,6 +125,7 @@
     "window": 25,
     "leg": 23
    },
+   "max_file": null,
    "open_kinds": {
     "inner loop": 3,
     "chain": 4
@@ -137,8 +141,8 @@
    },
    "lean": {
     "ok": true,
-    "seconds": 18,
-    "mtime": 1797998908.931343,
+    "seconds": 1,
+    "mtime": 1798005318.508738,
     "rules": 80
    },
    "seconds": 806.9
@@ -147,42 +151,44 @@
    "batch_pairs": 19998,
    "batch_rules": 6,
    "batch_covered_before": 19981,
-   "batch_covered": 19994,
+   "batch_covered": 19997,
    "batch_chains": 0,
-   "batch_uncovered": 4,
+   "batch_uncovered": 1,
    "run_pairs": 48528,
-   "run_covered": 48469,
-   "run_chains": 5,
-   "run_chain_links": 2528,
-   "run_uncovered": 54,
-   "rules": 100,
+   "run_covered": 48493,
+   "run_chains": 19,
+   "run_chain_links": 15661,
+   "run_uncovered": 16,
+   "rules": 144,
    "rules_by_kind": {
     "batch": 6,
-    "window": 53,
-    "open": 21,
+    "window": 70,
+    "open": 23,
+    "iterated": 4,
     "observed tape": 11,
-    "leg": 9
+    "leg": 30
    },
+   "max_file": 3000000,
    "open_kinds": {
-    "chain": 13,
-    "inner loop": 4
+    "inner loop": 2,
+    "chain": 4
    },
    "left_out": {
-    "rules": 45,
-    "characters": 1067607,
-    "limit": 1000000
+    "rules": 11,
+    "characters": 939283,
+    "limit": 3000000
    },
    "run_left_out": {
-    "pairs": 27,
-    "chains": 10
+    "pairs": 7,
+    "chains": 3
    },
    "lean": {
     "ok": true,
-    "seconds": 55,
-    "mtime": 1797998908.9424534,
-    "rules": 100
+    "seconds": 92,
+    "mtime": 1798005318.57655,
+    "rules": 144
    },
-   "seconds": 102.1
+   "seconds": 685.2
   },
   "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---": {
    "batch_pairs": 19998,
@@ -203,13 +209,14 @@
     "window": 9,
     "leg": 17
    },
+   "max_file": null,
    "open_kinds": {},
    "left_out": null,
    "run_left_out": null,
    "lean": {
     "ok": true,
-    "seconds": 0,
-    "mtime": 1797995141.4057634,
+    "seconds": 1,
+    "mtime": 1798005318.5053308,
     "rules": 62
    },
    "seconds": 54.0
@@ -218,42 +225,38 @@
    "batch_pairs": 19998,
    "batch_rules": 6,
    "batch_covered_before": 19989,
-   "batch_covered": 19996,
-   "batch_chains": 0,
-   "batch_uncovered": 2,
+   "batch_covered": 19997,
+   "batch_chains": 1,
+   "batch_uncovered": 0,
    "run_pairs": 45806,
-   "run_covered": 45771,
-   "run_chains": 12,
-   "run_chain_links": 15337,
-   "run_uncovered": 23,
-   "rules": 96,
+   "run_covered": 45780,
+   "run_chains": 21,
+   "run_chain_links": 43222,
+   "run_uncovered": 5,
+   "rules": 117,
    "rules_by_kind": {
     "batch": 6,
-    "window": 42,
-    "open": 22,
+    "window": 45,
+    "open": 25,
     "observed tape": 7,
-    "leg": 19
+    "leg": 32,
+    "iterated": 2
    },
+   "max_file": 3000000,
    "open_kinds": {
-    "chain": 10,
-    "inner loop": 4
+    "inner loop": 1,
+    "chain": 3,
+    "iterated, blocks under 12 fixed": 1
    },
-   "left_out": {
-    "rules": 13,
-    "characters": 352229,
-    "limit": 1000000
-   },
-   "run_left_out": {
-    "pairs": 7,
-    "chains": 2
-   },
+   "left_out": null,
+   "run_left_out": null,
    "lean": {
     "ok": true,
-    "seconds": 207,
-    "mtime": 1797998908.9449275,
-    "rules": 96
+    "seconds": 237,
+    "mtime": 1798005318.59655,
+    "rules": 117
    },
-   "seconds": 63.2
+   "seconds": 103.7
   },
   "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA": {
    "batch_pairs": 19998,
@@ -274,13 +277,14 @@
     "window": 7,
     "leg": 12
    },
+   "max_file": null,
    "open_kinds": {},
    "left_out": null,
    "run_left_out": null,
    "lean": {
     "ok": true,
     "seconds": 1,
-    "mtime": 1797995141.4074492,
+    "mtime": 1798005318.5058177,
     "rules": 38
    },
    "seconds": 46.4
@@ -304,13 +308,14 @@
     "open": 25,
     "leg": 2
    },
+   "max_file": null,
    "open_kinds": {},
    "left_out": null,
    "run_left_out": null,
    "lean": {
     "ok": true,
     "seconds": 1,
-    "mtime": 1797995141.4088974,
+    "mtime": 1798005318.5062172,
     "rules": 34
    },
    "seconds": 44.8
@@ -319,42 +324,44 @@
    "batch_pairs": 19998,
    "batch_rules": 6,
    "batch_covered_before": 19982,
-   "batch_covered": 19996,
+   "batch_covered": 19997,
    "batch_chains": 0,
-   "batch_uncovered": 2,
+   "batch_uncovered": 1,
    "run_pairs": 48534,
-   "run_covered": 48492,
-   "run_chains": 13,
-   "run_chain_links": 3294,
-   "run_uncovered": 29,
-   "rules": 110,
+   "run_covered": 48504,
+   "run_chains": 24,
+   "run_chain_links": 24021,
+   "run_uncovered": 6,
+   "rules": 138,
    "rules_by_kind": {
     "batch": 6,
-    "window": 58,
-    "open": 24,
+    "window": 64,
+    "open": 27,
+    "iterated": 3,
     "observed tape": 4,
-    "leg": 18
+    "leg": 34
    },
+   "max_file": 3000000,
    "open_kinds": {
-    "chain": 12,
-    "inner loop": 4
+    "inner loop": 1,
+    "chain": 5
    },
    "left_out": {
-    "rules": 19,
-    "characters": 664397,
-    "limit": 1000000
+    "rules": 1,
+    "characters": 204971,
+    "limit": 3000000
    },
    "run_left_out": {
-    "pairs": 9,
-    "chains": 4
+    "pairs": 0,
+    "chains": 0
    },
    "lean": {
     "ok": true,
-    "seconds": 63,
-    "mtime": 1797998908.9466186,
-    "rules": 110
+    "seconds": 167,
+    "mtime": 1798005318.61655,
+    "rules": 138
    },
-   "seconds": 90.2
+   "seconds": 247.0
   }
  }
 }

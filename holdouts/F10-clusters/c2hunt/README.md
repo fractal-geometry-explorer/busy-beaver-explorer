@@ -36,13 +36,90 @@ orbit halts before it returns. Everything here is trusted computation (C++ and P
 
 ## What this says about halting
 
-A halt needs a block that has been halved down to nothing while markers remain on both sides of it. No single tape
-below 4·10^8 does that, and no sampled deep one up to 2^96. So halting starts, if there are any, have density
-below about 10^-8 among all n, and the orbit visits only about one n in nine. No halting start is known, so there is
-no model yet that gives odds for the orbit; a longer run is cheap but should not be expected to find a halt. The
-useful next step is a proof: the complete block-list rules (part 2 of the decode stopped at the three-block shapes),
-then an invariant that keeps interior blocks non-empty. The dyadic structure of j suggests stating the rules on the
-binary digits of the block lengths.
+No single tape below 1.02·10^9 halts, and no sampled deep one up to 2^96. The next two sections say how a halt
+would have to happen and why that makes a longer run pointless and a simple invariant impossible.
+
+## The sweeps as phases (23 December, later)
+
+`sweeps.py` and `phases.py` print the tape at the head's long turns as blocks and markers with the head's place.
+Every call is a chain of two kinds of phase (observed on all traces looked at; stated here as a description, not
+yet as a checked rule table):
+
+* **Pinch.** `K | m x R`: the head bounces between a `|` and the `x` to its right. Each bounce moves `|` one unit
+  right and `x` one unit left: K + 1, m − 2, R + 1. If m is even the block is used up and the markers swap:
+  `(K + m/2) x | (R + m/2)`. If m is odd they fuse into a `y`: `(K + (m−1)/2) y (R + (m+3)/2)`.
+* **Walk.** `W a x R`: the head bounces between a wall W on the left (the blank tape, or a `y`) and the `x`, which
+  moves one unit left per bounce (a − 1, R + 1) until it reaches the wall. At the blank end this leaves a `|` at
+  the front, `| (a + R + 3) | …`. At a `y` the blocks on both sides of the `y` merge into one.
+* **Between phases** the head runs to the right end and turns the last block c into `(c − 1) x`, and the `x` then
+  works against the nearest marker on its left: a pinch if that is `|`, a walk if it is `y` or the blank end. After a
+  merge at a `y`, a `|` on the left of the merged block turns into the next `x`.
+
+So the only tests are parities of block lengths, and the only arithmetic is halving and adding. That is why
+(f(n) − n)/3 is a function of the binary digits of n.
+
+## The route to a halt
+
+The first block is what dies. After a pinch at the front ends odd, the list is `J y …` with J about half the old
+first block. If the rest of the list then merges at a second `y` further right, the front becomes `| J x | …` and J
+is pinched again: J → (J − 1)/2. If instead the `x` walks back to the first `y`, the first block is merged with its
+neighbour and is large again. A call halts when the first block is halved down to 1 or 0 before such a merge
+(the last steps are `1 y …` → `x | …` → `| | …` → halt).
+
+* **Lists of the same shape as real ones do halt.** `python3 trajectory.py 3 "6 x | 38 | 31 x"` halts after seven
+  list steps, `"2 x | 8"` after five (`lists.py` semantics, state 3 = three blank cells before the first 1). Of 1,500 random lists with two to five blocks of length 5 to 40, one halts; of
+  3,000 with lengths 1 to 12, 29 do. So no invariant on the shape of the list (which markers, which blocks are
+  non-empty) can prove the machine, and the idea at the end of the first version of this note was too simple: the
+  proof has to use the values.
+* **Real calls do come close.** For n = 73,743 = 2^16 + 2^13 + 15 the list reaches `28766 x | 13982 | 13182 | 11230 |
+  6619`, and the first block then goes 28766 → 14382 → 7190 → 3594 → 1796 → 897 → 452 → 226 → 113 → 57 → 29 before
+  the last merge (28766 + 2 = 2^5 · 899, and the five even steps are a → a/2 − 1). The call returns f = 73,816.
+  `c2first.cpp` records the smallest first block of each call. Writing depth = log2(n / (a_min + 2)): for n from
+  1,000 to 3·10^7 the depth is below 5 for all but 549 starts, 6 or more for 105, 7 or more for 7, and 11.2 and 11.5
+  for two (n = 73,743 and n = 26,819,167). A halt needs a depth of about log2 n.
+* **Depth does not grow with n inside a residue class.** The start n ≡ 834,559 = 0b11001011101111111111 (mod 2^20) has depth
+  6.63 for each of the ten values of the higher digits below 3·10^7: the smallest first block is n/99. So only starts whose whole binary expansion is
+  read can go deep, and among 400 random such starts with 50 digits the largest depth is 7.7 (typical 4).
+
+**Heuristic.** A halt needs two things at once: the first block plus 2 must be a power of two when a chain
+starts, and the rest of the list must merge at a second `y` at every one of the about log2 n stages. If each stage
+succeeds with probability p < 1, the expected number of halting starts is a convergent sum dominated by small n,
+and small n are all checked. On this picture no start halts, the machine never halts, and nothing short of an
+arithmetic argument about those parities will prove it. That is the same kind of obstacle as for the F10 doubled
+pair (`../../F10-doubling`), where a halt needs a wall chain to start at a power of two.
+
+## The halving chain in the three-block form
+
+The near miss runs through lists `a x | c x | d x` (form T) and `a x | c x | d` (form U), in the notation of
+`lists.py` with three blank cells in front. For a even and c even the next list of that kind is, exactly:
+
+| form | d | next |
+|---|---|---|
+| T | even | T: `(a/2 − 1) x | ((a + c)/2) x | (d + c/2 + 4) x` |
+| T | ≡ 1 (mod 4) | U: `(a/2 − 1) x | (a/2 + c + 3(d − 1)/4 + 6) x | (d − 1)/4` |
+| T | ≡ 3 (mod 4) | the single tape with a + c + d + 12 ones: the call is over |
+| U | even | T: `(a/2 − 1) x | ((a + c)/2) x | (d + c/2 + 3) x` |
+| U | ≡ 3 (mod 4) | U: `(a/2 − 1) x | (a/2 + c + 3(d − 3)/4 + 7) x | (d − 3)/4` |
+| U | ≡ 1 (mod 4) | the single tape with a + c + d + 11 ones: the call is over |
+
+For c odd the first block is merged and grows (for example `76 x | 53 x | 36 x` → `106 x 66`). Both forms are
+checked by `chain_check.py` (and `chain_check.py U`) against the exact stepper on 3,584 lists each (a = 8, 14, …,
+44, c even from 8 to 38, d from 8 to 39), with no mismatch. This is a check on a grid, not a proof for all lengths.
+
+So each stage of a chain needs a even, c even, and d outside one class mod 4. With A = a + 2 the first block obeys
+A → A/2, which is why a chain that never fails ends at a = 2 exactly when a + 2 is a power of two.
+
+One small consequence: two T stages with d even cannot follow each other. After the first, a' = a/2 − 1 even
+needs a ≡ 2 (mod 4), then c' = (a + c)/2 even needs c ≡ 2 (mod 4), and d' = d + c/2 + 4 even needs c ≡ 0
+(mod 4). So d turns odd at least every second stage, and the chain then either ends or divides d by 4. This does
+not bound the chain: c grows by what d loses, and other forms (two blocks, four and more blocks) take over, as in
+the n = 73,743 call.
+
+**What a proof would need.** (1) The phase rules above as an exact table, including the small cases (blocks of
+length 0 to 3 and every neighbour), checked against `lists.py`. (2) The same closed forms for the other recurrent
+shapes (two blocks, four and more), so that "the first block is halved k times in a row" becomes a set of
+congruences on the list. (3) A reason those congruences cannot hold about log2 n times for a list that comes from
+a single tape. Step (3) is the hard part and may be out of reach.
 
 ## Long runs
 
@@ -71,5 +148,6 @@ and the scans to 6.4·10^9. Each `PROGRESS` line carries an FNV digest of the f 
     python3 holdouts/F10-clusters/c2hunt/halting_lists.py    # which small lists halt (about 2 minutes)
 
 `orbit` and `scan` write `state.txt` and `PROGRESS` in the current directory (or `$LR_CKPT`) and resume from them;
-`verify.py` checks a checkpoint. `scan400M.txt` holds the summaries of the four scan parts below 4·10^8 (j histograms
+`verify.py` checks a checkpoint. `c2first N0 N1` prints the smallest first block per call (`c2first -1 0 1 < list`
+reads starts from a file), `phases.py Z "LIST" STEPS` the phases from any list. `scan400M.txt` holds the summaries of the four scan parts below 4·10^8 (j histograms
 and digests).

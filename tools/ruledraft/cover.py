@@ -41,12 +41,14 @@ sys.path.insert(0, HERE)
 sys.path.insert(0, os.path.join(REPO, "tools", "py"))
 
 import autoprove  # noqa: E402
+import itersym  # noqa: E402
 import ruledraft  # noqa: E402
 from bbtools import symtm  # noqa: E402
 from bbtools.machine import Machine  # noqa: E402
 
 MAX_MOVES = int(os.environ.get("COVER_MAX_MOVES", 20000))   # symbolic moves (steps and shift rules) in one rule
-MAX_PROOF = 150000  # characters of one theorem: longer ones (a long run from one fixed tape) cost Lean gigabytes
+MAX_PROOF = int(os.environ.get("COVER_MAX_PROOF", 150000))  # characters of one theorem: longer ones (a long run from one fixed tape) cost Lean gigabytes
+MAX_PROOF_ITER = int(os.environ.get("COVER_MAX_PROOF_ITER", 400000))  # the same for a rule with its loop lemmas
 MAX_LITERAL = 200   # a rule with no variable may not hold a longer literal block (164 copies: 13 s of Lean; 1,688: never)
 MAX_FILE = int(os.environ.get("COVER_MAX_FILE", 1000000))  # characters of one VisitRules.lean (see trim)
 # How a variable block of word w with observed exponent k is written, tried in this order when the run gets stuck
@@ -59,6 +61,9 @@ OPTS = [(1, "plain", 2), (3, "gback", 2), (3, "gfront", 2), (2, "gback", 2), (2,
         (1, "both", 8), (2, "both", 4), (6, "both", 4), (4, "both", 4), (2, "back", 2), (2, "front", 2),
         (4, "back", 2), (4, "front", 2), (6, "back", 2), (6, "front", 2), (1, "plain", 6), (3, "back", 5),
         (3, "front", 5), (2, "back", 5), (6, "back", 4), (12, "back", 2)]
+# for rules with inner loops: the block as (w)^(md·v + c), never as literal copies (the run regroups a block itself
+# where a shift rule needs several copies at a time, and literal copies make the proofs many times longer)
+OPTS_ITER = [(md, "plain", cap) for cap in (2, 8, 40) for md in (1, 3, 2, 6, 4, 12)]
 VARMINS = (2, 12, 100, 3000)   # blocks shorter than this stay at their observed size.  Larger blocks are always
 # variables: Lean does not get through a run from a tape with a literal block of thousands of cells
 
@@ -133,7 +138,15 @@ def render(spec, vocab, side, state, whole):
             else:
                 cells(w * e)
             continue
-        v, c, md, mode = e
+        v, c, md, mode = e[:4]
+        cp = e[4] if len(e) > 4 and e[4] else {}
+        if cp:      # coupled to other variables: + a·u copies, written in units of the repeated word
+            g = 1 if mode == "plain" else md
+            its.append(("r", w if mode == "plain" else w * md, md if mode == "plain" else 1, v,
+                        c if mode == "plain" else c // md, "".join("+%d*%s" % (a // g, u) for u, a in sorted(cp.items()))))
+            if mode != "plain":
+                cells(w * (c % md))
+            continue
         if mode == "plain":
             its.append(("r", w, md, v, c))
         elif mode == "back":
@@ -154,17 +167,17 @@ def render(spec, vocab, side, state, whole):
             its.append(("r", w * md, 1, v, 0))
             cells(w * (c - f))
     if side == "R" and its and its[-1][0] == "r":   # the head stands on the last cell: take one copy out
-        _, w, coef, v, const = its[-1]
+        _, w, coef, v, const = its[-1][:5]
         if const < 1:
             return None
-        its[-1] = ("r", w, coef, v, const - 1)
+        its[-1] = ("r", w, coef, v, const - 1) + its[-1][5:]
         cells(w)
 
     def count(i):
-        _, _, coef, v, const = i
+        _, _, coef, v, const = i[:5]
         if v is None:
             return str(const)
-        return (("%d*%s" % (coef, v)) if coef > 1 else v) + ("+%d" % const if const else "")
+        return (("%d*%s" % (coef, v)) if coef > 1 else v) + (i[5] if len(i) > 5 else "") + ("+%d" % const if const else "")
 
     def text(xs):
         return " ".join(" ".join(i[1]) if i[0] == "c" else "(%s)^%s" % (i[1], count(i))
@@ -180,7 +193,8 @@ def render(spec, vocab, side, state, whole):
 
 
 class Cover:
-    def __init__(self, m, budget=1400, log=None):
+    def __init__(self, m, budget=1400, log=None, iterate=True, iter_chains=False):
+        self.iterate, self.iter_chains = iterate, iter_chains
         self.m, self.mm = m, Machine.parse(m)
         self.budget, self.t0 = budget, time.time()
         self.log = log or (lambda *a: None)
@@ -203,29 +217,45 @@ class Cover:
                 errs.append("md %d %s: %s" % (md, sp or "", rule))
         return None, None, errs
 
-    def open_rule(self, pair, varmin):
+    def open_rule(self, pair, varmin, iterate=False):
         """The rule from the tape at event a to whatever the run reaches after the observed number of steps."""
         evs, vocab = self.evs, self.vocab
         a, b = pair
         side, steps = evs[a]["side"], evs[b]["step"] - evs[a]["step"]
         X = self.toks[a] if side == "L" else self.toks[a][::-1]
-        nx, P, opt, err, tried = len(X), 1, {}, "", []
-        for _ in range(80):
+        nx, P, opt, err, tried, couple = len(X), 1, {}, "", [], {}
+        OPTS = OPTS_ITER if iterate else globals()["OPTS"]
+        for _ in range(120 if iterate else 80):
             whole = P >= nx
             if (not whole and P > 60) or (whole and nx > 40):
                 return None, "window too long (%d tokens)" % P
-            spec, bspec, env = [], [], {}
-            for t in range(P):
-                s, k = X[t]
-                if isinstance(s, str) or k < varmin:
-                    spec.append((s, k))
-                    bspec.append((s, k))
-                    continue
-                md, mode, cap = OPTS[opt.get(t, 0)]
-                c = k % md + md * min(k // md, cap)
-                spec.append((s, ("v%d" % t, c, md, mode)))
-                bspec.append((s, ("v%d" % t, c, md, k)))
-                env["v%d" % t] = (k - c) // md
+            spec, bspec, env = [None] * P, [None] * P, {}
+            bad = None
+            for coupled in (False, True):       # a coupled block needs the values of the others
+                for t in range(P):
+                    s, k = X[t]
+                    if isinstance(s, str) or k < varmin:
+                        spec[t] = bspec[t] = (s, k)
+                        continue
+                    cp = couple.get(t)
+                    if bool(cp) != coupled:
+                        continue
+                    md, mode, cap = OPTS[opt.get(t, 0)]
+                    if cp:
+                        if any(u not in env for u in cp) or mode in ("back", "front", "both"):
+                            bad = "coupling of block %d does not fit its grouping" % t
+                            continue
+                        cp = {u: -(-a // md) * md for u, a in cp.items()}     # in whole groups, rounded up
+                        k -= sum(a * env[u] for u, a in cp.items())
+                        if k < 0:
+                            bad = "coupling of block %d does not fit the observed tape" % t
+                            continue
+                    c = k % md + md * min(k // md, cap)
+                    spec[t] = (s, ("v%d" % t, c, md, mode, cp))
+                    bspec[t] = (s, ("v%d" % t, c, md, X[t][1], cp))
+                    env["v%d" % t] = (k - c) // md
+            if bad:
+                return None, bad
             start = render(spec, vocab, side, evs[a]["state"], whole)
             if not start:
                 if 0 in opt or "v0" in env:
@@ -235,6 +265,15 @@ class Cover:
                 return None, "end cell inside a repeat"
             try:
                 c0 = symtm.Config.parse(start)
+                if iterate:
+                    th, fin, R = itersym.prove(self.mm, "rule", c0, env, steps, MAX_MOVES)
+                    if len(th) > MAX_PROOF_ITER:
+                        return None, "proof too long (%d characters)" % len(th)
+                    return th, {"side": side, "q0": evs[a]["state"], "q1": evs[b]["state"], "P": P, "whole": whole,
+                                "bspec": bspec, "start": start, "end": repr(fin),
+                                "steps": (fin.steps.k, dict(fin.steps.c)), "open": True,
+                                "loops": [(lp["K"].k, dict(lp["K"].c), lp["first"].k, dict(lp["first"].c), lp["delta"])
+                                          for lp in R.loops]}
                 fin = symtm.run(self.mm, c0.copy(), lambda c: c.steps.subs(env) >= steps, max_moves=MAX_MOVES,
                                 rotate=True, trace=_Count())
                 if fin.steps.subs(env) != steps:
@@ -249,6 +288,23 @@ class Cover:
                             "steps": (fin.steps.k, dict(fin.steps.c)), "open": True}
             except Exception as e:   # the symbolic run or the proof writer gave up: widen, regroup or report
                 err = type(e).__name__ + ": " + str(e)[:150]
+                if isinstance(e, itersym.NeedGroup):      # a block is crossed p copies at a time: group it so
+                    vs = [int(x) for x in re.findall(r"v(\d+)", str(e.args[0].n))]
+                    need = lambda t: OPTS[opt.get(t, 0)][0] * e.args[1] // itersym._gcd(OPTS[opt.get(t, 0)][0], e.args[1])
+                    nxt = [(t, i) for t in vs if t < P for i in range(len(OPTS))
+                           if i != opt.get(t, 0) and OPTS[i][0] % need(t) == 0 and OPTS[i][2] >= OPTS[opt.get(t, 0)][2]]
+                    if nxt:
+                        opt[nxt[0][0]] = nxt[0][1]
+                        continue
+                    return None, err
+                if isinstance(e, itersym.NeedCouple):
+                    u, vb, a_ = e.args
+                    t = int(u[1:])
+                    if t < P and sum(couple.get(t, {}).values()) < 200:
+                        couple.setdefault(t, {})
+                        couple[t][vb] = couple[t].get(vb, 0) + a_
+                        continue
+                    return None, err
                 if "TouchContext" in err and not whole:
                     P += 1
                     continue
@@ -283,6 +339,19 @@ class Cover:
             errs.append("open, blocks under %d fixed: %s" % (varmin, rule))
         return None, None, errs
 
+    def iter_attempt(self, pair):
+        """An open rule whose run iterates inner loops (`itersym`): the round lemma, its induction and the rule."""
+        errs = []
+        for varmin in (12, 2, 100):
+            if self.late():
+                break
+            th, rule = self.open_rule(pair, varmin, iterate=True)
+            if th:
+                rule["concrete"] = False
+                return th, rule, errs
+            errs.append("iterated, blocks under %d fixed: %s" % (varmin, rule))
+        return None, None, errs
+
     # ------------------------------------------------------------------ matching
     def words(self, rule):
         if "words" not in rule:
@@ -300,33 +369,52 @@ class Cover:
         P, words = rule["P"], self.words(rule)
         if len(X) < P or (rule["whole"] and len(X) != P):
             return False
-        for t in range(P):
-            s, k = X[t]
-            rs, e = rule["bspec"][t]
-            if isinstance(s, str) != isinstance(rs, str) or (s if isinstance(s, str) else vocab[s]) != words[t]:
-                return False
-            if isinstance(e, int):
-                if k != e:
+        env = {}
+        for coupled in (False, True):
+            for t in range(P):
+                s, k = X[t]
+                rs, e = rule["bspec"][t]
+                if isinstance(e, int):
+                    if not coupled and (isinstance(s, str) != isinstance(rs, str) or k != e
+                                        or (s if isinstance(s, str) else vocab[s]) != words[t]):
+                        return False
+                    continue
+                cp = e[4] if len(e) > 4 and e[4] else None
+                if bool(cp) != coupled:
+                    continue
+                if isinstance(s, str) != isinstance(rs, str) or (s if isinstance(s, str) else vocab[s]) != words[t]:
                     return False
-            elif k < e[1] or (k - e[1]) % e[2]:
-                return False
+                if cp:
+                    k -= sum(a_ * env[u] for u, a_ in cp.items())
+                if k < e[1] or (k - e[1]) % e[2]:
+                    return False
+                env[e[0]] = (k - e[1]) // e[2]
         if not rule.get("open"):
             return True
         k0, cs = rule["steps"]
-        tot = k0 + sum(cs[e[0]] * ((X[t][1] - e[1]) // e[2])
-                       for t, (_, e) in enumerate(rule["bspec"]) if not isinstance(e, int) and e[0] in cs)
+        tot = k0 + sum(cs[v] * env[v] for v in cs)
+        if rule.get("loops"):
+            ev = lambda k, c: k + sum(a_ * env[v] for v, a_ in c.items())
+            for k0, kc, f0, fc, delta in rule["loops"]:
+                K = ev(k0, kc)
+                if K < 0:
+                    return False
+                tot += K * ev(f0, fc) + delta * K * (K - 1) // 2
         return tot == evs[b]["step"] - evs[a]["step"]
 
     def add(self, th, rule, hit, how, leg=False):
         name = "%s_%s_%d" % ("leg" if leg else "visit", rule["side"], len(self.proved) + 1)
-        th = th.replace("theorem rule ", "theorem %s " % name, 1)
-        if not th.lstrip().startswith("/--"):
+        if "/-- Visit rule" not in th and "/-- Leg to" not in th:
             if leg:
                 doc = "Leg to the other end: `%s` to `%s`." % (rule["start"], rule["end"])
             else:
                 doc = "Visit rule: `%s` to `%s` (applies to %d of the %d observed consecutive same-end visits)." % (
                     rule["start"], rule["end"], len(hit), len(self.pairs))
-            th = "/-- %s -/\n%s" % (doc, th)
+            if rule.get("loops"):
+                doc += " The run goes through %d inner loop%s, each a number of rounds that grows with the tape." % (
+                    len(rule["loops"]), "" if len(rule["loops"]) == 1 else "s")
+            th = th.replace("theorem rule ", "/-- %s -/\ntheorem rule " % doc, 1)
+        th = th.replace("theorem rule ", "theorem %s " % name, 1).replace("rule_", name + "_")
         rule["leg"] = leg
         self.words(rule)
         self.rules.append(rule)
@@ -397,6 +485,10 @@ class Cover:
                     th, rule, e2 = self.open_attempt(pair)
                     errs = e2
                     how = "observed tape" if th and rule["concrete"] else "open"
+                if not th and self.iterate:
+                    th, rule, e3 = self.iter_attempt(pair)
+                    errs = errs + e3
+                    how = "iterated"
                 if not th:
                     fails[pair] = errs
                     self.log("fail", pair)
@@ -419,6 +511,9 @@ class Cover:
                 legs[i] = any(rule["leg"] and self.matches(rule, p) for rule in self.rules)
                 if not legs[i] and not self.late():
                     th, rule, errs = self.open_attempt(p)
+                    if not th and self.iterate:
+                        th, rule, e3 = self.iter_attempt(p)
+                        errs = errs + e3
                     if th and self.matches(rule, p):
                         self.add(th, rule, [p], "leg", leg=True)
                         legs[i] = True
@@ -432,6 +527,12 @@ class Cover:
             if p in covered or b - a < 2:
                 continue
             inner = all((i, i + 1) in covered for i in range(a + 1, b - 1))
+            if self.iter_chains and inner and not self.late():   # the whole chain as one rule: the visits to the
+                th, rule, errs = self.iter_attempt(p)             # other end are rounds of a loop
+                if th and self.matches(rule, p):
+                    self.add(th, rule, [q for q in pairs if q not in covered and self.matches(rule, q)], "iterated")
+                    self.log("chain as one rule", p)
+                    continue
             c = {"links": b - a, "inner": inner, "leg_out": leg(a) if inner else None,
                  "leg_back": leg(b - 1) if inner else None}
             c["ok"] = bool(inner and c["leg_out"] and c["leg_back"])
@@ -441,6 +542,12 @@ class Cover:
                     self.add(th, rule, [q for q in pairs if q not in covered and self.matches(rule, q)], "open")
                     continue
                 fails[p] = errs
+            if not c["ok"] and self.iterate and not self.iter_chains and not self.late():
+                th, rule, errs = self.iter_attempt(p)
+                if th and self.matches(rule, p):
+                    self.add(th, rule, [q for q in pairs if q not in covered and self.matches(rule, q)], "iterated")
+                    continue
+                fails[p] = fails.get(p, []) + errs
             chains[p] = c
             self.log("chain", p, c)
 
@@ -494,9 +601,9 @@ class Cover:
         return f
 
 
-def cover(m, steps=1e9, budget=1400, log=None):
+def cover(m, steps=1e9, budget=1400, log=None, iterate=True, iter_chains=False):
     """Batch window first (the last 20,000 visits, autoprove's own pass), then every visit of the run."""
-    c = Cover(m, budget, log)
+    c = Cover(m, budget, log, iterate, iter_chains)
     w1 = c.window(steps, 20000, True)
     w2 = c.window(steps, 10 ** 7, False) if "pairs" in w1 else w1
     return {"machine": m, "steps": steps, "batch": {k: v for k, v in w1.items() if k != "open"}, "run": w2,
@@ -508,7 +615,8 @@ def trim(res, max_chars=None):
     """Keep the rule file under MAX_FILE characters: leave out the rules that cover the fewest visits per character
     of proof, and count their visits (and the chains that pass through them) as uncovered.  A file of fifteen
     megabytes of one-off rules takes Lean more memory than the machine has and says little about the machine."""
-    max_chars = MAX_FILE if max_chars is None else max_chars
+    if max_chars is None:      # a result can carry its own limit ("max_file", set by --max-file)
+        max_chars = res.get("max_file") or MAX_FILE
     size = {p["name"]: len(p["lean"]) for p in res["proved"]}
     total = sum(size.values())
     wins = [w for w in (res["batch"], res["run"]) if "use" in w]
@@ -516,7 +624,8 @@ def trim(res, max_chars=None):
         return res
     how = {p["name"]: p["how"] for p in res["proved"]}
     cand = [n for n in size if how[n] != "leg" and all(n in w["use"] or not w["hits"].get(n) for w in wins)]
-    cand.sort(key=lambda n: (sum(w["hits"].get(n, 0) for w in wins) / size[n], -size[n]))
+    # iterated rules last: they are long, used once or twice, and the ones that say most
+    cand.sort(key=lambda n: (how[n] == "iterated", sum(w["hits"].get(n, 0) for w in wins) / size[n], -size[n]))
     def apply(drop):
         """The two windows without the rules in `drop`, and the legs that no remaining chain uses."""
         ws = []
@@ -588,6 +697,11 @@ def main():
     ap.add_argument("--from-json", help="skip the search: take the result of an earlier run")
     ap.add_argument("--write", action="store_true")
     ap.add_argument("--check", action="store_true")
+    ap.add_argument("--no-iterate", action="store_true", help="no inner loops (the first version of the pass)")
+    ap.add_argument("--max-file", type=int, help="size limit of this machine's rule file in characters "
+                    "(default %d); kept in the result" % MAX_FILE)
+    ap.add_argument("--chains-as-rules", action="store_true",
+                    help="try every chain as one rule with the other end's visits iterated")
     ap.add_argument("-v", action="store_true")
     a = ap.parse_args()
     if a.from_json:
@@ -595,7 +709,9 @@ def main():
     else:
         t0 = time.time()
         log = (lambda *x: print(round(time.time() - t0), *x, file=sys.stderr, flush=True)) if a.v else None
-        res = cover(a.machine, a.steps, a.budget, log)
+        res = cover(a.machine, a.steps, a.budget, log, not a.no_iterate, a.chains_as_rules)
+        if a.max_file:
+            res["max_file"] = a.max_file
         if a.json:
             with open(a.json, "w") as f:
                 json.dump(res, f, indent=0)

@@ -553,24 +553,41 @@ def prove(m, name, start, end, nsteps=None, doc=None, max_moves=100000, cross=Tr
         raise ProofError(f"{name}: {type(e).__name__}: {e}")
     if nsteps is not None and lin(nsteps) != fin.steps:
         raise ProofError(f"{name}: the run takes {fin.steps} steps, not {nsteps}")
+    return prove_trace(name, start, fin, trace, doc=doc, count_first=count_first, max_seg=max_seg, end=end), fin
+
+
+def prove_trace(name, start, fin, trace, doc=None, count_first=True, max_seg=None, end=None, extra_count=None):
+    """The Lean theorem for a run already made: `trace` as `run` writes it.  A move ('ext', before, after, x) is
+    proved by `x.lean(i, before, after)`, which returns the lines of `have h<i> : steps N before = some after`, the
+    text of N and lines to put before the run (arithmetic facts; `omega` is slow once the steps are in the context)
+    (moves of other modules: re-bracketings, iterated loops).  `extra_count`: texts of step counts
+    that are not linear (added to `fin.steps` in the statement)."""
+    end = end or fin
     vs = sorted(start.vars() | end.vars())
     ctxs = []
     for x in start.contexts() + end.contexts():
         if x not in ctxs:
             ctxs.append(x)
+    stated = " + ".join([fin.steps.lean()] + list(extra_count or []))
     binders = (f" ({' '.join(vs)} : Nat)" if vs else "") + (f" ({' '.join(ctxs)} : Tape)" if ctxs else "")
     lines = []
     if doc:
         lines.append(f"/-- {doc} -/")
     lines.append(f"theorem {name}{binders} :")
-    lines.append(f"    steps ({fin.steps.lean()}) {cfg_term(start)} = some {cfg_term(fin)} := by")
+    lines.append(f"    steps ({stated}) {cfg_term(start)} = some {cfg_term(fin)} := by")
     hdr = len(lines)
-    hs, counts = [], []
+    hs, counts, pre = [], [], []
     for i, seg in enumerate(_segments(trace, max_seg)):
         if seg[0] == "steps":
             _, a, b, n = seg
             lines.append(f"  have h{i} : steps {n} {cfg_term(a)} = some {cfg_term(b)} := rfl")
             counts.append(str(n))
+        elif seg[0] == "ext":
+            _, a, b, x = seg
+            more, cnt, first = x.lean(i, a, b)
+            lines.extend(more)
+            pre.extend(first)      # arithmetic facts, proved before the run's steps are in the context
+            counts.append(cnt)
         elif seg[0] == "rot":
             _, a, b, x = seg
             if x.rev:
@@ -641,11 +658,14 @@ def prove(m, name, start, end, nsteps=None, doc=None, max_moves=100000, cross=Tr
     for h in reversed(hs[:-1]):
         chain = f"steps_seq trans {h} ({chain})"
     if count_first:
-        lines.insert(hdr, f"  have hn : {total} = {fin.steps.lean()} := by omega")
+        # with the facts of `pre` in its context `omega` does not finish on the long sum: take them out first
+        names = " ".join(x.split()[1] for x in pre)
+        lines.insert(hdr, f"  have hn : {total} = {stated} := by {('clear ' + names + '; ') if pre else ''}omega")
         lines.append(f"  exact steps_congr trans hn ({chain})")
     else:
         lines.append(f"  exact steps_congr trans (a := {total}) (by omega) ({chain})")
-    return "\n".join(lines) + "\n", fin
+    lines[hdr:hdr] = pre
+    return "\n".join(lines) + "\n"
 
 
 def rules_file(machine_module, ns, theorems, doc):
