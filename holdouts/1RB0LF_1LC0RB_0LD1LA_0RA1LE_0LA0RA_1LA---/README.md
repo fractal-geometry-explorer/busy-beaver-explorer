@@ -51,6 +51,13 @@ Open.
   `sweep0`, `first`, the eight conversions `convA` ... `convH`. `lean/Round.lean`: `sweeps` (k sweeps at once),
   `round_A`, `round_B`, `round_C`, `round_D`, `reach_19199`, `no_halt_1842640229` (no halt in the first
   1,842,640,229 steps).
+- **Closure test of the visit rules** (23 December 2026, `py/closure_gaps.py`, `lean/Closure.lean`): the 26 rules of
+  `lean/VisitRules.lean` cover every visit of the first 10^9 steps, but their starts, with free exponents, are not a
+  closed set. 17 rules send every instance tried back into the starts; the ends of the other 9 leave them in 1,018
+  of the small instances tried. Five of those halt: `0^inf E> 1 (101)^(v1+2) 0 (10)^3 1 1 (101)^2 0 (10)^3 0^inf`,
+  an instance of the start of the proved rule `leg_L_23`, halts for v1 = 0, 1, 2, 3, 7 (Lean, kernel: `halts_0` ...
+  `halts_7`). So an invariant has to restrict the exponents (residues, or relations between blocks); the block shapes
+  alone are not an invariant. None of these configurations is known to be reached from blank tape.
 - **Trusted**: no halt in 10^9 steps; the near-miss count (`c/nbhd.c`); the round start at step 4,516,954,072.
 - **Open**: the round map is not closed: new tail shapes keep appearing (TD at 19199, another at 28802).
 
@@ -66,6 +73,7 @@ Open.
 ```sh
 gcc -O2 -o tok holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/tok.c && ./tok 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 2000000000 A 1 L 0 100000 1 | grep '| 1x4 2 1x'   # round starts
 gcc -O2 -o nbhd holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/nbhd.c && ./nbhd 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 1000000000 A 1
+python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/closure_gaps.py   # the closure test; --lean writes lean/Closure.lean
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/rules.py > holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/lean/Rules.lean
 ```
 
