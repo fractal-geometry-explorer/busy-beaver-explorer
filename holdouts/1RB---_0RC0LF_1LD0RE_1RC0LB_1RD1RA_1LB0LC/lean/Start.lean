@@ -1,5 +1,5 @@
 import TripRules3
-import Trip
+import Turn
 
 /-! # The start-up of a cycle of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC, in the boundary shape
 
@@ -63,5 +63,50 @@ theorem shift_step (u v w : Nat) (L R : Tape) :
       (cons true (cons true L))
   rw [shift u v w L R, el]
   simp only [e1, e3, rep_succ, app_cons, app_nil]
+
+/-- The end of the refill with nothing assumed left of the `1110` (`refill_end` of `Turn.lean`). -/
+theorem refill_end0 (m : Nat) (L : Tape) :
+    steps (30 * m + 60) (RS (2 * m + 1) (app [false, true, true] (app [false, true, true, true] L))) =
+      some ⟨cons true (cons true (cons true L)),
+        cons false (cons true (rep (2 * m + 5) [false, false, true] blank)), .B⟩ := by
+  have h := refill_tail0 m L
+  unfold RS
+  rw [c_odd]
+  refine h.trans ?_
+  rw [show 2 * m + 5 = 3 + (2 * m + 2) by omega, rep_add, show 2 * m + 2 = 2 * (m + 1) by omega, rep_double_word]
+  simp only [r0, rep_succ, app_cons, app_nil, List.cons_append, List.nil_append]
+  rw [a6_comm]
+  rfl
+
+/-- **The end of the transfer back.** When nothing follows the two entries at the boundary, the first becomes a
+block on the left and the second the seed of the new counter; the refill (`refill_loop` of `Turn.lean`) then feeds
+the block into the counter, four `001` for each `110`. The run arrives at the boundary of the start-up with the
+counter `(001)^(8u+2v+13)` as the only entry on the right, for any `u` and `v`. -/
+theorem transfer_end (u v : Nat) (L : Tape) :
+    ∃ n, 0 < n ∧ steps n ⟨cons true (cons true L), cons false (cons true
+        (rep (u + 1) [false, false, true, false, false, true] (cons true
+        (rep (v + 1) [false, false, true, false, false, true] blank)))), .D⟩ =
+      some ⟨cons true (cons true (cons true L)),
+        cons false (cons true (rep (8 * u + 2 * v + 13) [false, false, true] blank)), .B⟩ := by
+  have ec : rep (2 * u + 4) [false, true, true] (cons true L) =
+      cons false (cons true (cons true (rep (u + 1) [false, true, true, false, true, true]
+        (cons false (cons true (cons true (cons true L))))))) := by
+    rw [show 2 * u + 4 = (2 * (u + 1) + 1) + 1 from by omega, rep_succ, c_odd]; rfl
+  have e1 : steps (6 * u + 6 * v + 17) ⟨cons true (cons true L), cons false (cons true
+        (rep (u + 1) [false, false, true, false, false, true] (cons true
+        (rep (v + 1) [false, false, true, false, false, true] blank)))), .D⟩ =
+      some (RS (2 * v + 1) (rep (2 * u + 4) [false, true, true] (cons true L))) := by
+    refine (tend u v L).trans ?_
+    unfold RS
+    rw [ec, c_odd, rot01, c3_rot v]
+  have ek : rep (2 * u + 4) [false, true, true] (cons true L) =
+      rep (2 * u + 2 + 1) [false, true, true] (app [false, true, true, true] L) :=
+    (rep_app_comm (2 * u + 3) [false, true, true] (cons true L)).symm
+  rw [ek] at e1
+  obtain ⟨n2, h2⟩ := refill_loop (2 * u + 2) v (app [false, true, true, true] L)
+  have h3 := refill_end0 (v + 2 * (2 * u + 2)) L
+  refine ⟨_, ?_, steps_seq trans (steps_seq trans e1 h2) (h3.trans ?_)⟩
+  · omega
+  · rw [show 2 * (v + 2 * (2 * u + 2)) + 5 = 8 * u + 2 * v + 13 by omega]
 
 end H29687

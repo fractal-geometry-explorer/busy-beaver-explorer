@@ -881,9 +881,24 @@ theorem ofSN_spec (s : SN) : (ofSN s).toCfg = s.cfg := by
     den (([false], 1) :: ([true], 1) :: (a3, 2 * (u + 1)) :: ([true], 1) :: (a3, 2 * (v + 1)) :: R), St.D⟩ : Config) = _
   simp only [den_cons, SN.cfg, rep_double_word] <;> rfl
 
+/-- The end of the transfer back (`transfer_end`), when nothing is left right of the two entries at the boundary:
+the boundary of the start-up. -/
+def endS (s : SN) : RCfg St :=
+  ⟨([true], 1) :: ([true], 1) :: ([true], 1) :: s.L,
+    [([false], 1), ([true], 1), (a3, 8 * s.u + 2 * s.v + 13)], .B⟩
+
+theorem endS_spec (s : SN) (hb : isBlank s.R = true) : ∃ k, 0 < k ∧ steps k s.cfg = some (endS s).toCfg := by
+  obtain ⟨L, u, v, R⟩ := s
+  obtain ⟨k, hk, h⟩ := transfer_end u v (den L)
+  refine ⟨k, hk, ?_⟩
+  simp only at hb
+  simp only [SN.cfg, den_isBlank R hb]
+  exact h
+
 /-- The jump rule: at the boundary shape, as many conveyor steps as apply, and the end of the cycle if the counter
 is used up; at the boundary the turnaround leaves, the start-up of the next cycle first; at the shape of the
-transfer back, as many of its steps as apply. The number counts the steps taken. -/
+transfer back, as many of its steps as apply, and its end if the list on the right is used up. The number counts
+the steps taken. -/
 def jump (c : RCfg St) : Option (RCfg St × Nat) :=
   match toCN c with
   | some s =>
@@ -898,7 +913,9 @@ def jump (c : RCfg St) : Option (RCfg St × Nat) :=
       match toSN c with
       | some s =>
         match sloop rfuel s with
-        | (t, j) => if j = 0 then none else some (ofSN t, j)
+        | (t, j) =>
+          if isBlank t.R = true then some (endS t, j + 1)
+          else if j = 0 then none else some (ofSN t, j)
       | none => none
 
 theorem jump_ok : JumpOK trans jump := by
@@ -931,12 +948,19 @@ theorem jump_ok : JumpOK trans jump := by
         generalize sloop rfuel s = p at hk hsteps h
         obtain ⟨t, j⟩ := p
         simp only at hk hsteps h
+        rw [toSN_spec hs]
         split at h
-        · cases h
-        · simp only [Option.some.injEq, Prod.mk.injEq] at h
+        · next hb =>
+          simp only [Option.some.injEq, Prod.mk.injEq] at h
           obtain ⟨rfl, rfl⟩ := h
-          rw [toSN_spec hs, ofSN_spec]
-          exact ⟨k, hk, hsteps⟩
+          obtain ⟨k2, p2, h2⟩ := endS_spec t hb
+          exact ⟨k + k2, by omega, steps_seq trans hsteps h2⟩
+        · split at h
+          · cases h
+          · simp only [Option.some.injEq, Prod.mk.injEq] at h
+            obtain ⟨rfl, rfl⟩ := h
+            rw [ofSN_spec]
+            exact ⟨k, hk, hsteps⟩
       · cases h
 
 /-- The words the simulator folds literal cells into. -/

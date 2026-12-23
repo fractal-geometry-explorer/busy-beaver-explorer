@@ -103,12 +103,17 @@ def parse_shift(tape,pos,lo,hi):
     g1,q=cnt(pos+2)
     if g1%2 or g1<2 or tape[q]!=1: return None
     g2,q=cnt(q+1)
-    if g2%2 or g2<2 or tape[q]!=0: return None
+    if g2%2 or g2<2: return None
+    old=[tape[t] for t in range(pos-3,lo-1,-1)]
+    if not any(tape[q:hi+2]):
+        # transfer_end: nothing follows the two entries; the refill leads to the boundary of the start-up
+        return [1,1,1]+old,[0,1]+[0,0,1]*(4*g1+g2+3),'B'
+    if tape[q]!=0: return None
     g3,q=cnt(q+1)
     if g3%2==0 or g3<3: return None
-    left=[1,1]+[0,1,1]*(g1+1)+[1]+[tape[t] for t in range(pos-3,lo-1,-1)]
+    left=[1,1]+[0,1,1]*(g1+1)+[1]+old
     right=[0,1]+[0,0,1]*g2+[1]+[0,0,1]*(g3-1)+list(tape[q:hi+1])
-    return left,right
+    return left,right,'D'
 
 
 def trim(l):
@@ -159,7 +164,7 @@ def main():
                 else:
                     r = parse_shift(tape, pos, lo, hi)
                 if r:
-                    pred = (r[0], r[1], st)
+                    pred = (r[0], r[1], r[2] if st == 'D' else 'B')
                     t0 = steps
                 else:
                     chain = 0

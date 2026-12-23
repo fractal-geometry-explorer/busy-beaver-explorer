@@ -175,18 +175,23 @@ steps ends in one of two ways: the counter is used up (the turnaround above), or
 In the second case the entries on the right go back to the left one at a time, unchanged, in short trips near the
 boundary: at `1 1 D> 0 1 (001)^(2u+2) 1 (001)^(2v+2) 0 (001)^(2w+3)` the entry `(001)^(2u+2)` becomes the block
 `1 (110)^(2u+3)` on the left, and the next entry loses one `001` and gets the marker `1` (6u + 12v + 24 steps). No
-sizes are compared and both contexts are arbitrary. The jump applies it as often as the next entry allows. At the
-end of the list the last block is fed into the counter by the same refill as in the turnaround, four `001` for each
-`110`, and the run arrives at the boundary of the start-up (observed; not in the jump yet).
+sizes are compared and both contexts are arbitrary. The jump applies it as often as the next entry allows.
 
-**What the run still does cell by cell.** About 7% of the steps (observed): the beginning of the transfer back
-(from the last conveyor step to the first shape above), its end (the last entries and the refill), the steps when
-the restored list on the right holds a 0-entry, and the shapes with frozen boundaries in the early cycles.
+**The end of the transfer back** (`lean/Start.lean`, `transfer_end`). When nothing follows the two entries at the
+boundary, `1 1 D> 0 1 (001)^(2u+2) 1 (001)^(2v+2)`, the first becomes a block on the left and the second the seed
+of the new counter (`tend`), and the refill of the turnaround (`refill_loop` of `Turn.lean`, by induction) feeds
+the block into the counter, four `001` for each `110`. The run arrives at the boundary of the start-up with the
+counter `(001)^(8u+2v+13)` as the only entry on the right, for any `u` and `v`. So both ways a chain can end lead
+to the start-up, and the jump follows both.
 
-**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 17,339 moves of these shapes occur
-(most of them steps of the transfer back), and they cover 18,604,003 steps (93%; `conveyor_step` alone with
-counters from `(001)^5`: 1,004 steps, 73%). A compiled copy of the Lean run made 300,000 moves (282 jumps, 5,254
-steps of these shapes), and the configuration after each of its 282 jumps is the configuration of the direct
+**What the run still does cell by cell.** About 4.5% of the steps (observed): the beginning of the transfer back
+(from the last conveyor step to the first shape above), the steps when the restored list on the right holds a
+0-entry, and the shapes with frozen boundaries in the early cycles.
+
+**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 17,359 moves of these shapes occur
+(most of them steps of the transfer back), and they cover 19,098,123 steps (95.5%; `conveyor_step` alone with
+counters from `(001)^5`: 1,004 steps, 73%). A compiled copy of the Lean run made 300,000 moves (338 jumps, 7,348
+steps of these shapes), and the configuration after each of its 338 jumps is the configuration of the direct
 simulation after the same number of steps of these shapes. From state D and from state C the jump also fires.
 
 ```sh
