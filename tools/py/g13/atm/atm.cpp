@@ -2,12 +2,15 @@
 // step counts (128 bits).  It starts at the third round start [12, 6], 284 steps from blank tape, and stops with
 // DEGENERATE when a move is outside the domain of the rules, which is the domain of `next` in lean/Atm.lean.
 //
-// usage: atm <0|1> <max rounds> [report every]
+// usage: atm <0|1> <max rounds> [report every [max moves]]
 //   0 = 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA, 1 = 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB
 // Each report line gives the round, the exact step count, the width (sum of the blocks) and, over the rounds since
 // the last report, the smallest first, middle and last block at a round start, the smallest first block and odd
 // stretch at a sub-round opening, the shortest run opened on, and the deepest stack.  The end prints the counts
-// of each move and histograms of log2(width / x) for the first block, last block, middle blocks and odd stretches.
+// of each move, histograms of log2(width / x) for the first block, last block, middle blocks and odd stretches,
+// and the counts of quarter rounds (the bottom run opens and its sub-round ends in a split) and of their chains.
+// With max moves it stops after that many moves, a run of plain gliders counted as one move (the function `fast` of
+// lean/AtmFast.lean), and prints the state in Lean syntax: the states of `fast_kernel` and `fast_native`.
 // Check: atm 0 68703 ends at step 999941489819780 with blocks 96712 126944 163209, as rsim.py and a plain run do.
 #include <cstdio>
 #include <cstdlib>
@@ -17,17 +20,28 @@ typedef long long ll; typedef unsigned __int128 u128;
 struct It{ll n; char sep;};
 static std::string s128(u128 x){ if(!x) return "0"; std::string s; while(x){ s.insert(s.begin(),'0'+(int)(x%10)); x/=10;} return s; }
 int main(int argc,char**argv){
-  int twin=atoi(argv[1]); ll maxr=atoll(argv[2]); ll every=argc>3?atoll(argv[3]):0;
+  int twin=atoi(argv[1]); ll maxr=atoll(argv[2]); ll every=argc>3?atoll(argv[3]):0; ll maxm=argc>4?atoll(argv[4]):-1, nmoves=0;
   std::vector<It> S; std::vector<ll> B={12,6}; bool frame=false; u128 steps=284; ll rounds=2;
   // statistics
   ll minob1=1LL<<62; ll nopen=0, nsub=0, maxdepth=0, minodd=1LL<<62, minrun=1LL<<62, minlast=1LL<<62, minb1=1LL<<62, minmid=1LL<<62, maxblocks=0;
   u128 cnt[16]={0}; ll small_b1[16]={0}; ll hist_run[16]={0}; ll hist_odd[16]={0};
   const char*deg=0; ll hb1[70]={0}, hodd[70]={0}, hlast[70]={0}, hmid[70]={0}; ll curw=18; ll nrs=0,nodd=0,nmid=0;
   auto lg=[&](ll x){ int k=0; ll q=curw/(x>0?x:1); while(q>1){q>>=1;k++;} return k; };
+  // quarter rounds: the bottom run opens and its sub-round ends in a split, so the first block b comes back as (b+1)/4 rounded down
+  ll pb=0, chain=0, maxchain=0, nqbad=0, hchain[64]={0}, c3[8]={0}; bool bopen=false, bsplit=false;
   auto bump=[&](ll k,ll j){ B[0]+=k; if(B.size()>1) B[1]+=3*j; else B.push_back(3*j); };
   while(true){
+    if(nmoves==maxm){
+      printf("LEAN ⟨["); for(size_t i=S.size();i-->0;) printf("(%lld, %s)%s",S[i].n,S[i].sep=='B'?".bot":S[i].sep=='M'?".mark":".seam",i?", ":"");
+      printf("], %s, [",frame?"true":"false"); for(size_t i=0;i<B.size();i++) printf("%lld%s",B[i],i+1<B.size()?", ":""); printf("]⟩\n");
+      printf("after %lld moves: round %lld, step %s\n",nmoves,rounds,s128(steps).c_str()); break;
+    }
+    nmoves++;
     if(!frame){
       if(S.empty()){
+        if(pb){ c3[(pb&1)|(bopen?2:0)|(bsplit?4:0)]++; if(bsplit&&B[0]!=(pb+1)/4) nqbad++;
+          if(bsplit){chain++; if(chain>maxchain){maxchain=chain; if(chain>=6){printf("chain of %lld quarter rounds ends at round %lld: first block %lld, width %lld\n",chain,rounds+1,B[0],curw); fflush(stdout);}}} else { hchain[chain<63?chain:63]++; chain=0; } }
+        pb=B[0]; bopen=false; bsplit=false;
         rounds++;
         curw=0; for(ll b:B) curw+=b; nrs++; hb1[lg(B[0])]++; hlast[lg(B.back())]++; for(size_t i=1;i+1<B.size();i++){hmid[lg(B[i])]++; nmid++;}
         if(B[0]<16) small_b1[B[0]]++;
@@ -44,7 +58,7 @@ int main(int argc,char**argv){
         if(rounds>maxr) break;
         S.push_back({1,'B'});
       } else {
-        nsub++; if(B[0]<minob1) minob1=B[0];
+        nsub++; if(B[0]<minob1) minob1=B[0]; if(S.size()==1) bopen=true;
         ll m=S.back().n; if(m<minrun) minrun=m; if(m<16) hist_run[m]++;
         if(m<1){deg="open on an empty run";break;}
         if(B[0]<1){deg="open on an empty first block";break;}
@@ -95,7 +109,7 @@ int main(int argc,char**argv){
       steps+=10+6*(u128)B[0]; S.pop_back(); bump(1,1); frame=false; cnt[6]++; continue;
     }
     if(sep=='M'){ steps+=9+6*(u128)B[0]; S.pop_back(); if(S.back().n<1){deg="mark pop on an empty run";break;} S.back().n-=1; bump(0,1); cnt[7]++; continue; }
-    if(sep=='S'){ steps+=11; S.pop_back(); if(S.back().n<2){deg="split on a short run";break;} S.back().n-=2; B.insert(B.begin(),1); B[1]+=3; cnt[8]++; continue; }
+    if(sep=='S'){ steps+=11; S.pop_back(); if(S.back().n<2){deg="split on a short run";break;} S.back().n-=2; if(S.size()==1) bsplit=true; B.insert(B.begin(),1); B[1]+=3; cnt[8]++; continue; }
     steps+=9+6*(u128)B[0]; S.pop_back(); bump(0,1); frame=false; cnt[9]++; continue;
   }
   if(deg){ printf("DEGENERATE %s at round %lld steps %s; blocks",deg,rounds,s128(steps).c_str()); for(ll b:B) printf(" %lld",b); printf("; stack"); for(auto&x:S) printf(" %c%lld",x.sep,x.n); printf("\n"); }
@@ -107,5 +121,7 @@ int main(int argc,char**argv){
   printf("runs opened m<16:"); for(int i=0;i<16;i++) printf(" %d:%lld",i,hist_run[i]); printf("\n");
   printf("odd stretches crossed s<16:"); for(int i=0;i<16;i++) printf(" %d:%lld",i,hist_odd[i]); printf("\n");
   printf("log2(width/x) histograms, k: first block at round start (%lld) / last block / middle blocks (%lld) / odd stretches crossed (%lld)\n",nrs,nmid,nodd); for(int k=0;k<45;k++) printf("  %d: %lld %lld %lld %lld\n",k,hb1[k],hlast[k],hmid[k],hodd[k]);
+  printf("rounds by (first block odd, bottom run opened, split on the bottom run):"); for(int i=0;i<8;i++) if(c3[i]) printf(" %d%d%d:%lld",i&1,(i>>1)&1,(i>>2)&1,c3[i]); printf("; quarter rounds whose next first block is not (b+1)/4 rounded down: %lld\n",nqbad);
+  printf("chains of consecutive quarter rounds, length:count"); for(int i=0;i<64;i++) if(hchain[i]) printf(" %d:%lld",i,hchain[i]); printf("\n");
   printf("sub-openings %lld, max stack items %lld, max blocks at a round start %lld, min middle block at a round start %lld, min last block %lld\n",nsub,maxdepth,maxblocks,minmid,minlast);
 }
