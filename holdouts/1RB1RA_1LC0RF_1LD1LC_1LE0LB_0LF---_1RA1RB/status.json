@@ -26,7 +26,7 @@
   "route": "neither",
   "target": "word",
   "model": "The near-end orbit of the Pascal list program from this start reproduces all 49 recorded events of the exact run, then breaks once at about 10^13.9 letters (the real table recovers) and arrives at about 10^18.3 letters at the near end on which 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF halts. That halt is unconfirmed and out of reach of any exact run.",
-  "proof": "If the model is right the machine halts and no non-halting proof exists; a halting proof would need the clean-zone statement the model rests on, proved along 81 epochs.",
+  "proof": "If the model is right the machine halts and no non-halting proof exists. A halting proof would need the real zone to follow the near-end orbit for 81 epochs, up to 2*10^18 letters; what could prevent that is a chance-like event of data that cannot be computed (README of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF, 'Why the prediction is not a proof: walls').",
   "basis": "README of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF, 'The near end runs on its own' (c/nearend.cpp, py/nearend_check.py), 23 December 2026",
   "confidence": "medium"
  },

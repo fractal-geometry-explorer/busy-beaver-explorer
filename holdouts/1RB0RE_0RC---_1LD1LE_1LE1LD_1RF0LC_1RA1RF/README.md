@@ -447,7 +447,7 @@ costs a few milliseconds whatever the real zone's size.
 
 | start | machine | recorded E events reproduced | what the near-end orbit does next |
 |---|---|---|---|
-| A | this machine | 46 of 46 (to list step 1,233,086,260; 31 of them after the exact start-up) | from the event at list step 1,233,086,260 on, the start of every epoch equals the start 17 epoch ends earlier on its nearest 2,250 letters (7,200 with `Kmax` = 8,000); no failure in 3,000 epochs |
+| A | this machine | 46 of 46 (to list step 1,233,086,260; 31 of them after the exact start-up) | from the event at list step 1,233,086,260 on, the start of every epoch equals the start 17 epoch ends later on its nearest 2,250 letters; the depth of the repetition grows from epoch to epoch (below); no failure in 3,000 epochs |
 | C | 1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA--- | (not compared) | the same 17 words in the same order (compared on their nearest 96 letters), from the 9th epoch end after its list step 5,118 |
 | D | 1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB | 49 of 49 (to list step 1,954,156,993; 34 after the start-up) | 24 more epoch ends, then the list program stops ("F reaches the blank end inside a crossing", zone about 10^13.9 letters); the real table run from that tape is a list state again 17 letters later; 22 epoch ends after that it stops for good (below), zone about 10^18.3 letters |
 | E | 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF | the known failure | stops at the fifth bounce of the epoch at 10^8.2 letters with "even bounce blocked by the far part": the exact run's failure at list step 245,194,932 (zone 184,168,219 letters), from the same 96 nearest letters |
@@ -493,6 +493,89 @@ checkpoint above the storage cap, and has not been run.
     g++ -O2 -fopenmp -o nearend c/nearend.cpp
     START=A ./nearend orbit 3000 2500 1500 4        # about 2 minutes; START=C, D, E likewise
     python3 py/nearend_check.py ./nearend A data/jump-events-A.txt
+    START=A ./nearend walls 153100                  # the bounce rule and the wall rule, 20 seconds
+
+**Why the prediction is not a proof: walls (23 December 2026, `./nearend walls`).** An attempt to turn the period-17
+prediction into a proof of non-halting. It gives an exact rule for the "defects" above, a precise statement that
+implies non-halting, and the reason that statement is out of reach of a proof: it is a statement about coin flips.
+
+*The bounce rule (exact; checked on all 84,772 plain turns of the first 153,100 list steps).* Store the zone far end
+first, `Z[0..n-1]`, and continue it by the differences of the frozen word: `Zv = Z` followed by `x[k] + x[k+1]` for
+`x = 1, s`. A bounce of the growing phase is
+
+    Z'[0] = 0,   Z'[1] = 1 + par(Z),   Z'[j+2] = Z'[j] + Zv[j]   (mod 2),
+
+cut after the first 1 that would be followed by another 1 (the rest of the line stays frozen). So the two classes of
+positions evolve separately, each by a running XOR, and they meet only in the rule "no two 1s side by side". This is
+the Pascal row of `lean/Pascal.lean` with the place where it stops.
+
+*The wall rule (exact; checked on all 20,209 turns with a wall, and on 10,395 turns of start D).* Call a 1 at an even
+far-first position a *wall*: it is where the zone's 1s change class. Let the deepest wall be `d` letters from the
+head. If the nearest `d + 1` letters have even parity, the next zone is cut just behind the wall and the wall is gone
+(everything nearer goes back to the frozen word and is read again). If they have odd parity, the wall stays and moves
+two positions. Nothing else decides a wall's fate: not the letters beyond it, and not its age.
+
+*Walls die like coin flips.* The parity of the letters nearer than a wall changes from bounce to bounce like a fair
+coin: of 8,488 walls in the first 153,100 list steps, 64% live at least 2 bounces, 35% 3, 19% 4, 10% 5, 5.6% 6, 2.8% 7,
+1.1% 8, 0.45% 9 and 0.17% 10, one half per bounce, and a wall that lives `t` bounces gets about `3 t` letters deep. The
+deepest wall of an epoch therefore grows with the logarithm of the epoch: 27, 34, 46 and 39 letters in the epochs of
+2,122, 10,756, 32,666 and 36,303 plain turns. There is no bound that holds for all epochs.
+
+*How far the far part reaches (measured, `DUMP=` and the far parts of `orbit`).* Two runs with the same near end and different far parts do not agree as soon as the last letter that
+differs has been read. A wall that dies sends the letters nearer than it back to be read again, the two runs then
+cut the same frozen word into bounces at different places (at the same place of the frozen word their zones differ
+and their bounce counts differ in parity), and they fall into step again only at one of a few places. For the 12 words of the cycle with even length the next near end is fixed to about 1.74 times the depth kept,
+less a margin: over 216 cases (12 words, 18 depths from 1,000 to 4,400 letters, 48 far parts each) the margin has
+median 272 letters, exceeds 600 in 10% of the cases and 1,000 in 1.4%, and its largest value is 1,678; the tail falls
+by a factor e about every 200 letters. For the 5 words of odd length the next near end is fixed to the same depth as
+the one kept, with a margin of 8 to 28 letters. (So one turn of the cycle multiplies the fixed depth by about
+1.74^12, or 1.5 per epoch.)
+
+*The statement that would settle the machine.* Claim (C): at every time E reads the last 1 with no far part, from
+list step 1,233,086,260 on, the nearest 2,500 letters of the zone are one of the 17 words of the cycle, in their cyclic
+order (`data/cycle-words-2500.txt`: parity of the length, then the letters, nearest first), and the zone has no
+wall deeper than 2 letters. (In the cycle, 5 of the 17 words have odd length and walls at depths 0 and 2; the other
+12 have none.) If (C) holds the list program never fails: the growing phase cannot fail,
+and a crossing can fail only in its first bounces or at a far part that is not clean (`lean/Race.lean`,
+`lean/Window.lean`), and from the 17 words with a clean far part it does not (computed with random far parts; a Lean
+proof of this implication looks like more theorems of the kind of `window_W3` and has not been written).
+
+*Why (C) cannot be proved by a finite check.* (C) passes from one epoch to the next when the far part's reach, the
+margin above, stays smaller than the depth to which the zone already follows the cycle, and when no wall born in
+the growing phase is alive at its end. Both are chance-like events of the data, with chances that fall
+exponentially in the depth: about `e^(-L/200)` for a reach of `L` letters, about `2^(-d/3)` for a wall at depth `d`.
+For the part of the zone the near-end orbit keeps the outcome is computed: with 50,000 letters kept, the near end
+of each epoch agrees with the near end 17 epochs later on 51 letters at the 11th epoch end after list step 87,365, on
+1,253 at the 21st, 3,824 at the 24th (list step 1,233,086,260), 6,260 at the 25th, 10,723, 18,525 and 32,152 at the
+26th, 28th and 30th, and on all 45,000 letters compared from the 31st on. So the near end does not join the cycle at
+one moment: it has been converging to 17 fixed infinite words from the head outwards since the start, and (C) is
+the statement that this goes on. What is left is the same question at every greater depth, each time on new data. The data are the machine's own earlier bounce parities passed through the
+Sierpinski transform, with no shorter description known, so the statement has the shape "a given chaotic sequence
+never shows a pattern whose chance at depth `L` is `e^(-L/200)`": true by every count, and not accessible to a proof
+by any method known for these machines. A worst-case argument is not available either: the fate of a wall is a parity of
+the letters nearer than it, which the far part helps to set, and no bound on a wall's life over all far parts is
+known; and a different near end is what sends start D and start E to the fatal word.
+
+**The real run at its latest epoch end (23 December 2026, longrun job `...-pascal-epoch-end-check`).** The paused
+block-jump state was run on once more to list step 2,163,447,882, where E reads the last 1 with a zone of
+1,625,003,842 letters, and this time the whole zone was examined.
+
+* It has no wall: not one 1 at an even far-first position in 1.6·10^9 letters (the word has even length; this is
+  the 9th word of `data/cycle-words-2500.txt`).
+* Its nearest 50,000 letters are, letter for letter, the 50,000 letters the near-end orbit computes for this epoch
+  end when it is given nothing but the nearest 50,000 letters of the zone at list step 87,365 (zone 65,716 letters)
+  and random far parts from there on: 25 epochs and a factor 25,000 in zone length earlier. The nearest 60,000 real
+  letters are in `data/zone-near-A-list-step-2163447882.txt`.
+
+*What this means.* The machine never halts unless, at some epoch, the far part's reach exceeds the depth to which
+the near end is already fixed. With the 60,000 real letters above as the starting point that depth is at least
+60,000 letters at every later epoch end (it is multiplied by about 1.5 per epoch), so in the model the chance is of
+the order of `e^(-60,000/200)`, below `10^-100`, and almost all of it sits in the next few epochs. It is far below
+anything a computation could meet, and it is not zero by any argument at hand: the machine is settled by a count of
+chances, not by a proof. The same holds for the predicted halt of start D: it needs the real zone to follow the
+near-end orbit for 81 more epochs, up to 2·10^18 letters, and what could prevent that lies in data that cannot be
+computed.
+
 
 **Safe and dangerous epochs (observed, 25 November 2026, `c/bitlist.cpp`).** Each epoch ends when E reads the last 1
 with no far part. The whole zone then becomes the far part of the next crossing. Usually the crossing starts at once,

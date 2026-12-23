@@ -23,7 +23,7 @@
   "route": "proof",
   "target": "word",
   "model": "This machine halts only if the list program of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF fails from EO [b, a], p = 1 (Lean, NoBreak.lean). The near-end orbit of that start reproduces all 46 recorded events of the exact run and then repeats with period 17 epochs without a failure. It replaces the perturbed-hazard model.",
-  "proof": "The same as for the Pascal machine: the clean-zone statement the model rests on, then a finite check of the 17-cycle.",
+  "proof": "The same as for 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: claim (C) of its README implies non-halting, but each epoch of it is a chance-like event of data with no short description; no finite check or known method proves it.",
   "basis": "README of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF, 'The near end runs on its own' (c/nearend.cpp, py/nearend_check.py), 23 December 2026",
   "confidence": "medium"
  },
