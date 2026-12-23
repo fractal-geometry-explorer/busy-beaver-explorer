@@ -52,7 +52,7 @@ def parse(tape,pos,lo,hi):
         else: return None
     if len(groups)<2: return None
     m,q=cnt(q)
-    if m%2==0 or m<5: return None
+    if m%2==0 or m<3: return None
     if any(tape[q:hi+2]): return None
     # predicted: left nearest-first = 1,1,0,1,1,L1 ; right
     right=[0,1]+[0,0,1]*(2*x+3)+[0]+[0,0,1]*(2*y+3)

@@ -229,11 +229,11 @@ theorem groups_tail (r : Nat) (Z : Tape) : ∀ (ts : List Nat),
     rw [groups_tail r Z ts, grp]; rfl
 
 theorem rightDen_trip (y q r n : Nat) (ts : List Nat) :
-    rightDen (2 * y + 1) ((2 * q + 3) :: (ts.map (fun t => 2 * t + 3) ++ [2 * r + 3])) (2 * n + 3) =
-      rightT y q r ts (rep (n + 1) a6 (cons false (cons false (cons true blank)))) := by
+    rightDen (2 * y + 1) ((2 * q + 3) :: (ts.map (fun t => 2 * t + 3) ++ [2 * r + 3])) (2 * n + 1) =
+      rightT y q r ts (rep n a6 (cons false (cons false (cons true blank)))) := by
   unfold rightDen rightT
   simp only [groups]
-  rw [groups_tail, grp, a_odd, show 2 * n + 3 = 2 * (n + 1) + 1 by omega, a_odd]; rfl
+  rw [groups_tail, grp, a_odd, a_odd]; rfl
 
 /-- The right side written as runs. -/
 def grpS : List Nat → Side → Side
@@ -296,7 +296,7 @@ structure CN where
   ts : List Nat
 
 def CN.cfg (s : CN) : Config :=
-  tripStart s.y s.q s.r s.ts (den s.L) (rep (s.n + 1) a6 (cons false (cons false (cons true blank))))
+  tripStart s.y s.q s.r s.ts (den s.L) (rep s.n a6 (cons false (cons false (cons true blank))))
 
 /-- Read `Lz x L1` off a side: an odd number of `011`, then `0111 0111`. -/
 def parseLz (L : Side) : Option (Nat × Side) :=
@@ -409,9 +409,9 @@ def toCN (c : RCfg St) : Option CN :=
         | q :: rest =>
           match rest.reverse with
           | r :: rts =>
-            if m0 = 2 * (m0 / 2) + 1 ∧ mc = 2 * ((mc - 3) / 2) + 3 ∧
+            if m0 = 2 * (m0 / 2) + 1 ∧ mc = 2 * (mc / 2) + 1 ∧
                 gs = (2 * q + 3) :: (rts.reverse.map (fun t => 2 * t + 3) ++ [2 * r + 3]) then
-              some ⟨L, m0 / 2, q, r, (mc - 3) / 2, rts.reverse⟩
+              some ⟨L, m0 / 2, q, r, mc / 2, rts.reverse⟩
             else none
           | [] => none
         | [] => none
@@ -450,7 +450,7 @@ theorem toCN_spec {c : RCfg St} {s : CN} (h : toCN c = some s) : c.toCfg = s.cfg
 /-- Write the boundary shape as runs. -/
 def ofCN (s : CN) : RCfg St :=
   ⟨([true], 1) :: ([true], 1) :: s.L,
-    mkRight (2 * s.y + 1) ((2 * s.q + 3) :: (s.ts.map (fun t => 2 * t + 3) ++ [2 * s.r + 3])) (2 * s.n + 3), .B⟩
+    mkRight (2 * s.y + 1) ((2 * s.q + 3) :: (s.ts.map (fun t => 2 * t + 3) ++ [2 * s.r + 3])) (2 * s.n + 1), .B⟩
 
 theorem ofCN_spec (s : CN) : (ofCN s).toCfg = s.cfg := by
   show (⟨den _, den (mkRight _ _ _), St.B⟩ : Config) = _

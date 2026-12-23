@@ -142,16 +142,23 @@ carried one. `conveyor_step_z` is the step when the carried entry `1110 (110)^(2
 carry and `1110 1` stands before the boundary: the `1110` is used up and the new front entry is a single `001`. In
 both, as in `conveyor_step`, the old front `a^(2y+1)` becomes the entry `a^(2y+2)` and the counter loses two `001`,
 for a list of any length; so the three chain, and the jump of `Engine.lean` takes whichever applies. With them a
-chain runs through the block of 0-entries at the left end until the counter is used up (for example the chain of
-46 steps that ends at step 2,766,656 with the counter at `a^3`). What the run
-still does cell by cell is the end of the counter, the last pass that complements the list, the refill, and the
-first conveyor steps of the next cycle (while the restored list has fewer than two entries).
+chain runs through the block of 0-entries at the left end until the counter is down to a single `001` (the three
+steps are proved for every odd counter from `(001)^3` on; for example the chain of 47 steps that ends at step
+2,781,228 with the counter at `a`).
 
-**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 1,092 steps of these three shapes occur,
-in chains of up to 75, and they cover 15,930,442 steps (80%; `conveyor_step` alone: 1,004 steps, 73%). A compiled
-copy of the Lean run made 10^6 moves (23 jumps, 379 steps, longest chain 46), and the configuration after each of
-its 23 jumps is the configuration of the direct simulation after the same number of steps. From state D and from
-state C the jump also fires.
+**What the run still does cell by cell** (observed on the cycle that ends near step 2,830,000; about 8% of that
+cycle). Two more round trips finish the counter: symbolic runs show that the turn at the right end works the same
+with a counter of one `001` and with none (`L D> 010011 (001001)^(q+1) 0 1 001 0^inf` and the same without the
+`001` both come back in 24q+37 steps), so the double trip still returns to the boundary shape, now with no `0 1`
+and no counter after the last entry. From there the next pass does not come back: the head stays at the right end
+and the refill eats the last entries into a new counter, and the first conveyor steps of the next cycle run while
+the restored list has fewer than two entries. These are the next branches to prove.
+
+**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 1,100 steps of these three shapes occur,
+in chains of up to 76, and they cover 16,059,212 steps (80%; `conveyor_step` alone with counters from `(001)^5`:
+1,004 steps, 73%). A compiled copy of the Lean run made 10^6 moves (24 jumps, 427 steps, longest chain 47), and the
+configuration after each of its 24 jumps is the configuration of the direct simulation after the same number of
+steps. From state D and from state C the jump also fires.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh
