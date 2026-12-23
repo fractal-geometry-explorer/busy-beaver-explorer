@@ -90,7 +90,7 @@ Open.
 - **The run as two sweep transducers** (23 December 2026, `py/sweeps.py`, `lean/Sweeps.lean`; the mirror machine's
   `py/sweeps.py` with this table): while it sweeps, the head never goes back more than two cells behind the farthest
   cell of the sweep, so one move reads one cell ahead with a window of at most two cells behind: 11 states
-  (direction, state, window), 22 entries, each checked in Lean against the machine. **Lean, kernel**: `halts_iff`,
+  (direction, state, window), 19 moves and 3 halting entries, each checked in Lean against the machine. **Lean, kernel**: `halts_iff`,
   the machine halts from blank tape if and only if the frame map reaches a left sweep in state F onto a 1.
   **What a halt is on the list.** A left sweep reads the cells to its left, nearest first, with five states:
   P (A, window 10), Q (A, window 01), S (A, window 11), E and F. P: 0 to E, 1 to F. E: 0 to Q, 1 to P. Q: 0 to S,
@@ -101,8 +101,20 @@ Open.
   **Trusted**: the run-length form of the transducers (`sweeps.py`, runs of gaps) agrees with direct simulation
   after every move to 2 * 10^7 steps (`sweeps.py check 20000000`), and its 18 round starts to 2 * 10^12 steps are
   those of `py/fast_rounds.py`, step for step and cell for cell (two programs that share no code).
-  Not done: an invariant on the list that excludes `11` at a word start. The round changes run lengths by a
-  Collatz-like rule, so such an invariant has to speak about the lengths, not only about the order of the pieces.
+  **Search for a word-level invariant (23 December 2026, negative).** (1) The set of windows of the tape at the
+  turns is small and stops growing: 131, 303 and 520 windows of 8, 12 and 16 cells, unchanged from 1.6 * 10^7 to
+  3 * 10^9 steps (`tools/sweep-transducer/kgrams.cpp`, H = 3). (2) "Every window is a seen window" is not closed
+  under the sweeps at 8, 12 or 16 cells (`tools/sweep-transducer/closure.py`): the sweeps of tapes built from seen
+  windows write windows the run never has. Letting the set grow until closed ends, at 8 cells, with all 256 windows
+  and a halt; at 12 and 16 cells it did not finish in 150 s. The window sets allow any order and any lengths of the
+  pieces, and some of those tapes halt. (3) The regular invariants over tokens that are the gaps of this list
+  (`tools/far/tokfar.cpp`, scheme `zr`), over blocks and by abstract regular model checking were swept over all
+  open machines on 4 December without a closure. (4) What the halt does not depend on: at each of the first 11
+  round starts, one run length was changed by 1, 2 or 3 in either direction, 227 tapes in all, and none halts
+  within 10^9 steps (direct simulation). So no single length is critical, and a count of one run modulo a small
+  number is not the missing piece; the tapes that halt differ from the run in the order of the pieces or in
+  small lengths (the five halting instances of the closure test all have run lengths of at most 7).
+  Not found: a set of lists that the round preserves and that has no `11` at a word start. The machine stays open.
 - **Trusted**: no halt in 10^9 steps; the near-miss count (`c/nbhd.c`); the round start at step 4,516,954,072.
 - **Open**: the round map is not closed: new tail shapes keep appearing (TD at 19199, another at 28802).
 

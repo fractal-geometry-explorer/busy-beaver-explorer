@@ -48,6 +48,7 @@ crossing sequence). The second is measured by re-running ten times longer.
 | `report.py` | writes the Markdown report of one machine |
 | `kgrams.cpp` | screen: growth of the set of K-cell windows of the tape at turn-detection instants. `kgrams TM STEPS H K`; `DUMPF=file` writes the head-free windows by side |
 | `turn_windows.py` | the same window sets from full tapes (slow, for checking). `turn_windows.py TM STEPS K OUT` |
+| `sweeps.py` | the run of any machine as two sweep transducers with a window of two cells: `sweeps.py MACHINE table`, `check N` (run-length simulator against direct simulation), `events MAXSTEPS`, `lean` (writes `holdouts/MACHINE/lean/Sweeps.lean` with `halts_iff`: the machine halts from blank tape iff the frame map reaches the halting entry). General form of the script of `1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---`; run on the ten machines of the coverage pass |
 | `closure.py` | is "all windows are seen windows" closed under sweeps and turns? `closure.py TM WINDOWS K [H] [grow]`. Negative for the twin pair, see `holdouts/F01_TRANSDUCERS.md` |
 | `leangen.py` | writes `holdouts/<machine>/lean/Transducers.lean`: the transitions, their check against the table by `decide`, and the theorems that every path is the machine's sweep (`tools/lean/TM/Tiling.lean`) |
 | `f01_decode.txt` | the 15 F01 machines on route `decode` on 21 December 2026 |

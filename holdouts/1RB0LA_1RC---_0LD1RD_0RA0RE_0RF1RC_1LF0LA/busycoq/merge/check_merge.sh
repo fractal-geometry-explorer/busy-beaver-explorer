@@ -17,4 +17,4 @@ if coqc --version | grep -q "version 8\.\(1[0-9]\)\."; then cp "$HERE/Compat820.
 coqc -Q . BusyCoq -Q ./BigInt BigInt Compat820.v
 python3 "$HERE/mkTCGenH.py"
 coqc -Q . BusyCoq -Q ./BigInt BigInt TCGenH.v
-for f in HoldRules HoldMerge HoldMerge2 HoldMerge3 HoldMerge4; do cp "$HERE/$f.v" .; coqc -Q . BusyCoq -Q ./BigInt BigInt $f.v > $f.out; grep -v "Tactic call" $f.out || true; done
+for f in HoldRules HoldChain HoldMerge HoldMerge2 HoldMerge3 HoldMerge4; do cp "$HERE/$f.v" .; coqc -Q . BusyCoq -Q ./BigInt BigInt $f.v > $f.out; grep -v "Tactic call" $f.out || true; done
