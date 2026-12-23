@@ -1,0 +1,183 @@
+{
+"machine": "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+"threshold": 4,
+"modes": [
+{
+"rule": "visit_R_1",
+"shape": "L (01)^v1+2 C> 1 0^inf",
+"after": "L (01)^v1+2 1 1 0 1 B> 1 0^inf",
+"counters": [
+"v1"
+],
+"steps": "16",
+"full_tape": false,
+"observed": 155
+}
+],
+"edges": [
+{
+"from": 0,
+"lo": [
+0
+],
+"hi": [
+null
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"samples": 40,
+"max_steps_seen": 93
+}
+}
+],
+"init": null,
+"notes": [
+"ambiguous match of visit_R_1"
+],
+"screen": {
+"machine": "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+"rules": 1,
+"counters": 1,
+"context_rules": 1,
+"rule_instances_checked": 12,
+"rule_check_failures": [],
+"run": {
+"steps": 1000000000,
+"visits": 1476,
+"halted": null
+},
+"t_events": 13.3,
+"context_rules_made_whole": 0,
+"context_words": {
+"visit_R_1": {
+"matches": 26,
+"distinct_contexts": 13,
+"rules_added": 0
+}
+},
+"t_build": 13.4,
+"proved": {
+"edges": {
+"chain:GAP": 1
+},
+"pure_vass": true
+},
+"late_visits_matching": "13 of 200",
+"inits": {
+"first": {
+"step": 10,
+"mode": 0,
+"v": [
+0
+]
+},
+"late": {
+"step": 650990635,
+"mode": 0,
+"v": [
+0
+]
+}
+},
+"forward_proved": {
+"first": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+0
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+0
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": ""
+}
+}
+},
+"closed": {
+"edges": {
+"observed:PEEK": 1
+},
+"seconds": 13.6,
+"all_exact": true,
+"doors": 1,
+"halt_doors": []
+},
+"forward_closed": {
+"first": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+0
+],
+"door": {
+"to": "PEEK",
+"guard": "always",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 0,
+"v": [
+0
+],
+"door": {
+"to": "PEEK",
+"guard": "always",
+"why": ""
+}
+}
+},
+"t_forward": 13.6,
+"replay_late": "0 of 12",
+"backward": {
+"halt": {
+"targets": 0,
+"status": "no such door"
+},
+"any_door": {
+"targets": 1,
+"first": {
+"status": "in-set",
+"exact": true,
+"search": "exact",
+"boxes": 1
+},
+"late": {
+"status": "in-set",
+"exact": true,
+"search": "exact",
+"boxes": 1
+}
+}
+},
+"notes": [
+"ambiguous match of visit_R_1"
+],
+"seconds": 13.6
+}
+}

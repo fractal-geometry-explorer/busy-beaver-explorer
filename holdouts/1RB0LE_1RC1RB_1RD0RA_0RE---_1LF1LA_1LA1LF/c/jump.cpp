@@ -20,6 +20,8 @@
 //   START=X LB=12 ./jump run K [ck] [resume]  run to list step K (checkpoint format of startlist.cpp / bitlist.cpp)
 //   START=X LB=12 ./jump lr K                 longrun job (notes/long-runs.md): $LR_CKPT/state.bin, EVENTS, RESULT
 //   ./jump tm H state.bin                     rebuild the tape of a saved list state and run the Pascal table
+//   HINT=file with `run`: also write one bit per list step done, the parity of the far list (w, or O in an even
+//                                             crossing bounce) swept in that step, 0 if none: the hints c/pv.cpp checks
 //   Checked (21 Dec 2026): state for state against startlist.cpp for 10^6 list steps from A, D and E; identical
 //   full state to the exact run at start D list step 65,124,403 and after 20,000 exact steps from the jump state at
 //   start E list steps 1.5*10^8 (crossing) and 2.32*10^8 (plain phase); runs with LB 10, 12, 13 and different
@@ -43,6 +45,7 @@ static void shl(W64&v,size_t nbits,size_t sh){ if(!sh) return; size_t nw=v.size(
   for(size_t i=nw;i-->0;){ u64 x=0; if(i>=ws){ x=v[i-ws]<<bs; if(bs&&i>=ws+1) x|=v[i-ws-1]>>(64-bs); } v[i]=x; }
   if(nbits&63) v[nw-1]&=msk(nbits&63); }
 static const u64 EV=0x5555555555555555ULL, OD=0xAAAAAAAAAAAAAAAAULL;
+static vector<u64> HB; static size_t HN=0; static inline void emit(int b){ if((HN&63)==0) HB.push_back(0); if(b) HB.back()|=1ULL<<(HN&63); HN++; }
 long long jumps=0, jumped=0, aborts=0, badclass=0, jumps2=0, jumped2=0;
 static size_t MARGIN=1024;
 // The part of a zone below an even cut a (a multiple of 64) whose even class is zero: its odd class U evolves by
@@ -76,7 +79,7 @@ static long long blockT(BS&st,int LB,long long Jmax,Ctr&c){
   while(J<Jmax&&!B.full()){
     int S=B.S(); startOut(NW,true); size_t where=0; int pw,e=0; int cls=scanW(WIN,1,NW,true,st.s,where,pw,e);
     if(!cls){ aborts++; break; }
-    applyRest(st,cls,where,true); swap(WIN,NW); int P=S^pw; p^=1^P; B.b.push_back(1^P); J++; zmax=max(zmax,a+WIN.n);
+    applyRest(st,cls,where,true); swap(WIN,NW); int P=S^pw; p^=1^P; B.b.push_back(1^P); J++; emit(P); zmax=max(zmax,a+WIN.n);
   }
   if(J==0) return 0;
   vector<uint8_t> Wd(WIN.n); for(size_t i=0;i<WIN.n;i++) Wd[i]=WIN.get(i);
@@ -99,7 +102,7 @@ static long long blockT2(BS&st,int LB,long long Jmax,Ctr&c){
     else { S=B.S(); startOut(NO,true); size_t wh; int e1=0; int c1=scanW(WO,0,NO,false,st.s,wh,po,e1); if(c1||e1){ aborts++; break; } }
     startOut(NW,false); size_t where=0; int pw,e=0; int cls=scanW(WN,1,NW,true,st.s,where,pw,e);
     if(!cls){ aborts++; break; }
-    if(q) WO.set(WO.n-1,0); else { swap(WO,NO); int P=S^po; p^=P; B.b.push_back(P); }
+    if(q){ WO.set(WO.n-1,0); emit(0); } else { swap(WO,NO); int P=S^po; p^=P; B.b.push_back(P); emit(P); }
     applyRest(st,cls,where,true); swap(WN,NW); J++; c.kinds[1]++;
     size_t z=tz_back(WO); for(size_t j=0;j<z;j++) WN.push_front(0); WO.pop_back(z);
     zmax=max(zmax,a+WO.n+WN.n);
@@ -149,14 +152,15 @@ int main(int argc,char**argv){
   if(mode=="tm"){ long long H=atoll(argv[2]); Ctr c0; load(argv[3],st,c0); byt::St bb=toByte(st); long long r=byt::runTM(bb,H);
     printf("list step %lld, state k=%d, |w| %zu |O| %zu |s| %zu: %s %lld\n",c0.i,st.k,st.w.n,st.O.n,st.s.n,r>=0?"the machine halts after":(r==-2?"tape overflow after":"no halt within"),r>=0?r:H); return 0; }
   if(mode=="run"){ long long K=atoll(argv[2]); const char*ck=argc>3?argv[3]:nullptr; Ctr c; if(argc>4) load(argv[4],st,c);
+    long long HS=c.i; auto wh=[&](){ if(!getenv("HINT")) return; FILE*f=fopen(getenv("HINT"),"wb"); long long hd[2]={HS,(long long)HN}; fwrite(hd,8,2,f); fwrite(HB.data(),8,HB.size(),f); fclose(f); };
     size_t MIN=getenv("MIN")?atol(getenv("MIN")):200000; auto t0=chrono::steady_clock::now(), tl=t0; long long nextp=(c.i/1000000+1)*1000000;
     while(c.i<K){
       if(st.k==2){ c.eo++; c.k=0; string pf; for(size_t j=0;j<16&&j<st.w.n;j++) pf+=char(48+st.w.get(st.w.n-1-j));
         printf("list step %lld: E reads the last 1, %s, zone %zu letters, p %d, near %s\n",c.i,st.zk?"during a crossing":"no crossing",st.w.n,st.p,pf.c_str()); fflush(stdout); }
       long long J=0; if(st.k==0&&st.w.n>=MIN) J=blockT(st,LB,K-c.i,c); else if(st.k==1&&st.O.n>=MIN) J=blockT2(st,LB,K-c.i,c);
       if(J>0){ for(auto&e:NWEV) printf("  no witness: step %lld, bounce %lld after it, |s| = %lld\n",c.i+e[0],e[1],e[2]); c.i+=J; }
-      else { if(!step1(st)){ printf("DANGER at %lld: %s\n",c.i,dmsg.c_str()); fflush(stdout); if(ck) save((string(ck)+".fail").c_str(),st,c); return 1; }
-        c.kinds[st.k]++; c.zmax=max(c.zmax,st.w.n+st.O.n);
+      else { if(!step1(st)){ printf("DANGER at %lld: %s\n",c.i,dmsg.c_str()); fflush(stdout); if(ck) save((string(ck)+".fail").c_str(),st,c); wh(); return 1; }
+        emit(g_hint); c.kinds[st.k]++; c.zmax=max(c.zmax,st.w.n+st.O.n);
         if(st.k==1&&!st.r){ if(c.k>=0) c.k++; c.tot++; if(!witnessTop(st.s)){ c.nw++; printf("  no witness: step %lld, bounce %lld after it, |s| = %zu\n",c.i,c.k,st.s.n); } }
         c.i++; }
       if(c.i>=nextp||c.i>=K){ nextp+=1000000; double el=chrono::duration<double>(chrono::steady_clock::now()-t0).count();
@@ -164,5 +168,5 @@ int main(int argc,char**argv){
           c.i,c.kinds[0],c.kinds[1],c.kinds[2],c.zmax,st.w.n,st.O.n,st.s.n,c.tot,c.nw,jumped,jumps,jumped2,jumps2,aborts,badclass,el); fflush(stdout); }
       if(ck&&chrono::duration<double>(chrono::steady_clock::now()-tl).count()>600){ save(ck,st,c); tl=chrono::steady_clock::now(); }
     }
-    if(ck) save(ck,st,c); return 0; }
+    if(ck) save(ck,st,c); wh(); return 0; }
 }

@@ -108,6 +108,7 @@ static long long runTM(const St&x,long long H){ V L,R; cfgOf(x,L,R); long SZ=(lo
 
 }
 typedef uint64_t u64;
+int g_hint=0;
 
 static inline u64 rbit(u64 x){ x=__builtin_bswap64(x);
   x=((x>>4)&0x0F0F0F0F0F0F0F0FULL)|((x&0x0F0F0F0F0F0F0F0FULL)<<4);
@@ -195,16 +196,16 @@ static bool endf(BS&st,BV&W,int e,int r,int zk,int p){
 }
 static void startOut(BV&o,bool zero){ o.clear(); if(zero){ o.base=16*64-1; o.n=1; o.a[15]&=~(1ULL<<63); } }
 static bool bounce_plain(BS&st,bool hasTail,int r){
-  startOut(NW,true); size_t where=0; int pw,e=0; int cls=scanW(st.w,1,NW,hasTail,st.s,where,pw,e); int p2=st.p^(1^pw);
+  startOut(NW,true); size_t where=0; int pw,e=0; int cls=scanW(st.w,1,NW,hasTail,st.s,where,pw,e); int p2=st.p^(1^pw); g_hint=pw;
   if(cls){ applyRest(st,cls,where,hasTail); swap(st.w,NW); st.k=0; st.O.clear(); st.p=p2; st.r=r; st.zk=0; return true; }
   if(hasTail) st.s.clear();
   return endf(st,NW,e,r,0,p2);
 }
 static bool bounce_o(BS&st,bool hasTail,int r){
-  int q=1^st.w.parity(); int p=st.p; bool flip=false;
+  int q=1^st.w.parity(); int p=st.p; bool flip=false; g_hint=0;
   if(q){ assert(st.O.back()); flip=true; }
   else { startOut(NO,true); size_t wh; int po,e1=0; int c1=scanW(st.O,0,NO,false,st.s,wh,po,e1);
-    if(c1||e1){ dmsg="even bounce blocked by far part"; return false; } p^=po; }
+    if(c1||e1){ dmsg="even bounce blocked by far part"; return false; } p^=po;  g_hint=po; }
   startOut(NW,false); size_t where=0; int pw,e=0; int cls=scanW(st.w,1,NW,hasTail,st.s,where,pw,e);
   if(!cls && !e && !r){ dmsg="A: F reaches blank end inside a crossing"; return false; }
   if(flip) st.O.set(st.O.n-1,0); else swap(st.O,NO);

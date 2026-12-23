@@ -40,6 +40,12 @@ jobs:
         run: python3 tools/tests/test_autoseq.py
       - name: ckpack (checkpoint packers are exact)
         run: python3 tools/tests/test_ckpack.py
+      - name: Install numpy (ruledraft)
+        run: sudo apt-get update -q && sudo apt-get install -y -q python3-numpy
+      - name: ruledraft (visit rule tables of the batch decode pass, one Lean visit rule)
+        run: . /etc/profile.d/lean.sh && python3 tools/tests/test_ruledraft.py
+      - name: vass (visit rules as counter systems, backward coverability)
+        run: python3 tools/tests/test_vass.py
       - name: 1RB1RA_1RC1LB Lean
         run: . /etc/profile.d/lean.sh && bb6-1RB1RA_1RC1LB/lean/check.sh
       - name: 1RB1RA_1RC1LB cycles in pieces (16 levels; the full check is check_cycles.sh 35 6)

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF</p>
     <p class="stand computed"><b>Computed, not proved: it halts</b><span>An exact accelerated computation in this repository finds this. It is not a Lean proof of the whole run; the ledger below says what each part rests on.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 21 December 2026.</p>
+    <p class="asof">Status as of 23 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>It halts</b> (trusted computation, 21 December 2026). Lean reduces the machine to one list program <code>astep</code> started at its first right turn (step 48) and proves that each list step is a stretch of the machine's own run. Run exactly, that program fails at list step 245,194,932: four list steps after E reads the last 1 with a zone of 184,168,219 letters, an even crossing bounce is blocked by its far part. The tape rebuilt from that list state halts after 6,630,055,723 more steps, on D reading a 1, with 322,296,372 ones on the tape. That makes about 8&middot;10<sup>16</sup> steps from blank tape (an estimate from the zone sizes; the exact count is not computed). The orbit was computed with an exact block-jump version of the list program (the far part of the zone evolves by a fixed linear map over GF(2)), checked state for state against the plain one and reproduced byte for byte with other block sizes. This is not a Lean or Coq certificate. The slow twin <a href="../1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/explainer.html">1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA</a> does not halt with it: its first break is this halt, where the twin writes 0 and goes on.</p>
+      <p><b>It halts</b> (trusted computation, 21 December 2026). Lean reduces the machine to one list program <code>astep</code> started at its first right turn (step 48) and proves that each list step is a stretch of the machine's own run. Run exactly, that program fails at list step 245,194,932: four list steps after E reads the last 1 with a zone of 184,168,219 letters, an even crossing bounce is blocked by its far part. The tape rebuilt from that list state halts after 6,630,055,723 more steps, on D reading a 1, with 322,296,372 ones on the tape. That makes 38,327,816,444,997,519 transitions from blank tape (about 3.832&middot;10<sup>16</sup>; exact count). The orbit was computed with an exact block-jump version of the list program (the far part of the zone evolves by a fixed linear map over GF(2)), checked state for state against the plain one and reproduced byte for byte with other block sizes. On 23 December 2026 both computations were redone with independent programs: a second list program that uses no closed form (it evaluates the same bounces in another order and checks every parity it is given) reaches the identical state at the end of each of 34 segments, and a simulator written from the Lean definitions halts from that state after the same 6,630,055,723 transitions. Lean proves that these two finite facts imply the halt (<code>halts_of_list_run</code>). The computations themselves are not a Lean or Coq certificate. The slow twin <a href="../1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/explainer.html">1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA</a> does not halt with it: its first break is this halt, where the twin writes 0 and goes on.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -160,6 +160,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>start</code>, <code>not_halts_of_arun</code>, <code>lean/Start.lean</code></p>
       </div>
       <div class="card">
+        <h3>The halt as two finite statements</h3>
+        <p><code>arun_steps_fin</code>: a finite run of the list program is a run of the machine. <code>halts_of_list_run</code>: if <code>k</code> steps of the list program lead from the first right turn (<code>EO [b,a,b,a,a,a]</code>, p = 1) to a list state <code>S</code>, and the machine halts from the tape of <code>S</code>, then the machine halts from blank tape. Nothing is computed here; the two hypotheses are what the two computations below establish.</p>
+        <p class="where"><code>lean/HaltCert.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The slow twin 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA follows this run</h3>
         <p>In <a href="../1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA/explainer.html">1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA</a>'s folder: that machine is a slowed-down copy of this one (one step here is one or three steps there, on the same tape) up to the first <em>break</em>, this machine in D with a 1 in one of the two cells ahead; one of the two halts if and only if a break comes; and this machine's list reduction, re-checked for a watched copy of this table that halts at breaks, rules out every break. So if the list program never fails from step 48, neither machine halts. The list program does fail (list step 245,194,932), and the first break of this run is its halt (D on a 1, <code>break_one</code>), where the twin writes 0 and goes on; run on from there it does not halt in 3&middot;10<sup>10</sup> steps, so the twin's question stays open.</p>
         <p class="where"><code>sim_step</code>, <code>halts_or_iff_break</code>, <code>not_halts_of_arun</code>: <code>lean/TwinE.lean</code>, <code>lean/JointE.lean</code>, <code>lean/NoBreakE.lean</code> in 1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA</p>
@@ -216,6 +221,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>START=E LB=9 MARGIN=512 ./jump test 1000000 3000</code>; <code>c/jump.cpp</code></p>
       </div>
       <div class="card">
+        <h3>The 245,194,932 list steps, checked by a second program (23 December 2026)</h3>
+        <p><code>c/pv.cpp</code> runs the list program bounce by bounce, with no closed form for many bounces. A sweep of the far list is causal from its far end, given one bit (the list's parity). For a block of about 1,000 list steps the program runs the last few hundred letters, the near part and the frozen word literally, taking each sweep's parity from a hint file written by <code>c/jump.cpp</code>, then takes the rest of the far list through the same sweeps in cache-sized pieces, which gives the true parity before each sweep. Every hinted parity is checked (184,132,481 checks, none failed), so a wrong hint can only stop the program. In 34 segments (7.8 core-hours) it reaches, at the end of every segment, the state the block-jump program saved there, up to the failing state, where it too finds that <code>astep</code> returns none. Its self test steps 328,145 random list states exactly as a literal transcription of the Lean <code>astep</code> does, and for 81,998 of them the raw machine confirms the step and its length.</p>
+        <p class="where"><code>c/pv.cpp</code>, <code>c/lit.h</code>, <code>data/pv_segments.txt</code>; <code>./pv selftest 20000</code></p>
+      </div>
+      <div class="card">
+        <h3>The halt is at step 38,327,816,444,997,520</h3>
+        <p><code>c/replay.cpp</code> builds the tape of the failing list state from the Lean definition of <code>cfg</code> and runs this machine's own table: it halts after 6,630,055,723 transitions, in D reading a 1, with 322,296,372 ones, with no break before (the same numbers as <code>c/halt.cpp</code>, which shares no code with it). <code>c/pv.cpp</code> counts the machine steps of every list step (checked against the raw machine in its self test): 38,327,809,814,941,748 from the first right turn to the failing state. With the 48 steps before the first right turn the machine makes 38,327,816,444,997,519 transitions from blank tape, about 3.832&middot;10<sup>16</sup>, and the halting step is number 38,327,816,444,997,520.</p>
+        <p class="where"><code>c/replay.cpp</code>, <code>c/pv.cpp</code>, <code>data/pv_segments.txt</code></p>
+      </div>
+      <div class="card">
         <h3>The list machine did not fail in the first 40,000 list steps</h3>
         <p>The Python list machine agrees with the real machine at every one of the 17,546 right turns of the first 2&middot;10<sup>8</sup> steps (9,414 ordinary, 8,113 crossing, 19 with A on the last 1). Run on its own from step 48 it takes 40,000 list steps (16,600 ordinary turns, 23,381 crossing turns, 19 with A on the last 1) without failing; the far part is clean at every crossing turn and the zone grows to 22,714 letters. Of its 2,878 crossing turns with blank end, 2,874 have a witness in the frozen word; the other 4 are each the first bounce after A reads the last 1 during a crossing, with frozen word <code>0</code>, and the list machine gets past them.</p>
         <p class="where"><code>py/listrun.py</code> (the other machine's <code>py/listmachine.py</code> and <code>py/race.py</code> from this start)</p>
@@ -260,7 +275,10 @@ gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LE_1RC1RB_1RD0RA_0RE-
 gcc -O2 -o nbhd holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/nbhd.c &amp;&amp; ./nbhd 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF 1000000000 B 0
 python3 holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/py/route.py        # rewrites lean/Route.lean
 g++ -O3 -march=native -fopenmp -o jump holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/jump.cpp &amp;&amp; START=E LB=12 ./jump run 245194932 E.bin   # about 20 minutes; saves the state before the failing step
-g++ -O3 -march=native -o halt holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/halt.cpp &amp;&amp; ./halt E.bin 10000000000</code></pre>
+g++ -O3 -march=native -o halt holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/halt.cpp &amp;&amp; ./halt E.bin 10000000000
+g++ -O3 -march=native -o pv holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/pv.cpp &amp;&amp; ./pv selftest 20000
+START=E LB=12 HINT=h.bin ./jump run 245194932 E.bin &amp;&amp; PV_STEPS=1024 PV_MT=128 PV_MX=4096 CK=pv.ck EXPECT=E.bin ./pv run E 245194932 h.bin   # the second check of the list run, about 8 core-hours
+g++ -O2 -o replay holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/c/replay.cpp &amp;&amp; ./replay E.bin 20000000000</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/status.json</code>; edit that file and rebuild rather than editing this page.</p>

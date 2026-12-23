@@ -1,0 +1,384 @@
+{
+"machine": "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA",
+"threshold": 2,
+"modes": [
+{
+"rule": "visit_R_1",
+"shape": "0^inf (11)^v10 1 1 1 1 (00)^v9 0 0 0 0 (11)^v8 1 1 1 1 (00)^v7 0 0 0 0 (11)^v6 1 1 1 1 (00)^v5 0 0 0 0 (11)^v4 1 1 1 1 (00)^v3 0 0 0 0 (11)^v2 1 1 1 1 (00)^v1 0 0 0 0 0 (11)^v0 1 1 1 A> 1 0^inf",
+"after": "0^inf (11)^v10 1 1 1 1 (00)^v9 0 0 0 0 (11)^v8 1 1 1 1 (00)^v7 0 0 0 0 (11)^v6 1 1 1 1 (00)^v5 0 0 0 0 (11)^v4 1 1 1 1 (00)^v3 0 0 0 0 (11)^v2 1 1 1 1 (00)^v1 0 (11)^v0 1 1 1 1 1 1 1 1 1 A> 1 0^inf",
+"counters": [
+"v0",
+"v1",
+"v2",
+"v3",
+"v4",
+"v5",
+"v6",
+"v7",
+"v8",
+"v9",
+"v10"
+],
+"steps": "10 * v0 + 28",
+"full_tape": true,
+"observed": 9454
+},
+{
+"rule": "visit_R_2",
+"shape": "0^inf (11)^v8 1 1 1 1 (00)^v7 0 0 0 0 (11)^v6 1 1 1 1 (00)^v5 0 0 0 0 (11)^v4 1 1 1 1 (00)^v3 0 0 0 0 (11)^v2 1 1 1 1 (00)^v1 0 0 0 0 0 (11)^v0 1 1 1 A> 1 0^inf",
+"after": "0^inf (11)^v8 1 1 1 1 (00)^v7 0 0 0 0 (11)^v6 1 1 1 1 (00)^v5 0 0 0 0 (11)^v4 1 1 1 1 (00)^v3 0 0 0 0 (11)^v2 1 1 1 1 (00)^v1 0 (11)^v0 1 1 1 1 1 1 1 1 1 A> 1 0^inf",
+"counters": [
+"v0",
+"v1",
+"v2",
+"v3",
+"v4",
+"v5",
+"v6",
+"v7",
+"v8"
+],
+"steps": "10 * v0 + 28",
+"full_tape": true,
+"observed": 6070
+},
+{
+"rule": "visit_R_3",
+"shape": "0^inf (11)^v12 1 1 1 1 (00)^v11 0 0 0 0 (11)^v10 1 1 1 1 (00)^v9 0 0 0 0 (11)^v8 1 1 1 1 (00)^v7 0 0 0 0 (11)^v6 1 1 1 1 (00)^v5 0 0 0 0 (11)^v4 1 1 1 1 (00)^v3 0 0 0 0 (11)^v2 1 1 1 1 (00)^v1 0 0 0 0 0 (11)^v0 1 1 1 A> 1 0^inf",
+"after": "0^inf (11)^v12 1 1 1 1 (00)^v11 0 0 0 0 (11)^v10 1 1 1 1 (00)^v9 0 0 0 0 (11)^v8 1 1 1 1 (00)^v7 0 0 0 0 (11)^v6 1 1 1 1 (00)^v5 0 0 0 0 (11)^v4 1 1 1 1 (00)^v3 0 0 0 0 (11)^v2 1 1 1 1 (00)^v1 0 (11)^v0 1 1 1 1 1 1 1 1 1 A> 1 0^inf",
+"counters": [
+"v0",
+"v1",
+"v2",
+"v3",
+"v4",
+"v5",
+"v6",
+"v7",
+"v8",
+"v9",
+"v10",
+"v11",
+"v12"
+],
+"steps": "10 * v0 + 28",
+"full_tape": true,
+"observed": 3773
+}
+],
+"edges": [
+{
+"from": 0,
+"lo": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"hi": [
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "chain",
+"info": {
+"why": "too many counters for the grid"
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"hi": [
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "chain",
+"info": {
+"why": "too many counters for the grid"
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"hi": [
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "chain",
+"info": {
+"why": "too many counters for the grid"
+}
+}
+],
+"init": null,
+"notes": [
+"visit_R_1: 11 counters, too many for the grid; its results are an open exit",
+"visit_R_2: 9 counters, too many for the grid; its results are an open exit",
+"visit_R_3: 13 counters, too many for the grid; its results are an open exit"
+],
+"screen": {
+"machine": "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA",
+"rules": 3,
+"counters": 13,
+"context_rules": 0,
+"rule_instances_checked": 48,
+"rule_check_failures": [],
+"run": {
+"steps": 1000000000,
+"visits": 19996,
+"halted": null
+},
+"t_events": 9.2,
+"t_build": 9.2,
+"proved": {
+"edges": {
+"chain:GAP": 3
+},
+"pure_vass": true
+},
+"late_visits_matching": "200 of 200",
+"inits": {
+"first": {
+"step": 1209639,
+"mode": 1,
+"v": [
+8,
+623,
+1,
+4,
+1,
+10,
+1,
+10,
+1
+]
+},
+"late": {
+"step": 977962121,
+"mode": 2,
+"v": [
+10730,
+9027,
+1,
+4,
+1,
+0,
+1,
+7,
+4,
+10,
+1,
+10,
+1
+]
+}
+},
+"forward_proved": {
+"first": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 1,
+"v": [
+8,
+623,
+1,
+4,
+1,
+10,
+1,
+10,
+1
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": "too many counters for the grid"
+}
+},
+"late": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 2,
+"v": [
+10730,
+9027,
+1,
+4,
+1,
+0,
+1,
+7,
+4,
+10,
+1,
+10,
+1
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": "too many counters for the grid"
+}
+}
+},
+"closed": {
+"edges": {
+"chain:GAP": 3
+},
+"seconds": 26.1,
+"all_exact": true,
+"doors": 3,
+"halt_doors": []
+},
+"forward_closed": {
+"first": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 1,
+"v": [
+8,
+623,
+1,
+4,
+1,
+10,
+1,
+10,
+1
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": "too many counters for the grid"
+}
+},
+"late": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 2,
+"v": [
+10730,
+9027,
+1,
+4,
+1,
+0,
+1,
+7,
+4,
+10,
+1,
+10,
+1
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": "too many counters for the grid"
+}
+}
+},
+"t_forward": 26.1,
+"replay_late": "0 of 199",
+"backward": {
+"halt": {
+"targets": 0,
+"status": "no such door"
+},
+"any_door": {
+"targets": 3,
+"first": {
+"status": "in-set",
+"exact": true,
+"search": "exact",
+"boxes": 2
+},
+"late": {
+"status": "in-set",
+"exact": true,
+"search": "exact",
+"boxes": 3
+}
+}
+},
+"notes": [
+"visit_R_1: 11 counters, too many for the grid; its results are an open exit",
+"visit_R_2: 9 counters, too many for the grid; its results are an open exit",
+"visit_R_3: 13 counters, too many for the grid; its results are an open exit"
+],
+"seconds": 26.1
+}
+}

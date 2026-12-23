@@ -113,6 +113,31 @@ def leftB(n):
     if a==0 or w[:1]!=(1,): return None
     STAT['left'+q]=STAT.get('left'+q,0)+1
     return (push(('b',(1,1)),push(('D',a-1 if q=='B' else a,1),r)), push(('b',w[1:]),Rt[1:]), 'B')
+def scanB(n):
+    Lt,Rt,q=n
+    if q!='B' or not Rt or Rt[0][0]!='b': return None
+    a,w=take((0,1),Rt[0][1])
+    if a==0: return None
+    STAT['scanB']=STAT.get('scanB',0)+1
+    return (push(('b',(1,1)*a),Lt), push(('b',w),Rt[1:]), 'B')
+def bitsB(n):
+    Lt,Rt,q=n
+    if q!='B' or not Rt or Rt[0][0]!='b': return None
+    w=Rt[0][1]
+    if w[:6]==(0,0,1,1,0,1):
+        r=after((1,1),Lt)
+        if r is None: return None
+        STAT['collB']=STAT.get('collB',0)+1
+        if r and r[0][0]=='D': r=push(('D',r[0][1]+2,1),push(('D',r[0][1],r[0][2]-1),r[1:]))
+        else: r=push(('b',(1,1,1,1)),r)
+        return (push(('b',(1,1,0,0)),r), push(('b',w[6:]),Rt[1:]), 'C')
+    a,v=take((1,0),w)
+    if a>=1 and v[:5]==(0,1,1,0,1):
+        r=after((1,1),Lt)
+        if r is None: return None
+        STAT['finB']=STAT.get('finB',0)+1
+        return (push(('b',(1,1,0,0)),push(('D',a,1),r)), push(('b',v[5:]),Rt[1:]), 'C')
+    return None
 def loop(n):
     Lt,Rt,q=n
     if q not in 'BC': return None
@@ -145,6 +170,24 @@ def macro(n):
             d=r[0]
             STAT['pairs']=STAT.get('pairs',0)+1
             return (push(('b',(0,1,0,0,1,0)),push(('D',d[1],d[2]%2),r[1:])), [('b',(1,))]+push(('P',d[1]-2,d[2]//2),lrest), 'E')
+        r2=after((0,1,0,0,1,0,1,0),Lt)
+        if r2 and r2[0][0]=='D':
+            d=r2[0]
+            STAT['paired']=STAT.get('paired',0)+1
+            return (push(('b',(0,1,0,0)),push(('D',d[1],d[2]-1),r2[1:])), push(('b',(1,)+(1,0)*d[1]+(1,1,0,1,1,0,1)),lrest), 'E')
+        r2=after((0,1,0,0,1),Lt)
+        if r2 and r2[0][0]=='D':
+            d=r2[0]
+            STAT['even']=STAT.get('even',0)+1
+            return (push(('b',(1,1)),push(('D',d[1]+1,1),push(('b',(1,0)),push(('D',d[1],d[2]-1),r2[1:])))), lrest, 'B')
+        if r and r[0][0]=='D':
+            aa=r[0][1]; r1=push(('D',aa,r[0][2]-1),r[1:])
+            if r1 and r1[0][0]=='D':
+                m=r1[0][1]; rest=push(('b',(1,0)),push(('D',m,r1[0][2]-1),r1[1:]))
+                STAT['defect%d'%min(aa,2)]=STAT.get('defect%d'%min(aa,2),0)+1
+                if aa==0: return (push(('b',(1,1,0,0)),push(('D',m+2,1),rest)), [('b',(1,))]+lrest if False else lrest, 'C')
+                if aa==1: return (push(('b',(1,1)),push(('D',0,2),push(('D',m+1,1),rest))), lrest, 'B')
+                return (push(('b',(0,1,0,0)),rest), push(('b',(1,)+(1,0)*(m+2)+(1,1)*(aa-2)+(1,0,1,1,0,1)),lrest), 'E')
         return None
     if q=='B' and Rt and Rt[0][0]=='S':
         r=after((1,1),Lt)
@@ -179,6 +222,8 @@ def F(n):
     if m is None: m=turnB(n)
     if m is None: m=evenB(n)
     if m is None: m=leftB(n)
+    if m is None: m=scanB(n)
+    if m is None: m=bitsB(n)
     if m is not None: return m,True
     r=raw(n)
     return r,False

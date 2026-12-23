@@ -1,0 +1,41 @@
+Segments of the start-E list orbit checked by c/pv.cpp against the checkpoints of c/jump.cpp (23 December 2026).
+Each line: list steps, this program's digest of the state at both ends, sweeps of the far list, hinted parities checked, machine steps, seconds.
+
+          0 ->     3000000  start digest c7ab7b6e0a6acb6f  end digest fa080f382e9eafb7  identical to the block-jump state  sweeps    2170649  parities checked    2147814  machine steps       5594808007448     29 s
+    3000000 ->    60000000  start digest fa080f382e9eafb7  end digest 64ad01f868f72d8b  identical to the block-jump state  sweeps   38383860  parities checked   38376384  machine steps    1768514608671171   1643 s
+   60000000 ->    74000000  start digest 64ad01f868f72d8b  end digest 6d101bba65091a9d  identical to the block-jump state  sweeps   13623285  parities checked   13621532  machine steps    1121096395135738    920 s
+   74000000 ->    82000000  start digest 6d101bba65091a9d  end digest 8896eedc3aea6e9a  identical to the block-jump state  sweeps    6684628  parities checked    6684628  machine steps    1387750484025369   1010 s
+   82000000 ->   100000000  start digest 8896eedc3aea6e9a  end digest 012a24e728e79e1b  identical to the block-jump state  sweeps    7955641  parities checked    7955641  machine steps    1097294856328328    780 s
+  100000000 ->   109000000  start digest 012a24e728e79e1b  end digest 74b946e418cbb299  identical to the block-jump state  sweeps    5399397  parities checked    5397553  machine steps     123065194926880    152 s
+  109000000 ->   122000000  start digest 74b946e418cbb299  end digest 31b1dbaf49a429f1  identical to the block-jump state  sweeps   13000000  parities checked   13000000  machine steps    1483374785664934   1047 s
+  122000000 ->   128000000  start digest 31b1dbaf49a429f1  end digest 25ec9d4792454485  identical to the block-jump state  sweeps    6000000  parities checked    6000000  machine steps    1403484452285686    898 s
+  128000000 ->   130000000  start digest 25ec9d4792454485  end digest 70f41012776aebec  identical to the block-jump state  sweeps    2000000  parities checked    2000000  machine steps     568713381442262    371 s
+  130000000 ->   132000000  start digest 70f41012776aebec  end digest 77225217a41a5647  identical to the block-jump state  sweeps    2000000  parities checked    2000000  machine steps     619150926529000    454 s
+  132000000 ->   136000000  start digest 77225217a41a5647  end digest 3bd06b411e9b03f7  identical to the block-jump state  sweeps    4000000  parities checked    4000000  machine steps    1389705487050562   1010 s
+  136000000 ->   141000000  start digest 3bd06b411e9b03f7  end digest 38916df1633bfb21  identical to the block-jump state  sweeps    4295954  parities checked    4295954  machine steps    1712251822842069   1196 s
+  141000000 ->   148000000  start digest 38916df1633bfb21  end digest 48ba7a907e605d79  identical to the block-jump state  sweeps    3093708  parities checked    3093708  machine steps    1167265320349702    890 s
+  148000000 ->   157000000  start digest 48ba7a907e605d79  end digest d5bf2c9bc65c50fd  identical to the block-jump state  sweeps    3982022  parities checked    3982022  machine steps    1218061797212398    915 s
+  157000000 ->   160000000  start digest d5bf2c9bc65c50fd  end digest b1a65ed3777db755  identical to the block-jump state  sweeps    1326318  parities checked    1326318  machine steps     334798810616320    229 s
+  160000000 ->   171000000  start digest b1a65ed3777db755  end digest d299e4ce59368978  identical to the block-jump state  sweeps    4868910  parities checked    4868910  machine steps     925259927564296    713 s
+  171000000 ->   190000000  start digest d299e4ce59368978  end digest 227599e2df0ef493  identical to the block-jump state  sweeps   10188751  parities checked   10187088  machine steps     557142200927930    528 s
+  190000000 ->   198000000  start digest 227599e2df0ef493  end digest 658c230798fb2814  identical to the block-jump state  sweeps    8000000  parities checked    8000000  machine steps     726808088686920    539 s
+  198000000 ->   205000000  start digest 658c230798fb2814  end digest f74ef2493027e440  identical to the block-jump state  sweeps    7000000  parities checked    7000000  machine steps    1298395669227854    934 s
+  205000000 ->   206000000  start digest f74ef2493027e440  end digest b2753442c935262e  identical to the block-jump state  sweeps    1000000  parities checked    1000000  machine steps     235951267127806    191 s
+  206000000 ->   211000000  start digest b2753442c935262e  end digest 55e1902fcb363fd4  identical to the block-jump state  sweeps    5000000  parities checked    5000000  machine steps    1368975994239936   1010 s
+  211000000 ->   215000000  start digest 55e1902fcb363fd4  end digest 04e727400b654808  identical to the block-jump state  sweeps    4000000  parities checked    4000000  machine steps    1322224609161808    891 s
+  215000000 ->   219000000  start digest 04e727400b654808  end digest 8152f2c3b0e57776  identical to the block-jump state  sweeps    4000000  parities checked    4000000  machine steps    1524036643512854   1096 s
+  219000000 ->   222000000  start digest 8152f2c3b0e57776  end digest 3b679d634293a751  identical to the block-jump state  sweeps    3000000  parities checked    3000000  machine steps    1275420535187692    917 s
+  222000000 ->   225000000  start digest 3b679d634293a751  end digest b6200a1e75b8af7a  identical to the block-jump state  sweeps    3000000  parities checked    3000000  machine steps    1388932881510174    951 s
+  225000000 ->   228000000  start digest b6200a1e75b8af7a  end digest c32866b9a048ce4c  identical to the block-jump state  sweeps    3000000  parities checked    3000000  machine steps    1502473435823538   1082 s
+  228000000 ->   230000000  start digest c32866b9a048ce4c  end digest 5a78cf9bf7314b28  identical to the block-jump state  sweeps    2000000  parities checked    2000000  machine steps    1064734683835150    709 s
+  230000000 ->   233000000  start digest 5a78cf9bf7314b28  end digest 463132f4c28a9d3d  identical to the block-jump state  sweeps    3000000  parities checked    3000000  machine steps    1691703444428836   1205 s
+  233000000 ->   235000000  start digest 463132f4c28a9d3d  end digest c622262159c3d972  identical to the block-jump state  sweeps    2000000  parities checked    2000000  machine steps    1190889126058304    681 s
+  235000000 ->   237000000  start digest c622262159c3d972  end digest 8f2d40d195919b38  identical to the block-jump state  sweeps    2000000  parities checked    2000000  machine steps    1241355850942828    783 s
+  237000000 ->   240000000  start digest 8f2d40d195919b38  end digest 7600263d48805d08  identical to the block-jump state  sweeps    3000000  parities checked    3000000  machine steps    1956652773884984   1418 s
+  240000000 ->   242000000  start digest 7600263d48805d08  end digest 9ab7ebd3000fad45  identical to the block-jump state  sweeps    2000000  parities checked    2000000  machine steps    1367510380746388   1122 s
+  242000000 ->   244000000  start digest 9ab7ebd3000fad45  end digest 526a488bb7e2ebf9  identical to the block-jump state  sweeps    2000000  parities checked    2000000  machine steps    1417951183851634   1099 s
+  244000000 ->   245194932  start digest 526a488bb7e2ebf9  end digest af5c65cd2271e8a7  identical to the block-jump state  sweeps    1194929  parities checked    1194929  machine steps     871267987134949    754 s
+covered list steps 0 .. 245194932 | segments 34 | all ok
+sweeps 184168052 parities checked 184132481 big windows 0 core seconds 28167
+machine steps from list step 0 to list step 245194932 : 38327809814941748
+from blank tape: 48 + 38327809814941748 + 6630055723 = 38327816444997519 transitions; the halting step is number 38327816444997520

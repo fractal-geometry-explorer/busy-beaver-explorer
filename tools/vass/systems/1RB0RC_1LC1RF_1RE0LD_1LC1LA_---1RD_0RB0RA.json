@@ -1,0 +1,655 @@
+{
+"machine": "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA",
+"threshold": 6,
+"modes": [
+{
+"rule": "visit_L_1",
+"shape": "0^inf D> (10)^v0+2 1 1 0 (010)^v2+2 (10)^v3+2 (010)^v4+2 (10)^v5+2 0 (10)^v7+2 1 0^inf",
+"after": "0^inf D> (10)^v0+4 1 1 0 (010)^v2+1 (10)^v3+2 (010)^v4+2 (10)^v5+2 0 (10)^v7+2 1 0^inf",
+"counters": [
+"v0",
+"v2",
+"v3",
+"v4",
+"v5",
+"v7"
+],
+"steps": "4 * v0 + 17",
+"full_tape": true,
+"observed": 9563
+},
+{
+"rule": "visit_L_2",
+"shape": "0^inf D> (10)^v0+2 1 1 0 (010)^v2+2 (10)^v3+2 (010)^v4+2 (10)^v5+2 (010)^v6+2 1 0^inf",
+"after": "0^inf D> (10)^v0+4 1 1 0 (010)^v2+1 (10)^v3+2 (010)^v4+2 (10)^v5+2 (010)^v6+2 1 0^inf",
+"counters": [
+"v0",
+"v2",
+"v3",
+"v4",
+"v5",
+"v6"
+],
+"steps": "4 * v0 + 17",
+"full_tape": true,
+"observed": 5431
+},
+{
+"rule": "visit_L_3",
+"shape": "0^inf D> (10)^v0+2 1 1 0 (010)^v2+2 (10)^v3+2 (010)^v4+2 (10)^v5+2 (010)^v6+2 1 1 0 (010)^v8+2 (10)^v9+2 1 0^inf",
+"after": "0^inf D> (10)^v0+4 1 1 0 (010)^v2+1 (10)^v3+2 (010)^v4+2 (10)^v5+2 (010)^v6+2 1 1 0 (010)^v8+2 (10)^v9+2 1 0^inf",
+"counters": [
+"v0",
+"v2",
+"v3",
+"v4",
+"v5",
+"v6",
+"v8",
+"v9"
+],
+"steps": "4 * v0 + 17",
+"full_tape": true,
+"observed": 4335
+},
+{
+"rule": "visit_L_4",
+"shape": "0^inf C> 1 1 0 0 (10)^v1+2 R",
+"after": "0^inf D> 1 0 1 0 1 0 1 (10)^v1+2 R",
+"counters": [
+"v1"
+],
+"steps": "19",
+"full_tape": false,
+"observed": 216
+}
+],
+"edges": [
+{
+"from": 0,
+"lo": [
+0,
+0,
+0,
+0,
+0,
+0
+],
+"hi": [
+null,
+0,
+null,
+null,
+null,
+null
+],
+"res": [],
+"to": "GAP",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"why": "unfit",
+"samples": 300,
+"seen": [
+"0",
+"1",
+"3"
+]
+}
+},
+{
+"from": 0,
+"lo": [
+0,
+1,
+0,
+0,
+0,
+0
+],
+"hi": [
+null,
+null,
+null,
+null,
+null,
+null
+],
+"res": [],
+"to": 0,
+"A": [
+[
+"1",
+"0",
+"0",
+"0",
+"0",
+"0"
+],
+[
+"0",
+"1",
+"0",
+"0",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"1",
+"0",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"0",
+"1",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"0",
+"0",
+"1",
+"0"
+],
+[
+"0",
+"0",
+"0",
+"0",
+"0",
+"1"
+]
+],
+"b": [
+"2",
+"-1",
+"0",
+"0",
+"0",
+"0"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 1,
+"lo": [
+0,
+0,
+0,
+0,
+0,
+0
+],
+"hi": [
+null,
+0,
+null,
+null,
+null,
+null
+],
+"res": [],
+"to": 3,
+"A": [
+[
+"0",
+"0",
+"0",
+"0",
+"0",
+"0"
+]
+],
+"b": [
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 300,
+"max_steps_seen": 7580
+}
+},
+{
+"from": 1,
+"lo": [
+0,
+1,
+0,
+0,
+0,
+0
+],
+"hi": [
+null,
+null,
+null,
+null,
+null,
+null
+],
+"res": [],
+"to": 1,
+"A": [
+[
+"1",
+"0",
+"0",
+"0",
+"0",
+"0"
+],
+[
+"0",
+"1",
+"0",
+"0",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"1",
+"0",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"0",
+"1",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"0",
+"0",
+"1",
+"0"
+],
+[
+"0",
+"0",
+"0",
+"0",
+"0",
+"1"
+]
+],
+"b": [
+"2",
+"-1",
+"0",
+"0",
+"0",
+"0"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 2,
+"lo": [
+0,
+0,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"hi": [
+null,
+0,
+null,
+null,
+null,
+null,
+null,
+null
+],
+"res": [],
+"to": 3,
+"A": [
+[
+"0",
+"0",
+"0",
+"0",
+"0",
+"0",
+"0",
+"0"
+]
+],
+"b": [
+"0"
+],
+"level": "observed",
+"info": {
+"samples": 300,
+"max_steps_seen": 31655
+}
+},
+{
+"from": 2,
+"lo": [
+0,
+1,
+0,
+0,
+0,
+0,
+0,
+0
+],
+"hi": [
+null,
+null,
+null,
+null,
+null,
+null,
+null,
+null
+],
+"res": [],
+"to": 2,
+"A": [
+[
+"1",
+"0",
+"0",
+"0",
+"0",
+"0",
+"0",
+"0"
+],
+[
+"0",
+"1",
+"0",
+"0",
+"0",
+"0",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"1",
+"0",
+"0",
+"0",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"0",
+"1",
+"0",
+"0",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"0",
+"0",
+"1",
+"0",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"0",
+"0",
+"0",
+"1",
+"0",
+"0"
+],
+[
+"0",
+"0",
+"0",
+"0",
+"0",
+"0",
+"1",
+"0"
+],
+[
+"0",
+"0",
+"0",
+"0",
+"0",
+"0",
+"0",
+"1"
+]
+],
+"b": [
+"2",
+"-1",
+"0",
+"0",
+"0",
+"0",
+"0",
+"0"
+],
+"level": "chain",
+"info": {}
+},
+{
+"from": 3,
+"lo": [
+0
+],
+"hi": [
+null
+],
+"res": [],
+"to": "PEEK",
+"A": null,
+"b": null,
+"level": "observed",
+"info": {
+"samples": 40,
+"max_steps_seen": 91
+}
+}
+],
+"init": null,
+"notes": [
+"ambiguous match of visit_L_4",
+"visit_L_1: grid threshold lowered from 6 to 3 (6 counters)",
+"visit_L_2: grid threshold lowered from 6 to 3 (6 counters)",
+"visit_L_3: grid threshold lowered from 6 to 2 (8 counters)"
+],
+"screen": {
+"machine": "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA",
+"rules": 4,
+"counters": 8,
+"context_rules": 1,
+"rule_instances_checked": 47,
+"rule_check_failures": [],
+"run": {
+"steps": 1000000000,
+"visits": 43078,
+"halted": null
+},
+"t_events": 8.9,
+"context_rules_made_whole": 0,
+"context_words": {
+"visit_L_4": {
+"matches": 0,
+"distinct_contexts": 0,
+"rules_added": 0
+}
+},
+"t_build": 201.9,
+"proved": {
+"edges": {
+"chain:GAP": 4,
+"chain:rule": 3
+},
+"pure_vass": true
+},
+"late_visits_matching": "200 of 200",
+"inits": {
+"first": {
+"step": 64,
+"mode": 3,
+"v": [
+0
+]
+},
+"late": {
+"step": 993240674,
+"mode": 2,
+"v": [
+8273,
+8814,
+306,
+22,
+12,
+6,
+1,
+4
+]
+}
+},
+"forward_proved": {
+"first": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 3,
+"v": [
+0
+],
+"door": {
+"to": "GAP",
+"guard": "always",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 8814,
+"jumps": 1,
+"mode": 2,
+"v": [
+25901,
+0,
+306,
+22,
+12,
+6,
+1,
+4
+],
+"door": {
+"to": "GAP",
+"guard": "v2 = 0",
+"why": ""
+}
+}
+},
+"closed": {
+"edges": {
+"chain:rule": 3,
+"observed:GAP": 1,
+"observed:PEEK": 1,
+"observed:rule": 2
+},
+"seconds": 219.2,
+"all_exact": true,
+"doors": 2,
+"halt_doors": []
+},
+"forward_closed": {
+"first": {
+"status": "door",
+"rules": 0,
+"jumps": 0,
+"mode": 3,
+"v": [
+0
+],
+"door": {
+"to": "PEEK",
+"guard": "always",
+"why": ""
+}
+},
+"late": {
+"status": "door",
+"rules": 8815,
+"jumps": 1,
+"mode": 3,
+"v": [
+0
+],
+"door": {
+"to": "PEEK",
+"guard": "always",
+"why": ""
+}
+}
+},
+"t_forward": 219.2,
+"replay_late": "199 of 199",
+"backward": {
+"halt": {
+"targets": 0,
+"status": "no such door"
+},
+"any_door": {
+"targets": 2,
+"first": {
+"status": "in-set",
+"exact": true,
+"search": "exact",
+"boxes": 2
+},
+"late": {
+"status": "in-set",
+"exact": false,
+"search": "widened",
+"boxes": 13
+}
+}
+},
+"notes": [
+"ambiguous match of visit_L_4",
+"visit_L_1: grid threshold lowered from 6 to 3 (6 counters)",
+"visit_L_2: grid threshold lowered from 6 to 3 (6 counters)",
+"visit_L_3: grid threshold lowered from 6 to 2 (8 counters)"
+],
+"seconds": 219.8
+}
+}
