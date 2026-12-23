@@ -90,7 +90,66 @@ def arrive(L1,r1,X0=4096):
 HERE=os.path.dirname(os.path.abspath(__file__))
 NOREM=False
 _REM={}
-def rem(n,ck=None,deadline=None):
+def rem_step(st):
+    K,sepL,R,S=st; K+=1
+    j=0; stopped=False
+    while True:
+        # next site at or after j: separator before R[j] is 2
+        while j<len(R) and (sepL if j==0 else S[j-1])!=2: j+=1
+        if j>=len(R): break
+        if j==0:
+            if K<1: raise Fail('no bulk')
+            R.insert(0,6); S.insert(0,2); sepL=1; K-=1; j=1
+        a=R[j-1]; b=R[j]
+        if a==3:
+            if j-1==0:
+                if sepL!=1 or K<1: raise Fail('i: left')
+                R.insert(0,6); S.insert(0,1); K-=1; j+=1
+            if S[j-2]!=1: raise Fail('i: sep')
+            R[j-2:j+1]=[R[j-2]+3+b]; del S[j-2:j]; stopped=True; break
+        elif a>=6 and a%3==0:
+            if b<3: raise Fail('ii: b')
+            R[j-1:j+1]=[a-6,3,b+3]; S[j-1:j]=[1,1]
+            if a==6:
+                if j-1==0:
+                    sepL+=1
+                    if sepL>2: raise Fail('sepL')
+                else:
+                    S[j-2]+=1
+                    if S[j-2]>2: raise Fail('sep>2')
+                del R[j-1]; del S[j-1]; j=j+1      # runs now: ...,3,b+3 ; continue right of b+3
+            else: j=j+2
+            j+=0
+        else: raise Fail('run %d before 00'%a)
+    if not stopped:
+        b=R[-1]
+        if b<7: raise Fail('end')
+        if b==7:
+            if len(R)==1:
+                sepL+=1
+                if sepL>2: raise Fail('end sepL')
+            else:
+                S[-1]+=1
+                if S[-1]>2: raise Fail('end sep')
+        else: R[-1]=b-7; R.append(7); S.append(1)
+    return [K,sepL,R,S]
+def rem_runs(st):
+    K,sepL,R,S=st; out=[[1,7]]+[[0,1],[1,6]]*K+[[0,sepL]]
+    for i,r in enumerate(R):
+        out.append([1,r])
+        if i<len(S): out.append([0,S[i]])
+    return [list(q) for q in out]
+def rem_rule(n):
+    """REM(n) by the counting rule: REM(1) = 1^7 0 1^6 0 1^3 0^2 1^7; one step per further digit adds a cell 0 1^6 after
+    the leading 1^7 and sends a signal through the double blanks from left to right. At 1^a 0^2 1^b with a = 3 the
+    piece 0 1^3 0^2 1^3 becomes 1^6 and the signal dies; with a >= 6 the piece 1^6 0^2 1^3 becomes 0 1^3 0 1^6 and
+    the signal goes on; a signal that reaches the end puts a blank before the last 1^7. Any other shape raises Fail.
+    Checked against the plain simulation p3rem.c (rem_check.py)."""
+    st=[1,1,[3,7],[2]]
+    for _ in range(n-1): st=rem_step(st)
+    return rem_runs(st)
+REMSIM=False
+def rem_sim(n,ck=None,deadline=None):
     """remains left by the merged counter with n digits 2 (plain simulation, chk p3rem.c; independent of the wall and of the left side)"""
     if n not in _REM:
         exe=os.path.join(HERE,'p3rem')
@@ -103,12 +162,14 @@ def rem(n,ck=None,deadline=None):
         req(len(out)==2 and out[0].split()[2:6]==['first','1296','mark','6'] and out[0].split()[-1]==str(3*n+6) and out[1].startswith('REM: 1^7'),'rem: '+out[0][:80])
         _REM[n]=parse(out[1][5:])
     return [list(q) for q in _REM[n]]
+def rem(n,ck=None,deadline=None):
+    if REMSIM: return rem_sim(n,ck,deadline)
+    return rem_rule(n)
 def back(X,W,tp,n,ck=None,deadline=None):
     """The merged counter (top digit tp, n digits 2, lowest digit 1) at its maximum on blank tape, wall W, left side
     X = P0 + trail blocks 1^k 0 1^2 0: the next restart is  0^(k1-26) 1^6, 0^(k-2) 1^6 for each later block,
     0^G REM(n), with G = W+3n+6 for tp = 2 and W + 2*4^(n+1) + 3n+7 for tp = 1. Returns None if the shape is another."""
     X=norm(X); p=[list(q) for q in P0]
-    if not os.path.exists(os.path.join(HERE,'p3rem')): return None      # not built: the caller falls back to the jump simulator
     if tp not in '12' or X[:len(p)]!=p or (len(X)-len(p))%4 or len(X)==len(p): return None
     ks=[]
     for j in range(len(p),len(X),4):
