@@ -107,4 +107,31 @@ theorem turnaround (p r : Nat) (X : Tape) :
   · omega
   · rw [show 2 * (r + 2 * (2 * p + 2)) + 5 = 2 * r + 8 * p + 13 by omega]
 
+/-- The pass right from `tripEnd`: every entry but the last is crossed. -/
+theorem end_pass (y q r : Nat) (ts : List Nat) (L : Tape) :
+    ∃ n, steps n (tripEnd y q r ts L) = some ⟨sqr gE ts (gE q (front y L)),
+      UR (rep (r + 1) [false, false, true, false, false, true] blank), .D⟩ := by
+  obtain ⟨n1, h1⟩ : ∃ n, steps n (tripEnd y q r ts L) = some ⟨gE q (front y L),
+      UR (sq fE ts (rep (r + 1) [false, false, true, false, false, true] blank)), .D⟩ :=
+    ⟨18 * q + 18 * y + 41, by
+      simp only [tripEnd, fE, gE, front, UR, app_cons, app_nil]
+      exact trip_start q y L _⟩
+  obtain ⟨n2, h2⟩ := seqRU fE gE UR .D entry_block ts (gE q (front y L))
+    (rep (r + 1) [false, false, true, false, false, true] blank)
+  exact ⟨_, steps_seq trans h1 h2⟩
+
+theorem sqr_snoc (init : List Nat) (p : Nat) (Z : Tape) : sqr gE (init ++ [p]) Z = gE p (sqr gE init Z) := by
+  simp [sqr, List.foldl_append]
+
+/-- **From `tripEnd` to the next boundary**: the pass right and the turnaround, for a list of any length. `p` is
+the entry before the last one. -/
+theorem full_turn (y q r p : Nat) (init : List Nat) (L : Tape) :
+    ∃ n, 0 < n ∧ steps n (tripEnd y q r (init ++ [p]) L) =
+      some ⟨app [true, true, true, false, true, true, false, true] (sqr gE init (gE q (front y L))),
+        cons false (cons true (rep (2 * r + 8 * p + 13) [false, false, true] blank)), .B⟩ := by
+  obtain ⟨n1, h1⟩ := end_pass y q r (init ++ [p]) L
+  rw [sqr_snoc] at h1
+  obtain ⟨n2, p2, h2⟩ := turnaround p r (sqr gE init (gE q (front y L)))
+  exact ⟨n1 + n2, by omega, steps_seq trans h1 h2⟩
+
 end H29687

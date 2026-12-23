@@ -57,8 +57,15 @@ def parse(tape,pos,lo,hi):
     # predicted: left nearest-first = 1,1,0,1,1,L1 ; right
     right=[0,1]+[0,0,1]*(2*x+3)+[0]+[0,0,1]*(2*y+3)
     for g in groups: right+= [0]+[0,0,1]*g
-    if m>=3: right+=[0,1]+[0,0,1]*(m-2)   # at m == 1 nothing is left after the last entry (End.lean)
+    right+=[0,1]+[0,0,1]*(m-2)
     left=lead+[tape[i] for i in range(L1end,lo-1,-1)]
+    if m==1:
+        # End.lean then Turn.lean: the step that finishes the counter, the pass right and the turnaround
+        ts=[(g-3)//2 for g in [2*y+3]+groups]
+        rd=left[2:][::-1]+[1,1,1,0]+[1,1,0,1,1,0]*(x+1)+[1]
+        for t in ts[:-2]: rd+=[1,0,1,1,0,1,1,1,0,1]+[1,0,1,1,0,1]*t
+        rd+=[1,0,1,1,0,1,1,1]
+        return rd[::-1],[0,1]+[0,0,1]*(2*ts[-1]+8*ts[-2]+13),len(groups),m
     return left,right,len(groups),m
 
 

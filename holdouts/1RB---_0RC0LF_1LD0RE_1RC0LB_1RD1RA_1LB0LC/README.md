@@ -152,26 +152,25 @@ single `001` the double round trip still returns to the boundary shape, now with
 `0 1` and no counter (`tripEnd`; `end_step_x`, `end_step_z`, `end_step_e` for the three cases of the left side, for
 a list of any length). The jump takes this step after a chain when it applies.
 
-**The turnaround, proved but not in the jump yet** (`lean/Turn.lean`, `turnaround`). From the last entry
-`a^(2r+2)` with nothing after it, and the entry `a^(2p+2)` before it already crossed, the head stays at the right
-end, the refill eats that one entry (`refill3o` iterated by induction, then `refill_tail`), and the head ends in
-state B at a boundary `1 1` with the new counter `(001)^(2r+8p+13)` as the only entry on its right. No sizes are
-compared. It assumes the entry before `p` ends in `110` (not a 0-entry).
+**The turnaround** (`lean/Turn.lean`, `turnaround`, `full_turn`). From `tripEnd` the next pass does not come
+back. The head crosses the entries as before; at the last entry `a^(2r+2)` it stays at the right end with that
+entry as the seed of the new counter, the refill eats the entry `a^(2p+2)` before it (`refill3o` iterated by
+induction, then `refill_tail`: each step moves one `110` out of the entry and adds four to the counter), and the
+head ends in state B at a boundary `1 1` with the new counter `(001)^(2r+8p+13)` as the only entry on its right. No
+sizes are compared, and the list may have any length. The jump takes the step that finishes the counter, the pass
+and the turnaround as one move.
 
-**What the run still does cell by cell** (observed on the cycle that ends near step 2,830,000). From `tripEnd` the
-next pass does not come back. It leaves the last two entries merged at the right end (`a^20 b a^18` became
-`1110 (110)^21 0 (110)^17 11`), and the refill then eats that one entry: every third visit of C to the right end
-the entry loses one `110` and the counter gains four, until the entry is gone (counter 17 + 4·21 = 101; no sizes
-are compared). Five more visits to the right end follow, then the boundary shape with the front entry only, and
-about ten short trips while the restored list has no entry or one, before the first chain shape with two entries
-(step 2,827,901). Also not covered yet: the same steps when the restored list on the right holds a 0-entry (the
-direct run confirms 13 more steps of that kind in the first 2·10^7 steps).
+**What the run still does cell by cell** (observed on the cycle that ends near step 2,830,000): the start-up, about
+ten short trips from the boundary with the counter as the only entry on the right (step 2,823,711) to the first
+chain shape with two restored entries (step 2,827,901); the first of them is a sweep to the left. Also not covered
+yet: the steps when the restored list on the right holds a 0-entry (the direct run confirms 13 more steps of that
+kind in the first 2·10^7 steps), and the shapes with frozen boundaries in the early cycles.
 
-**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 1,107 steps of these shapes occur, in
-chains of up to 77, and they cover 16,188,314 steps (81%; `conveyor_step` alone with counters from `(001)^5`: 1,004
-steps, 73%). A compiled copy of the Lean run made 10^6 moves (26 jumps, 433 steps, longest chain 48), and the
-configuration after each of its 26 jumps is the configuration of the direct simulation after the same number of
-steps. From state D and from state C the jump also fires.
+**Numbers** (observed). In a direct simulation of the first 2·10^7 steps, 1,107 moves of these shapes occur, in
+chains of up to 77, and they cover 16,434,983 steps (82%; `conveyor_step` alone with counters from `(001)^5`: 1,004
+steps, 73%). A compiled copy of the Lean run made 10^6 moves (26 jumps), and the configuration after each of its
+26 jumps is the configuration of the direct simulation after the same number of moves. From state D and from
+state C the jump also fires.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh

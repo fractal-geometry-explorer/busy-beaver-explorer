@@ -1,4 +1,4 @@
-import End
+import Turn
 import TM.RLE
 import TM.RLEIff
 
@@ -475,18 +475,64 @@ theorem ofEnd_spec (L : Side) (y q r : Nat) (ts : List Nat) : (ofEnd L y q r ts)
   show (⟨den _, den (mkRightEnd _ _), St.B⟩ : Config) = _
   rw [den_mkRightEnd]; rfl
 
-/-- The step that finishes the counter (`End.lean`), when the counter is a single `001`. -/
+/-- `front y L` as runs. -/
+def frontS (y : Nat) (L : Side) : Side :=
+  ([true], 1) :: ([false, true, true, false, true, true], y) :: pushCells [false, true, true, true] L
+
+theorem den_frontS (y : Nat) (L : Side) : den (frontS y L) = front y (den L) := by
+  simp only [frontS, den_cons, den_pushCells]; rfl
+
+/-- `gE q S` as runs. -/
+def gES (q : Nat) (S : Side) : Side :=
+  ([true, false, true, true, false, true], q) :: pushCells [true, false, true, true, true, false, true, true, false, true] S
+
+theorem den_gES (q : Nat) (S : Side) : den (gES q S) = gE q (den S) := by
+  simp only [gES, den_cons, den_pushCells]; rfl
+
+theorem den_foldl_gES : ∀ (ts : List Nat) (S : Side), den (ts.foldl (fun acc t => gES t acc) S) = sqr gE ts (den S)
+  | [], _ => rfl
+  | t :: ts, S => by
+    simp only [List.foldl_cons]
+    rw [den_foldl_gES ts (gES t S), den_gES]; rfl
+
+/-- After the step that finishes the counter: the pass right and the turnaround (`Turn.lean`), written as runs.
+`ts` is never empty here; if it were, the configuration is left at `tripEnd`. -/
+def finish (L : Side) (y q r : Nat) (ts : List Nat) : RCfg St :=
+  match ts.reverse with
+  | p :: rinit =>
+    ⟨pushCells [true, true, true, false, true, true, false, true] (rinit.reverse.foldl (fun acc t => gES t acc) (gES q (frontS y L))),
+      [([false], 1), ([true], 1), (a3, 2 * r + 8 * p + 13)], .B⟩
+  | [] => ofEnd L y q r ts
+
+theorem finish_spec (L : Side) (y q r : Nat) (ts : List Nat) :
+    ∃ n, steps n (tripEnd y q r ts (den L)) = some (finish L y q r ts).toCfg := by
+  unfold finish
+  split
+  · next p rinit h =>
+    have e : ts = rinit.reverse ++ [p] := by
+      have := congrArg List.reverse h
+      simpa using this
+    subst e
+    obtain ⟨n, _, hn⟩ := full_turn y q r p rinit.reverse (den L)
+    refine ⟨n, hn.trans ?_⟩
+    show _ = some (⟨den _, den _, St.B⟩ : Config)
+    rw [den_pushCells, den_foldl_gES, den_gES, den_frontS]
+    rfl
+  · exact ⟨0, by rw [ofEnd_spec]; rfl⟩
+
+/-- The step that finishes the counter (`End.lean`), when the counter is a single `001`, followed by the pass
+right and the turnaround. -/
 def cend (s : CN) : Option (RCfg St) :=
   match s.n with
   | 0 =>
     match parseLx s.L with
-    | some (x, L1) => some (ofEnd ((c3, 1) :: L1) (x + 1) s.y s.r (s.q :: s.ts))
+    | some (x, L1) => some (finish ((c3, 1) :: L1) (x + 1) s.y s.r (s.q :: s.ts))
     | none =>
       match parseLz s.L with
-      | some (x, L1) => some (ofEnd (([true], 1) :: L1) (x + 1) s.y s.r (s.q :: s.ts))
+      | some (x, L1) => some (finish (([true], 1) :: L1) (x + 1) s.y s.r (s.q :: s.ts))
       | none =>
         match expect [true, false, true, true, true] s.L with
-        | some L1 => some (ofEnd (([true], 1) :: L1) 0 s.y s.r (s.q :: s.ts))
+        | some L1 => some (finish (([true], 1) :: L1) 0 s.y s.r (s.q :: s.ts))
         | none => none
   | _ + 1 => none
 
@@ -500,24 +546,27 @@ theorem cend_spec {s : CN} {c : RCfg St} (h : cend s = some c) : ∃ k, 0 < k �
     split at h
     · next x L1 hp =>
       cases h
-      have := end_step_x x y q r ts (den L1)
-      rw [ofEnd_spec]
+      obtain ⟨k1, p1, h1⟩ := end_step_x x y q r ts (den L1)
+      obtain ⟨k2, h2⟩ := finish_spec ((c3, 1) :: L1) (x + 1) y r (q :: ts)
+      refine ⟨k1 + k2, by omega, ?_⟩
       simp only [CN.cfg, parseLx_spec hp]
-      exact this
+      exact steps_seq trans h1 h2
     · split at h
       · next x L1 hp =>
         cases h
-        have := end_step_z x y q r ts (den L1)
-        rw [ofEnd_spec]
+        obtain ⟨k1, p1, h1⟩ := end_step_z x y q r ts (den L1)
+        obtain ⟨k2, h2⟩ := finish_spec (([true], 1) :: L1) (x + 1) y r (q :: ts)
+        refine ⟨k1 + k2, by omega, ?_⟩
         simp only [CN.cfg, parseLz_spec hp]
-        exact this
+        exact steps_seq trans h1 h2
       · split at h
         · next L1 hp =>
           cases h
-          have := end_step_e y q r ts (den L1)
-          rw [ofEnd_spec]
+          obtain ⟨k1, p1, h1⟩ := end_step_e y q r ts (den L1)
+          obtain ⟨k2, h2⟩ := finish_spec (([true], 1) :: L1) 0 y r (q :: ts)
+          refine ⟨k1 + k2, by omega, ?_⟩
           simp only [CN.cfg, expect_spec hp]
-          exact this
+          exact steps_seq trans h1 h2
         · cases h
 
 /-- The jump rule: at the boundary shape, every step that applies, at once, and the step that finishes the
