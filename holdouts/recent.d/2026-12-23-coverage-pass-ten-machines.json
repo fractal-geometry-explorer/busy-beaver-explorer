@@ -1,0 +1,20 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "lean",
+ "title": "Coverage pass on the ten machines with 90% visit-rule coverage: five fully covered to 10^9 steps",
+ "text": "For the ten machines whose batch visit rules covered 90% or more, tools/ruledraft/cover.py went through the uncovered visits one by one and then through every visit of the first 10^9 steps. In the batch window the uncovered visit pairs drop from 2,278 to 264. On five machines every visit of the run is now an instance of a Lean-proved rule or a chain of such rules (a leg, visits to the other end, a leg back); on the other five 2,211 of 279,691 pairs stay uncovered (inner loops that need an iterated rule, a search time limit, and rules left out to keep each Lean file under 1 MB). New rule kinds: rules whose end is computed by the symbolic run (phase changes) and leg rules. See holdouts/COVERAGE_PASS.md. No machine is decided.",
+ "rests": "Lean 4 kernel for each rule; which rule applies to which visit is trusted computation over the first 10^9 steps only",
+ "machines": [
+  "1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---",
+  "1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---",
+  "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---",
+  "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA",
+  "1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---",
+  "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---",
+  "1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---",
+  "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA",
+  "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA",
+  "1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---"
+ ]
+}
