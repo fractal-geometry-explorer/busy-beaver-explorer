@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "progress",
+ "title": "The right-end wedge of 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD triples each cycle, up to a small irregular correction",
+ "text": "The stretch (1110)^n at the right end of this machine's tape fills at one cell per new tape cell and then drains at one word per 16 new cells. Over six cycles and 6·10^10 steps its peak length is 509, 1490, 4513, 13536, 40568, 121771 cells: three times the previous peak with a correction of at most 67 cells. The factor comes from the speeds of the two walls nearest the right end; the correction comes from deeper domains, so this is not an exact counter map and an exact one needs the full table of walls and their collisions.",
+ "rests": "direct simulation to 6·10^10 steps; observations, nothing proved",
+ "machines": [
+  "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD"
+ ]
+}
