@@ -105,13 +105,14 @@ def terms(x, shift, out):
     if x: out.append((shift, x))
 def sum_shifted(pairs, W=1 << 16):
     """sum of value << shift over the pairs: buckets of W bits, then joined by halves (shifts and additions only)"""
-    b = {}
+    b = {}; big = []
     for sh, val in pairs:
-        k = sh // W; b[k] = b.get(k, 0) + (val << (sh % W))
-    if not b: return 0
+        if val.bit_length() > 4 * W: big.append(val << sh); continue      # a huge value: added once at the end, not
+        k = sh // W; b[k] = b.get(k, 0) + (val << (sh % W))              # dragged through every addition of its bucket
+    if not b: return sum(big)
     ks = sorted(b)
     def f(lo, hi):
         if hi - lo == 1: return b[ks[lo]]
         mid = (lo + hi) // 2
         return f(lo, mid) + (f(mid, hi) << ((ks[mid] - ks[lo]) * W))
-    return f(0, len(ks)) << (ks[0] * W)
+    return (f(0, len(ks)) << (ks[0] * W)) + sum(big)

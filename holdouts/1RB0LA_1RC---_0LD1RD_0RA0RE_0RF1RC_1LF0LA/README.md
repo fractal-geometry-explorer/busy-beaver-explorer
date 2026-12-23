@@ -480,6 +480,13 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   The same batch serves the merged counter's run through its marks. Check: replay from the seed with batches,
   log equal to the step-by-step run on all 162,433 cycles 90 to 162,522 (both merges included); the climb to
   level 261,886 takes 5 s instead of 48 s, the merge at 127,370 three minutes instead of nine.
+- **Merge at cycle 1,045,130.** A walker at level 5,499,940 absorbed the 2,858,407-digit counter (2,858,405
+  blocks by the chain rule, 2,858,403 by the sweep rule), giving 8,358,350 digits, in 420 s. The first attempt ran
+  out of memory at 13.8 GB: the merge driver built the full digit tape of the merged counter although only the
+  fallback path reads it, and kept every intermediate tape (16 million runs each) alive to the end. Both are fixed
+  (peak now about 8 GB). The run log keeps only notable cycles and a summary of the rest, and the simulator's
+  position field sums small run lengths apart (it was quadratic on tapes with millions of runs). This merge was
+  computed once and is not cross-checked.
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall

@@ -219,7 +219,8 @@ def cycle(r, info=None, ck=None, deadline=None, arr=None):
             r2,steps,st=model.cycle(r); return r2,'model'
         except model.Arrive as e: arr=e
     t0=time.time()
-    L1,r1=walker_tape(r,arr)
+    L1,r1=walker_tape(r,arr); Lh=None
+    short=L1 is not None
     fl='Tx1r' if NOCHAIN else 'JFSTx1r'
     if L1 is not None and not NOARRIVE:
         Lh=arrive(L1,r1)
@@ -256,14 +257,15 @@ def cycle(r, info=None, ck=None, deadline=None, arr=None):
     if L1 is None: out=sim(r,10**15,fl,ckpt=ck and ck+'.p1',deadline=deadline)
     else:
         L1s,real=standin(L1)
-        out=sim(r1,10**15,fl,L=fmt(L1s),ckpt=ck and ck+'.p1',deadline=deadline)
+        Lt=fmt(L1s); del L1,L1s,Lh                       # the tapes of a large merge are gigabytes as lists: drop each
+        out=sim(r1,10**15,fl,L=Lt,ckpt=ck and ck+'.p1',deadline=deadline); del Lt      # one as soon as its text exists
     if out[-1].startswith('J '):        # the old counter, at its maximum on blank tape: skip its overflow chain
         m0=re.match(r'(.* L: )(.*?)( R:.*)?$',out[-1])
         Lj=unstand(parse(m0[2]),real)                     # real blocks back before the chain rule adds its own
-        Lc,nc=chain(out[-1],Lj)
+        Lc,nc=chain(out[-1],Lj); del Lj
         if info is not None: info['chain']=nc
         # the stretch after the chain needs every chain block as an exact number in the simulator's text input
-        Lcs,real=standin(Lc)
+        Lcs,real=standin(Lc); del Lc
         if nc<SWEEPMIN or NOSWEEP:
             # the simulator holds every chain block as an exact number: nc^2/8 bytes
             req(nc*nc/8<MEMMAX,'merge too large for the simulator: the %d chain blocks need about %d MB of memory'%(nc,nc*nc/8e6))
@@ -277,7 +279,8 @@ def cycle(r, info=None, ck=None, deadline=None, arr=None):
             kk=nc+3-KEEP; base=len(Lcs)-len(TAIL2)-1-4*nc; cutL=base+4*(nc+2-kk)+1
             req(all(Lcs[base+4*j][1]==Pow(2*(nc+2-j)+1) for j in (0,1,nc-1)) and Lcs[base+4*nc]==[1,20],'sweep: chain blocks')
             Rs=[[1,7],[0,(1<<(2*kk-1))-2],[1,6]]+SWEEPSTAND
-            out=sim(fmt(Rs),10**15,'Tx1r',L=fmt(Lcs[:cutL]),ckpt=ck and ck+'.p1b',deadline=deadline,st='F')
+            Lt=fmt(Lcs[:cutL]); del Lcs
+            out=sim(fmt(Rs),10**15,'Tx1r',L=Lt,ckpt=ck and ck+'.p1b',deadline=deadline,st='F'); del Lt
             req(out[-1].startswith('TDIG'),'sweep: '+out[-1][:60])
             req(h.TOUCH[1] is not None and h.TOUCH[1]>=len(SWEEPSTAND),'sweep: the simulator read a stand-in mark')
             head,sep,Rt=out[-1].partition(' R:'); Rt=Rt.split(); ns=len(SWEEPSTAND)
@@ -286,7 +289,7 @@ def cycle(r, info=None, ck=None, deadline=None, arr=None):
             rest=[t for k in range(kk-2,1,-1) for t in ('0^P%d-2'%(2*k+1),'1^6')]+['0^6','1^12','0^2','1^4']
             out=[head+sep+' '+' '.join(Rt[:-ns]+rest)]
             if info is not None: info['sweep']=nc-KEEP
-    if info is not None: info['short']=L1 is not None
+    if info is not None: info['short']=short
     last=out[-1]
     if last.startswith('RESTART'):      # no merged counter seen: plain fallback result
         req(real is None,'restart reached with stand-in blocks')
@@ -304,10 +307,9 @@ def cycle(r, info=None, ck=None, deadline=None, arr=None):
     W=st['T']-(7*st['n']+8)+2
     # tape at the maximum: prefix (everything left of the wall), wall, 0, top digit, D2^n, D1, 0 1
     k=max(j for j,(a,b) in enumerate(L) if a==1 and b==wall)
-    tail=runs_of('0'+RL[tp]+RL['2']*st['n']+RL['1']+'01')
-    L2=norm(L[:k]+[[1,W]]+tail)
     g=None if NOREM else back(L[:k],W,tp,st['n'],ck and ck+'.p3',deadline)
     if g is None:
+        L2=norm(L[:k]+[[1,W]]+runs_of('0'+RL[tp]+RL['2']*st['n']+RL['1']+'01'))
         out=sim('0^1',10**15,'Px1r',L=fmt(L2),ckpt=ck and ck+'.p3',deadline=deadline)
         last=out[-1]; req(last.startswith('RESTART'),'P3: '+last[:60])
         g=parse(last.split(' R: ')[1]); g[0][1]+=1
