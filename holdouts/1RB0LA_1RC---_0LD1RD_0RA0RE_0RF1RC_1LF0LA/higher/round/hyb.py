@@ -16,10 +16,15 @@ def runs_of(bits):
     return o
 def tdig_run(st, W):
     """merged counter (top digit fixed) from state st through W (true right side, head cell included) to its maximum on blank"""
-    steps=[]; i=0; carry=0; odd=False
+    steps=[]; i=0; carry=0; odd=False; nob=0
     while True:
         if i>=len(W): break
         Z=W[i][1]-carry; req(W[i][0]==0 and Z>=0,'tdig: gap expected')
+        if carry==0 and not odd and i>=nob and model.batchable(Z,st['v'],st['n']):
+            b=model.batch(W,i,st['v'],st['n'])          # a run of plain steps at once (see model.batch)
+            if isinstance(b,tuple):
+                st['T']+=b[2]; st['v']=b[1]; st['n']+=b[0]; steps.extend(['even']*b[0]); i+=2*b[0]; continue
+            nob=i+2*model.MINB
         if carry==0 and not odd and Z==E_[0][1] and W[i:i+4]==E_:
             req(st['v']%4==0,'tdig E mod 4'); req(cap(st['v']+3,st['n']),'tdig E cap')
             req(i+4>=len(W) or (W[i+4][0]==0 and W[i+4][1]>=5),'tdig E: 5 zeros behind')

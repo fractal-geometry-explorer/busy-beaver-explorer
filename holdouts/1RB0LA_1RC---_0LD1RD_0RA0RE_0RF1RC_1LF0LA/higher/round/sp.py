@@ -98,3 +98,20 @@ class SP:
     def __rmod__(self, o):
         if isinstance(o, (int, SP)): return pack(int(o) % int(self))
         return NotImplemented
+
+def terms(x, shift, out):
+    """append x * 2^shift to out as (shift, small value) pairs"""
+    while isinstance(x, SP): out.append((shift + x.e, x.s)); x = x.d
+    if x: out.append((shift, x))
+def sum_shifted(pairs, W=1 << 16):
+    """sum of value << shift over the pairs: buckets of W bits, then joined by halves (shifts and additions only)"""
+    b = {}
+    for sh, val in pairs:
+        k = sh // W; b[k] = b.get(k, 0) + (val << (sh % W))
+    if not b: return 0
+    ks = sorted(b)
+    def f(lo, hi):
+        if hi - lo == 1: return b[ks[lo]]
+        mid = (lo + hi) // 2
+        return f(lo, mid) + (f(mid, hi) << ((ks[mid] - ks[lo]) * W))
+    return f(0, len(ks)) << (ks[0] * W)
