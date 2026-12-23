@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 23 December 2026.",
  "verdict": [
   "<b>The question is open, and it reduces to one condition: the machine can halt only if the bulk of the tape sends the left zone 303 or more <em>copy</em> bits in a row.</b> Away from the ends the tape is a string of slots (6 cells each, empty or holding a defect). One leftward sweep divides the slot series by 1+z over GF(2), so the bulk is a Pascal triangle mod 2 (proved in Lean for slot strings of any length). The bulk talks to the left end through one bit per sweep (copy or cycle mode). With at most 302 copy bits in a row, the zone states form a closed set of 115,252 states with no halt. With 303, a halt is reachable, and a real tape that does it was constructed.",
   "Whether the Pascal bulk ever produces 303 copy bits in a row is a question of the Collatz kind: the machine is a <em>cryptid</em>. In the real run the bits look like coin flips (the longest-lived zone domain lasted 17 sweeps in 3&middot;10<sup>10</sup> steps), which puts a halt, if it comes, near 10<sup>200</sup> steps.",
@@ -131,6 +131,12 @@
    "title": "The bits look like coin flips: a cryptid",
    "text": "In 3&middot;10<sup>10</sup> steps (47,133 sweeps) 27,089 off-phase domains appeared. The chance one survives another sweep is about one half, the longest lived 17 sweeps, and long lives do not cluster at powers of 2. Flipping one bulk digit of the tape at 3&middot;10<sup>8</sup> steps (201 positions, 10<sup>9</sup> steps each) gave no halt. If the bits are like coin flips, 303 in a row is expected after about 2<sup>300</sup> sweeps, near 10<sup>200</sup> steps. On that model the machine halts eventually, far beyond any simulation, and deciding it means knowing whether one column of a Pascal triangle mod 2 (with the digits the zone feeds in) ever holds 303 zeros in a row.",
    "where": "project notes <code>closedsets/defectsea/NOTES.md</code> (measured on the main machine; the sibling has the same macro map and the same zone counts)"
+  },
+  {
+   "level": "heuristic",
+   "title": "The copy-bit stream is not an automatic sequence",
+   "text": "One sweep of the bulk is a prefix XOR, which suggested that the copy bits might form a 2-automatic sequence, for which &ldquo;never 303 in a row&rdquo; could be decided by an automaton. They do not. The stream read off the real machine for 2&middot;10<sup>11</sup> steps (121,746 sweeps) has the largest possible 2-kernel and 3-kernel at every depth the data reaches (2,047 classes at depth 10 in base 2), every block of 12 bits, 55,181 of the 65,536 blocks of 16 bits (a fair coin gives about 55,280), one bit of entropy per sweep, run lengths that halve step by step (longest run of copy bits: 17) and linear complexity 19,999 over GF(2) on its first 40,000 bits. An automatic sequence has a finite kernel and zero entropy. The prefix-XOR argument fails because the zone chooses the digits it feeds the triangle from the stream itself. So the 303 condition is a statement about a coin-like orbit, not something a decision procedure for automatic sequences can settle.",
+   "where": "<code>c/copybits.c</code>, <code>py/stream.py</code>, <code>data/copybits_*.txt</code> in the folder of 1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD; README, &ldquo;The copy-bit stream is not automatic&rdquo;"
   },
   {
    "level": "open",

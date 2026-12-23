@@ -296,7 +296,7 @@
    ],
    "condition": "The Pascal-triangle bulk (slots divided by 1+z over GF(2) per sweep) never sends the end zone 303 or more copy bits in a row.",
    "proved": "The bulk is Pascal's triangle mod 2 (Lean); with at most 302 copy bits the zone states form a closed set of 115,252 states with no halt; with 303 a halt is reachable.",
-   "evidence": "The bits look like coin flips (longest zone domain 17 sweeps in 3·10^10 steps), so a halt, if any, is near 10^200 steps: this is a cryptid stated as a lemma.",
+   "evidence": "The bits look like coin flips (longest zone domain 17 sweeps in 3·10^10 steps), so a halt, if any, is near 10^200 steps: this is a cryptid stated as a lemma. The copy-bit stream is not automatic (23 December 2026): over 121,746 sweeps it has the largest possible 2-kernel at every depth, one bit of entropy per sweep and linear complexity N/2, so no automaton check can decide the condition.",
    "odds": "V"
   },
   {
