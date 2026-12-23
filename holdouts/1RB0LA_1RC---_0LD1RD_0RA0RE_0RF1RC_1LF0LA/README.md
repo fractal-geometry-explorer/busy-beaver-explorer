@@ -405,6 +405,9 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   of more than 100,000 digits (a fixed bound in `parse_rect`) and stepped plainly. With the bound raised the stretch
   takes 2.5 seconds; the whole merge takes 86 minutes, 80 of them the plain simulation of the remains (`p3rem.c`,
   quadratic in the number of digits). Epochs so far: ..., 43,664, 150,250.
+  `p3rem.c` now saves its state (bit-packed tape, about 1 MB for 500,000 digits) every 5 minutes and at the chunk
+  deadline, and resumes from it, so the remains of a later merge can be computed across 2-hour chunks. An
+  interrupted run (18 interruptions, 12,000 digits) gives the same output as an uninterrupted one.
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall

@@ -90,15 +90,20 @@ def arrive(L1,r1,X0=4096):
 HERE=os.path.dirname(os.path.abspath(__file__))
 NOREM=False
 _REM={}
-def rem(n):
+def rem(n,ck=None,deadline=None):
     """remains left by the merged counter with n digits 2 (plain simulation, chk p3rem.c; independent of the wall and of the left side)"""
     if n not in _REM:
         exe=os.path.join(HERE,'p3rem')
-        out=subprocess.run([exe,str(n)],capture_output=True,text=True).stdout.strip().split('\n')
+        env=dict(os.environ)
+        if ck: env['P3_CKPT']=ck
+        if ck and deadline is not None: env['P3_DEADLINE']=str(int(deadline))
+        pr=subprocess.run([exe,str(n)],capture_output=True,text=True,env=env)
+        if pr.returncode==75: raise Deadline()         # state saved in ck; the next call resumes
+        out=pr.stdout.strip().split('\n')
         req(len(out)==2 and out[0].split()[2:6]==['first','1296','mark','6'] and out[0].split()[-1]==str(3*n+6) and out[1].startswith('REM: 1^7'),'rem: '+out[0][:80])
         _REM[n]=parse(out[1][5:])
     return [list(q) for q in _REM[n]]
-def back(X,W,tp,n):
+def back(X,W,tp,n,ck=None,deadline=None):
     """The merged counter (top digit tp, n digits 2, lowest digit 1) at its maximum on blank tape, wall W, left side
     X = P0 + trail blocks 1^k 0 1^2 0: the next restart is  0^(k1-26) 1^6, 0^(k-2) 1^6 for each later block,
     0^G REM(n), with G = W+3n+6 for tp = 2 and W + 2*4^(n+1) + 3n+7 for tp = 1. Returns None if the shape is another."""
@@ -113,7 +118,7 @@ def back(X,W,tp,n):
     g=[[0,ks[0]-26],[1,6]]
     for k in ks[1:]: g+=[[0,k-2],[1,6]]
     G=W+3*n+6 if tp=='2' else W+2*4**(n+1)+3*n+7
-    return g+[[0,G]]+rem(n)
+    return g+[[0,G]]+rem(n,ck,deadline)
 TAIL2=parse('0^2 1^3 0^1 1^3 0^1 1^2 0^1 1^3 0^1 1^3 0^1 1^1')
 def chain(line):
     """Overflow chain of a lone counter 1 2^(n-1) at its maximum on blank tape (checked against the simulator):
@@ -167,7 +172,7 @@ def cycle(r, info=None, ck=None, deadline=None):
     k=max(j for j,(a,b) in enumerate(L) if a==1 and b==wall)
     tail=runs_of('0'+RL[tp]+RL['2']*st['n']+RL['1']+'01')
     L2=norm(L[:k]+[[1,W]]+tail)
-    g=None if NOREM else back(L[:k],W,tp,st['n'])
+    g=None if NOREM else back(L[:k],W,tp,st['n'],ck and ck+'.p3',deadline)
     if g is None:
         out=sim('0^1',10**15,'Px1r',L=fmt(L2),ckpt=ck and ck+'.p3',deadline=deadline)
         last=out[-1]; req(last.startswith('RESTART'),'P3: '+last[:60])
