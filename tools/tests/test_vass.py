@@ -62,7 +62,10 @@ class TestPatterns(unittest.TestCase):
         if not os.path.exists(path):
             self.skipTest("no VisitRules.lean for " + M)
         rules = V.read_rules(path)
-        self.assertEqual([(r.lhs.text, r.rhs.text, r.steps_src) for r in rules], [r[1:] for r in RULES])
+        # The file grows when the visit rules are regenerated (tools/ruledraft/cover.py); the two rules used here stay.
+        got = [(r.lhs.text, r.rhs.text, r.steps_src) for r in rules]
+        for r in RULES:
+            self.assertIn(r[1:], got)
 
 
 class TestSpecialize(unittest.TestCase):
