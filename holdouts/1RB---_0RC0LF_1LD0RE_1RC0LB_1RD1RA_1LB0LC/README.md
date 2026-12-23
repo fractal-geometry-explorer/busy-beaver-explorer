@@ -152,6 +152,12 @@ single `001` the double round trip still returns to the boundary shape, now with
 `0 1` and no counter (`tripEnd`; `end_step_x`, `end_step_z`, `end_step_e` for the three cases of the left side, for
 a list of any length). The jump takes this step after a chain when it applies.
 
+**The turnaround, proved but not in the jump yet** (`lean/Turn.lean`, `turnaround`). From the last entry
+`a^(2r+2)` with nothing after it, and the entry `a^(2p+2)` before it already crossed, the head stays at the right
+end, the refill eats that one entry (`refill3o` iterated by induction, then `refill_tail`), and the head ends in
+state B at a boundary `1 1` with the new counter `(001)^(2r+8p+13)` as the only entry on its right. No sizes are
+compared. It assumes the entry before `p` ends in `110` (not a 0-entry).
+
 **What the run still does cell by cell** (observed on the cycle that ends near step 2,830,000). From `tripEnd` the
 next pass does not come back. It leaves the last two entries merged at the right end (`a^20 b a^18` became
 `1110 (110)^21 0 (110)^17 11`), and the refill then eats that one entry: every third visit of C to the right end
