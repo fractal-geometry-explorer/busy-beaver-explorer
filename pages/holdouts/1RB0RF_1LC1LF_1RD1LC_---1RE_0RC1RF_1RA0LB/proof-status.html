@@ -196,6 +196,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The first 9.2&middot;10<sup>5</sup> steps are a smaller copy of the same structure, with a block <code>1^15</code> where the second epoch has <code>1^59</code> = 1^(4&middot;15 - 1). At step 920,431 the left digits have run out and the tape is rebuilt with a longer list of left digits and a wider counter. If this repeats, the second epoch ends when its last left digits are used up, at a step count far beyond direct simulation; whether it does, and whether the rebuild can ever produce the halting pattern, is not known.</p>
         <p class="where"><code>tmrun ... records</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 128 visits to the tape ends show 62 different kinds of change (18 of them first seen in the second half); the 10 most common cover only 58%. A visit often changes the tape far from the end the head came from (42% of visits change a word in the far half; median 4 words changed, 90th percentile 12): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The accelerated run (setting 6b, about 10^6 steps) gave too few end visits to compare. Commonest kinds: R-end visits F→F (41 times): x0 at N3 → x0 + 4, rewriting 0 b^* 0 to 0100 at N2 | R-end visits F→F (10 times): x0 at N4 → x0 − 2; x1 at N3 → x1 + 4; z0 → 2, rewriting 0100 to 0 b^* 0 at N0 | L-end visits F→B (4 times): x0 at N5 → ? (Δ 10..30), rewriting a^* 0 b^* a^* 0 to nothing at N0.</p>
+        <p class="where"><code>holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

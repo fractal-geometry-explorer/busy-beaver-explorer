@@ -200,6 +200,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The right part of the tape is the word <code>11100</code> repeated (right end at step 2.7·10<sup>8</sup>: <code>3 : 3 : 3 : … 3 : 2 .</code> in run notation), growing like √t: a bouncer whose leftward passes rewrite each copy (eight proved shift rules) and whose rightward passes restore it.</p>
         <p class="where">README; <code>tmrun</code>, <code>tokrun</code> runs</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): no-words</h3>
+        <p>32% of the tape is not covered by repeated words of up to 12 cells, so the word view itself does not fit: the structure, if any, is in longer or irregular words. A visit often changes the tape far from the end the head came from (87% of visits change a word in the far half; median 3 words changed, 90th percentile 152): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1144 → 5986 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 5b) reached about 10^7 steps. Commonest kinds: R-end visits B→B (1699 times): z0 → 2; z1 → 3, rewriting 0 f^* to 0100 b^* 0 b^* at M | R-end visits B→B (1481 times): x0 at M → x0 − 2; z0 → 4, rewriting 0 to b^* 00 at M | R-end visits B→B (700 times): x0 at M → x0 + 1; z0 → 2, rewriting c^* b^* to f^* at M.</p>
+        <p class="where"><code>holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

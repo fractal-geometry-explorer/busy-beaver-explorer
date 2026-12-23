@@ -17,13 +17,13 @@
  "halting_odds": {
   "asof": "23 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no halt in the near-end orbit (deterministic model; its near end is periodic with period 17 epochs)",
-  "p_hunt": "about 0: the model has no failure in 3,000 epochs",
+  "p_ever": "below 10^-100 in the near-end model: the orbit leaves its 17-cycle only if the far part's influence reaches the near end, a chance of about e^(-L/200) at depth L, and 60,000 real letters are on file",
+  "p_hunt": "about 0",
   "outlook": "unlikely",
   "route": "proof",
   "target": "word",
   "model": "The near-end orbit of the Pascal list program (the nearest 2,500 letters at each epoch end, which fix the next epoch's near end) reproduces all 46 recorded events of the exact run and then repeats with period 17 epochs without a failure. It replaces the perturbed-hazard model, which measured orbits with a different near end.",
-  "proof": "A proof needs the one statement the model rests on (at an epoch end the zone is clean except near the head) and then a finite check of the 17-cycle.",
+  "proof": "Claim (C) of the README (the near end stays on the 17-cycle and the zone has no deep wall) implies non-halting, but each epoch of (C) is a chance-like event of data with no short description; no finite check or known method proves it.",
   "basis": "README 'The near end runs on its own' (c/nearend.cpp, py/nearend_check.py), 23 December 2026",
   "confidence": "medium"
  },
@@ -241,8 +241,26 @@
   {
    "level": "heuristic",
    "title": "The near end repeats with period 17 (near-end orbit, 23 December 2026)",
-   "text": "The list program's zone is long, but a crossing reads it from the near end outwards, and at an epoch end the zone is clean except within a few dozen letters of the head. So the nearest K letters at one epoch end fix the nearest 1.7 K letters at the next (computed; it rests on one unproved statement: defects coming from the far part die out before they matter). The near-end orbit keeps only the nearest 2,500 letters, runs each epoch with several random far parts and accepts a letter only where all agree. From this start it reproduces all 46 recorded events of the exact run to list step 2.1&middot;10<sup>9</sup> (15 by the exact start-up, 31 by the near end alone), and from the epoch end at list step 1,233,086,260 on the nearest 2,250 letters repeat exactly with period 17 epochs (7,200 letters when 8,000 are kept). No failure in 3,000 further epochs. One event was predicted before the exact run reached it: the 47th, at list step 2,163,447,882 (zone 1,625,003,842 letters), came with no crossing, an even zone and the predicted 96 nearest letters. The same result for 1,000 to 8,000 kept letters, 3 to 8 far parts and other seeds. Prediction: the list program never fails from this start and the machine never halts. Not a proof.",
+   "text": "The list program's zone is long, but a crossing reads it from the near end outwards, and at an epoch end the zone is clean except within a few dozen letters of the head. So the nearest K letters at one epoch end fix the nearest 1.7 K letters at the next (computed; it rests on one unproved statement: defects coming from the far part die out before they matter). The near-end orbit keeps only the nearest 2,500 letters, runs each epoch with several random far parts and accepts a letter only where all agree. From this start it reproduces all 46 recorded events of the exact run to list step 2.1&middot;10<sup>9</sup> (15 by the exact start-up, 31 by the near end alone), and from the epoch end at list step 1,233,086,260 on the nearest 2,250 letters repeat exactly with period 17 epochs (the depth of the repetition grows by about 1.7 per epoch; 45,000 letters seven epochs later when 50,000 are kept). No failure in 3,000 further epochs. One event was predicted before the exact run reached it: the 47th, at list step 2,163,447,882 (zone 1,625,003,842 letters), came with no crossing, an even zone and the predicted 96 nearest letters. The same result for 1,000 to 8,000 kept letters, 3 to 8 far parts and other seeds. Prediction: the list program never fails from this start and the machine never halts. Not a proof.",
    "where": "<code>c/nearend.cpp</code> and <code>py/nearend_check.py</code> in <code>holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</code>; README there, 'The near end runs on its own'"
+  },
+  {
+   "level": "trusted",
+   "title": "The bounce rule and the wall rule of the growing phase (exact, checked)",
+   "text": "Store the zone far end first and continue it by the differences of the frozen word. A bounce of the growing phase is Z'[0] = 0, Z'[1] = 1 + par(Z), Z'[j+2] = Z'[j] + Zv[j] mod 2, cut after the first 1 that would be followed by another 1 (checked on all 84,772 plain turns of the first 153,100 list steps). A 1 at an even position is a wall. If the letters from the head to the deepest wall have even parity the next zone is cut just behind the wall, and otherwise the wall moves two positions and stays (checked on all 20,209 turns with a wall, and on 10,395 turns from the start of 1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB). Walls die like coin flips, one half per bounce; the deepest wall of an epoch grows with the logarithm of its length (27, 34, 46 letters).",
+   "where": "<code>./nearend walls</code> and <code>orbit</code> (<code>c/nearend.cpp</code>), <code>data/cycle-words-2500.txt</code>, <code>data/zone-near-A-list-step-2163447882.txt</code>; README, 'Why the prediction is not a proof: walls'"
+  },
+  {
+   "level": "trusted",
+   "title": "The real zone at list step 2,163,447,882: no wall in 1.6&middot;10<sup>9</sup> letters, and 50,000 letters as computed",
+   "text": "The paused block-jump state was run on to the next time E reads the last 1 (list step 2,163,447,882, zone 1,625,003,842 letters) and the whole zone examined. It has not one 1 at an even far-first position. Its nearest 50,000 letters are, letter for letter, what the near-end orbit computes from the nearest 50,000 letters of the zone at list step 87,365 with random far parts, 25 epochs and a factor 25,000 in zone length earlier.",
+   "where": "longrun job <code>1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF-pascal-epoch-end-check</code>; <code>./nearend walls</code> and <code>orbit</code> (<code>c/nearend.cpp</code>), <code>data/cycle-words-2500.txt</code>, <code>data/zone-near-A-list-step-2163447882.txt</code>; README, 'Why the prediction is not a proof: walls'"
+  },
+  {
+   "level": "heuristic",
+   "title": "What a proof of the period-17 prediction would need, and why it is out of reach",
+   "text": "Claim (C): at every time E reads the last 1 with no far part, from list step 1,233,086,260 on, the nearest 2,500 letters of the zone are one of the 17 words of the cycle and the zone has no wall deeper than 2 letters. (C) implies that the list program never fails (computed for the 17 words with random clean far parts; not proved in Lean). (C) passes from one epoch to the next unless the far part's influence reaches the near end. That reach was measured: with the nearest K letters fixed, the next near end is fixed to 1.74 K letters less a margin with median 272 letters, over 1,000 in 1.4% of 216 cases, largest 1,678, falling by a factor e about every 200 letters. So each epoch is a chance event of the data with chance about e<sup>&minus;L/200</sup> at depth L, on data with no known short description; no finite check ends this, and no bound over all far parts is known. With the 60,000 real letters now on file the chance of ever leaving the cycle is below 10<sup>&minus;100</sup> in this model. The machine is settled by a count of chances, not by a proof.",
+   "where": "<code>./nearend walls</code> and <code>orbit</code> (<code>c/nearend.cpp</code>), <code>data/cycle-words-2500.txt</code>, <code>data/zone-near-A-list-step-2163447882.txt</code>; README, 'Why the prediction is not a proof: walls'"
   },
   {
    "level": "open",

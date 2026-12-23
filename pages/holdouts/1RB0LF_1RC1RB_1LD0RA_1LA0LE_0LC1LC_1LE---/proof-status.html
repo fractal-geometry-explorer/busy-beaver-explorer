@@ -184,6 +184,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At step 394,721,780 (width 19,836) the tape is <code>(1110)^3460</code>, <code>(0111)^200</code>, <code>(0111)^1206</code>, <code>(0111)^74</code> and short defects such as <code>1^8 0 1^3 0 1^6</code> or <code>1^17</code>; at step 1,484,459,896 (width 39,113) the domains are 1676, 6498, 10, 552, 1018 copies long. The number of defects stays small (four to six); their motion was not reduced to a rule.</p>
         <p class="where"><code>tools/c/tokrun.c</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): no-words</h3>
+        <p>45% of the tape is not covered by repeated words of up to 12 cells, so the word view itself does not fit: the structure, if any, is in longer or irregular words. A visit often changes the tape far from the end the head came from (47% of visits change a word in the far half; median 3 words changed, 90th percentile 17): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (447 → 5177 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps; between its phase starts there are 4 kinds of change in 4 phases. Commonest kinds: L-end visits C→E (6095 times): x0 at N2 → x0 + 1, rewriting c^* 0 to 0100 at N0 | L-end visits E→C (2153 times): x0 at N1 → x0 − 1; x1 at M → x1 − 2; x2 at M → x2 + 4; x3 at M → x3 − 5; x4 at M → x4 + 3; x5 at M → 4; x6 at M → ? (Δ -2..3); x7 at M → 5; x8 at M → x8 + x7 − 4; x9 at M → x9 + 3; z0 → 2, rewriting 0100 to c^* 0 at N0 | L-end visits E→C (1069 times): x0 at N1 → x0 − 1; x1 at M → 4; x2 at M → x2 + 2; x3 at M → x3 + x1 − 6; x4 at M → x4 + 3; z0 → 2, rewriting 0100 to c^* 0 at N0.</p>
+        <p class="where"><code>holdouts/1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

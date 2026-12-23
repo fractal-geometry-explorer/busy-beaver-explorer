@@ -184,6 +184,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From step 435,764 on, right of the gadget the tape is a row of units <code>(10)^a 1110 (10)^b</code> separated by extra 0s: at step 3&middot;10<sup>9</sup> there are 13 of them, with a up to 17,222, after a short irregular stretch next to the gadget. Each excursion of the head from the left end changes a few units; the changes do not follow a pattern found so far.</p>
         <p class="where">event list of C at the left end, see README</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 19998 visits to the tape ends show 253 different kinds of change (38 of them first seen in the second half); the 10 most common cover only 75%. Changes stay near the ends (only 2% of visits reach the far half; median 4 words changed). The accelerated run (rleaccel_rec, setting 4b) reached about 10^7 steps. Commonest kinds: L-end visits B→B (3330 times): z0 → 3; z1 → 2, rewriting 1 a^* b^* 0100 to 00 b^* a^* 00 at N0 | L-end visits B→B (3329 times): x0 at N2 → x0 + 1; x1 at N3 → x1 + 1, rewriting 1 a^* to 00 at N0 | L-end visits B→B (2497 times): z0 → 2; z1 → 2; z2 → 2, rewriting 0 a^* b^* 0100 to 1 a^* b^* a^* 00 at N0.</p>
+        <p class="where"><code>holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

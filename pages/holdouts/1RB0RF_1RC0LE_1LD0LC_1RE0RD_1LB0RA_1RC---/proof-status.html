@@ -217,6 +217,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At the left turn every block of ones has length 1 or 2 (600 and 21 of the 621 blocks at 2.9&middot;10<sup>6</sup> steps).</p>
         <p class="where"><code>py/observe.py blocks 3000000 L</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 12569 visits to the tape ends show 3302 different kinds of change (1669 of them first seen in the second half); the 10 most common cover only 73%. Changes stay near the ends (only 6% of visits reach the far half; median 3 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: R-end visits C→D (2995 times): x0 at N2 → x0 + 1; x1 at N1 → x1 + 2, rewriting 10111 to nothing at N0 | R-end visits C→C (2994 times): no exponent moves, rewriting 01 g^* 111 to 0110110 at N2 | R-end visits C→C (2992 times): z0 → 2; z1 → 2, rewriting d^* 0110110 to b^* g^* 10111 at N1.</p>
+        <p class="where"><code>holdouts/1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

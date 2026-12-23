@@ -348,6 +348,30 @@ remains) and tabulates every side condition by level; 10,000 cycles were run, le
 - This is the pure run. The real run adds the merges with the main counter's remains; its margins over restarts
   1..937 are the same small values (2, 4, 27, 43) at the same levels.
 
+### The merge shortcut: the old counter's overflow chain (23 December 2026, later)
+
+At a merge the simulator spent almost all its time on one thing: after the walker arrives, the old main counter
+sits at its maximum `1 2^(n-1)` on blank tape and overflows one digit at a time, each stage walking over the
+whole (very long) left side. The stages follow one rule:
+
+    X 1^W(n) 0^2 [1 2^(n-1)] 01 C> 0^inf   ->   X 1^(2*4^n) 0 1^2 0 1^W(n-1) 0^2 [1 2^(n-2)] 01 C> 0^inf
+    W(2) = 20,  W(n) = 4 W(n-1) + 9n + 6        (20, 113, 494, 2027, 8168, 32741, ...)
+
+`X` is arbitrary; the wall must be exactly `W(n)` (with another wall the machine does something else).
+`hyb.chain` applies the rule down to `n = 2` and hands back to the simulator.
+
+- **Checked, not proved.** Plain simulation for n = 3..11 with three different `X`
+  (`higher/round/chain_plain.py`, 15 s). Against the jump simulator without the shortcut: the merges at cycles 2,
+  6, 14, 30, 90, 266 and 938 give exactly the same next restart (3,230 stages in all, n up to 2,102).
+- **Effect.** The merge at cycle 938 takes 2 minutes instead of 30; without the rule the merge at cycle 1962
+  would take days (one stage per 1.3·10^9 macro steps, 7,441 stages).
+- **Result with the rule.** The merge at cycle 1962 (walker at level 8,126, old counter 7,443 digits, 7,410
+  stages skipped) takes 11 minutes and gives a main counter of 15,572 digits, the predicted walker level +
+  remaining digits + 3. Restarts 1963..5475 then pass with no failed side condition; the smallest margins are
+  still 2 (odd mark) and 4 (overflow) at level 5. Epochs so far: 7, 22, 52, 115, 238, 708, 2,102, 7,443, 15,572.
+- A proof would be an induction on n on top of the counting lemma; the rule has the same shape as the lone
+  walker's overflow step with other constants.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html`](../../pages/holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/explainer.html)
@@ -363,4 +387,5 @@ gcc -O2 -o /tmp/crit holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/c/crit.c
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passrel.py 1000000000   # how many passes are proved passes, ~1 min
 g++ -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/sim2 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/sim2.cpp && (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 check.py)   # round model against the jump simulator, 30 restarts, 1 min
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 margins.py 3000)   # margins by level on the pure run and their closed forms, 30 s
+gcc -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.c && python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.py   # the merge shortcut rule by plain simulation, n = 3..11, 15 s
 ```

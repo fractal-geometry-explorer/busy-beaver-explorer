@@ -194,6 +194,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Seen at the left end (after a leftward sweep) the tape is a soup of runs <code>1<sup>4</sup></code> to <code>1<sup>9</sup></code>, pieces <code>0 0 1 0 1 0 (01)<sup>3</sup></code> and blocks <code>(00101)<sup>k</sup></code>; seen at the right end (after a rightward sweep) it is blocks <code>(10110)<sup>k</sup></code>, <code>(01101)<sup>k</sup></code>, <code>(10101)<sup>k</sup></code>, <code>(101)<sup>k</sup></code>. Unlike the other machines of this group there is no long clean zone: the whole tape stays irregular.</p>
         <p class="where"><code>py/passes.py tape</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 10870 visits to the tape ends show 7723 different kinds of change (3881 of them first seen in the second half); the 10 most common cover only 21%. A visit often changes the tape far from the end the head came from (43% of visits change a word in the far half; median 309 words changed, 90th percentile 4504): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 4931 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 4b) reached about 10^6 steps. Commonest kinds: R-end visits E→F (733 times): x0 at N2 → x0 + 2, rewriting 0 c^* to 01 at N1 | R-end visits E→F (732 times): z0 → 2; z1 → 2; z2 → 2; z3 → 2; z4 → 2; z5 → 2, rewriting d^* 1 to e^* 0 c^* 0 c^* 0 c^* 0 c^* g^* at N1 | L-end visits C→D (226 times): x0 at N4 → x0 − 2; z0 → 2; z1 → 2; z2 → 2, rewriting c^* 0 c^* 0 to 1 g^* i^* 1 h^* at N0.</p>
+        <p class="where"><code>holdouts/1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

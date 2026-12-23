@@ -199,6 +199,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A visit usually adds 3 cells at the left end and 5 at the right; now and then the head stays near the right end for a long time and adds many cells there (11, 17, 27, ... and once 1,725 cells in one visit, near step 2.9·10<sup>7</sup>).</p>
         <p class="where">direct simulation</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 17203 visits to the tape ends show 9035 different kinds of change (4404 of them first seen in the second half); the 10 most common cover only 36%. A visit often changes the tape far from the end the head came from (46% of visits change a word in the far half; median 212 words changed, 90th percentile 3660): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (183 → 4757 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: L-end visits D→B (2832 times): z0 → y0 + 1, rewriting 0 b^* 10 to b^* 00 at N1 | R-end visits B→A (1255 times): x0 at N2 → x0 + 4; x1 at N0 → x1 + 1 | L-end visits B→D (831 times): z0 → ? (5..397), rewriting nothing to 0 b^* 10 at N1.</p>
+        <p class="where"><code>holdouts/1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

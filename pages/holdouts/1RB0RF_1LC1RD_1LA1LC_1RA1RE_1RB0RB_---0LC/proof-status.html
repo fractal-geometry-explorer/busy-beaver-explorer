@@ -212,6 +212,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The tape at the left turn after a burst starts with the same 699 cells (1,613 at the next burst) as the tape at the left turn before it, although the left end has moved thousands of cells: the leftmost structure is re-created at the new end.</p>
         <p class="where"><code>py/observe.py turns 15000000 L</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): scattered</h3>
+        <p>At 10^9 steps the 8290 visits to the tape ends show 586 different kinds of change (182 of them first seen in the second half); the 10 most common cover only 45%. Changes stay near the ends (only 22% of visits reach the far half; median 5 words changed). The accelerated run (rleaccel_rec, setting 3b) reached about 10^6 steps. Commonest kinds: L-end visits A→C (728 times): x0 at N0 → x0 + 3; x1 at N1 → x1 − 2 | L-end visits C→C (728 times): x0 at N0 → x0 + 6; x1 at N1 → x1 − 4 | R-end visits B→B (575 times): x0 at M → x0 − 3; x1 at M → x1 + 3; z0 → 2; z1 → 3, rewriting nothing to f^* b^* at N0.</p>
+        <p class="where"><code>holdouts/1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

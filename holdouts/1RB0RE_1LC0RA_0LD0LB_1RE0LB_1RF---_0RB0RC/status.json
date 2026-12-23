@@ -89,6 +89,12 @@
    "where": "<code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code>"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): mostly",
+   "text": "At 10^9 steps the visits to the tape ends follow 15 kinds of change, and the 10 most common cover 100% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 0% of visits reach the far half; median 2 words changed). The accelerated run (rleaccel_rec, setting 6) reached about 10^112 steps; between its phase starts there are 22 kinds of change in 32 phases. Commonest kinds: R-end visits B→B (11954 times): x0 at N3 → x0 − 2; x1 at N1 → x1 + 2 | R-end visits B→B (8027 times): x0 at N5 → x0 − 4; x1 at N3 → x1 + 2; x2 at N1 → x2 + 1 | R-end visits F→A (2 times): x0 at N0 → x0 − 3; z0 → 2, rewriting nothing to 0 b^* 1 at N0.",
+   "where": "<code>holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Under the macro map it halts only if the last counter C falls back to 14 or 34 with the right parity; the walk drifts upward and no such fall is known to be impossible.",
@@ -166,6 +172,17 @@
      "<p>A few million steps in, the tape reads <code>1^385 (10)^15 0 1^4 (10)^4 0 1^466 (10)^17 0 &hellip; 0 1^a (10)^b 0 1 0 0 (10)^c</code>. Each sweep eats four ones of the last block of ones, adds two <code>10</code> pairs after it and one at the end. Lean proves this for every size.</p>",
      "<p>When the last block of ones is gone, the segment before it ticks: it has four ones fewer and two <code>10</code> pairs more. The <code>10</code> blocks on the right are then rebuilt into a new block of ones, about three times longer than before. Earlier segments change more and more rarely, like the higher digits of a counter.</p>",
      "<p>Because the sweeps are proved rules with exact step counts, a simulator can do thousands of them at once and only step through the rare events by hand. That gets the run from blank tape to 1.4&middot;10<sup>16</sup> steps in ten seconds, still without a halt. By then the tape is 272 million cells long: a row of big counters, each holding millions of ones, each with a small companion of a few cells. A counter ticks four times, its companion changing shape each time, and then it freezes while a new counter about three times longer takes over at the end. The machine can halt only during one of these events, and what decides it is the exact shapes and residues of the counters.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the visits to the tape ends follow 15 kinds of change, and the 10 most common cover 100% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 0% of visits reach the far half; median 2 words changed). The accelerated run (rleaccel_rec, setting 6) reached about 10<sup>112</sup> steps; between its phase starts there are 22 kinds of change in 32 phases.</p>",
+     "<p>Words: <code>a = 1</code>, <code>b = 10</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>11954</td><td>R B→B</td><td>N3 a, N1 b</td><td></td><td>x0 at N3 → x0 − 2; x1 at N1 → x1 + 2</td></tr><tr><td>8027</td><td>R B→B</td><td>N5 a, N3 b, N1 b</td><td></td><td>x0 at N5 → x0 − 4; x1 at N3 → x1 + 2; x2 at N1 → x2 + 1</td></tr><tr><td>2</td><td>R F→A</td><td>N0 a</td><td>at N0: <code>∅</code> &rarr; <code>0 b^* 1</code></td><td>x0 at N0 → x0 − 3; z0 → 2</td></tr><tr><td>2</td><td>R A→B</td><td>N3 a, N1 b</td><td>at N0: <code>1</code> &rarr; <code>0101</code></td><td>x0 at N3 → x0 − 4; x1 at N1 → x1 + 2</td></tr><tr><td>2</td><td>R B→B</td><td>N3 a, N1 b</td><td>at N0: <code>0101</code> &rarr; <code>0100 a^*</code></td><td>x0 at N3 → x0 − 4; x1 at N1 → x1 + 2; z0 → 2</td></tr><tr><td>2</td><td>R B→B</td><td>N4 a, N2 b</td><td>at N1: <code>0100</code> &rarr; <code>010010</code></td><td>x0 at N4 → x0 − 4; x1 at N2 → x1 + 2</td></tr></tbody></table></div>"
     ]
    },
    {

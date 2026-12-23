@@ -169,6 +169,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Nearly every run of <code>1 0^5</code> has a length divisible by 3; runs of <code>1 0^2</code> are turned two for one into runs of <code>1 0^5</code> (same length) and runs of <code>1 0^5</code> are fed back as three units: a counter whose digits and carries are not yet described exactly.</p>
         <p class="where"><code>README.md</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): mostly</h3>
+        <p>At 10^9 steps the visits to the tape ends follow 88 kinds of change, and the 10 most common cover 99% of them, so the run inside a phase is a short rule table (below). A visit often changes the tape far from the end the head came from (44% of visits change a word in the far half; median 2 words changed, 90th percentile 2): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 13332 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^25 steps; between its phase starts there are 22 kinds of change in 22 phases. Commonest kinds: R-end visits D→D (6567 times): x0 at M → x0 + 1; x1 at M → x1 − 1; z0 → 2, rewriting nothing to 1 b^* at N0 | L-end visits C→B (24 times): x0 at M → x0 − 3; x1 at M → x1 − 3; z0 → 2; z1 → 5; z2 → 5; z3 → 2, rewriting 0111 b^* 1 b^* 1 b^* 1 b^* 1 b^* 1 to 011 b^* 1 b^* 1 b^* 1 b^* 11111 at N0 | L-end visits C→C (13 times): x0 at N3 → x0 − 3; x1 at N5 → x1 − 3; x2 at N7 → x2 − 3; x3 at M → x3 − 3; x4 at M → x4 − 3; x5 at M → x5 − 3; x6 at M → x6 + 3; z0 → 5; z1 → 5; z2 → 2, rewriting nothing to 1 b^* 1 b^* 1 b^* at M.</p>
+        <p class="where"><code>holdouts/1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

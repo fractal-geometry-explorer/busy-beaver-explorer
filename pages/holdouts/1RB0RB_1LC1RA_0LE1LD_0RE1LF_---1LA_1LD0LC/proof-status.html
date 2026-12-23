@@ -199,6 +199,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The generic decider <code>rwlcps</code> (runs of 1 to 6 cells, counts exact below 2 or 3 and otherwise kept mod 1, 3 or 6, windows of 2 to 6 runs, both pair alignments: 288 settings) finds no closed set; every setting reaches a halt in the abstraction or its configuration limit. Since short counters halt, an invariant would have to tell 333 pairs from 6 to 10 pairs.</p>
         <p class="where"><code>/mnt/project-files/closedsets/rwlcps.cpp</code></p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 19999 visits to the tape ends show 2560 different kinds of change (1021 of them first seen in the second half); the 10 most common cover only 57%. Changes stay near the ends (only 0% of visits reach the far half; median 4 words changed). The accelerated run (rleaccel_rec, setting 2b) reached about 10^8 steps. Commonest kinds: R-end visits B→B (3764 times): x0 at N3 → x0 + 2; x1 at N1 → x1 + 1, rewriting 010 to 0 at N4 | R-end visits B→B (2599 times): x0 at N4 → x0 − 1; x1 at N3 → x1 + 2; x2 at N1 → x2 + 1 | R-end visits B→B (1558 times): x0 at N3 → x0 + 2; x1 at N1 → x1 + 1, rewriting 0 a^* to 010 at N5.</p>
+        <p class="where"><code>holdouts/1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

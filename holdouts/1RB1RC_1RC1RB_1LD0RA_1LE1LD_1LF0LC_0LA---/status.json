@@ -23,7 +23,7 @@
   "route": "proof",
   "target": "word",
   "model": "The near-end orbit of the Pascal list program from EO [b, a, b, a], p = 1 falls into the same cycle of 17 epoch-end words as the start of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF and never fails. Not checked against a long exact run from this start.",
-  "proof": "The same statement as for the Pascal machine (the zone is clean except near the head at epoch ends) plus a finite check of the 17-cycle would prove non-halting.",
+  "proof": "The same as for 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: claim (C) of its README implies non-halting, but each epoch of it is a chance-like event of data with no short description; no finite check or known method proves it.",
   "basis": "README of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF, 'The near end runs on its own' (c/nearend.cpp), 23 December 2026",
   "confidence": "low"
  },

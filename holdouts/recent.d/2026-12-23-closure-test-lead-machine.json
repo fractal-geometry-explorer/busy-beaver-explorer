@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "lean",
+ "title": "Closure test on the lead coverage machine: the rule starts are not closed, and five instances halt",
+ "text": "The 26 visit rules of 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- cover every visit of its first 10^9 steps. py/closure_gaps.py asks whether their starts, with free exponents, form a closed set: 17 rules send every small instance tried back into the starts, the ends of the other 9 leave them in 1,018 instances. Five of those halt: E> 1 (101)^(v1+2) 0 (10)^3 1 1 (101)^2 0 (10)^3 on blank tape, an instance of the start of the proved rule leg_L_23, halts for v1 = 0, 1, 2, 3, 7 (lean/Closure.lean, kernel). So a closed set must restrict the exponents; block shapes alone are not an invariant. These configurations are not known to be reachable from blank tape, and the machine stays open.",
+ "rests": "Lean 4 kernel for the five halts; the count of gaps is computed over exponents 0, 1, 2, 3, 7 only",
+ "machines": [
+  "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---"
+ ]
+}

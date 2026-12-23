@@ -101,6 +101,12 @@
    "where": "<code>results/phases.tsv</code>; README, <i>The phase map</i>"
   },
   {
+   "level": "heuristic",
+   "title": "Draft rule table (batch decode pass, 2026-12-21): scattered",
+   "text": "At 10^9 steps the 15996 visits to the tape ends show 185 different kinds of change (32 of them first seen in the second half); the 10 most common cover only 93%. Changes stay near the ends (only 9% of visits reach the far half; median 3 words changed). The number of words on the tape keeps growing (1 → 13 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 2b) reached about 10^9 steps; between its phase starts there are 51 kinds of change in 995 phases, a candidate phase map. Commonest kinds: R-end visits C→C (7625 times): x0 at N3 → ? (Δ -1..5); x1 at N2 → ? (Δ -3..-1); x2 at N1 → x2 + 4 | R-end visits C→C (3295 times): x0 at N4 → x0 + 1; x1 at N2 → x1 − 3; x2 at N1 → x2 + 4 | R-end visits C→C (1320 times): x0 at N5 → ? (Δ -4..-1); x1 at N3 → ? (Δ 2..5); x2 at N2 → x2 − 3; x3 at N1 → x3 + 4.",
+   "where": "<code>holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. A halt needs <code>1 D&gt; 0</code> inside the counter. Deciding it needs the counter word as numbers: the odometer of a phase and the list of blocks across phases.",
@@ -189,6 +195,17 @@
      "<p>After 10<sup>9</sup> steps the tape spans 32,052 cells (120 left of the start, 24,496 right), with a density of 1s of 0.709.</p>",
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>left</td><td>518,903,309</td><td><code>F&gt;0 0 1 0 1 0 1 0 1 0 1^9 0 1 0 1^5 0 1 0 1 0 1 0 1 0 1^9 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1^5 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>right</td><td>955,177,936</td><td><code>1^12 0^3 1^11 0^4 1^9 0^3 1^3 0^3 1^27 0^3 1^22406 0^8976 C&gt;0</code></td></tr><tr><td>right</td><td>970,857,174</td><td><code>1^12 0^3 1^12 0^3 1^8 0^3 1^3 0^4 1^26 0^3 1^22201 0^9388 C&gt;0</code></td></tr><tr><td>right</td><td>986,493,932</td><td><code>1^12 0^3 1^12 0^2 1^10 0^2 1^4 0^3 1^26 0^4 1^21994 0^9800 C&gt;0</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+    ]
+   },
+   {
+    "id": "draft-rules",
+    "eyebrow": "Batch decode pass",
+    "heading": "Draft rule table",
+    "html": [
+     "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA/DRAFT_RULES.md</code>.</p>",
+     "<p>At 10<sup>9</sup> steps the 15996 visits to the tape ends show 185 different kinds of change (32 of them first seen in the second half); the 10 most common cover only 93%. Changes stay near the ends (only 9% of visits reach the far half; median 3 words changed). The number of words on the tape keeps growing (1 → 13 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 2b) reached about 10<sup>9</sup> steps; between its phase starts there are 51 kinds of change in 995 phases, a candidate phase map.</p>",
+     "<p>Words: <code>a = 0</code>, <code>b = 1</code>, <code>c = 0011</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>7625</td><td>R C→C</td><td>N3 a, N2 b, N1 a</td><td></td><td>x0 at N3 → ? (Δ -1..5); x1 at N2 → ? (Δ -3..-1); x2 at N1 → x2 + 4</td></tr><tr><td>3295</td><td>R C→C</td><td>N4 b, N2 b, N1 a</td><td></td><td>x0 at N4 → x0 + 1; x1 at N2 → x1 − 3; x2 at N1 → x2 + 4</td></tr><tr><td>1320</td><td>R C→C</td><td>N5 a, N3 a, N2 b, N1 a</td><td></td><td>x0 at N5 → ? (Δ -4..-1); x1 at N3 → ? (Δ 2..5); x2 at N2 → x2 − 3; x3 at N1 → x3 + 4</td></tr><tr><td>670</td><td>R C→C</td><td>N5 a, N4 b, N3 a, N2 b, N1 a</td><td>at N0: <code>∅</code> &rarr; <code>b^* a^*</code></td><td>x0 at N5 → x0 − 4; x1 at N4 → 2; x2 at N3 → x2 + 1; x3 at N2 → x1 − 2; x4 at N1 → 4; z0 → x3 − 3; z1 → x4 + 4</td></tr><tr><td>669</td><td>R C→C</td><td>N3 a, N2 b, N1 a</td><td>at N0: <code>∅</code> &rarr; <code>b^* a^*</code></td><td>x0 at N3 → x0 − 4; x1 at N2 → 2; x2 at N1 → 3; z0 → x1 − 3; z1 → x2 + 4</td></tr><tr><td>333</td><td>R C→C</td><td>N2 b, N1 a</td><td>at N5: <code>a^* b^* a^*</code> &rarr; <code>c^*</code></td><td>x0 at N2 → x0 − 3; x1 at N1 → x1 + 4; z0 → 2</td></tr></tbody></table></div>"
     ]
    }
   ]

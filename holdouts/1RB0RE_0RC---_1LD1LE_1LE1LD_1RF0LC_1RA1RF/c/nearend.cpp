@@ -17,11 +17,20 @@
 //       exact list machine from the start until the zone has Kmax letters, then N epochs keeping only the nearest
 //       (at most Kmax) letters: each epoch is run for S far parts (random clean words of R to R+126 letters, both
 //       values of the prefix p); they must give the same events and agree on the next start, of which the common
-//       prefix less CUT (64) letters is kept.  Prints every time E reads the last 1 (as jump.cpp's EVENTS do), and
+//       prefix less CUT (64) letters is kept (DUMP=file appends every kept start: epoch, kind, parity, p, letters).  Prints every time E reads the last 1 (as jump.cpp's EVENTS do), and
 //       REPEAT when the kept start equals an earlier one on its nearest KC (0.9 Kmax) letters.
 //       When the list program has no next state, the real table is run from the tape of that list state (cfg of
 //       End.lean) until it halts or is a list state again (E on the last 1, 2-cell letters to its left).
 //   START=A ./nearend events N Kmax R S [seed]    only the E events, one per line (for py/nearend_check.py)
+//   START=A ./nearend walls N
+//       exact list machine for N list steps; at every plain turn that is followed by a plain turn it checks
+//       (1) the bounce rule: with the zone Z stored far end first and Zv = Z followed by the differences of 1,s
+//           (s the frozen word), the new zone is Z'[0] = 0, Z'[1] = 1 + par(Z), Z'[j+2] = Z'[j] + Zv[j] (mod 2), cut
+//           after the first 1 that would be followed by another 1;
+//       (2) the wall rule: if the deepest 1 at an even far-first position (a "wall") is d letters from the head, the
+//           zone is cut right behind it when the nearest d+1 letters have even parity, and otherwise the wall moves
+//           two positions and stays;
+//       and prints how long walls live (in bounces) and how deep they get in every epoch.
 // g++ -O2 -fopenmp -o nearend nearend.cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -122,14 +131,34 @@ static Out epoch(const Start& cur, size_t R, uint64_t seed, int flip, long HF) {
     if (renewal(y, prevk, K / 2, o.next)) { o.len1 = o.next.v.size(); return o; } }
 }
 int main(int argc, char** argv) {
-  if (argc < 6) { fprintf(stderr, "usage: START=A %s orbit|events N Kmax R S [seed]\n", argv[0]); return 1; }
-  string mode = argv[1]; long long NE = atoll(argv[2]); size_t Kmax = atol(argv[3]), R = atol(argv[4]); int NS = atoi(argv[5]); uint64_t seed0 = argc > 6 ? atoll(argv[6]) : 1;
+  if (argc < 3 || (argc < 6 && string(argv[1]) != "walls")) { fprintf(stderr, "usage: START=A %s orbit|events N Kmax R S [seed]   or   walls N\n", argv[0]); return 1; }
+  string mode = argv[1]; long long NE = atoll(argv[2]); size_t Kmax = argc > 3 ? atol(argv[3]) : 0, R = argc > 4 ? atol(argv[4]) : 0; int NS = argc > 5 ? atoi(argv[5]) : 0; uint64_t seed0 = argc > 6 ? atoll(argv[6]) : 1;
   size_t CUT = getenv("CUT") ? atol(getenv("CUT")) : 64, KC = getenv("KC") ? atol(getenv("KC")) : Kmax * 9 / 10; long HF = getenv("HF") ? atol(getenv("HF")) : 2000; bool quiet = mode == "events";
   const char* S = getenv("START"); string spec = S ? S : "A"; V W0; int p0;
   if (spec == "A") { W0 = {1, 0}; p0 = 1; } else if (spec == "C") { W0 = {1, 0, 1, 0}; p0 = 1; } else if (spec == "D") { W0 = {1, 0, 1, 0, 0, 0}; p0 = 0; } else if (spec == "E") { W0 = {1, 0, 1, 0, 0, 0}; p0 = 1; }
   else { size_t c = spec.find(':'); if (c == string::npos) { fprintf(stderr, "bad START\n"); return 1; } for (size_t j = 0; j < c; j++) W0.push_back(spec[j] == 'b'); p0 = atoi(spec.c_str() + c + 1); }
   // exact phase
   St x{2, W0, V(), V(), p0, 0, 0}; int prevk = 2; Start cur; const char* msg = ""; long long i = 0;
+  if (mode == "walls") {
+    long long rec_ok = 0, rec_bad = 0, okc = 0, badc = 0, J = 0; map<int, long long> life; long curf = -1; int age = 0, maxd = 0;
+    for (i = 0; i < NE; i++) { canon(x); St a = x; if (!step1(x, msg)) { printf("the exact list program stops at list step %lld: %s\n", i, msg); break; }
+      if (a.k == 2 && !a.zk) { printf("list step %lld: E reads the last 1, zone %zu letters; the epoch had %lld plain turns, deepest wall %d letters from the head\n", i, a.w.size(), J, maxd); J = 0; maxd = 0; }
+      if (a.k != 0 || x.k != 0) { if (curf >= 0) life[age]++; curf = -1; age = 0; continue; }
+      J++; size_t n = a.w.size(); long d = -1; for (long q = (long)n - 1; q >= 0; q--) if (a.w[q] && (((n - 1 - q) & 1) == 0)) { d = q; break; }
+      if (d > maxd) maxd = (int)d;
+      V X{1}; X.insert(X.end(), a.s.begin(), a.s.end()); V Zv(n); int pz = 1; for (size_t f = 0; f < n; f++) { Zv[f] = a.w[n - 1 - f]; pz ^= Zv[f]; }
+      for (size_t k = 0; k + 1 < X.size(); k++) Zv.push_back(X[k] ^ X[k + 1]);
+      V Zp{0, (char)pz}; bool cutd = false; for (size_t j = 0; j < Zv.size(); j++) { if (Zp[j] && Zp[j + 1]) { Zp.pop_back(); cutd = true; break; } Zp.push_back(Zp[j] ^ Zv[j]); }
+      if (cutd) { V Zn(x.w.rbegin(), x.w.rend()); if (Zn == Zp) rec_ok++; else rec_bad++; }
+      long f0 = d < 0 ? -1 : (long)(n - 1 - d);
+      if (d >= 0) { int pr = 0; for (long q = 0; q <= d; q++) pr ^= a.w[q]; size_t n2 = x.w.size(); bool cut = n2 == (size_t)f0 + 2, stays = n2 > (size_t)f0 + 2 && x.w[n2 - 1 - (f0 + 2)] == 1;
+        if ((pr == 0 && cut) || (pr == 1 && stays)) okc++; else badc++; }
+      size_t n2 = x.w.size(); long d2 = -1; for (long q = (long)n2 - 1; q >= 0; q--) if (x.w[q] && (((n2 - 1 - q) & 1) == 0)) { d2 = q; break; }
+      long f2 = d2 < 0 ? -1 : (long)(n2 - 1 - d2); // the deepest wall after the bounce
+      if (f0 >= 0 && curf != f0) { if (curf >= 0) life[age]++; curf = f0; age = 1; }
+      if (curf >= 0) { if (f2 == curf + 2) { curf = f2; age++; } else { life[age]++; curf = -1; age = 0; } } }
+    printf("bounce rule: %lld turns agree, %lld differ; wall rule: %lld turns agree, %lld differ\n", rec_ok, rec_bad, okc, badc);
+    long long tot = 0; for (auto& h : life) tot += h.second; long long c = tot; printf("%lld walls; share that lives at least t bounces:", tot); for (auto& h : life) { printf(" %d: %.5f", h.first, (double)c / tot); c -= h.second; } puts(""); return 0; }
   for (;; i++) {
     if (x.k == 2) { if (quiet) printf("E reads the last 1, %s, near %s\n", x.zk ? "during a crossing" : "no crossing", near16(x.w).c_str());
       else printf("list step %lld (exact): E reads the last 1, %s, zone %zu letters, near %s\n", i, x.zk ? "during a crossing" : "no crossing", x.w.size(), near16(x.w).c_str()); }
@@ -153,6 +182,7 @@ int main(int argc, char** argv) {
     double g = 0; for (int t = 0; t < NS; t++) g += log10((double)o[t].len1 / o[t].len0); logn += g / NS;
     size_t keep = min(Kmax, lcp - CUT); cur = o[0].next; cur.v.resize(keep);
     if (!quiet && getenv("V")) printf("epoch %lld: next start: %s, common prefix %zu letters, kept %zu, zone about 10^%.2f\n", ep, cur.type == 2 ? "E on the last 1" : "crossing without it", lcp, keep, logn);
+    if (getenv("DUMP")) { FILE* f = fopen(getenv("DUMP"), "a"); fprintf(f, "%lld %d %d %d ", ep, cur.type, cur.par, cur.p); for (char c : cur.v) fputc('0' + c, f); fputc('\n', f); fclose(f); }
     if (keep >= KC) { string key = string(1, char('0' + cur.type)) + char('0' + cur.par); key.append(cur.v.begin(), cur.v.begin() + KC); auto it = seen.find(key);
       if (it != seen.end()) { if (nrep < 3 && !quiet) printf("REPEAT: the start after epoch %lld equals the start after epoch %lld on its nearest %zu letters\n", ep, it->second, KC); nrep++; if (firstrep < 0) { firstrep = ep; period = ep - it->second; } it->second = ep; }
       else seen[key] = ep; }

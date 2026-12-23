@@ -182,6 +182,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Growth</h3>
         <p>3,000 cells at 3.6&middot;10<sup>6</sup> steps, 30,000 at 9.3&middot;10<sup>7</sup> (exponent about 0.7).</p>
       </div>
+      <div class="card">
+        <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
+        <p>At 10^9 steps the 361 visits to the tape ends show 289 different kinds of change (135 of them first seen in the second half); the 10 most common cover only 18%. Changes stay near the ends (only 0% of visits reach the far half; median 25 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: L-end visits D→A (17 times): x0 at N0 → x0 + 1; z0 → 2; z1 → 2; z2 → 2; z3 → 2; z4 → 2; z5 → 2, rewriting d^* g^* 0 g^* 0 g^* 0 d^* to g^* 0 g^* 0 g^* 0 d^* g^* 0 g^* 0 at N2 | L-end visits A→D (12 times): x0 at N0 → x0 − 1; x1 at N2 → x1 + 1; z0 → 2; z1 → 2, rewriting d^* to g^* 0 g^* 0 at N5 | L-end visits A→A (9 times): z0 → 3; z1 → 4; z2 → 2; z3 → 2, rewriting d^* g^* 0 g^* 0 d^* to g^* 0 d^* g^* 0 g^* 0 at N0.</p>
+        <p class="where"><code>holdouts/1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
