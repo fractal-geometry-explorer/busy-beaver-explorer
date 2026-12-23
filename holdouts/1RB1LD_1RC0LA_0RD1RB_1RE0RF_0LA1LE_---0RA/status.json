@@ -89,6 +89,12 @@
    "where": "<code>halts_iff</code>, <code>F_sound</code>, <code>lean/Engine.lean</code>; rules in <code>lean/Macro.lean</code>, <code>lean/Calls.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The same theorem for the two holdouts with this table",
+   "text": "The engine is proved for every tape and every state (<code>halts_iff_node</code>). 1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC and 1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE are this table started in state D and in state B, so each halts from blank tape if and only if the engine, started on the empty tape in that state, stops.",
+   "where": "<code>H42170Sib.halts_iff</code>, <code>H160345Sib.halts_iff</code>, <code>lean/Siblings.lean</code>"
+  },
+  {
    "level": "heuristic",
    "title": "The halving map (observed)",
    "text": "The tape is a reservoir of 1-blocks, then levels of blocks 1<sup>6j+1</sup> 00, each level headed by a block of 6j&minus;1. The head reaches the right end only at phase changes. There the new count on level j+1 is half the old count on level j, within &minus;3 and +1 on levels 2 to 6 at all 41 phase changes from 2.4&middot;10<sup>6</sup> to 1.67&middot;10<sup>10</sup> steps; level 1 takes half of level 0 within 6, and the new level 0 is between 1.6 and 2.94 times the old level 1 (2.4 to 2.7 at most changes). Two phases multiply the counts by about 1.25. Where the first halving comes from can be seen in the run: between phase changes the head works in cycles of about 6,000 steps (near 6.5&middot;10<sup>6</sup> steps), and each cycle takes two blocks from the reservoir and adds one block of 7 to level 1 (from 6.50&middot;10<sup>6</sup> to 6.59&middot;10<sup>6</sup> steps the reservoir went from 193 to 155 blocks and level 1 from 26 to 45 blocks). Inside a cycle the head bounces between the reservoir and a point inside a higher level that moves from cycle to cycle, rewriting the levels it crosses (the kernel claim above). Not proved, no decision.",

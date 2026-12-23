@@ -135,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The tape is kept as two lists of plain cells and runs w<sup>k</sup> of the words D n (the block 1<sup>2n+1</sup> 00), S n, PL n and 110, with k of any size. One move of the engine is one machine step followed by the run rules that apply: a run of blocks is swept and comes back, a run of blocks is paired off, a run of pairs comes back as blocks of the next level for 2n+1 calls each, the calls are paid by the reservoir (two blocks per call, or two new blocks at the 1 that ends the tape), and the head crosses the reservoir. Each rule is a theorem for every count and every tape around it (12 base rules by symbolic simulation, the rest by induction, after busycoq PR 82), and where none applies the engine steps cell by cell. So the engine never gets stuck, a move is at least one machine step, and it stops only on the halting transition: the machine halts from blank tape if and only if the engine does. No hypothesis; axioms <code>propext</code> and <code>Quot.sound</code>. The question itself stays open.</p>
         <p class="where"><code>halts_iff</code>, <code>F_sound</code>, <code>lean/Engine.lean</code>; rules in <code>lean/Macro.lean</code>, <code>lean/Calls.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The same theorem for the two holdouts with this table</h3>
+        <p>The engine is proved for every tape and every state (<code>halts_iff_node</code>). 1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC and 1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE are this table started in state D and in state B, so each halts from blank tape if and only if the engine, started on the empty tape in that state, stops.</p>
+        <p class="where"><code>H42170Sib.halts_iff</code>, <code>H160345Sib.halts_iff</code>, <code>lean/Siblings.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

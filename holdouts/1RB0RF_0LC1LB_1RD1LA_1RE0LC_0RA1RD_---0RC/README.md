@@ -43,6 +43,14 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 5.27x10^14 steps f
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC 400
 ```
 
+## Halts-iff through the macro engine of the same table (23 December 2026)
+
+This machine is the table of [`1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA`](../1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/README.md) with the states renamed, started
+in that table's state D. That folder's `lean/Engine.lean` has a macro engine proved for every tape and every state,
+and its `lean/Siblings.lean` proves `H42170Sib.halts_iff`: this machine halts from blank tape if and only if the engine,
+started on the empty tape in state D, stops. Kernel only, no hypothesis. `lean --run EngineRun.lean 2000000 D` in
+that folder makes 2,000,000 engine moves without stopping, to a tape of 1,614,976 cells. The machine is still open.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC/explainer.html`](../../pages/holdouts/1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC/explainer.html)

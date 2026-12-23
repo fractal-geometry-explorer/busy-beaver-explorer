@@ -3,8 +3,9 @@ import Engine
 /-!
 # 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA: running the macro engine
 
-`lean --run EngineRun.lean N` (with `LEAN_PATH` as `tools/lean/check.sh` sets it: the Lean library, `tools/lean/out`
-and this folder's `out`) makes `N` moves of the engine of `Engine.lean` from the empty tape and prints the size of the
+`lean --run EngineRun.lean N [STATE]` (with `LEAN_PATH` as `tools/lean/check.sh` sets it: the Lean library, `tools/lean/out`
+and this folder's `out`) makes `N` moves of the engine of `Engine.lean` from the empty tape (in state A, or in `STATE`: B and D are the runs of the two same-table holdouts of
+`Siblings.lean`) and prints the size of the
 tape it stands on.  Nothing here is part of a proof; the axioms of `halts_iff` are printed when the file is checked.
 -/
 
@@ -27,7 +28,14 @@ def loop : Nat → Node → Option Node
 
 def main (args : List String) : IO Unit := do
   let N := args.head!.toNat!
-  match loop N node0 with
+  let q : St := match args.tail.head? with
+    | some "B" => .B
+    | some "C" => .C
+    | some "D" => .D
+    | some "E" => .E
+    | some "F" => .F
+    | _ => .A
+  match loop N ⟨[], [], q⟩ with
   | none => IO.println "the engine stopped: the machine halts"
   | some n =>
     let c := sizeItems n.L + sizeItems n.R

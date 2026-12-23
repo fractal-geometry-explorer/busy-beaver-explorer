@@ -824,14 +824,15 @@ theorem halts_run : ∀ (T : Nat) (n : Node) (c' : Config), steps T n.cfg = some
       obtain ⟨k, hk⟩ := ih (T - (t + 1)) (by omega) n' c' h2 hh
       exact ⟨k + 1, by simp [run, e, hk]⟩
 
-/-- **The machine halts from blank tape if and only if the macro engine stops.** -/
-theorem halts_iff : HaltsFromBlank ↔ ∃ k, run k node0 = none := by
-  have e0 : node0.cfg = init := rfl
+/-- From any tape the engine can write down: the machine halts if and only if the engine stops. -/
+theorem halts_iff_node (n : Node) : TM.Halts trans n.cfg ↔ ∃ k, run k n = none := by
   constructor
   · rintro ⟨T, c', hT, hh⟩
-    exact halts_run T node0 c' (by rw [e0]; exact hT) hh
+    exact halts_run T n c' hT hh
   · rintro ⟨k, hk⟩
-    have := run_halts k node0 hk
-    rwa [e0] at this
+    exact run_halts k n hk
+
+/-- **The machine halts from blank tape if and only if the macro engine stops.** -/
+theorem halts_iff : HaltsFromBlank ↔ ∃ k, run k node0 = none := halts_iff_node node0
 
 end H164391

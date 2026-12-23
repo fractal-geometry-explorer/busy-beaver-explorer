@@ -315,6 +315,14 @@ number of moves: `lean --run EngineRun.lean N` gives
 interpreter), without stopping. Since the width grows like the square root of the step count, that is roughly
 10^23 machine steps (an estimate; the engine does not count steps).
 
+**The two holdouts with the same table.** `halts_iff_node` is the same theorem from any tape and state the engine
+can write down. `lean/Siblings.lean` (written by `py/siblings.py`) uses it for
+[`1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC`](../1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC/README.md) (this table
+started in state D) and [`1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE`](../1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE/README.md)
+(started in state B): each halts from blank tape if and only if the engine, started on the empty tape in that state,
+stops (`H42170Sib.halts_iff`, `H160345Sib.halts_iff`). `lean --run EngineRun.lean 2000000 D` and `... B` run those
+starts: 1,614,976 and 1,154,953 cells after 2,000,000 moves, no stop.
+
 `py/macroeng.py` is the Python prototype used to find the rule set. Its `check` mode replays every rule it applies
 cell by cell (run to 150,000 moves).
 
