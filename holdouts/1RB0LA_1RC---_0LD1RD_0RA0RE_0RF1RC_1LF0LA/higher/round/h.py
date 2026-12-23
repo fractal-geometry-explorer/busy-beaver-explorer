@@ -26,7 +26,24 @@ def pnum(t):
     if t[:2]=='0x': return pack(int(t,16))
     return int(t)
 def fmt(runs): return ' '.join(f'{a}^{fnum(b)}' for a,b in runs if b)
+class Shared(list):
+    """a run [symbol, length] with a small length, one object for all its occurrences (a tape of a large merge has
+    tens of millions of them); equal to the plain list, and any change of it raises"""
+    __slots__=()
+    def _ro(self,*a,**k): raise TypeError('a shared run is read-only: copy it with list()')
+    __setitem__=__delitem__=__iadd__=__imul__=append=extend=insert=pop=remove=sort=reverse=clear=_ro
+_SH={}
+def run(a,b):
+    """the run [a,b]: shared and read-only for a small length, a fresh list otherwise"""
+    if type(b) is int and 0<=b<4096:
+        r=_SH.get((a,b))
+        if r is None: r=_SH[(a,b)]=Shared((a,b))
+        return r
+    return [a,b]
 def parse(s): return [[int(x[0]),pnum(x[2:])] for x in s.split()]
+def parse_shared(s):
+    """parse with shared read-only objects for the runs with small lengths (see run)"""
+    return [run(int(x[0]),pnum(x[2:])) for x in s.split()]
 class LazyRuns:
     """runs of a simulator line, converted to numbers one at a time (a long row of huge gaps never sits in memory whole);
     add0 is added to the first run"""

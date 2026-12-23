@@ -487,6 +487,10 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   (peak now about 8 GB). The run log keeps only notable cycles and a summary of the rest, and the simulator's
   position field sums small run lengths apart (it was quadratic on tapes with millions of runs). This merge was
   computed once and is not cross-checked.
+- **Shared runs in merges.** The tapes of a merge are lists of runs `[symbol, length]`, tens of millions of them,
+  nearly all with small lengths. `h.run` gives one read-only object for each small run (changing it raises), used
+  by the merge code's parser, `runs_of` and `norm`. On the merge at cycle 127,370 the result is the same tape and
+  the merge's memory above the resting tape falls from about 2,100 MB to 430 MB.
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall

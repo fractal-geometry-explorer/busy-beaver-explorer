@@ -4,15 +4,22 @@ import re
 the value model for the merged counter's run through the staircase."""
 from h import *; import h, model, re, time
 from model import M, Z2, cap, NDv, req, Fail, norm
+parse=h.parse_shared      # the tapes of a large merge have tens of millions of runs: small ones are shared objects
 E_=model.E
 RL={'m':'0110111','0':'011011','1':'01110111','2':'0111011','3':'011101111'}   # digit cells, left to right
 CL={k:len(v) for k,v in RL.items()}; DV={'m':-1,'0':0,'1':1,'2':2,'3':3}
 def runs_of(bits):
-    o=[]
-    for b in bits:
-        b=int(b)
-        if o and o[-1][0]==b: o[-1][1]+=1
-        else: o.append([b,1])
+    return [run(int(m[0][0]),len(m[0])) for m in re.finditer('0+|1+',bits)]
+def norm(runs):
+    """model.norm with shared runs (h.run): zero lengths dropped, neighbours of one symbol joined"""
+    o=[]; pa=None; pb=0
+    for a,b in runs:
+        if b==0: continue
+        if a==pa: pb+=b
+        else:
+            if pa is not None: o.append(run(pa,pb))
+            pa,pb=a,b
+    if pa is not None: o.append(run(pa,pb))
     return o
 def tdig_run(st, W):
     """merged counter (top digit fixed) from state st through W (true right side, head cell included) to its maximum on blank"""
@@ -210,7 +217,7 @@ def chain(line,L=None):
     tail=parse('0^2 1^3 0^1')+parse('1^3 0^1 1^2 0^1')*(n-1)+parse('1^3 0^1 1^3 0^1 1^1')
     req(L[-len(tail)-1:]==[[1,w]]+tail,'chain: tape shape'); X=L[:-len(tail)-1]; n0=n
     # the walls W(n) are a closed form (checked above for the first); the new blocks 2*4^n = 2^(2n+1) stay symbolic
-    X=X+[x for k in range(n,2,-1) for x in ([1,Pow(2*k+1)],[0,1],[1,2],[0,1])]
+    X=X+[x for k in range(n,2,-1) for x in ([1,Pow(2*k+1)],run(0,1),run(1,2),run(0,1))]
     return X+[[1,20]]+[list(q) for q in TAIL2], n0-2
 def cycle(r, info=None, ck=None, deadline=None, arr=None):
     """one cycle of the restart tape r; arr: the Arrive already raised for r by the model (the climb is not redone)"""
@@ -293,7 +300,7 @@ def cycle(r, info=None, ck=None, deadline=None, arr=None):
     last=out[-1]
     if last.startswith('RESTART'):      # no merged counter seen: plain fallback result
         req(real is None,'restart reached with stand-in blocks')
-        g=parse(last.split(' R: ')[1]); g[0][1]+=1; return g,'sim'
+        g=parse(last.split(' R: ')[1]); g[0]=[g[0][0],g[0][1]+1]; return g,'sim'
     req(last.startswith('TDIG'),'P1: '+last[:60])
     m=re.match(r'TDIG (\d+) tp=(.) n=(\d+) wall=(\S+) dig=(\S+) L:(.*) R:(.*)',last)
     tp=m[2]; n=int(m[3])-1; wall=pnum(m[4]); dig=m[5]; L=unstand(parse(m[6]),real)
@@ -312,6 +319,6 @@ def cycle(r, info=None, ck=None, deadline=None, arr=None):
         L2=norm(L[:k]+[[1,W]]+runs_of('0'+RL[tp]+RL['2']*st['n']+RL['1']+'01'))
         out=sim('0^1',10**15,'Px1r',L=fmt(L2),ckpt=ck and ck+'.p3',deadline=deadline)
         last=out[-1]; req(last.startswith('RESTART'),'P3: '+last[:60])
-        g=parse(last.split(' R: ')[1]); g[0][1]+=1
+        g=parse(last.split(' R: ')[1]); g[0]=[g[0][0],g[0][1]+1]
     if info is not None: info.update(tp=tp,n0=n,n=st['n'],steps=len(steps),t1=t1-t0,t3=time.time()-t1,wall=W)
     return [[a,pack(b)] for a,b in g],'merge'
