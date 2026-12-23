@@ -840,13 +840,13 @@ python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_startcover.py 
 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
 ```
 
-## Two experiments on the closure step (23 December 2026)
+## Three experiments on the closure step (23 December 2026)
 
 **Short answer.** The closure step is not done: no grammar of tapes is known that the transfer theorems map into
-itself. Two experiments say what such a grammar has to look like. Halting starts exist once the tape below the top
+itself, and a local one does not exist (experiment 3). Three experiments say what an invariant has to look like. Halting starts exist once the tape below the top
 gap is arbitrary, but they are rare and all carry one of ten short patterns. And random starts drawn from a simple
 item grammar always reach a next start (none of 8,000 halts), with about 9 in 10 landing inside the same grammar.
-Both are experiments on bounded runs, not proofs.
+All three are experiments on bounded runs, not proofs.
 
 **1. Which starts halt (`c/start_halts.c`).** The tape is the real left end (`0^inf 1`, a mover, one pair), then
 every bit string `L` of `n` cells, then a transfer start: gap 0 to 3, run 2 to 4 on Q, fuel 0 to 4 and four right
@@ -882,17 +882,48 @@ configuration of start shape.
 
 The ends outside the grammar are of three kinds: the left block is used up and a frozen bit stands on the left end
 (about half), a frozen bit with a run of 0 or 1 pairs, and a mover with no pairs right below a frozen `0`. Many of
-these come from starts that the real run may never meet (a frozen bit on top with fuel 0 or 1, for example), so the
-next step is to iterate: start from the shapes of the real run, add what they lead to, and repeat until nothing new
-appears or a halting pattern of experiment 1 is produced.
+these come from starts that the real run may never meet (a frozen bit on top with fuel 0 or 1, for example), which
+is why experiment 3 starts from the shapes of the real run.
 
-**What this changes.** The remaining small cases of the case split above (a frozen bit with fuel at the gap or one
-more, a mover with no pairs below the gap) were left open on purpose: which of them a closed grammar needs is exactly
-what the iteration decides, and each needs new machine lemmas.
+**3. Iterating from the real run's shapes: a local grammar does not close (`py/closure_iter.py`).** The run from
+blank tape meets 12,599 moments of start shape in its first 3·10^9 steps (`c/run_shapes.c`). Left of Q its items are
+very regular: movers with one pair (the reservoir, on the left end), movers with three pairs or more, a frozen `0`
+or `1` with a run of three pairs or more or a frozen `1` with none, and `00111`, in 13 adjacent pairs only. The
+grammar tried is the local one: the whole start read as a chain of tokens (fuel, right block, Q and its run, the
+items on the left), gaps capped at 3, with the set of adjacent token pairs and the triples (fuel class, fuel minus top
+gap, top item). Each round draws 20,000 random starts from the grammar, runs each to the next start shape
+(`c/next_start.c`) and adds what is new.
+
+| round | token pairs | triples | halting starts drawn |
+|---|---|---|---|
+| seed (real run) | 78 | 28 | |
+| 0 | 117 | 81 | 0 |
+| 1 | 187 | 110 | 0 |
+| 2 | 247 | 120 | 1 |
+| 3 | 338 | 144 | 4 |
+| 4 | 383 | 147 | 11 |
+| 5 | 389 | 148 | 7 |
+| 6 | 389 | 148 | 9 |
+
+It does stop growing, but at five times the seed and with halting starts inside (for example three frozen `1`s with
+no pairs on the left end, or `00111` and an empty mover under a frozen `1`). So the set of shapes that a local
+grammar with capped gaps generates from the real run is not safe. The first round already leaves the real shapes:
+with the gaps above the cap drawn at random, a top gap runs down to one pair above a frozen bit, two `00111`
+stand in a row, and the right block gets one-pair movers in new places. What keeps the real run away from this is the arithmetic between levels (the fuel
+is about twice a gap of the level below, and the gaps of a block follow the tripling rule), which a capped grammar
+forgets. This agrees with the section "Toward a non-halting proof" above, now with a measured failure.
+
+**What this changes.** The closure step needs an invariant that carries exact relations between the fuel and the
+gaps, not a list of local shapes, so no list of lemmas falls out of the census yet. The remaining small cases of the
+case split (a frozen bit with fuel at the gap or one more, a mover with no pairs below the gap) stay open: whether
+the run needs them depends on that invariant.
 
 ```sh
 gcc -O2 -o /tmp/start_halts holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/c/start_halts.c && /tmp/start_halts 8 20000
 python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/closure_census.py 4000 200000 1 2 MMMJ01      # about 2 minutes
+gcc -O2 -o /tmp/run_shapes holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/c/run_shapes.c && /tmp/run_shapes 3000000000 14 40 > /tmp/real.txt
+gcc -O2 -o /tmp/next_start holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/c/next_start.c
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/closure_iter.py /tmp/real.txt 3 20000 2000000 10 6 /tmp/next_start   # about 3 minutes
 ```
 
 ## Pages

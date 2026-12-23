@@ -13,22 +13,22 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 21 December 2026.",
+ "asof": "Status as of 23 December 2026.",
  "verdict": [
   "<b>The question is open, and it is now the Pascal machine's question.</b> This table is the table of <a href=\"../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html\">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a> in a mirror, started in state D: every bounce writes the next row of Pascal's triangle mod 2, an odd frozen block halts, and the machine never halts if that machine's list program never fails from <code>EO [b, a, b, a, a, a] none 0</code> (all Lean, kernel). The list program ran 10<sup>6</sup> steps from there without failing."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "23 December 2026",
   "log10_p_ever": 0,
-  "p_ever": "about 1 in the perturbed-hazard model (low confidence)",
-  "p_hunt": "about 1 to 4% if the perturbed hazard holds (100 times the compute is about 10 times the list steps, about 4 more epochs); likely less, since the real orbit shows no dangerous crossing lately",
+  "p_ever": "about 1 in the near-end orbit (deterministic model): a halt at a zone of about 2*10^18 letters, unconfirmed",
+  "p_hunt": "about 0: the halt of the model is some 10^37 machine steps away",
   "outlook": "probably-halts-unreachable",
   "route": "neither",
-  "target": "coin",
-  "model": "The Pascal list machine fails (and the machine can halt) only at dangerous crossings; perturbed list orbits fail at about 0.5 to 1% per crossing (later about 0.2%), crossings come about once per epoch and epochs grow about 1.75 times in list steps, so a persistent hazard would give a halt with probability about 1, far beyond reach. The real orbit has shown no dangerous crossing since list step 471,169, so the hazard may be lower on it (LEMMA_ODDS class H).",
-  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
-  "basis": "Mirror of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF started in D: same list program from EO [b, a, b, a, a, a] none 0 (Lean); rates from that machine's README ('Perturbed orbits halt', 'The halt hunt on the real orbit') and holdouts/LEMMA_ODDS.md; 6.49*10^7 list steps checked from this start",
-  "confidence": "low"
+  "target": "word",
+  "model": "The near-end orbit of the Pascal list program from this start reproduces all 49 recorded events of the exact run, then breaks once at about 10^13.9 letters (the real table recovers) and arrives at about 10^18.3 letters at the near end on which 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF halts. That halt is unconfirmed and out of reach of any exact run.",
+  "proof": "If the model is right the machine halts and no non-halting proof exists; a halting proof would need the clean-zone statement the model rests on, proved along 81 epochs.",
+  "basis": "README of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF, 'The near end runs on its own' (c/nearend.cpp, py/nearend_check.py), 23 December 2026",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -168,6 +168,12 @@
    "title": "No failure of the list program in 2.9&middot;10<sup>9</sup> list steps (block jumps, 21&ndash;22 December 2026)",
    "text": "The exact block-jump list program <code>c/jump.cpp</code> of <a href=\"../1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/explainer.html\">1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF</a> (away from the head the zone evolves by U &rarr; b/(1+y) + yU/(1+y) over GF(2), so thousands of bounces are jumped at once; checked state for state against the plain program) runs the start-D orbit for 2,888,060,586 list steps (48 E events) without a failure of <code>astep</code>. From list step 1,954,156,993 it went through a crossing of 1.47&middot;10<sup>9</sup> letters whose near end was blank on every one of its roughly 6.6&middot;10<sup>8</sup> turns, the only place the failure &ldquo;F reaches blank end inside a crossing&rdquo; can occur, and none failed (crossing blocks take blank-end turns since 22 December; rechecked against single stepping, byte-identical). The job was paused at 2,888,060,586 only because its checkpoint reached the storage cap, and it can resume. It is a different orbit from start E (p = 0 here, p = 1 there; no common state). The same program run from 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF's start (EO [b,a,b,a,a,a], p = 1) does fail, at list step 245,194,932, and that machine halts: so the list lemma is false for one start, and these orbits are hunts with a real chance of a halt.",
    "where": "long-run job <code>1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB-pascal-jump-D</code>; <code>START=D LB=14 ./jump lr 20000000000</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The near-end orbit predicts a halt at about 2&middot;10<sup>18</sup> letters, unconfirmed (23 December 2026)",
+   "text": "The list program's zone is long, but a crossing reads it from the near end outwards, and at an epoch end the zone is clean except within a few dozen letters of the head. So the nearest K letters at one epoch end fix the nearest 1.7 K letters at the next (computed; it rests on one unproved statement: defects coming from the far part die out before they matter). The near-end orbit keeps only the nearest 2,500 letters, runs each epoch with several random far parts and accepts a letter only where all agree. From this machine's start it reproduces all 49 recorded events of the exact run to list step 2.9&middot;10<sup>9</sup> (15 by the exact start-up, 34 by the near end alone). Continued, the list program fails at a zone of about 10<sup>13.9</sup> letters with 'F reaches the blank end inside a crossing'; the real table does not halt there and re-enters the list program with a clean zone 17 letters longer. At a zone of about 10<sup>18.3</sup> letters (of the order of 10<sup>37</sup> machine steps) the near end is, on all 2,500 letters kept, the one at which 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF halts, and the real table run on it halts for every far part tried. The same outcome for 1,000 to 8,000 kept letters and other seeds. This predicted halt is unconfirmed: no exact run can reach it, and it rests on the unproved statement above.",
+   "where": "<code>c/nearend.cpp</code> and <code>py/nearend_check.py</code> in <code>holdouts/1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</code>; README there, 'The near end runs on its own'"
   },
   {
    "level": "open",

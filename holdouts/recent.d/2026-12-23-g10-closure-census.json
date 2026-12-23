@@ -1,9 +1,9 @@
 {
  "date": "2026-12-23",
  "prs": [],
- "kind": "evidence",
- "title": "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: two experiments on the closure step",
- "text": "Exhaustive runs of transfer starts over every bit string of up to 12 cells below the top gap: none halts up to 6 cells, and every halting one contains one of ten patterns of 7 or 8 cells. A census of 8,000 random starts from a simple item grammar: all reach a next start, none halts, about 9 in 10 stay inside the grammar. No closed grammar is known yet; the experiments say what it has to avoid and which ends it has to add.",
+ "kind": "negative",
+ "title": "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---: three experiments on the closure step; a local grammar of start shapes does not close",
+ "text": "Exhaustive runs of transfer starts over every bit string of up to 12 cells below the top gap: none halts up to 6 cells, and every halting one contains one of ten patterns of 7 or 8 cells. A census of 8,000 random starts from a simple item grammar: all reach a next start, none halts, about 9 in 10 stay inside the grammar. No closed grammar is known yet; the experiments say what it has to avoid and which ends it has to add. A third experiment iterates a local grammar (adjacent token pairs, gaps capped at 3) from the real run's 12,599 start shapes: it grows from 78 pairs to 389 and then contains halting starts, so the invariant has to carry exact relations between the fuel and the gaps.",
  "rests": "heuristic",
  "machines": [
   "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---"

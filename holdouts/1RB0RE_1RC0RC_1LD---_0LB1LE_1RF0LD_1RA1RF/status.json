@@ -15,17 +15,17 @@
   "<b>The question is open, and only half tied to its twin's.</b> This machine follows <a href=\"../1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF/explainer.html\">1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF</a> step for step, about 1.5 times slower, until a <em>break</em> (the twin in B with a 1 in one of the two cells ahead). Lean proves, with no assumption, that one of the two halts exactly when a break comes, and that the twin's own reduction to a list program rules out every break. So a non-halting proof for the twin settles both. A halt of the twin does not: at a break the twin halts and this machine goes on, and in machine-like orbits where the twin halts this machine keeps running (observed). It halts only when B stands left of a cell holding 1."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": 0,
-  "p_ever": "about 1 in the perturbed-hazard model (low confidence)",
-  "p_hunt": "about 1 to 4% if the perturbed hazard holds (100 times the compute is about 10 times the list steps, about 4 more epochs); likely less, since the real orbit shows no dangerous crossing lately",
-  "outlook": "probably-halts-unreachable",
-  "route": "neither",
-  "target": "coin",
-  "model": "The Pascal list machine fails (and the machine can halt) only at dangerous crossings; perturbed list orbits fail at about 0.5 to 1% per crossing (later about 0.2%), crossings come about once per epoch and epochs grow about 1.75 times in list steps, so a persistent hazard would give a halt with probability about 1, far beyond reach. The real orbit has shown no dangerous crossing since list step 471,169, so the hazard may be lower on it (LEMMA_ODDS class H).",
-  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
-  "basis": "Slow twin of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF: Lean shows that if the twin's list program never fails neither machine halts, and the list orbit from this start is the twin's own; model and rates reused from the twin's README and holdouts/LEMMA_ODDS.md",
-  "confidence": "low"
+  "asof": "23 December 2026",
+  "log10_p_ever": null,
+  "p_ever": "no halt in the near-end orbit of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF (deterministic model, period 17 epochs)",
+  "p_hunt": "about 0: the model has no failure in 3,000 epochs",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "word",
+  "model": "This machine halts only if the list program of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF fails from EO [b, a], p = 1 (Lean, NoBreak.lean). The near-end orbit of that start reproduces all 46 recorded events of the exact run and then repeats with period 17 epochs without a failure. It replaces the perturbed-hazard model.",
+  "proof": "The same as for the Pascal machine: the clean-zone statement the model rests on, then a finite check of the 17-cycle.",
+  "basis": "README of 1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF, 'The near end runs on its own' (c/nearend.cpp, py/nearend_check.py), 23 December 2026",
+  "confidence": "medium"
  },
  "claims": [
   {

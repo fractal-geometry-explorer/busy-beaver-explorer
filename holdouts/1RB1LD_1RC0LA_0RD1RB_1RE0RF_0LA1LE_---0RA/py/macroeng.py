@@ -80,6 +80,54 @@ def callsF(h, r):
     if x is None: return None
     return x[0], push(r[0], x[1])
 STAT={}
+def take(w, bits):
+    c=0; n=len(w)
+    while bits[c*n:(c+1)*n]==w: c+=1
+    return c, bits[c*n:]
+def expose(Rt):
+    if Rt and Rt[0][0]=='P':
+        return push(('b',Pw(Rt[0][1])), push(('P',Rt[0][1],Rt[0][2]-1), Rt[1:]))
+    return Rt
+def turnB(n):
+    Lt,Rt,q=n
+    if q!='B': return None
+    l=strip((1,1),Rt); r=after((1,1),Lt)
+    if l is None or r is None or not r or r[0][0]!='D': return None
+    d=r[0][1]
+    STAT['turnB']=STAT.get('turnB',0)+1
+    return (push(('b',(0,1,0,0)),push(('D',d,r[0][2]-1),r[1:])), push(('b',(1,)+(1,0)*(d+1)),l), 'E')
+def evenB(n):
+    Lt,Rt,q=n
+    if q!='B': return None
+    l=strip((1,1),Rt); r=after((1,1,1),Lt)
+    if l is None or r is None or not r or r[0][0]!='D': return None
+    d=r[0][1]
+    STAT['evenB']=STAT.get('evenB',0)+1
+    return (push(('b',(1,1,1,0)),push(('D',d,r[0][2]-1),r[1:])), push(('b',(1,0)*(d+2)),l), 'B')
+def leftB(n):
+    Lt,Rt,q=n
+    if q not in 'BC' or not Rt or Rt[0][0]!='b': return None
+    r=after((1,1) if q=='B' else (1,1,0,0),Lt)
+    if r is None: return None
+    a,w=take((1,0),Rt[0][1])
+    if a==0 or w[:1]!=(1,): return None
+    STAT['left'+q]=STAT.get('left'+q,0)+1
+    return (push(('b',(1,1)),push(('D',a-1 if q=='B' else a,1),r)), push(('b',w[1:]),Rt[1:]), 'B')
+def loop(n):
+    Lt,Rt,q=n
+    if q not in 'BC': return None
+    r=after((1,1) if q=='B' else (1,1,0,0),Lt)
+    if r is None: return None
+    Rt=expose(Rt)
+    if not Rt or Rt[0][0]!='b': return None
+    b,w1=take((1,0),Rt[0][1]); c,w2=take((1,1,1),w1)
+    if c==0 or (q=='B' and b==0): return None
+    x=callsF(c,r)
+    if x is None or x[0]==0 or x[0]>c: return None
+    hd,s=x
+    STAT['loop'+q]=STAT.get('loop'+q,0)+1
+    b2=b if q=='B' else b+1
+    return (push(('b',(1,1)),s), push(('b',(1,0)*b2+(1,1,1)*(c-hd)+w2), Rt[1:]), 'B')
 def macro(n):
     Lt,Rt,q=n
     if q=='E' and Rt and Rt[0][0]=='b' and Rt[0][1][0]==0 and Lt and Lt[0][0]=='D' and Lt[0][1]==0:
@@ -127,6 +175,10 @@ def macro(n):
     return None
 def F(n):
     m=macro(n)
+    if m is None: m=loop(n)
+    if m is None: m=turnB(n)
+    if m is None: m=evenB(n)
+    if m is None: m=leftB(n)
     if m is not None: return m,True
     r=raw(n)
     return r,False

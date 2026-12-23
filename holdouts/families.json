@@ -1519,7 +1519,7 @@
      "pr": [],
      "map": false,
      "dm": "reduction",
-     "route": "neither",
+     "route": "proof",
      "tier": "lemma",
      "threads": []
     },
@@ -1535,7 +1535,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "neither",
+     "route": "proof",
      "tier": "lemma",
      "threads": []
     },
@@ -1599,7 +1599,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "proof",
      "tier": "",
      "threads": []
     }

@@ -9,6 +9,8 @@ Reads the hierarchy of a machine's run off a grammar induced from the sequence o
 | `repair.cpp` | plain Re-Pair with run-length rules, for the classical grammar size |
 | `repair2.cpp` | Re-Pair modulo exponents: runs `Y^m` and long jumps become symbols with parameters; writes the skeleton grammar and the parameter tables as JSON |
 | `levels.py` | metrics and the nested-loop read-out with a law per parameter (`a+bi` affine in the copy index, `c!k` constant with k exceptions, `?{…}` irregular); `--verify` checks the grammar regenerates the tokens |
+| `coarse.py` | tolerant folding: the run as landmarks (long loops, long jumps) and glue (walls), folded again so that rounds differing only in their walls become one loop; `--phases` writes the counter loops in run order |
+| `program.py` | the counter loops read as a program: instructions (loop bodies), registers, exits by exhaustion, registers carried from the previous loop |
 | `run_one.sh` | the whole pipeline for one machine |
 | `summarize.py` | collects the outputs for `machines.txt` into one JSON |
 | `selftest.sh` | builds the tools and checks losslessness on three machines (10 s) |

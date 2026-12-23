@@ -100,6 +100,29 @@ theorem collide (l r : Tape) :
 theorem leftJ (n : Nat) (l r : Tape) : Reach (cfgJ (Swt n l) r) (cfgL l (Dt (n + 1) r)) := by
   exact Reach.of (r_leftJ n r l) (by simp [cfgL, cfgJ, Dt, Swt, rot11, rot10, rot01]) (by simp [cfgL, cfgJ, Dt, Swt, rot11, rot10, rot01])
 
+theorem rep10_end (n : Nat) (T : Tape) :
+    rep n [true, false] (cons true (cons false T)) = rep (n + 1) [true, false] T :=
+  rep_app_comm n [true, false] T
+
+/-- A left sweep that meets `11` turns on the `D` word behind it. -/
+theorem turnB (n : Nat) (l r : Tape) :
+    Reach (cfgL (cons true (cons true l)) (Dt n r)) (cfgR (rep (n + 1) [true, false] l) r) := by
+  cases n with
+  | zero => exact ⟨_, r_turnB0 r l⟩
+  | succ n =>
+    exact Reach.of (r_turnB n r l) (by simp [cfgL, Dt, rot11])
+      (by rw [rep10_end]; simp [cfgR])
+
+/-- The same turn when one more `1` stands in front of the `D` word. -/
+theorem evenB (n : Nat) (l r : Tape) :
+    Reach (cfgL (cons true (cons true l)) (cons true (Dt n r)))
+      (cfgL (rep (n + 2) [true, false] l) (cons true (cons false r))) := by
+  cases n with
+  | zero => exact ⟨_, r_evenB0 r l⟩
+  | succ n =>
+    exact Reach.of (r_evenB n r l) (by simp [cfgL, Dt, rot11])
+      (by rw [rep10_end]; simp [cfgL])
+
 theorem end1 (l r : Tape) :
     Reach (cfgR l (cons true (cons false (cons false (cons false r))))) (cfgL l (Dt 0 (Dt 0 (cons true r)))) :=
   ⟨_, r_end r l⟩

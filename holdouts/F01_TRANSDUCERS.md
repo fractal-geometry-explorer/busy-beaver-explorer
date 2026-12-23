@@ -224,3 +224,32 @@ Closure: that the run from blank tape only ever makes sweeps and turns of these 
 halting instruction, so closure would prove the machine never halts; it is as hard as the machine. The tables turn
 the question into one about words: is the set of tapes reachable by chained excursions closed? The short sweeps
 (under 30 cells, mostly at the start of the run) are not in the tables either.
+
+## Closure attempt: windows at turns (23 December, negative)
+
+Is there a regular set of tapes that the excursions preserve and that excludes the halt? Two facts first.
+
+- **It is the same question as a closed regular language over cells.** One excursion (sweep, turn, sweep back) is a
+  rational relation on tapes, so a regular invariant at turns gives a regular invariant at every step and back.
+  `TECHNIQUES.md` part 5 records that CTL, n-gram CPS, FAR (one learner there uses crossing sequences), ARMC and WFAR
+  closed none of these machines. The sweep view can only make such an invariant smaller, not make one exist.
+- **Screen** (`tools/sweep-transducer/kgrams.cpp`, 10^10 steps each): the set of 12-cell windows of the tape at the
+  instants a turn is detected, tagged by the side of the head, stops growing early for three machines and stays
+  fixed from 4·10^7 to 10^10 steps: the twin pair `1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC` /
+  `1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---` (717 windows) and `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD`
+  (1,174 windows, over 66 million turns). The other twelve keep meeting new windows.
+
+For the twin pair, `tools/sweep-transducer/closure.py` then checks the natural invariant "every window left of the
+head is one of the seen left windows, every window right of it one of the seen right windows" by exploring all
+sweeps from all such tapes (cells ahead of the sweep are any cells the windows allow). **It is not closed, at window
+length 12, 16, 20 or 24**, and letting the window sets grow until closed did not finish in 15 minutes at length 12. The tape that breaks it shows
+why: a leftward sweep turns a run of 1s into copies of `001`, three cells at a time, and what is left at the end of
+the run depends on its length mod 3. A set of windows cannot hold a count mod 3 over a long run, so it admits runs
+of the wrong length, and their sweeps leave words the machine never writes. The window sets themselves are right
+(`turn_windows.py` recomputes them from full tapes).
+
+So the stable windows are real but are not an invariant by themselves. A closed language here has to carry the run
+lengths mod 3 at least, and for the twin pair the digit counter as well; that is the README's counter model, not a
+window language. The same check fails for `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD` at
+window length 12 (first unseen window `000101010011`, ahead of a leftward sweep). Not tried: windows over run-length
+tokens with residues (`tools/far/tokfar.cpp` did that at cell level without success).

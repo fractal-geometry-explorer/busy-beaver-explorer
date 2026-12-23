@@ -145,6 +145,8 @@ Trusted: no halt in 2·10^10 steps (`c/echeck.c`, direct simulation), with the c
 Trusted: no halt in 10^12 steps (`c/mrun.c` of the 1RB1LE_0LC1RE_---1LD_0RD1LA_0RF1RF_1RA0LB folder, a direct
 simulator on blocks of 16 cells; the tape is then about 1.9 million cells long).
 
+**The near-end orbit (23 December 2026, heuristic).** The README of `1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF` ("The near end runs on its own", `c/nearend.cpp`) follows only the nearest 2,500 letters of the zone from epoch end to epoch end. From this start it reproduces all 49 events recorded by the block-jump run (`python3 py/nearend_check.py ./nearend D data/jump-events-D.txt` in that folder), then predicts one break at a zone of about 10^13.9 letters, which the real table survives, and a halt at about 2·10^18 letters, on the near end on which `1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF` halts. The predicted halt is unconfirmed and out of reach of an exact run; it rests on one unproved statement (the zone is clean except near the head at epoch ends).
+
 ## Second look
 
 Up to 3·10^8 steps (21,560 visits of the right end in state A, tape 33,829 cells at the end) the tape has no long

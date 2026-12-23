@@ -35,6 +35,9 @@ Runs: 10^9 steps or 10^8 turns, whichever came first (13 minutes for the 29 on 4
 
 ## Result: three classes
 
+(The follow-up section below adds a tolerant folding; with it, eight machines have at least half of the run in
+counter loops, the six of class A and two of class B.)
+
 | class | machine | steps | turns | skeleton | exponent | parameters left | depth | in loops, depth ≥1 / ≥2 | counter phases |
 |---|---|---|---|---|---|---|---|---|---|
 | A | `1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB` | 5.0e+08 | 1.0e+08 | 1,772 | 0.08 | 65,864 | 5 | 100% / 97% | 93% (26) |
@@ -106,10 +109,73 @@ In most of them the turns are still inside short constant loops (zigzags), but t
 are mostly the irregular-zone machines of groups B, E and F of `F11_SEAS.md`, and the grammar agrees with the sea
 census that they have no short description at this level. Nothing here suggests a counter reading for any of them.
 
+## Follow-up: folding rounds whose walls differ, and reading the loops as a program
+
+Two additions (same day). Both are observation only.
+
+**Tolerant folding** (`tools/grammar/coarse.py`). The run is flattened to *landmarks* (a zigzag loop of at least 16
+copies, or a long jump) and *glue* (everything between two landmarks: a wall being crossed or rewritten). All glue
+is one symbol whose parameter is the identity of its content, so two rounds fold into one loop when they cross the
+same landmarks in the same order, whatever the walls did. A glue column is then constant, periodic, or varied.
+
+**Program read-out** (`tools/grammar/program.py`). The counter loops in run order: an *instruction* is a loop body,
+its registers are the landmark lengths that move by a fixed step per round; a loop *ends by exhaustion* when a
+shrinking register reaches the landmark threshold; a register at the start of a loop is *carried* when it equals,
+within 12, a register at the end of the previous loop.
+
+Machines where either folding puts at least 20% of the run in counter loops (share of the run, number of loops):
+
+| machine | exact folding | tolerant folding | landmark kinds | instructions | loops ended by exhaustion | registers carried / new |
+|---|---|---|---|---|---|---|
+| `1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB` | 93% (26) | 79% (28) | 3 | 12 | 2 of 28 | 134 / 150 |
+| `1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF` | 90% (28) | 3% (9) | 7 | 6 | 1 of 9 | 6 / 12 |
+| `1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---` | 84% (27) | 5% (4) | 7 | 2 | 1 of 4 | 8 / 5 |
+| `1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---` | 50% (78) | 82% (197) | 67 | 106 | 197 of 197 | 1969 / 403 |
+| `1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---` | 82% (21) | 0% (2) | 7 | 2 | 0 of 2 | 0 / 2 |
+| `1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD` | 0% (0) | 75% (15) | 5 | 4 | 3 of 15 | 37 / 15 |
+| `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD` | 69% (14) | 13% (1) | 4 | 1 | 1 of 1 | 0 / 0 |
+| `1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB` | 0% (0) | 59% (28) | 8 | 14 | 0 of 28 | 463 / 115 |
+| `1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB` | 0% (0) | 48% (269) | 4 | 2 | 262 of 269 | 220 / 48 |
+| `1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA` | 0% (0) | 29% (48) | 5 | 1 | 0 of 48 | 30 / 158 |
+| `1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC` | 0% (0) | 25% (242) | 21 | 1 | 0 of 242 | 470 / 12 |
+
+What this shows:
+
+- `1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD` moves from class B to class A: 75% of the run in 15 loops over 5
+  landmark kinds, the walls constant or of period 2. Two instructions carry almost all of it. In the *drain*
+  (`L3 G L0 G L2 G L1 …`) a register b falls by 1 per round to the threshold while a register a grows by 2 per
+  round; in the *refill* b grows by 1 per round. The value of b at the start of successive drains is 54, 176, 544,
+  1682: about three times the previous one each cycle (ratios 3.3, 3.1, 3.1). So this machine runs a "times three
+  plus a small correction" map, and the correction is where its small irregular loops enter. The
+  refill is cut into pieces (for example 16, 113 and 430 rounds) by events the read-out does not explain.
+- `1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB` also folds now (59% in 28 loops, 8 landmark kinds): two families of
+  registers grow in ratio 1 : 2, but 14 different instructions appear in 28 loops, so the instruction set is not
+  closing at this length.
+- `1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---` rises from 50% to 82%. All 197 loops end by exhaustion and most
+  registers are carried from the loop before, which is what a counter program looks like; but there are 106
+  instructions and 67 landmark kinds in 197 loops, so the program is not finite at this level of description (each
+  new domain is a new landmark kind).
+- `1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB` shows 48%: one instruction (a sweep of the block of 1s whose length
+  grows by 2 per round) in 262 short loops of 9 to 29 rounds, each cut off by the irregular zone on the right. The
+  counter part is trivial; the content of the machine is in the cuts.
+- The other near-candidate, `1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF`, does **not** fold (1%): its rounds do not
+  cross the same landmarks in the same order.
+- The tolerant folding is worse than the exact one for the T27 table and for
+  `1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD`. I have not found why; for those the exact read-out is the one to use.
+- `1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB` was not refitted: it already has an exact model (the Return436
+  evaluator on compressed words, see its README), which is stronger than anything read off 10^8 turns.
+
+**No full counter program yet.** A program would predict, from the registers at the end of one loop, which loop
+comes next and with what registers. For most loops the read-out cannot say why the loop ended (the "exhaustion"
+column), and a part of the registers of each new loop is not carried from the one before. The exception in shape
+is `1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD`, where two instructions and one multiplicative law describe the
+bulk, and the open part is the small correction per cycle. The loop tables are in the project files,
+`notes/f11-grammar/programs/`.
+
 ## Limits
 
-- The loop finder needs exact repetition of the skeleton. A machine whose rounds differ by one wall is missed (class
-  B, first kind).
+- The exact loop finder needs exact repetition of the skeleton; the tolerant one needs the same landmarks in the same
+  order and loses a loop when a register falls below 16 copies.
 - Parameter laws are fitted per loop. A law that links one loop to the next (the instruction changes) is not fitted.
 - The run lengths are short (2·10^8 to 10^9 steps). A machine can change class later.
 - The full read-outs (four largest top-level elements per machine) are in the project files,

@@ -46,6 +46,9 @@ crossing sequence). The second is measured by re-running ten times longer.
 | `shapes.py` | writes each snapshot as blocks with counts (its *shape*), fits each count of the next shape by an exact simple rule, and checks the rules on the turns of a longer run |
 | `model_report.py` | the "Counter model" section of a report |
 | `report.py` | writes the Markdown report of one machine |
+| `kgrams.cpp` | screen: growth of the set of K-cell windows of the tape at turn-detection instants. `kgrams TM STEPS H K`; `DUMPF=file` writes the head-free windows by side |
+| `turn_windows.py` | the same window sets from full tapes (slow, for checking). `turn_windows.py TM STEPS K OUT` |
+| `closure.py` | is "all windows are seen windows" closed under sweeps and turns? `closure.py TM WINDOWS K [H] [grow]`. Negative for the twin pair, see `holdouts/F01_TRANSDUCERS.md` |
 | `leangen.py` | writes `holdouts/<machine>/lean/Transducers.lean`: the transitions, their check against the table by `decide`, and the theorems that every path is the machine's sweep (`tools/lean/TM/Tiling.lean`) |
 | `f01_decode.txt` | the 15 F01 machines on route `decode` on 21 December 2026 |
 
