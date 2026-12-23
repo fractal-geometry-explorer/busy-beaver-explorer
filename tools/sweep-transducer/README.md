@@ -26,7 +26,10 @@ symbol to be the recorded one. By determinism, any assignment of checked tiles t
 agrees on shared boundaries *is* the machine's run on that segment. So a checked transducer describes a sweep
 exactly on every input it accepts, not only on the inputs seen.
 
-What the tool does **not** do: it learns where sweeps turn (`walls.py`) but does not prove that rule, and it does not prove that the learned transducers are closed (that the run never needs a new
+In Lean, the last two sentences are `TM.Tiling.path_tileR` and `path_tileL` (`tools/lean/TM/Tiling.lean`), and `leangen.py`
+writes the checked transducers of a machine as `lean/Transducers.lean`.
+
+What the tool does **not** do: it learns where sweeps turn (`walls.py`) but does not prove that rule (the turn itself is exact: `xseq` also learns *turn tiles*, lines `C` of its dump, the turning cell with the crossings of the arriving and the leaving sweep, and `analyze.certify_turn` and Lean check them), and it does not prove that the learned transducers are closed (that the run never needs a new
 crossing sequence). The second is measured by re-running ten times longer.
 
 ## Files
@@ -43,6 +46,7 @@ crossing sequence). The second is measured by re-running ten times longer.
 | `shapes.py` | writes each snapshot as blocks with counts (its *shape*), fits each count of the next shape by an exact simple rule, and checks the rules on the turns of a longer run |
 | `model_report.py` | the "Counter model" section of a report |
 | `report.py` | writes the Markdown report of one machine |
+| `leangen.py` | writes `holdouts/<machine>/lean/Transducers.lean`: the transitions, their check against the table by `decide`, and the theorems that every path is the machine's sweep (`tools/lean/TM/Tiling.lean`) |
 | `f01_decode.txt` | the 15 F01 machines on route `decode` on 21 December 2026 |
 
 ```

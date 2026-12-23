@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD halts iff DeepMind's map reaches E true 1 b c",
+ "text": "DeepMind's halts-iff map for 1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD stops in six cases. A Lean invariant of the orbit (found by the SMT invariant search of tools/py/smtinv, simplified by hand) rules out five of them: the machine halts from blank tape iff the orbit reaches a state E true 1 b c (halts_iff_E1, lean/OneCase.lean, kernel only). The last case is the Collatz-like question itself: a halt needs a sweep to end with d = 2 or 0, and in 3,000,000 jumped steps of the map (counters up to 273,273 bits) d at a sweep end is never more than 28 bits shorter than the counters. The machine stays open.",
+ "rests": "Lean kernel (halts_iff_E1); the run is a trusted computation (py/dmorbit.py)",
+ "machines": [
+  "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD"
+ ]
+}

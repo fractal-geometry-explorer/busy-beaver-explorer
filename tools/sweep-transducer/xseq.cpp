@@ -27,6 +27,8 @@ int main(int argc,char**argv){
  // transitions per direction: key (lseq,in) -> map (out,rseq)->count
  map<tuple<int,int,int>, map<pair<int,int>,long long>> T, B;
  long long nsweep[2]={0,0}, ncells[2]={0,0};
+ // turn tiles: (direction of the arriving sweep, its crossing sequence beside the turning cell, symbol before) -> (symbol after, crossing sequence of the leaving sweep)
+ map<tuple<int,int,int>, map<pair<int,int>,long long>> CAP; bool prevOK=false; int prevSeq=0; long long prevCell=0;
  map<tuple<int,int,int>,long long> startc, endc; // (dir, start seq at first boundary)
  long long t=0; bool halted=false;
 
@@ -35,7 +37,7 @@ int main(int argc,char**argv){
  long long winT0=0;
  auto process=[&](long long T0,long long T1,long long lo,long long hi,int d){
    // steps T0..T1-1 ; positions in [lo,hi]
-   if(hi-lo<minlen) return;
+   if(hi-lo<minlen){ prevOK=false; return; }
    unordered_map<long long,string> seq; unordered_map<long long,int> firstin, lastw; 
    for(long long k=T0;k<T1;k++){ long long c=cellv[k-logbase]; unsigned char r=readv[k-logbase];
      if(!firstin.count(c)) firstin[c]=r; lastw[c]=wrv[k-logbase]; }
@@ -56,6 +58,9 @@ int main(int argc,char**argv){
      if(d>0){ for(long long c=lo+1;c<hi;c++){ int in=firstin.count(c)?firstin[c]:tape[c]; int out=lastw.count(c)?lastw[c]:in; fprintf(pf," %d:%d%d",id(seq[c]),in,out);} fprintf(pf," E%d:%d",id(seq[hi]),firstin.count(hi)?firstin[hi]:tape[hi]); }
      else { for(long long c=hi-1;c>lo;c--){ int in=firstin.count(c)?firstin[c]:tape[c]; int out=lastw.count(c)?lastw[c]:in; fprintf(pf," %d:%d%d",id(seq[c+1]),in,out);} fprintf(pf," E%d:%d",id(seq[lo+1]),firstin.count(lo)?firstin[lo]:tape[lo]); }
      fprintf(pf,"\n"); }
+   { long long tc = d>0? lo: hi, tb = d>0? lo+1: hi;   // this sweep starts on the cell where the one before turned
+     if(prevOK && prevCell==tc && firstin.count(tc) && seq.count(tb)) CAP[{d>0?1:0, prevSeq, firstin[tc]}][{lastw[tc], id(seq[tb])}]++;
+     long long eb = d>0? hi: lo+1; prevOK = seq.count(eb)>0; if(prevOK){ prevSeq=id(seq[eb]); prevCell = d>0? hi: lo; } }
    if(d>0){ for(long long c=lo+1;c<hi;c++){ int L=id(seq[c]), R=id(seq[c+1]); int in=firstin.count(c)?firstin[c]:tape[c]; int out=lastw.count(c)?lastw[c]:in;
        T[{0,L,in}][{out,R}]++; B[{0,R,in}][{out,L}]++; ncells[0]++; }
      startc[{0,id(seq[lo+1]),0}]++;
@@ -91,5 +96,5 @@ int main(int argc,char**argv){
  if(TK){ for(int d=0;d<2;d++) for(int k: {2,4,8,16,24,32}){ if(k>TK) break; long long amb=0,ambturn=0,turns=0; int nk=0; for(auto&kv:TS[d][k]){ turns+=kv.second.second; if(kv.second.first&&kv.second.second){nk++;amb+=kv.second.first; ambturn+=kv.second.second;} }
      printf("TK %c %d conflicts %d turns_in_conflict %lld of %lld\n", d?'L':'R', k, nk, ambturn, turns); }
    if(getenv("TURNSHOW")){ int k=atoi(getenv("TURNSHOW")); for(int d=0;d<2;d++) for(auto&kv:TS[d][k]) if(kv.second.second) printf("TW %c %s cont %lld turn %lld\n", d?'L':'R', kv.first.c_str(), kv.second.first, kv.second.second);} }
- if(getenv("DUMP")){ for(size_t k=0;k<sname.size();k++) printf("S %zu %s\n",k,sname[k].c_str()); for(auto&kv:T){ auto [d,L,in]=kv.first; for(auto&o:kv.second) printf("T %c %s %d -> %d %s  x%lld\n", d?'L':'R', sname[L].c_str(), in, o.first.first, sname[o.first.second].c_str(), o.second);} }
+ if(getenv("DUMP")){ for(size_t k=0;k<sname.size();k++) printf("S %zu %s\n",k,sname[k].c_str()); for(auto&kv:CAP){ auto [d,L,in]=kv.first; for(auto&o:kv.second) printf("C %c %s %d -> %d %s  x%lld\n", d?'L':'R', sname[L].c_str(), in, o.first.first, sname[o.first.second].c_str(), o.second);} for(auto&kv:T){ auto [d,L,in]=kv.first; for(auto&o:kv.second) printf("T %c %s %d -> %d %s  x%lld\n", d?'L':'R', sname[L].c_str(), in, o.first.first, sname[o.first.second].c_str(), o.second);} }
 }

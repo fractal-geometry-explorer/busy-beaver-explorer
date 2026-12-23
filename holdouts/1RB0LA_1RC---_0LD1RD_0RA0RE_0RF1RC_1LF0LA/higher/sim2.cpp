@@ -195,6 +195,10 @@ static void print_side(const vector<Run> &S, bool rev, int maxr) {
   if (n > maxr) printf(" ...(%d runs)", n);
 }
 
+
+static void save_side(FILE *f, const vector<Run> &S) { fprintf(f, "%zu", S.size()); for (auto &r : S) fprintf(f, " %d^%s", r.sym, tostr(cnt(r)).c_str()); fprintf(f, "\n"); }
+static Big bigdec(const char *s, const char *e) { Big b(0); for (const char *p = s; p < e; p++) { b = mulsmall(b, 10); b = add(b, Big((uint64_t)(*p - '0'))); } return b; }
+static bool load_side(FILE *f, vector<Run> &S) { size_t n; if (fscanf(f, "%zu", &n) != 1) return false; S.clear(); static char buf[1 << 16]; for (size_t i = 0; i < n; i++) { if (fscanf(f, "%65535s", buf) != 1) return false; int sym = buf[0] - '0'; Run r; r.sym = sym; Big b = bigdec(buf + 2, buf + strlen(buf)); if (b.fits64() && b.lo() < (1ULL << 61) && b.d.size() <= 2) { r.big = false; r.c = b.lo(); } else { r.big = true; r.c = 0; r.B = b; } S.push_back(r); } return true; }
 int main(int argc, char **argv) {
   const char *tm = argv[1]; uint64_t MAXM = strtoull(argv[2], 0, 10); const char *flags = argc > 3 ? argv[3] : "mrn";
   bool fM = strchr(flags, 'm'), fR = strchr(flags, 'r'), fN = strchr(flags, 'n'); EXACT = strchr(flags, 'x');
@@ -210,9 +214,12 @@ int main(int argc, char **argv) {
     auto big=[&](const string&n){ Big b(0); for(char c:n){ b=mulsmall(b,10); b=add(b,Big((uint64_t)(c-'0'))); } return b; };
     for(auto&x:L) pushB(Lt,x.first,big(x.second));
     for(int i=(int)R.size()-1;i>=0;i--) pushB(Rt,R[i].first,big(R[i].second));
-    st=2; h=pop1(Rt); havelast=true; lastdeb=6;
+    st=2; h=pop1(Rt); havelast=true; lastdeb=strchr(flags,'P')?0:6;
   }
+  const char *CK = getenv("SIM_CKPT"); uint64_t CKE = getenv("SIM_CKPT_EVERY") ? strtoull(getenv("SIM_CKPT_EVERY"), 0, 10) : 300000000ULL; uint64_t nextck = 0;
+  if (CK) { FILE *f = fopen(CK, "r"); if (f) { unsigned long long a, b; int c, d, e, g, hl; if (fscanf(f, "%llu %llu %d %d %d %d %d", &a, &b, &c, &d, &e, &g, &hl) == 7 && load_side(f, Lt) && load_side(f, Rt)) { macro = a; jumps = b; st = c; h = d; lastn = e; lastdeb = g; havelast = hl; fprintf(stderr, "resumed at macro %llu\n", a); } else { fprintf(stderr, "bad checkpoint\n"); return 9; } fclose(f); } nextck = macro + CKE; }
   while (macro < MAXM) {
+    if (CK && macro >= nextck) { string tmp = string(CK) + ".tmp"; FILE *f = fopen(tmp.c_str(), "w"); fprintf(f, "%llu %llu %d %d %d %d %d\n", (unsigned long long)macro, (unsigned long long)jumps, st, h, lastn, (int)lastdeb, (int)havelast); save_side(f, Lt); save_side(f, Rt); fclose(f); rename(tmp.c_str(), CK); nextck = macro + CKE; }
     macro++;
     if (st == 2 && h == 0) {
       size_t before = jumps;
@@ -221,10 +228,11 @@ int main(int argc, char **argv) {
           int n = P.word.size() + 1; int zi = P.zi; size_t deb = zi >= 1 ? zi - 1 : 0;
           Big wall = (zi >= 1 && Lt[zi - 1].sym == 1) ? cnt(Lt[zi - 1]) : Big(0);
           bool ismax = P.d0 == 1; for (int d : P.word) if (d != 2) ismax = false;
-          if (fR && deb == 6 && havelast && lastdeb != 6) { printf("RESTART %llu n %d st %d h %d L:", (unsigned long long)macro, n, st, h); print_side(Lt, false, 40); printf(" R:"); print_side(Rt, true, 1000000); printf("\n"); }
+          if (fR && deb == 6 && havelast && lastdeb != 6) { printf("RESTART %llu n %d st %d h %d L:", (unsigned long long)macro, n, st, h); print_side(Lt, false, 40); printf(" R:"); print_side(Rt, true, 1000000); printf("\n");  if (strchr(flags,'1')) return 0; }
           if (fM && n >= 7 && ismax) printf("MAX macro %llu jumps %llu n=%d tp=%c wall=%s deb=%zu\n", (unsigned long long)macro, (unsigned long long)jumps, n, P.tp, fm(wall).c_str(), deb);
           if (fN && n != lastn) { printf("N macro %llu n=%d tp=%c wall=%s deb=%zu digits=", (unsigned long long)macro, n, P.tp, fm(wall).c_str(), deb); printf("%c", "m0123"[P.d0 + 1]); for (int j = P.word.size() - 1; j >= 0; j--) printf("%c", "m0123"[P.word[j] + 1]); printf("\n"); }
           if (strchr(flags,'G')) { printf("G %llu tp=%c n=%d wall=%s TRAIL:", (unsigned long long)macro, P.tp, n, tostr(wall).c_str()); std::vector<Run> tr(Lt.begin(), Lt.begin() + (zi>=1? zi-1:0)); print_side(tr, false, 1000000); printf(" R:"); print_side(Rt, true, 1000000); printf("\n"); }
+          if (strchr(flags,'T') && P.tp != 'L') { printf("TDIG %llu tp=%c n=%d wall=%s dig=", (unsigned long long)macro, P.tp, n, tostr(wall).c_str()); printf("%c", "m0123"[P.d0 + 1]); for (int j = P.word.size() - 1; j >= 0; j--) printf("%c", "m0123"[P.word[j] + 1]); printf(" L:"); print_side(Lt, false, 100000000); printf(" R:"); print_side(Rt, true, 100000000); printf("\n"); return 0; }
           if (strchr(flags,'J')) { Big pos(0); for (auto &r: Lt) pos = add(pos, cnt(r)); printf("J %llu pos %s n=%d tp=%c wall=%s deb=%zu dig=", (unsigned long long)macro, tostr(pos).c_str(), n, P.tp, EXACT?tostr(wall).c_str():fm(wall).c_str(), deb); printf("%c", "m0123"[P.d0 + 1]); for (int j = P.word.size() - 1; j >= 0; j--) printf("%c", "m0123"[P.word[j] + 1]); printf(" R:"); print_side(Rt, true, 8); printf("\n"); }
           lastn = n; lastdeb = deb; havelast = true;
           fflush(stdout);

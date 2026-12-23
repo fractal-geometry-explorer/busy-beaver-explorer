@@ -242,6 +242,44 @@ is the right object to ask that on, and `no_halt_of_atm` is the statement to pro
 Scripts: `tools/py/g13/atm/` (`rsim.py`, `atm.py`, `atmtest.py`, `atmcheck.py`, `atm.cpp`, `atmlean.py`,
 `atm_body.lean.in`). Run logs: `g13-roundmap/` in the shared folder.
 
+## Quarter rounds, and gliders a whole run at a time (23 December 2026, later)
+
+**Why the first block falls by 4.** Call a round a *quarter round* when its bottom run opens and that sub-round ends
+in a `split` on the bottom run. Then the next round starts on a first block of exactly ⌊(b + 1)/4⌋, where b is the
+first block the round started on (no exception in 1,365,678,465 quarter rounds of the first 10^10 rounds, and
+in random rounds, `tools/py/g13/atm/quarter.py`). A quarter round needs three things, each decided by a parity:
+
+| condition | what decides it | share of rounds (10^10 rounds) |
+|---|---|---|
+| the first block b is odd, so the sweep crosses the first hole and leaves (b + 1)/2 pairs at the bottom, under a mark | b mod 2 | 0.481 |
+| the run above that mark is odd when the frame comes down to it, so `pop_mark` opens the bottom run (an even run ends in `pop0_mark` and the bottom run is eaten by plain gliders) | the blocks the first sweep ran over | 0.530 of those |
+| the sub-round on the bottom run comes back to its seam with no pair left (`split`), not one (`pop_seam`) | the whole sub-round | 0.536 of those |
+
+Together 13.66% of all rounds are quarter rounds. A chain goes on only while the new first block is odd
+again, so a first block falls from a fraction of the width to a size x only through about log4(width/x) quarter
+rounds in a row. Chains of consecutive quarter rounds in 10^10 rounds: 1,033,299,745 of length 1, 133,122,411 of length 2, 18,849,158 of length 3, 1,940,040 of length 4; the long ones: 504 of 8, 123 of 9, 6 of 10, 1 of 11. Each extra
+round costs a factor of about 7.5, so the chance of a first block below ε times the width falls like
+ε^1.46, which is the measured 3/2-power law. The longest chain, 11 rounds, ends at round 7,211,349,600 on a first block
+of 5,017 at width 40,686,254,789.
+
+This turns the open statement into a concrete one. A chain that reaches a first block of 1 or 3 with the bottom run
+opening is a move outside the rules (the bottom run is then too short for the opening and the split); the same
+happens one level up for an odd stretch of 1 or 3 inside a sub-round. A proof must show that the three parities do
+not line up about log4(width) times in a row, at any level of the stack. Nothing here bounds that; the counts say
+it gets rarer by a constant factor per round of the chain.
+
+**Gliders a whole run at a time (Lean, kernel).** `lean/AtmFast.lean` (written by `atmlean.py <machine> fast`)
+proves `pops`: j plain gliders on a run are j moves of `next` (the run loses 2j pairs, the first block gains j, the
+second 3j). `fast` takes all plain gliders of a run of at least four pairs in one move, `iterF_iterA` shows K moves
+of `fast` are at least K moves of `next`, and `no_halt_of_fast` is the reduction for `fast`. This is what `atm.cpp`
+does, so its batching is now proved (its step counts and the C++ itself are still trusted). With it Lean evaluates
+much further:
+
+- `fast_kernel`: 10^5 moves of `fast` in the kernel, to round 17,820 (machine step 1.74·10^13 by the tested step counts).
+  The kernel run of `lean/Atm.lean` was 10^4 single moves.
+- `fast_native`: 10^8 moves by `native_decide`, to round 17,931,685 (machine step 1.78·10^22). That is past the 3.94·10^21 and
+  5.39·10^21 steps of the old accelerated runs, now at the level of compiled Lean.
+
 ## Later
 
 Items 2 and 3 of the 9 December list are done (section "The round as arithmetic": the moves are chained in Lean as
@@ -300,6 +338,8 @@ python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 30
 python3 tools/py/g13/atm/atmcheck.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 1e15         # every round start to 10^15 steps = exact run-length simulator
 g++ -O2 -o /tmp/atm tools/py/g13/atm/atm.cpp && /tmp/atm 0 1000000000 100000000   # 0: this machine; 10^9 rounds in about 4 minutes
 python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA | diff - holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/lean/Atm.lean
+python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA fast | diff - holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/lean/AtmFast.lean   # needs g++
+python3 tools/py/g13/atm/quarter.py                  # a quarter round gives a first block of (b+1)/4 rounded down
 ```
 
 ## Accelerated run

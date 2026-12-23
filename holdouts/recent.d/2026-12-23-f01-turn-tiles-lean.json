@@ -1,0 +1,25 @@
+{
+ "date": "2026-12-23",
+ "prs": [],
+ "kind": "lean",
+ "title": "F01: the turns of a sweep are exact too, and need only 1 to 3 tiles per direction",
+ "text": "Follow-up to the Lean sweep transducers of the 15 F01 machines. The learner now also records a turn tile for every turn: the turning cell together with the crossings of the arriving sweep and of the leaving sweep. Over 3*10^8 steps, 1 to 3 turn tiles per direction cover every turn between two long sweeps of every machine, far fewer than the up to 471 tape windows that described the turns before. Lean checks each tile against the table and proves that a sweep, a turn tile and the sweep back are one run of the machine that never passes the turning cell (tiles compose in time). What is still only observed is closure: that the run from blank tape never needs an entry outside these tables. No entry contains the halting instruction, so proving closure for a machine would prove it never halts.",
+ "rests": "Lean kernel (decide; axioms propext and Quot.sound only); coverage counts are trusted computation",
+ "machines": [
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC",
+  "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA",
+  "1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---",
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---",
+  "1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD",
+  "1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB",
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---",
+  "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA",
+  "1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB",
+  "1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA",
+  "1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA",
+  "1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE",
+  "1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB",
+  "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE"
+ ]
+}

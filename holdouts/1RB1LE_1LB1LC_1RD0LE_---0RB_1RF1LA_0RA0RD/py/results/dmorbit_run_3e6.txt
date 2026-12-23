@@ -1,0 +1,4 @@
+no halt in 3000000 jumped steps (273274-bit count of plain steps); largest counter 273273 bits
+sweep ends after step 100: 817652. Gap in bits between the counters' size and d at the sweep end:
+  largest gap 28 bits (jumped step 1210111, counters then 110305 bits)
+  gap: count   0: 31433  1: 216703  2: 255597  3: 57116  4: 130084  5: 19685  6: 55476  7: 7475  8: 23415  9: 2914  10: 9407  11: 1159  12: 3768  13: 465  14: 1557  15: 196  16: 663  17: 71  18: 254  19: 25  20: 107  21: 8  22: 41  23: 4  24: 18  25: 1  26: 8  27: 1  28: 1

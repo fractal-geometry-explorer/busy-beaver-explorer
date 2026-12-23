@@ -3,9 +3,16 @@ bbtools.symtm), the arithmetic machine `next` on (stack of pair runs, blocks), i
 move is a run of the Turing machine) and the reduction `no_halt_of_atm`.  The arithmetic part is the template
 atm_body.lean.in with the machine's constants filled in; the states after 10^4 and 10^7 moves come from atm.py.
 
-usage (from the repo root):  python3 tools/py/g13/atm/atmlean.py <machine> > holdouts/<machine>/lean/Atm.lean"""
+With `fast` it writes lean/AtmFast.lean instead (template atm_fast.lean.in): the plain gliders of a run taken
+together, proved to be moves of `next`, and longer evaluations; the states they reach come from atm.cpp (compiled
+here with g++), which makes the same moves.
+
+usage (from the repo root):  python3 tools/py/g13/atm/atmlean.py <machine> > holdouts/<machine>/lean/Atm.lean
+                             python3 tools/py/g13/atm/atmlean.py <machine> fast > holdouts/<machine>/lean/AtmFast.lean"""
 import os
+import subprocess
 import sys
+import tempfile
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -51,8 +58,40 @@ def lean_bools(B):
     return "[" + ", ".join(out) + "]"
 
 
+FASTK, FASTN = 10**5, 10**8
+
+
+def sci(x):
+    e = len(str(x)) - 1
+    return "%.2f·10^%d" % (x / 10**e, e)
+
+
+def fast(m, P):
+    """lean/AtmFast.lean; the states after FASTK and FASTN moves of `fast` are computed by atm.cpp"""
+    idx = list(atm.MACHINES).index(m)
+    with tempfile.TemporaryDirectory() as d:
+        exe = os.path.join(d, "atm")
+        subprocess.run(["g++", "-O2", "-o", exe, os.path.join(HERE, "atm.cpp")], check=True)
+        sub = dict(MACHINE=m)
+        for tag, k in (("K", FASTK), ("N", FASTN)):
+            out = subprocess.run([exe, str(idx), str(10**15), "0", str(k)], check=True, capture_output=True,
+                                 text=True).stdout.splitlines()
+            st = [x for x in out if x.startswith("LEAN ")][0][5:]
+            rd, steps = [x for x in out if x.startswith("after ")][0].replace(",", "").split()[4::2]
+            sub["FSTATE" + tag] = st
+            sub["FAST%sNOTE" % tag] = ("round {:,} of the run, machine step {} by the step counts of `atm.py` "
+                                       "(tested, not proved)".format(int(rd), sci(int(steps))))
+            sub["FAST" + tag] = str(k)
+    body = open(os.path.join(HERE, "atm_fast.lean.in")).read()
+    for k in sorted(sub, key=len, reverse=True):
+        body = body.replace(k, sub[k])
+    sys.stdout.write(body.replace("namespace NS", "namespace " + P['ns']).replace("end NS", "end " + P['ns']))
+
+
 def main():
     m = sys.argv[1]; P = atm.MACHINES[m]; ns = P['ns']
+    if sys.argv[2:] == ["fast"]:
+        return fast(m, P)
     ths = [prove(m, name, a, b, doc=doc, rotate=True)[0] for name, a, b, doc in pieces(m, P)]
     head = rules_file("Machine", ns, ths,
                       f"The round of {m} as arithmetic: the pieces, the arithmetic machine and the reduction.  "

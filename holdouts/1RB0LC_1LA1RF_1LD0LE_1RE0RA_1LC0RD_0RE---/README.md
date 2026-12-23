@@ -789,17 +789,18 @@ holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                
 
 ## Which starts a theorem takes, as a Lean case split (23 December 2026)
 
-**Short answer.** With a mover below the left block's top gap and a right block of two or more movers whose next
-gap is at least 2, every transfer start is taken by a theorem, for every gap, every fuel and every run on Q of at
-least 2 pairs: `two_movers_taken` in `lean/StartCover.lean`. Until now this was a scan of a grid of sample starts
-(`py/cases.py`). With a right block of one mover, `one_mover_taken_or_open` says every start is taken or lies in
-the explicit list `Open1`. This is about one start at a time. The whole-tape invariant is still open.
+**Short answer.** With a mover below the left block's top gap, every transfer start is taken by a theorem, for every
+gap, every fuel, every run on Q of at least 2 pairs and every right block (one mover or more, every gap at least one
+pair): `mover_below_taken` in `lean/StartCover.lean`. No case is open in that shape. Until now this was a scan of a
+grid of sample starts (`py/cases.py`), and it left out a next gap of 1 and most starts with one mover on the right.
+With fuel under the gap every start is taken whatever lies below the gap (`fuel_under_gap_taken`). This is about one
+start at a time. The whole-tape invariant is still open.
 
 **How it is stated.** Every transfer start is one shape, `Cfgm false c n0 (f :: rest) L`: the top gap `c`, the run
 `n0` on Q, the fuel `f`, the other gaps of the right block and the tape below the top gap. `Taken a b` has one
-constructor per transfer theorem (21 of them, from `Copy`, `Drain`, `Nest`, `Unnest`, `FuelGap`, `Boundary` and
-`Cases`), with that theorem's own start and end, read from the Lean files by `py/gen_startcover.py`; `taken_runs`
-gives the run. The case split is arithmetic on `c` and `f` (parities and differences), proved with `omega`:
+constructor per transfer theorem (40 of them), with that theorem's own start and end, read from the Lean files by
+`py/gen_startcover.py`; `taken_runs` gives the run. The case split is arithmetic on `c` and `f` (parities and
+differences), proved with `omega`:
 
 | fuel `f` | gap `c` | theorem |
 |---|---|---|
@@ -808,18 +809,90 @@ gives the run. The case split is arithmetic on `c` and `f` (parities and differe
 | even, at least 2 | above `f`; `f`; `f - 1`; `f - 2`; `f - 3`; below | `nest_head_even`; `eq_even_head`; `fuel_gap_head_any`; `copy_even_f2`; `copy_odd_f3`; `copy_even` or `copy_odd` |
 | odd, at least 3 | above `f`; `f`; `f - 1`; `f - 2`; below | `nest_head_odd`; `eq_odd_head`; `p1_even_head`; `p2_odd_head`; `copy_even` or `copy_odd` |
 
-**One mover in the right block.** Taken: a copy (`f` at least `c + 3` for even `c`, `c + 4` for odd `c`), a drain or
-merge (`c` at least `f + 3` for even `f`, `f + 2` for odd `f`, `f` at least 2), and `fuel_gap_solo`. Open (`Open1`):
-fuel 0 or 1; even fuel with the gap from 3 below it to 2 above it; odd fuel with the gap from 2 below it to 1 above
-it.
+**Any next gap, or no next mover (`lean/NextAny.lean`).** The 14 theorems of the table other than the copies end
+with the fuel running out and Q walking on the right block's next mover, and they were stated for a next gap of at
+least 2. Their proofs use that only in four lemmas, the bounces that end a fuel. `NextAny.lean` proves those four
+again in two more settings and then repeats the 14 proofs word for word (`py/gen_nextany.py` copies them from the
+Lean files):
 
-**Not in these two theorems.** A next gap of 1 in the right block, and a frozen bit or the left end below the top
-gap (`unnest_*`, `bot_start`, `merge_res` and the other boundary theorems take some of those starts). The regular-set
-checker `tools/lean/TM/Cover.lean` does not apply here, because the conditions compare two counters.
+- `*_any`: a next gap `h` of at least one pair. A mover with a one-pair gap leaves the right sweep in state F, so the
+  right end is met in F (`right_gen1`, `end1F`, `end0F`, 8 and 14 steps by `rfl`).
+- `*_solo`: no next mover (`end1S`, `end0S`). Q then walks on its own frozen run, or on the mover it has just made.
+  `QS T` is Q in its long form with a run of two pairs on the tape `T`.
+
+`two_movers_taken` uses the `*_any` theorems, `one_mover_taken` the `*_solo` ones, and `mover_below_taken` joins
+them. The earlier open list for one mover on the right (`Open1`) is gone.
+
+**Other shapes below the top gap.** `fuel_under_gap_taken`: fuel under the gap (a nesting) is taken for any tape
+below. `frozen_taken`: a frozen bit and a run of `m` pairs below, fuel at least the gap plus 2 (the `unnest_*`
+theorems); for an even gap the bit 1 needs `m` at least 2, and the bit 0 needs fuel at least the gap plus 3 and `m` at
+least 1. `left_end_taken`: the left end below, no gap left, fuel at least 3 (`bot_start`).
+
+**Not covered.** A frozen bit below with fuel from the gap to the gap plus 1 or outside the bounds above, the left
+end with fuel under 3 or with a gap left that the fuel reaches, a mover with no pairs directly below the top gap, and a run on Q under 2 pairs (`merge_res`
+and the other boundary theorems take some of those starts). And the end of a taken start is a walking Q or the next
+start, not yet shown to be one of these shapes again. The regular-set checker `tools/lean/TM/Cover.lean` does not
+apply here, because the conditions compare two counters.
 
 ```sh
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_nextany.py holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/NextAny.lean
 python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/gen_startcover.py holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/StartCover.lean
 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/lean/check.sh                       # ALL CHECKED
+```
+
+## Two experiments on the closure step (23 December 2026)
+
+**Short answer.** The closure step is not done: no grammar of tapes is known that the transfer theorems map into
+itself. Two experiments say what such a grammar has to look like. Halting starts exist once the tape below the top
+gap is arbitrary, but they are rare and all carry one of ten short patterns. And random starts drawn from a simple
+item grammar always reach a next start (none of 8,000 halts), with about 9 in 10 landing inside the same grammar.
+Both are experiments on bounded runs, not proofs.
+
+**1. Which starts halt (`c/start_halts.c`).** The tape is the real left end (`0^inf 1`, a mover, one pair), then
+every bit string `L` of `n` cells, then a transfer start: gap 0 to 3, run 2 to 4 on Q, fuel 0 to 4 and four right
+blocks, 240 starts per `L`, each run for 20,000 steps.
+
+| cells of `L` | strings | strings with a halting start |
+|---|---|---|
+| up to 6 | 126 | 0 |
+| 7 | 128 | 6 |
+| 8 | 256 | 14 |
+| 9 | 512 | 32 |
+| 10 | 1,024 | 69 |
+| 11 | 2,048 | 170 |
+| 12 | 4,096 | 369 |
+
+Every halting string to 12 cells contains one of ten patterns (left to right): `0000110`, `0000111`, `1000110`,
+`1000111`, `0011110`, `0011111`, `01111110`, `01111111`, `11111110`, `11111111`. In the six of length 7 the pattern
+is the whole string: a mover (`00110`) or its variant `00111` standing directly on two single bits with no pairs
+between them, or two single bits with no pairs standing on `00111`. Containing a pattern is not enough to halt (at
+12 cells, 777 of the 1,146 strings that contain one do not halt in these runs), so the patterns are a list of what
+a grammar must keep away from the top, not a characterisation.
+
+**2. Where grammar starts lead (`py/closure_census.py`).** The tape left of Q is read as items, nearest first: a run
+of pairs and then a separator, which is a mover `M` (`00110`), the variant `J` (`00111`, what `nest_head_zero0`
+leaves) or a single frozen bit. Starts are drawn at random from: movers below the top have a gap of at least 1,
+frozen bits a run of at least 2 pairs, the left end is a mover on `0^inf 1`. Each is run cell by cell to the next
+configuration of start shape.
+
+| seed | starts | halt | no next start in 200,000 steps | next start inside the grammar | outside |
+|---|---|---|---|---|---|
+| 1 | 4,000 | 0 | 0 | 3,552 | 448 |
+| 2 | 4,000 | 0 | 0 | 3,600 | 400 |
+
+The ends outside the grammar are of three kinds: the left block is used up and a frozen bit stands on the left end
+(about half), a frozen bit with a run of 0 or 1 pairs, and a mover with no pairs right below a frozen `0`. Many of
+these come from starts that the real run may never meet (a frozen bit on top with fuel 0 or 1, for example), so the
+next step is to iterate: start from the shapes of the real run, add what they lead to, and repeat until nothing new
+appears or a halting pattern of experiment 1 is produced.
+
+**What this changes.** The remaining small cases of the case split above (a frozen bit with fuel at the gap or one
+more, a mover with no pairs below the gap) were left open on purpose: which of them a closed grammar needs is exactly
+what the iteration decides, and each needs new machine lemmas.
+
+```sh
+gcc -O2 -o /tmp/start_halts holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/c/start_halts.c && /tmp/start_halts 8 20000
+python3 holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/closure_census.py 4000 200000 1 2 MMMJ01      # about 2 minutes
 ```
 
 ## Pages

@@ -1,0 +1,94 @@
+"""Hybrid cycle: value model; at a merge, the jump simulator for (arrival -> merged counter) and (overflow -> restart),
+the value model for the merged counter's run through the staircase."""
+from h import *; import model, re, time
+from model import M, Z2, cap, NDv, req, Fail, norm
+E_=model.E
+RL={'m':'0110111','0':'011011','1':'01110111','2':'0111011','3':'011101111'}   # digit cells, left to right
+CL={k:len(v) for k,v in RL.items()}; DV={'m':-1,'0':0,'1':1,'2':2,'3':3}
+def runs_of(bits):
+    o=[]
+    for b in bits:
+        b=int(b)
+        if o and o[-1][0]==b: o[-1][1]+=1
+        else: o.append([b,1])
+    return o
+def tdig_run(st, W):
+    """merged counter (top digit fixed) from state st through W (true right side, head cell included) to its maximum on blank"""
+    steps=[]; i=0; carry=0; odd=False
+    while True:
+        if i>=len(W): break
+        Z=W[i][1]-carry; req(W[i][0]==0 and Z>=0,'tdig: gap expected')
+        if carry==0 and W[i:i+4]==E_ and not odd:
+            req(st['v']%4==0,'tdig E mod 4'); req(cap(st['v']+3,st['n']),'tdig E cap')
+            req(i+4>=len(W) or (W[i+4][0]==0 and W[i+4][1]>=5),'tdig E: 5 zeros behind')
+            st['T']+=25; st['v']=64*st['v']+191; st['n']+=3; steps.append('E'); i+=4; carry=1; continue
+        carry=0; zz=Z
+        if odd:
+            v,n=st['v'],st['n']; K=min(zz//2, M(n+1)-4*(v-2)) if i+1<len(W) else None
+            if K is None: K=2*n+5      # blank behind: take the K the rule needs, the rest is counted below
+            req(n>=1 and cap(v,n) and NDv(v,n),'tdig odd'); req(2*n+5<=K,'tdig odd K'); req(cap(4*(v-2)+K,n+1),'tdig odd cap2')
+            st['T']+=11+2*K; st['v']=4*(v-2)+K; st['n']=n+1; steps.append('odd'); odd=False; zz-=2*K
+        last = i+1>=len(W)
+        if last: break
+        c=M(st['n'])-st['v']; req(zz//2<=c,'tdig: overflow before the end of the staircase')
+        st['T']+=2*(zz//2); st['v']+=zz//2
+        req(W[i+1]==[1,6],'tdig: mark expected')
+        if zz%2: odd=True; i+=2; carry=4; continue
+        st['T']+=6; st['v']*=4; st['n']+=1; steps.append('even'); i+=2
+    req(not odd,'tdig: odd marker at the very end')
+    c=M(st['n'])-st['v']; req(c>=0,'tdig cap'); st['T']+=2*c; st['v']+=c
+    return st, steps
+P0=[[1,3],[0,1],[1,2],[0,1],[1,5],[0,1]]
+def expand(v,n):
+    s=''
+    for i in range(n+1):
+        d=v%4
+        if d==3: d=-1
+        s+='m012'[d+1]; v=(v-d)//4
+    return s if v==0 else None
+def walker_tape(r):
+    """tape of the lone walker a few increments before it reaches the remains (digits = the unique expansion of its value)"""
+    try: model.cycle(r); return None,None
+    except model.Arrive as a: st=a.st; i=a.i; zz=a.zz; W=norm([[0,r[0][1]-21]]+r[1:])
+    n=st['n']; j=4+(st['v']-1)%4
+    if st.get('since',0)<2*n+12+j or zz<2*j+2: return None,None
+    v=st['v']-j; T=st['T']-2*j; dig=expand(v,n)
+    if dig is None or dig[0]!='1': return None,None
+    x=T-sum(CL[c] for c in dig)
+    if x<1: return None,None
+    L=[list(q) for q in P0]
+    for k in reversed(st['ks']): L+=[[1,k+2],[0,1],[1,2],[0,1]]
+    L+=[[1,x+2]]+runs_of('0'+'0111'+''.join(RL[c] for c in reversed(dig))+'01')
+    return norm(L), norm([[0,2*j+zz%2]]+W[i+1:])
+def cycle(r, info=None, ck=None, deadline=None):
+    try:
+        r2,steps,st=model.cycle(r); return r2,'model'
+    except model.Arrive: pass
+    t0=time.time()
+    L1,r1=walker_tape(r)
+    if L1 is None: out=sim(r,10**15,'Tx1r',ckpt=ck and ck+'.p1',deadline=deadline)
+    else: out=sim(r1,10**15,'Tx1r',L=fmt(L1),ckpt=ck and ck+'.p1',deadline=deadline)
+    if info is not None: info['short']=L1 is not None
+    last=out[-1]
+    if last.startswith('RESTART'):      # no merged counter seen: plain fallback result
+        g=parse(last.split(' R: ')[1]); g[0][1]+=1; return g,'sim'
+    req(last.startswith('TDIG'),'P1: '+last[:60])
+    m=re.match(r'TDIG (\d+) tp=(.) n=(\d+) wall=(\d+) dig=(\S+) L:(.*) R:(.*)',last)
+    tp=m[2]; n=int(m[3])-1; wall=int(m[4]); dig=m[5]; L=parse(m[6]); R=parse(m[7])
+    if R and R[0][0]==0: R[0][1]+=1
+    else: R=[[0,1]]+R
+    R=norm(R)
+    if R==[[0,1]]: R=[]
+    st=dict(T=wall-2+sum(CL[c] for c in dig), v=sum(DV[c]*4**i for i,c in enumerate(dig)), n=n)
+    t1=time.time()
+    st,steps=tdig_run(st,R)
+    W=st['T']-(7*st['n']+8)+2
+    # tape at the maximum: prefix (everything left of the wall), wall, 0, top digit, D2^n, D1, 0 1
+    k=max(j for j,(a,b) in enumerate(L) if a==1 and b==wall)
+    tail=runs_of('0'+RL[tp]+RL['2']*st['n']+RL['1']+'01')
+    L2=norm(L[:k]+[[1,W]]+tail)
+    out=sim('0^1',10**15,'Px1r',L=fmt(L2),ckpt=ck and ck+'.p3',deadline=deadline)
+    last=out[-1]; req(last.startswith('RESTART'),'P3: '+last[:60])
+    g=parse(last.split(' R: ')[1]); g[0][1]+=1
+    if info is not None: info.update(tp=tp,n0=n,n=st['n'],steps=len(steps),t1=t1-t0,t3=time.time()-t1,wall=W)
+    return g,'merge'

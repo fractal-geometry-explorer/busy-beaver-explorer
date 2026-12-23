@@ -101,6 +101,14 @@ case that cannot be paid for.
   `holdouts/1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/py/block_sim.py`. Log (stage, fuel f, gap c, the
   right movers) at each bounce as a trace, then `separate` or `fit_rules` it.
 
+## Batch over the Lean counter maps (`batch/`, 23 December)
+
+`batch/` reads 45 counter maps straight from the holdouts' Lean files, turns each into rules and asks for a
+potential that excludes the halting cases, at residue moduli up to 6. None exists in this form; see
+`batch/README.md` and `holdouts/recent-proofs/followup/budgetlp-batch-dec23.md`. For that use `synthesize`
+and `verify` take `allow_empty=True`, which accepts a budget that is unsatisfiable at some locations (the run
+from the start points never visits them).
+
 ## Files
 
 `lin.py` (linear expressions), `lp.py` (named LP/MILP and the elastic explanation), `exact.py` (Fraction

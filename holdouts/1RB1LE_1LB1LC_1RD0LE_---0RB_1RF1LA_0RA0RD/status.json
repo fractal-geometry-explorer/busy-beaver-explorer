@@ -120,6 +120,18 @@
    "where": "<code>deepmind_halts_iff</code>, <code>step_enc</code>, <code>lean/DMMap.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Only one halting case can occur",
+   "text": "DeepMind's map stops in six cases. The states of the orbit satisfy an invariant that rules out five of them, so the machine halts from blank tape if and only if the orbit reaches a state E true 1 b c, the tape 0<sup>&infin;</sup> E&gt; 0 0 1 0 1<sup>b</sup> 0 1<sup>c</sup> 0<sup>&infin;</sup>. The invariant was found by an SMT search and simplified by hand.",
+   "where": "<code>halts_iff_E1</code>, <code>Good</code>, <code>lean/OneCase.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The map does not stop in its first 3,000,000 jumped steps",
+   "text": "DeepMind's map in Python, with its two loops jumped in one step (checked against the plain map on the first 105,564 plain steps), runs 3,000,000 jumped steps without stopping. That is more than 10<sup>82,263</sup> plain steps of the map, and the counters reach 273,273 bits. A halt needs a sweep to end with d = 2 or 0; over 817,652 sweep ends d is never more than 28 bits shorter than the counters.",
+   "where": "<code>python3 py/dmorbit.py run 3000000</code>, <code>py/results/dmorbit_run_3e6.txt</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. A proof needs the full nested structure of the even map, which is a Collatz-like map with infinitely many residue classes.",

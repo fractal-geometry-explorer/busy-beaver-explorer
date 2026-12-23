@@ -203,20 +203,24 @@ def _bad_instances(S, bad):
 
 
 def synthesize(S, bad=(), init=(), key=None, fix=None, bound=64, cbound=10**6, lam="auto",
-               integer=True, hyps=(), objective="l1", verbose=True, time_limit=600, tight=0.0):
+               integer=True, hyps=(), objective="l1", verbose=True, time_limit=600, tight=0.0,
+               allow_empty=False):
     """Find a budget (see module doc). Returns a verified Budget, or None (then call explain with the same
     arguments). `init`: list of (loc, {var: value}). `fix`: {var: value} pins slopes (normalisation).
-    `hyps`: earlier verified Budgets, used as extra hypotheses (strengthening)."""
+    `hyps`: earlier verified Budgets, used as extra hypotheses (strengthening).
+    `allow_empty`: accept a budget that is unsatisfiable at some locations (it then says that the run from
+    `init` never visits them); only meaningful with start points."""
     key = key or key_location
     modes = [1] if lam == 1 else ([0, 1] if lam == "01" else None)
     if lam == "auto":
-        b = synthesize(S, bad, init, key, fix, bound, cbound, 1, integer, hyps, objective, verbose, time_limit, tight)
+        b = synthesize(S, bad, init, key, fix, bound, cbound, 1, integer, hyps, objective, verbose, time_limit, tight,
+                       allow_empty)
         if b is not None:
             return b
         if verbose:
             print("  lambda = 1 everywhere fails; trying lambda in {0,1} per rule")
         return synthesize(S, bad, init, key, fix, bound, cbound, "01", integer, hyps, objective, verbose,
-                          time_limit, tight)
+                          time_limit, tight, allow_empty)
     P, meta = _build(S, bad, init, key, fix, bound, cbound, modes, integer, hyps, objective)
     obj = dict(meta["obj"])
     if tight:  # prefer the smallest offsets (the tightest budget the start points allow)
@@ -233,7 +237,7 @@ def synthesize(S, bad=(), init=(), key=None, fix=None, bound=64, cbound=10**6, l
     vec = integerize(rationalize([a[v] for v in S.vars] + [c[k] for k in keys]))
     B = Budget(S, {v: Fraction(vec[i]) for i, v in enumerate(S.vars)},
                {k: Fraction(vec[len(S.vars) + j]) for j, k in enumerate(keys)}, key)
-    ok, rep = verify(S, [B] + list(hyps), bad=bad, init=init, quiet=True)
+    ok, rep = verify(S, [B] + list(hyps), bad=bad, init=init, quiet=True, allow_empty=allow_empty)
     if not ok:
         # rounding hurt: retry exact verification with plain rationals (no integer scaling)
         if verbose:
@@ -404,9 +408,10 @@ def implied(target, rows, names):
     return "no", None
 
 
-def verify(S, budgets, bad=(), init=(), quiet=False):
+def verify(S, budgets, bad=(), init=(), quiet=False, allow_empty=False):
     """Exact check that the conjunction of `budgets` and the system's facts is inductive, excludes `bad`, and
-    holds at `init`. Returns (ok, failures)."""
+    holds at `init`. Returns (ok, failures). Unless `allow_empty`, it also fails when the budgets are
+    unsatisfiable at some location."""
     fails = []
     n = 0
     for inst in S.instances():
@@ -437,7 +442,7 @@ def verify(S, budgets, bad=(), init=(), quiet=False):
         for nm, e in S.fact_rows(loc):
             if e.value({v: pt.get(v, 0) for v in S.vars}) < 0:
                 fails.append("init %s violates fact %s" % (loc_str(loc), nm))
-    for loc in S.locations():  # non-vacuity: the budgets and facts must leave some point
+    for loc in ([] if allow_empty else S.locations()):  # non-vacuity: the budgets and facts must leave some point
         rows = [e for _, e in S.fact_rows(loc)] + [B.at(loc) for B in budgets]
         if implied(Lin.const(-1), rows, S.vars)[0] != "no":
             fails.append("vacuous at %s: budgets and facts are contradictory there" % loc_str(loc))

@@ -201,6 +201,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From the tape every restart has had since macro step 13,213, with one mark <code>1^6</code> placed g cells to the right and blank tape behind it, the machine halts for g = 3994 (after 271,808 steps) and g = 4001 (594,435 steps), and for no other g from 24 to 6000 (jump simulator, 300,000 macro steps each). The walker that starts there dies 3,978 cells further right, and the halt happens when a mark sits exactly 16 or 23 cells ahead of that point. The real restart of macro step 13,213 halts too if its first gap is changed from 1257 to 3487. So the earlier plan, a closed set of tapes that ignores the gap lengths, cannot work: a proof has to track where every walker dies relative to the marks. In the real run the gap behind each dead walker has been at least 36,098 cells (35 distinct gaps in 6&middot;10<sup>9</sup> macro steps).</p>
         <p class="where"><code>higher/anygaps_cex.py</code> (plain simulation), <code>higher/gapscan.py</code>, <code>higher/deathgaps.py</code></p>
       </div>
+      <div class="card">
+        <h3>An exact round model reproduces 88 cycles and runs on to main epochs of 708 and 2,102 digits</h3>
+        <p>A model that computes one whole cycle (restart to restart) from four numbers per walker, with the jump simulator used only for two short stretches at each merge, reproduces all 88 cycles between the first 90 restarts of the simulator exactly, the four merges included. Run on from there it reaches restart 937 with no failed side condition, so no halt, and finds two more main epochs: 708 and 2,102 digits (the rule n &rarr; 2n+8 stops at 238). Between merges the level at which each walker dies follows the ruler sequence 5, 13, 5, 29, 5, 13, 5, 61, &hellip; The smallest margins to a halt are 2 (odd mark) and 4 (overflow), always at level 5 and the same in every cycle; at higher levels they are larger. This is a checked computation, not a proof: the margins are not yet derived for all levels.</p>
+        <p class="where"><code>holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/</code> (<code>model.py</code>, <code>hyb.py</code>, <code>check.py</code>, <code>far2.py</code>, <code>far_log_90_937.tsv</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -243,7 +248,8 @@ gcc -O2 -o /tmp/crit holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/c/crit.c
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passrel.py 1000000000
 sh holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/check_count.sh /path/to/busycoq   # BB6 69c20cb, Coq 8.20.1
 g++ -O2 -o epochsim holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/epochsim.cpp &amp;&amp; ./epochsim 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 1700000000 m   # main epochs, about 7 min
-python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/anygaps_cex.py   # halting restarts, plain simulation, 2 s</code></pre>
+python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/anygaps_cex.py   # halting restarts, plain simulation, 2 s
+g++ -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/sim2 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/sim2.cpp &amp;&amp; (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round &amp;&amp; python3 check.py)   # round model against the jump simulator, 30 restarts, 1 min</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/status.json</code>; edit that file and rebuild rather than editing this page.</p>
