@@ -29,3 +29,7 @@ python3 collatz-fewslot/exact.py table collatz-fewslot/results/exact/w*.jsonl
 `scan.c` can also be run by hand: `scan n k s lo hi [-b b0,b1,...] [-a a0,a1,...] [-x]` (see its header).
 `search.py` builds it to `/tmp/fewslot-scan` (override with `FEWSLOT_SCAN`). `widths.py` prints the per-width
 measures, and `compile.compile_dp` is the exact compiler over frames and changing slot forms (PLAN.md sections 7 and 8).
+
+`sweep.py` and `multiform.py` run complete sweeps over slot forms and over blocks that change the form
+(PLAN.md section 10): on 5 slots a Barrington instruction costs at most 25 steps on one form and 24 with two
+alternating forms.
