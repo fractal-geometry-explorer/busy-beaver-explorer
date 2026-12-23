@@ -42,7 +42,7 @@ def save(S):
     with open(tmp,'wb') as f: z=ZOut(f); pickle.dump(S,z,protocol=4); z.close()
     os.replace(tmp,SF+'.z')      # the tape's big numbers compress about 300-fold
     if os.path.exists(SF): os.remove(SF)
-    tmp=LF+'.tmp'; open(tmp,'w').write(''.join(json.dumps(x)+'\n' for x in S['log'])); os.replace(tmp,LF)
+    tmp=LF+'.tmp'; open(tmp,'w').write(json.dumps(dict(summary_of_ordinary_cycles=S.get('agg')))+'\n'+''.join(json.dumps(x)+'\n' for x in S['log'])); os.replace(tmp,LF)
     for f in glob.glob(os.path.join(CK,'sim_*')):
         if not os.path.basename(f).startswith('sim_%d.'%(S['k']+1)): os.remove(f)
 if '--check' in sys.argv:
@@ -51,6 +51,19 @@ def short(x):                    # numbers beyond 60 digits are logged by their 
     if isinstance(x,SP): return '~2^%d'%x.bit_length()
     return str(x) if not isinstance(x,int) or abs(x)<10**60 else '~2^%d'%x.bit_length()
 S=load(); lastsave=time.time()
+# The log keeps full entries only for notable cycles (merges, climbs to level 10,000 or more, failures); ordinary
+# cycles are folded into S['agg']: their number and, per kind of side condition, the smallest margin seen with
+# its level and cycle. (A full entry per cycle outgrew the checkpoint limit near one million cycles.)
+def mval(x): return int(x) if x.lstrip('-').isdigit() else float('inf')
+def notable(e): return e['how']!='model' or (e.get('peak') or 0)>=10000
+def fold(e):
+    A=S.setdefault('agg',dict(cycles=0,mins={},last=None)); A['cycles']+=1; A['last']=e['cycle']
+    for k,(v,lev) in e.get('mins',{}).items():
+        if k not in A['mins'] or mval(v)<mval(A['mins'][k][0]): A['mins'][k]=[v,lev,e['cycle']]
+if any(not notable(e) for e in S['log']):
+    old=S['log']; S['log']=[]
+    for e in old: (S['log'].append(e) if notable(e) else fold(e))
+    del old
 B=[[a,pack(b)] for a,b in reversed(S['r'])]; S['r']=None         # the tape far end first: model cycles change only its near end (model.cycle_rev)
 def save_state():
     S['r']=B[::-1]; save(S); S['r']=None
@@ -68,8 +81,9 @@ while time.time()<DEAD:
         m=e[-1]
         if m is not None and (e[0] not in ev or m<ev[e[0]][0]): ev[e[0]]=(m,e[1])
     d=[x for x in model.LOG if x[0]=='death']
-    S['log'].append(dict(cycle=k+1,how=how,runs=len(B),peak=d[0][1] if d else None,death_gap=short(d[0][2]) if d and d[0][2] is not None else None,
+    ent=(dict(cycle=k+1,how=how,runs=len(B),peak=d[0][1] if d else None,death_gap=short(d[0][2]) if d and d[0][2] is not None else None,
         mins={a:[short(b[0]),b[1]] for a,b in ev.items()},merge={a:(short(b) if isinstance(b,(int,SP)) and not isinstance(b,bool) and b>10**15 else b) for a,b in info.items()},secs=round(time.time()-t1,1)))
+    (S['log'].append(ent) if notable(ent) else fold(ent))
     S['k']=k+1
     if how!='model' or time.time()-lastsave>120:
         save_state(); lastsave=time.time()
