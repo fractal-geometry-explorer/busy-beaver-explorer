@@ -22,6 +22,10 @@ is only known through the set of visit words it can produce.
 | `joint.cpp` | questions and answers derived together as a least set, from the blank end and from the known cells, with the last K visits or with repeated blocks shortened (`RR`) as memory |
 | `windows.cpp` | tape pieces that occur at edge visits |
 | `snap.cpp`, `rle.py` | tape at chosen edge visits, written as runs of periodic words |
+| `rules.cpp`, `rules28.txt` | lists of forbidden visit words that justify each other one cell deeper, and the 28 rules found with it |
+| `memory.cpp` | the least set of `joint.cpp` with such a list as memory, repaired automatically after each false losing play |
+| `backward.cpp` | works back from a visit word to a tape that answers it, for free tapes or inside a class |
+| `weights.py` | linear program for one bounded running total of visit weights |
 | `visits.cpp` | visit words at each depth during one round of the real run |
 | `front.cpp` | length of the 23-cell lattice at each edge visit, and the check of the 87-round schedule |
 
@@ -73,3 +77,27 @@ LEAST=1 ./exactgame_any $M 35 40 3e7           # blank rest, every content of up
 * Likely reason: in a run of `1011` the head leaves blocks behind on `Ab` visits and takes the same number back on
   `EbFe` visits. A cut inside a long run sees two unbounded counts that have to be compared, which a memory of
   fixed size cannot do. A proof along these lines needs counts in the invariant, for example as in `../symsim/`.
+
+## Second round: rules and memory (24 December 2026)
+
+```sh
+sed 's/^J/W/' S_30.txt > W30.txt
+NOCLOSE=1 JOUT=J30.txt OUT=up30.txt ./exactgame $M 24 40 30 W30.txt 1e6
+LEAST=1 NOCLOSE=1 OUT=low30.txt ./exactgame $M 73 40 30 W30.txt 1.5e6
+INIT=rules28.txt ML=40 MA=40 PREF=99 ./rules $M 40 30 J30.txt low30.txt up30.txt 150 out.txt
+CAP=60 TL=55 ./memory $M 40 30 J30.txt low30.txt up30.txt 3000 /dev/null out.txt
+```
+
+* **Free tapes are the wrong setting.** The false losing plays rest on answers such as `EbFeFeAd`, which do not occur on tapes
+  of up to 38 cells. `backward` finds tapes of about 50 cells that do answer it, with pieces like `11110000` that the
+  real tape never has. No tape that halts was found.
+* **One running total is not enough.** `weights.py` has no solution for free tapes, also with a memory of one or two visits.
+* **28 rules make the edge safe.** With only the pieces that occur at edge visits of the real run (632 pieces of 31 cells) the
+  words in `rules28.txt`, forbidden at any time in a round, leave no losing play. 24 of them follow from the list one cell
+  deeper. Of the other four, `BcAb`, `EaEbFeAd` and `FdBc` follow with 283, 74 and 368 more rules tied to the pattern
+  at the cut. `FcFbFcEaEbFcEaEbFe` does not: its chain runs into the 23-cell lattice and grows without end.
+* **Least set with repaired memory.** Each pass is finite (seconds), but the repair did not end: after 9 minutes with pieces of
+  13, 21, 31 and 41 cells there were about 2,400 to 3,100 rules, 2 to 3.5 million cases, and still at least 2,000 false plays per
+  pass. The repeat counts in the rules stay small (almost all at most 3), so the growth comes from combinations of
+  patterns and not only from two unbounded counts as guessed above.
+* **Not shown.** That the pieces seen at edge visits are closed from one round to the next. A proof on this basis needs that too.
