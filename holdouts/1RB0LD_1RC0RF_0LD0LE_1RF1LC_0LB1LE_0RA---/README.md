@@ -126,6 +126,18 @@ it is needed. `second_parse` and `bulk2` jump it like the first form. The rule i
 same over the long stretch at 1.9·10^12 (2,545,674 visits, no difference); the many-visit jump there ends with
 the same list as the one-visit run.
 
+*The second-form trip in Lean (24 December 2026).* `lean/Second.lean` (written by `py/second.py`) proves one trip of
+the second form for a carry chain of any length and digits of any width. The head carries a window `1 1 C> 0 0` left
+through the blocks of `100` (`zig2`). Each digit D it meets becomes the digit A of the same width, and two copies
+leave the block on its left (`passD2` for width 0, `passDw` for the wider ones). The first other digit is stepped and
+the head turns: `trip2_A` (the window turns at `1010`: A becomes B for any width, and C becomes D for width at
+least 1), `trip2_B` (B of any width becomes C; the head runs through the digit and takes the copy on its left) and
+`trip2_C` (C of width 0 becomes D). On the way right the head passes the blocks and the digits A it has made
+(`rr`, `fpass`) and the last block gains one copy. So the single-visit rule behind the second-form jumps is proved,
+for carried blocks of at least two copies. Not proved: the count over many visits that the jump adds up (plain
+arithmetic on top of the rule, checked against one-visit runs), and the visit where the carry reaches the break and
+the second form ends.
+
 *How far it goes now* (each run under a second, no halt in any):
 
 | visits | first block | digits | visits run on the machine |
@@ -247,6 +259,7 @@ gcc -O2 -o digits_acc holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/c/digit
 python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/acc_check.py ./digits_acc 12 80   # the same on random lists
 ./digits_acc 1e11 0 0     # 10^11 visits, under a second (NOBULK=1 ./digits_acc 3e9 0 0 for the run without many-visit jumps)
 ./digits_acc 1e12 0 5     # the second-form rule against the tape at every visit it covers
+python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/second.py          # rewrites lean/Second.lean
 ./digits_acc 1e20 1 0 | grep -B3 -A3 "^EXC 21446236337915146606"   # the first block runs out
 ./digits_acc 1e35 0 0     # the list at 10^35 visits
 gcc -O2 -o evw holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/evw.c && ./evw 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- 1000000000 C L 010,10,1 | less -S   # the tape at each visit
