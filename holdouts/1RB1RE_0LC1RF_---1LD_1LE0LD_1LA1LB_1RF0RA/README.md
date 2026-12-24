@@ -115,6 +115,74 @@ a 1, so the machine halts if and only if E reads a 1 on the leftmost visited cel
 the real configuration at step 3·10^7 it still reaches a halt in the abstraction up to Z = 40, n = 20 (14,203,774 configurations). The coarser table of the travelling head against whole defects (travel
 only over at least 2 copies and 8 cells) is in `collisions-defects.txt`: 75 kinds, none new after 10^8 steps.
 
+## The slow edge: what was tried after the collision table (24 December 2026)
+
+The open question is whether the sweep ever reaches the left edge in the halting way. Nothing below decides it.
+
+**One machine, two start states.** `1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA` mirrored, with its states renamed (A→D, B→E, C→A, D→B, E→F, F→C), is this
+machine started in state D instead of A (checked on 100,000 steps: same tape, head and state). So the twin pair is
+one transition table, and everything here is said for this machine with the slow edge on the left.
+
+**What a halt needs, cell by cell.** After the edge bounces the head, the tape starts `1010…` (*bounce phase*); after
+the tape is extended it starts `1101…` (*extension phase*). In the bounce phase state B hops left through `10` cells
+four cells at a time (`1010 <B` → `<B 1110`), so it lands on the 2nd cell from the edge (the tape is extended, safe)
+or on the 4th (halt five steps later). A block `11` on cells 9 and 10 is the guard: a B that would end on the 4th
+cell lands on the guard and is sent back. But that bounce turns the guard into `10`, so the next pass meets a longer
+`10` stretch with no guard, and what protects it then is whatever the returning sweep wrote further right. The tape
+`1010101011` `001` with D on the first `0` after the guard halts in 34 steps.
+
+**The edge survives random tapes after an extension, not after a bounce** (`tools/defectgas/edgefuzz.c`: an edge prefix,
+then random blocks, then blank tape; 50,000 steps a trial).
+
+| edge prefix | filler | head starts | trials | halts at the edge |
+|---|---|---|---|---|
+| `1101010101` (after an extension) | no `00` | next to the prefix, random state | 300,000 | 0 |
+| `1101010101` | 3% of the gaps are `00` or `000` | next to the prefix, random state | 300,000 | 0 |
+| `1010101011` (after a bounce) | no `00` | next to the prefix, random state | 300,000 | 3,668 |
+| `1010101011` | no `00` | at the right end, as after a turn there | 300,000 | 0 |
+
+`tools/defectgas/wallex.c` runs all 2^20 fillers of 20 cells after `1101010101` from each of the six states
+(6,291,456 runs of 4,000 steps): no halt at the edge. With only the first 6 cells `110101`, 529 of the 98,304 runs
+with 14-cell fillers halt at the edge. `tools/defectgas/wallfuzz.c` keeps a longer piece of the real tape (520, 60, 24 or 6 cells
+at step 2.8·10^9) and random `00`-free blocks after it: 0 halts in 63,000 trials. So the protection is not a property of
+the cells next to the edge alone, and it is not a matter of luck either: the sweep that follows an extension always
+seems to rebuild a guard before the next arrival.
+
+**The layout at the edge visits** (`tools/defectgas/epi.c`, `epicomp.py`). The head reaches the left edge in *episodes* of 43 or 44
+extensions by 3 cells, alternately 129 and 132 new cells, 41 of them in 10^10 steps. Written as block lengths (a digit
+is a run of 1s followed by a 0, `z` one more 0) the tape at the start of an episode is
+
+```
+step 2,833,453,193   (1321332z)^13 1321 (3)^4 (132z)^6929 132132z121 (3)^1180
+step 2,837,723,264   (1321332z)^14 13 (32z1)^248 332z121 (3)^757 (132z)^6389 132132z121 (3)^1180
+step 2,858,586,246   (1321332z)^14 1321 (3)^4 (132z)^395 121 (3)^232 2z121 (3)^2178 (132z)^5592 132132z121 (3)^1180
+step 2,985,877,807   (1321332z)^15 13 (32z1)^1005 332z121 (3)^5789 (132z)^3643 132132z121 (3)^1180
+step 2,990,162,023   (1321332z)^15 1321 (3)^4 (132z)^247 1332z121 (3)^757 (132z)^464 1332z121 (3)^5789 (132z)^3643 …
+step 3,200,954,862   (1321332z)^16 13 (32z1)^1984 332z121 (3)^7751 (132z)^1903 132132z121 (3)^1180
+```
+
+a lattice of 23-cell periods that gains one period every two episodes, then a few counted domains: combs `(132z)^a`
+and stretches `(3)^b`. Each episode eats teeth from the first comb and leaves fixed amounts behind: the sizes 248, 757,
+395, 232, 2178, 1005, 5789, 1984, 7751 come back in the same order after every fresh comb (6929 teeth at lattice
+length 13, 12368 at 18), and the same numbers appear in the twin's run. So the run is a counter system on a handful
+of domain sizes, with the lattice as a slowly growing wall. At 200 cells from the edge the head crosses in a strict
+cycle of 8 crossings with fixed 24-cell neighbourhoods (`tools/defectgas/cross.c`, 783 cycles between 10^9 and 10^10 steps).
+
+**Closed sets that were tried and reach a halt in the abstraction:**
+
+| method | tool | result |
+|---|---|---|
+| exact edge zone against any re-entry: the Z cells at the edge exact, the head may come back onto the zone in any state | `tools/defectgas/zonegame.py` | the adversary wins for Z = 10, 16, 24, 32, 48, 64 (215,481 zone words at Z = 64) |
+| n-grams with different window lengths on the two sides | `tools/defectgas/cpsasym.cpp` | 24 + 4 cells: 968,980 configurations, 1 halting; 48 + 4: over 30 million |
+| FAR with a hand-shaped edge automaton (exact prefix, last cells, parity of zeros, parity class of the guard) | `tools/defectgas/farpar.cpp` | halt reachable for windows of 4 to 12 cells, with and without a 24-cell exact prefix |
+| FAR with an edge automaton learned from behaviour: two edge-side words are merged when the head, entering in any state, gets the same answers to depth d | `tools/defectgas/farbeh.cpp` | halt reachable for d = 1 to 9 (1,001 events at d = 1, 75,751,881 at d = 9) |
+| the same with a refinement loop that adds experiments until merged words have equal successors | `tools/defectgas/farbeh.cpp` | 17 rounds, 97 experiments, 45,392 automaton states, still not closed |
+
+**Where this leaves the machine.** A proof has to use the domain structure: rules for what one episode does to
+`lattice^k · comb^a · …` for all k and a, and an argument that the comb the sweep rebuilds always carries its guard.
+Those rules cover 10^6 to 10^9 steps each and nest three levels deep (hops inside teeth, sweeps inside an episode,
+episodes inside the life of a comb); none of them is derived yet.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA/explainer.html`](../../pages/holdouts/1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA/explainer.html)

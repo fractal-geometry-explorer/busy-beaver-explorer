@@ -114,6 +114,26 @@ a 1, so the machine halts if and only if B reads a 1 on the rightmost visited ce
 the real configuration at step 3·10^7 it still reaches a halt in the abstraction up to Z = 40, n = 20 (14,203,774 configurations). The coarser table of the travelling head against whole defects (travel
 only over at least 2 copies and 8 cells) is in `collisions-defects.txt`: 85 kinds, none new after 10^8 steps.
 
+## The slow edge: what was tried after the collision table (24 December 2026)
+
+This machine mirrored, with its states renamed (A→D, B→E, C→A, D→B, E→F, F→C), is `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA` started in state D instead
+of A (checked on 100,000 steps: same tape, head and state). The twin pair is one transition table with two start
+states, and the analysis is written once, in [the twin's README](../1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA/README.md), with the slow edge on the left.
+For this machine the slow edge is the right one and its halting state F plays the part of the twin's C.
+
+What was repeated for this start state:
+
+- **Layout at the edge visits** (`tools/defectgas/epi.c` on the mirrored table): the same lattice of 23-cell periods followed by
+  counted combs and stretches, 55 episodes of alternately 132 and 129 new cells in 10^10 steps, and the same domain sizes
+  (248, 757, 395, 232, 2178, 1005, 5789, 1984, 7751) as in the twin's run.
+- **Random tapes against the real wall** (`tools/defectgas/wallfuzz.c`, pieces of 520, 60 and 24 cells of the tape at step 2.8·10^9):
+  0 halts in 15,000 trials.
+- **Exact edge zone against any re-entry** (`tools/defectgas/zonegame.py`): the adversary wins for Z = 10, 24 and 48, as for the twin.
+
+Not decided. The closed sets tried for the twin (asymmetric n-grams, FAR with hand-shaped and learned edge automata)
+use only the transition table and the edge, and fail the same way; a proof needs rules for whole episodes on the
+domain sizes.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA/explainer.html`](../../pages/holdouts/1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA/explainer.html)

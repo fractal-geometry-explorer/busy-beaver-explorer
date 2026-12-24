@@ -73,3 +73,26 @@ Results (details in each machine's README): all four runs are finite tables (19 
 shift rules and collisions) with no new collision kind late in runs of 10^11 steps (2·10^10 for
 1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---); the exit analysis has no unresolved case for any of them. For the twin pair
 a halt can only happen at the slow edge of the tape. None of the four is decided.
+
+## The slow edge of the twin pair: tools that did not close it (24 December 2026)
+
+`1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA` and `1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA` are one transition table with two start states (see their READMEs); a halt
+can only happen at the slow edge. These tools look at that edge. Programs that take a machine and no side work with the
+edge on the left; give the mirrored table (L and R swapped) for a right edge.
+
+| file | what it does |
+|---|---|
+| `epi.c`, `epicomp.py` | the tape at the first slow-edge extension of each episode, as block lengths, and the same compressed into repeated units (`./epi M STEPS GAP > f; python3 epicomp.py f`) |
+| `cross.c` | every crossing of the cell at distance X from the edge, with state, direction and neighbourhood, and the sequence of kinds |
+| `edgefuzz.c` | a given edge prefix followed by random blocks (optionally with `00`), head started at the right end or next to the prefix in a random state; counts halts at the edge and elsewhere |
+| `wallfuzz.c` | the same with the first cells of the real tape at a given step as the prefix |
+| `wallex.c` | every filler of a given length after the real prefix, from the turn state or from all six states |
+| `zonegame.py` | the pure game on the edge zone: Z exact cells, the head re-enters in any state; reports SAFE (a closed set) or a winning play for the adversary |
+| `cpsasym.cpp` | the marked-blank n-gram closed set with different window lengths on the two sides, optionally seeded with the real configuration at a step |
+| `farpar.cpp` | FAR closure (`../far/farclosure.h`) with a hand-shaped automaton on the edge side: exact prefix, last cells, parity of zeros, parity class of the first block of two or more 1s |
+| `farbeh.cpp` | FAR closure with an edge automaton learned from behaviour (answers to head entries to a given depth) and an L*-style loop that adds suffix experiments until merged words have equal successors |
+
+Results: the edge after an extension survives every 20-cell filler and 600,000 random ones, the edge after a bounce
+does not when the head is put next to it in a random state (about 1.2% of random fillers halt), and none of the closed sets closes: `zonegame.py` loses for every zone
+size tried up to 64, `farbeh.cpp` fails at depths 1 to 9 and after 17 refinement rounds. The run is a counter system
+on a few domain sizes behind a growing lattice; the per-machine READMEs have the layout.
