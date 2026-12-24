@@ -110,6 +110,24 @@ None closes. Each reaches a halting configuration in its abstraction, which says
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one
 of: C with 1 two left, 1 left, 0 under the head.
 
+## The low part and a random tape beyond it (24 December 2026)
+
+For [`1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`](../1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/README.md) and nine other machines Lean
+proves that the regular part of the tape at the fast end goes round for ever whatever stands beyond it, unless the head is
+lost there: the pairs `10` just behind the cut are used up more slowly than the cycle adds new ones. Here this
+is **not** true. At sweep 1,500 the first long stretch gives a cycle of 24 sweeps in which the head goes over to the pairs 78
+times (1 = state A, 2 = state B) and 24 pairs are added. But with 50 random cells beyond the cut, 123 of 300 tapes use the
+stretch up, losing about 15 pairs more per cycle than are added, whether it begins with 100 or with 400 pairs; 73 let it
+grow, 102 halt out there and 2 keep the head for more than 3,000,000 steps (`tools/raywalls/fartapes.cpp`; an experiment, not a
+proof). So whether the regular part survives depends on what stands beyond it, and an argument about the low part alone
+cannot work for this machine.
+
+```sh
+g++ -O2 -o /tmp/fartapes tools/raywalls/fartapes.cpp
+/tmp/fartapes 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB 121212212121212112121212122121212121212121212121121212121221212121211212121212 24 A B B 50 300 5 30 100
+/tmp/fartapes 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB 121212212121212112121212122121212121212121212121121212121221212121211212121212 24 A B B 50 300 5 30 400
+```
+
 ## Pages
 
 - [`pages/holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB/explainer.html`](../../pages/holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB/explainer.html)

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "negative",
+ "title": "Where the proof about the regular part of the tape stops working",
+ "text": "For ten machines Lean now proves that the regular part of the tape goes round for ever whatever stands beyond it, unless the head is lost there. Two more were tried. For 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB the statement fails in experiments: with random cells beyond the cut, 123 of 300 tapes use up the regular stretch steadily, however long it is at the start. For 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB it looks true, but the slowest tapes gain only one pair of cells per cycle, and tables of up to 30,523 claims are too coarse to prove so thin a margin. Both machines stay open.",
+ "rests": "experiments on random tapes (tools/raywalls/fartapes.cpp) and generated tables that fail; nothing here is proved",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB",
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}
