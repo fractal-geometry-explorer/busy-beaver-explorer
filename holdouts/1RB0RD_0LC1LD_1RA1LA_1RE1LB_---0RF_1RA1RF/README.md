@@ -287,3 +287,27 @@ a proof: the sets are not yet closed (the leak is small but has not stopped), an
 exhaustive check of one visit over an abstract tape, for which `py/closure_runs.py` would have to run with this
 set fixed for the untouched part instead of a learned one.
 
+## Correction: the visit-end set does not close (24 December 2026, after midnight, later)
+
+The section above called the set "almost closed". Followed up properly it is not. `py/visit_closure.py` draws
+the random tapes uniformly instead of by frequency, keeps long runs by parity, and follows every new pattern or
+ending with tapes that contain it:
+
+| patterns of | start | after | possible | costly visits |
+|---|---|---|---|---|
+| 3 runs, endings of 4 | 829 | 2,053, no longer growing | 2,744 | 19 of 99,352 |
+| 4 runs, endings of 6 | 3,422 | 16,550 after 280 s, still growing | 38,416 | 12 of 78,804 |
+| 5 runs, endings of 6 | 12,038 | 46,366 after 280 s, still growing | 537,824 | 5 of 91,071 |
+
+So the triples close only when three quarters of all triples are allowed, and then a visit can cost more than
+four cells (6 in the examples; endings such as `7 7 1 2 1 2 1` and `7 1 6 1`); with longer patterns the set keeps
+growing. The earlier test looked closed because drawing by frequency keeps to typical tapes. No halts and no
+visits that fail to end in any of these runs.
+
+**Summary of the search for the invariant.** Every description by local patterns, of cells or of runs, at all
+times or only at the ends of visits, either fails to close or closes on a set that admits costly visits. The
+real run's bound of four (21,383 visits) is a property of where the run actually goes, not of a pattern
+language of these sizes. What a costly visit would mean for halting is also open: one visit costing 5 to 9
+cells does not halt the machine; the block would have to be used up, and it is 18,737 after 10^9 steps and has
+never shrunk.
+
