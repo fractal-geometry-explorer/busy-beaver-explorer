@@ -8,8 +8,9 @@ jump rule reads (state B on `0 1`, `1 1` on the left, the entries and an odd cou
 complemented entry on the left), it predicts the tape after one conveyor step and waits for the run to reach it.
 Prints how many conveyor steps were confirmed and how many steps of the run they cover.
 
-With DUMP (the output of `lean --run lean/EngineRun.lean N A dump`), every configuration the Lean run printed
-after a jump is compared with the configuration of the direct run after the same number of conveyor steps.
+With DUMP (the output of `lean --run lean/EngineRun.lean N A dump`), the configurations the Lean run printed
+after its jumps are looked for in the direct run, in order: each must occur, after the one before it.  (The two
+runs do not count the same moves: the Lean run also crosses some of these shapes by its general crossing rule.)
 """
 import sys
 
@@ -94,27 +95,30 @@ def parse_start(tape,pos,lo,hi):
 
 
 def parse_shift(tape,pos,lo,hi):
-    # Start.lean, shift_step: 1 1 D> 0 1 (001)^g1 1 (001)^g2 0 (001)^g3, g1 and g2 even, g3 odd
+    # Start.lean, shift_gen: 1 1 D> 0 1 (001)^g1 1 (001)^g2 0 (001)^g3, g1 and g2 even (0 allowed), g3 odd
     if not(tape[pos-1]==1 and tape[pos-2]==1 and tape[pos]==0 and tape[pos+1]==1): return None
     def cnt(q):
         m=0
         while tape[q]==0 and tape[q+1]==0 and tape[q+2]==1: m+=1; q+=3
         return m,q
     g1,q=cnt(pos+2)
-    if g1%2 or g1<2 or tape[q]!=1: return None
+    if g1%2 or tape[q]!=1: return None
     g2,q=cnt(q+1)
-    if g2%2 or g2<2: return None
+    if g2%2: return None
     old=[tape[t] for t in range(pos-3,lo-1,-1)]
-    if not any(tape[q:hi+2]):
-        # transfer_end: nothing follows the two entries; the refill leads to the boundary of the start-up
+    if g2>=2 and not any(tape[q:hi+2]):
+        # transfer_end_gen: nothing follows the two entries; the refill leads to the boundary of the start-up
         return [1,1,1]+old,[0,1]+[0,0,1]*(4*g1+g2+3),'B'
     if tape[q]!=0: return None
-    if tape[q+1]==1 and tape[q+2]==0 and tape[q+3]==0 and tape[q+4]==1:
-        # term_turn: the terminator `0 1` and a counter follow; both entries become blocks, head at the counter
-        left=[1,1]+[0,1,1]*g2+[1]+[0,1,1]*(g1+1)+[1]+old
-        return left,list(tape[q+2:hi+1]),'C',6*(g1//2-1)+18*(g2//2-1)+29
+    if g2>=2 and tape[q+1]==1 and tape[q+2]==0 and tape[q+3]==0 and tape[q+4]==1:
+        # term_turn_gen: the terminator `0 1` and a counter follow; both entries become blocks, head at the counter
+        left=[1,1]+[0,1,1]*g2+[1]+[0,1,1]*g1+[0,1,1,1]+old
+        return left,list(tape[q+2:hi+1]),'C',3*g1+9*g2+5
+    if g2>=2 and tape[q+1]==1 and not any(tape[q+2:hi+2]):
+        # term_empty_gen: the terminator and nothing else; the head comes back over both entries in state F
+        return old,[1]+[0,0,1]*(g1+1)+[0]+[0,0,1]*(g2+1),'F',6*g1+12*g2+12
     g3,q=cnt(q+1)
-    if g3%2==0 or g3<3: return None
+    if g3%2==0: return None
     left=[1,1]+[0,1,1]*(g1+1)+[1]+old
     right=[0,1]+[0,0,1]*g2+[1]+[0,0,1]*(g3-1)+list(tape[q:hi+1])
     return left,right,'D'
@@ -143,12 +147,13 @@ def trim(l):
 
 def main():
     n = int(sys.argv[1])
-    dump = {}
+    dump = []
     if len(sys.argv) > 2:
         for line in open(sys.argv[2]):
             f = line.rstrip('\n').split(' ')   # an empty side is an empty field
             if f and f[0] == 'J':
-                dump[int(f[1])] = (f[2].rstrip('0'), f[3].rstrip('0') if len(f) > 3 else '')
+                dump.append((bytes(map(int, f[2].rstrip('0'))), bytes(map(int, (f[3] if len(f) > 3 else '').rstrip('0')))))
+    nxt = dump[0] if dump else None
     size = 400000
     tape = bytearray(size)
     pos = size // 2
@@ -160,6 +165,12 @@ def main():
     chain = longest = 0
     compared = 0
     while steps < n:
+        if nxt is not None and tape[pos:pos + 6] == nxt[1][:6] + bytes(6 - len(nxt[1][:6])) and \
+                tape[pos - 4:pos] == bytes(4 - len(nxt[0][:4])) + nxt[0][:4][::-1]:
+            if bytes(trim(tape[i] for i in range(pos - 1, lo - 1, -1))) == nxt[0] and \
+                    bytes(trim(tape[pos:hi + 1])) == nxt[1]:
+                compared += 1
+                nxt = dump[compared] if compared < len(dump) else None
         if ((st == 'B' or st == 'D') and tape[pos] == 0) or (pred is not None and pred[3] == steps) or \
                 (pred is None and st == 'C' and tape[pos] == 0 and tape[pos - 1] == 1 and tape[pos - 2] == 1):
             if pred is not None and pred[2] == st and (pred[3] is None or pred[3] == steps):
@@ -171,22 +182,20 @@ def main():
                     longest = max(longest, chain)
                     covered += steps - t0
                     pred = None
-                    if conv in dump:
-                        got = (''.join(map(str, left)), ''.join(map(str, right)))
-                        if got != dump[conv]:
-                            print('MISMATCH with the Lean run after', conv, 'conveyor steps')
-                            sys.exit(1)
-                        compared += 1
             if pred is None:
+                r = None
                 if st == 'B':
                     r = parse(tape, pos, lo, hi) or parse_start(tape, pos, lo, hi)
                 elif st == 'D':
                     r = parse_shift(tape, pos, lo, hi)
-                else:
+                if r is None:
                     r = parse_sweep(tape, pos, lo, hi, st)
+                    sweep = True
+                else:
+                    sweep = False
                 if r:
-                    pred = (r[0], r[1], r[2] if st != 'B' else 'B',
-                            steps + r[3] if st != 'B' and len(r) > 3 else None)
+                    pred = (r[0], r[1], r[2] if sweep or st != 'B' else 'B',
+                            steps + r[3] if (sweep or st != 'B') and len(r) > 3 else None)
                     t0 = steps
                 else:
                     chain = 0
@@ -203,7 +212,7 @@ def main():
     print('steps', steps, ' conveyor steps confirmed', conv, ' steps they cover', covered,
           ' longest chain', longest, ' tape', hi - lo + 1)
     if dump:
-        print('configurations of the Lean run compared:', compared, 'of', len(dump))
+        print('configurations of the Lean run found in order:', compared, 'of', len(dump))
 
 
 if __name__ == '__main__':
