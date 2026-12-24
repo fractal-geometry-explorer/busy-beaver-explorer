@@ -208,3 +208,34 @@ learned at 12 to 16 cells; that needs the checker of `py/closure_ngram.py` in a 
 one stops at 4 million abstract tapes). That is the next step, with the carry-chain reading above as the thing
 to prove by hand if it fails.
 
+## The compiled pattern closure does not scale; the trip to the left for even x (24 December 2026, night)
+
+**Compiled checker.** `c/closure_ngram.cpp` is `py/closure_ngram.py` in C++ (round by round the same number of
+abstract tapes on N = 6, W = 6, P = 6: 40,644, 132,652, 209,961, ...; 20 times faster). With 10-cell patterns
+and 16 cells written out before the block (`./closure_ngram 10 10 16 10 30000000`) it passes 30 million abstract
+tapes in the first round, in 90 s, with 187 patterns and 819 right ends, and no end in sight. The cost is the
+window around the head: soundness needs as many cells written out on each side of the head as the patterns are
+long, so the tapes multiply as (left half) x (right half). 12 to 16 cells with 20 to 25 before the block, the
+sizes the random test asks for, are out of reach this way. No answer either way.
+
+**The trip for even x**, from the move table. After the visit B joins the single 1 to the run (x + 2 cells) and
+arrives at its left gap as B. Then, run by run to the left, with y the next run and y' the one after it:
+
+- y = 1: C bridges it to y' (a run of y' + 2) and B walks on; it arrives at the next gap as D if y' is odd.
+- y odd, 3 or more: C zigzags over y, leaves (y - 1) / 2 single 1s, bridges the first cell to y' and B walks on
+  (D at the next gap if y' is odd).
+- y even: C zigzags, leaves (y - 2) / 2 single 1s, fills two cells (a run of y' + 3) and B walks on (D at the
+  next gap if y' is even).
+- B at a gap repeats the step one run further left. D at a gap moves that gap one cell to the right and F turns
+  back: it bounces off or passes whatever the way down left behind, and each bounce sends C down again.
+
+So the depth of a trip is set by the parities of the runs, one binary choice per run, like a carry. The cost of
+the visit is not a function of a few runs: on 3,183 real visits with even x (10^9 steps; cost 2: 2,533, cost 3:
+155, cost 4: 495), knowing x alone misjudges 616, knowing three runs exactly 162, five runs 58, six runs 54.
+
+**Where this leaves the proof.** The bound of four holds on 21,383 real visits and fails on 0.1% of random tapes,
+and it depends on the parities of runs arbitrarily far to the left. A cell-level pattern closure cannot hold
+that at a feasible size. The description that fits is at the level of runs: an alphabet of run lengths (small
+ones exact, long ones by parity or mod 4), the twelve moves as the step relation (they are Lean theorems
+already), and the same closure with the block as a bound. That engine is not written.
+
