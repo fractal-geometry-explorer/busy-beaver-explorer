@@ -101,3 +101,39 @@ Read with the table:
   block of 20 or more, no halt in 120 runs of 1.5e6 steps; with a block of 2 to 4, most runs halt within 2e5
   steps. So the machine halts only if the interior eats the block faster than the wall rebuilds it, and nothing
   proved bounds that. The interior is not decoded.
+
+## What protects the block at the right end (24 December 2026, night)
+
+`py/budget.py` follows the block between two visits of the right wall (tape ending `N 1 5`). In 1e8 steps there
+are 3,079 visits, and between two of them the block **gains exactly 4 cells and loses 1, 2, 3 or 4**, never more:
+
+| cells lost, in order | visits | N changes by |
+|---|---|---|
+| bounce, bounce, bounce, pass | 1,751 | 0 |
+| bounce, pass | 1,290 | +2 |
+| bounce, bounce, pass | 19 | +1 |
+| D gap (odd block, `wallOdd`) | 19 | +3 |
+
+So N never decreases at a visit (2,709 at the end), and the block is in no danger as long as this table is all
+that can happen. The mechanism, read off the move table and now in `lean/Rules.lean` (25 theorems):
+
+- **Bounce** (`bounce`): F fills the gap left of a run of two or more, A takes the run's first cell, C turns back.
+  The gap moves one cell to the right.
+- **Pass** (`pass`): if a single 1 stands before the run, F fills the gap before the single 1, A moves the single 1
+  one cell to the right, the run loses its first cell and F goes on through the run. With two single 1s (`hop2`)
+  both move and F bounces. So whether F gets through to the wall is decided by whether the number of single 1s
+  directly before the block is odd.
+- **A whole visit** (`passWall`): pass, then `wallEven`: from a single 1 and a block of 2n + 1 to a block of
+  2n + 4 with B on the gap between them.
+- After a bounce C zigzags over the run it stands on (length L) and leaves single 1s: (L - 1) / 2 of them if L is
+  odd (the first cell joins the run on the left), (L - 2) / 2 if L is even. After a pass the single 1 is still
+  there, so the next arrival passes again; the visit ends at the wall, and on the way back B joins the single 1 to
+  the run on its left. This is why a visit costs one pass and one to three bounces in every case seen.
+
+Not proved: that three bounces are the most. The head makes long trips to the left between two arrivals (3,000
+steps in one case at step 12,000), and the bound needs the fact that such a trip leaves the cells from the single
+1s to the wall alone and comes back as F at their left gap. A proof along these lines: a closed set of
+configurations made of an arbitrary left part without `00`, the last few runs written out, and the block as
+`N >= bound, parity`, with the bound moving down by one per bounce or pass and up by four per visit. An earlier
+closure test without the count of bounces failed, as it must.
+

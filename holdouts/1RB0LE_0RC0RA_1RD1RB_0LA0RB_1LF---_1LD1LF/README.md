@@ -80,3 +80,15 @@ of 137 in 4e6 steps) are exactly `1 (01)^k1 0 (01)^k2 0 ...`, a list of numbers 
 they are k = 12 (86 times), 3 and 21 (12 times each), in the order `12 12 12 12 21 12 12 12 12 3 ...`. The units
 that still change have other sizes (9, 11, 15, 6, 18, 8, 14, 54, ...). Measured, not proved; the rule that makes the
 order of 3, 12 and 21 is not decoded.
+
+### The units that still change come in pairs (24 December 2026, night)
+
+Read from the right end, the last unit of every snapshot is 15 and the one before it is a multiple of 3 that
+goes down by 3 from one snapshot to the next (57, 54, 51, 48, 45, 42) and is set back up when it takes in the pair
+on its left. Left of it the units pair up as (b + 9, b) with b = 3, 6, 9, 12 or as (b, b) with b = 3, 6, 9:
+`... 18 9 6 6 18 9 9 9 9 9 15 6 18 9 57 15`. Between two snapshots one or two pairs carry a unit that is 1 short
+(`17 6`, `14 3`, `9 8`, `5 3`, `21 11`): a defect that moves left through the pairs and lowers them by 3 as it
+passes, `18 9` to `17 6` to `14 3`, `9 9` to `8 6` to `5 3`, after which the pair is gone. The part that stays
+is made of the largest sizes, 12 and 21. This is a description of 49 snapshots, not a rule: what sends
+a defect, and whether the last unit can run out, is not decoded.
+

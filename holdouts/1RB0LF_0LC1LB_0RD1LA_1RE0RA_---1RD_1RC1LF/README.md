@@ -94,8 +94,10 @@ proved sweep rules of this machine. The whole tape is read in these words in `LA
 
 ## Lean proofs of the counter (24 December 2026, evening)
 
-`lean/Lap.lean`, `lean/Regime.lean`, `lean/Mode.lean` and `lean/Rules.lean` (from `py/gen_rules.py`), kernel only:
+`lean/Lap.lean`, `lean/Regime.lean`, `lean/Mode.lean`, `lean/Regime2.lean` and `lean/Rules.lean` (from `py/gen_rules.py`), kernel only:
 the lap on a window of arbitrary bits (complement, then increment), regime 1 on the whole tape for all sizes
 (`regime1`), the second sweep mode after an odd left turn, and a halting criterion (`odd_halts`: the machine halts
-when that mode reaches the right end without meeting two 0 bits in a row). Regime 2 and the changes of regime are
-not proved. See `LAP_COUNTER.md` section 7.
+when that mode reaches the right end without meeting two 0 bits in a row). `lean/Regime2.lean` adds regime 2 for
+all sizes (`regime2`: four laps, six more copies of `0111` in the block, twelve cells less in the middle) and
+`Rules.lean` one way from regime 1 into it (`enterR2a` to `enterR2c`). The end of regime 2 and a carry leaving
+the window during it are not proved. See `LAP_COUNTER.md` sections 7 and 8.
