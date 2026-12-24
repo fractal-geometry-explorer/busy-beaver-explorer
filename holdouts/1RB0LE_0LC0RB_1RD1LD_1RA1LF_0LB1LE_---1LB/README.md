@@ -1,5 +1,8 @@
 # 1RB0LE_0LC0RB_1RD1LD_1RA1LF_0LB1LE_---1LB
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 38215. One of the six-state holdouts whose halting from blank tape is open (group G11, family **clock and word map (block grows by 3 at the left end)**; first called the fuel-block counter).
 
 | state | read 0 | read 1 |

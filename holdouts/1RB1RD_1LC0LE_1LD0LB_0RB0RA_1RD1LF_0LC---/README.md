@@ -1,5 +1,8 @@
 # 1RB1RD_1LC0LE_1LD0LB_0RB0RA_1RD1LF_0LC---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 10642. One of the six-state holdouts whose halting from blank tape is open (group G07).
 
 | state | read 0 | read 1 |

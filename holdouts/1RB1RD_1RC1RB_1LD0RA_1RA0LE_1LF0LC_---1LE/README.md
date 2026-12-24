@@ -1,5 +1,8 @@
 # 1RB1RD_1RC1RB_1LD0RA_1RA0LE_1LF0LC_---1LE
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a Lean proof. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 172044, one of the six-state holdouts (group G07).
 
 | state | read 0 | read 1 |

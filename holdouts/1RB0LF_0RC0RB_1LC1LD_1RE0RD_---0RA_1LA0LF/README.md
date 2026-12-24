@@ -1,5 +1,8 @@
 # 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 147837, a six-state holdout of group G05 (growth class fixed/sqrt). **Open.** The tape is a sea of
 `1010...` carrying a dozen *particles* (short defects) that the head pushes around like a counter with carries;
 halting needs a *D-run*, which in the first 10^9 steps happened only four times, all at the right end of the tape.

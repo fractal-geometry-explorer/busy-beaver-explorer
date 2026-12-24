@@ -1,5 +1,8 @@
 # 1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a trusted computation, not a kernel proof. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 121010. Group G01. **3/2-Collatz with a counter-like context word**: a number n is multiplied by about
 3/2 per pass, and a short word on the left of the tape, rewritten after each pass according to n mod 4, behaves
 like a binary counter; two words halt (`11111`, `1111011` with ⌈n/2⌉ odd). **Halts, by computation (not yet

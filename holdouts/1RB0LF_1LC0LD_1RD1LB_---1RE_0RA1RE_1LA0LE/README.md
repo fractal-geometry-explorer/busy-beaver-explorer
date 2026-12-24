@@ -1,5 +1,8 @@
 # 1RB0LF_1LC0LD_1RD1LB_---1RE_0RA1RE_1LA0LE
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 15252, a six-state holdout of group G05 (growth class fixed/sqrt). **Open.** Lean (kernel) proves
 that the machine follows an exact block machine and halts *if and only if* that block machine reaches a left block
 of exactly four 1s with nothing but single 1s to its right (`halts_iff`, `halts_iff_four`). The run is a

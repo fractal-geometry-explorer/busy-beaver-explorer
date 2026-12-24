@@ -1,5 +1,8 @@
 # 1RB0LD_1LC0RE_---1LD_1LE1LA_1RA0LF_1LC1RE
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 Group G08 (two-sided square-root growth). Whether it halts from blank tape is **open**.
 
 | state | read 0 | read 1 |

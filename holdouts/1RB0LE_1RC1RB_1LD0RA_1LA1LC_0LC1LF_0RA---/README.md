@@ -1,5 +1,8 @@
 # 1RB0LE_1RC1RB_1LD0RA_1LA1LC_0LC1LF_0RA---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 133909. One of the six-state holdouts; it halts from blank tape (busycoq PR 84). Same mechanism as
 `1RB0LE_1RC1RB_1LD0RA_1LA1LC_0LC0LF_0RB---` (analysed first, see its folder). **Twin**: `1RB0LE_1RC1RB_1LD0RE_1LA1LC_1RB0LF_0LC---` has exactly the same tape at all 190
 left-end samples in the first 2·10^9 steps (trusted, `c/samples.c`); the step counts differ by about 0.005 %.

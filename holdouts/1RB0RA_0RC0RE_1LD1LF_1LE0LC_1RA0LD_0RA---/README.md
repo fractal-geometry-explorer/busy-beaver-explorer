@@ -1,5 +1,8 @@
 # 1RB0RA_0RC0RE_1LD1LF_1LE0LC_1RA0LD_0RA---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a trusted computation, not a kernel proof. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 85142. One of the six-state holdouts whose halting from blank tape is open; analyzed by hand (group G02). The pages are built from [`status.json`](status.json).
 
 | state | read 0 | read 1 |

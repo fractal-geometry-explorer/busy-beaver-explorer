@@ -1,5 +1,8 @@
 # 1RB0RD_1RC0LF_0LA0RB_1RE---_1LB1RA_0LE0LF
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 75248, a BB(6) holdout (group G06). Family: **bouncer with a mixed-radix odometer at the fixed end**.
 Open. The community tracker files it as "a regular bouncer with an irregular edge that does not repeat"; this folder
 makes that exact.

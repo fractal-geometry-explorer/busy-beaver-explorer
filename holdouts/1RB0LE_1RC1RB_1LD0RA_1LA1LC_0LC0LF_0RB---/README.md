@@ -1,5 +1,8 @@
 # 1RB0LE_1RC1RB_1LD0RA_1LA1LC_0LC0LF_0RB---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 67137. One of the six-state holdouts of the BB(6) search. **It halts from blank tape, proved in Coq**
 ([`coq/`](coq/README.md)): it is the T4 table started in state D, and DeepMind's busycoq PR 93 engine changed for T4
 reaches a halt after 688,228 engine steps (see below). Siblings with the same

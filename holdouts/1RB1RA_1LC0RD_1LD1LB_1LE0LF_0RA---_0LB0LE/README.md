@@ -1,5 +1,8 @@
 # 1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LE
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a Coq proof. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 181655. One of the six-state holdouts; **it halts** from blank tape, proved in Coq (see [Halts: a slowed-down T4](#halts-a-slowed-down-t4-18-november-2026) and [`coq/`](coq/README.md)). Family: list of blocks 1^(6m+1) whose counts halve each round (exp/sqrt), not solved.
 
 | state | read 0 | read 1 |

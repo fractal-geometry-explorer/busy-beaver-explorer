@@ -1,5 +1,8 @@
 # 1RB0RE_1RC---_0RD0RC_1LE1LF_1LD1RA_1RC0LF
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a trusted computation, not a kernel proof. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 92948. A Collatz-like map that multiplies by powers of 3/2: phase starts [1] (10)^x 1110 go to x' ≈ (3/2)^k·x, with k set by the low binary digits of x; the orbit from blank tape stays in the decoded cases for 63 phases, up to x ≈ 2.2·10^15.
 
 | state | read 0 | read 1 |

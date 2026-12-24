@@ -1,5 +1,8 @@
 # 1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RD
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 19219. One of the six-state holdouts whose halting from blank tape is open. It writes the same tape as
 [`1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC`](../1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC/README.md), step for step, until that twin halts, and it cannot halt before it does (proved in Lean,
 `lean/TwinTape.lean` in the twin's folder; see [the twins share a tape](../1RB1LD_1RC1RF_1LA1RD_1RE0LB_---0RA_0LA1RC/README.md#the-twins-share-a-tape-proved-5-december-2026)).

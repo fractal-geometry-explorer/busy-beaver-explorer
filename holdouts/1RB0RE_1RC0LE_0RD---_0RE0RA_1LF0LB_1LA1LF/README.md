@@ -1,5 +1,8 @@
 # 1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 96519. A six-state holdout of BB(6). **Open.** It is a string of digit words `(10)^d 0 1` rewritten by a head that moves only in short zigzags. A prefix of the tape has frozen.
 
 | state | read 0 | read 1 |

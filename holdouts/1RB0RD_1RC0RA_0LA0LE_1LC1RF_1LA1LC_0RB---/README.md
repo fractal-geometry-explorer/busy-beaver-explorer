@@ -1,5 +1,8 @@
 # 1RB0RD_1RC0RA_0LA0LE_1LC1RF_1LA1LC_0RB---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 16554. A body of (10)^n that is repeatedly packed into (1100)^m and unpacked again by sweeps, in epochs that each grow the tape by a factor about 5/3, with a small irregular region at the left end that grows only in some epochs.
 
 | state | read 0 | read 1 |
