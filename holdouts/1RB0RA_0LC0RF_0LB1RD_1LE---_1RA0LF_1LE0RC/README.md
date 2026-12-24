@@ -110,6 +110,7 @@ python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/gen_rules.py      
 | `c/near.c` | counts the 1s right of the head each time A reads a 0 (the halting pattern needs four) |
 | `py/smallwalls.py`, `c/records.c` | made-up walls with 0 to 3 digits, run to their first overflow |
 | `py/slowcounter.py`, `c/sweep.c` | the slower counter that follows: carry tables learned from the machine word by word, exact streams, machine replay to the start of the next rebuild |
+| `py/countdown.py`, `c/ticks.c` | the countdown of the next rebuild: block side and wall side followed separately through two rounds, then the machine run on from the exact tape |
 | `py/overflow.py` | the next overflow of the counter: exact carry streams, and a replay with the machine of every sweep in which a carry reaches the end |
 
 ## Family screen (F09, 13 November 2026)
@@ -382,6 +383,52 @@ question now sits. No halt in 8·10^9 steps of the stand-in run.
 Reproduce:
 
     python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/slowcounter.py        # about half a minute; compiles c/sweep.c
+
+## The countdown of that rebuild, two rounds (24 December 2026)
+
+`py/countdown.py` starts from the exact wall at the start of the rebuild (the end of `slowcounter.py`) and follows
+the countdown. In the countdown the tape splits at a boundary cell into a block side and a wall side that only
+exchange the head: the head always crosses to the left in state C and comes back in a fixed pattern of three
+states. One visit of the head to a side is a tick. Each side can then be followed alone.
+
+**Round 1** (boundary = the old block/wall boundary, returns F, E, F).
+
+- Block side: after return number 3m + j it is `(10100)^r`, then m − 1 in binary (`11010` = 1, `10100` = 0),
+  then one of `10100`, `10110`, `11010`. Checked against the whole machine for returns 5 to 2,999.
+- Wall side: a counter over the wall's words in a third form. Its rule is learned from the machine position by
+  position as in `slowcounter.py` (now for all 210 counting words, and learned again whenever the far words
+  change form), and followed with exact carry streams. One carry = 12 ticks.
+- It ends at carry 177,046,725,398,184,954,669,862,262 (return 2,124,560,704,778,219,456,038,347,141), when the
+  head leaves the wall in state D. 91 block words are used up by then.
+
+**Round 2** (boundary 29 cells further right, returns E, F, F; checked with the whole machine for 2·10^6 returns).
+
+- Block side: a fixed part of period 72 ticks at the boundary and, left of it, a plain binary number that grows
+  by 32 every 72 ticks. The closed form equals direct ticks at 42 times up to 2,000,001.
+- Wall side: learned and followed in the same way (one carry = 24 ticks). After about 2.2·10^47 carries the far
+  words change form from the far end inwards; at carry 8,749,001,899,740,273,854,478,751,701,394,007,044,276,338,269,807
+  the head runs through the whole wall, which grows by 104 cells, and comes back in state C as usual.
+- It ends at carry 8,750,446,898,450,149,034,249,287,680,980,009,204,930,238,717,551 (wall tick about 2.1·10^50,
+  a number of 168 bits), when the head leaves the wall in state F. 170 block words are used up by then, so
+  58,019,099,112,297,856,616 are untouched.
+
+**After round 2.** The machine itself, run on from that exact tape with a stand-in number of untouched block
+words: no halt in 10^9 steps. A third round of counting has started; the working spot has moved about 50 cells to
+the left of the round-2 boundary and the changes creep left one word per doubling of the time, as before.
+
+So the countdown is not one count but a chain of rounds. Each round ends when the wall's counter runs out, the
+head leaves the wall in an unusual state, and the block side takes a new shape; the wall is longer or in another
+form each time. Two rounds are followed exactly here. How many rounds there are before the last stage of the
+rebuild is not known: the three rebuilds of the real run so far, and the made-up short walls, got through the
+countdown in a few ticks. Following a round takes its boundary, the return pattern and a closed form for the
+block side, found by hand each time; the wall side is automatic.
+
+All of this rests on computation: the learned tables are checked on random walls and every carry that reaches the
+last modelled word is run with the machine itself, but nothing here is proved.
+
+Reproduce:
+
+    python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/countdown.py        # about half an hour; compiles c/ticks.c
 
 ## Pages
 

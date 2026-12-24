@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 24 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The two long passes of an excursion over the <code>11010</code> block are proved in Lean for every block length (kernel). In between, the head works on a counter whose digit rule is found (a carry table of 73 entries, through the mirror machine) but not proved. From that table the future of the counter is computed exactly, with the machine itself run on every sweep that matters: 57,868,270,494,902,622,715 sweeps from now (about 7&middot;10<sup>40</sup> steps) it has turned into a slower counter, and at sweep 58,019,099,112,297,856,033 that one ends and a rebuild starts, with a block of 58,019,099,112,297,856,786 words. No halt up to there. How that rebuild ends is not known. The machine halts exactly four steps after A reads a 0 with four 1s on its right."
+  "<b>The question is open.</b> The two long passes of an excursion over the <code>11010</code> block are proved in Lean for every block length (kernel). In between, the head works on a counter whose digit rule is found (a carry table of 73 entries, through the mirror machine) but not proved. From that table the future of the counter is computed exactly, with the machine itself run on every sweep that matters: 57,868,270,494,902,622,715 sweeps from now (about 7&middot;10<sup>40</sup> steps) it has turned into a slower counter, and at sweep 58,019,099,112,297,856,033 that one ends and a rebuild starts, with a block of 58,019,099,112,297,856,786 words. No halt up to there. The countdown of that rebuild is a chain of rounds of counting; two rounds are followed exactly (to about 2&middot;10<sup>50</sup> returns of the head to the wall, 170 block words used), without a halt, and a third has started. How many rounds there are, and how the rebuild ends, is not known. The machine halts exactly four steps after A reads a 0 with four 1s on its right."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -22,7 +22,7 @@
   "outlook": "unknown",
   "route": "decode",
   "target": "unknown",
-  "model": "A halt needs A to read a 0 with four 1s on its right. Counting has stayed two cells away from that, the three rebuilds so far one cell away. The run is predicted without a halt to sweep 58,019,099,112,297,856,033 (about 7*10^40 steps), where the next rebuild starts; its countdown and its last stage are not decoded, and the counter after it depends on a 8/3-map iterated about 10^19 times.",
+  "model": "A halt needs A to read a 0 with four 1s on its right. Counting has stayed two cells away from that, the three rebuilds so far one cell away. The run is predicted without a halt to sweep 58,019,099,112,297,856,033 (about 7*10^40 steps), where the next rebuild starts; its countdown is followed exactly through two rounds of counting without a halt, a third round has started and the number of rounds is not known; the last stage is not decoded, and the counter after it depends on a 8/3-map iterated about 10^19 times.",
   "proof": "No random model yet.",
   "basis": "digest VERDICT and open question; accelerated run to 4.94*10^13 steps",
   "confidence": "medium"
@@ -149,9 +149,15 @@
    "where": "<code>python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/slowcounter.py</code>; the README, section &ldquo;The slower counter, to its end&rdquo;"
   },
   {
+   "level": "trusted",
+   "title": "The countdown of the next rebuild, two rounds followed exactly",
+   "text": "In the countdown the tape splits at a boundary into a block side and a wall side that only exchange the head (it crosses left in state C and returns in a fixed pattern of three states). Round 1: the block side is a plain binary count of the returns; the wall counts in a third form, learned word by word from the machine; it ends at carry 177,046,725,398,184,954,669,862,262, when the head leaves the wall in state D, with 91 block words used. Round 2 (boundary 29 cells further right): the block side is a binary number that grows by 32 every 72 ticks; the wall grows once by 104 cells; it ends at wall tick about 2.1&middot;10<sup>50</sup>, when the head leaves in state F, with 170 block words used. The machine run on from that exact tape: no halt in 10<sup>9</sup> steps, a third round has started. Not proved: tables checked on random walls, every carry that matters run with the machine.",
+   "where": "<code>py/countdown.py</code>, <code>c/ticks.c</code>; README section &ldquo;The countdown of that rebuild, two rounds&rdquo;"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. It halts exactly four steps after A reads a 0 with four 1s on its right. The run is predicted without a halt to sweep 58,019,099,112,297,856,033 (about 7&middot;10<sup>40</sup> steps): the present counter turns into a slower one, and that one ends in a rebuild. Open: when the countdown of that rebuild stops (the wall counts in a third form, not decoded), and whether its last stage, which turns about 5.8&middot;10<sup>19</sup> block words into fresh digits, can halt; beyond it, the state of a counter of about 10<sup>19</sup> digits at its overflow, which depends on a map of the kind k &#8614; 8k/3 iterated once per digit.",
+   "text": "Not known. It halts exactly four steps after A reads a 0 with four 1s on its right. The run is predicted without a halt to sweep 58,019,099,112,297,856,033 (about 7&middot;10<sup>40</sup> steps): the present counter turns into a slower one, and that one ends in a rebuild. The countdown of that rebuild is followed through two rounds of counting without a halt. Open: how many more rounds it has (each ends when the wall's counter runs out and both sides take a new shape), and whether its last stage, which turns about 5.8&middot;10<sup>19</sup> block words into fresh digits, can halt; beyond it, the state of a counter of about 10<sup>19</sup> digits at its overflow, which depends on a map of the kind k &#8614; 8k/3 iterated once per digit.",
    "where": ""
   },
   {
