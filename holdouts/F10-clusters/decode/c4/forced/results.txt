@@ -1,0 +1,93 @@
+# forced-model searches, 24 December 2026 (commands in README.md)
+## shift_law
+shift law F(T+3)[i+1] = F(T)[i]+3: compared 1183200 bad 0 abnormal 0
+## free_level
+m 10 w 0: bad 0  min payoff-m 1  mean-m 1.50 | min window avg - m: k1 1.00 k3 1.33 k10 1.50 k30 1.50 k100 1.50
+m 10 w 1: bad 0  min payoff-m -2  mean-m 2.49 | min window avg - m: k1 -2.00 k3 1.00 k10 1.30 k30 1.63 k100 2.11
+m 10 w 2: bad 0  min payoff-m -2  mean-m 3.02 | min window avg - m: k1 -2.00 k3 1.00 k10 1.50 k30 2.23 k100 2.65
+m 10 w 3: bad 0  min payoff-m -2  mean-m 3.53 | min window avg - m: k1 -2.00 k3 0.33 k10 1.60 k30 2.50 k100 3.04
+m 10 w 6: bad 0  min payoff-m -5  mean-m 4.90 | min window avg - m: k1 -5.00 k3 -0.67 k10 2.10 k30 3.23 k100 4.07
+m 10 w 12: bad 0  min payoff-m -2  mean-m 7.40 | min window avg - m: k1 -2.00 k3 0.00 k10 2.40 k30 4.37 k100 5.71
+m 10 w 30: bad 0  min payoff-m -2  mean-m 12.67 | min window avg - m: k1 -2.00 k3 0.00 k10 3.10 k30 6.27 k100 8.77
+m 10 w -1: bad 0  min payoff-m -5  mean-m 2.95 | min window avg - m: k1 -5.00 k3 -0.67 k10 1.10 k30 1.47 k100 1.62
+m 20 w 0: bad 0  min payoff-m -3  mean-m 2.25 | min window avg - m: k1 -3.00 k3 1.33 k10 1.80 k30 2.00 k100 2.00 k300 2.00
+m 20 w 1: bad 0  min payoff-m -3  mean-m 2.73 | min window avg - m: k1 -3.00 k3 0.33 k10 1.50 k30 2.00 k100 2.42 k300 2.57
+m 20 w 2: bad 0  min payoff-m -3  mean-m 3.17 | min window avg - m: k1 -3.00 k3 0.33 k10 1.50 k30 2.13 k100 2.72 k300 2.93
+m 20 w 3: bad 0  min payoff-m -3  mean-m 3.57 | min window avg - m: k1 -3.00 k3 0.33 k10 1.50 k30 2.43 k100 3.09 k300 3.34
+m 20 w 6: bad 0  min payoff-m -3  mean-m 4.88 | min window avg - m: k1 -3.00 k3 0.33 k10 1.80 k30 3.10 k100 4.02 k300 4.46
+m 20 w 12: bad 0  min payoff-m -3  mean-m 7.38 | min window avg - m: k1 -3.00 k3 0.00 k10 2.60 k30 3.73 k100 5.82 k300 6.47
+m 20 w 30: bad 0  min payoff-m -3  mean-m 12.84 | min window avg - m: k1 -3.00 k3 0.00 k10 3.40 k30 6.27 k100 8.85 k300 10.47
+m 20 w -1: bad 0  min payoff-m -3  mean-m 3.78 | min window avg - m: k1 -3.00 k3 0.00 k10 1.20 k30 1.87 k100 1.98 k300 2.90
+m 40 w 0: bad 0  min payoff-m 1  mean-m 1.50 | min window avg - m: k1 1.00 k3 1.33 k10 1.50 k30 1.50 k100 1.50 k300 1.50
+m 40 w 1: bad 0  min payoff-m -2  mean-m 2.50 | min window avg - m: k1 -2.00 k3 1.00 k10 1.30 k30 1.63 k100 2.11 k300 2.30
+m 40 w 2: bad 0  min payoff-m -2  mean-m 3.03 | min window avg - m: k1 -2.00 k3 1.00 k10 1.50 k30 2.03 k100 2.56 k300 2.78
+m 40 w 3: bad 0  min payoff-m -2  mean-m 3.53 | min window avg - m: k1 -2.00 k3 0.33 k10 1.30 k30 2.33 k100 2.95 k300 3.18
+m 40 w 6: bad 0  min payoff-m -5  mean-m 4.92 | min window avg - m: k1 -5.00 k3 -0.67 k10 1.50 k30 3.23 k100 4.08 k300 4.41
+m 40 w 12: bad 0  min payoff-m -2  mean-m 7.39 | min window avg - m: k1 -2.00 k3 0.00 k10 2.10 k30 4.43 k100 5.70 k300 6.54
+m 40 w 30: bad 0  min payoff-m -2  mean-m 12.67 | min window avg - m: k1 -2.00 k3 0.00 k10 3.00 k30 5.73 k100 8.31 k300 9.95
+m 40 w -1: bad 0  min payoff-m -2  mean-m 5.37 | min window avg - m: k1 -2.00 k3 0.00 k10 1.00 k30 1.53 k100 2.35 k300 3.42
+m 80 w 0: bad 0  min payoff-m -3  mean-m 2.25 | min window avg - m: k1 -3.00 k3 1.33 k10 1.80 k30 2.00 k100 2.00 k300 2.00
+m 80 w 1: bad 0  min payoff-m -3  mean-m 2.73 | min window avg - m: k1 -3.00 k3 0.33 k10 1.50 k30 1.83 k100 2.31 k300 2.52
+m 80 w 2: bad 0  min payoff-m -3  mean-m 3.17 | min window avg - m: k1 -3.00 k3 0.33 k10 1.50 k30 2.03 k100 2.67 k300 2.96
+m 80 w 3: bad 0  min payoff-m -3  mean-m 3.57 | min window avg - m: k1 -3.00 k3 0.33 k10 1.50 k30 2.40 k100 2.96 k300 3.28
+m 80 w 6: bad 0  min payoff-m -3  mean-m 4.90 | min window avg - m: k1 -3.00 k3 -0.67 k10 1.70 k30 2.93 k100 3.89 k300 4.37
+m 80 w 12: bad 0  min payoff-m -3  mean-m 7.39 | min window avg - m: k1 -3.00 k3 0.00 k10 2.20 k30 3.90 k100 5.62 k300 6.32
+m 80 w 30: bad 0  min payoff-m 0  mean-m 12.77 | min window avg - m: k1 0.00 k3 1.00 k10 2.70 k30 5.63 k100 8.43 k300 10.22
+m 80 w -1: bad 0  min payoff-m -3  mean-m 5.00 | min window avg - m: k1 -3.00 k3 -0.33 k10 1.40 k30 2.00 k100 2.49 k300 3.39
+## drawdown M D 20 1 150
+m 30 D 0 N 150 G 0.50: worst output drawdown at m+0: 6.0  m+0.5: 7.5  m+1: 9.0  m+1.5: 10.5
+m 32 D 0 N 150 G 0.50: worst output drawdown at m+0: 9.0  m+0.5: 10.5  m+1: 12.0  m+1.5: 13.5
+m 31 D 0 N 150 G 0.50: worst output drawdown at m+0: 7.0  m+0.5: 8.0  m+1: 9.0  m+1.5: 10.5
+m 31 D 3 N 150 G 0.50: worst output drawdown at m+0: 42.0  m+0.5: 100.5  m+1: 160.0  m+1.5: 219.5
+## periodic 30 2 14 14
+m 30: 464 patterns, 221 with output mean below input mean
+ gain -10.75 in 0.50 : -13 14
+ gain -10.25 in 0.00 : -13 13
+ gain -9.75 in -0.50 : -13 12
+ gain -9.25 in 2.00 : -10 14
+ gain -9.25 in -1.00 : -13 11
+ gain -9.00 in 1.00 : -12 14
+ gain -8.75 in -1.50 : -13 10
+## periodic 30 5 2 2
+m 30: 859 patterns, 0 with output mean below input mean
+ gain 0.75 in 1.00 : -1 2 1 2
+ gain 0.80 in -0.40 : -2 1 -1 -2 2
+ gain 0.80 in -0.40 : -2 -1 2 -2 1
+ gain 0.83 in 0.67 : -1 2 1
+ gain 1.00 in 0.60 : -2 0 2 1 2
+## generations M K B SEC SEED 60
+m 26 B 3 N 60, 2673523 runs, climbing gen 1: lowest payoff minus m by generation: -3
+m 26 B 8 N 60, 2671708 runs, climbing gen 1: lowest payoff minus m by generation: -6
+m 26 B 4 N 60, 504708 runs, climbing gen 5: lowest payoff minus m by generation: -3 -3 -6 -6 -5
+m 26 B 8 N 60, 913213 runs, climbing gen 3: lowest payoff minus m by generation: -6 -5 -6
+m 27 B 8 N 60, 1368098 runs, climbing gen 1: lowest payoff minus m by generation: -4
+m 28 B 8 N 60, 434414 runs, climbing gen 3: lowest payoff minus m by generation: -5 -5 -5
+m 28 B 8 N 60, 1276475 runs, climbing gen 1: lowest payoff minus m by generation: -5
+m 27 B 8 N 60, 447148 runs, climbing gen 3: lowest payoff minus m by generation: -4 -4 -4
+## worst_queue M 8 25 SEED
+m 60 sizes within 8 of m: worst later payoff 47 (visit 72, 20 blocks, reservoir 10) from 67640 runs; queue: 62 66 52 55 56 62 60 53 66 54 62 53 59 54 61 52 52 55 67 64
+m 62 sizes within 8 of m: worst later payoff 50 (visit 52, 21 blocks, reservoir 7) from 65156 runs; queue: 67 61 57 68 57 63 57 60 62 55 69 57 61 54 66 67 66 59 58 63 62
+m 61 sizes within 8 of m: worst later payoff 47 (visit 31, 21 blocks, reservoir 8) from 66100 runs; queue: 60 57 64 65 65 54 57 59 60 53 58 55 53 53 54 66 53 60 69 65 64
+m 90 sizes within 8 of m: worst later payoff 80 (visit 43, 30 blocks, reservoir 6) from 33425 runs; queue: 86 86 83 95 92 86 83 90 84 87 86 83 88 86 82 96 91 82 96 86 84 88 91 97 91 92 82 86 88 97
+## window_closure 26 L B 540 7
+  m 26 l 8 t 1 runs 26566 windows 2935 floor -3
+  m 26 l 8 t 3 runs 83762 windows 4182 floor -3
+  m 26 l 8 t 9 runs 306487 windows 6451 floor -6
+  m 26 l 8 t 27 runs 1007589 windows 9302 floor -6
+  m 26 l 8 t 81 runs 3166930 windows 14781 floor -6
+  m 26 l 8 t 243 runs 9321964 windows 35914 floor -6
+m 26 l 8 B 3: END runs 18328872 windows 168308 floor -9 dead 260773
+  m 26 l 8 t 1 runs 28582 windows 6780 floor -3
+  m 26 l 8 t 3 runs 96407 windows 10796 floor -3
+  m 26 l 8 t 9 runs 323975 windows 17671 floor -3
+  m 26 l 8 t 27 runs 1007877 windows 28093 floor -6
+  m 26 l 8 t 81 runs 3172916 windows 45030 floor -6
+  m 26 l 8 t 243 runs 9071942 windows 86479 floor -6
+m 26 l 8 B 4: END runs 17608710 windows 279780 floor -9 dead 123938
+  m 26 l 10 t 1 runs 25891 windows 10244 floor -3
+  m 26 l 10 t 3 runs 86777 windows 13707 floor -3
+  m 26 l 10 t 9 runs 284804 windows 18375 floor -3
+  m 26 l 10 t 27 runs 953192 windows 25132 floor -3
+  m 26 l 10 t 81 runs 3036687 windows 34729 floor -3
+  m 26 l 10 t 243 runs 8894532 windows 45975 floor -6
+m 26 l 10 B 3: END runs 18358982 windows 55840 floor -6 dead 4006

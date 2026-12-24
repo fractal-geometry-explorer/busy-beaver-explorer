@@ -185,6 +185,38 @@ the generation-minimum conjecture cannot be a finite case check. It would need a
 length (a drift argument), with the exact trip rules as its only input. The quantity Ω above is one such potential
 for the gaps; none is known for the spare trips.
 
+**A drift statement (24 December, fifth pass).** Still not a proof, but there is now a precise statement that would
+give one. Let the number of trips of every visit be chosen freely, as a sequence T, and let F(T) be the sequence of
+payoffs (n_1 + 1)/2 of the front blocks that result. The real machine is a sequence with T = F(T). Programs and output
+are in `c4/forced/`; the model reproduces 19,000 visits of the real run when it is fed its own payoffs. Everything
+below is trusted computation or random search.
+
+* *Shift law.* F(T + 3) is F(T) + 3, one place later (1,183,200 entries compared, none different; m from 12 to 62).
+  The reason is the carrier law: 3 more trips carry every carrier across one more clean block. So F does not depend on
+  the level m, only on m mod 3, and a statement about it at one level is a statement at all levels.
+* *Gain on average.* For random T at or above m, a single payoff can fall below m, but every 10 consecutive payoffs
+  averaged at least m + 1 (32 settings, 200 sequences each).
+* *Sums alone are not enough.* The rule "every window of T sums to at least its length times m, minus D" is not kept
+  by F. Alternating inputs lose level: m − 13, m + 13 gives payoffs about 10 lower on average. All 859 periodic inputs
+  of period up to 5 that stay within 2 of m gain at least 0.75. A potential has to punish large differences between
+  neighbours; in the real run neighbours differ by 4.15 trips on average, by 43 at most (200,000 visits).
+* *The statement.* **Conjecture: there is a constant c such that if all of T is at or above m, then all of F(T),
+  F(F(T)), … is at or above m − c.** F was defined from a flat clean
+  queue here; for non-halting the same bound is needed from the tape of the real run at one visit where every block in
+  the queue pays more than c + 1. In
+  the hill climbs the lowest payoff was m − 4, m − 5 and m − 6 for m = 0, 1, 2 mod 3, and later generations (up to
+  eight) did not go lower than the first. The same holds for the machine itself started from adversarial clean queues:
+  with payoffs within 8 of 60, 61, 62 and 90 the lowest later payoff was 47, 47, 50 and 80, that is at most 6 below
+  the lowest allowed start. These are searches, so the true constant may be larger.
+* *A local rule?* To prove the conjecture by a finite check one wants a rule on L neighbouring payoffs that contains
+  all sequences at or above m and is closed under F. `window_closure.cpp` grows such a rule by sampling. L up to 8
+  fails or keeps drifting down (L = 2, 3, 4 run away within seconds; L = 8 reaches m − 9 and grows faster with time).
+  L = 10 with payoffs above m + 3 lumped together stayed at m − 6 for 18 million sampled sequences, but the number of
+  windows was still creeping up (55,840), so it is not closed yet either.
+
+This corrects the hope in the third pass that the generation minimum could be handled alone, and the fourth pass's
+remark that no candidate for a drift argument is known: the conjecture above is one.
+
 Rebuild: `g++ -O2 -o qsim2 c4/qsim2.cpp; ./qsim2 4194304 0`; `./qsim2 7090 2` prints the step of
 every visit; `gcc -O2 -o direct c4/direct.c` is the plain simulator that prints the same hashes.
 
