@@ -115,6 +115,28 @@ Open.
   number is not the missing piece; the tapes that halt differ from the run in the order of the pieces or in
   small lengths (the five halting instances of the closure test all have run lengths of at most 7).
   Not found: a set of lists that the round preserves and that has no `11` at a word start. The machine stays open.
+- **A halt needs a run length to reach zero, and the run lengths stay far from zero** (24 December 2026,
+  `c/pass_check.cpp`, `py/margins.py`; computed, not proved; the most promising line so far). A pass goes from A on
+  the leftmost 1 to A on the leftmost 1 again: the head sweeps right to the first `00`, and back.
+  **Exact local condition**: a pass halts only if the word before the first `00` contains `1111`, or starts or ends
+  with `111`. Checked on all 16,777,216 tapes of at most 25 cells (747,201 halt in the pass, all of them of
+  this kind).
+  In the run the word before the first `00` is `1 (01)^A 1 (01)^n 11 (01)^c 1 (01)^m 11 ...`: A grows by 3 per
+  pass, the last of n, m, ... loses 2, the ones before it lose 1, and the c's grow by 1. The word `1111` can only
+  appear when a run followed by `11` reaches 0 before the runs to its right are used up. That is an inequality
+  between lengths, not a coincidence: from `1 (01)^4 1 (01)^n 11 (01)^a 1 (01)^b 00101` with b above about 2n the
+  machine always halts, for every a.
+  **Adversary test**: `margins.py` plays rounds, adds 0 to 3 to every long run before each round, so that the
+  parities (which choose the branch) are free, and keeps the worst tapes. In about 28,000 rounds no halt; a run
+  followed by `11` always kept at least half of its length, the tail was never longer than 1.5 n, and the tail
+  without its first run never longer than n (up to a few units; the three limits are approached). By hand, with
+  constants ignored: a round that lasts T passes gives n' = 3T, T = (n + t)/2 with t the passes used by the runs
+  after the `11`, and the bounds "tail <= 1.5 n" and "tail without its first run <= n" reproduce themselves and give
+  t <= n/2.
+  **What is missing** for a proof that the machine never halts: the same bounds at every depth of the tail, with
+  the constants and the short runs at the right end. Tails of the same shapes with other short lengths do halt.
+  The mirror machine `1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---` has the same table from another start state, so
+  the same analysis applies to it.
 - **The run is the orbit of one integer under a first-return map** (24 December 2026, `py/return_map.py`; trusted,
   same replay and jump heuristic as `py/fast_rounds.py`). The tail of the round start keeps coming back to the
   short tail: 346 of the first 2,000 round starts are `A> 1 (01)^4 1 (01)^N 0 (01)^13`. Such a tape is the single
@@ -177,6 +199,7 @@ Open.
 gcc -O2 -o tok holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/tok.c && ./tok 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 2000000000 A 1 L 0 100000 1 | grep '| 1x4 2 1x'   # round starts
 gcc -O2 -o nbhd holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/nbhd.c && ./nbhd 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 1000000000 A 1
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/sweeps.py table; python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/sweeps.py events 2e12   # the transducers; round starts (2 minutes)
+g++ -O2 -o pass_check holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/pass_check.cpp && ./pass_check 25; python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/margins.py 400 1   # what a halt needs; the adversary test
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/return_map.py orbit 345; python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/return_map.py 8 10008   # the first-return map (4 minutes; 25 minutes on one core)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/fast_rounds.py 2000 --tails   # 2,000 rounds and the pieces of the tails (1 minute)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/closure_gaps.py   # the closure test; --lean writes lean/Closure.lean
