@@ -205,6 +205,36 @@ with and without the "continue from the stuck state" shortcut (K = 21 `eed001b88
 table equals the accelerator's for every n from 2 to 3,000,000, and `c2model orbit 20000000` ends with the same
 `calls=2205115 dig=12999c317109a1ee` as the exact run, at about ten times the speed.
 
+## Checks at full size, and how close calls come to a halt (24 December)
+
+**The model against the exact accelerator at block lengths up to 2^60.** `c2lists.cpp` starts the exact
+accelerator on any block list, so the model can be tested far beyond what a step-by-step run reaches.
+`model_big.py` runs random lists (one to six blocks, `|` and `y` between them, lengths up to 2^30, 2^50 and 2^60)
+to the next single tape with both: of 60,000 lists, 58,990 agree on the single tape, 1,005 agree on a halt, none
+differs (5 start in a degenerate situation where the model has no rule). And for 300,005 single tapes with up to
+2^60 ones (200,000 random sizes from 20 to 60 bits, 100,000 in the two deepest known classes n ≡ 73,743 mod 2^17
+and n ≡ 834,559 mod 2^20, and the record numbers of the class search) `c2model` and the accelerator give the same
+f(n). The rules are still not proved for all lengths, but they are now tested at the sizes the class search uses.
+
+**Closeness to a halt is scale-free.** `c2near` records, per call, the smallest A = (first block + 2) at a state
+`a x | …` at the blank end; a halt needs A to be halved down to about 2. For 2,000,000 random n of each size from
+16 to 60 bits (b bits) the share of calls with smallest A below 2^(b−2) is 2.7%, below 2^(b−4) it is 3.2·10^-5,
+below 2^(b−6) about 5·10^-7 (one call in 2,000,000), the same at every size. So for a typical n each further halving costs a factor of about 5.4, and a halt
+at b bits would need about b of them: by this count the expected number of halting single tapes above 2^56 is far
+below 10^-20. The exact maximum over **all** n below 2^38 (`NEAR=1 ./c2classes 38 20 0 1`, 4 minutes; only the numbers the
+class search runs directly can come close, the decided classes return) grows much more slowly than the size:
+
+| bits of n | 17 | 20 | 25 | 30 | 33 | 36 | 38 |
+|---|---|---|---|---|---|---|---|
+| most halvings, log2(n / smallest A) | 9.35 (n = 73,743) | 4.63 | 10.45 (n = 26,819,167) | 11.36 | 12.09 (n = 6,151,594,451) | 11.10 | 11.43 |
+
+A halt at b bits needs about b halvings; the record is 12 at 33 bits and the early outlier n = 73,743 stays the
+closest relative to its size (one halving per 1.8 digits; above 2^25 every number needs more than 2.6 digits per
+halving). Nothing here excludes a class that halves faster than one digit per halving at some larger size; that
+is the gap a proof would have to close. One structural fact helps: at the start of a chain A is
+α·n + β on the class, and it must be halved to nothing, so on each class, for each length s and each small end value u, at
+most one number n = (2^s·u − β)/α can complete the chain. Halting numbers, if any, are that rigid.
+
 ## Long runs
 
 Four checkpointed jobs (`notes/long-runs.md`) ran for two chunks on 23 December and were then paused, with no halt:
@@ -244,6 +274,8 @@ stay paused; the class search above replaces them.
     python3 holdouts/F10-clusters/c2hunt/model.py 73743 400      # the states of the near-miss call
     python3 holdouts/F10-clusters/c2hunt/classes.py 14 list      # the decided classes modulo 2^14 (20 s)
     g++ -O2 -w -o c2model holdouts/F10-clusters/c2hunt/c2model.cpp && ./c2model orbit 20000000   # same FINAL line as c2hunt, 2 s
+    (cd holdouts/F10-clusters/c2hunt && g++ -O2 -w -o c2lists c2lists.cpp && python3 model_big.py 20000 60 8)   # 4 s
+    g++ -O2 -w -o c2near holdouts/F10-clusters/c2hunt/c2near.cpp && ./c2near 1 2000000   # 30 s
     g++ -O2 -w -o c2classes holdouts/F10-clusters/c2hunt/c2classes.cpp && ./c2classes 36 20 0 1  # dig=53e1033fa8abfc82 (11 s)
 
 `orbit` and `scan` write `state.txt` and `PROGRESS` in the current directory (or `$LR_CKPT`) and resume from them;
