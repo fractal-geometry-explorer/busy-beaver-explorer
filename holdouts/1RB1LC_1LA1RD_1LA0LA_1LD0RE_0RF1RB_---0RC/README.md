@@ -191,6 +191,69 @@ scan above is the evidence for it), and a proof that the return sweep always tur
 words of that language. The third is the open part: it is where the left Fibonacci counter enters. The markers
 `3 3 3 1 3` in the real word are outside the scanned language; the pass handles the seven that are there.
 
+## Why the conveyor works: the tape is a chain of small machines (24 December 2026, later)
+
+Between two rebuilds, cut the tape at the start of every run of 1s. In the real run (`py/blocks.py protocol`: the 9
+whole epochs in the first 2.1·10^6 steps) the head never crosses such a cut leftward in any state but C, until the
+visit to the blank end that ends in B. So the part of the tape left of a cut does only one thing to the part right
+of it: it sends the head across, again and again, in some state. Call the sequence of those states the **stream** at
+the cut. A block (a run and the 0 after it) turns the stream on its left into the stream on its right, and how it
+does that is a finite computation on the cells of the block alone, exact, with no model in it.
+
+**A run of 5 is a binary digit** (`lean/Conveyor.lean`, kernel only, for every tape on the left and right).
+`1 1 1 1 1 0` is the digit 0 and `1 1 1 1 1 1` the digit 1. An arrival in D sets a clear digit and goes back in C; it
+runs through a set digit and goes on in D; coming back in C it clears the digits it ran through. So k runs of 5 hold a
+number in binary and each arrival adds 1 (`tick`, for every k and every value). This is the binary counter of the
+decoding of 7 December, now a theorem.
+
+**One turn of the conveyor, proved for a word of fives of any length** (`first_visit`, `second_visit`). With the top
+run of 6 and blank tape after k digits: when all digits are set the head visits the blank end, the visit ends in D,
+the top becomes a run of 8 and all digits are cleared; when they are all set again the visit ends in B, the head
+comes back in A and leaves `1 1 0`, the same k clear digits and a top run of 6. That is the word it started from,
+three cells further right. No step halts. This is the rule "top 6 on a 5" of the section above, for every k and with
+nothing assumed about the tape on the left.
+
+**Why the resting word is closed: only five streams** (`py/blocks.py streams`, exact). Feed a block of odd run
+length 3 or more with one of the streams D D D .., B B B .., B E E E .., F D F D .., F D D F D D ..: what it sends on
+is again one of these five. The table (stream on the left, run length, stream on the right) is a five-state
+automaton; it was computed for every odd run from 3 to 43 and repeats with period 6 from run 7 on:
+
+| run | D.. | B.. | BE.. | FD.. | FDD.. |
+|---|---|---|---|---|---|
+| 3 | BE.. | D.. | B.. | BE.. | BE.. |
+| 5 | D.. | FD.. | FDD.. | D.. | D.. |
+| 7, 13, 19, ... | FD.. | BE.. | BE.. | FD.. | FD.. |
+| 9, 15, 21, ... | BE.. | D.. | D.. | BE.. | BE.. |
+| 11, 17, 23, ... | D.. | FD.. | FD.. | D.. | D.. |
+
+In the real run all 46 blocks that had one of the five streams on their left had the stream on their right that the
+table gives. So what reaches the top of a word of odd runs of 3 or more is decided by a five-state automaton reading the
+word, however long the word is: this is why running a window of the last runs alone gave the right answer.
+
+**Runs of 1 are the left counter.** A run of 1 turns D.. into FD.. and B.. into BE.., but under the other three
+streams it leaves the five: fed from D.., a row of runs of 1 gives FD.., DFD.., FDDFD.., DFDFDDFD..: the periods are
+Fibonacci words (lengths 2, 3, 5, 8, 13, 21, 34). The `(1 0)^z` at the left end is z such blocks, and each overflow
+adds one. A block that counts only the D arrivals (a run of 5, 11, 17, ...) turns such a word back into D D D ...
+
+**The real resting word** (`py/blocks.py word`). Along the 5,746 runs below the top at 3.6·10^4095 steps (they
+include eight runs of 1, in the seven markers) the stream is one of the five at all but 3 run starts, whichever of
+the five is put on the left of the word; the three are inside one marker (`3 1 3 3 1 3`) and the five are back two
+runs later. The stream that reaches the top is D D D .. in every case.
+
+**What a rebuild does to the material the counter adds** (observed in the real run to 4.4·10^8 steps, not decoded).
+The cells the left counter occupied become runs that include runs of 1 and 7 (for instance `5 7 1 1 1 1 15` at step
+149,177). Later rebuilds rewrite them keeping the number of cells (`3 5 1 3 5 5 9` one rebuild later, 38 cells both
+times), and after two or three rebuilds they are runs of 5 and 9 only. The seven markers with a run of 1 in the deep
+resting word (`3 3 3 1 3` six times, `3 1 3 3 1 3` once) show that not every run of 1 goes away.
+
+**What is still missing for a proof that it never halts.**
+1. The Lean theorem covers fives. The same for the other blocks (runs of 3 and 9 under each of their streams, 15
+   cases) and for the 19 forms of the top is the same kind of proof, not yet written.
+2. The rewriting at a rebuild for blocks other than a set digit: it must be shown that what the left counter
+   leaves becomes, within a bounded number of rebuilds, a word of runs of 5 and 9, pairs `3 3` and the two markers,
+   and that the top (which eats at most 2 runs per rebuild) never reaches material that is not yet of that kind.
+3. The left end: that each overflow adds one `1 0` block and nothing else.
+
 ## What is established
 
 **Proved in Lean, kernel only** (`lean/Blank.lean`): the halting configurations (`step_none_iff`); no halt in 10,000
@@ -199,6 +262,11 @@ steps (`blank_runs_kernel`).
 **Proved in Lean, kernel only** (`lean/Edge.lean`, `lean/EdgeCert.lean`): a closed tape language from windows of four
 cells covers the run from blank tape; every halt happens in state F with blank tape from the head on, so the machine
 halts exactly when F reaches the blank region at the right (`halt_at_edge`, `halts_iff_edge`).
+
+**Proved in Lean, kernel only** (`lean/Conveyor.lean`): k runs of 5 are a binary counter under arrivals in D (`tick`,
+`overflow`); with the top run of 6 after them, the first overflow is a visit ending in D that makes the top 8
+(`first_visit`) and the second a visit ending in B after which the tape is the same word of fives and top 6, three
+cells to the right (`second_visit`). For every k and every tape on the left.
 
 **Proved in Lean with `native_decide`**: no halt in 10^7 steps (`blank_runs_native`).
 
@@ -220,8 +288,9 @@ question.
 ## Status
 
 Open. Lean proves (kernel) the halting configurations, no halt in 10,000 steps and that a halt can only happen at the
-right edge; `native_decide` gives no halt in 10^7 steps. The macro structure is observed, not proved: no counter law
-is a theorem yet.
+right edge; `native_decide` gives no halt in 10^7 steps. One counter law is a theorem: runs of 5 count in binary, and a
+word of fives of any length under the top 6 goes through its two visits without a halt and comes back three cells to
+the right (`lean/Conveyor.lean`). The rest of the macro structure is observed or computed, not proved.
 
 ## The stall at 2.18·10^525 was an engine bug (12 December 2026)
 
@@ -285,7 +354,8 @@ change of W is known only by simulation, which costs as many steps as the overfl
 * The left counter is lazy Fibonacci and the right one binary (above); still open: the weights of the upper left counter and the rule of a restructure.
 * (older) Find the numeration of the slots of W (positions 2, 19, 22, 25, ... at the event of step 2,554,963) so that one
   overflow is W -> W + F(z) for a Fibonacci-type F; the re-runs with every z give the data for it.
-* Decode one tick as shift rules and prove the counter laws in Lean.
+* Decode one tick as shift rules and prove the counter laws in Lean (done for runs of 5, `lean/Conveyor.lean`; the
+  three points at the end of *Why the conveyor works* are what is left).
 * Then the restructure, which decides the epochs.
 * Build an accelerated simulator on (z, W) once the per-overflow rule is known, to follow many more epochs.
 
@@ -295,6 +365,8 @@ change of W is known only by simulation, which costs as many steps as the overfl
 |---|---|
 | `lean/Machine.lean`, `lean/Blank.lean` | the machine, the halting configurations and bounded runs (generated) |
 | `lean/EdgeCert.lean`, `lean/Edge.lean` | the closed tape language (from `bbtools.ctl`, K = 4) and the right-edge theorem |
+| `lean/Conveyor.lean` | runs of 5 as a binary counter, and one turn of the conveyor for a word of fives of any length |
+| `py/blocks.py` | the tape as a chain of blocks: the five streams and their table (`streams`), the digit (`digit`), the check on the real run (`protocol`) |
 | `py/overflows.py` | the overflow events as (z, W), the changes of W between them, the re-runs with other z |
 | `py/tmsim.py` | a plain simulator started from a given tape, run to the next event |
 | `py/rightend.py` | the sweep rule at the right end (which sweeps halt), checked by simulation; right sides fed alone |
@@ -311,6 +383,9 @@ gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_-
 ./tmrun 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC 3000000000 at C L 1000 > ev.txt
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/overflows.py check ev.txt
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/overflows.py slots ev.txt 2554963 0 22
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/blocks.py streams
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/blocks.py protocol
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/blocks.py word
 ```
 
 ## Pages
