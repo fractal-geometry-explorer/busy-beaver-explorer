@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 23 December 2026.</p>
+    <p class="asof">Status as of 24 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -136,6 +136,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>This machine's table is the table of 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC read in a mirror, with that machine's states A, B, C, D, E, F renamed to D, A, B, F, C, E. So this machine halts from blank tape if and only if that table halts from blank tape when started in its state B. The two runs are different, and nothing here says the two machines halt together.</p>
         <p class="where"><code>is_mirror</code>, <code>halts_iff</code>, <code>lean/Mirror.lean</code> (from <code>py/mirror.py</code>)</p>
       </div>
+      <div class="card">
+        <h3>The turns</h3>
+        <p>Cut the run wherever a copy of a sweep rule starts at the head; the stretches in between are the turns. The 22 kinds seen in the run, and 5 more from the partner's run, are each proved as a rule for every tape around: a turn reads only the cells it visits. None contains the halting transition.</p>
+        <p class="where"><code>lean/Turns.lean</code> (from <code>py/turns.py</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -151,6 +156,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The rules cover 99.75% of the run</h3>
         <p>Of the first 10<sup>8</sup> steps from blank tape, 99.75% are copies of the fifteen rules: 74.75% the leftward rule over 1110, 24.90% the rightward rule over 0100. The partner's twelve rules alone cover 62%. The rest is the turns at block borders and at the two ends, which are not proved.</p>
         <p class="where"><code>py/coverage.py 1e8</code></p>
+      </div>
+      <div class="card">
+        <h3>To 2&middot;10<sup>11</sup> steps the run is 15 sweep rules and 22 turns</h3>
+        <p>In the first 2&middot;10<sup>11</sup> steps from blank tape, 99.9939% of the steps are copies of the 15 sweep rules and the rest are the 22 turns; no new kind of turn appears after step 751,293. It is not proved that the list stays complete. A halt needs a configuration that no rule and no listed turn fits.</p>
+        <p class="where"><code>c/turns.c</code> (<code>turns 200000000000 A</code>, 20 minutes)</p>
       </div>
       <div class="card">
         <h3>The shape of the run from blank tape</h3>

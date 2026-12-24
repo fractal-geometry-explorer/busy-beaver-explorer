@@ -44,6 +44,8 @@ See [decode/NOTES.md](decode/NOTES.md) (observed, not proved).
 | kernel | the halting configurations (F1); no halt in 10⁴ steps | `lean/Blank.lean` (generated) |
 | native | no halt in 10⁷ steps | `lean/Blank.lean` |
 | kernel | 15 sweep rules, each for every n and every tape around (see below) | `lean/Rules.lean` (from `py/rules.py`) |
+| kernel | 22 turns (and 5 of the partner's run), each for every tape around | `lean/Turns.lean` (from `py/turns.py`, `c/turns.c`) |
+| trusted | the first 2·10¹¹ steps are copies of the 15 rules and these 22 turns, nothing else | `c/turns.c` |
 | kernel | this table is the table of 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC in a mirror; this machine halts if and only if that table halts when started in its state B | `is_mirror`, `halts_iff`, `lean/Mirror.lean` (from `py/mirror.py`) |
 | trusted | the shape of the E-events up to 1.93·10¹⁰ steps | `py/events.py 2e10` |
 
@@ -77,6 +79,58 @@ proved. The same count on the partner's run (`py/coverage.py 3e7 D`, the table s
 same two rules in front, so the three new rules went back to the partner's folder too. Its old list covered only
 the leftward one of its two long sweeps.
 
+## The turns: the whole run as 15 sweeps and 22 turns (24 December 2026)
+
+Cut the run wherever a copy of a rule of `lean/Rules.lean` starts at the head. The stretches in between are the
+turns. `c/turns.c` collects them, each as the cells it visits before and after:
+
+| turn | before | after | steps | first at step | times |
+|---|---|---|---|---|---|
+| 0 | ` A> 0000` | `10 A> 11` | 4 | 0 | 1 |
+| 1 | `001 A> 11` | `1110 C> 1` | 7 | 7 | 10 |
+| 2 | `00 C> 1100` | `11100 B> 0` | 7 | 26 | 634,196 |
+| 3 | ` B> 000` | `0 A> 11` | 3 | 37 | 405,450 |
+| 4 | `11 A> 1110` | `1010 A> 11` | 12 | 43 | 114,380 |
+| 5 | `1 A> 1` | ` C> 10` | 1 | 58 | 285,974 |
+| 6 | `00 C> 11000110` | `11100010 A> 11` | 16 | 66 | 9 |
+| 7 | ` B> 00110` | `010 A> 11` | 9 | 215 | 57,181 |
+| 8 | `11 A> 111110` | `101010 A> 11` | 18 | 269 | 57,208 |
+| 9 | `00 C> 1` | `11 A> 0` | 4 | 300 | 19 |
+| 10 | ` A> 000110` | `1010 A> 11` | 10 | 312 | 11 |
+| 11 | ` B> 01` | `0 C> 1` | 1 | 501 | 348,318 |
+| 12 | ` B> 0011110` | `01010 A> 11` | 15 | 605 | 57,176 |
+| 13 | `00 C> 1100011110` | `1110001010 A> 11` | 22 | 14,222 | 8 |
+| 14 | ` A> 010000` | `1000 A> 11` | 6 | 14,262 | 14 |
+| 15 | `00 C> 110000` | `111000 A> 11` | 10 | 56,726 | 70 |
+| 16 | ` B> 001111110` | `0101010 A> 11` | 21 | 60,007 | 6 |
+| 17 | ` B> 0010` | `011 A> 0` | 3 | 61,079 | 6 |
+| 18 | `11 A> 11111110` | `10101010 A> 11` | 24 | 429,807 | 4 |
+| 19 | `11 A> 111` | `101 B> 00` | 9 | 435,911 | 233,822 |
+| 20 | `11 A> 11111` | `10101 B> 00` | 15 | 744,729 | 60 |
+| 21 | `11 A> 11110100` | `101011100 B> 0` | 15 | 751,293 | 60 |
+
+**Observed:** these 22 are all the turns in the first 2·10¹¹ steps from blank tape, and no new kind appears after step
+751,293. In those steps 99.9939% are rule copies and the rest are these turns, so on that stretch the run is nothing but
+the 15 rules and the 22 turns. **Proved** (`lean/Turns.lean`, kernel, by running each): every turn is a rule for every
+tape around it, because a turn reads only the cells shown.
+
+None of the 37 moves contains the halting transition (F reading 1). So a halt needs a configuration where no rule copy
+starts and no listed turn fits. Whether the run can reach one is the open question, now stated over 37 moves instead of
+single steps. It is not proved that the list stays complete.
+
+The partner's run (this table started in D) was cut the same way, to 2·10¹⁰ steps: 26 kinds of turns, 21 of them from
+the list above (all but turn 0, the start), and five more, four of which happen once at the start:
+
+| turn | before | after | steps | first at step | times |
+|---|---|---|---|---|---|
+| 0 | `0 D> 00000` | `1000 A> 11` | 7 | 0 | 1 |
+| 2 | `00 C> 1100011` | `1110001 B> 00` | 13 | 35 | 1 |
+| 6 | `00 C> 11` | `111 B> 1` | 5 | 83 | 1 |
+| 7 | ` B> 1000110` | `00010 A> 11` | 11 | 90 | 1 |
+| 23 | ` A> 001` | `10 C> 1` | 2 | 106,311 | 30 |
+
+These five are in `lean/Turns.lean` too (`turnD_n`).
+
 ## Reproduce
 
 ```sh
@@ -85,14 +139,17 @@ python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/events.py 2e10    
 python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/rules.py --check    # every rule against the machine, n = 0..6
 python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/coverage.py 1e8     # share of the run made of rule copies, 25 s
 python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/coverage.py 3e7 D   # the same for the partner's run
+cd holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- && python3 py/turns.py --inc c && gcc -O2 -o /tmp/turns c/turns.c
+/tmp/turns 100000000 A      # the 22 turns, 1 s; 200000000000 takes 20 min.  D instead of A: the partner's run
 ```
 
 ## Further work
 
 More than a day. The next steps:
 
-- Prove the turns between the two long sweeps (15 rules now cover 99.75% of the steps; the turns are the rest) and
-  compose one round trip as a map on the block list.
+- The 15 rules and 22 turns replay the run to 2·10¹¹ steps. Next: a set of tapes, written in the rules' words, that
+  the 37 moves map into itself. That would prove the list complete and the machine non-halting; failing that, compose
+  one round trip as a map on the block list.
 - Find a finer sampling (the right-end B-events look regular) and the exact rule for one sweep, with the tail.
 - Understand when a level freezes and a new word starts (0100, then 0010, then 0001, and now perhaps a fourth level),
   and how halting (F1 read) could happen.

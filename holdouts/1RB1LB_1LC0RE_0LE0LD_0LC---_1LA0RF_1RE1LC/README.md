@@ -48,6 +48,12 @@ The turns between the sweeps are not proved.
 D (`is_mirror`), and this machine halts from blank tape if and only if that table halts from blank tape when started
 in its state D (`halts_iff`). The two runs are different; nothing says they halt together.
 
+**The turns (24 December 2026).** Cut where a rule copy starts, this machine's run has 26 kinds of stretches in
+between, and no new kind after step 112,146 (observed to 2·10¹⁰ steps, on the mirrored table: `c/turns.c` in the
+partner's folder, start state D). 21 of the 26 also occur in the partner's run. All are proved as rules for every tape
+around, in the mirrored table: `lean/Turns.lean` in the partner's folder, whose README has the list. So on that stretch
+this run is 15 sweep rules and 26 turns, none of which contains the halting transition.
+
 ## Halting
 
 Only D1 halts. Open. n-gram CPS (widths 3..7) fails; no halt in 10^9 steps (C).
