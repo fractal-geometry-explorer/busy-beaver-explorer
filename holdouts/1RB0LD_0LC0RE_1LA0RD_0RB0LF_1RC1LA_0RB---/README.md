@@ -286,6 +286,29 @@ condition alone is not kept: `cell_z1`, `cell_110` and `cell_q3` pass cells of t
 tape can get one of the words that way. So an invariant has to speak about both sides of the tape. Searches for one of a
 simple kind (all words of up to 12 cells on both sides of the head, with or without the phase of the layout) failed:
 each closed set found contains a halting configuration.
+
+**A candidate for the invariant: one pattern for each side (24 December 2026, tested, not proved).** At an event, read
+both sides away from the event cell.
+
+- Left: none of the 9 words `111`, `11000`, `00011`, `00001`, `110011`, `0001000`, `1101011`, `00010011`, `11001000`.
+- Right: 0, then in blocks a = 00, b = 01, c = 10, d = 11
+  `(ac|cc)* d Q ( P cd Q | P b Q | Z d Q )* END`, where `Q = (ab|bb)* b`, `P = (ca|cc)*`, `Z = (ac|cc)(ac|cc)*`, and
+  END is `cacc`, `acacc`, or nothing if the last item is `d abb` or `b abb`; blank behind it.
+
+The right pattern is the layout of the stage law with two more ways to go on after `01`, and with the ends that the run
+shows. `c/mpair.cpp` tests the pair (`stagerun/mpair.txt`, trusted):
+
+- On the run to 5·10^9 steps the right side is in its pattern at every one of the 7,055,859 events tested (all in the
+  first 10^6 steps, 1 in 64 later) but the first, at step 44. The left side is in its pattern at 99.97 % of them.
+- Of 1,000,000 random members, with the left and the right side drawn independently, none halts within 2·10^7 steps, and
+  all but 2 come back to the pair in that time. The way back can be long (18,740,301 steps in one case).
+
+So the two sides seem to need no link at events, as long as each is in its pattern. If every member of the pair comes
+back to the pair, this machine never halts. That is not proved. Five checkers for all members at once (sets of
+automaton states for the far cells, repeated stretches as one item, exact languages by saturation) each report a halt
+that no real tape was seen to have, because they lose what the head changed far from where it is now. Widening the
+pair until every event stays inside it fails too: left tapes with `111` near the event cell occur, and they halt with some
+right sides of the pattern, so those events need a link between the sides.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 
@@ -295,6 +318,8 @@ each closed set found contains a halting configuration.
 - `c/mcell.cpp`: which rule of `lean/MCell.lean` or `lean/MSweep.lean` applies at every event of the run (5·10^9 steps:
   about 100 s);
   `py/mcell_stages.py`: the same at the changes of stage (`ST=60`: about a minute).
+- `c/mpair.cpp`: tests the candidate pair of patterns on the run and on random members (the log: first two lines of
+  `mpair 5000000000 1000 1000000`, last line of `mpair 1000 1000000 20000000`).
 - `py/msweep_gen.py` writes the word lists and the certificate of `lean/MSweep.lean`, or checks them (a second).
 - `py/make_lean.py py/lean_config.json lean/` (from this folder; the config holds the renaming) writes
   `lean/VisitL.lean`, `lean/VisitR.lean`, `lean/Counter.lean`, `lean/Stream.lean`; `py/rows.json` holds the rows.
