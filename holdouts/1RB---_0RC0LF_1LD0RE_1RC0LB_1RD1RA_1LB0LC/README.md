@@ -195,15 +195,18 @@ the head turns at the left end of the tape, and the transfer back starts again w
 So each unit of the counter costs one pass over the list (observed: the left end of the list changes a little at
 each turn, and that turn is the part still done cell by cell).
 
-**What the run still does cell by cell.** About 0.1% of the steps (observed): the turns at the left end of the
+**What the run still does without a jump.** About 0.1% of the steps (observed): the turns at the left end of the
 tape, the steps when the restored list on the right holds a 0-entry, and the shapes with frozen boundaries in the
-early cycles.
+early cycles. At the left end the list begins with a run of smallest entries `0001`, and each becomes a block
+`1011` in 6 steps; the simulator folds both words into runs (`ws` in `Engine.lean`) and crosses such a run in one
+move by its general crossing rule, so these turns cost a few moves each.
 
-**Numbers** (observed). In a direct simulation of the first 6·10^7 steps, 34,465 moves of these shapes occur, and
-they cover 59,937,866 steps (99.9%; in the first 2·10^7 steps 99.7%; `conveyor_step` alone with counters from
-`(001)^5`: 73%). A compiled copy of the Lean run made 30,000 moves (1,333 jumps), and the configuration after each
-of its 1,333 jumps is the configuration of the direct simulation after the same number of moves of these shapes.
-From state D and from state C the jump also fires.
+**Numbers** (observed). In a direct simulation of the first 10^8 steps, 47,964 moves of these shapes occur, and
+they cover 99,886,929 steps (99.9%; in the first 2·10^7 steps 99.7%; `conveyor_step` alone with counters from
+`(001)^5`: 73%). A compiled copy of the Lean run made 30,000 moves (2,719 jumps, tape 19,499 cells wide at the
+end); 2,254 of its jumps fall in the first 10^8 steps, and the configuration after each of them is the
+configuration of the direct simulation after the same number of moves of these shapes. From state D and from
+state C the jump also fires.
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh

@@ -937,15 +937,15 @@ theorem den_cellsOf : ∀ (s : Side), den s = app (cellsOf s) blank
     show rep n w (den s) = app (repL n w (cellsOf s)) blank
     rw [app_repL, den_cellsOf s]
 
-/-- Put cells in front of a side, folding them into runs of `001` and `011` on the way. -/
+/-- Put cells in front of a side, folding them into runs of the words of `ws` on the way. -/
 def pushF : List Bool → Side → Side
   | [], s => s
-  | b :: u, s => fold [a3, c3] (pushCells [b] (pushF u s))
+  | b :: u, s => fold [a3, c3, [false, false, false, true], [true, false, true, true]] (pushCells [b] (pushF u s))
 
 theorem den_pushF : ∀ (u : List Bool) (s : Side), den (pushF u s) = app u (den s)
   | [], _ => rfl
   | b :: u, s => by
-    show den (fold [a3, c3] (pushCells [b] (pushF u s))) = _
+    show den (fold [a3, c3, [false, false, false, true], [true, false, true, true]] (pushCells [b] (pushF u s))) = _
     rw [den_fold, den_pushCells, den_pushF u s]; rfl
 
 /-- The pass: in state C on a `0` with `1 1` on the left, run left as far as the five left-moving transitions
@@ -1075,8 +1075,9 @@ theorem jump_ok : JumpOK trans jump := by
               exact ⟨k, hk, hsteps⟩
       · exact sweepJ_ok h
 
-/-- The words the simulator folds literal cells into. -/
-def ws : List (List Bool) := [a3, c3]
+/-- The words the simulator folds literal cells into: `001`, `011`, and the smallest entry `0001` with the block
+`1011` it becomes at the left end of the tape (so that the simulator crosses runs of them in one move). -/
+def ws : List (List Bool) := [a3, c3, [false, false, false, true], [true, false, true, true]]
 
 /-- The start of the run from blank tape. -/
 def start : RCfg St := ⟨[], [], .A⟩
