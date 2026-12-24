@@ -119,6 +119,12 @@
    "where": "<code>c/digits_acc.c</code>, <code>py/halting_lists.py</code>; README, 'a base-4 odometer'"
   },
   {
+   "level": "kernel",
+   "title": "One trip of the base-4 odometer, for a carry chain of any length",
+   "text": "At a visit of the right end the tape is blocks <code>(010)^X</code> with the digits <code>1</code>, <code>0</code>, <code>0111</code>, <code>0110</code> of a base-4 counter between them. One trip turns every digit <code>0110</code> at the end into <code>1</code> (the carry) and steps the first other digit. Stepping <code>0</code> to <code>0111</code> takes two copies from the block on its left: that is the drain. Each block right of a carried digit gains one copy and the last block one more. Lean proves this for any number of carried digits, any block sizes and any tape on the left (<code>trip_A</code>, <code>trip_B</code>). From blank tape 4,277 of the first 4,578 trips are one of the two theorems (checked against the raw run, no mismatch); the rest are blocks running out and trips that reach the left end.",
+   "where": "<code>lean/Carry.lean</code>, written by <code>py/carry.py</code>; <code>py/trips.py 3e7</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The list rule is deterministic but has more cases than are written down here (a second form with (001)^n blocks, the walls of 5 and 6 near the tail); the halting condition at the level of the list is not identified. <b>Next step (5 December 2026).</b> The level screen passes (K = 3, depth 21, compression 57), supporting the base-4 counter of blocks described above. Write all cases of the list rule (the second form with <code>(001)<sup>n</sup></code> blocks and the walls of 5 and 6 near the tail are missing), prove them with <code>symtm</code>, and then find where the halt sits in terms of the list. The region-memo accelerator, which reached 10<sup>139</sup> steps here, checks the list rule on deep runs; its same-table relatives 1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF and 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF should follow the same rule.",
@@ -135,7 +141,8 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- 1000000000",
-  "python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/gen_rules.py      # rewrites lean/Rules.lean"
+  "python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/gen_rules.py      # rewrites lean/Rules.lean",
+  "python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/carry.py      # rewrites lean/Carry.lean"
  ],
  "explainer": {
   "lede": "Nobody knows. This machine is a counter in base 4 whose digits are whole blocks of the tape: each time the head comes back to the left end, the first block loses 4 copies, the second 12, the third 48, and so on; when the first block runs out, the second one takes its place.",
