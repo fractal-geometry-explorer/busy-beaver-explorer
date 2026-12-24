@@ -86,25 +86,39 @@ simulator runs everything else (the wall within 3 blocks of a defect or of a tap
 the direct run exactly: the tape and the step count of all 21,693 sweeps of the first 3·10^9 steps
 (`walls.py check`), and it reaches 4,000,000 sweeps (step 1.0·10^14) in a few minutes without a halt.
 
-**Why the low part is a clock.** What the wall does left of a long block does not depend on anything right of
-it: when the wall comes back, it comes back as the same left-going wave. So the tape cut after the block that
-follows separator J runs by itself (`walls.py cycle J T0 P` runs it with the long blocks set to 10^9 and the wall
-handed back whenever it leaves). For J = 6 the cut tape returns to the same state after 64 sweeps, with n0 + 64 and
-n2 + 16 and no long block ever shorter than at the start. Since the long blocks count only through their parity,
-the low part therefore repeats with period 64 for as long as the machine runs. In those 64 sweeps the wall goes
-past separator 6 nineteen times, in the sweeps numbered 10, 11, 18, 27, 43, 50, 58 and 59 mod 64 (three times in
-sweep 10, four in sweep 27, because it is turned back at separator 6 and sent out again). In sweeps 26 and 42 it
-only turns at separator 6, which changes the block behind it: that accounts for the ten sweeps of the measured
-schedule.
+**Why the low part is a clock.** What happens left of a long block does not depend on what lies right of it, because
+the wall comes back out of the block always as the same left-going wave. So the tape cut after the block that follows
+separator J runs by itself (`walls.py cycle J T0 P` runs it with the long blocks set to 10^9 and the wall handed back
+whenever it leaves). For J = 6 the cut tape returns to the same state after 64 sweeps, with n0 + 64 and n2 + 16. In
+those 64 sweeps the wall goes past separator 6 nineteen times, in the sweeps numbered 10, 11, 18, 27, 43, 50, 58 and
+59 mod 64 (three times in sweep 10, four in sweep 27, because it is turned back at separator 6 and sent out again). In
+sweeps 26 and 42 it only turns at separator 6, which changes the block behind it: that accounts for the ten sweeps of
+the measured schedule.
 
-`lean/Cycle64.lean` (written by `py/cycle64.py`) proves the cycle piece by piece in Lean's kernel: 83 theorems, one
-for each of the 64 sweeps and one for each of the 19 returns of the wall, each for every n0 = 2a+4 or 2a+5, every
-n2 = 2b+4 or 2b+5 and every tape beyond the first four blocks of n6. A piece runs from the start of a sweep, or
-from the wall coming back through n6, to the end of the sweep or to the wall leaving through n6. The script checks
-on numbers that each sweep ends in the state from which the next theorem starts and that the 64 close up (n0 + 64,
-n2 + 16). Not in Lean: the glue between the pieces, namely that the tape beyond n6 hands the wall back as the same
-left-going wave (true whenever it comes back at all) and the re-bracketing between one theorem's end and the
-next one's start. So "the low part repeats every 64 sweeps for all time" is proved up to that glue.
+**The odometer never stops, unless the head is lost beyond it (Lean).** Three steps, each for all lengths of the blocks:
+
+1. *The cycle.* `lean/Cycle64.lean` (written by `py/cycle64.py`) proves the 64 sweeps in 83 pieces, and
+   `lean/Cycle64Glue.lean` (`py/cycle64glue.py`) composes them: from the start of the cycle, with c + 10 blocks of n6 and
+   then any tape X, the machine reaches the start of the cycle again with n0 + 64, n2 + 16 and c + 28 blocks, provided each
+   of the 19 arrivals at X is answered by the left-going wave or not at all (`Back`).
+2. *Every tape answers so.* `lean/Return.lean` proves that a table of claims "from this state, on a tape that begins with
+   these cells, the head can come back past this cell only in these ways" is right for every tape once each claim passes
+   a check that uses the other claims. `lean/ReturnData.lean` (`py/returns.py`) is such a table with 783 claims, checked by
+   the kernel. By it, six cells left of the point of arrival every return is the left-going wave, whatever stands beyond:
+   separators side by side, merges, the blank end, or cells the run never writes.
+3. *The long block is not used up.* An arrival can cost up to 2 blocks of n6, and 19 arrivals share the 18 blocks that
+   the cycle adds. A second table (1,108 entries: arrival, parity of n6, first cells of the tape behind it) shows that n6
+   never falls more than 18 blocks below its start, for every tape. (The worst tapes found cost 17 and 15 in turn.)
+
+Together (`forever`, `lean/Forever.lean`): from the start of the cycle with n6 at least 30 and any tape behind it, either
+the machine goes round the cycle for ever, or at one of the arrivals the head never comes back over the last two blocks
+of n6: it halts further right or runs there for ever. The run from blank tape is at such a start at step 2,244,487
+(sweep 576, n6 = 31; `lean/FromBlank.lean`), so the statement holds for it (`run_from_blank`), and if the machine halts,
+the head has first been lost beyond n6 (`lost_of_haltsFromBlank`). What remains open is only what happens beyond n6.
+
+An earlier version of this page first claimed the endless cycle without proof, then took it back and said that for an
+arbitrary tape beyond the wall can come back in other forms. That second statement was wrong as well: next to the point of
+arrival there are other forms, but six cells further left there is only the wave.
 
 **Mod 128, 256 and beyond: every separator doubles the period.** The first J separators have period 4, 8, 8, 16,
 32, 64 for J = 1..6 and then 2^J: 128, 256, 512, ... 8192 for J = 7..13 (`walls.py periods 300000`; the cut tapes
@@ -133,17 +147,23 @@ side, new separators forming.
 
 has the same form as the tapes of the run, and from it the machine halts in its 41st sweep, after 18,701 steps
 (`walls.py tape 60 2 01 5 ...`, a plain cell-by-cell run, and Lean's kernel: `haltTape_halts` in
-`lean/HaltExample.lean`). It was the only halt among 73,000 random starting tapes (2 to 8 separators, blocks of 1
-to 9; `walls.py random 22 20000 400` finds it), which made about 10^7 visits to the right end. The shape that
-halts is assembled in steps: the end `111, one 011, 1 01` is what the wall leaves when it eats the last two
-blocks at the blank end; a pair `111 111` before it was seen about once per 400 runs; and from
-`111 111, one 011, 1 01` the machine halts for 164 of 1,872 small tapes put on its left.
+`lean/HaltExample.lean`). Random starting tapes (2 to 8 separators, blocks of 1 to 9) give
+more: 5 of 1,173,000 halted, in sweeps 41, 85, 96, 96 and 1,476 (`walls random SEED RUNS SWEEPS` with `c/walls.cpp`:
+seeds 1 and 2 with 400,000 runs of 400 sweeps, seeds 31, 32, 33 with 100,000 runs of 1,600 sweeps; the first one with
+`walls.py random 22 20000 400`). The shape that halts is assembled in steps: the end `111, one 011, 1 01` is what the
+wall leaves when it eats the last two blocks at the blank end; a pair `111 111` before it was seen about once per 400
+runs; and from `111 111, one 011, 1 01` the machine halts for 164 of 1,872 small tapes put on its left.
 
-So the run from blank tape is one ticket after another in that lottery: a chance of the order of 10^-7 per
-visit to the right end (one halt seen, so uncertain by a factor of 10 or more either way) and about 200 visits
-per factor 10 in steps. If the visits keep coming at that rate the machine halts, but the expected time is of the
-order of 10^50,000 steps, far beyond any run, and nothing here proves the visits keep that rate or that the
-real run's right end is as random as a random tape's. No halt in 3.1·10^16 steps (about 2,300 visits).
+How long is that lottery? A visit to the right end counts as a ticket only when its window (the cells near the wall
+up to the tape end) is new in the run: many random tapes settle into repeating the same visits. By that count the
+random runs had about 1.3·10^8 tickets and 5 halts, a chance of about 4·10^-8 per ticket (five events: 1 to 9·10^-8).
+The run from blank tape gets about 90 new windows each time the sweep number doubles (1,068 in the first 262,144
+sweeps), about 150 per factor 10 in steps. If its right end is as random as that of the random tapes and the tickets
+keep coming, the machine halts, but only after some 10^5 further factors of 10 in the step count. Neither condition is
+proved. (An earlier estimate here, 10^-7 per visit, came from one halt and counted repeated visits.)
+
+No halt in 1.58·10^18 steps: `walls run 500000000` runs 500,000,000 sweeps from blank tape, 2,805 visits to the
+right end.
 
 ## Halting
 
@@ -160,13 +180,20 @@ right read `111101`.
 - `lean/HaltExample.lean` (kernel): a tape of the run's form from which the machine halts after 18,701 steps.
 - `lean/Cycle64.lean` (kernel, written by `py/cycle64.py`): the 64-sweep cycle of the low part in 83 pieces, for
   all lengths of the long blocks.
+- `lean/Cycle64Glue.lean` (kernel, written by `py/cycle64glue.py`): `cycle64`, the pieces composed into one theorem,
+  with the condition on the tape beyond n6 as a hypothesis.
+- `lean/Return.lean`, `lean/ReturnData.lean` (written by `py/returns.py`), `lean/Forever.lean` (all kernel): `forever`, the
+  same for every tape beyond, without the hypothesis: the cycle goes on for ever or the head is lost beyond n6.
+- `lean/FromBlank.lean`: `run_from_blank` and `lost_of_haltsFromBlank`, the same for the run from blank tape. The first
+  2,244,487 steps are evaluated by `native_decide`, the rest by the kernel.
 - `lean/Rules.lean` (kernel, written by `py/rules.py`): the rightward crossing `walk_DA` (D and A take turns over
   the blocks); the sweeps `sweep_1` and `sweep_01` for all block lengths and any tape beyond; the halting situation
   `halt_D`.
 - Trusted computation: `tools/c/rleaccel.cpp` with blocks of 6 cells finds no halt in 3.1·10^16 steps (tape 2.8·10^8
   cells); `py/levels.py` on the sweeps of the first 3·10^9 steps gives the periods above and the schedule of the carries into the high part;
   `py/walls.py` (the wall-and-defect simulator, checked against the direct run) gives the 64-sweep cycle of the cut
-  tape, the doubling periods, no halt in 1.0·10^14 steps and the windows that halt.
+  tape, the doubling periods and the windows that halt; `c/walls.cpp`, the same simulator in C++ (same tapes and step
+  counts as the direct run on all 21,693 sweeps), finds no halt in 1.58·10^18 steps.
 
 ## Deciders tried without success
 
@@ -175,10 +202,10 @@ right read `111101`.
 
 ## For later
 
-- One Lean theorem for the whole cycle: state the cut tape as a system of its own and compose the 83 pieces of
-  `lean/Cycle64.lean`, so that the glue between them is checked too.
-- A sharper lottery estimate: the chance per right-end visit rests on one halt in 10^7 visits. A C version of
-  `walls.py` would give 100 times the sample, and the real run's right end could be compared with the random ones.
+- One level more: with the block after separator 7 long as well the same theorem for J = 7 gives n6 + 4 per 128 sweeps,
+  but that block drains, so the statement can hold only between two merges of separators 7 and 8.
+- `Return.lean` uses nothing of this machine but its table: it could show for other machines that the head comes back
+  from any tape in one form only.
 - The same odometer in 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC and in the three cascade machines whose first
   five blocks have period 64 sweeps (item 5 of the 24 December brainstorm): test whether their periods also double
   per separator.
@@ -189,6 +216,9 @@ right read `111101`.
 . /etc/profile.d/lean.sh && holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/lean/check.sh
 python3 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/py/rules.py      # rewrites lean/Rules.lean
 python3 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/py/cycle64.py    # rewrites lean/Cycle64.lean (83 theorems, 2.3 MB)
+python3 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/py/cycle64glue.py  # rewrites lean/Cycle64Glue.lean
+python3 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/py/returns.py    # rewrites lean/ReturnData.lean
+g++ -O2 -std=c++17 -o /tmp/walls holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/c/walls.cpp && /tmp/walls snaps 21693 | tail -1   # also: run N, clock N, random SEED RUNS SWEEPS
 /tmp/leftsnaps 3000000000 | python3 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/py/walls.py check
 python3 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/py/walls.py cycle 6 1024 64   # also: rules, periods N, halts, run N
 gcc -O3 -o /tmp/leftsnaps holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/c/leftsnaps.c
