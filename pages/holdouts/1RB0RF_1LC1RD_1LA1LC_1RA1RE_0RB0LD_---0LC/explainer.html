@@ -186,7 +186,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 21 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
@@ -362,7 +362,7 @@ W(Q, x, m)  =  apply W m-1 more times to W(Q | x+1), then append 1     (m &ge; 1
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 21 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -372,6 +372,8 @@ W(Q, x, m)  =  apply W m-1 more times to W(Q | x+1), then append 1     (m &ge; 1
     <button type="button" data-f="open" aria-pressed="false">Open</button>
   </div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>step_none_iff</code>, <code>lean/Blank.lean</code></div></div><div><b>The halting configurations</b><p>The machine stops exactly when it reads the symbol of a halting transition (F0); the generated statement covers every configuration.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>H73584.halts_iff</code>, <code>H129887.halts_iff_from</code>, <code>holdouts/1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA/lean/Sibling.lean</code></div></div><div><b>Halts exactly when the stack model of 1RB1RA_1LC0LF&hellip; halts from CALL(3, &epsilon;)</b><p>Mirrored and renamed (A&rarr;B, B&rarr;C, C&rarr;A, D, E, F unchanged), this table is that of <a href="../1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA/explainer.html"><code>1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA</code></a>, so this machine halts from blank tape iff that table does when started in B (<code>TM.halts_of_map</code>). After four steps that run is at <code>den &lang;[], CALL(3, [])&rang;</code>, which satisfies the model's invariant <code>Inv</code>; <code>inv_step</code> (the model never gets stuck on such states) and <code>mrun_sound</code> hold for every state, so <code>halts_iff_from</code> gives: this machine halts iff the model's run from that state reaches its halting transition.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w">scratch check, 21 December 2026</div></div><div><b>The model from CALL(3, &epsilon;) is this machine's run</b><p>A Python copy of <code>mstep</code> run from CALL(3, &epsilon;) agrees with direct simulation of this machine at all of its first 200,000 model states (1.32&middot;10<sup>6</sup> steps), and runs 400,000 transitions without halting or getting stuck.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halt_route</code>, <code>lean/Route.lean</code> (written by <code>py/route.py</code>)</div></div><div><b>Where a halt can come from</b><p>If the machine halts on its third step from a configuration, that configuration is one of: D with 0 under the head, 1 right, 0 two right. So a run can reach a halt only through one of these patterns, and a proof that the machine never halts only has to rule them out. The proof splits on the state and the five cells around the head.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10,000 steps</b><p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10<sup>7</sup> steps</b><p>The same run, evaluated by compiled code.</p></div></div>

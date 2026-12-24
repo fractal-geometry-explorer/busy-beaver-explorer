@@ -134,6 +134,12 @@
    "where": ""
   },
   {
+   "level": "kernel",
+   "title": "The token map also decides 1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA",
+   "text": "That machine is this table started in state C; one step from blank tape in C is the token state <code>Fs 1 [] []</code>, so it halts from blank tape iff the orbit of this machine's token map from <code>Fs 1 [] []</code> stops (<code>H108051.halts_iff</code>). The two orbits share no token state in their first 2,000,000 steps.",
+   "where": "<code>H139327.halts_iff_fromC</code>, <code>H108051.halts_iff</code>, <code>lean/Sibling.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",
