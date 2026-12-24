@@ -8,7 +8,8 @@ together, proved to be moves of `next`, and longer evaluations; the states they 
 here with g++), which makes the same moves.
 
 usage (from the repo root):  python3 tools/py/g13/atm/atmlean.py <machine> > holdouts/<machine>/lean/Atm.lean
-                             python3 tools/py/g13/atm/atmlean.py <machine> fast > holdouts/<machine>/lean/AtmFast.lean"""
+                             python3 tools/py/g13/atm/atmlean.py <machine> fast > holdouts/<machine>/lean/AtmFast.lean
+                             python3 tools/py/g13/atm/atmlean.py <machine> roundmap > holdouts/<machine>/lean/RoundMap.lean"""
 import os
 import subprocess
 import sys
@@ -155,6 +156,10 @@ def main():
     m = sys.argv[1]; P = atm.MACHINES[m]; ns = P['ns']
     if sys.argv[2:] == ["fast"]:
         return fast(m, P)
+    if sys.argv[2:] == ["roundmap"]:
+        body = open(os.path.join(HERE, "atm_roundmap.lean.in")).read()
+        return sys.stdout.write(body.replace("MACHINE", m).replace("namespace NS", "namespace " + ns)
+                                .replace("end NS", "end " + ns))
     ths = [prove(m, name, a, b, doc=doc, rotate=True)[0] for name, a, b, doc in pieces(m, P)]
     # one piece is a long concrete run (85 steps): its `rfl` needs a deeper recursion limit
     ths = ["set_option maxRecDepth 4000 in\n" + t if "theorem a_end3_1end " in t else t for t in ths]

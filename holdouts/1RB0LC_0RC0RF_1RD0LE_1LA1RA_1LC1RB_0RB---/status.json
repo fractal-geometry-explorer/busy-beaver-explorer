@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 23 December 2026.",
+ "asof": "Status as of 24 December 2026.",
  "verdict": [
   "<b>Open; analysis only begun.</b> Sampled when the head is in E at the left end, the tape is a list of blocks of the words <code>0100</code>, <code>0010</code> and <code>0001</code>, as in <code>E&gt; (10)^2 (0100)^189 (10)^3 (0010)^633 (01)^2 (0001)^n</code> plus a short tail. All blocks but the last are frozen. The last one grows by a factor of about 1.4 per event: n = 13, 159, 363, &hellip;, 28,645, 40,230 up to step 1.9&middot;10<sup>10</sup>. From time to time a new level begins: 189 copies of <code>0100</code> froze at step 0.43&middot;10<sup>6</sup>, and 633 copies of <code>0010</code> at step 9.1&middot;10<sup>6</sup>. The exact map and the halting condition are further work.",
   "<b>Third pass.</b> No halt in 10<sup>18</sup> steps (macro simulation); the third level froze at 40,231 copies and a fourth grows. The growth factor 1.40 is 7/5 (community tracker: a recursive counter)."
@@ -66,6 +66,36 @@
    "where": "<code>py/coverage.py 1e8</code>"
   },
   {
+   "level": "kernel",
+   "title": "Rounds and resets on blocks",
+   "text": "Ten rules for every block length. A round: the bar (1110)<sup>a</sup> 0 (0111)<sup>b</sup> moves two words from its right part to its left part and the tail steps through seven forms, adding two words to the next block every seven rounds. A reset: with the bar used up, the next block is rebuilt, seven new words for five old ones. This is the origin of the growth factor 7/5. The start and end of a reset, the second level and the condition for a block to freeze are not proved.",
+   "where": "<code>lean/Rounds.lean</code> (from <code>py/rounds.py</code>), <code>decode/NOTES.md</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Gates around a counter answer the head forever",
+   "text": "In a round the head visits the right part of the tape once (in at B with a 1 behind it, out at C leaving two 1s). A frozen block is a one-bit gate: with its flag at 1 the visit clears the flag and touches nothing behind it; with the flag at 0 the visit is handed to the part behind and the flag is set on the way back. Any nest of such gates around the counter answers a visit with a nest of the same depth, and against such a right part a bar of b + 2j words is carried 2j words in j rounds, for any tape further left. This covers the run between two events where a bar is used up; those events are not proved.",
+   "where": "<code>nest_ticker</code>, <code>bar_run</code> in <code>lean/Nest.lean</code> (by hand), on the rules of <code>lean/Tick.lean</code> (from <code>py/tick.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The bar at the left end used up",
+   "text": "With the bar at the left end of the tape used up and a gate with its flag at 1 behind it, the head crosses the gate's block and gives the part behind it one tick; on the way back the old bar is rebuilt and parked, and the gate's block is the new bar. Both halves are rules for every length and any tape behind the gate.",
+   "where": "<code>used_up_in</code>, <code>used_up_out</code> in <code>lean/Tick.lean</code> (from <code>py/tick.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The turns",
+   "text": "Cut the run wherever a copy of a sweep rule starts at the head; the stretches in between are the turns. The 22 kinds seen in the run, and 5 more from the partner's run, are each proved as a rule for every tape around: a turn reads only the cells it visits. None contains the halting transition.",
+   "where": "<code>lean/Turns.lean</code> (from <code>py/turns.py</code>)"
+  },
+  {
+   "level": "trusted",
+   "title": "To 2&middot;10<sup>11</sup> steps the run is 15 sweep rules and 22 turns",
+   "text": "In the first 2&middot;10<sup>11</sup> steps from blank tape, 99.9939% of the steps are copies of the 15 sweep rules and the rest are the 22 turns; no new kind of turn appears after step 751,293. It is not proved that the list stays complete. A halt needs a configuration that no rule and no listed turn fits.",
+   "where": "<code>c/turns.c</code> (<code>turns 200000000000 A</code>, 20 minutes)"
+  },
+  {
    "level": "trusted",
    "title": "The shape of the run from blank tape",
    "text": "The E-events at the left end up to 1.93&middot;10<sup>10</sup> steps have the form described: a frozen prefix <code>(10)^2 (0100)^189 (10)^3 (0010)^633 (01)^2</code> since step 9.1&middot;10<sup>6</sup>, then <code>(0001)^n</code> with n = 13, 159, 363, 649, 1050, 1612, 2398, 3499, 5039, 7197, 10215, 14443, 20361, 28645, 40230, then a short tail (<code>0^5 1^2</code>, <code>(001)^2 1</code>, <code>0^2 1^2</code>, &hellip;). At the last event the tail is <code>0^2 (10)^2 (0010)^7 0^2 1^2</code>, which looks like the start of a new level.",
@@ -82,6 +112,12 @@
    "title": "No halt in the first 6.93&middot;10<sup>22</sup> steps (accelerated run, blocks of 4 and a back symbol)",
    "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,525,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.93&middot;10<sup>22</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- 4b 1525400000</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 2.49&middot;10<sup>89</sup> steps (run by rounds)",
+   "text": "A simulator on words with exact repeat counts (<code>py/blocksim.py</code>: the 15 Lean sweep rules, sweeps it checks on their own cells, single steps) with two jumps that apply theorems of this folder (<code>py/nestsim.py</code>: all rounds of a bar at once by <code>bar_run</code>, and the 7/5 loop) runs 30,000,022 moves from blank tape, to step 2.49&middot;10<sup>89</sup>, without a halt. The code is Python and not checked in Lean. Tests: the block simulator equals a direct run after every move for 5&middot;10<sup>6</sup> steps; the runs with and without jumps agree in tape and step count after each of the first 88 jumps (8.8&middot;10<sup>10</sup> steps); 4,400 jumps on random small tapes equal a direct run; the block sizes at 5&middot;10<sup>21</sup> steps are those of the earlier macro run.",
+   "where": "<code>python3 py/nestsim.py 30000000</code> (14 minutes; last lines in <code>py/nestsim_3e7.txt</code>), <code>--check</code>, <code>--selftest</code>"
   },
   {
    "level": "trusted",
@@ -158,8 +194,8 @@
    },
    {
     "level": "kernel",
-    "value": "15 sweep rules",
-    "text": "Proved in Lean for all lengths; their copies make up 99.75% of the first 10<sup>8</sup> steps."
+    "value": "15 sweeps, 22 turns",
+    "text": "Proved in Lean for every tape around. Together they replay the first 2&middot;10<sup>11</sup> steps exactly (the replay is a computation)."
    }
   ],
   "presets": [
@@ -238,7 +274,7 @@
    }
   ]
  },
- "summary": "A growing list of frozen blocks: the last block of the tape grows by a factor of about 1.4 per sweep while the earlier blocks stay fixed, and from time to time a new level with a new word starts; the map and halting condition are not yet known. Accelerated run: no halt in 6.93e22 steps.",
+ "summary": "A growing list of frozen blocks: the last block of the tape grows by a factor of about 1.4 per sweep while the earlier blocks stay fixed, and from time to time a new level with a new word starts; the map and halting condition are not yet known. Run by rounds: no halt in 2.49e89 steps.",
  "family": "List of frozen blocks with a last block growing by about 1.4 per sweep",
  "decision": "open"
 }

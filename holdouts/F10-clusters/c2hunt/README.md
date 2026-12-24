@@ -205,6 +205,36 @@ with and without the "continue from the stuck state" shortcut (K = 21 `eed001b88
 table equals the accelerator's for every n from 2 to 3,000,000, and `c2model orbit 20000000` ends with the same
 `calls=2205115 dig=12999c317109a1ee` as the exact run, at about ten times the speed.
 
+## Checks at full size, and how close calls come to a halt (24 December)
+
+**The model against the exact accelerator at block lengths up to 2^60.** `c2lists.cpp` starts the exact
+accelerator on any block list, so the model can be tested far beyond what a step-by-step run reaches.
+`model_big.py` runs random lists (one to six blocks, `|` and `y` between them, lengths up to 2^30, 2^50 and 2^60)
+to the next single tape with both: of 60,000 lists, 58,990 agree on the single tape, 1,005 agree on a halt, none
+differs (5 start in a degenerate situation where the model has no rule). And for 300,005 single tapes with up to
+2^60 ones (200,000 random sizes from 20 to 60 bits, 100,000 in the two deepest known classes n ≡ 73,743 mod 2^17
+and n ≡ 834,559 mod 2^20, and the record numbers of the class search) `c2model` and the accelerator give the same
+f(n). The rules are still not proved for all lengths, but they are now tested at the sizes the class search uses.
+
+**Closeness to a halt is scale-free.** `c2near` records, per call, the smallest A = (first block + 2) at a state
+`a x | …` at the blank end; a halt needs A to be halved down to about 2. For 2,000,000 random n of each size from
+16 to 60 bits (b bits) the share of calls with smallest A below 2^(b−2) is 2.7%, below 2^(b−4) it is 3.2·10^-5,
+below 2^(b−6) about 5·10^-7 (one call in 2,000,000), the same at every size. So for a typical n each further halving costs a factor of about 5.4, and a halt
+at b bits would need about b of them: by this count the expected number of halting single tapes above 2^56 is far
+below 10^-20. The exact maximum over **all** n below 2^38 (`NEAR=1 ./c2classes 38 20 0 1`, 4 minutes; only the numbers the
+class search runs directly can come close, the decided classes return) grows much more slowly than the size:
+
+| bits of n | 17 | 20 | 25 | 30 | 33 | 36 | 38 |
+|---|---|---|---|---|---|---|---|
+| most halvings, log2(n / smallest A) | 9.35 (n = 73,743) | 4.63 | 10.45 (n = 26,819,167) | 11.36 | 12.09 (n = 6,151,594,451) | 11.10 | 11.43 |
+
+A halt at b bits needs about b halvings; the record is 12 at 33 bits and the early outlier n = 73,743 stays the
+closest relative to its size (one halving per 1.8 digits; above 2^25 every number needs more than 2.6 digits per
+halving). Nothing here excludes a class that halves faster than one digit per halving at some larger size; that
+is the gap a proof would have to close. One structural fact helps: at the start of a chain A is
+α·n + β on the class, and it must be halved to nothing, so on each class, for each length s and each small end value u, at
+most one number n = (2^s·u − β)/α can complete the chain. Halting numbers, if any, are that rigid.
+
 ## Long runs
 
 Four checkpointed jobs (`notes/long-runs.md`) ran for two chunks on 23 December and were then paused, with no halt:
@@ -230,6 +260,57 @@ from the blank tape up to there. The exact orbit job was then paused at **n = 6,
 `c2model scan 4400000001 5017640001` gives the exact job's `calls=617640000 dig=513fa0f5a347513d`. The exact jobs
 stay paused; the class search above replaces them.
 
+## The list rules are theorems (24 December)
+
+Until now the list model (`model.py`) was a description fitted to traces and then tested against the machine.
+Its rules are now proved for every block length, as single events (one bounce, one turn) that the model strings together.
+
+`prover.py` runs the machine on a tape whose blocks have symbolic lengths (`(01)^K` with K any number above a
+stated bound). It steps the machine exactly and does only two things to a block: it crosses it in one go when
+one copy is crossed in the same state (induction on the length), with or without a few cells of pattern that
+travel with the head, and otherwise it takes one copy off when the bounds say there is one. A tape end is blank
+or a WALL, cells the run is not allowed to touch, so a statement proved next to a wall holds whatever is behind it.
+
+`rules.py` lists 49 rules of the form "this state reaches that state" (two of them "this state halts") and
+`python3 rules.py prove` proves all 49 (under a second). Besides the three states of `model.py` (EV2, pinch P, walk W) there
+are three in-between ones: the sweep S, the state M right after a walk has merged two blocks, and the walk B
+against the blank end. The rules are single events:
+
+| group | rules |
+|---|---|
+| sweep | start; pass a `\|` in front of a block; run into `\| \|` (halt); lone 1 at the right end; turn at the right end, at a `y` or at an `x`, back to a `\|` (pinch) or a `y` (walk) |
+| pinch | one bounce `K \| (m+2) x r` to `(K+1) \| m x (r+1)`; the end with m = 1 (a `y` and a sweep) and with m = 0 (the head leaves left to a `\|`, a `y` or the blank end); `Q \| \| m x` fuses the two `\|`; `\| \| m x` at the blank end halts |
+| walk | one bounce `K y (a+1) x r` to `K y a x (r+1)`; the merge into one block of K + r + 3 units |
+| after a merge | at the blank end, under `\|`, under `\| \|`, under `Q \|` (three left contexts), under `Q \| \|`, under `y` |
+| blank end | one bounce of `m x r`, and the end with m = 0 |
+
+Each closed form of `model.py` is one of these bounces repeated (m/2 pinch bounces, a walk bounces, the walk
+against the blank end), so it follows by induction on the count.
+
+Three checks tie this together, all passing:
+
+* `python3 rules.py test 300`: every rule on the plain machine (no prover) with random numbers and random tokens
+  behind each wall, 14,700 runs.
+* `python3 rules.py check 4000` (4 minutes): applying the rules one at a time gives the same f(n) as `model.py`
+  for n = 5 to 3,999, and from 40,000 random states the rules reach the state `model.py` gives in all 35,551
+  cases where `model.py` has a rule (0 different, 0 without a rule here).
+* The class search above stops whenever the model has no rule; it had 0 stops below 2^56.
+
+The closed forms no longer need `model.py` at all. `rules.jump` repeats a rule that applies again and again in
+one go: if the rule takes s to t and t to t + d (same tokens, numbers shifted by d), it takes t + j d to
+t + (j+1) d as long as its left side matches, because a rule is linear in its variables, so by induction it takes
+s to t + J d; J is found by bisection and the last application is done for real. `rules.f(n)` therefore computes
+f(n) from the 49 proved rules and this one induction, at any size. `python3 rules.py big 40000 400 200` (5 minutes)
+compares it with `model.py`: no difference for n = 5 to 40,000 and for 18,400 random n between 2^19 and 2^200.
+
+What is proved: each of the 49 rules, for all block lengths, and with them every value `rules.f(n)` returns
+(given that `prover.py` and the 60 lines of matching in `rules.py` are right; the plain-machine test guards the
+first). What is tested, not proved: that `model.py` and its C++ copies (`c2model`, `c2classes`) compute the same
+thing. The 2^56 bound was computed by `c2classes`, so it is a theorem only up to that equality, which holds on
+every comparison made so far. Closing it fully would take a class search driven by the rule table itself and a
+second run of the 2^56 job. What stays open is unchanged: nobody knows that the rules never lead to one of the two
+halting rules from the blank tape.
+
 ## Files and checks
 
     g++ -O2 -w -o c2hunt holdouts/F10-clusters/c2hunt/c2hunt.cpp
@@ -244,7 +325,10 @@ stay paused; the class search above replaces them.
     python3 holdouts/F10-clusters/c2hunt/model.py 73743 400      # the states of the near-miss call
     python3 holdouts/F10-clusters/c2hunt/classes.py 14 list      # the decided classes modulo 2^14 (20 s)
     g++ -O2 -w -o c2model holdouts/F10-clusters/c2hunt/c2model.cpp && ./c2model orbit 20000000   # same FINAL line as c2hunt, 2 s
+    (cd holdouts/F10-clusters/c2hunt && g++ -O2 -w -o c2lists c2lists.cpp && python3 model_big.py 20000 60 8)   # 4 s
+    g++ -O2 -w -o c2near holdouts/F10-clusters/c2hunt/c2near.cpp && ./c2near 1 2000000   # 30 s
     g++ -O2 -w -o c2classes holdouts/F10-clusters/c2hunt/c2classes.cpp && ./c2classes 36 20 0 1  # dig=53e1033fa8abfc82 (11 s)
+    (cd holdouts/F10-clusters/c2hunt && python3 rules.py prove && python3 rules.py test 300 && python3 rules.py big 2000 20 200)   # 49 of 49 rules proved
 
 `orbit` and `scan` write `state.txt` and `PROGRESS` in the current directory (or `$LR_CKPT`) and resume from them;
 `verify.py` checks a checkpoint. `c2first N0 N1` prints the smallest first block per call (`c2first -1 0 1 < list`

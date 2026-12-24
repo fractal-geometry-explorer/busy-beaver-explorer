@@ -33,6 +33,11 @@ RULES = [
     ('refill_tail0', 'L 1110 110 0 110 (110110)^m 11 C> 0^inf',
      'L 1 1 1 B> 0 1 (001001)^m+2 001 0^inf',
      'The end of the refill (`refill_tail` of `TripRules2.lean`) with nothing assumed left of the `1110`.'),
+    ('term_turn', 'L 1 1 D> 0 1 (001001)^u+1 1 (001001)^v+1 0 1 0 0 1 R',
+     'L 1 (110110)^u+1 110 1 (110110)^v+1 1 1 C> 0 0 1 R',
+     'The transfer back reaches the end of the list while the counter is not empty: the two entries at the '
+     'boundary become blocks on the left, the `0 1` before the counter is used up, and the head is on the counter. '
+     'The complementing pass to the left starts here.'),
 ]
 
 DOC = """# The start-up of a cycle of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC, and the transfer back

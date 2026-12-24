@@ -1,0 +1,96 @@
+# hybrid.py started from the tape of the direct run at step 1,080,653, through width 29. 'sweep' counts from that tape; n is the number of copies of 1101 on the right (the sweep number from blank tape is n + 156).
+# Q = 4*(binary digits) + 2*flag + shift bit of the frozen block; C below is Q >> 1, v is Q & 1.
+sweep 11 before overflow: - k 8 Q 953 cap 1023 F 150 T 4 n 26
+   after:  L k 8 C 23 v 0 F 150 T 4 n 27 steps 72341
+sweep 24 before overflow: L k 8 Q 1018 cap 1023 F 150 T 4 n 39
+   after:  - k 9 C 37 v 1 F 150 T 4 n 40 steps 50467
+sweep 49 before overflow: - k 9 Q 2019 cap 2047 F 150 T 4 n 64
+   after:  L k 9 C 36 v 0 F 150 T 4 n 65 steps 92365
+sweep 74 before overflow: L k 9 Q 2016 cap 2047 F 150 T 4 n 89
+   after:  - k 10 C 24 v 1 F 150 T 4 n 90 steps 50455
+sweep 124 before overflow: - k 10 Q 4018 cap 4095 F 150 T 4 n 139
+   after:  L k 10 C 12 v 1 F 150 T 4 n 140 steps 130725
+sweep 175 before overflow: L k 10 Q 4075 cap 4095 F 150 T 4 n 190
+   after:  - k 11 C 30 v 0 F 150 T 4 n 191 steps 51707
+sweep 276 before overflow: - k 11 Q 8160 cap 8191 F 150 T 4 n 291
+   after:  L k 11 C 40 v 1 F 150 T 4 n 292 steps 211019
+sweep 377 before overflow: L k 11 Q 8181 cap 8191 F 150 T 4 n 392
+   after:  - k 12 C 35 v 0 F 150 T 4 n 393 steps 51707
+sweep 579 before overflow: - k 12 Q 16351 cap 16383 F 150 T 4 n 594
+   after:  L k 12 C 37 v 0 F 150 T 4 n 595 steps 370971
+sweep 781 before overflow: L k 12 Q 16355 cap 16383 F 150 T 4 n 796
+   after:  - k 13 C 26 v 0 F 150 T 4 n 797 steps 51731
+sweep 1185 before overflow: - k 13 Q 32695 cap 32767 F 150 T 4 n 1200
+   after:  L k 13 C 27 v 0 F 150 T 4 n 1201 steps 690241
+sweep 1589 before overflow: L k 13 Q 32697 cap 32767 F 150 T 4 n 1604
+   after:  - k 14 C 5 v 0 F 150 T 4 n 1605 steps 51731
+sweep 2398 before overflow: - k 14 Q 65458 cap 65535 F 150 T 4 n 2413
+   after:  other form steps 1421361
+sweep 2399 other form 10110100110100110100110100110100110100110100110110110100110100110110110110110110110100110111011101110100[1101^148]01011101101010111011101110[1101^31]1100
+sweep 4813 before overflow: L k 14 Q 65520 cap 65535 F 150 T 3 n 4829
+   after:  - k 15 C 5 v 1 F 150 T 3 n 4830 steps 16657
+sweep 9668 before overflow: - k 15 Q 131069 cap 131071 F 150 T 3 n 9684
+   after:  L k 15 C 23 v 0 F 150 T 3 n 9685 steps 2567291
+sweep 14521 before overflow: L k 15 Q 131050 cap 131071 F 150 T 3 n 14537
+   after:  - k 16 C 2 v 1 F 150 T 3 n 14538 steps 16717
+sweep 24230 before overflow: - k 16 Q 262121 cap 262143 F 150 T 3 n 24246
+   after:  L k 16 C 14 v 0 F 150 T 3 n 24247 steps 5115969
+sweep 33938 before overflow: L k 16 Q 262117 cap 262143 F 150 T 3 n 33954
+   after:  - k 17 C 0 v 0 F 150 T 3 n 33955 steps 17945
+sweep 53357 before overflow: - k 17 Q 524286 cap 524287 F 150 T 3 n 53373
+   after:  L k 17 C 29 v 1 F 150 T 3 n 53374 steps 10212577
+sweep 72773 before overflow: L k 17 Q 524264 cap 524287 F 150 T 3 n 72789
+   after:  - k 18 C 1 v 1 F 150 T 3 n 72790 steps 16705
+sweep 111610 before overflow: - k 18 Q 1048575 cap 1048575 F 150 T 3 n 111626
+   after:  L k 18 C 29 v 0 F 150 T 3 n 111627 steps 20408119
+sweep 150444 before overflow: L k 18 Q 1048549 cap 1048575 F 150 T 3 n 150460
+   after:  - k 19 C 0 v 0 F 150 T 3 n 150461 steps 17969
+sweep 228117 before overflow: - k 19 Q 2097144 cap 2097151 F 150 T 3 n 228133
+   after:  L k 19 C 28 v 1 F 150 T 3 n 228134 steps 40796307
+sweep 305788 before overflow: L k 19 Q 2097147 cap 2097151 F 150 T 3 n 305804
+   after:  - k 20 C 11 v 0 F 150 T 3 n 305805 steps 17969
+sweep 461132 before overflow: - k 20 Q 4194283 cap 4194303 F 150 T 3 n 461148
+   after:  L k 20 C 22 v 0 F 150 T 3 n 461149 steps 81575133
+sweep 616475 before overflow: L k 20 Q 4194278 cap 4194303 F 150 T 3 n 616491
+   after:  - k 21 C 0 v 1 F 150 T 3 n 616492 steps 16789
+sweep 927165 before overflow: - k 21 Q 8388604 cap 8388607 F 150 T 3 n 927181
+   after:  L k 21 C 24 v 1 F 150 T 3 n 927182 steps 163129639
+sweep 1237853 before overflow: L k 21 Q 8388598 cap 8388607 F 150 T 3 n 1237869
+   after:  - k 22 C 8 v 1 F 150 T 3 n 1237870 steps 16801
+sweep 1859231 before overflow: - k 22 Q 16777196 cap 16777215 F 150 T 3 n 1859247
+   after:  other form steps 326335997
+sweep 1859232 other form 10110100110100110100110100110100110100110100110100110100110100110100110100110100110100110100110110110100110100110110110110110110110110110111011101110100[1101^149]010110111011101000[1101^31]1100
+sweep 1859233 other form 10110100110100110100110100110100110100110100110100110100110100110100110100110100110100110100110110110100110100110110110110110110110110110111011101110100[1101^149]010110111011101010[1101^32]1100
+sweep 1859234 other form 10110100110100110100110100110100110100110100110100110100110100110100110100110100110100110100110110110100110100110110110110110110110110110111011101110100[1101^149]010110111011101100[1101^33]1100
+sweep 1859235 other form 10110100110100110100110100110100110100110100110100110100110100110100110100110100110100110100110110110100110100110110110110110110110110110111011101110100[1101^149]010110111011101110[1101^34]1100
+sweep 2480597 before overflow: L k 22 Q 16777199 cap 16777215 F 150 T 3 n 2480613
+   after:  - k 23 C 5 v 0 F 150 T 3 n 2480614 steps 18017
+sweep 3723354 before overflow: - k 23 Q 33554422 cap 33554431 F 150 T 3 n 3723370
+   after:  L k 23 C 26 v 1 F 150 T 3 n 3723371 steps 652465671
+sweep 4966109 before overflow: L k 23 Q 33554411 cap 33554431 F 150 T 3 n 4966125
+   after:  - k 24 C 3 v 0 F 150 T 3 n 4966126 steps 18017
+sweep 7451623 before overflow: - k 24 Q 67108857 cap 67108863 F 150 T 3 n 7451639
+   after:  L k 24 C 33 v 0 F 150 T 3 n 7451640 steps 1304914629
+sweep 9937135 before overflow: L k 24 Q 67108863 cap 67108863 F 150 T 3 n 9937151
+   after:  - k 25 C 13 v 0 F 150 T 3 n 9937152 steps 18041
+sweep 14908161 before overflow: - k 25 Q 134217701 cap 134217727 F 150 T 3 n 14908177
+   after:  L k 25 C 31 v 0 F 150 T 3 n 14908178 steps 2609810097
+sweep 19879186 before overflow: L k 25 Q 134217710 cap 134217727 F 150 T 3 n 19879202
+   after:  - k 26 C 4 v 1 F 150 T 3 n 19879203 steps 16849
+sweep 29821240 before overflow: - k 26 Q 268435440 cap 268435455 F 150 T 3 n 29821256
+   after:  L k 26 C 29 v 1 F 150 T 3 n 29821257 steps 5219597491
+sweep 39763292 before overflow: L k 26 Q 268435436 cap 268435455 F 150 T 3 n 39763308
+   after:  - k 27 C 3 v 1 F 150 T 3 n 39763309 steps 16813
+sweep 59647400 before overflow: - k 27 Q 536870896 cap 536870911 F 150 T 3 n 59647416
+   after:  L k 27 C 31 v 1 F 150 T 3 n 59647417 steps 10439176291
+sweep 79531506 before overflow: L k 27 Q 536870898 cap 536870911 F 150 T 3 n 79531522
+   after:  - k 28 C 6 v 1 F 150 T 3 n 79531523 steps 16849
+sweep 119299722 before overflow: - k 28 Q 1073741818 cap 1073741823 F 150 T 3 n 119299738
+   after:  L k 28 C 36 v 1 F 150 T 3 n 119299739 steps 20878332763
+sweep 159067935 before overflow: L k 28 Q 1073741797 cap 1073741823 F 150 T 3 n 159067951
+   after:  - k 29 C 0 v 0 F 150 T 3 n 159067952 steps 18089
+sweep 238604367 before overflow: - k 29 Q 2147483637 cap 2147483647 F 150 T 3 n 238604383
+   after:  L k 29 C 32 v 0 F 150 T 3 n 238604384 steps 41756647245
+sweep 318140797 before overflow: L k 29 Q 2147483647 cap 2147483647 F 150 T 3 n 318140813
+   after:  - k 30 C 13 v 0 F 150 T 3 n 318140814 steps 18101
+sweep 477213659 before overflow: - k 30 Q 4294967273 cap 4294967295 F 150 T 3 n 477213675

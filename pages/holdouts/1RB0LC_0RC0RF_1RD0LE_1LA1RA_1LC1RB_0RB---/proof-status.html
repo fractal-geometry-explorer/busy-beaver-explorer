@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 23 December 2026.</p>
+    <p class="asof">Status as of 24 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -136,6 +136,26 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>This machine's table is the table of 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC read in a mirror, with that machine's states A, B, C, D, E, F renamed to D, A, B, F, C, E. So this machine halts from blank tape if and only if that table halts from blank tape when started in its state B. The two runs are different, and nothing here says the two machines halt together.</p>
         <p class="where"><code>is_mirror</code>, <code>halts_iff</code>, <code>lean/Mirror.lean</code> (from <code>py/mirror.py</code>)</p>
       </div>
+      <div class="card">
+        <h3>Rounds and resets on blocks</h3>
+        <p>Ten rules for every block length. A round: the bar (1110)<sup>a</sup> 0 (0111)<sup>b</sup> moves two words from its right part to its left part and the tail steps through seven forms, adding two words to the next block every seven rounds. A reset: with the bar used up, the next block is rebuilt, seven new words for five old ones. This is the origin of the growth factor 7/5. The start and end of a reset, the second level and the condition for a block to freeze are not proved.</p>
+        <p class="where"><code>lean/Rounds.lean</code> (from <code>py/rounds.py</code>), <code>decode/NOTES.md</code></p>
+      </div>
+      <div class="card">
+        <h3>Gates around a counter answer the head forever</h3>
+        <p>In a round the head visits the right part of the tape once (in at B with a 1 behind it, out at C leaving two 1s). A frozen block is a one-bit gate: with its flag at 1 the visit clears the flag and touches nothing behind it; with the flag at 0 the visit is handed to the part behind and the flag is set on the way back. Any nest of such gates around the counter answers a visit with a nest of the same depth, and against such a right part a bar of b + 2j words is carried 2j words in j rounds, for any tape further left. This covers the run between two events where a bar is used up; those events are not proved.</p>
+        <p class="where"><code>nest_ticker</code>, <code>bar_run</code> in <code>lean/Nest.lean</code> (by hand), on the rules of <code>lean/Tick.lean</code> (from <code>py/tick.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The bar at the left end used up</h3>
+        <p>With the bar at the left end of the tape used up and a gate with its flag at 1 behind it, the head crosses the gate's block and gives the part behind it one tick; on the way back the old bar is rebuilt and parked, and the gate's block is the new bar. Both halves are rules for every length and any tape behind the gate.</p>
+        <p class="where"><code>used_up_in</code>, <code>used_up_out</code> in <code>lean/Tick.lean</code> (from <code>py/tick.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The turns</h3>
+        <p>Cut the run wherever a copy of a sweep rule starts at the head; the stretches in between are the turns. The 22 kinds seen in the run, and 5 more from the partner's run, are each proved as a rule for every tape around: a turn reads only the cells it visits. None contains the halting transition.</p>
+        <p class="where"><code>lean/Turns.lean</code> (from <code>py/turns.py</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -153,6 +173,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/coverage.py 1e8</code></p>
       </div>
       <div class="card">
+        <h3>To 2&middot;10<sup>11</sup> steps the run is 15 sweep rules and 22 turns</h3>
+        <p>In the first 2&middot;10<sup>11</sup> steps from blank tape, 99.9939% of the steps are copies of the 15 sweep rules and the rest are the 22 turns; no new kind of turn appears after step 751,293. It is not proved that the list stays complete. A halt needs a configuration that no rule and no listed turn fits.</p>
+        <p class="where"><code>c/turns.c</code> (<code>turns 200000000000 A</code>, 20 minutes)</p>
+      </div>
+      <div class="card">
         <h3>The shape of the run from blank tape</h3>
         <p>The E-events at the left end up to 1.93&middot;10<sup>10</sup> steps have the form described: a frozen prefix <code>(10)^2 (0100)^189 (10)^3 (0010)^633 (01)^2</code> since step 9.1&middot;10<sup>6</sup>, then <code>(0001)^n</code> with n = 13, 159, 363, 649, 1050, 1612, 2398, 3499, 5039, 7197, 10215, 14443, 20361, 28645, 40230, then a short tail (<code>0^5 1^2</code>, <code>(001)^2 1</code>, <code>0^2 1^2</code>, &hellip;). At the last event the tail is <code>0^2 (10)^2 (0010)^7 0^2 1^2</code>, which looks like the start of a new level.</p>
         <p class="where"><code>py/events.py 2e10</code></p>
@@ -166,6 +191,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 6.93&middot;10<sup>22</sup> steps (accelerated run, blocks of 4 and a back symbol)</h3>
         <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,525,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.93&middot;10<sup>22</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- 4b 1525400000</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2.49&middot;10<sup>89</sup> steps (run by rounds)</h3>
+        <p>A simulator on words with exact repeat counts (<code>py/blocksim.py</code>: the 15 Lean sweep rules, sweeps it checks on their own cells, single steps) with two jumps that apply theorems of this folder (<code>py/nestsim.py</code>: all rounds of a bar at once by <code>bar_run</code>, and the 7/5 loop) runs 30,000,022 moves from blank tape, to step 2.49&middot;10<sup>89</sup>, without a halt. The code is Python and not checked in Lean. Tests: the block simulator equals a direct run after every move for 5&middot;10<sup>6</sup> steps; the runs with and without jumps agree in tape and step count after each of the first 88 jumps (8.8&middot;10<sup>10</sup> steps); 4,400 jumps on random small tapes equal a direct run; the block sizes at 5&middot;10<sup>21</sup> steps are those of the earlier macro run.</p>
+        <p class="where"><code>python3 py/nestsim.py 30000000</code> (14 minutes; last lines in <code>py/nestsim_3e7.txt</code>), <code>--check</code>, <code>--selftest</code></p>
       </div>
       <div class="card">
         <h3>No pushdown certificate with a DFA of at most 6 states</h3>

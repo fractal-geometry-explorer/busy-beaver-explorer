@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB: the pair-list and defect rules in Lean; a defect is stopped by a = 0 mod 4, but not for good",
+ "text": "lean/Rules.lean of 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB now proves 26 rules by the kernel: the four cases of the rightward sweep, the bounce, the walk through a block four cells at a time, the edges of a block for each a mod 4, and what an odd block does. One pass of a parity defect runs through every piece with a = 2 mod 4 and is stopped by the first piece with a = 0 mod 4 (2,000 of 2,000 synthetic lists each way). The head then rebuilds the pieces to the right before the next pass, so no piece is a permanent barrier: the machine stays open, with no proof route in sight.",
+ "rests": "lean",
+ "machines": [
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB"
+ ]
+}

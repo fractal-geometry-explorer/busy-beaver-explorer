@@ -1344,6 +1344,22 @@
      "threads": []
     },
     {
+     "m": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
+     "id": 60438,
+     "st": "open",
+     "tc": "Shift-overflow structural counter",
+     "old": "F06",
+     "set": "T120",
+     "set_size": 2,
+     "folder": "holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
+     "pr": [],
+     "map": false,
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": []
+    },
+    {
      "m": "1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF",
      "id": 174393,
      "st": "open",
@@ -5480,22 +5496,6 @@
      "threads": []
     },
     {
-     "m": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
-     "id": 60438,
-     "st": "open",
-     "tc": "Shift-overflow structural counter",
-     "old": "F06",
-     "set": "T120",
-     "set_size": 2,
-     "folder": "holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": []
-    },
-    {
      "m": "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC",
      "id": 103901,
      "st": "open",
@@ -7803,7 +7803,7 @@
      "pr": [],
      "map": false,
      "dm": "acceleration",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -8500,7 +8500,7 @@
   "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---": "F07",
   "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF": "R15",
   "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA": "F11",
-  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---": "F06",
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---": "R04",
   "1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---": "R15",
   "1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE": "F01",
   "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB": "R05",

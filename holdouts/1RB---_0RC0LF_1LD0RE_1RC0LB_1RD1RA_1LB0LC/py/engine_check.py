@@ -109,11 +109,29 @@ def parse_shift(tape,pos,lo,hi):
         # transfer_end: nothing follows the two entries; the refill leads to the boundary of the start-up
         return [1,1,1]+old,[0,1]+[0,0,1]*(4*g1+g2+3),'B'
     if tape[q]!=0: return None
+    if tape[q+1]==1 and tape[q+2]==0 and tape[q+3]==0 and tape[q+4]==1:
+        # term_turn: the terminator `0 1` and a counter follow; both entries become blocks, head at the counter
+        left=[1,1]+[0,1,1]*g2+[1]+[0,1,1]*(g1+1)+[1]+old
+        return left,list(tape[q+2:hi+1]),'C',6*(g1//2-1)+18*(g2//2-1)+29
     g3,q=cnt(q+1)
     if g3%2==0 or g3<3: return None
     left=[1,1]+[0,1,1]*(g1+1)+[1]+old
     right=[0,1]+[0,0,1]*g2+[1]+[0,0,1]*(g3-1)+list(tape[q:hi+1])
     return left,right,'D'
+
+
+SWEEP = {('C', 0): 'D', ('D', 1): 'B', ('B', 1): 'F', ('F', 0): 'B', ('F', 1): 'C'}
+
+
+def parse_sweep(tape,pos,lo,hi,st):
+    # the complementing pass to the left: every step moves left and writes the complement (Sweep.lean)
+    n=0; q=st; p=pos
+    while (q,tape[p]) in SWEEP and p>lo-3:
+        q=SWEEP[(q,tape[p])]; p-=1; n+=1
+    if n<12: return None
+    left=[tape[t] for t in range(p-1,lo-1,-1)]
+    right=[tape[p]]+[1-tape[t] for t in range(p+1,pos+1)]+list(tape[pos+1:hi+1])
+    return left,right,q,n
 
 
 def trim(l):
@@ -128,7 +146,7 @@ def main():
     dump = {}
     if len(sys.argv) > 2:
         for line in open(sys.argv[2]):
-            f = line.split()
+            f = line.rstrip('\n').split(' ')   # an empty side is an empty field
             if f and f[0] == 'J':
                 dump[int(f[1])] = (f[2].rstrip('0'), f[3].rstrip('0') if len(f) > 3 else '')
     size = 400000
@@ -142,8 +160,9 @@ def main():
     chain = longest = 0
     compared = 0
     while steps < n:
-        if (st == 'B' or st == 'D') and tape[pos] == 0:
-            if pred is not None and pred[2] == st:
+        if ((st == 'B' or st == 'D') and tape[pos] == 0) or (pred is not None and pred[3] == steps) or \
+                (pred is None and st == 'C' and tape[pos] == 0 and tape[pos - 1] == 1 and tape[pos - 2] == 1):
+            if pred is not None and pred[2] == st and (pred[3] is None or pred[3] == steps):
                 left = trim(tape[i] for i in range(pos - 1, lo - 1, -1))
                 right = trim(tape[pos:hi + 1])
                 if left == trim(pred[0]) and right == trim(pred[1]):
@@ -161,10 +180,13 @@ def main():
             if pred is None:
                 if st == 'B':
                     r = parse(tape, pos, lo, hi) or parse_start(tape, pos, lo, hi)
-                else:
+                elif st == 'D':
                     r = parse_shift(tape, pos, lo, hi)
+                else:
+                    r = parse_sweep(tape, pos, lo, hi, st)
                 if r:
-                    pred = (r[0], r[1], r[2] if st == 'D' else 'B')
+                    pred = (r[0], r[1], r[2] if st != 'B' else 'B',
+                            steps + r[3] if st != 'B' and len(r) > 3 else None)
                     t0 = steps
                 else:
                     chain = 0

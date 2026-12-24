@@ -183,6 +183,33 @@ rule from the previous section for trips that meet no other front, and the meeti
 piece is a bound showing that a `0` front is always preceded by `13`. Another thread models a pair of fronts with
 the gap as a counter (`/mnt/project-files/notes/f09-fronts-onecounter/`).
 
+## The right end (24 December 2026)
+
+Script `decode/right_end.py`. The tape right of the body is always the packed tail `(1 4)^k 1 3`, then blank. It
+grows from k = 0 to 12 in the first 20,000 trips and reaches k = 1,283 at trip 60,000.
+
+**Crossing lemma (proved).** A trip that reaches the tail at a pair boundary with pending value p crosses all of it
+and leaves `(2+p) (1 4)^k 1 3`, for every k. BR pushes 5 for each pair `1 4`, then 4 for the final `1 3`, then
+meets `0 0 0` (case C), which adds 1 to the last entry. FL turns each 5 into `fl_block(5) = [2, 1]`, adding the
+pending value to the first entry. The first 5 gives `[2+p, 1]` and every later one gives `[4, 1]` with pending 2,
+and T = `[1]` becomes `[3]`. The script checks this against the rules for k up to 40 and all prefixes of up to two
+pairs (20,951 cases). In the real run p is always 2, so the entry left before the tail is a 4.
+
+**No halt in or past the tail.** A halt needs BR to stop at `0 0 x` with x ≥ 1. The tail has no 0, and past it
+everything is 0, which gives case C. So the right end can only take part in a halt in two ways:
+- a stop at `0 0` directly before the tail;
+- entering the tail off the pair grid, that is, a lone `1` directly before it, so BR stops on the tail's first 4.
+
+Census over 60,000 trips: 1,456 trips cross the whole tail. One trip (trip 89, while k was 11) enters it off the
+grid, which shortens the tail by one; this never happens again. Trips that stop just before the tail stop on a 0, 2
+or 4 (about 170 each) or on a 3. A stop on a 0 there is case B (the tail starts with 1), never `0 0`.
+
+So the right end needs no model of its own. A proof of the body only has to show that the entry before the tail is
+never a lone `1` on the pair grid and that the body never ends in `0 0`. Both are statements about the body's last
+token, so they belong in the same front model. The window closure on the last W body entries with free arrival
+does not close (W = 6 to 12, from 847 to over 100,000 states, with spurious halts from a `0` arriving before the
+window). That is the body problem again, not something specific to the right end.
+
 ## Next steps
 
 1. Lean: port the eleven rules (or cite the DeepMind file) and prove facts 1 and 2 on the list model; both are short

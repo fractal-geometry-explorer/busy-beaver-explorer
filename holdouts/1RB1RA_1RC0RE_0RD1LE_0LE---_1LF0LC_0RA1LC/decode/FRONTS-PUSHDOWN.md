@@ -80,3 +80,30 @@ window), under a regular constraint on how close fronts on the stack may be. Wit
 would allow a `0` front with no X before it, which halts in random words (thread "Prove F09's bouncer region by
 region"); with it, the constraint itself has to be shown to hold, which is where the distance law above (every
 gap between fronts shrinks by one per four passes of the left front) would be used.
+
+## Several fronts at once (24 December 2026)
+
+`py/cluster.py`. The next step named above: a window around the leading front that holds its whole cluster
+(every front within R symbols of the one before), and the rest of the word on the stack, fronts included. A
+trip only reaches what lies after a front when that front lets it through, so each cluster further on runs, at
+the trips that reach it, as its own window would; and the head value c does not change any window (checked on
+all 544 windows of `terrain.py`). The step is validated: random words with 2 to 4 fronts and random walls (4,379
+trips) and the real run away from the left end (2,869 trips) agree with the model window by window.
+
+What the stack may hold decides everything:
+
+- **Later fronts alone and at least 12 symbols apart** (`--spaced 12`): post* closes in about 80 seconds with
+  57,168 windows, never more than two fronts in one, and no halt. But the real run breaks the assumption: after
+  the leading cluster, consecutive fronts come within 1 symbol of each other (every third trip from 1,000 to
+  40,000: 10,728 samples with two or more later fronts, 760 of them with a gap under 5). Fronts 2 and 3 meet while front 1 is still far behind. So this
+  decides nothing.
+- **Later clusters as any reachable window** (the stack language built from the windows found, iterated): sound
+  by the remark above, but the first round did not finish in 13 minutes (over 5 GB). The language lets clusters
+  follow one another at distance R + 1 without end, and the window keeps absorbing the next one before the
+  fronts inside it have merged.
+
+So a regular description of the rest of the word is either unsound (fixed spacing) or too loose to close (any
+packing). What keeps the real word sparse is a matter of rates: front k approaches front k+1 four times faster
+than front k+1 approaches front k+2, so a cluster usually finishes merging before the next front arrives. A
+proof along these lines needs that timing as a counter (for example the gap to the next cluster as a one-counter
+beside the window, decreasing once per four passes), not as a regular language of placements.

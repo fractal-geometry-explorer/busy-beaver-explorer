@@ -12,8 +12,9 @@ theorem right_A (n : Nat) (L R : Tape) :
     steps (2 * n) ⟨L, rep (n) [false, true] (R), .A⟩ = some ⟨rep (n) [false, true] (L), R, .A⟩ := by
   have hn : (n) * 2 = 2 * n := by omega
   have c0 : ∀ L R : Tape, steps 2 ⟨app [] L, app [false, true] R, .A⟩ = some ⟨app [] (app [false, true] L), R, .A⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨(L), rep n [false, true] R, .A⟩ = some ⟨(rep n [false, true] L), R, .A⟩ := fun n => cross_r trans c0 n
   have h0 : steps ((n) * 2) ⟨L, rep (n) [false, true] (R), .A⟩ = some ⟨rep (n) [false, true] (L), R, .A⟩ :=
-    cross_r trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans hn (h0)
 
 set_option maxRecDepth 100000 in
@@ -22,8 +23,9 @@ theorem right_B (n : Nat) (L R : Tape) :
     steps (2 * n) ⟨L, rep (n) [true, false] (R), .B⟩ = some ⟨rep (n) [true, false] (L), R, .B⟩ := by
   have hn : (n) * 2 = 2 * n := by omega
   have c0 : ∀ L R : Tape, steps 2 ⟨app [] L, app [true, false] R, .B⟩ = some ⟨app [] (app [true, false] L), R, .B⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨(L), rep n [true, false] R, .B⟩ = some ⟨(rep n [true, false] L), R, .B⟩ := fun n => cross_r trans c0 n
   have h0 : steps ((n) * 2) ⟨L, rep (n) [true, false] (R), .B⟩ = some ⟨rep (n) [true, false] (L), R, .B⟩ :=
-    cross_r trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans hn (h0)
 
 set_option maxRecDepth 100000 in
@@ -32,8 +34,9 @@ theorem left_C (n : Nat) (L R : Tape) :
     steps (4 * n) ⟨rep (n) [true, false] (L), cons true (R), .C⟩ = some ⟨L, cons true (rep (n) [true, true] (R)), .C⟩ := by
   have hn : (n) * 4 = 4 * n := by omega
   have c0 : ∀ L R : Tape, steps 4 ⟨app [true, false] L, app [true] R, .C⟩ = some ⟨L, app [true] (app [true, true] R), .C⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 4) ⟨rep n [true, false] L, (cons true (R)), .C⟩ = some ⟨L, (cons true (rep n [true, true] R)), .C⟩ := fun n => cross_l trans c0 n
   have h0 : steps ((n) * 4) ⟨rep (n) [true, false] (L), cons true (R), .C⟩ = some ⟨L, cons true (rep (n) [true, true] (R)), .C⟩ :=
-    cross_l trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans hn (h0)
 
 set_option maxRecDepth 100000 in
@@ -42,8 +45,9 @@ theorem left_D (n : Nat) (L R : Tape) :
     steps (4 * n) ⟨rep (n) [false, true] (L), cons true (R), .D⟩ = some ⟨L, cons true (rep (n) [true, true] (R)), .D⟩ := by
   have hn : (n) * 4 = 4 * n := by omega
   have c0 : ∀ L R : Tape, steps 4 ⟨app [false, true] L, app [true] R, .D⟩ = some ⟨L, app [true] (app [true, true] R), .D⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 4) ⟨rep n [false, true] L, (cons true (R)), .D⟩ = some ⟨L, (cons true (rep n [true, true] R)), .D⟩ := fun n => cross_l trans c0 n
   have h0 : steps ((n) * 4) ⟨rep (n) [false, true] (L), cons true (R), .D⟩ = some ⟨L, cons true (rep (n) [true, true] (R)), .D⟩ :=
-    cross_l trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans hn (h0)
 
 set_option maxRecDepth 100000 in
@@ -52,8 +56,9 @@ theorem left_C2 (n : Nat) (L R : Tape) :
     steps (4 * n) ⟨rep (n) [false, true] (L), cons true (R), .C⟩ = some ⟨L, cons true (rep (n) [false, true] (R)), .C⟩ := by
   have hn : (n) * 4 = 4 * n := by omega
   have c0 : ∀ L R : Tape, steps 4 ⟨app [false, true] L, app [true] R, .C⟩ = some ⟨L, app [true] (app [false, true] R), .C⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 4) ⟨rep n [false, true] L, (cons true (R)), .C⟩ = some ⟨L, (cons true (rep n [false, true] R)), .C⟩ := fun n => cross_l trans c0 n
   have h0 : steps ((n) * 4) ⟨rep (n) [false, true] (L), cons true (R), .C⟩ = some ⟨L, cons true (rep (n) [false, true] (R)), .C⟩ :=
-    cross_l trans c0 (n) (L) (R)
+    g0 (n) (L) (R)
   exact steps_congr trans hn (h0)
 
 set_option maxRecDepth 100000 in
@@ -62,6 +67,259 @@ theorem right_end (L : Tape) :
     steps (3) ⟨cons false (L), blank, .A⟩ = some ⟨L, cons false (cons true (cons true (blank))), .D⟩ := by
   have hn : 3 = 3 := by omega
   have h0 : steps 3 ⟨cons false (L), blank, .A⟩ = some ⟨L, cons false (cons true (cons true (blank))), .D⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+set_option maxRecDepth 100000 in
+/-- Rightward sweep on `0 1`: the piece being built gains a `10` pair (k + 1).  `L A> 0 1 R` to `L 1 0 A> R`. -/
+theorem pair_01 (L R : Tape) :
+    steps (2) ⟨L, cons false (cons true (R)), .A⟩ = some ⟨cons false (cons true (L)), R, .A⟩ := by
+  have hn : 2 = 2 := by omega
+  have h0 : steps 2 ⟨L, cons false (cons true (R)), .A⟩ = some ⟨cons false (cons true (L)), R, .A⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+set_option maxRecDepth 100000 in
+/-- Rightward sweep on `1 0`: the `10` stretch slips by one cell, which finishes the piece and starts a new one.  `L A> 1 0 R` to `L 0 1 B> R`. -/
+theorem pair_slip (L R : Tape) :
+    steps (4) ⟨L, cons true (cons false (R)), .A⟩ = some ⟨cons true (cons false (L)), R, .B⟩ := by
+  have hn : 4 = 4 := by omega
+  have h0 : steps 4 ⟨L, cons true (cons false (R)), .A⟩ = some ⟨cons true (cons false (L)), R, .B⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+set_option maxRecDepth 100000 in
+/-- The bounce (k at least 1): C crosses the `10` stretch of the piece being built, adds a one to its block (a + 1) and A returns.  `L 0 0 1 0 (10)^n C> 1 R` to `L 1 0 0 1 (01)^n 0 A> R`. -/
+theorem bounce (n : Nat) (L R : Tape) :
+    steps (6 * n + 13) ⟨rep (n) [false, true] (cons false (cons true (cons false (cons false (L))))), cons true (R), .C⟩ = some ⟨cons false (rep (n) [true, false] (cons true (cons false (cons false (cons true (L)))))), R, .A⟩ := by
+  have hn : (n) * 4 + (12 + (0 + ((n) * 2 + (1)))) = 6 * n + 13 := by omega
+  have c0 : ∀ L R : Tape, steps 4 ⟨app [false, true] L, app [true] R, .C⟩ = some ⟨L, app [true] (app [false, true] R), .C⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 4) ⟨rep n [false, true] L, (cons true (R)), .C⟩ = some ⟨L, (cons true (rep n [false, true] R)), .C⟩ := fun n => cross_l trans c0 n
+  have h0 : steps ((n) * 4) ⟨rep (n) [false, true] (cons false (cons true (cons false (cons false (L))))), cons true (R), .C⟩ = some ⟨cons false (cons true (cons false (cons false (L)))), cons true (rep (n) [false, true] (R)), .C⟩ :=
+    g0 (n) (cons false (cons true (cons false (cons false (L))))) (R)
+  have h1 : steps 12 ⟨cons false (cons true (cons false (cons false (L)))), cons true (rep (n) [false, true] (R)), .C⟩ = some ⟨cons true (cons false (cons false (cons true (L)))), cons true (rep (n) [false, true] (R)), .B⟩ := rfl
+  have h2 : steps 0 ⟨cons true (cons false (cons false (cons true (L)))), cons true (rep (n) [false, true] (R)), .B⟩ = some ⟨cons true (cons false (cons false (cons true (L)))), rep (n) [true, false] (cons true (R)), .B⟩ := by
+    simp only [steps_zero, show cons true (rep (n) [false, true] (R)) = rep (n) [true, false] (cons true (R)) from
+      rep_rotate (n) [true] [false, true] [true, false] rfl (R)]
+  have c3 : ∀ L R : Tape, steps 2 ⟨app [] L, app [true, false] R, .B⟩ = some ⟨app [] (app [true, false] L), R, .B⟩ := fun _ _ => rfl
+  have g3 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨(L), rep n [true, false] R, .B⟩ = some ⟨(rep n [true, false] L), R, .B⟩ := fun n => cross_r trans c3 n
+  have h3 : steps ((n) * 2) ⟨cons true (cons false (cons false (cons true (L)))), rep (n) [true, false] (cons true (R)), .B⟩ = some ⟨rep (n) [true, false] (cons true (cons false (cons false (cons true (L))))), cons true (R), .B⟩ :=
+    g3 (n) (cons true (cons false (cons false (cons true (L))))) (cons true (R))
+  have h4 : steps 1 ⟨rep (n) [true, false] (cons true (cons false (cons false (cons true (L))))), cons true (R), .B⟩ = some ⟨cons false (rep (n) [true, false] (cons true (cons false (cons false (cons true (L)))))), R, .A⟩ := rfl
+  exact steps_congr trans hn (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (h4)))))
+
+set_option maxRecDepth 100000 in
+/-- The bounce with k = 0 and a 0 on the right: a + 1 and A returns.  `L 0 0 C> 1 0 R` to `L 1 0 0 1 B> R`. -/
+theorem bounce_k0 (L R : Tape) :
+    steps (8) ⟨cons false (cons false (L)), cons true (cons false (R)), .C⟩ = some ⟨cons true (cons false (cons false (cons true (L)))), R, .B⟩ := by
+  have hn : 8 = 8 := by omega
+  have h0 : steps 8 ⟨cons false (cons false (L)), cons true (cons false (R)), .C⟩ = some ⟨cons true (cons false (cons false (cons true (L)))), R, .B⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+set_option maxRecDepth 100000 in
+/-- With k = 0 and a 1 on the right there is no bounce: C adds a one to the block and enters it, a leftward sweep starts.  `L 0 0 C> 1 1 R` to `L C> 1 0 1 0 R`. -/
+theorem turn_k0 (L R : Tape) :
+    steps (10) ⟨cons false (cons false (L)), cons true (cons true (R)), .C⟩ = some ⟨L, cons true (cons false (cons true (cons false (R)))), .C⟩ := by
+  have hn : 10 = 10 := by omega
+  have h0 : steps 10 ⟨cons false (cons false (L)), cons true (cons true (R)), .C⟩ = some ⟨L, cons true (cons false (cons true (cons false (R)))), .C⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+set_option maxRecDepth 100000 in
+/-- Rightward sweep on `1 1`: a bounce, a + 1, and the second cell becomes 0.  `L 0 0 1 0 (10)^n A> 1 1 R` to `L 1 0 0 1 0 (10)^n 1 B> R`. -/
+theorem pair_11 (n : Nat) (L R : Tape) :
+    steps (6 * n + 16) ⟨rep (n) [false, true] (cons false (cons true (cons false (cons false (L))))), cons true (cons true (R)), .A⟩ = some ⟨cons true (rep (n) [false, true] (cons false (cons true (cons false (cons false (cons true (L))))))), R, .B⟩ := by
+  have hn : (n) * 4 + (15 + (0 + ((n) * 2 + (1)))) = 6 * n + 16 := by omega
+  have c0 : ∀ L R : Tape, steps 4 ⟨app [false, true] L, app [true, true] R, .A⟩ = some ⟨L, app [true, true] (app [true, false] R), .A⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 4) ⟨rep n [false, true] L, (cons true (cons true (R))), .A⟩ = some ⟨L, (cons true (cons true (rep n [true, false] R))), .A⟩ := fun n => cross_l trans c0 n
+  have h0 : steps ((n) * 4) ⟨rep (n) [false, true] (cons false (cons true (cons false (cons false (L))))), cons true (cons true (R)), .A⟩ = some ⟨cons false (cons true (cons false (cons false (L)))), cons true (cons true (rep (n) [true, false] (R))), .A⟩ :=
+    g0 (n) (cons false (cons true (cons false (cons false (L))))) (R)
+  have h1 : steps 15 ⟨cons false (cons true (cons false (cons false (L)))), cons true (cons true (rep (n) [true, false] (R))), .A⟩ = some ⟨cons false (cons true (cons false (cons false (cons true (L))))), cons false (rep (n) [true, false] (R)), .A⟩ := rfl
+  have h2 : steps 0 ⟨cons false (cons true (cons false (cons false (cons true (L))))), cons false (rep (n) [true, false] (R)), .A⟩ = some ⟨cons false (cons true (cons false (cons false (cons true (L))))), rep (n) [false, true] (cons false (R)), .A⟩ := by
+    simp only [steps_zero, show cons false (rep (n) [true, false] (R)) = rep (n) [false, true] (cons false (R)) from
+      rep_rotate (n) [false] [true, false] [false, true] rfl (R)]
+  have c3 : ∀ L R : Tape, steps 2 ⟨app [] L, app [false, true] R, .A⟩ = some ⟨app [] (app [false, true] L), R, .A⟩ := fun _ _ => rfl
+  have g3 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨(L), rep n [false, true] R, .A⟩ = some ⟨(rep n [false, true] L), R, .A⟩ := fun n => cross_r trans c3 n
+  have h3 : steps ((n) * 2) ⟨cons false (cons true (cons false (cons false (cons true (L))))), rep (n) [false, true] (cons false (R)), .A⟩ = some ⟨rep (n) [false, true] (cons false (cons true (cons false (cons false (cons true (L)))))), cons false (R), .A⟩ :=
+    g3 (n) (cons false (cons true (cons false (cons false (cons true (L)))))) (cons false (R))
+  have h4 : steps 1 ⟨rep (n) [false, true] (cons false (cons true (cons false (cons false (cons true (L)))))), cons false (R), .A⟩ = some ⟨cons true (rep (n) [false, true] (cons false (cons true (cons false (cons false (cons true (L))))))), R, .B⟩ := rfl
+  exact steps_congr trans hn (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (h4)))))
+
+set_option maxRecDepth 100000 in
+/-- Rightward sweep on `0 0`: a bounce, a + 1, and the second cell becomes 1.  `L 0 0 1 0 (10)^n A> 0 0 R` to `L 1 0 0 1 (01)^n 0 1 E> R`. -/
+theorem pair_00 (n : Nat) (L R : Tape) :
+    steps (6 * n + 16) ⟨rep (n) [false, true] (cons false (cons true (cons false (cons false (L))))), cons false (cons false (R)), .A⟩ = some ⟨cons true (cons false (rep (n) [true, false] (cons true (cons false (cons false (cons true (L))))))), R, .E⟩ := by
+  have hn : 2 + ((n) * 4 + (12 + (0 + ((n) * 2 + (2))))) = 6 * n + 16 := by omega
+  have h0 : steps 2 ⟨rep (n) [false, true] (cons false (cons true (cons false (cons false (L))))), cons false (cons false (R)), .A⟩ = some ⟨rep (n) [false, true] (cons false (cons true (cons false (cons false (L))))), cons true (cons true (R)), .C⟩ := rfl
+  have c1 : ∀ L R : Tape, steps 4 ⟨app [false, true] L, app [true] R, .C⟩ = some ⟨L, app [true] (app [false, true] R), .C⟩ := fun _ _ => rfl
+  have g1 : ∀ (n : Nat) (L R : Tape), steps (n * 4) ⟨rep n [false, true] L, (cons true (R)), .C⟩ = some ⟨L, (cons true (rep n [false, true] R)), .C⟩ := fun n => cross_l trans c1 n
+  have h1 : steps ((n) * 4) ⟨rep (n) [false, true] (cons false (cons true (cons false (cons false (L))))), cons true (cons true (R)), .C⟩ = some ⟨cons false (cons true (cons false (cons false (L)))), cons true (rep (n) [false, true] (cons true (R))), .C⟩ :=
+    g1 (n) (cons false (cons true (cons false (cons false (L))))) (cons true (R))
+  have h2 : steps 12 ⟨cons false (cons true (cons false (cons false (L)))), cons true (rep (n) [false, true] (cons true (R))), .C⟩ = some ⟨cons true (cons false (cons false (cons true (L)))), cons true (rep (n) [false, true] (cons true (R))), .B⟩ := rfl
+  have h3 : steps 0 ⟨cons true (cons false (cons false (cons true (L)))), cons true (rep (n) [false, true] (cons true (R))), .B⟩ = some ⟨cons true (cons false (cons false (cons true (L)))), rep (n) [true, false] (cons true (cons true (R))), .B⟩ := by
+    simp only [steps_zero, show cons true (rep (n) [false, true] (cons true (R))) = rep (n) [true, false] (cons true (cons true (R))) from
+      rep_rotate (n) [true] [false, true] [true, false] rfl (cons true (R))]
+  have c4 : ∀ L R : Tape, steps 2 ⟨app [] L, app [true, false] R, .B⟩ = some ⟨app [] (app [true, false] L), R, .B⟩ := fun _ _ => rfl
+  have g4 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨(L), rep n [true, false] R, .B⟩ = some ⟨(rep n [true, false] L), R, .B⟩ := fun n => cross_r trans c4 n
+  have h4 : steps ((n) * 2) ⟨cons true (cons false (cons false (cons true (L)))), rep (n) [true, false] (cons true (cons true (R))), .B⟩ = some ⟨rep (n) [true, false] (cons true (cons false (cons false (cons true (L))))), cons true (cons true (R)), .B⟩ :=
+    g4 (n) (cons true (cons false (cons false (cons true (L))))) (cons true (cons true (R)))
+  have h5 : steps 2 ⟨rep (n) [true, false] (cons true (cons false (cons false (cons true (L))))), cons true (cons true (R)), .B⟩ = some ⟨cons true (cons false (rep (n) [true, false] (cons true (cons false (cons false (cons true (L))))))), R, .E⟩ := rfl
+  exact steps_congr trans hn (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (steps_seq trans h4 (h5))))))
+
+set_option maxRecDepth 100000 in
+/-- Leftward sweep inside a block of ones: four cells at a time, `1111` becomes `0111`.  `L (1111)^n C> 1 R` to `L C> 1 (0111)^n R`. -/
+theorem walk4 (n : Nat) (L R : Tape) :
+    steps (10 * n) ⟨rep (n) [true, true, true, true] (L), cons true (R), .C⟩ = some ⟨L, cons true (rep (n) [false, true, true, true] (R)), .C⟩ := by
+  have hn : (n) * 10 = 10 * n := by omega
+  have c0 : ∀ L R : Tape, steps 10 ⟨app [true, true, true, true] L, app [true] R, .C⟩ = some ⟨L, app [true] (app [false, true, true, true] R), .C⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 10) ⟨rep n [true, true, true, true] L, (cons true (R)), .C⟩ = some ⟨L, (cons true (rep n [false, true, true, true] R)), .C⟩ := fun n => cross_l trans c0 n
+  have h0 : steps ((n) * 10) ⟨rep (n) [true, true, true, true] (L), cons true (R), .C⟩ = some ⟨L, cons true (rep (n) [false, true, true, true] (R)), .C⟩ :=
+    g0 (n) (L) (R)
+  exact steps_congr trans hn (h0)
+
+set_option maxRecDepth 100000 in
+/-- Leftward sweep: D leaves the `10` stretch of a piece and C enters its block of ones.  `L 1 0 0 D> 1 R` to `L C> 1 0 1 1 R`. -/
+theorem enter_block (L R : Tape) :
+    steps (7) ⟨cons false (cons false (cons true (L))), cons true (R), .D⟩ = some ⟨L, cons true (cons false (cons true (cons true (R)))), .C⟩ := by
+  have hn : 7 = 7 := by omega
+  have h0 : steps 7 ⟨cons false (cons false (cons true (L))), cons true (R), .D⟩ = some ⟨L, cons true (cons false (cons true (cons true (R)))), .C⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+set_option maxRecDepth 100000 in
+/-- Leftward sweep, a = 0 mod 4, next piece with k at least 1: the last four ones become `1 0 1 0 1` and C enters the next block.  `L 1 0 0 (10)^n 1 0 1 1 1 C> 1 R` to `L C> 1 0 1 1 1 (11)^n 0 1 0 1 R`. -/
+theorem edge_0 (n : Nat) (L R : Tape) :
+    steps (4 * n + 24) ⟨cons true (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (cons false (cons true (L))))))))), cons true (R), .C⟩ = some ⟨L, cons true (cons false (cons true (cons true (cons true (rep (n) [true, true] (cons false (cons true (cons false (cons true (R)))))))))), .C⟩ := by
+  have hn : 16 + (0 + ((n) * 4 + (8))) = 4 * n + 24 := by omega
+  have h0 : steps 16 ⟨cons true (cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (cons false (cons true (L))))))))), cons true (R), .C⟩ = some ⟨cons true (rep (n) [false, true] (cons false (cons false (cons true (L))))), cons true (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
+  have h1 : steps 0 ⟨cons true (rep (n) [false, true] (cons false (cons false (cons true (L))))), cons true (cons false (cons true (cons false (cons true (R))))), .C⟩ = some ⟨rep (n) [true, false] (cons true (cons false (cons false (cons true (L))))), cons true (cons false (cons true (cons false (cons true (R))))), .C⟩ := by
+    simp only [steps_zero, show cons true (rep (n) [false, true] (cons false (cons false (cons true (L))))) = rep (n) [true, false] (cons true (cons false (cons false (cons true (L))))) from
+      rep_rotate (n) [true] [false, true] [true, false] rfl (cons false (cons false (cons true (L))))]
+  have c2 : ∀ L R : Tape, steps 4 ⟨app [true, false] L, app [true] R, .C⟩ = some ⟨L, app [true] (app [true, true] R), .C⟩ := fun _ _ => rfl
+  have g2 : ∀ (n : Nat) (L R : Tape), steps (n * 4) ⟨rep n [true, false] L, (cons true (R)), .C⟩ = some ⟨L, (cons true (rep n [true, true] R)), .C⟩ := fun n => cross_l trans c2 n
+  have h2 : steps ((n) * 4) ⟨rep (n) [true, false] (cons true (cons false (cons false (cons true (L))))), cons true (cons false (cons true (cons false (cons true (R))))), .C⟩ = some ⟨cons true (cons false (cons false (cons true (L)))), cons true (rep (n) [true, true] (cons false (cons true (cons false (cons true (R)))))), .C⟩ :=
+    g2 (n) (cons true (cons false (cons false (cons true (L))))) (cons false (cons true (cons false (cons true (R)))))
+  have h3 : steps 8 ⟨cons true (cons false (cons false (cons true (L)))), cons true (rep (n) [true, true] (cons false (cons true (cons false (cons true (R)))))), .C⟩ = some ⟨L, cons true (cons false (cons true (cons true (cons true (rep (n) [true, true] (cons false (cons true (cons false (cons true (R)))))))))), .C⟩ := rfl
+  exact steps_congr trans hn (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (h3))))
+
+set_option maxRecDepth 100000 in
+/-- Leftward sweep, a = 0 mod 4, next piece with k = 0.  `L 1 0 0 1 1 1 C> 1 R` to `L C> 1 0 1 0 1 0 1 R`. -/
+theorem edge_0_k0 (L R : Tape) :
+    steps (20) ⟨cons true (cons true (cons true (cons false (cons false (cons true (L)))))), cons true (R), .C⟩ = some ⟨L, cons true (cons false (cons true (cons false (cons true (cons false (cons true (R))))))), .C⟩ := by
+  have hn : 20 = 20 := by omega
+  have h0 : steps 20 ⟨cons true (cons true (cons true (cons false (cons false (cons true (L)))))), cons true (R), .C⟩ = some ⟨L, cons true (cons false (cons true (cons false (cons true (cons false (cons true (R))))))), .C⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+set_option maxRecDepth 100000 in
+/-- Leftward sweep, a = 2 mod 4, next piece with k at least 1: the last two ones join the run on the left.  `L 1 0 0 (10)^n 1 0 1 C> 1 R` to `L C> 1 0 1 1 1 1 (11)^n 1 R`. -/
+theorem edge_2 (n : Nat) (L R : Tape) :
+    steps (4 * n + 12) ⟨cons true (cons false (cons true (rep (n) [false, true] (cons false (cons false (cons true (L))))))), cons true (R), .C⟩ = some ⟨L, cons true (cons false (cons true (cons true (cons true (cons true (rep (n) [true, true] (cons true (R)))))))), .C⟩ := by
+  have hn : 2 + (0 + ((n) * 4 + (10))) = 4 * n + 12 := by omega
+  have h0 : steps 2 ⟨cons true (cons false (cons true (rep (n) [false, true] (cons false (cons false (cons true (L))))))), cons true (R), .C⟩ = some ⟨cons true (rep (n) [false, true] (cons false (cons false (cons true (L))))), cons false (cons false (cons true (R))), .F⟩ := rfl
+  have h1 : steps 0 ⟨cons true (rep (n) [false, true] (cons false (cons false (cons true (L))))), cons false (cons false (cons true (R))), .F⟩ = some ⟨rep (n) [true, false] (cons true (cons false (cons false (cons true (L))))), cons false (cons false (cons true (R))), .F⟩ := by
+    simp only [steps_zero, show cons true (rep (n) [false, true] (cons false (cons false (cons true (L))))) = rep (n) [true, false] (cons true (cons false (cons false (cons true (L))))) from
+      rep_rotate (n) [true] [false, true] [true, false] rfl (cons false (cons false (cons true (L))))]
+  have c2 : ∀ L R : Tape, steps 4 ⟨app [true, false] L, app [false, false] R, .F⟩ = some ⟨L, app [false, false] (app [true, true] R), .F⟩ := fun _ _ => rfl
+  have g2 : ∀ (n : Nat) (L R : Tape), steps (n * 4) ⟨rep n [true, false] L, (cons false (cons false (R))), .F⟩ = some ⟨L, (cons false (cons false (rep n [true, true] R))), .F⟩ := fun n => cross_l trans c2 n
+  have h2 : steps ((n) * 4) ⟨rep (n) [true, false] (cons true (cons false (cons false (cons true (L))))), cons false (cons false (cons true (R))), .F⟩ = some ⟨cons true (cons false (cons false (cons true (L)))), cons false (cons false (rep (n) [true, true] (cons true (R)))), .F⟩ :=
+    g2 (n) (cons true (cons false (cons false (cons true (L))))) (cons true (R))
+  have h3 : steps 10 ⟨cons true (cons false (cons false (cons true (L)))), cons false (cons false (rep (n) [true, true] (cons true (R)))), .F⟩ = some ⟨L, cons true (cons false (cons true (cons true (cons true (cons true (rep (n) [true, true] (cons true (R)))))))), .C⟩ := rfl
+  exact steps_congr trans hn (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (h3))))
+
+set_option maxRecDepth 100000 in
+/-- Leftward sweep, a = 2 mod 4, next piece with k = 0.  `L 1 0 0 1 C> 1 R` to `L C> 1 0 1 1 1 R`. -/
+theorem edge_2_k0 (L R : Tape) :
+    steps (8) ⟨cons true (cons false (cons false (cons true (L)))), cons true (R), .C⟩ = some ⟨L, cons true (cons false (cons true (cons true (cons true (R))))), .C⟩ := by
+  have hn : 8 = 8 := by omega
+  have h0 : steps 8 ⟨cons true (cons false (cons false (cons true (L)))), cons true (R), .C⟩ = some ⟨L, cons true (cons false (cons true (cons true (cons true (R))))), .C⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+set_option maxRecDepth 100000 in
+/-- An odd block, a = 1 mod 4: its last one is passed to the block on the left by a bounce and A sweeps right again.  `L 0 0 (10)^n 1 0 C> 1 R` to `L 1 0 0 (10)^n 1 0 A> R`. -/
+theorem odd_1 (n : Nat) (L R : Tape) :
+    steps (6 * n + 13) ⟨cons false (cons true (rep (n) [false, true] (cons false (cons false (L))))), cons true (R), .C⟩ = some ⟨cons false (cons true (rep (n) [false, true] (cons false (cons false (cons true (L)))))), R, .A⟩ := by
+  have hn : 1 + (0 + ((n) * 4 + (10 + (0 + ((n) * 2 + (2)))))) = 6 * n + 13 := by omega
+  have h0 : steps 1 ⟨cons false (cons true (rep (n) [false, true] (cons false (cons false (L))))), cons true (R), .C⟩ = some ⟨cons true (rep (n) [false, true] (cons false (cons false (L)))), cons false (cons true (R)), .D⟩ := rfl
+  have h1 : steps 0 ⟨cons true (rep (n) [false, true] (cons false (cons false (L)))), cons false (cons true (R)), .D⟩ = some ⟨rep (n) [true, false] (cons true (cons false (cons false (L)))), cons false (cons true (R)), .D⟩ := by
+    simp only [steps_zero, show cons true (rep (n) [false, true] (cons false (cons false (L)))) = rep (n) [true, false] (cons true (cons false (cons false (L)))) from
+      rep_rotate (n) [true] [false, true] [true, false] rfl (cons false (cons false (L)))]
+  have c2 : ∀ L R : Tape, steps 4 ⟨app [true, false] L, app [false] R, .D⟩ = some ⟨L, app [false] (app [true, false] R), .D⟩ := fun _ _ => rfl
+  have g2 : ∀ (n : Nat) (L R : Tape), steps (n * 4) ⟨rep n [true, false] L, (cons false (R)), .D⟩ = some ⟨L, (cons false (rep n [true, false] R)), .D⟩ := fun n => cross_l trans c2 n
+  have h2 : steps ((n) * 4) ⟨rep (n) [true, false] (cons true (cons false (cons false (L)))), cons false (cons true (R)), .D⟩ = some ⟨cons true (cons false (cons false (L))), cons false (rep (n) [true, false] (cons true (R))), .D⟩ :=
+    g2 (n) (cons true (cons false (cons false (L)))) (cons true (R))
+  have h3 : steps 10 ⟨cons true (cons false (cons false (L))), cons false (rep (n) [true, false] (cons true (R))), .D⟩ = some ⟨cons false (cons false (cons true (L))), cons false (rep (n) [true, false] (cons true (R))), .A⟩ := rfl
+  have h4 : steps 0 ⟨cons false (cons false (cons true (L))), cons false (rep (n) [true, false] (cons true (R))), .A⟩ = some ⟨cons false (cons false (cons true (L))), rep (n) [false, true] (cons false (cons true (R))), .A⟩ := by
+    simp only [steps_zero, show cons false (rep (n) [true, false] (cons true (R))) = rep (n) [false, true] (cons false (cons true (R))) from
+      rep_rotate (n) [false] [true, false] [false, true] rfl (cons true (R))]
+  have c5 : ∀ L R : Tape, steps 2 ⟨app [] L, app [false, true] R, .A⟩ = some ⟨app [] (app [false, true] L), R, .A⟩ := fun _ _ => rfl
+  have g5 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨(L), rep n [false, true] R, .A⟩ = some ⟨(rep n [false, true] L), R, .A⟩ := fun n => cross_r trans c5 n
+  have h5 : steps ((n) * 2) ⟨cons false (cons false (cons true (L))), rep (n) [false, true] (cons false (cons true (R))), .A⟩ = some ⟨rep (n) [false, true] (cons false (cons false (cons true (L)))), cons false (cons true (R)), .A⟩ :=
+    g5 (n) (cons false (cons false (cons true (L)))) (cons false (cons true (R)))
+  have h6 : steps 2 ⟨rep (n) [false, true] (cons false (cons false (cons true (L)))), cons false (cons true (R)), .A⟩ = some ⟨cons false (cons true (rep (n) [false, true] (cons false (cons false (cons true (L)))))), R, .A⟩ := rfl
+  exact steps_congr trans hn (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (steps_seq trans h4 (steps_seq trans h5 (h6)))))))
+
+set_option maxRecDepth 100000 in
+/-- An odd block, a = 3 mod 4, next piece with k at least 2 (a near miss): C adds a one to the block on the left and enters it, so the defect moves one piece to the left.  `L 0 0 1 0 (10)^n 1 0 1 1 C> 1 R` to `L C> 1 0 1 1 1 (11)^n 0 1 0 1 R`. -/
+theorem odd_3 (n : Nat) (L R : Tape) :
+    steps (10 * n + 40) ⟨cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (cons true (cons false (cons false (L))))))))), cons true (R), .C⟩ = some ⟨L, cons true (cons false (cons true (cons true (cons true (rep (n) [true, true] (cons false (cons true (cons false (cons true (R)))))))))), .C⟩ := by
+  have hn : 4 + ((n) * 4 + (12 + (0 + ((n) * 2 + (16 + ((n) * 4 + (8))))))) = 10 * n + 40 := by omega
+  have h0 : steps 4 ⟨cons true (cons true (cons false (cons true (rep (n) [false, true] (cons false (cons true (cons false (cons false (L))))))))), cons true (R), .C⟩ = some ⟨rep (n) [false, true] (cons false (cons true (cons false (cons false (L))))), cons true (cons true (cons false (cons false (cons true (R))))), .C⟩ := rfl
+  have c1 : ∀ L R : Tape, steps 4 ⟨app [false, true] L, app [true] R, .C⟩ = some ⟨L, app [true] (app [false, true] R), .C⟩ := fun _ _ => rfl
+  have g1 : ∀ (n : Nat) (L R : Tape), steps (n * 4) ⟨rep n [false, true] L, (cons true (R)), .C⟩ = some ⟨L, (cons true (rep n [false, true] R)), .C⟩ := fun n => cross_l trans c1 n
+  have h1 : steps ((n) * 4) ⟨rep (n) [false, true] (cons false (cons true (cons false (cons false (L))))), cons true (cons true (cons false (cons false (cons true (R))))), .C⟩ = some ⟨cons false (cons true (cons false (cons false (L)))), cons true (rep (n) [false, true] (cons true (cons false (cons false (cons true (R)))))), .C⟩ :=
+    g1 (n) (cons false (cons true (cons false (cons false (L))))) (cons true (cons false (cons false (cons true (R)))))
+  have h2 : steps 12 ⟨cons false (cons true (cons false (cons false (L)))), cons true (rep (n) [false, true] (cons true (cons false (cons false (cons true (R)))))), .C⟩ = some ⟨cons true (cons false (cons false (cons true (L)))), cons true (rep (n) [false, true] (cons true (cons false (cons false (cons true (R)))))), .B⟩ := rfl
+  have h3 : steps 0 ⟨cons true (cons false (cons false (cons true (L)))), cons true (rep (n) [false, true] (cons true (cons false (cons false (cons true (R)))))), .B⟩ = some ⟨cons true (cons false (cons false (cons true (L)))), rep (n) [true, false] (cons true (cons true (cons false (cons false (cons true (R)))))), .B⟩ := by
+    simp only [steps_zero, show cons true (rep (n) [false, true] (cons true (cons false (cons false (cons true (R)))))) = rep (n) [true, false] (cons true (cons true (cons false (cons false (cons true (R)))))) from
+      rep_rotate (n) [true] [false, true] [true, false] rfl (cons true (cons false (cons false (cons true (R)))))]
+  have c4 : ∀ L R : Tape, steps 2 ⟨app [] L, app [true, false] R, .B⟩ = some ⟨app [] (app [true, false] L), R, .B⟩ := fun _ _ => rfl
+  have g4 : ∀ (n : Nat) (L R : Tape), steps (n * 2) ⟨(L), rep n [true, false] R, .B⟩ = some ⟨(rep n [true, false] L), R, .B⟩ := fun n => cross_r trans c4 n
+  have h4 : steps ((n) * 2) ⟨cons true (cons false (cons false (cons true (L)))), rep (n) [true, false] (cons true (cons true (cons false (cons false (cons true (R)))))), .B⟩ = some ⟨rep (n) [true, false] (cons true (cons false (cons false (cons true (L))))), cons true (cons true (cons false (cons false (cons true (R))))), .B⟩ :=
+    g4 (n) (cons true (cons false (cons false (cons true (L))))) (cons true (cons true (cons false (cons false (cons true (R))))))
+  have h5 : steps 16 ⟨rep (n) [true, false] (cons true (cons false (cons false (cons true (L))))), cons true (cons true (cons false (cons false (cons true (R))))), .B⟩ = some ⟨rep (n) [true, false] (cons true (cons false (cons false (cons true (L))))), cons true (cons false (cons true (cons false (cons true (R))))), .C⟩ := rfl
+  have c6 : ∀ L R : Tape, steps 4 ⟨app [true, false] L, app [true] R, .C⟩ = some ⟨L, app [true] (app [true, true] R), .C⟩ := fun _ _ => rfl
+  have g6 : ∀ (n : Nat) (L R : Tape), steps (n * 4) ⟨rep n [true, false] L, (cons true (R)), .C⟩ = some ⟨L, (cons true (rep n [true, true] R)), .C⟩ := fun n => cross_l trans c6 n
+  have h6 : steps ((n) * 4) ⟨rep (n) [true, false] (cons true (cons false (cons false (cons true (L))))), cons true (cons false (cons true (cons false (cons true (R))))), .C⟩ = some ⟨cons true (cons false (cons false (cons true (L)))), cons true (rep (n) [true, true] (cons false (cons true (cons false (cons true (R)))))), .C⟩ :=
+    g6 (n) (cons true (cons false (cons false (cons true (L))))) (cons false (cons true (cons false (cons true (R)))))
+  have h7 : steps 8 ⟨cons true (cons false (cons false (cons true (L)))), cons true (rep (n) [true, true] (cons false (cons true (cons false (cons true (R)))))), .C⟩ = some ⟨L, cons true (cons false (cons true (cons true (cons true (rep (n) [true, true] (cons false (cons true (cons false (cons true (R)))))))))), .C⟩ := rfl
+  exact steps_congr trans hn (steps_seq trans h0 (steps_seq trans h1 (steps_seq trans h2 (steps_seq trans h3 (steps_seq trans h4 (steps_seq trans h5 (steps_seq trans h6 (h7))))))))
+
+set_option maxRecDepth 100000 in
+/-- An odd block, a = 3 mod 4, next piece with k = 1 (the nearest miss): D enters the block on the left.  `L 1 0 0 1 0 1 1 C> 1 R` to `L D> 1 1 0 1 0 0 0 1 R`. -/
+theorem odd_3_k1 (L R : Tape) :
+    steps (15) ⟨cons true (cons true (cons false (cons true (cons false (cons false (cons true (L))))))), cons true (R), .C⟩ = some ⟨L, cons true (cons true (cons false (cons true (cons false (cons false (cons false (cons true (R)))))))), .D⟩ := by
+  have hn : 15 = 15 := by omega
+  have h0 : steps 15 ⟨cons true (cons true (cons false (cons true (cons false (cons false (cons true (L))))))), cons true (R), .C⟩ = some ⟨L, cons true (cons true (cons false (cons true (cons false (cons false (cons false (cons true (R)))))))), .D⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+set_option maxRecDepth 100000 in
+/-- D inside a block of ones: four cells at a time, `1111` becomes `1011`.  `L (1111)^n D> 1 R` to `L D> 1 (1011)^n R`. -/
+theorem walk4_D (n : Nat) (L R : Tape) :
+    steps (10 * n) ⟨rep (n) [true, true, true, true] (L), cons true (R), .D⟩ = some ⟨L, cons true (rep (n) [true, false, true, true] (R)), .D⟩ := by
+  have hn : (n) * 10 = 10 * n := by omega
+  have c0 : ∀ L R : Tape, steps 10 ⟨app [true, true, true, true] L, app [true] R, .D⟩ = some ⟨L, app [true] (app [true, false, true, true] R), .D⟩ := fun _ _ => rfl
+  have g0 : ∀ (n : Nat) (L R : Tape), steps (n * 10) ⟨rep n [true, true, true, true] L, (cons true (R)), .D⟩ = some ⟨L, (cons true (rep n [true, false, true, true] R)), .D⟩ := fun n => cross_l trans c0 n
+  have h0 : steps ((n) * 10) ⟨rep (n) [true, true, true, true] (L), cons true (R), .D⟩ = some ⟨L, cons true (rep (n) [true, false, true, true] (R)), .D⟩ :=
+    g0 (n) (L) (R)
+  exact steps_congr trans hn (h0)
+
+set_option maxRecDepth 100000 in
+/-- D at the left edge of a block, a = 0 mod 4, next piece with k at least 1: C goes on to the left.  `L 1 0 1 1 1 D> 1 R` to `L C> 1 0 1 0 1 1 R`. -/
+theorem edge_D_0 (L R : Tape) :
+    steps (13) ⟨cons true (cons true (cons true (cons false (cons true (L))))), cons true (R), .D⟩ = some ⟨L, cons true (cons false (cons true (cons false (cons true (cons true (R)))))), .C⟩ := by
+  have hn : 13 = 13 := by omega
+  have h0 : steps 13 ⟨cons true (cons true (cons true (cons false (cons true (L))))), cons true (R), .D⟩ = some ⟨L, cons true (cons false (cons true (cons false (cons true (cons true (R)))))), .C⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+set_option maxRecDepth 100000 in
+/-- D at the left edge of a block, a = 0 mod 4, next piece with k = 0: the head turns back to the right.  `L 0 0 1 1 1 D> 1 R` to `L 1 0 0 1 0 1 E> R`. -/
+theorem edge_D_0_k0 (L R : Tape) :
+    steps (19) ⟨cons true (cons true (cons true (cons false (cons false (L))))), cons true (R), .D⟩ = some ⟨cons true (cons false (cons true (cons false (cons false (cons true (L)))))), R, .E⟩ := by
+  have hn : 19 = 19 := by omega
+  have h0 : steps 19 ⟨cons true (cons true (cons true (cons false (cons false (L))))), cons true (R), .D⟩ = some ⟨cons true (cons false (cons true (cons false (cons false (cons true (L)))))), R, .E⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+set_option maxRecDepth 100000 in
+/-- D at the left edge of a block, a = 2 mod 4, next piece with k at least 1: C goes on to the left. (With k = 0, `0 0 1 D> 1`, the machine halts.)  `L 1 0 1 D> 1 R` to `L C> 1 1 0 0 R`. -/
+theorem edge_D_2 (L R : Tape) :
+    steps (3) ⟨cons true (cons false (cons true (L))), cons true (R), .D⟩ = some ⟨L, cons true (cons true (cons false (cons false (R)))), .C⟩ := by
+  have hn : 3 = 3 := by omega
+  have h0 : steps 3 ⟨cons true (cons false (cons true (L))), cons true (R), .D⟩ = some ⟨L, cons true (cons true (cons false (cons false (R)))), .C⟩ := rfl
   exact steps_congr trans hn (h0)
 
 end H69308

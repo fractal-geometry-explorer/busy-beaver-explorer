@@ -132,6 +132,19 @@ static S subst(S s, int how) {
     for (size_t i = 0; i < s.R.size(); i++) sub1(s.R[i], how);
     sub1(s.K, how); sub1(s.m, how); return s;
 }
+#include <cmath>
+// NEAR=1: for every number run directly, how far its call goes toward a halt: log2(n / smallest A), A = first
+// block + 2 at the states  a x | ...  at the blank end.  The largest value per depth is printed at the end
+// (not checkpointed: for runs in one piece).
+static bool nearmode; static double besth[64]; static I bestn[64];
+static double nearh(I n) {
+    T n0 = {n - 1, 0}; S s = ev2(V(1, n0)); I amin = n;
+    for (int i = 0; i < 1000000; i++) {
+        s = step(s); if (s.kind == HALT || s.kind == UNKNOWN || (s.kind == EV2 && s.L.size() == 1)) break;
+        if (s.kind == P && s.L.empty() && s.K.c0 == 0 && !s.R.empty() && is(s.R[0], BAR) && s.m.c0 + 1 < amin) amin = s.m.c0 + 1;
+    }
+    return log2((double)n / (double)amin);
+}
 struct St { int K, D0, part, nparts; ll unit, nunits, classes, direct, bad, maxj; ll dec[64], und[64]; unsigned long long dig; char maxat[64], badinfo[200]; };
 static St t; static int K; static bool listing;
 static void str(I v, char *o) { char b[48]; int i = 0; if (v == 0) b[i++] = '0'; while (v > 0) { b[i++] = '0' + (int)(v % 10); v /= 10; } while (i) *o++ = b[--i]; *o = 0; }
@@ -155,6 +168,7 @@ static void dfs(const S &s, I r, int d, int stop, std::vector<Unit> *out) {
     t.und[d]++;
     I n = r + ((I)1 << d); ll jn = run(subst(stuck, 2), n, 0, 0); t.direct++;
     if (jn >= 1) note(n, d, jn, 1); else bad("number", n, d, jn);
+    if (nearmode) { double h = nearh(n); if (h > besth[d]) { besth[d] = h; bestn[d] = n; } }
     if (d + 1 >= K) return;
     if (d + 1 == stop) { Unit u; u.s = subst(stuck, 0); u.r = r; out->push_back(u); u.s = subst(stuck, 1); u.r = n; out->push_back(u); return; }
     dfs(subst(stuck, 0), r, d + 1, stop, out); dfs(subst(stuck, 1), n, d + 1, stop, out);
@@ -190,6 +204,7 @@ static bool load() {
 int main(int argc, char **argv) {
     if (argc < 3) { fprintf(stderr, "usage: c2classes K D0 PART NPARTS | c2classes K list\n"); return 2; }
     K = atoi(argv[1]); if (K < 2 || K > 62) { fprintf(stderr, "K from 2 to 62\n"); return 2; }
+    nearmode = getenv("NEAR") != 0;
     memset(&t, 0, sizeof t); t.dig = 1469598103934665603ULL;
     if (strcmp(argv[2], "list") == 0) {
         listing = true; roots(0, 0);
@@ -211,6 +226,7 @@ int main(int argc, char **argv) {
         if (time(0) - last >= 120) { save(false); last = time(0); }
     }
     save(true);
+    if (nearmode) for (int d = 1; d < K; d++) { char b[48]; str(bestn[d], b); printf("closest with %d bits: n=%s halvings=%.2f\n", d + 1, b, besth[d]); }
     printf("FINAL K=%d part %d/%d classes=%lld direct=%lld stops=%lld maxj=%lld at %s dig=%016llx %s\n", K, part, nparts, t.classes, t.direct, t.bad, t.maxj, t.maxat, t.dig, t.badinfo);
     for (int d = 1; d < K; d++) printf("depth %d: %lld decided, %lld split\n", d, t.dec[d], t.und[d]);
     return 0;

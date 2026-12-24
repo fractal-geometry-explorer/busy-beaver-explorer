@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD: exact rule for the counter overflow, run followed to counter width 262",
+ "text": "The overflow excursion of 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD is exact arithmetic: the binary counter of width k reflects the head exactly 3·2^(k-1) times, and the tape beyond it is a chain of ternary runs that all follow one law (after i hits a run of m digits holds floor(2i/3) and has passed on floor(2i/3^m) hits). The predicted tape agrees with a full replay in 1,118 test overflows. With it the run was followed from width 29 to width 262 without a halt. The excursion fills the frozen block of 150 at width 237; at width 246 a marker crosses the whole right part and turns it into a second frozen block of about 1.5·10^74 copies, after which the usual form returns one level up. The machine stays open: the zone beyond the first block is still replayed, and a proof would need an induction over this tower of blocks.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD"
+ ]
+}

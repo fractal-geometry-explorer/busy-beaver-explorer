@@ -36,7 +36,7 @@ single number. Neither the map nor the halting condition is known yet.
 
 ## Decode (14 December 2026)
 
-See [decode/NOTES.md](decode/NOTES.md) (observed, not proved).
+See [decode/NOTES.md](decode/NOTES.md). Its first part (the growth law) is observed, not proved. Its second part (24 December 2026) gives one round trip as a rule on blocks, proved in Lean for every block length (`lean/Rounds.lean`, from `py/rounds.py`): in a round the bar `(1110)^a 0 (0111)^b` moves two words and a seven-form tail counts; when the bar is used up, a reset rebuilds the block next to it with seven new words for five old ones. That is where the growth factor 7/5 comes from.
 ## What is proved
 
 | level | result | where |
@@ -44,6 +44,13 @@ See [decode/NOTES.md](decode/NOTES.md) (observed, not proved).
 | kernel | the halting configurations (F1); no halt in 10⁴ steps | `lean/Blank.lean` (generated) |
 | native | no halt in 10⁷ steps | `lean/Blank.lean` |
 | kernel | 15 sweep rules, each for every n and every tape around (see below) | `lean/Rules.lean` (from `py/rules.py`) |
+| kernel | 7 round rules and 3 reset rules on blocks, for every block length | `lean/Rounds.lean` (from `py/rounds.py`) |
+| kernel | the right part of the tape as a nest of one-bit gates around a counter: every such nest answers the head's visit with another nest of the same depth (`nest_ticker`), and with such a right part a bar of b + 2j words is carried 2j words in j rounds (`bar_run`) | `lean/Nest.lean` (by hand), on the 13 rules of `lean/Tick.lean` (from `py/tick.py`) |
+| kernel | the bar at the left end used up, with a gate behind it: the old bar is rebuilt and parked and the gate's block becomes the new bar, for every length (`used_up_in`, `used_up_out`) | `lean/Tick.lean` |
+| trusted | F is entered only in the step that adds a word at the left edge of a bar, always on a 0 that step wrote (3·10⁹ steps, 61,224 entries) | `c/fcen.c` |
+| trusted | no halt in the first 2.49·10⁸⁹ steps: 30,000,022 moves of the run by rounds from blank tape (14 minutes) |  `py/nestsim.py` on `py/blocksim.py` (see "Running it by rounds") |
+| kernel | 22 turns (and 5 of the partner's run), each for every tape around | `lean/Turns.lean` (from `py/turns.py`, `c/turns.c`) |
+| trusted | the first 2·10¹¹ steps are copies of the 15 rules and these 22 turns, nothing else | `c/turns.c` |
 | kernel | this table is the table of 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC in a mirror; this machine halts if and only if that table halts when started in its state B | `is_mirror`, `halts_iff`, `lean/Mirror.lean` (from `py/mirror.py`) |
 | trusted | the shape of the E-events up to 1.93·10¹⁰ steps | `py/events.py 2e10` |
 
@@ -77,6 +84,104 @@ proved. The same count on the partner's run (`py/coverage.py 3e7 D`, the table s
 same two rules in front, so the three new rules went back to the partner's folder too. Its old list covered only
 the leftward one of its two long sweeps.
 
+## The turns: the whole run as 15 sweeps and 22 turns (24 December 2026)
+
+Cut the run wherever a copy of a rule of `lean/Rules.lean` starts at the head. The stretches in between are the
+turns. `c/turns.c` collects them, each as the cells it visits before and after:
+
+| turn | before | after | steps | first at step | times |
+|---|---|---|---|---|---|
+| 0 | ` A> 0000` | `10 A> 11` | 4 | 0 | 1 |
+| 1 | `001 A> 11` | `1110 C> 1` | 7 | 7 | 10 |
+| 2 | `00 C> 1100` | `11100 B> 0` | 7 | 26 | 634,196 |
+| 3 | ` B> 000` | `0 A> 11` | 3 | 37 | 405,450 |
+| 4 | `11 A> 1110` | `1010 A> 11` | 12 | 43 | 114,380 |
+| 5 | `1 A> 1` | ` C> 10` | 1 | 58 | 285,974 |
+| 6 | `00 C> 11000110` | `11100010 A> 11` | 16 | 66 | 9 |
+| 7 | ` B> 00110` | `010 A> 11` | 9 | 215 | 57,181 |
+| 8 | `11 A> 111110` | `101010 A> 11` | 18 | 269 | 57,208 |
+| 9 | `00 C> 1` | `11 A> 0` | 4 | 300 | 19 |
+| 10 | ` A> 000110` | `1010 A> 11` | 10 | 312 | 11 |
+| 11 | ` B> 01` | `0 C> 1` | 1 | 501 | 348,318 |
+| 12 | ` B> 0011110` | `01010 A> 11` | 15 | 605 | 57,176 |
+| 13 | `00 C> 1100011110` | `1110001010 A> 11` | 22 | 14,222 | 8 |
+| 14 | ` A> 010000` | `1000 A> 11` | 6 | 14,262 | 14 |
+| 15 | `00 C> 110000` | `111000 A> 11` | 10 | 56,726 | 70 |
+| 16 | ` B> 001111110` | `0101010 A> 11` | 21 | 60,007 | 6 |
+| 17 | ` B> 0010` | `011 A> 0` | 3 | 61,079 | 6 |
+| 18 | `11 A> 11111110` | `10101010 A> 11` | 24 | 429,807 | 4 |
+| 19 | `11 A> 111` | `101 B> 00` | 9 | 435,911 | 233,822 |
+| 20 | `11 A> 11111` | `10101 B> 00` | 15 | 744,729 | 60 |
+| 21 | `11 A> 11110100` | `101011100 B> 0` | 15 | 751,293 | 60 |
+
+**Observed:** these 22 are all the turns in the first 2·10¹¹ steps from blank tape, and no new kind appears after step
+751,293. In those steps 99.9939% are rule copies and the rest are these turns, so on that stretch the run is nothing but
+the 15 rules and the 22 turns. **Proved** (`lean/Turns.lean`, kernel, by running each): every turn is a rule for every
+tape around it, because a turn reads only the cells shown.
+
+None of the 37 moves contains the halting transition (F reading 1). So a halt needs a configuration where no rule copy
+starts and no listed turn fits. Whether the run can reach one is the open question, now stated over 37 moves instead of
+single steps. It is not proved that the list stays complete.
+
+The partner's run (this table started in D) was cut the same way, to 2·10¹⁰ steps: 26 kinds of turns, 21 of them from
+the list above (all but turn 0, the start), and five more, four of which happen once at the start:
+
+| turn | before | after | steps | first at step | times |
+|---|---|---|---|---|---|
+| 0 | `0 D> 00000` | `1000 A> 11` | 7 | 0 | 1 |
+| 2 | `00 C> 1100011` | `1110001 B> 00` | 13 | 35 | 1 |
+| 6 | `00 C> 11` | `111 B> 1` | 5 | 83 | 1 |
+| 7 | ` B> 1000110` | `00010 A> 11` | 11 | 90 | 1 |
+| 23 | ` A> 001` | `10 C> 1` | 2 | 106,311 | 30 |
+
+These five are in `lean/Turns.lean` too (`turnD_n`).
+
+## A closed set of tapes: tried, not found (24 December 2026)
+
+`py/closedset.py` looks for a set of tapes that the machine maps into itself and that holds no halting tape. Tapes
+are written as cells and blocks `(w)^n` of repeated words, and a block's count is kept exactly up to a bound M and
+modulo P beyond it. From blank tape:
+
+| counts kept | result |
+|---|---|
+| none beyond 6 copies (M = 6, P = 1) | reaches a halting tape after 187,335 abstract tapes |
+| mod 2 (M = 4) or mod 4 (M = 8) | no halting tape and no closed set within 300,000 abstract tapes |
+
+The halt in the first row is `(1110)^n 1 1 A> 0 1 1 ...`: A on a single 0 in front of `11`. The real run has more
+zeros there, so the number of zeros in front of the right end matters, and a set that forgets block counts cannot
+work. With counts mod 2 or 4 the search finds no halt, but it does not close either: its tapes keep getting longer
+as the search goes on (more blocks side by side), as the real tape does when a new level starts. A closed set would
+have to repeat whole groups of blocks, which needs the level structure of the Decode section first. Nothing here is a
+proof either way.
+
+## Running it by rounds (24 December 2026)
+
+`py/blocksim.py` is a simulator on words with exact repeat counts (Python integers): a move is a sweep over a whole
+entry `(X)^n` by one of the 15 rules of `lean/Rules.lean`, or a single step. It also finds sweeps of its own when a
+stretch is being walked word by word, and uses one only after running a single copy on its own cells (`verify`:
+the head must stay inside the word and its context, which proves the sweep for every n). `python3 py/blocksim.py
+--check 5e6` compares the tape with a direct run after every move.
+
+`py/nestsim.py` adds two jumps, both applications of theorems of this folder:
+
+* all the rounds of a bar at once (`bar_run`, `nest_ticker` in `lean/Nest.lean`): the right part is read as gates
+  around a counter, each gate's flag is a binary digit, and the counter takes its ticks seven at a time. If the
+  innermost part is not a counter, the jump stops before the first visit that would reach it;
+* the 7/5 loop (`reset_0` to `reset_2` in `lean/Rounds.lean`), all its turns at once.
+
+Checks: `--check SECONDS` runs with and without jumps and compares tape and step count after every jump (88 jumps,
+to 8.8·10^10 steps, in 200 s); `--selftest 6000` compares 4,400 jumps on random small tapes with a direct run. The
+code is Python and is not checked in Lean; the trust level of a run is "trusted computation, tested".
+
+**Result.** `python3 py/nestsim.py 30000000` runs 30,000,022 moves from blank tape in 14 minutes and stands at step
+249,566,722,582,655,036,837,341,563,832,980,171,601,298,863,323,699,345,790,092,774,326,656,902,889,877,871,904,964,488
+(2.49·10^89) without a halt; its last lines are in `py/nestsim_3e7.txt`. The tape then has 76 blocks of more than
+100 words, the largest with 40 digits in its length. The earlier records here were 6.93·10^22 steps
+(`tools/c/rleaccel.cpp`) and, on the community tracker, 2·10^32.
+
+What it does not jump yet is a bar that sits inside the nest: it moves one phase per visit that reaches it, and
+each such visit is walked move by move. See [decode/NOTES.md](decode/NOTES.md), "One picture".
+
 ## Reproduce
 
 ```sh
@@ -85,14 +190,23 @@ python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/events.py 2e10    
 python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/rules.py --check    # every rule against the machine, n = 0..6
 python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/coverage.py 1e8     # share of the run made of rule copies, 25 s
 python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/coverage.py 3e7 D   # the same for the partner's run
+cd holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- && python3 py/turns.py --inc c && gcc -O2 -o /tmp/turns c/turns.c
+/tmp/turns 100000000 A      # the 22 turns, 1 s; 200000000000 takes 20 min.  D instead of A: the partner's run
+python3 py/tick.py > lean/Tick.lean     # the 13 tick, gate and bar rules (then lean/check.sh)
+python3 py/blocksim.py --check 5e6      # block simulator against a direct run after every move, 12 s
+python3 py/nestsim.py --selftest 6000   # the two jumps on random small tapes against a direct run, 9 s
+python3 py/nestsim.py --check 200       # with and without jumps: same tape and step count after each jump
+python3 py/nestsim.py 3000000           # 3 million moves from blank tape: about 10^45 steps, 80 s
+cc -O2 -o /tmp/fcen c/fcen.c && /tmp/fcen 3000000000 | sort   # every visit to state F, 15 s
 ```
 
 ## Further work
 
 More than a day. The next steps:
 
-- Prove the turns between the two long sweeps (15 rules now cover 99.75% of the steps; the turns are the rest) and
-  compose one round trip as a map on the block list.
+- The 15 rules and 22 turns replay the run to 2·10¹¹ steps. A closed set of tapes in words and counted blocks was
+  tried and does not close (section above). Next: compose one round trip as a map on the block list, and find what
+  starts a new level; a closed set needs both.
 - Find a finer sampling (the right-end B-events look regular) and the exact rule for one sweep, with the tail.
 - Understand when a level freezes and a new word starts (0100, then 0010, then 0001, and now perhaps a fourth level),
   and how halting (F1 read) could happen.
