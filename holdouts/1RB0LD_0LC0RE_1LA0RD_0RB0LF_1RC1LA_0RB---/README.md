@@ -303,13 +303,15 @@ shows. `c/mpair.cpp` tests the pair (`stagerun/mpair.txt`, trusted):
 - Of 1,000,000 random members, with the left and the right side drawn independently, none halts within 2·10^7 steps, and
   all but 2 come back to the pair in that time. The way back can be long (18,740,301 steps in one case).
 
-So the two sides seem to need no link at events, as long as each is in its pattern. If every member of the pair comes
+This suggested that the two sides need no link at events. The paragraphs below show that they do for a similar pair, so
+this one is probably false too, although no member that halts was found among 900,000 aimed at that. If every member of the pair comes
 back to the pair, this machine never halts. That is not proved. Five checkers for all members at once (sets of
 automaton states for the far cells, repeated stretches as one item, exact languages by saturation) each report a halt
 that no real tape was seen to have, because they lose what the head changed far from where it is now. Widening the
 pair until every event stays inside it fails too: left tapes with `111` near the event cell occur, and they halt with some
 right sides of the pattern, so those events need a link between the sides.
-**A tighter pair that every tested tape comes back to (24 December 2026, tested, not proved).** The 2 members above that
+**A tighter pair, refuted (24 December 2026).** *This pair is not an invariant: a member of it halts, see the next
+paragraph. The tests below did not find that member.* The 2 members above that
 did not come back are not near a halt: they keep a stretch deep on the right that the grammar does not allow, so they are
 only outside the pair. Two automata replace the grammar and the 9 words (`stagerun/mpair_left.aut`, 19 states, and
 `stagerun/mpair_right.aut`, 29 states, format in `c/mpair_aut.cpp`):
@@ -326,11 +328,41 @@ only outside the pair. Two automata replace the grammar and the 9 words (`stager
   the slowest after 10,717 steps. On the way back 94,539 of them pass an event with the left side outside its pattern;
   in 150 of these the right side is outside too, never before the left.
 
-If every member comes back, this machine never halts. That is still open. The checks for all members at once still do not
-close: they report halts that no real tape was seen to have, or reach their size limit (about 640,000 configurations)
-without a halt. One cause of false halts is known: treating a repeated 2-cell stretch as one item forgets whether the
-number of repeats is even. What is missing is a description of the events on the way back, where the left side has two or
-more extra cells: there some right sides do lead to a halt, so the two sides are linked.
+**A member that halts, and the condition that is left (24 December 2026).** The left side
+`010010010010010010010010010010011101` with the right side `01101101001010101` is in the tighter pair (at steps 0 and 5
+only) and halts at step 2,475. Random members miss such tapes: all six found by a search aimed at them have 9 or more
+digits `100` in a row next to the event cell, or nearly so, and the extra cell behind them. So both sides being in their
+patterns is not enough.
+
+What the left side does can be written down exactly. A visit in D to `0 y` that comes back changes y as follows; y'
+stands for y after k more visits (n ≥ 0; derived by running the machine on unread tapes, not proved in Lean):
+
+| y begins with | becomes | visits to the rest |
+|---|---|---|
+| `0` | `1` | 0 |
+| `11` | `10` | 0 |
+| `10 (110)^n 0` | `(010)^n 010` | n + 1 |
+| `10 (110)^n 10` | `(010)^n 1010` | n + 2 |
+| `10 (110)^n 1110` | `(010)^n 010110` | n + 1 |
+| `10 (110)^n 1111` | halts | |
+
+- Rule z1 puts `1010` in front of y, rule q110 puts `010`, and q3 puts one extra `1`.
+- *One extra cell is safe for ordinary moves.* Take every left side made of digits and separators with one extra `1` or
+  one extra `0` in front, and close it under visits and the pushes `010` and `1010`. Up to 26 cells the result is exactly
+  the language of a small automaton and no visit halts. `stagerun/mleft_closed.aut` (32 states) is the union of the two.
+- *Three extra cells are not.* With 3 extra `1`s some of these sequences halt; with 2, none of 200,000 random ones did.
+- Extra cells come only from the **rare events**: Z empty, then Q = 1^w, 0 1^k or 1 0 1^k before `01 00` (the shapes of q1,
+  q2, q3). From a left side without an extra cell all rare moves tested stay inside the closed set. From one with an extra
+  cell some leave it.
+- The extra `1` that a rare move leaves in front of j digits `100` is gone after 2·3^(j-1) - 1 visits (measured for j up
+  to 6, when no other extra cell or separator is close).
+
+On the run (`c/mrare.cpp`, `stagerun/mrare.txt`, trusted): to 5·10^9 steps the left side is in the closed set at all
+9,392,256 events tested, and **all 84 rare events start from a left side with no extra cell**.
+
+So what is missing is a statement about time, not about shape: after each rare event the extra cell is gone before the
+next one. That compares the left counter with the counters on the right, and it fails for some tapes of the same shape.
+Patterns for each side separately do not seem able to express it.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 
@@ -344,6 +376,9 @@ more extra cells: there some right sides do lead to a halt, so the two sides are
   `mpair 5000000000 1000 1000000`, last line of `mpair 1000 1000000 20000000`).
 - `c/mpair_aut.cpp`: the same test for the tighter pair (a minute; the log: `mpair_aut stagerun/mpair_left.aut
   stagerun/mpair_right.aut 5000000000 5000000 20000000`).
+- `c/mrare.cpp`: extra cells on the left at the events of the run, and the member of the tighter pair that halts (under a
+  minute; the log: `mrare stagerun/mleft_plain.aut stagerun/mleft_closed.aut 5000000000`, then with the two sides above and
+  10000 steps).
 - `py/msweep_gen.py` writes the word lists and the certificate of `lean/MSweep.lean`, or checks them (a second).
 - `py/make_lean.py py/lean_config.json lean/` (from this folder; the config holds the renaming) writes
   `lean/VisitL.lean`, `lean/VisitR.lean`, `lean/Counter.lean`, `lean/Stream.lean`; `py/rows.json` holds the rows.

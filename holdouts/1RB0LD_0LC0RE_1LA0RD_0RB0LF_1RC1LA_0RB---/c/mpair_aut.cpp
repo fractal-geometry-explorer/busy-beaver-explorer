@@ -1,5 +1,5 @@
-// The refined pair of patterns for the two sides of the tape at an event (`Ev` of lean/StageReduction.lean), tested,
-// not proved.  Mirrored table 1RB0LE_1LC0RE_0RA0LD_1LA1RB_0LC0RF_0LC--- of 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---.
+// The refined pair of patterns for the two sides of the tape at an event (`Ev` of lean/StageReduction.lean), refuted:
+// a member halts (c/mrare.cpp).  Mirrored table 1RB0LE_1LC0RE_0RA0LD_1LA1RB_0LC0RF_0LC--- of 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---.
 //
 // Both patterns are automata read away from the event cell (stagerun/mpair_left.aut, stagerun/mpair_right.aut): line s
 // holds the states after reading 0 and 1 in state s, -1 = not allowed; start in state 0; a side is in its pattern if
