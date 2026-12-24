@@ -92,9 +92,53 @@ three sweeps per 16 by an exactly known clock; if its response to a sweep could 
 list of blocks, the halting question becomes a question about that map, as for the F10 pair
 (`holdouts/F10-doubling/`).
 
+## 5. The halt chain of Y and Z (24 December 2026)
+
+Y and Z move right with the same four transitions (A0, A1, B1, F0), so the following holds for both.
+
+**Only one kind of wall matters.** A head moving left never crosses two 0s in a row (E on a 0 goes to F, and F on a 0
+turns back), so a run of three 0s that lies right of the head is always met from the right first, and that meeting
+shortens it. The walls of section 2 that are hit 113,000 (Y) and 169,000 (Z) times are of this kind: a rightward sweep
+in state A makes them by erasing a run of 1s and the same sweep removes them on its way back. A halt needs a run of
+three 0s made with the head on its *left*. Reading the tables, the only way to make one is F turning back on a 1 that
+is followed by `0 0`.
+
+**The chain.** That takes four visits of the rightward sweep to the same place, with the state on arrival
+alternating (each step is a Lean theorem for every tape around it, `chain1_…` to `chain4_…` in each machine's
+`lean/Rules.lean`):
+
+| visit | arrives | sees | leaves | Lean |
+|---|---|---|---|---|
+| 1 | A | `0 0 1 0 0` (two `00` defects one pair apart) | `1 1 1 0 0`, turns back | `chain1_make_111_00` |
+| 2 | F | the run of 1s | `0 1 1 0 0`, turns back | `chain2_F_turns_at_111` |
+| 3 | A | `0 1 1 0 0` | `0 1 0 0 0`: a wall right of the head | `chain3_wall_left_of_head` |
+| 4 | F | `0 1 0 0 0 1` | D on a 1: **halt** | `chain4_halt` |
+
+If visit 2 or 3 arrives in the other state the pattern is erased, and if visit 4 arrives in A the wall is filled
+with 1s (`chain4_safe`). Whether a visit arrives in A or F is the parity of the block before it (section 1).
+
+**How far the runs get** (`c/chain.c`, plain simulation to 4·10^10 steps, outputs `py/chain-4e10-Y.txt`,
+`py/chain-4e10-Z.txt`):
+
+| | visit 1 (S1) | visit 2 in F (S2) | visit 3 in A (S3) | visit 4 in F (halt) |
+|---|---|---|---|---|
+| Y | 15 | 7 | 2 (steps 237,808 and 12,617,745,441) | 0 |
+| Z | 4 | 1 | 0 | 0 |
+
+Each stage keeps about half of the stage before, and the visit-1 events are spread evenly over the logarithm of the
+step count (Y: about 3 per factor of 10). So Y has twice been one arrival parity away from halting. This is an
+observation, not a proof in either direction: nothing here shows the arrival parities are free, and nothing shows a
+law that forbids the fourth step. It does change what the question is: these two machines may halt after a very
+long time, and a deep accelerated run that watches for S3 is the cheapest test. The four-step chain is the only
+route found; that there is no other way to put a wall left of the head rests on reading the tables, not on Lean.
+
+X has a different table (halt needs `B> 1 0 0 0 1` or `A> 0 0 0 0 1`); its chain has not been traced.
+
 ## Files
 
 * `c/cascade.c`: plain simulator with three outputs (defect lists per sweep, depth per sweep, wall entries).
+* `c/chain.c`: logs the stages S1, S2, S3 of the halt chain (section 5); `py/chain-4e10-Y.txt`, `py/chain-4e10-Z.txt`
+  are its outputs to 4·10^10 steps (about 7 minutes each).
 * `py/cascade.py`: runs it for the three machines and prints and saves the checks above
   (`python3 holdouts/halving-cascade/py/cascade.py 1e10` takes about 15 minutes; `py/cascade-1e10.json` is its output).
 * Lean: `holdouts/<machine>/lean/Rules.lean` (regenerate with each folder's `py/rules.py`, check with `lean/check.sh`).

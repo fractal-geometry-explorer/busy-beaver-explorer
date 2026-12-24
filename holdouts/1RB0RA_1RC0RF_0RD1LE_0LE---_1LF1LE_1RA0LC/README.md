@@ -51,6 +51,15 @@ entered only from A on a 0, so a rightward sweep must enter a run of three or mo
 while walls are hit from the right about 113,000 times. Unlike the other two, a sixth block here is exact as well,
 growing by 1/16 per sweep like the fifth.
 
+## Halt chain (24 December 2026)
+
+A halt needs a run of three 0s made with the head on its left, and the only way found to make one is a chain of four
+visits of the rightward sweep to one place, arriving in A, F, A, F: `0 0 1 0 0` becomes `1 1 1 0 0`, then
+`0 1 1 0 0`, then `0 1 0 0 0`, then the machine halts. Each step is proved in Lean for every tape around it
+(`chain1_make_111_00`, `chain2_F_turns_at_111`, `chain3_wall_left_of_head`, `chain4_halt`, `chain4_safe` in
+`lean/Rules.lean`). In 4·10^10 steps the run got 15 times at visit 1, 7 at visit 2, 2 at visit 3 (steps 237,808 and 12,617,745,441). Not a proof either way; see section 5 of
+[`../halving-cascade/README.md`](../halving-cascade/README.md).
+
 ## Open
 
 Whether it halts. The cascade is measured; the irregular end, where a halt would have to happen, is not
