@@ -493,9 +493,11 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   the merge's memory above the resting tape falls from about 2,100 MB to 430 MB. The resting tape of the run
   (`model.cycle_rev`, `far2.py`) uses the same shared runs; they are saved as plain lists. Replay of cycles
   119,179 to 127,370 including the merge gives the same tape, with 248 MB at rest instead of 358 MB.
-- **Cycle 2,093,706.** The next walker reached the remains at level 16,744,909 and ran to its maximum as a counter
-  of 16,744,910 digits with nothing absorbed (no chain, no further digits; the same kind of event as
-  at cycle 18,826, level 150,249). 363 s, memory peak 8.3 GB. Computed once, not cross-checked.
+- **Cycle 2,093,706.** The next walker reached the remains and ended as a counter of 16,744,910 digits (level
+  16,744,909), with no chain stage and no digit run after the arrival, as at cycle 18,826 (level 150,249). This is
+  an absorption all the same, done inside the arrival stretch (plain simulation): see the count at cycle 5,935,242
+  below. By that count the walker's own level was 16,744,909 - 8,358,349 - 2 = 8,386,558 (not logged at the time;
+  an inference). 363 s, memory peak 8.3 GB. Computed once, not cross-checked.
 - **Memory for tapes of hundreds of millions of runs.** Staircase gaps `2^e - 2` are shared through a table by `e`
   and a cycle's new near end is built as shared runs; the run spaces its saves by the time a save takes (a save of
   90 million runs takes over a minute). The event at cycle 5,935,242 (below) first failed three ways, each fixed:
@@ -505,11 +507,17 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   and `hyb.cycle(own=True)` empties it). The sweep rule builds only the top chain blocks. Simulator checkpoints are
   skipped for tapes above 20 MB of text, so such a stretch is redone after a stop. Each change gives the same tape
   on the replay of cycles 119,179 to 127,370 with its merge, and passes check.py and back_check.py.
-- **Cycle 5,935,242.** The walker arrived at level 30,729,896 and ended as a counter of 47,474,808 digits (walker
-  tape level 47,474,807, no chain stages, as at cycles 18,826 and 2,093,706). 513 s in the run. The remains of
-  the new counter are built as shared runs (as plain lists they took 6 GB and the run's first pass died there).
-  Computed twice by the same code (a trial and the run, same run count 94,963,882); not cross-checked by other
-  means.
+- **Cycle 5,935,242.** The walker arrived at level 30,729,896 and ended as a counter of 47,474,808 digits (level
+  47,474,807 = 30,729,896 + 16,744,909 + 2): it absorbed the whole 16,744,910-digit counter of cycle 2,093,706.
+  The absorption happens inside the arrival stretch, so the record shows no chain stage and no digit run, as at
+  cycles 18,826 and 2,093,706. 513 s in the run. The remains of the new counter are built as shared runs (as plain
+  lists they took 6 GB and the run's first pass died there). Computed twice by the same code (a trial and the run,
+  same run count 94,963,882); not cross-checked by other means.
+- **Every event so far is an absorption of the previous counter.** Counter levels after the events at cycles 90,
+  266, 938, 1,962, 5,482, 18,826, 61,834, 127,370, 357,514, 1,045,130, 2,093,706, 5,935,242: 707, 2,101, 7,442,
+  15,571, 43,663, 150,249, 494,044, 1,017,821, 2,858,406, 8,358,349, 16,744,909, 47,474,807. Where both are
+  logged, the new level is the walker's level plus the previous level plus 2 or 3 (the two counts of the walker's
+  level differ by one). For 18,826 and 2,093,706 the walker's level was not logged.
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall
