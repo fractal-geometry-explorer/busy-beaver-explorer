@@ -821,6 +821,14 @@ static bool loadState(const char* fn){
 int main(int argc,char**argv){
     init(); steps_known=false;
     if(argc<4){ fprintf(stderr,"nl2 in out seconds [digestfile]\n"); return 1; }
+    if(getenv("CMPIX")){   // compare a lower-bound state (argv[1]) with an exact state (CMPIX): exact entries equal, every lower bound at most the true length
+        if(!loadState(argv[1])) return 1; vector<Ent> A=ND[0].en; Z KA=KF; unsigned long long fa=nfail_;
+        if(!loadState(getenv("CMPIX"))) return 1; vector<Ent>& B=ND[0].en;
+        bool ok= fa==nfail_ && KA==KF && A.size()==B.size(); size_t nI=0; double worst=1e18;
+        for(size_t i=0;ok && i<A.size();i++){ const Ent&x=A[i]; const Ent&y=B[i];
+            if(x.dig && x.ix){ nI++; if(!y.dig || y.ix || x.p!=y.p || x.lg>(double)zbits(y.n)){ ok=false; printf("bad lower bound at %zu: %g against %zu bits\n",i,x.lg,zbits(y.n)); } else worst=min(worst,(double)zbits(y.n)-x.lg); }
+            else if(x.dig!=y.dig || y.ix || x.p!=y.p || x.w!=y.w || x.n!=y.n){ ok=false; printf("entry %zu differs\n",i); } }
+        printf("fail %llu/%llu %s entries %zu lower-bound entries %zu smallest margin %g bits\n",fa,nfail_,ok?"OK":"MISMATCH",A.size(),nI,worst); return ok?0:1; }
     if(!loadState(argv[1])){ fprintf(stderr,"cannot load\n"); return 1; }
     double secs=atof(argv[3]); if(argc>4) DGF=fopen(argv[4],"w");
     if(getenv("BIGBITS")) BIGBITS=atoi(getenv("BIGBITS"));
@@ -835,10 +843,11 @@ int main(int argc,char**argv){
     normalizeAll(); size_t nF=ND[0].en.size(), nN=ND.size();
     auto t0=chrono::steady_clock::now(); unsigned long long it=0; double nextRep=0; double rep=getenv("REP")?atof(getenv("REP")):0;
     unsigned long long maxFail= getenv("MAXFAIL")? strtoull(getenv("MAXFAIL"),0,10) : ~0ULL;
+    unsigned long long maxB= getenv("MAXB")? strtoull(getenv("MAXB"),0,10) : 0;   // with MAXFAIL: also finish batch number MAXB
     while(true){
         if((++it&0xff)==0){ double el=chrono::duration<double>(chrono::steady_clock::now()-t0).count(); if(el>secs) break;
             if(rep>0 && el>nextRep){ nextRep=el+rep; fprintf(stderr,"t %.0f batches %llu fails %llu digits %zu nodes %zu F %zu far: %s\n",el,nb_,nfail_,nDigits(),ND.size(),ND[0].en.size(),farStr(5).c_str()); } }
-        if(nfail_>=maxFail) break;
+        if(nfail_>=maxFail && nb_>=maxB) break;
         if(batchF()) continue;
         if(!failingCall()) break;
         if(LOCALN){ size_t fs=ND[0].en.size();

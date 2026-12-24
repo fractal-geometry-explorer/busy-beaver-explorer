@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "computation",
+ "title": "An exact re-run confirms the replay halt of 1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB",
+ "text": "The whole-tape replay of 23 December kept most digit counts only as lower bounds and used a shortcut for very long counts. It has now been repeated with every one of the 758,739 digits exact and no shortcut. It halts at the same point, failing call 117,256,850, and the halt is confirmed on the whole tape. The first run agrees with it at all nine of its saved states. This is this repository's own computation; the machine is decided by the outside Rocq proof in busycoq pull request 160.",
+ "rests": "computed",
+ "machines": [
+  "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB"
+ ]
+}
