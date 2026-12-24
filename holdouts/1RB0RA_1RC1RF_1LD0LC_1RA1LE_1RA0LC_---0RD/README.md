@@ -88,7 +88,7 @@ python3 probe.py 14        # one overflow with a runaway marker (depth 149)
 python3 probe.py 16 8 4 1  # a frozen block that is too short
 ```
 
-## The excursion rule, and the run to width 1,688 (24 December 2026, second to ninth pass)
+## The excursion rule, and the run to width 1,688 (24 December 2026, second to tenth pass)
 
 Measured on runs, not proved. Scripts in `py/counter/` (`fast.py`, `verify2.py`, `zonerec.py`, `hybrid3.py`, `gsimx.c`,
 `rs2.c`, `gsimk.c`, `cross.c`, `stall.py`); table in `py/counter/excursions.txt`.
@@ -407,6 +407,46 @@ larger searches that this allows show that the 27 forms were only part of the fa
 
 None of these is done. The family is now known to be infinite, but in a regular way.
 
+**Tenth pass: the run law for runs of any length, and what the crossings for every n rest on.**
+
+- **Crossings for many n.** For the two sweeping patterns of the ninth pass, every crossing outcome was computed for
+  several n and written relative to n (`(1101)^{n+d}`). Pattern `... (1101)^n 1110` gives the same 3 outcomes for
+  n = 8, 9, 10, 11 and 12 when a sweep may take up to 2,000,000,000 steps. With the usual limit of 60,000,000 steps
+  per sweep (`family.py`) n = 11 and up look different (27 outcomes, most of them "stalled"), and with the larger
+  limit n = 14, 16 and 18 still do: a sweep then needs more steps than that. So *stalled* in `family.py` and
+  `stall_family.py` means "a sweep took more than 60,000,000 steps". Some stalled forms of the ninth pass are slow
+  sweeps (the driver then follows them exactly), and the form counts of the ninth pass depend on that limit. Pattern
+  `... (1101)^n 0011 0100` gives the same outcomes for n = 8 to 18 under the usual limit, but those outcomes include
+  stalls, so they may reflect the limit too. Direct simulation cannot settle large n.
+- **Why the outcome does not depend on n.** A monitor on the small block (n = 13) shows the marker crossing
+  re-entering it 708,590 times and coming back on the same side: the crossing feeds the small block as
+  a base-3 counter, as the excursion feeds a long block. So the crossings for every n and the excursion rule for
+  every width rest on one lemma: the run law for a run of any length.
+- **The run law, proved for runs of any length** (`runlaw_proof.py`, under a second). Digits are the tokens
+  `1001`, `1000`, `1011` (0, 1, 2), low digit first.
+  - *Carry step:* 8 transitions, each inside one 4-cell token (the head enters at one end and leaves at an end):
+    in state A a digit 0 or 1 goes up by one and the head goes back left in D; a digit 2 becomes `0110` and the head
+    goes on right in D. In D any digit sends the head back in E unchanged. `0110` entered from the right in E becomes
+    `0111` and sends the head right in A. `0111` entered from the right in D becomes digit 0 and the head goes on
+    left in D. By induction on the number of 2s at the bottom: a head entering a run of any length from the left in A
+    adds 1 to the run's number and comes back in D; in D it comes back in E with nothing changed. This holds as long
+    as the run has a digit other than 2 (no carry out of its top).
+  - *Left end:* the 24 inner cells and token 0, with the rest of the run replaced by the carry step, form a finite
+    system. It repeats after 81 reflections with 4 hits into the rest per period. Over 3 periods it agrees with the
+    excursion rule's formula (inner cells `INNER[(B-1) mod 27]`, token 0, and the number floor(2e/3) with
+    e = floor(2(B-1)/27)) in all 243 reflections. Since the left part repeats exactly and the formula has the same
+    period, the run law holds for every number of reflections and every run length, as long as nothing carries out
+    of the run.
+- **Still open for the closure proof.**
+  1. *Carry out of a run into the zone* (`zonerec.zoneR`): proved only for the zones checked, not as a statement
+     for every zone of the three patterns. In an excursion of the sweeping forms the long block never fills, so the
+     zone is not hit; it matters where a block is used up (the towers).
+  2. *The crossing as a counter:* the marker and the part of the zone before the small block take the place of the
+     inner cells. The same finite check (a left part with the run replaced by the carry step, periodic) would prove
+     the crossings for every n. It is not written yet: the left part here is the whole marker region, and its
+     interface with the zone still has to be cut out.
+  3. *Stall ends* as a function of the numbers: not started.
+
 Reproduce (about 7 minutes to width 800; the miniature towers take a few minutes each):
 
 ```sh
@@ -431,6 +471,7 @@ python3 family.py 60 4 usual4=1110111011101110 tw30=1101101101001110111011011101
 python3 stall_ends.py check 9 40      # driver against plain simulation on small stalled tapes (3 minutes)
 python3 stall_family.py 12 4 1 9.3    # sweeping and stalled forms together, long stalls followed (about 1 minute)
 python3 stall_family.py 36 3 2 9.3    # more samples: 45 forms (2 minutes)
+python3 runlaw_proof.py               # the run law for runs of any length: carry step and left end (under a second)
 ```
 
 ## Status
