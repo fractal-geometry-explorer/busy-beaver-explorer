@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB: the word under the clock is a binary down-counter",
+ "text": "The tape of 1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB splits into a word and a plain binary clock; each clock increment applies one map to the word, and that map is a binary decrement whose digit positions are found by a scan from the right with a quota of fixed positions. The rule agrees with the machine on all 46,984 random words tested where the scan finds a digit. Every halt found from a random word happens when the scan reaches the left end with a large quota. An accelerated run that skips whole runs of decrements gives the same tapes as the plain run at 580 checkpoints (up to 120,000 clock cycles) and reached about 2^63 clock cycles (more than 10^20 steps) without a halt; past that point blocks outside the 3m+2 form appear and the rule does not cover them. Tested, not proved.",
+ "rests": "computation",
+ "machines": [
+  "1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB"
+ ]
+}

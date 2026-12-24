@@ -70,12 +70,55 @@ into the word, so the induction needs a different decomposition of the tick.
 
 `TMRUN=./tmrun python3 ../1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/py/clocktest2.py 1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB R C 2400000000 1603719355 0 0 110 10`
 
+## The word is a binary down-counter (exact rule, tested)
+
+Cut the tape between the word `W` and the clock (`c/cut.c` logs the crossings). The head crosses in a fixed cycle,
+and once per cycle it enters `W` in state F with `1 0100 (100|101)^k 101` to its right: a plain binary number `c`
+of `k` bits, least significant first. One cycle is `W -> g(W)`, `c -> c + 1`; when `c` is all ones the next cycle
+makes a record and `k` grows by one. So a record at clock length k is 2^k applications of `g`, which is the clock
+test above.
+
+`g` is a binary decrement (`py/word_model.py`). Call 3 cells a slot, so the 0s of
+`1^(3a) 0 1^(3m1+2) 0 ...` sit on slots. Scan the 0s from the right with a quota `Q`, starting at `Q = 2`:
+
+- each lattice position passed (2 slots) costs one unit of quota, down to 0;
+- a position reached with `Q = 0` is a digit: 1 if a 0 is there, 0 if not;
+- where the gap to the next 0 is odd, the lattice switches at the left end of the gap and `Q := max(Q + 1, 2)`.
+
+`g` clears the first set digit and sets every empty digit passed. The digit positions do not move. The "disturbance
+that walks left one number per record" is the highest digit changed after 2^k decrements.
+
+Tested, not proved: `py/test_word_model.py` runs the machine on random words (blocks `m` from 0 to 8); the model and
+the machine agree on every word where the scan finds a set digit (46,984 of 46,984 in the first test, 15,646 of
+15,646 in the test as committed). On the other words the scan reaches the left end:
+
+- `a` even and `Q <= a/2` at the leftmost 0: the digits under the first 0 are created, all set, and the new word
+  starts `1 | 1 1 ...`. The real run does this at `a = 4`, `Q = 1`.
+- `a` odd: the top of the word leaves the form `3m+2` (it moves to another residue mod 3). The real run does this at
+  `a = 5`, `Q = 1`, exactly 4·2^K cycles after the event above (K = number of digits); 2^K cycles later a third
+  event restores the regular form with `a = 4` and rewrites the far tail. That is one phase.
+- **Every halt found from a random word is at a left-end event with a large quota** ((a, Q) = (1, 2 or more),
+  (2, 4+), (3, 3+), (4, 4+), (5, 4+), (6, 5+), (7, 4+), (8, 7+), (9, 6+)); none was found away from the left end
+  in 60,000 words. In the real run the word starts `a | 1 1 2 0`, which makes the quota at the left end one less
+  than the quota at the fifth 0. A proof that the machine never halts would have to show that this stays 2, and
+  that the three left-end events keep the prefix.
+
+`py/accel.py` uses this to skip `min(value of W, 2^k - 1 - c)` cycles at once and simulates everything else step
+by step. It gives the same tapes as the plain run at every checkpoint tried (every 50 cycles to 17,000 cycles and every 500 to 120,000 cycles,
+about 10^10 steps). It ran to about 2^63 cycles (more than 10^20 steps, since no cycle is shorter than about 100 steps)
+without a halt, with the tape 1,286 cells wide. There it stops gaining: blocks of length 0 mod 3 appear at the right end of the word, next to a
+clock of 62 bits, and the model above does not cover them. A blind search for a finite scan over all block lengths
+1 to 9 found 459 suffix classes and no closed table, so the other residues need a rule of their own.
+
 ## Files
 
 - `lean/HaltPred.lean` (every configuration that halts after exactly k more steps, k = 1, 2, 3, both directions) is written by
   the batch's generator: `python3 ../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/py/halt_pred.py 1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB 1 2 3 > lean/HaltPred.lean`.
 - `lean/rules.py` writes `lean/Rules.lean` (the halting context and the shift rules, proved by `bbtools.symtm`):
   `cd lean && python3 rules.py > Rules.lean`.
+- `py/word_model.py`, `py/test_word_model.py`, `py/accel.py`, `c/wordstep.c`, `c/cycle.c`, `c/cut.c`: the decrement rule, its
+  test against the machine, and the accelerated run (`gcc -O2 -o c/wordstep c/wordstep.c; gcc -O2 -o c/cycle c/cycle.c;
+  cd py && python3 test_word_model.py && python3 accel.py acc 100000`).
 - `py/blocks.py`: the records as number lists, `tmrun M 3e10 records 100000 > rec.txt; python3 blocks.py rec.txt 40`.
 - `../1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/py/periods.py rec.txt E`: the steps between records.
 - The near-miss counts come from `c/ctxcount.c` and `c/forbid.c` in
