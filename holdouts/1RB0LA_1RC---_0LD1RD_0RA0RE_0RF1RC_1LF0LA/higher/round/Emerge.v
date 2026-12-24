@@ -257,6 +257,15 @@ Proof.
   exact (visit_even N T0 w0 m R2 b He (Hf m ltac:(lia)) HR2 V2).
 Qed.
 
+Lemma first_visits N T0 w0 g t s : entry N w0 -> (s = 1%nat /\ 2 * w0 + 4 * N + 21 <= g) \/ (s = 2%nat /\ g <= 2 * w0 - 2 * N) ->
+  forall c, visits N T0 w0 s (G g :: t) c -> exists R, c = odR N w0 0 R /\ wide (B N) R.
+Proof.
+  intros He Hs1 c Hc. destruct Hs1 as [[-> Hg1] | [-> Hg1]].
+  - inversion Hc as [|? ? c1 ? H1 V1]; subst. inversion H1; subst. exact (visit_long _ _ _ _ _ _ He Hg1 V1).
+  - inversion Hc as [|? ? c1 ? H1 V1]; subst. inversion H1 as [|? ? c2 ? H2 V2]; subst. inversion H2; subst.
+    destruct (visit_short _ _ _ _ _ _ He Hg1 V2) as (g1 & t1 & -> & Hg2). exact (visit_long _ _ _ _ _ _ He Hg2 V1).
+Qed.
+
 (** ** Restarts *)
 Lemma leaves_det s o1 o2 : leavesC s o1 -> leavesC s o2 -> o1 = o2.
 Proof.
@@ -339,9 +348,6 @@ Proof.
   destruct (visits_cycles ls N T0 w0 Hl Hn _ (G g :: t) y Hg Hy) as (b & -> & Hv & _).
   destruct (visits_marks N T0 w0 (G g :: t) He s) with (m := m) (b := b) as (R & -> & HR);
     [|intros j Hj; apply Hfit; lia | exact Hv | exists R; auto].
-  intros c Hc. destruct Hs1 as [[-> Hg1] | [-> Hg1]].
-  - inversion Hc as [|? ? c1 ? H1 V1]; subst. inversion H1; subst. exact (visit_long _ _ _ _ _ _ He Hg1 V1).
-  - inversion Hc as [|? ? c1 ? H1 V1]; subst. inversion H1 as [|? ? c2 ? H2 V2]; subst. inversion H2; subst.
-    destruct (visit_short _ _ _ _ _ _ He Hg1 V2) as (g1 & t1 & -> & Hg2). exact (visit_long _ _ _ _ _ _ He Hg2 V1).
+  exact (first_visits _ _ _ _ _ _ He Hs1).
 Qed.
 Print Assumptions level_emerges.

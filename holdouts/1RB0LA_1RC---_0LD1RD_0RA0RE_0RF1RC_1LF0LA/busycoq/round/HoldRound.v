@@ -2,7 +2,7 @@
    Every step of the round model (NearEnd.step) is a run of the machine, and so is every whole cycle (NearEnd.cycle). *)
 From BusyCoq Require Import Individual62 ES_v3 TCGenD ExhaustD RPXr RPX RPXE IncXr IncX IncX2 TC_Borrow BorXr
   OddX OddX2 Climb MarkX Bridge GapStep Middle LeadDesc Overflow OverSmall TailH.
-From BusyCoq Require NearEnd Fill Emerge.
+From BusyCoq Require NearEnd Fill Emerge Clean Grow.
 From Coq Require Import List Lia ZArith.
 Import ListNotations.
 Open Scope list_scope.
@@ -420,9 +420,22 @@ Proof.
   destruct (H g t s m y Hg Hs1 Hm Hy) as (R & E & _). exists R. split; [exact E|].
   apply (cycles_sound _ _ _ Hy). apply start_ok; [exact Hl | lia | exact Ht].
 Qed.
+
+(** [Grow.levels_grow] for the machine: whatever stands behind the full levels ls, within q restarts the machine reaches a
+    tape with K more full levels, unless the round model stops before that. *)
+Theorem machine_levels_grow ls K : NearEnd.start ls -> exists ls' q, NearEnd.start ls' /\ length ls' = (length ls + K)%nat /\
+  forall g t y, (11 <= g)%Z -> Forall gap_ok t -> NearEnd.cycles q (NearEnd.tape_of ls (Fill.ones ls) g t) y ->
+  exists g' t', (11 <= g')%Z /\
+    forall r, RS (enc (NearEnd.tape_of ls (Fill.ones ls) g t) r) -->* RS (enc (NearEnd.tape_of ls' (Fill.ones ls') g' t') r).
+Proof.
+  intros Hl. destruct (Grow.levels_grow K ls Hl) as (ls' & q & Hl' & Hlen & H). exists ls', q. split; [exact Hl'|]. split; [exact Hlen|].
+  intros g t y Hg Ht Hy. destruct (H g t y Hg Hy) as (i & g' & t' & _ & Hg' & HC). exists g', t'. split; [exact Hg'|].
+  apply (cycles_sound _ _ _ HC). apply start_ok; [exact Hl | lia | exact Ht].
+Qed.
 End HoldRound.
 Print Assumptions HoldRound.cycle_sound.
 Print Assumptions HoldRound.machine_adds_one.
 Print Assumptions HoldRound.machine_near_end_law.
 Print Assumptions HoldRound.machine_level_fills.
 Print Assumptions HoldRound.machine_level_emerges.
+Print Assumptions HoldRound.machine_levels_grow.
