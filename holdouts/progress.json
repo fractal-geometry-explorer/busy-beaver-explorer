@@ -1,15 +1,15 @@
 {
  "_source": "holdouts/progress.py: written from every status.json, external.json and triage.json; do not edit.",
- "asof": "21 December 2026",
+ "asof": "24 December 2026",
  "counts": {
   "total": 608,
   "list": 515,
-  "decided": 143,
-  "undecided": 465,
-  "undecided_on_list": 464,
+  "decided": 144,
+  "undecided": 464,
+  "undecided_on_list": 463,
   "decided_here": 21,
-  "decided_outside": 122,
-  "halts": 47,
+  "decided_outside": 123,
+  "halts": 48,
   "nonhalting": 96
  },
  "groups": {
@@ -3154,6 +3154,25 @@
    "src": "Lean here",
    "also": [],
    "here_date": "2026-12-21",
+   "tech": "H",
+   "basis": "default",
+   "up": {
+    "merged": "",
+    "pr": null,
+    "off_list": false
+   }
+  },
+  {
+   "m": "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB",
+   "v": "halts",
+   "st": "outside",
+   "p": "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/proof-status.html",
+   "date": "2026-12-23",
+   "who": "Alex Gu",
+   "group": "busycoq",
+   "src": "busycoq PR 160",
+   "also": [],
+   "here_date": "",
    "tech": "H",
    "basis": "default",
    "up": {
