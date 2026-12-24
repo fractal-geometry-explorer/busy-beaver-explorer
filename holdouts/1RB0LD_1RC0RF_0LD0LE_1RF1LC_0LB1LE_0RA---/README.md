@@ -102,11 +102,54 @@ copies splits the list, the tape stays in run-length form until the list reads b
   steps, 49,773 jumps). The list has 17 digits; the last block holds 5.7·10^10 copies, so the tape is about
   3.0·10^11 cells long. The first block holds 613 copies at visit 1.3·10^8, 546 at 6·10^9 and 468 at 10^11.
 
-The first block is the next thing that can run out, and it is slow: a carry out of the left end comes once per
-4^(number of digits) visits and the number of digits grows with the run, so the block loses a few dozen copies each
-time the number of visits is multiplied by 4. At that pace it lasts far beyond 10^17 visits. Stepping one visit at
-a time cannot get there, even at 7 nanoseconds a visit: the next accelerator has to jump from one carry to the next
-(the visits between two carries are plain counting, with the block changes in closed form).
+**Jumps over many visits, and the end of the first block (24 December 2026, third version).** Between two
+uncovered visits the list only counts, so `bulk` does n visits at once: the digits are a base-4 number v, the new
+digits are those of v + n, and each block changes by the number of times its neighbour digits step to B or D (one
+copy more) or to C (two copies fewer), which is a count of the numbers in (v, v + n] with given low digits. n is cut
+(by bisection) so that no block involved comes within a few copies of running out, and before the digits are all
+D. With this the first 10^11 visits take 0.04 seconds and end with the same list as the run above; with the jumps
+switched off (`NOBULK=1`) the list at 3·10^9 visits is the same.
+
+*The second form.* When an inner block runs out the list does not read back at once: the part to the right of the
+break is the same odometer in another phase,
+
+    ... (100)^Y[n] g[n] ... g[1] (100)^Y[0] 1 0
+
+with digits A = `(10)^(2e+2)`, B = `(10)^(2e+1) 00`, C = `1110 (10)^(2e) 100`, D = `1110 (10)^(2e-1) 00 100`
+(for e = 0, D is `1 100 100`). One visit adds 1 to the number as before. A step of digit j ≥ 2 takes one copy from
+the block on its right; a step from B to C takes one from the block on its left as well; a digit that goes from D
+back to A gives one copy to the block on its right; the last block gains one copy, and three when a digit other
+than the last one steps. The form lasts until the carry reaches the break, 4^(digits right of the break) visits.
+At visit 1.9·10^12 the fourth block runs out and 15 digits stay in this form for 2.5 million uncovered visits, so
+it is needed. `second_parse` and `bulk2` jump it like the first form. The rule is measured, not proved:
+`digits_acc 1e12 0 5` compares it with the tape one visit at a time, 15,635 visits and no difference, and the
+same over the long stretch at 1.9·10^12 (2,545,674 visits, no difference); the many-visit jump there ends with
+the same list as the one-visit run.
+
+*How far it goes now* (each run under a second, no halt in any):
+
+| visits | first block | digits | visits run on the machine |
+|---|---|---|---|
+| 10^12 | 422 | 19 | 964 |
+| 10^14 | 308 | 22 | 1,220 |
+| 10^16 | 206 | 25 | 1,433 |
+| 10^18 | 88 | 28 | 1,726 |
+| 10^19 | 40 | 30 | 1,811 |
+| 2.1·10^19 | **runs out** (visit 21,446,236,337,915,146,606) | | |
+| 10^20 | 12,228 (the old second block) | 32 | 2,044 |
+| 10^24 | 12,009 | 38 | 2,516 |
+| 10^30 | 11,688 | 48 | 3,197 |
+| 10^35 | 11,410 | 57 | 3,794 |
+
+The first block of the 10^11 run is followed to its end: it runs out at visit 2.1·10^19 and nothing happens. The
+three cells left of it join the prefix, the old second block (12,288 copies at that moment) is the first block
+from then on, and the counting goes on. That block loses about 48 copies each time the number of visits is
+multiplied by 10 at first and about 55 later, so it lasts to something like 10^250 visits; the program counts in
+128-bit integers (and at most 60 digits in a jump) and stops being usable a little after 10^35. This is the same picture as the first two times a first block ran out (visits 29,147 and
+119,254). So a halt, if there is one, does not come from the first block running out in the ordinary way; it would
+have to come from a block reaching its end with the wrong residue (next paragraph), and none of the 3,794
+uncovered visits up to 10^35 does. (The region-memo run above already excludes a halt for 2.26·10^139 steps, about
+10^69 visits; what is new here is the list at those visits.)
 
 Every inner block is 0 mod 6 when both its digits show A (and a fixed residue for each other pair of shapes), which
 is why it reaches 3 exactly. Lists of this shape with other residues do halt: `(010)^2 0110 (010) 0 (010)^4` after
@@ -202,7 +245,10 @@ python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/trips.py 3e7      
 gcc -O2 -o digits_acc holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/c/digits_acc.c
 ./digits_acc 3e7 0 2      # run-length tape against the cell-by-cell machine at every uncovered visit, 40 s
 python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/acc_check.py ./digits_acc 12 80   # the same on random lists
-./digits_acc 1e11 0 0     # 10^11 visits, about twelve minutes
+./digits_acc 1e11 0 0     # 10^11 visits, under a second (NOBULK=1 ./digits_acc 3e9 0 0 for the run without many-visit jumps)
+./digits_acc 1e12 0 5     # the second-form rule against the tape at every visit it covers
+./digits_acc 1e20 1 0 | grep -B3 -A3 "^EXC 21446236337915146606"   # the first block runs out
+./digits_acc 1e35 0 0     # the list at 10^35 visits
 gcc -O2 -o evw holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/evw.c && ./evw 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- 1000000000 C L 010,10,1 | less -S   # the tape at each visit
 gcc -O2 -o longrun holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/longrun.c && ./longrun 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- 100000000000   # 15-40 min
 gcc -O2 -o st holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/st.c && ./st 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- 30000000 1500 st.pgm && python3 holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/py/img.py st.pgm pages/holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/defects.png 1400 1500 3
