@@ -87,4 +87,3970 @@ theorem round_odd3_3 (q m : Nat) :
   rw [show m + 1 + q = (m + q) + 1 by omega, show 3 * m + 8 + 1 + 3 * q = (3 * m + 3 * q + 8) + 1 by omega]
   rfl
 
+theorem iterA_one (a a' : AState) (h : next a = some a') : iterA 1 a = some a' := by
+  simp only [iterA, h]
+
+theorem iterA_chain : ∀ (j k : Nat) (a a' a'' : AState), iterA j a = some a' → iterA k a' = some a'' →
+    iterA (j + k) a = some a'' := by
+  intro j
+  induction j with
+  | zero => intro k a a' a'' h1 h2; cases h1; rw [Nat.zero_add]; exact h2
+  | succ j ih =>
+    intro k a a' a'' h1 h2
+    rw [show j + 1 + k = (j + k) + 1 by omega]
+    simp only [iterA] at h1 ⊢
+    cases e : next a with
+    | none => rw [e] at h1; cases h1
+    | some a₁ => rw [e] at h1; exact ih k a₁ a' a'' h1 h2
+
+/-- `j` plain gliders, as a segment. -/
+theorem pops0 (sp : Sep) (S : List (Nat × Sep)) (B : List Nat) (j r b c : Nat) :
+    iterA j ⟨(r + 2 * j, sp) :: S, true, (b + 1) :: (c + 1) :: B⟩ =
+      some ⟨(r, sp) :: S, true, (b + 1 + j) :: (c + 1 + 3 * j) :: B⟩ := by
+  have := pops sp S B j r b c 0
+  rw [Nat.add_zero] at this
+  rw [this]; rfl
+
+set_option linter.unusedSimpArgs false
+set_option linter.unusedVariables false
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 5) and c = 0 mod 16 (from 16). -/
+theorem round_odd1_c0_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 3) + ((1) + ((q + 1) + ((1)))))) ⟨[], false, [4 * q + 5, 16 * m + 16]⟩ = some ⟨[], false, [q + 4 * m + 8, 3 * q + 12 * m + 21]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 5, 16 * m + 16]⟩ = some ⟨[(8 * m + 6, .mark), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 5, 16 * m + 16]⟩ : AState) = ⟨[], false, [4 * q + 4 + 1, 16 * m + 16]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 4 + 1, 16 * m + 16]⟩ = some ⟨[(8 * m + 6, .mark), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 4 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 16 := by omega
+      have h2 : 2 ≤ 16 * m + 16 := by omega
+      have h3 : (16 * m + 16 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (16 * m + 16 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 3) ⟨[(8 * m + 6, .mark), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 7, 12 * m + 12]⟩ := by
+    have a1 : (⟨[(8 * m + 6, .mark), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 3), .mark), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * q + 3, .bot)], true, [3 + 1 + (4 * m + 3), 2 + 1 + 3 * (4 * m + 3)]⟩ : AState) = ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 7, 12 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 7, 12 * m + 12]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 7, 12 * m + 15]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 7, 12 * m + 12]⟩ : AState) = ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 6 + 1, 12 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 6 + 1, 12 * m + 11 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 7, 12 * m + 15]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 6 + 1, 12 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [4 * m + 7, 12 * m + 15]⟩ = some ⟨[(0, .bot)], true, [q + 4 * m + 8, 3 * q + 12 * m + 18]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [4 * m + 7, 12 * m + 15]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [4 * m + 6 + 1, 12 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [4 * m + 6 + 1 + (q + 1), 12 * m + 14 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 8, 3 * q + 12 * m + 18]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s4 : iterA (1) ⟨[(0, .bot)], true, [q + 4 * m + 8, 3 * q + 12 * m + 18]⟩ = some ⟨[], false, [q + 4 * m + 8, 3 * q + 12 * m + 21]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 4 * m + 8, 3 * q + 12 * m + 18]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 7 + 1, 3 * q + 12 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 4 * m + 7 + 1, 3 * q + 12 * m + 17 + 1]⟩ = some ⟨[], false, [q + 4 * m + 8, 3 * q + 12 * m + 21]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 4 * m + 7 + 1, 3 * q + 12 * m + 17 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (s4))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 1 mod 16 (from 33). -/
+theorem round_odd1_c1_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 6) + ((1) + ((1) + ((m + 1) + ((1) + ((q + 1) + ((1))))))))) ⟨[], false, [4 * q + 9, 16 * m + 33]⟩ = some ⟨[], false, [q + 13 * m + 32, 3 * q + 3 * m + 15]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 16 * m + 33]⟩ = some ⟨[(8 * m + 13, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 16 * m + 33]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 16 * m + 33]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 16 * m + 33]⟩ = some ⟨[(8 * m + 13, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 33 := by omega
+      have h2 : 2 ≤ 16 * m + 33 := by omega
+      have h3 : ¬ (16 * m + 33 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (16 * m + 33 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 6) ⟨[(8 * m + 13, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 7, 12 * m + 24]⟩ := by
+    have a1 : (⟨[(8 * m + 13, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 6), .mark), (2 * q + 5, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [0 + 1 + (4 * m + 6), 5 + 1 + 3 * (4 * m + 6)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 7, 12 * m + 24]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 7, 12 * m + 24]⟩ = some ⟨[(2 * q + 5, .bot)], false, [4 * m + 8, 12 * m + 27]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 7, 12 * m + 24]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 6 + 1, 12 * m + 23 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 6 + 1, 12 * m + 23 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [4 * m + 8, 12 * m + 27]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 6 + 1, 12 * m + 23 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [4 * m + 8, 12 * m + 27]⟩ = some ⟨[(2 * m + 3, .seam), (2 * q + 4, .bot)], true, [12 * m + 27, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [4 * m + 8, 12 * m + 27]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [4 * m + 7 + 1, 12 * m + 27]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [4 * m + 7 + 1, 12 * m + 27]⟩ = some ⟨[(2 * m + 3, .seam), (2 * q + 4, .bot)], true, [12 * m + 27, 3]⟩ := by
+      have h0 : ¬ (4 * m + 7 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 12 * m + 27 := by omega
+      have h2 : 2 ≤ 1 + (4 * m + 7 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (m + 1) ⟨[(2 * m + 3, .seam), (2 * q + 4, .bot)], true, [12 * m + 27, 3]⟩ = some ⟨[(1, .seam), (2 * q + 4, .bot)], true, [13 * m + 28, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(2 * m + 3, .seam), (2 * q + 4, .bot)], true, [12 * m + 27, 3]⟩ : AState) = ⟨[(1 + 2 * (m + 1), .seam), (2 * q + 4, .bot)], true, [12 * m + 26 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [12 * m + 26 + 1 + (m + 1), 2 + 1 + 3 * (m + 1)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 4, .bot)], true, [13 * m + 28, 3 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .seam), (2 * q + 4, .bot)], true, [13 * m + 28, 3 * m + 6]⟩ = some ⟨[(2 * q + 3, .bot)], true, [13 * m + 30, 3 * m + 9]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [13 * m + 28, 3 * m + 6]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [13 * m + 27 + 1, 3 * m + 5 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [13 * m + 27 + 1, 3 * m + 5 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [13 * m + 30, 3 * m + 9]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [13 * m + 27 + 1, 3 * m + 5 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [13 * m + 30, 3 * m + 9]⟩ = some ⟨[(1, .bot)], true, [q + 13 * m + 31, 3 * q + 3 * m + 12]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [13 * m + 30, 3 * m + 9]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [13 * m + 29 + 1, 3 * m + 8 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [13 * m + 29 + 1 + (q + 1), 3 * m + 8 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 13 * m + 31, 3 * q + 3 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s7 : iterA (1) ⟨[(1, .bot)], true, [q + 13 * m + 31, 3 * q + 3 * m + 12]⟩ = some ⟨[], false, [q + 13 * m + 32, 3 * q + 3 * m + 15]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 13 * m + 31, 3 * q + 3 * m + 12]⟩ : AState) = ⟨[(1, .bot)], true, [q + 13 * m + 30 + 1, 3 * q + 3 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 13 * m + 30 + 1, 3 * q + 3 * m + 11 + 1]⟩ = some ⟨[], false, [q + 13 * m + 32, 3 * q + 3 * m + 15]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 13 * m + 30 + 1, 3 * q + 3 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (s7)))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 2 mod 16 (from 18). -/
+theorem round_odd1_c2_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 3) + ((1) + ((1) + ((m + 1) + ((1) + ((q + 1) + ((1))))))))) ⟨[], false, [4 * q + 9, 16 * m + 18]⟩ = some ⟨[], false, [q + 13 * m + 20, 3 * q + 3 * m + 15]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 16 * m + 18]⟩ = some ⟨[(8 * m + 7, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 16 * m + 18]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 16 * m + 18]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 16 * m + 18]⟩ = some ⟨[(8 * m + 7, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 18 := by omega
+      have h2 : 2 ≤ 16 * m + 18 := by omega
+      have h3 : (16 * m + 18 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (16 * m + 18 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 3) ⟨[(8 * m + 7, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 7, 12 * m + 12]⟩ := by
+    have a1 : (⟨[(8 * m + 7, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 3), .mark), (2 * q + 5, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [3 + 1 + (4 * m + 3), 2 + 1 + 3 * (4 * m + 3)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 7, 12 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 7, 12 * m + 12]⟩ = some ⟨[(2 * q + 5, .bot)], false, [4 * m + 8, 12 * m + 15]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 7, 12 * m + 12]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 6 + 1, 12 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 6 + 1, 12 * m + 11 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [4 * m + 8, 12 * m + 15]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 6 + 1, 12 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [4 * m + 8, 12 * m + 15]⟩ = some ⟨[(2 * m + 3, .seam), (2 * q + 4, .bot)], true, [12 * m + 15, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [4 * m + 8, 12 * m + 15]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [4 * m + 7 + 1, 12 * m + 15]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [4 * m + 7 + 1, 12 * m + 15]⟩ = some ⟨[(2 * m + 3, .seam), (2 * q + 4, .bot)], true, [12 * m + 15, 3]⟩ := by
+      have h0 : ¬ (4 * m + 7 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 12 * m + 15 := by omega
+      have h2 : 2 ≤ 1 + (4 * m + 7 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (m + 1) ⟨[(2 * m + 3, .seam), (2 * q + 4, .bot)], true, [12 * m + 15, 3]⟩ = some ⟨[(1, .seam), (2 * q + 4, .bot)], true, [13 * m + 16, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(2 * m + 3, .seam), (2 * q + 4, .bot)], true, [12 * m + 15, 3]⟩ : AState) = ⟨[(1 + 2 * (m + 1), .seam), (2 * q + 4, .bot)], true, [12 * m + 14 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [12 * m + 14 + 1 + (m + 1), 2 + 1 + 3 * (m + 1)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 4, .bot)], true, [13 * m + 16, 3 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .seam), (2 * q + 4, .bot)], true, [13 * m + 16, 3 * m + 6]⟩ = some ⟨[(2 * q + 3, .bot)], true, [13 * m + 18, 3 * m + 9]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [13 * m + 16, 3 * m + 6]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [13 * m + 15 + 1, 3 * m + 5 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [13 * m + 15 + 1, 3 * m + 5 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [13 * m + 18, 3 * m + 9]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [13 * m + 15 + 1, 3 * m + 5 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [13 * m + 18, 3 * m + 9]⟩ = some ⟨[(1, .bot)], true, [q + 13 * m + 19, 3 * q + 3 * m + 12]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [13 * m + 18, 3 * m + 9]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [13 * m + 17 + 1, 3 * m + 8 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [13 * m + 17 + 1 + (q + 1), 3 * m + 8 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 13 * m + 19, 3 * q + 3 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s7 : iterA (1) ⟨[(1, .bot)], true, [q + 13 * m + 19, 3 * q + 3 * m + 12]⟩ = some ⟨[], false, [q + 13 * m + 20, 3 * q + 3 * m + 15]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 13 * m + 19, 3 * q + 3 * m + 12]⟩ : AState) = ⟨[(1, .bot)], true, [q + 13 * m + 18 + 1, 3 * q + 3 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 13 * m + 18 + 1, 3 * q + 3 * m + 11 + 1]⟩ = some ⟨[], false, [q + 13 * m + 20, 3 * q + 3 * m + 15]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 13 * m + 18 + 1, 3 * q + 3 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (s7)))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 5) and c = 3 mod 16 (from 19). -/
+theorem round_odd1_c3_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 3) + ((1) + ((q + 1) + ((1)))))) ⟨[], false, [4 * q + 5, 16 * m + 19]⟩ = some ⟨[], false, [q + 4 * m + 5, 3 * q + 12 * m + 24]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 5, 16 * m + 19]⟩ = some ⟨[(8 * m + 6, .mark), (2 * q + 3, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 5, 16 * m + 19]⟩ : AState) = ⟨[], false, [4 * q + 4 + 1, 16 * m + 19]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 4 + 1, 16 * m + 19]⟩ = some ⟨[(8 * m + 6, .mark), (2 * q + 3, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 4 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 19 := by omega
+      have h2 : 2 ≤ 16 * m + 19 := by omega
+      have h3 : ¬ (16 * m + 19 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (16 * m + 19 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 3) ⟨[(8 * m + 6, .mark), (2 * q + 3, .bot)], true, [1, 6]⟩ = some ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 4, 12 * m + 15]⟩ := by
+    have a1 : (⟨[(8 * m + 6, .mark), (2 * q + 3, .bot)], true, [1, 6]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 3), .mark), (2 * q + 3, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * q + 3, .bot)], true, [0 + 1 + (4 * m + 3), 5 + 1 + 3 * (4 * m + 3)]⟩ : AState) = ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 4, 12 * m + 15]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 4, 12 * m + 15]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 4, 12 * m + 18]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 4, 12 * m + 15]⟩ : AState) = ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 3 + 1, 12 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 3 + 1, 12 * m + 14 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 4, 12 * m + 18]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 3 + 1, 12 * m + 14 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [4 * m + 4, 12 * m + 18]⟩ = some ⟨[(0, .bot)], true, [q + 4 * m + 5, 3 * q + 12 * m + 21]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [4 * m + 4, 12 * m + 18]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [4 * m + 3 + 1, 12 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [4 * m + 3 + 1 + (q + 1), 12 * m + 17 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 5, 3 * q + 12 * m + 21]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s4 : iterA (1) ⟨[(0, .bot)], true, [q + 4 * m + 5, 3 * q + 12 * m + 21]⟩ = some ⟨[], false, [q + 4 * m + 5, 3 * q + 12 * m + 24]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 4 * m + 5, 3 * q + 12 * m + 21]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 4 + 1, 3 * q + 12 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 4 * m + 4 + 1, 3 * q + 12 * m + 20 + 1]⟩ = some ⟨[], false, [q + 4 * m + 5, 3 * q + 12 * m + 24]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 4 * m + 4 + 1, 3 * q + 12 * m + 20 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (s4))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 5) and c = 4 mod 16 (from 20). -/
+theorem round_odd1_c4_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 4) + ((1) + ((q + 1) + ((1)))))) ⟨[], false, [4 * q + 5, 16 * m + 20]⟩ = some ⟨[], false, [q + 4 * m + 9, 3 * q + 12 * m + 24]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 5, 16 * m + 20]⟩ = some ⟨[(8 * m + 8, .mark), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 5, 16 * m + 20]⟩ : AState) = ⟨[], false, [4 * q + 4 + 1, 16 * m + 20]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 4 + 1, 16 * m + 20]⟩ = some ⟨[(8 * m + 8, .mark), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 4 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 20 := by omega
+      have h2 : 2 ≤ 16 * m + 20 := by omega
+      have h3 : (16 * m + 20 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (16 * m + 20 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 4) ⟨[(8 * m + 8, .mark), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 8, 12 * m + 15]⟩ := by
+    have a1 : (⟨[(8 * m + 8, .mark), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 4), .mark), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * q + 3, .bot)], true, [3 + 1 + (4 * m + 4), 2 + 1 + 3 * (4 * m + 4)]⟩ : AState) = ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 8, 12 * m + 15]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 8, 12 * m + 15]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 8, 12 * m + 18]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 8, 12 * m + 15]⟩ : AState) = ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 7 + 1, 12 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 7 + 1, 12 * m + 14 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 8, 12 * m + 18]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 7 + 1, 12 * m + 14 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [4 * m + 8, 12 * m + 18]⟩ = some ⟨[(0, .bot)], true, [q + 4 * m + 9, 3 * q + 12 * m + 21]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [4 * m + 8, 12 * m + 18]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [4 * m + 7 + 1, 12 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [4 * m + 7 + 1 + (q + 1), 12 * m + 17 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 9, 3 * q + 12 * m + 21]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s4 : iterA (1) ⟨[(0, .bot)], true, [q + 4 * m + 9, 3 * q + 12 * m + 21]⟩ = some ⟨[], false, [q + 4 * m + 9, 3 * q + 12 * m + 24]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 4 * m + 9, 3 * q + 12 * m + 21]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 8 + 1, 3 * q + 12 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 4 * m + 8 + 1, 3 * q + 12 * m + 20 + 1]⟩ = some ⟨[], false, [q + 4 * m + 9, 3 * q + 12 * m + 24]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 4 * m + 8 + 1, 3 * q + 12 * m + 20 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (s4))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 5) and c = 7 mod 16 (from 23). -/
+theorem round_odd1_c7_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 4) + ((1) + ((q + 1) + ((1)))))) ⟨[], false, [4 * q + 5, 16 * m + 23]⟩ = some ⟨[], false, [q + 4 * m + 6, 3 * q + 12 * m + 27]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 5, 16 * m + 23]⟩ = some ⟨[(8 * m + 8, .mark), (2 * q + 3, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 5, 16 * m + 23]⟩ : AState) = ⟨[], false, [4 * q + 4 + 1, 16 * m + 23]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 4 + 1, 16 * m + 23]⟩ = some ⟨[(8 * m + 8, .mark), (2 * q + 3, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 4 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 23 := by omega
+      have h2 : 2 ≤ 16 * m + 23 := by omega
+      have h3 : ¬ (16 * m + 23 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (16 * m + 23 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 4) ⟨[(8 * m + 8, .mark), (2 * q + 3, .bot)], true, [1, 6]⟩ = some ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 5, 12 * m + 18]⟩ := by
+    have a1 : (⟨[(8 * m + 8, .mark), (2 * q + 3, .bot)], true, [1, 6]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 4), .mark), (2 * q + 3, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * q + 3, .bot)], true, [0 + 1 + (4 * m + 4), 5 + 1 + 3 * (4 * m + 4)]⟩ : AState) = ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 5, 12 * m + 18]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 5, 12 * m + 18]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 5, 12 * m + 21]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 5, 12 * m + 18]⟩ : AState) = ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 4 + 1, 12 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 4 + 1, 12 * m + 17 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 5, 12 * m + 21]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 4 + 1, 12 * m + 17 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [4 * m + 5, 12 * m + 21]⟩ = some ⟨[(0, .bot)], true, [q + 4 * m + 6, 3 * q + 12 * m + 24]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [4 * m + 5, 12 * m + 21]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [4 * m + 4 + 1, 12 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [4 * m + 4 + 1 + (q + 1), 12 * m + 20 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 6, 3 * q + 12 * m + 24]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s4 : iterA (1) ⟨[(0, .bot)], true, [q + 4 * m + 6, 3 * q + 12 * m + 24]⟩ = some ⟨[], false, [q + 4 * m + 6, 3 * q + 12 * m + 27]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 4 * m + 6, 3 * q + 12 * m + 24]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 5 + 1, 3 * q + 12 * m + 23 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 4 * m + 5 + 1, 3 * q + 12 * m + 23 + 1]⟩ = some ⟨[], false, [q + 4 * m + 6, 3 * q + 12 * m + 27]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 4 * m + 5 + 1, 3 * q + 12 * m + 23 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (s4))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 5) and c = 8 mod 16 (from 8). -/
+theorem round_odd1_c8_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 1) + ((1) + ((q + 1) + ((1)))))) ⟨[], false, [4 * q + 5, 16 * m + 8]⟩ = some ⟨[], false, [q + 4 * m + 6, 3 * q + 12 * m + 15]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 5, 16 * m + 8]⟩ = some ⟨[(8 * m + 2, .mark), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 5, 16 * m + 8]⟩ : AState) = ⟨[], false, [4 * q + 4 + 1, 16 * m + 8]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 4 + 1, 16 * m + 8]⟩ = some ⟨[(8 * m + 2, .mark), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 4 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 8 := by omega
+      have h2 : 2 ≤ 16 * m + 8 := by omega
+      have h3 : (16 * m + 8 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (16 * m + 8 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 1) ⟨[(8 * m + 2, .mark), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 5, 12 * m + 6]⟩ := by
+    have a1 : (⟨[(8 * m + 2, .mark), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 1), .mark), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * q + 3, .bot)], true, [3 + 1 + (4 * m + 1), 2 + 1 + 3 * (4 * m + 1)]⟩ : AState) = ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 5, 12 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 5, 12 * m + 6]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 5, 12 * m + 9]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 5, 12 * m + 6]⟩ : AState) = ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 4 + 1, 12 * m + 5 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 4 + 1, 12 * m + 5 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 5, 12 * m + 9]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 4 + 1, 12 * m + 5 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [4 * m + 5, 12 * m + 9]⟩ = some ⟨[(0, .bot)], true, [q + 4 * m + 6, 3 * q + 12 * m + 12]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [4 * m + 5, 12 * m + 9]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [4 * m + 4 + 1, 12 * m + 8 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [4 * m + 4 + 1 + (q + 1), 12 * m + 8 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 6, 3 * q + 12 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s4 : iterA (1) ⟨[(0, .bot)], true, [q + 4 * m + 6, 3 * q + 12 * m + 12]⟩ = some ⟨[], false, [q + 4 * m + 6, 3 * q + 12 * m + 15]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 4 * m + 6, 3 * q + 12 * m + 12]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 5 + 1, 3 * q + 12 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 4 * m + 5 + 1, 3 * q + 12 * m + 11 + 1]⟩ = some ⟨[], false, [q + 4 * m + 6, 3 * q + 12 * m + 15]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 4 * m + 5 + 1, 3 * q + 12 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (s4))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 9 mod 16 (from 25). -/
+theorem round_odd1_c9_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 4) + ((1) + ((1) + ((m + 1) + ((1) + ((q + 1) + ((1))))))))) ⟨[], false, [4 * q + 9, 16 * m + 25]⟩ = some ⟨[], false, [q + 2, 3 * q + 13 * m + 31, 3 * m + 6]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 16 * m + 25]⟩ = some ⟨[(8 * m + 9, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 16 * m + 25]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 16 * m + 25]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 16 * m + 25]⟩ = some ⟨[(8 * m + 9, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 25 := by omega
+      have h2 : 2 ≤ 16 * m + 25 := by omega
+      have h3 : ¬ (16 * m + 25 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (16 * m + 25 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 4) ⟨[(8 * m + 9, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 5, 12 * m + 18]⟩ := by
+    have a1 : (⟨[(8 * m + 9, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 4), .mark), (2 * q + 5, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [0 + 1 + (4 * m + 4), 5 + 1 + 3 * (4 * m + 4)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 5, 12 * m + 18]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 5, 12 * m + 18]⟩ = some ⟨[(2 * q + 5, .bot)], false, [4 * m + 6, 12 * m + 21]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 5, 12 * m + 18]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 4 + 1, 12 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 4 + 1, 12 * m + 17 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [4 * m + 6, 12 * m + 21]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 4 + 1, 12 * m + 17 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [4 * m + 6, 12 * m + 21]⟩ = some ⟨[(2 * m + 2, .seam), (2 * q + 4, .bot)], true, [12 * m + 21, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [4 * m + 6, 12 * m + 21]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [4 * m + 5 + 1, 12 * m + 21]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [4 * m + 5 + 1, 12 * m + 21]⟩ = some ⟨[(2 * m + 2, .seam), (2 * q + 4, .bot)], true, [12 * m + 21, 3]⟩ := by
+      have h0 : ¬ (4 * m + 5 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 12 * m + 21 := by omega
+      have h2 : 2 ≤ 1 + (4 * m + 5 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (m + 1) ⟨[(2 * m + 2, .seam), (2 * q + 4, .bot)], true, [12 * m + 21, 3]⟩ = some ⟨[(0, .seam), (2 * q + 4, .bot)], true, [13 * m + 22, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(2 * m + 2, .seam), (2 * q + 4, .bot)], true, [12 * m + 21, 3]⟩ : AState) = ⟨[(0 + 2 * (m + 1), .seam), (2 * q + 4, .bot)], true, [12 * m + 20 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (2 * q + 4, .bot)], true, [12 * m + 20 + 1 + (m + 1), 2 + 1 + 3 * (m + 1)]⟩ : AState) = ⟨[(0, .seam), (2 * q + 4, .bot)], true, [13 * m + 22, 3 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(0, .seam), (2 * q + 4, .bot)], true, [13 * m + 22, 3 * m + 6]⟩ = some ⟨[(2 * q + 2, .bot)], true, [1, 13 * m + 25, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(0, .seam), (2 * q + 4, .bot)], true, [13 * m + 22, 3 * m + 6]⟩ : AState) = ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [13 * m + 21 + 1, 3 * m + 5 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [13 * m + 21 + 1, 3 * m + 5 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [1, 13 * m + 25, 3 * m + 6]⟩ := by
+      have e0 : next ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [13 * m + 21 + 1, 3 * m + 5 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [1, 13 * m + 25, 3 * m + 6]⟩ = some ⟨[(0, .bot)], true, [q + 2, 3 * q + 13 * m + 28, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [1, 13 * m + 25, 3 * m + 6]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [0 + 1, 13 * m + 24 + 1, 3 * m + 6]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [0 + 1 + (q + 1), 13 * m + 24 + 1 + 3 * (q + 1), 3 * m + 6]⟩ : AState) = ⟨[(0, .bot)], true, [q + 2, 3 * q + 13 * m + 28, 3 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s7 : iterA (1) ⟨[(0, .bot)], true, [q + 2, 3 * q + 13 * m + 28, 3 * m + 6]⟩ = some ⟨[], false, [q + 2, 3 * q + 13 * m + 31, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 2, 3 * q + 13 * m + 28, 3 * m + 6]⟩ : AState) = ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 13 * m + 27 + 1, 3 * m + 6]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 13 * m + 27 + 1, 3 * m + 6]⟩ = some ⟨[], false, [q + 2, 3 * q + 13 * m + 31, 3 * m + 6]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 13 * m + 27 + 1, 3 * m + 6]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (s7)))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 10 mod 16 (from 10). -/
+theorem round_odd1_c10_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 1) + ((1) + ((1) + ((m + 1) + ((1) + ((q + 1) + ((1))))))))) ⟨[], false, [4 * q + 9, 16 * m + 10]⟩ = some ⟨[], false, [q + 2, 3 * q + 13 * m + 19, 3 * m + 6]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 16 * m + 10]⟩ = some ⟨[(8 * m + 3, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 16 * m + 10]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 16 * m + 10]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 16 * m + 10]⟩ = some ⟨[(8 * m + 3, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 10 := by omega
+      have h2 : 2 ≤ 16 * m + 10 := by omega
+      have h3 : (16 * m + 10 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (16 * m + 10 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 1) ⟨[(8 * m + 3, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 5, 12 * m + 6]⟩ := by
+    have a1 : (⟨[(8 * m + 3, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 1), .mark), (2 * q + 5, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [3 + 1 + (4 * m + 1), 2 + 1 + 3 * (4 * m + 1)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 5, 12 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 5, 12 * m + 6]⟩ = some ⟨[(2 * q + 5, .bot)], false, [4 * m + 6, 12 * m + 9]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 5, 12 * m + 6]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 4 + 1, 12 * m + 5 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 4 + 1, 12 * m + 5 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [4 * m + 6, 12 * m + 9]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 4 + 1, 12 * m + 5 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [4 * m + 6, 12 * m + 9]⟩ = some ⟨[(2 * m + 2, .seam), (2 * q + 4, .bot)], true, [12 * m + 9, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [4 * m + 6, 12 * m + 9]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [4 * m + 5 + 1, 12 * m + 9]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [4 * m + 5 + 1, 12 * m + 9]⟩ = some ⟨[(2 * m + 2, .seam), (2 * q + 4, .bot)], true, [12 * m + 9, 3]⟩ := by
+      have h0 : ¬ (4 * m + 5 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 12 * m + 9 := by omega
+      have h2 : 2 ≤ 1 + (4 * m + 5 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (m + 1) ⟨[(2 * m + 2, .seam), (2 * q + 4, .bot)], true, [12 * m + 9, 3]⟩ = some ⟨[(0, .seam), (2 * q + 4, .bot)], true, [13 * m + 10, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(2 * m + 2, .seam), (2 * q + 4, .bot)], true, [12 * m + 9, 3]⟩ : AState) = ⟨[(0 + 2 * (m + 1), .seam), (2 * q + 4, .bot)], true, [12 * m + 8 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (2 * q + 4, .bot)], true, [12 * m + 8 + 1 + (m + 1), 2 + 1 + 3 * (m + 1)]⟩ : AState) = ⟨[(0, .seam), (2 * q + 4, .bot)], true, [13 * m + 10, 3 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(0, .seam), (2 * q + 4, .bot)], true, [13 * m + 10, 3 * m + 6]⟩ = some ⟨[(2 * q + 2, .bot)], true, [1, 13 * m + 13, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(0, .seam), (2 * q + 4, .bot)], true, [13 * m + 10, 3 * m + 6]⟩ : AState) = ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [13 * m + 9 + 1, 3 * m + 5 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [13 * m + 9 + 1, 3 * m + 5 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [1, 13 * m + 13, 3 * m + 6]⟩ := by
+      have e0 : next ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [13 * m + 9 + 1, 3 * m + 5 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [1, 13 * m + 13, 3 * m + 6]⟩ = some ⟨[(0, .bot)], true, [q + 2, 3 * q + 13 * m + 16, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [1, 13 * m + 13, 3 * m + 6]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [0 + 1, 13 * m + 12 + 1, 3 * m + 6]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [0 + 1 + (q + 1), 13 * m + 12 + 1 + 3 * (q + 1), 3 * m + 6]⟩ : AState) = ⟨[(0, .bot)], true, [q + 2, 3 * q + 13 * m + 16, 3 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s7 : iterA (1) ⟨[(0, .bot)], true, [q + 2, 3 * q + 13 * m + 16, 3 * m + 6]⟩ = some ⟨[], false, [q + 2, 3 * q + 13 * m + 19, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 2, 3 * q + 13 * m + 16, 3 * m + 6]⟩ : AState) = ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 13 * m + 15 + 1, 3 * m + 6]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 13 * m + 15 + 1, 3 * m + 6]⟩ = some ⟨[], false, [q + 2, 3 * q + 13 * m + 19, 3 * m + 6]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 13 * m + 15 + 1, 3 * m + 6]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (s7)))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 5) and c = 11 mod 16 (from 11). -/
+theorem round_odd1_c11_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 1) + ((1) + ((q + 1) + ((1)))))) ⟨[], false, [4 * q + 5, 16 * m + 11]⟩ = some ⟨[], false, [q + 4 * m + 3, 3 * q + 12 * m + 18]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 5, 16 * m + 11]⟩ = some ⟨[(8 * m + 2, .mark), (2 * q + 3, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 5, 16 * m + 11]⟩ : AState) = ⟨[], false, [4 * q + 4 + 1, 16 * m + 11]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 4 + 1, 16 * m + 11]⟩ = some ⟨[(8 * m + 2, .mark), (2 * q + 3, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 4 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 11 := by omega
+      have h2 : 2 ≤ 16 * m + 11 := by omega
+      have h3 : ¬ (16 * m + 11 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (16 * m + 11 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 1) ⟨[(8 * m + 2, .mark), (2 * q + 3, .bot)], true, [1, 6]⟩ = some ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 2, 12 * m + 9]⟩ := by
+    have a1 : (⟨[(8 * m + 2, .mark), (2 * q + 3, .bot)], true, [1, 6]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 1), .mark), (2 * q + 3, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * q + 3, .bot)], true, [0 + 1 + (4 * m + 1), 5 + 1 + 3 * (4 * m + 1)]⟩ : AState) = ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 2, 12 * m + 9]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 2, 12 * m + 9]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 2, 12 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 2, 12 * m + 9]⟩ : AState) = ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 1 + 1, 12 * m + 8 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 1 + 1, 12 * m + 8 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 2, 12 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 1 + 1, 12 * m + 8 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [4 * m + 2, 12 * m + 12]⟩ = some ⟨[(0, .bot)], true, [q + 4 * m + 3, 3 * q + 12 * m + 15]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [4 * m + 2, 12 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [4 * m + 1 + 1, 12 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [4 * m + 1 + 1 + (q + 1), 12 * m + 11 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 3, 3 * q + 12 * m + 15]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s4 : iterA (1) ⟨[(0, .bot)], true, [q + 4 * m + 3, 3 * q + 12 * m + 15]⟩ = some ⟨[], false, [q + 4 * m + 3, 3 * q + 12 * m + 18]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 4 * m + 3, 3 * q + 12 * m + 15]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 2 + 1, 3 * q + 12 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 4 * m + 2 + 1, 3 * q + 12 * m + 14 + 1]⟩ = some ⟨[], false, [q + 4 * m + 3, 3 * q + 12 * m + 18]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 4 * m + 2 + 1, 3 * q + 12 * m + 14 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (s4))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 5) and c = 12 mod 16 (from 12). -/
+theorem round_odd1_c12_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 2) + ((1) + ((q + 1) + ((1)))))) ⟨[], false, [4 * q + 5, 16 * m + 12]⟩ = some ⟨[], false, [q + 4 * m + 7, 3 * q + 12 * m + 18]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 5, 16 * m + 12]⟩ = some ⟨[(8 * m + 4, .mark), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 5, 16 * m + 12]⟩ : AState) = ⟨[], false, [4 * q + 4 + 1, 16 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 4 + 1, 16 * m + 12]⟩ = some ⟨[(8 * m + 4, .mark), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 4 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 12 := by omega
+      have h2 : 2 ≤ 16 * m + 12 := by omega
+      have h3 : (16 * m + 12 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (16 * m + 12 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 2) ⟨[(8 * m + 4, .mark), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 6, 12 * m + 9]⟩ := by
+    have a1 : (⟨[(8 * m + 4, .mark), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 2), .mark), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * q + 3, .bot)], true, [3 + 1 + (4 * m + 2), 2 + 1 + 3 * (4 * m + 2)]⟩ : AState) = ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 6, 12 * m + 9]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 6, 12 * m + 9]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 6, 12 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 6, 12 * m + 9]⟩ : AState) = ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 5 + 1, 12 * m + 8 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 5 + 1, 12 * m + 8 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 6, 12 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 5 + 1, 12 * m + 8 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [4 * m + 6, 12 * m + 12]⟩ = some ⟨[(0, .bot)], true, [q + 4 * m + 7, 3 * q + 12 * m + 15]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [4 * m + 6, 12 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [4 * m + 5 + 1, 12 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [4 * m + 5 + 1 + (q + 1), 12 * m + 11 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 7, 3 * q + 12 * m + 15]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s4 : iterA (1) ⟨[(0, .bot)], true, [q + 4 * m + 7, 3 * q + 12 * m + 15]⟩ = some ⟨[], false, [q + 4 * m + 7, 3 * q + 12 * m + 18]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 4 * m + 7, 3 * q + 12 * m + 15]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 6 + 1, 3 * q + 12 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 4 * m + 6 + 1, 3 * q + 12 * m + 14 + 1]⟩ = some ⟨[], false, [q + 4 * m + 7, 3 * q + 12 * m + 18]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 4 * m + 6 + 1, 3 * q + 12 * m + 14 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (s4))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 13 mod 16 (from 29). -/
+theorem round_odd1_c13_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 5) + ((1) + ((1) + ((3 * m + 5) + ((1) + ((m + 1) + ((1) + ((q + 1) + ((1))))))))))) ⟨[], false, [4 * q + 9, 16 * m + 29]⟩ = some ⟨[], false, [q + 4 * m + 14, 3 * q + 12 * m + 33]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 16 * m + 29]⟩ = some ⟨[(8 * m + 11, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 16 * m + 29]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 16 * m + 29]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 16 * m + 29]⟩ = some ⟨[(8 * m + 11, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 29 := by omega
+      have h2 : 2 ≤ 16 * m + 29 := by omega
+      have h3 : ¬ (16 * m + 29 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (16 * m + 29 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 5) ⟨[(8 * m + 11, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 6, 12 * m + 21]⟩ := by
+    have a1 : (⟨[(8 * m + 11, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 5), .mark), (2 * q + 5, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [0 + 1 + (4 * m + 5), 5 + 1 + 3 * (4 * m + 5)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 6, 12 * m + 21]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 6, 12 * m + 21]⟩ = some ⟨[(2 * q + 5, .bot)], false, [4 * m + 7, 12 * m + 24]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 6, 12 * m + 21]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 5 + 1, 12 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 5 + 1, 12 * m + 20 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [4 * m + 7, 12 * m + 24]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 5 + 1, 12 * m + 20 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [4 * m + 7, 12 * m + 24]⟩ = some ⟨[(6 * m + 10, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [4 * m + 7, 12 * m + 24]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [4 * m + 6 + 1, 12 * m + 24]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [4 * m + 6 + 1, 12 * m + 24]⟩ = some ⟨[(6 * m + 10, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * m + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 12 * m + 24 := by omega
+      have h2 : 2 ≤ 12 * m + 24 := by omega
+      have h3 : (12 * m + 24 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (12 * m + 24 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (3 * m + 5) ⟨[(6 * m + 10, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [3 * m + 9, 9 * m + 18]⟩ := by
+    have a1 : (⟨[(6 * m + 10, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (3 * m + 5), .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (3 * m + 5), 2 + 1 + 3 * (3 * m + 5)]⟩ : AState) = ⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [3 * m + 9, 9 * m + 18]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [3 * m + 9, 9 * m + 18]⟩ = some ⟨[(2 * m + 3, .seam), (2 * q + 4, .bot)], true, [3 * m + 9, 9 * m + 21]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [3 * m + 9, 9 * m + 18]⟩ : AState) = ⟨[(0, .mark), (2 * m + 3 + 1, .seam), (2 * q + 4, .bot)], true, [3 * m + 8 + 1, 9 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * m + 3 + 1, .seam), (2 * q + 4, .bot)], true, [3 * m + 8 + 1, 9 * m + 17 + 1]⟩ = some ⟨[(2 * m + 3, .seam), (2 * q + 4, .bot)], true, [3 * m + 9, 9 * m + 21]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * m + 3 + 1, .seam), (2 * q + 4, .bot)], true, [3 * m + 8 + 1, 9 * m + 17 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (m + 1) ⟨[(2 * m + 3, .seam), (2 * q + 4, .bot)], true, [3 * m + 9, 9 * m + 21]⟩ = some ⟨[(1, .seam), (2 * q + 4, .bot)], true, [4 * m + 10, 12 * m + 24]⟩ := by
+    have a1 : (⟨[(2 * m + 3, .seam), (2 * q + 4, .bot)], true, [3 * m + 9, 9 * m + 21]⟩ : AState) = ⟨[(1 + 2 * (m + 1), .seam), (2 * q + 4, .bot)], true, [3 * m + 8 + 1, 9 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [3 * m + 8 + 1 + (m + 1), 9 * m + 20 + 1 + 3 * (m + 1)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 4, .bot)], true, [4 * m + 10, 12 * m + 24]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s7 : iterA (1) ⟨[(1, .seam), (2 * q + 4, .bot)], true, [4 * m + 10, 12 * m + 24]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 12, 12 * m + 27]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [4 * m + 10, 12 * m + 24]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [4 * m + 9 + 1, 12 * m + 23 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [4 * m + 9 + 1, 12 * m + 23 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 12, 12 * m + 27]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [4 * m + 9 + 1, 12 * m + 23 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s8 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [4 * m + 12, 12 * m + 27]⟩ = some ⟨[(1, .bot)], true, [q + 4 * m + 13, 3 * q + 12 * m + 30]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [4 * m + 12, 12 * m + 27]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [4 * m + 11 + 1, 12 * m + 26 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [4 * m + 11 + 1 + (q + 1), 12 * m + 26 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 13, 3 * q + 12 * m + 30]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s9 : iterA (1) ⟨[(1, .bot)], true, [q + 4 * m + 13, 3 * q + 12 * m + 30]⟩ = some ⟨[], false, [q + 4 * m + 14, 3 * q + 12 * m + 33]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 4 * m + 13, 3 * q + 12 * m + 30]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 12 + 1, 3 * q + 12 * m + 29 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 4 * m + 12 + 1, 3 * q + 12 * m + 29 + 1]⟩ = some ⟨[], false, [q + 4 * m + 14, 3 * q + 12 * m + 33]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 4 * m + 12 + 1, 3 * q + 12 * m + 29 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (s9)))))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 14 mod 16 (from 14). -/
+theorem round_odd1_c14_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 2) + ((1) + ((1) + ((3 * m + 2) + ((1) + ((m + 1) + ((1) + ((q + 1) + ((1))))))))))) ⟨[], false, [4 * q + 9, 16 * m + 14]⟩ = some ⟨[], false, [q + 4 * m + 11, 3 * q + 12 * m + 24]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 16 * m + 14]⟩ = some ⟨[(8 * m + 5, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 16 * m + 14]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 16 * m + 14]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 16 * m + 14]⟩ = some ⟨[(8 * m + 5, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 14 := by omega
+      have h2 : 2 ≤ 16 * m + 14 := by omega
+      have h3 : (16 * m + 14 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (16 * m + 14 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 2) ⟨[(8 * m + 5, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 6, 12 * m + 9]⟩ := by
+    have a1 : (⟨[(8 * m + 5, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 2), .mark), (2 * q + 5, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [3 + 1 + (4 * m + 2), 2 + 1 + 3 * (4 * m + 2)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 6, 12 * m + 9]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 6, 12 * m + 9]⟩ = some ⟨[(2 * q + 5, .bot)], false, [4 * m + 7, 12 * m + 12]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 6, 12 * m + 9]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 5 + 1, 12 * m + 8 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 5 + 1, 12 * m + 8 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [4 * m + 7, 12 * m + 12]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [4 * m + 5 + 1, 12 * m + 8 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [4 * m + 7, 12 * m + 12]⟩ = some ⟨[(6 * m + 4, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [4 * m + 7, 12 * m + 12]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [4 * m + 6 + 1, 12 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [4 * m + 6 + 1, 12 * m + 12]⟩ = some ⟨[(6 * m + 4, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * m + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 12 * m + 12 := by omega
+      have h2 : 2 ≤ 12 * m + 12 := by omega
+      have h3 : (12 * m + 12 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (12 * m + 12 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (3 * m + 2) ⟨[(6 * m + 4, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [3 * m + 6, 9 * m + 9]⟩ := by
+    have a1 : (⟨[(6 * m + 4, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (3 * m + 2), .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (3 * m + 2), 2 + 1 + 3 * (3 * m + 2)]⟩ : AState) = ⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [3 * m + 6, 9 * m + 9]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [3 * m + 6, 9 * m + 9]⟩ = some ⟨[(2 * m + 3, .seam), (2 * q + 4, .bot)], true, [3 * m + 6, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 4, .bot)], true, [3 * m + 6, 9 * m + 9]⟩ : AState) = ⟨[(0, .mark), (2 * m + 3 + 1, .seam), (2 * q + 4, .bot)], true, [3 * m + 5 + 1, 9 * m + 8 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * m + 3 + 1, .seam), (2 * q + 4, .bot)], true, [3 * m + 5 + 1, 9 * m + 8 + 1]⟩ = some ⟨[(2 * m + 3, .seam), (2 * q + 4, .bot)], true, [3 * m + 6, 9 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * m + 3 + 1, .seam), (2 * q + 4, .bot)], true, [3 * m + 5 + 1, 9 * m + 8 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (m + 1) ⟨[(2 * m + 3, .seam), (2 * q + 4, .bot)], true, [3 * m + 6, 9 * m + 12]⟩ = some ⟨[(1, .seam), (2 * q + 4, .bot)], true, [4 * m + 7, 12 * m + 15]⟩ := by
+    have a1 : (⟨[(2 * m + 3, .seam), (2 * q + 4, .bot)], true, [3 * m + 6, 9 * m + 12]⟩ : AState) = ⟨[(1 + 2 * (m + 1), .seam), (2 * q + 4, .bot)], true, [3 * m + 5 + 1, 9 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [3 * m + 5 + 1 + (m + 1), 9 * m + 11 + 1 + 3 * (m + 1)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 4, .bot)], true, [4 * m + 7, 12 * m + 15]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s7 : iterA (1) ⟨[(1, .seam), (2 * q + 4, .bot)], true, [4 * m + 7, 12 * m + 15]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 9, 12 * m + 18]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [4 * m + 7, 12 * m + 15]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [4 * m + 6 + 1, 12 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [4 * m + 6 + 1, 12 * m + 14 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 9, 12 * m + 18]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [4 * m + 6 + 1, 12 * m + 14 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s8 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [4 * m + 9, 12 * m + 18]⟩ = some ⟨[(1, .bot)], true, [q + 4 * m + 10, 3 * q + 12 * m + 21]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [4 * m + 9, 12 * m + 18]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [4 * m + 8 + 1, 12 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [4 * m + 8 + 1 + (q + 1), 12 * m + 17 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 10, 3 * q + 12 * m + 21]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s9 : iterA (1) ⟨[(1, .bot)], true, [q + 4 * m + 10, 3 * q + 12 * m + 21]⟩ = some ⟨[], false, [q + 4 * m + 11, 3 * q + 12 * m + 24]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 4 * m + 10, 3 * q + 12 * m + 21]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 9 + 1, 3 * q + 12 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 4 * m + 9 + 1, 3 * q + 12 * m + 20 + 1]⟩ = some ⟨[], false, [q + 4 * m + 11, 3 * q + 12 * m + 24]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 4 * m + 9 + 1, 3 * q + 12 * m + 20 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (s9)))))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 5) and c = 15 mod 16 (from 15). -/
+theorem round_odd1_c15_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 2) + ((1) + ((q + 1) + ((1)))))) ⟨[], false, [4 * q + 5, 16 * m + 15]⟩ = some ⟨[], false, [q + 4 * m + 4, 3 * q + 12 * m + 21]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 5, 16 * m + 15]⟩ = some ⟨[(8 * m + 4, .mark), (2 * q + 3, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 5, 16 * m + 15]⟩ : AState) = ⟨[], false, [4 * q + 4 + 1, 16 * m + 15]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 4 + 1, 16 * m + 15]⟩ = some ⟨[(8 * m + 4, .mark), (2 * q + 3, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 4 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 15 := by omega
+      have h2 : 2 ≤ 16 * m + 15 := by omega
+      have h3 : ¬ (16 * m + 15 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (16 * m + 15 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 2) ⟨[(8 * m + 4, .mark), (2 * q + 3, .bot)], true, [1, 6]⟩ = some ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 3, 12 * m + 12]⟩ := by
+    have a1 : (⟨[(8 * m + 4, .mark), (2 * q + 3, .bot)], true, [1, 6]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 2), .mark), (2 * q + 3, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * q + 3, .bot)], true, [0 + 1 + (4 * m + 2), 5 + 1 + 3 * (4 * m + 2)]⟩ : AState) = ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 3, 12 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 3, 12 * m + 12]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 3, 12 * m + 15]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * q + 3, .bot)], true, [4 * m + 3, 12 * m + 12]⟩ : AState) = ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 2 + 1, 12 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 2 + 1, 12 * m + 11 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 3, 12 * m + 15]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * q + 2 + 1, .bot)], true, [4 * m + 2 + 1, 12 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [4 * m + 3, 12 * m + 15]⟩ = some ⟨[(0, .bot)], true, [q + 4 * m + 4, 3 * q + 12 * m + 18]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [4 * m + 3, 12 * m + 15]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [4 * m + 2 + 1, 12 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [4 * m + 2 + 1 + (q + 1), 12 * m + 14 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 4, 3 * q + 12 * m + 18]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s4 : iterA (1) ⟨[(0, .bot)], true, [q + 4 * m + 4, 3 * q + 12 * m + 18]⟩ = some ⟨[], false, [q + 4 * m + 4, 3 * q + 12 * m + 21]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 4 * m + 4, 3 * q + 12 * m + 18]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 3 + 1, 3 * q + 12 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 4 * m + 3 + 1, 3 * q + 12 * m + 17 + 1]⟩ = some ⟨[], false, [q + 4 * m + 4, 3 * q + 12 * m + 21]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 4 * m + 3 + 1, 3 * q + 12 * m + 17 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (s4))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 21 mod 64 (from 85). -/
+theorem round_odd1_c21_mod64 (q m : Nat) :
+    iterA ((1) + ((16 * m + 19) + ((1) + ((1) + ((12 * m + 15) + ((1) + ((1) + ((3 * m + 4) + ((1) + ((4 * m + 4) + ((1) + ((q + 1) + ((1)))))))))))))) ⟨[], false, [4 * q + 9, 64 * m + 85]⟩ = some ⟨[], false, [q + 43 * m + 65, 3 * q + 21 * m + 39]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 64 * m + 85]⟩ = some ⟨[(32 * m + 39, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 64 * m + 85]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 64 * m + 85]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 64 * m + 85]⟩ = some ⟨[(32 * m + 39, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 64 * m + 85 := by omega
+      have h2 : 2 ≤ 64 * m + 85 := by omega
+      have h3 : ¬ (64 * m + 85 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (64 * m + 85 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (16 * m + 19) ⟨[(32 * m + 39, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 20, 48 * m + 63]⟩ := by
+    have a1 : (⟨[(32 * m + 39, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 19), .mark), (2 * q + 5, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [0 + 1 + (16 * m + 19), 5 + 1 + 3 * (16 * m + 19)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 20, 48 * m + 63]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 20, 48 * m + 63]⟩ = some ⟨[(2 * q + 5, .bot)], false, [16 * m + 21, 48 * m + 66]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 20, 48 * m + 63]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 19 + 1, 48 * m + 62 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 19 + 1, 48 * m + 62 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [16 * m + 21, 48 * m + 66]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 19 + 1, 48 * m + 62 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [16 * m + 21, 48 * m + 66]⟩ = some ⟨[(24 * m + 31, .mark), (8 * m + 11, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [16 * m + 21, 48 * m + 66]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [16 * m + 20 + 1, 48 * m + 66]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [16 * m + 20 + 1, 48 * m + 66]⟩ = some ⟨[(24 * m + 31, .mark), (8 * m + 11, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (16 * m + 20 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 48 * m + 66 := by omega
+      have h2 : 2 ≤ 48 * m + 66 := by omega
+      have h3 : (48 * m + 66 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (48 * m + 66 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (12 * m + 15) ⟨[(24 * m + 31, .mark), (8 * m + 11, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (8 * m + 11, .seam), (2 * q + 4, .bot)], true, [12 * m + 19, 36 * m + 48]⟩ := by
+    have a1 : (⟨[(24 * m + 31, .mark), (8 * m + 11, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 15), .mark), (8 * m + 11, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (8 * m + 11, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (12 * m + 15), 2 + 1 + 3 * (12 * m + 15)]⟩ : AState) = ⟨[(1, .mark), (8 * m + 11, .seam), (2 * q + 4, .bot)], true, [12 * m + 19, 36 * m + 48]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (8 * m + 11, .seam), (2 * q + 4, .bot)], true, [12 * m + 19, 36 * m + 48]⟩ = some ⟨[(8 * m + 11, .seam), (2 * q + 4, .bot)], false, [12 * m + 20, 36 * m + 51]⟩ := by
+    have a1 : (⟨[(1, .mark), (8 * m + 11, .seam), (2 * q + 4, .bot)], true, [12 * m + 19, 36 * m + 48]⟩ : AState) = ⟨[(1, .mark), (8 * m + 11, .seam), (2 * q + 4, .bot)], true, [12 * m + 18 + 1, 36 * m + 47 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (8 * m + 11, .seam), (2 * q + 4, .bot)], true, [12 * m + 18 + 1, 36 * m + 47 + 1]⟩ = some ⟨[(8 * m + 11, .seam), (2 * q + 4, .bot)], false, [12 * m + 20, 36 * m + 51]⟩ := by
+      have e0 : next ⟨[(1, .mark), (8 * m + 11, .seam), (2 * q + 4, .bot)], true, [12 * m + 18 + 1, 36 * m + 47 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(8 * m + 11, .seam), (2 * q + 4, .bot)], false, [12 * m + 20, 36 * m + 51]⟩ = some ⟨[(6 * m + 9, .seam), (8 * m + 10, .seam), (2 * q + 4, .bot)], true, [36 * m + 51, 3]⟩ := by
+    have a1 : (⟨[(8 * m + 11, .seam), (2 * q + 4, .bot)], false, [12 * m + 20, 36 * m + 51]⟩ : AState) = ⟨[(8 * m + 10 + 1, .seam), (2 * q + 4, .bot)], false, [12 * m + 19 + 1, 36 * m + 51]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(8 * m + 10 + 1, .seam), (2 * q + 4, .bot)], false, [12 * m + 19 + 1, 36 * m + 51]⟩ = some ⟨[(6 * m + 9, .seam), (8 * m + 10, .seam), (2 * q + 4, .bot)], true, [36 * m + 51, 3]⟩ := by
+      have h0 : ¬ (12 * m + 19 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 36 * m + 51 := by omega
+      have h2 : 2 ≤ 1 + (12 * m + 19 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (3 * m + 4) ⟨[(6 * m + 9, .seam), (8 * m + 10, .seam), (2 * q + 4, .bot)], true, [36 * m + 51, 3]⟩ = some ⟨[(1, .seam), (8 * m + 10, .seam), (2 * q + 4, .bot)], true, [39 * m + 55, 9 * m + 15]⟩ := by
+    have a1 : (⟨[(6 * m + 9, .seam), (8 * m + 10, .seam), (2 * q + 4, .bot)], true, [36 * m + 51, 3]⟩ : AState) = ⟨[(1 + 2 * (3 * m + 4), .seam), (8 * m + 10, .seam), (2 * q + 4, .bot)], true, [36 * m + 50 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (8 * m + 10, .seam), (2 * q + 4, .bot)], true, [36 * m + 50 + 1 + (3 * m + 4), 2 + 1 + 3 * (3 * m + 4)]⟩ : AState) = ⟨[(1, .seam), (8 * m + 10, .seam), (2 * q + 4, .bot)], true, [39 * m + 55, 9 * m + 15]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(1, .seam), (8 * m + 10, .seam), (2 * q + 4, .bot)], true, [39 * m + 55, 9 * m + 15]⟩ = some ⟨[(8 * m + 9, .seam), (2 * q + 4, .bot)], true, [39 * m + 57, 9 * m + 18]⟩ := by
+    have a1 : (⟨[(1, .seam), (8 * m + 10, .seam), (2 * q + 4, .bot)], true, [39 * m + 55, 9 * m + 15]⟩ : AState) = ⟨[(1, .seam), (8 * m + 9 + 1, .seam), (2 * q + 4, .bot)], true, [39 * m + 54 + 1, 9 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (8 * m + 9 + 1, .seam), (2 * q + 4, .bot)], true, [39 * m + 54 + 1, 9 * m + 14 + 1]⟩ = some ⟨[(8 * m + 9, .seam), (2 * q + 4, .bot)], true, [39 * m + 57, 9 * m + 18]⟩ := by
+      have e0 : next ⟨[(1, .seam), (8 * m + 9 + 1, .seam), (2 * q + 4, .bot)], true, [39 * m + 54 + 1, 9 * m + 14 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (4 * m + 4) ⟨[(8 * m + 9, .seam), (2 * q + 4, .bot)], true, [39 * m + 57, 9 * m + 18]⟩ = some ⟨[(1, .seam), (2 * q + 4, .bot)], true, [43 * m + 61, 21 * m + 30]⟩ := by
+    have a1 : (⟨[(8 * m + 9, .seam), (2 * q + 4, .bot)], true, [39 * m + 57, 9 * m + 18]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 4), .seam), (2 * q + 4, .bot)], true, [39 * m + 56 + 1, 9 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [39 * m + 56 + 1 + (4 * m + 4), 9 * m + 17 + 1 + 3 * (4 * m + 4)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 4, .bot)], true, [43 * m + 61, 21 * m + 30]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s10 : iterA (1) ⟨[(1, .seam), (2 * q + 4, .bot)], true, [43 * m + 61, 21 * m + 30]⟩ = some ⟨[(2 * q + 3, .bot)], true, [43 * m + 63, 21 * m + 33]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [43 * m + 61, 21 * m + 30]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [43 * m + 60 + 1, 21 * m + 29 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [43 * m + 60 + 1, 21 * m + 29 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [43 * m + 63, 21 * m + 33]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [43 * m + 60 + 1, 21 * m + 29 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s11 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [43 * m + 63, 21 * m + 33]⟩ = some ⟨[(1, .bot)], true, [q + 43 * m + 64, 3 * q + 21 * m + 36]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [43 * m + 63, 21 * m + 33]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [43 * m + 62 + 1, 21 * m + 32 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [43 * m + 62 + 1 + (q + 1), 21 * m + 32 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 43 * m + 64, 3 * q + 21 * m + 36]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s12 : iterA (1) ⟨[(1, .bot)], true, [q + 43 * m + 64, 3 * q + 21 * m + 36]⟩ = some ⟨[], false, [q + 43 * m + 65, 3 * q + 21 * m + 39]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 43 * m + 64, 3 * q + 21 * m + 36]⟩ : AState) = ⟨[(1, .bot)], true, [q + 43 * m + 63 + 1, 3 * q + 21 * m + 35 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 43 * m + 63 + 1, 3 * q + 21 * m + 35 + 1]⟩ = some ⟨[], false, [q + 43 * m + 65, 3 * q + 21 * m + 39]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 43 * m + 63 + 1, 3 * q + 21 * m + 35 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (s12))))))))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 37 mod 64 (from 37). -/
+theorem round_odd1_c37_mod64 (q m : Nat) :
+    iterA ((1) + ((16 * m + 7) + ((1) + ((1) + ((12 * m + 6) + ((1) + ((1) + ((9 * m + 5) + ((1) + ((3 * m + 2) + ((1) + ((4 * m + 1) + ((1) + ((q + 1) + ((1)))))))))))))))) ⟨[], false, [4 * q + 9, 64 * m + 37]⟩ = some ⟨[], false, [q + 16 * m + 18, 3 * q + 48 * m + 42]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 64 * m + 37]⟩ = some ⟨[(32 * m + 15, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 64 * m + 37]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 64 * m + 37]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 64 * m + 37]⟩ = some ⟨[(32 * m + 15, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 64 * m + 37 := by omega
+      have h2 : 2 ≤ 64 * m + 37 := by omega
+      have h3 : ¬ (64 * m + 37 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (64 * m + 37 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (16 * m + 7) ⟨[(32 * m + 15, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 8, 48 * m + 27]⟩ := by
+    have a1 : (⟨[(32 * m + 15, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 7), .mark), (2 * q + 5, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [0 + 1 + (16 * m + 7), 5 + 1 + 3 * (16 * m + 7)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 8, 48 * m + 27]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 8, 48 * m + 27]⟩ = some ⟨[(2 * q + 5, .bot)], false, [16 * m + 9, 48 * m + 30]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 8, 48 * m + 27]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 7 + 1, 48 * m + 26 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 7 + 1, 48 * m + 26 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [16 * m + 9, 48 * m + 30]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 7 + 1, 48 * m + 26 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [16 * m + 9, 48 * m + 30]⟩ = some ⟨[(24 * m + 13, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [16 * m + 9, 48 * m + 30]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [16 * m + 8 + 1, 48 * m + 30]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [16 * m + 8 + 1, 48 * m + 30]⟩ = some ⟨[(24 * m + 13, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (16 * m + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 48 * m + 30 := by omega
+      have h2 : 2 ≤ 48 * m + 30 := by omega
+      have h3 : (48 * m + 30 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (48 * m + 30 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (12 * m + 6) ⟨[(24 * m + 13, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 10, 36 * m + 21]⟩ := by
+    have a1 : (⟨[(24 * m + 13, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 6), .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (12 * m + 6), 2 + 1 + 3 * (12 * m + 6)]⟩ : AState) = ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 10, 36 * m + 21]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 10, 36 * m + 21]⟩ = some ⟨[(8 * m + 5, .seam), (2 * q + 4, .bot)], false, [12 * m + 11, 36 * m + 24]⟩ := by
+    have a1 : (⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 10, 36 * m + 21]⟩ : AState) = ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 9 + 1, 36 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 9 + 1, 36 * m + 20 + 1]⟩ = some ⟨[(8 * m + 5, .seam), (2 * q + 4, .bot)], false, [12 * m + 11, 36 * m + 24]⟩ := by
+      have e0 : next ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 9 + 1, 36 * m + 20 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(8 * m + 5, .seam), (2 * q + 4, .bot)], false, [12 * m + 11, 36 * m + 24]⟩ = some ⟨[(18 * m + 10, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(8 * m + 5, .seam), (2 * q + 4, .bot)], false, [12 * m + 11, 36 * m + 24]⟩ : AState) = ⟨[(8 * m + 4 + 1, .seam), (2 * q + 4, .bot)], false, [12 * m + 10 + 1, 36 * m + 24]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(8 * m + 4 + 1, .seam), (2 * q + 4, .bot)], false, [12 * m + 10 + 1, 36 * m + 24]⟩ = some ⟨[(18 * m + 10, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (12 * m + 10 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 36 * m + 24 := by omega
+      have h2 : 2 ≤ 36 * m + 24 := by omega
+      have h3 : (36 * m + 24 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (36 * m + 24 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (9 * m + 5) ⟨[(18 * m + 10, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [9 * m + 9, 27 * m + 18]⟩ := by
+    have a1 : (⟨[(18 * m + 10, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (9 * m + 5), .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (9 * m + 5), 2 + 1 + 3 * (9 * m + 5)]⟩ : AState) = ⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [9 * m + 9, 27 * m + 18]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [9 * m + 9, 27 * m + 18]⟩ = some ⟨[(6 * m + 5, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [9 * m + 9, 27 * m + 21]⟩ := by
+    have a1 : (⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [9 * m + 9, 27 * m + 18]⟩ : AState) = ⟨[(0, .mark), (6 * m + 5 + 1, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [9 * m + 8 + 1, 27 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (6 * m + 5 + 1, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [9 * m + 8 + 1, 27 * m + 17 + 1]⟩ = some ⟨[(6 * m + 5, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [9 * m + 9, 27 * m + 21]⟩ := by
+      have e0 : next ⟨[(0, .mark), (6 * m + 5 + 1, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [9 * m + 8 + 1, 27 * m + 17 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (3 * m + 2) ⟨[(6 * m + 5, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [9 * m + 9, 27 * m + 21]⟩ = some ⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [12 * m + 11, 36 * m + 27]⟩ := by
+    have a1 : (⟨[(6 * m + 5, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [9 * m + 9, 27 * m + 21]⟩ : AState) = ⟨[(1 + 2 * (3 * m + 2), .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [9 * m + 8 + 1, 27 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [9 * m + 8 + 1 + (3 * m + 2), 27 * m + 20 + 1 + 3 * (3 * m + 2)]⟩ : AState) = ⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [12 * m + 11, 36 * m + 27]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s10 : iterA (1) ⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [12 * m + 11, 36 * m + 27]⟩ = some ⟨[(8 * m + 3, .seam), (2 * q + 4, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ := by
+    have a1 : (⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [12 * m + 11, 36 * m + 27]⟩ : AState) = ⟨[(1, .seam), (8 * m + 3 + 1, .seam), (2 * q + 4, .bot)], true, [12 * m + 10 + 1, 36 * m + 26 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (8 * m + 3 + 1, .seam), (2 * q + 4, .bot)], true, [12 * m + 10 + 1, 36 * m + 26 + 1]⟩ = some ⟨[(8 * m + 3, .seam), (2 * q + 4, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ := by
+      have e0 : next ⟨[(1, .seam), (8 * m + 3 + 1, .seam), (2 * q + 4, .bot)], true, [12 * m + 10 + 1, 36 * m + 26 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s11 : iterA (4 * m + 1) ⟨[(8 * m + 3, .seam), (2 * q + 4, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ = some ⟨[(1, .seam), (2 * q + 4, .bot)], true, [16 * m + 14, 48 * m + 33]⟩ := by
+    have a1 : (⟨[(8 * m + 3, .seam), (2 * q + 4, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 1), .seam), (2 * q + 4, .bot)], true, [12 * m + 12 + 1, 36 * m + 29 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [12 * m + 12 + 1 + (4 * m + 1), 36 * m + 29 + 1 + 3 * (4 * m + 1)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 4, .bot)], true, [16 * m + 14, 48 * m + 33]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s12 : iterA (1) ⟨[(1, .seam), (2 * q + 4, .bot)], true, [16 * m + 14, 48 * m + 33]⟩ = some ⟨[(2 * q + 3, .bot)], true, [16 * m + 16, 48 * m + 36]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [16 * m + 14, 48 * m + 33]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [16 * m + 13 + 1, 48 * m + 32 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [16 * m + 13 + 1, 48 * m + 32 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [16 * m + 16, 48 * m + 36]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [16 * m + 13 + 1, 48 * m + 32 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s13 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [16 * m + 16, 48 * m + 36]⟩ = some ⟨[(1, .bot)], true, [q + 16 * m + 17, 3 * q + 48 * m + 39]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [16 * m + 16, 48 * m + 36]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [16 * m + 15 + 1, 48 * m + 35 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [16 * m + 15 + 1 + (q + 1), 48 * m + 35 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 16 * m + 17, 3 * q + 48 * m + 39]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s14 : iterA (1) ⟨[(1, .bot)], true, [q + 16 * m + 17, 3 * q + 48 * m + 39]⟩ = some ⟨[], false, [q + 16 * m + 18, 3 * q + 48 * m + 42]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 16 * m + 17, 3 * q + 48 * m + 39]⟩ : AState) = ⟨[(1, .bot)], true, [q + 16 * m + 16 + 1, 3 * q + 48 * m + 38 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 16 * m + 16 + 1, 3 * q + 48 * m + 38 + 1]⟩ = some ⟨[], false, [q + 16 * m + 18, 3 * q + 48 * m + 42]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 16 * m + 16 + 1, 3 * q + 48 * m + 38 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (iterA_chain _ _ _ _ _ s12 (iterA_chain _ _ _ _ _ s13 (s14))))))))))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 53 mod 64 (from 53). -/
+theorem round_odd1_c53_mod64 (q m : Nat) :
+    iterA ((1) + ((16 * m + 11) + ((1) + ((1) + ((12 * m + 9) + ((1) + ((1) + ((3 * m + 3) + ((1) + ((4 * m + 2) + ((1) + ((q + 1) + ((1)))))))))))))) ⟨[], false, [4 * q + 9, 64 * m + 53]⟩ = some ⟨[], false, [q + 2, 3 * q + 4 * m + 12, 51 * m + 45, 9 * m + 12]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 64 * m + 53]⟩ = some ⟨[(32 * m + 23, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 64 * m + 53]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 64 * m + 53]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 64 * m + 53]⟩ = some ⟨[(32 * m + 23, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 64 * m + 53 := by omega
+      have h2 : 2 ≤ 64 * m + 53 := by omega
+      have h3 : ¬ (64 * m + 53 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (64 * m + 53 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (16 * m + 11) ⟨[(32 * m + 23, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 12, 48 * m + 39]⟩ := by
+    have a1 : (⟨[(32 * m + 23, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 11), .mark), (2 * q + 5, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [0 + 1 + (16 * m + 11), 5 + 1 + 3 * (16 * m + 11)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 12, 48 * m + 39]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 12, 48 * m + 39]⟩ = some ⟨[(2 * q + 5, .bot)], false, [16 * m + 13, 48 * m + 42]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 12, 48 * m + 39]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 11 + 1, 48 * m + 38 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 11 + 1, 48 * m + 38 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [16 * m + 13, 48 * m + 42]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 11 + 1, 48 * m + 38 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [16 * m + 13, 48 * m + 42]⟩ = some ⟨[(24 * m + 19, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [16 * m + 13, 48 * m + 42]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [16 * m + 12 + 1, 48 * m + 42]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [16 * m + 12 + 1, 48 * m + 42]⟩ = some ⟨[(24 * m + 19, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (16 * m + 12 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 48 * m + 42 := by omega
+      have h2 : 2 ≤ 48 * m + 42 := by omega
+      have h3 : (48 * m + 42 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (48 * m + 42 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (12 * m + 9) ⟨[(24 * m + 19, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ := by
+    have a1 : (⟨[(24 * m + 19, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 9), .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (12 * m + 9), 2 + 1 + 3 * (12 * m + 9)]⟩ : AState) = ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ = some ⟨[(8 * m + 7, .seam), (2 * q + 4, .bot)], false, [12 * m + 14, 36 * m + 33]⟩ := by
+    have a1 : (⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ : AState) = ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [12 * m + 12 + 1, 36 * m + 29 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [12 * m + 12 + 1, 36 * m + 29 + 1]⟩ = some ⟨[(8 * m + 7, .seam), (2 * q + 4, .bot)], false, [12 * m + 14, 36 * m + 33]⟩ := by
+      have e0 : next ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [12 * m + 12 + 1, 36 * m + 29 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(8 * m + 7, .seam), (2 * q + 4, .bot)], false, [12 * m + 14, 36 * m + 33]⟩ = some ⟨[(6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [36 * m + 33, 3]⟩ := by
+    have a1 : (⟨[(8 * m + 7, .seam), (2 * q + 4, .bot)], false, [12 * m + 14, 36 * m + 33]⟩ : AState) = ⟨[(8 * m + 6 + 1, .seam), (2 * q + 4, .bot)], false, [12 * m + 13 + 1, 36 * m + 33]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(8 * m + 6 + 1, .seam), (2 * q + 4, .bot)], false, [12 * m + 13 + 1, 36 * m + 33]⟩ = some ⟨[(6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [36 * m + 33, 3]⟩ := by
+      have h0 : ¬ (12 * m + 13 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 36 * m + 33 := by omega
+      have h2 : 2 ≤ 1 + (12 * m + 13 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (3 * m + 3) ⟨[(6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [36 * m + 33, 3]⟩ = some ⟨[(0, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [39 * m + 36, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [36 * m + 33, 3]⟩ : AState) = ⟨[(0 + 2 * (3 * m + 3), .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [36 * m + 32 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [36 * m + 32 + 1 + (3 * m + 3), 2 + 1 + 3 * (3 * m + 3)]⟩ : AState) = ⟨[(0, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [39 * m + 36, 9 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(0, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [39 * m + 36, 9 * m + 12]⟩ = some ⟨[(8 * m + 4, .seam), (2 * q + 4, .bot)], true, [1, 39 * m + 39, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [39 * m + 36, 9 * m + 12]⟩ : AState) = ⟨[(0, .seam), (8 * m + 4 + 2, .seam), (2 * q + 4, .bot)], true, [39 * m + 35 + 1, 9 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (8 * m + 4 + 2, .seam), (2 * q + 4, .bot)], true, [39 * m + 35 + 1, 9 * m + 11 + 1]⟩ = some ⟨[(8 * m + 4, .seam), (2 * q + 4, .bot)], true, [1, 39 * m + 39, 9 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (8 * m + 4 + 2, .seam), (2 * q + 4, .bot)], true, [39 * m + 35 + 1, 9 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (4 * m + 2) ⟨[(8 * m + 4, .seam), (2 * q + 4, .bot)], true, [1, 39 * m + 39, 9 * m + 12]⟩ = some ⟨[(0, .seam), (2 * q + 4, .bot)], true, [4 * m + 3, 51 * m + 45, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(8 * m + 4, .seam), (2 * q + 4, .bot)], true, [1, 39 * m + 39, 9 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 2), .seam), (2 * q + 4, .bot)], true, [0 + 1, 39 * m + 38 + 1, 9 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (2 * q + 4, .bot)], true, [0 + 1 + (4 * m + 2), 39 * m + 38 + 1 + 3 * (4 * m + 2), 9 * m + 12]⟩ : AState) = ⟨[(0, .seam), (2 * q + 4, .bot)], true, [4 * m + 3, 51 * m + 45, 9 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s10 : iterA (1) ⟨[(0, .seam), (2 * q + 4, .bot)], true, [4 * m + 3, 51 * m + 45, 9 * m + 12]⟩ = some ⟨[(2 * q + 2, .bot)], true, [1, 4 * m + 6, 51 * m + 45, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (2 * q + 4, .bot)], true, [4 * m + 3, 51 * m + 45, 9 * m + 12]⟩ : AState) = ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [4 * m + 2 + 1, 51 * m + 44 + 1, 9 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [4 * m + 2 + 1, 51 * m + 44 + 1, 9 * m + 12]⟩ = some ⟨[(2 * q + 2, .bot)], true, [1, 4 * m + 6, 51 * m + 45, 9 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [4 * m + 2 + 1, 51 * m + 44 + 1, 9 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s11 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [1, 4 * m + 6, 51 * m + 45, 9 * m + 12]⟩ = some ⟨[(0, .bot)], true, [q + 2, 3 * q + 4 * m + 9, 51 * m + 45, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [1, 4 * m + 6, 51 * m + 45, 9 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [0 + 1, 4 * m + 5 + 1, 51 * m + 45, 9 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [0 + 1 + (q + 1), 4 * m + 5 + 1 + 3 * (q + 1), 51 * m + 45, 9 * m + 12]⟩ : AState) = ⟨[(0, .bot)], true, [q + 2, 3 * q + 4 * m + 9, 51 * m + 45, 9 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s12 : iterA (1) ⟨[(0, .bot)], true, [q + 2, 3 * q + 4 * m + 9, 51 * m + 45, 9 * m + 12]⟩ = some ⟨[], false, [q + 2, 3 * q + 4 * m + 12, 51 * m + 45, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 2, 3 * q + 4 * m + 9, 51 * m + 45, 9 * m + 12]⟩ : AState) = ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 4 * m + 8 + 1, 51 * m + 45, 9 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 4 * m + 8 + 1, 51 * m + 45, 9 * m + 12]⟩ = some ⟨[], false, [q + 2, 3 * q + 4 * m + 12, 51 * m + 45, 9 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 4 * m + 8 + 1, 51 * m + 45, 9 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (s12))))))))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 22 mod 64 (from 22). -/
+theorem round_odd1_c22_mod64 (q m : Nat) :
+    iterA ((1) + ((16 * m + 4) + ((1) + ((1) + ((12 * m + 3) + ((1) + ((1) + ((3 * m + 1) + ((1) + ((4 * m + 1) + ((1) + ((q + 1) + ((1)))))))))))))) ⟨[], false, [4 * q + 9, 64 * m + 22]⟩ = some ⟨[], false, [q + 43 * m + 23, 3 * q + 21 * m + 21]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 64 * m + 22]⟩ = some ⟨[(32 * m + 9, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 64 * m + 22]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 64 * m + 22]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 64 * m + 22]⟩ = some ⟨[(32 * m + 9, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 64 * m + 22 := by omega
+      have h2 : 2 ≤ 64 * m + 22 := by omega
+      have h3 : (64 * m + 22 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (64 * m + 22 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (16 * m + 4) ⟨[(32 * m + 9, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 8, 48 * m + 15]⟩ := by
+    have a1 : (⟨[(32 * m + 9, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 4), .mark), (2 * q + 5, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [3 + 1 + (16 * m + 4), 2 + 1 + 3 * (16 * m + 4)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 8, 48 * m + 15]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 8, 48 * m + 15]⟩ = some ⟨[(2 * q + 5, .bot)], false, [16 * m + 9, 48 * m + 18]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 8, 48 * m + 15]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 7 + 1, 48 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 7 + 1, 48 * m + 14 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [16 * m + 9, 48 * m + 18]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 7 + 1, 48 * m + 14 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [16 * m + 9, 48 * m + 18]⟩ = some ⟨[(24 * m + 7, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [16 * m + 9, 48 * m + 18]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [16 * m + 8 + 1, 48 * m + 18]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [16 * m + 8 + 1, 48 * m + 18]⟩ = some ⟨[(24 * m + 7, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (16 * m + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 48 * m + 18 := by omega
+      have h2 : 2 ≤ 48 * m + 18 := by omega
+      have h3 : (48 * m + 18 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (48 * m + 18 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (12 * m + 3) ⟨[(24 * m + 7, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 7, 36 * m + 12]⟩ := by
+    have a1 : (⟨[(24 * m + 7, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 3), .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (12 * m + 3), 2 + 1 + 3 * (12 * m + 3)]⟩ : AState) = ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 7, 36 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 7, 36 * m + 12]⟩ = some ⟨[(8 * m + 5, .seam), (2 * q + 4, .bot)], false, [12 * m + 8, 36 * m + 15]⟩ := by
+    have a1 : (⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 7, 36 * m + 12]⟩ : AState) = ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 6 + 1, 36 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 6 + 1, 36 * m + 11 + 1]⟩ = some ⟨[(8 * m + 5, .seam), (2 * q + 4, .bot)], false, [12 * m + 8, 36 * m + 15]⟩ := by
+      have e0 : next ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 6 + 1, 36 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(8 * m + 5, .seam), (2 * q + 4, .bot)], false, [12 * m + 8, 36 * m + 15]⟩ = some ⟨[(6 * m + 3, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [36 * m + 15, 3]⟩ := by
+    have a1 : (⟨[(8 * m + 5, .seam), (2 * q + 4, .bot)], false, [12 * m + 8, 36 * m + 15]⟩ : AState) = ⟨[(8 * m + 4 + 1, .seam), (2 * q + 4, .bot)], false, [12 * m + 7 + 1, 36 * m + 15]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(8 * m + 4 + 1, .seam), (2 * q + 4, .bot)], false, [12 * m + 7 + 1, 36 * m + 15]⟩ = some ⟨[(6 * m + 3, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [36 * m + 15, 3]⟩ := by
+      have h0 : ¬ (12 * m + 7 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 36 * m + 15 := by omega
+      have h2 : 2 ≤ 1 + (12 * m + 7 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (3 * m + 1) ⟨[(6 * m + 3, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [36 * m + 15, 3]⟩ = some ⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [39 * m + 16, 9 * m + 6]⟩ := by
+    have a1 : (⟨[(6 * m + 3, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [36 * m + 15, 3]⟩ : AState) = ⟨[(1 + 2 * (3 * m + 1), .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [36 * m + 14 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [36 * m + 14 + 1 + (3 * m + 1), 2 + 1 + 3 * (3 * m + 1)]⟩ : AState) = ⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [39 * m + 16, 9 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [39 * m + 16, 9 * m + 6]⟩ = some ⟨[(8 * m + 3, .seam), (2 * q + 4, .bot)], true, [39 * m + 18, 9 * m + 9]⟩ := by
+    have a1 : (⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 4, .bot)], true, [39 * m + 16, 9 * m + 6]⟩ : AState) = ⟨[(1, .seam), (8 * m + 3 + 1, .seam), (2 * q + 4, .bot)], true, [39 * m + 15 + 1, 9 * m + 5 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (8 * m + 3 + 1, .seam), (2 * q + 4, .bot)], true, [39 * m + 15 + 1, 9 * m + 5 + 1]⟩ = some ⟨[(8 * m + 3, .seam), (2 * q + 4, .bot)], true, [39 * m + 18, 9 * m + 9]⟩ := by
+      have e0 : next ⟨[(1, .seam), (8 * m + 3 + 1, .seam), (2 * q + 4, .bot)], true, [39 * m + 15 + 1, 9 * m + 5 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (4 * m + 1) ⟨[(8 * m + 3, .seam), (2 * q + 4, .bot)], true, [39 * m + 18, 9 * m + 9]⟩ = some ⟨[(1, .seam), (2 * q + 4, .bot)], true, [43 * m + 19, 21 * m + 12]⟩ := by
+    have a1 : (⟨[(8 * m + 3, .seam), (2 * q + 4, .bot)], true, [39 * m + 18, 9 * m + 9]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 1), .seam), (2 * q + 4, .bot)], true, [39 * m + 17 + 1, 9 * m + 8 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [39 * m + 17 + 1 + (4 * m + 1), 9 * m + 8 + 1 + 3 * (4 * m + 1)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 4, .bot)], true, [43 * m + 19, 21 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s10 : iterA (1) ⟨[(1, .seam), (2 * q + 4, .bot)], true, [43 * m + 19, 21 * m + 12]⟩ = some ⟨[(2 * q + 3, .bot)], true, [43 * m + 21, 21 * m + 15]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [43 * m + 19, 21 * m + 12]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [43 * m + 18 + 1, 21 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [43 * m + 18 + 1, 21 * m + 11 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [43 * m + 21, 21 * m + 15]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [43 * m + 18 + 1, 21 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s11 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [43 * m + 21, 21 * m + 15]⟩ = some ⟨[(1, .bot)], true, [q + 43 * m + 22, 3 * q + 21 * m + 18]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [43 * m + 21, 21 * m + 15]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [43 * m + 20 + 1, 21 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [43 * m + 20 + 1 + (q + 1), 21 * m + 14 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 43 * m + 22, 3 * q + 21 * m + 18]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s12 : iterA (1) ⟨[(1, .bot)], true, [q + 43 * m + 22, 3 * q + 21 * m + 18]⟩ = some ⟨[], false, [q + 43 * m + 23, 3 * q + 21 * m + 21]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 43 * m + 22, 3 * q + 21 * m + 18]⟩ : AState) = ⟨[(1, .bot)], true, [q + 43 * m + 21 + 1, 3 * q + 21 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 43 * m + 21 + 1, 3 * q + 21 * m + 17 + 1]⟩ = some ⟨[], false, [q + 43 * m + 23, 3 * q + 21 * m + 21]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 43 * m + 21 + 1, 3 * q + 21 * m + 17 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (s12))))))))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 38 mod 64 (from 38). -/
+theorem round_odd1_c38_mod64 (q m : Nat) :
+    iterA ((1) + ((16 * m + 8) + ((1) + ((1) + ((12 * m + 6) + ((1) + ((1) + ((9 * m + 5) + ((1) + ((3 * m + 2) + ((1) + ((4 * m + 2) + ((1) + ((q + 1) + ((1)))))))))))))))) ⟨[], false, [4 * q + 9, 64 * m + 38]⟩ = some ⟨[], false, [q + 16 * m + 19, 3 * q + 48 * m + 45]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 64 * m + 38]⟩ = some ⟨[(32 * m + 17, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 64 * m + 38]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 64 * m + 38]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 64 * m + 38]⟩ = some ⟨[(32 * m + 17, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 64 * m + 38 := by omega
+      have h2 : 2 ≤ 64 * m + 38 := by omega
+      have h3 : (64 * m + 38 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (64 * m + 38 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (16 * m + 8) ⟨[(32 * m + 17, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 12, 48 * m + 27]⟩ := by
+    have a1 : (⟨[(32 * m + 17, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 8), .mark), (2 * q + 5, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [3 + 1 + (16 * m + 8), 2 + 1 + 3 * (16 * m + 8)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 12, 48 * m + 27]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 12, 48 * m + 27]⟩ = some ⟨[(2 * q + 5, .bot)], false, [16 * m + 13, 48 * m + 30]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 12, 48 * m + 27]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 11 + 1, 48 * m + 26 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 11 + 1, 48 * m + 26 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [16 * m + 13, 48 * m + 30]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 11 + 1, 48 * m + 26 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [16 * m + 13, 48 * m + 30]⟩ = some ⟨[(24 * m + 13, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [16 * m + 13, 48 * m + 30]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [16 * m + 12 + 1, 48 * m + 30]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [16 * m + 12 + 1, 48 * m + 30]⟩ = some ⟨[(24 * m + 13, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (16 * m + 12 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 48 * m + 30 := by omega
+      have h2 : 2 ≤ 48 * m + 30 := by omega
+      have h3 : (48 * m + 30 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (48 * m + 30 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (12 * m + 6) ⟨[(24 * m + 13, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [12 * m + 10, 36 * m + 21]⟩ := by
+    have a1 : (⟨[(24 * m + 13, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 6), .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (12 * m + 6), 2 + 1 + 3 * (12 * m + 6)]⟩ : AState) = ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [12 * m + 10, 36 * m + 21]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [12 * m + 10, 36 * m + 21]⟩ = some ⟨[(8 * m + 7, .seam), (2 * q + 4, .bot)], false, [12 * m + 11, 36 * m + 24]⟩ := by
+    have a1 : (⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [12 * m + 10, 36 * m + 21]⟩ : AState) = ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [12 * m + 9 + 1, 36 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [12 * m + 9 + 1, 36 * m + 20 + 1]⟩ = some ⟨[(8 * m + 7, .seam), (2 * q + 4, .bot)], false, [12 * m + 11, 36 * m + 24]⟩ := by
+      have e0 : next ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 4, .bot)], true, [12 * m + 9 + 1, 36 * m + 20 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(8 * m + 7, .seam), (2 * q + 4, .bot)], false, [12 * m + 11, 36 * m + 24]⟩ = some ⟨[(18 * m + 10, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(8 * m + 7, .seam), (2 * q + 4, .bot)], false, [12 * m + 11, 36 * m + 24]⟩ : AState) = ⟨[(8 * m + 6 + 1, .seam), (2 * q + 4, .bot)], false, [12 * m + 10 + 1, 36 * m + 24]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(8 * m + 6 + 1, .seam), (2 * q + 4, .bot)], false, [12 * m + 10 + 1, 36 * m + 24]⟩ = some ⟨[(18 * m + 10, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (12 * m + 10 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 36 * m + 24 := by omega
+      have h2 : 2 ≤ 36 * m + 24 := by omega
+      have h3 : (36 * m + 24 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (36 * m + 24 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (9 * m + 5) ⟨[(18 * m + 10, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [9 * m + 9, 27 * m + 18]⟩ := by
+    have a1 : (⟨[(18 * m + 10, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (9 * m + 5), .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (9 * m + 5), 2 + 1 + 3 * (9 * m + 5)]⟩ : AState) = ⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [9 * m + 9, 27 * m + 18]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [9 * m + 9, 27 * m + 18]⟩ = some ⟨[(6 * m + 5, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [9 * m + 9, 27 * m + 21]⟩ := by
+    have a1 : (⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [9 * m + 9, 27 * m + 18]⟩ : AState) = ⟨[(0, .mark), (6 * m + 5 + 1, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [9 * m + 8 + 1, 27 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (6 * m + 5 + 1, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [9 * m + 8 + 1, 27 * m + 17 + 1]⟩ = some ⟨[(6 * m + 5, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [9 * m + 9, 27 * m + 21]⟩ := by
+      have e0 : next ⟨[(0, .mark), (6 * m + 5 + 1, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [9 * m + 8 + 1, 27 * m + 17 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (3 * m + 2) ⟨[(6 * m + 5, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [9 * m + 9, 27 * m + 21]⟩ = some ⟨[(1, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [12 * m + 11, 36 * m + 27]⟩ := by
+    have a1 : (⟨[(6 * m + 5, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [9 * m + 9, 27 * m + 21]⟩ : AState) = ⟨[(1 + 2 * (3 * m + 2), .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [9 * m + 8 + 1, 27 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [9 * m + 8 + 1 + (3 * m + 2), 27 * m + 20 + 1 + 3 * (3 * m + 2)]⟩ : AState) = ⟨[(1, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [12 * m + 11, 36 * m + 27]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s10 : iterA (1) ⟨[(1, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [12 * m + 11, 36 * m + 27]⟩ = some ⟨[(8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ := by
+    have a1 : (⟨[(1, .seam), (8 * m + 6, .seam), (2 * q + 4, .bot)], true, [12 * m + 11, 36 * m + 27]⟩ : AState) = ⟨[(1, .seam), (8 * m + 5 + 1, .seam), (2 * q + 4, .bot)], true, [12 * m + 10 + 1, 36 * m + 26 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (8 * m + 5 + 1, .seam), (2 * q + 4, .bot)], true, [12 * m + 10 + 1, 36 * m + 26 + 1]⟩ = some ⟨[(8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ := by
+      have e0 : next ⟨[(1, .seam), (8 * m + 5 + 1, .seam), (2 * q + 4, .bot)], true, [12 * m + 10 + 1, 36 * m + 26 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s11 : iterA (4 * m + 2) ⟨[(8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ = some ⟨[(1, .seam), (2 * q + 4, .bot)], true, [16 * m + 15, 48 * m + 36]⟩ := by
+    have a1 : (⟨[(8 * m + 5, .seam), (2 * q + 4, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 2), .seam), (2 * q + 4, .bot)], true, [12 * m + 12 + 1, 36 * m + 29 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [12 * m + 12 + 1 + (4 * m + 2), 36 * m + 29 + 1 + 3 * (4 * m + 2)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 4, .bot)], true, [16 * m + 15, 48 * m + 36]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s12 : iterA (1) ⟨[(1, .seam), (2 * q + 4, .bot)], true, [16 * m + 15, 48 * m + 36]⟩ = some ⟨[(2 * q + 3, .bot)], true, [16 * m + 17, 48 * m + 39]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [16 * m + 15, 48 * m + 36]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [16 * m + 14 + 1, 48 * m + 35 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [16 * m + 14 + 1, 48 * m + 35 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [16 * m + 17, 48 * m + 39]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [16 * m + 14 + 1, 48 * m + 35 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s13 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [16 * m + 17, 48 * m + 39]⟩ = some ⟨[(1, .bot)], true, [q + 16 * m + 18, 3 * q + 48 * m + 42]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [16 * m + 17, 48 * m + 39]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [16 * m + 16 + 1, 48 * m + 38 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [16 * m + 16 + 1 + (q + 1), 48 * m + 38 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 16 * m + 18, 3 * q + 48 * m + 42]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s14 : iterA (1) ⟨[(1, .bot)], true, [q + 16 * m + 18, 3 * q + 48 * m + 42]⟩ = some ⟨[], false, [q + 16 * m + 19, 3 * q + 48 * m + 45]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 16 * m + 18, 3 * q + 48 * m + 42]⟩ : AState) = ⟨[(1, .bot)], true, [q + 16 * m + 17 + 1, 3 * q + 48 * m + 41 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 16 * m + 17 + 1, 3 * q + 48 * m + 41 + 1]⟩ = some ⟨[], false, [q + 16 * m + 19, 3 * q + 48 * m + 45]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 16 * m + 17 + 1, 3 * q + 48 * m + 41 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (iterA_chain _ _ _ _ _ s12 (iterA_chain _ _ _ _ _ s13 (s14))))))))))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 54 mod 64 (from 54). -/
+theorem round_odd1_c54_mod64 (q m : Nat) :
+    iterA ((1) + ((16 * m + 12) + ((1) + ((1) + ((12 * m + 9) + ((1) + ((1) + ((3 * m + 3) + ((1) + ((4 * m + 3) + ((1) + ((q + 1) + ((1)))))))))))))) ⟨[], false, [4 * q + 9, 64 * m + 54]⟩ = some ⟨[], false, [q + 2, 3 * q + 4 * m + 13, 51 * m + 48, 9 * m + 12]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 64 * m + 54]⟩ = some ⟨[(32 * m + 25, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 64 * m + 54]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 64 * m + 54]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 64 * m + 54]⟩ = some ⟨[(32 * m + 25, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 64 * m + 54 := by omega
+      have h2 : 2 ≤ 64 * m + 54 := by omega
+      have h3 : (64 * m + 54 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (64 * m + 54 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (16 * m + 12) ⟨[(32 * m + 25, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 16, 48 * m + 39]⟩ := by
+    have a1 : (⟨[(32 * m + 25, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 12), .mark), (2 * q + 5, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [3 + 1 + (16 * m + 12), 2 + 1 + 3 * (16 * m + 12)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 16, 48 * m + 39]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 16, 48 * m + 39]⟩ = some ⟨[(2 * q + 5, .bot)], false, [16 * m + 17, 48 * m + 42]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 16, 48 * m + 39]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 15 + 1, 48 * m + 38 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 15 + 1, 48 * m + 38 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [16 * m + 17, 48 * m + 42]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [16 * m + 15 + 1, 48 * m + 38 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [16 * m + 17, 48 * m + 42]⟩ = some ⟨[(24 * m + 19, .mark), (8 * m + 9, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [16 * m + 17, 48 * m + 42]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [16 * m + 16 + 1, 48 * m + 42]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [16 * m + 16 + 1, 48 * m + 42]⟩ = some ⟨[(24 * m + 19, .mark), (8 * m + 9, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (16 * m + 16 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 48 * m + 42 := by omega
+      have h2 : 2 ≤ 48 * m + 42 := by omega
+      have h3 : (48 * m + 42 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (48 * m + 42 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (12 * m + 9) ⟨[(24 * m + 19, .mark), (8 * m + 9, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (8 * m + 9, .seam), (2 * q + 4, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ := by
+    have a1 : (⟨[(24 * m + 19, .mark), (8 * m + 9, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 9), .mark), (8 * m + 9, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (8 * m + 9, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (12 * m + 9), 2 + 1 + 3 * (12 * m + 9)]⟩ : AState) = ⟨[(1, .mark), (8 * m + 9, .seam), (2 * q + 4, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (8 * m + 9, .seam), (2 * q + 4, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ = some ⟨[(8 * m + 9, .seam), (2 * q + 4, .bot)], false, [12 * m + 14, 36 * m + 33]⟩ := by
+    have a1 : (⟨[(1, .mark), (8 * m + 9, .seam), (2 * q + 4, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ : AState) = ⟨[(1, .mark), (8 * m + 9, .seam), (2 * q + 4, .bot)], true, [12 * m + 12 + 1, 36 * m + 29 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (8 * m + 9, .seam), (2 * q + 4, .bot)], true, [12 * m + 12 + 1, 36 * m + 29 + 1]⟩ = some ⟨[(8 * m + 9, .seam), (2 * q + 4, .bot)], false, [12 * m + 14, 36 * m + 33]⟩ := by
+      have e0 : next ⟨[(1, .mark), (8 * m + 9, .seam), (2 * q + 4, .bot)], true, [12 * m + 12 + 1, 36 * m + 29 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(8 * m + 9, .seam), (2 * q + 4, .bot)], false, [12 * m + 14, 36 * m + 33]⟩ = some ⟨[(6 * m + 6, .seam), (8 * m + 8, .seam), (2 * q + 4, .bot)], true, [36 * m + 33, 3]⟩ := by
+    have a1 : (⟨[(8 * m + 9, .seam), (2 * q + 4, .bot)], false, [12 * m + 14, 36 * m + 33]⟩ : AState) = ⟨[(8 * m + 8 + 1, .seam), (2 * q + 4, .bot)], false, [12 * m + 13 + 1, 36 * m + 33]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(8 * m + 8 + 1, .seam), (2 * q + 4, .bot)], false, [12 * m + 13 + 1, 36 * m + 33]⟩ = some ⟨[(6 * m + 6, .seam), (8 * m + 8, .seam), (2 * q + 4, .bot)], true, [36 * m + 33, 3]⟩ := by
+      have h0 : ¬ (12 * m + 13 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 36 * m + 33 := by omega
+      have h2 : 2 ≤ 1 + (12 * m + 13 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (3 * m + 3) ⟨[(6 * m + 6, .seam), (8 * m + 8, .seam), (2 * q + 4, .bot)], true, [36 * m + 33, 3]⟩ = some ⟨[(0, .seam), (8 * m + 8, .seam), (2 * q + 4, .bot)], true, [39 * m + 36, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(6 * m + 6, .seam), (8 * m + 8, .seam), (2 * q + 4, .bot)], true, [36 * m + 33, 3]⟩ : AState) = ⟨[(0 + 2 * (3 * m + 3), .seam), (8 * m + 8, .seam), (2 * q + 4, .bot)], true, [36 * m + 32 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (8 * m + 8, .seam), (2 * q + 4, .bot)], true, [36 * m + 32 + 1 + (3 * m + 3), 2 + 1 + 3 * (3 * m + 3)]⟩ : AState) = ⟨[(0, .seam), (8 * m + 8, .seam), (2 * q + 4, .bot)], true, [39 * m + 36, 9 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(0, .seam), (8 * m + 8, .seam), (2 * q + 4, .bot)], true, [39 * m + 36, 9 * m + 12]⟩ = some ⟨[(8 * m + 6, .seam), (2 * q + 4, .bot)], true, [1, 39 * m + 39, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (8 * m + 8, .seam), (2 * q + 4, .bot)], true, [39 * m + 36, 9 * m + 12]⟩ : AState) = ⟨[(0, .seam), (8 * m + 6 + 2, .seam), (2 * q + 4, .bot)], true, [39 * m + 35 + 1, 9 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (8 * m + 6 + 2, .seam), (2 * q + 4, .bot)], true, [39 * m + 35 + 1, 9 * m + 11 + 1]⟩ = some ⟨[(8 * m + 6, .seam), (2 * q + 4, .bot)], true, [1, 39 * m + 39, 9 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (8 * m + 6 + 2, .seam), (2 * q + 4, .bot)], true, [39 * m + 35 + 1, 9 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (4 * m + 3) ⟨[(8 * m + 6, .seam), (2 * q + 4, .bot)], true, [1, 39 * m + 39, 9 * m + 12]⟩ = some ⟨[(0, .seam), (2 * q + 4, .bot)], true, [4 * m + 4, 51 * m + 48, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(8 * m + 6, .seam), (2 * q + 4, .bot)], true, [1, 39 * m + 39, 9 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 3), .seam), (2 * q + 4, .bot)], true, [0 + 1, 39 * m + 38 + 1, 9 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (2 * q + 4, .bot)], true, [0 + 1 + (4 * m + 3), 39 * m + 38 + 1 + 3 * (4 * m + 3), 9 * m + 12]⟩ : AState) = ⟨[(0, .seam), (2 * q + 4, .bot)], true, [4 * m + 4, 51 * m + 48, 9 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s10 : iterA (1) ⟨[(0, .seam), (2 * q + 4, .bot)], true, [4 * m + 4, 51 * m + 48, 9 * m + 12]⟩ = some ⟨[(2 * q + 2, .bot)], true, [1, 4 * m + 7, 51 * m + 48, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (2 * q + 4, .bot)], true, [4 * m + 4, 51 * m + 48, 9 * m + 12]⟩ : AState) = ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [4 * m + 3 + 1, 51 * m + 47 + 1, 9 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [4 * m + 3 + 1, 51 * m + 47 + 1, 9 * m + 12]⟩ = some ⟨[(2 * q + 2, .bot)], true, [1, 4 * m + 7, 51 * m + 48, 9 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [4 * m + 3 + 1, 51 * m + 47 + 1, 9 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s11 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [1, 4 * m + 7, 51 * m + 48, 9 * m + 12]⟩ = some ⟨[(0, .bot)], true, [q + 2, 3 * q + 4 * m + 10, 51 * m + 48, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [1, 4 * m + 7, 51 * m + 48, 9 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [0 + 1, 4 * m + 6 + 1, 51 * m + 48, 9 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [0 + 1 + (q + 1), 4 * m + 6 + 1 + 3 * (q + 1), 51 * m + 48, 9 * m + 12]⟩ : AState) = ⟨[(0, .bot)], true, [q + 2, 3 * q + 4 * m + 10, 51 * m + 48, 9 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s12 : iterA (1) ⟨[(0, .bot)], true, [q + 2, 3 * q + 4 * m + 10, 51 * m + 48, 9 * m + 12]⟩ = some ⟨[], false, [q + 2, 3 * q + 4 * m + 13, 51 * m + 48, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 2, 3 * q + 4 * m + 10, 51 * m + 48, 9 * m + 12]⟩ : AState) = ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 4 * m + 9 + 1, 51 * m + 48, 9 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 4 * m + 9 + 1, 51 * m + 48, 9 * m + 12]⟩ = some ⟨[], false, [q + 2, 3 * q + 4 * m + 13, 51 * m + 48, 9 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 4 * m + 9 + 1, 51 * m + 48, 9 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (s12))))))))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 69 mod 256 (from 69). -/
+theorem round_odd1_c69_mod256 (q m : Nat) :
+    iterA ((1) + ((64 * m + 15) + ((1) + ((1) + ((48 * m + 12) + ((1) + ((1) + ((36 * m + 9) + ((1) + ((1) + ((9 * m + 3) + ((1) + ((12 * m + 3) + ((1) + ((16 * m + 3) + ((1) + ((q + 1) + ((1))))))))))))))))))) ⟨[], false, [4 * q + 9, 256 * m + 69]⟩ = some ⟨[], false, [q + 2, 3 * q + 16 * m + 13, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 256 * m + 69]⟩ = some ⟨[(128 * m + 31, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 256 * m + 69]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 256 * m + 69]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 256 * m + 69]⟩ = some ⟨[(128 * m + 31, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 256 * m + 69 := by omega
+      have h2 : 2 ≤ 256 * m + 69 := by omega
+      have h3 : ¬ (256 * m + 69 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (256 * m + 69 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (64 * m + 15) ⟨[(128 * m + 31, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 16, 192 * m + 51]⟩ := by
+    have a1 : (⟨[(128 * m + 31, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (64 * m + 15), .mark), (2 * q + 5, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [0 + 1 + (64 * m + 15), 5 + 1 + 3 * (64 * m + 15)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 16, 192 * m + 51]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 16, 192 * m + 51]⟩ = some ⟨[(2 * q + 5, .bot)], false, [64 * m + 17, 192 * m + 54]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 16, 192 * m + 51]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 15 + 1, 192 * m + 50 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 15 + 1, 192 * m + 50 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [64 * m + 17, 192 * m + 54]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 15 + 1, 192 * m + 50 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [64 * m + 17, 192 * m + 54]⟩ = some ⟨[(96 * m + 25, .mark), (32 * m + 9, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [64 * m + 17, 192 * m + 54]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [64 * m + 16 + 1, 192 * m + 54]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [64 * m + 16 + 1, 192 * m + 54]⟩ = some ⟨[(96 * m + 25, .mark), (32 * m + 9, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (64 * m + 16 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 192 * m + 54 := by omega
+      have h2 : 2 ≤ 192 * m + 54 := by omega
+      have h3 : (192 * m + 54 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (192 * m + 54 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (48 * m + 12) ⟨[(96 * m + 25, .mark), (32 * m + 9, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (32 * m + 9, .seam), (2 * q + 4, .bot)], true, [48 * m + 16, 144 * m + 39]⟩ := by
+    have a1 : (⟨[(96 * m + 25, .mark), (32 * m + 9, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (48 * m + 12), .mark), (32 * m + 9, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (32 * m + 9, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (48 * m + 12), 2 + 1 + 3 * (48 * m + 12)]⟩ : AState) = ⟨[(1, .mark), (32 * m + 9, .seam), (2 * q + 4, .bot)], true, [48 * m + 16, 144 * m + 39]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (32 * m + 9, .seam), (2 * q + 4, .bot)], true, [48 * m + 16, 144 * m + 39]⟩ = some ⟨[(32 * m + 9, .seam), (2 * q + 4, .bot)], false, [48 * m + 17, 144 * m + 42]⟩ := by
+    have a1 : (⟨[(1, .mark), (32 * m + 9, .seam), (2 * q + 4, .bot)], true, [48 * m + 16, 144 * m + 39]⟩ : AState) = ⟨[(1, .mark), (32 * m + 9, .seam), (2 * q + 4, .bot)], true, [48 * m + 15 + 1, 144 * m + 38 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (32 * m + 9, .seam), (2 * q + 4, .bot)], true, [48 * m + 15 + 1, 144 * m + 38 + 1]⟩ = some ⟨[(32 * m + 9, .seam), (2 * q + 4, .bot)], false, [48 * m + 17, 144 * m + 42]⟩ := by
+      have e0 : next ⟨[(1, .mark), (32 * m + 9, .seam), (2 * q + 4, .bot)], true, [48 * m + 15 + 1, 144 * m + 38 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(32 * m + 9, .seam), (2 * q + 4, .bot)], false, [48 * m + 17, 144 * m + 42]⟩ = some ⟨[(72 * m + 19, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(32 * m + 9, .seam), (2 * q + 4, .bot)], false, [48 * m + 17, 144 * m + 42]⟩ : AState) = ⟨[(32 * m + 8 + 1, .seam), (2 * q + 4, .bot)], false, [48 * m + 16 + 1, 144 * m + 42]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(32 * m + 8 + 1, .seam), (2 * q + 4, .bot)], false, [48 * m + 16 + 1, 144 * m + 42]⟩ = some ⟨[(72 * m + 19, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (48 * m + 16 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 144 * m + 42 := by omega
+      have h2 : 2 ≤ 144 * m + 42 := by omega
+      have h3 : (144 * m + 42 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (144 * m + 42 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (36 * m + 9) ⟨[(72 * m + 19, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [36 * m + 13, 108 * m + 30]⟩ := by
+    have a1 : (⟨[(72 * m + 19, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (36 * m + 9), .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (36 * m + 9), 2 + 1 + 3 * (36 * m + 9)]⟩ : AState) = ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [36 * m + 13, 108 * m + 30]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [36 * m + 13, 108 * m + 30]⟩ = some ⟨[(24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], false, [36 * m + 14, 108 * m + 33]⟩ := by
+    have a1 : (⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [36 * m + 13, 108 * m + 30]⟩ : AState) = ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [36 * m + 12 + 1, 108 * m + 29 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [36 * m + 12 + 1, 108 * m + 29 + 1]⟩ = some ⟨[(24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], false, [36 * m + 14, 108 * m + 33]⟩ := by
+      have e0 : next ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [36 * m + 12 + 1, 108 * m + 29 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (1) ⟨[(24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], false, [36 * m + 14, 108 * m + 33]⟩ = some ⟨[(18 * m + 6, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [108 * m + 33, 3]⟩ := by
+    have a1 : (⟨[(24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], false, [36 * m + 14, 108 * m + 33]⟩ : AState) = ⟨[(24 * m + 8 + 1, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], false, [36 * m + 13 + 1, 108 * m + 33]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(24 * m + 8 + 1, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], false, [36 * m + 13 + 1, 108 * m + 33]⟩ = some ⟨[(18 * m + 6, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [108 * m + 33, 3]⟩ := by
+      have h0 : ¬ (36 * m + 13 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 108 * m + 33 := by omega
+      have h2 : 2 ≤ 1 + (36 * m + 13 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s10 : iterA (9 * m + 3) ⟨[(18 * m + 6, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [108 * m + 33, 3]⟩ = some ⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [117 * m + 36, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(18 * m + 6, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [108 * m + 33, 3]⟩ : AState) = ⟨[(0 + 2 * (9 * m + 3), .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [108 * m + 32 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [108 * m + 32 + 1 + (9 * m + 3), 2 + 1 + 3 * (9 * m + 3)]⟩ : AState) = ⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [117 * m + 36, 27 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s11 : iterA (1) ⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [117 * m + 36, 27 * m + 12]⟩ = some ⟨[(24 * m + 6, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [1, 117 * m + 39, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [117 * m + 36, 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (24 * m + 6 + 2, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [117 * m + 35 + 1, 27 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (24 * m + 6 + 2, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [117 * m + 35 + 1, 27 * m + 11 + 1]⟩ = some ⟨[(24 * m + 6, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [1, 117 * m + 39, 27 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (24 * m + 6 + 2, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [117 * m + 35 + 1, 27 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s12 : iterA (12 * m + 3) ⟨[(24 * m + 6, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [1, 117 * m + 39, 27 * m + 12]⟩ = some ⟨[(0, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [12 * m + 4, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(24 * m + 6, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [1, 117 * m + 39, 27 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (12 * m + 3), .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [0 + 1, 117 * m + 38 + 1, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [0 + 1 + (12 * m + 3), 117 * m + 38 + 1 + 3 * (12 * m + 3), 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [12 * m + 4, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s13 : iterA (1) ⟨[(0, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [12 * m + 4, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(32 * m + 6, .seam), (2 * q + 4, .bot)], true, [1, 12 * m + 7, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (32 * m + 8, .seam), (2 * q + 4, .bot)], true, [12 * m + 4, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (32 * m + 6 + 2, .seam), (2 * q + 4, .bot)], true, [12 * m + 3 + 1, 153 * m + 47 + 1, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (32 * m + 6 + 2, .seam), (2 * q + 4, .bot)], true, [12 * m + 3 + 1, 153 * m + 47 + 1, 27 * m + 12]⟩ = some ⟨[(32 * m + 6, .seam), (2 * q + 4, .bot)], true, [1, 12 * m + 7, 153 * m + 48, 27 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (32 * m + 6 + 2, .seam), (2 * q + 4, .bot)], true, [12 * m + 3 + 1, 153 * m + 47 + 1, 27 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s14 : iterA (16 * m + 3) ⟨[(32 * m + 6, .seam), (2 * q + 4, .bot)], true, [1, 12 * m + 7, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(0, .seam), (2 * q + 4, .bot)], true, [16 * m + 4, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(32 * m + 6, .seam), (2 * q + 4, .bot)], true, [1, 12 * m + 7, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (16 * m + 3), .seam), (2 * q + 4, .bot)], true, [0 + 1, 12 * m + 6 + 1, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (2 * q + 4, .bot)], true, [0 + 1 + (16 * m + 3), 12 * m + 6 + 1 + 3 * (16 * m + 3), 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (2 * q + 4, .bot)], true, [16 * m + 4, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s15 : iterA (1) ⟨[(0, .seam), (2 * q + 4, .bot)], true, [16 * m + 4, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(2 * q + 2, .bot)], true, [1, 16 * m + 7, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (2 * q + 4, .bot)], true, [16 * m + 4, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [16 * m + 3 + 1, 60 * m + 15 + 1, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [16 * m + 3 + 1, 60 * m + 15 + 1, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(2 * q + 2, .bot)], true, [1, 16 * m + 7, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [16 * m + 3 + 1, 60 * m + 15 + 1, 153 * m + 48, 27 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s16 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [1, 16 * m + 7, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(0, .bot)], true, [q + 2, 3 * q + 16 * m + 10, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [1, 16 * m + 7, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [0 + 1, 16 * m + 6 + 1, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [0 + 1 + (q + 1), 16 * m + 6 + 1 + 3 * (q + 1), 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0, .bot)], true, [q + 2, 3 * q + 16 * m + 10, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s17 : iterA (1) ⟨[(0, .bot)], true, [q + 2, 3 * q + 16 * m + 10, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[], false, [q + 2, 3 * q + 16 * m + 13, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 2, 3 * q + 16 * m + 10, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 16 * m + 9 + 1, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 16 * m + 9 + 1, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[], false, [q + 2, 3 * q + 16 * m + 13, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 16 * m + 9 + 1, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (iterA_chain _ _ _ _ _ s12 (iterA_chain _ _ _ _ _ s13 (iterA_chain _ _ _ _ _ s14 (iterA_chain _ _ _ _ _ s15 (iterA_chain _ _ _ _ _ s16 (s17)))))))))))))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 133 mod 256 (from 133). -/
+theorem round_odd1_c133_mod256 (q m : Nat) :
+    iterA ((1) + ((64 * m + 31) + ((1) + ((1) + ((48 * m + 24) + ((1) + ((1) + ((36 * m + 18) + ((1) + ((1) + ((27 * m + 14) + ((1) + ((9 * m + 5) + ((1) + ((12 * m + 6) + ((1) + ((16 * m + 7) + ((1) + ((q + 1) + ((1))))))))))))))))))))) ⟨[], false, [4 * q + 9, 256 * m + 133]⟩ = some ⟨[], false, [q + 64 * m + 44, 3 * q + 192 * m + 117]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 256 * m + 133]⟩ = some ⟨[(128 * m + 63, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 256 * m + 133]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 256 * m + 133]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 256 * m + 133]⟩ = some ⟨[(128 * m + 63, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 256 * m + 133 := by omega
+      have h2 : 2 ≤ 256 * m + 133 := by omega
+      have h3 : ¬ (256 * m + 133 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (256 * m + 133 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (64 * m + 31) ⟨[(128 * m + 63, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 32, 192 * m + 99]⟩ := by
+    have a1 : (⟨[(128 * m + 63, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (64 * m + 31), .mark), (2 * q + 5, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [0 + 1 + (64 * m + 31), 5 + 1 + 3 * (64 * m + 31)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 32, 192 * m + 99]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 32, 192 * m + 99]⟩ = some ⟨[(2 * q + 5, .bot)], false, [64 * m + 33, 192 * m + 102]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 32, 192 * m + 99]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 31 + 1, 192 * m + 98 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 31 + 1, 192 * m + 98 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [64 * m + 33, 192 * m + 102]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 31 + 1, 192 * m + 98 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [64 * m + 33, 192 * m + 102]⟩ = some ⟨[(96 * m + 49, .mark), (32 * m + 17, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [64 * m + 33, 192 * m + 102]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [64 * m + 32 + 1, 192 * m + 102]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [64 * m + 32 + 1, 192 * m + 102]⟩ = some ⟨[(96 * m + 49, .mark), (32 * m + 17, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (64 * m + 32 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 192 * m + 102 := by omega
+      have h2 : 2 ≤ 192 * m + 102 := by omega
+      have h3 : (192 * m + 102 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (192 * m + 102 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (48 * m + 24) ⟨[(96 * m + 49, .mark), (32 * m + 17, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (32 * m + 17, .seam), (2 * q + 4, .bot)], true, [48 * m + 28, 144 * m + 75]⟩ := by
+    have a1 : (⟨[(96 * m + 49, .mark), (32 * m + 17, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (48 * m + 24), .mark), (32 * m + 17, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (32 * m + 17, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (48 * m + 24), 2 + 1 + 3 * (48 * m + 24)]⟩ : AState) = ⟨[(1, .mark), (32 * m + 17, .seam), (2 * q + 4, .bot)], true, [48 * m + 28, 144 * m + 75]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (32 * m + 17, .seam), (2 * q + 4, .bot)], true, [48 * m + 28, 144 * m + 75]⟩ = some ⟨[(32 * m + 17, .seam), (2 * q + 4, .bot)], false, [48 * m + 29, 144 * m + 78]⟩ := by
+    have a1 : (⟨[(1, .mark), (32 * m + 17, .seam), (2 * q + 4, .bot)], true, [48 * m + 28, 144 * m + 75]⟩ : AState) = ⟨[(1, .mark), (32 * m + 17, .seam), (2 * q + 4, .bot)], true, [48 * m + 27 + 1, 144 * m + 74 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (32 * m + 17, .seam), (2 * q + 4, .bot)], true, [48 * m + 27 + 1, 144 * m + 74 + 1]⟩ = some ⟨[(32 * m + 17, .seam), (2 * q + 4, .bot)], false, [48 * m + 29, 144 * m + 78]⟩ := by
+      have e0 : next ⟨[(1, .mark), (32 * m + 17, .seam), (2 * q + 4, .bot)], true, [48 * m + 27 + 1, 144 * m + 74 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(32 * m + 17, .seam), (2 * q + 4, .bot)], false, [48 * m + 29, 144 * m + 78]⟩ = some ⟨[(72 * m + 37, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(32 * m + 17, .seam), (2 * q + 4, .bot)], false, [48 * m + 29, 144 * m + 78]⟩ : AState) = ⟨[(32 * m + 16 + 1, .seam), (2 * q + 4, .bot)], false, [48 * m + 28 + 1, 144 * m + 78]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(32 * m + 16 + 1, .seam), (2 * q + 4, .bot)], false, [48 * m + 28 + 1, 144 * m + 78]⟩ = some ⟨[(72 * m + 37, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (48 * m + 28 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 144 * m + 78 := by omega
+      have h2 : 2 ≤ 144 * m + 78 := by omega
+      have h3 : (144 * m + 78 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (144 * m + 78 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (36 * m + 18) ⟨[(72 * m + 37, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 22, 108 * m + 57]⟩ := by
+    have a1 : (⟨[(72 * m + 37, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (36 * m + 18), .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (36 * m + 18), 2 + 1 + 3 * (36 * m + 18)]⟩ : AState) = ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 22, 108 * m + 57]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 22, 108 * m + 57]⟩ = some ⟨[(24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], false, [36 * m + 23, 108 * m + 60]⟩ := by
+    have a1 : (⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 22, 108 * m + 57]⟩ : AState) = ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 21 + 1, 108 * m + 56 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 21 + 1, 108 * m + 56 + 1]⟩ = some ⟨[(24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], false, [36 * m + 23, 108 * m + 60]⟩ := by
+      have e0 : next ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 21 + 1, 108 * m + 56 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (1) ⟨[(24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], false, [36 * m + 23, 108 * m + 60]⟩ = some ⟨[(54 * m + 28, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], false, [36 * m + 23, 108 * m + 60]⟩ : AState) = ⟨[(24 * m + 14 + 1, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], false, [36 * m + 22 + 1, 108 * m + 60]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(24 * m + 14 + 1, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], false, [36 * m + 22 + 1, 108 * m + 60]⟩ = some ⟨[(54 * m + 28, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (36 * m + 22 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 108 * m + 60 := by omega
+      have h2 : 2 ≤ 108 * m + 60 := by omega
+      have h3 : (108 * m + 60 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (108 * m + 60 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s10 : iterA (27 * m + 14) ⟨[(54 * m + 28, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [27 * m + 18, 81 * m + 45]⟩ := by
+    have a1 : (⟨[(54 * m + 28, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (27 * m + 14), .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (27 * m + 14), 2 + 1 + 3 * (27 * m + 14)]⟩ : AState) = ⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [27 * m + 18, 81 * m + 45]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s11 : iterA (1) ⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [27 * m + 18, 81 * m + 45]⟩ = some ⟨[(18 * m + 11, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [27 * m + 18, 81 * m + 48]⟩ := by
+    have a1 : (⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [27 * m + 18, 81 * m + 45]⟩ : AState) = ⟨[(0, .mark), (18 * m + 11 + 1, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [27 * m + 17 + 1, 81 * m + 44 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (18 * m + 11 + 1, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [27 * m + 17 + 1, 81 * m + 44 + 1]⟩ = some ⟨[(18 * m + 11, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [27 * m + 18, 81 * m + 48]⟩ := by
+      have e0 : next ⟨[(0, .mark), (18 * m + 11 + 1, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [27 * m + 17 + 1, 81 * m + 44 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s12 : iterA (9 * m + 5) ⟨[(18 * m + 11, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [27 * m + 18, 81 * m + 48]⟩ = some ⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 23, 108 * m + 63]⟩ := by
+    have a1 : (⟨[(18 * m + 11, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [27 * m + 18, 81 * m + 48]⟩ : AState) = ⟨[(1 + 2 * (9 * m + 5), .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [27 * m + 17 + 1, 81 * m + 47 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [27 * m + 17 + 1 + (9 * m + 5), 81 * m + 47 + 1 + 3 * (9 * m + 5)]⟩ : AState) = ⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 23, 108 * m + 63]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s13 : iterA (1) ⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 23, 108 * m + 63]⟩ = some ⟨[(24 * m + 13, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 25, 108 * m + 66]⟩ := by
+    have a1 : (⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 23, 108 * m + 63]⟩ : AState) = ⟨[(1, .seam), (24 * m + 13 + 1, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 22 + 1, 108 * m + 62 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (24 * m + 13 + 1, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 22 + 1, 108 * m + 62 + 1]⟩ = some ⟨[(24 * m + 13, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 25, 108 * m + 66]⟩ := by
+      have e0 : next ⟨[(1, .seam), (24 * m + 13 + 1, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 22 + 1, 108 * m + 62 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s14 : iterA (12 * m + 6) ⟨[(24 * m + 13, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 25, 108 * m + 66]⟩ = some ⟨[(1, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [48 * m + 31, 144 * m + 84]⟩ := by
+    have a1 : (⟨[(24 * m + 13, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 25, 108 * m + 66]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 6), .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 24 + 1, 108 * m + 65 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [36 * m + 24 + 1 + (12 * m + 6), 108 * m + 65 + 1 + 3 * (12 * m + 6)]⟩ : AState) = ⟨[(1, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [48 * m + 31, 144 * m + 84]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s15 : iterA (1) ⟨[(1, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [48 * m + 31, 144 * m + 84]⟩ = some ⟨[(32 * m + 15, .seam), (2 * q + 4, .bot)], true, [48 * m + 33, 144 * m + 87]⟩ := by
+    have a1 : (⟨[(1, .seam), (32 * m + 16, .seam), (2 * q + 4, .bot)], true, [48 * m + 31, 144 * m + 84]⟩ : AState) = ⟨[(1, .seam), (32 * m + 15 + 1, .seam), (2 * q + 4, .bot)], true, [48 * m + 30 + 1, 144 * m + 83 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (32 * m + 15 + 1, .seam), (2 * q + 4, .bot)], true, [48 * m + 30 + 1, 144 * m + 83 + 1]⟩ = some ⟨[(32 * m + 15, .seam), (2 * q + 4, .bot)], true, [48 * m + 33, 144 * m + 87]⟩ := by
+      have e0 : next ⟨[(1, .seam), (32 * m + 15 + 1, .seam), (2 * q + 4, .bot)], true, [48 * m + 30 + 1, 144 * m + 83 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s16 : iterA (16 * m + 7) ⟨[(32 * m + 15, .seam), (2 * q + 4, .bot)], true, [48 * m + 33, 144 * m + 87]⟩ = some ⟨[(1, .seam), (2 * q + 4, .bot)], true, [64 * m + 40, 192 * m + 108]⟩ := by
+    have a1 : (⟨[(32 * m + 15, .seam), (2 * q + 4, .bot)], true, [48 * m + 33, 144 * m + 87]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 7), .seam), (2 * q + 4, .bot)], true, [48 * m + 32 + 1, 144 * m + 86 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [48 * m + 32 + 1 + (16 * m + 7), 144 * m + 86 + 1 + 3 * (16 * m + 7)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 4, .bot)], true, [64 * m + 40, 192 * m + 108]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s17 : iterA (1) ⟨[(1, .seam), (2 * q + 4, .bot)], true, [64 * m + 40, 192 * m + 108]⟩ = some ⟨[(2 * q + 3, .bot)], true, [64 * m + 42, 192 * m + 111]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [64 * m + 40, 192 * m + 108]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [64 * m + 39 + 1, 192 * m + 107 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [64 * m + 39 + 1, 192 * m + 107 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [64 * m + 42, 192 * m + 111]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [64 * m + 39 + 1, 192 * m + 107 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s18 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [64 * m + 42, 192 * m + 111]⟩ = some ⟨[(1, .bot)], true, [q + 64 * m + 43, 3 * q + 192 * m + 114]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [64 * m + 42, 192 * m + 111]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [64 * m + 41 + 1, 192 * m + 110 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [64 * m + 41 + 1 + (q + 1), 192 * m + 110 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 64 * m + 43, 3 * q + 192 * m + 114]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s19 : iterA (1) ⟨[(1, .bot)], true, [q + 64 * m + 43, 3 * q + 192 * m + 114]⟩ = some ⟨[], false, [q + 64 * m + 44, 3 * q + 192 * m + 117]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 64 * m + 43, 3 * q + 192 * m + 114]⟩ : AState) = ⟨[(1, .bot)], true, [q + 64 * m + 42 + 1, 3 * q + 192 * m + 113 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 64 * m + 42 + 1, 3 * q + 192 * m + 113 + 1]⟩ = some ⟨[], false, [q + 64 * m + 44, 3 * q + 192 * m + 117]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 64 * m + 42 + 1, 3 * q + 192 * m + 113 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (iterA_chain _ _ _ _ _ s12 (iterA_chain _ _ _ _ _ s13 (iterA_chain _ _ _ _ _ s14 (iterA_chain _ _ _ _ _ s15 (iterA_chain _ _ _ _ _ s16 (iterA_chain _ _ _ _ _ s17 (iterA_chain _ _ _ _ _ s18 (s19)))))))))))))))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 197 mod 256 (from 197). -/
+theorem round_odd1_c197_mod256 (q m : Nat) :
+    iterA ((1) + ((64 * m + 47) + ((1) + ((1) + ((48 * m + 36) + ((1) + ((1) + ((36 * m + 27) + ((1) + ((1) + ((9 * m + 7) + ((1) + ((12 * m + 9) + ((1) + ((16 * m + 11) + ((1) + ((q + 1) + ((1))))))))))))))))))) ⟨[], false, [4 * q + 9, 256 * m + 197]⟩ = some ⟨[], false, [q + 145 * m + 122, 3 * q + 111 * m + 99]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 256 * m + 197]⟩ = some ⟨[(128 * m + 95, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 256 * m + 197]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 256 * m + 197]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 256 * m + 197]⟩ = some ⟨[(128 * m + 95, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 256 * m + 197 := by omega
+      have h2 : 2 ≤ 256 * m + 197 := by omega
+      have h3 : ¬ (256 * m + 197 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (256 * m + 197 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (64 * m + 47) ⟨[(128 * m + 95, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 48, 192 * m + 147]⟩ := by
+    have a1 : (⟨[(128 * m + 95, .mark), (2 * q + 5, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (64 * m + 47), .mark), (2 * q + 5, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [0 + 1 + (64 * m + 47), 5 + 1 + 3 * (64 * m + 47)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 48, 192 * m + 147]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 48, 192 * m + 147]⟩ = some ⟨[(2 * q + 5, .bot)], false, [64 * m + 49, 192 * m + 150]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 48, 192 * m + 147]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 47 + 1, 192 * m + 146 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 47 + 1, 192 * m + 146 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [64 * m + 49, 192 * m + 150]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 47 + 1, 192 * m + 146 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [64 * m + 49, 192 * m + 150]⟩ = some ⟨[(96 * m + 73, .mark), (32 * m + 25, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [64 * m + 49, 192 * m + 150]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [64 * m + 48 + 1, 192 * m + 150]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [64 * m + 48 + 1, 192 * m + 150]⟩ = some ⟨[(96 * m + 73, .mark), (32 * m + 25, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (64 * m + 48 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 192 * m + 150 := by omega
+      have h2 : 2 ≤ 192 * m + 150 := by omega
+      have h3 : (192 * m + 150 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (192 * m + 150 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (48 * m + 36) ⟨[(96 * m + 73, .mark), (32 * m + 25, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (32 * m + 25, .seam), (2 * q + 4, .bot)], true, [48 * m + 40, 144 * m + 111]⟩ := by
+    have a1 : (⟨[(96 * m + 73, .mark), (32 * m + 25, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (48 * m + 36), .mark), (32 * m + 25, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (32 * m + 25, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (48 * m + 36), 2 + 1 + 3 * (48 * m + 36)]⟩ : AState) = ⟨[(1, .mark), (32 * m + 25, .seam), (2 * q + 4, .bot)], true, [48 * m + 40, 144 * m + 111]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (32 * m + 25, .seam), (2 * q + 4, .bot)], true, [48 * m + 40, 144 * m + 111]⟩ = some ⟨[(32 * m + 25, .seam), (2 * q + 4, .bot)], false, [48 * m + 41, 144 * m + 114]⟩ := by
+    have a1 : (⟨[(1, .mark), (32 * m + 25, .seam), (2 * q + 4, .bot)], true, [48 * m + 40, 144 * m + 111]⟩ : AState) = ⟨[(1, .mark), (32 * m + 25, .seam), (2 * q + 4, .bot)], true, [48 * m + 39 + 1, 144 * m + 110 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (32 * m + 25, .seam), (2 * q + 4, .bot)], true, [48 * m + 39 + 1, 144 * m + 110 + 1]⟩ = some ⟨[(32 * m + 25, .seam), (2 * q + 4, .bot)], false, [48 * m + 41, 144 * m + 114]⟩ := by
+      have e0 : next ⟨[(1, .mark), (32 * m + 25, .seam), (2 * q + 4, .bot)], true, [48 * m + 39 + 1, 144 * m + 110 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(32 * m + 25, .seam), (2 * q + 4, .bot)], false, [48 * m + 41, 144 * m + 114]⟩ = some ⟨[(72 * m + 55, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(32 * m + 25, .seam), (2 * q + 4, .bot)], false, [48 * m + 41, 144 * m + 114]⟩ : AState) = ⟨[(32 * m + 24 + 1, .seam), (2 * q + 4, .bot)], false, [48 * m + 40 + 1, 144 * m + 114]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(32 * m + 24 + 1, .seam), (2 * q + 4, .bot)], false, [48 * m + 40 + 1, 144 * m + 114]⟩ = some ⟨[(72 * m + 55, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (48 * m + 40 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 144 * m + 114 := by omega
+      have h2 : 2 ≤ 144 * m + 114 := by omega
+      have h3 : (144 * m + 114 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (144 * m + 114 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (36 * m + 27) ⟨[(72 * m + 55, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [36 * m + 31, 108 * m + 84]⟩ := by
+    have a1 : (⟨[(72 * m + 55, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (36 * m + 27), .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (36 * m + 27), 2 + 1 + 3 * (36 * m + 27)]⟩ : AState) = ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [36 * m + 31, 108 * m + 84]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [36 * m + 31, 108 * m + 84]⟩ = some ⟨[(24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], false, [36 * m + 32, 108 * m + 87]⟩ := by
+    have a1 : (⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [36 * m + 31, 108 * m + 84]⟩ : AState) = ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [36 * m + 30 + 1, 108 * m + 83 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [36 * m + 30 + 1, 108 * m + 83 + 1]⟩ = some ⟨[(24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], false, [36 * m + 32, 108 * m + 87]⟩ := by
+      have e0 : next ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [36 * m + 30 + 1, 108 * m + 83 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (1) ⟨[(24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], false, [36 * m + 32, 108 * m + 87]⟩ = some ⟨[(18 * m + 15, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [108 * m + 87, 3]⟩ := by
+    have a1 : (⟨[(24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], false, [36 * m + 32, 108 * m + 87]⟩ : AState) = ⟨[(24 * m + 20 + 1, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], false, [36 * m + 31 + 1, 108 * m + 87]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(24 * m + 20 + 1, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], false, [36 * m + 31 + 1, 108 * m + 87]⟩ = some ⟨[(18 * m + 15, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [108 * m + 87, 3]⟩ := by
+      have h0 : ¬ (36 * m + 31 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 108 * m + 87 := by omega
+      have h2 : 2 ≤ 1 + (36 * m + 31 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s10 : iterA (9 * m + 7) ⟨[(18 * m + 15, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [108 * m + 87, 3]⟩ = some ⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [117 * m + 94, 27 * m + 24]⟩ := by
+    have a1 : (⟨[(18 * m + 15, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [108 * m + 87, 3]⟩ : AState) = ⟨[(1 + 2 * (9 * m + 7), .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [108 * m + 86 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [108 * m + 86 + 1 + (9 * m + 7), 2 + 1 + 3 * (9 * m + 7)]⟩ : AState) = ⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [117 * m + 94, 27 * m + 24]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s11 : iterA (1) ⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [117 * m + 94, 27 * m + 24]⟩ = some ⟨[(24 * m + 19, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [117 * m + 96, 27 * m + 27]⟩ := by
+    have a1 : (⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [117 * m + 94, 27 * m + 24]⟩ : AState) = ⟨[(1, .seam), (24 * m + 19 + 1, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [117 * m + 93 + 1, 27 * m + 23 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (24 * m + 19 + 1, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [117 * m + 93 + 1, 27 * m + 23 + 1]⟩ = some ⟨[(24 * m + 19, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [117 * m + 96, 27 * m + 27]⟩ := by
+      have e0 : next ⟨[(1, .seam), (24 * m + 19 + 1, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [117 * m + 93 + 1, 27 * m + 23 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s12 : iterA (12 * m + 9) ⟨[(24 * m + 19, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [117 * m + 96, 27 * m + 27]⟩ = some ⟨[(1, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [129 * m + 105, 63 * m + 54]⟩ := by
+    have a1 : (⟨[(24 * m + 19, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [117 * m + 96, 27 * m + 27]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 9), .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [117 * m + 95 + 1, 27 * m + 26 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [117 * m + 95 + 1 + (12 * m + 9), 27 * m + 26 + 1 + 3 * (12 * m + 9)]⟩ : AState) = ⟨[(1, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [129 * m + 105, 63 * m + 54]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s13 : iterA (1) ⟨[(1, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [129 * m + 105, 63 * m + 54]⟩ = some ⟨[(32 * m + 23, .seam), (2 * q + 4, .bot)], true, [129 * m + 107, 63 * m + 57]⟩ := by
+    have a1 : (⟨[(1, .seam), (32 * m + 24, .seam), (2 * q + 4, .bot)], true, [129 * m + 105, 63 * m + 54]⟩ : AState) = ⟨[(1, .seam), (32 * m + 23 + 1, .seam), (2 * q + 4, .bot)], true, [129 * m + 104 + 1, 63 * m + 53 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (32 * m + 23 + 1, .seam), (2 * q + 4, .bot)], true, [129 * m + 104 + 1, 63 * m + 53 + 1]⟩ = some ⟨[(32 * m + 23, .seam), (2 * q + 4, .bot)], true, [129 * m + 107, 63 * m + 57]⟩ := by
+      have e0 : next ⟨[(1, .seam), (32 * m + 23 + 1, .seam), (2 * q + 4, .bot)], true, [129 * m + 104 + 1, 63 * m + 53 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s14 : iterA (16 * m + 11) ⟨[(32 * m + 23, .seam), (2 * q + 4, .bot)], true, [129 * m + 107, 63 * m + 57]⟩ = some ⟨[(1, .seam), (2 * q + 4, .bot)], true, [145 * m + 118, 111 * m + 90]⟩ := by
+    have a1 : (⟨[(32 * m + 23, .seam), (2 * q + 4, .bot)], true, [129 * m + 107, 63 * m + 57]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 11), .seam), (2 * q + 4, .bot)], true, [129 * m + 106 + 1, 63 * m + 56 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [129 * m + 106 + 1 + (16 * m + 11), 63 * m + 56 + 1 + 3 * (16 * m + 11)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 4, .bot)], true, [145 * m + 118, 111 * m + 90]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s15 : iterA (1) ⟨[(1, .seam), (2 * q + 4, .bot)], true, [145 * m + 118, 111 * m + 90]⟩ = some ⟨[(2 * q + 3, .bot)], true, [145 * m + 120, 111 * m + 93]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [145 * m + 118, 111 * m + 90]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [145 * m + 117 + 1, 111 * m + 89 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [145 * m + 117 + 1, 111 * m + 89 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [145 * m + 120, 111 * m + 93]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [145 * m + 117 + 1, 111 * m + 89 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s16 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [145 * m + 120, 111 * m + 93]⟩ = some ⟨[(1, .bot)], true, [q + 145 * m + 121, 3 * q + 111 * m + 96]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [145 * m + 120, 111 * m + 93]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [145 * m + 119 + 1, 111 * m + 92 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [145 * m + 119 + 1 + (q + 1), 111 * m + 92 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 145 * m + 121, 3 * q + 111 * m + 96]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s17 : iterA (1) ⟨[(1, .bot)], true, [q + 145 * m + 121, 3 * q + 111 * m + 96]⟩ = some ⟨[], false, [q + 145 * m + 122, 3 * q + 111 * m + 99]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 145 * m + 121, 3 * q + 111 * m + 96]⟩ : AState) = ⟨[(1, .bot)], true, [q + 145 * m + 120 + 1, 3 * q + 111 * m + 95 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 145 * m + 120 + 1, 3 * q + 111 * m + 95 + 1]⟩ = some ⟨[], false, [q + 145 * m + 122, 3 * q + 111 * m + 99]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 145 * m + 120 + 1, 3 * q + 111 * m + 95 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (iterA_chain _ _ _ _ _ s12 (iterA_chain _ _ _ _ _ s13 (iterA_chain _ _ _ _ _ s14 (iterA_chain _ _ _ _ _ s15 (iterA_chain _ _ _ _ _ s16 (s17)))))))))))))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 70 mod 256 (from 70). -/
+theorem round_odd1_c70_mod256 (q m : Nat) :
+    iterA ((1) + ((64 * m + 16) + ((1) + ((1) + ((48 * m + 12) + ((1) + ((1) + ((36 * m + 9) + ((1) + ((1) + ((9 * m + 3) + ((1) + ((12 * m + 3) + ((1) + ((16 * m + 4) + ((1) + ((q + 1) + ((1))))))))))))))))))) ⟨[], false, [4 * q + 9, 256 * m + 70]⟩ = some ⟨[], false, [q + 2, 3 * q + 16 * m + 14, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 256 * m + 70]⟩ = some ⟨[(128 * m + 33, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 256 * m + 70]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 256 * m + 70]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 256 * m + 70]⟩ = some ⟨[(128 * m + 33, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 256 * m + 70 := by omega
+      have h2 : 2 ≤ 256 * m + 70 := by omega
+      have h3 : (256 * m + 70 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (256 * m + 70 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (64 * m + 16) ⟨[(128 * m + 33, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 20, 192 * m + 51]⟩ := by
+    have a1 : (⟨[(128 * m + 33, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (64 * m + 16), .mark), (2 * q + 5, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [3 + 1 + (64 * m + 16), 2 + 1 + 3 * (64 * m + 16)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 20, 192 * m + 51]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 20, 192 * m + 51]⟩ = some ⟨[(2 * q + 5, .bot)], false, [64 * m + 21, 192 * m + 54]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 20, 192 * m + 51]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 19 + 1, 192 * m + 50 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 19 + 1, 192 * m + 50 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [64 * m + 21, 192 * m + 54]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 19 + 1, 192 * m + 50 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [64 * m + 21, 192 * m + 54]⟩ = some ⟨[(96 * m + 25, .mark), (32 * m + 11, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [64 * m + 21, 192 * m + 54]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [64 * m + 20 + 1, 192 * m + 54]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [64 * m + 20 + 1, 192 * m + 54]⟩ = some ⟨[(96 * m + 25, .mark), (32 * m + 11, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (64 * m + 20 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 192 * m + 54 := by omega
+      have h2 : 2 ≤ 192 * m + 54 := by omega
+      have h3 : (192 * m + 54 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (192 * m + 54 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (48 * m + 12) ⟨[(96 * m + 25, .mark), (32 * m + 11, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (32 * m + 11, .seam), (2 * q + 4, .bot)], true, [48 * m + 16, 144 * m + 39]⟩ := by
+    have a1 : (⟨[(96 * m + 25, .mark), (32 * m + 11, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (48 * m + 12), .mark), (32 * m + 11, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (32 * m + 11, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (48 * m + 12), 2 + 1 + 3 * (48 * m + 12)]⟩ : AState) = ⟨[(1, .mark), (32 * m + 11, .seam), (2 * q + 4, .bot)], true, [48 * m + 16, 144 * m + 39]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (32 * m + 11, .seam), (2 * q + 4, .bot)], true, [48 * m + 16, 144 * m + 39]⟩ = some ⟨[(32 * m + 11, .seam), (2 * q + 4, .bot)], false, [48 * m + 17, 144 * m + 42]⟩ := by
+    have a1 : (⟨[(1, .mark), (32 * m + 11, .seam), (2 * q + 4, .bot)], true, [48 * m + 16, 144 * m + 39]⟩ : AState) = ⟨[(1, .mark), (32 * m + 11, .seam), (2 * q + 4, .bot)], true, [48 * m + 15 + 1, 144 * m + 38 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (32 * m + 11, .seam), (2 * q + 4, .bot)], true, [48 * m + 15 + 1, 144 * m + 38 + 1]⟩ = some ⟨[(32 * m + 11, .seam), (2 * q + 4, .bot)], false, [48 * m + 17, 144 * m + 42]⟩ := by
+      have e0 : next ⟨[(1, .mark), (32 * m + 11, .seam), (2 * q + 4, .bot)], true, [48 * m + 15 + 1, 144 * m + 38 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(32 * m + 11, .seam), (2 * q + 4, .bot)], false, [48 * m + 17, 144 * m + 42]⟩ = some ⟨[(72 * m + 19, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(32 * m + 11, .seam), (2 * q + 4, .bot)], false, [48 * m + 17, 144 * m + 42]⟩ : AState) = ⟨[(32 * m + 10 + 1, .seam), (2 * q + 4, .bot)], false, [48 * m + 16 + 1, 144 * m + 42]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(32 * m + 10 + 1, .seam), (2 * q + 4, .bot)], false, [48 * m + 16 + 1, 144 * m + 42]⟩ = some ⟨[(72 * m + 19, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (48 * m + 16 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 144 * m + 42 := by omega
+      have h2 : 2 ≤ 144 * m + 42 := by omega
+      have h3 : (144 * m + 42 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (144 * m + 42 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (36 * m + 9) ⟨[(72 * m + 19, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [36 * m + 13, 108 * m + 30]⟩ := by
+    have a1 : (⟨[(72 * m + 19, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (36 * m + 9), .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (36 * m + 9), 2 + 1 + 3 * (36 * m + 9)]⟩ : AState) = ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [36 * m + 13, 108 * m + 30]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [36 * m + 13, 108 * m + 30]⟩ = some ⟨[(24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], false, [36 * m + 14, 108 * m + 33]⟩ := by
+    have a1 : (⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [36 * m + 13, 108 * m + 30]⟩ : AState) = ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [36 * m + 12 + 1, 108 * m + 29 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [36 * m + 12 + 1, 108 * m + 29 + 1]⟩ = some ⟨[(24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], false, [36 * m + 14, 108 * m + 33]⟩ := by
+      have e0 : next ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [36 * m + 12 + 1, 108 * m + 29 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (1) ⟨[(24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], false, [36 * m + 14, 108 * m + 33]⟩ = some ⟨[(18 * m + 6, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [108 * m + 33, 3]⟩ := by
+    have a1 : (⟨[(24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], false, [36 * m + 14, 108 * m + 33]⟩ : AState) = ⟨[(24 * m + 8 + 1, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], false, [36 * m + 13 + 1, 108 * m + 33]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(24 * m + 8 + 1, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], false, [36 * m + 13 + 1, 108 * m + 33]⟩ = some ⟨[(18 * m + 6, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [108 * m + 33, 3]⟩ := by
+      have h0 : ¬ (36 * m + 13 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 108 * m + 33 := by omega
+      have h2 : 2 ≤ 1 + (36 * m + 13 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s10 : iterA (9 * m + 3) ⟨[(18 * m + 6, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [108 * m + 33, 3]⟩ = some ⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [117 * m + 36, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(18 * m + 6, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [108 * m + 33, 3]⟩ : AState) = ⟨[(0 + 2 * (9 * m + 3), .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [108 * m + 32 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [108 * m + 32 + 1 + (9 * m + 3), 2 + 1 + 3 * (9 * m + 3)]⟩ : AState) = ⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [117 * m + 36, 27 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s11 : iterA (1) ⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [117 * m + 36, 27 * m + 12]⟩ = some ⟨[(24 * m + 6, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [1, 117 * m + 39, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [117 * m + 36, 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (24 * m + 6 + 2, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [117 * m + 35 + 1, 27 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (24 * m + 6 + 2, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [117 * m + 35 + 1, 27 * m + 11 + 1]⟩ = some ⟨[(24 * m + 6, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [1, 117 * m + 39, 27 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (24 * m + 6 + 2, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [117 * m + 35 + 1, 27 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s12 : iterA (12 * m + 3) ⟨[(24 * m + 6, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [1, 117 * m + 39, 27 * m + 12]⟩ = some ⟨[(0, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [12 * m + 4, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(24 * m + 6, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [1, 117 * m + 39, 27 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (12 * m + 3), .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [0 + 1, 117 * m + 38 + 1, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [0 + 1 + (12 * m + 3), 117 * m + 38 + 1 + 3 * (12 * m + 3), 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [12 * m + 4, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s13 : iterA (1) ⟨[(0, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [12 * m + 4, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(32 * m + 8, .seam), (2 * q + 4, .bot)], true, [1, 12 * m + 7, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (32 * m + 10, .seam), (2 * q + 4, .bot)], true, [12 * m + 4, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (32 * m + 8 + 2, .seam), (2 * q + 4, .bot)], true, [12 * m + 3 + 1, 153 * m + 47 + 1, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (32 * m + 8 + 2, .seam), (2 * q + 4, .bot)], true, [12 * m + 3 + 1, 153 * m + 47 + 1, 27 * m + 12]⟩ = some ⟨[(32 * m + 8, .seam), (2 * q + 4, .bot)], true, [1, 12 * m + 7, 153 * m + 48, 27 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (32 * m + 8 + 2, .seam), (2 * q + 4, .bot)], true, [12 * m + 3 + 1, 153 * m + 47 + 1, 27 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s14 : iterA (16 * m + 4) ⟨[(32 * m + 8, .seam), (2 * q + 4, .bot)], true, [1, 12 * m + 7, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(0, .seam), (2 * q + 4, .bot)], true, [16 * m + 5, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(32 * m + 8, .seam), (2 * q + 4, .bot)], true, [1, 12 * m + 7, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (16 * m + 4), .seam), (2 * q + 4, .bot)], true, [0 + 1, 12 * m + 6 + 1, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (2 * q + 4, .bot)], true, [0 + 1 + (16 * m + 4), 12 * m + 6 + 1 + 3 * (16 * m + 4), 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (2 * q + 4, .bot)], true, [16 * m + 5, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s15 : iterA (1) ⟨[(0, .seam), (2 * q + 4, .bot)], true, [16 * m + 5, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(2 * q + 2, .bot)], true, [1, 16 * m + 8, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (2 * q + 4, .bot)], true, [16 * m + 5, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [16 * m + 4 + 1, 60 * m + 18 + 1, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [16 * m + 4 + 1, 60 * m + 18 + 1, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(2 * q + 2, .bot)], true, [1, 16 * m + 8, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (2 * q + 2 + 2, .bot)], true, [16 * m + 4 + 1, 60 * m + 18 + 1, 153 * m + 48, 27 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s16 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [1, 16 * m + 8, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(0, .bot)], true, [q + 2, 3 * q + 16 * m + 11, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [1, 16 * m + 8, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [0 + 1, 16 * m + 7 + 1, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [0 + 1 + (q + 1), 16 * m + 7 + 1 + 3 * (q + 1), 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0, .bot)], true, [q + 2, 3 * q + 16 * m + 11, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s17 : iterA (1) ⟨[(0, .bot)], true, [q + 2, 3 * q + 16 * m + 11, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[], false, [q + 2, 3 * q + 16 * m + 14, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 2, 3 * q + 16 * m + 11, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 16 * m + 10 + 1, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 16 * m + 10 + 1, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[], false, [q + 2, 3 * q + 16 * m + 14, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 1 + 1, 3 * q + 16 * m + 10 + 1, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (iterA_chain _ _ _ _ _ s12 (iterA_chain _ _ _ _ _ s13 (iterA_chain _ _ _ _ _ s14 (iterA_chain _ _ _ _ _ s15 (iterA_chain _ _ _ _ _ s16 (s17)))))))))))))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 134 mod 256 (from 134). -/
+theorem round_odd1_c134_mod256 (q m : Nat) :
+    iterA ((1) + ((64 * m + 32) + ((1) + ((1) + ((48 * m + 24) + ((1) + ((1) + ((36 * m + 18) + ((1) + ((1) + ((27 * m + 14) + ((1) + ((9 * m + 5) + ((1) + ((12 * m + 6) + ((1) + ((16 * m + 8) + ((1) + ((q + 1) + ((1))))))))))))))))))))) ⟨[], false, [4 * q + 9, 256 * m + 134]⟩ = some ⟨[], false, [q + 64 * m + 45, 3 * q + 192 * m + 120]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 256 * m + 134]⟩ = some ⟨[(128 * m + 65, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 256 * m + 134]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 256 * m + 134]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 256 * m + 134]⟩ = some ⟨[(128 * m + 65, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 256 * m + 134 := by omega
+      have h2 : 2 ≤ 256 * m + 134 := by omega
+      have h3 : (256 * m + 134 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (256 * m + 134 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (64 * m + 32) ⟨[(128 * m + 65, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 36, 192 * m + 99]⟩ := by
+    have a1 : (⟨[(128 * m + 65, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (64 * m + 32), .mark), (2 * q + 5, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [3 + 1 + (64 * m + 32), 2 + 1 + 3 * (64 * m + 32)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 36, 192 * m + 99]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 36, 192 * m + 99]⟩ = some ⟨[(2 * q + 5, .bot)], false, [64 * m + 37, 192 * m + 102]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 36, 192 * m + 99]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 35 + 1, 192 * m + 98 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 35 + 1, 192 * m + 98 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [64 * m + 37, 192 * m + 102]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 35 + 1, 192 * m + 98 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [64 * m + 37, 192 * m + 102]⟩ = some ⟨[(96 * m + 49, .mark), (32 * m + 19, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [64 * m + 37, 192 * m + 102]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [64 * m + 36 + 1, 192 * m + 102]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [64 * m + 36 + 1, 192 * m + 102]⟩ = some ⟨[(96 * m + 49, .mark), (32 * m + 19, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (64 * m + 36 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 192 * m + 102 := by omega
+      have h2 : 2 ≤ 192 * m + 102 := by omega
+      have h3 : (192 * m + 102 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (192 * m + 102 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (48 * m + 24) ⟨[(96 * m + 49, .mark), (32 * m + 19, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (32 * m + 19, .seam), (2 * q + 4, .bot)], true, [48 * m + 28, 144 * m + 75]⟩ := by
+    have a1 : (⟨[(96 * m + 49, .mark), (32 * m + 19, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (48 * m + 24), .mark), (32 * m + 19, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (32 * m + 19, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (48 * m + 24), 2 + 1 + 3 * (48 * m + 24)]⟩ : AState) = ⟨[(1, .mark), (32 * m + 19, .seam), (2 * q + 4, .bot)], true, [48 * m + 28, 144 * m + 75]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (32 * m + 19, .seam), (2 * q + 4, .bot)], true, [48 * m + 28, 144 * m + 75]⟩ = some ⟨[(32 * m + 19, .seam), (2 * q + 4, .bot)], false, [48 * m + 29, 144 * m + 78]⟩ := by
+    have a1 : (⟨[(1, .mark), (32 * m + 19, .seam), (2 * q + 4, .bot)], true, [48 * m + 28, 144 * m + 75]⟩ : AState) = ⟨[(1, .mark), (32 * m + 19, .seam), (2 * q + 4, .bot)], true, [48 * m + 27 + 1, 144 * m + 74 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (32 * m + 19, .seam), (2 * q + 4, .bot)], true, [48 * m + 27 + 1, 144 * m + 74 + 1]⟩ = some ⟨[(32 * m + 19, .seam), (2 * q + 4, .bot)], false, [48 * m + 29, 144 * m + 78]⟩ := by
+      have e0 : next ⟨[(1, .mark), (32 * m + 19, .seam), (2 * q + 4, .bot)], true, [48 * m + 27 + 1, 144 * m + 74 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(32 * m + 19, .seam), (2 * q + 4, .bot)], false, [48 * m + 29, 144 * m + 78]⟩ = some ⟨[(72 * m + 37, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(32 * m + 19, .seam), (2 * q + 4, .bot)], false, [48 * m + 29, 144 * m + 78]⟩ : AState) = ⟨[(32 * m + 18 + 1, .seam), (2 * q + 4, .bot)], false, [48 * m + 28 + 1, 144 * m + 78]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(32 * m + 18 + 1, .seam), (2 * q + 4, .bot)], false, [48 * m + 28 + 1, 144 * m + 78]⟩ = some ⟨[(72 * m + 37, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (48 * m + 28 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 144 * m + 78 := by omega
+      have h2 : 2 ≤ 144 * m + 78 := by omega
+      have h3 : (144 * m + 78 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (144 * m + 78 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (36 * m + 18) ⟨[(72 * m + 37, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 22, 108 * m + 57]⟩ := by
+    have a1 : (⟨[(72 * m + 37, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (36 * m + 18), .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (36 * m + 18), 2 + 1 + 3 * (36 * m + 18)]⟩ : AState) = ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 22, 108 * m + 57]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 22, 108 * m + 57]⟩ = some ⟨[(24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], false, [36 * m + 23, 108 * m + 60]⟩ := by
+    have a1 : (⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 22, 108 * m + 57]⟩ : AState) = ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 21 + 1, 108 * m + 56 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 21 + 1, 108 * m + 56 + 1]⟩ = some ⟨[(24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], false, [36 * m + 23, 108 * m + 60]⟩ := by
+      have e0 : next ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 21 + 1, 108 * m + 56 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (1) ⟨[(24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], false, [36 * m + 23, 108 * m + 60]⟩ = some ⟨[(54 * m + 28, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], false, [36 * m + 23, 108 * m + 60]⟩ : AState) = ⟨[(24 * m + 14 + 1, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], false, [36 * m + 22 + 1, 108 * m + 60]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(24 * m + 14 + 1, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], false, [36 * m + 22 + 1, 108 * m + 60]⟩ = some ⟨[(54 * m + 28, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (36 * m + 22 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 108 * m + 60 := by omega
+      have h2 : 2 ≤ 108 * m + 60 := by omega
+      have h3 : (108 * m + 60 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (108 * m + 60 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s10 : iterA (27 * m + 14) ⟨[(54 * m + 28, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [27 * m + 18, 81 * m + 45]⟩ := by
+    have a1 : (⟨[(54 * m + 28, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (27 * m + 14), .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (27 * m + 14), 2 + 1 + 3 * (27 * m + 14)]⟩ : AState) = ⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [27 * m + 18, 81 * m + 45]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s11 : iterA (1) ⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [27 * m + 18, 81 * m + 45]⟩ = some ⟨[(18 * m + 11, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [27 * m + 18, 81 * m + 48]⟩ := by
+    have a1 : (⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [27 * m + 18, 81 * m + 45]⟩ : AState) = ⟨[(0, .mark), (18 * m + 11 + 1, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [27 * m + 17 + 1, 81 * m + 44 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (18 * m + 11 + 1, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [27 * m + 17 + 1, 81 * m + 44 + 1]⟩ = some ⟨[(18 * m + 11, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [27 * m + 18, 81 * m + 48]⟩ := by
+      have e0 : next ⟨[(0, .mark), (18 * m + 11 + 1, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [27 * m + 17 + 1, 81 * m + 44 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s12 : iterA (9 * m + 5) ⟨[(18 * m + 11, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [27 * m + 18, 81 * m + 48]⟩ = some ⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 23, 108 * m + 63]⟩ := by
+    have a1 : (⟨[(18 * m + 11, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [27 * m + 18, 81 * m + 48]⟩ : AState) = ⟨[(1 + 2 * (9 * m + 5), .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [27 * m + 17 + 1, 81 * m + 47 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [27 * m + 17 + 1 + (9 * m + 5), 81 * m + 47 + 1 + 3 * (9 * m + 5)]⟩ : AState) = ⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 23, 108 * m + 63]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s13 : iterA (1) ⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 23, 108 * m + 63]⟩ = some ⟨[(24 * m + 13, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 25, 108 * m + 66]⟩ := by
+    have a1 : (⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 23, 108 * m + 63]⟩ : AState) = ⟨[(1, .seam), (24 * m + 13 + 1, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 22 + 1, 108 * m + 62 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (24 * m + 13 + 1, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 22 + 1, 108 * m + 62 + 1]⟩ = some ⟨[(24 * m + 13, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 25, 108 * m + 66]⟩ := by
+      have e0 : next ⟨[(1, .seam), (24 * m + 13 + 1, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 22 + 1, 108 * m + 62 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s14 : iterA (12 * m + 6) ⟨[(24 * m + 13, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 25, 108 * m + 66]⟩ = some ⟨[(1, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [48 * m + 31, 144 * m + 84]⟩ := by
+    have a1 : (⟨[(24 * m + 13, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 25, 108 * m + 66]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 6), .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 24 + 1, 108 * m + 65 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [36 * m + 24 + 1 + (12 * m + 6), 108 * m + 65 + 1 + 3 * (12 * m + 6)]⟩ : AState) = ⟨[(1, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [48 * m + 31, 144 * m + 84]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s15 : iterA (1) ⟨[(1, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [48 * m + 31, 144 * m + 84]⟩ = some ⟨[(32 * m + 17, .seam), (2 * q + 4, .bot)], true, [48 * m + 33, 144 * m + 87]⟩ := by
+    have a1 : (⟨[(1, .seam), (32 * m + 18, .seam), (2 * q + 4, .bot)], true, [48 * m + 31, 144 * m + 84]⟩ : AState) = ⟨[(1, .seam), (32 * m + 17 + 1, .seam), (2 * q + 4, .bot)], true, [48 * m + 30 + 1, 144 * m + 83 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (32 * m + 17 + 1, .seam), (2 * q + 4, .bot)], true, [48 * m + 30 + 1, 144 * m + 83 + 1]⟩ = some ⟨[(32 * m + 17, .seam), (2 * q + 4, .bot)], true, [48 * m + 33, 144 * m + 87]⟩ := by
+      have e0 : next ⟨[(1, .seam), (32 * m + 17 + 1, .seam), (2 * q + 4, .bot)], true, [48 * m + 30 + 1, 144 * m + 83 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s16 : iterA (16 * m + 8) ⟨[(32 * m + 17, .seam), (2 * q + 4, .bot)], true, [48 * m + 33, 144 * m + 87]⟩ = some ⟨[(1, .seam), (2 * q + 4, .bot)], true, [64 * m + 41, 192 * m + 111]⟩ := by
+    have a1 : (⟨[(32 * m + 17, .seam), (2 * q + 4, .bot)], true, [48 * m + 33, 144 * m + 87]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 8), .seam), (2 * q + 4, .bot)], true, [48 * m + 32 + 1, 144 * m + 86 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [48 * m + 32 + 1 + (16 * m + 8), 144 * m + 86 + 1 + 3 * (16 * m + 8)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 4, .bot)], true, [64 * m + 41, 192 * m + 111]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s17 : iterA (1) ⟨[(1, .seam), (2 * q + 4, .bot)], true, [64 * m + 41, 192 * m + 111]⟩ = some ⟨[(2 * q + 3, .bot)], true, [64 * m + 43, 192 * m + 114]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [64 * m + 41, 192 * m + 111]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [64 * m + 40 + 1, 192 * m + 110 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [64 * m + 40 + 1, 192 * m + 110 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [64 * m + 43, 192 * m + 114]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [64 * m + 40 + 1, 192 * m + 110 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s18 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [64 * m + 43, 192 * m + 114]⟩ = some ⟨[(1, .bot)], true, [q + 64 * m + 44, 3 * q + 192 * m + 117]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [64 * m + 43, 192 * m + 114]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [64 * m + 42 + 1, 192 * m + 113 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [64 * m + 42 + 1 + (q + 1), 192 * m + 113 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 64 * m + 44, 3 * q + 192 * m + 117]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s19 : iterA (1) ⟨[(1, .bot)], true, [q + 64 * m + 44, 3 * q + 192 * m + 117]⟩ = some ⟨[], false, [q + 64 * m + 45, 3 * q + 192 * m + 120]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 64 * m + 44, 3 * q + 192 * m + 117]⟩ : AState) = ⟨[(1, .bot)], true, [q + 64 * m + 43 + 1, 3 * q + 192 * m + 116 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 64 * m + 43 + 1, 3 * q + 192 * m + 116 + 1]⟩ = some ⟨[], false, [q + 64 * m + 45, 3 * q + 192 * m + 120]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 64 * m + 43 + 1, 3 * q + 192 * m + 116 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (iterA_chain _ _ _ _ _ s12 (iterA_chain _ _ _ _ _ s13 (iterA_chain _ _ _ _ _ s14 (iterA_chain _ _ _ _ _ s15 (iterA_chain _ _ _ _ _ s16 (iterA_chain _ _ _ _ _ s17 (iterA_chain _ _ _ _ _ s18 (s19)))))))))))))))))))
+
+/-- Round starts `[b, c]` with b = 1 mod 4 (from 9) and c = 198 mod 256 (from 198). -/
+theorem round_odd1_c198_mod256 (q m : Nat) :
+    iterA ((1) + ((64 * m + 48) + ((1) + ((1) + ((48 * m + 36) + ((1) + ((1) + ((36 * m + 27) + ((1) + ((1) + ((9 * m + 7) + ((1) + ((12 * m + 9) + ((1) + ((16 * m + 12) + ((1) + ((q + 1) + ((1))))))))))))))))))) ⟨[], false, [4 * q + 9, 256 * m + 198]⟩ = some ⟨[], false, [q + 145 * m + 123, 3 * q + 111 * m + 102]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 9, 256 * m + 198]⟩ = some ⟨[(128 * m + 97, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 9, 256 * m + 198]⟩ : AState) = ⟨[], false, [4 * q + 8 + 1, 256 * m + 198]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 8 + 1, 256 * m + 198]⟩ = some ⟨[(128 * m + 97, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 256 * m + 198 := by omega
+      have h2 : 2 ≤ 256 * m + 198 := by omega
+      have h3 : (256 * m + 198 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (256 * m + 198 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (64 * m + 48) ⟨[(128 * m + 97, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 52, 192 * m + 147]⟩ := by
+    have a1 : (⟨[(128 * m + 97, .mark), (2 * q + 5, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (64 * m + 48), .mark), (2 * q + 5, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [3 + 1 + (64 * m + 48), 2 + 1 + 3 * (64 * m + 48)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 52, 192 * m + 147]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 52, 192 * m + 147]⟩ = some ⟨[(2 * q + 5, .bot)], false, [64 * m + 53, 192 * m + 150]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 52, 192 * m + 147]⟩ : AState) = ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 51 + 1, 192 * m + 146 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 51 + 1, 192 * m + 146 + 1]⟩ = some ⟨[(2 * q + 5, .bot)], false, [64 * m + 53, 192 * m + 150]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 5, .bot)], true, [64 * m + 51 + 1, 192 * m + 146 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 5, .bot)], false, [64 * m + 53, 192 * m + 150]⟩ = some ⟨[(96 * m + 73, .mark), (32 * m + 27, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 5, .bot)], false, [64 * m + 53, 192 * m + 150]⟩ : AState) = ⟨[(2 * q + 4 + 1, .bot)], false, [64 * m + 52 + 1, 192 * m + 150]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 4 + 1, .bot)], false, [64 * m + 52 + 1, 192 * m + 150]⟩ = some ⟨[(96 * m + 73, .mark), (32 * m + 27, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (64 * m + 52 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 192 * m + 150 := by omega
+      have h2 : 2 ≤ 192 * m + 150 := by omega
+      have h3 : (192 * m + 150 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (192 * m + 150 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (48 * m + 36) ⟨[(96 * m + 73, .mark), (32 * m + 27, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (32 * m + 27, .seam), (2 * q + 4, .bot)], true, [48 * m + 40, 144 * m + 111]⟩ := by
+    have a1 : (⟨[(96 * m + 73, .mark), (32 * m + 27, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (48 * m + 36), .mark), (32 * m + 27, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (32 * m + 27, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (48 * m + 36), 2 + 1 + 3 * (48 * m + 36)]⟩ : AState) = ⟨[(1, .mark), (32 * m + 27, .seam), (2 * q + 4, .bot)], true, [48 * m + 40, 144 * m + 111]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (32 * m + 27, .seam), (2 * q + 4, .bot)], true, [48 * m + 40, 144 * m + 111]⟩ = some ⟨[(32 * m + 27, .seam), (2 * q + 4, .bot)], false, [48 * m + 41, 144 * m + 114]⟩ := by
+    have a1 : (⟨[(1, .mark), (32 * m + 27, .seam), (2 * q + 4, .bot)], true, [48 * m + 40, 144 * m + 111]⟩ : AState) = ⟨[(1, .mark), (32 * m + 27, .seam), (2 * q + 4, .bot)], true, [48 * m + 39 + 1, 144 * m + 110 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (32 * m + 27, .seam), (2 * q + 4, .bot)], true, [48 * m + 39 + 1, 144 * m + 110 + 1]⟩ = some ⟨[(32 * m + 27, .seam), (2 * q + 4, .bot)], false, [48 * m + 41, 144 * m + 114]⟩ := by
+      have e0 : next ⟨[(1, .mark), (32 * m + 27, .seam), (2 * q + 4, .bot)], true, [48 * m + 39 + 1, 144 * m + 110 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(32 * m + 27, .seam), (2 * q + 4, .bot)], false, [48 * m + 41, 144 * m + 114]⟩ = some ⟨[(72 * m + 55, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(32 * m + 27, .seam), (2 * q + 4, .bot)], false, [48 * m + 41, 144 * m + 114]⟩ : AState) = ⟨[(32 * m + 26 + 1, .seam), (2 * q + 4, .bot)], false, [48 * m + 40 + 1, 144 * m + 114]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(32 * m + 26 + 1, .seam), (2 * q + 4, .bot)], false, [48 * m + 40 + 1, 144 * m + 114]⟩ = some ⟨[(72 * m + 55, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (48 * m + 40 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 144 * m + 114 := by omega
+      have h2 : 2 ≤ 144 * m + 114 := by omega
+      have h3 : (144 * m + 114 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (144 * m + 114 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (36 * m + 27) ⟨[(72 * m + 55, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [36 * m + 31, 108 * m + 84]⟩ := by
+    have a1 : (⟨[(72 * m + 55, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (36 * m + 27), .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [3 + 1 + (36 * m + 27), 2 + 1 + 3 * (36 * m + 27)]⟩ : AState) = ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [36 * m + 31, 108 * m + 84]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [36 * m + 31, 108 * m + 84]⟩ = some ⟨[(24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], false, [36 * m + 32, 108 * m + 87]⟩ := by
+    have a1 : (⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [36 * m + 31, 108 * m + 84]⟩ : AState) = ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [36 * m + 30 + 1, 108 * m + 83 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [36 * m + 30 + 1, 108 * m + 83 + 1]⟩ = some ⟨[(24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], false, [36 * m + 32, 108 * m + 87]⟩ := by
+      have e0 : next ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [36 * m + 30 + 1, 108 * m + 83 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (1) ⟨[(24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], false, [36 * m + 32, 108 * m + 87]⟩ = some ⟨[(18 * m + 15, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [108 * m + 87, 3]⟩ := by
+    have a1 : (⟨[(24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], false, [36 * m + 32, 108 * m + 87]⟩ : AState) = ⟨[(24 * m + 20 + 1, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], false, [36 * m + 31 + 1, 108 * m + 87]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(24 * m + 20 + 1, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], false, [36 * m + 31 + 1, 108 * m + 87]⟩ = some ⟨[(18 * m + 15, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [108 * m + 87, 3]⟩ := by
+      have h0 : ¬ (36 * m + 31 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 108 * m + 87 := by omega
+      have h2 : 2 ≤ 1 + (36 * m + 31 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s10 : iterA (9 * m + 7) ⟨[(18 * m + 15, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [108 * m + 87, 3]⟩ = some ⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [117 * m + 94, 27 * m + 24]⟩ := by
+    have a1 : (⟨[(18 * m + 15, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [108 * m + 87, 3]⟩ : AState) = ⟨[(1 + 2 * (9 * m + 7), .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [108 * m + 86 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [108 * m + 86 + 1 + (9 * m + 7), 2 + 1 + 3 * (9 * m + 7)]⟩ : AState) = ⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [117 * m + 94, 27 * m + 24]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s11 : iterA (1) ⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [117 * m + 94, 27 * m + 24]⟩ = some ⟨[(24 * m + 19, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [117 * m + 96, 27 * m + 27]⟩ := by
+    have a1 : (⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [117 * m + 94, 27 * m + 24]⟩ : AState) = ⟨[(1, .seam), (24 * m + 19 + 1, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [117 * m + 93 + 1, 27 * m + 23 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (24 * m + 19 + 1, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [117 * m + 93 + 1, 27 * m + 23 + 1]⟩ = some ⟨[(24 * m + 19, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [117 * m + 96, 27 * m + 27]⟩ := by
+      have e0 : next ⟨[(1, .seam), (24 * m + 19 + 1, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [117 * m + 93 + 1, 27 * m + 23 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s12 : iterA (12 * m + 9) ⟨[(24 * m + 19, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [117 * m + 96, 27 * m + 27]⟩ = some ⟨[(1, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [129 * m + 105, 63 * m + 54]⟩ := by
+    have a1 : (⟨[(24 * m + 19, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [117 * m + 96, 27 * m + 27]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 9), .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [117 * m + 95 + 1, 27 * m + 26 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [117 * m + 95 + 1 + (12 * m + 9), 27 * m + 26 + 1 + 3 * (12 * m + 9)]⟩ : AState) = ⟨[(1, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [129 * m + 105, 63 * m + 54]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s13 : iterA (1) ⟨[(1, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [129 * m + 105, 63 * m + 54]⟩ = some ⟨[(32 * m + 25, .seam), (2 * q + 4, .bot)], true, [129 * m + 107, 63 * m + 57]⟩ := by
+    have a1 : (⟨[(1, .seam), (32 * m + 26, .seam), (2 * q + 4, .bot)], true, [129 * m + 105, 63 * m + 54]⟩ : AState) = ⟨[(1, .seam), (32 * m + 25 + 1, .seam), (2 * q + 4, .bot)], true, [129 * m + 104 + 1, 63 * m + 53 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (32 * m + 25 + 1, .seam), (2 * q + 4, .bot)], true, [129 * m + 104 + 1, 63 * m + 53 + 1]⟩ = some ⟨[(32 * m + 25, .seam), (2 * q + 4, .bot)], true, [129 * m + 107, 63 * m + 57]⟩ := by
+      have e0 : next ⟨[(1, .seam), (32 * m + 25 + 1, .seam), (2 * q + 4, .bot)], true, [129 * m + 104 + 1, 63 * m + 53 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s14 : iterA (16 * m + 12) ⟨[(32 * m + 25, .seam), (2 * q + 4, .bot)], true, [129 * m + 107, 63 * m + 57]⟩ = some ⟨[(1, .seam), (2 * q + 4, .bot)], true, [145 * m + 119, 111 * m + 93]⟩ := by
+    have a1 : (⟨[(32 * m + 25, .seam), (2 * q + 4, .bot)], true, [129 * m + 107, 63 * m + 57]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 12), .seam), (2 * q + 4, .bot)], true, [129 * m + 106 + 1, 63 * m + 56 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [129 * m + 106 + 1 + (16 * m + 12), 63 * m + 56 + 1 + 3 * (16 * m + 12)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 4, .bot)], true, [145 * m + 119, 111 * m + 93]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s15 : iterA (1) ⟨[(1, .seam), (2 * q + 4, .bot)], true, [145 * m + 119, 111 * m + 93]⟩ = some ⟨[(2 * q + 3, .bot)], true, [145 * m + 121, 111 * m + 96]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 4, .bot)], true, [145 * m + 119, 111 * m + 93]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [145 * m + 118 + 1, 111 * m + 92 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [145 * m + 118 + 1, 111 * m + 92 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [145 * m + 121, 111 * m + 96]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 3 + 1, .bot)], true, [145 * m + 118 + 1, 111 * m + 92 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s16 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [145 * m + 121, 111 * m + 96]⟩ = some ⟨[(1, .bot)], true, [q + 145 * m + 122, 3 * q + 111 * m + 99]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [145 * m + 121, 111 * m + 96]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [145 * m + 120 + 1, 111 * m + 95 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [145 * m + 120 + 1 + (q + 1), 111 * m + 95 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 145 * m + 122, 3 * q + 111 * m + 99]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s17 : iterA (1) ⟨[(1, .bot)], true, [q + 145 * m + 122, 3 * q + 111 * m + 99]⟩ = some ⟨[], false, [q + 145 * m + 123, 3 * q + 111 * m + 102]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 145 * m + 122, 3 * q + 111 * m + 99]⟩ : AState) = ⟨[(1, .bot)], true, [q + 145 * m + 121 + 1, 3 * q + 111 * m + 98 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 145 * m + 121 + 1, 3 * q + 111 * m + 98 + 1]⟩ = some ⟨[], false, [q + 145 * m + 123, 3 * q + 111 * m + 102]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 145 * m + 121 + 1, 3 * q + 111 * m + 98 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (iterA_chain _ _ _ _ _ s12 (iterA_chain _ _ _ _ _ s13 (iterA_chain _ _ _ _ _ s14 (iterA_chain _ _ _ _ _ s15 (iterA_chain _ _ _ _ _ s16 (s17)))))))))))))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 0 mod 16 (from 16). -/
+theorem round_odd3_c0_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 3) + ((1) + ((q + 1) + ((1)))))) ⟨[], false, [4 * q + 7, 16 * m + 16]⟩ = some ⟨[], false, [q + 4 * m + 9, 3 * q + 12 * m + 21]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 16 * m + 16]⟩ = some ⟨[(8 * m + 6, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 16 * m + 16]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 16 * m + 16]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 16 * m + 16]⟩ = some ⟨[(8 * m + 6, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 16 := by omega
+      have h2 : 2 ≤ 16 * m + 16 := by omega
+      have h3 : (16 * m + 16 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (16 * m + 16 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 3) ⟨[(8 * m + 6, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 7, 12 * m + 12]⟩ := by
+    have a1 : (⟨[(8 * m + 6, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 3), .mark), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * q + 4, .bot)], true, [3 + 1 + (4 * m + 3), 2 + 1 + 3 * (4 * m + 3)]⟩ : AState) = ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 7, 12 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 7, 12 * m + 12]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 7, 12 * m + 15]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 7, 12 * m + 12]⟩ : AState) = ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 6 + 1, 12 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 6 + 1, 12 * m + 11 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 7, 12 * m + 15]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 6 + 1, 12 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [4 * m + 7, 12 * m + 15]⟩ = some ⟨[(1, .bot)], true, [q + 4 * m + 8, 3 * q + 12 * m + 18]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [4 * m + 7, 12 * m + 15]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [4 * m + 6 + 1, 12 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [4 * m + 6 + 1 + (q + 1), 12 * m + 14 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 8, 3 * q + 12 * m + 18]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s4 : iterA (1) ⟨[(1, .bot)], true, [q + 4 * m + 8, 3 * q + 12 * m + 18]⟩ = some ⟨[], false, [q + 4 * m + 9, 3 * q + 12 * m + 21]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 4 * m + 8, 3 * q + 12 * m + 18]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 7 + 1, 3 * q + 12 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 4 * m + 7 + 1, 3 * q + 12 * m + 17 + 1]⟩ = some ⟨[], false, [q + 4 * m + 9, 3 * q + 12 * m + 21]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 4 * m + 7 + 1, 3 * q + 12 * m + 17 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (s4))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 1 mod 16 (from 33). -/
+theorem round_odd3_c1_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 6) + ((1) + ((1) + ((m + 1) + ((1) + ((q + 1) + ((1))))))))) ⟨[], false, [4 * q + 7, 16 * m + 33]⟩ = some ⟨[], false, [q + 13 * m + 31, 3 * q + 3 * m + 15]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 16 * m + 33]⟩ = some ⟨[(8 * m + 13, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 16 * m + 33]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 16 * m + 33]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 16 * m + 33]⟩ = some ⟨[(8 * m + 13, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 33 := by omega
+      have h2 : 2 ≤ 16 * m + 33 := by omega
+      have h3 : ¬ (16 * m + 33 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (16 * m + 33 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 6) ⟨[(8 * m + 13, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 7, 12 * m + 24]⟩ := by
+    have a1 : (⟨[(8 * m + 13, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 6), .mark), (2 * q + 4, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [0 + 1 + (4 * m + 6), 5 + 1 + 3 * (4 * m + 6)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 7, 12 * m + 24]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 7, 12 * m + 24]⟩ = some ⟨[(2 * q + 4, .bot)], false, [4 * m + 8, 12 * m + 27]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 7, 12 * m + 24]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 6 + 1, 12 * m + 23 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 6 + 1, 12 * m + 23 + 1]⟩ = some ⟨[(2 * q + 4, .bot)], false, [4 * m + 8, 12 * m + 27]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 6 + 1, 12 * m + 23 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 4, .bot)], false, [4 * m + 8, 12 * m + 27]⟩ = some ⟨[(2 * m + 3, .seam), (2 * q + 3, .bot)], true, [12 * m + 27, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 4, .bot)], false, [4 * m + 8, 12 * m + 27]⟩ : AState) = ⟨[(2 * q + 3 + 1, .bot)], false, [4 * m + 7 + 1, 12 * m + 27]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 3 + 1, .bot)], false, [4 * m + 7 + 1, 12 * m + 27]⟩ = some ⟨[(2 * m + 3, .seam), (2 * q + 3, .bot)], true, [12 * m + 27, 3]⟩ := by
+      have h0 : ¬ (4 * m + 7 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 12 * m + 27 := by omega
+      have h2 : 2 ≤ 1 + (4 * m + 7 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (m + 1) ⟨[(2 * m + 3, .seam), (2 * q + 3, .bot)], true, [12 * m + 27, 3]⟩ = some ⟨[(1, .seam), (2 * q + 3, .bot)], true, [13 * m + 28, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(2 * m + 3, .seam), (2 * q + 3, .bot)], true, [12 * m + 27, 3]⟩ : AState) = ⟨[(1 + 2 * (m + 1), .seam), (2 * q + 3, .bot)], true, [12 * m + 26 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [12 * m + 26 + 1 + (m + 1), 2 + 1 + 3 * (m + 1)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3, .bot)], true, [13 * m + 28, 3 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .seam), (2 * q + 3, .bot)], true, [13 * m + 28, 3 * m + 6]⟩ = some ⟨[(2 * q + 2, .bot)], true, [13 * m + 30, 3 * m + 9]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [13 * m + 28, 3 * m + 6]⟩ : AState) = ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [13 * m + 27 + 1, 3 * m + 5 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [13 * m + 27 + 1, 3 * m + 5 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [13 * m + 30, 3 * m + 9]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [13 * m + 27 + 1, 3 * m + 5 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [13 * m + 30, 3 * m + 9]⟩ = some ⟨[(0, .bot)], true, [q + 13 * m + 31, 3 * q + 3 * m + 12]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [13 * m + 30, 3 * m + 9]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [13 * m + 29 + 1, 3 * m + 8 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [13 * m + 29 + 1 + (q + 1), 3 * m + 8 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 13 * m + 31, 3 * q + 3 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s7 : iterA (1) ⟨[(0, .bot)], true, [q + 13 * m + 31, 3 * q + 3 * m + 12]⟩ = some ⟨[], false, [q + 13 * m + 31, 3 * q + 3 * m + 15]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 13 * m + 31, 3 * q + 3 * m + 12]⟩ : AState) = ⟨[(0, .bot)], true, [q + 13 * m + 30 + 1, 3 * q + 3 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 13 * m + 30 + 1, 3 * q + 3 * m + 11 + 1]⟩ = some ⟨[], false, [q + 13 * m + 31, 3 * q + 3 * m + 15]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 13 * m + 30 + 1, 3 * q + 3 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (s7)))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 2 mod 16 (from 18). -/
+theorem round_odd3_c2_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 3) + ((1) + ((1) + ((m + 1) + ((1) + ((q + 1) + ((1))))))))) ⟨[], false, [4 * q + 7, 16 * m + 18]⟩ = some ⟨[], false, [q + 13 * m + 19, 3 * q + 3 * m + 15]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 16 * m + 18]⟩ = some ⟨[(8 * m + 7, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 16 * m + 18]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 16 * m + 18]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 16 * m + 18]⟩ = some ⟨[(8 * m + 7, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 18 := by omega
+      have h2 : 2 ≤ 16 * m + 18 := by omega
+      have h3 : (16 * m + 18 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (16 * m + 18 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 3) ⟨[(8 * m + 7, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 7, 12 * m + 12]⟩ := by
+    have a1 : (⟨[(8 * m + 7, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 3), .mark), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [3 + 1 + (4 * m + 3), 2 + 1 + 3 * (4 * m + 3)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 7, 12 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 7, 12 * m + 12]⟩ = some ⟨[(2 * q + 4, .bot)], false, [4 * m + 8, 12 * m + 15]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 7, 12 * m + 12]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 6 + 1, 12 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 6 + 1, 12 * m + 11 + 1]⟩ = some ⟨[(2 * q + 4, .bot)], false, [4 * m + 8, 12 * m + 15]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 6 + 1, 12 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 4, .bot)], false, [4 * m + 8, 12 * m + 15]⟩ = some ⟨[(2 * m + 3, .seam), (2 * q + 3, .bot)], true, [12 * m + 15, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 4, .bot)], false, [4 * m + 8, 12 * m + 15]⟩ : AState) = ⟨[(2 * q + 3 + 1, .bot)], false, [4 * m + 7 + 1, 12 * m + 15]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 3 + 1, .bot)], false, [4 * m + 7 + 1, 12 * m + 15]⟩ = some ⟨[(2 * m + 3, .seam), (2 * q + 3, .bot)], true, [12 * m + 15, 3]⟩ := by
+      have h0 : ¬ (4 * m + 7 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 12 * m + 15 := by omega
+      have h2 : 2 ≤ 1 + (4 * m + 7 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (m + 1) ⟨[(2 * m + 3, .seam), (2 * q + 3, .bot)], true, [12 * m + 15, 3]⟩ = some ⟨[(1, .seam), (2 * q + 3, .bot)], true, [13 * m + 16, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(2 * m + 3, .seam), (2 * q + 3, .bot)], true, [12 * m + 15, 3]⟩ : AState) = ⟨[(1 + 2 * (m + 1), .seam), (2 * q + 3, .bot)], true, [12 * m + 14 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [12 * m + 14 + 1 + (m + 1), 2 + 1 + 3 * (m + 1)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3, .bot)], true, [13 * m + 16, 3 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .seam), (2 * q + 3, .bot)], true, [13 * m + 16, 3 * m + 6]⟩ = some ⟨[(2 * q + 2, .bot)], true, [13 * m + 18, 3 * m + 9]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [13 * m + 16, 3 * m + 6]⟩ : AState) = ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [13 * m + 15 + 1, 3 * m + 5 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [13 * m + 15 + 1, 3 * m + 5 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [13 * m + 18, 3 * m + 9]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [13 * m + 15 + 1, 3 * m + 5 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [13 * m + 18, 3 * m + 9]⟩ = some ⟨[(0, .bot)], true, [q + 13 * m + 19, 3 * q + 3 * m + 12]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [13 * m + 18, 3 * m + 9]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [13 * m + 17 + 1, 3 * m + 8 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [13 * m + 17 + 1 + (q + 1), 3 * m + 8 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 13 * m + 19, 3 * q + 3 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s7 : iterA (1) ⟨[(0, .bot)], true, [q + 13 * m + 19, 3 * q + 3 * m + 12]⟩ = some ⟨[], false, [q + 13 * m + 19, 3 * q + 3 * m + 15]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 13 * m + 19, 3 * q + 3 * m + 12]⟩ : AState) = ⟨[(0, .bot)], true, [q + 13 * m + 18 + 1, 3 * q + 3 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 13 * m + 18 + 1, 3 * q + 3 * m + 11 + 1]⟩ = some ⟨[], false, [q + 13 * m + 19, 3 * q + 3 * m + 15]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 13 * m + 18 + 1, 3 * q + 3 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (s7)))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 3 mod 16 (from 19). -/
+theorem round_odd3_c3_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 3) + ((1) + ((q + 1) + ((1)))))) ⟨[], false, [4 * q + 7, 16 * m + 19]⟩ = some ⟨[], false, [q + 4 * m + 6, 3 * q + 12 * m + 24]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 16 * m + 19]⟩ = some ⟨[(8 * m + 6, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 16 * m + 19]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 16 * m + 19]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 16 * m + 19]⟩ = some ⟨[(8 * m + 6, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 19 := by omega
+      have h2 : 2 ≤ 16 * m + 19 := by omega
+      have h3 : ¬ (16 * m + 19 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (16 * m + 19 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 3) ⟨[(8 * m + 6, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ = some ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 4, 12 * m + 15]⟩ := by
+    have a1 : (⟨[(8 * m + 6, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 3), .mark), (2 * q + 4, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * q + 4, .bot)], true, [0 + 1 + (4 * m + 3), 5 + 1 + 3 * (4 * m + 3)]⟩ : AState) = ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 4, 12 * m + 15]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 4, 12 * m + 15]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 4, 12 * m + 18]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 4, 12 * m + 15]⟩ : AState) = ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 3 + 1, 12 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 3 + 1, 12 * m + 14 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 4, 12 * m + 18]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 3 + 1, 12 * m + 14 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [4 * m + 4, 12 * m + 18]⟩ = some ⟨[(1, .bot)], true, [q + 4 * m + 5, 3 * q + 12 * m + 21]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [4 * m + 4, 12 * m + 18]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [4 * m + 3 + 1, 12 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [4 * m + 3 + 1 + (q + 1), 12 * m + 17 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 5, 3 * q + 12 * m + 21]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s4 : iterA (1) ⟨[(1, .bot)], true, [q + 4 * m + 5, 3 * q + 12 * m + 21]⟩ = some ⟨[], false, [q + 4 * m + 6, 3 * q + 12 * m + 24]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 4 * m + 5, 3 * q + 12 * m + 21]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 4 + 1, 3 * q + 12 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 4 * m + 4 + 1, 3 * q + 12 * m + 20 + 1]⟩ = some ⟨[], false, [q + 4 * m + 6, 3 * q + 12 * m + 24]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 4 * m + 4 + 1, 3 * q + 12 * m + 20 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (s4))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 4 mod 16 (from 20). -/
+theorem round_odd3_c4_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 4) + ((1) + ((q + 1) + ((1)))))) ⟨[], false, [4 * q + 7, 16 * m + 20]⟩ = some ⟨[], false, [q + 4 * m + 10, 3 * q + 12 * m + 24]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 16 * m + 20]⟩ = some ⟨[(8 * m + 8, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 16 * m + 20]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 16 * m + 20]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 16 * m + 20]⟩ = some ⟨[(8 * m + 8, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 20 := by omega
+      have h2 : 2 ≤ 16 * m + 20 := by omega
+      have h3 : (16 * m + 20 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (16 * m + 20 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 4) ⟨[(8 * m + 8, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 8, 12 * m + 15]⟩ := by
+    have a1 : (⟨[(8 * m + 8, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 4), .mark), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * q + 4, .bot)], true, [3 + 1 + (4 * m + 4), 2 + 1 + 3 * (4 * m + 4)]⟩ : AState) = ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 8, 12 * m + 15]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 8, 12 * m + 15]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 8, 12 * m + 18]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 8, 12 * m + 15]⟩ : AState) = ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 7 + 1, 12 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 7 + 1, 12 * m + 14 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 8, 12 * m + 18]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 7 + 1, 12 * m + 14 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [4 * m + 8, 12 * m + 18]⟩ = some ⟨[(1, .bot)], true, [q + 4 * m + 9, 3 * q + 12 * m + 21]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [4 * m + 8, 12 * m + 18]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [4 * m + 7 + 1, 12 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [4 * m + 7 + 1 + (q + 1), 12 * m + 17 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 9, 3 * q + 12 * m + 21]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s4 : iterA (1) ⟨[(1, .bot)], true, [q + 4 * m + 9, 3 * q + 12 * m + 21]⟩ = some ⟨[], false, [q + 4 * m + 10, 3 * q + 12 * m + 24]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 4 * m + 9, 3 * q + 12 * m + 21]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 8 + 1, 3 * q + 12 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 4 * m + 8 + 1, 3 * q + 12 * m + 20 + 1]⟩ = some ⟨[], false, [q + 4 * m + 10, 3 * q + 12 * m + 24]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 4 * m + 8 + 1, 3 * q + 12 * m + 20 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (s4))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 7 mod 16 (from 23). -/
+theorem round_odd3_c7_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 4) + ((1) + ((q + 1) + ((1)))))) ⟨[], false, [4 * q + 7, 16 * m + 23]⟩ = some ⟨[], false, [q + 4 * m + 7, 3 * q + 12 * m + 27]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 16 * m + 23]⟩ = some ⟨[(8 * m + 8, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 16 * m + 23]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 16 * m + 23]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 16 * m + 23]⟩ = some ⟨[(8 * m + 8, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 23 := by omega
+      have h2 : 2 ≤ 16 * m + 23 := by omega
+      have h3 : ¬ (16 * m + 23 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (16 * m + 23 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 4) ⟨[(8 * m + 8, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ = some ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 5, 12 * m + 18]⟩ := by
+    have a1 : (⟨[(8 * m + 8, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 4), .mark), (2 * q + 4, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * q + 4, .bot)], true, [0 + 1 + (4 * m + 4), 5 + 1 + 3 * (4 * m + 4)]⟩ : AState) = ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 5, 12 * m + 18]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 5, 12 * m + 18]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 5, 12 * m + 21]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 5, 12 * m + 18]⟩ : AState) = ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 4 + 1, 12 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 4 + 1, 12 * m + 17 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 5, 12 * m + 21]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 4 + 1, 12 * m + 17 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [4 * m + 5, 12 * m + 21]⟩ = some ⟨[(1, .bot)], true, [q + 4 * m + 6, 3 * q + 12 * m + 24]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [4 * m + 5, 12 * m + 21]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [4 * m + 4 + 1, 12 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [4 * m + 4 + 1 + (q + 1), 12 * m + 20 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 6, 3 * q + 12 * m + 24]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s4 : iterA (1) ⟨[(1, .bot)], true, [q + 4 * m + 6, 3 * q + 12 * m + 24]⟩ = some ⟨[], false, [q + 4 * m + 7, 3 * q + 12 * m + 27]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 4 * m + 6, 3 * q + 12 * m + 24]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 5 + 1, 3 * q + 12 * m + 23 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 4 * m + 5 + 1, 3 * q + 12 * m + 23 + 1]⟩ = some ⟨[], false, [q + 4 * m + 7, 3 * q + 12 * m + 27]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 4 * m + 5 + 1, 3 * q + 12 * m + 23 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (s4))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 8 mod 16 (from 8). -/
+theorem round_odd3_c8_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 1) + ((1) + ((q + 1) + ((1)))))) ⟨[], false, [4 * q + 7, 16 * m + 8]⟩ = some ⟨[], false, [q + 4 * m + 7, 3 * q + 12 * m + 15]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 16 * m + 8]⟩ = some ⟨[(8 * m + 2, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 16 * m + 8]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 16 * m + 8]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 16 * m + 8]⟩ = some ⟨[(8 * m + 2, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 8 := by omega
+      have h2 : 2 ≤ 16 * m + 8 := by omega
+      have h3 : (16 * m + 8 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (16 * m + 8 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 1) ⟨[(8 * m + 2, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 5, 12 * m + 6]⟩ := by
+    have a1 : (⟨[(8 * m + 2, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 1), .mark), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * q + 4, .bot)], true, [3 + 1 + (4 * m + 1), 2 + 1 + 3 * (4 * m + 1)]⟩ : AState) = ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 5, 12 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 5, 12 * m + 6]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 5, 12 * m + 9]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 5, 12 * m + 6]⟩ : AState) = ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 4 + 1, 12 * m + 5 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 4 + 1, 12 * m + 5 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 5, 12 * m + 9]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 4 + 1, 12 * m + 5 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [4 * m + 5, 12 * m + 9]⟩ = some ⟨[(1, .bot)], true, [q + 4 * m + 6, 3 * q + 12 * m + 12]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [4 * m + 5, 12 * m + 9]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [4 * m + 4 + 1, 12 * m + 8 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [4 * m + 4 + 1 + (q + 1), 12 * m + 8 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 6, 3 * q + 12 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s4 : iterA (1) ⟨[(1, .bot)], true, [q + 4 * m + 6, 3 * q + 12 * m + 12]⟩ = some ⟨[], false, [q + 4 * m + 7, 3 * q + 12 * m + 15]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 4 * m + 6, 3 * q + 12 * m + 12]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 5 + 1, 3 * q + 12 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 4 * m + 5 + 1, 3 * q + 12 * m + 11 + 1]⟩ = some ⟨[], false, [q + 4 * m + 7, 3 * q + 12 * m + 15]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 4 * m + 5 + 1, 3 * q + 12 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (s4))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 11) and c = 9 mod 16 (from 25). -/
+theorem round_odd3_c9_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 4) + ((1) + ((1) + ((m + 1) + ((1) + ((q + 1) + ((1))))))))) ⟨[], false, [4 * q + 11, 16 * m + 25]⟩ = some ⟨[], false, [q + 3, 3 * q + 13 * m + 31, 3 * m + 6]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 11, 16 * m + 25]⟩ = some ⟨[(8 * m + 9, .mark), (2 * q + 6, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 11, 16 * m + 25]⟩ : AState) = ⟨[], false, [4 * q + 10 + 1, 16 * m + 25]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 10 + 1, 16 * m + 25]⟩ = some ⟨[(8 * m + 9, .mark), (2 * q + 6, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 10 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 25 := by omega
+      have h2 : 2 ≤ 16 * m + 25 := by omega
+      have h3 : ¬ (16 * m + 25 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (16 * m + 25 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 4) ⟨[(8 * m + 9, .mark), (2 * q + 6, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 6, .bot)], true, [4 * m + 5, 12 * m + 18]⟩ := by
+    have a1 : (⟨[(8 * m + 9, .mark), (2 * q + 6, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 4), .mark), (2 * q + 6, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 6, .bot)], true, [0 + 1 + (4 * m + 4), 5 + 1 + 3 * (4 * m + 4)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 6, .bot)], true, [4 * m + 5, 12 * m + 18]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 6, .bot)], true, [4 * m + 5, 12 * m + 18]⟩ = some ⟨[(2 * q + 6, .bot)], false, [4 * m + 6, 12 * m + 21]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 6, .bot)], true, [4 * m + 5, 12 * m + 18]⟩ : AState) = ⟨[(1, .mark), (2 * q + 6, .bot)], true, [4 * m + 4 + 1, 12 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 6, .bot)], true, [4 * m + 4 + 1, 12 * m + 17 + 1]⟩ = some ⟨[(2 * q + 6, .bot)], false, [4 * m + 6, 12 * m + 21]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 6, .bot)], true, [4 * m + 4 + 1, 12 * m + 17 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 6, .bot)], false, [4 * m + 6, 12 * m + 21]⟩ = some ⟨[(2 * m + 2, .seam), (2 * q + 5, .bot)], true, [12 * m + 21, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 6, .bot)], false, [4 * m + 6, 12 * m + 21]⟩ : AState) = ⟨[(2 * q + 5 + 1, .bot)], false, [4 * m + 5 + 1, 12 * m + 21]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 5 + 1, .bot)], false, [4 * m + 5 + 1, 12 * m + 21]⟩ = some ⟨[(2 * m + 2, .seam), (2 * q + 5, .bot)], true, [12 * m + 21, 3]⟩ := by
+      have h0 : ¬ (4 * m + 5 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 12 * m + 21 := by omega
+      have h2 : 2 ≤ 1 + (4 * m + 5 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (m + 1) ⟨[(2 * m + 2, .seam), (2 * q + 5, .bot)], true, [12 * m + 21, 3]⟩ = some ⟨[(0, .seam), (2 * q + 5, .bot)], true, [13 * m + 22, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(2 * m + 2, .seam), (2 * q + 5, .bot)], true, [12 * m + 21, 3]⟩ : AState) = ⟨[(0 + 2 * (m + 1), .seam), (2 * q + 5, .bot)], true, [12 * m + 20 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (2 * q + 5, .bot)], true, [12 * m + 20 + 1 + (m + 1), 2 + 1 + 3 * (m + 1)]⟩ : AState) = ⟨[(0, .seam), (2 * q + 5, .bot)], true, [13 * m + 22, 3 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(0, .seam), (2 * q + 5, .bot)], true, [13 * m + 22, 3 * m + 6]⟩ = some ⟨[(2 * q + 3, .bot)], true, [1, 13 * m + 25, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(0, .seam), (2 * q + 5, .bot)], true, [13 * m + 22, 3 * m + 6]⟩ : AState) = ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [13 * m + 21 + 1, 3 * m + 5 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [13 * m + 21 + 1, 3 * m + 5 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [1, 13 * m + 25, 3 * m + 6]⟩ := by
+      have e0 : next ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [13 * m + 21 + 1, 3 * m + 5 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [1, 13 * m + 25, 3 * m + 6]⟩ = some ⟨[(1, .bot)], true, [q + 2, 3 * q + 13 * m + 28, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [1, 13 * m + 25, 3 * m + 6]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [0 + 1, 13 * m + 24 + 1, 3 * m + 6]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [0 + 1 + (q + 1), 13 * m + 24 + 1 + 3 * (q + 1), 3 * m + 6]⟩ : AState) = ⟨[(1, .bot)], true, [q + 2, 3 * q + 13 * m + 28, 3 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s7 : iterA (1) ⟨[(1, .bot)], true, [q + 2, 3 * q + 13 * m + 28, 3 * m + 6]⟩ = some ⟨[], false, [q + 3, 3 * q + 13 * m + 31, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 2, 3 * q + 13 * m + 28, 3 * m + 6]⟩ : AState) = ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 13 * m + 27 + 1, 3 * m + 6]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 13 * m + 27 + 1, 3 * m + 6]⟩ = some ⟨[], false, [q + 3, 3 * q + 13 * m + 31, 3 * m + 6]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 13 * m + 27 + 1, 3 * m + 6]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (s7)))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 11) and c = 10 mod 16 (from 10). -/
+theorem round_odd3_c10_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 1) + ((1) + ((1) + ((m + 1) + ((1) + ((q + 1) + ((1))))))))) ⟨[], false, [4 * q + 11, 16 * m + 10]⟩ = some ⟨[], false, [q + 3, 3 * q + 13 * m + 19, 3 * m + 6]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 11, 16 * m + 10]⟩ = some ⟨[(8 * m + 3, .mark), (2 * q + 6, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 11, 16 * m + 10]⟩ : AState) = ⟨[], false, [4 * q + 10 + 1, 16 * m + 10]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 10 + 1, 16 * m + 10]⟩ = some ⟨[(8 * m + 3, .mark), (2 * q + 6, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 10 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 10 := by omega
+      have h2 : 2 ≤ 16 * m + 10 := by omega
+      have h3 : (16 * m + 10 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (16 * m + 10 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 1) ⟨[(8 * m + 3, .mark), (2 * q + 6, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 6, .bot)], true, [4 * m + 5, 12 * m + 6]⟩ := by
+    have a1 : (⟨[(8 * m + 3, .mark), (2 * q + 6, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 1), .mark), (2 * q + 6, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 6, .bot)], true, [3 + 1 + (4 * m + 1), 2 + 1 + 3 * (4 * m + 1)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 6, .bot)], true, [4 * m + 5, 12 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 6, .bot)], true, [4 * m + 5, 12 * m + 6]⟩ = some ⟨[(2 * q + 6, .bot)], false, [4 * m + 6, 12 * m + 9]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 6, .bot)], true, [4 * m + 5, 12 * m + 6]⟩ : AState) = ⟨[(1, .mark), (2 * q + 6, .bot)], true, [4 * m + 4 + 1, 12 * m + 5 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 6, .bot)], true, [4 * m + 4 + 1, 12 * m + 5 + 1]⟩ = some ⟨[(2 * q + 6, .bot)], false, [4 * m + 6, 12 * m + 9]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 6, .bot)], true, [4 * m + 4 + 1, 12 * m + 5 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 6, .bot)], false, [4 * m + 6, 12 * m + 9]⟩ = some ⟨[(2 * m + 2, .seam), (2 * q + 5, .bot)], true, [12 * m + 9, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 6, .bot)], false, [4 * m + 6, 12 * m + 9]⟩ : AState) = ⟨[(2 * q + 5 + 1, .bot)], false, [4 * m + 5 + 1, 12 * m + 9]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 5 + 1, .bot)], false, [4 * m + 5 + 1, 12 * m + 9]⟩ = some ⟨[(2 * m + 2, .seam), (2 * q + 5, .bot)], true, [12 * m + 9, 3]⟩ := by
+      have h0 : ¬ (4 * m + 5 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 12 * m + 9 := by omega
+      have h2 : 2 ≤ 1 + (4 * m + 5 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (m + 1) ⟨[(2 * m + 2, .seam), (2 * q + 5, .bot)], true, [12 * m + 9, 3]⟩ = some ⟨[(0, .seam), (2 * q + 5, .bot)], true, [13 * m + 10, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(2 * m + 2, .seam), (2 * q + 5, .bot)], true, [12 * m + 9, 3]⟩ : AState) = ⟨[(0 + 2 * (m + 1), .seam), (2 * q + 5, .bot)], true, [12 * m + 8 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (2 * q + 5, .bot)], true, [12 * m + 8 + 1 + (m + 1), 2 + 1 + 3 * (m + 1)]⟩ : AState) = ⟨[(0, .seam), (2 * q + 5, .bot)], true, [13 * m + 10, 3 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(0, .seam), (2 * q + 5, .bot)], true, [13 * m + 10, 3 * m + 6]⟩ = some ⟨[(2 * q + 3, .bot)], true, [1, 13 * m + 13, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(0, .seam), (2 * q + 5, .bot)], true, [13 * m + 10, 3 * m + 6]⟩ : AState) = ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [13 * m + 9 + 1, 3 * m + 5 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [13 * m + 9 + 1, 3 * m + 5 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [1, 13 * m + 13, 3 * m + 6]⟩ := by
+      have e0 : next ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [13 * m + 9 + 1, 3 * m + 5 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [1, 13 * m + 13, 3 * m + 6]⟩ = some ⟨[(1, .bot)], true, [q + 2, 3 * q + 13 * m + 16, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [1, 13 * m + 13, 3 * m + 6]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [0 + 1, 13 * m + 12 + 1, 3 * m + 6]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [0 + 1 + (q + 1), 13 * m + 12 + 1 + 3 * (q + 1), 3 * m + 6]⟩ : AState) = ⟨[(1, .bot)], true, [q + 2, 3 * q + 13 * m + 16, 3 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s7 : iterA (1) ⟨[(1, .bot)], true, [q + 2, 3 * q + 13 * m + 16, 3 * m + 6]⟩ = some ⟨[], false, [q + 3, 3 * q + 13 * m + 19, 3 * m + 6]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 2, 3 * q + 13 * m + 16, 3 * m + 6]⟩ : AState) = ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 13 * m + 15 + 1, 3 * m + 6]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 13 * m + 15 + 1, 3 * m + 6]⟩ = some ⟨[], false, [q + 3, 3 * q + 13 * m + 19, 3 * m + 6]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 13 * m + 15 + 1, 3 * m + 6]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (s7)))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 11 mod 16 (from 11). -/
+theorem round_odd3_c11_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 1) + ((1) + ((q + 1) + ((1)))))) ⟨[], false, [4 * q + 7, 16 * m + 11]⟩ = some ⟨[], false, [q + 4 * m + 4, 3 * q + 12 * m + 18]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 16 * m + 11]⟩ = some ⟨[(8 * m + 2, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 16 * m + 11]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 16 * m + 11]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 16 * m + 11]⟩ = some ⟨[(8 * m + 2, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 11 := by omega
+      have h2 : 2 ≤ 16 * m + 11 := by omega
+      have h3 : ¬ (16 * m + 11 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (16 * m + 11 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 1) ⟨[(8 * m + 2, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ = some ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 2, 12 * m + 9]⟩ := by
+    have a1 : (⟨[(8 * m + 2, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 1), .mark), (2 * q + 4, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * q + 4, .bot)], true, [0 + 1 + (4 * m + 1), 5 + 1 + 3 * (4 * m + 1)]⟩ : AState) = ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 2, 12 * m + 9]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 2, 12 * m + 9]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 2, 12 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 2, 12 * m + 9]⟩ : AState) = ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 1 + 1, 12 * m + 8 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 1 + 1, 12 * m + 8 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 2, 12 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 1 + 1, 12 * m + 8 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [4 * m + 2, 12 * m + 12]⟩ = some ⟨[(1, .bot)], true, [q + 4 * m + 3, 3 * q + 12 * m + 15]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [4 * m + 2, 12 * m + 12]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [4 * m + 1 + 1, 12 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [4 * m + 1 + 1 + (q + 1), 12 * m + 11 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 3, 3 * q + 12 * m + 15]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s4 : iterA (1) ⟨[(1, .bot)], true, [q + 4 * m + 3, 3 * q + 12 * m + 15]⟩ = some ⟨[], false, [q + 4 * m + 4, 3 * q + 12 * m + 18]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 4 * m + 3, 3 * q + 12 * m + 15]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 2 + 1, 3 * q + 12 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 4 * m + 2 + 1, 3 * q + 12 * m + 14 + 1]⟩ = some ⟨[], false, [q + 4 * m + 4, 3 * q + 12 * m + 18]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 4 * m + 2 + 1, 3 * q + 12 * m + 14 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (s4))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 12 mod 16 (from 12). -/
+theorem round_odd3_c12_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 2) + ((1) + ((q + 1) + ((1)))))) ⟨[], false, [4 * q + 7, 16 * m + 12]⟩ = some ⟨[], false, [q + 4 * m + 8, 3 * q + 12 * m + 18]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 16 * m + 12]⟩ = some ⟨[(8 * m + 4, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 16 * m + 12]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 16 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 16 * m + 12]⟩ = some ⟨[(8 * m + 4, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 12 := by omega
+      have h2 : 2 ≤ 16 * m + 12 := by omega
+      have h3 : (16 * m + 12 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (16 * m + 12 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 2) ⟨[(8 * m + 4, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 6, 12 * m + 9]⟩ := by
+    have a1 : (⟨[(8 * m + 4, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 2), .mark), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * q + 4, .bot)], true, [3 + 1 + (4 * m + 2), 2 + 1 + 3 * (4 * m + 2)]⟩ : AState) = ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 6, 12 * m + 9]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 6, 12 * m + 9]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 6, 12 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 6, 12 * m + 9]⟩ : AState) = ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 5 + 1, 12 * m + 8 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 5 + 1, 12 * m + 8 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 6, 12 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 5 + 1, 12 * m + 8 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [4 * m + 6, 12 * m + 12]⟩ = some ⟨[(1, .bot)], true, [q + 4 * m + 7, 3 * q + 12 * m + 15]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [4 * m + 6, 12 * m + 12]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [4 * m + 5 + 1, 12 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [4 * m + 5 + 1 + (q + 1), 12 * m + 11 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 7, 3 * q + 12 * m + 15]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s4 : iterA (1) ⟨[(1, .bot)], true, [q + 4 * m + 7, 3 * q + 12 * m + 15]⟩ = some ⟨[], false, [q + 4 * m + 8, 3 * q + 12 * m + 18]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 4 * m + 7, 3 * q + 12 * m + 15]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 6 + 1, 3 * q + 12 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 4 * m + 6 + 1, 3 * q + 12 * m + 14 + 1]⟩ = some ⟨[], false, [q + 4 * m + 8, 3 * q + 12 * m + 18]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 4 * m + 6 + 1, 3 * q + 12 * m + 14 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (s4))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 13 mod 16 (from 29). -/
+theorem round_odd3_c13_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 5) + ((1) + ((1) + ((3 * m + 5) + ((1) + ((m + 1) + ((1) + ((q + 1) + ((1))))))))))) ⟨[], false, [4 * q + 7, 16 * m + 29]⟩ = some ⟨[], false, [q + 4 * m + 13, 3 * q + 12 * m + 33]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 16 * m + 29]⟩ = some ⟨[(8 * m + 11, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 16 * m + 29]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 16 * m + 29]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 16 * m + 29]⟩ = some ⟨[(8 * m + 11, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 29 := by omega
+      have h2 : 2 ≤ 16 * m + 29 := by omega
+      have h3 : ¬ (16 * m + 29 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (16 * m + 29 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 5) ⟨[(8 * m + 11, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 6, 12 * m + 21]⟩ := by
+    have a1 : (⟨[(8 * m + 11, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 5), .mark), (2 * q + 4, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [0 + 1 + (4 * m + 5), 5 + 1 + 3 * (4 * m + 5)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 6, 12 * m + 21]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 6, 12 * m + 21]⟩ = some ⟨[(2 * q + 4, .bot)], false, [4 * m + 7, 12 * m + 24]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 6, 12 * m + 21]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 5 + 1, 12 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 5 + 1, 12 * m + 20 + 1]⟩ = some ⟨[(2 * q + 4, .bot)], false, [4 * m + 7, 12 * m + 24]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 5 + 1, 12 * m + 20 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 4, .bot)], false, [4 * m + 7, 12 * m + 24]⟩ = some ⟨[(6 * m + 10, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 4, .bot)], false, [4 * m + 7, 12 * m + 24]⟩ : AState) = ⟨[(2 * q + 3 + 1, .bot)], false, [4 * m + 6 + 1, 12 * m + 24]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 3 + 1, .bot)], false, [4 * m + 6 + 1, 12 * m + 24]⟩ = some ⟨[(6 * m + 10, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * m + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 12 * m + 24 := by omega
+      have h2 : 2 ≤ 12 * m + 24 := by omega
+      have h3 : (12 * m + 24 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (12 * m + 24 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (3 * m + 5) ⟨[(6 * m + 10, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [3 * m + 9, 9 * m + 18]⟩ := by
+    have a1 : (⟨[(6 * m + 10, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (3 * m + 5), .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (3 * m + 5), 2 + 1 + 3 * (3 * m + 5)]⟩ : AState) = ⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [3 * m + 9, 9 * m + 18]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [3 * m + 9, 9 * m + 18]⟩ = some ⟨[(2 * m + 3, .seam), (2 * q + 3, .bot)], true, [3 * m + 9, 9 * m + 21]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [3 * m + 9, 9 * m + 18]⟩ : AState) = ⟨[(0, .mark), (2 * m + 3 + 1, .seam), (2 * q + 3, .bot)], true, [3 * m + 8 + 1, 9 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * m + 3 + 1, .seam), (2 * q + 3, .bot)], true, [3 * m + 8 + 1, 9 * m + 17 + 1]⟩ = some ⟨[(2 * m + 3, .seam), (2 * q + 3, .bot)], true, [3 * m + 9, 9 * m + 21]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * m + 3 + 1, .seam), (2 * q + 3, .bot)], true, [3 * m + 8 + 1, 9 * m + 17 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (m + 1) ⟨[(2 * m + 3, .seam), (2 * q + 3, .bot)], true, [3 * m + 9, 9 * m + 21]⟩ = some ⟨[(1, .seam), (2 * q + 3, .bot)], true, [4 * m + 10, 12 * m + 24]⟩ := by
+    have a1 : (⟨[(2 * m + 3, .seam), (2 * q + 3, .bot)], true, [3 * m + 9, 9 * m + 21]⟩ : AState) = ⟨[(1 + 2 * (m + 1), .seam), (2 * q + 3, .bot)], true, [3 * m + 8 + 1, 9 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [3 * m + 8 + 1 + (m + 1), 9 * m + 20 + 1 + 3 * (m + 1)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3, .bot)], true, [4 * m + 10, 12 * m + 24]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s7 : iterA (1) ⟨[(1, .seam), (2 * q + 3, .bot)], true, [4 * m + 10, 12 * m + 24]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 12, 12 * m + 27]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [4 * m + 10, 12 * m + 24]⟩ : AState) = ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [4 * m + 9 + 1, 12 * m + 23 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [4 * m + 9 + 1, 12 * m + 23 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 12, 12 * m + 27]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [4 * m + 9 + 1, 12 * m + 23 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s8 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [4 * m + 12, 12 * m + 27]⟩ = some ⟨[(0, .bot)], true, [q + 4 * m + 13, 3 * q + 12 * m + 30]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [4 * m + 12, 12 * m + 27]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [4 * m + 11 + 1, 12 * m + 26 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [4 * m + 11 + 1 + (q + 1), 12 * m + 26 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 13, 3 * q + 12 * m + 30]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s9 : iterA (1) ⟨[(0, .bot)], true, [q + 4 * m + 13, 3 * q + 12 * m + 30]⟩ = some ⟨[], false, [q + 4 * m + 13, 3 * q + 12 * m + 33]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 4 * m + 13, 3 * q + 12 * m + 30]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 12 + 1, 3 * q + 12 * m + 29 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 4 * m + 12 + 1, 3 * q + 12 * m + 29 + 1]⟩ = some ⟨[], false, [q + 4 * m + 13, 3 * q + 12 * m + 33]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 4 * m + 12 + 1, 3 * q + 12 * m + 29 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (s9)))))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 14 mod 16 (from 14). -/
+theorem round_odd3_c14_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 2) + ((1) + ((1) + ((3 * m + 2) + ((1) + ((m + 1) + ((1) + ((q + 1) + ((1))))))))))) ⟨[], false, [4 * q + 7, 16 * m + 14]⟩ = some ⟨[], false, [q + 4 * m + 10, 3 * q + 12 * m + 24]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 16 * m + 14]⟩ = some ⟨[(8 * m + 5, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 16 * m + 14]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 16 * m + 14]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 16 * m + 14]⟩ = some ⟨[(8 * m + 5, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 14 := by omega
+      have h2 : 2 ≤ 16 * m + 14 := by omega
+      have h3 : (16 * m + 14 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (16 * m + 14 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 2) ⟨[(8 * m + 5, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 6, 12 * m + 9]⟩ := by
+    have a1 : (⟨[(8 * m + 5, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 2), .mark), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [3 + 1 + (4 * m + 2), 2 + 1 + 3 * (4 * m + 2)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 6, 12 * m + 9]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 6, 12 * m + 9]⟩ = some ⟨[(2 * q + 4, .bot)], false, [4 * m + 7, 12 * m + 12]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 6, 12 * m + 9]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 5 + 1, 12 * m + 8 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 5 + 1, 12 * m + 8 + 1]⟩ = some ⟨[(2 * q + 4, .bot)], false, [4 * m + 7, 12 * m + 12]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [4 * m + 5 + 1, 12 * m + 8 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 4, .bot)], false, [4 * m + 7, 12 * m + 12]⟩ = some ⟨[(6 * m + 4, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 4, .bot)], false, [4 * m + 7, 12 * m + 12]⟩ : AState) = ⟨[(2 * q + 3 + 1, .bot)], false, [4 * m + 6 + 1, 12 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 3 + 1, .bot)], false, [4 * m + 6 + 1, 12 * m + 12]⟩ = some ⟨[(6 * m + 4, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * m + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 12 * m + 12 := by omega
+      have h2 : 2 ≤ 12 * m + 12 := by omega
+      have h3 : (12 * m + 12 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (12 * m + 12 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (3 * m + 2) ⟨[(6 * m + 4, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [3 * m + 6, 9 * m + 9]⟩ := by
+    have a1 : (⟨[(6 * m + 4, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (3 * m + 2), .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (3 * m + 2), 2 + 1 + 3 * (3 * m + 2)]⟩ : AState) = ⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [3 * m + 6, 9 * m + 9]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [3 * m + 6, 9 * m + 9]⟩ = some ⟨[(2 * m + 3, .seam), (2 * q + 3, .bot)], true, [3 * m + 6, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * m + 4, .seam), (2 * q + 3, .bot)], true, [3 * m + 6, 9 * m + 9]⟩ : AState) = ⟨[(0, .mark), (2 * m + 3 + 1, .seam), (2 * q + 3, .bot)], true, [3 * m + 5 + 1, 9 * m + 8 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * m + 3 + 1, .seam), (2 * q + 3, .bot)], true, [3 * m + 5 + 1, 9 * m + 8 + 1]⟩ = some ⟨[(2 * m + 3, .seam), (2 * q + 3, .bot)], true, [3 * m + 6, 9 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * m + 3 + 1, .seam), (2 * q + 3, .bot)], true, [3 * m + 5 + 1, 9 * m + 8 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (m + 1) ⟨[(2 * m + 3, .seam), (2 * q + 3, .bot)], true, [3 * m + 6, 9 * m + 12]⟩ = some ⟨[(1, .seam), (2 * q + 3, .bot)], true, [4 * m + 7, 12 * m + 15]⟩ := by
+    have a1 : (⟨[(2 * m + 3, .seam), (2 * q + 3, .bot)], true, [3 * m + 6, 9 * m + 12]⟩ : AState) = ⟨[(1 + 2 * (m + 1), .seam), (2 * q + 3, .bot)], true, [3 * m + 5 + 1, 9 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [3 * m + 5 + 1 + (m + 1), 9 * m + 11 + 1 + 3 * (m + 1)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3, .bot)], true, [4 * m + 7, 12 * m + 15]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s7 : iterA (1) ⟨[(1, .seam), (2 * q + 3, .bot)], true, [4 * m + 7, 12 * m + 15]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 9, 12 * m + 18]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [4 * m + 7, 12 * m + 15]⟩ : AState) = ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [4 * m + 6 + 1, 12 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [4 * m + 6 + 1, 12 * m + 14 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [4 * m + 9, 12 * m + 18]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [4 * m + 6 + 1, 12 * m + 14 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s8 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [4 * m + 9, 12 * m + 18]⟩ = some ⟨[(0, .bot)], true, [q + 4 * m + 10, 3 * q + 12 * m + 21]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [4 * m + 9, 12 * m + 18]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [4 * m + 8 + 1, 12 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [4 * m + 8 + 1 + (q + 1), 12 * m + 17 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 10, 3 * q + 12 * m + 21]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s9 : iterA (1) ⟨[(0, .bot)], true, [q + 4 * m + 10, 3 * q + 12 * m + 21]⟩ = some ⟨[], false, [q + 4 * m + 10, 3 * q + 12 * m + 24]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 4 * m + 10, 3 * q + 12 * m + 21]⟩ : AState) = ⟨[(0, .bot)], true, [q + 4 * m + 9 + 1, 3 * q + 12 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 4 * m + 9 + 1, 3 * q + 12 * m + 20 + 1]⟩ = some ⟨[], false, [q + 4 * m + 10, 3 * q + 12 * m + 24]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 4 * m + 9 + 1, 3 * q + 12 * m + 20 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (s9)))))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 15 mod 16 (from 15). -/
+theorem round_odd3_c15_mod16 (q m : Nat) :
+    iterA ((1) + ((4 * m + 2) + ((1) + ((q + 1) + ((1)))))) ⟨[], false, [4 * q + 7, 16 * m + 15]⟩ = some ⟨[], false, [q + 4 * m + 5, 3 * q + 12 * m + 21]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 16 * m + 15]⟩ = some ⟨[(8 * m + 4, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 16 * m + 15]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 16 * m + 15]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 16 * m + 15]⟩ = some ⟨[(8 * m + 4, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 16 * m + 15 := by omega
+      have h2 : 2 ≤ 16 * m + 15 := by omega
+      have h3 : ¬ (16 * m + 15 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (16 * m + 15 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (4 * m + 2) ⟨[(8 * m + 4, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ = some ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 3, 12 * m + 12]⟩ := by
+    have a1 : (⟨[(8 * m + 4, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 2), .mark), (2 * q + 4, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (2 * q + 4, .bot)], true, [0 + 1 + (4 * m + 2), 5 + 1 + 3 * (4 * m + 2)]⟩ : AState) = ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 3, 12 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 3, 12 * m + 12]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 3, 12 * m + 15]⟩ := by
+    have a1 : (⟨[(0, .mark), (2 * q + 4, .bot)], true, [4 * m + 3, 12 * m + 12]⟩ : AState) = ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 2 + 1, 12 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 2 + 1, 12 * m + 11 + 1]⟩ = some ⟨[(2 * q + 3, .bot)], true, [4 * m + 3, 12 * m + 15]⟩ := by
+      have e0 : next ⟨[(0, .mark), (2 * q + 3 + 1, .bot)], true, [4 * m + 2 + 1, 12 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [4 * m + 3, 12 * m + 15]⟩ = some ⟨[(1, .bot)], true, [q + 4 * m + 4, 3 * q + 12 * m + 18]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [4 * m + 3, 12 * m + 15]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [4 * m + 2 + 1, 12 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [4 * m + 2 + 1 + (q + 1), 12 * m + 14 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 4, 3 * q + 12 * m + 18]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s4 : iterA (1) ⟨[(1, .bot)], true, [q + 4 * m + 4, 3 * q + 12 * m + 18]⟩ = some ⟨[], false, [q + 4 * m + 5, 3 * q + 12 * m + 21]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 4 * m + 4, 3 * q + 12 * m + 18]⟩ : AState) = ⟨[(1, .bot)], true, [q + 4 * m + 3 + 1, 3 * q + 12 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 4 * m + 3 + 1, 3 * q + 12 * m + 17 + 1]⟩ = some ⟨[], false, [q + 4 * m + 5, 3 * q + 12 * m + 21]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 4 * m + 3 + 1, 3 * q + 12 * m + 17 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (s4))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 21 mod 64 (from 85). -/
+theorem round_odd3_c21_mod64 (q m : Nat) :
+    iterA ((1) + ((16 * m + 19) + ((1) + ((1) + ((12 * m + 15) + ((1) + ((1) + ((3 * m + 4) + ((1) + ((4 * m + 4) + ((1) + ((q + 1) + ((1)))))))))))))) ⟨[], false, [4 * q + 7, 64 * m + 85]⟩ = some ⟨[], false, [q + 43 * m + 64, 3 * q + 21 * m + 39]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 64 * m + 85]⟩ = some ⟨[(32 * m + 39, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 64 * m + 85]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 64 * m + 85]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 64 * m + 85]⟩ = some ⟨[(32 * m + 39, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 64 * m + 85 := by omega
+      have h2 : 2 ≤ 64 * m + 85 := by omega
+      have h3 : ¬ (64 * m + 85 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (64 * m + 85 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (16 * m + 19) ⟨[(32 * m + 39, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 20, 48 * m + 63]⟩ := by
+    have a1 : (⟨[(32 * m + 39, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 19), .mark), (2 * q + 4, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [0 + 1 + (16 * m + 19), 5 + 1 + 3 * (16 * m + 19)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 20, 48 * m + 63]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 20, 48 * m + 63]⟩ = some ⟨[(2 * q + 4, .bot)], false, [16 * m + 21, 48 * m + 66]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 20, 48 * m + 63]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 19 + 1, 48 * m + 62 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 19 + 1, 48 * m + 62 + 1]⟩ = some ⟨[(2 * q + 4, .bot)], false, [16 * m + 21, 48 * m + 66]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 19 + 1, 48 * m + 62 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 4, .bot)], false, [16 * m + 21, 48 * m + 66]⟩ = some ⟨[(24 * m + 31, .mark), (8 * m + 11, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 4, .bot)], false, [16 * m + 21, 48 * m + 66]⟩ : AState) = ⟨[(2 * q + 3 + 1, .bot)], false, [16 * m + 20 + 1, 48 * m + 66]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 3 + 1, .bot)], false, [16 * m + 20 + 1, 48 * m + 66]⟩ = some ⟨[(24 * m + 31, .mark), (8 * m + 11, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (16 * m + 20 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 48 * m + 66 := by omega
+      have h2 : 2 ≤ 48 * m + 66 := by omega
+      have h3 : (48 * m + 66 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (48 * m + 66 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (12 * m + 15) ⟨[(24 * m + 31, .mark), (8 * m + 11, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (8 * m + 11, .seam), (2 * q + 3, .bot)], true, [12 * m + 19, 36 * m + 48]⟩ := by
+    have a1 : (⟨[(24 * m + 31, .mark), (8 * m + 11, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 15), .mark), (8 * m + 11, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (8 * m + 11, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (12 * m + 15), 2 + 1 + 3 * (12 * m + 15)]⟩ : AState) = ⟨[(1, .mark), (8 * m + 11, .seam), (2 * q + 3, .bot)], true, [12 * m + 19, 36 * m + 48]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (8 * m + 11, .seam), (2 * q + 3, .bot)], true, [12 * m + 19, 36 * m + 48]⟩ = some ⟨[(8 * m + 11, .seam), (2 * q + 3, .bot)], false, [12 * m + 20, 36 * m + 51]⟩ := by
+    have a1 : (⟨[(1, .mark), (8 * m + 11, .seam), (2 * q + 3, .bot)], true, [12 * m + 19, 36 * m + 48]⟩ : AState) = ⟨[(1, .mark), (8 * m + 11, .seam), (2 * q + 3, .bot)], true, [12 * m + 18 + 1, 36 * m + 47 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (8 * m + 11, .seam), (2 * q + 3, .bot)], true, [12 * m + 18 + 1, 36 * m + 47 + 1]⟩ = some ⟨[(8 * m + 11, .seam), (2 * q + 3, .bot)], false, [12 * m + 20, 36 * m + 51]⟩ := by
+      have e0 : next ⟨[(1, .mark), (8 * m + 11, .seam), (2 * q + 3, .bot)], true, [12 * m + 18 + 1, 36 * m + 47 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(8 * m + 11, .seam), (2 * q + 3, .bot)], false, [12 * m + 20, 36 * m + 51]⟩ = some ⟨[(6 * m + 9, .seam), (8 * m + 10, .seam), (2 * q + 3, .bot)], true, [36 * m + 51, 3]⟩ := by
+    have a1 : (⟨[(8 * m + 11, .seam), (2 * q + 3, .bot)], false, [12 * m + 20, 36 * m + 51]⟩ : AState) = ⟨[(8 * m + 10 + 1, .seam), (2 * q + 3, .bot)], false, [12 * m + 19 + 1, 36 * m + 51]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(8 * m + 10 + 1, .seam), (2 * q + 3, .bot)], false, [12 * m + 19 + 1, 36 * m + 51]⟩ = some ⟨[(6 * m + 9, .seam), (8 * m + 10, .seam), (2 * q + 3, .bot)], true, [36 * m + 51, 3]⟩ := by
+      have h0 : ¬ (12 * m + 19 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 36 * m + 51 := by omega
+      have h2 : 2 ≤ 1 + (12 * m + 19 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (3 * m + 4) ⟨[(6 * m + 9, .seam), (8 * m + 10, .seam), (2 * q + 3, .bot)], true, [36 * m + 51, 3]⟩ = some ⟨[(1, .seam), (8 * m + 10, .seam), (2 * q + 3, .bot)], true, [39 * m + 55, 9 * m + 15]⟩ := by
+    have a1 : (⟨[(6 * m + 9, .seam), (8 * m + 10, .seam), (2 * q + 3, .bot)], true, [36 * m + 51, 3]⟩ : AState) = ⟨[(1 + 2 * (3 * m + 4), .seam), (8 * m + 10, .seam), (2 * q + 3, .bot)], true, [36 * m + 50 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (8 * m + 10, .seam), (2 * q + 3, .bot)], true, [36 * m + 50 + 1 + (3 * m + 4), 2 + 1 + 3 * (3 * m + 4)]⟩ : AState) = ⟨[(1, .seam), (8 * m + 10, .seam), (2 * q + 3, .bot)], true, [39 * m + 55, 9 * m + 15]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(1, .seam), (8 * m + 10, .seam), (2 * q + 3, .bot)], true, [39 * m + 55, 9 * m + 15]⟩ = some ⟨[(8 * m + 9, .seam), (2 * q + 3, .bot)], true, [39 * m + 57, 9 * m + 18]⟩ := by
+    have a1 : (⟨[(1, .seam), (8 * m + 10, .seam), (2 * q + 3, .bot)], true, [39 * m + 55, 9 * m + 15]⟩ : AState) = ⟨[(1, .seam), (8 * m + 9 + 1, .seam), (2 * q + 3, .bot)], true, [39 * m + 54 + 1, 9 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (8 * m + 9 + 1, .seam), (2 * q + 3, .bot)], true, [39 * m + 54 + 1, 9 * m + 14 + 1]⟩ = some ⟨[(8 * m + 9, .seam), (2 * q + 3, .bot)], true, [39 * m + 57, 9 * m + 18]⟩ := by
+      have e0 : next ⟨[(1, .seam), (8 * m + 9 + 1, .seam), (2 * q + 3, .bot)], true, [39 * m + 54 + 1, 9 * m + 14 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (4 * m + 4) ⟨[(8 * m + 9, .seam), (2 * q + 3, .bot)], true, [39 * m + 57, 9 * m + 18]⟩ = some ⟨[(1, .seam), (2 * q + 3, .bot)], true, [43 * m + 61, 21 * m + 30]⟩ := by
+    have a1 : (⟨[(8 * m + 9, .seam), (2 * q + 3, .bot)], true, [39 * m + 57, 9 * m + 18]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 4), .seam), (2 * q + 3, .bot)], true, [39 * m + 56 + 1, 9 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [39 * m + 56 + 1 + (4 * m + 4), 9 * m + 17 + 1 + 3 * (4 * m + 4)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3, .bot)], true, [43 * m + 61, 21 * m + 30]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s10 : iterA (1) ⟨[(1, .seam), (2 * q + 3, .bot)], true, [43 * m + 61, 21 * m + 30]⟩ = some ⟨[(2 * q + 2, .bot)], true, [43 * m + 63, 21 * m + 33]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [43 * m + 61, 21 * m + 30]⟩ : AState) = ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [43 * m + 60 + 1, 21 * m + 29 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [43 * m + 60 + 1, 21 * m + 29 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [43 * m + 63, 21 * m + 33]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [43 * m + 60 + 1, 21 * m + 29 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s11 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [43 * m + 63, 21 * m + 33]⟩ = some ⟨[(0, .bot)], true, [q + 43 * m + 64, 3 * q + 21 * m + 36]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [43 * m + 63, 21 * m + 33]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [43 * m + 62 + 1, 21 * m + 32 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [43 * m + 62 + 1 + (q + 1), 21 * m + 32 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 43 * m + 64, 3 * q + 21 * m + 36]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s12 : iterA (1) ⟨[(0, .bot)], true, [q + 43 * m + 64, 3 * q + 21 * m + 36]⟩ = some ⟨[], false, [q + 43 * m + 64, 3 * q + 21 * m + 39]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 43 * m + 64, 3 * q + 21 * m + 36]⟩ : AState) = ⟨[(0, .bot)], true, [q + 43 * m + 63 + 1, 3 * q + 21 * m + 35 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 43 * m + 63 + 1, 3 * q + 21 * m + 35 + 1]⟩ = some ⟨[], false, [q + 43 * m + 64, 3 * q + 21 * m + 39]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 43 * m + 63 + 1, 3 * q + 21 * m + 35 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (s12))))))))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 37 mod 64 (from 37). -/
+theorem round_odd3_c37_mod64 (q m : Nat) :
+    iterA ((1) + ((16 * m + 7) + ((1) + ((1) + ((12 * m + 6) + ((1) + ((1) + ((9 * m + 5) + ((1) + ((3 * m + 2) + ((1) + ((4 * m + 1) + ((1) + ((q + 1) + ((1)))))))))))))))) ⟨[], false, [4 * q + 7, 64 * m + 37]⟩ = some ⟨[], false, [q + 16 * m + 17, 3 * q + 48 * m + 42]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 64 * m + 37]⟩ = some ⟨[(32 * m + 15, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 64 * m + 37]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 64 * m + 37]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 64 * m + 37]⟩ = some ⟨[(32 * m + 15, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 64 * m + 37 := by omega
+      have h2 : 2 ≤ 64 * m + 37 := by omega
+      have h3 : ¬ (64 * m + 37 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (64 * m + 37 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (16 * m + 7) ⟨[(32 * m + 15, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 8, 48 * m + 27]⟩ := by
+    have a1 : (⟨[(32 * m + 15, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 7), .mark), (2 * q + 4, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [0 + 1 + (16 * m + 7), 5 + 1 + 3 * (16 * m + 7)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 8, 48 * m + 27]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 8, 48 * m + 27]⟩ = some ⟨[(2 * q + 4, .bot)], false, [16 * m + 9, 48 * m + 30]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 8, 48 * m + 27]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 7 + 1, 48 * m + 26 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 7 + 1, 48 * m + 26 + 1]⟩ = some ⟨[(2 * q + 4, .bot)], false, [16 * m + 9, 48 * m + 30]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 7 + 1, 48 * m + 26 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 4, .bot)], false, [16 * m + 9, 48 * m + 30]⟩ = some ⟨[(24 * m + 13, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 4, .bot)], false, [16 * m + 9, 48 * m + 30]⟩ : AState) = ⟨[(2 * q + 3 + 1, .bot)], false, [16 * m + 8 + 1, 48 * m + 30]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 3 + 1, .bot)], false, [16 * m + 8 + 1, 48 * m + 30]⟩ = some ⟨[(24 * m + 13, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (16 * m + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 48 * m + 30 := by omega
+      have h2 : 2 ≤ 48 * m + 30 := by omega
+      have h3 : (48 * m + 30 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (48 * m + 30 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (12 * m + 6) ⟨[(24 * m + 13, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 10, 36 * m + 21]⟩ := by
+    have a1 : (⟨[(24 * m + 13, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 6), .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (12 * m + 6), 2 + 1 + 3 * (12 * m + 6)]⟩ : AState) = ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 10, 36 * m + 21]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 10, 36 * m + 21]⟩ = some ⟨[(8 * m + 5, .seam), (2 * q + 3, .bot)], false, [12 * m + 11, 36 * m + 24]⟩ := by
+    have a1 : (⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 10, 36 * m + 21]⟩ : AState) = ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 9 + 1, 36 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 9 + 1, 36 * m + 20 + 1]⟩ = some ⟨[(8 * m + 5, .seam), (2 * q + 3, .bot)], false, [12 * m + 11, 36 * m + 24]⟩ := by
+      have e0 : next ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 9 + 1, 36 * m + 20 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(8 * m + 5, .seam), (2 * q + 3, .bot)], false, [12 * m + 11, 36 * m + 24]⟩ = some ⟨[(18 * m + 10, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(8 * m + 5, .seam), (2 * q + 3, .bot)], false, [12 * m + 11, 36 * m + 24]⟩ : AState) = ⟨[(8 * m + 4 + 1, .seam), (2 * q + 3, .bot)], false, [12 * m + 10 + 1, 36 * m + 24]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(8 * m + 4 + 1, .seam), (2 * q + 3, .bot)], false, [12 * m + 10 + 1, 36 * m + 24]⟩ = some ⟨[(18 * m + 10, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (12 * m + 10 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 36 * m + 24 := by omega
+      have h2 : 2 ≤ 36 * m + 24 := by omega
+      have h3 : (36 * m + 24 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (36 * m + 24 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (9 * m + 5) ⟨[(18 * m + 10, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [9 * m + 9, 27 * m + 18]⟩ := by
+    have a1 : (⟨[(18 * m + 10, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (9 * m + 5), .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (9 * m + 5), 2 + 1 + 3 * (9 * m + 5)]⟩ : AState) = ⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [9 * m + 9, 27 * m + 18]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [9 * m + 9, 27 * m + 18]⟩ = some ⟨[(6 * m + 5, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [9 * m + 9, 27 * m + 21]⟩ := by
+    have a1 : (⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [9 * m + 9, 27 * m + 18]⟩ : AState) = ⟨[(0, .mark), (6 * m + 5 + 1, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [9 * m + 8 + 1, 27 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (6 * m + 5 + 1, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [9 * m + 8 + 1, 27 * m + 17 + 1]⟩ = some ⟨[(6 * m + 5, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [9 * m + 9, 27 * m + 21]⟩ := by
+      have e0 : next ⟨[(0, .mark), (6 * m + 5 + 1, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [9 * m + 8 + 1, 27 * m + 17 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (3 * m + 2) ⟨[(6 * m + 5, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [9 * m + 9, 27 * m + 21]⟩ = some ⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [12 * m + 11, 36 * m + 27]⟩ := by
+    have a1 : (⟨[(6 * m + 5, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [9 * m + 9, 27 * m + 21]⟩ : AState) = ⟨[(1 + 2 * (3 * m + 2), .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [9 * m + 8 + 1, 27 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [9 * m + 8 + 1 + (3 * m + 2), 27 * m + 20 + 1 + 3 * (3 * m + 2)]⟩ : AState) = ⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [12 * m + 11, 36 * m + 27]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s10 : iterA (1) ⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [12 * m + 11, 36 * m + 27]⟩ = some ⟨[(8 * m + 3, .seam), (2 * q + 3, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ := by
+    have a1 : (⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [12 * m + 11, 36 * m + 27]⟩ : AState) = ⟨[(1, .seam), (8 * m + 3 + 1, .seam), (2 * q + 3, .bot)], true, [12 * m + 10 + 1, 36 * m + 26 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (8 * m + 3 + 1, .seam), (2 * q + 3, .bot)], true, [12 * m + 10 + 1, 36 * m + 26 + 1]⟩ = some ⟨[(8 * m + 3, .seam), (2 * q + 3, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ := by
+      have e0 : next ⟨[(1, .seam), (8 * m + 3 + 1, .seam), (2 * q + 3, .bot)], true, [12 * m + 10 + 1, 36 * m + 26 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s11 : iterA (4 * m + 1) ⟨[(8 * m + 3, .seam), (2 * q + 3, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ = some ⟨[(1, .seam), (2 * q + 3, .bot)], true, [16 * m + 14, 48 * m + 33]⟩ := by
+    have a1 : (⟨[(8 * m + 3, .seam), (2 * q + 3, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 1), .seam), (2 * q + 3, .bot)], true, [12 * m + 12 + 1, 36 * m + 29 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [12 * m + 12 + 1 + (4 * m + 1), 36 * m + 29 + 1 + 3 * (4 * m + 1)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3, .bot)], true, [16 * m + 14, 48 * m + 33]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s12 : iterA (1) ⟨[(1, .seam), (2 * q + 3, .bot)], true, [16 * m + 14, 48 * m + 33]⟩ = some ⟨[(2 * q + 2, .bot)], true, [16 * m + 16, 48 * m + 36]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [16 * m + 14, 48 * m + 33]⟩ : AState) = ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [16 * m + 13 + 1, 48 * m + 32 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [16 * m + 13 + 1, 48 * m + 32 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [16 * m + 16, 48 * m + 36]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [16 * m + 13 + 1, 48 * m + 32 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s13 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [16 * m + 16, 48 * m + 36]⟩ = some ⟨[(0, .bot)], true, [q + 16 * m + 17, 3 * q + 48 * m + 39]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [16 * m + 16, 48 * m + 36]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [16 * m + 15 + 1, 48 * m + 35 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [16 * m + 15 + 1 + (q + 1), 48 * m + 35 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 16 * m + 17, 3 * q + 48 * m + 39]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s14 : iterA (1) ⟨[(0, .bot)], true, [q + 16 * m + 17, 3 * q + 48 * m + 39]⟩ = some ⟨[], false, [q + 16 * m + 17, 3 * q + 48 * m + 42]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 16 * m + 17, 3 * q + 48 * m + 39]⟩ : AState) = ⟨[(0, .bot)], true, [q + 16 * m + 16 + 1, 3 * q + 48 * m + 38 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 16 * m + 16 + 1, 3 * q + 48 * m + 38 + 1]⟩ = some ⟨[], false, [q + 16 * m + 17, 3 * q + 48 * m + 42]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 16 * m + 16 + 1, 3 * q + 48 * m + 38 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (iterA_chain _ _ _ _ _ s12 (iterA_chain _ _ _ _ _ s13 (s14))))))))))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 11) and c = 53 mod 64 (from 53). -/
+theorem round_odd3_c53_mod64 (q m : Nat) :
+    iterA ((1) + ((16 * m + 11) + ((1) + ((1) + ((12 * m + 9) + ((1) + ((1) + ((3 * m + 3) + ((1) + ((4 * m + 2) + ((1) + ((q + 1) + ((1)))))))))))))) ⟨[], false, [4 * q + 11, 64 * m + 53]⟩ = some ⟨[], false, [q + 3, 3 * q + 4 * m + 12, 51 * m + 45, 9 * m + 12]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 11, 64 * m + 53]⟩ = some ⟨[(32 * m + 23, .mark), (2 * q + 6, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 11, 64 * m + 53]⟩ : AState) = ⟨[], false, [4 * q + 10 + 1, 64 * m + 53]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 10 + 1, 64 * m + 53]⟩ = some ⟨[(32 * m + 23, .mark), (2 * q + 6, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 10 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 64 * m + 53 := by omega
+      have h2 : 2 ≤ 64 * m + 53 := by omega
+      have h3 : ¬ (64 * m + 53 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (64 * m + 53 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (16 * m + 11) ⟨[(32 * m + 23, .mark), (2 * q + 6, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 6, .bot)], true, [16 * m + 12, 48 * m + 39]⟩ := by
+    have a1 : (⟨[(32 * m + 23, .mark), (2 * q + 6, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 11), .mark), (2 * q + 6, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 6, .bot)], true, [0 + 1 + (16 * m + 11), 5 + 1 + 3 * (16 * m + 11)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 6, .bot)], true, [16 * m + 12, 48 * m + 39]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 6, .bot)], true, [16 * m + 12, 48 * m + 39]⟩ = some ⟨[(2 * q + 6, .bot)], false, [16 * m + 13, 48 * m + 42]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 6, .bot)], true, [16 * m + 12, 48 * m + 39]⟩ : AState) = ⟨[(1, .mark), (2 * q + 6, .bot)], true, [16 * m + 11 + 1, 48 * m + 38 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 6, .bot)], true, [16 * m + 11 + 1, 48 * m + 38 + 1]⟩ = some ⟨[(2 * q + 6, .bot)], false, [16 * m + 13, 48 * m + 42]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 6, .bot)], true, [16 * m + 11 + 1, 48 * m + 38 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 6, .bot)], false, [16 * m + 13, 48 * m + 42]⟩ = some ⟨[(24 * m + 19, .mark), (8 * m + 7, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 6, .bot)], false, [16 * m + 13, 48 * m + 42]⟩ : AState) = ⟨[(2 * q + 5 + 1, .bot)], false, [16 * m + 12 + 1, 48 * m + 42]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 5 + 1, .bot)], false, [16 * m + 12 + 1, 48 * m + 42]⟩ = some ⟨[(24 * m + 19, .mark), (8 * m + 7, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+      have h0 : (16 * m + 12 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 48 * m + 42 := by omega
+      have h2 : 2 ≤ 48 * m + 42 := by omega
+      have h3 : (48 * m + 42 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (48 * m + 42 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (12 * m + 9) ⟨[(24 * m + 19, .mark), (8 * m + 7, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 5, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ := by
+    have a1 : (⟨[(24 * m + 19, .mark), (8 * m + 7, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 9), .mark), (8 * m + 7, .seam), (2 * q + 5, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 5, .bot)], true, [3 + 1 + (12 * m + 9), 2 + 1 + 3 * (12 * m + 9)]⟩ : AState) = ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 5, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 5, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ = some ⟨[(8 * m + 7, .seam), (2 * q + 5, .bot)], false, [12 * m + 14, 36 * m + 33]⟩ := by
+    have a1 : (⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 5, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ : AState) = ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 5, .bot)], true, [12 * m + 12 + 1, 36 * m + 29 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 5, .bot)], true, [12 * m + 12 + 1, 36 * m + 29 + 1]⟩ = some ⟨[(8 * m + 7, .seam), (2 * q + 5, .bot)], false, [12 * m + 14, 36 * m + 33]⟩ := by
+      have e0 : next ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 5, .bot)], true, [12 * m + 12 + 1, 36 * m + 29 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(8 * m + 7, .seam), (2 * q + 5, .bot)], false, [12 * m + 14, 36 * m + 33]⟩ = some ⟨[(6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 5, .bot)], true, [36 * m + 33, 3]⟩ := by
+    have a1 : (⟨[(8 * m + 7, .seam), (2 * q + 5, .bot)], false, [12 * m + 14, 36 * m + 33]⟩ : AState) = ⟨[(8 * m + 6 + 1, .seam), (2 * q + 5, .bot)], false, [12 * m + 13 + 1, 36 * m + 33]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(8 * m + 6 + 1, .seam), (2 * q + 5, .bot)], false, [12 * m + 13 + 1, 36 * m + 33]⟩ = some ⟨[(6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 5, .bot)], true, [36 * m + 33, 3]⟩ := by
+      have h0 : ¬ (12 * m + 13 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 36 * m + 33 := by omega
+      have h2 : 2 ≤ 1 + (12 * m + 13 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (3 * m + 3) ⟨[(6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 5, .bot)], true, [36 * m + 33, 3]⟩ = some ⟨[(0, .seam), (8 * m + 6, .seam), (2 * q + 5, .bot)], true, [39 * m + 36, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 5, .bot)], true, [36 * m + 33, 3]⟩ : AState) = ⟨[(0 + 2 * (3 * m + 3), .seam), (8 * m + 6, .seam), (2 * q + 5, .bot)], true, [36 * m + 32 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (8 * m + 6, .seam), (2 * q + 5, .bot)], true, [36 * m + 32 + 1 + (3 * m + 3), 2 + 1 + 3 * (3 * m + 3)]⟩ : AState) = ⟨[(0, .seam), (8 * m + 6, .seam), (2 * q + 5, .bot)], true, [39 * m + 36, 9 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(0, .seam), (8 * m + 6, .seam), (2 * q + 5, .bot)], true, [39 * m + 36, 9 * m + 12]⟩ = some ⟨[(8 * m + 4, .seam), (2 * q + 5, .bot)], true, [1, 39 * m + 39, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (8 * m + 6, .seam), (2 * q + 5, .bot)], true, [39 * m + 36, 9 * m + 12]⟩ : AState) = ⟨[(0, .seam), (8 * m + 4 + 2, .seam), (2 * q + 5, .bot)], true, [39 * m + 35 + 1, 9 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (8 * m + 4 + 2, .seam), (2 * q + 5, .bot)], true, [39 * m + 35 + 1, 9 * m + 11 + 1]⟩ = some ⟨[(8 * m + 4, .seam), (2 * q + 5, .bot)], true, [1, 39 * m + 39, 9 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (8 * m + 4 + 2, .seam), (2 * q + 5, .bot)], true, [39 * m + 35 + 1, 9 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (4 * m + 2) ⟨[(8 * m + 4, .seam), (2 * q + 5, .bot)], true, [1, 39 * m + 39, 9 * m + 12]⟩ = some ⟨[(0, .seam), (2 * q + 5, .bot)], true, [4 * m + 3, 51 * m + 45, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(8 * m + 4, .seam), (2 * q + 5, .bot)], true, [1, 39 * m + 39, 9 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 2), .seam), (2 * q + 5, .bot)], true, [0 + 1, 39 * m + 38 + 1, 9 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (2 * q + 5, .bot)], true, [0 + 1 + (4 * m + 2), 39 * m + 38 + 1 + 3 * (4 * m + 2), 9 * m + 12]⟩ : AState) = ⟨[(0, .seam), (2 * q + 5, .bot)], true, [4 * m + 3, 51 * m + 45, 9 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s10 : iterA (1) ⟨[(0, .seam), (2 * q + 5, .bot)], true, [4 * m + 3, 51 * m + 45, 9 * m + 12]⟩ = some ⟨[(2 * q + 3, .bot)], true, [1, 4 * m + 6, 51 * m + 45, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (2 * q + 5, .bot)], true, [4 * m + 3, 51 * m + 45, 9 * m + 12]⟩ : AState) = ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [4 * m + 2 + 1, 51 * m + 44 + 1, 9 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [4 * m + 2 + 1, 51 * m + 44 + 1, 9 * m + 12]⟩ = some ⟨[(2 * q + 3, .bot)], true, [1, 4 * m + 6, 51 * m + 45, 9 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [4 * m + 2 + 1, 51 * m + 44 + 1, 9 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s11 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [1, 4 * m + 6, 51 * m + 45, 9 * m + 12]⟩ = some ⟨[(1, .bot)], true, [q + 2, 3 * q + 4 * m + 9, 51 * m + 45, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [1, 4 * m + 6, 51 * m + 45, 9 * m + 12]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [0 + 1, 4 * m + 5 + 1, 51 * m + 45, 9 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [0 + 1 + (q + 1), 4 * m + 5 + 1 + 3 * (q + 1), 51 * m + 45, 9 * m + 12]⟩ : AState) = ⟨[(1, .bot)], true, [q + 2, 3 * q + 4 * m + 9, 51 * m + 45, 9 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s12 : iterA (1) ⟨[(1, .bot)], true, [q + 2, 3 * q + 4 * m + 9, 51 * m + 45, 9 * m + 12]⟩ = some ⟨[], false, [q + 3, 3 * q + 4 * m + 12, 51 * m + 45, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 2, 3 * q + 4 * m + 9, 51 * m + 45, 9 * m + 12]⟩ : AState) = ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 4 * m + 8 + 1, 51 * m + 45, 9 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 4 * m + 8 + 1, 51 * m + 45, 9 * m + 12]⟩ = some ⟨[], false, [q + 3, 3 * q + 4 * m + 12, 51 * m + 45, 9 * m + 12]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 4 * m + 8 + 1, 51 * m + 45, 9 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (s12))))))))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 22 mod 64 (from 22). -/
+theorem round_odd3_c22_mod64 (q m : Nat) :
+    iterA ((1) + ((16 * m + 4) + ((1) + ((1) + ((12 * m + 3) + ((1) + ((1) + ((3 * m + 1) + ((1) + ((4 * m + 1) + ((1) + ((q + 1) + ((1)))))))))))))) ⟨[], false, [4 * q + 7, 64 * m + 22]⟩ = some ⟨[], false, [q + 43 * m + 22, 3 * q + 21 * m + 21]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 64 * m + 22]⟩ = some ⟨[(32 * m + 9, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 64 * m + 22]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 64 * m + 22]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 64 * m + 22]⟩ = some ⟨[(32 * m + 9, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 64 * m + 22 := by omega
+      have h2 : 2 ≤ 64 * m + 22 := by omega
+      have h3 : (64 * m + 22 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (64 * m + 22 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (16 * m + 4) ⟨[(32 * m + 9, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 8, 48 * m + 15]⟩ := by
+    have a1 : (⟨[(32 * m + 9, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 4), .mark), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [3 + 1 + (16 * m + 4), 2 + 1 + 3 * (16 * m + 4)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 8, 48 * m + 15]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 8, 48 * m + 15]⟩ = some ⟨[(2 * q + 4, .bot)], false, [16 * m + 9, 48 * m + 18]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 8, 48 * m + 15]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 7 + 1, 48 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 7 + 1, 48 * m + 14 + 1]⟩ = some ⟨[(2 * q + 4, .bot)], false, [16 * m + 9, 48 * m + 18]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 7 + 1, 48 * m + 14 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 4, .bot)], false, [16 * m + 9, 48 * m + 18]⟩ = some ⟨[(24 * m + 7, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 4, .bot)], false, [16 * m + 9, 48 * m + 18]⟩ : AState) = ⟨[(2 * q + 3 + 1, .bot)], false, [16 * m + 8 + 1, 48 * m + 18]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 3 + 1, .bot)], false, [16 * m + 8 + 1, 48 * m + 18]⟩ = some ⟨[(24 * m + 7, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (16 * m + 8 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 48 * m + 18 := by omega
+      have h2 : 2 ≤ 48 * m + 18 := by omega
+      have h3 : (48 * m + 18 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (48 * m + 18 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (12 * m + 3) ⟨[(24 * m + 7, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 7, 36 * m + 12]⟩ := by
+    have a1 : (⟨[(24 * m + 7, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 3), .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (12 * m + 3), 2 + 1 + 3 * (12 * m + 3)]⟩ : AState) = ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 7, 36 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 7, 36 * m + 12]⟩ = some ⟨[(8 * m + 5, .seam), (2 * q + 3, .bot)], false, [12 * m + 8, 36 * m + 15]⟩ := by
+    have a1 : (⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 7, 36 * m + 12]⟩ : AState) = ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 6 + 1, 36 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 6 + 1, 36 * m + 11 + 1]⟩ = some ⟨[(8 * m + 5, .seam), (2 * q + 3, .bot)], false, [12 * m + 8, 36 * m + 15]⟩ := by
+      have e0 : next ⟨[(1, .mark), (8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 6 + 1, 36 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(8 * m + 5, .seam), (2 * q + 3, .bot)], false, [12 * m + 8, 36 * m + 15]⟩ = some ⟨[(6 * m + 3, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [36 * m + 15, 3]⟩ := by
+    have a1 : (⟨[(8 * m + 5, .seam), (2 * q + 3, .bot)], false, [12 * m + 8, 36 * m + 15]⟩ : AState) = ⟨[(8 * m + 4 + 1, .seam), (2 * q + 3, .bot)], false, [12 * m + 7 + 1, 36 * m + 15]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(8 * m + 4 + 1, .seam), (2 * q + 3, .bot)], false, [12 * m + 7 + 1, 36 * m + 15]⟩ = some ⟨[(6 * m + 3, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [36 * m + 15, 3]⟩ := by
+      have h0 : ¬ (12 * m + 7 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 36 * m + 15 := by omega
+      have h2 : 2 ≤ 1 + (12 * m + 7 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (3 * m + 1) ⟨[(6 * m + 3, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [36 * m + 15, 3]⟩ = some ⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [39 * m + 16, 9 * m + 6]⟩ := by
+    have a1 : (⟨[(6 * m + 3, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [36 * m + 15, 3]⟩ : AState) = ⟨[(1 + 2 * (3 * m + 1), .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [36 * m + 14 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [36 * m + 14 + 1 + (3 * m + 1), 2 + 1 + 3 * (3 * m + 1)]⟩ : AState) = ⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [39 * m + 16, 9 * m + 6]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [39 * m + 16, 9 * m + 6]⟩ = some ⟨[(8 * m + 3, .seam), (2 * q + 3, .bot)], true, [39 * m + 18, 9 * m + 9]⟩ := by
+    have a1 : (⟨[(1, .seam), (8 * m + 4, .seam), (2 * q + 3, .bot)], true, [39 * m + 16, 9 * m + 6]⟩ : AState) = ⟨[(1, .seam), (8 * m + 3 + 1, .seam), (2 * q + 3, .bot)], true, [39 * m + 15 + 1, 9 * m + 5 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (8 * m + 3 + 1, .seam), (2 * q + 3, .bot)], true, [39 * m + 15 + 1, 9 * m + 5 + 1]⟩ = some ⟨[(8 * m + 3, .seam), (2 * q + 3, .bot)], true, [39 * m + 18, 9 * m + 9]⟩ := by
+      have e0 : next ⟨[(1, .seam), (8 * m + 3 + 1, .seam), (2 * q + 3, .bot)], true, [39 * m + 15 + 1, 9 * m + 5 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (4 * m + 1) ⟨[(8 * m + 3, .seam), (2 * q + 3, .bot)], true, [39 * m + 18, 9 * m + 9]⟩ = some ⟨[(1, .seam), (2 * q + 3, .bot)], true, [43 * m + 19, 21 * m + 12]⟩ := by
+    have a1 : (⟨[(8 * m + 3, .seam), (2 * q + 3, .bot)], true, [39 * m + 18, 9 * m + 9]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 1), .seam), (2 * q + 3, .bot)], true, [39 * m + 17 + 1, 9 * m + 8 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [39 * m + 17 + 1 + (4 * m + 1), 9 * m + 8 + 1 + 3 * (4 * m + 1)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3, .bot)], true, [43 * m + 19, 21 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s10 : iterA (1) ⟨[(1, .seam), (2 * q + 3, .bot)], true, [43 * m + 19, 21 * m + 12]⟩ = some ⟨[(2 * q + 2, .bot)], true, [43 * m + 21, 21 * m + 15]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [43 * m + 19, 21 * m + 12]⟩ : AState) = ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [43 * m + 18 + 1, 21 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [43 * m + 18 + 1, 21 * m + 11 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [43 * m + 21, 21 * m + 15]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [43 * m + 18 + 1, 21 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s11 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [43 * m + 21, 21 * m + 15]⟩ = some ⟨[(0, .bot)], true, [q + 43 * m + 22, 3 * q + 21 * m + 18]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [43 * m + 21, 21 * m + 15]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [43 * m + 20 + 1, 21 * m + 14 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [43 * m + 20 + 1 + (q + 1), 21 * m + 14 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 43 * m + 22, 3 * q + 21 * m + 18]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s12 : iterA (1) ⟨[(0, .bot)], true, [q + 43 * m + 22, 3 * q + 21 * m + 18]⟩ = some ⟨[], false, [q + 43 * m + 22, 3 * q + 21 * m + 21]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 43 * m + 22, 3 * q + 21 * m + 18]⟩ : AState) = ⟨[(0, .bot)], true, [q + 43 * m + 21 + 1, 3 * q + 21 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 43 * m + 21 + 1, 3 * q + 21 * m + 17 + 1]⟩ = some ⟨[], false, [q + 43 * m + 22, 3 * q + 21 * m + 21]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 43 * m + 21 + 1, 3 * q + 21 * m + 17 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (s12))))))))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 38 mod 64 (from 38). -/
+theorem round_odd3_c38_mod64 (q m : Nat) :
+    iterA ((1) + ((16 * m + 8) + ((1) + ((1) + ((12 * m + 6) + ((1) + ((1) + ((9 * m + 5) + ((1) + ((3 * m + 2) + ((1) + ((4 * m + 2) + ((1) + ((q + 1) + ((1)))))))))))))))) ⟨[], false, [4 * q + 7, 64 * m + 38]⟩ = some ⟨[], false, [q + 16 * m + 18, 3 * q + 48 * m + 45]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 64 * m + 38]⟩ = some ⟨[(32 * m + 17, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 64 * m + 38]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 64 * m + 38]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 64 * m + 38]⟩ = some ⟨[(32 * m + 17, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 64 * m + 38 := by omega
+      have h2 : 2 ≤ 64 * m + 38 := by omega
+      have h3 : (64 * m + 38 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (64 * m + 38 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (16 * m + 8) ⟨[(32 * m + 17, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 12, 48 * m + 27]⟩ := by
+    have a1 : (⟨[(32 * m + 17, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 8), .mark), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [3 + 1 + (16 * m + 8), 2 + 1 + 3 * (16 * m + 8)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 12, 48 * m + 27]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 12, 48 * m + 27]⟩ = some ⟨[(2 * q + 4, .bot)], false, [16 * m + 13, 48 * m + 30]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 12, 48 * m + 27]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 11 + 1, 48 * m + 26 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 11 + 1, 48 * m + 26 + 1]⟩ = some ⟨[(2 * q + 4, .bot)], false, [16 * m + 13, 48 * m + 30]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [16 * m + 11 + 1, 48 * m + 26 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 4, .bot)], false, [16 * m + 13, 48 * m + 30]⟩ = some ⟨[(24 * m + 13, .mark), (8 * m + 7, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 4, .bot)], false, [16 * m + 13, 48 * m + 30]⟩ : AState) = ⟨[(2 * q + 3 + 1, .bot)], false, [16 * m + 12 + 1, 48 * m + 30]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 3 + 1, .bot)], false, [16 * m + 12 + 1, 48 * m + 30]⟩ = some ⟨[(24 * m + 13, .mark), (8 * m + 7, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (16 * m + 12 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 48 * m + 30 := by omega
+      have h2 : 2 ≤ 48 * m + 30 := by omega
+      have h3 : (48 * m + 30 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (48 * m + 30 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (12 * m + 6) ⟨[(24 * m + 13, .mark), (8 * m + 7, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 3, .bot)], true, [12 * m + 10, 36 * m + 21]⟩ := by
+    have a1 : (⟨[(24 * m + 13, .mark), (8 * m + 7, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 6), .mark), (8 * m + 7, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (12 * m + 6), 2 + 1 + 3 * (12 * m + 6)]⟩ : AState) = ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 3, .bot)], true, [12 * m + 10, 36 * m + 21]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 3, .bot)], true, [12 * m + 10, 36 * m + 21]⟩ = some ⟨[(8 * m + 7, .seam), (2 * q + 3, .bot)], false, [12 * m + 11, 36 * m + 24]⟩ := by
+    have a1 : (⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 3, .bot)], true, [12 * m + 10, 36 * m + 21]⟩ : AState) = ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 3, .bot)], true, [12 * m + 9 + 1, 36 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 3, .bot)], true, [12 * m + 9 + 1, 36 * m + 20 + 1]⟩ = some ⟨[(8 * m + 7, .seam), (2 * q + 3, .bot)], false, [12 * m + 11, 36 * m + 24]⟩ := by
+      have e0 : next ⟨[(1, .mark), (8 * m + 7, .seam), (2 * q + 3, .bot)], true, [12 * m + 9 + 1, 36 * m + 20 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(8 * m + 7, .seam), (2 * q + 3, .bot)], false, [12 * m + 11, 36 * m + 24]⟩ = some ⟨[(18 * m + 10, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(8 * m + 7, .seam), (2 * q + 3, .bot)], false, [12 * m + 11, 36 * m + 24]⟩ : AState) = ⟨[(8 * m + 6 + 1, .seam), (2 * q + 3, .bot)], false, [12 * m + 10 + 1, 36 * m + 24]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(8 * m + 6 + 1, .seam), (2 * q + 3, .bot)], false, [12 * m + 10 + 1, 36 * m + 24]⟩ = some ⟨[(18 * m + 10, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (12 * m + 10 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 36 * m + 24 := by omega
+      have h2 : 2 ≤ 36 * m + 24 := by omega
+      have h3 : (36 * m + 24 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (36 * m + 24 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (9 * m + 5) ⟨[(18 * m + 10, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [9 * m + 9, 27 * m + 18]⟩ := by
+    have a1 : (⟨[(18 * m + 10, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (9 * m + 5), .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (9 * m + 5), 2 + 1 + 3 * (9 * m + 5)]⟩ : AState) = ⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [9 * m + 9, 27 * m + 18]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [9 * m + 9, 27 * m + 18]⟩ = some ⟨[(6 * m + 5, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [9 * m + 9, 27 * m + 21]⟩ := by
+    have a1 : (⟨[(0, .mark), (6 * m + 6, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [9 * m + 9, 27 * m + 18]⟩ : AState) = ⟨[(0, .mark), (6 * m + 5 + 1, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [9 * m + 8 + 1, 27 * m + 17 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (6 * m + 5 + 1, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [9 * m + 8 + 1, 27 * m + 17 + 1]⟩ = some ⟨[(6 * m + 5, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [9 * m + 9, 27 * m + 21]⟩ := by
+      have e0 : next ⟨[(0, .mark), (6 * m + 5 + 1, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [9 * m + 8 + 1, 27 * m + 17 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (3 * m + 2) ⟨[(6 * m + 5, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [9 * m + 9, 27 * m + 21]⟩ = some ⟨[(1, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [12 * m + 11, 36 * m + 27]⟩ := by
+    have a1 : (⟨[(6 * m + 5, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [9 * m + 9, 27 * m + 21]⟩ : AState) = ⟨[(1 + 2 * (3 * m + 2), .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [9 * m + 8 + 1, 27 * m + 20 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [9 * m + 8 + 1 + (3 * m + 2), 27 * m + 20 + 1 + 3 * (3 * m + 2)]⟩ : AState) = ⟨[(1, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [12 * m + 11, 36 * m + 27]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s10 : iterA (1) ⟨[(1, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [12 * m + 11, 36 * m + 27]⟩ = some ⟨[(8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ := by
+    have a1 : (⟨[(1, .seam), (8 * m + 6, .seam), (2 * q + 3, .bot)], true, [12 * m + 11, 36 * m + 27]⟩ : AState) = ⟨[(1, .seam), (8 * m + 5 + 1, .seam), (2 * q + 3, .bot)], true, [12 * m + 10 + 1, 36 * m + 26 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (8 * m + 5 + 1, .seam), (2 * q + 3, .bot)], true, [12 * m + 10 + 1, 36 * m + 26 + 1]⟩ = some ⟨[(8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ := by
+      have e0 : next ⟨[(1, .seam), (8 * m + 5 + 1, .seam), (2 * q + 3, .bot)], true, [12 * m + 10 + 1, 36 * m + 26 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s11 : iterA (4 * m + 2) ⟨[(8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ = some ⟨[(1, .seam), (2 * q + 3, .bot)], true, [16 * m + 15, 48 * m + 36]⟩ := by
+    have a1 : (⟨[(8 * m + 5, .seam), (2 * q + 3, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ : AState) = ⟨[(1 + 2 * (4 * m + 2), .seam), (2 * q + 3, .bot)], true, [12 * m + 12 + 1, 36 * m + 29 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [12 * m + 12 + 1 + (4 * m + 2), 36 * m + 29 + 1 + 3 * (4 * m + 2)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3, .bot)], true, [16 * m + 15, 48 * m + 36]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s12 : iterA (1) ⟨[(1, .seam), (2 * q + 3, .bot)], true, [16 * m + 15, 48 * m + 36]⟩ = some ⟨[(2 * q + 2, .bot)], true, [16 * m + 17, 48 * m + 39]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [16 * m + 15, 48 * m + 36]⟩ : AState) = ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [16 * m + 14 + 1, 48 * m + 35 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [16 * m + 14 + 1, 48 * m + 35 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [16 * m + 17, 48 * m + 39]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [16 * m + 14 + 1, 48 * m + 35 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s13 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [16 * m + 17, 48 * m + 39]⟩ = some ⟨[(0, .bot)], true, [q + 16 * m + 18, 3 * q + 48 * m + 42]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [16 * m + 17, 48 * m + 39]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [16 * m + 16 + 1, 48 * m + 38 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [16 * m + 16 + 1 + (q + 1), 48 * m + 38 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 16 * m + 18, 3 * q + 48 * m + 42]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s14 : iterA (1) ⟨[(0, .bot)], true, [q + 16 * m + 18, 3 * q + 48 * m + 42]⟩ = some ⟨[], false, [q + 16 * m + 18, 3 * q + 48 * m + 45]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 16 * m + 18, 3 * q + 48 * m + 42]⟩ : AState) = ⟨[(0, .bot)], true, [q + 16 * m + 17 + 1, 3 * q + 48 * m + 41 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 16 * m + 17 + 1, 3 * q + 48 * m + 41 + 1]⟩ = some ⟨[], false, [q + 16 * m + 18, 3 * q + 48 * m + 45]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 16 * m + 17 + 1, 3 * q + 48 * m + 41 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (iterA_chain _ _ _ _ _ s12 (iterA_chain _ _ _ _ _ s13 (s14))))))))))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 11) and c = 54 mod 64 (from 54). -/
+theorem round_odd3_c54_mod64 (q m : Nat) :
+    iterA ((1) + ((16 * m + 12) + ((1) + ((1) + ((12 * m + 9) + ((1) + ((1) + ((3 * m + 3) + ((1) + ((4 * m + 3) + ((1) + ((q + 1) + ((1)))))))))))))) ⟨[], false, [4 * q + 11, 64 * m + 54]⟩ = some ⟨[], false, [q + 3, 3 * q + 4 * m + 13, 51 * m + 48, 9 * m + 12]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 11, 64 * m + 54]⟩ = some ⟨[(32 * m + 25, .mark), (2 * q + 6, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 11, 64 * m + 54]⟩ : AState) = ⟨[], false, [4 * q + 10 + 1, 64 * m + 54]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 10 + 1, 64 * m + 54]⟩ = some ⟨[(32 * m + 25, .mark), (2 * q + 6, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 10 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 64 * m + 54 := by omega
+      have h2 : 2 ≤ 64 * m + 54 := by omega
+      have h3 : (64 * m + 54 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (64 * m + 54 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (16 * m + 12) ⟨[(32 * m + 25, .mark), (2 * q + 6, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 6, .bot)], true, [16 * m + 16, 48 * m + 39]⟩ := by
+    have a1 : (⟨[(32 * m + 25, .mark), (2 * q + 6, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 12), .mark), (2 * q + 6, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 6, .bot)], true, [3 + 1 + (16 * m + 12), 2 + 1 + 3 * (16 * m + 12)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 6, .bot)], true, [16 * m + 16, 48 * m + 39]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 6, .bot)], true, [16 * m + 16, 48 * m + 39]⟩ = some ⟨[(2 * q + 6, .bot)], false, [16 * m + 17, 48 * m + 42]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 6, .bot)], true, [16 * m + 16, 48 * m + 39]⟩ : AState) = ⟨[(1, .mark), (2 * q + 6, .bot)], true, [16 * m + 15 + 1, 48 * m + 38 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 6, .bot)], true, [16 * m + 15 + 1, 48 * m + 38 + 1]⟩ = some ⟨[(2 * q + 6, .bot)], false, [16 * m + 17, 48 * m + 42]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 6, .bot)], true, [16 * m + 15 + 1, 48 * m + 38 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 6, .bot)], false, [16 * m + 17, 48 * m + 42]⟩ = some ⟨[(24 * m + 19, .mark), (8 * m + 9, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 6, .bot)], false, [16 * m + 17, 48 * m + 42]⟩ : AState) = ⟨[(2 * q + 5 + 1, .bot)], false, [16 * m + 16 + 1, 48 * m + 42]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 5 + 1, .bot)], false, [16 * m + 16 + 1, 48 * m + 42]⟩ = some ⟨[(24 * m + 19, .mark), (8 * m + 9, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+      have h0 : (16 * m + 16 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 48 * m + 42 := by omega
+      have h2 : 2 ≤ 48 * m + 42 := by omega
+      have h3 : (48 * m + 42 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (48 * m + 42 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (12 * m + 9) ⟨[(24 * m + 19, .mark), (8 * m + 9, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (8 * m + 9, .seam), (2 * q + 5, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ := by
+    have a1 : (⟨[(24 * m + 19, .mark), (8 * m + 9, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 9), .mark), (8 * m + 9, .seam), (2 * q + 5, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (8 * m + 9, .seam), (2 * q + 5, .bot)], true, [3 + 1 + (12 * m + 9), 2 + 1 + 3 * (12 * m + 9)]⟩ : AState) = ⟨[(1, .mark), (8 * m + 9, .seam), (2 * q + 5, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (8 * m + 9, .seam), (2 * q + 5, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ = some ⟨[(8 * m + 9, .seam), (2 * q + 5, .bot)], false, [12 * m + 14, 36 * m + 33]⟩ := by
+    have a1 : (⟨[(1, .mark), (8 * m + 9, .seam), (2 * q + 5, .bot)], true, [12 * m + 13, 36 * m + 30]⟩ : AState) = ⟨[(1, .mark), (8 * m + 9, .seam), (2 * q + 5, .bot)], true, [12 * m + 12 + 1, 36 * m + 29 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (8 * m + 9, .seam), (2 * q + 5, .bot)], true, [12 * m + 12 + 1, 36 * m + 29 + 1]⟩ = some ⟨[(8 * m + 9, .seam), (2 * q + 5, .bot)], false, [12 * m + 14, 36 * m + 33]⟩ := by
+      have e0 : next ⟨[(1, .mark), (8 * m + 9, .seam), (2 * q + 5, .bot)], true, [12 * m + 12 + 1, 36 * m + 29 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(8 * m + 9, .seam), (2 * q + 5, .bot)], false, [12 * m + 14, 36 * m + 33]⟩ = some ⟨[(6 * m + 6, .seam), (8 * m + 8, .seam), (2 * q + 5, .bot)], true, [36 * m + 33, 3]⟩ := by
+    have a1 : (⟨[(8 * m + 9, .seam), (2 * q + 5, .bot)], false, [12 * m + 14, 36 * m + 33]⟩ : AState) = ⟨[(8 * m + 8 + 1, .seam), (2 * q + 5, .bot)], false, [12 * m + 13 + 1, 36 * m + 33]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(8 * m + 8 + 1, .seam), (2 * q + 5, .bot)], false, [12 * m + 13 + 1, 36 * m + 33]⟩ = some ⟨[(6 * m + 6, .seam), (8 * m + 8, .seam), (2 * q + 5, .bot)], true, [36 * m + 33, 3]⟩ := by
+      have h0 : ¬ (12 * m + 13 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 36 * m + 33 := by omega
+      have h2 : 2 ≤ 1 + (12 * m + 13 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (3 * m + 3) ⟨[(6 * m + 6, .seam), (8 * m + 8, .seam), (2 * q + 5, .bot)], true, [36 * m + 33, 3]⟩ = some ⟨[(0, .seam), (8 * m + 8, .seam), (2 * q + 5, .bot)], true, [39 * m + 36, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(6 * m + 6, .seam), (8 * m + 8, .seam), (2 * q + 5, .bot)], true, [36 * m + 33, 3]⟩ : AState) = ⟨[(0 + 2 * (3 * m + 3), .seam), (8 * m + 8, .seam), (2 * q + 5, .bot)], true, [36 * m + 32 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (8 * m + 8, .seam), (2 * q + 5, .bot)], true, [36 * m + 32 + 1 + (3 * m + 3), 2 + 1 + 3 * (3 * m + 3)]⟩ : AState) = ⟨[(0, .seam), (8 * m + 8, .seam), (2 * q + 5, .bot)], true, [39 * m + 36, 9 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(0, .seam), (8 * m + 8, .seam), (2 * q + 5, .bot)], true, [39 * m + 36, 9 * m + 12]⟩ = some ⟨[(8 * m + 6, .seam), (2 * q + 5, .bot)], true, [1, 39 * m + 39, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (8 * m + 8, .seam), (2 * q + 5, .bot)], true, [39 * m + 36, 9 * m + 12]⟩ : AState) = ⟨[(0, .seam), (8 * m + 6 + 2, .seam), (2 * q + 5, .bot)], true, [39 * m + 35 + 1, 9 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (8 * m + 6 + 2, .seam), (2 * q + 5, .bot)], true, [39 * m + 35 + 1, 9 * m + 11 + 1]⟩ = some ⟨[(8 * m + 6, .seam), (2 * q + 5, .bot)], true, [1, 39 * m + 39, 9 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (8 * m + 6 + 2, .seam), (2 * q + 5, .bot)], true, [39 * m + 35 + 1, 9 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (4 * m + 3) ⟨[(8 * m + 6, .seam), (2 * q + 5, .bot)], true, [1, 39 * m + 39, 9 * m + 12]⟩ = some ⟨[(0, .seam), (2 * q + 5, .bot)], true, [4 * m + 4, 51 * m + 48, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(8 * m + 6, .seam), (2 * q + 5, .bot)], true, [1, 39 * m + 39, 9 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (4 * m + 3), .seam), (2 * q + 5, .bot)], true, [0 + 1, 39 * m + 38 + 1, 9 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (2 * q + 5, .bot)], true, [0 + 1 + (4 * m + 3), 39 * m + 38 + 1 + 3 * (4 * m + 3), 9 * m + 12]⟩ : AState) = ⟨[(0, .seam), (2 * q + 5, .bot)], true, [4 * m + 4, 51 * m + 48, 9 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s10 : iterA (1) ⟨[(0, .seam), (2 * q + 5, .bot)], true, [4 * m + 4, 51 * m + 48, 9 * m + 12]⟩ = some ⟨[(2 * q + 3, .bot)], true, [1, 4 * m + 7, 51 * m + 48, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (2 * q + 5, .bot)], true, [4 * m + 4, 51 * m + 48, 9 * m + 12]⟩ : AState) = ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [4 * m + 3 + 1, 51 * m + 47 + 1, 9 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [4 * m + 3 + 1, 51 * m + 47 + 1, 9 * m + 12]⟩ = some ⟨[(2 * q + 3, .bot)], true, [1, 4 * m + 7, 51 * m + 48, 9 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [4 * m + 3 + 1, 51 * m + 47 + 1, 9 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s11 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [1, 4 * m + 7, 51 * m + 48, 9 * m + 12]⟩ = some ⟨[(1, .bot)], true, [q + 2, 3 * q + 4 * m + 10, 51 * m + 48, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [1, 4 * m + 7, 51 * m + 48, 9 * m + 12]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [0 + 1, 4 * m + 6 + 1, 51 * m + 48, 9 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [0 + 1 + (q + 1), 4 * m + 6 + 1 + 3 * (q + 1), 51 * m + 48, 9 * m + 12]⟩ : AState) = ⟨[(1, .bot)], true, [q + 2, 3 * q + 4 * m + 10, 51 * m + 48, 9 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s12 : iterA (1) ⟨[(1, .bot)], true, [q + 2, 3 * q + 4 * m + 10, 51 * m + 48, 9 * m + 12]⟩ = some ⟨[], false, [q + 3, 3 * q + 4 * m + 13, 51 * m + 48, 9 * m + 12]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 2, 3 * q + 4 * m + 10, 51 * m + 48, 9 * m + 12]⟩ : AState) = ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 4 * m + 9 + 1, 51 * m + 48, 9 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 4 * m + 9 + 1, 51 * m + 48, 9 * m + 12]⟩ = some ⟨[], false, [q + 3, 3 * q + 4 * m + 13, 51 * m + 48, 9 * m + 12]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 4 * m + 9 + 1, 51 * m + 48, 9 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (s12))))))))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 11) and c = 69 mod 256 (from 69). -/
+theorem round_odd3_c69_mod256 (q m : Nat) :
+    iterA ((1) + ((64 * m + 15) + ((1) + ((1) + ((48 * m + 12) + ((1) + ((1) + ((36 * m + 9) + ((1) + ((1) + ((9 * m + 3) + ((1) + ((12 * m + 3) + ((1) + ((16 * m + 3) + ((1) + ((q + 1) + ((1))))))))))))))))))) ⟨[], false, [4 * q + 11, 256 * m + 69]⟩ = some ⟨[], false, [q + 3, 3 * q + 16 * m + 13, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 11, 256 * m + 69]⟩ = some ⟨[(128 * m + 31, .mark), (2 * q + 6, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 11, 256 * m + 69]⟩ : AState) = ⟨[], false, [4 * q + 10 + 1, 256 * m + 69]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 10 + 1, 256 * m + 69]⟩ = some ⟨[(128 * m + 31, .mark), (2 * q + 6, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 10 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 256 * m + 69 := by omega
+      have h2 : 2 ≤ 256 * m + 69 := by omega
+      have h3 : ¬ (256 * m + 69 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (256 * m + 69 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (64 * m + 15) ⟨[(128 * m + 31, .mark), (2 * q + 6, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 6, .bot)], true, [64 * m + 16, 192 * m + 51]⟩ := by
+    have a1 : (⟨[(128 * m + 31, .mark), (2 * q + 6, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (64 * m + 15), .mark), (2 * q + 6, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 6, .bot)], true, [0 + 1 + (64 * m + 15), 5 + 1 + 3 * (64 * m + 15)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 6, .bot)], true, [64 * m + 16, 192 * m + 51]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 6, .bot)], true, [64 * m + 16, 192 * m + 51]⟩ = some ⟨[(2 * q + 6, .bot)], false, [64 * m + 17, 192 * m + 54]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 6, .bot)], true, [64 * m + 16, 192 * m + 51]⟩ : AState) = ⟨[(1, .mark), (2 * q + 6, .bot)], true, [64 * m + 15 + 1, 192 * m + 50 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 6, .bot)], true, [64 * m + 15 + 1, 192 * m + 50 + 1]⟩ = some ⟨[(2 * q + 6, .bot)], false, [64 * m + 17, 192 * m + 54]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 6, .bot)], true, [64 * m + 15 + 1, 192 * m + 50 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 6, .bot)], false, [64 * m + 17, 192 * m + 54]⟩ = some ⟨[(96 * m + 25, .mark), (32 * m + 9, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 6, .bot)], false, [64 * m + 17, 192 * m + 54]⟩ : AState) = ⟨[(2 * q + 5 + 1, .bot)], false, [64 * m + 16 + 1, 192 * m + 54]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 5 + 1, .bot)], false, [64 * m + 16 + 1, 192 * m + 54]⟩ = some ⟨[(96 * m + 25, .mark), (32 * m + 9, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+      have h0 : (64 * m + 16 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 192 * m + 54 := by omega
+      have h2 : 2 ≤ 192 * m + 54 := by omega
+      have h3 : (192 * m + 54 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (192 * m + 54 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (48 * m + 12) ⟨[(96 * m + 25, .mark), (32 * m + 9, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (32 * m + 9, .seam), (2 * q + 5, .bot)], true, [48 * m + 16, 144 * m + 39]⟩ := by
+    have a1 : (⟨[(96 * m + 25, .mark), (32 * m + 9, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (48 * m + 12), .mark), (32 * m + 9, .seam), (2 * q + 5, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (32 * m + 9, .seam), (2 * q + 5, .bot)], true, [3 + 1 + (48 * m + 12), 2 + 1 + 3 * (48 * m + 12)]⟩ : AState) = ⟨[(1, .mark), (32 * m + 9, .seam), (2 * q + 5, .bot)], true, [48 * m + 16, 144 * m + 39]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (32 * m + 9, .seam), (2 * q + 5, .bot)], true, [48 * m + 16, 144 * m + 39]⟩ = some ⟨[(32 * m + 9, .seam), (2 * q + 5, .bot)], false, [48 * m + 17, 144 * m + 42]⟩ := by
+    have a1 : (⟨[(1, .mark), (32 * m + 9, .seam), (2 * q + 5, .bot)], true, [48 * m + 16, 144 * m + 39]⟩ : AState) = ⟨[(1, .mark), (32 * m + 9, .seam), (2 * q + 5, .bot)], true, [48 * m + 15 + 1, 144 * m + 38 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (32 * m + 9, .seam), (2 * q + 5, .bot)], true, [48 * m + 15 + 1, 144 * m + 38 + 1]⟩ = some ⟨[(32 * m + 9, .seam), (2 * q + 5, .bot)], false, [48 * m + 17, 144 * m + 42]⟩ := by
+      have e0 : next ⟨[(1, .mark), (32 * m + 9, .seam), (2 * q + 5, .bot)], true, [48 * m + 15 + 1, 144 * m + 38 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(32 * m + 9, .seam), (2 * q + 5, .bot)], false, [48 * m + 17, 144 * m + 42]⟩ = some ⟨[(72 * m + 19, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(32 * m + 9, .seam), (2 * q + 5, .bot)], false, [48 * m + 17, 144 * m + 42]⟩ : AState) = ⟨[(32 * m + 8 + 1, .seam), (2 * q + 5, .bot)], false, [48 * m + 16 + 1, 144 * m + 42]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(32 * m + 8 + 1, .seam), (2 * q + 5, .bot)], false, [48 * m + 16 + 1, 144 * m + 42]⟩ = some ⟨[(72 * m + 19, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+      have h0 : (48 * m + 16 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 144 * m + 42 := by omega
+      have h2 : 2 ≤ 144 * m + 42 := by omega
+      have h3 : (144 * m + 42 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (144 * m + 42 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (36 * m + 9) ⟨[(72 * m + 19, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [36 * m + 13, 108 * m + 30]⟩ := by
+    have a1 : (⟨[(72 * m + 19, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (36 * m + 9), .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [3 + 1 + (36 * m + 9), 2 + 1 + 3 * (36 * m + 9)]⟩ : AState) = ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [36 * m + 13, 108 * m + 30]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [36 * m + 13, 108 * m + 30]⟩ = some ⟨[(24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], false, [36 * m + 14, 108 * m + 33]⟩ := by
+    have a1 : (⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [36 * m + 13, 108 * m + 30]⟩ : AState) = ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [36 * m + 12 + 1, 108 * m + 29 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [36 * m + 12 + 1, 108 * m + 29 + 1]⟩ = some ⟨[(24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], false, [36 * m + 14, 108 * m + 33]⟩ := by
+      have e0 : next ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [36 * m + 12 + 1, 108 * m + 29 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (1) ⟨[(24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], false, [36 * m + 14, 108 * m + 33]⟩ = some ⟨[(18 * m + 6, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [108 * m + 33, 3]⟩ := by
+    have a1 : (⟨[(24 * m + 9, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], false, [36 * m + 14, 108 * m + 33]⟩ : AState) = ⟨[(24 * m + 8 + 1, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], false, [36 * m + 13 + 1, 108 * m + 33]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(24 * m + 8 + 1, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], false, [36 * m + 13 + 1, 108 * m + 33]⟩ = some ⟨[(18 * m + 6, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [108 * m + 33, 3]⟩ := by
+      have h0 : ¬ (36 * m + 13 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 108 * m + 33 := by omega
+      have h2 : 2 ≤ 1 + (36 * m + 13 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s10 : iterA (9 * m + 3) ⟨[(18 * m + 6, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [108 * m + 33, 3]⟩ = some ⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [117 * m + 36, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(18 * m + 6, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [108 * m + 33, 3]⟩ : AState) = ⟨[(0 + 2 * (9 * m + 3), .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [108 * m + 32 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [108 * m + 32 + 1 + (9 * m + 3), 2 + 1 + 3 * (9 * m + 3)]⟩ : AState) = ⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [117 * m + 36, 27 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s11 : iterA (1) ⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [117 * m + 36, 27 * m + 12]⟩ = some ⟨[(24 * m + 6, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [1, 117 * m + 39, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [117 * m + 36, 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (24 * m + 6 + 2, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [117 * m + 35 + 1, 27 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (24 * m + 6 + 2, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [117 * m + 35 + 1, 27 * m + 11 + 1]⟩ = some ⟨[(24 * m + 6, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [1, 117 * m + 39, 27 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (24 * m + 6 + 2, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [117 * m + 35 + 1, 27 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s12 : iterA (12 * m + 3) ⟨[(24 * m + 6, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [1, 117 * m + 39, 27 * m + 12]⟩ = some ⟨[(0, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [12 * m + 4, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(24 * m + 6, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [1, 117 * m + 39, 27 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (12 * m + 3), .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [0 + 1, 117 * m + 38 + 1, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [0 + 1 + (12 * m + 3), 117 * m + 38 + 1 + 3 * (12 * m + 3), 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [12 * m + 4, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s13 : iterA (1) ⟨[(0, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [12 * m + 4, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(32 * m + 6, .seam), (2 * q + 5, .bot)], true, [1, 12 * m + 7, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (32 * m + 8, .seam), (2 * q + 5, .bot)], true, [12 * m + 4, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (32 * m + 6 + 2, .seam), (2 * q + 5, .bot)], true, [12 * m + 3 + 1, 153 * m + 47 + 1, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (32 * m + 6 + 2, .seam), (2 * q + 5, .bot)], true, [12 * m + 3 + 1, 153 * m + 47 + 1, 27 * m + 12]⟩ = some ⟨[(32 * m + 6, .seam), (2 * q + 5, .bot)], true, [1, 12 * m + 7, 153 * m + 48, 27 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (32 * m + 6 + 2, .seam), (2 * q + 5, .bot)], true, [12 * m + 3 + 1, 153 * m + 47 + 1, 27 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s14 : iterA (16 * m + 3) ⟨[(32 * m + 6, .seam), (2 * q + 5, .bot)], true, [1, 12 * m + 7, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(0, .seam), (2 * q + 5, .bot)], true, [16 * m + 4, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(32 * m + 6, .seam), (2 * q + 5, .bot)], true, [1, 12 * m + 7, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (16 * m + 3), .seam), (2 * q + 5, .bot)], true, [0 + 1, 12 * m + 6 + 1, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (2 * q + 5, .bot)], true, [0 + 1 + (16 * m + 3), 12 * m + 6 + 1 + 3 * (16 * m + 3), 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (2 * q + 5, .bot)], true, [16 * m + 4, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s15 : iterA (1) ⟨[(0, .seam), (2 * q + 5, .bot)], true, [16 * m + 4, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(2 * q + 3, .bot)], true, [1, 16 * m + 7, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (2 * q + 5, .bot)], true, [16 * m + 4, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [16 * m + 3 + 1, 60 * m + 15 + 1, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [16 * m + 3 + 1, 60 * m + 15 + 1, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(2 * q + 3, .bot)], true, [1, 16 * m + 7, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [16 * m + 3 + 1, 60 * m + 15 + 1, 153 * m + 48, 27 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s16 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [1, 16 * m + 7, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(1, .bot)], true, [q + 2, 3 * q + 16 * m + 10, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [1, 16 * m + 7, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [0 + 1, 16 * m + 6 + 1, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [0 + 1 + (q + 1), 16 * m + 6 + 1 + 3 * (q + 1), 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(1, .bot)], true, [q + 2, 3 * q + 16 * m + 10, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s17 : iterA (1) ⟨[(1, .bot)], true, [q + 2, 3 * q + 16 * m + 10, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[], false, [q + 3, 3 * q + 16 * m + 13, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 2, 3 * q + 16 * m + 10, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 16 * m + 9 + 1, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 16 * m + 9 + 1, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[], false, [q + 3, 3 * q + 16 * m + 13, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 16 * m + 9 + 1, 60 * m + 16, 153 * m + 48, 27 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (iterA_chain _ _ _ _ _ s12 (iterA_chain _ _ _ _ _ s13 (iterA_chain _ _ _ _ _ s14 (iterA_chain _ _ _ _ _ s15 (iterA_chain _ _ _ _ _ s16 (s17)))))))))))))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 133 mod 256 (from 133). -/
+theorem round_odd3_c133_mod256 (q m : Nat) :
+    iterA ((1) + ((64 * m + 31) + ((1) + ((1) + ((48 * m + 24) + ((1) + ((1) + ((36 * m + 18) + ((1) + ((1) + ((27 * m + 14) + ((1) + ((9 * m + 5) + ((1) + ((12 * m + 6) + ((1) + ((16 * m + 7) + ((1) + ((q + 1) + ((1))))))))))))))))))))) ⟨[], false, [4 * q + 7, 256 * m + 133]⟩ = some ⟨[], false, [q + 64 * m + 43, 3 * q + 192 * m + 117]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 256 * m + 133]⟩ = some ⟨[(128 * m + 63, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 256 * m + 133]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 256 * m + 133]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 256 * m + 133]⟩ = some ⟨[(128 * m + 63, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 256 * m + 133 := by omega
+      have h2 : 2 ≤ 256 * m + 133 := by omega
+      have h3 : ¬ (256 * m + 133 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (256 * m + 133 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (64 * m + 31) ⟨[(128 * m + 63, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 32, 192 * m + 99]⟩ := by
+    have a1 : (⟨[(128 * m + 63, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (64 * m + 31), .mark), (2 * q + 4, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [0 + 1 + (64 * m + 31), 5 + 1 + 3 * (64 * m + 31)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 32, 192 * m + 99]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 32, 192 * m + 99]⟩ = some ⟨[(2 * q + 4, .bot)], false, [64 * m + 33, 192 * m + 102]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 32, 192 * m + 99]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 31 + 1, 192 * m + 98 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 31 + 1, 192 * m + 98 + 1]⟩ = some ⟨[(2 * q + 4, .bot)], false, [64 * m + 33, 192 * m + 102]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 31 + 1, 192 * m + 98 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 4, .bot)], false, [64 * m + 33, 192 * m + 102]⟩ = some ⟨[(96 * m + 49, .mark), (32 * m + 17, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 4, .bot)], false, [64 * m + 33, 192 * m + 102]⟩ : AState) = ⟨[(2 * q + 3 + 1, .bot)], false, [64 * m + 32 + 1, 192 * m + 102]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 3 + 1, .bot)], false, [64 * m + 32 + 1, 192 * m + 102]⟩ = some ⟨[(96 * m + 49, .mark), (32 * m + 17, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (64 * m + 32 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 192 * m + 102 := by omega
+      have h2 : 2 ≤ 192 * m + 102 := by omega
+      have h3 : (192 * m + 102 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (192 * m + 102 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (48 * m + 24) ⟨[(96 * m + 49, .mark), (32 * m + 17, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (32 * m + 17, .seam), (2 * q + 3, .bot)], true, [48 * m + 28, 144 * m + 75]⟩ := by
+    have a1 : (⟨[(96 * m + 49, .mark), (32 * m + 17, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (48 * m + 24), .mark), (32 * m + 17, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (32 * m + 17, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (48 * m + 24), 2 + 1 + 3 * (48 * m + 24)]⟩ : AState) = ⟨[(1, .mark), (32 * m + 17, .seam), (2 * q + 3, .bot)], true, [48 * m + 28, 144 * m + 75]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (32 * m + 17, .seam), (2 * q + 3, .bot)], true, [48 * m + 28, 144 * m + 75]⟩ = some ⟨[(32 * m + 17, .seam), (2 * q + 3, .bot)], false, [48 * m + 29, 144 * m + 78]⟩ := by
+    have a1 : (⟨[(1, .mark), (32 * m + 17, .seam), (2 * q + 3, .bot)], true, [48 * m + 28, 144 * m + 75]⟩ : AState) = ⟨[(1, .mark), (32 * m + 17, .seam), (2 * q + 3, .bot)], true, [48 * m + 27 + 1, 144 * m + 74 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (32 * m + 17, .seam), (2 * q + 3, .bot)], true, [48 * m + 27 + 1, 144 * m + 74 + 1]⟩ = some ⟨[(32 * m + 17, .seam), (2 * q + 3, .bot)], false, [48 * m + 29, 144 * m + 78]⟩ := by
+      have e0 : next ⟨[(1, .mark), (32 * m + 17, .seam), (2 * q + 3, .bot)], true, [48 * m + 27 + 1, 144 * m + 74 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(32 * m + 17, .seam), (2 * q + 3, .bot)], false, [48 * m + 29, 144 * m + 78]⟩ = some ⟨[(72 * m + 37, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(32 * m + 17, .seam), (2 * q + 3, .bot)], false, [48 * m + 29, 144 * m + 78]⟩ : AState) = ⟨[(32 * m + 16 + 1, .seam), (2 * q + 3, .bot)], false, [48 * m + 28 + 1, 144 * m + 78]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(32 * m + 16 + 1, .seam), (2 * q + 3, .bot)], false, [48 * m + 28 + 1, 144 * m + 78]⟩ = some ⟨[(72 * m + 37, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (48 * m + 28 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 144 * m + 78 := by omega
+      have h2 : 2 ≤ 144 * m + 78 := by omega
+      have h3 : (144 * m + 78 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (144 * m + 78 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (36 * m + 18) ⟨[(72 * m + 37, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 22, 108 * m + 57]⟩ := by
+    have a1 : (⟨[(72 * m + 37, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (36 * m + 18), .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (36 * m + 18), 2 + 1 + 3 * (36 * m + 18)]⟩ : AState) = ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 22, 108 * m + 57]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 22, 108 * m + 57]⟩ = some ⟨[(24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], false, [36 * m + 23, 108 * m + 60]⟩ := by
+    have a1 : (⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 22, 108 * m + 57]⟩ : AState) = ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 21 + 1, 108 * m + 56 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 21 + 1, 108 * m + 56 + 1]⟩ = some ⟨[(24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], false, [36 * m + 23, 108 * m + 60]⟩ := by
+      have e0 : next ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 21 + 1, 108 * m + 56 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (1) ⟨[(24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], false, [36 * m + 23, 108 * m + 60]⟩ = some ⟨[(54 * m + 28, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(24 * m + 15, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], false, [36 * m + 23, 108 * m + 60]⟩ : AState) = ⟨[(24 * m + 14 + 1, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], false, [36 * m + 22 + 1, 108 * m + 60]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(24 * m + 14 + 1, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], false, [36 * m + 22 + 1, 108 * m + 60]⟩ = some ⟨[(54 * m + 28, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (36 * m + 22 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 108 * m + 60 := by omega
+      have h2 : 2 ≤ 108 * m + 60 := by omega
+      have h3 : (108 * m + 60 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (108 * m + 60 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s10 : iterA (27 * m + 14) ⟨[(54 * m + 28, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [27 * m + 18, 81 * m + 45]⟩ := by
+    have a1 : (⟨[(54 * m + 28, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (27 * m + 14), .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (27 * m + 14), 2 + 1 + 3 * (27 * m + 14)]⟩ : AState) = ⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [27 * m + 18, 81 * m + 45]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s11 : iterA (1) ⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [27 * m + 18, 81 * m + 45]⟩ = some ⟨[(18 * m + 11, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [27 * m + 18, 81 * m + 48]⟩ := by
+    have a1 : (⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [27 * m + 18, 81 * m + 45]⟩ : AState) = ⟨[(0, .mark), (18 * m + 11 + 1, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [27 * m + 17 + 1, 81 * m + 44 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (18 * m + 11 + 1, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [27 * m + 17 + 1, 81 * m + 44 + 1]⟩ = some ⟨[(18 * m + 11, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [27 * m + 18, 81 * m + 48]⟩ := by
+      have e0 : next ⟨[(0, .mark), (18 * m + 11 + 1, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [27 * m + 17 + 1, 81 * m + 44 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s12 : iterA (9 * m + 5) ⟨[(18 * m + 11, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [27 * m + 18, 81 * m + 48]⟩ = some ⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 23, 108 * m + 63]⟩ := by
+    have a1 : (⟨[(18 * m + 11, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [27 * m + 18, 81 * m + 48]⟩ : AState) = ⟨[(1 + 2 * (9 * m + 5), .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [27 * m + 17 + 1, 81 * m + 47 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [27 * m + 17 + 1 + (9 * m + 5), 81 * m + 47 + 1 + 3 * (9 * m + 5)]⟩ : AState) = ⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 23, 108 * m + 63]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s13 : iterA (1) ⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 23, 108 * m + 63]⟩ = some ⟨[(24 * m + 13, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 25, 108 * m + 66]⟩ := by
+    have a1 : (⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 23, 108 * m + 63]⟩ : AState) = ⟨[(1, .seam), (24 * m + 13 + 1, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 22 + 1, 108 * m + 62 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (24 * m + 13 + 1, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 22 + 1, 108 * m + 62 + 1]⟩ = some ⟨[(24 * m + 13, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 25, 108 * m + 66]⟩ := by
+      have e0 : next ⟨[(1, .seam), (24 * m + 13 + 1, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 22 + 1, 108 * m + 62 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s14 : iterA (12 * m + 6) ⟨[(24 * m + 13, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 25, 108 * m + 66]⟩ = some ⟨[(1, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [48 * m + 31, 144 * m + 84]⟩ := by
+    have a1 : (⟨[(24 * m + 13, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 25, 108 * m + 66]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 6), .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 24 + 1, 108 * m + 65 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [36 * m + 24 + 1 + (12 * m + 6), 108 * m + 65 + 1 + 3 * (12 * m + 6)]⟩ : AState) = ⟨[(1, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [48 * m + 31, 144 * m + 84]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s15 : iterA (1) ⟨[(1, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [48 * m + 31, 144 * m + 84]⟩ = some ⟨[(32 * m + 15, .seam), (2 * q + 3, .bot)], true, [48 * m + 33, 144 * m + 87]⟩ := by
+    have a1 : (⟨[(1, .seam), (32 * m + 16, .seam), (2 * q + 3, .bot)], true, [48 * m + 31, 144 * m + 84]⟩ : AState) = ⟨[(1, .seam), (32 * m + 15 + 1, .seam), (2 * q + 3, .bot)], true, [48 * m + 30 + 1, 144 * m + 83 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (32 * m + 15 + 1, .seam), (2 * q + 3, .bot)], true, [48 * m + 30 + 1, 144 * m + 83 + 1]⟩ = some ⟨[(32 * m + 15, .seam), (2 * q + 3, .bot)], true, [48 * m + 33, 144 * m + 87]⟩ := by
+      have e0 : next ⟨[(1, .seam), (32 * m + 15 + 1, .seam), (2 * q + 3, .bot)], true, [48 * m + 30 + 1, 144 * m + 83 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s16 : iterA (16 * m + 7) ⟨[(32 * m + 15, .seam), (2 * q + 3, .bot)], true, [48 * m + 33, 144 * m + 87]⟩ = some ⟨[(1, .seam), (2 * q + 3, .bot)], true, [64 * m + 40, 192 * m + 108]⟩ := by
+    have a1 : (⟨[(32 * m + 15, .seam), (2 * q + 3, .bot)], true, [48 * m + 33, 144 * m + 87]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 7), .seam), (2 * q + 3, .bot)], true, [48 * m + 32 + 1, 144 * m + 86 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [48 * m + 32 + 1 + (16 * m + 7), 144 * m + 86 + 1 + 3 * (16 * m + 7)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3, .bot)], true, [64 * m + 40, 192 * m + 108]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s17 : iterA (1) ⟨[(1, .seam), (2 * q + 3, .bot)], true, [64 * m + 40, 192 * m + 108]⟩ = some ⟨[(2 * q + 2, .bot)], true, [64 * m + 42, 192 * m + 111]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [64 * m + 40, 192 * m + 108]⟩ : AState) = ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [64 * m + 39 + 1, 192 * m + 107 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [64 * m + 39 + 1, 192 * m + 107 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [64 * m + 42, 192 * m + 111]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [64 * m + 39 + 1, 192 * m + 107 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s18 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [64 * m + 42, 192 * m + 111]⟩ = some ⟨[(0, .bot)], true, [q + 64 * m + 43, 3 * q + 192 * m + 114]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [64 * m + 42, 192 * m + 111]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [64 * m + 41 + 1, 192 * m + 110 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [64 * m + 41 + 1 + (q + 1), 192 * m + 110 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 64 * m + 43, 3 * q + 192 * m + 114]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s19 : iterA (1) ⟨[(0, .bot)], true, [q + 64 * m + 43, 3 * q + 192 * m + 114]⟩ = some ⟨[], false, [q + 64 * m + 43, 3 * q + 192 * m + 117]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 64 * m + 43, 3 * q + 192 * m + 114]⟩ : AState) = ⟨[(0, .bot)], true, [q + 64 * m + 42 + 1, 3 * q + 192 * m + 113 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 64 * m + 42 + 1, 3 * q + 192 * m + 113 + 1]⟩ = some ⟨[], false, [q + 64 * m + 43, 3 * q + 192 * m + 117]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 64 * m + 42 + 1, 3 * q + 192 * m + 113 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (iterA_chain _ _ _ _ _ s12 (iterA_chain _ _ _ _ _ s13 (iterA_chain _ _ _ _ _ s14 (iterA_chain _ _ _ _ _ s15 (iterA_chain _ _ _ _ _ s16 (iterA_chain _ _ _ _ _ s17 (iterA_chain _ _ _ _ _ s18 (s19)))))))))))))))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 197 mod 256 (from 197). -/
+theorem round_odd3_c197_mod256 (q m : Nat) :
+    iterA ((1) + ((64 * m + 47) + ((1) + ((1) + ((48 * m + 36) + ((1) + ((1) + ((36 * m + 27) + ((1) + ((1) + ((9 * m + 7) + ((1) + ((12 * m + 9) + ((1) + ((16 * m + 11) + ((1) + ((q + 1) + ((1))))))))))))))))))) ⟨[], false, [4 * q + 7, 256 * m + 197]⟩ = some ⟨[], false, [q + 145 * m + 121, 3 * q + 111 * m + 99]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 256 * m + 197]⟩ = some ⟨[(128 * m + 95, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 256 * m + 197]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 256 * m + 197]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 256 * m + 197]⟩ = some ⟨[(128 * m + 95, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 256 * m + 197 := by omega
+      have h2 : 2 ≤ 256 * m + 197 := by omega
+      have h3 : ¬ (256 * m + 197 - 1) % 2 = 1 := by omega
+      have h4 : 4 ≤ 1 + (256 * m + 197 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (64 * m + 47) ⟨[(128 * m + 95, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ = some ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 48, 192 * m + 147]⟩ := by
+    have a1 : (⟨[(128 * m + 95, .mark), (2 * q + 4, .bot)], true, [1, 6]⟩ : AState) = ⟨[(1 + 2 * (64 * m + 47), .mark), (2 * q + 4, .bot)], true, [0 + 1, 5 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [0 + 1 + (64 * m + 47), 5 + 1 + 3 * (64 * m + 47)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 48, 192 * m + 147]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 48, 192 * m + 147]⟩ = some ⟨[(2 * q + 4, .bot)], false, [64 * m + 49, 192 * m + 150]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 48, 192 * m + 147]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 47 + 1, 192 * m + 146 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 47 + 1, 192 * m + 146 + 1]⟩ = some ⟨[(2 * q + 4, .bot)], false, [64 * m + 49, 192 * m + 150]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 47 + 1, 192 * m + 146 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 4, .bot)], false, [64 * m + 49, 192 * m + 150]⟩ = some ⟨[(96 * m + 73, .mark), (32 * m + 25, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 4, .bot)], false, [64 * m + 49, 192 * m + 150]⟩ : AState) = ⟨[(2 * q + 3 + 1, .bot)], false, [64 * m + 48 + 1, 192 * m + 150]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 3 + 1, .bot)], false, [64 * m + 48 + 1, 192 * m + 150]⟩ = some ⟨[(96 * m + 73, .mark), (32 * m + 25, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (64 * m + 48 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 192 * m + 150 := by omega
+      have h2 : 2 ≤ 192 * m + 150 := by omega
+      have h3 : (192 * m + 150 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (192 * m + 150 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (48 * m + 36) ⟨[(96 * m + 73, .mark), (32 * m + 25, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (32 * m + 25, .seam), (2 * q + 3, .bot)], true, [48 * m + 40, 144 * m + 111]⟩ := by
+    have a1 : (⟨[(96 * m + 73, .mark), (32 * m + 25, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (48 * m + 36), .mark), (32 * m + 25, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (32 * m + 25, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (48 * m + 36), 2 + 1 + 3 * (48 * m + 36)]⟩ : AState) = ⟨[(1, .mark), (32 * m + 25, .seam), (2 * q + 3, .bot)], true, [48 * m + 40, 144 * m + 111]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (32 * m + 25, .seam), (2 * q + 3, .bot)], true, [48 * m + 40, 144 * m + 111]⟩ = some ⟨[(32 * m + 25, .seam), (2 * q + 3, .bot)], false, [48 * m + 41, 144 * m + 114]⟩ := by
+    have a1 : (⟨[(1, .mark), (32 * m + 25, .seam), (2 * q + 3, .bot)], true, [48 * m + 40, 144 * m + 111]⟩ : AState) = ⟨[(1, .mark), (32 * m + 25, .seam), (2 * q + 3, .bot)], true, [48 * m + 39 + 1, 144 * m + 110 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (32 * m + 25, .seam), (2 * q + 3, .bot)], true, [48 * m + 39 + 1, 144 * m + 110 + 1]⟩ = some ⟨[(32 * m + 25, .seam), (2 * q + 3, .bot)], false, [48 * m + 41, 144 * m + 114]⟩ := by
+      have e0 : next ⟨[(1, .mark), (32 * m + 25, .seam), (2 * q + 3, .bot)], true, [48 * m + 39 + 1, 144 * m + 110 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(32 * m + 25, .seam), (2 * q + 3, .bot)], false, [48 * m + 41, 144 * m + 114]⟩ = some ⟨[(72 * m + 55, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(32 * m + 25, .seam), (2 * q + 3, .bot)], false, [48 * m + 41, 144 * m + 114]⟩ : AState) = ⟨[(32 * m + 24 + 1, .seam), (2 * q + 3, .bot)], false, [48 * m + 40 + 1, 144 * m + 114]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(32 * m + 24 + 1, .seam), (2 * q + 3, .bot)], false, [48 * m + 40 + 1, 144 * m + 114]⟩ = some ⟨[(72 * m + 55, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (48 * m + 40 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 144 * m + 114 := by omega
+      have h2 : 2 ≤ 144 * m + 114 := by omega
+      have h3 : (144 * m + 114 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (144 * m + 114 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (36 * m + 27) ⟨[(72 * m + 55, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [36 * m + 31, 108 * m + 84]⟩ := by
+    have a1 : (⟨[(72 * m + 55, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (36 * m + 27), .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (36 * m + 27), 2 + 1 + 3 * (36 * m + 27)]⟩ : AState) = ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [36 * m + 31, 108 * m + 84]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [36 * m + 31, 108 * m + 84]⟩ = some ⟨[(24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], false, [36 * m + 32, 108 * m + 87]⟩ := by
+    have a1 : (⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [36 * m + 31, 108 * m + 84]⟩ : AState) = ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [36 * m + 30 + 1, 108 * m + 83 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [36 * m + 30 + 1, 108 * m + 83 + 1]⟩ = some ⟨[(24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], false, [36 * m + 32, 108 * m + 87]⟩ := by
+      have e0 : next ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [36 * m + 30 + 1, 108 * m + 83 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (1) ⟨[(24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], false, [36 * m + 32, 108 * m + 87]⟩ = some ⟨[(18 * m + 15, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [108 * m + 87, 3]⟩ := by
+    have a1 : (⟨[(24 * m + 21, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], false, [36 * m + 32, 108 * m + 87]⟩ : AState) = ⟨[(24 * m + 20 + 1, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], false, [36 * m + 31 + 1, 108 * m + 87]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(24 * m + 20 + 1, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], false, [36 * m + 31 + 1, 108 * m + 87]⟩ = some ⟨[(18 * m + 15, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [108 * m + 87, 3]⟩ := by
+      have h0 : ¬ (36 * m + 31 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 108 * m + 87 := by omega
+      have h2 : 2 ≤ 1 + (36 * m + 31 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s10 : iterA (9 * m + 7) ⟨[(18 * m + 15, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [108 * m + 87, 3]⟩ = some ⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [117 * m + 94, 27 * m + 24]⟩ := by
+    have a1 : (⟨[(18 * m + 15, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [108 * m + 87, 3]⟩ : AState) = ⟨[(1 + 2 * (9 * m + 7), .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [108 * m + 86 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [108 * m + 86 + 1 + (9 * m + 7), 2 + 1 + 3 * (9 * m + 7)]⟩ : AState) = ⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [117 * m + 94, 27 * m + 24]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s11 : iterA (1) ⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [117 * m + 94, 27 * m + 24]⟩ = some ⟨[(24 * m + 19, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [117 * m + 96, 27 * m + 27]⟩ := by
+    have a1 : (⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [117 * m + 94, 27 * m + 24]⟩ : AState) = ⟨[(1, .seam), (24 * m + 19 + 1, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [117 * m + 93 + 1, 27 * m + 23 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (24 * m + 19 + 1, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [117 * m + 93 + 1, 27 * m + 23 + 1]⟩ = some ⟨[(24 * m + 19, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [117 * m + 96, 27 * m + 27]⟩ := by
+      have e0 : next ⟨[(1, .seam), (24 * m + 19 + 1, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [117 * m + 93 + 1, 27 * m + 23 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s12 : iterA (12 * m + 9) ⟨[(24 * m + 19, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [117 * m + 96, 27 * m + 27]⟩ = some ⟨[(1, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [129 * m + 105, 63 * m + 54]⟩ := by
+    have a1 : (⟨[(24 * m + 19, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [117 * m + 96, 27 * m + 27]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 9), .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [117 * m + 95 + 1, 27 * m + 26 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [117 * m + 95 + 1 + (12 * m + 9), 27 * m + 26 + 1 + 3 * (12 * m + 9)]⟩ : AState) = ⟨[(1, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [129 * m + 105, 63 * m + 54]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s13 : iterA (1) ⟨[(1, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [129 * m + 105, 63 * m + 54]⟩ = some ⟨[(32 * m + 23, .seam), (2 * q + 3, .bot)], true, [129 * m + 107, 63 * m + 57]⟩ := by
+    have a1 : (⟨[(1, .seam), (32 * m + 24, .seam), (2 * q + 3, .bot)], true, [129 * m + 105, 63 * m + 54]⟩ : AState) = ⟨[(1, .seam), (32 * m + 23 + 1, .seam), (2 * q + 3, .bot)], true, [129 * m + 104 + 1, 63 * m + 53 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (32 * m + 23 + 1, .seam), (2 * q + 3, .bot)], true, [129 * m + 104 + 1, 63 * m + 53 + 1]⟩ = some ⟨[(32 * m + 23, .seam), (2 * q + 3, .bot)], true, [129 * m + 107, 63 * m + 57]⟩ := by
+      have e0 : next ⟨[(1, .seam), (32 * m + 23 + 1, .seam), (2 * q + 3, .bot)], true, [129 * m + 104 + 1, 63 * m + 53 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s14 : iterA (16 * m + 11) ⟨[(32 * m + 23, .seam), (2 * q + 3, .bot)], true, [129 * m + 107, 63 * m + 57]⟩ = some ⟨[(1, .seam), (2 * q + 3, .bot)], true, [145 * m + 118, 111 * m + 90]⟩ := by
+    have a1 : (⟨[(32 * m + 23, .seam), (2 * q + 3, .bot)], true, [129 * m + 107, 63 * m + 57]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 11), .seam), (2 * q + 3, .bot)], true, [129 * m + 106 + 1, 63 * m + 56 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [129 * m + 106 + 1 + (16 * m + 11), 63 * m + 56 + 1 + 3 * (16 * m + 11)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3, .bot)], true, [145 * m + 118, 111 * m + 90]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s15 : iterA (1) ⟨[(1, .seam), (2 * q + 3, .bot)], true, [145 * m + 118, 111 * m + 90]⟩ = some ⟨[(2 * q + 2, .bot)], true, [145 * m + 120, 111 * m + 93]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [145 * m + 118, 111 * m + 90]⟩ : AState) = ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [145 * m + 117 + 1, 111 * m + 89 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [145 * m + 117 + 1, 111 * m + 89 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [145 * m + 120, 111 * m + 93]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [145 * m + 117 + 1, 111 * m + 89 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s16 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [145 * m + 120, 111 * m + 93]⟩ = some ⟨[(0, .bot)], true, [q + 145 * m + 121, 3 * q + 111 * m + 96]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [145 * m + 120, 111 * m + 93]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [145 * m + 119 + 1, 111 * m + 92 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [145 * m + 119 + 1 + (q + 1), 111 * m + 92 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 145 * m + 121, 3 * q + 111 * m + 96]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s17 : iterA (1) ⟨[(0, .bot)], true, [q + 145 * m + 121, 3 * q + 111 * m + 96]⟩ = some ⟨[], false, [q + 145 * m + 121, 3 * q + 111 * m + 99]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 145 * m + 121, 3 * q + 111 * m + 96]⟩ : AState) = ⟨[(0, .bot)], true, [q + 145 * m + 120 + 1, 3 * q + 111 * m + 95 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 145 * m + 120 + 1, 3 * q + 111 * m + 95 + 1]⟩ = some ⟨[], false, [q + 145 * m + 121, 3 * q + 111 * m + 99]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 145 * m + 120 + 1, 3 * q + 111 * m + 95 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (iterA_chain _ _ _ _ _ s12 (iterA_chain _ _ _ _ _ s13 (iterA_chain _ _ _ _ _ s14 (iterA_chain _ _ _ _ _ s15 (iterA_chain _ _ _ _ _ s16 (s17)))))))))))))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 11) and c = 70 mod 256 (from 70). -/
+theorem round_odd3_c70_mod256 (q m : Nat) :
+    iterA ((1) + ((64 * m + 16) + ((1) + ((1) + ((48 * m + 12) + ((1) + ((1) + ((36 * m + 9) + ((1) + ((1) + ((9 * m + 3) + ((1) + ((12 * m + 3) + ((1) + ((16 * m + 4) + ((1) + ((q + 1) + ((1))))))))))))))))))) ⟨[], false, [4 * q + 11, 256 * m + 70]⟩ = some ⟨[], false, [q + 3, 3 * q + 16 * m + 14, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 11, 256 * m + 70]⟩ = some ⟨[(128 * m + 33, .mark), (2 * q + 6, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 11, 256 * m + 70]⟩ : AState) = ⟨[], false, [4 * q + 10 + 1, 256 * m + 70]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 10 + 1, 256 * m + 70]⟩ = some ⟨[(128 * m + 33, .mark), (2 * q + 6, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 10 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 256 * m + 70 := by omega
+      have h2 : 2 ≤ 256 * m + 70 := by omega
+      have h3 : (256 * m + 70 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (256 * m + 70 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (64 * m + 16) ⟨[(128 * m + 33, .mark), (2 * q + 6, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 6, .bot)], true, [64 * m + 20, 192 * m + 51]⟩ := by
+    have a1 : (⟨[(128 * m + 33, .mark), (2 * q + 6, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (64 * m + 16), .mark), (2 * q + 6, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 6, .bot)], true, [3 + 1 + (64 * m + 16), 2 + 1 + 3 * (64 * m + 16)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 6, .bot)], true, [64 * m + 20, 192 * m + 51]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 6, .bot)], true, [64 * m + 20, 192 * m + 51]⟩ = some ⟨[(2 * q + 6, .bot)], false, [64 * m + 21, 192 * m + 54]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 6, .bot)], true, [64 * m + 20, 192 * m + 51]⟩ : AState) = ⟨[(1, .mark), (2 * q + 6, .bot)], true, [64 * m + 19 + 1, 192 * m + 50 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 6, .bot)], true, [64 * m + 19 + 1, 192 * m + 50 + 1]⟩ = some ⟨[(2 * q + 6, .bot)], false, [64 * m + 21, 192 * m + 54]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 6, .bot)], true, [64 * m + 19 + 1, 192 * m + 50 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 6, .bot)], false, [64 * m + 21, 192 * m + 54]⟩ = some ⟨[(96 * m + 25, .mark), (32 * m + 11, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 6, .bot)], false, [64 * m + 21, 192 * m + 54]⟩ : AState) = ⟨[(2 * q + 5 + 1, .bot)], false, [64 * m + 20 + 1, 192 * m + 54]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 5 + 1, .bot)], false, [64 * m + 20 + 1, 192 * m + 54]⟩ = some ⟨[(96 * m + 25, .mark), (32 * m + 11, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+      have h0 : (64 * m + 20 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 192 * m + 54 := by omega
+      have h2 : 2 ≤ 192 * m + 54 := by omega
+      have h3 : (192 * m + 54 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (192 * m + 54 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (48 * m + 12) ⟨[(96 * m + 25, .mark), (32 * m + 11, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (32 * m + 11, .seam), (2 * q + 5, .bot)], true, [48 * m + 16, 144 * m + 39]⟩ := by
+    have a1 : (⟨[(96 * m + 25, .mark), (32 * m + 11, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (48 * m + 12), .mark), (32 * m + 11, .seam), (2 * q + 5, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (32 * m + 11, .seam), (2 * q + 5, .bot)], true, [3 + 1 + (48 * m + 12), 2 + 1 + 3 * (48 * m + 12)]⟩ : AState) = ⟨[(1, .mark), (32 * m + 11, .seam), (2 * q + 5, .bot)], true, [48 * m + 16, 144 * m + 39]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (32 * m + 11, .seam), (2 * q + 5, .bot)], true, [48 * m + 16, 144 * m + 39]⟩ = some ⟨[(32 * m + 11, .seam), (2 * q + 5, .bot)], false, [48 * m + 17, 144 * m + 42]⟩ := by
+    have a1 : (⟨[(1, .mark), (32 * m + 11, .seam), (2 * q + 5, .bot)], true, [48 * m + 16, 144 * m + 39]⟩ : AState) = ⟨[(1, .mark), (32 * m + 11, .seam), (2 * q + 5, .bot)], true, [48 * m + 15 + 1, 144 * m + 38 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (32 * m + 11, .seam), (2 * q + 5, .bot)], true, [48 * m + 15 + 1, 144 * m + 38 + 1]⟩ = some ⟨[(32 * m + 11, .seam), (2 * q + 5, .bot)], false, [48 * m + 17, 144 * m + 42]⟩ := by
+      have e0 : next ⟨[(1, .mark), (32 * m + 11, .seam), (2 * q + 5, .bot)], true, [48 * m + 15 + 1, 144 * m + 38 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(32 * m + 11, .seam), (2 * q + 5, .bot)], false, [48 * m + 17, 144 * m + 42]⟩ = some ⟨[(72 * m + 19, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(32 * m + 11, .seam), (2 * q + 5, .bot)], false, [48 * m + 17, 144 * m + 42]⟩ : AState) = ⟨[(32 * m + 10 + 1, .seam), (2 * q + 5, .bot)], false, [48 * m + 16 + 1, 144 * m + 42]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(32 * m + 10 + 1, .seam), (2 * q + 5, .bot)], false, [48 * m + 16 + 1, 144 * m + 42]⟩ = some ⟨[(72 * m + 19, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ := by
+      have h0 : (48 * m + 16 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 144 * m + 42 := by omega
+      have h2 : 2 ≤ 144 * m + 42 := by omega
+      have h3 : (144 * m + 42 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (144 * m + 42 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (36 * m + 9) ⟨[(72 * m + 19, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [36 * m + 13, 108 * m + 30]⟩ := by
+    have a1 : (⟨[(72 * m + 19, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (36 * m + 9), .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [3 + 1 + (36 * m + 9), 2 + 1 + 3 * (36 * m + 9)]⟩ : AState) = ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [36 * m + 13, 108 * m + 30]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [36 * m + 13, 108 * m + 30]⟩ = some ⟨[(24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], false, [36 * m + 14, 108 * m + 33]⟩ := by
+    have a1 : (⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [36 * m + 13, 108 * m + 30]⟩ : AState) = ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [36 * m + 12 + 1, 108 * m + 29 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [36 * m + 12 + 1, 108 * m + 29 + 1]⟩ = some ⟨[(24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], false, [36 * m + 14, 108 * m + 33]⟩ := by
+      have e0 : next ⟨[(1, .mark), (24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [36 * m + 12 + 1, 108 * m + 29 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (1) ⟨[(24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], false, [36 * m + 14, 108 * m + 33]⟩ = some ⟨[(18 * m + 6, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [108 * m + 33, 3]⟩ := by
+    have a1 : (⟨[(24 * m + 9, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], false, [36 * m + 14, 108 * m + 33]⟩ : AState) = ⟨[(24 * m + 8 + 1, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], false, [36 * m + 13 + 1, 108 * m + 33]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(24 * m + 8 + 1, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], false, [36 * m + 13 + 1, 108 * m + 33]⟩ = some ⟨[(18 * m + 6, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [108 * m + 33, 3]⟩ := by
+      have h0 : ¬ (36 * m + 13 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 108 * m + 33 := by omega
+      have h2 : 2 ≤ 1 + (36 * m + 13 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s10 : iterA (9 * m + 3) ⟨[(18 * m + 6, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [108 * m + 33, 3]⟩ = some ⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [117 * m + 36, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(18 * m + 6, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [108 * m + 33, 3]⟩ : AState) = ⟨[(0 + 2 * (9 * m + 3), .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [108 * m + 32 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [108 * m + 32 + 1 + (9 * m + 3), 2 + 1 + 3 * (9 * m + 3)]⟩ : AState) = ⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [117 * m + 36, 27 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s11 : iterA (1) ⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [117 * m + 36, 27 * m + 12]⟩ = some ⟨[(24 * m + 6, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [1, 117 * m + 39, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (24 * m + 8, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [117 * m + 36, 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (24 * m + 6 + 2, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [117 * m + 35 + 1, 27 * m + 11 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (24 * m + 6 + 2, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [117 * m + 35 + 1, 27 * m + 11 + 1]⟩ = some ⟨[(24 * m + 6, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [1, 117 * m + 39, 27 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (24 * m + 6 + 2, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [117 * m + 35 + 1, 27 * m + 11 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s12 : iterA (12 * m + 3) ⟨[(24 * m + 6, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [1, 117 * m + 39, 27 * m + 12]⟩ = some ⟨[(0, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [12 * m + 4, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(24 * m + 6, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [1, 117 * m + 39, 27 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (12 * m + 3), .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [0 + 1, 117 * m + 38 + 1, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [0 + 1 + (12 * m + 3), 117 * m + 38 + 1 + 3 * (12 * m + 3), 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [12 * m + 4, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s13 : iterA (1) ⟨[(0, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [12 * m + 4, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(32 * m + 8, .seam), (2 * q + 5, .bot)], true, [1, 12 * m + 7, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (32 * m + 10, .seam), (2 * q + 5, .bot)], true, [12 * m + 4, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (32 * m + 8 + 2, .seam), (2 * q + 5, .bot)], true, [12 * m + 3 + 1, 153 * m + 47 + 1, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (32 * m + 8 + 2, .seam), (2 * q + 5, .bot)], true, [12 * m + 3 + 1, 153 * m + 47 + 1, 27 * m + 12]⟩ = some ⟨[(32 * m + 8, .seam), (2 * q + 5, .bot)], true, [1, 12 * m + 7, 153 * m + 48, 27 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (32 * m + 8 + 2, .seam), (2 * q + 5, .bot)], true, [12 * m + 3 + 1, 153 * m + 47 + 1, 27 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s14 : iterA (16 * m + 4) ⟨[(32 * m + 8, .seam), (2 * q + 5, .bot)], true, [1, 12 * m + 7, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(0, .seam), (2 * q + 5, .bot)], true, [16 * m + 5, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(32 * m + 8, .seam), (2 * q + 5, .bot)], true, [1, 12 * m + 7, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0 + 2 * (16 * m + 4), .seam), (2 * q + 5, .bot)], true, [0 + 1, 12 * m + 6 + 1, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .seam), (2 * q + 5, .bot)], true, [0 + 1 + (16 * m + 4), 12 * m + 6 + 1 + 3 * (16 * m + 4), 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (2 * q + 5, .bot)], true, [16 * m + 5, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s15 : iterA (1) ⟨[(0, .seam), (2 * q + 5, .bot)], true, [16 * m + 5, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(2 * q + 3, .bot)], true, [1, 16 * m + 8, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(0, .seam), (2 * q + 5, .bot)], true, [16 * m + 5, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [16 * m + 4 + 1, 60 * m + 18 + 1, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [16 * m + 4 + 1, 60 * m + 18 + 1, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(2 * q + 3, .bot)], true, [1, 16 * m + 8, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by
+      have e0 : next ⟨[(0, .seam), (2 * q + 3 + 2, .bot)], true, [16 * m + 4 + 1, 60 * m + 18 + 1, 153 * m + 48, 27 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s16 : iterA (q + 1) ⟨[(2 * q + 3, .bot)], true, [1, 16 * m + 8, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[(1, .bot)], true, [q + 2, 3 * q + 16 * m + 11, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(2 * q + 3, .bot)], true, [1, 16 * m + 8, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(1 + 2 * (q + 1), .bot)], true, [0 + 1, 16 * m + 7 + 1, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .bot)], true, [0 + 1 + (q + 1), 16 * m + 7 + 1 + 3 * (q + 1), 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(1, .bot)], true, [q + 2, 3 * q + 16 * m + 11, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s17 : iterA (1) ⟨[(1, .bot)], true, [q + 2, 3 * q + 16 * m + 11, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[], false, [q + 3, 3 * q + 16 * m + 14, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by
+    have a1 : (⟨[(1, .bot)], true, [q + 2, 3 * q + 16 * m + 11, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ : AState) = ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 16 * m + 10 + 1, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 16 * m + 10 + 1, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ = some ⟨[], false, [q + 3, 3 * q + 16 * m + 14, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, [q + 1 + 1, 3 * q + 16 * m + 10 + 1, 60 * m + 19, 153 * m + 48, 27 * m + 12]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (iterA_chain _ _ _ _ _ s12 (iterA_chain _ _ _ _ _ s13 (iterA_chain _ _ _ _ _ s14 (iterA_chain _ _ _ _ _ s15 (iterA_chain _ _ _ _ _ s16 (s17)))))))))))))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 134 mod 256 (from 134). -/
+theorem round_odd3_c134_mod256 (q m : Nat) :
+    iterA ((1) + ((64 * m + 32) + ((1) + ((1) + ((48 * m + 24) + ((1) + ((1) + ((36 * m + 18) + ((1) + ((1) + ((27 * m + 14) + ((1) + ((9 * m + 5) + ((1) + ((12 * m + 6) + ((1) + ((16 * m + 8) + ((1) + ((q + 1) + ((1))))))))))))))))))))) ⟨[], false, [4 * q + 7, 256 * m + 134]⟩ = some ⟨[], false, [q + 64 * m + 44, 3 * q + 192 * m + 120]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 256 * m + 134]⟩ = some ⟨[(128 * m + 65, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 256 * m + 134]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 256 * m + 134]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 256 * m + 134]⟩ = some ⟨[(128 * m + 65, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 256 * m + 134 := by omega
+      have h2 : 2 ≤ 256 * m + 134 := by omega
+      have h3 : (256 * m + 134 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (256 * m + 134 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (64 * m + 32) ⟨[(128 * m + 65, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 36, 192 * m + 99]⟩ := by
+    have a1 : (⟨[(128 * m + 65, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (64 * m + 32), .mark), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [3 + 1 + (64 * m + 32), 2 + 1 + 3 * (64 * m + 32)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 36, 192 * m + 99]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 36, 192 * m + 99]⟩ = some ⟨[(2 * q + 4, .bot)], false, [64 * m + 37, 192 * m + 102]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 36, 192 * m + 99]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 35 + 1, 192 * m + 98 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 35 + 1, 192 * m + 98 + 1]⟩ = some ⟨[(2 * q + 4, .bot)], false, [64 * m + 37, 192 * m + 102]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 35 + 1, 192 * m + 98 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 4, .bot)], false, [64 * m + 37, 192 * m + 102]⟩ = some ⟨[(96 * m + 49, .mark), (32 * m + 19, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 4, .bot)], false, [64 * m + 37, 192 * m + 102]⟩ : AState) = ⟨[(2 * q + 3 + 1, .bot)], false, [64 * m + 36 + 1, 192 * m + 102]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 3 + 1, .bot)], false, [64 * m + 36 + 1, 192 * m + 102]⟩ = some ⟨[(96 * m + 49, .mark), (32 * m + 19, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (64 * m + 36 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 192 * m + 102 := by omega
+      have h2 : 2 ≤ 192 * m + 102 := by omega
+      have h3 : (192 * m + 102 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (192 * m + 102 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (48 * m + 24) ⟨[(96 * m + 49, .mark), (32 * m + 19, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (32 * m + 19, .seam), (2 * q + 3, .bot)], true, [48 * m + 28, 144 * m + 75]⟩ := by
+    have a1 : (⟨[(96 * m + 49, .mark), (32 * m + 19, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (48 * m + 24), .mark), (32 * m + 19, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (32 * m + 19, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (48 * m + 24), 2 + 1 + 3 * (48 * m + 24)]⟩ : AState) = ⟨[(1, .mark), (32 * m + 19, .seam), (2 * q + 3, .bot)], true, [48 * m + 28, 144 * m + 75]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (32 * m + 19, .seam), (2 * q + 3, .bot)], true, [48 * m + 28, 144 * m + 75]⟩ = some ⟨[(32 * m + 19, .seam), (2 * q + 3, .bot)], false, [48 * m + 29, 144 * m + 78]⟩ := by
+    have a1 : (⟨[(1, .mark), (32 * m + 19, .seam), (2 * q + 3, .bot)], true, [48 * m + 28, 144 * m + 75]⟩ : AState) = ⟨[(1, .mark), (32 * m + 19, .seam), (2 * q + 3, .bot)], true, [48 * m + 27 + 1, 144 * m + 74 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (32 * m + 19, .seam), (2 * q + 3, .bot)], true, [48 * m + 27 + 1, 144 * m + 74 + 1]⟩ = some ⟨[(32 * m + 19, .seam), (2 * q + 3, .bot)], false, [48 * m + 29, 144 * m + 78]⟩ := by
+      have e0 : next ⟨[(1, .mark), (32 * m + 19, .seam), (2 * q + 3, .bot)], true, [48 * m + 27 + 1, 144 * m + 74 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(32 * m + 19, .seam), (2 * q + 3, .bot)], false, [48 * m + 29, 144 * m + 78]⟩ = some ⟨[(72 * m + 37, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(32 * m + 19, .seam), (2 * q + 3, .bot)], false, [48 * m + 29, 144 * m + 78]⟩ : AState) = ⟨[(32 * m + 18 + 1, .seam), (2 * q + 3, .bot)], false, [48 * m + 28 + 1, 144 * m + 78]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(32 * m + 18 + 1, .seam), (2 * q + 3, .bot)], false, [48 * m + 28 + 1, 144 * m + 78]⟩ = some ⟨[(72 * m + 37, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (48 * m + 28 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 144 * m + 78 := by omega
+      have h2 : 2 ≤ 144 * m + 78 := by omega
+      have h3 : (144 * m + 78 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (144 * m + 78 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (36 * m + 18) ⟨[(72 * m + 37, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 22, 108 * m + 57]⟩ := by
+    have a1 : (⟨[(72 * m + 37, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (36 * m + 18), .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (36 * m + 18), 2 + 1 + 3 * (36 * m + 18)]⟩ : AState) = ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 22, 108 * m + 57]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 22, 108 * m + 57]⟩ = some ⟨[(24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], false, [36 * m + 23, 108 * m + 60]⟩ := by
+    have a1 : (⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 22, 108 * m + 57]⟩ : AState) = ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 21 + 1, 108 * m + 56 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 21 + 1, 108 * m + 56 + 1]⟩ = some ⟨[(24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], false, [36 * m + 23, 108 * m + 60]⟩ := by
+      have e0 : next ⟨[(1, .mark), (24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 21 + 1, 108 * m + 56 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (1) ⟨[(24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], false, [36 * m + 23, 108 * m + 60]⟩ = some ⟨[(54 * m + 28, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(24 * m + 15, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], false, [36 * m + 23, 108 * m + 60]⟩ : AState) = ⟨[(24 * m + 14 + 1, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], false, [36 * m + 22 + 1, 108 * m + 60]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(24 * m + 14 + 1, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], false, [36 * m + 22 + 1, 108 * m + 60]⟩ = some ⟨[(54 * m + 28, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (36 * m + 22 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 108 * m + 60 := by omega
+      have h2 : 2 ≤ 108 * m + 60 := by omega
+      have h3 : (108 * m + 60 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (108 * m + 60 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s10 : iterA (27 * m + 14) ⟨[(54 * m + 28, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [27 * m + 18, 81 * m + 45]⟩ := by
+    have a1 : (⟨[(54 * m + 28, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(0 + 2 * (27 * m + 14), .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (27 * m + 14), 2 + 1 + 3 * (27 * m + 14)]⟩ : AState) = ⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [27 * m + 18, 81 * m + 45]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s11 : iterA (1) ⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [27 * m + 18, 81 * m + 45]⟩ = some ⟨[(18 * m + 11, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [27 * m + 18, 81 * m + 48]⟩ := by
+    have a1 : (⟨[(0, .mark), (18 * m + 12, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [27 * m + 18, 81 * m + 45]⟩ : AState) = ⟨[(0, .mark), (18 * m + 11 + 1, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [27 * m + 17 + 1, 81 * m + 44 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .mark), (18 * m + 11 + 1, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [27 * m + 17 + 1, 81 * m + 44 + 1]⟩ = some ⟨[(18 * m + 11, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [27 * m + 18, 81 * m + 48]⟩ := by
+      have e0 : next ⟨[(0, .mark), (18 * m + 11 + 1, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [27 * m + 17 + 1, 81 * m + 44 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s12 : iterA (9 * m + 5) ⟨[(18 * m + 11, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [27 * m + 18, 81 * m + 48]⟩ = some ⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 23, 108 * m + 63]⟩ := by
+    have a1 : (⟨[(18 * m + 11, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [27 * m + 18, 81 * m + 48]⟩ : AState) = ⟨[(1 + 2 * (9 * m + 5), .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [27 * m + 17 + 1, 81 * m + 47 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [27 * m + 17 + 1 + (9 * m + 5), 81 * m + 47 + 1 + 3 * (9 * m + 5)]⟩ : AState) = ⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 23, 108 * m + 63]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s13 : iterA (1) ⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 23, 108 * m + 63]⟩ = some ⟨[(24 * m + 13, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 25, 108 * m + 66]⟩ := by
+    have a1 : (⟨[(1, .seam), (24 * m + 14, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 23, 108 * m + 63]⟩ : AState) = ⟨[(1, .seam), (24 * m + 13 + 1, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 22 + 1, 108 * m + 62 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (24 * m + 13 + 1, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 22 + 1, 108 * m + 62 + 1]⟩ = some ⟨[(24 * m + 13, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 25, 108 * m + 66]⟩ := by
+      have e0 : next ⟨[(1, .seam), (24 * m + 13 + 1, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 22 + 1, 108 * m + 62 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s14 : iterA (12 * m + 6) ⟨[(24 * m + 13, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 25, 108 * m + 66]⟩ = some ⟨[(1, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [48 * m + 31, 144 * m + 84]⟩ := by
+    have a1 : (⟨[(24 * m + 13, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 25, 108 * m + 66]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 6), .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 24 + 1, 108 * m + 65 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [36 * m + 24 + 1 + (12 * m + 6), 108 * m + 65 + 1 + 3 * (12 * m + 6)]⟩ : AState) = ⟨[(1, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [48 * m + 31, 144 * m + 84]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s15 : iterA (1) ⟨[(1, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [48 * m + 31, 144 * m + 84]⟩ = some ⟨[(32 * m + 17, .seam), (2 * q + 3, .bot)], true, [48 * m + 33, 144 * m + 87]⟩ := by
+    have a1 : (⟨[(1, .seam), (32 * m + 18, .seam), (2 * q + 3, .bot)], true, [48 * m + 31, 144 * m + 84]⟩ : AState) = ⟨[(1, .seam), (32 * m + 17 + 1, .seam), (2 * q + 3, .bot)], true, [48 * m + 30 + 1, 144 * m + 83 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (32 * m + 17 + 1, .seam), (2 * q + 3, .bot)], true, [48 * m + 30 + 1, 144 * m + 83 + 1]⟩ = some ⟨[(32 * m + 17, .seam), (2 * q + 3, .bot)], true, [48 * m + 33, 144 * m + 87]⟩ := by
+      have e0 : next ⟨[(1, .seam), (32 * m + 17 + 1, .seam), (2 * q + 3, .bot)], true, [48 * m + 30 + 1, 144 * m + 83 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s16 : iterA (16 * m + 8) ⟨[(32 * m + 17, .seam), (2 * q + 3, .bot)], true, [48 * m + 33, 144 * m + 87]⟩ = some ⟨[(1, .seam), (2 * q + 3, .bot)], true, [64 * m + 41, 192 * m + 111]⟩ := by
+    have a1 : (⟨[(32 * m + 17, .seam), (2 * q + 3, .bot)], true, [48 * m + 33, 144 * m + 87]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 8), .seam), (2 * q + 3, .bot)], true, [48 * m + 32 + 1, 144 * m + 86 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [48 * m + 32 + 1 + (16 * m + 8), 144 * m + 86 + 1 + 3 * (16 * m + 8)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3, .bot)], true, [64 * m + 41, 192 * m + 111]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s17 : iterA (1) ⟨[(1, .seam), (2 * q + 3, .bot)], true, [64 * m + 41, 192 * m + 111]⟩ = some ⟨[(2 * q + 2, .bot)], true, [64 * m + 43, 192 * m + 114]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [64 * m + 41, 192 * m + 111]⟩ : AState) = ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [64 * m + 40 + 1, 192 * m + 110 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [64 * m + 40 + 1, 192 * m + 110 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [64 * m + 43, 192 * m + 114]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [64 * m + 40 + 1, 192 * m + 110 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s18 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [64 * m + 43, 192 * m + 114]⟩ = some ⟨[(0, .bot)], true, [q + 64 * m + 44, 3 * q + 192 * m + 117]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [64 * m + 43, 192 * m + 114]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [64 * m + 42 + 1, 192 * m + 113 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [64 * m + 42 + 1 + (q + 1), 192 * m + 113 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 64 * m + 44, 3 * q + 192 * m + 117]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s19 : iterA (1) ⟨[(0, .bot)], true, [q + 64 * m + 44, 3 * q + 192 * m + 117]⟩ = some ⟨[], false, [q + 64 * m + 44, 3 * q + 192 * m + 120]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 64 * m + 44, 3 * q + 192 * m + 117]⟩ : AState) = ⟨[(0, .bot)], true, [q + 64 * m + 43 + 1, 3 * q + 192 * m + 116 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 64 * m + 43 + 1, 3 * q + 192 * m + 116 + 1]⟩ = some ⟨[], false, [q + 64 * m + 44, 3 * q + 192 * m + 120]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 64 * m + 43 + 1, 3 * q + 192 * m + 116 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (iterA_chain _ _ _ _ _ s12 (iterA_chain _ _ _ _ _ s13 (iterA_chain _ _ _ _ _ s14 (iterA_chain _ _ _ _ _ s15 (iterA_chain _ _ _ _ _ s16 (iterA_chain _ _ _ _ _ s17 (iterA_chain _ _ _ _ _ s18 (s19)))))))))))))))))))
+
+/-- Round starts `[b, c]` with b = 3 mod 4 (from 7) and c = 198 mod 256 (from 198). -/
+theorem round_odd3_c198_mod256 (q m : Nat) :
+    iterA ((1) + ((64 * m + 48) + ((1) + ((1) + ((48 * m + 36) + ((1) + ((1) + ((36 * m + 27) + ((1) + ((1) + ((9 * m + 7) + ((1) + ((12 * m + 9) + ((1) + ((16 * m + 12) + ((1) + ((q + 1) + ((1))))))))))))))))))) ⟨[], false, [4 * q + 7, 256 * m + 198]⟩ = some ⟨[], false, [q + 145 * m + 122, 3 * q + 111 * m + 102]⟩ := by
+  have s0 : iterA (1) ⟨[], false, [4 * q + 7, 256 * m + 198]⟩ = some ⟨[(128 * m + 97, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[], false, [4 * q + 7, 256 * m + 198]⟩ : AState) = ⟨[], false, [4 * q + 6 + 1, 256 * m + 198]⟩ := by (try simp) <;> omega
+    have e : next ⟨[], false, [4 * q + 6 + 1, 256 * m + 198]⟩ = some ⟨[(128 * m + 97, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ := by
+      have h0 : (4 * q + 6 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 256 * m + 198 := by omega
+      have h2 : 2 ≤ 256 * m + 198 := by omega
+      have h3 : (256 * m + 198 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (256 * m + 198 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s1 : iterA (64 * m + 48) ⟨[(128 * m + 97, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 52, 192 * m + 147]⟩ := by
+    have a1 : (⟨[(128 * m + 97, .mark), (2 * q + 4, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (64 * m + 48), .mark), (2 * q + 4, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [3 + 1 + (64 * m + 48), 2 + 1 + 3 * (64 * m + 48)]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 52, 192 * m + 147]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s2 : iterA (1) ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 52, 192 * m + 147]⟩ = some ⟨[(2 * q + 4, .bot)], false, [64 * m + 53, 192 * m + 150]⟩ := by
+    have a1 : (⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 52, 192 * m + 147]⟩ : AState) = ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 51 + 1, 192 * m + 146 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 51 + 1, 192 * m + 146 + 1]⟩ = some ⟨[(2 * q + 4, .bot)], false, [64 * m + 53, 192 * m + 150]⟩ := by
+      have e0 : next ⟨[(1, .mark), (2 * q + 4, .bot)], true, [64 * m + 51 + 1, 192 * m + 146 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s3 : iterA (1) ⟨[(2 * q + 4, .bot)], false, [64 * m + 53, 192 * m + 150]⟩ = some ⟨[(96 * m + 73, .mark), (32 * m + 27, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(2 * q + 4, .bot)], false, [64 * m + 53, 192 * m + 150]⟩ : AState) = ⟨[(2 * q + 3 + 1, .bot)], false, [64 * m + 52 + 1, 192 * m + 150]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(2 * q + 3 + 1, .bot)], false, [64 * m + 52 + 1, 192 * m + 150]⟩ = some ⟨[(96 * m + 73, .mark), (32 * m + 27, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (64 * m + 52 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 192 * m + 150 := by omega
+      have h2 : 2 ≤ 192 * m + 150 := by omega
+      have h3 : (192 * m + 150 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (192 * m + 150 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s4 : iterA (48 * m + 36) ⟨[(96 * m + 73, .mark), (32 * m + 27, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (32 * m + 27, .seam), (2 * q + 3, .bot)], true, [48 * m + 40, 144 * m + 111]⟩ := by
+    have a1 : (⟨[(96 * m + 73, .mark), (32 * m + 27, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (48 * m + 36), .mark), (32 * m + 27, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (32 * m + 27, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (48 * m + 36), 2 + 1 + 3 * (48 * m + 36)]⟩ : AState) = ⟨[(1, .mark), (32 * m + 27, .seam), (2 * q + 3, .bot)], true, [48 * m + 40, 144 * m + 111]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s5 : iterA (1) ⟨[(1, .mark), (32 * m + 27, .seam), (2 * q + 3, .bot)], true, [48 * m + 40, 144 * m + 111]⟩ = some ⟨[(32 * m + 27, .seam), (2 * q + 3, .bot)], false, [48 * m + 41, 144 * m + 114]⟩ := by
+    have a1 : (⟨[(1, .mark), (32 * m + 27, .seam), (2 * q + 3, .bot)], true, [48 * m + 40, 144 * m + 111]⟩ : AState) = ⟨[(1, .mark), (32 * m + 27, .seam), (2 * q + 3, .bot)], true, [48 * m + 39 + 1, 144 * m + 110 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (32 * m + 27, .seam), (2 * q + 3, .bot)], true, [48 * m + 39 + 1, 144 * m + 110 + 1]⟩ = some ⟨[(32 * m + 27, .seam), (2 * q + 3, .bot)], false, [48 * m + 41, 144 * m + 114]⟩ := by
+      have e0 : next ⟨[(1, .mark), (32 * m + 27, .seam), (2 * q + 3, .bot)], true, [48 * m + 39 + 1, 144 * m + 110 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s6 : iterA (1) ⟨[(32 * m + 27, .seam), (2 * q + 3, .bot)], false, [48 * m + 41, 144 * m + 114]⟩ = some ⟨[(72 * m + 55, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+    have a1 : (⟨[(32 * m + 27, .seam), (2 * q + 3, .bot)], false, [48 * m + 41, 144 * m + 114]⟩ : AState) = ⟨[(32 * m + 26 + 1, .seam), (2 * q + 3, .bot)], false, [48 * m + 40 + 1, 144 * m + 114]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(32 * m + 26 + 1, .seam), (2 * q + 3, .bot)], false, [48 * m + 40 + 1, 144 * m + 114]⟩ = some ⟨[(72 * m + 55, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ := by
+      have h0 : (48 * m + 40 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 144 * m + 114 := by omega
+      have h2 : 2 ≤ 144 * m + 114 := by omega
+      have h3 : (144 * m + 114 - 1) % 2 = 1 := by omega
+      have h4 : 2 ≤ 1 + (144 * m + 114 - 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, h3, h4, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s7 : iterA (36 * m + 27) ⟨[(72 * m + 55, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ = some ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [36 * m + 31, 108 * m + 84]⟩ := by
+    have a1 : (⟨[(72 * m + 55, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [4, 3]⟩ : AState) = ⟨[(1 + 2 * (36 * m + 27), .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [3 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [3 + 1 + (36 * m + 27), 2 + 1 + 3 * (36 * m + 27)]⟩ : AState) = ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [36 * m + 31, 108 * m + 84]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s8 : iterA (1) ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [36 * m + 31, 108 * m + 84]⟩ = some ⟨[(24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], false, [36 * m + 32, 108 * m + 87]⟩ := by
+    have a1 : (⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [36 * m + 31, 108 * m + 84]⟩ : AState) = ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [36 * m + 30 + 1, 108 * m + 83 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [36 * m + 30 + 1, 108 * m + 83 + 1]⟩ = some ⟨[(24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], false, [36 * m + 32, 108 * m + 87]⟩ := by
+      have e0 : next ⟨[(1, .mark), (24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [36 * m + 30 + 1, 108 * m + 83 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s9 : iterA (1) ⟨[(24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], false, [36 * m + 32, 108 * m + 87]⟩ = some ⟨[(18 * m + 15, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [108 * m + 87, 3]⟩ := by
+    have a1 : (⟨[(24 * m + 21, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], false, [36 * m + 32, 108 * m + 87]⟩ : AState) = ⟨[(24 * m + 20 + 1, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], false, [36 * m + 31 + 1, 108 * m + 87]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(24 * m + 20 + 1, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], false, [36 * m + 31 + 1, 108 * m + 87]⟩ = some ⟨[(18 * m + 15, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [108 * m + 87, 3]⟩ := by
+      have h0 : ¬ (36 * m + 31 + 1) % 2 = 1 := by omega
+      have h1 : 1 ≤ 108 * m + 87 := by omega
+      have h2 : 2 ≤ 1 + (36 * m + 31 + 1) / 2 := by omega
+      show sweepA _ _ _ _ _ = _
+      simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+      first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s10 : iterA (9 * m + 7) ⟨[(18 * m + 15, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [108 * m + 87, 3]⟩ = some ⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [117 * m + 94, 27 * m + 24]⟩ := by
+    have a1 : (⟨[(18 * m + 15, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [108 * m + 87, 3]⟩ : AState) = ⟨[(1 + 2 * (9 * m + 7), .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [108 * m + 86 + 1, 2 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [108 * m + 86 + 1 + (9 * m + 7), 2 + 1 + 3 * (9 * m + 7)]⟩ : AState) = ⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [117 * m + 94, 27 * m + 24]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s11 : iterA (1) ⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [117 * m + 94, 27 * m + 24]⟩ = some ⟨[(24 * m + 19, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [117 * m + 96, 27 * m + 27]⟩ := by
+    have a1 : (⟨[(1, .seam), (24 * m + 20, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [117 * m + 94, 27 * m + 24]⟩ : AState) = ⟨[(1, .seam), (24 * m + 19 + 1, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [117 * m + 93 + 1, 27 * m + 23 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (24 * m + 19 + 1, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [117 * m + 93 + 1, 27 * m + 23 + 1]⟩ = some ⟨[(24 * m + 19, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [117 * m + 96, 27 * m + 27]⟩ := by
+      have e0 : next ⟨[(1, .seam), (24 * m + 19 + 1, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [117 * m + 93 + 1, 27 * m + 23 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s12 : iterA (12 * m + 9) ⟨[(24 * m + 19, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [117 * m + 96, 27 * m + 27]⟩ = some ⟨[(1, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [129 * m + 105, 63 * m + 54]⟩ := by
+    have a1 : (⟨[(24 * m + 19, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [117 * m + 96, 27 * m + 27]⟩ : AState) = ⟨[(1 + 2 * (12 * m + 9), .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [117 * m + 95 + 1, 27 * m + 26 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [117 * m + 95 + 1 + (12 * m + 9), 27 * m + 26 + 1 + 3 * (12 * m + 9)]⟩ : AState) = ⟨[(1, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [129 * m + 105, 63 * m + 54]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s13 : iterA (1) ⟨[(1, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [129 * m + 105, 63 * m + 54]⟩ = some ⟨[(32 * m + 25, .seam), (2 * q + 3, .bot)], true, [129 * m + 107, 63 * m + 57]⟩ := by
+    have a1 : (⟨[(1, .seam), (32 * m + 26, .seam), (2 * q + 3, .bot)], true, [129 * m + 105, 63 * m + 54]⟩ : AState) = ⟨[(1, .seam), (32 * m + 25 + 1, .seam), (2 * q + 3, .bot)], true, [129 * m + 104 + 1, 63 * m + 53 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (32 * m + 25 + 1, .seam), (2 * q + 3, .bot)], true, [129 * m + 104 + 1, 63 * m + 53 + 1]⟩ = some ⟨[(32 * m + 25, .seam), (2 * q + 3, .bot)], true, [129 * m + 107, 63 * m + 57]⟩ := by
+      have e0 : next ⟨[(1, .seam), (32 * m + 25 + 1, .seam), (2 * q + 3, .bot)], true, [129 * m + 104 + 1, 63 * m + 53 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s14 : iterA (16 * m + 12) ⟨[(32 * m + 25, .seam), (2 * q + 3, .bot)], true, [129 * m + 107, 63 * m + 57]⟩ = some ⟨[(1, .seam), (2 * q + 3, .bot)], true, [145 * m + 119, 111 * m + 93]⟩ := by
+    have a1 : (⟨[(32 * m + 25, .seam), (2 * q + 3, .bot)], true, [129 * m + 107, 63 * m + 57]⟩ : AState) = ⟨[(1 + 2 * (16 * m + 12), .seam), (2 * q + 3, .bot)], true, [129 * m + 106 + 1, 63 * m + 56 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [129 * m + 106 + 1 + (16 * m + 12), 63 * m + 56 + 1 + 3 * (16 * m + 12)]⟩ : AState) = ⟨[(1, .seam), (2 * q + 3, .bot)], true, [145 * m + 119, 111 * m + 93]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s15 : iterA (1) ⟨[(1, .seam), (2 * q + 3, .bot)], true, [145 * m + 119, 111 * m + 93]⟩ = some ⟨[(2 * q + 2, .bot)], true, [145 * m + 121, 111 * m + 96]⟩ := by
+    have a1 : (⟨[(1, .seam), (2 * q + 3, .bot)], true, [145 * m + 119, 111 * m + 93]⟩ : AState) = ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [145 * m + 118 + 1, 111 * m + 92 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [145 * m + 118 + 1, 111 * m + 92 + 1]⟩ = some ⟨[(2 * q + 2, .bot)], true, [145 * m + 121, 111 * m + 96]⟩ := by
+      have e0 : next ⟨[(1, .seam), (2 * q + 2 + 1, .bot)], true, [145 * m + 118 + 1, 111 * m + 92 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  have s16 : iterA (q + 1) ⟨[(2 * q + 2, .bot)], true, [145 * m + 121, 111 * m + 96]⟩ = some ⟨[(0, .bot)], true, [q + 145 * m + 122, 3 * q + 111 * m + 99]⟩ := by
+    have a1 : (⟨[(2 * q + 2, .bot)], true, [145 * m + 121, 111 * m + 96]⟩ : AState) = ⟨[(0 + 2 * (q + 1), .bot)], true, [145 * m + 120 + 1, 111 * m + 95 + 1]⟩ := by (try simp) <;> omega
+    have a2 : (⟨[(0, .bot)], true, [145 * m + 120 + 1 + (q + 1), 111 * m + 95 + 1 + 3 * (q + 1)]⟩ : AState) = ⟨[(0, .bot)], true, [q + 145 * m + 122, 3 * q + 111 * m + 99]⟩ := by (try simp) <;> omega
+    rw [a1, pops0, a2]
+  have s17 : iterA (1) ⟨[(0, .bot)], true, [q + 145 * m + 122, 3 * q + 111 * m + 99]⟩ = some ⟨[], false, [q + 145 * m + 122, 3 * q + 111 * m + 102]⟩ := by
+    have a1 : (⟨[(0, .bot)], true, [q + 145 * m + 122, 3 * q + 111 * m + 99]⟩ : AState) = ⟨[(0, .bot)], true, [q + 145 * m + 121 + 1, 3 * q + 111 * m + 98 + 1]⟩ := by (try simp) <;> omega
+    have e : next ⟨[(0, .bot)], true, [q + 145 * m + 121 + 1, 3 * q + 111 * m + 98 + 1]⟩ = some ⟨[], false, [q + 145 * m + 122, 3 * q + 111 * m + 102]⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, [q + 145 * m + 121 + 1, 3 * q + 111 * m + 98 + 1]⟩ = some _ := rfl
+      rw [e0]; first | done | ((try simp) <;> omega)
+    rw [a1]; exact iterA_one _ _ e
+  exact iterA_chain _ _ _ _ _ s0 (iterA_chain _ _ _ _ _ s1 (iterA_chain _ _ _ _ _ s2 (iterA_chain _ _ _ _ _ s3 (iterA_chain _ _ _ _ _ s4 (iterA_chain _ _ _ _ _ s5 (iterA_chain _ _ _ _ _ s6 (iterA_chain _ _ _ _ _ s7 (iterA_chain _ _ _ _ _ s8 (iterA_chain _ _ _ _ _ s9 (iterA_chain _ _ _ _ _ s10 (iterA_chain _ _ _ _ _ s11 (iterA_chain _ _ _ _ _ s12 (iterA_chain _ _ _ _ _ s13 (iterA_chain _ _ _ _ _ s14 (iterA_chain _ _ _ _ _ s15 (iterA_chain _ _ _ _ _ s16 (s17)))))))))))))))))
 end H77933

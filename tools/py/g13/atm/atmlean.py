@@ -157,9 +157,12 @@ def main():
     if sys.argv[2:] == ["fast"]:
         return fast(m, P)
     if sys.argv[2:] == ["roundmap"]:
+        import roundfit
+        import roundproof
         body = open(os.path.join(HERE, "atm_roundmap.lean.in")).read()
+        gen = "\n".join(x[3] for x in roundproof.all_branches(P, lambda B: roundfit.round1(P, B)) if x[3])
         return sys.stdout.write(body.replace("MACHINE", m).replace("namespace NS", "namespace " + ns)
-                                .replace("end NS", "end " + ns))
+                                .replace("end NS", "end " + ns).replace("GENERATED\n", gen))
     ths = [prove(m, name, a, b, doc=doc, rotate=True)[0] for name, a, b, doc in pieces(m, P)]
     # one piece is a long concrete run (85 steps): its `rfl` needs a deeper recursion limit
     ths = ["set_option maxRecDepth 4000 in\n" + t if "theorem a_end3_1end " in t else t for t in ths]

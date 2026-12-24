@@ -566,6 +566,60 @@ added to the first. At (b mod 4, c mod 16, d mod 16) there are 404 linear classe
 different sets of slopes. So the round map is a Collatz-like map on lists of blocks, with branches chosen by the
 base-4 digits of every block after the first.
 
+## The two-block map proved, and the halting route (24 December 2026, third part)
+
+**The two-block table is proved in Lean up to two classes.** `tools/py/g13/atm/roundproof.py` plays a round with
+symbolic block lengths b = 4q + r, c = M·m + s (q and m arbitrary) and writes the Lean proof: one lemma per move
+(`rfl` on the rule, or `sweepA` unfolded with the conditions it decided), `pops0` for the gliders of a run, and
+`iterA_chain` to join them. When a decision depends on q or m the class is not one branch and it is split by the
+next base-4 digit of c. `lean/RoundMap.lean` now has, besides the four theorems above, 52 generated ones
+(`round_odd1_c5_mod16` and so on): for odd b, all 28 one-branch classes of c mod 16, 12 of the 16 classes left at
+c mod 64, and 12 of the 16 left at c mod 256. Not proved: c = 120 or 157 mod 256 (for b = 1 and 3 mod 4). Each
+theorem holds from a smallest b and c of its class on (stated in its comment), and each was also compared with
+`atm.py` on 16 values.
+
+So for two-block round starts the round map is a theorem for every even b and, for odd b, for 254 of every 256
+values of c. The file checks in 40 seconds.
+
+## A start no round produces; the two open classes (24 December 2026, fourth part)
+
+**No round ends on a start [x, 4, ...] with x at least 5 (Lean).** `lean/Eden.lean` proves three things about
+the arithmetic machine: no move leaves a second block of exactly one cell (`next_sec1`); a state with empty stack,
+the frame off, first block at least 5 and second block exactly 4 can only be entered from a state with the frame on
+and a second block of one cell (`next_to_x4`); hence `x4_not_reached`: from any round start, no positive number of
+moves ends on `[x, 4, ...]` with x at least 5. Such a round start is never the end of a round, for blocks of any
+size and any number of blocks. The one small round start found to leave the rules, [33, 4, 12, 10, 40, 25], has this shape, so it
+is not the end of any round.
+
+**The two open classes** are treated in the fifth part below.
+
+## The nested rounds proved (24 December 2026, fifth part)
+
+**What the two open classes are.** For c = 0 mod 4 or c = 13 mod 16 (b odd) the round reaches, after its first
+quarter, an opening on a first block a with second block 3a - 6 (kind P; a = c/4 + 3) or 3a + 3 (kind Q;
+a = (c - 1)/4). The two kinds alternate: P with a = 1 mod 4 leads to Q with (3a - 7)/4, and Q with a = 3 mod 4
+leads to P with (3a + 15)/4, each time leaving one more run on the stack. The classes c = 120 and 157 mod 256 are
+the ones where this goes on past three levels; no modulus ends it.
+
+**Proved in Lean (`lean/RoundDeep.lean`), for any depth.**
+
+- `descendP`, `descendQ`: one level down, over any stack.
+- `endP3`, `endQ1`, `endE`: every other case (P with a = 3 mod 4, Q with a = 1 mod 4, a even of either kind)
+  turns the frame on.
+- `gun_sound`: the unwinding of a stack whose runs have any parities. A run with an odd number of pairs is used
+  up and the run below loses one pair; a run with an even number ends in a split, which puts a new first block
+  in front, and the run below loses two. The function `gun` gives the blocks at the end.
+- `deep_round`, and `deep1_c0`, `deep3_c0`, `deep1_c13`, `deep3_c13`: from [4q + 1, 4m + 8], [4q + 3, 4m + 8],
+  [4q + 1, 16m + 13], [4q + 3, 16m + 13] the round ends with the blocks the function `deepEnd` computes, whenever
+  it computes any. Checked in the file: [9, 120] gives [18, 53, 63, 12], [9, 1144] gives [130, 425, 522, 93],
+  [9, 157] gives [2, 34, 74, 63, 12].
+
+**What is not proved:** that `deepEnd` always gives a value. It gives none when a run is too short for the plain
+rules. Compared with the simulator on 82,984 round starts (b in 1, 3, 5, 7, 9, 11, 13, 19; c = 0 mod 4 below 40,000
+and c = 13 mod 16 below 6,000): no disagreement; for b at least 5 it gives a value on all but 2 starts per b; for
+b = 1 and 3 the run at the left end is too short in 14,710 cases. On the sister machine
+`1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB` the matching statement is proved without exceptions.
+
 ## Later
 
 Items 2 and 3 of the 9 December list are done (section "The round as arithmetic": the moves are chained in Lean as
@@ -630,6 +684,7 @@ python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 30
 python3 tools/py/g13/atm/atmcheck.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 1e15         # every round start to 10^15 steps = exact run-length simulator
 g++ -O2 -o /tmp/atm tools/py/g13/atm/atm.cpp && /tmp/atm 0 1000000000 100000000   # 0: this machine; 10^9 rounds in about 4 minutes
 python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA | diff - holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/lean/Atm.lean
+python3 tools/py/g13/atm/deepstart.py 0   # the generated first-quarter theorems inside lean/RoundDeep.lean
 python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA fast | diff - holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/lean/AtmFast.lean   # needs g++
 python3 tools/py/g13/atm/quarter.py                  # a quarter round gives a first block of (b+1)/4 rounded down
 python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 2 200000 0   # the short-run rules: stacks with empty runs
