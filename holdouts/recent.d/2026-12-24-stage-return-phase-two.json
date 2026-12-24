@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "In three stage-layout sweepers, many changes of stage are ordinary events",
+ "text": "When a carry runs off the end of the chain, the head comes back through the items. In 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---, 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA--- and 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- that return stops at the last item in phase 2, and everything before it takes an ordinary step (<code>chain_absorbs</code>). So if a later item of the chain is in phase 2, the change of stage leads straight to the next event, for any number of wide items (<code>change_absorbed_event</code>). Chains without a phase 2 and chains with defects are open, so no machine is decided.",
+ "rests": "Lean 4 kernel (standard axioms)",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---"
+ ]
+}

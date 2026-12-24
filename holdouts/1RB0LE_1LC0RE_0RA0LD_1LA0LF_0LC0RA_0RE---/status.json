@@ -107,8 +107,14 @@
   {
    "level": "kernel",
    "title": "The return at a change of stage, phases 1 and 3",
-   "text": "At a change of stage the carry leaves R, the last word, and the head comes back in state C through every item. Proved for any number of items in the phases 1 and 3, with Q at least 2 and P at least 3 digits wide: an item in phases (a, b) comes out with Q = a &minus; 1 and P = b &minus; 1, its <code>11</code> two cells further right if a = 1 and two further left if a = 3, its <code>01</code> the same way by b, and R gets the top digit 1. This is the law of <code>1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---</code>. An item in phase 2 is not covered: there this machine reads a 0 in state F, where the tables differ, and leaves another tape. In 1,500 random chains direct runs agree with the law, with no mismatch. What happens at the event cell after the return, narrower words, and whether every change of stage leads to another event (<code>StageChanges</code>) are open.",
+   "text": "At a change of stage the carry leaves R, the last word, and the head comes back in state C through every item. Proved for any number of items in the phases 1 and 3, with Q at least 2 and P at least 3 digits wide: an item in phases (a, b) comes out with Q = a &minus; 1 and P = b &minus; 1, its <code>11</code> two cells further right if a = 1 and two further left if a = 3, its <code>01</code> the same way by b, and R gets the top digit 1. This is the law of <code>1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---</code>. Phase 2 is the next claim. In 1,500 random chains direct runs agree with the law, with no mismatch. When no item has a phase 2, what happens at the event cell after the return is open here, and so are narrower words and whether every change of stage leads to another event (<code>StageChanges</code>).",
    "where": "<code>cwave</code>, <code>lean/CWaveLaw.lean</code> (with <code>lean/CWave.lean</code>), written by <code>py/wave_port.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
+  },
+  {
+   "level": "kernel",
+   "title": "A phase 2 ends the return: the change of stage is an ordinary event",
+   "text": "If some item is in phase 2, the return in C goes no further left than the last such item. That item and all items before it take the carry as in the chain law. So at a change of stage where the first item has b = 2, or a later item has a 2 among its phases, the left words get one increment and the head is back on the event cell in state A. If a later item has it, the result is an event of the layout again. The item that ends the return keeps a defect. Proved for any number of items and any left words that can take an increment, with Q at least 2 and P at least 3 digits wide. In 1,500 random chains direct runs agree with the rule, with no mismatch. Open: a phase 2 only as a = 2 of the first item, no phase 2 at all, narrower words, and chains that already carry defects.",
+   "where": "<code>chain_absorbs</code>, <code>change_absorbed</code>, <code>change_absorbed_event</code>, <code>lean/Absorb.lean</code>, written by <code>py/absorb_port.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
   },
   {
    "level": "open",

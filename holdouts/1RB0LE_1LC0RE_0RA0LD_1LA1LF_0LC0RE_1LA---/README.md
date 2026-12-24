@@ -241,10 +241,16 @@ At a change of stage the carry leaves R, the last word, and the head comes back 
 an item in phases (a, b) comes out with Q = a - 1 and P = b - 1, its `11` and `01` move two cells right in phase 1 and two
 left in phase 3, and R gets the top digit 1. This is the law of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`.
 
-An item in phase 2 is not covered. There this machine reads a 0 in state F, where the tables of the family differ, and
-leaves another tape (seen in direct runs of single items).
+**A phase 2 ends the return** (`chain_absorbs`, `lean/Absorb.lean`, kernel only). In phase 2 this machine reads a 0 in state
+F, where the tables of the family differ. The return then goes no further left than the last item with a 2 among its
+phases; that item and every item before it take the carry as in the chain law. So at a change of stage where the first
+item has b = 2 (`change_absorbed`), or a later item has a phase 2 (`change_absorbed_event`), the event is an ordinary one: the
+left words get one increment and the head is back on the event cell in A. In the second case the result is an event of the
+layout again. The item that ended the return keeps a defect. `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/absorb_port.py` writes the file, and its `check` finds no
+mismatch in 1,500 random chains. Open: a phase 2 only as a = 2 of the first item, no phase 2 at all, and chains that
+already carry defects.
 
 The files are written by `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wave_port.py` from those of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`. Its
-`check` compares the law with direct runs: 1,500 random chains, no mismatch. The event cell after the return, narrower
+`check` compares the law with direct runs: 1,500 random chains, no mismatch. Narrower
 words and the lemma `StageChanges` are still open.
 
