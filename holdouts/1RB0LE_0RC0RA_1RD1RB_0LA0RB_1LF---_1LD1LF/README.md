@@ -135,7 +135,7 @@ further left: a pair is hit whenever a sweep stops or turns a boundary into an `
   every case has a rule. Without that assumption it closes at 488 triples and the only case without a rule is the
   boundary 4 cells after an `S`.
 
-So, taking this closed set as it is (but see the gap named in "The sweep rule proved in Lean" below), the machine can halt only after the last long unit has shrunk to
+So, by this closed set (now replaced by a Lean proof, `lean/Closed.lean`, see below), the machine can halt only after the last long unit has shrunk to
 4 or less. That unit is the budget x of the section above: it loses 3 per round and is fed by the units arriving
 from the left.
 
@@ -263,11 +263,25 @@ of states, and the next right sweep always passes in the same state, so each uni
 u + 3 differ by one turn of a loop.
 
 **Checked against the script.** The rule in Lean and `py/sweep_rule.py` agree after 3,000 sweeps from step 18,219, and the
-Python form agrees at each of 9,000 sweeps. On 60,000 random unit lists they never gave different answers; 184 were covered only
-by the Lean rule and 3,324 only by the script.
+Python form agrees at each of 9,000 sweeps. On random unit lists they never gave different answers, and the Lean rule
+covers every list that the script covers (and more). On 61,894 random lists the machine itself did what the Lean
+rule says.
 
-**A gap in the older argument.** Those 3,324 are lists where an `S` would get the wrong cells behind it (the Lean
-rule insists on `0011`). The closed set of patterns above (`unit_closure.py`) can reach one such case: a unit of
-size 2 whose left neighbour is the first unit on the tape, of size 8 or more (2 mod 3), with P at its right mark. In the run it did not occur (9,000 sweeps). So "the
-machine halts only after the last long unit has shrunk to 4 or less" is not yet proved; this case has to be added
-to the rule, and the closure has to be done in Lean.
+### A halt needs the long unit to be used up: proved in Lean (24 December 2026)
+
+`lean/Closed.lean`, theorem `halt_needs_short`: if the machine halts from blank tape, then after some number of sweeps
+from step 18,219 the tape is *short*: it has only boundaries up to its right end, and either at most two units, or a last
+unit before the end one of size 3 or less. This replaces the claim above that rested on `unit_closure.py`, and it no
+longer rests on anything measured.
+
+- **The pattern.** Look at any three neighbouring units, with their marks and their sizes (exact up to 3, from 4 on
+  only mod 3). In the lists of the run only 836 triples can occur. `sweep_inv`: if a list has this pattern and is not
+  short, the rule has a next list, and that has the pattern too.
+- **The check.** The way back over a list is a finite automaton that carries the unit it stands on, its left
+  neighbour and the last two finished units. A search found the triples and the 4,229 states; Lean's kernel checks that they
+  are closed (about 2 minutes).
+- **The extra case** (a unit of size 2 next to the first unit) needed no new idea, only more tiles in the rule. The other added tiles are
+  for state R, for a `T` with one pair before it, and for a stop at a `T` in the first unit.
+
+**What is left** for this machine is one statement: the long unit never shrinks to 3 or less. It loses 1 per round and
+is fed by the units that arrive from the left; see "An exact count for the supply".

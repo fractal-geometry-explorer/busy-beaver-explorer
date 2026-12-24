@@ -11,15 +11,15 @@ def P(u,us,lim):
     return 'P3' if u>=lim else None
 def nxt(z,u,us):
     r=u%3
-    if z=='P3' and r==2: return P(u,us,5)
+    if z=='P3' and r==2: return P(u,us,2)
     if z=='P6' and r==0 and u>=3: return 'Q'
-    if z=='Q' and r==2: return 'R'
+    if z in ('Q','R') and r==2: return 'R'
     if z in 'QR' and r==0 and u>=3: return P(u,us,3)
     if z=='F' and r==0 and u>=3: return 'R'
     if z=='S' and r==0 and u>=3: return 'R'
     if z in 'ST' and r==1 and u>=4: return P(u,us,4)
     if z=='E' and r==2: return 'F'
-LEFT={('P3',1):2,('P3',2):0,('P3',0):1,('Q',1):1,('Q',2):2,('Q',0):0,('R',2):2,('S',2):1,('S',0):2,('S',1):0}
+LEFT={('P3',1):2,('P3',2):0,('P3',0):1,('Q',1):1,('Q',2):2,('Q',0):0,('R',2):2,('R',1):1,('R',0):0,('S',2):1,('S',0):2,('S',1):0,('T',2):1,('T',0):2,('T',1):0}
 def back(z,us,m,g,acc):
     while len(us)>1:
         u,us=us[0],us[1:]
@@ -28,7 +28,7 @@ def back(z,us,m,g,acc):
         acc=[(m,u+g-G[z2])]+acc; z,m,g=z2,K[z2],G[z2]
     u=us[0]; e=LEFT.get((z,u%3))
     if e is None or u<3: return None
-    return [(m,u+e+g)]+acc if e else ([('I',5),(m,u-3+g)]+acc if u>=4 or z in 'Q' else None)
+    return [(m,u+e+g)]+acc if e else ([('I',5),(m,u-3+g)]+acc if u>=4 or z in 'QR' else None)
 def sub2(r): return None if not r or r[0][1]<2 else [(r[0][0],r[0][1]-2)]+r[1:]
 def sweep(its):
     acc=[]
@@ -41,7 +41,9 @@ def sweep(its):
             return back('S',[u]+acc,'I',2,r) if u else (back('R',acc,'T',1,r) if acc else None)
         if m=='T':
             if not r: return None
-            if u==1 and acc: return back('P6',acc,'I',3,r)
+            if u==1 and acc:
+                if P(9,acc,0)=='P6': return back('P6',acc,'I',3,r)
+                return back('P3',acc,'S',1,[(r[0][0],r[0][1]+2)]+r[1:])
             return back('T',[u]+acc,r[0][0],r[0][1]+2,r[1:])
         return back('E',[u]+acc,'E',2,[]) if not r else None
 def conv(lo,a):

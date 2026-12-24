@@ -333,9 +333,10 @@ def turn (us : List Nat) : Z :=
 /-- The state at the left mark of a unit `u`, from the state at its right mark; `us` are the units further left. -/
 def next (z : Z) (u : Nat) (us : List Nat) : Option Z :=
   match z, u % 3 with
-  | .P3, 2 => if u = 2 then (if turn us = .P6 then some .P6 else none) else some (turn us)
+  | .P3, 2 => some (turn us)
   | .P6, 0 => if 3 ≤ u then some .Q else none
   | .Q, 2 => some .R
+  | .R, 2 => some .R
   | .Q, 0 => if 3 ≤ u then some (turn us) else none
   | .R, 0 => if 3 ≤ u then some (turn us) else none
   | .F, 0 => if 3 ≤ u then some .R else none
@@ -356,10 +357,15 @@ def atLeft (z : Z) (u : Nat) : Option Nat :=
   | .Q, 1 => some 1
   | .Q, 2 => some 2
   | .Q, 0 => some 0
+  | .R, 1 => some 1
   | .R, 2 => some 2
+  | .R, 0 => some 0
   | .S, 2 => some 1
   | .S, 0 => some 2
   | .S, 1 => some 0
+  | .T, 2 => some 1
+  | .T, 0 => some 2
+  | .T, 1 => some 0
   | _, _ => none
 
 /-- The way back over the units `us` (right to left). `z` is the state at the right end of the first of them; that
@@ -384,7 +390,9 @@ def go : List Nat → List Item → Option (List Item)
     else if u = 0 then back .R us .T 1 (⟨m, v - 2⟩ :: r)
     else back .S (u :: us) .I 2 (⟨m, v - 2⟩ :: r)
   | us, ⟨.T, u⟩ :: ⟨m, v⟩ :: r =>
-    if u = 1 then back .P6 us .I 3 (⟨m, v⟩ :: r) else back .T (u :: us) m (v + 2) r
+    if u = 1 then
+      if turn us = .P6 then back .P6 us .I 3 (⟨m, v⟩ :: r) else back .P3 us .S 1 (⟨m, v + 2⟩ :: r)
+    else back .T (u :: us) m (v + 2) r
   | us, [⟨.E, u⟩] => back .E (u :: us) .E 2 []
   | _, _ => none
 
@@ -392,16 +400,17 @@ def sweep (its : List Item) : Option (List Item) := go [] its
 
 /-! ## The tiles, for all sizes -/
 
-/-- The way back over a unit `u` from state `z` to state `z'`. -/
+/-- The way back over a unit `u` from state `z` to state `z'`. (After `P3` the text always starts with 0 and `S`.) -/
 def Step (z : Z) (u : Nat) (z' : Z) : Prop :=
-  ∃ w o, Seg z.cr z.q (bits u ++ z.tl) w o z'.cr z'.q ∧
-    ∀ O X g, z.r ++ O = pairs g ++ X → z'.g ≤ u + g → o ++ O = z'.pre ++ pairs (u + g - z'.g) ++ X
+  ∃ w, Path tbl z.cr (bits u ++ z.tl).reverse w.reverse z'.cr ∧
+    ∀ wR O X g, (z = .P3 → ∃ O', O = .o :: .S :: O') → dec z.q wR = some (O, .t0) → z.r ++ O = pairs g ++ X →
+      z'.g ≤ u + g → dec z'.q (w ++ wR) = some (z'.pre ++ pairs (u + g - z'.g) ++ X, .t0)
 
 theorem step_of {z z' : Z} {u i : Nat} {w : List Bool}
     (h : Seg z.cr z.q (bits u ++ z.tl) w (z'.pre ++ pairs i ++ z.r) z'.cr z'.q) (hi : i + z'.g = u) : Step z u z' := by
-  refine ⟨_, _, h, fun O X g e _ => ?_⟩
+  refine ⟨w, h.1, fun wR O X g _ hd e _ => ?_⟩
   have hn : u + g - z'.g = i + g := by omega
-  rw [hn, show pairs (i + g) = pairs i ++ pairs g from alt_add _ _ _ _]
+  rw [dec_append h.2 hd, hn, show pairs (i + g) = pairs i ++ pairs g from alt_add _ _ _ _]
   simp only [List.append_assoc, e]
 
 theorem Step.one {z z' : Z} {u i : Nat} {w : List Bool}
@@ -417,15 +426,38 @@ theorem Step.mk {z z' : Z} {a b i j u : Nat} {cl : List St} {ql : Dq} {wa wl wb 
   rw [hu] at h
   exact step_of (by simpa using h) hi
 
-/-- P over a unit of size 2. -/
+/-- P over a unit of size 2, first to `P6`, then to `P3`. -/
 theorem sP3_P6_2 : Step .P3 2 .P6 := by
-  refine ⟨[true, false, false, false, true], [.o, .i, .o, .i, .o], Seg.of (by decide), ?_⟩
-  intro O X g e hg
+  refine ⟨[true, false, false, false, true], walk_path (by decide), ?_⟩
+  intro wR O X g _ hd e hg
   simp only [Z.g] at hg
   obtain ⟨g, rfl⟩ : ∃ n, g = n + 1 := ⟨g - 1, by omega⟩
   simp only [Z.r, alt, List.cons_append, List.nil_append, List.cons.injEq, true_and] at e
   subst e
+  have h1 : dec Z.P6.q [true, false, false, false, true] = some ([.o, .i, .o, .i, .o], .B) := by decide
+  rw [dec_append h1 hd]
   simp [Z.pre, Z.g, show 2 + (g + 1) - 3 = g by omega]
+
+theorem sP3_P3_2 : Step .P3 2 .P3 := by
+  refine ⟨[true, true, false, false, true], walk_path (by decide), ?_⟩
+  intro wR O X g hP hd e _
+  obtain ⟨O', rfl⟩ := hP rfl
+  obtain ⟨a, v, q, rfl, h1, h2⟩ := dec_uncons hd
+  have ha : a = true := by
+    cases a with
+    | true => rfl
+    | false =>
+      simp [Z.q, dstep] at h1; subst h1
+      obtain ⟨b, v, q, rfl, h3, -⟩ := dec_uncons h2
+      cases b <;> simp [dstep] at h3
+  subst ha
+  simp [Z.q, dstep] at h1; subst h1
+  have h3 : dec .s3 (true :: v) = some (.o :: .S :: O', .t0) := by simp only [dec, dstep, h2]
+  have h4 : dec Z.P3.q [true, true, false, false, true] = some ([.o, .S, .i, .o, .i], .s3) := by decide
+  rw [dec_append h4 h3, show 2 + g - Z.P3.g = 1 + g by simp only [Z.g]; omega,
+    show pairs (1 + g) = pairs 1 ++ pairs g from alt_add _ _ _ _]
+  simp only [List.append_assoc, ← e]
+  rfl
 
 /-- The way back over the last unit `u`: it leaves on the left in state A, and the text then starts with
 1, `p`, and `j` pairs. -/
@@ -478,6 +510,11 @@ theorem sQ_P6_3 : Step .Q 3 .P6 :=
 theorem tQ_P6 (k : Nat) : Step .Q (6 + 3 * k) .P6 :=
   Step.mk (a := 5) (b := 1) (i := 2) (j := 1) (cl := [.D]) (ql := .C)
     (wa := [true, false, false, false, true, true, false, true, false, false]) (wl := [true, true, false, true, false, false]) (wb := [true, true, false])
+    (by decide) (by decide) (by decide) k (by omega) (by simp only [Z.g]; omega)
+
+theorem tR_R (k : Nat) : Step .R (2 + 3 * k) .R :=
+  Step.mk (a := 2) (b := 0) (i := 0) (j := 0) (cl := [.F, .A, .E]) (ql := .A)
+    (wa := [false, false, true, true]) (wl := [false, true, false, false, true, true]) (wb := [false])
     (by decide) (by decide) (by decide) k (by omega) (by simp only [Z.g]; omega)
 
 theorem tR_P3 (k : Nat) : Step .R (3 + 3 * k) .P3 :=
@@ -558,9 +595,19 @@ theorem lQ_0 (k : Nat) : Left .Q (6 + 3 * k) [.o, .i, .o, .i, .o, .i, .o, .i, .o
     (wa := [false, true, true, false, true, false, false, false, true, true, false, true, false, false]) (wl := [true, true, false, true, false, false]) (wb := [true, true, false])
     (by decide) (by decide) (by decide) k (by omega) (by omega)
 
+theorem lR_1 (k : Nat) : Left .R (4 + 3 * k) [.o] (4 + 3 * k) :=
+  Left.mk (n := 1) (a := 4) (b := 0) (i := 4) (j := 0) (cl := [.F, .A, .E]) (ql := .A)
+    (wa := [false, true, true, false, true, false, false, true, true]) (wl := [false, true, false, false, true, true]) (wb := [false])
+    (by decide) (by decide) (by decide) k (by omega) (by omega)
+
 theorem lR_2 (k : Nat) : Left .R (5 + 3 * k) [.o] (6 + 3 * k) :=
   Left.mk (n := 3) (a := 5) (b := 0) (i := 6) (j := 0) (cl := [.F, .A, .E]) (ql := .A)
     (wa := [false, true, true, false, false, true, true, false, true, false, false, true, true]) (wl := [false, true, false, false, true, true]) (wb := [false])
+    (by decide) (by decide) (by decide) k (by omega) (by omega)
+
+theorem lR_0 (k : Nat) : Left .R (3 + 3 * k) [.o, .i, .o, .i, .o, .i, .o, .i, .o, .o] (0 + 3 * k) :=
+  Left.mk (n := 4) (a := 3) (b := 0) (i := 0) (j := 0) (cl := [.F, .A, .E]) (ql := .A)
+    (wa := [false, true, true, false, true, false, false, false, true, true]) (wl := [false, true, false, false, true, true]) (wb := [false])
     (by decide) (by decide) (by decide) k (by omega) (by omega)
 
 theorem lS_1 (k : Nat) : Left .S (5 + 3 * k) [.o] (5 + 3 * k) :=
@@ -578,6 +625,21 @@ theorem lS_0 (k : Nat) : Left .S (4 + 3 * k) [.o, .i, .o, .i, .o, .i, .o, .i, .o
     (wa := [false, true, true, false, true, false, false, false, true, true, false, true]) (wl := [false, false, true, true, false, true]) (wb := [])
     (by decide) (by decide) (by decide) k (by omega) (by omega)
 
+theorem lT_1 (k : Nat) : Left .T (5 + 3 * k) [.o] (5 + 3 * k) :=
+  Left.mk (n := 1) (a := 5) (b := 0) (i := 5) (j := 0) (cl := [.E]) (ql := .A)
+    (wa := [false, true, true, false, true, false, false, true, true, false, true]) (wl := [false, false, true, true, false, true]) (wb := [false])
+    (by decide) (by decide) (by decide) k (by omega) (by omega)
+
+theorem lT_2 (k : Nat) : Left .T (3 + 3 * k) [.o] (4 + 3 * k) :=
+  Left.mk (n := 3) (a := 3) (b := 0) (i := 4) (j := 0) (cl := [.E]) (ql := .A)
+    (wa := [false, true, true, false, false, true, true, false, true]) (wl := [false, false, true, true, false, true]) (wb := [false])
+    (by decide) (by decide) (by decide) k (by omega) (by omega)
+
+theorem lT_0 (k : Nat) : Left .T (4 + 3 * k) [.o, .i, .o, .i, .o, .i, .o, .i, .o, .o] (1 + 3 * k) :=
+  Left.mk (n := 4) (a := 4) (b := 0) (i := 1) (j := 0) (cl := [.E]) (ql := .A)
+    (wa := [false, true, true, false, true, false, false, false, true, true, false, true]) (wl := [false, false, true, true, false, true]) (wb := [false])
+    (by decide) (by decide) (by decide) k (by omega) (by omega)
+
 /-! ## The way back over any number of units -/
 
 theorem turn_cases (us : List Nat) : turn us = .P3 ∨ turn us = .P6 := by
@@ -592,12 +654,15 @@ macro "size" t:ident u0:num "," u:ident : tactic =>
 theorem next_ok {z z' : Z} {u : Nat} {us : List Nat} (h : next z u us = some z') : Step z u z' ∧ z'.inner = true := by
   have hu : u % 3 = 0 ∨ u % 3 = 1 ∨ u % 3 = 2 := by omega
   rcases turn_cases us with ht | ht <;> rcases hu with e | e | e <;> cases z <;>
-    simp only [next, e, ht, reduceCtorEq, ite_false, ite_true] at h <;> (try split at h) <;>
+    simp only [next, e, ht, reduceCtorEq] at h <;> (try split at h) <;>
     (try (simp at h; done)) <;> simp only [Option.some.injEq] at h <;> subst h <;> refine ⟨?_, rfl⟩
   all_goals first
-    | (subst u; exact sP3_P6_2)
-    | size tP3_P3 5, u
-    | size tP3_P6 5, u
+    | (by_cases h2 : u = 2
+       · subst h2; exact sP3_P3_2
+       · size tP3_P3 5, u)
+    | (by_cases h2 : u = 2
+       · subst h2; exact sP3_P6_2
+       · size tP3_P6 5, u)
     | size tP6_Q 3, u
     | (by_cases h2 : u = 2
        · subst h2; exact sQ_R_2
@@ -608,6 +673,7 @@ theorem next_ok {z z' : Z} {u : Nat} {us : List Nat} (h : next z u us = some z')
     | (by_cases h2 : u = 3
        · subst h2; exact sQ_P6_3
        · size tQ_P6 6, u)
+    | size tR_R 2, u
     | size tR_P3 3, u
     | size tR_P6 3, u
     | size tF_R 3, u
@@ -645,10 +711,15 @@ theorem atLeft_ok {z : Z} {u e : Nat} (h : atLeft z u = some e) : 3 ≤ u ∧
     | (by_cases h2 : u = 3
        · subst h2; exact mQ_3
        · lsize lQ_0 6, u)
+    | lsize lR_1 4, u
     | lsize lR_2 5, u
+    | lsize lR_0 3, u
     | lsize lS_1 5, u
     | lsize lS_2 3, u
     | lsize lS_0 4, u
+    | lsize lT_1 5, u
+    | lsize lT_2 3, u
+    | lsize lT_0 4, u
 
 /-- The text of boundary units, given right to left. -/
 def lft : List Nat → List Bool
@@ -662,7 +733,7 @@ def lfs : List Nat → List Sy
 /-- What is known right of the cut: the text `w` there reads, together with the end of the unit, as `g` more
 pairs, the mark `m` and the finished units. -/
 def Right (z : Z) (m : Mark) (g : Nat) (acc : List Item) (w : List Bool) : Prop :=
-  ∃ O, dec z.q w = some (O, .t0) ∧ z.r ++ O = pairs g ++ (m.txt ++ enc acc)
+  ∃ O, dec z.q w = some (O, .t0) ∧ z.r ++ O = pairs g ++ (m.txt ++ enc acc) ∧ (z = .P3 → ∃ O', O = .o :: .S :: O')
 
 theorem inner_tl {z : Z} (h : z.inner = true) : z.tl = [false] := by cases z <;> simp_all [Z.inner, Z.tl]
 
@@ -673,7 +744,7 @@ theorem back_ok : ∀ {us : List Nat} {z : Z} {u : Nat} {m : Mark} {g : Nat} {ac
     back z (u :: us) m g acc = some its → Right z m g acc wR →
     ∃ n w o, Path tbl z.cr (List.replicate n false ++ (lft us ++ bits u ++ z.tl)).reverse w.reverse [.A] ∧
       dec .B (w ++ wR) = some (o, .t0) ∧ enc its = .i :: o
-  | [], z, u, m, g, acc, its, wR, h, ⟨O, hO, eO⟩ => by
+  | [], z, u, m, g, acc, its, wR, h, ⟨O, hO, eO, hP⟩ => by
     simp only [back] at h
     cases ha : atLeft z u with
     | none => simp [ha] at h
@@ -698,7 +769,7 @@ theorem back_ok : ∀ {us : List Nat} {z : Z} {u : Nat} {m : Mark} {g : Nat} {ac
           simp only [alt]; rw [alt_add]
         simp only [List.append_assoc, eO, enc, this]
         simp
-  | v :: us, z, u, m, g, acc, its, wR, h, ⟨O, hO, eO⟩ => by
+  | v :: us, z, u, m, g, acc, its, wR, h, ⟨O, hO, eO, hP⟩ => by
     simp only [back] at h
     cases hn : next z u (v :: us) with
     | none => simp [hn] at h
@@ -707,11 +778,11 @@ theorem back_ok : ∀ {us : List Nat} {z : Z} {u : Nat} {m : Mark} {g : Nat} {ac
       split at h
       case isFalse => simp at h
       case isTrue hg =>
-      obtain ⟨⟨w, o, ⟨hp, hd⟩, hs⟩, hi⟩ := next_ok hn
+      obtain ⟨⟨w, hp, hs⟩, hi⟩ := next_ok hn
       have hR : Right z' z'.mk z'.g (⟨m, u + g - z'.g⟩ :: acc) (w ++ wR) := by
-        refine ⟨_, dec_append hd hO, ?_⟩
-        rw [hs O _ g eO hg, List.append_assoc, ← List.append_assoc, inner_pre hi]
-        simp [enc]
+        refine ⟨_, hs wR O _ g hP hO eO hg, ?_, ?_⟩
+        · rw [List.append_assoc, ← List.append_assoc, inner_pre hi]; simp [enc]
+        · rintro rfl; exact ⟨_, rfl⟩
       obtain ⟨n, w', o', hp', hd', he⟩ := back_ok h hR
       refine ⟨n, w' ++ w, o', ?_, by simpa using hd', he⟩
       rw [inner_tl hi] at hp'
@@ -862,7 +933,7 @@ theorem go_ok (us : List Nat) (its : List Item) {its' : List Item} {w : List Boo
     obtain ⟨rfl, rfl, rfl⟩ := dstep_S hs hq
     obtain ⟨v', rfl, hv'⟩ := after_S (by omega) hr
     obtain ⟨N, c, h1, h2⟩ := back_run (x := []) (x' := []) (vb := lft us) (v := [false, false, true, true] ++ v') h (.nil _) tileS
-      ⟨_, by simp only [List.nil_append, List.cons_append, dec, dstep, Z.q, hv']; rfl, by simp [Z.r, alt, Mark.txt, enc]⟩
+      ⟨_, by simp only [List.nil_append, List.cons_append, dec, dstep, Z.q, hv']; rfl, by simp [Z.r, alt, Mark.txt, enc], by simp⟩
       (by rintro u us' rfl; simp [lft, Z.tl])
     refine ⟨_, c, ?_, steps_seq trans hN (b := N) ?_, h2⟩
     · exact (by cases us <;> simp [back, lfs] at h ⊢ <;> omega)
@@ -875,12 +946,12 @@ theorem go_ok (us : List Nat) (its : List Item) {its' : List Item} {w : List Boo
     obtain ⟨rfl, rfl, rfl⟩ := dstep_S hs hq
     obtain ⟨v', rfl, hv'⟩ := after_S (by omega) hr
     obtain ⟨N, c, h1, h2⟩ := back_run (x := []) (x' := []) (vb := lft us ++ bits u) (v := [false, false, true, true] ++ v') h (.nil _) tileS
-      ⟨_, by simp only [List.nil_append, List.cons_append, dec, dstep, Z.q, hv']; rfl, by simp [Z.r, alt, Mark.txt, enc]⟩
+      ⟨_, by simp only [List.nil_append, List.cons_append, dec, dstep, Z.q, hv']; rfl, by simp [Z.r, alt, Mark.txt, enc], by simp⟩
       (by rintro u' us' e; cases e; simp [Z.tl])
     refine ⟨_, c, ?_, steps_seq trans hN (b := N) ?_, h2⟩
     · exact (by cases u <;> simp [alt] at hu ⊢ <;> omega)
     simpa [bit_lfs, bit_pairs, Dq.st] using h1
-  | case5 us m v r =>
+  | case5 us m v r ht =>
     have e : lfs us ++ enc (⟨.T, 1⟩ :: ⟨m, v⟩ :: r) = (lfs us ++ [.i, .o, .i]) ++ .T :: .S :: .S :: (pairs v ++ (m.txt ++ enc r)) := by
       simp [enc, alt, Mark.txt]
     rw [e] at hd
@@ -889,12 +960,26 @@ theorem go_ok (us : List Nat) (its : List Item) {its' : List Item} {w : List Boo
     obtain ⟨v', rfl, hv'⟩ := after_T hr
     obtain ⟨N, c, h1, h2⟩ := back_run (x := [true, false, true]) (x' := [true, false, false]) (vb := lft us ++ [true, false, true])
       (v := [true, true] ++ v') h (walk_path (by decide)) tileT
-      ⟨_, by simp only [List.nil_append, List.cons_append, dec, dstep, Z.q, hv']; rfl, by simp [Z.r, alt, Mark.txt, enc]⟩
+      ⟨_, by simp only [List.nil_append, List.cons_append, dec, dstep, Z.q, hv']; rfl, by simp [Z.r, alt, Mark.txt, enc], by simp⟩
       (by rintro u us' rfl; simp [lft, Z.tl])
     refine ⟨_, c, ?_, steps_seq trans hN (b := N) ?_, h2⟩
     · exact (by simp <;> omega)
     simpa [bit_lfs, Sy.bit, Dq.st] using h1
-  | case6 us u m v r hu =>
+  | case6 us m v r ht =>
+    have e : lfs us ++ enc (⟨.T, 1⟩ :: ⟨m, v⟩ :: r) = (lfs us ++ [.i, .o, .i]) ++ .T :: .S :: .S :: (pairs v ++ (m.txt ++ enc r)) := by
+      simp [enc, alt, Mark.txt]
+    rw [e] at hd
+    obtain ⟨q, a, q₂, v₀, hs, hq, hr, hN⟩ := to_stop (by rw [plain_append, plain_lfs]; rfl) hd
+    obtain ⟨rfl, rfl, rfl⟩ := dstep_T hs
+    obtain ⟨v', rfl, hv'⟩ := after_T hr
+    obtain ⟨N, c, h1, h2⟩ := back_run (x := [true, false, true]) (x' := [true, true, false]) (vb := lft us ++ [true, false, true])
+      (v := [true, true] ++ v') h (walk_path (by decide)) tileT
+      ⟨_, by simp only [List.nil_append, List.cons_append, dec, dstep, Z.q, hv']; rfl, by simp [Z.r, alt, Mark.txt, enc], fun _ => ⟨_, rfl⟩⟩
+      (by rintro u us' rfl; simp [lft, Z.tl])
+    refine ⟨_, c, ?_, steps_seq trans hN (b := N) ?_, h2⟩
+    · exact (by simp <;> omega)
+    simpa [bit_lfs, Sy.bit, Dq.st] using h1
+  | case7 us u m v r hu =>
     have e : lfs us ++ enc (⟨.T, u⟩ :: ⟨m, v⟩ :: r) = (lfs us ++ pairs u ++ [.i]) ++ .T :: .S :: .S :: (pairs v ++ (m.txt ++ enc r)) := by
       simp [enc, Mark.txt]
     rw [e] at hd
@@ -903,26 +988,26 @@ theorem go_ok (us : List Nat) (its : List Item) {its' : List Item} {w : List Boo
     obtain ⟨v', rfl, hv'⟩ := after_T hr
     obtain ⟨N, c, h1, h2⟩ := back_run (x := []) (x' := []) (vb := lft us ++ bits u ++ [true])
       (v := [true, true] ++ v') h (.nil _) tileT
-      ⟨_, by simp only [List.nil_append, List.cons_append, dec, dstep, Z.q, hv']; rfl, by simp [Z.r, alt]⟩
+      ⟨_, by simp only [List.nil_append, List.cons_append, dec, dstep, Z.q, hv']; rfl, by simp [Z.r, alt], by simp⟩
       (by rintro u' us' e; cases e; simp [Z.tl])
     refine ⟨_, c, ?_, steps_seq trans hN (b := N) ?_, h2⟩
     · exact (by simp <;> omega)
     simpa [bit_lfs, bit_pairs, Sy.bit, Dq.st] using h1
-  | case7 us u =>
+  | case8 us u =>
     have e : lfs us ++ enc [⟨.E, u⟩] = (lfs us ++ pairs u ++ [.i]) ++ .T :: [] := by simp [enc, Mark.txt]
     rw [e] at hd
     obtain ⟨q, a, q₂, v₀, hs, hq, hr, hN⟩ := to_stop (by rw [plain_append, plain_append, plain_lfs, plain_pairs]; rfl) hd
     obtain ⟨rfl, rfl, rfl⟩ := dstep_T hs
     obtain ⟨rfl, -⟩ := dec_nil hr
     obtain ⟨N, c, h1, h2⟩ := back_run (x := []) (x' := []) (vb := lft us ++ bits u ++ [true])
-      (v := [false, false]) h (.nil _) tileE ⟨_, rfl, rfl⟩ (by rintro u' us' e; cases e; simp [Z.tl])
+      (v := [false, false]) h (.nil _) tileE ⟨_, rfl, rfl, by simp⟩ (by rintro u' us' e; cases e; simp [Z.tl])
     refine ⟨_, c, ?_, steps_seq trans hN (b := N) ?_, h2⟩
     · exact (by simp <;> omega)
     have hb : app [false, false, false] (app [false, false] blank) = app [false] blank := by
       rw [app_app]; exact (app_blank 5).trans (app_blank 1).symm
     rw [hb] at h1
     simpa [bit_lfs, bit_pairs, Sy.bit, Dq.st] using h1
-  | case8 => simp at h
+  | case9 => simp at h
 
 /-- **The sweep rule.** If the tape reads as the units `its` and the rule sends `its` to `its'`, the machine gets,
 after some positive number of steps and without halting, to a tape that reads as `its'`. -/
