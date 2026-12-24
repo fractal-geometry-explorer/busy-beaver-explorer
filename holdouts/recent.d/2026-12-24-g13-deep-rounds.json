@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "Hole-wandering pair: rounds of any depth by induction, and round starts that no round produces",
+ "text": "For 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB: the two classes left open in the two-block round map are rounds that descend through quarter rounds to any depth; an induction over the depth proves the result for two of the three ways the descent can end. For both 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA and 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB: no round ends on a start whose first block is at least 5 and whose second block is exactly 4. On 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB that covers 14 of the 16 small halting round starts. Neither machine is decided.",
+ "rests": "Lean kernel (RoundDeep.lean, Eden.lean)",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}

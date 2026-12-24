@@ -198,12 +198,13 @@ class Run:
                   'rw [a1]; exact iterA_one _ _ e'])
 
 
-def branch(P, name, b, c, doc):
+def branch(P, name, b, c, doc, until=None):
+    """until: stop at the first state for which until(run) holds instead of at the end of the round"""
     r = Run(P, b, c)
     start = r.canon(); n = 0
     while True:
         r.step(); n += 1
-        if not r.S and not r.frame:
+        if (until(r) if until else not r.S and not r.frame):
             break
         if n > 60:
             raise SymFail('no round end in 60 segments')

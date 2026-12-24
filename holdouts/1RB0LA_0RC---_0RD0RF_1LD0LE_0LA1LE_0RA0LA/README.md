@@ -581,6 +581,22 @@ theorem holds from a smallest b and c of its class on (stated in its comment), a
 So for two-block round starts the round map is a theorem for every even b and, for odd b, for 254 of every 256
 values of c. The file checks in 40 seconds.
 
+## A start no round produces; the two open classes (24 December 2026, fourth part)
+
+**No round ends on a start [x, 4, ...] with x at least 5 (Lean).** `lean/Eden.lean` proves three things about
+the arithmetic machine: no move leaves a second block of exactly one cell (`next_sec1`); a state with empty stack,
+the frame off, first block at least 5 and second block exactly 4 can only be entered from a state with the frame on
+and a second block of one cell (`next_to_x4`); hence `x4_not_reached`: from any round start, no positive number of
+moves ends on `[x, 4, ...]` with x at least 5. Such a round start is never the end of a round, for blocks of any
+size and any number of blocks. The one small round start found to leave the rules, [33, 4, 12, 10, 40, 25], has this shape, so it
+is not the end of any round.
+
+**The two open classes are not closed here.** For c = 120 or 157 mod 256 (b odd) the round descends through quarter
+rounds to a depth that depends on all base-4 digits of c, as on the sister machine, but the runs left on the stack
+have mixed parities and the round ends with four or five blocks ([9, 120] gives [18, 53, 63, 12], [9, 157] gives
+[2, 34, 74, 63, 12]). On the sister machine `1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB` the matching descent is proved
+by induction over the depth for two of its three endings; here that proof does not carry over as it stands.
+
 ## Later
 
 Items 2 and 3 of the 9 December list are done (section "The round as arithmetic": the moves are chained in Lean as

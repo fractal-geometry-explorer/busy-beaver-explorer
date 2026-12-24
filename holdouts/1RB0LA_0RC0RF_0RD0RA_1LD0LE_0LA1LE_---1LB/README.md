@@ -500,6 +500,41 @@ behind it.
 So the halting route found so far cannot be entered from small states. This is a search, not a proof, and it does
 not cover lists of six or more blocks or totals above 42.
 
+## The descent to any depth, and starts no round produces (24 December 2026, fourth part)
+
+**What the two open classes are.** For c = 5 or 6 mod 16 and b odd the round does not end after a bounded number of
+quarter rounds. After the first quarter the machine opens on a first block a = 3m + 8 with second block 3a - 9
+(c = 16m + 21 or 16m + 22). If a = 1 mod 4 the same shape comes back one level deeper with a' = (3a + 5)/4 and one
+more run on the stack; this repeats as long as a stays 1 mod 4, so the depth is the number of trailing base-4
+digits of a fixed form and is unbounded. That is why no modulus closes the class.
+
+**Proved by induction over the depth (Lean, `lean/RoundDeep.lean`).**
+
+- `descend`: one level down, over any stack of the right shape.
+- `unwind`: with the frame on an odd top run over even runs, the whole stack is used up and the round ends; each
+  run of 2j + 2 pairs adds j + 2 to the first block and 3j + 3 to the second.
+- `end3`, `end0`: the descent ends on a first block 3 mod 4 or 0 mod 4 and the stack is ready to unwind.
+- `deep_round`, and `deep1_c5`, `deep1_c6`, `deep3_c5`, `deep3_c6` for the round starts [4q + 5, c] and [4q + 3, c]:
+  whenever the descent ends on 0 or 3 mod 4, the round ends with the two blocks the function `deepEnd` computes
+  (for example [9, 293] gives [82, 234] and [9, 1157] gives [300, 885], both checked in the file).
+
+Of the three ways a descent can end, this settles two (two thirds of the class: 3,999 of 6,000 values of c in a
+count). **Not proved:** a descent that ends on a first block 2 mod 4. There the first split leaves a new first
+block of 1 and the round ends with four or more blocks (4 blocks in 3/4 of the cases, 5 in 3/16, up to 9 seen), so
+it is not a two-block statement at all.
+
+**No round ends on a start [x, 4, ...] with x at least 5 (Lean).** `lean/Eden.lean` proves three things about
+the arithmetic machine: no move leaves a second block of exactly one cell (`next_sec1`); a state with empty stack,
+the frame off, first block at least 5 and second block exactly 4 can only be entered from a state with the frame on
+and a second block of one cell (`next_to_x4`); hence `x4_not_reached`: from any round start, no positive number of
+moves ends on `[x, 4, ...]` with x at least 5. Such a round start is never the end of a round, for blocks of any
+size and any number of blocks. Of the 16 small halting round starts of the third part, 14 have this shape ([5, 4, T] and
+[13, 4, T] for the seven tails T), so for them "no predecessor" is now a theorem instead of a search. The other two,
+[3, 10, 4, 17, 6] and [7, 6, 4, 17, 6], have a longer crossed prefix before the block of 4; for that shape the
+statement is still only the search (a third block of 4 does occur at the end of rounds).
+
+This does not decide the machine: it closes one way of entering the known halting route, not all of them.
+
 ## Later
 
 Items 2 and 3 of the 9 December list are done (section "The round as arithmetic": the moves are chained in Lean as
@@ -573,6 +608,7 @@ python3 tools/py/g13/atm/tails.py 1 44 30                    # the tails behind 
 python3 tools/py/g13/atm/roundfit.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB   # the round map on two blocks as affine branches (about two minutes)
 python3 tools/py/g13/atm/roundfit3.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB  # the same for three blocks (about five minutes)
 python3 tools/py/g13/atm/preimages.py 1 42   # small halting round starts and their predecessors (two minutes)
+python3 tools/py/g13/atm/deepstart.py   # the generated first-quarter theorems inside lean/RoundDeep.lean
 python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB roundmap | diff - holdouts/1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB/lean/RoundMap.lean
 python3 tools/py/g13/atm/chains.py 1 64 320           # chains of quarter rounds from two-block starts; none leaves the rules
 python3 tools/py/g13/atm/census.py 1 40000 60 6       # what is still outside the rules
