@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves the halting configurations, no halt in the first 10<sup>7</sup> steps, and the sweep rules. An exact accelerated run shows no halt in the first 1.89&middot;10<sup>13</sup> steps. The tape is decoded as a counter that is complemented on every lap (checked against the run, not proved); following that model, no halt through about 10<sup>41</sup> steps.</p>
+      <p><b>The question is open.</b> Lean proves the halting configurations, no halt in the first 10<sup>7</sup> steps, the sweep rules, the lap on a window (complement, then increment), regime 1 on the whole tape, and a halting criterion for the sweep after an odd left turn. Regime 2 and the changes of regime are checked against the run but not proved. An exact accelerated run shows no halt in the first 1.89&middot;10<sup>13</sup> steps; following the counter model, none through about 10<sup>41</sup> steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -134,6 +134,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The sweep transducers are exact</h3>
         <p>Lean checks each of the 17 rightward and 9 leftward transitions against the table (<code>sweepR_ok</code>, <code>sweepL_ok</code>) and proves that every path of either transducer is the machine's run across the word it reads, in every tape around it (<code>sweepR_run</code>, <code>sweepL_run</code>). 8 cycles are stated as block rewrites <code>u<sup>k</sup></code> &rarr; <code>v<sup>k</sup></code> for every k, and the turn tiles are checked too (<code>turnR_ok</code>, <code>turnL_ok</code>). These are the machine's first proved sweep rules; they describe single sweeps and do not decide it.</p>
         <p class="where"><code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>One lap on a window of arbitrary bits: complement, then increment</h3>
+        <p>Lean proves the lap map for every bit string and every tape outside the window: D turns each pair (v, 1) into (1, not v) (<code>d_sweep</code>), the turn adds one cell (<code>right_turn</code>), the way back is the increment and F runs home unchanged (<code>b_sweep</code>, <code>f_sweep</code>); together <code>lap</code>, as long as the carry stops inside the window.</p>
+        <p class="where"><code>lean/Lap.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Regime 1 on the whole tape, for all sizes</h3>
+        <p>With the left part blank, <code>10</code>, <code>(1110)<sup>k+1</sup></code>, <code>11110111</code>, <code>(010111)<sup>n</sup></code>, <code>0</code> and any window after it, two laps later the left part is the same with n + 1 and the window bits have been complemented and incremented twice (<code>regime1</code>, for all k and n, carries inside the window). <code>two_laps</code> is the same statement for any window that starts with 0.</p>
+        <p class="where"><code>lean/Regime.lean</code>, <code>lean/Mode.lean</code>, <code>lean/Rules.lean</code> (from <code>py/gen_rules.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>A halting criterion: the second sweep mode reaching the right end</h3>
+        <p>After an odd left turn D comes back one cell early and complements the bits in place until the first 0 that follows a 0, where it falls into step (<code>m_sweep</code>, <code>resync</code>). If no such 0 comes before the right end, D reads two blank cells and the machine halts (<code>odd_halts</code>): at an odd left turn with the block <code>(0111)<sup>k+1</sup> 0</code> and a window of pairs up to the right end whose bits do not start with 0 and have no two 0s in a row, the machine halts. All 8,190 windows of up to 12 bits agree, and the others do not halt in that sweep. On the blank-tape run this situation has not occurred; regime 2 and the changes of regime are not proved.</p>
+        <p class="where"><code>lean/Mode.lean</code>, <code>LAP_COUNTER.md</code> section 7</p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -231,7 +246,8 @@ python3 holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/py/snapshots.py 3e6 L
 gcc -O2 -o haltwatch holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/c/haltwatch.c &amp;&amp; ./haltwatch 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF 100000000
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF 1000000000
 python3 holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/py/route.py        # rewrites lean/Route.lean
-LAP_WORK=/tmp/lap python3 holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/py/lapmap.py   # after the build lines in LAP_COUNTER.md</code></pre>
+LAP_WORK=/tmp/lap python3 holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/py/lapmap.py   # after the build lines in LAP_COUNTER.md
+python3 holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/py/gen_rules.py &gt; holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/lean/Rules.lean   # the left-turn rules</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/status.json</code>; edit that file and rebuild rather than editing this page.</p>

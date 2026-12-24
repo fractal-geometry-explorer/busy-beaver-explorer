@@ -194,6 +194,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At 10^9 steps the 6236 visits to the tape ends show 2813 different kinds of change (1401 of them first seen in the second half); the 10 most common cover only 55%. A visit often changes the tape far from the end the head came from (45% of visits change a word in the far half; median 16 words changed, 90th percentile 7710): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1406 → 10166 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: L-end visits F→D (1258 times): x0 at N0 → x0 + 2; x1 at N1 → x1 + 1 | L-end visits D→D (623 times): x0 at M → x0 − 1; x1 at M → x1 + 1, rewriting nothing to 01 at M | L-end visits A→F (492 times): x0 at N4 → x0 + 1; z0 → 2; z1 → 2; z2 → 2; z3 → 2; z4 → 2; z5 → 2; z6 → 2; z7 → 2; z8 → 2, rewriting 1 a^* 0 d^* to d^* c^* d^* 01 c^* d^* 01 c^* d^* 01 c^* d^* 01 at N0.</p>
         <p class="where"><code>holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
+      <div class="card">
+        <h3>At right-end visits the tape is a list of units (01)^k 0</h3>
+        <p>Each time the head reaches a new cell on the right in state D, every second snapshot is exactly <code>1 (01)<sup>k1</sup> 0 (01)<sup>k2</sup> 0 ...</code>. Between two of them 2 to 9 new units appear on the left, the last 4 to 44 units change and the others stay; those are k = 12, 3 and 21 only (86, 12 and 12 of them at 4&middot;10<sup>6</sup> steps). Measured, not proved; the rule behind the order of 3, 12 and 21 is not decoded.</p>
+        <p class="where"><code>py/trail.py</code>, <code>README.md</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

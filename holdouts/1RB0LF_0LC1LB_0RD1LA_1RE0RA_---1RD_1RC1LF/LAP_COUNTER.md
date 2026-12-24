@@ -32,8 +32,12 @@ In the coordinates `s = v` on even laps and `s = not v` on odd laps the laps alt
 
 Check: `py/lapmap.py` compares the map with every pair of consecutive right-end visits between visit 2,000 and
 25,768 (the first 3.0e9 steps) on a 43-bit window; all 23,762 laps whose carry stays inside the window agree,
-deepest carry 40 bits. This is a check on the run, not a proof for all tapes. A Lean proof would follow from the
-sweep rules of `lean/Transducers.lean` plus the two turn tiles; it has not been written.
+deepest carry 40 bits.
+
+**Proved in Lean** (`lean/Lap.lean`, kernel only, for every bit string and every tape outside the window):
+`d_sweep` (D turns each pair (v, 1) into (1, not v)), `right_turn`, `b_sweep` (the way back is `inc`, then F
+runs home, `f_sweep`) and `lap`: from D entering a window of pairs that ends the tape to F leaving it on the
+left, the bits read from the right end go from `W = not V` to `inc W`, as long as the carry stops in the window.
 
 ## 3. Two boundary regimes (rests on: exact simulation of the first cycle; later cycles see section 5)
 
@@ -100,8 +104,37 @@ effective bits whose content is reshuffled at every event.
 - It is not excluded by the shape alone: of 3,000 random tapes of the regime-1 shape with random T, 309 halted
   within 2e6 steps (plain simulation of synthetic tapes; the script is not kept). So a proof of non-halting needs an invariant of T,
   and a halt, if there is one, would come from a particular content of T at an event.
-- Not done: a Lean proof of the lap map; an invariant of T (which words can occur after an event); a theory of the
+- Not done: Lean for regime 2 and for the changes of regime (section 7); an invariant of T (which words can occur after an event); a theory of the
   two interleaved parses (op A and op B) that would let the model skip a whole carry crossing.
+
+## 7. What Lean proves about the whole tape, and the second sweep mode (added 24 December 2026, evening)
+
+`lean/Rules.lean` (written by `py/gen_rules.py`), `lean/Regime.lean` and `lean/Mode.lean`, all kernel only.
+
+- **Regime 1** (`regime1`). With the left part `AL k n` = blank, `10`, `(1110)^(k+1)`, `11110111`, `(010111)^n`, `0`
+  and any window of pairs after it: two laps later the left part is `AL k (n+1)` and the window bits have been
+  complemented and incremented twice. For all k and n, as long as neither carry leaves the window. So the fixed
+  block stays and the middle grows by one block per two laps: the regime-1 law of section 3 is a theorem.
+- **The two kinds of left turn** (`turnEven`, `turnOdd`). After an even left turn whose window starts with a 1 the
+  block takes that bit and D comes back in step with the pairs. After an odd left turn D comes back one cell
+  early and reads pairs (1, bit): a **second mode**.
+- **The second mode** (`m_sweep`, `resync`). It complements each bit in place, without moving the frame, and ends
+  at the first 0 that follows a 0 (or comes first): there D falls into step in 21 steps and the rest of the sweep
+  is the complementing sweep of section 2. The stretch it went through is left in the other frame; this is what
+  the fixed block and the "x" letters of section 3 are.
+- **A halting criterion** (`odd_halts`). If the second mode reaches the right end of the tape, D reads two blank
+  cells and the machine halts. So: at an odd left turn with the block `(0111)^(k+1) 0` and a window of pairs up to
+  the right end, the machine halts when the window bits do not start with 0 and contain no two 0s in a row.
+  A brute-force run of all 8,190 windows of up to 12 bits agrees and shows the converse on those windows (all the
+  others do not halt in that sweep). This is the first exact description of how this machine can halt. On the
+  blank-tape run the odd windows of regime 1 start with 0; in regime 2 the tape right of the block is not one
+  window (part of it is in the other frame), so the criterion does not apply as it stands.
+- **Two laps for any window that starts with 0** (`two_laps`): odd lap, F back over four cells, even lap; the
+  block is unchanged and the window is `1 0 1 0` followed by the old bits, complemented and incremented twice.
+
+Not proved: the even sweep across a stretch left in the other frame (regime 2: the block grows by three and the
+middle shrinks), a carry that crosses the boundary between the two frames (the ripple arriving at the block), and
+the end of regime 2. With those three the model of sections 3 to 5 would be a theorem about the machine.
 
 ## Reproduce
 
