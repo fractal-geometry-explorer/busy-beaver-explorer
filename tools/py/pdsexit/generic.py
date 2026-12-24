@@ -9,7 +9,7 @@ A pushdown system here: control states `p` (any hashable), stack symbols (any ha
 `('event', name)` in place of `(p2, w)`: the configuration stops there and `name` is recorded.
 
 `poststar(rules, starts)`: `starts` is a list of `(p, edges)`, each an NFA from 'S' to 'F' over stack symbols (top
-first) for the stacks that control `p` starts with.  Returns `(rel, events)`: the saturated automaton (triples
+first) for the stacks that control `p` starts with.  Starts that pass the same list object share its states.  Returns `(rel, events)`: the saturated automaton (triples
 `(src, sym, dst)`, sym None = epsilon; control states are `('c', p)`) and `{name: set of (p, top symbol)}`.
 
 `check_closed(rules, starts, rel)` re-checks the result from the automaton alone: every start is accepted and
@@ -44,8 +44,13 @@ def poststar(rules, starts):
         rel.add(t)
         relfrom[t[0]].append((t[1], t[2]))
 
-    for si, (p0, edges) in enumerate(starts):
+    shared = {}
+    for si0, (p0, edges) in enumerate(starts):
+        # starts that pass the same edge list object share one copy of its states
+        si = shared.setdefault(id(edges), si0)
         for (src, sym, dst) in edges:
+            if si != si0 and src != 'S':
+                continue                    # the shared copy already has these edges
             dst2 = 'F' if dst == 'F' else ('s', si, dst)
             if src == 'S':                  # the start state is the control; an edge back into S needs a copy
                 work.append((('c', p0), sym, dst2))

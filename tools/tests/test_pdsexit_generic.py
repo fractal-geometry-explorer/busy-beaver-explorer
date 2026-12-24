@@ -1,6 +1,6 @@
 """Tests of tools/py/pdsexit/generic.py: post* for a pushdown system given by a rule function, the one-counter
 front end against brute force, and the two F09 models built on it
-(holdouts/1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC/py/onecounter.py and terrain.py).
+(holdouts/1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC/py/onecounter.py, terrain.py, cluster.py).
 
 usage: python3 tools/tests/test_pdsexit_generic.py
 """
@@ -75,6 +75,10 @@ class TestF09(unittest.TestCase):
         self.assertEqual(events, {})
         self.assertEqual(len(runs), 544)
         self.assertGreater(t.validate(20, 200), 1000)
+
+    def test_cluster_step(self):
+        import cluster as cl
+        self.assertGreater(cl.validate(8, 120), 300)
 
 
 if __name__ == '__main__':
