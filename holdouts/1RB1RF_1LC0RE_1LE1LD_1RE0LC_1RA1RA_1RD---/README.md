@@ -29,7 +29,7 @@ Rebuilds seen at about 2.0·10^5, 1.06·10^7, 1.78·10^8, 1.54·10^9, 5.55·10^9
 
 ## The block-list machine
 
-`py/blocksim.py` computes rounds on the list of blocks instead of the tape (24 December 2026). Nothing in it is proved; it is checked against direct simulation.
+`py/blocksim.py` computes rounds on the list of blocks instead of the tape (24 December 2026). Its two rules and the head collapse are proved in Lean (`lean/Calls.lean`, below); the program itself is checked against direct simulation, not verified.
 
 **Calls.** A round is one *call* on the list, after which a block of 2 is appended. Two rules cover lists that end in a block of length 2 mod 3:
 
@@ -64,6 +64,22 @@ So each rebuild is a real chance to halt. In the run the frames nearest the head
 
 **A frozen left part.** From one rebuild to the next the lists agree on a growing number of blocks at the left: 16 blocks at round 204, 88 at round 427, 253 at round 1,650, counted just before the collapse. The first 22 frames at the collapse have been the same since round 218. Before each rebuild the list now begins `6 2 12 5 5 5 8 8 5^16 11 5 5 8 8 8 5 8 2 2 5 8 5 8 2 2 5 5 5 14 …`.
 
+**Proved in Lean (`lean/Calls.lean`, kernel only, every block size, every surrounding tape).** A call starts with the head in C on a separator with `0 1` right of it, and is done with the head in A on a 0 with `0 1` left of it.
+
+| theorem | statement |
+|---|---|
+| `odd_call` | a call on a block 6m+5 fills the separator left of it (the block on its left grows by 6) and leaves m blocks of 5; nothing further left is read |
+| `even_call` | a call on a block 6m+2 makes two calls on the tape left of it, then leaves `2, 5^m` |
+| `round` | one round of the run is one call on the list, and appends a block of 2 |
+| `odd_merge` | 2^m calls merge a block 6m+5 into the block on its left |
+| `even_period` | 2^m calls on a block 6m+2 make two calls on the tape left of it and leave the block as it was |
+| `head_fills` | fifteen calls turn the head `6 2 6 5 5 5 5` into `6 2 30` |
+| `head_collapse` | the sixteenth call, made while the 8 behind the head is in its second call and the block behind that in its first, with four blank cells left of the head: 278 steps later the head is `6 2 6 5 5 5 5` again, four cells further left, followed by `8 2 9`; no halt |
+
+So the list is a counter in which blocks 6m+2 are digits with period 2^m and blocks 6m+5 are carries on their way left, and the head is a 16-step cycle whose last step is safe when the two blocks behind it are as stated. In the run, 27 of the 29 collapses of `6 2 30` in the first 900 rounds have that form, all those from round 15 on.
+
+**Why the left part is frozen.** After the collapse the 9 takes six cells per call from the odd block on its right (`9 119`, `15 113`, …, `123 5`, `129`) until it is one longer than the long block that was pending; `2 129` then becomes `8` and that long block again, part merged (`8 5^16 11 5 5`, which merges to 128). A collapse therefore puts back the head, the 8 and the long block, and the same sixteen calls follow. This part is observed, not proved.
+
 **Not understood.** Blocks of even length 0 mod 3 (6, 12) also appear away from the head. They are pushed on the stack like the 6m+2 blocks and then turn into a four-cell token `1011` that walks right through the frames. On made-up lists such a walk can halt (`6 2 6 5 5 11 5 6 2 2 2 2`); in the run it never does, and why is not decoded. The head `6 2 6` followed by two or more blocks of 2 does not end its round at all (the tokens pile up on the right); the run never gets there.
 
 ## What is established
@@ -82,7 +98,11 @@ So each rebuild is a real chance to halt. In the run the frames nearest the head
 
 **Heuristic / observed** — Two-level counter: Left of it the slow list is made of blocks of length 2 mod 3 (5, 8, 11, 17, …) behind a fixed head `6 2 6`. In each round one walker, an 11, moves one block to the left through the 5s (`5 11 → 11 5`), sometimes merging (`8 11 → … 14`); when it reaches the head of the list the list is rebuilt: the 2s of the fast counter are absorbed into new 5s and a new walk starts with more blocks to cross. Not shown for all sizes. (`README.md`)
 
-**Heuristic / observed** — Block-list simulator: 1,651 rounds, more than 2^244 steps, no halt: see "The block-list machine" above. The two call rules are tested against direct simulation, not proved. (`py/blocksim.py`, `py/blocksim-collapses.tsv`)
+**Proved in Lean, kernel only** — The two call rules, for all block sizes: `odd_call`, `even_call`, `round`, `odd_merge`, `even_period`; see the table above. (`lean/Calls.lean`)
+
+**Proved in Lean, kernel only** — The head cycle: fifteen calls fill the head, the sixteenth rebuilds it without a halt when an 8 in its second call and a longer block in its first are pending (`head_fills`, `head_collapse`). Not proved: that every collapse has this form. (`lean/Calls.lean`)
+
+**Heuristic / observed** — Block-list simulator: 1,651 rounds, more than 2^244 steps, no halt: see "The block-list machine" above. The two call rules are proved (above); the program is tested against direct simulation, not verified. (`py/blocksim.py`, `py/blocksim-collapses.tsv`)
 
 **Heuristic / observed** — The rebuild, decoded: every rebuild is a collapse of the head `6 2 30` under a stack of pending calls whose first two frames keep it from halting (0 of 6,300 random trials); the left part of the list is frozen from one rebuild to the next. Not proved. (`py/blocksim.py halts`, `collapse`, `run`)
 
@@ -90,7 +110,7 @@ So each rebuild is a real chance to halt. In the run the frames nearest the head
 
 ## For later
 
-Prove the two call rules of `py/blocksim.py` in Lean with the round lemmas of `lean/Rounds.lean`. Find the invariant behind the frozen left part: a prefix that every rebuild reads and writes back would make the collapse of `6 2 30` a finite check. Decode the walk of the token `1011`. Count steps exactly in the simulator (now only the bound 2^k per round).
+Prove the walk of the 9 after a collapse (six cells per call, ending as `8` and the long block), to close the cycle of the head, the 8 and the long block as one theorem. Then the blocks 6 and 12 further right and their token `1011`. Show that the two pending blocks at every collapse are an 8 in its second call and a longer block in its first. Count steps exactly in the simulator (now only the bound 2^k per round).
 
 ## Reproduce
 

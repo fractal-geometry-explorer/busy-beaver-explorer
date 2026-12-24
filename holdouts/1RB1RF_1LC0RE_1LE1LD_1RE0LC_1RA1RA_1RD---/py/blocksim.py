@@ -21,7 +21,8 @@ The pending calls sit on the tape right of the head as a stack of frames: the in
 is `01p`, the others `10p`, each followed by `10` repeated (b-2)/2 times for a block of
 length b; p says whether the frame's second call has started.
 
-Nothing here is proved.  The simulator is checked against direct simulation by
+The two rules are proved in Lean for every block size (lean/Calls.lean: odd_call, even_call,
+odd_merge, even_period).  The program itself is not verified; it is checked against direct simulation by
 `check` (real rounds from blank tape), `selftest` (random lists) and `rules`
 (the two rules against rule-free window simulation for blocks up to 209).
 
