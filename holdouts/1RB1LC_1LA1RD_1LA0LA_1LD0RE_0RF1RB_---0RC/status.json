@@ -218,6 +218,12 @@
    "where": "<code>py/raw_material.py</code>"
   },
   {
+   "level": "heuristic",
+   "title": "Dangerous patterns stay in new material",
+   "text": "On the machine's own words after rebuilds 30 to 38 no dangerous arrival pattern reaches material 5 or more rebuilds old. Sent into that old part at any place (35,602 runs after rebuild 38), each of 75 dangerous patterns dies out within 43 runs. The length alone is no proof: an attacker free to send one at every rebuild moves the damage right by about 1.6 runs per rebuild and can reach a halt. An attacker who only chooses the counter's strings made no progress in 454,509 rebuilds.",
+   "where": "<code>py/crossing.py</code>"
+  },
+  {
    "level": "open",
    "title": "The restructures, and the question itself",
    "text": "Not known, and enough (with the closed set for the clean part) for a proof that it never halts: that the bad arrival patterns new material can send out never cross the clean part of the word. It cannot hold for every counter string from the fourth tape on, where some strings halt; from the sixth tape on none was found that does. None of this beyond runs of 5 is in Lean.",
