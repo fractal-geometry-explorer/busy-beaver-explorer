@@ -202,6 +202,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <div class="w">
 <h2>One switchable swap, in five stages</h2>
 <p>A program is a list of instructions like "swap slots 1 and 2 if input bit 7 is 1". This section builds one such instruction. The hard part isn't the swap. It's making sure that afterwards, nothing else about the records depends on the bit, so the next instruction can be built without knowing the input. The stepper gives the overview, and the numbered parts below go through each stage with real numbers.</p>
+<p><b>What "input bit" means here.</b> It is one bit of the problem being answered, fixed before any Collatz step runs. For the walk, the bits are facts like "is there an arrow from u to w?" or "is p = v?", read straight off the input. Each instruction's block of digits has two stored constants, and the bit decides which one goes into the starting number (the <a href="#pack">packing section</a> shows the whole sum). Nothing reads the bit during the run: the Collatz map only sees digits, and the bit is already baked into which digits are there. So below, "bit = 0" and "bit = 1" mean the two starting numbers that could have been built, and the "two copies" of a record are that record in each of them. Only one of the two numbers is ever actually run.</p>
 <div class="pan" style="background:var(--bg)">
 <div class="stagebar" id="stbar"></div>
 <div class="axis" id="swaxis" style="margin-bottom:46px"></div>
