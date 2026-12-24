@@ -83,13 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 24 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> A bouncer over a 1010… background (fast left side) with a slowly growing right end where defects (00, 11, longer gaps) accumulate; chaotic, open. Close relative of 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF (part03).</p>
-      <p>Lean proves that it halts if and only if a head meets <code>000</code> in state B (kernel), the 18 collisions of the head with single defects, no halt in the first 10<sup>7</sup> steps and 8 shift rules of the sweeps; the census of collisions and the rest of the description are observation of the run, marked as such.</p>
+      <p>Lean proves that it halts if and only if a head meets <code>000</code> in state B (kernel), the 18 collisions of the head with single defects, no halt in the first 10<sup>7</sup> steps and 8 shift rules of the sweeps; the census of collisions and the rest of the description are observation of the run, marked as such. Since 24 December Lean also proves that the regular low part at the fast end goes round for ever, for every tape beyond it, unless the head is lost out there; so a halt can only come from the defects of the slow side.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -150,6 +150,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A halting seed made of the run's own defects</h3>
         <p>A 40-cell segment of the <code>10</code> background holding only defects that occur in the run (<code>1100</code>, <code>11</code>, <code>0000</code>), entered by the head in the right phase, halts after 167 steps whatever the tape around it: the head turns at the pair leaving <code>000</code>, bounces among the defects beyond it and returns to the <code>000</code> in state B. So no rule about single defects can exclude a halt.</p>
         <p class="where"><code>halting_seed</code>, <code>lean/Seed.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The low part never stops, unless the ray is lost beyond it</h3>
+        <p>Seen from the fast end, the tape has two regular long stretches and then a third. Cut it a little way into the third. With at least 11 pairs <code>10</code> there and <em>any</em> tape behind them, either the low part goes round for ever, the same again every 16 sweeps with its two stretches 16 and 4 cells longer, or at some arrival the head never comes back from the pairs: the machine halts further on or runs there for ever. Two generated tables are behind it, both checked by the kernel: 1,032 claims about how the head can come back from a tape of which only the first cells are known, and 637 entries showing that the 20 arrivals of a cycle never bring the number of pairs more than 6 below its start, since the cycle adds 6.</p>
+        <p class="where"><code>forever</code>, <code>lean/Forever.lean</code>; <code>cycle16</code>, <code>lean/Cycle16Glue.lean</code> (written by <code>py/cycle16.py</code>); <code>sound</code>, <code>lean/Return.lean</code>; <code>lean/ReturnData.lean</code> (written by <code>py/returns.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The run from blank tape is on that cycle; a halt can only come after the head is lost beyond it</h3>
+        <p>After 256,139 steps from blank tape (sweep 176) the machine is at the start of the cycle with 33 pairs. So the low part goes round for ever or the head is lost beyond the second cluster, and if the machine halts, the head has first been lost there. These steps too are evaluated by the kernel.</p>
+        <p class="where"><code>run_from_blank</code>, <code>lost_of_haltsFromBlank</code>, <code>lean/FromBlank.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
