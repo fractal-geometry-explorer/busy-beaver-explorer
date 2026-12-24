@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "negative",
+ "title": "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA: the halting pattern is exact, but no family of tapes with free exponents is closed and safe",
+ "text": "Brainstorm item 12 asked to show that C never arrives on four 1s. The machine halts exactly when C stands at the start of 110 (10)^n 1 110: three 1s that start where a word should start. In 2·10^10 steps three 1s lie right of the head only in six identical 67-step episodes at the left end, where a rewrite runs out of 10s; C passes them one cell out of step. A grammar of left-end tapes (a head form, any number of segments, a tail) contains every left-end tape of the real run to 10^9 steps and of 8,000 runs from random segment tapes, and none of its random members halts. But it is not closed: 1.9% of its members leave it at the next left-end tape. Real runs stay inside by exact counts (a head of 10s before a segment never has length 3; the 10s before a final 1 never number 1). Tightening the grammar by these counts still leaks, and widening it brings halting members back (2,808 of 28,681). Two automatic searches for a closed set, over shapes with free exponents and over block languages on both sides of the head, reach a halt or do not finish. So the four-1s question cannot be separated from the arithmetic of the transition phases this way; the machine stays open.",
+ "rests": "computation (c/fourones: direct runs, random and exhaustive small tapes, a fitted grammar with one-step tests, two abstract closure searches); nothing proved",
+ "machines": [
+  "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA"
+ ]
+}
