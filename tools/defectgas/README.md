@@ -96,3 +96,23 @@ Results: the edge after an extension survives every 20-cell filler and 600,000 r
 does not when the head is put next to it in a random state (about 1.2% of random fillers halt), and none of the closed sets closes: `zonegame.py` loses for every zone
 size tried up to 64, `farbeh.cpp` fails at depths 1 to 9 and after 17 refinement rounds. The run is a counter system
 on a few domain sizes behind a growing lattice; the per-machine READMEs have the layout.
+
+## The slow edge of the twin pair, second round: more tools (24 December 2026)
+
+These belong to the same follow-up; the symbolic simulator that came out of it is in `../symsim/`.
+
+| file | purpose |
+|---|---|
+| `turnseqh.c` | grammar tokens of the turning points with a hysteresis (ignores reversals shorter than TH cells) |
+| `autonomy.c` | cuts or changes the far part of the tape at an edge visit and compares the next edge visits: the near-edge program does not depend on the far side while the comb lasts |
+| `nearprog.c` | runs the near-edge program alone, refilling the comb, and prints the tape in block notation at each big episode |
+| `dom.py`, `rules.py` | parse those block strings into lattice, comb and stretch tokens, and tabulate the episode rules |
+| `dumpat.c`, `macro.py` | find and check macro shift rules. Two were found and are repeatable: the staircase (65 steps, +23 cells, footprint 32 cells) and the return pass (23 steps, -23 cells, footprint 24 cells) of the lattice |
+| `cpsann.cpp` | closed-set search with a kill-vector label per cell (which arriving states would halt before the head next moves right) |
+| `cpslev.cpp`, `passlev.c` | the same with level vectors (level j: bounces where the arrivals have lowest level j-1), and a histogram of the levels of real passes |
+| `zonelen.c` | length of the live zone at the edge over a real run (1 or 9 cells almost always, at most 16 in 3 billion steps) |
+
+Findings. The cells from which an arrival at the slow edge can halt have the form `1 (0 1^a 0 1)^*` from the edge;
+the labelled closed sets still do not close, because real passes near the edge have levels 1 to 14 and more, two
+levels per lattice period, so the depth grows with the lattice. The simulator in `../symsim/` handles the lattice
+as loops with an unknown length instead.

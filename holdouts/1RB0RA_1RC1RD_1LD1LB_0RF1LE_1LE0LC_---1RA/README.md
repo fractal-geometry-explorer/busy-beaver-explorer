@@ -134,6 +134,28 @@ Not decided. The closed sets tried for the twin (asymmetric n-grams, FAR with ha
 use only the transition table and the edge, and fail the same way; a proof needs rules for whole episodes on the
 domain sizes.
 
+## Episode rules for all sizes (24 December 2026)
+
+A symbolic simulator (`tools/symsim/`, see its README) runs this machine on tapes made of repeated blocks whose
+counts are unknowns, and turns stretches of the real run into rules that hold for all sizes above stated bounds.
+The runs were made on the twin `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA`, which is this machine mirrored and started in another state, so the
+rules hold here with left and right exchanged.
+Results:
+
+* Every one of the 77 big episodes derived along the real run is a rule for every lattice length from 4 periods.
+  None of them halts.
+* The new sizes are sums of old sizes and fixed numbers. A fresh comb of n teeth (n at least 541) becomes a comb of
+  248 teeth, a stretch of 757 and a comb of n - 540; a stretch of s behind 248 teeth becomes a stretch of s + 1421
+  while the next comb loses 797 teeth; and so on (`tools/symsim/data/twins-real-run-rules.txt`).
+* With an endless comb the front of the tape runs an exact cycle of 13 episodes, but each comb that runs out creates
+  a deeper level with larger sizes, so the front never repeats (`tools/symsim/data/twins-fuel-run.txt`).
+* In the real run the whole tape collapses to one comb and one stretch each time the last comb runs out (7870
+  teeth after episode 13, 39638 after episode 26, 99082 after episode 52). The machine iterates a map on these two
+  sizes, like a Collatz-like map.
+
+Status: still open. What is missing is a set of tapes closed under the rules that also covers every case where a
+comb is too small for the rule that takes from it.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA/explainer.html`](../../pages/holdouts/1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA/explainer.html)
