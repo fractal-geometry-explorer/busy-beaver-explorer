@@ -13,7 +13,7 @@
  ],
  "asof": "Status as of 24 December 2026.",
  "verdict": [
-  "<b>The question is open, and a halt is now out of reach of any direct run.</b> The visits to the right end, the only places where it could halt, are decided for the next 9,172 by the word already on the tape, and none of them halts (not a proof: it rests on a model of the right end checked against the deep run). Lean proves that runs of 5 count in binary and that a word of fives of any length under the top passes its two visits without a halt (kernel), no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and that a halt can only happen at the right edge (kernel); the C simulator finds no halt in the first 10<sup>11</sup> steps, an exact accelerated simulator none in 1.63&middot;10<sup>4920</sup>, and an exact epoch-by-epoch calculator none in 39 rebuild epochs (7 past 3.6&middot;10<sup>4095</sup>).",
+  "<b>The question is open, and a halt is now out of reach of any direct run.</b> The visits to the right end, the only places where it could halt, are decided for the next 9,172 by the word already on the tape, and none of them halts (not a proof: it rests on a model of the right end checked against the deep run). Lean proves that runs of 5 count in binary and that a word of fives of any length under the top passes its two visits without a halt (kernel), no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and that a halt can only happen at the right edge (kernel); the C simulator finds no halt in the first 10<sup>11</sup> steps, an exact accelerated simulator none in 1.63&middot;10<sup>4920</sup>, and an exact epoch-by-epoch calculator none in 52 rebuild epochs (19 past 3.6&middot;10<sup>4095</sup>).",
   "<b>What it does.</b> At each overflow of its counter the tape is <code>C&gt;0 (1 0)^z W</code>; z grows by one per overflow and the step counts grow by a factor tending to the golden ratio. Eleven times in 10<sup>11</sup> steps the word W is rebuilt (a restructure), the last at step 75,515,153,373.",
   "<b>Why it is hard.</b> A halt needs a sweep to reach the last run of 1s with effective length 2 modulo 3. The right end eats a word of runs of 5, runs of 9 and pairs 3 3, and on such words it never gets there; what is not proved is that the left counter can only ever feed it such words."
  ],
@@ -27,7 +27,7 @@
   "target": "unknown",
   "model": "A Fibonacci counter feeding a word; a halt can only come at a visit to the right end. The right end eats a resting word one token at a time; the next 9,172 visits are decided by the word on the tape at 3.6*10^4095 steps and none halts, and no word of 16 tokens over the three resting tokens halts.",
   "proof": "No random model yet.",
-  "basis": "status claims 'The right end is a conveyor', 'The next 9,172 visits to the right end do not halt', 'No word of 16 tokens halts'; no halt in 1.63*10^4920 steps; no halt in 39 rebuild epochs of the exact epoch calculator",
+  "basis": "status claims 'The right end is a conveyor', 'The next 9,172 visits to the right end do not halt', 'No word of 16 tokens halts'; no halt in 1.63*10^4920 steps; no halt in 52 rebuild epochs of the exact epoch calculator; the clean part of the word is closed under the rebuild without a halt",
   "confidence": "low"
  },
  "claims": [
@@ -189,9 +189,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in 39 epochs",
-   "text": "The epoch calculator followed the machine through 39 rebuild epochs (the 39th tape has 235,136 runs in 1,221,129 cells): no halt, and the last run is 6 after every rebuild from the fourth on. That is 7 rebuilds past 3.6&middot;10<sup>4095</sup> steps; the step counts are not computed (by the growth of the exponents, near 10<sup>30000</sup>).",
-   "where": "<code>py/rebuild.py deep 39</code>"
+   "title": "No halt in 52 epochs",
+   "text": "The epoch calculator followed the machine through 52 rebuild epochs (the last tape has 11,080,151 runs in 57,604,265 cells): no halt, and the last run is 6 after every rebuild from the fourth on. The C++ and Python versions give the same word at epoch 42; the step counts are not computed.",
+   "where": "<code>c/epoch.cpp</code>, <code>py/rebuild.py deep</code>"
   },
   {
    "level": "heuristic",
@@ -206,9 +206,15 @@
    "where": "<code>py/rebuild.py randleft</code>, README"
   },
   {
+   "level": "trusted",
+   "title": "The clean part of the word is closed under the rebuild, with no halt",
+   "text": "A set of 69 windows of three runs: every word of any length built from them, ending in the last run and blank tape and entered by any of the five streams, passes to its rebuild without a halt, and the rebuilt word is again built from them (left end aside), with last run 6. All large counts are covered at once. Exact Python computation; 2,000 random words of the language rebuilt separately all stayed in it. It does not cover the raw material on the left.",
+   "where": "<code>py/clean_closure.py</code>"
+  },
+  {
    "level": "open",
    "title": "The restructures, and the question itself",
-   "text": "Not known, and enough for a proof that it never halts: a set of words, closed under the epoch map for every string the left end may hold, in which the last run is 6 and the stream reaching it is one of the five. The experiments say such a set exists and does not involve the arithmetic of the counts. None of this beyond runs of 5 is in Lean.",
+   "text": "Not known, and enough (with the closed set for the clean part) for a proof that it never halts: that the raw material the left counter leaves always enters the closed set after a bounded number of rebuilds, for every string the counter may hold. In samples nothing older than 4 rebuilds was outside it. None of this beyond runs of 5 is in Lean.",
    "where": ""
   }
  ],
