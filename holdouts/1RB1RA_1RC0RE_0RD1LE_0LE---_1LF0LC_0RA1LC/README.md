@@ -47,7 +47,9 @@ pattern, so **the machine halts if and only if B meets `0 0 1`** (two adjacent z
 left-to-right finite-state map on the word right of the head (`py/stack.py`, `pass_map`, checked against the rules on
 200,000 random words and against the raw machine cell for cell). In sampled real trips every 0 inside the word sits in `3 0 1` (rarely `1 0 1`).
 Window languages (4 to 8 entries) are not closed under the map; fronts placed at random never halt unless a `0` front
-touches another front. Next: a token grammar with a minimum gap between fronts, checked exactly.
+touches another front. Later (24 December): no minimum gap seems to be needed. Every tested word made of the entries
+1, 3, 4, each 4 directly after a 1, is safe, and the run from blank tape is in this set at its first trip; proving the
+set safe would decide the machine. See the last section of [decode/FRONTS-PUSHDOWN.md](decode/FRONTS-PUSHDOWN.md).
 
 ## For later
 

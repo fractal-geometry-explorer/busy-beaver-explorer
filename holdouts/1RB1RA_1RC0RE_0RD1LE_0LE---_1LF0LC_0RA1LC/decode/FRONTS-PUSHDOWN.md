@@ -102,8 +102,33 @@ What the stack may hold decides everything:
   follow one another at distance R + 1 without end, and the window keeps absorbing the next one before the
   fronts inside it have merged.
 
-So a regular description of the rest of the word is either unsound (fixed spacing) or too loose to close (any
-packing). What keeps the real word sparse is a matter of rates: front k approaches front k+1 four times faster
-than front k+1 approaches front k+2, so a cluster usually finishes merging before the next front arrives. A
-proof along these lines needs that timing as a counter (for example the gap to the next cluster as a one-counter
-beside the window, decreasing once per four passes), not as a regular language of placements.
+So these two descriptions of the rest of the word fail: fixed spacing is false for the real run, and "any reachable
+window" did not close. An earlier version of this page concluded that a proof needs the timing of the fronts as a
+counter. The next section withdraws that: in every test, packing the fronts closely does no harm.
+
+## Every packing of fronts and walls (24 December 2026)
+
+Let L0 be the set of words: head value c = 1 to 5, then any entries 1, 3, 4, with each 4 directly after an entry 1.
+It contains fronts `3 1`, `1 1`, `3`, `1` and walls `1 4` in any number, in any order, at any distance, 0 included.
+The run from blank tape is in L0 at its first trip (word `4`), so **if no word of L0 halts, the machine never
+halts**, and the spacing and timing of the fronts would not matter. Tested, not proved
+(`decode/allfronts.cpp`, trip map compared with the raw machine on 19,999 trips):
+
+- all words with up to 12 entries (167,305 of length 12), 60 + 6 * length trips each: no halt;
+- 1,233,438 random words of 2 to 15 tokens, 186 million trips: no halt.
+
+For comparison, 9 to 15% of all words over 0 to 4 with up to 6 entries halt, always within 17 trips at length 6.
+
+The run is in L0 at 2,903 of its first 20,000 trips; in between, and after one trip from most words of L0, the word has
+other entries (0, 2, 5, ...). So L0 is not itself closed, and a proof needs a closed set around it with no halting word.
+Not found so far:
+
+- the exact set of words reachable from L0, as a finite automaton, one trip at a time: no halt in 24 rounds, but the
+  automaton grows by a factor of about 1.3 per round (92,608 states at round 24);
+- the same turned sideways (`py/sideways.py`): for each kind of cell, the set of streams of crossings it can receive
+  over time, remembering only the last K trips. The closure reaches a possible halt for K = 2, 3, 4, 5, in rounds 22, 30, 34,
+  35. Such a halt may come from the forgetting alone, so it says nothing about the machine; it only means that this
+  much memory is too little. The program flags every one of 40 words known to halt.
+
+A first version of the sideways program closed without a halt and was wrong: it dropped crossing sequences longer than
+7 and missed the halt on 17 of 24 words known to halt. It is not included.
