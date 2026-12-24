@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "The low part of a binary odometer never stops, unless the head is lost beyond it (Lean, for every tape)",
+ "text": "For 1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA Lean now proves that the first six separators go round their 64-sweep cycle for ever, whatever stands on the tape beyond, with one way out: at some arrival out there the head never comes back, because it halts or stays there. It holds for the run from blank tape from step 2,244,487 on, so if the machine halts, it is after the head has been lost beyond the low part. The proof is a table of 783 claims about how the head can come back from a tape of which only the first cells are known, checked by the kernel. The page had first said \"for all time\" without a proof; now there is one. Also new: a C++ simulator takes the run to 1.58&middot;10<sup>18</sup> steps without a halt, and 5 of 1,173,000 random tapes of the same form halt, about 4&middot;10<sup>&minus;8</sup> per new situation at the right end (before: 10<sup>&minus;7</sup> per visit, from one halt). The machine stays open.",
+ "rests": "Lean kernel for the theorem about every tape; native_decide for the first 2,244,487 steps from blank tape; C++ simulator checked against the direct run (trusted code); the odds are a heuristic",
+ "machines": [
+  "1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA"
+ ]
+}

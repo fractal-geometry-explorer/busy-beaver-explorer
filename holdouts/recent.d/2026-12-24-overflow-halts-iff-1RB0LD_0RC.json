@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB: Lean proves that a halt can only follow a counter overflow",
+ "text": "For 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB, <code>lean/Overflow.lean</code> proves on the token rules that the stack's room (L0: 2c+1, L1: 2c, L2: c/3) is all that matters between overflows, and that the machine halts from blank tape exactly when, at some overflow, a number-and-stream system started with no room meets <code>10111</code> before its room runs out (<code>halts_iff</code>, kernel). The open part is now a statement about the streams at overflows only.",
+ "rests": "Lean kernel (propext, Classical.choice, Quot.sound)",
+ "machines": [
+  "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB"
+ ]
+}

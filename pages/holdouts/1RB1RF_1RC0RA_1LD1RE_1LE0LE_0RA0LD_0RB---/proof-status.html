@@ -135,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The nine carry words (five passed, three turns, and 11 halting), the four pair rules of the left pass, the two E rules, the crossing of a sea by either pass, and one whole sweep, each stated for arbitrary tape on both sides.</p>
         <p class="where"><code>carry_*</code>, <code>turn_*</code>, <code>pair_*</code>, <code>carry_sea</code>, <code>left_sea</code>, <code>sweep</code>, <code>lean/PassRules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Counter tick, any number of digits passed</h3>
+        <p>At a marker turn with any list of digits of value 2 (with seas of any width) before a digit of value 0 or 1, the run comes back to the marker one pair further right with that digit one higher and the passed digits 0: the base-3 increment. The tape outside is arbitrary. Theorems <code>tick_zero</code> and <code>tick_one</code>.</p>
+        <p class="where"><code>lean/TickRule.lean</code>, checked by <code>lean/check.sh</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -238,6 +243,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in 3.3&times;10<sup>24</sup> steps, by a run that adds many ticks at once</h3>
         <p>Between special events the machine only adds one to a base-3 counter per marker turn, so k turns are one addition with an exactly known step count. A simulator that does this and plays every other step as before gives the same reset tapes at the same step numbers as the plain run for the first 10<sup>14</sup> steps of all three starts (35,775 tapes), and then runs to 3.3&times;10<sup>24</sup> steps in seven minutes without a halt. The far number rests on the tick rule and its cost formula holding for every digit list; both are checked on the run, neither is proved in Lean yet.</p>
         <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>bulkcheck</code>, <code>far</code>; <code>c/fastcfg.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>The halting word shows in the tail before the halt</h3>
+        <p>Cut into the words a carry will use, the cells right of the head show the halting word <code>11</code> 2 to 164 turns before the halt on all 112 halting tapes tested (reset tapes with a shortened main sea, from 15 tapes of the three starts), and it stays until the halt; on 1,200 tapes that did not halt within the test it never shows. In the runs from blank tape it was never seen. So a proof needs a set of tapes that keeps <code>11</code> out of this cut; none that closes has been found. (Replaces an earlier note that no invariant of the tape's shape can work, which rested on a wrong cut.)</p>
+        <p class="where"><code>py/passes.py haltword</code>, <code>c/fastcfg.cpp</code> mode <code>runw</code>; README, seventh pass</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

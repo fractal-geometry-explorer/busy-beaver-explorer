@@ -138,6 +138,17 @@ for carried blocks of at least two copies. Not proved: the count over many visit
 arithmetic on top of the rule, checked against one-visit runs), and the visit where the carry reaches the break and
 the second form ends.
 
+*The count over many visits in Lean (24 December 2026).* `lean/Cycle.lean` (written by hand, on top of
+`lean/Carry.lean`) adds the trips of the first form up. `Trips n c c'` says that `c'` is reached from `c` by
+exactly n trips, each an instance of `trip_A` or `trip_B`. The theorem `cycle`: if the lowest k digits all show
+digit 0, then after exactly 4^k − 1 trips they all show digit 3; the block on the left of digit k has lost 2
+copies, the block on the left of digit i < k has lost 6·4^(k−1−i) + 1 copies, and the last block has gained
+6·4^(k−1) − 2 (for any tape on the left and any block sizes that leave at least one copy). The proof is an
+induction on k: a cycle of k + 1 digits is four cycles of k digits with the three steps of digit k + 1 between
+them. This is the count behind `bulk`: any number of visits splits into such cycles and single trips, digit by
+digit. What it does not cover: the general formula for a start in the middle of a cycle (the same induction
+started from other digits), the wide digits, the second form, and the uncovered visits.
+
 *How far it goes now* (each run under a second, no halt in any):
 
 | visits | first block | digits | visits run on the machine |

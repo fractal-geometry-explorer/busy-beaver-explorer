@@ -114,6 +114,7 @@ but nothing found here rules it out.
   - `merge_overflow` (24 December 2026): from `C> 1 (10)^(a+2) 0 (10)^(b1+1) ... 0 (10)^(bk+1) 0 (10)^(d+2) 0 0 (10)^(c+2) 0 (10)^(c2+2) ... 0 (10)^(cj+2)` on blank tape (an empty counter between `(10)^(d+2)` and `(10)^(c+2)`, no separator 1 anywhere) the head comes back with `C> 1 (10)^(a+4) 1 (10)^(b1+1) ... 1 (10)^(bk+1) 1 (10)^(d+c+4) 1 (10)^(c2+2) ... 1 (10)^(cj+2) 1 (10)^1`. Going out the head marks the gap with `11` (`g0`) and runs off the right end as in an overflow; coming back it closes the gap (`gA`) and the rest is the way back of a drain step. Proved for both neighbours of the empty counter, and every counter after it, of size at least 2.
   - rebuild (24 December 2026), in two theorems for the first half and one for the second. `rebuild_far` and `rebuild_near`: from `C> 1 (10)^(a+2) 0 (10)^(b1+2) ... 0 (10)^(bk+2) 0 (10)^(d+3) 0 0 (10)^(c+1) [0 (10)^(c1+1) ... 0 (10)^(e+1)] 1 (10)^(x+1) R` (an empty counter between `(10)^(d+3)` and `(10)^(c+1)`; `far` has at least one more counter behind a separator 0 before the separator 1, `near` has none) the head reaches the left end with the short wall, `C> 0100 (10)^(a+3) 1 (10)^(b1+2) ... 1 (10)^(bk+2) 1 (10)^(d+2) 1 (10)^2 0 (10)^(c+1) [1 (10)^(c1+1) ... 1 (10)^(e+1)] 0 (10)^x R`. `short_wall`: from `C> 0100 (10)^(a+3) 1 (10)^(b+2) Y` the head comes back with `C> 1 (10)^2 1 (10)^(a+3) 0 (10)^(b+1) Y`. Together they are the rebuild rule of the table, for an empty counter that has at least one counter in front of it, its left neighbour of size at least 3 and the other counters in front of size at least 2. On the way back the head bounces once at the gap and takes two copies from the left neighbour (`gB`, `gD`); the rest is the way back of an overflow.
   - the same rules without most of the size conditions (24 December 2026, section "The four rules for counters of any size"). The way back from the right end is proved for counters of any size (`lpassL`, on `crossOne`), and so is the turn there (`right_end`). `overflow_any`: any list, also the empty one and counters of one copy, up to the short wall; `short_wall_any` is the rest of the trip. Rebuild: the drain step in the part after the gap is a hypothesis `RestStep`, proved by `rest_near` and `rest_far`; with it `rebuild_wall` (the empty counter directly behind the wall: the wall gives it two copies), `rebuild_big` (left neighbour of at least 3 copies, any counters in front) and `rebuild_two` (left neighbour of 2 copies) reach the short wall. `merge_overflow_any`: counters of any size after the gap, left neighbour of at least 2 copies.
+  - the wall or a counter of one copy next to the empty counter (24 December 2026, last section of the file). `merge_wall` and `merge_overflow_wall`: the empty counter directly behind the wall; the wall takes the counter after it and gains two, `C> 1 (10)^(a+2) 0 1 (10)^(c+1) R` becomes `C> 1 (10)^(a+c+5) R`. `merge_one`, `merge_one_wall`, `merge_overflow_one`, `merge_overflow_one_wall`: the left neighbour of the empty counter has one copy (with a counter of at least two copies, or the wall, in front of it); the rule of the table holds unchanged, the head closes the gap across the whole neighbour (`tm1`, `gA1`). `rebuild_one` and `rebuild_one_wall`: a rebuild whose left neighbour has one copy. Here the table's rule does not apply and the machine does something else (`gB1`): the neighbour is refilled to two copies behind a separator 1, the copy comes from the counter before it (at least three copies) or from the wall, and an empty counter behind a separator 0 is left in front of the part after the gap, whose first counter gains a copy and a separator 1: `..., 0:(e+3), 0:1, 0:0, 0:(c+1), rest` reaches the short wall with `..., 1:(e+2), 1:2, 0:0, 1:(c+2), rest'`. The next trip that gets there is a merge.
 - C (`tools/c/triage.c`, trusted): no halt in the first 10<sup>9</sup> steps.
 
 Everything else above is measured on runs (heuristic), not proved.
@@ -121,14 +122,16 @@ Everything else above is measured on runs (heuristic), not proved.
 ## Open
 
 Whether it halts. It halts exactly if two neighbouring counters ever run out together in the way described above;
-all five trip rules are now proved in Lean, for counters of any size except in three cases named under "For
-later"; those are checked against the machine only (the run and 60,000 random lists).
+all five trip rules are now proved in Lean, for counters of any size and also with the wall or a counter of one
+copy next to the empty counter. One corner is left, named under "For later".
 
 ## For later
 
-(1) Three cases are still outside the Lean statements: a rebuild whose left neighbour has one copy (the rule of
-the table does not hold there either), a merge or merge-overflow whose left neighbour is the wall, and a
-merge-overflow whose left neighbour has one copy (the head does not close the gap in one bounce there). (2) The machine is now a map on lists of numbers (`c/list_table.c`, five rules, 10^11 trips); with the rules
+(1) One corner is still outside the Lean statements: a rebuild whose left neighbour has one copy while the
+counter before that one has one or two copies (the bounce then reaches a third counter; on the raw machine
+`4, 1, 1` in front of the gap comes back as `3, 2, empty, 1`). The merges with a one-copy neighbour need at least
+two copies in the counter before it. `c/list_table.c` does not have the one-copy rebuild rule yet; it never met
+the case in 10^11 trips. (2) The machine is now a map on lists of numbers (`c/list_table.c`, five rules, 10^11 trips); with the rules
 proved it would be exact. Look for what keeps `a(j−1) = 1` away from the moment counter j empties, or for the event
 where it fails. (3) `1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---` is the same kind of binary list, mirrored, and
 `1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---` the base-4 version; one statement of the drain step should cover them.

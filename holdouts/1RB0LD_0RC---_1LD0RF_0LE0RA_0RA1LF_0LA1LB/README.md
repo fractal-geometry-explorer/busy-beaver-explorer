@@ -13,7 +13,7 @@ bbchallenge id 2336. One of the six-state holdouts whose halting from blank tape
 
 ## Status
 
-Open. Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting contexts `A> 0 1` and `1 F> 1` and 9 shift rules (`lean/Rules.lean`, kernel); the converse, that every configuration halting one step later is one of the two (`lean/HaltPred.lean`, kernel). C: no halt in 20,000,000,000 steps.
+Open. Lean: a halt can only follow an overflow of the stack counter (`lean/Overflow.lean`, `halts_iff`, kernel); the halting configurations and bounded runs (`lean/Blank.lean`); the halting contexts `A> 0 1` and `1 F> 1` and 9 shift rules (`lean/Rules.lean`, kernel); the converse, that every configuration halting one step later is one of the two (`lean/HaltPred.lean`, kernel). C: no halt in 20,000,000,000 steps.
 
 ## What it does
 
@@ -35,6 +35,8 @@ halts through `1 1 1`, which occurs on the real tape only rarely (first at step 
   `python3 py/d1variants.py --lean`.
 - `lean/rules.py` writes `lean/Rules.lean` (the halting context and the shift rules, proved by `bbtools.symtm`):
   `cd lean && python3 rules.py > Rules.lean`.
+- `lean/Overflow.lean` (by hand): the stack as a counter (`cap`, `call`) and `halts_iff`, a halt only after an
+  overflow, on the token rules of `lean/D1Variants.lean`.
 - `py/overflow.py` jumps from one overflow of the stack counter to the next with exact step counts
   (`check`, `run N`); `py/overflow_240.txt` is its table of the first 240 overflows.
 - `py/halt_pred.py` writes `lean/HaltPred.lean` (every configuration that halts after exactly k more steps, k = 1, 2;
@@ -89,8 +91,22 @@ L0 and passes one call down; L2 stays and passes three calls down. A call that d
 puts back exactly what it took (L1 comes back through `0010`, L2 through `010`), so it changes neither the shape of
 the stack nor the way the rest of the stream will be read. Only a call that reaches the bottom (an *overflow*, the
 rule `l_nil`) puts `10` in front of what is left, and that shifts the reading: what would have been read from
-`1` is read from `101`. So a halt (`1011` then `1`) can only come out of the shift after an overflow. This is an
-argument from the proved rules; it is not itself formalised.
+`1` is read from `101`. So a halt (`1011` then `1`) can only come out of the shift after an overflow. This is now
+proved in Lean (next paragraph).
+
+**In Lean (`lean/Overflow.lean`, kernel; axioms propext, Classical.choice, Quot.sound).** `cap s` is the stack's
+room: L0 gives `2c+1`, L1 gives `2c`, L2 gives `c/3`, the empty stack 0. `call` proves, by induction on the stack,
+that a call on a stack with room `c+1` reaches state A on the unchanged stream with a stack of room `c`, and that a
+call on a stack with no room ends at the empty stack (an overflow). So between two overflows the machine is just a
+number and a stream. `Dies c W` says that this number system, reading `W` with room `c`, meets `10111` before a call
+finds no room (six rules, one per token rule). `halts_iff` states:
+
+    HaltsFromBlank ↔ ∃ n X, steps n init = some (Cl [] X) ∧ Dies 0 (cons true (cons false X))
+
+The machine halts from blank tape exactly when, at some overflow (state C on the empty stack, stream `X`), the number
+system started with no room on `10X` dies. The question is now about the streams at overflows only. The rule `11`
+hides a call as well. None of its 21,818 call sites in the first 240 streams is dangerous, so the 102 dangerous
+sites below are all calls on a plain `0`.
 
 **Overflows are rare and the run can jump between them.** `py/overflow.py` does every call that stays above the
 bottom by arithmetic on the digits, with its exact cost in steps, and runs only the overflowing calls rule by rule.
@@ -119,7 +135,7 @@ tail) together with a lower bound on the capacity there.
 
 ## Next steps
 
-Prove the two lemmas named above: that pushes other than L2 occur only near the start of the tail of an overflow stream, and that the capacity there stays positive. A closed tape language of small windows does not exist at the sizes tried, because the stream contains `10111` off the item boundaries.
+Show that `Dies 0 (10X)` fails for every overflow stream `X` (the open half of `halts_iff` in `lean/Overflow.lean`). That needs the two lemmas named above: that pushes other than L2 occur only near the start of the tail of an overflow stream, and that the capacity there stays positive. A closed tape language of small windows does not exist at the sizes tried, because the stream contains `10111` off the item boundaries.
 
 ## Pages
 

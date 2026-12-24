@@ -17,7 +17,8 @@ Open. Proved in Lean (kernel): the halting configurations and the first 10,000 s
 `native_decide`), and the laws of two of the three parts of the tape for every size (`lean/Counter.lean`,
 `lean/Stream.lean`, below), and (7 December 2026) the stage law of the two-word sweeper family for this table
 (`lean/MStage.lean`, `lean/MirrorStage.lean`) with the reduction **this machine never halts if every change of stage
-returns to the stage layout** (`not_halts_of_stage_changes`, `lean/StageReduction.lean`). Trusted: the middle is the
+returns to the stage layout** (`not_halts_of_stage_changes`, `lean/StageReduction.lean`; 24 December: only the
+changes that are not a unit into the right side are left, `not_halts_of_crossings`, `lean/MTail.lean`). Trusted: the middle is the
 stage layout of the family, as in its relative 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---, and the run was followed
 through 365 stages, about 10^280 events (so at least that many steps), with no halt; inside a stage every event is
 now a case of the proved law, and the changes of stage were run cell by cell (section "The middle is the stage
@@ -212,9 +213,24 @@ the hit makes the block 01, visited in A at the increment where Q wraps, come ba
 again acts as a one-carry tail (`tail_b2`, `return_vis_b2`, middle hit item followed by items crossed B to A). The end
 of the chain with R = 1^(r+1), any r, is done too (`end_R`: `return_vis_a2_R`, `cross_end_R`, `cross31_R`), and
 with the left words added a return is a move between configurations of the stage layout (`return_event`, as
-`chain_event` is for an ordinary event). Still to do for `StageChanges`: show that the tape after a return parses
-again as a stage layout, and that every change of stage of the run is one of the proved shapes (the 18 returns
-without a D1, the 61 changes to a new event cell and the carries off the left words are not covered yet).
+`chain_event` is for an ordinary event). These four statements need Z not empty, while every
+change of stage of the run has Z empty; the next paragraph covers that case.
+
+**Every return is a unit into the right side, and the condition is now smaller (24 December 2026).** The law of an
+event holds for any tape after the last word, so an event may be read as its first m items followed by the rest of the
+tape as one tail. `lean/MTail.lean` (proved): if every carry the items send into the tail comes back out in A with the
+same tape whether it is a visit in E or in B, the machine reaches the next event of the stage layout, with the items
+changed by the chain law and the tail by the carries, however many there are (`dUt`, `tail_event`, Z empty). The tape
+after such a return is a stage layout as it stands, with whatever the tail became behind the last word. More
+generally it is enough that the whole right side takes one unit (`UD`, `ud_event`).
+`py/mtail.py` tests this on the run (`stagerun/mtail_60.txt`, trusted): of the 297 changes of stage in the first 60
+stages, all 236 returns from a carry out of R are of this kind (217 with a tail behind one or more items, 19 with the
+whole right side), and the event predicted has the cells the machine reaches. So are 3 of the 60 changes to a new
+event cell. What is left there is **57 changes to a new event cell and one carry off the left words**, and
+`not_halts_of_crossings` proves that this machine never halts if every event of the run that is neither an ordinary
+event nor a unit into the right side is followed by another event (`Crossings`). Not proved: that the later changes
+of stage also split this way (nothing is assumed about that: a return of another kind would fall under `Crossings`),
+and `Crossings` itself.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 

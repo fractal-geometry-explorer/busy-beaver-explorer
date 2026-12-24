@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "Blocks of ones: the trip table followed for 10^400 trips",
+ "text": "For 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- a second program follows the eight proved trip rules with closed-form jumps over the plain drain trips (exact integers, checked against the step-by-step table at 10^9 and 10^11 trips). No halt in 10^400 trips, and none of the 879 rebuilds of the first 10^100 trips is next to a block that has run out. No invariant was found: a halt needs a coincidence between two block sizes, which the rules do not forbid.",
+ "rests": "trip rules proved in Lean; the jump arithmetic is checked, not proved",
+ "machines": [
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+ ]
+}

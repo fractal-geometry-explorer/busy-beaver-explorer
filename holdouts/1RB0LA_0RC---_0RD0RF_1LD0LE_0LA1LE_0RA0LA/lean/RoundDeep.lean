@@ -572,4 +572,97 @@ example : Reach ⟨[], false, [9, 120]⟩ ⟨[], false, [18, 53, 63, 12]⟩ := d
 example : Reach ⟨[], false, [9, 1144]⟩ ⟨[], false, [130, 425, 522, 93]⟩ := deep1_c0 2 284 8 _ (by decide)
 example : Reach ⟨[], false, [9, 157]⟩ ⟨[], false, [2, 34, 74, 63, 12]⟩ := deep1_c13 2 9 8 _ (by decide)
 
+/-! Every such round ends: with all runs of the stack at least 2 the function `deepEnd` always gives a value. -/
+
+theorem gun_total : ∀ (G : List Nat) (d v x y : Nat) (B : List Nat), d ≤ 2 → 2 ≤ v → (∀ r ∈ G, 2 ≤ r) →
+    ∃ R, gun G d v x y B = some R := by
+  intro G
+  induction G with
+  | nil =>
+    intro d v x y B hd hv _
+    have c : d ≤ v := by omega
+    unfold gun; simp only [c, ↓reduceIte]; exact ⟨_, rfl⟩
+  | cons r t ih =>
+    intro d v x y B hd hv hG
+    have hr : 2 ≤ r := hG r (by simp)
+    have ht : ∀ s ∈ t, 2 ≤ s := fun s hs => hG s (by simp [hs])
+    have c : d ≤ r := by omega
+    unfold gun; simp only [c, ↓reduceIte]
+    split
+    · exact ih _ _ _ _ _ (by omega) hv ht
+    · exact ih _ _ _ _ _ (by omega) hv ht
+
+/-- The top run may be any number when nothing is taken from it. -/
+theorem gun_total0 (r : Nat) (G : List Nat) (v x y : Nat) (B : List Nat) (hv : 2 ≤ v) (hG : ∀ r ∈ G, 2 ≤ r) :
+    ∃ R, gun (r :: G) 0 v x y B = some R := by
+  unfold gun; simp only [Nat.zero_le, ↓reduceIte]
+  split
+  · exact gun_total _ _ _ _ _ _ (by omega) hv hG
+  · exact gun_total _ _ _ _ _ _ (by omega) hv hG
+
+/-- A level of kind Q, given that kind P ends from the first block it leads to. -/
+theorem totalQ (a : Nat) (h5 : 4 ≤ a) (G : List Nat) (v : Nat) (hv : 2 ≤ v) (hG : ∀ r ∈ G, 2 ≤ r)
+    (hP : a % 4 = 3 → ∀ G' : List Nat, (∀ r ∈ G', 2 ≤ r) → ∃ f R, deepEnd f true ((3 * a + 15) / 4) G' v = some R) :
+    ∃ f R, deepEnd f false a G v = some R := by
+  by_cases ce : a % 2 = 0
+  · obtain ⟨R, h⟩ := gun_total0 ((a - 2) / 2) G v (3 * a + 2) 2 [] hv hG
+    refine ⟨1, R, ?_⟩
+    unfold deepEnd; simp only [ce, h5, Bool.false_eq_true, ↓reduceIte]; exact h
+  · by_cases c3 : a % 4 = 3
+    · obtain ⟨f, R, h⟩ := hP c3 ((a - 1) / 2 :: G) (by
+        intro r hr; rcases List.mem_cons.mp hr with h | h
+        · omega
+        · exact hG r h)
+      refine ⟨f + 1, R, ?_⟩
+      unfold deepEnd; simp only [ce, c3, Bool.false_eq_true, ↓reduceIte]; exact h
+    · have c5 : 5 ≤ a := by omega
+      obtain ⟨R, h⟩ := gun_total0 ((a - 1) / 2) G v ((3 * a + 9) / 4) ((9 * a + 23) / 4) [] hv hG
+      refine ⟨1, R, ?_⟩
+      unfold deepEnd; simp only [ce, c3, c5, Bool.false_eq_true, ↓reduceIte]; exact h
+
+/-- Kind P ends from every first block of at least 6: two levels down the first block is `(9a + 39) / 16 < a`. -/
+theorem totalP : ∀ (a : Nat), 6 ≤ a → ∀ (G : List Nat) (v : Nat), 2 ≤ v → (∀ r ∈ G, 2 ≤ r) →
+    ∃ f R, deepEnd f true a G v = some R := by
+  intro a
+  induction a using Nat.strongRecOn with
+  | _ a ih =>
+    intro h6 G v hv hG
+    by_cases ce : a % 2 = 0
+    · obtain ⟨R, h⟩ := gun_total0 ((a - 2) / 2) G v (3 * a - 7) 2 [] hv hG
+      refine ⟨1, R, ?_⟩
+      have c4 : 4 ≤ a := by omega
+      unfold deepEnd; simp only [ce, c4, ↓reduceIte]; exact h
+    · by_cases c1 : a % 4 = 1
+      · have c5 : 5 ≤ a := by omega
+        obtain ⟨f, R, h⟩ := totalQ ((3 * a - 7) / 4) (by omega) ((a - 1) / 2 :: G) v hv (by
+            intro r hr; rcases List.mem_cons.mp hr with h | h
+            · omega
+            · exact hG r h)
+          (fun _ G' hG' => ih _ (by omega) (by omega) G' v hv hG')
+        refine ⟨f + 1, R, ?_⟩
+        unfold deepEnd; simp only [ce, c1, c5, ↓reduceIte]; exact h
+      · have c7 : 7 ≤ a := by omega
+        obtain ⟨R, h⟩ := gun_total0 ((a - 1) / 2) G v ((3 * a - 13) / 4) ((9 * a - 7) / 4) [] hv hG
+        refine ⟨1, R, ?_⟩
+        unfold deepEnd; simp only [ce, c1, c7, ↓reduceIte]; exact h
+
+/-- For every `b ≥ 5` odd and `c = 0 mod 4` from 12, or `c = 13 mod 16` from 29, the round from `[b, c]` ends. -/
+theorem round_ends1_c0 (q m : Nat) : ∃ R, Reach ⟨[], false, [4 * (q + 1) + 1, 4 * (m + 1) + 8]⟩ ⟨[], false, R⟩ := by
+  obtain ⟨f, R, h⟩ := totalP (m + 1 + 5) (by omega) [] (2 * (q + 1)) (by omega) (by simp)
+  exact ⟨R, deep1_c0 _ _ f R h⟩
+
+theorem round_ends3_c0 (q m : Nat) : ∃ R, Reach ⟨[], false, [4 * (q + 1) + 3, 4 * (m + 1) + 8]⟩ ⟨[], false, R⟩ := by
+  obtain ⟨f, R, h⟩ := totalP (m + 1 + 5) (by omega) [] (2 * (q + 1) + 1) (by omega) (by simp)
+  exact ⟨R, deep3_c0 _ _ f R h⟩
+
+theorem round_ends1_c13 (q m : Nat) : ∃ R, Reach ⟨[], false, [4 * (q + 1) + 1, 16 * (m + 1) + 13]⟩ ⟨[], false, R⟩ := by
+  obtain ⟨f, R, h⟩ := totalQ (4 * (m + 1) + 3) (by omega) [] (2 * (q + 1)) (by omega) (by simp)
+    (fun _ G' hG' => totalP _ (by omega) G' _ (by omega) hG')
+  exact ⟨R, deep1_c13 _ _ f R h⟩
+
+theorem round_ends3_c13 (q m : Nat) : ∃ R, Reach ⟨[], false, [4 * (q + 1) + 3, 16 * (m + 1) + 13]⟩ ⟨[], false, R⟩ := by
+  obtain ⟨f, R, h⟩ := totalQ (4 * (m + 1) + 3) (by omega) [] (2 * (q + 1) + 1) (by omega) (by simp)
+    (fun _ G' hG' => totalP _ (by omega) G' _ (by omega) hG')
+  exact ⟨R, deep3_c13 _ _ f R h⟩
+
 end H97059

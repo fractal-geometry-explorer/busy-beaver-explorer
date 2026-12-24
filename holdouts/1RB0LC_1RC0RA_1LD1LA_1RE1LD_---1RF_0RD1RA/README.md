@@ -250,9 +250,29 @@ that answers the head each time it comes back out of P.
    needed, found by `c/merge_search.cpp`, which looks for a chain of merged right sides that ends in a false halt: the
    number of blocks of 2 or more cells up to the blank (capped), the exact last blocks of the tape, run lengths exact
    up to 6 and then mod 4, whether a single 1 is isolated, and the exact length of zero gaps. About 400 parameter
-   choices were tried and none has closed. The failures of the better ones come after 5 to 22 million events, against
+   choices were tried and none has closed. The failures of the better ones come after 5 to 22 million events, and of the largest (78,036 states) after 131 million, against
    less than 0.3 million for a plain window of tokens. The real run visits few states of these automata (460 to 2,648
    in 5*10^8 steps), but the closure needs far more, so a more exact grammar of the right sides is the thing to find.
+
+9. **The grammar of the right sides, written by hand.** Read off from the untouched right sides at the turning points of
+   the head. With the head in A on the last cell of the word W, the right side is `101 0 L1 L2 .. Lm` with a blank end. A
+   *level* L is a list G of runs of 1s separated by single 0s, followed by at least two single 1s. In real ticks all runs of
+   G have length 3 mod 4 except the last, which is arbitrary (an empty last run is a double zero), and at most a few that
+   a walk has cut. Each level is a crossed block of an earlier trip; levels do not depend on each other. Test with
+   random W and random levels (`py/level_grammar.py`, 28,000 tapes, 3,000 steps): the machine halts only if *every* level
+   is trivial (G empty or a single 1) and W is an overflow word o (t o)*, o odd, t = 2 or 3. All 423 halts are of this
+   kind, and none has a word that does not overflow.
+10. **Hardly any restriction on G is needed.** `c/right_sides.c` runs all 2,653 lists of up to 4 runs of 0 to 6 cells
+   against 8 overflow words and 48 others for 3,000 steps. Only 13 lists with a run of 2 or more cells ever halt. In 12 of
+   them only overflow words halt, and the first run of 2 or more cells, seen from the head, is a 2 that is not the last run.
+   The 13th is 0 1 0 2. So the candidate invariant is a relation: *not (W overflows, and the first run of 2 or more
+   cells is missing or is a 2 that is not last in its level)*, on right sides built from the lists that occur. When the
+   lists are grown from single runs by what the machine produces (`c/level_growth.cpp`), exact lists give no halt in
+   300,431 random tapes; lists known only by their neighbouring pairs give 7 halts in 886,757, all with the pattern
+   1 .. 0 .. 2 inside a level.
+11. **An automaton from this grammar** (`c/level_dfa.h`, `c/level_closure.cpp`) remembers the first obstacle beyond the
+   current level, the forbidden pattern, long zero gaps and the right end. It does not close yet. Its false halts come from
+   merging lists such as 3 3 4 1 0 0 and 0 3 1 0 0, which occur in the middle of a step.
 
 So the invariant, and with it "the machine never halts", is reduced to two statements that are tested but not proved:
 the rest of the trip lemma in 5 (that the head otherwise comes back in B or C over a block word; the part about
@@ -284,6 +304,8 @@ right end exactly, which a product of two side languages does not do.
   steps of the proof plan for x >= 4.
 - `c/last_block.c`, `py/local_condition.py`, `c/right_dfa.h`, `c/right_closure.cpp`, `c/merge_search.cpp`: the local
   condition and the search for an automaton of right sides (steps 7 and 8).
+- `py/level_grammar.py`, `c/right_sides.c`, `c/level_growth.cpp`, `c/level_dfa.h`, `c/level_closure.cpp`: the grammar of
+  right sides, its tests and the automaton built from it (steps 9 to 11).
 - `c/hopscan.c` (every walk of F over 0s in the real run), `c/smallwords.c` (all small words with a clock) and
   `c/acps.cpp` (the closed-set search with marked cells; does not close).
 

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "proof",
+ "title": "Binary-counter list: the cases at the wall and next to a one-copy counter",
+ "text": "For 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC eight more Lean theorems cover merge, merge-overflow and rebuild when the empty counter sits directly behind the wall or its left neighbour has one copy. The merges follow the table. A rebuild next to a one-copy counter does not: it takes the copy from the counter before and leaves a new empty counter, so the next trip there is a merge. One corner (two short counters in a row before the gap) is left.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC"
+ ]
+}

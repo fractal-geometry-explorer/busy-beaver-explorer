@@ -309,13 +309,77 @@ digits) + 8j + 6 (d = 0) or + 14 (d = 1).
 - `passes.py far`: in seven minutes, no halt in 3.3·10^24 steps for this machine (28,311,552 reset sweeps, sea
   4.3·10^8 pairs) and none in 3.7·10^24 for `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---` (29,360,128 sweeps). These
   two numbers rest on the tick rule and its cost formula being true for every digit list; both are checked on the
-  run (above, and `passes.py counter`), neither is proved. A Lean proof of the tick rule by induction on the number
-  of digits passed, from the lemmas of `lean/PassRules.lean`, would make them as good as a plain run.
+  run (above, and `passes.py counter`), neither was proved at the time. The tick rule itself is now proved in `lean/TickRule.lean` (next section).
 - The run of start B still shares no reset tape with this one up to 3·10^21 steps (about 3 million tapes each).
 
 This is the round map in executable form: a round is a handful of additions and a handful of special events. It
 does not decide the machine. It makes the special events cheap to collect at any scale, which is what the search
 for a condition that carries itself needs next.
+
+## The tick rule in Lean, and where the halting word shows up (24 December 2026, seventh pass)
+
+**The tick rule is proved.** `lean/TickRule.lean` (kernel-checked with the rest by `lean/check.sh`, no `sorry`)
+proves the counter tick for every number of digits passed. At a marker turn (E reads 0) with the cells
+`1 01` after the head, then any list of digits of value 2 (`00 10`, each after a sea `(01)^k` of any width, zero
+included), then a sea and a digit of value 0 or 1:
+
+- `tick_zero`: if that digit is `00 01` it becomes `00 11`,
+- `tick_one`: if it is `00 11` it becomes `00 10` (through the half-done digit `00 00` and a second carry),
+
+and in both cases the passed digits are `00 01` again, the main sea is one pair shorter, the left side has gained
+`10`, E reads 0 one pair to the right, and nothing else has changed. The tape left of the marker and right of the
+turn digit is arbitrary. The proof is two inductions on the digit list (`carry_twos` for the carry, `back_passed`
+for the left pass) on top of the lemmas of `lean/PassRules.lean`.
+
+What this does and does not cover: every single tick that the many-ticks simulator folds into an addition is an
+instance of these two theorems. The folding itself (k ticks are one base-3 addition) and the step cost of a tick
+(`4·(w + seas) + 8j + 6` or `+ 14`) are still checked against the plain run only, so the 3·10^24-step figures stay
+a computation, now resting on a proved rule plus two checked bookkeeping steps. The run-out and wall rules are
+not proved.
+
+**Where carry words that start with 1 are read.** The five carry words that start with 1 are `101`, `1000`,
+`10010`, `10011` and the halting `11`. `fastcfg runw` counts, for every time state A reads a 1, which word follows
+and whether the step before was E reading a 0. In the first 10^12 steps of start B: `101` 31,891,571 times, `1000`
+6,950, `10010` 7,486, `10011` 5,342, and every one of them directly after E read a 0; not once in the middle of a
+carry (the same for starts A and D over 3·10^10 steps). This is an observation on the run, not a proved invariant.
+
+**The halting word shows up before the halt, if the tail is cut the right way.** The halt is a carry that starts on
+`11`. Cut the cells right of the head, at a turn where E reads 0, into the words a carry will use: `01`, the five
+words that start with 1, and digits of 4 cells for everything that starts with `00` (a carry turns on such a digit
+until its value is 2 and then passes all 4 cells). `passes.py haltword` tests this cut on reset tapes with the main
+sea shortened, each followed for up to 5·10^6 steps:
+
+| start | shortened tapes | halt | `11` enters the cut and stays until the halt | turns before the halt | 400 tapes that did not halt: `11` ever in the cut |
+|---|---|---|---|---|---|
+| A | 59,003 | 21 | 21 | 4 to 76 | 0 |
+| B | 59,135 | 39 | 39 | 2 to 164 | 0 |
+| D | 58,841 | 52 | 52 | 2 to 116 | 0 |
+
+So on this sample `11` in the cut is a point of no return: once there it never leaves, and the halt follows. The
+halts found come from 15 different reset tapes, so this is evidence and not a proof. In the runs from blank tape
+`11` is never in the cut (start B: 33.7 million turns, 3.8·10^11 steps; A and D: 7.6 million turns, 4·10^10 steps).
+That adds nothing to the absence of a halt: if `11` never leaves the cut, a run that goes on for long cannot have
+shown it.
+
+**What creates it.** Over the same tapes, 311 different 12-cell patterns were seen where the carry turns just before
+such a turn; at 8 of them `11` entered the cut, and 7 of those 8 also occur without that. The cells at the turning
+point do not decide it alone; it also depends on where the left pass stops, since the next carry starts there.
+(A scratch count, not kept as a script.)
+
+**What this leaves for a proof.** The set "no `11` in the cut" excludes the halt but does not carry itself, because
+short seas do create a `11`. The number of word patterns in the cut (start B, `fastcfg runw`) does not settle that
+question either way: at 512 and 1,024 resets there are 76 and 76 patterns of two words, 353 and 376 of three, 4,231
+and 4,941 of five, 25,819 and 36,442 of seven. Longer patterns are still growing, so no closed set was found. What is
+excluded is only a set that leaves the main sea free (second pass): it contains halting tapes. Both machines stay open.
+
+*Correction.* The first version of this section said that no invariant of the tape's shape can work, because `11`
+sat in the right side at 0.8% of turns (61,705 of 7,928,375). That came from a cut that takes `000` as a word of 3
+cells, which is not how the tail is read once the digit has counted up. The conclusion was wrong.
+
+**Save points.** `fastcfg runq START N bulk` saves and resumes its state when `LR_CKPT` is set, for the project's
+long-run tool. Killed and resumed twice, it prints the same report lines as the uninterrupted run (start B, to
+3·10^22 steps). An uninterrupted run without save points reached 2.51·10^25 steps from start A and 2.67·10^25 from
+start B with no halt.
 
 ## Pages
 

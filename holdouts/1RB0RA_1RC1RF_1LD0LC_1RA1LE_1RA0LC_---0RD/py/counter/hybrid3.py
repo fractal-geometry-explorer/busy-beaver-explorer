@@ -106,19 +106,21 @@ def main(tape,state,maxk,log,offs=None):
         if m is None: offs['h']=0
         else:
             h=(m.end()-m.start())//4
-            if offs.get('h',0)%2: s['Y']=with_h(s['Y'],1); offs['h']-=1; h+=1
+            r16=offs.get('h',0)%16
+            if r16: s['Y']=with_h(s['Y'],r16); offs['h']-=r16; h+=r16
             nh=NH if NH else max(60,int(0.64*(s['k']-237))+50)   # shown length of the newest long block: room for the digits
-            if h>nh+11:
-                d=((h-nh)//2)*2; s['Y']=with_h(s['Y'],-d); offs['h']=offs.get('h',0)+d
-            elif h<nh-1 and offs.get('h',0)>1:
-                d=min(((nh-h)//2)*2,(offs['h']//2)*2); s['Y']=with_h(s['Y'],d); offs['h']-=d
+            if h>nh+31:
+                d=((h-nh)//16)*16; s['Y']=with_h(s['Y'],-d); offs['h']=offs.get('h',0)+d
+            elif h<nh-15 and offs.get('h',0)>15:
+                d=min(((nh-h)//16)*16,(offs['h']//16)*16); s['Y']=with_h(s['Y'],d); offs['h']-=d
         tape=build(s); state=state_of(s)
         cap=2**(s['k']+1)-1
+        if os.environ.get('DBG'): log('  dbg %s L=%s k=%d cap-C=%d n=%s+%.3g Y=%s'%(s['kind'],bool(s['L']),s['k'],cap-s['C'],s.get('n'),offs['n'],comp(s['Y'])[-90:]))
         key=(s['kind'],s['L'],s['k'],s['Y'],s.get('tail'))
         prog='n' if s['kind']=='ext' else 'p'
         hist.append((key,s['C'],s[prog]+offs[prog]))
         jumped=False
-        for per in (1,2,3,4,6):
+        for per in (1,2,3,4,6,8,12,16,24,32):
             if len(hist)>2*per and hist[-1-per][0]==key and hist[-1-2*per][0]==key:
                 c=hist[-1][1]-hist[-1-per][1]
                 if c>0 and c==hist[-1-per][1]-hist[-1-2*per][1] and hist[-1][2]-hist[-1-per][2]==per==hist[-1-per][2]-hist[-1-2*per][2]:
@@ -149,23 +151,25 @@ def main(tape,state,maxk,log,offs=None):
                             ok=False
                 s2=parse(t2); extra=''
                 if ok and s2 and offs.get('h',0) and hid(s['Y']):
-                    rs=[]
-                    for dh in (2,4):
-                        sv=dict(s); sv['Y']=with_h(s['Y'],dh)
-                        tv,_,_=fast_overflow(build(sv),state,s['k'])
-                        rs.append(parse(tv) if tv else None)
-                    if any(r is None or r['kind']!=s2['kind'] or hid(r['Y']) is None or hid(s2['Y']) is None for r in rs): ok=False
-                    else:
-                        for dh,r in zip((2,4),rs):
-                            if with_h(r['Y'],-dh)!=s2['Y'] or any(r[x]!=s2[x] for x in s2 if x not in('C','Y')): ok=False
+                    okh=False
+                    for P in (2,4,8,16):
+                        rs=[]
+                        for dh in (P,2*P):
+                            sv=dict(s); sv['Y']=with_h(s['Y'],dh)
+                            tv,_,_=fast_overflow(build(sv),state,s['k'])
+                            rs.append(parse(tv) if tv else None)
+                        if any(r is None or r['kind']!=s2['kind'] or hid(r['Y']) is None or hid(s2['Y']) is None for r in rs): continue
+                        if any(with_h(r['Y'],-dh)!=s2['Y'] or any(r[x]!=s2[x] for x in s2 if x not in('C','Y')) for dh,r in zip((P,2*P),rs)): continue
                         d=rs[0]['C']-s2['C']
-                        if rs[1]['C']-rs[0]['C']!=d: ok=False
-                        if ok and d:
-                            add=d*offs['h']//2
-                            extra='  [a marker crossed the big block during the unwinding: counter +%d per 2 copies, +%.4g in all, %.3g of the range]'%(d,add,(s2['C']+add)/2**(s2['k']+1))
-                            s2['C']+=add
-                            if s2['C']>=2**(s2['k']+1)-1: ok=False; extra+=' COUNTER OVERFLOWS DURING THE CROSSING'
-                            else: t2=build(s2)
+                        if rs[1]['C']-rs[0]['C']!=d: continue
+                        okh=True; break
+                    if not okh: ok=False
+                    elif d:
+                        add=d*offs['h']//P
+                        extra='  [a marker crossed the big block during the unwinding: counter +%d per %d copies, +%.4g in all, %.3g of the range]'%(d,P,add,(s2['C']+add)/2**(s2['k']+1))
+                        s2['C']+=add
+                        if s2['C']>=2**(s2['k']+1)-1: ok=False; extra+=' COUNTER OVERFLOWS DURING THE CROSSING'
+                        else: t2=build(s2)
                 log(('width %d overflow (no marker, %s): depth %d of %d, carries past the block %d; before Y=%s; after: %s%s'%(s['k'],s['kind'],info['depth'],info['m'],info['carries'],comp(s['Y']),
                     ('%s %s width %d C=%d Y=%s'%(s2['kind'],'L' if s2['L'] else '-',s2['k'],s2['C'],comp(s2['Y']))) if s2 else 'UNPARSED '+comp(t2),'' if ok else '  [LENGTH-DEPENDENT]'))+extra)
                 if not ok: return tape,state,offs
@@ -192,9 +196,5 @@ def main(tape,state,maxk,log,offs=None):
 if __name__=='__main__':
     t=re.sub(r'\[(\d{4})\^(\d+)\.(\d)\]',lambda m:m.group(1)*int(m.group(2))+m.group(1)[:int(m.group(3))],sys.argv[1])
     if '^' not in t: t=t[:-1]+'^0'
-    t,st,offs=main(t,'D',int(sys.argv[2]),lambda x:print(x,flush=True))
-    if len(sys.argv)>4:
-        # miniature tower: shorten the newest long block inside Y to sys.argv[3] copies and run on to width sys.argv[4]
-        s=parse(t); m=hid(s['Y']); s['Y']=with_h(s['Y'],int(sys.argv[3])-(m.end()-m.start())//4); offs['h']=0
-        print('--- second block shortened to',sys.argv[3],'copies ---')
-        main(build(s),st,int(sys.argv[4]),lambda x:print(x,flush=True),offs)
+    r=main(t,'D',int(sys.argv[2]),lambda x:print(x,flush=True))
+    pickle.dump(r,open('/tmp/h3state.pkl','wb'))

@@ -20,6 +20,8 @@ mirror image of 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB, so every rule here ho
   passes.py far [--start S] [SEC]    the run with many ticks at once for SEC seconds (default 60): how far, any halt
   passes.py cleaning [--start S] [N] the cleaning time Tc of every reset tape's tail (ticks, behind an endless sea, until
                                      the digits are all on one grid), against the real sea; and seas Tc..Tc+7 redrawn
+  passes.py haltword [--start S] [N] reset tapes with a shortened main sea: on those that halt, how long before the halt
+                                     the word 11 shows in the frame a carry keeps; on those that do not, whether it does
   passes.py closure [--start S] [N]  from every fifth reset tape with the sea redrawn to Tc..1.3 Tc: are the next 12
                                      reset tapes again at or above their cleaning time (default 3e9 steps)
   passes.py ceiling [--start S] [N]  every third reset tape after 1e8 steps: the largest main-sea length that halts,
@@ -529,6 +531,74 @@ def cmd_far(start, seconds):
     print("start %s after %d seconds: %s" % (start, seconds, halted[0] if halted else "no halt; last report: " + lines[-1]))
 
 
+# ---- the halting word in the frame of a carry ----
+def carry_cut(b):
+    """The cells right of the head at an E-reads-0 turn, cut into words: 01 = s; a word that starts with 00 is a digit
+    of 4 cells (the carry turns on it until its value is 2, then passes all 4); words that start with 1 as a carry
+    reads them, 11 = H."""
+    b = list(b)
+    while b and b[-1] == 0:
+        b.pop()
+    n = len(b); b += [0] * 6; p = 0; w = []
+    while p < n:
+        if b[p] == 0:
+            if b[p + 1] == 1: w.append("s"); p += 2
+            else: w.append("zacb"[b[p + 2] * 2 + b[p + 3]]); p += 4
+        elif b[p + 1] == 1: w.append("H"); p += 2
+        elif b[p + 2] == 1: w.append("m"); p += 3
+        elif b[p + 3] == 0: w.append("x"); p += 4
+        elif b[p + 4] == 0: w.append("y"); p += 5
+        else: w.append("Z"); p += 5
+    return "".join(w)
+
+
+def halt_word_turns(cells, nsteps):
+    """(halting step or None, for each E-reads-0 turn whether H is in the cut); cells from the head on, head in A."""
+    table = {"A": ((1, 1, "B"), (1, 1, "F")), "B": ((1, 1, "C"), (0, 1, "A")), "C": ((1, -1, "D"), (1, 1, "E")),
+             "D": ((1, -1, "E"), (0, -1, "E")), "E": ((0, 1, "A"), (0, -1, "D")), "F": ((0, 1, "B"), None)}
+    tape = {i: int(c) for i, c in enumerate(cells)}
+    pos, st, hi, seen = 0, "A", len(cells), []
+    for n in range(nsteps):
+        c = tape.get(pos, 0)
+        if st == "E" and c == 0:
+            seen.append("H" in carry_cut([tape.get(i, 0) for i in range(pos + 1, hi + 2)]))
+        t = table[st][c]
+        if t is None:
+            return n, seen
+        tape[pos] = t[0]; pos += t[1]; st = t[2]; hi = max(hi, pos)
+    return None, seen
+
+
+def cmd_haltword(start, nsteps, tapes=500, seas=120, controls=400):
+    """Reset tapes with the main sea shortened: on those that halt, when does H show in the cut?"""
+    rng = random.Random(start)
+    exe = binary("fastcfg")
+    out = subprocess.run([exe, "run", start, str(nsteps)], capture_output=True, text=True).stdout
+    ls = [l.split() for l in out.split("\n")]
+    ls = [f[1] for f in ls if len(f) == 2 and set(f[1]) <= set("01") and int(f[0]) > 10 ** 6]
+    cfgs = []
+    for r in rng.sample(ls, min(tapes, len(ls))):
+        k = 0
+        while r[2 * k:2 * k + 2] == "10":
+            k += 1
+        top = min(int(.2 * k) + 10, 400)
+        cfgs += ["10" * j + r[2 * k:] for j in rng.sample(range(1, top), min(seas, top - 1))]
+    res = subprocess.run([exe, "5000000"], input="".join("- %s\n" % c for c in cfgs), capture_output=True, text=True).stdout
+    halt = {int(f[2]): int(f[4]) for f in (l.split() for l in res.split("\n")) if f and f[0] == "HALT"}
+    lead = []; odd = 0
+    for i, step in halt.items():
+        n, seen = halt_word_turns(cfgs[i], 2 * step + 100)
+        assert n is not None
+        if True in seen and all(seen[seen.index(True):]): lead.append(len(seen) - seen.index(True))
+        else: odd += 1
+    rest = [c for i, c in enumerate(cfgs) if i not in halt]
+    false = sum(any(halt_word_turns(c, 50000)[1]) for c in rng.sample(rest, min(controls, len(rest))))
+    print("start %s: %d tapes with a shortened sea, %d halt within 5000000 steps" % (start, len(cfgs), len(halt)))
+    print("  on %d of them 11 enters the cut and stays until the halt, %s turns before it; other behaviour: %d" % (
+        len(lead), "%d to %d" % (min(lead), max(lead)) if lead else "-", odd))
+    print("  of %d tapes that did not halt, %d ever show 11 in the cut (first 50000 steps)" % (min(controls, len(rest)), false))
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     start = "A"
@@ -550,6 +620,7 @@ if __name__ == "__main__":
     elif cmd == "bulkcheck": cmd_bulkcheck(start, num or 10 ** 13)
     elif cmd == "far": cmd_far(start, num or 60)
     elif cmd == "cleaning": cmd_cleaning(start, num or 10 ** 11)
+    elif cmd == "haltword": cmd_haltword(start, num or 2 * 10 ** 10)
     elif cmd == "closure": cmd_closure(start, num or 3 * 10 ** 9)
     elif cmd == "ceiling": cmd_ceiling(start, num or 10 ** 12)
     else: sys.exit(__doc__)

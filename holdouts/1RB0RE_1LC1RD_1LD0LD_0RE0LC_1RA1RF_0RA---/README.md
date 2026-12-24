@@ -96,6 +96,14 @@ Details and commands are in the README of `1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0R
   for a sea of up to 12,158 pairs and has 68,465 (ratio 0.178).
 - A proof needs that margin for every round, and the round map behind it. Neither is proved.
 
+## The tick rule in Lean (24 December 2026, third pass)
+
+The counter tick of this table is now a kernel-checked theorem for any number of digits passed and any sea widths
+(`tick_zero`, `tick_one` in [`../1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/TickRule.lean`](../1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/TickRule.lean), stated in that machine's
+state names). On tapes of this family that do halt, the halting word `11` shows in the tail 2 to 164 marker turns
+before the halt, when the tail is cut into the words a carry will use, and it stays there until the halt; in this
+machine's run it was never seen (3.8·10^11 steps). See the seventh pass in [that README](../1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/README.md). This machine stays open.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---/explainer.html`](../../pages/holdouts/1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---/explainer.html)

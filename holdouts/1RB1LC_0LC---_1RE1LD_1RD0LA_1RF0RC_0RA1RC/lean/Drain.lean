@@ -224,6 +224,34 @@ theorem da2 (L Y : Tape) :
   have h0 : steps 2 ⟨L, cons false (cons true (Y)), .D⟩ = some ⟨L, cons true (cons false (Y)), .A⟩ := rfl
   exact steps_congr trans hn (h0)
 
+/-- Going left, D arrives at the left end of the wall. -/
+theorem dW (Y : Tape) :
+    steps (3) ⟨cons true (blank), cons false (cons true (Y)), .D⟩ = some ⟨blank, cons true (cons true (cons false (Y))), .C⟩ := by
+  have hn : 3 = 3 := by omega
+  have h0 : steps 3 ⟨cons true (blank), cons false (cons true (Y)), .D⟩ = some ⟨blank, cons true (cons true (cons false (Y))), .C⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+/-- Merge-overflow when the counter left of the gap has one copy: the head closes the gap across that counter. -/
+theorem gA1 (L Y : Tape) :
+    steps (9) ⟨cons true (cons true (cons true (cons true (cons true (cons true (cons false (L))))))), cons false (cons false (Y)), .A⟩ = some ⟨L, cons false (cons true (cons true (cons false (cons true (cons true (cons false (cons true (cons false (Y))))))))), .D⟩ := by
+  have hn : 9 = 9 := by omega
+  have h0 : steps 9 ⟨cons true (cons true (cons true (cons true (cons true (cons true (cons false (L))))))), cons false (cons false (Y)), .A⟩ = some ⟨L, cons false (cons true (cons true (cons false (cons true (cons true (cons false (cons true (cons false (Y))))))))), .D⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+/-- The merge turn when the counter left of the empty one has one copy. -/
+theorem tm1 (L Y : Tape) :
+    steps (10) ⟨cons true (cons true (cons true (cons false (L)))), cons false (cons false (cons true (cons true (cons false (Y))))), .C⟩ = some ⟨L, cons false (cons true (cons true (cons false (cons true (cons true (cons false (cons true (cons false (Y))))))))), .D⟩ := by
+  have hn : 10 = 10 := by omega
+  have h0 : steps 10 ⟨cons true (cons true (cons true (cons false (L)))), cons false (cons false (cons true (cons true (cons false (Y))))), .C⟩ = some ⟨L, cons false (cons true (cons true (cons false (cons true (cons true (cons false (cons true (cons false (Y))))))))), .D⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+/-- Rebuild, the bounce at the gap when the counter left of it has one copy: the head takes one copy from the counter before that one and leaves an empty counter behind a separator 0. -/
+theorem gB1 (L Y : Tape) :
+    steps (21) ⟨cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons false (L))))))))), cons true (Y), .A⟩ = some ⟨L, cons false (cons false (cons true (cons true (cons false (cons true (cons false (cons false (cons true (cons true (Y)))))))))), .A⟩ := by
+  have hn : 21 = 21 := by omega
+  have h0 : steps 21 ⟨cons true (cons true (cons true (cons true (cons true (cons true (cons false (cons true (cons false (L))))))))), cons true (Y), .A⟩ = some ⟨L, cons false (cons false (cons true (cons true (cons false (cons true (cons false (cons false (cons true (cons true (Y)))))))))), .A⟩ := rfl
+  exact steps_congr trans hn (h0)
+
 /-! ## The list of counters
 
 At a visit of the head to the left end the tape is `C> 1 (10)^a s₁ (10)^b₁ s₂ (10)^b₂ ...`: a wall `(10)^a` and a
@@ -1006,5 +1034,190 @@ theorem merge_overflow_any (a c d : Nat) (bs cs : List Nat) :
   rw [wall_back] at h12
   exact out.trans ((Reach.of_steps h8).trans ((Reach.of_steps h9).trans ((Reach.of_steps h10).trans
     (h11.trans (Reach.of_steps h12)))))
+
+/-! ## The wall or a counter of one copy next to the empty counter
+
+The cases the theorems above leave out: the empty counter directly behind the wall (merge, merge-overflow), and a
+left neighbour of one copy (merge, merge-overflow, rebuild).  For the two merges the rule of the table is the same.
+A rebuild next to a counter of one copy is different: the counter before that one (or the wall) gives the copy, and
+an empty counter behind a separator 0 is left in front of the part after the gap, so the next trip is a merge. -/
+
+theorem rep_ft_succ (d : Nat) (V : Tape) :
+    rep (d + 1) [false, true] V = cons false (rep d [true, false] (cons true V)) := by
+  rw [← rep_app_comm]
+  exact (rot_ft d (cons true V)).symm
+
+theorem eqW (n c : Nat) (R : Tape) :
+    cons true (cons true (cons false (rep n [true, false] (cons true (cons false (cons true (cons false
+      (rep c [true, false] R)))))))) = cons true (rep (n + c + 3) [true, false] R) := by
+  conv => rhs; rw [show n + c + 3 = 1 + (n + (2 + c)) by omega, rep_add, rep_add, rep_add]
+  rfl
+
+theorem eq1 (n c : Nat) (R : Tape) :
+    cons true (cons false (rep n [true, false] (cons true (cons false (cons true (cons true (cons false
+      (cons true (cons false (rep c [true, false] R))))))))))
+      = rep (n + 2) [true, false] (cons true (rep (c + 2) [true, false] R)) := by
+  conv => rhs; rw [show n + 2 = 1 + (n + 1) by omega, rep_add, rep_add]
+  rfl
+
+/-- **Merge, the empty counter directly behind the wall.**  From `C> 1 (10)^(a+2) 0 1 (10)^(c+1) R` the head comes
+back with `C> 1 (10)^(a+c+5) R`: the wall takes the counter and gains two. -/
+theorem merge_wall (a c : Nat) (R : Tape) :
+    Reach ⟨blank, cons true (rep (a + 2) [true, false] (cons false (cons true (rep (c + 1) [true, false] R)))), .C⟩
+      ⟨blank, cons true (rep (a + c + 5) [true, false] R), .C⟩ := by
+  have h0 := p0 a (cons false (cons true (rep (c + 1) [true, false] R)))
+  rw [wall_eq, rot_tf] at h0
+  have h1 := tm (cons true (rep (a + 2) [false, true] blank)) (rep c [true, false] R)
+  rw [rot_tf] at h1
+  have h2 := dx (a + 2) (cons true blank) (cons true (cons false (cons true (cons false (rep c [true, false] R)))))
+  have h3 := dW (rep (a + 2) [true, false] (cons true (cons false (cons true (cons false (rep c [true, false] R))))))
+  rw [eqW, show a + 2 + c + 3 = a + c + 5 by omega] at h3
+  exact (Reach.of_steps h0).trans ((Reach.of_steps h1).trans ((Reach.of_steps h2).trans (Reach.of_steps h3)))
+
+/-- **Merge-overflow, the empty counter directly behind the wall.**  From `C> 1 (10)^(a+2) 0 0 (10)^(c+1)
+0 (10)^(c₁+1) ... 0 (10)^(cⱼ+1)` on blank tape the head comes back with
+`C> 1 (10)^(a+c+5) 1 (10)^(c₁+1) ... 1 (10)^(cⱼ+1) 1 (10)^1`. -/
+theorem merge_overflow_wall (a c : Nat) (cs : List Nat) :
+    Reach ⟨blank, cons true (rep (a + 2) [true, false] (cons false (Z (c :: cs) blank))), .C⟩
+      ⟨blank, cons true (rep (a + c + 5) [true, false] (O cs (cons true (cons true (cons false blank))))), .C⟩ := by
+  let R0 : Tape := O cs (cons true (cons true (cons false blank)))
+  have out := mo_out a c [] cs
+  rw [rot_tf] at out
+  have h1 := gA (cons true (rep (a + 2) [false, true] blank)) (rep c [true, false] R0)
+  rw [rot_tf] at h1
+  have h2 := dx (a + 2) (cons true blank) (cons true (cons false (cons true (cons false (rep c [true, false] R0)))))
+  have h3 := dW (rep (a + 2) [true, false] (cons true (cons false (cons true (cons false (rep c [true, false] R0))))))
+  rw [eqW, show a + 2 + c + 3 = a + c + 5 by omega] at h3
+  exact out.trans ((Reach.of_steps h1).trans ((Reach.of_steps h2).trans (Reach.of_steps h3)))
+
+/-- **Merge, left neighbour of one copy.**  From `C> 1 (10)^(a+2) 0 (10)^(b₁+1) ... 0 (10)^(bₖ+1) 0 (10)^(d+2)
+0 (10)^1 0 1 (10)^(c+1) R` the head comes back with
+`C> 1 (10)^(a+4) 1 (10)^(b₁+1) ... 1 (10)^(bₖ+1) 1 (10)^(d+2) 1 (10)^(c+2) R`. -/
+theorem merge_one (a c d : Nat) (bs : List Nat) (R : Tape) :
+    Reach ⟨blank, cons true (rep (a + 2) [true, false] (Z (bs ++ [d + 1] ++ [0])
+        (cons false (cons true (rep (c + 1) [true, false] R))))), .C⟩
+      ⟨blank, cons true (rep (a + 4) [true, false] (O bs (cons true (rep (d + 2) [true, false]
+        (cons true (rep (c + 2) [true, false] R)))))), .C⟩ := by
+  let L0 : Tape := rep (a + 2) [false, true] (cons false (cons true blank))
+  have h0 := p0 a (Z (bs ++ [d + 1] ++ [0]) (cons false (cons true (rep (c + 1) [true, false] R))))
+  have h1 := rpass (bs ++ [d + 1] ++ [0]) L0 (cons false (cons true (rep (c + 1) [true, false] R)))
+  rw [Lz_append, Lz_append, rep_ft_succ d] at h1
+  have h2 := tm1 (rep d [true, false] (cons true (cons true (cons true (cons true (Lz bs L0)))))) (rep c [true, false] R)
+  have h3 := dx d (cons true (cons true (cons true (cons true (Lz bs L0)))))
+    (cons true (cons false (cons true (cons true (cons false (cons true (cons false (rep c [true, false] R))))))))
+  have h4 := da (Lz bs L0) (rep d [true, false]
+    (cons true (cons false (cons true (cons true (cons false (cons true (cons false (rep c [true, false] R)))))))))
+  rw [eq1] at h4
+  have h5 := lpass bs L0 (cons false (cons true (rep (d + 2) [true, false] (cons true (rep (c + 2) [true, false] R)))))
+  rw [Wz_zero bs, rot_tf] at h5
+  have h6 := pf a (O bs (cons true (rep (d + 2) [true, false] (cons true (rep (c + 2) [true, false] R)))))
+  rw [wall_back] at h6
+  exact (Reach.of_steps h0).trans (h1.trans ((Reach.of_steps h2).trans ((Reach.of_steps h3).trans
+    ((Reach.of_steps h4).trans (h5.trans (Reach.of_steps h6))))))
+
+/-- **Merge, left neighbour of one copy directly behind the wall.**  From `C> 1 (10)^(a+2) 0 (10)^1 0 1 (10)^(c+1) R`
+the head comes back with `C> 1 (10)^(a+4) 1 (10)^(c+2) R`. -/
+theorem merge_one_wall (a c : Nat) (R : Tape) :
+    Reach ⟨blank, cons true (rep (a + 2) [true, false] (Z [0]
+        (cons false (cons true (rep (c + 1) [true, false] R))))), .C⟩
+      ⟨blank, cons true (rep (a + 4) [true, false] (cons true (rep (c + 2) [true, false] R))), .C⟩ := by
+  have h0 := p0 a (Z [0] (cons false (cons true (rep (c + 1) [true, false] R))))
+  have h1 := rpass [0] (rep (a + 2) [false, true] (cons false (cons true blank)))
+    (cons false (cons true (rep (c + 1) [true, false] R)))
+  rw [wall_eq, rot_tf] at h0 h1
+  have h2 := tm1 (cons true (rep (a + 2) [false, true] blank)) (rep c [true, false] R)
+  rw [rot_tf] at h2
+  have h3 := dx (a + 2) (cons true blank)
+    (cons true (cons false (cons true (cons true (cons false (cons true (cons false (rep c [true, false] R))))))))
+  have h4 := dW (rep (a + 2) [true, false]
+    (cons true (cons false (cons true (cons true (cons false (cons true (cons false (rep c [true, false] R)))))))))
+  have e := congrArg (cons true) (eq1 (a + 2) c R)
+  rw [e] at h4
+  exact (Reach.of_steps h0).trans (h1.trans ((Reach.of_steps h2).trans ((Reach.of_steps h3).trans (Reach.of_steps h4))))
+
+/-- **Merge-overflow, left neighbour of one copy.**  From `C> 1 (10)^(a+2) 0 (10)^(b₁+1) ... 0 (10)^(bₖ+1)
+0 (10)^(d+2) 0 (10)^1 0 0 (10)^(c+1) 0 (10)^(c₁+1) ... 0 (10)^(cⱼ+1)` on blank tape the head comes back with
+`C> 1 (10)^(a+4) 1 (10)^(b₁+1) ... 1 (10)^(bₖ+1) 1 (10)^(d+2) 1 (10)^(c+2) 1 (10)^(c₁+1) ... 1 (10)^(cⱼ+1) 1 (10)^1`. -/
+theorem merge_overflow_one (a c d : Nat) (bs cs : List Nat) :
+    Reach ⟨blank, cons true (rep (a + 2) [true, false] (Z (bs ++ [d + 1] ++ [0]) (cons false (Z (c :: cs) blank)))), .C⟩
+      ⟨blank, cons true (rep (a + 4) [true, false] (O bs (cons true (rep (d + 2) [true, false]
+        (cons true (rep (c + 2) [true, false] (O cs (cons true (cons true (cons false blank)))))))))), .C⟩ := by
+  let L0 : Tape := rep (a + 2) [false, true] (cons false (cons true blank))
+  let R0 : Tape := O cs (cons true (cons true (cons false blank)))
+  have out := mo_out a c (bs ++ [d + 1] ++ [0]) cs
+  rw [Lz_append, Lz_append, ← wall_eq, rep_ft_succ d] at out
+  have h2 := gA1 (rep d [true, false] (cons true (cons true (cons true (cons true (Lz bs L0)))))) (rep c [true, false] R0)
+  have h3 := dx d (cons true (cons true (cons true (cons true (Lz bs L0)))))
+    (cons true (cons false (cons true (cons true (cons false (cons true (cons false (rep c [true, false] R0))))))))
+  have h4 := da (Lz bs L0) (rep d [true, false]
+    (cons true (cons false (cons true (cons true (cons false (cons true (cons false (rep c [true, false] R0)))))))))
+  rw [eq1] at h4
+  have h5 := lpass bs L0 (cons false (cons true (rep (d + 2) [true, false] (cons true (rep (c + 2) [true, false] R0)))))
+  rw [Wz_zero bs, rot_tf] at h5
+  have h6 := pf a (O bs (cons true (rep (d + 2) [true, false] (cons true (rep (c + 2) [true, false] R0)))))
+  rw [wall_back] at h6
+  exact out.trans ((Reach.of_steps h2).trans ((Reach.of_steps h3).trans
+    ((Reach.of_steps h4).trans (h5.trans (Reach.of_steps h6)))))
+
+/-- **Merge-overflow, left neighbour of one copy directly behind the wall.** -/
+theorem merge_overflow_one_wall (a c : Nat) (cs : List Nat) :
+    Reach ⟨blank, cons true (rep (a + 2) [true, false] (Z [0] (cons false (Z (c :: cs) blank)))), .C⟩
+      ⟨blank, cons true (rep (a + 4) [true, false] (cons true (rep (c + 2) [true, false]
+        (O cs (cons true (cons true (cons false blank))))))), .C⟩ := by
+  let R0 : Tape := O cs (cons true (cons true (cons false blank)))
+  have out := mo_out a c [0] cs
+  rw [rot_tf] at out
+  have h2 := gA1 (cons true (rep (a + 2) [false, true] blank)) (rep c [true, false] R0)
+  rw [rot_tf] at h2
+  have h3 := dx (a + 2) (cons true blank)
+    (cons true (cons false (cons true (cons true (cons false (cons true (cons false (rep c [true, false] R0))))))))
+  have h4 := dW (rep (a + 2) [true, false]
+    (cons true (cons false (cons true (cons true (cons false (cons true (cons false (rep c [true, false] R0)))))))))
+  have e := congrArg (cons true) (eq1 (a + 2) c R0)
+  rw [e] at h4
+  exact out.trans ((Reach.of_steps h2).trans ((Reach.of_steps h3).trans (Reach.of_steps h4)))
+
+/-- **Rebuild, left neighbour of one copy** (and at least three copies in the counter before it).  From
+`C> 1 (10)^(a+2) 0 (10)^(b₁+1) ... 0 (10)^(bₖ+1) 0 (10)^(e+3) 0 (10)^1 0 0 (10)^(c+1) W` the head reaches the left
+end with the short wall,
+`C> 0100 (10)^(a+3) 1 (10)^(b₁+1) ... 1 (10)^(bₖ+1) 1 (10)^(e+2) 1 (10)^2 0 1 (10)^(c+2) Oc`: the counter before
+the one of one copy has given a copy, and an empty counter behind a separator 0 is left before `1 (10)^(c+2)`. -/
+theorem rebuild_one (a c e : Nat) (bs : List Nat) {W Oc : Tape} (h : RestStep W Oc) :
+    Reach ⟨blank, cons true (rep (a + 2) [true, false] (Z (bs ++ [e + 2] ++ [0])
+        (cons false (cons false (rep (c + 1) [true, false] W))))), .C⟩
+      ⟨blank, cons false (cons true (cons false (cons false (rep (a + 3) [true, false] (O (bs ++ [e + 1])
+        (cons true (rep 2 [true, false] (cons false (cons true (rep (c + 2) [true, false] Oc)))))))))), .C⟩ := by
+  have out := rebuild_outG a c (bs ++ [e + 2] ++ [0]) W
+  rw [Lz_append, Lz_append] at out
+  have r := h c (cons true (cons true (cons true (cons true (cons true (rep (e + 2) [false, true] (cons true (cons true
+    (cons true (Lz bs (cons false (cons true (rep (a + 2) [false, true] blank)))))))))))))
+  have b1 := gB1 (cons true (rep e [false, true] (cons true (cons true (cons true
+    (Lz bs (cons false (cons true (rep (a + 2) [false, true] blank)))))))))
+    (cons false (rep (c + 1) [true, false] Oc))
+  have b2 := lpassL bs (e + 1) (cons true (rep (a + 2) [false, true] blank))
+    (cons true (cons true (cons false (cons true (cons false (cons false (cons true (cons true
+      (cons false (rep (c + 1) [true, false] Oc))))))))))
+  exact out.trans (r.trans ((Reach.of_steps b1).trans (b2.trans (to_short_wall a _))))
+
+/-- **Rebuild, left neighbour of one copy directly behind the wall.**  From `C> 1 (10)^(a+2) 0 (10)^1 0 0 (10)^(c+1) W`
+the head reaches the left end with the short wall, `C> 0100 (10)^(a+2) 1 (10)^2 0 1 (10)^(c+2) Oc`: the wall has
+given the copy. -/
+theorem rebuild_one_wall (a c : Nat) {W Oc : Tape} (h : RestStep W Oc) :
+    Reach ⟨blank, cons true (rep (a + 2) [true, false] (Z [0]
+        (cons false (cons false (rep (c + 1) [true, false] W))))), .C⟩
+      ⟨blank, cons false (cons true (cons false (cons false (rep (a + 2) [true, false]
+        (cons true (rep 2 [true, false] (cons false (cons true (rep (c + 2) [true, false] Oc))))))))), .C⟩ := by
+  have out := rebuild_outG a c [0] W
+  have r := h c (cons true (cons true (cons true (cons true (cons true
+    (cons false (cons true (rep (a + 2) [false, true] blank))))))))
+  have b1 := gB1 (cons true (rep (a + 1) [false, true] blank)) (cons false (rep (c + 1) [true, false] Oc))
+  have k4 := zl (a + 1) (cons true blank)
+    (cons true (cons true (cons false (cons true (cons false (cons false (cons true (cons true
+      (cons false (rep (c + 1) [true, false] Oc))))))))))
+  rw [← rot_tf] at k4
+  have k5 := le (rep (a + 1) [true, false]
+    (cons true (cons true (cons false (cons true (cons false (cons false (cons true (cons true
+      (cons false (rep (c + 1) [true, false] Oc)))))))))))
+  exact out.trans (r.trans ((Reach.of_steps b1).trans ((Reach.of_steps k4).trans (Reach.of_steps k5))))
 
 end H103901

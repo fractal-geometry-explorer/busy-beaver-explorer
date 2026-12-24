@@ -161,6 +161,18 @@
    "where": "<code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>bulkcheck</code>, <code>far</code>; <code>c/fastcfg.cpp</code>"
   },
   {
+   "level": "kernel",
+   "title": "Counter tick, any number of digits passed",
+   "text": "At a marker turn with any list of digits of value 2 (with seas of any width) before a digit of value 0 or 1, the run comes back to the marker one pair further right with that digit one higher and the passed digits 0: the base-3 increment. The tape outside is arbitrary. Theorems <code>tick_zero</code> and <code>tick_one</code>.",
+   "where": "<code>lean/TickRule.lean</code>, checked by <code>lean/check.sh</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The halting word shows in the tail before the halt",
+   "text": "Cut into the words a carry will use, the cells right of the head show the halting word <code>11</code> 2 to 164 turns before the halt on all 112 halting tapes tested (reset tapes with a shortened main sea, from 15 tapes of the three starts), and it stays until the halt; on 1,200 tapes that did not halt within the test it never shows. In the runs from blank tape it was never seen. So a proof needs a set of tapes that keeps <code>11</code> out of this cut; none that closes has been found. (Replaces an earlier note that no invariant of the tape's shape can work, which rested on a wrong cut.)",
+   "where": "<code>py/passes.py haltword</code>, <code>c/fastcfg.cpp</code> mode <code>runw</code>; README, seventh pass"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known.",
