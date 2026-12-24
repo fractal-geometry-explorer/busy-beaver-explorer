@@ -204,8 +204,8 @@ halt, after under 5 minutes (`py/nestsim_frontier_2e5.txt`). The same table star
 partner 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC, stands at 6.76·10^489 after 200,000 moves, also without a halt
 (`python3 py/nestsim.py 200000 D`, `py/nestsim_frontier_2e5_D.txt`).
 
-**How far this is trusted.** The frontier rules were read off direct runs on small tapes and are not Lean theorems
-yet. Tests: `--selftest` compared 46,000 jumps on random small tapes containing every form with direct runs, tape
+**How far this is trusted.** The frontier rules were first read off direct runs on small tapes; the main ones are Lean theorems now
+(below), but the simulator's step counts and its handling of short-lived end forms are only tested. Tests: `--selftest` compared 46,000 jumps on random small tapes containing every form with direct runs, tape
 and step count; `--check-frontier 60` compares the real run with and without the frontier rules at every jump
 (205 jumps, to 10^43 steps); against the first version of the simulator the run agrees at every one of 364 jumps
 up to 10^72 steps, and the partner's run up to 10^57. Beyond 10^89 steps nothing but the rules themselves vouches
@@ -228,13 +228,30 @@ words, and gates do run down to nothing.
   words behind the machine's real front. Of 255 such tapes 4 halted, each of them starting with one-word gates
   close to others; in the rest gates ran out and merged without a halt. The end of the tape is not needed for
   this: a used-up gate next to the wrong neighbour is enough, however long the rest is.
-- **One small gate alone did not halt.** With one gate of 1 to 4 words between two of 30 to 69 words, which is what
-  the real run looks like, none of 191 tapes halted.
+- **One small gate between two long ones.** A random sample (191 tapes, gate of 1 to 4 words) had no halt, but a
+  systematic check found some: of 800 starts each (all flags, all five things that can stand in front of and behind
+  the gate, both parities of the neighbours), 52 halt with a gate of one word, 16 with two words, and none with
+  three or four (`c/shortgate.c`, 5·10⁷ steps each). In every halting start the frontier is waiting on **both** sides of the short gate.
 
-So a proof cannot say "every nest of this shape runs for ever". It needs a statement about lengths: that two
-neighbouring gates never run out at nearly the same time, or that when they do the flags are harmless. The first
-question is finite and can be settled by cases (one gate running out between two long ones never halts); the second
+So a proof cannot say "every nest of this shape runs for ever". It needs a statement about what stands around a short
+gate: never a waiting frontier on both sides of a gate of one or two words, and never several short gates together.
+The first looks like a finite case check, since gates that started at three words ran out harmlessly; the second
 depends on how the lengths of far gates come out, and nothing here controls that yet.
+
+### In Lean: the frontier rules and the cycle
+
+The rules of the frontier are now theorems, for every length and every tape around them (no `sorry`, no
+`native_decide`):
+
+- `lean/FrontierGate.lean`: the three waiting phases behind a gate (`wait0_tick`, `wait1_tick`, `wait2_tick`) and the
+  marker over a gate of at least two words in its four cases (`marker_wait_0/1`, `marker_pass_0/1`).
+- `lean/CounterMarker.lean`: the marker at the counter for each of the seven tails (`marker_counter`), with the 7/5
+  loop as `loop_run`.
+- `lean/Cycle.lean`: `cycle`, the whole cycle from the start form
+  `0^inf (1110)^189 1101 B> 001110 (0010)^633 0 0 R` back to the start form, given that the part behind the first gate
+  answers its visits (one, then 317, then 46); and `cycle_forever`, that a set of parts closed under this cycle never
+  halts. What is missing for the machine is such a set, and that the run from blank tape reaches the start form
+  (computed, not in Lean).
 
 ## Reproduce
 
