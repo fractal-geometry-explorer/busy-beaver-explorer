@@ -1,0 +1,26 @@
+after cycle 7133217, about 10^22 steps: waiting frontier in front of a gate of 2 words; gates wait2 633 40231 8120 4848280 5890878 marker 3 19851057 end (0010)^10000000000000000
+back at the start form, cycle 7133218: gates wait2 633 40231 8120 4848281 5890878 wait2 2 19851058 end (0010)^14000000000000000
+after cycle 7133218, about 10^61 steps: waiting frontier in front of a gate of 2 words; gates wait2 633 40231 8120 4848281 5890878 wait2 2 19851058 end (0010)^10000000000000000
+back at the start form, cycle 7133219: gates wait2 633 40231 8120 4848282 5890877 4 marker 19851056 end (0010)^14000000000000000
+after cycle 7133219, about 10^61 steps: waiting frontier in front of a gate of 2 words; gates wait2 633 40231 8120 4848282 5890877 4 marker 19851056 end (0010)^10000000000000000
+back at the start form, cycle 7133220: gates wait2 633 40231 8120 4848282 5890878 marker 2 19851058 1400000000000000000000003970210 end (0010)^148610 0011
+after cycle 7133220, about 10^61 steps: marker in front of a gate of 2 words with a gate of many words behind it; gates wait2 633 40231 8120 4848282 5890878 marker 2 19851058 end (0010)^10000000000000000
+back at the start form, cycle 7133221: gates wait2 633 40231 8120 4848283 5890877 4 wait0 19851058 end (0010)^14000000000000000
+after cycle 7133221, about 10^61 steps: waiting frontier in front of a gate of 2 words; gates wait2 633 40231 8120 4848283 5890877 4 wait0 19851058 end (0010)^10000000000000000
+back at the start form, cycle 7133222: gates wait2 633 40231 8120 4848284 5890877 wait2 2 19851059 end (0010)^14000000000000000
+after cycle 7133222, about 10^62 steps: waiting frontier in front of a gate of 2 words; gates wait2 633 40231 8120 4848284 5890877 wait2 2 19851059 end (0010)^10000000000000000
+back at the start form, cycle 7133223: gates wait2 633 40231 8120 4848284 5890878 marker 2 19851058 end (0010)^14000000000000000
+after cycle 7133223, about 10^62 steps: marker in front of a gate of 2 words with a gate of many words behind it; gates wait2 633 40231 8120 4848284 5890878 marker 2 19851058 end (0010)^10000000000000000
+back at the start form, cycle 7133224: gates wait2 633 40231 8120 4848285 5890878 wait2 1 19851058 end (0010)^14000000000000000
+after cycle 7133224, about 10^62 steps: waiting frontier in front of a gate of 1 words; gates wait2 633 40231 8120 4848285 5890878 wait2 1 19851058 end (0010)^10000000000000000
+back at the start form, cycle 7133225: gates wait2 633 40231 8120 4848286 5890877 3 marker 19851057 end (0010)^14000000000000000
+after cycle 7133225, about 10^62 steps: waiting frontier in front of a gate of 2 words; gates wait2 633 40231 8120 4848286 5890877 3 marker 19851057 end (0010)^10000000000000000
+back at the start form, cycle 7133226: gates wait2 633 40231 8120 4848286 5890878 marker 1 19851059 end (0010)^14000000000000000
+after cycle 7133226, about 10^62 steps: marker in front of a gate of 1 words with a gate of many words behind it; gates wait2 633 40231 8120 4848286 5890878 marker 1 19851059 end (0010)^10000000000000000
+back at the start form, cycle 7133227: gates wait2 633 40231 8120 4848287 5890877 3 wait0 19851058 end (0010)^14000000000000000
+after cycle 7133227, about 10^62 steps: waiting frontier in front of a gate of 2 words; gates wait2 633 40231 8120 4848287 5890877 3 wait0 19851058 end (0010)^10000000000000000
+back at the start form, cycle 7133228: gates wait2 633 40231 8120 4848288 5890877 wait2 1 19851058 end (0010)^14000000000000000
+after cycle 7133228, about 10^62 steps: waiting frontier in front of a gate of 1 words; gates wait2 633 40231 8120 4848288 5890877 wait2 1 19851058 end (0010)^10000000000000000
+back at the start form, cycle 7133229: gates wait2 633 40231 8120 4848288 5890878 marker 1 19851057 end (0010)^14000000000000000
+after cycle 7133229, about 10^62 steps: marker in front of a gate of 1 words with a gate of many words behind it; gates wait2 633 40231 8120 4848288 5890878 marker 1 19851057 end (0010)^10000000000000000
+back at the start form, cycle 7133230: gates wait2 633 40231 8120 4848289 5890878 wait2 end ?
