@@ -119,6 +119,53 @@ machine halts from blank tape if and only if the frame map reaches a right sweep
 transducers agrees with direct simulation after every move to 3 * 10^6 steps (`sweeps.py MACHINE check 3000000`);
 108,666 turns in 10^9 steps. This restates the halting question; it does not decide it.
 
+## The exact map: a ladder of prefixes (24 December 2026)
+
+`py/ladder.py`. This table is shared, up to renaming and mirror, by three holdouts: this machine, `1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---` (this
+table started in state C) and `1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---` (started in state D). Everything below holds for all three.
+
+**The tape as a list.** Whenever the head is in state C on the first cell right of all 1s, the tape is a list of blocks
+of 1s separated by single 0s. Call such an event a *stage* when the last block is 0 or 3, and write the list as
+`P, M, e`: a prefix P, the main block M, the last block e. The prefixes are the *rungs* of one fixed ladder
+
+    P_0 = (), P_1 = (1), P_2 = (1, 39), P_3 = (73), P_4 = (138), P_5 = (578), P_6 = (1, 1379), P_7 = (1, 39, 1795),
+    P_8 = (73, 2355), P_9 = (1, 39, 5683), P_10 = (73, 7539), P_11 = (1, 39, 17971), P_12 = (42563), ...
+
+and from one stage to the next, with one constant C_i per rung (6, -38, -34, -78, -566, -1058, -594, -782, -4378, ...):
+
+| M mod 3 | rung | main block |
+|---|---|---|
+| 0 | P_i without its last block L (again a rung) | 4M/3 + L + 5 (L = 0 on rung 0) |
+| 1 | P_(i+1) | (4M - 1)/3 + C_i |
+| 2 | P_(i+1) | (4M - 5)/3 + C_i |
+
+The last block e does not influence P or M. So the run is a walk: two thirds of the remainders climb one rung, one third
+drops to the rung on which the current one was built.
+
+- **Checked** (trusted computation; the map is fitted and tested, not proved). The list simulator agrees with a
+  cell-by-cell simulator on 17,841 events from random lists (`check`). The map has no exception on rungs 0 to 1,499 for
+  every remainder of M mod 18, M of 2,500 digits, both values of e (54,000 stages, `map 1500`), and none on the
+  240,000 stages of each of the three runs from blank tape until M has 30,000 digits (`orbit A 30000`, also C and D).
+  No halt occurs there.
+- **Where the map holds, and where a halt can be** (trusted computation, rungs 0 to 8). Every M below 6(|P_i| + 1) was
+  run: the map fails exactly for small M, up to about -3 C_i/4, that is as long as the formula does not give a clearly
+  positive new main block (`small 9`). Halts exist, all in that region: (1), 2, 3; (73), 26, 3; (73, 2355), 785, 3 and
+  (73, 2355), 1862, 3. So the run can only halt after climbing to a prefix about as long as the main block.
+- **The ladder itself** does not halt in 53,529 rungs, up to blocks of 10^19,997 cells; the sizes grow by a factor of
+  about 2.36 per rung, and every rung without its last block is an earlier rung (`climb 20000`).
+- **Two of the three runs merge.** From its stage 9 on, the run of this machine has the same prefix and the same main
+  block as the run of `1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---` from its stage 10 on (prefix (1), M = 167), for all 59,991 stages
+  compared; only the last block differs, 0 against 3, at every stage (`merge 60000`). That is why no configuration of one
+  run occurs in the other (Related machines, below). As long as the map holds, the two machines have the same fate; they
+  could differ only at a stage where the main block is too short for the map. The run started in state C meets the
+  other one in 5 early stages and then separates.
+
+**What this says about halting** (heuristic). A halt needs a climb to rung i with 2.36^i of the order of M. With M beyond
+10^30,000 and the runs so far never above rung 38, that is about 80,000 climbs nearly without a drop; if the remainders
+of M behave like random digits the chance is about (2/3)^80,000, below 10^-14,000, and M grows by 4/3 per stage, so later
+chances add little. A proof of non-halting would need a bound on runs of non-zero remainders along a 4/3 map, which is an
+open kind of question.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

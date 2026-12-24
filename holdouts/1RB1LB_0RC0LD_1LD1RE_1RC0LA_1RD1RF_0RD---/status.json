@@ -15,17 +15,17 @@
   "<b>The question is open.</b> The tape is a short word at the left and two big blocks of ones; each round trip moves 3 ones out of one block and 4 into the other, so each regime multiplies the count by about 4/3. Lean proves the 35 one-cycle rules used on the run to 10<sup>15</sup> steps; the accelerated run reaches 10<sup>40</sup> steps without a halt."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
+  "asof": "24 December 2026",
+  "log10_p_ever": -14000,
+  "p_ever": "about 10^-14,000 or less",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "model",
   "target": "unknown",
-  "model": "Two blocks of ones trade cells (a 4n/3 map); the end-of-regime rule that changes the short word is not extracted, so the halt (F reading 1) is not reduced to a condition on the map.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'The 4/3 map' and 'Does it halt'; same regime numbers as 1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---",
-  "confidence": "low"
+  "model": "The run is a walk on a ladder of prefixes: the main block M goes to about 4M/3, the prefix climbs one rung when M is not 0 mod 3 and drops when it is. A halt needs a prefix about as long as M. Rungs grow by about 2.36 each, so with M beyond 10^30,000 that takes about 80,000 climbs nearly without a drop, chance about (2/3)^80,000 if the remainders behave like random digits.",
+  "proof": "The map is fitted and tested (240,000 stages without an exception), not proved; non-halting would need a bound on runs of non-zero remainders of a 4/3 map.",
+  "basis": "new: py/ladder.py of 1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB--- (orbit, map, climb)",
+  "confidence": "medium"
  },
  "claims": [
   {
