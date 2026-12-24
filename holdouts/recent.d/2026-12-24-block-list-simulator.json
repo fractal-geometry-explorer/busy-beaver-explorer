@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---: a block-list simulator follows it past 2^244 steps; each rebuild is a head collapse that could halt and does not",
+ "text": "The run is rewritten as calls on a list of blocks (<code>py/blocksim.py</code> in the machine's folder): a block of length 6m+5 merges into its left neighbour in 2<sup>m</sup> calls, a block of length 6m+2 passes two calls to the left every 2<sup>m</sup> calls, and the rest is memoised cell simulation of small windows. It reproduces all 142 rounds of the direct run to 1.3&middot;10<sup>11</sup> steps and agrees with direct simulation on 23,724 random lists. In ten minutes it runs 1,651 rounds, more than 2<sup>244</sup> steps, with no halt. Every rebuild is the same event: the head of the list grows to a block of 30 and collapses under the stack of pending calls. A bare head under enough blocks of 2 halts, but in the run the two pending calls nearest the head are an 8 and a long block, and with those in place no collapse halted in 6,300 random trials. The left part of the list is now identical from one rebuild to the next, on 253 blocks at the last one.",
+ "rests": "computation; the simulator's two rules are tested against direct simulation, not proved",
+ "machines": [
+  "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---"
+ ]
+}

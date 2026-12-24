@@ -27,6 +27,45 @@ Left of it the slow list is made of blocks of length 2 mod 3 (5, 8, 11, 17, …)
 
 Rebuilds seen at about 2.0·10^5, 1.06·10^7, 1.78·10^8, 1.54·10^9, 5.55·10^9, 1.28·10^10, 2.25·10^10 and 4.36·10^10 steps (direct run to 1.5·10^11 steps, 24 December 2026; no halt, no ninth rebuild yet). After the fourth they no longer space out by a factor of ten: a rebuild does not reset the round length, so each new walk starts with longer rounds and has fewer doublings to make.
 
+## The block-list machine
+
+`py/blocksim.py` computes rounds on the list of blocks instead of the tape (24 December 2026). Nothing in it is proved; it is checked against direct simulation.
+
+**Calls.** A round is one *call* on the list, after which a block of 2 is appended. Two rules cover lists that end in a block of length 2 mod 3:
+
+| the list ends in | one call does |
+|---|---|
+| `x, 6m+5` | `x+6, 5^m`, and nothing happens further left |
+| `w, 6m+2` | two calls on the list without the last block, then that block becomes `2, 5^m` |
+
+So a block 6m+5 merges into its left neighbour in exactly 2^m calls (`x, 6m+5 → x+6m+6`), and a block 6m+2 passes two calls to the left every 2^m calls and is itself again after them. A block of 2 doubles the calls: a round on a list ending in k blocks of 2 makes 2^k calls on the rest, which is the doubling of the round length, and the walker 11 is a block that needs two calls to merge. The simulator does N calls in bulk with these rules.
+
+**Pending calls.** While a call is running, the blocks to its right are stored on the tape as a stack of frames: `01p` for the innermost and `10p` for the others, each followed by `10` repeated (b−2)/2 times for a block of length b; p says whether the block's second call has started. Everything the two rules do not cover (the head `6 2 6+3h`, blocks of length 0 mod 3, the returns that pop this stack) is simulated cell by cell in a small window of the tape and memoised on the window's contents. A window result is used only if the head never left the window, so that part is exact.
+
+**Checks.** `check` and `checkfile`: all 142 rounds of the direct run to 1.3·10^11 steps are reproduced, with about 8,000 simulated cell steps in total. `selftest`: 23,724 random lists agree with direct simulation, 5,588 of them halting. `rules`: the two rules agree with rule-free window simulation for blocks up to 209.
+
+**The run.** From the round tape `9 2 2 1` at step 124 the simulator ran 1,651 rounds in ten minutes with no halt (`py/blocksim-collapses.tsv`). A round done by the rules alone on a list ending in k blocks of 2 takes more than 2^k steps, and the largest such k was 244: the run covers more than 2^244 ≈ 2.8·10^73 steps. The list then has 811 blocks.
+
+**The rebuild.** It takes two rounds. In the first the walker reaches the head: `6 2 6 11 … → 6 2 12 5 …`. In the second the head absorbs the blocks behind it, 12 → 18 → 24 → 30, until nothing is left between it and the stack; the bare head `6 2 30` then unfolds (`6 2 30`, `6 2`, `6`, `3 5`, `9 2`, `9`), the list is written again as `6 2 6 5 5 5 5 8 …`, and a block of odd length 0 mod 3 (9, 15, …, 45) travels right through it. In all 33 rounds with a bare head after the first two, the head reached exactly 30.
+
+**Where it could halt.** A bare head followed only by blocks of 2 halts once there are enough of them (`blocksim.py halts`; `.` the round ends, `H` halt, `?` no end found, k = 0 … 24 blocks of 2):
+
+```
+ h=0  6 2 6    ..???????????????????????
+ h=1  6 2 9    ..HHHHHHHHHHHHHHHHHHHHHHH
+ h=2  6 2 12   ......HHHHHHHHHHHHHHHHHHH
+ h=3  6 2 15   ....HHHHHHHHHHHHHHHHHHHHH
+ h=4  6 2 18   ..HHHHHHHHHHHHHHHHHHHHHHH
+ h=6  6 2 24   ....HHHHHHHHHHHHHHHHHHHHH
+ h=8  6 2 30   ......HHHHHHHHHHHHHHHHHHH
+```
+
+So each rebuild is a real chance to halt. In the run the frames nearest the head at the collapse are never blocks of 2: the first is an 8 in its second call, the second a long block (128 from round 78 on) in its first call. With those two kept and everything after them replaced by random frames, 0 of 6,300 collapses halt; with neither, 12 of 300 do (`blocksim.py collapse`).
+
+**A frozen left part.** From one rebuild to the next the lists agree on a growing number of blocks at the left: 16 blocks at round 204, 88 at round 427, 253 at round 1,650, counted just before the collapse. The first 22 frames at the collapse have been the same since round 218. Before each rebuild the list now begins `6 2 12 5 5 5 8 8 5^16 11 5 5 8 8 8 5 8 2 2 5 8 5 8 2 2 5 5 5 14 …`.
+
+**Not understood.** Blocks of even length 0 mod 3 (6, 12) also appear away from the head. They are pushed on the stack like the 6m+2 blocks and then turn into a four-cell token `1011` that walks right through the frames. On made-up lists such a walk can halt (`6 2 6 5 5 11 5 6 2 2 2 2`); in the run it never does, and why is not decoded. The head `6 2 6` followed by two or more blocks of 2 does not end its round at all (the tokens pile up on the right); the run never gets there.
+
 ## What is established
 
 **Proved in Lean, kernel only** — The halting configurations: The machine stops exactly when it reads the symbol of a halting transition (F1); the generated statement covers every configuration. (`step_none_iff`, `lean/Blank.lean`)
@@ -43,11 +82,15 @@ Rebuilds seen at about 2.0·10^5, 1.06·10^7, 1.78·10^8, 1.54·10^9, 5.55·10^9
 
 **Heuristic / observed** — Two-level counter: Left of it the slow list is made of blocks of length 2 mod 3 (5, 8, 11, 17, …) behind a fixed head `6 2 6`. In each round one walker, an 11, moves one block to the left through the 5s (`5 11 → 11 5`), sometimes merging (`8 11 → … 14`); when it reaches the head of the list the list is rebuilt: the 2s of the fast counter are absorbed into new 5s and a new walk starts with more blocks to cross. Not shown for all sizes. (`README.md`)
 
+**Heuristic / observed** — Block-list simulator: 1,651 rounds, more than 2^244 steps, no halt: see "The block-list machine" above. The two call rules are tested against direct simulation, not proved. (`py/blocksim.py`, `py/blocksim-collapses.tsv`)
+
+**Heuristic / observed** — The rebuild, decoded: every rebuild is a collapse of the head `6 2 30` under a stack of pending calls whose first two frames keep it from halting (0 of 6,300 random trials); the left part of the list is frozen from one rebuild to the next. Not proved. (`py/blocksim.py halts`, `collapse`, `run`)
+
 **Open** — Does it halt from blank tape?: Not known. See the heuristic claims above for what a halt would need.
 
 ## For later
 
-Derive the round and rebuild rules on block lists with the `c/blk.c` of 1RB1RA_1RC1LB_0LD0RA_1RF1LE_---1LF_1LC0LF (state A), then iterate the list machine; run beyond 10^10 steps to see the next rebuild.
+Prove the two call rules of `py/blocksim.py` in Lean with the round lemmas of `lean/Rounds.lean`. Find the invariant behind the frozen left part: a prefix that every rebuild reads and writes back would make the collapse of `6 2 30` a finite check. Decode the walk of the token `1011`. Count steps exactly in the simulator (now only the bound 2^k per round).
 
 ## Reproduce
 
@@ -55,6 +98,7 @@ Derive the round and rebuild rules on block lists with the `c/blk.c` of 1RB1RA_1
 . /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD--- 1000000000
+python3 holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/py/blocksim.py check        # also: selftest 100, rules, halts, collapse, run 600
 ```
 
 Pages: [`explainer.html`](../../pages/holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/explainer.html), [`proof-status.html`](../../pages/holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/proof-status.html).
