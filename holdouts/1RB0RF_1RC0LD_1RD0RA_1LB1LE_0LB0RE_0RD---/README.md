@@ -1,5 +1,8 @@
 # 1RB0RF_1RC0LD_1RD0RA_1LB1LE_0LB0RE_0RD---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 179725. Open. A **nested crossing counter**: the tape is a handful of long blocks of 3-cell words
 (`101`, `100`, `001`) and one *final block* of a 9-cell word (`110110100` and its rotations). The run is a sequence of
 phases; in each phase a few block lengths change linearly (one period of each phase is proved in Lean for every block

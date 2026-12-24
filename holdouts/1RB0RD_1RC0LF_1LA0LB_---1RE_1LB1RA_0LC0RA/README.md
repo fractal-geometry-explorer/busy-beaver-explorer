@@ -1,5 +1,8 @@
 # 1RB0RD_1RC0LF_1LA0LB_---1RE_1LB1RA_0LC0RA
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 11019. **It does not halt: Lean theorem `nonhalt` (`lean/Replay.lean`), level native** (the kernel plus
 16 evaluations by `native_decide`: one symbolic round for each of 1,144 classes of round ends, the arrival from blank
 tape, six cycle rules). A **two-block transfer with a tail counter**: two long blocks of pairs `01`; every visit of the left end

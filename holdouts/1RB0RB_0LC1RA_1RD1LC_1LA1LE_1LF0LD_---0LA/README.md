@@ -1,5 +1,8 @@
 # 1RB0RB_0LC1RA_1RD1LC_1LA1LE_1LF0LD_---0LA
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 77294. A six-state holdout of BB(6), first of a family of six starting `1RB0RB` (holdout indices
 31–36). **Open.** The machine runs in *epochs*: each epoch is a base-4 countdown whose length is exponential in the
 length of the counter it starts with, and it can only halt at the end of an epoch, when a residue condition holds.

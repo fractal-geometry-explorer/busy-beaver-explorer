@@ -1,5 +1,8 @@
 # 1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 168919, a six-state holdout of group G05 (growth class fixed/sqrt). **Decided outside: it halts** (busycoq pull request 160; open from this repository's work alone). The machine translates
 its tape back and forth between a block code and a pair code (halving one way, grouping by threes the other); blocks
 of eight 1s are a fixed point of the round trip, and a few defects drift left through a background of them.

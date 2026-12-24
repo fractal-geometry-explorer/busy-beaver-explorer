@@ -1,5 +1,8 @@
 # 1RB0RA_1LC1RA_0LD1LD_0LE0LC_1LA0LF_---1LC
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 154944, a six-state holdout of group G05 ("Chaotic Fractal Type 1" on the community tracker).
 **Open.** The tape is a row of *units* `(10)^x 00 (10)^y 110 0 1^w 0`. A unit that has blank cells to its left runs
 a *phase*: each cycle moves one pair out of y, puts three pairs into x and two 1s into w, and uses six of the blank

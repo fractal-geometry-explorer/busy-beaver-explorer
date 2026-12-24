@@ -1,5 +1,8 @@
 # 1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a trusted computation, not a kernel proof. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 116538. **It halts**, by an outside certified computation (29 November 2026, see "Status"). The run
 reduces (proved in Lean) to a Hydra-like iteration `X -> floor(3X/2) + 5` whose epochs end by c mod 4; epoch 4's end
 decides on a parity of a number with about 10^13 digits, and that parity was computed: odd, so a halt.

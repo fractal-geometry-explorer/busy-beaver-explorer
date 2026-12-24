@@ -1,5 +1,8 @@
 # 1RB0LF_1RC1RA_0RD0RB_1LE---_0LA1LE_1RD1LA
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 90097. **Reported to halt** (about 10^55 steps) by an external Rocq proof, busycoq pull request 60 (Yeyito, 7 Nov 2026, `verify/Halt_1RB0LF_1RC1RA`), which we have not compiled (275 core-hours of `native_compute` jobs). We cross-checked its map against ours (`py/pr60_prefix.py`, `py/pr60_end.py`): its state A(a, b) is our round P((a-6)/2, b); its first 2,000,000 map steps appear in order in our orbit; and from its final round (22, 56*2^85 - 286) both maps halt, at a = 28*2^85 - 6. The middle of the orbit (about 10^25 returns) rests on that proof alone, so `decision` stays `open` here until it is compiled or merged upstream.
 
 Our own result: it is a Lean theorem (`halts_iff_H`, `lean/Map.lean`) that the machine halts iff the orbit of S(13) under a map F on four tape shapes reaches a doubling round with no 1s left; no hit in our 10^8 returns.

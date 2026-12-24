@@ -1,5 +1,8 @@
 # 1RB0RE_1LC0RA_1LD0LC_0LE0LB_1RA1RF_0LC---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a trusted computation, not a kernel proof. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 45361. **Halts** after 522,975,366,622,261,878,650,607,520,574,962,508,840,246 steps (outside GPU run, Rocq-checked checker). A bouncer that drives a counter of block pairs; a carry that reaches the tail stops it.
 
 | state | read 0 | read 1 |

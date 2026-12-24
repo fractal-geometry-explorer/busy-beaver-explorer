@@ -1,5 +1,8 @@
 # 1RB1LE_0RC1RC_0RD0RB_1RE0RF_1LA0LE_---1RB
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 2090. A BB(6) holdout whose halting from blank tape is open (group G07).
 Family: **nested countdowns with erase sweeps (bouncer with growing epochs)**. Decision: **open**.
 

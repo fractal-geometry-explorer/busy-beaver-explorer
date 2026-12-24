@@ -1,5 +1,8 @@
 # 1RB0RE_1RC0RA_0LD0LB_0LA1LE_1LC1LF_0LA---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 8754. A six-state holdout of BB(6). **Open.** It is a sweeping counter over a list of blocks `(10)^m`. Each pass changes the tape only at a counter and at one frontier, by an exact pass map with exact step counts. When the counter runs out, the first block becomes the next counter, and blocks grow by a factor 4 each time the frontier passes them.
 
 | state | read 0 | read 1 |

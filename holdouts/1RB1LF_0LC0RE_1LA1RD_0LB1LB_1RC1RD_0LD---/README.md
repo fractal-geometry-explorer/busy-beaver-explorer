@@ -1,5 +1,8 @@
 # 1RB1LF_0LC0RE_1LA1RD_0LB1LB_1RC1RD_0LD---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 32070. One of the six-state holdouts whose halting from blank tape was open; it is now decided outside (it never halts, see Status).  Its tape is a few
 long runs of the word `110` separated by short markers; the head sweeps the whole tape and moves material from one
 run to another, and markers are created and destroyed now and then.  No regular round has been isolated yet;

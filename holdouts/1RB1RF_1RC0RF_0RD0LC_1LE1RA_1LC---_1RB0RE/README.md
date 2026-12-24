@@ -1,5 +1,8 @@
 # 1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. It has a twin that behaves the same way step for step, up to a fixed delay. This page lists what is established, sorted by what each result rests on; the macro structure is not yet found.
 
 | state | read 0 | read 1 |

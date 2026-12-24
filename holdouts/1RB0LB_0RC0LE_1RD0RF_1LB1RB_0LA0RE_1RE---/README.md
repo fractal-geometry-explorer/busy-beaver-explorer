@@ -1,5 +1,8 @@
 # 1RB0LB_0RC0LE_1RD0RF_1LB1RB_0LA0RE_1RE---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 32161. A six-state bbchallenge holdout (group G11). **It halts from blank tape**: Lean theorem `halts_from_blank` (kernel, plus `native_decide` for the run of a verified checker), see "It halts" below.
 
 Family **G11-Y** (two counters ticking together, `1RB0LB_0RC0LD` and relatives): this machine is a relative in different clothes: its left counter has 4-cell digits `x011`, its left-end extensions come after exactly 3·2^k turns of the busiest cell, each count twice, and at its left-end visits the tape is that of the reference family: at step 14,008,454 its 183-cell tape agrees with that of 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA--- at step 9,617,068 in all cells but the first two.

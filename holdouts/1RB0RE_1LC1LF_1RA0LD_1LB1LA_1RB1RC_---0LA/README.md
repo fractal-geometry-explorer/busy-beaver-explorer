@@ -1,5 +1,8 @@
 # 1RB0RE_1LC1LF_1RA0LD_1LB1LA_1RB1RC_---0LA
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 80070. A six-state holdout of BB(6). **Open.** It is a list of blocks of the word `110` with one-cell separators that flip between 0 and 1. Its main move is an exact transfer cycle: (x, y, z) -> (x-2, y+3, z-1) for three neighbouring blocks, in 28y+111 steps. What happens when a cycle ends has not been worked out.
 
 | state | read 0 | read 1 |

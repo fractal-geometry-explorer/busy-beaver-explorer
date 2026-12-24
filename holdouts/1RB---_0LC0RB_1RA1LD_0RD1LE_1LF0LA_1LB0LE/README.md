@@ -1,5 +1,8 @@
 # 1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 130321. One of the six-state holdouts whose halting from blank tape is open (group G11).
 
 Family **G11-X** (nested transfers between counters, `1RB---_0LC0RB`): this machine is the reference machine of the family.

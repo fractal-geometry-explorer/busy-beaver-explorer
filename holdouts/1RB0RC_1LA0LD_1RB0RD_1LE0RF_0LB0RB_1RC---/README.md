@@ -1,5 +1,8 @@
 # 1RB0RC_1LA0LD_1RB0RD_1LE0RF_0LB0RB_1RC---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 32641, a six-state holdout of group G05 (growth class fixed/sqrt). **Does not halt**:
 `nonhalting : ¬ HaltsFromBlank` in `lean/Reach.lean`, proved in Lean by the kernel plus `native_decide` for
 the long fixed computations. After five epochs the run becomes an exact bouncer. Lean proves that the bouncer

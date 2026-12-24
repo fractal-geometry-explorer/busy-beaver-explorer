@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 24 December 2026.",
  "verdict": [
-  "<b>Open.</b> Decoded on 9 December 2026: the head is a ray bouncing among walls (two equal neighbouring cells) in alternating tape; each wall lets it through or turns it back according to the ray's phase. The walls form a counter whose low levels are exactly periodic (2, 8, 32 sweeps) and whose high part is chaotic. A halt needs a zero run 000 met in the wrong phase, which can only follow a turn on 1100; the random model expects about 0.05 halts per doubling of the sweep count, so a halt is plausible but far. A hunt on 9 December reached 3.17&middot;10<sup>15</sup> steps with no halt and no new turn on 1100; the wall count grows with the sweeps, so going further costs weeks of compute."
+  "<b>Open.</b> Decoded on 9 December 2026: the head is a ray bouncing among walls (two equal neighbouring cells) in alternating tape; each wall lets it through or turns it back according to the ray's phase. The walls form a counter whose low levels are exactly periodic (2, 8, 32 sweeps) and whose high part is chaotic. Since 24 December Lean proves that the low part goes round for ever, for every tape beyond it, unless the ray is lost out there; so a halt can only come from the high part. A halt needs a zero run 000 met in the wrong phase, which can only follow a turn on 1100; the random model expects about 0.05 halts per doubling of the sweep count, so a halt is plausible but far. A hunt on 9 December reached 3.17&middot;10<sup>15</sup> steps with no halt and no new turn on 1100; the wall count grows with the sweeps, so going further costs weeks of compute."
  ],
  "halting_odds": {
   "asof": "9 December 2026",
@@ -77,6 +77,18 @@
    "where": "<code>lean/Sweeps.lean</code>, written by <code>py/sweeps.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "The low part never stops, unless the ray is lost beyond it",
+   "text": "From the start of the 32-sweep cycle with at least 17 pairs <code>10</code> of the third long stretch and <em>any</em> tape behind them, either the low part goes round for ever, its two long stretches 32 and 8 cells longer each time, or at some arrival the ray never comes back from the pairs: the machine halts further right or runs there for ever. Two generated tables are behind it, both checked by the kernel: 1,066 claims about how the head can come back from a tape of which only the first cells are known (three pairs left of the arrival it is always the same leftward ray), and 1,313 entries showing that the 37 arrivals of a cycle never use up more than 14 pairs, since the cycle adds 12.",
+   "where": "<code>forever</code>, <code>lean/Forever.lean</code>; <code>cycle32</code>, <code>lean/Cycle32Glue.lean</code> (written by <code>py/cycle32.py</code>); <code>sound</code>, <code>lean/Return.lean</code>; <code>lean/ReturnData.lean</code> (written by <code>py/returns.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The run from blank tape is on that cycle; a halt can only come after the ray is lost beyond it",
+   "text": "After 130,171 steps from blank tape (sweep 128) the machine is at the start of the cycle with 27 pairs. So the low part goes round for ever or the ray is lost beyond the third stretch, and if the machine halts, the ray has first been lost there. These steps too are evaluated by the kernel.",
+   "where": "<code>run_from_blank</code>, <code>lost_of_haltsFromBlank</code>, <code>lean/FromBlank.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "The ray simulator, and no halt in 3.17&middot;10<sup>15</sup> steps",
    "text": "<code>c/raysim.cpp</code> runs the ray picture exactly: flights in O(log n) (Fenwick tree of complements, set of wall positions), the steps at walls one by one, every halting transition checked. It agrees with direct simulation on all 16,387 sweep snapshots of the first 10<sup>9</sup> steps (byte-identical). It ran 10<sup>14</sup> steps in 170 s (5,285,579 sweeps) and 10<sup>15</sup> steps without a halt. The checkpointed version <code>c/raysim_lr.cpp</code> (same model; resuming from a checkpoint reproduces a straight 10<sup>12</sup>-step run exactly) ran on 9 December to 3,173,163,230,999,250 steps (29,830,411 sweeps, tape from -59,660,822 to 308,374, 107,872 walls) without a halt.",
@@ -85,7 +97,7 @@
   {
    "level": "trusted",
    "title": "The low levels are periodic",
-   "text": "Grouping the walls into clusters between blocks longer than 40 cells, level 0 repeats with period 2 sweeps (from sweep 19), level 1 with period 8 (from 108), level 2 with period 32 (from 112); 10 sweeps of each 32 go into the irregular high part. The left end moves 2 cells a sweep, the first block grows by 1 cell a sweep, the second by 1/4. Sweep S ends near step 3.6&middot;S<sup>2</sup>.",
+   "text": "Grouping the walls into clusters between blocks longer than 40 cells, level 0 repeats with period 2 sweeps (from sweep 19), level 1 with period 8 (from 108), level 2 with period 32 (from 112); 10 sweeps of each 32 go into the irregular high part. The left end moves 2 cells a sweep, the first block grows by 1 cell a sweep, the second by 1/4. Sweep S ends near step 3.6&middot;S<sup>2</sup>. From sweep 128 on the period 32 is now a theorem, for as long as the ray comes back from the high part.",
    "where": "snapshots of <code>c/leftsnaps.c</code> to 3&middot;10<sup>8</sup> steps; <code>raysim ... depth</code>"
   },
   {
@@ -157,6 +169,11 @@
     "text": "How a wall lets the ray through or turns it back, proved in Lean; plus 22 whole sweeps for all block lengths."
    },
    {
+    "level": "kernel",
+    "value": "32 sweeps, for ever",
+    "text": "The low part goes round whatever stands beyond it, unless the ray is lost there; proved for the run from blank tape from step 130,171 on."
+   },
+   {
     "level": "trusted",
     "value": "2, 8, 32",
     "text": "Periods (in sweeps) of the three low levels of the counter."
@@ -192,7 +209,8 @@
     "heading": "The counter",
     "html": [
      "<p>The walls gather in clusters between long blocks. The cluster at the left end repeats every 2 sweeps, the next every 8, the next every 32; the first block grows one cell a sweep, the second a quarter. Of every 32 sweeps, 22 stay in these low levels (each proved in Lean for every block length, <code>lean/Sweeps.lean</code>) and 10 are carries into the high part, which is irregular: blocks of a few to 10<sup>5</sup> cells, a slowly growing number of walls (4,730 at sweep 4,194,304).</p>",
-     "<pre>sweep 4,194,304 (step 6.3e13): each wall as  gap : its cell\n1:0 4:1 9:1 4194337:1 9:1 5:1 1:1 1:1 1048612:0 12:1 1:1 1:1 27:1 19:1 1749197:1 ... 4,715 more walls</pre>"
+     "<pre>sweep 4,194,304 (step 6.3e13): each wall as  gap : its cell\n1:0 4:1 9:1 4194337:1 9:1 5:1 1:1 1:1 1048612:0 12:1 1:1 1:1 27:1 19:1 1749197:1 ... 4,715 more walls</pre>",
+     "<p><b>Proved for every tape beyond (24 December 2026).</b> Cut the tape a little way into the third long stretch. Lean's kernel shows that whatever stands beyond the cut, the low part goes round its 32-sweep cycle for ever, or the ray is lost out there at some arrival (it halts, or never comes back). The reason: three pairs <code>10</code> before the far tape, everything that comes back is the same leftward ray, and the pairs it uses up never outrun the 12 pairs the cycle adds. The run from blank tape is on this cycle from step 130,171 on, so a halt can only come from the irregular high part.</p>"
     ]
    },
    {
@@ -238,7 +256,7 @@
    }
   ]
  },
- "summary": "Decoded: the head is a ray among walls (pairs of equal cells) in alternating tape; the low levels of the resulting counter repeat every 2, 8 and 32 sweeps, the high part is chaotic. A halt needs a turn on 1100 that comes back in the wrong phase; random model about 0.05 per doubling of the sweeps. No halt in 3.17*10^15 steps; the hunt slows as the walls multiply.",
+ "summary": "Decoded: the head is a ray among walls (pairs of equal cells) in alternating tape; the low levels of the resulting counter repeat every 2, 8 and 32 sweeps, the high part is chaotic. Lean: the low part goes round for ever, for every tape beyond, unless the ray is lost there. A halt needs a turn on 1100 that comes back in the wrong phase; random model about 0.05 per doubling of the sweeps. No halt in 3.17*10^15 steps; the hunt slows as the walls multiply.",
  "family": "a ray among mirror walls: a counter with periodic low levels and a chaotic high part",
  "decision": "open"
 }

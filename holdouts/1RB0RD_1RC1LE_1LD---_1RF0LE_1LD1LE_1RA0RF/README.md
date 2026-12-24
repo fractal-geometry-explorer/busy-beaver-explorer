@@ -58,6 +58,34 @@ walls from the left end, as gap : cell   (c/raysim.cpp ... sweeps)
 Run: sweep S ends near step 3.6·S²; the tape reaches 2S cells left of the start and, on the right, 22,180 cells at
 10^13 steps and 134,420 at 10^15.
 
+## The low part never stops, whatever stands beyond it (Lean, 24 December 2026)
+
+Take the tape at the start of a sweep k = 0 (mod 16) and cut it a little way into the third block: on the left the two
+regular blocks, `(1010)^(a+3)` and `(1010)^(b+3)`, with their clusters, on the right n pairs `10` and then **any** tape Y.
+`forever` (`lean/Forever.lean`, checked by Lean's kernel, no assumption on Y): if n is at least 11, then either
+
+- the low part goes round for ever, the same again every 16 sweeps with the first block 16 cells and the second 4 cells
+  longer, or
+- at some arrival at the pairs the ray never comes back: the machine halts further right, or stays there for ever.
+
+The run from blank tape is at the start of this cycle after 129,631 steps (sweep 128, a = 39, b = 8, n = 12;
+`run_from_blank`, `lean/FromBlank.lean`, also in the kernel). So if the machine halts, the ray has first been lost beyond
+the second cluster (`lost_of_haltsFromBlank`).
+
+The proof is the one written out in the folder of [`1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`](../1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/README.md),
+the same table with other state names, for this run's own low part:
+
+1. `cycle16` (`lean/Cycle16.lean`, `lean/Cycle16Glue.lean`, written by `py/cycle16.py`): the 16 sweeps for all a and b, in
+   36 pieces. The ray goes over to the pairs 20 times, in the states `FFAFFAAAFAAFFFFFAFFF` (at a fixed cell); if each time
+   it comes back as the leftward ray (E, with `00` in front of it), 6 more pairs stand there at the end.
+2. A table of 1,063 claims (`lean/ReturnData.lean`, written by `py/returns.py`; `sound` in `lean/Return.lean`): every way
+   the head can come back from a tape of which only the first cells are known. Three pairs left of the arrival point it is
+   always the leftward ray, or nothing; an arrival uses up at most 2 pairs.
+3. A second table (719 entries) shows that these losses never add up to more than 8 pairs, since the cycle adds 6.
+
+What remains open is only what happens beyond: a tape that sees the ray come in F or A, again and again, in an order
+fixed by the 20 letters and the length of the third block. The theorem says nothing about the chance of a halt out there.
+
 ## Halting
 
 Only C on 1 halts. C is entered only from B on 0 and B only from A on 0 (`enter_C`, `enter_B`), so a halt is a
@@ -83,6 +111,10 @@ roughly 0.1.
   `enter_B`, `enter_C`, `halt_000`, `halt_0000`.
 - `lean/Sweeps.lean` (kernel, written by `py/sweeps.py`): the 18 sweep classes mod 32 that stay within the first two
   long blocks, each for all block lengths.
+- `lean/Cycle16.lean`, `lean/Cycle16Glue.lean` (written by `py/cycle16.py`), `lean/Return.lean`, `lean/ReturnData.lean`
+  (written by `py/returns.py`), `lean/Forever.lean`, `lean/FromBlank.lean` (written by `py/cycle16.py`), all kernel:
+  `forever` and `lost_of_halts` for every tape beyond the second cluster, `run_from_blank` and `lost_of_haltsFromBlank`
+  for the run from blank tape from step 129,631 on.
 - Trusted computation: `c/raysim.cpp` (exact, checked against `c/leftsnaps.c`): no halt in 10^15 steps
   (16,739,224 sweeps, tape from -33,478,448 to 134,420, 39,130 walls; 18 minutes).
 - Heuristic: the periods beyond the proved classes, the random model.
@@ -90,12 +122,15 @@ roughly 0.1.
 ## What is open
 
 Whether it halts. A non-halting proof would have to show that turns on `1100` always come back in the safe phase,
-which depends on the irregular high part; the local rules allow the unsafe return. A halt is plausible but far.
+which depends on the irregular high part; the local rules allow the unsafe return. The low part is
+settled (`forever`): it can only fail to go round if the ray is lost beyond it. A halt is plausible but far.
 
 ## Reproduce
 
 ```sh
 python3 holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/py/rays.py            # rewrites lean/Rays.lean
+python3 holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/py/cycle16.py         # rewrites lean/Cycle16.lean, Cycle16Glue.lean, FromBlank.lean
+python3 holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/py/returns.py         # rewrites lean/ReturnData.lean
 g++ -O2 -o /tmp/raysim holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/c/raysim.cpp
 /tmp/raysim 1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF 1100000000 1 | head -16032 | python3 holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/py/sweeps.py 16001 32   # rewrites lean/Sweeps.lean
 python3 holdouts/1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF/py/check_raysim.py      # raysim = direct, 10^9 steps

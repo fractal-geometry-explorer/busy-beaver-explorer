@@ -1,5 +1,8 @@
 # 1RB0RE_1LC0RA_1RE1LD_0LB0LF_1RA1RA_0LD---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 123390, group G12. Whether it halts from blank tape is **open**. Family: two-level counter (a fast
 binary counter at the right end, one walker step per round in a list of 6-cell digits, rebuilds).
 

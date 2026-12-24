@@ -1,5 +1,8 @@
 # 1RB1RD_1LC0RE_1LD1LC_1RA0LB_0RD0RF_0RD---
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 178401, group G10 (one side grows like √t, the other like a smaller power). Family: **bouncer with a sorted list of blocks 1^(6j+1)**. Halting from blank tape: **halts** (busycoq PR 93).
 
 **Decided outside: it halts.** busycoq PR 93 (Alex Havrilla of DeepMind) proves it in Rocq; compiled here with Coq 8.20.1, no axioms. The proof reflects the tape and renames the states (A, B, C, D become C, D, A, B) to get the table `1RB1RA_1LC0RD_1LD1LB_1RA0LE_0LB0LF_0LB---` started in C, and runs a fast engine over rows of digit words `D n = 1 (11)^n 00`, every step of it proved sound, from blank tape to the halt (2,452,242 engine steps); see the explainer page.

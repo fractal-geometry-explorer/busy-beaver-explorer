@@ -1,5 +1,8 @@
 # 1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it halts**, by a Lean proof that uses native_decide. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 58953. One of the six-state holdouts. **It halts** (trusted computation, 21 December 2026, checked a second way on 23 December; see below).
 
 | state | read 0 | read 1 |

@@ -1,5 +1,8 @@
 # 1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA
 
+<!-- decision note: written by holdouts/decision_banner.py -->
+> **Decided: it never halts**, by a proof made outside this repository. Text below may date from before the decision and call the machine open. The details are in [`status.json`](status.json).
+
 bbchallenge id 128426. One of the six-state holdouts whose halting from blank tape is open (group G11).
 
 Family **G11-X** (nested transfers between counters, `1RB---_0LC0RB`): this machine is the twin of 1RB---_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE (D, E and F written differently): at all 34 visits of the head to a new cell in the first 1.5·10^9 steps the two machines have exactly the same tape, this one about 5% sooner (step 1,022,064,510 against 1,078,844,998 for the 34th).
