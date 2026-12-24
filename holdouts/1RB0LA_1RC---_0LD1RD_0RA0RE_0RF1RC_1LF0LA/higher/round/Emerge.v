@@ -8,6 +8,8 @@
     Why: a walker that overflows in a gap leaves an exact first block there ([first_block]), and every gap behind that
     block is at least 2*4^n - 2.  That is always long enough for the next walker to overflow behind the exact marks, so
     each pair of visits ([visit_even], [visit_odd]) adds one exact mark.
+    Absorptions by the old main counter are included (class [Absorb]): all that is asked of one is that it leaves the walker's
+    blocks and then a long gap; absorb_check.py checks this on the simulated ones.
     Not covered: whether a walker fails further out, and what stands behind the marks when the level has all of them.
 
     coqc -Q . BusyCoq NearEnd.v, then Fill.v, then Emerge.v (Coq 8.20.1, 30 s); emerge_check.py tests random tapes. *)
@@ -34,24 +36,44 @@ Proof.
              | left; match goal with H : 2 * (?x + ?a) = 2 * (?x + ?b) |- _ => replace a with b by lia end; reflexivity ].
 Qed.
 
+(** ** Absorptions
+    In the real run the remains of the old main counter stand behind the listed gaps: [tl = []] means that the mark behind
+    the present gap is the first mark of the remains.  A walker that gets there is absorbed, and what is left of its restart
+    is its blocks, one long gap g and new remains.  How g comes about is not modelled; [merge T v n z g] is any relation
+    that leaves a long gap.  The pure run has no absorptions ([pure]). *)
+Class Absorb := { merge : Z -> Z -> Z -> Z -> Z -> Prop;
+  merge_big : forall T v n z g, merge T v n z g -> T + 8 * (M n - v) + 2 * 4 ^ (n + 2) <= g }.
+#[export] Instance pure : Absorb | 100 := { merge := fun _ _ _ _ _ => False; merge_big := fun _ _ _ _ _ H => False_ind _ H }.
+Definition arrived (s : cfg) := tl s = [] /\ (z s = 0 \/ z s = 1) /\ v s <= M (n s).
+Lemma arrived_end s s' : arrived s -> step s s' -> s' = s.
+Proof.
+  intros (H1 & H2 & H3) H. destruct H; fields; try discriminate; subst; try (exfalso; Z.div_mod_to_equations; lia).
+  assert (I = 0) by lia. subst I. f_equal; lia.
+Qed.
+
+Section Emerge.
+Context {A : Absorb}.
+
 (** ** What a walker leaves, from any state on *)
 Inductive leavesC (s : cfg) : list tok -> Prop :=
 | lvC k T v n z t' c i : steps s (Cfg k T v n z t') -> c = M n - v -> 0 <= c -> 2 * c + Z2 n + 9 <= z -> n = Z.of_nat i + 1 ->
-    1 <= n -> leavesC s (gaps (k ++ [T + 2 * c - (4 * n - 1)]) ++ stairs i ++ E :: G (z - (2 * c + Z2 n + 9)) :: t').
-Lemma leaves_C T1 w1 N1 z0 t out : leaves T1 w1 N1 z0 t out <-> leavesC (At [] T1 w1 N1 z0 t) out.
-Proof. split; intros [k T v n z t' c i H1 H2 H3 H4 H5 H6]; econstructor; eassumption. Qed.
-
-Lemma leaves_step a b out : step a b -> leavesC a out -> leavesC b out.
+    1 <= n -> leavesC s (gaps (k ++ [T + 2 * c - (4 * n - 1)]) ++ stairs i ++ E :: G (z - (2 * c + Z2 n + 9)) :: t')
+| lvA k T v n z g : steps s (Cfg k T v n z []) -> z = 0 \/ z = 1 -> v <= M n -> merge T v n z g -> leavesC s (gaps (k ++ [g])).
+Lemma end_steps d a b : (forall x, step d x -> x = d) -> steps a d -> step a b -> steps b d.
 Proof.
-  intros Hs [k T v n z t' c i H Hc Hc0 Hz Hn Hn1].
-  enough (steps b (Cfg k T v n z t')) by (econstructor; eassumption).
-  assert (Hd : dead (Cfg k T v n z t')) by (unfold dead; fields; lia).
-  clear Hc Hc0 Hz Hn Hn1. remember (Cfg k T v n z t') as d eqn:Ed. clear Ed. revert b Hs.
-  induction H as [d | a a1 d Ha Hr IH]; intros b Hs; [destruct (dead_end _ _ Hd Hs)|].
+  intros He H. revert b. induction H as [d | a a1 d Ha Hr IH]; intros b Hs; [rewrite (He _ Hs); constructor|].
   destruct (step_det _ _ _ Hs Ha) as [-> | [-> | ->]].
   - exact Hr.
   - exact (st_step _ _ _ Ha Hr).
-  - apply IH; assumption.
+  - apply IH; auto.
+Qed.
+Lemma leaves_step a b out : step a b -> leavesC a out -> leavesC b out.
+Proof.
+  intros Hs [k T v n z t' c i H Hc Hc0 Hz Hn Hn1 | k T v n z g H Hz Hv Hm].
+  - enough (steps b (Cfg k T v n z t')) by (eapply lvC; eassumption).
+    apply (end_steps _ a); auto. intros x Hx. exfalso. eapply dead_end; [|exact Hx]. unfold dead; fields; lia.
+  - enough (steps b (Cfg k T v n z [])) by (eapply lvA; eassumption).
+    apply (end_steps _ a); auto. intros x Hx. apply arrived_end; [|exact Hx]. unfold arrived. auto.
 Qed.
 Lemma leaves_steps a b out : steps a b -> leavesC a out -> leavesC b out.
 Proof. induction 1 as [|a b c H _ IH]; auto. intros Ho. apply IH, (leaves_step _ _ _ H Ho). Qed.
@@ -73,38 +95,69 @@ Qed.
 Lemma leaves_unframe k0 k T v n z t out : leavesC (Cfg (k0 ++ k) T v n z t) out ->
   exists out', out = gaps k0 ++ out' /\ leavesC (Cfg k T v n z t) out'.
 Proof.
-  intros [k1 T1 v1 n1 z1 t1 c i H Hc Hc0 Hz Hn Hn1]. destruct (unframe k0 _ _ H k eq_refl) as (k' & E & H'). fields. subst k1.
-  eexists. split; [|econstructor; eassumption]. rewrite <- app_assoc, gaps_app, <- app_assoc. reflexivity.
+  intros [k1 T1 v1 n1 z1 t1 c i H Hc Hc0 Hz Hn Hn1 | k1 T1 v1 n1 z1 g H Hz Hv Hm];
+    destruct (unframe k0 _ _ H k eq_refl) as (k' & E & H'); fields; subst k1.
+  - eexists. split; [|eapply lvC; eassumption]. rewrite <- app_assoc, gaps_app, <- app_assoc. reflexivity.
+  - eexists. split; [|eapply lvA; eassumption]. rewrite <- app_assoc, gaps_app. reflexivity.
 Qed.
 Lemma leaves_reach s out : 0 <= n s -> ks s = [] -> leavesC s out -> exists g t, out = G g :: t /\ reach s <= g.
 Proof.
-  intros HN Hk [k T v n z t' c i Hs Hc Hc0 _ _ _]. destruct s as [ks0 T0 v0 n0 z0 t0]. fields. subst ks0.
-  destruct (roomy_steps (reach (Cfg [] T0 v0 n0 z0 t0)) _ _ Hs HN) as [HR _]; [unfold roomy; fields; lia|].
-  unfold roomy in HR. fields. unfold reach in HR at 2. fields.
-  destruct k as [|b k]; cbn [app gaps map]; do 2 eexists; (split; [reflexivity|]); lia.
+  intros HN Hk Ho. destruct s as [ks0 T0 v0 n0 z0 t0]. fields. subst ks0.
+  assert (HR : forall d, steps (Cfg [] T0 v0 n0 z0 t0) d -> roomy (reach (Cfg [] T0 v0 n0 z0 t0)) d /\ 0 <= n d).
+  { intros d Hs. apply (roomy_steps _ _ _ Hs HN). unfold roomy; fields; lia. }
+  destruct Ho as [k T v n z t' c i Hs Hc Hc0 _ _ _ | k T v n z g Hs Hz Hv Hm]; destruct (HR _ Hs) as [H1 H2];
+    unfold roomy in H1; fields; unfold reach in H1 at 2; fields;
+    (destruct k as [|b k]; cbn [app gaps map]; do 2 eexists; (split; [reflexivity|]); [|lia]); [lia|].
+  apply merge_big in Hm. pose proof (p4pos (n + 2)). lia.
+Qed.
+(* without a block so far a walker has only gained digits *)
+Lemma no_block s d : steps s d -> 0 <= n s -> ks d = [] -> ks s = [] /\ n s <= n d /\ reach s <= reach d.
+Proof.
+  induction 1 as [s | s a d Ha _ IH]; intros HN Hk; [repeat split; auto; lia|].
+  assert (Hr := roomy_step (reach s) _ _ Ha HN). unfold roomy in Hr.
+  assert (Hn : 0 <= n a) by (destruct Ha; fields; lia).
+  destruct (IH Hn Hk) as (H1 & H2 & H3). rewrite H1 in Hr.
+  assert (Hs : ks s = [] /\ n s <= n a) by (destruct Ha; fields; try (split; [exact H1 | lia]); destruct k; discriminate).
+  destruct Hs as [Hs1 Hs2]. rewrite Hs1 in Hr. destruct (Hr ltac:(lia)) as [Hr1 _]. repeat split; [exact Hs1 | lia | lia].
 Qed.
 
 (** ** The first block, when the gap is long enough: it is exact, and the gap behind it is long *)
 Definition wide (B : Z) (l : list tok) := match l with G g :: _ => B <= g | _ => False end.
 Lemma stairs_wide i r : wide (2 * 4 ^ (Z.of_nat i + 2) - 2) (stairs (S i) ++ r).
 Proof. cbn. lia. Qed.
+Lemma dead_out T w n z t out : 0 <= w -> 2 <= n -> 2 * w + Z2 n + 9 <= z -> leavesC (At [] T w n z t) out ->
+  out = G (T + 2 * w - 4 * n + 1) :: stairs (Z.to_nat n - 1) ++ E :: G (z - (2 * w + Z2 n + 9)) :: t.
+Proof.
+  intros Hw Hn Hz Ho. assert (Hd : dead (At [] T w n z t)) by (unfold dead, At; fields; lia).
+  pose proof (Z2_eq n). pose proof (p4pos (n + 1)).
+  destruct Ho as [k1 T1 v1 n1 z1 t1 c i Hs Hc Hc0 Hz1 Hi Hn1 | k1 T1 v1 n1 z1 g Hs Hz1 _ _];
+    remember (At [] T w n z t) as a eqn:Ea;
+    (match type of Hs with steps _ ?d => remember d as b eqn:Eb end; destruct Hs as [a | a a1 b Ha _]; [|destruct (dead_end _ _ Hd Ha)]);
+    rewrite Ea in Eb; unfold At in Eb; injection Eb as <- <- <- <- <- E1; [subst t1 | lia].
+  cbn [app gaps map]. replace (Z.to_nat n - 1)%nat with i by lia. replace c with w by lia. f_equal. f_equal. lia.
+Qed.
 Lemma first_block T w n z t out : 2 <= n -> 0 <= w -> 2 * w + 4 * n + 10 <= z -> leavesC (At [] T w n z t) out ->
   exists out', out = G (T + 2 * w - 4 * n + 1) :: out' /\ wide (2 * 4 ^ n - 2) out'.
 Proof.
-  intros Hn Hw Hz [k T1 v1 n1 z1 t1 c i Hs Hc Hc0 Hz1 Hi Hn1].
-  remember (At [] T w n z t) as s eqn:Es. remember (Cfg k T1 v1 n1 z1 t1) as d eqn:Ed. destruct Hs as [s | s a d Ha Hr].
-  - rewrite Es in Ed. unfold At in Ed. injection Ed as <- <- <- <- <- <-. cbn [app gaps map]. eexists. split; [f_equal; f_equal; lia|].
-    assert (Hi' : exists i', i = S i') by (destruct i as [|i']; [lia | eauto]). destruct Hi' as (i' & ->).
-    pose proof (stairs_wide i' (E :: G (z - (2 * c + Z2 n + 9)) :: t)) as HW.
-    replace (Z.of_nat i' + 2) with n in HW by lia. exact HW.
-  - subst s d. unfold At in Ha. inversion Ha; subst; try (exfalso; Z.div_mod_to_equations; lia).
-    assert (Ho := lvC _ _ _ _ _ _ _ _ i Hr eq_refl Hc0 Hz1 eq_refl Hn1). cbn [app] in Ho.
-    change [T + 2 * (M n - (M n - w)) - (4 * n - 1)] with ([T + 2 * (M n - (M n - w)) - (4 * n - 1)] ++ []) in Ho.
+  intros Hn Hw Hz Ho.
+  destruct (Z_lt_le_dec z (2 * w + Z2 n + 9)) as [Hd|Hd].
+  - assert (Hdiv := Z.div_mod z 2 ltac:(lia)). assert (Hm2 := Z.mod_pos_bound z 2 ltac:(lia)).
+    pose proof (p4mod n ltac:(lia)) as [q Hq]. pose proof (p4lin n). set (J := Z.min (z / 2 - w) (4 ^ n)) in *.
+    assert (Hs : step (At [] T w n z t) (Cfg ([] ++ [T + 2 * (M n - (M n - w)) - (4 * n - 1)]) (4 * n - 7 + 2 * J)
+                   ((3 * J - 5 - 4 ^ n) / 3) (n - 1) (z - 2 * (M n - (M n - w) + J)) t)).
+    { assert (H16 : 4 ^ n = 16 * 4 ^ (n - 2)) by (replace n with (2 + (n - 2)) at 1 by lia; rewrite Z.pow_add_r by lia; reflexivity).
+      pose proof (p4lin (n - 2)). unfold At. apply (s_over _ _ _ _ _ _ _ J); unfold J; try lia.
+      - Z.div_mod_to_equations; lia.
+      - unfold low. pose proof (M_eq (n - 1)) as HM. replace (n - 1 + 1) with n in * by lia. Z.div_mod_to_equations; lia. }
+    apply (leaves_step _ _ _ Hs) in Ho. cbn [app] in Ho. rewrite <- (app_nil_r [_]) in Ho.
     apply leaves_unframe in Ho as (out' & -> & Ho). exists out'. split; [cbn [gaps map app]; f_equal; f_equal; lia|].
     apply leaves_reach in Ho as (g & t0 & -> & Hg); [|fields; lia | reflexivity]. unfold reach in Hg. fields. cbn [wide].
     pose proof (M_eq (n - 1)) as HM. replace (n - 1 + 1) with n in HM by lia.
-    set (J := Z.min (z / 2 - (M n - (M n - w))) (4 ^ n)) in *.
-    pose proof (Z.div_mod (3 * J - 5 - 4 ^ n) 3 ltac:(lia)). lia.
+    clear -Hg HM Hq Hn. Z.div_mod_to_equations; lia.
+  - rewrite (dead_out T w n z t out) by (auto; lia). eexists. split; [reflexivity|].
+    replace (Z.to_nat n - 1)%nat with (S (Z.to_nat (n - 2))) by lia.
+    pose proof (stairs_wide (Z.to_nat (n - 2)) (E :: G (z - (2 * w + Z2 n + 9)) :: t)) as HW.
+    replace (Z.of_nat (Z.to_nat (n - 2)) + 2) with n in HW by lia. exact HW.
 Qed.
 
 (** ** One walker at a level with m exact marks and anything behind them *)
@@ -231,19 +284,31 @@ Proof.
   intros He. induction 1 as [|a b d H _ IH]; auto. intros Hn HL. apply IH; [|apply (late_step _ _ a); auto].
   destruct H; fields; lia.
 Qed.
+Lemma late_block e T w n z t out : 0 <= e -> 2 <= n -> 0 <= z -> z / 2 + e <= w -> leavesC (At [] T w n z t) out ->
+  wide (T + 2 * w - 4 * n + 1 + 6 * e + 12) out.
+Proof.
+  intros He Hn Hz0 Hz Ho.
+  assert (HL : forall d, steps (At [] T w n z t) d -> late e (T + 2 * w - 4 * n + 1) d).
+  { intros d Hs. apply (late_steps e _ _ _ He Hs); [unfold At; fields; lia|]. unfold At, late, reach. fields. left.
+    split; [reflexivity|]. split; [lia|]. lia. }
+  destruct Ho as [k T1 v n1 z1 t0 c i Hs Hc Hc0 Hz1 _ Hn1 | k T1 v n1 z1 g Hs Hz1 Hv Hm]; destruct (HL _ Hs) as [(H0 & H1 & H2 & Hl) | HR]; fields.
+  - exfalso; pose proof (Z2_eq n1); pose proof (p4pos (n1 + 1)); Z.div_mod_to_equations; lia.
+  - unfold roomy, reach in HR. fields. destruct k as [|b k]; cbn [app gaps map wide]; lia.
+  - subst k. cbn [app gaps map wide]. unfold reach in H1. fields. apply merge_big in Hm.
+    destruct (no_block _ _ Hs) as (_ & H3 & _); [unfold At; fields; lia | reflexivity|]. unfold At in H3. fields.
+    pose proof (p4lin (n1 + 2)). Z.div_mod_to_equations; lia.
+  - unfold roomy, reach in HR. fields. destruct k as [|b k]; cbn [app gaps map wide]; [|lia]. apply merge_big in Hm.
+    destruct (no_block _ _ Hs) as (_ & H3 & _); [unfold At; fields; lia | reflexivity|]. unfold At in H3. fields.
+    pose proof (p4lin (n1 + 2)). lia.
+Qed.
 Lemma visit_short N T0 w0 g t b : entry N w0 -> g <= 2 * w0 - 2 * N -> visit N T0 w0 (G g :: t) b ->
   exists g1 t1, b = G g1 :: t1 /\ 2 * w0 + 4 * N + 21 <= g1.
 Proof.
   intros (HN & _ & Hw0 & _) Hg (g' & t' & g1 & t1 & Ea & -> & Hg' & Ho). apply Ginj in Ea as [<- <-].
-  do 2 eexists. split; [reflexivity|]. remember (G g1 :: t1) as out eqn:Eo. destruct Ho as [k T v n z t0 c i Hs Hc Hc0 Hz _ Hn1].
-  assert (HL : late (N + 5) (T0 + 2 * w0 - 4 * N + 1) (Cfg k T v n z t0)).
-  { apply (late_steps (N + 5) _ _ _ ltac:(lia) Hs); [unfold At; fields; lia|].
-    unfold At, late, reach. fields. left. split; [reflexivity|]. split; [lia|]. Z.div_mod_to_equations; lia. }
-  destruct HL as [(_ & _ & _ & Hl) | HR]; fields; [exfalso; pose proof (Z2_eq n); pose proof (p4pos (n + 1)); Z.div_mod_to_equations; lia|].
-  unfold roomy, reach in HR. fields. destruct k as [|b k]; cbn [app gaps map] in Eo; apply Ginj in Eo as [<- _]; lia.
+  do 2 eexists. split; [reflexivity|]. apply (late_block (N + 5)) in Ho; [|lia|lia|lia|Z.div_mod_to_equations; lia].
+  cbn [wide] in Ho. lia.
 Qed.
 
-(** Number of visits: the level has m exact odd marks after 2m + 1 visits (one more when the first gap is short). *)
 Inductive visits N T0 w0 : nat -> list tok -> list tok -> Prop :=
 | vs_0 a : visits N T0 w0 0 a a
 | vs_S m a b c : visits N T0 w0 m a b -> visit N T0 w0 b c -> visits N T0 w0 (S m) a c.
@@ -267,36 +332,54 @@ Proof.
 Qed.
 
 (** ** Restarts *)
-Lemma leaves_det s o1 o2 : leavesC s o1 -> leavesC s o2 -> o1 = o2.
+(* one restart: the walker dies, or it is absorbed by the remains behind the listed gaps *)
+Inductive cycleA : list tok -> list tok -> Prop :=
+| cy_die a y : cycle a y -> cycleA a y
+| cy_abs g t k T v n z g1 : 32 <= g -> steps (Cfg [] 74 2116 5 (g - 32) t) (Cfg k T v n z []) -> z = 0 \/ z = 1 -> v <= M n ->
+    merge T v n z g1 -> 46 <= hd 0 (k ++ [g1]) -> cycleA (G g :: t) (cut (gaps (k ++ [g1]))).
+Inductive cyclesA : nat -> list tok -> list tok -> Prop :=
+| csA_0 a : cyclesA 0 a a
+| csA_S m a b c : cycleA a b -> cyclesA m b c -> cyclesA (S m) a c.
+Lemma cycles_A m a y : cycles m a y -> cyclesA m a y.
+Proof. induction 1; econstructor; eauto using cycleA. Qed.
+Lemma cycle_leaves a y : cycleA a y -> exists g t out, a = G g :: t /\ leavesC (Cfg [] 74 2116 5 (g - 32) t) out /\ y = cut out.
 Proof.
-  intros [k T v n z t c i Hs Hc Hc0 Hz Hn Hn1] H2. apply (leaves_steps _ _ _ Hs) in H2.
-  assert (Hd : dead (Cfg k T v n z t)) by (unfold dead; fields; lia).
-  destruct H2 as [k2 T2 v2 n2 z2 t2 c2 i2 Hs2 Hc2 _ _ Hi2 _].
-  remember (Cfg k T v n z t) as a eqn:Ea. remember (Cfg k2 T2 v2 n2 z2 t2) as d eqn:Ed.
-  destruct Hs2 as [a | a b d Hb _]; [|destruct (dead_end _ _ Hd Hb)].
-  rewrite Ea in Ed. injection Ed as <- <- <- <- <- <-. subst c c2. replace i2 with i by lia. reflexivity.
+  intros [a0 y0 [g t k T v n z t' c i _ Hs Hc Hc0 Hz Hn Hn1 _] | g t k T v n z g1 _ Hs Hz Hv Hm _]; do 3 eexists;
+    (split; [reflexivity|]); (split; [|reflexivity]); [eapply lvC | eapply lvA]; eassumption.
 Qed.
-Lemma cycle_leaves a y : cycle a y -> exists g t out, a = G g :: t /\ leavesC (Cfg [] 74 2116 5 (g - 32) t) out /\ y = cut out.
-Proof. intros [g t k T v n z t' c i _ Hs Hc Hc0 Hz Hn Hn1 _]. do 3 eexists. split; [reflexivity|]. split; [econstructor; eassumption | reflexivity]. Qed.
-Lemma cycle_det a y y' : cycle a y -> cycle a y' -> y = y'.
+Lemma steps_end a d d' : steps a d -> steps a d' -> dead d -> (forall x, step d' x -> x = d') -> d = d'.
 Proof.
-  intros H H'. apply cycle_leaves in H as (g & t & o & E & Ho & ->). apply cycle_leaves in H' as (g' & t' & o' & E' & Ho' & ->).
-  subst a. apply Ginj in E' as [<- <-]. rewrite (leaves_det _ _ _ Ho Ho'). reflexivity.
+  intros H H' Hd He. assert (H1 : steps d d').
+  { clear Hd. induction H as [|a b d H _ IH]; auto. apply IH. exact (end_steps _ _ _ He H' H). }
+  destruct H1 as [|d b d' H1 _]; [reflexivity | destruct (dead_end _ _ Hd H1)].
 Qed.
-Lemma cycles_split m p a y : cycles (m + p) a y -> exists x, cycles m a x /\ cycles p x y.
+(* a restart whose walker dies has one result *)
+Lemma cycle_det a y y' : cycle a y -> cycleA a y' -> y = y'.
+Proof.
+  intros [g t k T v n z t' c i _ Hs Hc Hc0 Hz Hn Hn1 _] H'. apply cycle_leaves in H' as (g' & t2 & o & E & Ho & ->).
+  apply Ginj in E as [<- <-]. assert (Hd : dead (Cfg k T v n z t')) by (unfold dead; fields; lia).
+  destruct Ho as [k2 T2 v2 n2 z2 t3 c2 i2 Hs2 Hc2 Hc3 Hz2 Hi2 _ | k2 T2 v2 n2 z2 g1 Hs2 Hz2 Hv2 _].
+  - assert (E := steps_end _ _ _ Hs Hs2 Hd ltac:(intros x Hx; exfalso; eapply dead_end; [|exact Hx]; unfold dead; fields; lia)).
+    injection E as <- <- <- <- <- <-. subst c c2. replace i2 with i by lia. reflexivity.
+  - assert (E := steps_end _ _ _ Hs Hs2 Hd ltac:(intros x Hx; apply arrived_end; [unfold arrived; auto | exact Hx])).
+    injection E as <- <- <- <- <- ->. exfalso. pose proof (Z2_eq n). pose proof (p4pos (n + 1)). lia.
+Qed.
+Lemma cycles_split m p a y : cyclesA (m + p) a y -> exists x, cyclesA m a x /\ cyclesA p x y.
 Proof.
   revert a. induction m as [|m IH]; intros a H; [exists a; split; [constructor | exact H]|].
   cbn [Nat.add] in H. inversion H as [|? ? b ? H1 H2]; subst. destruct (IH _ H2) as (x & H3 & H4). exists x. split; [econstructor; eassumption | exact H4].
 Qed.
-Lemma cycles_det m a y y' : cycles m a y -> cycles m a y' -> y = y'.
+Lemma cyclesA_trans m p a b c : cyclesA m a b -> cyclesA p b c -> cyclesA (m + p) a c.
+Proof. induction 1; cbn [Nat.add]; [auto | econstructor; eauto]. Qed.
+Lemma cycles_det m a y y' : cycles m a y -> cyclesA m a y' -> y = y'.
 Proof.
   intros H. revert y'. induction H as [a | m a b y H1 _ IH]; intros y' H'; inversion H'; subst; [reflexivity|].
-  apply IH. match goal with H2 : cycle a ?b' |- _ => rewrite (cycle_det _ _ _ H1 H2); assumption end.
+  apply IH. match goal with H2 : cycleA a ?b' |- _ => rewrite (cycle_det _ _ _ H1 H2); assumption end.
 Qed.
 
 (** 2^(k+1) restarts behind k full levels are one visit of the tape behind them. *)
 Lemma visit_cycles ls N T0 w0 g t y : start ls -> next ls N T0 w0 -> 11 <= g ->
-  cycles (2 ^ S (length ls)) (put ls (zeros ls) (G g :: t)) y -> exists b, y = put ls (zeros ls) b /\ visit N T0 w0 (G g :: t) b.
+  cyclesA (2 ^ S (length ls)) (put ls (zeros ls) (G g :: t)) y -> exists b, y = put ls (zeros ls) b /\ visit N T0 w0 (G g :: t) b.
 Proof.
   intros Hl (K & He & _ & [K0 HK] & _ & H) Hg Hy. pose proof He as (HN & _ & Hw0 & _). cbn [put] in Hy.
   replace (2 ^ S (length ls))%nat with ((2 ^ S (length ls) - 1) + 1)%nat in Hy
@@ -319,7 +402,7 @@ Proof.
   unfold reach, At in Hr. fields. lia.
 Qed.
 Lemma visits_cycles ls N T0 w0 : start ls -> next ls N T0 w0 -> forall m a y, wide 11 a ->
-  cycles (m * 2 ^ S (length ls)) (put ls (zeros ls) a) y -> exists b, y = put ls (zeros ls) b /\ visits N T0 w0 m a b /\ wide 11 b.
+  cyclesA (m * 2 ^ S (length ls)) (put ls (zeros ls) a) y -> exists b, y = put ls (zeros ls) b /\ visits N T0 w0 m a b /\ wide 11 b.
 Proof.
   intros Hl Hn m. induction m as [|m IH]; intros a y Ha Hy.
   - cbn [Nat.mul] in Hy. inversion Hy; subst. exists a. split; [reflexivity|]. split; [constructor | exact Ha].
@@ -336,7 +419,7 @@ Qed.
     level's own lead gap (2 w0 - 2N < g < 2 w0 + 4N + 21) are left out. *)
 Theorem level_emerges ls : start ls -> exists N w0 l, start (ls ++ [l]) /\ lN l = N /\ N + 3 = 2 ^ (Z.of_nat (length ls) + 4) /\
   forall g t s m y, 11 <= g -> (s = 1%nat /\ 2 * w0 + 4 * N + 21 <= g) \/ (s = 2%nat /\ g <= 2 * w0 - 2 * N) -> (m <= S (lh l))%nat ->
-    cycles ((2 * m + s) * 2 ^ S (length ls)) (tape_of ls (zeros ls) g t) y ->
+    cyclesA ((2 * m + s) * 2 ^ S (length ls)) (tape_of ls (zeros ls) g t) y ->
     exists R, y = put ls (zeros ls) (odR N w0 m R) /\ wide (B N) R.
 Proof.
   intros Hl. destruct (next_exists ls Hl) as (N & T0 & w0 & Hn). pose proof Hn as (K & He & HN & _ & Hs & _).
@@ -350,4 +433,8 @@ Proof.
     [|intros j Hj; apply Hfit; lia | exact Hv | exists R; auto].
   exact (first_visits _ _ _ _ _ _ He Hs1).
 Qed.
+End Emerge.
+(** without absorptions: the restarts of the round model as in NearEnd.v *)
+Lemma cycles_pure m a y : @cyclesA pure m a y -> cycles m a y.
+Proof. induction 1 as [|m a b c H _ IH]; [constructor|]. econstructor; [|exact IH]. destruct H as [a y H|]; [exact H | contradiction]. Qed.
 Print Assumptions level_emerges.
