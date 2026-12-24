@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC: ten rounds of the countdown chained by one rule",
+ "text": "The countdown of the next rebuild is now followed round after round without hand work: one rule finds where the tape splits and the formula of the block side. Ten rounds, the longest adding about 6.9&middot;10<sup>69</sup> to the binary count on the block side; no halt. Short rounds can eat words of that count, and earlier rebuilds of the real run ended when short rounds had eaten all of it. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC"
+ ]
+}
