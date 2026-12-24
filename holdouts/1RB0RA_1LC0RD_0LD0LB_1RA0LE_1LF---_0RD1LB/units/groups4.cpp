@@ -1,6 +1,7 @@
 // Like groups.cpp, but explores only what a given set of rhythms can reach, so that four units fit into memory.
 // Configurations, the shortening of long stretches and the phases are those of groups.cpp.
-// usage: groups4 units.txt M MAXSTATES HEAD R.txt     HEAD: side of the head at the start, 0 left, 1 right
+// usage: groups4 units.txt M MAXSTATES HEAD R.txt [BREAKS]     HEAD: side of the head at the start, 0 left, 1 right
+// BREAKS: allow up to so many letters that R forbids; after each, any allowed rhythm may start afresh
 // build: g++ -O3 -march=native -fopenmp -o groups4 groups4.cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -43,13 +44,14 @@ int main(int c,char**v){ ifstream f(v[1]); vector<pair<string,int>> U; string s;
   function<void(int,string,int)> rec=[&](int i,string a,int sd2){ if(i==M){ int z=0; starts.push_back(get(canon(a,z),sd2)); return; }
       for(auto&u:U) if(u.second==sd2){ if(i==0){ rec(1,u.first,sd2); continue; } for(int g=44;g<48;g++){ string b=a; for(int q=0;q<g;q++) b.push_back(1-b.back()); if(b.back()==u.first[0]) continue; rec(i+1,b+u.first,sd2);} } };
   rec(0,"",only); sort(starts.begin(),starts.end()); starts.erase(unique(starts.begin(),starts.end()),starts.end());
-  vector<E2> e; vector<uint32_t> EP; vector<uint64_t> tab(1<<24,0),Q; vector<uint32_t> from; size_t mask=tab.size()-1,hh=0,first=0,tr=0,ml=0;
+  vector<E2> e; vector<uint32_t> EP; vector<uint64_t> Q; vector<uint32_t> tab(1<<24,0); vector<uint32_t> from; size_t mask=tab.size()-1,hh=0,first=0,tr=0,ml=0;
   auto enc=[&](uint64_t i,int q,int j){ return (i*5+q)*n+j; };
-  auto ins=[&](uint64_t k,uint32_t fr){ size_t h=(k*0x9E3779B97F4A7C15ULL>>20)&mask; while(tab[h]){ if(tab[h]==k+1) return; h=(h+1)&mask; } tab[h]=k+1; Q.push_back(k); from.push_back(fr);
-      if(Q.size()*2>mask){ tab.assign(tab.size()*2,0); mask=tab.size()-1; for(uint64_t y:Q){ size_t g=(y*0x9E3779B97F4A7C15ULL>>20)&mask; while(tab[g]) g=(g+1)&mask; tab[g]=y+1; } } };
+  Q.reserve(cap+20000000); from.reserve(cap+20000000);
+  auto ins=[&](uint64_t k,uint32_t fr){ size_t h=(k*0x9E3779B97F4A7C15ULL>>20)&mask; while(tab[h]){ if(Q[tab[h]-1]==k) return; h=(h+1)&mask; } Q.push_back(k); from.push_back(fr); tab[h]=Q.size();
+      if(Q.size()*4>mask*3){ size_t m=tab.size()*2; vector<uint32_t>().swap(tab); tab.assign(m,0); mask=m-1; for(size_t y=0;y<Q.size();y++){ size_t g=(Q[y]*0x9E3779B97F4A7C15ULL>>20)&mask; while(tab[g]) g=(g+1)&mask; tab[g]=y+1; } } };
   for(uint32_t x:starts) ins(enc(x,4,0),UINT32_MAX);
-  struct R1{ E2 e; string out[2]; K k[2]; vector<pair<string,K>> up; int sd[2],kind[2]; }; size_t a=0; const size_t BATCH=400000; auto t0=time(0);
-  while(a<Q.size()&&Q.size()<cap&&!hh){ size_t b=min(Q.size(),a+BATCH); e.resize(S.size(),E2{{0,0},{0,0},{0,0},0,0,0}); vector<uint32_t> need; for(size_t z=a;z<b;z++){ uint32_t i=Q[z]/n/5; if(!e[i].done){ e[i].done=1; need.push_back(i); } }
+  struct Late{ size_t a; int y; u8 q; int j; }; vector<Late> later; int layer=0, maxb=c>6?atoi(v[6]):0; struct R1{ E2 e; string out[2]; K k[2]; vector<pair<string,K>> up; int sd[2],kind[2]; }; size_t a=0; const size_t BATCH=400000; auto t0=time(0); size_t say=0;
+  more: while(a<Q.size()&&Q.size()<cap&&!hh){ size_t b=min(Q.size(),a+BATCH); e.resize(S.size(),E2{{0,0},{0,0},{0,0},0,0,0}); vector<uint32_t> need; for(size_t z=a;z<b;z++){ uint32_t i=Q[z]/n/5; if(!e[i].done){ e[i].done=1; need.push_back(i); } }
     vector<R1> rr(need.size());
     #pragma omp parallel for schedule(dynamic,300)
     for(size_t z=0;z<need.size();z++){ uint32_t i=need[z]; R1&r=rr[z]; string a=S.cells(i); int sd3=S.side(i); r.e.nx[0]=r.e.nx[1]=-1; r.kind[0]=r.kind[1]=-1; r.e.idx[0]=r.e.idx[1]=r.e.dx[0]=r.e.dx[1]=0;
@@ -61,6 +63,8 @@ int main(int c,char**v){ ifstream f(v[1]); vector<pair<string,int>> U; string s;
       auto go=[&](int y,int nq,int nj){ if(y==-2){ if(!hh++) first=a; return; } if(y<0) return; ins(enc(y,nq,nj),a); };
       for(int z=0;z<x.ne;z++) go(EP[x.eps+z],q,j);
       if(S.side(i)==1) go(x.nx[0],q==4?4:(q+x.dx[0])%4,j);
-      else for(int z=0;z<2;z++){ int now=(x.idx[z]+1)%4,nj=j; if(q!=4){ nj=R[j][((now-q)%4+4)%4]; if(nj<0) continue; } go(x.nx[z],(now+x.dx[z])%4,nj); } }
-    if(a%4000000<BATCH) { fprintf(stderr,"%zu done, %zu found, %zu configurations, %ld s\n",a,Q.size(),S.size(),(long)(time(0)-t0)); } }
+      else for(int z=0;z<2;z++){ int now=(x.idx[z]+1)%4,nj=j; if(q!=4){ int l=((now-q)%4+4)%4; nj=R[j][l]; if(nj<0){ if(R[0][l]>=0&&x.nx[z]!=-1&&layer<maxb) later.push_back({a,x.nx[z],(u8)((now+x.dx[z])%4),R[0][l]}); continue; } } go(x.nx[z],(now+x.dx[z])%4,nj); } }
+    if(a>=say && (say=a+30000000)) { fprintf(stderr,"%zu done, %zu found, %zu configurations, %ld s\n",a,Q.size(),S.size(),(long)(time(0)-t0)); } }
+  if(layer<maxb&&a==Q.size()&&!hh){ printf("up to %d breaks: product states %zu, halts 0\n",layer,Q.size()); fflush(stdout); layer++; auto now=later; later.clear();
+    for(auto&l:now) if(l.y==-2){ if(!hh++) first=l.a; } else if(l.y>=0) ins(enc(l.y,l.q,l.j),l.a); goto more; }
   printf("M=%d head starts %s, %zu units, rhythms %s: starts %zu, configurations %zu, product states %zu%s, trouble %zu, longest %zu, halts %zu\n",M,only?"right":"left",U.size(),v[5],starts.size(),S.size(),Q.size(),a==Q.size()&&!hh?" (complete)":" (NOT complete)",tr,ml,hh); }

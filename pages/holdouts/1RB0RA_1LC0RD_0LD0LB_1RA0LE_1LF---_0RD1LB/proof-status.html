@@ -258,6 +258,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>units/haltrow.py</code>, <code>units/closedset.py</code>, <code>units/groups4.cpp</code>, <code>units/oneshot_out.txt</code></p>
       </div>
       <div class="card">
+        <h3>With one colliding pair in front, three units still do not halt</h3>
+        <p>Any row of ordinary units that stay apart, then two units that may collide, then three units that may collide: a complete search over 232,798,074 states finds no halt. If one colliding pair may stand anywhere in the row, the rhythms still lie in a finite closed set (2,506 words of length 12). With any number of colliding pairs the set did not close. Three units can halt only if the rhythm breaks the rules of ordinary rows at least 3 times. Groups that run into other units of the row and the right end are not covered. Not a Lean proof.</p>
+        <p class="where"><code>units/tworows.cpp</code>, <code>units/rhythmsets.cpp</code>, <code>units/groups4.cpp</code>, <code>units/collide_out.txt</code></p>
+      </div>
+      <div class="card">
         <h3>The first two gaps between units always grow</h3>
         <p>The left edge with its first one, two or three units is a deterministic system, and all its cycles were listed, for every kind of unit and every gap class. With one unit the gap grows by 4 per cycle; with two, both gaps grow; with three, only the third gap can shrink. No start halts. The phase words that the sampled cycles send to units one to six are few (185 of length 16); over all choices of units they keep growing with depth.</p>
         <p class="where"><code>units/prefixorbits.py</code>, <code>units/cyclewords.py</code>, <code>units/prefixorbits_out.txt</code></p>
@@ -290,7 +295,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Lean reduces it to one question: does the run ever reach the halting collision (a head moving left meeting <code>1100</code> in state C)? <b>Next step (24 December 2026).</b> One unit or two can never lead to a halt, whatever rhythm the head keeps, and three or four do not behind any number of ordinary units that stay apart. Only a row of units <code>111</code> or <code>000</code> could change that. Next: let the units in front collide too, bound how many <code>111</code> and <code>000</code> stand alone, and add the right end.</p>
+        <p>Not known. Lean reduces it to one question: does the run ever reach the halting collision (a head moving left meeting <code>1100</code> in state C)? <b>Next step (24 December 2026).</b> One unit or two can never lead to a halt, whatever rhythm the head keeps, and three or four do not behind any number of ordinary units that stay apart. Only a row of units <code>111</code> or <code>000</code> could change that. One colliding pair just in front of three units does not change this. Next: decide whether many collisions in front can disturb the rhythm the three times a halt needs, bound how many <code>111</code> and <code>000</code> stand alone, and add the right end.</p>
       </div>
     </div>
   </section>
