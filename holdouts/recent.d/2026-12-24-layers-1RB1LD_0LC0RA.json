@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB: the irregular region is layered",
+ "text": "The region of 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB is not irregular. The machine only ever fills the nearest 00 and then reads rightwards as a small transducer (checked against the machine). On top of that, the region is long stretches of 6-runs and of 2 10 6, the cells before the tail repeat with period 22 or 27 ticks, and a single 00 crosses the region once per stretch; 81 stretches in 3e10 steps follow a simple succession pattern. Measured, not proved; the machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB"
+ ]
+}
