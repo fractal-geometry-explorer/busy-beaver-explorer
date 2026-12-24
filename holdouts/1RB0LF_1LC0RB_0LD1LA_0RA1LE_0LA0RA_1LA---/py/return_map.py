@@ -20,12 +20,13 @@ import fast_rounds as fr  # noqa: E402
 from fast_rounds import Config, itersym, symtm  # noqa: E402
 
 SHORT = "0 (01)^13"
+LAST = {}          # step counts of the last excursion: at its return, and at each of its round starts
 
 
 def excursion(N, max_rounds=300):
     """(rounds, next N) or (rounds, 'HALT') or (max_rounds, 'OPEN'), from the round start N with the short tail."""
     c = Config.parse(f"0^inf A> 1 (01)^4 1 (01)^{N} 0 (01)^13 0^inf")
-    hist = []; rounds = 0
+    hist = []; rounds = 0; LAST["round_steps"] = []
     try:
         while rounds < max_rounds:
             first = [True]
@@ -41,8 +42,10 @@ def excursion(N, max_rounds=300):
             s = fr.show(c)
             if s.startswith("1 (01)^4 1 (01)^"):
                 rounds += 1
+                LAST.setdefault("round_steps", []).append(st)
                 t = s.split()
                 if " ".join(t[4:]) == SHORT:
+                    LAST["steps"] = st
                     return rounds, int(t[3][5:])
             if len(hist) == 5 and all(h[0] == sig for h in hist):
                 d = [[b - a for a, b in zip(hist[i][1], hist[i + 1][1])] for i in range(4)]

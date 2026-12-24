@@ -147,6 +147,18 @@ Open.
   not by `10010`. There the sweeps do not turn at the end of the run: each one runs on into the tail, so the
   closed form of the counting phase (`sweeps`) does not apply and the rounds depend on the whole tail. All
   branches not proved here pass through such a round. A counting rule for that form is the missing piece.
+- **A branch through the other round form, proved** (24 December 2026, `py/excursions.py`,
+  `lean/Exc_43_mod_64.lean`). In the other form (`11` after the run) the counting phase has two stages: first
+  each visit takes one pair from the run and two from a run of the tail, and when that run is used up the usual
+  stage follows. The iterated-rule prover of `tools/ruledraft/itersym.py` proves such loops by induction, so
+  `excursions.py A B` proves the branch n = A i + B for every i, one theorem per round, chained.
+  **Lean, kernel**: `exc_43_mod_64`, from `RS (64i+43) Ts` the machine reaches the round start with the short
+  tail and n = 639i+530 (three rounds; this is the fitted branch N = 44 mod 64, G = (639 N + 5868)/64). The file
+  is 2.9 MB and takes 6 minutes, so it is not in `lean/check.sh`:
+  `cd lean && ../../../tools/lean/check.sh . Machine.lean Exc_43_mod_64.lean`. One theorem for the whole
+  excursion was tried first and its step count did not go through `omega` in time.
+  So each uniform branch can be made a theorem, at about 3 MB and a few minutes each. That does not decide the
+  machine: there are infinitely many branches, the excursions are not bounded, and for N = 16 no return is known.
 - **The orbit, further** (trusted, `py/return_map.py orbit`): 2,437 returns to the short tail, 16,317 rounds, N
   with 4,298 digits, no halt.
 - **Trusted**: no halt in 10^9 steps; the near-miss count (`c/nbhd.c`); the round start at step 4,516,954,072.
