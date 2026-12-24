@@ -70,6 +70,16 @@ are the states a finer key, a larger B, or a different abstraction has to remove
 rules, recorded states only) is the tightest statement of this shape that holds on the record and excludes the
 bad regions: a target to prove, nothing more.
 
+## Backward walk (`backwalk.py`, 24 December 2026)
+
+When `status == "none"`, `backwalk(P, r.inv)` walks back from the bad regions inside the invariant that was found:
+layer j holds the states that reach a bad region in j rules, minus earlier layers. If a layer is empty and no start
+state is in the regions (`closed`), the bad regions are unreachable: the invariant minus the regions is inductive, and
+`recheck` checks that with fresh solvers. If it stays `open`, a layer with one region is a gateway that every longer
+bad run passes (`narrow()`), a sharper halting criterion to prove in Lean (made by hand for `halts_iff_Ef10`,
+`lean/Ten.lean` of 1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD). Rules with fresh inputs are refused. On the 45 Lean
+counter maps nothing closes: `holdouts/recent-proofs/followup/smt-backward-walk.md`.
+
 ## Options worth knowing
 
 `key=[({"z": 1}, 3), ({"a": 1}, "cap", 4)]` sets the class split by hand (default: read off the program),
@@ -90,4 +100,4 @@ own classes, default 6). `spacer.solve(P, seconds)` asks Z3's Spacer the same qu
 
 `prog.py` (programs, concrete runs, adapters), `engine.py` (invariant data, fixpoint, independent check),
 `farkas.py` (new inequalities), `synth.py` (the loop), `lean.py` (Lean export), `spacer.py` (Horn clauses for
-Spacer), `selftest.py`, `examples/table.py` (the validation table).
+Spacer), `backwalk.py` (backward walk), `selftest.py`, `examples/table.py` (the validation table).
