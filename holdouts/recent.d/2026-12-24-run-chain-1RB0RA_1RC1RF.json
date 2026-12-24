@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD: the whole tape is a chain of ternary runs; run followed to counter width 800",
+ "text": "For 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD the zone beyond the first frozen block follows the same run law as the block itself (no mismatch in 1,373 comparisons with replay), so the overflow is computed without replaying it. The run was followed to counter width 800 without a halt; the second frozen block of 1.5·10^74 copies now holds the ternary digits. With the second block cut down to 20 or 25 copies the machine builds a third block the same way it built the second. With 8, 30 or 40 copies a crossing marker first damages the small counter beyond the block, and the sweep then stalls in a form that has not been worked out; this damaged form is the likely future of the real run. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD"
+ ]
+}

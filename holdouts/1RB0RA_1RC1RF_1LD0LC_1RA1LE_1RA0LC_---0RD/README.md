@@ -88,10 +88,10 @@ python3 probe.py 14        # one overflow with a runaway marker (depth 149)
 python3 probe.py 16 8 4 1  # a frozen block that is too short
 ```
 
-## The excursion rule, and the run to width 262 (24 December 2026, second pass)
+## The excursion rule, and the run to width 800 (24 December 2026, second and third pass)
 
-Measured on runs, not proved. Scripts in `py/counter/` (`fast.py`, `verify2.py`, `hybrid3.py`, `gsimx.c`, `rs2.c`,
-`gsimk.c`); table in `py/counter/excursions.txt`.
+Measured on runs, not proved. Scripts in `py/counter/` (`fast.py`, `verify2.py`, `zonerec.py`, `hybrid3.py`, `gsimx.c`,
+`rs2.c`, `gsimk.c`); table in `py/counter/excursions.txt`.
 
 **The excursion is exact arithmetic.** Take the overflow without the leading `10110`, at width k.
 
@@ -135,29 +135,57 @@ the run stops if the answers differ in anything but those lengths. Starting from
   unwinding sends a marker across the second block and back, which adds 6.8·10^74 to the count (1.2% of the
   counter's range); the calculation extrapolates this from three block lengths. No other width up to 261 depends on
   the length of the second block. The two shortenings tried (30 and 47 copies) give the same log to width 257.
-- No halt anywhere. The run stops at width 262 only because the zone beyond the first block is still replayed hit by
-  hit, which doubles in cost with each width.
+- No halt anywhere. This pass stopped at width 262 because the zone beyond the first block was still replayed hit by
+  hit, which doubles in cost with each width (see the third pass below).
+
+**Third pass: everything beyond the first block is the same law, and the run to width 800.**
+
+- The zone beyond the first frozen block is a chain of the same ternary runs (`zonerec.py`). After a short transient
+  (2 to 5 hits, found by replaying 14 hits) the two-digit counter no longer changes and the next block is a run that
+  has been hit c − c0 times, c being the hits passed on by the first block. Before width 246 that next block was the
+  right part; since then it is the second frozen block. A run that is full passes floor(2i/3^m) hits to the zone after
+  it, and that zone is treated the same way. Against replay: 1,209 samples with up to 4,000 hits beyond the first
+  block (10 forms of the zone), and 164 samples with second blocks of 6 to 8 copies so that the hits go on into a
+  third run: no mismatch. With this in `hybrid3.py` the log is the same as the replayed one through width 262.
+- **The real run now reaches width 800 with no halt** (6 minutes). The digits have 504 places there, 149 in the
+  first block and the rest in the second. The form is the one of widths 247 to 261 throughout. At 80 of the 554
+  widths a marker crosses the second block during the unwinding and is taken up by the counter beyond it; that
+  counter has 4 digits until width 325, 3 until width 756 and 2 after (at the first level it went 4, 3, 2 at
+  widths 14 and 41 and then stayed at 2).
+- **The tower step in miniature.** `hybrid3.py TAPE 247 H W` shortens the second block to H copies after width 247
+  and runs on. Five lengths were tried.
+  - H = 20 and 25: when the digits have used up the second block they go on into the right part, and at width 272
+    (278) a marker crosses the right part, about 7·10^80 (5·10^82) copies, and makes it a **third frozen block**. This is
+    the step from two blocks to three, in the same way as width 246 was the step from one to two.
+  - H = 8, 30 and 40: before that happens a crossing marker damages the counter beyond the second block (for
+    example `00 1110 0110 1100 1110` in place of `00 1110 1110 1110 1110`). From then on a sweep does not get through to the
+    right end any more: the damaged counter passes the hits on into the right part, which becomes one more growing
+    ternary run, while the binary counter goes on counting. The calculator stops there (no new cell on the right in
+    4·10^10 steps), with no halt seen.
 
 **What is still open.**
 
-1. The zone beyond the first frozen block (the two-digit counter, the second block, the four-digit counter) is
-   replayed, not computed. Watching it hit by hit, it looks like the same law again: the two-digit counter is a
-   ternary run, its carries cross the second block as a signal and are counted by the four-digit counter on the far
-   side. A closed form for this would let the run go on to widths in the thousands.
-2. The picture is a tower: a block of 150 was made at step 96,697, a block of 1.5·10^74 at width 246. The first block
-   was used up at width 237 (2^237 has about 150 ternary digits). The second will be used up only when the digits have crossed it,
-   at a width near 2.4·10^74, and then presumably the right part of that time (about 2^(2.4·10^74) copies) becomes a third
-   block. A proof would have to be an induction over this tower with the run law as the invariant; nothing here is
-   proved.
-3. A halt needs `0 1 0` in front of A. None was seen, but the unwinding and the marker collisions are replayed, not
-   classified.
+1. The damaged form. In the real run the counter beyond the second block is hit by a crossing marker at about one
+   width in seven, and the second block lasts until a width near 2.4·10^74, so a damaging hit long before the block is
+   used up is the likely future, not the clean step to a third block. What the machine does in the damaged form (the
+   binary counter must overflow with the right part in ternary form) has not been worked out. It looks like the same
+   mirror and runs with the sweep itself as the excursion.
+2. A proof would be an induction over the forms "binary counter, then blocks each followed by a small counter, then
+   the right part" with the run law as the invariant. The steps that are understood by formula: the mirror count, the
+   runs, the hits passed along the chain. The steps that are only replayed: the unwinding after the last return, what
+   a crossing marker does to a small counter (keeps it, shortens it by a digit, or damages it), and the damaged form.
+   The first two are finite case analyses in the digits near the top of the run; they have not been done.
+3. A halt needs `0 1 0` in front of A. None was seen in any replay.
 
-Reproduce (about 10 minutes; the first minute reaches width 257):
+Reproduce (about 7 minutes for the run; the miniature towers take a few minutes each):
 
 ```sh
 cd holdouts/1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD/py/counter
 gcc -O3 -o sweeplog sweeplog.c && ./sweeplog 2000000000 > sweeps.txt
-python3 hybrid3.py "$(awk '$1==1080653{print $2}' sweeps.txt)0" 262    # compiles the other helpers itself
+T="$(awk '$1==1080653{print $2}' sweeps.txt)0"
+python3 hybrid3.py "$T" 800             # the real run; compiles the other helpers itself
+python3 hybrid3.py "$T" 247 20 272      # second block cut to 20 copies: a third block appears at width 272
+python3 hybrid3.py "$T" 247 30 290      # cut to 30 copies: damaged counter, stops at width 282
 ```
 
 ## Status

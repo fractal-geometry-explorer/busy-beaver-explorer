@@ -1,9 +1,19 @@
 """Jump-ahead run with the excursion rule and the marker phase. State = raw tape with ^ before the head + head state.
 Two kinds of snapshot: 'ext' (head D on a new cell at the right end) and 'mark' (head C at a marker 00011^0 inside the right part)."""
-import re, sys, os
+import re, sys, time, pickle, os
 sys.path.insert(0,os.path.dirname(os.path.abspath(__file__)))
 from fast import BIN, run
-from verify2 import predict, rundigits
+from verify2 import rundigits, OUT
+from fast import INNER
+from zonerec import zoneR
+NH=int(os.environ.get('NH','400'))
+def predict(S,B):
+    m=0
+    while S[20+4*m:24+4*m]=='1001': m+=1
+    e=(2*(B-1))//27
+    d,out=rundigits(e,m)
+    Z=zoneR(S[20+4*m:],out) if out else S[20+4*m:]
+    return INNER[(B-1)%27]+''.join(OUT[c] for c in d)+Z
 HEAD=r'(10110|)((?:1[01]0110)*)111011101110(1[01]0)'
 EXT=re.compile(HEAD+r'(.*?)((?:1101)*)110\^0')
 MARK=re.compile(HEAD+r'(.*?)((?:1101)*)00011\^0((?:1001)*)(.*)')
@@ -97,8 +107,10 @@ def main(tape,state,maxk,log,offs=None):
         else:
             h=(m.end()-m.start())//4
             if offs.get('h',0)%2: s['Y']=with_h(s['Y'],1); offs['h']-=1; h+=1
-            if h>NN+11:
-                d=((h-NN)//2)*2; s['Y']=with_h(s['Y'],-d); offs['h']=offs.get('h',0)+d
+            if h>NH+11:
+                d=((h-NH)//2)*2; s['Y']=with_h(s['Y'],-d); offs['h']=offs.get('h',0)+d
+            elif h<NH-1 and offs.get('h',0)>1:
+                d=min(((NH-h)//2)*2,(offs['h']//2)*2); s['Y']=with_h(s['Y'],d); offs['h']-=d
         tape=build(s); state=state_of(s)
         cap=2**(s['k']+1)-1
         key=(s['kind'],s['L'],s['k'],s['Y'],s.get('tail'))
@@ -179,4 +191,9 @@ def main(tape,state,maxk,log,offs=None):
 if __name__=='__main__':
     t=re.sub(r'\[(\d{4})\^(\d+)\.(\d)\]',lambda m:m.group(1)*int(m.group(2))+m.group(1)[:int(m.group(3))],sys.argv[1])
     if '^' not in t: t=t[:-1]+'^0'
-    main(t,'D',int(sys.argv[2]),lambda x:print(x,flush=True))
+    t,st,offs=main(t,'D',int(sys.argv[2]),lambda x:print(x,flush=True))
+    if len(sys.argv)>4:
+        # miniature tower: shorten the newest long block inside Y to sys.argv[3] copies and run on to width sys.argv[4]
+        s=parse(t); m=hid(s['Y']); s['Y']=with_h(s['Y'],int(sys.argv[3])-(m.end()-m.start())//4); offs['h']=0
+        print('--- second block shortened to',sys.argv[3],'copies ---')
+        main(build(s),st,int(sys.argv[4]),lambda x:print(x,flush=True),offs)
