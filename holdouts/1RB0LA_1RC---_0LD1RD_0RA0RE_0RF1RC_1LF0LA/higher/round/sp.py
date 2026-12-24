@@ -124,6 +124,7 @@ class Shared(list):
     def __reduce__(s): return (list,(tuple(s),))          # pickles as a plain list
     __setitem__=__delitem__=__iadd__=__imul__=append=extend=insert=pop=remove=sort=reverse=clear=_ro
 _SH={}
+_SE=[]; _SEMAX=1<<28
 def run(a,b):
     """the run [a,b]: one shared read-only object for a small length, and for a length below 2^256 that is among the
     first million seen, compact numbers included (the staircases repeat the same gaps); a fresh list otherwise"""
@@ -132,6 +133,11 @@ def run(a,b):
         if r is None:
             if b>=4096 and len(_SH)>=1000000: return [a,b]
             r=_SH[(a,b)]=Shared((a,b))
+        return r
+    if type(b) is SP and a==0 and b.s==1 and b.d==-2 and b.e<_SEMAX:      # the staircase gap 2^e - 2: a table by e
+        if b.e>=len(_SE): _SE.extend([None]*(b.e+1-len(_SE)))
+        r=_SE[b.e]
+        if r is None: r=_SE[b.e]=Shared((a,b))
         return r
     if type(b) is SP and -4096<b.d<4096*4096:       # a staircase gap 2^e - small: the same ones come back in every staircase
         k=(a,b.s,b.e,b.d); r=_SH.get(k)
