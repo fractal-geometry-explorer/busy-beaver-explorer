@@ -247,6 +247,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Two units of the closed set, at a gap of 10 to 13 cells, with the head coming back in any phase, give a finite set of configurations; its few halts all have the head arriving from the right at a cluster ending in <code>1100</code>. If the phases follow the words of length 12 or 16 that the run shows (422 words of length 16 up to 10<sup>12</sup> steps) and pieces up to 25 cells apart are kept together, the set is finite (242,458 states for length 16) and has no halt. This is not a proof for the machine: the phase words are measured, later collisions and the two edges are not covered.</p>
         <p class="where"><code>units/twobody.py</code>, <code>units/collisions.py</code>, <code>units/collisions_out.txt</code></p>
       </div>
+      <div class="card">
+        <h3>The first two gaps between units always grow</h3>
+        <p>The left edge with its first one, two or three units is a deterministic system, and all its cycles were listed, for every kind of unit and every gap class. With one unit the gap grows by 4 per cycle; with two, both gaps grow; with three, only the third gap can shrink. No start halts. The phase words these cycles send to units one to six are few (185 of length 16) and their number has almost stopped growing with depth; first collisions of two units stay free of halts when they are all allowed.</p>
+        <p class="where"><code>units/prefixorbits.py</code>, <code>units/cyclewords.py</code>, <code>units/prefixorbits_out.txt</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

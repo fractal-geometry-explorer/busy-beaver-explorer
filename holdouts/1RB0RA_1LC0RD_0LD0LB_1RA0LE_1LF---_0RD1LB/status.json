@@ -204,6 +204,12 @@
    "where": "<code>units/twobody.py</code>, <code>units/collisions.py</code>, <code>units/collisions_out.txt</code>"
   },
   {
+   "level": "trusted",
+   "title": "The first two gaps between units always grow",
+   "text": "The left edge with its first one, two or three units is a deterministic system, and all its cycles were listed, for every kind of unit and every gap class. With one unit the gap grows by 4 per cycle; with two, both gaps grow; with three, only the third gap can shrink. No start halts. The phase words these cycles send to units one to six are few (185 of length 16) and their number has almost stopped growing with depth; first collisions of two units stay free of halts when they are all allowed.",
+   "where": "<code>units/prefixorbits.py</code>, <code>units/cyclewords.py</code>, <code>units/prefixorbits_out.txt</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. Lean reduces it to one question: does the run ever reach the halting collision (a head moving left meeting <code>1100</code> in state C)? <b>Next step (24 December 2026).</b> A single unit can never halt, and first collisions of two units do not halt when the head arrives with the phase words that the run shows. Prove which phase words can occur: the left edge sends a periodic word, and each unit turns the word it gets into the word for the next unit. Then close the later collisions and the right end under the same words.",

@@ -247,6 +247,19 @@ collisions of two units is finite (154,093 and 242,458 states) and **contains no
 still halts. The limit of 25 cells matters: when pieces are separated at 13 cells the set halts for every n up to
 16, because a piece that comes free on the right forgets which phases it can receive.
 
+**Every cycle of the first units (trusted).** The left edge with the first m units is a deterministic system, because
+a head coming back from the right has one state only. `units/prefixorbits.py` starts it from both forms of the edge,
+every choice of units and every gap class mod 4, all gaps long, and follows it until it repeats
+(`units/prefixorbits_out.txt`). With one unit there is one cycle, and its gap grows by 4 (12 returns of the head).
+With two units that both survive there are two cycles, and the gaps change by +8, +4 or by +8, +12: **once in a
+cycle both gaps only grow, so the first two units never run into each other** (a third unit can still reach the second). With three units that all
+survive the changes are +16, +8, +12 or +8, +12, −16: a gap can shrink only from the third on. None of the 22,308
+starts halts. (In the other starts units merge or vanish on the way, and the cycle has fewer gaps.)
+
+**The phase words of these cycles settle (computed; complete for m ≤ 2, sampled above).** The cycles with up to 1, 2,
+..., 6 units send 14, 64, 94, 160, 180 and 185 different words of length 16 (`units/cyclewords.py`). Adding all of them
+to the words of the run changes nothing: first collisions still form a finite set (355,319 states) with no halt.
+
 **What this does not show.** (1) The phase words are measured on the run, not proved; a unit can turn allowed words
 into new ones. (2) Only first collisions are covered, starting from two of the 25 units. They leave 543 further kinds
 of cluster, and the closure of second collisions (all of these with each other) did not finish. Starting from every
