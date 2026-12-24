@@ -177,6 +177,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/msim_ca.c</code>, <code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/py/check_msim_ca.py</code>; <code>python3 holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/py/check_msim_ca.py deep 1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC 1e22 33554432</code></p>
       </div>
       <div class="card">
+        <h3>A hand-written rule table covers all but 33 of the first 28,384 bounces</h3>
+        <p>With each block of 1s written as a value (block 4a+1 is the value a), seven rules with explicit parameters (merge, shift, marker step, end step, turn, flip, left bounce) predict 28,351 of the first 28,384 bounces, up to 3&middot;10<sup>9</sup> steps, and every prediction equals the machine. The run repeats one cycle: a flip of the right part of the wall, a turn at the right end, then only merges and shifts. The part left of the marker is a wall of the same kind that makes one bounce per cycle. The 33 bounces without a rule are at the left end, among the first 317 bounces, or one of five rare forms at the marker.</p>
+        <p class="where"><code>py/rules.py check 3e9</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>

@@ -261,6 +261,70 @@ One more closure idea was tried and failed: two closures at once, one exact on t
 the left side, since a real halting configuration would have to be in both. With one or two remembered blocks
 on the left and 10 or 14 cells on the right, every pair of halting states is still in both (55 and 1,288).
 
+## The rule table written by hand (24 December 2026, afternoon)
+
+`py/bsim.py` learns its windows from the machine. **`py/rules.py`** is the same bounce with every rule
+written out. The wall at a right-end moment is the list of its blocks of 1s, and each block is one token:
+block 4a+1 is the value `a` (a lone 1 is the value 0), block 4S+2 is the marker `<S>`. Count places from the
+right end: the last token is on a value place, the one before it on a separator place, and so on. A wall is
+**regular** when every value place holds a value of at least 1 and every separator place holds 0. The
+rightmost token that breaks this is the active one (starred below), and the bounce is decided there.
+
+| rule | wall | becomes | appended |
+|---|---|---|---|
+| merge | `a 0* 0 c` | `a+c` | `0 1` |
+| shift | `a 0 b* c` | `a+1`, then 2b-1 zeros, then `c-1` | `0 1` |
+| marker step | `x <S>* c` | `<x>`, then 2S zeros, then `c-1` | `0 1` |
+| end step | `W 0 0*` at the right end | `W 1` | nothing |
+| turn | `W c 0 <0>*` at the right end | the bounce of `W c+1`, then `0 0` | (inside) |
+| flip | `0 H <S>* 0 V`, with H and V regular | every value `v` with its separator becomes `1 0` and v-1 pairs `0 0`; the wall ends in `<0>` | nothing |
+| left bounce | `H c 0 <S>* 0 V`, V regular, H with a break | see below | see below |
+
+In merge and shift the left value `a` may be the marker (`<S> 0 0 c` gives `<S+c>`). In a flip the marker
+itself becomes `0 0 <0> 0` and S-1 pairs `0 0`; a value 0 just before it cancels the pair `0 0`; and the
+marker `<0>` takes the first value of V instead (its `1` becomes `<1>`).
+
+**Left bounce.** When the marker is the active token and the left part has a break of its own, the left part
+makes one bounce of its own. First the value before the marker grows by 2 and the marker moves on:
+
+| at the marker | becomes | right part |
+|---|---|---|
+| `c 0 <S> 0 V`, S at least 2 | `c+2 0 0 0 <0> 0`, then S-2 pairs `0 0` | flipped, wall ends in `<0>` |
+| `c 0 <1> 0 v V'` | `c+2 0 0 0 <1> 0`, then v-1 pairs `0 0` | V' flipped, wall ends in `<0>` |
+| `c 0 <0> 0 1 0 v V'` | `c+2 0 0 0 <v>` | V' unchanged, `0 1` appended |
+| `c 0 <0> 0 2 0 v V'` | `c+2 0 0 <0> 0 0 v` | V' unchanged, `0 1` appended |
+
+Then merge, shift or marker step is applied at the rightmost break of `H c+2`, without its appended pair.
+So the left part is a wall of the same kind, one level up: it makes one bounce per cycle of the right part,
+its plain value is 2 where the right part has 1 (a value 0 before the marker grows to 2, which is its
+appended pair), and the flip of the table is what happens when it has no break and the head reaches the left
+end of the tape. On 4,000 random walls of this shape (S from 0 to 4, c from 0 to 3, one break of each
+kind in the left part) the rule equals the machine every time.
+
+`rules.py check 3e9` runs the table next to the machine: of the first 28,384 bounces (to step
+3,000,199,684) it covers 28,351, and every covered bounce equals the machine. Merge and shift are 97% of
+all bounces. The 33 bounces without a rule are 28 at the left end or among the first 317 bounces, and 5
+single forms at the marker (a marker that follows a value without a separator, a `<0>` followed by the value
+3, and a left part with two breaks next to each other).
+
+**One cycle.** The run repeats one cycle (`rules.py show 345 376` prints one):
+
+1. the wall is regular up to the marker, and the next bounce is a **flip** or a **left bounce**: the right
+   part is flipped, and every value `v` of at least 2 leaves v-1 pairs `0 0` behind;
+2. a **turn** and an **end step** at the right end;
+3. only merges and shifts, each at the rightmost break, until the wall is regular again.
+
+In the cycles read by hand (bounces 345 to 479) the values are 1 with single 2s and 3s that alternate. One
+cycle turns every 2 into a 3 and every 3 into a 2, shortens every run of 1s between them by 3, and puts a
+new 2 near the right end. When a run of 1s gets shorter than 3 the two values next to it collide, and that
+is where larger values come from.
+
+**What the rules are made of.** Two bounces were traced cell by cell (a merge and a flip). A bounce is two
+sweeps: on the way in the head rewrites the wall in a fixed local way, with three small reversals per 8
+cells, and on the way out it rewrites it back, with four. Merge and shift are a slip between the two sweeps
+at the break. In the flip the outgoing sweep turned around at the marker and went in a second time, which
+is what the left bounce rule describes.
+
 ## Status and evidence
 
 - **Lean** (`lean/Blank.lean`, generated):
@@ -296,6 +360,7 @@ g++ -O2 -o leftlang holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/leftlan
 ./leftlang nozz 20 200000        # all short tapes with no two 0s in a row: none halts
 python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/bsim.py check 3e9   # block simulator, every bounce against the machine, 42 s
 python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/bsim.py run 1500    # 25 minutes: 7.6e13 steps
+python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/rules.py check 3e9  # hand-written rule table against the machine, 2 minutes
 ```
 
 ## Accelerated run (13 November 2026)
@@ -330,10 +395,13 @@ The order-based idea of lead 44 does not apply as stated: the separators move li
    (first block `1111` or `11`, two markers) without bringing halting configurations back, or prove that the
    wall keeps a plain front so that those modes are never entered. A closed set would then be a certificate
    that Lean can check.
-6. A proof in the 4a+1 form (`py/bsim.py`): the windows it learns are the rule table to prove (rule D with
-   inert neighbours, the marker, the turn, and the left end with a short front). The left end must be part of
-   the invariant, since the plain front goes down to 3 pairs and nothing keeps it from 0. A port of `bsim.py`
-   to C would reach 10^16 steps and more, and show the first visit of the left end with a front of 0 to 2 pairs.
+6. A proof in the 4a+1 form. `py/rules.py` has the rule table by hand (merge, shift, marker step, end step,
+   turn, flip, left bounce). Still to write: five rare forms at the marker and the left end, both listed by
+   `rules.py check`, and what happens when the left part has a marker of its own (a third level). Then each
+   rule is one induction in Lean, and the open question becomes whether the rules are total on the walls they
+   produce. The left end must be part of the invariant, since the plain front goes down to 3 pairs and nothing
+   keeps it from 0. A faster checker for the table (it now runs the machine once per bounce) and a port of
+   `bsim.py` to C would reach 10^16 steps and more.
 
 <!-- related machines: written by holdouts/related.py -->
 

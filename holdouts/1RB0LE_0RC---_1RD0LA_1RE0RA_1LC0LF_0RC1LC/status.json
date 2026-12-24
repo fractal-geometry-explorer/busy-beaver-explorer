@@ -131,6 +131,12 @@
    "where": "<code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/msim_ca.c</code>, <code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/py/check_msim_ca.py</code>; <code>python3 holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/py/check_msim_ca.py deep 1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC 1e22 33554432</code>"
   },
   {
+   "level": "trusted",
+   "title": "A hand-written rule table covers all but 33 of the first 28,384 bounces",
+   "text": "With each block of 1s written as a value (block 4a+1 is the value a), seven rules with explicit parameters (merge, shift, marker step, end step, turn, flip, left bounce) predict 28,351 of the first 28,384 bounces, up to 3&middot;10<sup>9</sup> steps, and every prediction equals the machine. The run repeats one cycle: a flip of the right part of the wall, a turn at the right end, then only merges and shifts. The part left of the marker is a wall of the same kind that makes one bounce per cycle. The 33 bounces without a rule are at the left end, among the first 317 bounces, or one of five rare forms at the marker.",
+   "where": "<code>py/rules.py check 3e9</code>"
+  },
+  {
    "level": "heuristic",
    "title": "The one door to the halt is never approached",
    "text": "DeepMind's Lean file (cryptids PR 58) proves an invariant <code>Inv189</code> that holds from blank tape and that every step keeps, except one family that halts: mode C10 with the right stack starting <code>(0, b), p</code> with b &equiv; 0 (mod 3) (<code>mode_C10_zero_s0_cons_halts</code>), on the tape C reading 0 followed by <code>1 0 1</code>. In the first 2&middot;10<sup>9</sup> steps C reads 0 with the next three cells <code>100</code> 43,480,048 times, <code>110</code> 33 times, <code>000</code> 23,370 times, <code>010</code> 23,503 times, and never <code>101</code> (the halt) or <code>111</code>. A proof that the cell after <code>C&gt;0 1 0</code> is always 0 would decide the machine.",
