@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC can only halt at the right end of its tape, and is drifting away from it",
+ "text": "Lean proves that a halt from blank tape is only possible on untouched tape at the right end. The head last touched a new cell there at step 26,891,824. At step 2.5*10^10 that end is 7,952,690 cells from the left end, while the deepest trip back is 9,298 cells. The measured tail of the trips gives odds of about 10^-4,900 for a halt. The machine is not decided.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC"
+ ]
+}
