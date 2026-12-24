@@ -23,7 +23,7 @@
   "route": "proof",
   "target": "regular",
   "model": "A marker drifts through an alternating sea one cell per sweep while a base-3 counter at the right end counts the sweeps; it is a deterministic counter with resets one cell wider, and the halting read (E meeting 1 1, the F1 halt) never occurred in the first 10^8 steps although the state is entered about 75,000 times, always on a 0.",
-  "proof": "The halt is not excluded by the shape of the tape alone: tapes of the run with one sea length changed can halt (24 December 2026). A proof needs the round map on the digit list and an inequality between the length of a round and the place value of the clusters of narrow digits that the round ends create.",
+  "proof": "The pass rules are proved; the counter rules at the marker are exact on the run but not proved. What is missing is one inequality: a tail that halts behind a sea of W pairs is only written by a round whose sea is longer than about 5 W (the smallest factor seen is 5.6), and the sea never shrinks. No closed tape language of the usual kind can express it. The two siblings of this table merge with each other but not with this run (10^15 steps).",
   "basis": "status claims 'A marker counted in base 3' and 'The halting state, seen from the run' (about 75,000 entries of F, all on 0); no halt in 10^15 steps of the exact macro simulator; same model as its twin 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- (README)",
   "confidence": "low"
  },
@@ -114,9 +114,33 @@
   },
   {
    "level": "trusted",
-   "title": "Three runs of one table that do not meet",
-   "text": "This table started in states A, B and D gives 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---, 1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA--- and the mirror image of 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB. The tapes at the reset sweeps of the three runs have no member in common in 4&times;10<sup>10</sup> steps each (984, 1,009 and 979 tapes); runs that had met would share every later one.",
+   "title": "Three runs of one table: no meeting in 4&times;10<sup>10</sup> steps",
+   "text": "This table started in states A, B and D gives 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---, 1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA--- and the mirror image of 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB. The tapes at the reset sweeps of the three runs have no member in common in 4&times;10<sup>10</sup> steps each (984, 1,009 and 979 tapes); runs that had met would share every later one. Later two of them do meet: see the claim on the merge near 1.3&times;10<sup>13</sup> steps.",
    "where": "<code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>samerun</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The two siblings merge with each other, not with this run",
+   "text": "The runs of 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- and of 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB (mirrored) become one run near 1.3&times;10<sup>13</sup> steps. This machine, the same table started in state B, shares no reset tape with them up to 10<sup>15</sup> steps (24,841 tapes), so it still needs its own decision, by the same rules.",
+   "where": "<code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>merge</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in 10<sup>16</sup> steps",
+   "text": "Run with a simulator that crosses each sea in one move (the two crossing rules are proved in Lean); it agrees with the plain simulator on every reset step up to 3&times;10<sup>8</sup> and on the halting steps of 390 test tapes.",
+   "where": "<code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>long</code>, <code>c/fastcfg.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The counter rules at the marker",
+   "text": "The same rules as for 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---: a tick adds one in base 3; a low digit that runs out is absorbed (value 0), becomes a wall (value 2), or becomes a wall and moves an inner marker by 2&times;3<sup>k</sup> pairs (value 1). Exact at all 143,610 ticks and 652 run-outs of the first 3&times;10<sup>8</sup> steps of this machine.",
+   "where": "<code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>counter</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The one inequality a proof needs",
+   "text": "Only a leftmost sea that is too short for its tail halts: at the 809 moments where a digit of value 1 runs out, redrawing the sea moves the inner marker's landing point everywhere and nothing halts unless the whole sea is under 85 pairs. At reset tapes the largest halting length grows like a power of 3: it is at most 0.62&times;3<sup>j</sup> pairs and such tapes appear only once the sea is longer than 3.1&times;3<sup>j</sup> (seen for j = 6 to 9; the case j = 9 was predicted and then found at 1.6&times;10<sup>13</sup> steps). The largest ratio of halting length to real length in about 3,500 sampled reset tapes is 0.178. A proof has to show that margin, a factor of about 5, for every round; it is not proved.",
+   "where": "<code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>inner</code>, <code>ceiling</code>"
   },
   {
    "level": "open",

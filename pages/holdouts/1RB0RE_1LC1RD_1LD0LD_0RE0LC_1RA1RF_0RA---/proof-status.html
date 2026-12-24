@@ -172,9 +172,24 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>lists</code>, <code>marker</code>, <code>resets</code>, <code>windows</code>; <code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/tcps.py</code></p>
       </div>
       <div class="card">
-        <h3>Three runs of one table that do not meet</h3>
-        <p>This table started in states A, B and D gives 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---, 1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA--- and the mirror image of 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB. The tapes at the reset sweeps of the three runs have no member in common in 4&times;10<sup>10</sup> steps each (984, 1,009 and 979 tapes); runs that had met would share every later one.</p>
+        <h3>Three runs of one table: no meeting in 4&times;10<sup>10</sup> steps</h3>
+        <p>This table started in states A, B and D gives 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---, 1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA--- and the mirror image of 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB. The tapes at the reset sweeps of the three runs have no member in common in 4&times;10<sup>10</sup> steps each (984, 1,009 and 979 tapes); runs that had met would share every later one. Later two of them do meet: see the claim on the merge near 1.3&times;10<sup>13</sup> steps.</p>
         <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>samerun</code></p>
+      </div>
+      <div class="card">
+        <h3>The two siblings merge with each other, not with this run</h3>
+        <p>The runs of 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- and of 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB (mirrored) become one run near 1.3&times;10<sup>13</sup> steps. This machine, the same table started in state B, shares no reset tape with them up to 10<sup>15</sup> steps (24,841 tapes), so it still needs its own decision, by the same rules.</p>
+        <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>merge</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in 10<sup>16</sup> steps</h3>
+        <p>Run with a simulator that crosses each sea in one move (the two crossing rules are proved in Lean); it agrees with the plain simulator on every reset step up to 3&times;10<sup>8</sup> and on the halting steps of 390 test tapes.</p>
+        <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>long</code>, <code>c/fastcfg.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>The counter rules at the marker</h3>
+        <p>The same rules as for 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---: a tick adds one in base 3; a low digit that runs out is absorbed (value 0), becomes a wall (value 2), or becomes a wall and moves an inner marker by 2&times;3<sup>k</sup> pairs (value 1). Exact at all 143,610 ticks and 652 run-outs of the first 3&times;10<sup>8</sup> steps of this machine.</p>
+        <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>counter</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
@@ -203,6 +218,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The counter's digits on the pair grid</h3>
         <p>At the turns of the left pass at the marker, the tape right of the head is a list of seas (01)^k and digits: the pair 00 followed by 01, 11 or 10 (values 0, 1, 2), and the carry rules add one in base 3. 94% of the marker turns of the first 3&times;10<sup>8</sup> steps have this form; the others follow a round end, where part of the list sits one cell off the grid. Left of the marker the tape is a sea, then the digits the marker has already passed.</p>
         <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>digits --start B</code></p>
+      </div>
+      <div class="card">
+        <h3>The one inequality a proof needs</h3>
+        <p>Only a leftmost sea that is too short for its tail halts: at the 809 moments where a digit of value 1 runs out, redrawing the sea moves the inner marker's landing point everywhere and nothing halts unless the whole sea is under 85 pairs. At reset tapes the largest halting length grows like a power of 3: it is at most 0.62&times;3<sup>j</sup> pairs and such tapes appear only once the sea is longer than 3.1&times;3<sup>j</sup> (seen for j = 6 to 9; the case j = 9 was predicted and then found at 1.6&times;10<sup>13</sup> steps). The largest ratio of halting length to real length in about 3,500 sampled reset tapes is 0.178. A proof has to show that margin, a factor of about 5, for every round; it is not proved.</p>
+        <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>inner</code>, <code>ceiling</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

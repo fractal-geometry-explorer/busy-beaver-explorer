@@ -148,6 +148,72 @@ Next steps, in order: the round map on digit lists (which low digit ends a round
 writes; the three proved cases `pop_g`, `low2b` and `transfer` of `G13Rules.v` are the on-grid part); then a bound
 on the place value of the narrow clusters it creates against the length of the main sea.
 
+## The counter rules, the merge with the mirror sibling, and the one inequality (24 December 2026, second pass)
+
+**The run merges with the run of `1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB`.** This table started in state D is
+the mirror image of that machine. The configuration of this machine at step 12,982,974,836,350 (a reset sweep, tape
+of about 115,700 cells) is the configuration of the start in D at step 12,947,966,568,891 (the mirror sibling's, mirrored), so from there on the two runs
+are one run, 35,008,267,459 steps apart, and the two machines halt or run forever together. Two programs agree on
+this: `passes.py merge` (the sea-jumping simulator `c/fastcfg.cpp`: every one of the 18,532 later reset tapes of
+this run up to 10^15 steps is a reset tape of the other with that same step difference, and none of the 6,176
+earlier ones is), and `c/mrun.c`, which shares no code with it: run on the two machine names to 1.31·10^13 steps
+printing every tape extension, the last 175 right extensions of this machine (from step 12,983,136,115,222) are
+left extensions of the other 35,008,267,459 steps earlier with mirror-image tapes, and none of the 54,760 before
+(up to step 12,981,487,338,549) is. The twin `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---` (start B) shares no reset
+tape with either up to 10^15 steps (24,841 tapes).
+
+**No halt in 10^16 steps** for any of the three starts (`passes.py long`; 51,200 reset sweeps each).
+
+**The counter rules** (`passes.py counter`; proved only by checking every case of the first 3·10^8 steps of each
+start, the pass rules under them are in [`lean/PassRules.lean`](lean/PassRules.lean)). At a clean marker turn the tape
+is: a sea `(10)^X` up to the head, and right of it the digit list (width, value), the low digit first.
+
+- *Tick.* While the low digit has width at least 1, the next clean turn has X + 1, the low width less by 1, and the
+  values plus one in base 3; a carry out of the top makes a new top digit of width 0 and value 2. Exact at all
+  424,097 such turns, whatever stands left of the sea. So the low digit's value when the marker reaches it is its
+  value plus its width, mod 3, plus the carries.
+- *A low digit of width 0 runs out* (next digit of width at least 1; exact in all 2,085 cases, and 7 early cases
+  where the jump below does not fit):
+  - value 0: it is absorbed. The sea gains 3 pairs and the tick is applied to the next digit.
+  - value 2: it becomes a wall `11 10` left of the marker. The sea gains 1 pair, a new sea of 1 pair starts behind
+    the wall, and the tick is applied to the next digit.
+  - value 1: it becomes a wall as for value 2, the next digit loses one pair of width but is not incremented, and a
+    second, inner marker `0` in the leftmost sea moves right by 2·3^k pairs, where k is the number of walls before
+    this one (it is created at 2 if there was none). While it moves, the walls are digits of value 0 that count
+    up and return to walls: the left part of the tape is the same counter one level down.
+- *A round ends* when the marker reaches the top digit. The walls become the new digit list, all of value 0, each
+  as wide as the sea before it, and the inner marker becomes the marker. If no digit of value 1 ran out in the round
+  the new marker starts at the left end: these are the reset sweeps.
+
+**Which tapes halt.** Only a leftmost sea that is too short for the tail it stands before.
+
+- At the 809 moments where a digit of value 1 runs out (first 3·10^8 steps, three starts), redrawing the leftmost
+  sea from 2 to 1,500 pairs moves the landing point of the inner marker over every position, short of the first
+  wall and past it. Nothing halts except at 4 moments of start B, and there exactly when the whole leftmost sea is
+  18 to 84 pairs, wherever the jump lands (`passes.py inner`). A jump longer than the sea happens in the real run
+  (in 10^12 steps of this machine the jump is above 0.6 of the sea 9 times and above the whole sea 3 times) and
+  is harmless.
+- At reset tapes the halting lengths grow with the run but stay below a fifth of the real length in every case seen. Of 2,597 reset
+  tapes between 10^8 and 10^12 steps (every third, three starts), 8 halt for some length above a tenth of the real
+  one, and the largest ratios are 0.160, 0.161 and 0.156 (`passes.py ceiling`). Exact scans of four of them: real
+  sea 7,342, halts up to 1,178; 22,609, up to 3,674; 22,544, up to 3,706; 22,148, up to 3,514.
+- These wide ranges follow the powers of 3. All 8 tapes have a sea between 3.11 and 3.45 times a power of 3 (3^6,
+  3^7 or 3^8), and their largest halting length is 0.32 to 0.57 times that power. The prediction for 3^9 = 19,683
+  holds: of the 959 reset tapes sampled with a sea from 57,000 to 69,000 pairs (every fourth, three starts, 1.4 to
+  2.3·10^13 steps), none with a sea below 61,992 = 3.15·3^9 halts for any length above a twentieth of the real
+  one, and 21 from 61,992 on do. The largest is 12,158 = 0.62·3^9 behind a real sea of 68,465 (start B, ratio
+  0.178, the largest ratio seen anywhere); for this machine it is 10,696 behind 66,507 (0.161).
+
+**What a proof needs now.** One inequality instead of a tape language: a tail that halts behind a sea of up to
+W pairs is only ever written by a round whose sea is longer than about 5·W (5.6 in the closest case seen), and
+the leftmost sea never shrinks (it does not from one reset tape to the next in 3·10^11 steps of starts A and B).
+The reason suggested by the rules: a wall can only come from a digit that is not 0 when the marker reaches it, the
+digits above the reach of the round's carries are still 0 and are absorbed, so the depth j of the deepest narrow
+cluster in the new tail is bounded by the base-3 length of the round, 3^(j+1) below the sea length, while the
+cluster is disarmed as soon as about 0.6·3^j ticks have carried into it. That is the statement to prove; it is
+not proved here, and the clean rules above do not yet cover a digit that runs out when the next one also has width 0, nor the
+marker turns that are off the grid (6 to 8% of all marker turns).
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html`](../../pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html)
@@ -161,7 +227,7 @@ on the place value of the narrow clusters it creates against the length of the m
 . /etc/profile.d/lean.sh && holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/check.sh
 gcc -O2 -o mrun holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/mrun.c && ./mrun 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- 2 1000000000000000
 gcc -O2 -I tools/c -o sstat holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/sstat.c && ./sstat 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- 100000000
-python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py rules      # then: digits, lists, marker, resets, windows, samerun
+python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py rules      # then: digits, lists, marker, resets, windows, samerun, counter, inner, long, merge, ceiling
 ```
 
 ## Later
