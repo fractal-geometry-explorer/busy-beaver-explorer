@@ -112,12 +112,17 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </section>
 
 <section class="band" id="machine" style="background:var(--pan)">
-<style>.slotsN{display:grid;gap:4px;margin:16px auto}.slotsN div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(18px,4vw,26px);border:2px solid var(--ln)}.slotsN .st{border:3px solid var(--tl)}.slotsN .en{background:var(--cl);color:#fff;border-color:var(--cl)}.word{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:.08em;min-height:30px}.big{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}.perms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.perms figure{margin:0;text-align:center}.perms figcaption{font-size:14px;color:var(--mut)}.wire{width:100%;height:auto;display:block}.wirebox{overflow-x:auto;margin:6px 0 14px}.seedbr{margin-top:16px;border-top:1px solid var(--ln);padding-top:12px}.seedbr h3{margin:0 0 6px;font-size:18px}.seedbr table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.seedbr td,.seedbr th{padding:3px 8px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}.seedbr th{color:var(--mut);font-weight:600}.bitrows{font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;white-space:pre}.bitrows .z{opacity:.3}.bitrows .own{color:var(--tl);font-weight:800}.bitrows .sp{color:var(--mut)}.bitrows .sum{border-top:2px solid var(--ink);margin-top:3px;padding-top:3px;font-weight:800}</style>
+<style>.slotsN{display:grid;gap:4px;margin:16px auto}.slotsN div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(18px,4vw,26px);border:2px solid var(--ln)}.slotsN .st{border:3px solid var(--tl)}.slotsN .en{background:var(--cl);color:#fff;border-color:var(--cl)}.word{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:.08em;min-height:30px}.big{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}.perms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.perms figure{margin:0;text-align:center}.perms figcaption{font-size:14px;color:var(--mut)}.wire{width:100%;height:auto;display:block}.wirebox{overflow-x:auto;margin:6px 0 14px}.drvbox{margin:4px 0 16px}.drvbox summary{cursor:pointer}.drvbox h4{margin:14px 0 6px;font-size:16px}.drvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}.drvg>div{border:1px solid var(--ln);border-radius:8px;padding:8px 10px;overflow-x:auto}.drvl{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.7;white-space:nowrap}.drvl .pt{color:var(--mut);margin-left:8px}.drvl .po{color:var(--cl);font-weight:700}.seedbr{margin-top:16px;border-top:1px solid var(--ln);padding-top:12px}.seedbr h3{margin:0 0 6px;font-size:18px}.seedbr table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.seedbr td,.seedbr th{padding:3px 8px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}.seedbr th{color:var(--mut);font-weight:600}.bitrows{font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;white-space:pre}.bitrows .z{opacity:.3}.bitrows .own{color:var(--tl);font-weight:800}.bitrows .sp{color:var(--mut)}.bitrows .sum{border-top:2px solid var(--ink);margin-top:3px;padding-top:3px;font-weight:800}</style>
 <div class="w">
 <h2>It works: a real <span id="mnh">3</span>-slot machine</h2>
 <div class="row" style="margin-bottom:8px"><label for="mn">Number of slots</label><select id="mn"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
 <p id="mdesc"></p>
 <div class="perms" id="mperms"></div>
+<details class="drvbox"><summary><b>Every move, step by step, in symbols</b></summary>
+<p class="small">Each move can be checked by hand. Solve 3<sup>s</sup>·H = C + 2<sup>k</sup>·H′ for H (this equation is what a move does to the higher digits: H′ = (3<sup>s</sup>·H − C) ÷ 2<sup>k</sup>), which gives H = 3<sup>−s</sup>·C + 3<sup>−s</sup>·2<sup>k</sup>·H′, and put that into slot i's record 1 + 3<sup>i</sup>·H. The number splits into a constant and an H′ term. The constant is a fraction whose bottom is a power of 3. When only the last binary digits count, such fractions behave like whole numbers (see dividing by 3), and one is odd exactly when its top is odd.</p>
+<p class="small">While the H′ term still has a factor of 2, it is even, so the constant alone decides each step. On an even step, halve both parts. On an odd step, triple both parts, add 1 to the constant, then halve both. Each halving uses up one 2 in the H′ term, and each odd step adds a 3. After k steps the 2s are used up, the constant is exactly 1, and the slot has become 1 + 3<sup>j</sup>·H′.</p>
+<div id="mderiv"></div>
+</details>
 <p>Build a sequence of moves below. The page computes one starting number, runs the Collatz rule on it for real, and reads off which slot the number lands in.</p>
 <div class="pan" style="background:var(--bg)">
 <div class="row"><span id="mbtns" style="display:contents"></span><button id="mU">Undo</button><button id="mC">Clear</button><label for="ms">Token starts in slot</label><select id="ms"></select></div>
@@ -537,6 +542,19 @@ const WD={2:{A:{k:7,s:3,C:-41n,g:[1,0]}},
 const W0={2:['A','A','A'],3:['A','B','A'],4:['A','B','A'],5:['A','B','A']};
 let NS=3,BL=WD[3],word=[...W0[3]];
 const mapTxt=g=>g.map((x,i)=>i+'→'+x).join(', ');
+function derivMove(c,B){const sup=x=>`<sup>${x<0?'−'+(-x):x}</sup>`,neg=x=>x<0n?'−'+(-x):''+x;
+ const fr=(N,d)=>{const t=d?`${neg(N)}/${p3(d)}`:neg(N);return d||N<0n?`(${t})`:t};
+ const hT=(e,m)=>`3${sup(e)}${m?'·2'+sup(m):''}·H′`;let out=`<h4>Move ${c} (k = ${B.k}, s = ${B.s}, C = ${neg(B.C)}): ${mapTxt(B.g)}</h4><div class="drvg">`;
+ for(let i=0;i<B.g.length;i++){let N=B.C,d=0,e=i-B.s,m=B.k;
+  // constant = 1 + 3^(i-s)·C
+  if(e>=0){N=1n+p3(e)*B.C}else{d=-e;N=p3(d)+B.C}while(d>0&&N%3n===0n){N/=3n;d--}
+  let h=`<div><div class="small" style="margin-bottom:4px"><b>Slot ${i}</b> → slot ${B.g[i]}</div><div class="drvl">1 + 3${sup(i)}·3${sup(-B.s)}·${fr(B.C,0)} + 3${sup(i)}·3${sup(-B.s)}·2${sup(B.k)}·H′ =</div>`;
+  for(let t=0;t<B.k;t++){const odd=(N%2n+2n)%2n===1n;
+   h+=`<div class="drvl">${fr(N,d)} + ${hT(e,m)}<span class="pt${odd?' po':''}">${odd?'odd':'even'}</span></div>`;
+   if(odd){N=3n*N+p3(d);e++}N/=2n;m--;while(d>0&&N%3n===0n){N/=3n;d--}}
+  const good=N===1n&&d===0&&e===B.g[i];
+  h+=`<div class="drvl"><b>${fr(N,d)} + ${hT(e,m)}</b>${good?'':' (mismatch!)'}</div></div>`;out+=h}
+ return out+'</div>'}
 function setWidth(n){NS=n;BL=WD[n];word=[...W0[n]];$('mnh').textContent=n;
  $('ms').innerHTML=[...Array(NS).keys()].map(i=>`<option value="${i}">${i}</option>`).join('');$('ms').value='0';
  const mv=Object.keys(BL);
@@ -545,6 +563,7 @@ function setWidth(n){NS=n;BL=WD[n];word=[...W0[n]];$('mnh').textContent=n;
  $('mperms').innerHTML=mv.map(c=>`<figure><svg class="wire" id="w${c}" role="img" aria-label="Move ${c}: ${mapTxt(BL[c].g)}"></svg><figcaption><b>${c}</b>: ${BL[c].k} steps, ${mapTxt(BL[c].g)}</figcaption></figure>`).join('');
  $('mperms').style.gridTemplateColumns=`repeat(${mv.length},minmax(0,1fr))`;$('mperms').style.maxWidth=mv.length===1?'50%':'';
  mv.forEach(c=>{wires($('w'+c),[c]);$('w'+c).style.minWidth='0'});
+ $('mderiv').innerHTML=mv.map(c=>derivMove(c,BL[c])).join('');
  $('mslots').style.gridTemplateColumns=`repeat(${NS},minmax(0,1fr))`;$('mslots').style.maxWidth=NS*87+'px';
  const how=mv.length===1?`one move found by an exhaustive computer search: A (${BL.A.k} Collatz steps) swaps the two slots`:`two moves found by an exhaustive computer search, the shortest pair that together can make every shuffle of the ${NS} slots: A (${BL.A.k} Collatz steps) and B (${BL.B.k} steps)`;
  $('mdesc').innerHTML=`It has ${NS} slots, each holding a record <span class="mono">b + 3<sup>a</sup>·H</span> with b = 1 and a = the slot number, so slot i holds <span class="mono">1 + 3<sup>i</sup>·H</span>. There ${mv.length===1?'is':'are'} ${how}. Each move shuffles the slots and then puts every record back into the same form. Each picture below shows a move as wires: a record that starts in the slot on the left ends in the slot on the right.`;
