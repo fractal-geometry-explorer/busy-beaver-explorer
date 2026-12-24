@@ -89,9 +89,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and that a halt can only happen at the right edge (kernel); the C simulator finds no halt in the first 10<sup>11</sup> steps, and an exact accelerated simulator none in 1.63&middot;10<sup>4920</sup>.</p>
+      <p><b>The question is open, and a halt is now out of reach of any direct run.</b> The visits to the right end, the only places where it could halt, are decided for the next 9,172 by the word already on the tape, and none of them halts (not a proof: it rests on a model of the right end checked against the deep run). Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and that a halt can only happen at the right edge (kernel); the C simulator finds no halt in the first 10<sup>11</sup> steps, and an exact accelerated simulator none in 1.63&middot;10<sup>4920</sup>.</p>
       <p><b>What it does.</b> At each overflow of its counter the tape is <code>C&gt;0 (1 0)^z W</code>; z grows by one per overflow and the step counts grow by a factor tending to the golden ratio. Eleven times in 10<sup>11</sup> steps the word W is rebuilt (a restructure), the last at step 75,515,153,373.</p>
-      <p><b>Why it is hard.</b> A halt needs a sweep to reach the last run of 1s with effective length 2 modulo 3. The last run is 6 or 8 cells and has always been reached safely, but the same top on other lower runs can halt, so the safety is a relation between the whole right side and its top that has not been decoded.</p>
+      <p><b>Why it is hard.</b> A halt needs a sweep to reach the last run of 1s with effective length 2 modulo 3. The right end eats a word of runs of 5, runs of 9 and pairs 3 3, and on such words it never gets there; what is not proved is that the left counter can only ever feed it such words.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -184,6 +184,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A right side fed alone (B entering at its left edge) reproduces the machine's next visit from the last 13 to 16 runs of a real tape. The top <code>1 0 1^8</code> of one moment on the lower runs of another can halt (an example halts at its 152nd entry); in random lower contexts about a tenth of those containing a run of 3 or 9 halt, none of those built from runs of 1, 5 and 7. So non-halting rests on a relation between the top and the runs below it, not on the last few runs.</p>
         <p class="where"><code>py/rightend.py graft</code></p>
       </div>
+      <div class="card">
+        <h3>The right end is a conveyor</h3>
+        <p>After a visit the right side is a resting word of runs of 5, runs of 9 and pairs <code>3 3</code> below a short top ending in a run of 6. Run alone (the left side only enters it at its left edge in state B), a visit that ends in B leaves the word unchanged and removes 0, 1 or 2 runs at its upper end. Walking down a word this way reproduces the top of the real tape at eight cuts from 2.948&middot;10<sup>15</sup> to 5.539&middot;10<sup>122</sup> steps, and from the tape at 5.43&middot;10<sup>152</sup> it reaches the real top at 3.622&middot;10<sup>4095</sup> after 19 visits, 12 of them ending in B (the 12 rebuilds the deep run lists).</p>
+        <p class="where"><code>py/conveyor.py validate</code>, <code>c/stepb.c</code></p>
+      </div>
+      <div class="card">
+        <h3>The next 9,172 visits to the right end do not halt</h3>
+        <p>The 5,746 resting runs on the tape at 3.622&middot;10<sup>4095</sup> steps decide the visits to come until they are used up: 9,172 visits, 5,153 ending in B and 4,019 in D, no halt (the same with windows of 14 and of 17 runs). The next visit ends in D. This rests on the conveyor picture, which is checked against the deep run but not proved.</p>
+        <p class="where"><code>py/conveyor.py pass</code>, <code>data/right_word_3.6e4095.txt</code></p>
+      </div>
+      <div class="card">
+        <h3>No word of 16 tokens halts</h3>
+        <p>For all 26,105 words of 16 tokens over runs of 5, runs of 9 and pairs <code>3 3</code> (no two tokens other than 5 adjacent, no <code>9 5 9</code>) the walk gives 660,224 visits, no halt, and only 19 forms of the top.</p>
+        <p class="where"><code>py/conveyor.py words 16</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -202,12 +217,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At 10^9 steps the 162 visits to the tape ends show 161 different kinds of change (81 of them first seen in the second half); the 10 most common cover only 7%. A visit often changes the tape far from the end the head came from (65% of visits change a word in the far half; median 10 words changed, 90th percentile 25): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 55 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 5b, about 10^6 steps) gave too few end visits to compare. Commonest kinds: L-end visits C→A (2 times): x0 at N4 → x0 + 8, rewriting a^* 0 a^* 0 to 10 at N0 | L-end visits A→C (1 times): x0 at N0 → x0 + 3 | R-end visits B→B (1 times): z0 → 2; z1 → 2, rewriting 10 to d^* a^* at N0.</p>
         <p class="where"><code>holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
+      <div class="card">
+        <h3>How far the decided visits reach</h3>
+        <p>The visits that end in B came at exponents growing by a factor of about 1.34 each in the deep run (10<sup>163</sup> to 10<sup>4095</sup>, 12 of them). If that goes on, the 5,153 decided ones carry the run beyond 10^(10^600) steps.</p>
+        <p class="where">the restructure times of the deep run</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>The restructures, and the question itself</h3>
-        <p>Not known: a grammar of the right-side words closed under the sweeps and the rebuild at a visit (it would have to exclude a crossing in state D into a last run of 8), the rule from one epoch to the next, and whether the machine halts.</p>
+        <p>Not known: a proof of the conveyor picture, and a proof that the return sweep always turns the runs the left counter adds into resting words (runs of 5 and 9 and pairs 3 3) on which the top never reaches the halting shape. With both, the machine would be proved never to halt.</p>
       </div>
     </div>
   </section>

@@ -136,6 +136,61 @@ of 8. A halt needs one visit where that relation fails. Neither is found. The ti
 Fibonacci law: a visit comes when the right counter overflows, and its length is set by what the left counter held at
 the previous rebuild.
 
+## The right end is a conveyor: the next 9,172 visits are decided, and none halts (24 December 2026)
+
+**Resting words.** After a visit to the right end the return sweep leaves the right side, read as run lengths of
+1s, in a resting form: runs of 5, runs of 9 and pairs `3 3`, never two of the last two kinds next to each other,
+then a short top ending in a run of 6. (The runs that the left counter adds at each rebuild arrive at the far left
+of the right side in raw form, with runs of 1, 7, 11, 13, 17, ...; the next return sweep brings them to resting
+form.) At the rebuild at 3.622*10^4095 steps the last 5,746 runs are in resting form
+(`data/right_word_3.6e4095.txt`): 4,290 runs of 5, 567 pairs, 286 runs of 9, and seven markers (six `3 3 3 1 3`,
+one `3 1 3 3 1 3`).
+
+**The top eats the word.** The left side only ever enters the right side at its left edge in state B, so the right
+side can be run alone (`c/stepb.c`). Run that way, a visit that ends in B leaves the resting word below the top
+unchanged and removes 0, 1 or 2 runs at its upper end. The commonest steps, from a top of 6:
+
+| runs just below the top | visits | runs eaten | new top |
+|---|---|---|---|
+| `5` | D, then B | 1 | `6` |
+| `3 3` | B | 2 | `6` |
+| `9` (with the 5 below it) | B | 2 | `7 6` |
+| top `7 6` on `5` | D, then B | 1 | `3 3 6` |
+| top `7 6` on `3 3` | B | 2 | `7 6` |
+| top `3 3 6` | B | 0 | `6` |
+
+So the word already on the tape decides the visits to come, one token per visit or pair of visits, until it is used
+up. `py/conveyor.py` walks down a word this way: at each step it runs the window of the 14 runs below the top (more
+when the match fails) alone until the next visit that ends in B.
+
+**Checked against the deep run** (`python3 py/conveyor.py validate`). From the resting right end after the visit
+near 2.119*10^12 steps the walk reproduces the top of the real tape at all eight later cuts up to 5.539*10^122
+(after 2, 4, 6, 7, 9, 11, 13 and 14 visits). From the tape at 5.43*10^152 it reaches the real top at 3.622*10^4095
+after 19 visits, 12 of them ending in B: the 12 rebuilds the deep run lists between those times are the visits that
+end in B, and the 7 visits that end in D were not listed. The model also gives the first eight sweeps after step
+20,000 (D B B D B B D B).
+
+**The pass** (`python3 py/conveyor.py pass`, 5 seconds). Walking down the 5,746 resting runs on the tape at
+3.622*10^4095 steps gives **9,172 more visits, 5,153 ending in B and 4,019 in D, and no halt**. The same visits
+come out with a window of 17 runs. The top takes 19 different forms on the way (`6` 4,377 times, `7 6` 344,
+`3 3 6` 289, the rest 35 times or fewer). The next visit, the eleventh of the current engine run and expected near
+10^5500 steps, ends in D. The deep run's visits that end in B came at exponents growing by a factor of about 1.34
+each (163, 201, 295, 377, 525, 694, 946, 1235, 1699, 2286, 3033, 4095); if that goes on, 5,153 of them carry the
+run beyond 10^(10^600) steps. That figure is an extrapolation; the visit count is not.
+
+**All short words** (`python3 py/conveyor.py words 16`, about a minute). For every word of 16 tokens over runs of
+5, runs of 9 and pairs `3 3`, with no two tokens other than 5 adjacent and no `9 5 9` (26,105 words, on top of
+sixteen 5s), the walk gives 660,224 visits and no halt, and the top takes only 19 forms. So within that language
+the top is a small finite machine that never reaches the halting shape.
+
+**What this rests on, and what is still missing.** The pass rests on plain simulation of windows of the right
+side and on the conveyor picture (a visit changes the resting word only at its top), which is checked against the
+deep run above and by the agreement of two window sizes, but is not proved. A proof that the machine never halts
+would need three things: the conveyor lemma, the finite top machine closed over a language of resting words (the
+scan above is the evidence for it), and a proof that the return sweep always turns the left counter's raw runs into
+words of that language. The third is the open part: it is where the left Fibonacci counter enters. The markers
+`3 3 3 1 3` in the real word are outside the scanned language; the pass handles the seven that are there.
+
 ## What is established
 
 **Proved in Lean, kernel only** (`lean/Blank.lean`): the halting configurations (`step_none_iff`); no halt in 10,000
@@ -243,6 +298,9 @@ change of W is known only by simulation, which costs as many steps as the overfl
 | `py/overflows.py` | the overflow events as (z, W), the changes of W between them, the re-runs with other z |
 | `py/tmsim.py` | a plain simulator started from a given tape, run to the next event |
 | `py/rightend.py` | the sweep rule at the right end (which sweeps halt), checked by simulation; right sides fed alone |
+| `py/conveyor.py` | the right end as a conveyor: walks down a resting word by running windows of the right side alone (`pass`, `validate`, `words`) |
+| `c/stepb.c` | the right side run alone from a given word until the next visit that ends in B |
+| `data/right_word_3.6e4095.txt` | the 5,747 resting runs at the right end of the tape at 3.622*10^4095 steps |
 | `c/visits.c` | every visit to a new cell at the right: the crossings of the final sweep, the tape end before and after |
 
 ## Check

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC: its next 9,172 chances to halt are decided, and none halts",
+ "text": "The right end of 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC, the only place where it can halt, eats a word of runs of 5, runs of 9 and pairs 3 3, one token per visit. Run alone, it reproduces the tops of the real tape from 10<sup>12</sup> to 10<sup>4095</sup> steps. The 5,746 resting runs on the tape at 3.6&middot;10<sup>4095</sup> steps decide the next 9,172 visits: no halt. No word of 16 such tokens halts either (26,105 words). Not a proof: that the left counter only feeds such words is open.",
+ "rests": "trusted",
+ "machines": [
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"
+ ]
+}
