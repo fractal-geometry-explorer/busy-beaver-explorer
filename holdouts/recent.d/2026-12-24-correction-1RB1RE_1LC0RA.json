@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "correction",
+ "title": "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB: halts inside the tape are possible; the 10^-1000 odds are withdrawn",
+ "text": "Two entries of the same day are corrected. A halt does not need a defect to cross the whole list: random tapes of the same form can also halt inside the tape near the right end, a route that does not get rarer as the list grows, so the odds below 10^-1000 are withdrawn. And a defect is not stopped by every piece with a = 0 mod 4: (4, 1), the commonest piece, lets it through. All 18 inside halts found came within two turns of a random start, none in 9.8 million later turns, which suggests that the endings the machine builds are safe, but this is not proved. The Lean rules are not affected. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB"
+ ]
+}
