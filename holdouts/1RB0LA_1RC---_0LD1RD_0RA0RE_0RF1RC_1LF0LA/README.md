@@ -496,6 +496,18 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
 - **Cycle 2,093,706.** The next walker reached the remains at level 16,744,909 and ran to its maximum as a counter
   of 16,744,910 digits with nothing absorbed (no chain, no further digits; the same kind of event as
   at cycle 18,826, level 150,249). 363 s, memory peak 8.3 GB. Computed once, not cross-checked.
+- **Memory for tapes of hundreds of millions of runs.** Staircase gaps `2^e - 2` are shared through a table by `e`
+  and a cycle's new near end is built as shared runs; the run spaces its saves by the time a save takes (a save of
+  90 million runs takes over a minute). The event at cycle 5,935,242 (below) first failed three ways, each fixed:
+  `h.fmt` and the merge parser built one string object per run (10 GB for 200 million runs; now block by block and
+  token by token), the simulator kept 48 bytes a run plus a token list while loading (now 16 bytes, loaded straight
+  from the text, array reserved), and the old tape stayed in memory during the merge (now the state is saved first
+  and `hyb.cycle(own=True)` empties it). The sweep rule builds only the top chain blocks. Simulator checkpoints are
+  skipped for tapes above 20 MB of text, so such a stretch is redone after a stop. Each change gives the same tape
+  on the replay of cycles 119,179 to 127,370 with its merge, and passes check.py and back_check.py.
+- **Cycle 5,935,242.** The walker arrived at level 30,729,896 and ended as a counter of 47,474,808 digits (walker
+  tape level 47,474,807, no chain stages, as at cycles 18,826 and 2,093,706). 605 s, peak 12.8 GB of 16. Computed
+  twice by the same code (trial and run); not cross-checked by other means.
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall

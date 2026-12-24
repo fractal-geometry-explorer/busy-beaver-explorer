@@ -25,27 +25,43 @@ def pnum(t):
         j=max(t.find('+'),t.find('-')); k=int(t[j+1:]); return mk(1,int(t[1:j]),-k if t[j]=='-' else k)
     if t[:2]=='0x': return pack(int(t,16))
     return int(t)
-def fmt(runs): return ' '.join(f'{a}^{fnum(b)}' for a,b in runs if b)
+def fmt(runs):
+    """the simulator's text for a tape, built in blocks of runs (one join over 200 million runs would hold a string
+    object for each of them at once)"""
+    import itertools
+    it=iter(runs); parts=[]
+    while True:
+        blk=list(itertools.islice(it,1<<16))
+        if not blk: break
+        t=' '.join(f'{a}^{fnum(b)}' for a,b in blk if b)
+        if t: parts.append(t)
+    return ' '.join(parts)
 def parse(s): return [[int(x[0]),pnum(x[2:])] for x in s.split()]
 def parse_shared(s):
     """parse with shared read-only objects for the runs with small lengths (see run)"""
-    return [run(int(x[0]),pnum(x[2:])) for x in s.split()]
+    return [run(int(m[1]),pnum(m[2])) for m in _TOK.finditer(s)]      # token by token: no list of all the strings
+_TOK=re.compile(r'(\S)\^(\S+)')
 class LazyRuns:
-    """runs of a simulator line, converted to numbers one at a time (a long row of huge gaps never sits in memory whole);
-    add0 is added to the first run"""
-    def __init__(self,s,add0=0): self.t=s.split(); self.add0=add0
-    def __len__(self): return len(self.t)
+    """runs of a simulator line, converted to numbers one at a time (a long row of huge gaps never sits in memory whole:
+    the text and the offsets of its tokens are all that is kept); add0 is added to the first run"""
+    def __init__(self,s,add0=0):
+        import array
+        self.s=s; self.add0=add0; self.at=array.array('q',(m.start() for m in re.finditer(r'\S+',s))); self.at.append(len(s)+1)
+    def __len__(self): return len(self.at)-1
     def one(self,i):
-        x=self.t[i]; return [int(x[0]),pnum(x[2:])+(self.add0 if i==0 else 0)]
+        x=self.s[self.at[i]:self.at[i+1]-1].rstrip(); return [int(x[0]),pnum(x[2:])+(self.add0 if i==0 else 0)]
     def __getitem__(self,i):
-        if isinstance(i,slice): return [self.one(j) for j in range(*i.indices(len(self.t)))]
-        if i<0: i+=len(self.t)
+        n=len(self.at)-1
+        if isinstance(i,slice): return [self.one(j) for j in range(*i.indices(n))]
+        if i<0: i+=n
+        if not 0<=i<n: raise IndexError(i)
         return self.one(i)
 TOUCH=[None,None]      # deepest run index read on each side in the last sim() call (see sim2.cpp)
 def sim(r,macros=10**6,flags='Jx',L=L0,ckpt=None,deadline=None,st=None):
     if not isinstance(r,str): r=fmt(r)
     env=dict(os.environ)
-    if ckpt: env['SIM_CKPT']=ckpt
+    if ckpt and len(L)+len(r)>20000000: ckpt=None      # a checkpoint of such a tape would be hundreds of megabytes on the
+    if ckpt: env['SIM_CKPT']=ckpt                       # run's checkpoint storage: the stretch is redone after a stop instead
     env.pop('SIM_ST',None)
     if st is not None: env['SIM_ST']=str('ABCDEF'.index(st))
     import time

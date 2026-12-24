@@ -85,8 +85,20 @@ static double log2b(const Big &a) { if (a.zero()) return -1; double v = 0; int n
 static string fm(const Big &a) { if (a.fits64() && a.lo() < 1000000) return tostr(a); char b[32]; snprintf(b, 32, "~2^%.2f", log2b(a)); return b; }
 
 // run: symbol + count. Most counts small: keep uint64 fast path + Big when needed.
-struct Run { int sym; bool big; uint64_t c; Big B; };
-static bool rgt(const Run &r, uint64_t v) { return r.big || r.c > v; }
+// 16 bytes a run (a merge tape has hundreds of millions): a count below 2^62 in place, a larger one behind a pointer.
+struct Run {
+  uint64_t c : 63; uint64_t sym : 1; Big *Bp;
+  Run() : c(0), sym(0), Bp(nullptr) {}
+  Run(const Run &o) : c(o.c), sym(o.sym), Bp(o.Bp ? new Big(*o.Bp) : nullptr) {}
+  Run(Run &&o) noexcept : c(o.c), sym(o.sym), Bp(o.Bp) { o.Bp = nullptr; }
+  Run &operator=(const Run &o) { if (this != &o) { delete Bp; c = o.c; sym = o.sym; Bp = o.Bp ? new Big(*o.Bp) : nullptr; } return *this; }
+  Run &operator=(Run &&o) noexcept { if (this != &o) { delete Bp; c = o.c; sym = o.sym; Bp = o.Bp; o.Bp = nullptr; } return *this; }
+  ~Run() { delete Bp; }
+  bool isbig() const { return Bp != nullptr; }
+  void setB(const Big &b) { if (Bp) *Bp = b; else Bp = new Big(b); c = 0; }
+  void clearB() { delete Bp; Bp = nullptr; }
+};
+static bool rgt(const Run &r, uint64_t v) { return r.isbig() || r.c > v; }
 
 bool EXACT = false;
 int T_w[6][2], T_d[6][2], T_q[6][2]; bool T_h[6][2];
@@ -101,25 +113,25 @@ uint64_t jumps = 0, macro = 0;
 
 static void pushn(vector<Run> &S, int sym, uint64_t n) {
   if (n == 0) return;
-  if (!S.empty() && S.back().sym == sym) { Run &t = S.back(); if (t.big) t.B = add(t.B, Big(n)); else { if (t.c > (1ULL << 62) || n > (1ULL << 62)) { t.big = true; t.B = add(Big(t.c), Big(n)); } else t.c += n; } }
-  else { Run r; r.sym = sym; r.big = false; r.c = n; S.push_back(r); }
+  if (!S.empty() && S.back().sym == sym) { Run &t = S.back(); if (t.isbig()) *t.Bp = add(*t.Bp, Big(n)); else { if (t.c > (1ULL << 61) || n > (1ULL << 61)) { t.setB(add(Big(t.c), Big(n))); } else t.c += n; } }
+  else { Run r; r.sym = sym; r.c = n; S.push_back(std::move(r)); }
 }
 static void pushB(vector<Run> &S, int sym, const Big &n) {
   if (n.zero()) return;
-  if (n.fits64() && n.lo() < (1ULL << 62)) { pushn(S, sym, n.lo()); return; }
-  if (!S.empty() && S.back().sym == sym) { Run &t = S.back(); Big cur = t.big ? t.B : Big(t.c); t.big = true; t.B = add(cur, n); }
-  else { Run r; r.sym = sym; r.big = true; r.c = 0; r.B = n; S.push_back(r); }
+  if (n.fits64() && n.lo() < (1ULL << 61)) { pushn(S, sym, n.lo()); return; }
+  if (!S.empty() && S.back().sym == sym) { Run &t = S.back(); Big cur = t.isbig() ? *t.Bp : Big(t.c); t.setB(add(cur, n)); }
+  else { Run r; r.sym = sym; r.setB(n); S.push_back(std::move(r)); }
 }
 static int pop1(vector<Run> &S) {
   touched(S);
   if (S.empty()) return 0;
   Run &t = S.back(); int sym = t.sym;
-  if (t.big) { t.B = sub(t.B, Big(1)); if (t.B.fits64() && t.B.lo() < (1ULL << 62)) { t.c = t.B.lo(); t.big = false; t.B.d.clear(); } }
+  if (t.isbig()) { *t.Bp = sub(*t.Bp, Big(1)); if (t.Bp->fits64() && t.Bp->lo() < (1ULL << 61)) { t.c = t.Bp->lo(); t.clearB(); } }
   else t.c--;
-  if (!t.big && t.c == 0) S.pop_back();
+  if (!t.isbig() && t.c == 0) S.pop_back();
   return sym;
 }
-static Big cnt(const Run &r) { return r.big ? r.B : Big(r.c); }
+static Big cnt(const Run &r) { return r.isbig() ? *r.Bp : Big(r.c); }
 
 // digit encodings: Rl d = (a,b) ones read outward from head
 static int ABd(uint64_t a, uint64_t b) { // returns digit -1..3 or 99
@@ -132,11 +144,11 @@ struct Parse { vector<int> word; int d0; char tp; int zi; };
 static int g_pi;
 static bool parse_rect0(Parse &P) {
   int &i = g_pi; i = (int)Lt.size() - 1;
-  if (i < 0 || Lt[i].sym != 1 || Lt[i].big || Lt[i].c != 1) return false; i--;
-  if (i < 0 || Lt[i].sym != 0 || Lt[i].big || Lt[i].c != 1) return false; i--;
+  if (i < 0 || Lt[i].sym != 1 || Lt[i].isbig() || Lt[i].c != 1) return false; i--;
+  if (i < 0 || Lt[i].sym != 0 || Lt[i].isbig() || Lt[i].c != 1) return false; i--;
   static vector<uint64_t> ones; ones.clear();
   while (true) {
-    if (i < 0 || Lt[i].sym != 1 || Lt[i].big || Lt[i].c > 4) return false;
+    if (i < 0 || Lt[i].sym != 1 || Lt[i].isbig() || Lt[i].c > 4) return false;
     ones.push_back(Lt[i].c); i--;
     if (i < 0 || Lt[i].sym != 0) return false;
     if (rgt(Lt[i], 1)) break;
@@ -261,7 +273,7 @@ static void print_side(const vector<Run> &S, bool rev, int maxr) {
 
 static void save_side(FILE *f, const vector<Run> &S) { fprintf(f, "%zu", S.size()); for (auto &r : S) fprintf(f, " %d^%s", r.sym, tostr(cnt(r)).c_str()); fprintf(f, "\n"); }
 static Big bigdec(const char *s, const char *e) { return parsenum(s, e); }
-static bool load_side(FILE *f, vector<Run> &S) { size_t n; if (fscanf(f, "%zu", &n) != 1) return false; S.clear(); static string tok; for (size_t i = 0; i < n; i++) { int ch; while ((ch = getc(f)) == ' ' || ch == '\n') {} if (ch == EOF) return false; tok.clear(); while (ch != EOF && ch != ' ' && ch != '\n') { tok += (char)ch; ch = getc(f); } const char *buf = tok.c_str(); int sym = buf[0] - '0'; Run r; r.sym = sym; Big b = bigdec(buf + 2, buf + tok.size()); if (b.fits64() && b.lo() < (1ULL << 61) && b.d.size() <= 2) { r.big = false; r.c = b.lo(); } else { r.big = true; r.c = 0; r.B = b; } S.push_back(r); } return true; }
+static bool load_side(FILE *f, vector<Run> &S) { size_t n; if (fscanf(f, "%zu", &n) != 1) return false; S.clear(); static string tok; for (size_t i = 0; i < n; i++) { int ch; while ((ch = getc(f)) == ' ' || ch == '\n') {} if (ch == EOF) return false; tok.clear(); while (ch != EOF && ch != ' ' && ch != '\n') { tok += (char)ch; ch = getc(f); } const char *buf = tok.c_str(); int sym = buf[0] - '0'; Run r; r.sym = sym; Big b = bigdec(buf + 2, buf + tok.size()); if (b.fits64() && b.lo() < (1ULL << 61) && b.d.size() <= 2) { r.c = b.lo(); } else { r.setB(b); } S.push_back(std::move(r)); } return true; }
 int main(int argc, char **argv) {
   atexit(print_touch);
   const char *tm = argv[1]; uint64_t MAXM = strtoull(argv[2], 0, 10); const char *flags = argc > 3 ? argv[3] : "mrn";
@@ -273,12 +285,12 @@ int main(int argc, char **argv) {
   }
   int lastn = -1; size_t lastdeb = 0; bool havelast = false;
   if (argc > 4) { // init: argv[4] = L runs "1^3 0^1 ..." (outer to inner), argv[5] = R runs (near to far), state C, head reads first R sym
-    auto parse=[&](const char*s, vector<pair<int,string>>&v){ const char*p=s; while(*p){ while(*p==' ')p++; if(!*p)break; int sym=*p-'0'; p+=2; string num; while(*p&&*p!=' ') num+=*p++; v.push_back({sym,num}); } };
-    auto arg=[&](const char*a){ string s; if(a[0]=='@'){ FILE*f=fopen(a+1,"r"); if(!f){ fprintf(stderr,"cannot open %s\n",a+1); exit(9);} char buf[65536]; size_t k; while((k=fread(buf,1,sizeof buf,f))>0) s.append(buf,k); fclose(f); while(!s.empty()&&(s.back()=='\n'||s.back()==' ')) s.pop_back(); } else s=a; return s; }; /* '@file' reads the runs from a file */
-    vector<pair<int,string>> L,R; string sL=arg(argv[4]), sR=argc>5?arg(argv[5]):string(); parse(sL.c_str(),L); parse(sR.c_str(),R);
-    auto big=[&](const string&n){ return parsenum(n.c_str(), n.c_str()+n.size()); };
-    for(auto&x:L) pushB(Lt,x.first,big(x.second));
-    for(int i=(int)R.size()-1;i>=0;i--) pushB(Rt,R[i].first,big(R[i].second));
+    auto arg=[&](const char*a){ string s; if(a[0]=='@'){ FILE*f=fopen(a+1,"r"); if(!f){ fprintf(stderr,"cannot open %s\n",a+1); exit(9);} char buf[65536]; size_t k; while((k=fread(buf,1,sizeof buf,f))>0) s.append(buf,k); fclose(f); while(!s.empty()&&(s.back()=='\n'||s.back()==' ')) s.pop_back(); } else s=a; return s; };
+    // tokens "sym^count": L is pushed outer to inner as read; R (near to far) is pushed from its last token back
+    auto tokens=[&](const string&s, vector<pair<uint64_t,uint32_t>>&v){ const char*b=s.c_str(),*p=b; while(*p){ while(*p==' ')p++; if(!*p)break; const char*q=p; while(*p&&*p!=' ')p++; v.push_back({(uint64_t)(q-b),(uint32_t)(p-q)}); } };
+    { string sL=arg(argv[4]); { size_t nt=0; for(char ch: sL) nt+=ch=='^'; Lt.reserve(nt+nt/8+(1<<20)); } /* no doubling of a multi-gigabyte array */ const char*p=sL.c_str(); while(*p){ while(*p==' ')p++; if(!*p)break; int sym=*p-'0'; const char*q=p+2; while(*p&&*p!=' ')p++; pushB(Lt,sym,parsenum(q,p)); } }
+    { string sR=argc>5?arg(argv[5]):string(); vector<pair<uint64_t,uint32_t>> R; tokens(sR,R); const char*b=sR.c_str();
+      for(long i=(long)R.size()-1;i>=0;i--){ const char*q=b+R[i].first; pushB(Rt,q[0]-'0',parsenum(q+2,q+R[i].second)); } }
     st=getenv("SIM_ST")?atoi(getenv("SIM_ST")):2; h=pop1(Rt); havelast=true; lastdeb=strchr(flags,'P')?0:6;
   }
   const char *CK = getenv("SIM_CKPT"); uint64_t CKE = getenv("SIM_CKPT_EVERY") ? strtoull(getenv("SIM_CKPT_EVERY"), 0, 10) : 300000000ULL; uint64_t nextck = 0;
@@ -298,7 +310,7 @@ int main(int argc, char **argv) {
           if (fN && n != lastn) { printf("N macro %llu n=%d tp=%c wall=%s deb=%zu digits=", (unsigned long long)macro, n, P.tp, fm(wall).c_str(), deb); printf("%c", "m0123"[P.d0 + 1]); for (int j = P.word.size() - 1; j >= 0; j--) printf("%c", "m0123"[P.word[j] + 1]); printf("\n"); }
           if (strchr(flags,'G')) { printf("G %llu tp=%c n=%d wall=%s TRAIL:", (unsigned long long)macro, P.tp, n, tostr(wall).c_str()); std::vector<Run> tr(Lt.begin(), Lt.begin() + (zi>=1? zi-1:0)); print_side(tr, false, 1000000); printf(" R:"); print_side(Rt, true, 1000000); printf("\n"); }
           if (strchr(flags,'T') && P.tp != 'L') { printf("TDIG %llu tp=%c n=%d wall=%s dig=", (unsigned long long)macro, P.tp, n, tostr(wall).c_str()); printf("%c", "m0123"[P.d0 + 1]); for (int j = P.word.size() - 1; j >= 0; j--) printf("%c", "m0123"[P.word[j] + 1]); printf(" L:"); print_side(Lt, false, 100000000); printf(" R:"); print_side(Rt, true, 100000000); printf("\n"); return 0; }
-          if (strchr(flags,'J')) { Big pos(0); { uint64_t acc = 0; for (auto &r: Lt) { if (r.big) pos = add(pos, r.B); else { acc += r.c; if (acc > (1ULL << 62)) { pos = add(pos, Big(acc)); acc = 0; } } } pos = add(pos, Big(acc)); } /* small counts summed apart: adding each to the huge total was quadratic */ printf("J %llu pos %s n=%d tp=%c wall=%s deb=%zu dig=", (unsigned long long)macro, tostr(pos).c_str(), n, P.tp, EXACT?tostr(wall).c_str():fm(wall).c_str(), deb); printf("%c", "m0123"[P.d0 + 1]); for (int j = P.word.size() - 1; j >= 0; j--) printf("%c", "m0123"[P.word[j] + 1]); printf(" R:"); print_side(Rt, true, 8); if (strchr(flags,'F')) { printf(" FULL L:"); print_side(Lt, false, 100000000); printf(" R:"); print_side(Rt, true, 100000000); } printf("\n"); if (strchr(flags,'S') && P.tp=='L' && Rt.empty()) return 0; }
+          if (strchr(flags,'J')) { Big pos(0); { uint64_t acc = 0; for (auto &r: Lt) { if (r.isbig()) pos = add(pos, *r.Bp); else { acc += r.c; if (acc > (1ULL << 62)) { pos = add(pos, Big(acc)); acc = 0; } } } pos = add(pos, Big(acc)); } /* small counts summed apart: adding each to the huge total was quadratic */ printf("J %llu pos %s n=%d tp=%c wall=%s deb=%zu dig=", (unsigned long long)macro, tostr(pos).c_str(), n, P.tp, EXACT?tostr(wall).c_str():fm(wall).c_str(), deb); printf("%c", "m0123"[P.d0 + 1]); for (int j = P.word.size() - 1; j >= 0; j--) printf("%c", "m0123"[P.word[j] + 1]); printf(" R:"); print_side(Rt, true, 8); if (strchr(flags,'F')) { printf(" FULL L:"); print_side(Lt, false, 100000000); printf(" R:"); print_side(Rt, true, 100000000); } printf("\n"); if (strchr(flags,'S') && P.tp=='L' && Rt.empty()) return 0; }
           lastn = n; lastdeb = deb; havelast = true;
           fflush(stdout);
         }
@@ -312,7 +324,7 @@ int main(int argc, char **argv) {
       touched(src);
       if (!src.empty() && src.back().sym == h) {
         Run &t = src.back();
-        if (!t.big && t.c < (1ULL << 61)) { uint64_t c = t.c + 1; src.pop_back(); pushn(dst, w, c); }
+        if (!t.isbig() && t.c < (1ULL << 61)) { uint64_t c = t.c + 1; src.pop_back(); pushn(dst, w, c); }
         else { Big c = add(Big(1), cnt(t)); src.pop_back(); pushB(dst, w, c); }
       } else if (src.empty() && h == 0) { printf("runaway macro %llu\n", (unsigned long long)macro); return 0; }
       else pushn(dst, w, 1);
