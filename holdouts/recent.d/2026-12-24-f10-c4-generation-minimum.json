@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC: the generation minimum never falls far, and random clean queues never halt",
+ "text": "Follow-up on the square-root law of 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC. Neither missing bound is proved. Measured instead: over 4,127 generations of front blocks the smallest trip count of a generation changes by -4 to +6 per generation and by at least +1 over any five; a front block pays at most 3 trips fewer than the smallest of the queue before it. Random clean queues of 2 to 40 blocks never halt in the model (81 settings, 300 seeds, 3,000 visits each). The two exceptions to the ones bookkeeping are visits 4 and 9, where the front block has no separator. A potential that no trip decreases reduces the linear growth of the ones to a bound on gaps. The machine stays open.",
+ "rests": "trusted computation (run-length model qsim2, modes 4 and 6; pair model for the potential)",
+ "machines": [
+  "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC"
+ ]
+}

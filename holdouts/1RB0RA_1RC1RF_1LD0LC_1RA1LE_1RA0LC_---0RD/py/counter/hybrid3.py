@@ -6,7 +6,7 @@ from fast import BIN, run
 from verify2 import rundigits, OUT
 from fast import INNER
 from zonerec import zoneR
-NH=int(os.environ.get('NH','400'))
+NH=int(os.environ.get('NH','0'))
 def predict(S,B):
     m=0
     while S[20+4*m:24+4*m]=='1001': m+=1
@@ -107,10 +107,11 @@ def main(tape,state,maxk,log,offs=None):
         else:
             h=(m.end()-m.start())//4
             if offs.get('h',0)%2: s['Y']=with_h(s['Y'],1); offs['h']-=1; h+=1
-            if h>NH+11:
-                d=((h-NH)//2)*2; s['Y']=with_h(s['Y'],-d); offs['h']=offs.get('h',0)+d
-            elif h<NH-1 and offs.get('h',0)>1:
-                d=min(((NH-h)//2)*2,(offs['h']//2)*2); s['Y']=with_h(s['Y'],d); offs['h']-=d
+            nh=NH if NH else max(60,int(0.64*(s['k']-237))+50)   # shown length of the newest long block: room for the digits
+            if h>nh+11:
+                d=((h-nh)//2)*2; s['Y']=with_h(s['Y'],-d); offs['h']=offs.get('h',0)+d
+            elif h<nh-1 and offs.get('h',0)>1:
+                d=min(((nh-h)//2)*2,(offs['h']//2)*2); s['Y']=with_h(s['Y'],d); offs['h']-=d
         tape=build(s); state=state_of(s)
         cap=2**(s['k']+1)-1
         key=(s['kind'],s['L'],s['k'],s['Y'],s.get('tail'))

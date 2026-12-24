@@ -735,7 +735,7 @@ theorem tailJ_spec (s : CN) : ∃ k, (tailJ s).2 ≤ k ∧ steps k s.cfg = some 
 
 /-! ## The transfer back (`Start.lean`, `shift_step`) -/
 
-/-- The shape of the transfer back, parsed: `L 1 1 D> 0 1 (001)^(2u+2) 1 (001)^(2v+2) R`. -/
+/-- The shape of the transfer back, parsed: `L 1 1 D> 0 1 (001)^(2u) 1 (001)^(2v) R`; `u` and `v` may be 0. -/
 structure SN where
   L : Side
   u : Nat
@@ -744,17 +744,23 @@ structure SN where
 
 def SN.cfg (s : SN) : Config :=
   ⟨cons true (cons true (den s.L)),
-    cons false (cons true (rep (s.u + 1) a6 (cons true (rep (s.v + 1) a6 (den s.R))))), .D⟩
+    cons false (cons true (rep s.u a6 (cons true (rep s.v a6 (den s.R))))), .D⟩
 
-/-- One step of the transfer: the next entry on the right must be `0 (001)^g` with `g` odd, at least 3. -/
+/-- The same shape with both runs non-empty, `(001)^(2u+2)` and `(001)^(2v+2)`: the form of `transfer_end` and
+`term_turn_c`. -/
+def SN.cfg1 (s : SN) : Config :=
+  ⟨cons true (cons true (den s.L)),
+    cons false (cons true (rep s.u a6 (cons true (rep (s.v + 1) a6 (den s.R))))), .D⟩
+
+/-- One step of the transfer (`shift_gen`): the next entry on the right must be `0 (001)^g` with `g` odd. -/
 def sstep (s : SN) : Option SN :=
   match expect [false] s.R with
   | none => none
   | some r1 =>
     match stripRep a3 rfuel r1 with
     | (g, r2) =>
-      if g % 2 = 1 ∧ 3 ≤ g then
-        some ⟨(c3, 2 * (s.u + 1)) :: pushCells [false, true, true, true] s.L, s.v, (g - 3) / 2, r2⟩
+      if g % 2 = 1 then
+        some ⟨rcons c3 (2 * s.u) (pushCells [false, true, true, true] s.L), s.v, (g - 1) / 2, r2⟩
       else none
 
 theorem sstep_spec {s s' : SN} (h : sstep s = some s') : ∃ k, 0 < k ∧ steps k s.cfg = some s'.cfg := by
@@ -771,12 +777,12 @@ theorem sstep_spec {s s' : SN} (h : sstep s = some s') : ∃ k, 0 < k ∧ steps 
     split at h
     · next hc =>
       cases h
-      refine ⟨6 * u + 12 * v + 24, by omega, ?_⟩
-      have eg : rep g a3 (den r2) = rep ((g - 3) / 2 + 1) a6 (cons false (cons false (cons true (den r2)))) := by
+      refine ⟨6 * u + 12 * v + 6, by omega, ?_⟩
+      have eg : rep g a3 (den r2) = rep ((g - 1) / 2) a6 (cons false (cons false (cons true (den r2)))) := by
         rw [← a_odd]; congr 1; omega
-      simp only [SN.cfg, den_cons, den_pushCells]
+      simp only [SN.cfg, den_rcons, den_pushCells]
       rw [expect_spec he, e, eg, rep_double_word]
-      exact shift_step u v ((g - 3) / 2) (den L) (den r2)
+      exact shift_gen u v ((g - 1) / 2) (den L) (den r2)
     · cases h
 
 def sloop : Nat → SN → SN × Nat
@@ -801,12 +807,12 @@ theorem sloop_spec : ∀ (f : Nat) (s : SN), ∃ k, (sloop f s).2 ≤ k ∧ step
       exact ⟨k1 + k2, by simp only at p2 ⊢; omega, steps_seq trans h1 h2⟩
     · exact ⟨0, Nat.le_refl _, rfl⟩
 
-/-- An even run of `001`, at least two. -/
+/-- An even run of `001`, possibly empty. -/
 def evenRun (r : Side) : Option (Nat × Side) :=
   match stripRep a3 rfuel r with
-  | (g, r1) => if g % 2 = 0 ∧ 2 ≤ g then some (g / 2 - 1, r1) else none
+  | (g, r1) => if g % 2 = 0 then some (g / 2, r1) else none
 
-theorem evenRun_spec {r r1 : Side} {u : Nat} (h : evenRun r = some (u, r1)) : den r = rep (u + 1) a6 (den r1) := by
+theorem evenRun_spec {r r1 : Side} {u : Nat} (h : evenRun r = some (u, r1)) : den r = rep u a6 (den r1) := by
   unfold evenRun at h
   have e := stripRep_spec a3 rfuel r
   generalize stripRep a3 rfuel r = p at e h
@@ -816,9 +822,9 @@ theorem evenRun_spec {r r1 : Side} {u : Nat} (h : evenRun r = some (u, r1)) : de
   · next hc =>
     simp only [Option.some.injEq, Prod.mk.injEq] at h
     obtain ⟨rfl, rfl⟩ := h
-    obtain ⟨m, hm⟩ : ∃ m, g = 2 * (m + 1) := ⟨g / 2 - 1, by omega⟩
+    obtain ⟨m, hm⟩ : ∃ m, g = 2 * m := ⟨g / 2, by omega⟩
     subst hm
-    rw [e, rep_double_word, show 2 * (m + 1) / 2 - 1 + 1 = m + 1 by omega]
+    rw [e, rep_double_word, show 2 * m / 2 = m by omega]
     rfl
   · cases h
 
@@ -874,44 +880,95 @@ theorem toSN_spec {c : RCfg St} {s : SN} (h : toSN c = some s) : c.toCfg = s.cfg
 /-- Write the shape of the transfer back as runs. -/
 def ofSN (s : SN) : RCfg St :=
   ⟨([true], 1) :: ([true], 1) :: s.L,
-    ([false], 1) :: ([true], 1) :: (a3, 2 * (s.u + 1)) :: ([true], 1) :: (a3, 2 * (s.v + 1)) :: s.R, .D⟩
+    ([false], 1) :: ([true], 1) :: rcons a3 (2 * s.u) (([true], 1) :: rcons a3 (2 * s.v) s.R), .D⟩
 
 theorem ofSN_spec (s : SN) : (ofSN s).toCfg = s.cfg := by
   obtain ⟨L, u, v, R⟩ := s
   show (⟨den (([true], 1) :: ([true], 1) :: L),
-    den (([false], 1) :: ([true], 1) :: (a3, 2 * (u + 1)) :: ([true], 1) :: (a3, 2 * (v + 1)) :: R), St.D⟩ : Config) = _
-  simp only [den_cons, SN.cfg, rep_double_word] <;> rfl
+    den (([false], 1) :: ([true], 1) :: rcons a3 (2 * u) (([true], 1) :: rcons a3 (2 * v) R)), St.D⟩ : Config) = _
+  simp only [den_cons, den_rcons, SN.cfg, rep_double_word] <;> rfl
 
-/-- The end of the transfer back (`transfer_end`), when nothing is left right of the two entries at the boundary:
-the boundary of the start-up. -/
+/-- The end of the transfer (`transfer_end_gen`): the runs at the boundary are `(001)^(2u)` and `(001)^(2v+2)`
+and nothing follows. -/
 def endS (s : SN) : RCfg St :=
   ⟨([true], 1) :: ([true], 1) :: ([true], 1) :: s.L,
-    [([false], 1), ([true], 1), (a3, 8 * s.u + 2 * s.v + 13)], .B⟩
+    [([false], 1), ([true], 1), (a3, 8 * s.u + 2 * s.v + 5)], .B⟩
 
-theorem endS_spec (s : SN) (hb : isBlank s.R = true) : ∃ k, 0 < k ∧ steps k s.cfg = some (endS s).toCfg := by
+theorem endS_spec (s : SN) (hb : isBlank s.R = true) : ∃ k, 0 < k ∧ steps k s.cfg1 = some (endS s).toCfg := by
   obtain ⟨L, u, v, R⟩ := s
-  obtain ⟨k, hk, h⟩ := transfer_end u v (den L)
+  obtain ⟨k, hk, h⟩ := transfer_end_gen u v (den L)
   refine ⟨k, hk, ?_⟩
   simp only at hb
-  simp only [SN.cfg, den_isBlank R hb]
+  simp only [SN.cfg1, den_isBlank R hb]
   exact h
 
-/-- The turn at the end of the list (`term_turn_c`), when the terminator `0 1` and a counter follow the two
+/-- The turn at the end of the list (`term_turn_gen`), when the terminator `0 1` and a counter follow the two
 entries at the boundary. -/
 def termS (s : SN) (R' : Side) : RCfg St :=
-  ⟨([true], 1) :: ([true], 1) :: (c3, 2 * (s.v + 1)) :: ([true], 1) :: (c3, 2 * (s.u + 1)) ::
-      pushCells [false, true, true, true] s.L,
+  ⟨([true], 1) :: ([true], 1) :: (c3, 2 * (s.v + 1)) :: ([true], 1) :: rcons c3 (2 * s.u)
+      (pushCells [false, true, true, true] s.L),
     pushCells [false, false, true] R', .C⟩
 
 theorem termS_spec (s : SN) {R' : Side} (h : expect [false, true, false, false, true] s.R = some R') :
-    ∃ k, 0 < k ∧ steps k s.cfg = some (termS s R').toCfg := by
+    ∃ k, 0 < k ∧ steps k s.cfg1 = some (termS s R').toCfg := by
   obtain ⟨L, u, v, R⟩ := s
   simp only at h
-  refine ⟨6 * u + 18 * v + 29, by omega, ?_⟩
-  show _ = some (⟨den (([true], 1) :: ([true], 1) :: (c3, 2 * (v + 1)) :: ([true], 1) :: (c3, 2 * (u + 1)) ::
-      pushCells [false, true, true, true] L), den (pushCells [false, false, true] R'), St.C⟩ : Config)
-  simp only [SN.cfg, den_cons, den_pushCells, rep_double_word, expect_spec h]
-  exact term_turn_c u v (den L) (den R')
+  refine ⟨6 * u + 18 * v + 23, by omega, ?_⟩
+  show _ = some (⟨den (([true], 1) :: ([true], 1) :: (c3, 2 * (v + 1)) :: ([true], 1) :: rcons c3 (2 * u)
+      (pushCells [false, true, true, true] L)), den (pushCells [false, false, true] R'), St.C⟩ : Config)
+  simp only [SN.cfg1, den_cons, den_rcons, den_pushCells, rep_double_word, expect_spec h]
+  exact term_turn_gen u v (den L) (den R')
+
+/-- The turn at the terminator when the counter is used up (`term_empty_gen`): the terminator `0 1` follows the
+two entries at the boundary, and nothing else. -/
+def emptyS (s : SN) : RCfg St :=
+  ⟨s.L, [([true], 1), (a3, 2 * s.u + 1), ([false], 1), (a3, 2 * (s.v + 1) + 1)], .F⟩
+
+theorem emptyS_spec (s : SN) {R' : Side} (h : expect [false, true] s.R = some R') (hb : isBlank R' = true) :
+    ∃ k, 0 < k ∧ steps k s.cfg1 = some (emptyS s).toCfg := by
+  obtain ⟨L, u, v, R⟩ := s
+  simp only at h
+  refine ⟨12 * u + 24 * v + 36, by omega, ?_⟩
+  show _ = some (⟨den L, den [([true], 1), (a3, 2 * u + 1), ([false], 1), (a3, 2 * (v + 1) + 1)], St.F⟩ : Config)
+  simp only [SN.cfg1, den_cons, den_nil, a_odd, expect_spec h, den_isBlank R' hb]
+  exact term_empty_gen u v (den L)
+
+/-- What ends a run of transfer steps, when the second run at the boundary is not empty: the end of the transfer
+if nothing is left on the right; if the terminator `0 1` follows, the turn there, with a counter or without. -/
+def finS : SN → Option (RCfg St)
+  | ⟨L, u, v + 1, R⟩ =>
+    if isBlank R = true then some (endS ⟨L, u, v, R⟩)
+    else
+      match expect [false, true, false, false, true] R with
+      | some R' => some (termS ⟨L, u, v, R⟩ R')
+      | none =>
+        match expect [false, true] R with
+        | some R' => if isBlank R' = true then some (emptyS ⟨L, u, v, R⟩) else none
+        | none => none
+  | _ => none
+
+theorem finS_spec {s : SN} {c : RCfg St} (h : finS s = some c) : ∃ k, 0 < k ∧ steps k s.cfg = some c.toCfg := by
+  obtain ⟨L, u, v, R⟩ := s
+  cases v with
+  | zero => simp [finS] at h
+  | succ v =>
+    simp only [finS] at h
+    split at h
+    · next hb =>
+      cases h
+      exact endS_spec ⟨L, u, v, R⟩ hb
+    · split at h
+      · next R' hx =>
+        cases h
+        exact termS_spec ⟨L, u, v, R⟩ hx
+      · split at h
+        · next R' hx =>
+          split at h
+          · next hb =>
+            cases h
+            exact emptyS_spec ⟨L, u, v, R⟩ hx hb
+          · cases h
+        · cases h
 
 /-! ## The complementing pass to the left (`Sweep.lean`) -/
 
@@ -948,60 +1005,74 @@ theorem den_pushF : ∀ (u : List Bool) (s : Side), den (pushF u s) = app u (den
     show den (fold [a3, c3, [false, false, false, true], [true, false, true, true]] (pushCells [b] (pushF u s))) = _
     rw [den_fold, den_pushCells, den_pushF u s]; rfl
 
-/-- The pass: in state C on a `0` with `1 1` on the left, run left as far as the five left-moving transitions
-go, if that is at least twelve cells. Two blank cells are added so that the pass always ends at a cell it
-cannot cross. -/
+/-- The pass: from any state and cell, run left as far as the five left-moving transitions go, if that is at
+least twelve cells. Two blank cells are added so that the pass always ends at a cell it cannot cross. -/
 def sweepJ (c : RCfg St) : Option (RCfg St × Nat) :=
-  if c.st = .C then
-    match pop c.r with
-    | (false, r1) =>
-      match expect [true, true] c.l with
-      | none => none
-      | some _ =>
-        match sw (cellsOf c.l ++ [false, false]) .C false [] with
-        | (q, a, acc, rest) =>
-          if 12 ≤ acc.length then some (⟨pushF rest [], pushF (a :: acc) r1, q⟩, 1) else none
-    | (true, _) => none
-  else none
+  match pop c.r with
+  | (a0, r1) =>
+    match sw (cellsOf c.l ++ [false, false]) c.st a0 [] with
+    | (q, a, acc, rest) =>
+      if 12 ≤ acc.length then some (⟨pushF rest [], pushF (a :: acc) r1, q⟩, 1) else none
 
 theorem sweepJ_ok {c c' : RCfg St} {n : Nat} (h : sweepJ c = some (c', n)) : ReachGe trans c.toCfg c'.toCfg n := by
   obtain ⟨l, r, st⟩ := c
   unfold sweepJ at h
+  have ep := den_pop r
+  generalize pop r = p at ep h
+  obtain ⟨a0, r1⟩ := p
+  simp only at ep h
+  have el : den l = app (cellsOf l ++ [false, false]) blank := by
+    rw [← app_app, den_cellsOf l]
+    show _ = app (cellsOf l) (cons false (cons false blank))
+    rw [cons_false_blank, cons_false_blank]
+  obtain ⟨m, hm, hs⟩ := sw_spec (cellsOf l ++ [false, false]) st a0 [] blank (den r1)
+  generalize sw (cellsOf l ++ [false, false]) st a0 [] = p at hm hs h
+  obtain ⟨q, a, acc, rest⟩ := p
+  simp only at hm hs h
   split at h
-  · next hst =>
-    simp only at hst
-    subst hst
-    have ep := den_pop r
-    generalize pop r = p at ep h
-    obtain ⟨a0, r1⟩ := p
-    cases a0
-    · simp only at ep h
-      split at h
-      · cases h
-      · have el : den l = app (cellsOf l ++ [false, false]) blank := by
-          rw [← app_app, den_cellsOf l]
-          show _ = app (cellsOf l) (cons false (cons false blank))
-          rw [cons_false_blank, cons_false_blank]
-        obtain ⟨m, hm, hs⟩ := sw_spec (cellsOf l ++ [false, false]) .C false [] blank (den r1)
-        generalize sw (cellsOf l ++ [false, false]) .C false [] = p at hm hs h
-        obtain ⟨q, a, acc, rest⟩ := p
-        simp only at hm hs h
-        split at h
-        · next hc =>
-          simp only [Option.some.injEq, Prod.mk.injEq] at h
-          obtain ⟨rfl, rfl⟩ := h
-          refine ⟨m, by simp only [List.length_nil] at hm; omega, ?_⟩
-          show steps m (⟨den l, den r, St.C⟩ : Config) = some (⟨den (pushF rest []), den (pushF (a :: acc) r1), q⟩ : Config)
-          rw [el, ep, den_pushF, den_pushF]
-          exact hs
-        · cases h
-    · cases h
+  · next hc =>
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    refine ⟨m, by simp only [List.length_nil] at hm; omega, ?_⟩
+    show steps m (⟨den l, den r, st⟩ : Config) = some (⟨den (pushF rest []), den (pushF (a :: acc) r1), q⟩ : Config)
+    rw [el, ep, den_pushF, den_pushF]
+    exact hs
+  · cases h
+
+/-- The pass to the right (`swR_spec`): from any state and cell, run right as far as the six right-moving
+transitions go, if that is at least twelve cells. Three blank cells are added; no pass to the right crosses more
+than two. -/
+def sweepRJ (c : RCfg St) : Option (RCfg St × Nat) :=
+  match swR (cellsOf c.r ++ [false, false, false]) c.st [] with
+  | (q, acc, rest) =>
+    if 12 ≤ acc.length then some (⟨pushF acc c.l, pushF rest [], q⟩, 1) else none
+
+theorem sweepRJ_ok {c c' : RCfg St} {n : Nat} (h : sweepRJ c = some (c', n)) : ReachGe trans c.toCfg c'.toCfg n := by
+  obtain ⟨l, r, st⟩ := c
+  unfold sweepRJ at h
+  have er : den r = app (cellsOf r ++ [false, false, false]) blank := by
+    rw [← app_app, den_cellsOf r]
+    show _ = app (cellsOf r) (cons false (cons false (cons false blank)))
+    rw [cons_false_blank, cons_false_blank, cons_false_blank]
+  obtain ⟨m, hm, hs⟩ := swR_spec (cellsOf r ++ [false, false, false]) st [] (den l) blank
+  generalize swR (cellsOf r ++ [false, false, false]) st [] = p at hm hs h
+  obtain ⟨q, acc, rest⟩ := p
+  simp only at hm hs h
+  split at h
+  · next hc =>
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    refine ⟨m, by simp only [List.length_nil] at hm; omega, ?_⟩
+    show steps m (⟨den l, den r, st⟩ : Config) = some (⟨den (pushF acc l), den (pushF rest []), q⟩ : Config)
+    rw [er, den_pushF, den_pushF]
+    exact hs
   · cases h
 
 /-- The jump rule: at the boundary shape, as many conveyor steps as apply, and the end of the cycle if the counter
 is used up; at the boundary the turnaround leaves, the start-up of the next cycle first; at the shape of the
 transfer back, as many of its steps as apply, then its end if the list on the right is used up, or the turn at
-the terminator if a counter is left; and the complementing pass to the left. The number counts the steps taken. -/
+the terminator if a counter is left; and a pass to the left or to the right of at least twelve cells. The number
+counts the steps taken. -/
 def jump (c : RCfg St) : Option (RCfg St × Nat) :=
   match toCN c with
   | some s =>
@@ -1017,12 +1088,13 @@ def jump (c : RCfg St) : Option (RCfg St × Nat) :=
       | some s =>
         match sloop rfuel s with
         | (t, j) =>
-          if isBlank t.R = true then some (endS t, j + 1)
-          else
-            match expect [false, true, false, false, true] t.R with
-            | some R' => some (termS t R', j + 1)
-            | none => if j = 0 then none else some (ofSN t, j)
-      | none => sweepJ c
+          match finS t with
+          | some c' => some (c', j + 1)
+          | none => if j = 0 then none else some (ofSN t, j)
+      | none =>
+        match sweepJ c with
+        | some x => some x
+        | none => sweepRJ c
 
 theorem jump_ok : JumpOK trans jump := by
   intro c c' n h
@@ -1056,24 +1128,22 @@ theorem jump_ok : JumpOK trans jump := by
         simp only at hk hsteps h
         rw [toSN_spec hs]
         split at h
-        · next hb =>
+        · next ce hf =>
           simp only [Option.some.injEq, Prod.mk.injEq] at h
           obtain ⟨rfl, rfl⟩ := h
-          obtain ⟨k2, p2, h2⟩ := endS_spec t hb
+          obtain ⟨k2, p2, h2⟩ := finS_spec hf
           exact ⟨k + k2, by omega, steps_seq trans hsteps h2⟩
         · split at h
-          · next R' hx =>
-            simp only [Option.some.injEq, Prod.mk.injEq] at h
+          · cases h
+          · simp only [Option.some.injEq, Prod.mk.injEq] at h
             obtain ⟨rfl, rfl⟩ := h
-            obtain ⟨k2, p2, h2⟩ := termS_spec t hx
-            exact ⟨k + k2, by omega, steps_seq trans hsteps h2⟩
-          · split at h
-            · cases h
-            · simp only [Option.some.injEq, Prod.mk.injEq] at h
-              obtain ⟨rfl, rfl⟩ := h
-              rw [ofSN_spec]
-              exact ⟨k, hk, hsteps⟩
-      · exact sweepJ_ok h
+            rw [ofSN_spec]
+            exact ⟨k, hk, hsteps⟩
+      · split at h
+        · next x hx =>
+          cases h
+          exact sweepJ_ok hx
+        · exact sweepRJ_ok h
 
 /-- The words the simulator folds literal cells into: `001`, `011`, and the smallest entry `0001` with the block
 `1011` it becomes at the left end of the tape (so that the simulator crosses runs of them in one move). -/

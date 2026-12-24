@@ -195,18 +195,40 @@ the head turns at the left end of the tape, and the transfer back starts again w
 So each unit of the counter costs one pass over the list (observed: the left end of the list changes a little at
 each turn, and that turn is the part still done cell by cell).
 
-**What the run still does without a jump.** About 0.1% of the steps (observed): the turns at the left end of the
-tape, the steps when the restored list on the right holds a 0-entry, and the shapes with frozen boundaries in the
-early cycles. At the left end the list begins with a run of smallest entries `0001`, and each becomes a block
-`1011` in 6 steps; the simulator folds both words into runs (`ws` in `Engine.lean`) and crosses such a run in one
-move by its general crossing rule, so these turns cost a few moves each.
+**Small cases** (`lean/Start.lean`: `shift_gen`, `transfer_end_gen`, `term_turn_gen`, `term_empty_gen`). The
+transfer step holds with the same formula when a run at the boundary is empty or the next entry is the smallest
+one, `0 001`: for the runs `(001)^(2u)`, `(001)^(2v)` and the next entry `0 (001)^(2w+1)`, any u, v, w from 0, it
+takes 6u + 12v + 6 steps (seven more generated rules, one for each size case). The end of the transfer and the
+turn at the terminator hold for an empty first run as well (new counter `(001)^(8u+2v+5)`; 6u + 18v + 23 steps).
+One more rule covers the terminator with the counter exactly used up, `0 1` and nothing after it: the head bounces
+at the right end and comes back over both entries, each grows by one `001`, the marker between them becomes `0`,
+the `1 1` on the left is erased, and the head enters the list on the left in state F (12u + 24v + 36 steps). The
+complementing pass then starts from state F, so the jump now takes the pass from any state. Not proved as rules: the end
+and the turn when the second run is empty. Symbolic runs show they behave differently (the turn uses up one `001`
+of the counter, and with both runs empty state A is entered, though not on a `1`).
 
-**Numbers** (observed). In a direct simulation of the first 10^8 steps, 47,964 moves of these shapes occur, and
-they cover 99,886,929 steps (99.9%; in the first 2·10^7 steps 99.7%; `conveyor_step` alone with counters from
-`(001)^5`: 73%). A compiled copy of the Lean run made 30,000 moves (2,719 jumps, tape 19,499 cells wide at the
-end); 2,254 of its jumps fall in the first 10^8 steps, and the configuration after each of them is the
-configuration of the direct simulation after the same number of moves of these shapes. From state D and from
-state C the jump also fires.
+**The pass to the right** (`lean/Sweep.lean`, `swR_spec`). Of the twelve transitions five move left (the pass
+above), one halts (A1), and the other six move right: A0, B0, C1, D0, E0, E1. So every step of the machine belongs
+to a pass to the left or to a pass to the right, each a finite automaton reading the cells in its way, and the
+machine halts exactly when a pass to the right meets state A on a `1`. `swR_spec` proves the pass to the right for
+any word, like `sw_spec`. Three of its transitions (C1, E0, D0) write the complement and turn a run of `100` into
+a run of `011`; at a `1100` the pass goes through E1, A0, B0, writes `0110` and goes on in state C. This is the
+only way state A is entered: in the first 10^8 steps it is entered 287,994 times and reads `0` each time
+(observed). The jump takes a pass in either direction when it is at least twelve cells long. That covers the turns
+at the left end of the tape, which reduce to 89 exact local rules in the first 10^8 steps, many of them a pass to
+the right over a few entries.
+
+**What the run still does without a jump.** About 0.05% of the steps (observed): passes shorter than twelve cells
+at the turns, and the shapes with frozen boundaries in the early cycles. The end and the turn of the transfer with
+an empty second run do not occur in the first 10^8 steps.
+
+**Numbers** (observed). In a direct simulation of the first 2·10^8 steps, 72,794 moves of these shapes occur, and
+they cover 199,989,138 steps (99.99%; of the first 10^8 steps 99.95%; `conveyor_step` alone with counters from
+`(001)^5`: 73%). A compiled copy of the Lean run made 12,000 moves (3,192 jumps, tape 19,115 cells wide at the
+end). The configurations after its first 3,110 jumps occur in the direct simulation of the first 2·10^8 steps, in
+the same order; the direct run stopped there with a tape 16,529 cells wide, before the remaining 82. (The two runs
+do not count the same moves, since the Lean run also crosses some of these shapes by its general crossing rule,
+so the comparison goes by configuration.)
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh
