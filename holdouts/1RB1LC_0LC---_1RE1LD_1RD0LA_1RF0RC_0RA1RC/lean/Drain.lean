@@ -1467,4 +1467,187 @@ theorem rebuild_ones_wall (a c n : Nat) {W Oc : Tape} (h : RestStep W Oc) :
   have k5 := le (rep (a + 1) [true, false] (cons true (cons true (cons false (cons true (cons false (Rest1 n c Oc)))))))
   exact out.trans ((Reach.of_steps b1).trans ((Reach.of_steps k4).trans (Reach.of_steps k5)))
 
+/-! ## Any number of empty counters
+
+The head can meet several empty counters (gaps) on one trip, as long as no two are neighbours.  Going out it only
+marks them; what happens to a gap is decided when the head comes back to it, and there are two ways to come back:
+
+* `R1`: in A on a 1, as after a turn at a separator 1.  Then the gap is refilled from its left neighbour.
+* `R0`: in A on `0 0`, as after the right end.  Then the gap is closed and its neighbours join.
+
+Refilling a gap sends the head on in the way `R0`, closing it in the way `R1`.  So the gaps are treated alternately,
+from the far one to the near one; a gap directly in front of a separator 1 is closed at the turn.  Below, `G` is the
+tape from the first counter after a gap on. -/
+
+/-- The part after a gap sends the head back on a 1; it now reads `G'`. -/
+def R1 (G G' : Tape) : Prop := ∀ X : Tape, Reach ⟨X, cons false G, .C⟩ ⟨cons true X, cons true (cons false G'), .A⟩
+
+/-- The part after a gap sends the head back on `0 0`; it now reads `1 0 G'`. -/
+def R0 (G G' : Tape) : Prop := ∀ X : Tape, Reach ⟨X, cons false G, .C⟩ ⟨cons true X, cons false (cons false G'), .A⟩
+
+theorem cross_c (c : Nat) (X W : Tape) :
+    Reach ⟨X, cons false (rep c [true, false] W), .C⟩ ⟨rep c [false, true] X, cons false W, .C⟩ := by
+  have h := rx c X (cons false W)
+  rw [← rot_ft] at h
+  exact Reach.of_steps h
+
+/-- The turn at a separator 1 that has no gap in front of it (`rest_near`, `rest_far`). -/
+theorem R1_of_rest (c : Nat) {W Oc : Tape} (h : RestStep W Oc) :
+    R1 (rep (c + 1) [true, false] W) (rep (c + 1) [true, false] Oc) := fun X => (cross_c (c + 1) X W).trans (h c X)
+
+/-- The right end. -/
+theorem R0_end (c : Nat) (cs : List Nat) :
+    R0 (rep (c + 1) [true, false] (Z cs blank)) (rep c [true, false] (O cs (cons true (cons true (cons false blank))))) := by
+  intro X
+  have h1 := right_end cs (cons true (rep c [false, true] X))
+  have h2 := zl c (cons true X) (O cs (cons true (cons true (cons false blank))))
+  rw [← rot_tf] at h2
+  exact (cross_c (c + 1) X _).trans (h1.trans (Reach.of_steps h2))
+
+/-- Going out over a gap: the head marks it with `11`. -/
+theorem mark (cs : List Nat) (L G : Tape) :
+    Reach ⟨L, cons false (Z cs (cons false (cons false (cons true (cons false G))))), .C⟩
+      ⟨cons true (cons true (Lz cs L)), cons false (cons true (cons false G)), .C⟩ :=
+  (rpass cs L _).trans (Reach.of_steps (g0 (Lz cs L) G))
+
+/-- Closing a gap whose left neighbour has `d + 2` copies. -/
+theorem close_at (d : Nat) (L Y : Tape) :
+    Reach ⟨cons true (rep (d + 1) [false, true] (cons true (cons true (cons true L)))),
+        cons true (cons false (cons true (cons false Y))), .A⟩
+      ⟨cons true L, cons true (cons false (cons true (rep (d + 3) [true, false] Y))), .A⟩ := by
+  have h1 := close_gap 0 (cons true (rep d [false, true] (cons true (cons true (cons true L)))))
+    (cons false (cons true (cons false Y)))
+  have h2 := dx d (cons true (cons true (cons true (cons true L)))) (cons true (cons false (cons true (cons false Y))))
+  rw [← rot_tf] at h2
+  have h3 := da L (rep d [true, false] (cons true (cons false (cons true (cons false Y)))))
+  have e : cons true (cons false (rep d [true, false] (cons true (cons false (cons true (cons false Y))))))
+      = rep (d + 3) [true, false] Y := by
+    rw [show d + 3 = 1 + (d + 2) by omega, rep_add, rep_add]; rfl
+  rw [e] at h3
+  exact h1.trans ((Reach.of_steps h2).trans (Reach.of_steps h3))
+
+/-- The way back over counters behind separators 0 after a gap was closed (or after a turn). -/
+theorem rest_home (c : Nat) (cs : List Nat) (X S : Tape) :
+    Reach ⟨cons true (Lz cs (rep (c + 1) [false, true] X)), cons true (cons false S), .A⟩
+      ⟨cons true X, cons true (cons false (rep (c + 1) [true, false] (O cs S))), .A⟩ := by
+  have r3 := lpass cs (rep (c + 1) [false, true] X) (cons false S)
+  rw [Wz_zero cs] at r3
+  have r4 := ax (c + 1) (cons true X) (cons false (O cs S))
+  rw [← rot_tf, ← rot_ft] at r4
+  exact r3.trans (Reach.of_steps r4)
+
+/-- A gap with counters `c+1`, `cs` and `d+2` in front, refilled. -/
+theorem far_refill (c d : Nat) (cs : List Nat) {G G' : Tape} (h : R1 (cons true (cons false G)) G') :
+    R0 (rep (c + 1) [true, false] (Z (cs ++ [d + 2]) (cons false (cons false (cons true (cons false G))))))
+      (rep c [true, false] (O (cs ++ [d + 1]) (cons true (rep 2 [true, false] (cons false G'))))) := by
+  intro X
+  have m := mark (cs ++ [d + 2]) (rep (c + 1) [false, true] X) G
+  have r := h (cons true (cons true (Lz (cs ++ [d + 2]) (rep (c + 1) [false, true] X))))
+  rw [Lz_append] at m r
+  have b1 := gB (rep d [false, true] (cons true (cons true (cons true (Lz cs (rep (c + 1) [false, true] X))))))
+    (cons false G')
+  have b2 := lpassL cs (d + 1) (cons true (rep c [false, true] X))
+    (cons true (cons true (cons false (cons true (cons false (cons false G'))))))
+  have b3 := zl c (cons true X) (O (cs ++ [d + 1]) (cons true (rep 2 [true, false] (cons false G'))))
+  rw [← rot_tf] at b3
+  exact (cross_c (c + 1) X _).trans (m.trans (r.trans ((Reach.of_steps b1).trans (b2.trans (Reach.of_steps b3)))))
+
+/-- A gap with counters `c+1`, `cs` and `d+2` in front, closed. -/
+theorem far_close (c d : Nat) (cs : List Nat) {G G' : Tape} (h : R0 (cons true (cons false G)) G') :
+    R1 (rep (c + 1) [true, false] (Z (cs ++ [d + 1]) (cons false (cons false (cons true (cons false G))))))
+      (rep (c + 1) [true, false] (O cs (cons true (rep (d + 3) [true, false] G')))) := by
+  intro X
+  have m := mark (cs ++ [d + 1]) (rep (c + 1) [false, true] X) G
+  have r := h (cons true (cons true (Lz (cs ++ [d + 1]) (rep (c + 1) [false, true] X))))
+  have q := moturn (cons true (Lz (cs ++ [d + 1]) (rep (c + 1) [false, true] X))) G'
+  rw [Lz_append] at m r q
+  exact (cross_c (c + 1) X _).trans (m.trans (r.trans ((Reach.of_steps q).trans
+    ((close_at d _ G').trans (rest_home c cs X _)))))
+
+/-- A gap directly in front of a separator 1, closed at the turn. -/
+theorem far_merge (c d : Nat) (cs : List Nat) (Y : Tape) :
+    R1 (rep (c + 1) [true, false] (Z (cs ++ [d + 1]) (cons false (cons true (cons true (cons false Y))))))
+      (rep (c + 1) [true, false] (O cs (cons true (rep (d + 3) [true, false] Y)))) := by
+  intro X
+  have m := rpass (cs ++ [d + 1]) (rep (c + 1) [false, true] X) (cons false (cons true (cons true (cons false Y))))
+  have q := mturn (Lz (cs ++ [d + 1]) (rep (c + 1) [false, true] X)) Y
+  rw [Lz_append] at m q
+  exact (cross_c (c + 1) X _).trans (m.trans ((Reach.of_steps q).trans ((close_at d _ Y).trans (rest_home c cs X _))))
+
+/-- The same three when only one counter stands between this gap and the one before. -/
+theorem next_refill (d : Nat) {G G' : Tape} (h : R1 (cons true (cons false G)) G') :
+    R0 (rep (d + 3) [true, false] (cons false (cons false (cons true (cons false G)))))
+      (rep (d + 1) [true, false] (cons true (rep 2 [true, false] (cons false G')))) := by
+  intro X
+  have m := mark [] (rep (d + 3) [false, true] X) G
+  have r := h (cons true (cons true (rep (d + 3) [false, true] X)))
+  have b1 := gB (rep (d + 1) [false, true] X) (cons false G')
+  have b3 := zl (d + 1) (cons true X) (cons true (rep 2 [true, false] (cons false G')))
+  rw [← rot_tf] at b3
+  exact (cross_c (d + 3) X _).trans (m.trans (r.trans ((Reach.of_steps b1).trans (Reach.of_steps b3))))
+
+theorem next_home (d : Nat) (X Y : Tape) :
+    Reach ⟨cons true (rep (d + 1) [false, true] X), cons true (cons false (cons true (cons false Y))), .A⟩
+      ⟨cons true X, cons true (cons false (rep (d + 2) [true, false] Y)), .A⟩ := by
+  have h1 := close_gap 0 (cons true (rep d [false, true] X)) (cons false (cons true (cons false Y)))
+  have h2 := dx d (cons true X) (cons true (cons false (cons true (cons false Y))))
+  rw [← rot_tf] at h2
+  have h3 := da2 (cons true X) (rep d [true, false] (cons true (cons false (cons true (cons false Y)))))
+  have e : rep d [true, false] (cons true (cons false (cons true (cons false Y)))) = rep (d + 2) [true, false] Y := by
+    rw [rep_add]; rfl
+  rw [e] at h2 h3
+  exact h1.trans ((Reach.of_steps h2).trans (Reach.of_steps h3))
+
+theorem next_close (d : Nat) {G G' : Tape} (h : R0 (cons true (cons false G)) G') :
+    R1 (rep (d + 1) [true, false] (cons false (cons false (cons true (cons false G)))))
+      (rep (d + 2) [true, false] G') := by
+  intro X
+  have m := mark [] (rep (d + 1) [false, true] X) G
+  have r := h (cons true (cons true (rep (d + 1) [false, true] X)))
+  have q := moturn (cons true (rep (d + 1) [false, true] X)) G'
+  exact (cross_c (d + 1) X _).trans (m.trans (r.trans ((Reach.of_steps q).trans (next_home d X G'))))
+
+theorem next_merge (d : Nat) (Y : Tape) :
+    R1 (rep (d + 1) [true, false] (cons false (cons true (cons true (cons false Y))))) (rep (d + 2) [true, false] Y) := by
+  intro X
+  exact (cross_c (d + 1) X _).trans ((Reach.of_steps (mturn (rep (d + 1) [false, true] X) Y)).trans (next_home d X Y))
+
+/-- **The trip when the first gap is refilled.**  From `C> 1 (10)^(a+2) 0 (10)^(b₁+1) ... 0 (10)^(bₖ+1) 0 (10)^(d+3)
+0 0 G` the head reaches the short wall, `C> 0100 (10)^(a+3) 1 (10)^(b₁+1) ... 1 (10)^(bₖ+1) 1 (10)^(d+2) 1 (10)^2 0 G'`;
+`short_wall_any` is the rest of the trip. -/
+theorem trip_refill (a d : Nat) (bs : List Nat) {G G' : Tape} (h : R1 (cons true (cons false G)) G') :
+    Reach ⟨blank, cons true (rep (a + 2) [true, false] (Z (bs ++ [d + 2])
+        (cons false (cons false (cons true (cons false G)))))), .C⟩
+      ⟨blank, cons false (cons true (cons false (cons false (rep (a + 3) [true, false] (O (bs ++ [d + 1])
+        (cons true (rep 2 [true, false] (cons false G')))))))), .C⟩ := by
+  have h0 := p0 a (Z (bs ++ [d + 2]) (cons false (cons false (cons true (cons false G)))))
+  have m := mark (bs ++ [d + 2]) (rep (a + 2) [false, true] (cons false (cons true blank))) G
+  rw [wall_eq] at h0 m
+  have r := h (cons true (cons true (Lz (bs ++ [d + 2]) (cons false (cons true (rep (a + 2) [false, true] blank))))))
+  rw [Lz_append] at m r
+  have b1 := gB (rep d [false, true] (cons true (cons true (cons true
+    (Lz bs (cons false (cons true (rep (a + 2) [false, true] blank)))))))) (cons false G')
+  have b2 := lpassL bs (d + 1) (cons true (rep (a + 2) [false, true] blank))
+    (cons true (cons true (cons false (cons true (cons false (cons false G'))))))
+  exact (Reach.of_steps h0).trans (m.trans (r.trans ((Reach.of_steps b1).trans (b2.trans (to_short_wall a _)))))
+
+/-- **The trip when the first gap is closed.**  From `C> 1 (10)^(a+2) 0 (10)^(b₁+1) ... 0 (10)^(bₖ+1) 0 (10)^(d+2)
+0 0 G` the head comes back with `C> 1 (10)^(a+4) 1 (10)^(b₁+1) ... 1 (10)^(bₖ+1) 1 (10)^(d+3) G'`. -/
+theorem trip_close (a d : Nat) (bs : List Nat) {G G' : Tape} (h : R0 (cons true (cons false G)) G') :
+    Reach ⟨blank, cons true (rep (a + 2) [true, false] (Z (bs ++ [d + 1])
+        (cons false (cons false (cons true (cons false G)))))), .C⟩
+      ⟨blank, cons true (rep (a + 4) [true, false] (O bs (cons true (rep (d + 3) [true, false] G')))), .C⟩ := by
+  let L0 : Tape := rep (a + 2) [false, true] (cons false (cons true blank))
+  have h0 := p0 a (Z (bs ++ [d + 1]) (cons false (cons false (cons true (cons false G)))))
+  have m := mark (bs ++ [d + 1]) L0 G
+  have r := h (cons true (cons true (Lz (bs ++ [d + 1]) L0)))
+  have q := moturn (cons true (Lz (bs ++ [d + 1]) L0)) G'
+  rw [Lz_append] at m r q
+  have h5 := lpass bs L0 (cons false (cons true (rep (d + 3) [true, false] G')))
+  rw [Wz_zero bs, rot_tf] at h5
+  have h6 := pf a (O bs (cons true (rep (d + 3) [true, false] G')))
+  rw [wall_back] at h6
+  exact (Reach.of_steps h0).trans (m.trans (r.trans ((Reach.of_steps q).trans
+    ((close_at d (Lz bs L0) G').trans (h5.trans (Reach.of_steps h6))))))
+
 end H103901
