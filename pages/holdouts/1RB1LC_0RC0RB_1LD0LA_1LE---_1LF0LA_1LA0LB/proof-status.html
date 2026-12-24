@@ -84,7 +84,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>The tape holds two binary counters: U, counting up, and V, counting down. Each tick adds 1 to U and takes 1 from V; when V runs out the machine reads a few digits off the bottom of U and writes a new, longer V. That rebuild is now worked out as a function of the counter.</p>
-    <p class="asof">Status as of 23 December 2026.</p>
+    <p class="asof">Status as of 24 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -192,6 +192,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The orbit of <code>nextS</code> from s<sub>4</sub> goes on for 100 rebuilds, evaluated by the kernel (about two minutes); the down-counter then has n = 5937 digits, and the run from blank tape reaches that V = 0 moment.</p>
         <p class="where"><code>orb_100</code>, <code>blank_reaches_5937</code>, <code>lean/OrbitRun.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The wall: a top stretch with two upper-place ones stops every walk</h3>
+        <p>Once a borrow is pending, the walk skips pairs 00, passes a 1 in the lower place of its pair without changing mode, and stops at a 1 in the upper place in mode O (turning Q into O). Lean proves the consequence for every counter: if its digit pairs (lower, upper) are some pairs, a pair 00, then a stretch with no pair 11 that holds at least two pairs 01 (an upper-place 1), then at least two more pairs, the walk stops inside the stretch and the map's next state exists (<code>nextS_ne_none_of_stretch</code>). With the reduction above: <b>if the machine halts from blank tape, some state of the orbit from s<sub>4</sub> has at most one upper-place 1 in every such top stretch</b> (<code>halts_only_if_some_top_open</code>). Along the orbit (computed, <code>py/top_stretch.py 4000</code>) the stretch above the last pair 11 holds at least two upper-place ones from state 6 on, and the count grows (10 at state 30, 31 at state 100); states up to 100 are covered by the kernel run anyway. Whether it can ever drop back is the coin-flip question below.</p>
+        <p class="where"><code>stop_in_stretch</code>, <code>walk_stops_at_stretch</code>, <code>nextS_ne_none_of_stretch</code>, <code>halts_only_if_some_top_open</code>, <code>lean/Wall.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -292,7 +297,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-check">
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
-holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean/check.sh          # Machine, Blank, Rules (ticks), Rebuild (rebuild rules), Phase (any run of ticks), Family + FamilyRule (the family, every k), DeltaBound (delta &lt; 2^((7j-1)/2)), StepPasses + StepRule (one walk step, every length), Glue + StepKit + Steps_* (100 walk steps), Walk* (the rebuild is the closed map, both directions), Orbit (blank tape to s4; halts only if the orbit stops), OrbitRun (100 rebuilds of the orbit, about 2 min)
+holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean/check.sh          # Machine, Blank, Rules (ticks), Rebuild (rebuild rules), Phase (any run of ticks), Family + FamilyRule (the family, every k), DeltaBound (delta &lt; 2^((7j-1)/2)), StepPasses + StepRule (one walk step, every length), Glue + StepKit + Steps_* (100 walk steps), Walk* (the rebuild is the closed map, both directions), Orbit (blank tape to s4; halts only if the orbit stops), OrbitRun (100 rebuilds of the orbit, about 2 min), Wall (a top stretch with two upper-place ones stops every walk)
 python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/delta_cases.py 3000 &gt; /tmp/DeltaCheck.lean &amp;&amp; (cd holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean &amp;&amp; LEAN_PATH=$LEANLIB:out:../../../tools/lean/out lean /tmp/DeltaCheck.lean)   # the Lean walk = py/map.py walk
 python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/gen_steps.py &gt; holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean/StepPasses.lean
 (cd holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py &amp;&amp; python3 gen_all_steps.py &amp;&amp; python3 gen_start.py)      # writes lean/Steps_*.lean
@@ -309,7 +314,8 @@ python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/map.py check 14   
 python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/map.py random 1500 300    # and for random 300-digit counters
 python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/map.py blank 300          # and rebuilds 8 .. 300 from blank tape
 python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/map.py run 320500         # the long run of the map, statistics of j (7 min)
-python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/wall_stats.py 6000       # lone ones above the highest block along the orbit from s4 (WALL.md, 20 s)</code></pre>
+python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/wall_stats.py 6000       # lone ones above the highest block along the orbit from s4 (WALL.md, 20 s)
+python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/top_stretch.py 4000       # upper-place ones in the top stretch along the orbit (lean/Wall.lean, 2 min)</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -101,3 +101,110 @@ Read with the table:
   block of 20 or more, no halt in 120 runs of 1.5e6 steps; with a block of 2 to 4, most runs halt within 2e5
   steps. So the machine halts only if the interior eats the block faster than the wall rebuilds it, and nothing
   proved bounds that. The interior is not decoded.
+
+## What protects the block at the right end (24 December 2026, night)
+
+`py/budget.py` follows the block between two visits of the right wall (tape ending `N 1 5`). In 1e8 steps there
+are 3,079 visits, and between two of them the block **gains exactly 4 cells and loses 1, 2, 3 or 4**, never more:
+
+| cells lost, in order | visits | N changes by |
+|---|---|---|
+| bounce, bounce, bounce, pass | 1,751 | 0 |
+| bounce, pass | 1,290 | +2 |
+| bounce, bounce, pass | 19 | +1 |
+| D gap (odd block, `wallOdd`) | 19 | +3 |
+
+So N never decreases at a visit (2,709 at the end), and the block is in no danger as long as this table is all
+that can happen. The mechanism, read off the move table and now in `lean/Rules.lean` (25 theorems):
+
+- **Bounce** (`bounce`): F fills the gap left of a run of two or more, A takes the run's first cell, C turns back.
+  The gap moves one cell to the right.
+- **Pass** (`pass`): if a single 1 stands before the run, F fills the gap before the single 1, A moves the single 1
+  one cell to the right, the run loses its first cell and F goes on through the run. With two single 1s (`hop2`)
+  both move and F bounces. So whether F gets through to the wall is decided by whether the number of single 1s
+  directly before the block is odd.
+- **A whole visit** (`passWall`): pass, then `wallEven`: from a single 1 and a block of 2n + 1 to a block of
+  2n + 4 with B on the gap between them.
+- After a bounce C zigzags over the run it stands on (length L) and leaves single 1s: (L - 1) / 2 of them if L is
+  odd (the first cell joins the run on the left), (L - 2) / 2 if L is even. After a pass the single 1 is still
+  there, so the next arrival passes again; the visit ends at the wall, and on the way back B joins the single 1 to
+  the run on its left. This is why a visit costs one pass and one to three bounces in every case seen.
+
+Not proved: that three bounces are the most. The head makes long trips to the left between two arrivals (3,000
+steps in one case at step 12,000), and the bound needs the fact that such a trip leaves the cells from the single
+1s to the wall alone and comes back as F at their left gap. A proof along these lines: a closed set of
+configurations made of an arbitrary left part without `00`, the last few runs written out, and the block as
+`N >= bound, parity`, with the bound moving down by one per bounce or pass and up by four per visit. An earlier
+closure test without the count of bounces failed, as it must.
+
+## The closure test for the block bound does not close, and why (24 December 2026, late)
+
+`py/closure.py` is the test proposed above: any left part without `00`, the cells near the head and the six cells
+left of the block written out, the block as a lower bound with its parity. From the real run at step 208,006
+(block 64) it stops after 21,784 abstract tapes with a path on which the block loses cell after cell without a
+wall visit. The reason is real, not only the abstraction: **with an arbitrary left part one visit can cost more
+than four cells.** `py/visit_loss.py` starts B on the gap right after a wall visit on every small tape without
+`00` (left parts of up to 20 cells, 17,710 tapes): the loss before the head is back at the wall is 1 to 4 on
+99.6% of them and 5 to 9 on the rest (32 of the 6,764 tapes with a single 1 before the gap, 32 of the others).
+The examples printed for each such loss end in the runs `5 2 1` before the gap, as in `1101010101111101101`
+(or `5 1 2`). No tape halted or failed to come back.
+
+So the bound of four rests on what the left part looks like after a visit. Measured on the real run (3,061 visits
+that end with B on the gap, 1e8 steps): the run before the gap is a single 1 in all but 19, the run before that
+is 3 (1,211 times), 1, 4, 7, 5 or 9 (about 300 to 500 each), rarely 2, 6 or 8, and after `1 2` the next run was
+always 1, never 5. Only 23 different triples of runs occur. At every bounce the run that F has just filled into
+is odd (3, 5, 7, 9 or more; rarely 1 or 6), which is what makes the single 1s
+left by the zigzag come out right.
+
+What a proof now needs: a description of the left part that is closed under the machine and excludes `5 2 1`
+before the gap at the end of a visit. The parity of the runs near the block is the place to look; a plain
+"no 00" left part is too weak, and so is any argument that treats the trips to the left as arbitrary.
+
+## A left part described by cell patterns is not enough either (24 December 2026, later)
+
+- **The bound of four is exact on the real run as far as measured:** `py/budget.py 1e9` gives 21,383 visits, each
+  gaining 4 cells and losing 1 (163 visits), 2 (9,016), 3 (163) or 4 (12,041). The block is 18,737 at the end.
+- **What the real left part never contains** (1,015 visits in 3e7 steps, runs clipped at 9): half of all runs are
+  single 1s; two long runs are almost never neighbours (the pairs 4 8, 5 9, 6 8, 6 9, 7 8, 7 9, 8 8, 8 9, 9 8
+  and 9 9 never occur, and 3 6, 4 7, 5 6 fewer than 20 times in a million pairs); a run of 4 or more is never
+  followed by 2 and then 1. Of the 377 possible 12-cell
+  patterns without `00` it uses 328, of the 2,584 possible 16-cell patterns 1,654.
+- **But those patterns do not protect the block.** `py/random_left.py` builds random left parts from the real
+  16-cell patterns, ending in one of the 23 real endings, and starts a visit on them: 12 of 11,743 lose 5 to 8
+  cells (0.1%). At that rate the real run would have shown about 21 such visits and shows none, so what protects
+  it is of longer range than 16 cells.
+- `py/closure_ngram.py` is the closure test with the left part learned as N-cell patterns. It works (N = 6 runs
+  to a failure in a minute, as it must) but is too slow in Python for N = 12 and 14, and by the test above it
+  would most likely not close there either.
+
+So the next description to try is not a pattern language. Two leads from the traces: a visit costs an extra
+bounce when a trip to the left comes back through an even number of single 1s, and the trips are long chains of
+the same four moves (bridge, D gap, pass, bounce) that carry a gap or a single 1 across many runs. A statement
+about how many single 1s such a chain can deliver to the block, by parity, is what is missing.
+
+## The cost of a visit is read off the run left of the single 1, unless the head travels (24 December 2026, evening)
+
+When a visit ends, B stands on the gap left of the block, a single 1 is on its left and a run of x ones left of
+that. Worked through with the move table:
+
+- B joins the single 1 to the run (x + 2 cells) and walks back over it. **If x is odd** it arrives at the far gap
+  as D, moves that gap one cell to the right and F returns at once: bounce, with an odd run of x + 2 behind it.
+  The zigzag leaves (x + 1) / 2 single 1s. If that number is odd F passes next time: the visit costs 2. If it is
+  even F hops over them and bounces, and two more moves (bridge, D gap) give a third bounce that leaves exactly
+  one single 1 and a run of 3: the visit costs 4, and **x = 3 reproduces itself**, which is why the block stands
+  still for long stretches. No trip to the left is involved.
+- **If x is even** B arrives as B, steps onto the next run and the head goes on a trip to the left, the same
+  step repeated run by run for as long as the parities allow: a carry chain. What comes back decides the cost.
+
+`py/budget.py 3e8` (8,508 visits) agrees: x = 1, 5, 9, ... costs 2 in all 2,503 visits; x = 3, 7, 11, ... costs 4
+in 4,646 of 4,654 (8 visits cost 2); x even costs 2, 3 or 4 (x = 4: 834 and 87 visits at cost 2 and 4).
+
+A correction to the section above. The random left parts that lose 5 to 8 cells are not evidence against a
+pattern description: every one of 21 such tapes has an ending (the runs before the gap) that the real run never
+has in 10^9 steps, 13 of them within four runs (`1 2 1 2`, `2 1 1 2`), all within eight. And 1,101 random tapes
+whose last eight runs are a real ending all lose 4 or less (a one-off comparison, script not kept). So the
+closure may well succeed if the cells written out before the block reach 20 to 25 cells and the left part is
+learned at 12 to 16 cells; that needs the checker of `py/closure_ngram.py` in a compiled language (the Python
+one stops at 4 million abstract tapes). That is the next step, with the carry-chain reading above as the thing
+to prove by hand if it fails.
+

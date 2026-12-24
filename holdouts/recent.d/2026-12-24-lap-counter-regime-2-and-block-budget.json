@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "Both regimes of the lap counter proved in Lean; what protects the right-end block of the move-table machine",
+ "text": "For 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF Lean now proves the second regime for all sizes (four laps: the block gains six copies of 0111, the middle loses twelve cells) and one way from the first regime into it; the end of the second regime and a carry leaving the window during it are still open. For 1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF the block at the right end gains exactly 4 cells per wall visit and loses 1 to 4 in between (3,079 visits in 10<sup>8</sup> steps), by a bounce or a pass that Lean proves as rules; that the loss is never more than 4 is measured, not proved. For 1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF the changing end of the tape reads as pairs of units with a counter at the very end. No machine is decided.",
+ "rests": "kernel",
+ "machines": [
+  "1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF",
+  "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF",
+  "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF"
+ ]
+}

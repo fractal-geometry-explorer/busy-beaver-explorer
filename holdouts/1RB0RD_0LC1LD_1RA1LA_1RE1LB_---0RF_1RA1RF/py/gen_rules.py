@@ -39,6 +39,15 @@ RULES = [
     ('wallOdd', 'Right wall, F enters a block of odd length 2n + 1: two visits; the gap left of the block moves one '
                 'cell to the right, the block is 2n + 8, the tail is the same; C leaves on the cell left of the gap.',
      'L 0 F> 1 (11)^n 0 1 0 1 1 1 1 0^inf', 'L C> 1 0 1 1 (11)^n 1 1 1 1 1 1 0 1 0 1 1 1 1 0 0^inf'),
+    ('bounce', 'F reaches the gap in front of a run of two or more: the gap moves one cell to the right and C turns back (one cell lost by the run).',
+     'L F> 0 1 1 R', 'L C> 1 0 1 R'),
+    ('pass', 'F reaches the gap in front of a single 1 that stands before a run: the single 1 moves one cell to the right, the run loses its first cell and F goes on into the run.',
+     'L F> 0 1 0 1 R', 'L 1 0 1 0 F> R'),
+    ('hop2', 'Two single 1s before a run: both move one cell to the right and F bounces off the run.',
+     'L F> 0 1 0 1 0 1 1 R', 'L 1 0 1 0 C> 1 0 1 R'),
+    ('passWall', 'A whole visit of the right wall from the left, through a single 1 and a block of odd length 2n + 1: '
+                 'afterwards the block is 2n + 4 and B stands on the gap between the single 1 and the block.',
+     'L F> 0 1 0 1 (11)^n 0 1 0 1 1 1 1 0^inf', 'L 1 0 1 B> 0 1 1 (11)^n 1 1 0 1 0 1 1 1 1 0 0^inf'),
 ]
 out = []
 for name, doc, a, b in RULES:

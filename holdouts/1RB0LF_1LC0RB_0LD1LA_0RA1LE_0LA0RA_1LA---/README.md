@@ -115,6 +115,24 @@ Open.
   number is not the missing piece; the tapes that halt differ from the run in the order of the pieces or in
   small lengths (the five halting instances of the closure test all have run lengths of at most 7).
   Not found: a set of lists that the round preserves and that has no `11` at a word start. The machine stays open.
+- **The run is the orbit of one integer under a first-return map** (24 December 2026, `py/return_map.py`; trusted,
+  same replay and jump heuristic as `py/fast_rounds.py`). The tail of the round start keeps coming back to the
+  short tail: 346 of the first 2,000 round starts are `A> 1 (01)^4 1 (01)^N 0 (01)^13`. Such a tape is the single
+  integer N, so the run from blank tape is the orbit of N = 14 under the map G that sends N to the N of the next
+  round start with the short tail (14, 85, 214, 910, 3781, 8530, 2212719, ...; the 345 values and the numbers of
+  rounds in between agree with the 2,000-round replay).
+  G was computed for every N from 8 to 10,007. **9,999 of the 10,000 starts return, none halts**, and N = 16 has
+  not returned after 5,000 rounds. G is a generalized Collatz map: on a residue class of N modulo a power of 2 it
+  is affine with a power of 2 in the denominator. The first branches, exact on all cases in range:
+  N = 1 mod 4: G = (9 N + 91)/4, one round; N = 3 mod 8: (33 N + 253)/8, two rounds; N = 6 mod 8: (33 N + 218)/8,
+  two rounds; N = 15 mod 16: (111 N + 783)/16, three rounds; N = 7 mod 32: (357 N + 2525)/32 and N = 10 mod 32:
+  (357 N + 1870)/32, four rounds; N = 23 mod 64: (1119 N + 8183)/64, five rounds; N = 44 mod 64: (639 N + 5868)/64,
+  three rounds. 83 such branches with modulus up to 2,048 fit the data and cover 77% of all N; the rest need more
+  bits of N (the longest excursion in range has 92 rounds). Every value in range has G(N) > 2.25 N, so the orbit
+  only grows.
+  What this changes: the machine halts only if some excursion between two short tails halts, and among 10,000
+  starts none does. It does not decide the machine: the excursions are not bounded in length, N = 16 shows that
+  G is not defined everywhere, and nothing here is proved. The branches are fits to computed values, not theorems.
 - **Trusted**: no halt in 10^9 steps; the near-miss count (`c/nbhd.c`); the round start at step 4,516,954,072.
 - **Open**: the round map is not closed: new tail shapes keep appearing (TD at 19199, another at 28802).
 
@@ -131,6 +149,7 @@ Open.
 gcc -O2 -o tok holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/tok.c && ./tok 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 2000000000 A 1 L 0 100000 1 | grep '| 1x4 2 1x'   # round starts
 gcc -O2 -o nbhd holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/c/nbhd.c && ./nbhd 1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- 1000000000 A 1
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/sweeps.py table; python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/sweeps.py events 2e12   # the transducers; round starts (2 minutes)
+python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/return_map.py orbit 345; python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/return_map.py 8 10008   # the first-return map (4 minutes; 25 minutes on one core)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/fast_rounds.py 2000 --tails   # 2,000 rounds and the pieces of the tails (1 minute)
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/closure_gaps.py   # the closure test; --lean writes lean/Closure.lean
 python3 holdouts/1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---/py/exponent_relations.py   # relations among the exponents of the rule uses (5 minutes)

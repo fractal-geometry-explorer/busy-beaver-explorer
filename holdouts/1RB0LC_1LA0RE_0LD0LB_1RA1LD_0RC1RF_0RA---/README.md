@@ -55,6 +55,10 @@ Renaming A→B, B→A, C→E, D→C, E→D, F→F and exchanging left and right 
 
 The mirrored load step is proved: `load` in `lean/Rules.lean`, `L 011011010 (101)^y+1 (110)^x+1 E> 0 0^inf` → `L 011011010 (101)^y (110)^x+4 E> 0 0^inf` in 16x+52 steps. The rest of the map is observed. No decision.
 
+## Visit rules (24 December 2026)
+
+This run is the mirror image of the transition table of 1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB--- started in its state B. Read from this machine's right end, the run follows the same ten local rewrite rules as that machine (one word of a block eaten per two visits, 5 new words for it, blocks of 13 appended at the far end); the table and what it means for a decision are in the section "Visit rules" of [its README](../1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/README.md). Checked against direct simulation: `python3 holdouts/1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/py/visit_rules.py 3e9 --start B` finds that 38,734 of 38,739 visits follow the table and no rule predicts a wrong tape (trusted computation, nothing proved). No decision.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---/explainer.html`](../../pages/holdouts/1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---/explainer.html)

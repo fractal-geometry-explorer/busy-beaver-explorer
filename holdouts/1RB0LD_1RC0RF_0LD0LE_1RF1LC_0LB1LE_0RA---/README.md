@@ -70,8 +70,8 @@ counter, lowest digit last:
 
 Over the 16 trips of two neighbouring digits a block loses 6 copies; the rates 3·4^(i−1) per left-end visit above
 follow. This rule was compared with the raw machine on every one of the first 20,000 visits (19,862 are such
-steps, no mismatch; `c/digits_acc.c 20000 0 1`), and `c/digits_acc.c` uses it to follow the run for 1.3·10^8 visits,
-running the raw machine at every visit the rule does not cover (436 of them, 4·10^10 raw steps). Those visits are:
+steps, no mismatch; `c/digits_acc.c 20000 0 1`), and `c/digits_acc.c` uses it to follow the run, running the machine
+itself at every visit the rule does not cover (436 of the first 1.3·10^8). Those visits are:
 
 - a **carry out of the left end** (every digit is D): the prefix alternates between `1` and `10` and the first block
   changes by −1, +1, −1, +1 in turn (with the −2 of its own digit between carries: −4 per two carries, the
@@ -79,8 +79,34 @@ running the raw machine at every visit the rule does not cover (436 of them, 4·
   block of 4 appears;
 - a **block running out**: it is always at exactly 3 copies, with C on its left and B on its right, when its digit
   wants two more; the block disappears and the two digits become one digit of width e1 + e2 + 1.
-- the first block running out (visits 29,147 and 119,254; not again before visit 1.3·10^8, where it holds 613
-  copies and loses four per 2·4^12 visits).
+- the first block running out (visits 29,147 and 119,254; not again in the first 10^11 visits).
+
+**The accelerator (24 December 2026, second version).** The first version ran the uncovered visits cell by cell
+on the whole tape, 4·10^10 steps for the first 1.3·10^8 visits, and the tape grows by three cells a visit. Now they
+run on a run-length tape (`rle_trip` in `c/digits_acc.c`): each side of the head is a stack of runs `(word)^count`
+under a small buffer of cells. When the head asks a run for its next copy for the second time in the same state,
+after a net shift of exactly that copy, and the cells on the other side are the same as far as the head went into
+them, the cycle provably repeats, and the rest of the run is crossed in one jump (the same test with two or three
+copies per cycle). No rule is built in; a jump is only taken when that test holds, and never onto the cell where
+the visit ends. A visit then costs a few hundred steps whatever the tape length. When a block of fewer than three
+copies splits the list, the tape stays in run-length form until the list reads back. Checks and results:
+
+- `digits_acc 3e7 0 2` runs both versions at each of the 363 uncovered visits of the first 3·10^7 and compares the
+  lists: no difference (6.2·10^9 cell-by-cell steps against 47,253 run-length steps);
+- at 1.3·10^8 visits the list is the one the first version ended with;
+- on 160 random lists with blocks of up to 1,209 copies (`py/acc_check.py`, seeds 12 and 5, 3,000 visits each) the
+  run-length tape and the cell-by-cell machine end with the same list, and the three lists that halt do so at the
+  same visit; the list of the paragraph below that halts at visit 40,501 halts there on the run-length tape too
+  (this list caught an error in reading the list back while the program was written);
+- **10^11 visits in about twelve minutes, no halt.** 16,457 visits are run on the machine (719,037 run-length
+  steps, 49,773 jumps). The list has 17 digits; the last block holds 5.7·10^10 copies, so the tape is about
+  3.0·10^11 cells long. The first block holds 613 copies at visit 1.3·10^8, 546 at 6·10^9 and 468 at 10^11.
+
+The first block is the next thing that can run out, and it is slow: a carry out of the left end comes once per
+4^(number of digits) visits and the number of digits grows with the run, so the block loses a few dozen copies each
+time the number of visits is multiplied by 4. At that pace it lasts far beyond 10^17 visits. Stepping one visit at
+a time cannot get there, even at 7 nanoseconds a visit: the next accelerator has to jump from one carry to the next
+(the visits between two carries are plain counting, with the block changes in closed form).
 
 Every inner block is 0 mod 6 when both its digits show A (and a fixed residue for each other pair of shapes), which
 is why it reaches 3 exactly. Lists of this shape with other residues do halt: `(010)^2 0110 (010) 0 (010)^4` after
@@ -173,6 +199,10 @@ gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1L
 python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/gen_rules.py      # rewrites lean/Rules.lean
 python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/carry.py          # rewrites lean/Carry.lean
 python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/trips.py 3e7      # trip_A and trip_B against the raw run, about two minutes
+gcc -O2 -o digits_acc holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/c/digits_acc.c
+./digits_acc 3e7 0 2      # run-length tape against the cell-by-cell machine at every uncovered visit, 40 s
+python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/acc_check.py ./digits_acc 12 80   # the same on random lists
+./digits_acc 1e11 0 0     # 10^11 visits, about twelve minutes
 gcc -O2 -o evw holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/evw.c && ./evw 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- 1000000000 C L 010,10,1 | less -S   # the tape at each visit
 gcc -O2 -o longrun holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/longrun.c && ./longrun 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- 100000000000   # 15-40 min
 gcc -O2 -o st holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/st.c && ./st 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- 30000000 1500 st.pgm && python3 holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/py/img.py st.pgm pages/holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/defects.png 1400 1500 3

@@ -61,6 +61,23 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 2.88x10^9 steps fr
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA--- 400
 ```
 
+## Two passes and the counter digits (24 December 2026)
+
+This machine is the table of `1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---` started in state B (rename A→B, B→C, C→D, D→E, E→A, F→F to get that table),
+so the two share every rule: the left pass on pairs, the carry with nine words (the halt is a carry that starts on
+`11`), and the base-3 digits `00 01`, `00 11`, `00 10` on the pair grid. See the section of the same date in
+[`../1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/README.md`](../1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/README.md); `python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py digits --start B` reads this
+machine's run (94% of its 153,532 marker turns in 3·10^8 steps are digit lists).
+
+The two runs are different: no reset tape in common in 4·10^10 steps each.
+
+This run comes closer to a halt than its twin, in one measured sense. Of its 209 reset tapes `0 A> (10)^n ...` in the
+first 3·10^8 steps, three would halt if n were smaller and odd: n in 19..53 at step 42,652,842 (the run has n = 750),
+n in 51..85 at step 233,112,059 (n = 1,391) and n in 13..23 at step 278,470,436 (n = 1,488). None of the twin's 206
+reset tapes has such a window up to n = 600. So the halt is excluded by how long the rounds are, not by the shape of
+the tape, and a proof needs the round map and a bound on the narrow-digit clusters it creates
+(`passes.py windows --start B`).
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---/explainer.html`](../../pages/holdouts/1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---/explainer.html)

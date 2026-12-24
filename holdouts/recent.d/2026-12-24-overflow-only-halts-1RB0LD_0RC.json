@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB: only a counter overflow can halt it; none of the first 240 does",
+ "text": "For 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB the stack of the odometer law is a counter (binary digits and a digit that passes counts on three times), and a halt can only follow an overflow of that counter. A run that jumps from overflow to overflow finds no halt in the first 240, about 10<sup>135</sup> steps. The halting word is on the tape all along, off the item boundaries, so no closed set of small windows exists; the machine is kept alive by a margin of stack capacity that grows with every overflow and is not yet proved.",
+ "rests": "trusted",
+ "machines": [
+  "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB"
+ ]
+}

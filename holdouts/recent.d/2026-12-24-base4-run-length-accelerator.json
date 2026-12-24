@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "tool",
+ "title": "Base-4 odometer: a run-length accelerator follows 10^11 visits, no halt",
+ "text": "For 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- the visits the digit rule does not cover are now run on a run-length tape that crosses a long run in one jump when the cycle provably repeats, instead of cell by cell on the whole tape. It agrees with the cell-by-cell machine at every such visit checked and on 160 random lists. The run reaches 10^11 visits in about twelve minutes (the old limit was 1.3·10^8) without a halt. The first block, the next thing that can run out, still holds 468 copies and shrinks only with the logarithm of the number of visits.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---"
+ ]
+}

@@ -155,9 +155,14 @@
    "where": "<code>lean/Mode.lean</code>, <code>LAP_COUNTER.md</code> section 7"
   },
   {
+   "level": "kernel",
+   "title": "Regime 2 on the whole tape, for all sizes, and a way into it",
+   "text": "Regime 2 is a cycle of four laps: the block gains six copies of <code>0111</code>, the middle loses twelve cells, and the window goes through four laps (<code>regime2</code> in <code>lean/Regime2.lean</code>, for every block size, middle length and window in which no carry leaves the window). Three more rules (<code>enterR2a</code> to <code>enterR2c</code>) lead from the first regime onto this cycle when the way back reaches the left end two cells early. Not proved: the end of regime 2 and a carry leaving the window during it."
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The left part is regular, but the right end is an irregular region with no visible period: a proof needs a description of that region (perhaps as a finite set of words the head keeps rewriting, a closed-language argument), and the slow loss of the counter m suggests a long-term change of regime when m reaches 0, which has not been observed yet. <b>Next step (5 December 2026).</b> The lap-carry screen found its carries bounded and fixed (42 and 27 carries, at most 10 entries, unchanged from 10<sup>8</sup> to 4&middot;10<sup>8</sup> steps): the irregular right end is rewritten by a bounded transducer. That is the shape a closed-language proof needs. Run the lap-carry closure checker (<code>lapclose.py</code>) on this machine at the right end, and use DeepMind's stack reduction (PR 55, compiled here) for the regular left part.",
+   "text": "Not known. The left part is regular, but the right end is an irregular region with no visible period: a proof needs a description of that region (perhaps as a finite set of words the head keeps rewriting, a closed-language argument), and the slow loss of the counter m suggests a long-term change of regime when m reaches 0, which has not been observed yet. <b>Next step (5 December 2026).</b> The lap-carry screen found its carries bounded and fixed (42 and 27 carries, at most 10 entries, unchanged from 10<sup>8</sup> to 4&middot;10<sup>8</sup> steps): the irregular right end is rewritten by a bounded transducer. That is the shape a closed-language proof needs. Run the lap-carry closure checker (<code>lapclose.py</code>) on this machine at the right end, and use DeepMind's stack reduction (PR 55, compiled here) for the regular left part. <b>24 December 2026, night.</b> Lean now covers every lap of both regimes in which no carry leaves the window. What is left for a proof of the model: the end of regime 2, a carry leaving the window during regime 2, and matching the proved way into regime 2 against the events of the run.",
    "where": ""
   }
  ],

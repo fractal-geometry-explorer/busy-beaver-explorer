@@ -108,7 +108,9 @@ but nothing found here rules it out.
 
 - Lean, kernel only (`lean/Blank.lean`, generated): the halting configurations (`step_none_iff`) and no halt in the first 10,000 steps; with `native_decide`, none in the first 10<sup>7</sup>.
 - Lean, kernel only (`lean/Rules.lean`, written by `py/rules.py`): the shift rules of the sweeps across the `(10)^n` / `(01)^n` blocks in states C, A and E (`shift_l_C_10`, `shift_r_C_01`, `shift_l_A_01`, `shift_r_E_10`).
-- Lean, kernel only (`lean/Drain.lean`, written by `py/drain.py`): the drain step for any number of counters (`drain`), the halting pattern (`halts_two_empty`) and a list of the run's shape that halts (`small_list_halts`).
+- Lean, kernel only (`lean/Drain.lean`, written by `py/drain.py`): the drain step for any number of counters (`drain`), the halting pattern (`halts_two_empty`) and a list of the run's shape that halts (`small_list_halts`). Also two of the four other trip rules:
+  - `overflow`: from `C> 1 (10)^(a+2) 0 (10)^(b+2) 0 (10)^(b2+2) ... 0 (10)^(bk+2)` on blank tape the head comes back with `C> 1 (10)^2 1 (10)^(a+3) 0 (10)^(b+1) 1 (10)^(b2+2) ... 1 (10)^(bk+2) 1 (10)^1`. Proved for at least one counter, every counter of size at least 2. The trip has two halves: the head runs off the right end, appends `1 10`, comes back turning every separator into 1 (`lpassO`), and at the left end starts again from a short wall `0100`; the second half is a drain step from that wall (`ph2`).
+  - `merge`: from `C> 1 (10)^(a+2) 0 (10)^(b1+1) ... 0 (10)^(bk+1) 0 (10)^(d+2) 0 1 (10)^(c+1) R` (an empty counter between `(10)^(d+2)` and `(10)^(c+1)`) the head comes back with `C> 1 (10)^(a+4) 1 (10)^(b1+1) ... 1 (10)^(bk+1) 1 (10)^(d+c+3) R`. The turn closes the gap (`turnM`); the rest is the way back of a drain step.
 - C (`tools/c/triage.c`, trusted): no halt in the first 10<sup>9</sup> steps.
 
 Everything else above is measured on runs (heuristic), not proved.
@@ -116,13 +118,16 @@ Everything else above is measured on runs (heuristic), not proved.
 ## Open
 
 Whether it halts. It halts exactly if two neighbouring counters ever run out together in the way described above;
-the drain step is proved; the overflow, merge, rebuild and merge-overflow rules are exact on every trip checked
-(the run and 60,000 random lists) but not proved.
+the drain step, overflow and merge are proved in Lean; the rebuild and merge-overflow rules are exact on every trip
+checked (the run and 60,000 random lists) but not proved.
 
 ## For later
 
-(1) Prove the overflow, merge and rebuild rules in Lean (the same sweep lemmas, plus the zigzag of A and B that
-carries the wall back to the left end). (2) The machine is now a map on lists of numbers (`c/list_table.c`, five rules, 10^11 trips); with the rules
+(1) Prove rebuild and merge-overflow in Lean. Rebuild is the long one: the head passes the empty counter, drains the
+first counter behind a separator 1 further right, bounces once at the gap on the way back, and ends like an overflow
+(short wall, then a drain step), with three cases for where the empty counter sits. The lemmas of `overflow`
+(`zl`, `m3`, `le`, `ph2`) are the second half of it. Overflow from a list with no counter at all, and with counters
+of one copy, is not covered by the Lean statement either. (2) The machine is now a map on lists of numbers (`c/list_table.c`, five rules, 10^11 trips); with the rules
 proved it would be exact. Look for what keeps `a(j−1) = 1` away from the moment counter j empties, or for the event
 where it fails. (3) `1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---` is the same kind of binary list, mirrored, and
 `1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---` the base-4 version; one statement of the drain step should cover them.

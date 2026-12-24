@@ -132,9 +132,31 @@ effective bits whose content is reshuffled at every event.
 - **Two laps for any window that starts with 0** (`two_laps`): odd lap, F back over four cells, even lap; the
   block is unchanged and the window is `1 0 1 0` followed by the old bits, complemented and incremented twice.
 
-Not proved: the even sweep across a stretch left in the other frame (regime 2: the block grows by three and the
-middle shrinks), a carry that crosses the boundary between the two frames (the ripple arriving at the block), and
-the end of regime 2. With those three the model of sections 3 to 5 would be a theorem about the machine.
+## 8. Regime 2 and the way into it (added 24 December 2026, night)
+
+`lean/Regime2.lean` and seven more rules in `lean/Rules.lean`, kernel only.
+
+- **Regime 2 is a cycle of four laps** (`regime2`). Let `PL j n` be the left part blank, `101110111`,
+  `(0111)^j`, `01101110`, `(101111101111)^n`, `1011`, with a window of pairs (bit, 1) after it up to the right end.
+  Four laps later the left part is `PL (j + 6) n` for one copy less of the middle, and the window has gone through
+  four laps of section 2 (complement, then increment, four times). For all j and n and every window in which no
+  carry leaves the window. So in regime 2 the block gains six copies of `0111` and the middle loses twelve cells
+  every four laps: the regime-2 law of section 3 is a theorem. In all four laps D crosses the middle in the plain
+  pair mode; only the six cells behind the block are irregular, and the four left turns (`turnR2a` ... `turnR2d`)
+  put them back in order.
+- **From regime 1 into regime 2** (`enterR2a`, `enterR2b`, `enterR2c`). In regime 1, when the way back reaches
+  the type-A left end two cells early (`AL k (n+1)`, then `1 0`, then B), three left turns
+  lead onto the tape that `turnR2a` ends on: the four-lap cycle has begun. The third rule needs the window to come
+  back starting `1 1 1`.
+- **Other carries stay in regime 1** (symbolic runs for all k and n, six laps each, not in Lean): a carry that is
+  spent exactly at the boundary (type A or B), or pending at a type-B left end, leaves the block fixed and the
+  middle growing by one unit per two laps, with the middle unit in another phase (`111101`/`101011`,
+  `111010`/`101111` or `101110`/`111011`).
+
+Not proved: the end of regime 2 (the middle used up; the next laps touch the window, so the outcome depends on
+the window bits), and a carry that leaves the window during regime 2 (the ripple). Lean now covers every lap of
+both regimes in which no carry leaves the window, and one way from regime 1 into regime 2 (not yet matched
+against the events of section 5).
 
 ## Reproduce
 

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "proof",
+ "title": "Blocks-of-ones list: all eight trip rules in Lean, and the one event a halt needs",
+ "text": "For 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- the five trip rules that were only checked against the machine (overflow, rebuild-left, rebuild, unwall, merge) are now proved in Lean, for a list whose last block is odd. No invariant keeps the halting shape away, but on random lists it is only reached after a rebuild next to a block that has run out (398 of 398). None of the 69 rebuilds in the first 10^11 trips of the real run is such; the closest had 6 copies there, and small values keep turning up, so this does not decide the machine.",
+ "rests": "Lean kernel for the rules; computation for the rest",
+ "machines": [
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+ ]
+}

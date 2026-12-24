@@ -35,6 +35,8 @@ halts through `1 1 1`, which occurs on the real tape only rarely (first at step 
   `python3 py/d1variants.py --lean`.
 - `lean/rules.py` writes `lean/Rules.lean` (the halting context and the shift rules, proved by `bbtools.symtm`):
   `cd lean && python3 rules.py > Rules.lean`.
+- `py/overflow.py` jumps from one overflow of the stack counter to the next with exact step counts
+  (`check`, `run N`); `py/overflow_240.txt` is its table of the first 240 overflows.
 - `py/halt_pred.py` writes `lean/HaltPred.lean` (every configuration that halts after exactly k more steps, k = 1, 2;
   shared by the batch): `python3 py/halt_pred.py 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB 1 2 > lean/HaltPred.lean`.
 - The near-miss counts come from `c/ctxcount.c` and `c/forbid.c` in
@@ -72,9 +74,52 @@ D1 = 0LE, 0RF and 1RB push `110` as L2 at once, so the base-3 digit loses a valu
 argument over the family covers this machine. Details:
 [bulk-variant-families.md](../recent-proofs/followup/bulk-variant-families.md).
 
+## The halt can only follow a counter overflow (24 December 2026)
+
+Brainstorm item 13 of 24 December asked for a closed set of small windows that keeps A away from `A> 0 1`. There is
+none of the sizes tried, and the reason is now clear: the two "local laws" are not local.
+
+**No closed window set.** An n-gram closure on the proved token rules (stack windows of 1 to 6 tokens, stream
+windows of 5 to 16 bits, the rest of each side unknown) reaches the halt at every size. The stream really does
+contain `10111` (for example the stream prefixes `0010111` and `1010111` occur in the run); what keeps the machine
+alive is how the stream is cut into items, and that cut is set by arithmetic on the whole stack.
+
+**The stack is a counter.** A 0 on the stream is a call that adds one to the stack: token L0 becomes L1; L1 becomes
+L0 and passes one call down; L2 stays and passes three calls down. A call that does not reach the bottom of the stack
+puts back exactly what it took (L1 comes back through `0010`, L2 through `010`), so it changes neither the shape of
+the stack nor the way the rest of the stream will be read. Only a call that reaches the bottom (an *overflow*, the
+rule `l_nil`) puts `10` in front of what is left, and that shifts the reading: what would have been read from
+`1` is read from `101`. So a halt (`1011` then `1`) can only come out of the shift after an overflow. This is an
+argument from the proved rules; it is not itself formalised.
+
+**Overflows are rare and the run can jump between them.** `py/overflow.py` does every call that stays above the
+bottom by arithmetic on the digits, with its exact cost in steps, and runs only the overflowing calls rule by rule.
+`python3 py/overflow.py check` compares it with the rule-by-rule token run on the first 20 overflows (steps and
+streams) and checks on the machine itself that those steps are overflows; the C simulator confirms overflows 22 to
+27 (steps 10,021,352, 170,930,494, 512,759,398, 1,427,788,552, 2,832,377,640 and 29,258,603,276: state C on a 1
+with blank tape to its right). `py/overflow_240.txt` (`python3 py/overflow.py run 240`, 3 minutes) lists the first
+240 overflows: **no halt up to overflow 240, about 10^135 steps**. A longer run of the same code reached overflow
+352 without a halt. This is a computation by an unverified accelerator (trusted, not proved).
+
+**What a halt would take.** At an overflow the stack is empty, so the stream is the whole state. Reading it
+gives a list of pushes and calls. A call site is *dangerous* if an overflow at that call would shift the rest into
+`10111`. In the first 240 overflow streams there are 11,457 call sites and 102 of them are dangerous, at most one per
+stream. They are passed with a great deal of room: the stack could take at least 2^(1.7 k) more calls when the
+dangerous site of overflow k is passed (for k from 100 on; 442 bits at overflow 239). From overflow 7 on the whole
+stream is always used up and the next overflow falls in the blank tape beyond it, where it is harmless (the stream
+there is `000...`, read as push L0). The stream grows by 11 bits (169 times) or 14 bits (60 times) per overflow.
+
+**Why this is not a proof.** Each stream has a head of long runs of L0 (capacity doubles with each) and a tail of
+calls and L2 (capacity divided by 3 with each L2). The tail is about as long as it takes to use the capacity up: at
+overflow 66 the capacity rises to 2^113 and is back to 2^12 at the end of the stream. A proof has to show that the
+tail never uses the capacity up before a dangerous site, a statement about how powers of 2 and of 3 interleave, like
+the other Collatz-like machines. The dangerous sites sit near the start of the tail, where the room is largest,
+which is why the margin grows; a proof would need that as a lemma (non-L2 pushes occur only near the start of the
+tail) together with a lower bound on the capacity there.
+
 ## Next steps
 
-Look for the invariant behind the missing contexts: a closed tape language over the words `10`, `110`, `1000`, `011` rather than fixed windows.
+Prove the two lemmas named above: that pushes other than L2 occur only near the start of the tail of an overflow stream, and that the capacity there stays positive. A closed tape language of small windows does not exist at the sizes tried, because the stream contains `10111` off the item boundaries.
 
 ## Pages
 

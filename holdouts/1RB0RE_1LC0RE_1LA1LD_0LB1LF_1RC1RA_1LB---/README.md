@@ -100,9 +100,12 @@ first even block, or at an odd block behind a separator 1. Eight rules cover eve
 | unwall | stop block behind 0, left block empty behind 1 | the cells `1 0` go and the two blocks around them join; last +3 |
 | merge | stop block behind 1, left block one copy behind 1 | `1 01 1` becomes `01`: three blocks join into one; last +3 |
 
-The first three rules are proved in Lean for any number of crossed blocks (`lean/Drain.lean`; the crossed odd blocks
-with at least 3 copies and the even stop block with at least 2); they are all but 134 of the first 10^11 trips.
-The other five are checked against the raw machine only. The separators 1 are a second kind of marker: overflow and rebuild set them, and each is cleared the first time
+All eight rules are proved in Lean (`lean/Drain.lean`; the crossed odd blocks with at least 3 copies and the even
+stop block with at least 2). The three drains hold for any number of crossed blocks, also none. The other five
+(`overflow`, `rebuild_left`, `rebuild`, `unwall`, `merge`) are proved for a list whose last block is odd, so the
+head crosses at least one block before it turns; the same five trips with an even last block are not written out.
+Overflow and the two rebuilds share `trip1_of_turn` (a way right that puts a separator 1 in front of every block and
+appends the new block of two copies), unwall and merge share `trip_of_turn` with the drains. The separators 1 are a second kind of marker: overflow and rebuild set them, and each is cleared the first time
 the counter reaches it, at the price of two copies instead of one. Checks:
 
 - all 3,493 trips of the raw run in the first 3x10^7 steps follow the table (`py/trip_table.py run 3e7`: 3,391
@@ -129,19 +132,41 @@ coincidence between block sizes, as in `1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1R
 random lists with blocks of 3 to 12 copies halt (`py/halting_lists.py 2 2000 9 3`). So the drain law does not
 decide the machine: a halt depends on which block is empty when.
 
+**No invariant, but one event to watch.** There is no parity or counting invariant that keeps the halting shape
+away: small lists reach it. What the checks do show is which trip starts the trouble. Call a rebuild *bad* when the
+block two places left of the stop block is empty, or is one copy behind a separator 0. A rebuild deletes the empty
+block next to the stop block and puts a separator 1 in its place, so after a bad rebuild that fresh 1 sits next to
+a block with nothing (or one copy) in it, which is how the shapes without a rule arise.
+
+- On 1,500 random lists followed with the table for 4,000 trips each (`py/bad_rebuild.py`), 398 reach a list
+  without a rule and every one of them had a bad rebuild first; 1,091 are still running and had none; 11 had one and
+  are still running.
+- In the run from blank tape none of the 69 rebuilds of the first 10^11 trips is bad. The block two places left of
+  the stop block (`blocks_acc 1e11 0 v` prints it at every rebuild) has, in order, 26, 57, 6, 178, 365, 679, 475,
+  1026, ... copies, and 2.6x10^10 at the last one. The sizes grow on the whole but not steadily: the 21st rebuild
+  has 103 there, the 30th 117, the 38th 274, the 48th 356,992, the 56th 1,192,399. The smallest is the 6 of the
+  third rebuild.
+
+So a halt needs two neighbouring blocks to run out at the same trip. The typical size at a rebuild grows with the
+run, but small values keep turning up next to large ones (a block is drained at a fixed rate set by its place in
+the counter, and how full it is when its neighbour empties is not controlled), so the run gives no margin one could
+extrapolate. This is measured, not proved.
+
 ## Status
 
 Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), the three sweep rules
-(`lean/Rules.lean`), and the three drain rules of the list of blocks for any number of blocks (`lean/Drain.lean`). C: no
-halt in 4*10^9 steps. A table of eight trip rules, checked against the raw machine but not proved, covers every
-trip of the run, and followed alone it runs 10^11 trips. One shape of the list halts; nothing shows the run avoids it.
+(`lean/Rules.lean`), and all eight trip rules of the list of blocks (`lean/Drain.lean`; five of them for a list whose
+last block is odd). C: no halt in 4*10^9 steps. The eight rules cover every trip of the run, and followed alone they
+run 10^11 trips. One shape of the list halts. It is only reached after a rebuild next to a block that is empty or
+nearly empty; none of the run's 69 rebuilds is such, the closest had 6 copies there, and nothing proves it stays so.
 
 ## For later
 
-- Overflow, the two rebuilds, unwall and merge are checked against the raw machine, not proved. Each is one more
-  turn lemma for `trip_of_turn` in `lean/Drain.lean`, plus a way right that sets the separators to 1.
-- The shape that halts needs an empty block between two separators 1. An invariant that rules it out, or a list
-  of the run that reaches it, would decide the machine.
+- Overflow, the two rebuilds, unwall and merge with an even last block (the head turns in the last block itself):
+  the turn lemmas are there (`wallO`, `wallE`, `turnR`, `turnU`, `turnM`), the statements are not written out.
+- A halt needs a bad rebuild first (README, "No invariant, but one event to watch"). A lower bound on the block two
+  places left of every rebuild, as a function of the trip number, would decide the machine; the drain rates are
+  exact (block i from the right loses one copy every 2^i trips), the refills by rebuild are what is not bounded.
 - Compare it with `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA`, which looks like the same mechanism in base 4.
 
 ## Check
@@ -154,6 +179,8 @@ python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/blocks.py 3e7 # th
 python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/trip_table.py run 3e7        # the eight-rule table against the raw run
 python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/trip_table.py random 5 60000 # the table on random small lists
 gcc -O2 -o blocks_acc holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/c/blocks_acc.c && ./blocks_acc 1e11   # the table alone, about ten minutes
+./blocks_acc 1e11 0 v | grep REBUILD                                              # the block two places left of every rebuild
+python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/bad_rebuild.py              # random lists: no rule only after a bad rebuild
 ```
 
 ## Deep exact run

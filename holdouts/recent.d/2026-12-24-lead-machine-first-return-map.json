@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---: the run is the orbit of one integer under a generalized Collatz map",
+ "text": "The tail of the round start returns to the short tail again and again (346 of the first 2,000 round starts), and there the tape is one integer N. So the run is the orbit of N = 14 under the first-return map G. py/return_map.py computes G for every N from 8 to 10,007: 9,999 starts return, none halts, and N = 16 has not returned after 5,000 rounds. On residue classes modulo powers of 2 the map is affine, for example N = 1 mod 4 goes to (9 N + 91)/4 and N = 3 mod 8 to (33 N + 253)/8; 83 fitted branches cover 77% of all N. G(N) > 2.25 N throughout. The machine halts only if an excursion between two short tails halts. Nothing is proved and the machine stays open.",
+ "rests": "trusted computation: the replay of fast_rounds.py with its jump heuristic; the branches are fits to the computed values",
+ "machines": [
+  "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---"
+ ]
+}

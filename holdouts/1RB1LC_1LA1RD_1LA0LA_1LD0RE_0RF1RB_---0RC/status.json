@@ -11,23 +11,23 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "Its run is a counter of the Fibonacci kind on the left, whose overflows come at times growing by the golden ratio, and a word of binary digits on the right that the counter's carries rewrite; at rare restructures the word is rebuilt longer. Lean proves that a halt can only happen at the right edge."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 24 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and that a halt can only happen at the right edge (kernel); the C simulator finds no halt in the first 10<sup>11</sup> steps, and an exact accelerated simulator none in 1.63&middot;10<sup>4920</sup>.",
+  "<b>The question is open, and a halt is now out of reach of any direct run.</b> The visits to the right end, the only places where it could halt, are decided for the next 9,172 by the word already on the tape, and none of them halts (not a proof: it rests on a model of the right end checked against the deep run). Lean proves that runs of 5 count in binary and that a word of fives of any length under the top passes its two visits without a halt (kernel), no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and that a halt can only happen at the right edge (kernel); the C simulator finds no halt in the first 10<sup>11</sup> steps, and an exact accelerated simulator none in 1.63&middot;10<sup>4920</sup>.",
   "<b>What it does.</b> At each overflow of its counter the tape is <code>C&gt;0 (1 0)^z W</code>; z grows by one per overflow and the step counts grow by a factor tending to the golden ratio. Eleven times in 10<sup>11</sup> steps the word W is rebuilt (a restructure), the last at step 75,515,153,373.",
-  "<b>Why it is hard.</b> A halt can only come out of a restructure, they are rare and come at growing intervals, and the rule that maps one epoch to the next has not been decoded."
+  "<b>Why it is hard.</b> A halt needs a sweep to reach the last run of 1s with effective length 2 modulo 3. The right end eats a word of runs of 5, runs of 9 and pairs 3 3, and on such words it never gets there; what is not proved is that the left counter can only ever feed it such words."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "24 December 2026",
   "log10_p_ever": null,
   "p_ever": "no model yet",
   "p_hunt": "unknown",
-  "outlook": "unknown",
+  "outlook": "probably never halts",
   "route": "decode",
   "target": "unknown",
-  "model": "A Fibonacci counter feeding a word; a halt can only come at the right edge out of a restructure, and the epoch-to-epoch rule of the restructures is not decoded, so there is nothing to randomize.",
+  "model": "A Fibonacci counter feeding a word; a halt can only come at a visit to the right end. The right end eats a resting word one token at a time; the next 9,172 visits are decided by the word on the tape at 3.6*10^4095 steps and none halts, and no word of 16 tokens over the three resting tokens halts.",
   "proof": "No random model yet.",
-  "basis": "status claims 'A halt can only happen at the right edge' (kernel) and the open claim on restructures; no halt in 2.8*10^114 steps",
+  "basis": "status claims 'The right end is a conveyor', 'The next 9,172 visits to the right end do not halt', 'No word of 16 tokens halts'; no halt in 1.63*10^4920 steps",
   "confidence": "low"
  },
  "claims": [
@@ -104,9 +104,87 @@
    "where": "<code>holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "trusted",
+   "title": "What a halt at the right edge needs",
+   "text": "Right of the shuttle the tape is runs of 1s separated by single 0s; the head sweeps right in the cycle B, D, E, and at the 0 after a run of effective length e it turns back (e = 0 mod 3), goes on with the next run at full length (e = 1), or goes on with the next run shortened by 2 (e = 2; a halt if the next cell is 0). The machine halts exactly when a sweep reaches the last run with effective length 2 mod 3. Checked by simulation for all run lengths up to 40 (5,148 sweeps).",
+   "where": "<code>py/rightend.py rule</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The 20 sweeps to the right end in 8&middot;10<sup>10</sup> steps",
+   "text": "The last nine at steps 13,774, 50,265, 148,981, 370,426, 899,127, 1,992,605, 442,705,410, 24,314,756,257 and 75,515,152,629. Each ends with B or D on the blank. The last run is 6 cells (safe after any crossing) or, after a visit that ended in D, 8 cells (safe only after a crossing in state E), and it was always reached by a crossing in state E. The visit at 24,314,756,257 is not one of the falls of z listed as restructures.",
+   "where": "<code>c/visits.c</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The right end is not protected locally",
+   "text": "A right side fed alone (B entering at its left edge) reproduces the machine's next visit from the last 13 to 16 runs of a real tape. The top <code>1 0 1^8</code> of one moment on the lower runs of another can halt (an example halts at its 152nd entry); in random lower contexts about a tenth of those containing a run of 3 or 9 halt, none of those built from runs of 1, 5 and 7. So non-halting rests on a relation between the top and the runs below it, not on the last few runs.",
+   "where": "<code>py/rightend.py graft</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The right end is a conveyor",
+   "text": "After a visit the right side is a resting word of runs of 5, runs of 9 and pairs <code>3 3</code> below a short top ending in a run of 6. Run alone (the left side only enters it at its left edge in state B), a visit that ends in B leaves the word unchanged and removes 0, 1 or 2 runs at its upper end. Walking down a word this way reproduces the top of the real tape at eight cuts from 2.948&middot;10<sup>15</sup> to 5.539&middot;10<sup>122</sup> steps, and from the tape at 5.43&middot;10<sup>152</sup> it reaches the real top at 3.622&middot;10<sup>4095</sup> after 19 visits, 12 of them ending in B (the 12 rebuilds the deep run lists).",
+   "where": "<code>py/conveyor.py validate</code>, <code>c/stepb.c</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The next 9,172 visits to the right end do not halt",
+   "text": "The 5,746 resting runs on the tape at 3.622&middot;10<sup>4095</sup> steps decide the visits to come until they are used up: 9,172 visits, 5,153 ending in B and 4,019 in D, no halt (the same with windows of 14 and of 17 runs). The next visit ends in D. This rests on the conveyor picture, which is checked against the deep run but not proved.",
+   "where": "<code>py/conveyor.py pass</code>, <code>data/right_word_3.6e4095.txt</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No word of 16 tokens halts",
+   "text": "For all 26,105 words of 16 tokens over runs of 5, runs of 9 and pairs <code>3 3</code> (no two tokens other than 5 adjacent, no <code>9 5 9</code>) the walk gives 660,224 visits, no halt, and only 19 forms of the top.",
+   "where": "<code>py/conveyor.py words 16</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "How far the decided visits reach",
+   "text": "The visits that end in B came at exponents growing by a factor of about 1.34 each in the deep run (10<sup>163</sup> to 10<sup>4095</sup>, 12 of them). If that goes on, the 5,153 decided ones carry the run beyond 10^(10^600) steps.",
+   "where": "the restructure times of the deep run"
+  },
+  {
+   "level": "kernel",
+   "title": "Runs of 5 are a binary counter, and a word of fives turns the conveyor without a halt",
+   "text": "Lean, kernel only, for every number k of runs and every tape on the left: an arrival of the head in D adds 1 to the number the k runs of 5 hold in binary (<code>tick</code>). With the top run of 6 after them, the first overflow is a visit to the blank end that ends in D and makes the top a run of 8 (<code>first_visit</code>); the second is a visit that ends in B, after which the tape is <code>1 1 0</code>, the same k runs and the top 6: the same word three cells to the right (<code>second_visit</code>).",
+   "where": "<code>lean/Conveyor.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Only five streams reach a block of a word without runs of 1",
+   "text": "Between rebuilds the head crosses the start of every run leftward in state C only (0 exceptions in the 9 whole epochs of the first 2.1&middot;10<sup>6</sup> steps), so each run sees a stream of arrivals from the left. For runs of odd length from 3 to 43, fed with one of the streams D.., B.., BE.., FD.., FDD.., the stream sent on is again one of the five (exact computation on the cells of the block; period 6 in the run length from 7 on). A five-state automaton reading the word therefore decides what reaches the top, however long the word is. All 46 such blocks of the real run agree with the table.",
+   "where": "<code>py/blocks.py streams</code>, <code>py/blocks.py protocol</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Runs of 1 make Fibonacci words",
+   "text": "A run of 1 keeps the five streams only under D.. and B..; fed from D.., a row of runs of 1 gives FD.., DFD.., FDDFD.., with periods of lengths 2, 3, 5, 8, 13, 21, 34. The <code>(1 0)^z</code> at the left end is z such blocks: the Fibonacci counter. Along the 5,746 resting runs of the tape at 3.6&middot;10<sup>4095</sup> steps (eight runs of 1, in seven markers) the stream is one of the five at all but 3 run starts, and D.. reaches the top whichever of the five enters the word.",
+   "where": "<code>py/blocks.py streams</code>, <code>py/blocks.py word</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Between rebuilds, a word of odd runs of 3 or more ending in 6 cannot halt",
+   "text": "A last run of 6 with blank tape after it does not halt under any of the five streams (D..: a visit ending in D, then one ending in B; B.. and BE..: one visit ending in B; FD.., FDD..: as D..). With the five-stream table this covers every word of odd runs of 3 or more, of any length. Exact computations, not yet in Lean. The 19 forms of the top are not needed.",
+   "where": "<code>py/blocks.py streams</code>, <code>py/rebuild.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The rebuild is computed exactly, in time linear in the word",
+   "text": "The cells of every block at the visit that ends in B follow from each block's periodic behaviour by big-integer arithmetic; the return of the head is then run on them. Equal to plain simulation on all 291 comparable words of 300 random ones, and it reproduces the right parts of the real tapes at steps 1,993,257 and 442,705,820 from the one at 370,694.",
+   "where": "<code>py/rebuild.py check</code>, <code>py/rebuild.py iterate</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Words without runs of 1 never halt; a halt needs a run of 1 in the wrong place",
+   "text": "2,000 random words of odd runs 3 to 17 ending in 6, right of a row of fives, followed through 26,844 rebuilds: no halt, last run 6 every time, all drain to fives. Rebuilds make runs of 1 only between two runs of 3. With runs of 1 allowed anywhere, 55 of 2,000 words halt (<code>5 5 5 3 1 3 6</code> at its first visit).",
+   "where": "<code>py/rebuild.py closure</code>"
+  },
+  {
    "level": "open",
    "title": "The restructures, and the question itself",
-   "text": "Not known: the rule from one epoch to the next, whether a restructure can produce the halting configuration, and whether the machine halts.",
+   "text": "Not known, and enough for a proof that it never halts: (1) the set of words reached from words without runs of 1, and that it is closed under the rebuild with no halt (a finite check per block once the set is guessed); (2) that the material the left counter leaves, which contains runs of 1, enters that set; the exact calculator does not yet contain the left end; (3) the Lean theorem for fives extended to runs of 3 and 9.",
    "where": ""
   }
  ],
@@ -193,6 +271,6 @@
   ]
  },
  "family": "Fibonacci counter feeding a word",
- "summary": "A Fibonacci counter of z digits on the left and a number in fixed slots of the word W advanced by the same ticks; each overflow (gaps growing by the golden ratio) adds to W what the counter counted, and rare restructures rebuild W. Halts only at the right edge (Lean); open, no halt in 1.63*10^4920 steps (exact accelerated run).",
+ "summary": "A Fibonacci counter on the left feeds a word of runs on the right, and the right end eats that word one token per visit. A halt can only happen at a visit to the right end (Lean); the next 9,172 visits are decided by the word on the tape and none halts (model checked against the deep run, not proved). In Lean: runs of 5 count in binary, and a word of fives of any length turns the conveyor without a halt. Open; no halt in 1.63*10^4920 steps.",
  "decision": "open"
 }

@@ -7,10 +7,13 @@ usage: python3 py/dmorbit.py check [N]    the jumped map against plain `next` on
        python3 py/dmorbit.py run [N]      N jumped steps from `start` (default 3,000,000, about 4 minutes): halt or
                                           not, size of the counters, and how far below that size the sweep end falls
        python3 py/dmorbit.py family       E false (3*4^j - 2) b c halts for j = 1..13 (random b, c)
+       python3 py/dmorbit.py odds [FILE]  from the output of `run` (default py/results/dmorbit_run_3e6.txt): a
+                                          geometric fit of the gaps' tail, and what it gives for a halt after the run
 
 The machine halts iff the orbit reaches E true 1 b c (`halts_iff_E1`, lean/OneCase.lean). That state follows
 F_even 2 1 b c or F_even 0 0 0 0, so a halt needs a sweep to end (k <= 1) with d = 2 or 0, while d there is
-otherwise about as large as the counters. `run` records the gap in bits between the two.
+otherwise about as large as the counters. `run` records the gap in bits between the two.  (Sharper, in
+lean/Ten.lean: the machine halts iff the orbit reaches E false 10 b c, `halts_iff_Ef10`.)
 """
 import random
 import sys
@@ -106,6 +109,26 @@ if __name__ == "__main__":
                     assert n < 10 ** 4
                 assert last[:3] == ("E", True, 1), (j, last)
         print("E false (3*4^j - 2) b c reaches E true 1 . . and halts: j = 1..13, 5 random (b, c) each")
+    elif mode == "odds":
+        import math
+        import os
+        import re
+        f = sys.argv[2] if len(sys.argv) > 2 else os.path.join(os.path.dirname(__file__), "results", "dmorbit_run_3e6.txt")
+        t = open(f).read()
+        nbits = int(re.search(r"largest counter (\d+) bits", t).group(1))
+        h = {int(a): int(b) for a, b in re.findall(r"(\d+): (\d+)", t.split("gap: count")[1])}
+        tot = sum(h.values())
+        xs = list(range(4, 23))
+        ys = [math.log2(sum(v for k, v in h.items() if k >= g) / tot) for g in xs]
+        mx_, my_ = sum(xs) / len(xs), sum(ys) / len(ys)
+        sl = sum((x - mx_) * (y - my_) for x, y in zip(xs, ys)) / sum((x - mx_) ** 2 for x in xs)
+        ic = my_ - sl * mx_
+        # a halt at a sweep end with n-bit counters needs a gap of about n - 2 bits; sum over n > nbits
+        l2 = math.log2(tot / nbits) + ic + sl * (nbits - 2) - math.log2(1 - 2 ** sl)
+        print("share of sweep ends with a gap of at least g bits: about 2^(%.2f - %.3f g) (fit on g = 4..22)" % (ic, -sl))
+        print("sweep ends per bit of the counters: %.2f" % (tot / nbits))
+        print("if that tail went on to gaps of %d bits: expected halts after the run about 10^%d" % (
+            nbits, round(l2 * math.log10(2))))
     else:
         N = int(sys.argv[2]) if len(sys.argv) > 2 else 3000000
         s, mx, hist, worst, plain = START, 0, {}, (0, 0, 0), 0

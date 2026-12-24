@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD halts iff DeepMind's map reaches E false 10 b c",
+ "text": "The one halting case left for 1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD, E true 1 b c, is walked back four steps of DeepMind's map: it can only follow F_even 2 1, F_even 1 3, F_even 0 5 and E false 10 b c, and a sharper invariant of the orbit rules out every other way in. So the machine halts from blank tape iff the orbit reaches a state E false 10 b c (halts_iff_Ef10, lean/Ten.lean, kernel only). Reaching it is the Collatz-like question. A heuristic from the 3,000,000-step run's statistics puts the expected number of halts after that run near 10^-54,000, an extrapolation and not a bound. The machine stays open.",
+ "rests": "Lean kernel (halts_iff_Ef10); the estimate is heuristic (py/dmorbit.py odds)",
+ "machines": [
+  "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD"
+ ]
+}

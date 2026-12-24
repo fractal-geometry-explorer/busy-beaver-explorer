@@ -11,7 +11,7 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "The tape holds two binary counters: U, counting up, and V, counting down. Each tick adds 1 to U and takes 1 from V; when V runs out the machine reads a few digits off the bottom of U and writes a new, longer V. That rebuild is now worked out as a function of the counter."
  ],
- "asof": "Status as of 23 December 2026.",
+ "asof": "Status as of 24 December 2026.",
  "verdict": [
   "<b>The question is open, and now reduced in Lean to an integer map alone.</b> Lean proves that the run from blank tape reaches the V = 0 moment s<sub>4</sub> (n = 287) and that from there the machine can halt only if the orbit of the closed rebuild map stops, that is only if some walk of the orbit fails to stop with a pair of digits to spare below the top of the counter (<code>halts_only_if_orbit_stops</code>, kernel only). The first 100 rebuilds of that orbit are evaluated by the kernel too. The orbit goes on for 320,500 rebuilds (more than 10<sup>12,000,000</sup> steps) in the Python run of the map, without a halt.",
   "<b>Probably never, but this one stays closer to the edge than its siblings.</b> A halt needs a rebuild with &delta; = N' + 1, which takes a walk over more than (2L &minus; 1)/9 of the counter's L digits (proved in Lean for the closed map). The run keeps producing walks over about 9% of it: each long walk comes back 3.5 times longer after the counter has grown 3.5 times (observed, not proved)."
@@ -121,6 +121,12 @@
    "where": "<code>orb_100</code>, <code>blank_reaches_5937</code>, <code>lean/OrbitRun.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "The wall: a top stretch with two upper-place ones stops every walk",
+   "text": "Once a borrow is pending, the walk skips pairs 00, passes a 1 in the lower place of its pair without changing mode, and stops at a 1 in the upper place in mode O (turning Q into O). Lean proves the consequence for every counter: if its digit pairs (lower, upper) are some pairs, a pair 00, then a stretch with no pair 11 that holds at least two pairs 01 (an upper-place 1), then at least two more pairs, the walk stops inside the stretch and the map's next state exists (<code>nextS_ne_none_of_stretch</code>). With the reduction above: <b>if the machine halts from blank tape, some state of the orbit from s<sub>4</sub> has at most one upper-place 1 in every such top stretch</b> (<code>halts_only_if_some_top_open</code>). Along the orbit (computed, <code>py/top_stretch.py 4000</code>) the stretch above the last pair 11 holds at least two upper-place ones from state 6 on, and the count grows (10 at state 30, 31 at state 100); states up to 100 are covered by the kernel run anyway. Whether it can ever drop back is the coin-flip question below.",
+   "where": "<code>stop_in_stretch</code>, <code>walk_stops_at_stretch</code>, <code>nextS_ne_none_of_stretch</code>, <code>halts_only_if_some_top_open</code>, <code>lean/Wall.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
@@ -225,7 +231,7 @@
  ],
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
-  "holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean/check.sh          # Machine, Blank, Rules (ticks), Rebuild (rebuild rules), Phase (any run of ticks), Family + FamilyRule (the family, every k), DeltaBound (delta < 2^((7j-1)/2)), StepPasses + StepRule (one walk step, every length), Glue + StepKit + Steps_* (100 walk steps), Walk* (the rebuild is the closed map, both directions), Orbit (blank tape to s4; halts only if the orbit stops), OrbitRun (100 rebuilds of the orbit, about 2 min)",
+  "holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean/check.sh          # Machine, Blank, Rules (ticks), Rebuild (rebuild rules), Phase (any run of ticks), Family + FamilyRule (the family, every k), DeltaBound (delta < 2^((7j-1)/2)), StepPasses + StepRule (one walk step, every length), Glue + StepKit + Steps_* (100 walk steps), Walk* (the rebuild is the closed map, both directions), Orbit (blank tape to s4; halts only if the orbit stops), OrbitRun (100 rebuilds of the orbit, about 2 min), Wall (a top stretch with two upper-place ones stops every walk)",
   "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/delta_cases.py 3000 > /tmp/DeltaCheck.lean && (cd holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean && LEAN_PATH=$LEANLIB:out:../../../tools/lean/out lean /tmp/DeltaCheck.lean)   # the Lean walk = py/map.py walk",
   "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/gen_steps.py > holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/lean/StepPasses.lean",
   "(cd holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py && python3 gen_all_steps.py && python3 gen_start.py)      # writes lean/Steps_*.lean",
@@ -242,7 +248,8 @@
   "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/map.py random 1500 300    # and for random 300-digit counters",
   "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/map.py blank 300          # and rebuilds 8 .. 300 from blank tape",
   "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/map.py run 320500         # the long run of the map, statistics of j (7 min)",
-  "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/wall_stats.py 6000       # lone ones above the highest block along the orbit from s4 (WALL.md, 20 s)"
+  "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/wall_stats.py 6000       # lone ones above the highest block along the orbit from s4 (WALL.md, 20 s)",
+  "python3 holdouts/1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/py/top_stretch.py 4000       # upper-place ones in the top stretch along the orbit (lean/Wall.lean, 2 min)"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",

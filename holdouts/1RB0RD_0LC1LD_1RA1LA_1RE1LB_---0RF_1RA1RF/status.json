@@ -141,9 +141,19 @@
    "where": "<code>README.md</code>, <code>py/runsim.py zeros</code>, <code>py/runsim.py wall</code>"
   },
   {
+   "level": "kernel",
+   "title": "Bounce and pass at the block, and a whole wall visit",
+   "text": "F bounces off a run of two or more and takes one cell from it (<code>bounce</code>); through a single 1 before the run it passes, again for one cell (<code>pass</code>); two single 1s give a bounce (<code>hop2</code>). A whole visit from a single 1 and a block of 2n + 1 ends with a block of 2n + 4 (<code>passWall</code>). All in <code>lean/Rules.lean</code>, 25 theorems."
+  },
+  {
+   "level": "heuristic",
+   "title": "The block gains 4 per wall visit and loses at most 4",
+   "text": "Between two wall visits the block gains exactly 4 cells and loses 1 to 4: one pass and one to three bounces, or one D gap. 21,383 visits in 10<sup>9</sup> steps, no exception (<code>py/budget.py</code>); the block length at a visit never went down. That three bounces are the most is measured, not proved. A closure test with an arbitrary left part without <code>00</code> (<code>py/closure.py</code>) does not close, for a real reason: on small tapes of that kind one visit can cost up to 9 cells (<code>py/visit_loss.py</code>; 32 of 6,800 tapes, all with the runs 5 2 1 before the gap). The real run never has that pattern at the end of a visit (3,061 visits), so the bound rests on the shape of the left part. Random left parts built from the real 16-cell patterns and the real endings still lose 5 to 8 cells in 0.1% of visits (<code>py/random_left.py</code>), so the protection is of longer range than a pattern language of that size."
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. No macro rule has been proved for this machine yet; see the README's Later section for the next steps. <b>Next step (5 December 2026).</b> Lean proves where a halt must come from (A on 1 with 0 0 to the right, <code>lean/Route.lean</code>), and DeepMind's stack reduction (PR 55, compiled here) now gives a proved reduced system. The README's plan still stands and is the next step: sample the word at the F-right and D-left events, compare consecutive words to get the rule for each end, and check whether the inside of the word ever changes; if it does not, the two ends are separate counters. Read in the stack reduction's tokens, the two ends are the two stacks' tops, which should make the end rules easier to state.",
+   "text": "Not known. No macro rule has been proved for this machine yet; see the README's Later section for the next steps. <b>Next step (5 December 2026).</b> Lean proves where a halt must come from (A on 1 with 0 0 to the right, <code>lean/Route.lean</code>), and DeepMind's stack reduction (PR 55, compiled here) now gives a proved reduced system. The README's plan still stands and is the next step: sample the word at the F-right and D-left events, compare consecutive words to get the rule for each end, and check whether the inside of the word ever changes; if it does not, the two ends are separate counters. Read in the stack reduction's tokens, the two ends are the two stacks' tops, which should make the end rules easier to state. <b>24 December 2026, night.</b> The block at the right end is protected if a wall visit never costs more than four cells. The proof to try: a closed set of configurations with an arbitrary left part without <code>00</code>, the last runs written out and the block as a lower bound that moves down by one per bounce or pass and up by four per visit. <b>24 December 2026, late.</b> That closure was tried and does not close: the left part must be described more finely than \"no <code>00</code>\" (it must exclude the runs 5 2 1 before the gap after a visit). Next: a left language with the parity of the runs near the block. <b>Later the same day.</b> A left part given by its 16-cell patterns is not enough either; the missing statement is about how the long chains of bridge, D gap, pass and bounce deliver single 1s to the block. <b>Evening.</b> The cost of a visit is decided by the run x left of the single 1 when x is odd (2 if x is 1 mod 4, 4 if x is 3 mod 4; 7,149 of 7,157 real visits), and by a carry chain to the left when x is even. The random tapes that lose more than four all end in ways the real run never does, so the pattern closure is still worth running in a compiled checker with 20 to 25 cells written out before the block.",
    "where": "",
    "hand": true
   }
@@ -153,7 +163,8 @@
   "holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF 1000000000",
   "python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/route.py        # rewrites lean/Route.lean",
-  "python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/runsim.py 2e7   # the table of moves against the plain machine"
+  "python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/runsim.py 2e7   # the table of moves against the plain machine",
+  "python3 holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/py/budget.py 1e8   # gain and loss of the block per wall visit (35 s)"
  ],
  "explainer": {
   "lede": "Nobody knows yet. The head sweeps an irregular word of short blocks back and forth; the word grows at both ends and the tape width grows like the square root of the time.",
