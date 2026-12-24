@@ -166,6 +166,29 @@ or further right, where the blocks are large). The sum of these chances over the
 the machine probably never halts, and also why no parity or counting invariant is expected: nothing in the rules
 forbids the coincidence, it is only rare.
 
+**Can the two sizes coincide?** Yes for lists of this shape, so no argument from the rules and the shape alone can
+exclude it. `py/other_starts.py` follows every list `1:a 0:b` with a and b from 1 to 40 (the machine's own run has
+`1:5 0:2` at its second visit) for 10^30 trips:
+
+- 532 of the 1,600 reach the shape that halts, 226 reach another list without a rule, 842 are still running. All
+  758 that end had a bad rebuild first. 526 of the 532 halts were reproduced on the machine itself, from the
+  starting list, within 2x10^5 steps (the other six take longer), and none of the 842 halts that early.
+- Most halts come early (526 before trip 1,000), the latest at trips 142,987 and 142,988 (`1:25 0:33`,
+  `1:26 0:30`). Bad rebuilds go on happening much later: the latest one followed by an end is at trip 1.1x10^29, from `1:15 0:37`, and
+  leads to a list without a rule at trip 1.4x10^29 (not the halting shape).
+- *Residues.* Over the 879 rebuilds of the machine's own first 10^100 trips, X (the block two places left of the
+  stop block) takes every residue mod 3 and mod 8, each between 60 and 190 times mod 8. Over all rebuilds of the
+  1,600 other runs X takes every value from 0 to 23. The counts are uneven, and many of these runs flow into each
+  other, so they are not independent samples; but 0 is not avoided.
+- *Growth.* If a bad rebuild has a chance of order 1/X, the sum of 1/X says how many to expect. In the machine's
+  own run it is 0.38 over the first 10^100 trips, 0.33 of it from X = 6, 9, 26, 57; from 10^20 to 10^100 it is
+  6x10^-8. The rebuilds near the left end add about 4x10^-4 between 10^100 and 10^400 (X = 2,988, 17,706 and
+  92,415). So a halt has become unlikely, but this is an estimate, not a bound: the blocks at the left end are worn
+  down over time, so small X can come back.
+
+An invariant that decides the machine would have to use something special to the start `1:5 0:2`, not a property
+all lists of this shape share.
+
 **The left end.** The only blocks that stay small are the first few, and they wear away slowly. Each time the
 counter overflows or rebuilds at the left end the front blocks lose a few copies: the largest of the first blocks
 has 1,496 copies near 10^19 trips, 987 at 10^100, 481 at 10^180 and 65 near 10^249, and it is gone by 10^260. The
@@ -207,6 +230,7 @@ python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/trip_table.py run 
 python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/trip_table.py random 5 60000 # the table on random small lists
 gcc -O2 -o blocks_acc holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/c/blocks_acc.c && ./blocks_acc 1e11   # the table alone, about ten minutes
 python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/far.py 100            # 10^100 trips with closed-form jumps, six seconds
+python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/other_starts.py 40 30     # 1,600 other starting lists, about a minute on 4 cores
 ./blocks_acc 1e11 0 v | grep REBUILD                                              # the block two places left of every rebuild
 python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/bad_rebuild.py              # random lists: no rule only after a bad rebuild
 ```

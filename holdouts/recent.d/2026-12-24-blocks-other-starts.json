@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "Blocks of ones: other starting lists do halt",
+ "text": "For 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- the coincidence of block sizes that a halt needs does happen from other starts: of 1,600 two-block starting lists, 532 reach the halting shape (526 reproduced on the machine itself). In the machine's own run the critical block takes every residue mod 3 and mod 8. So no invariant shared by all lists of this shape can prove that it runs forever; one would have to use its own start. The machine stays open.",
+ "rests": "computation, not a proof",
+ "machines": [
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+ ]
+}
