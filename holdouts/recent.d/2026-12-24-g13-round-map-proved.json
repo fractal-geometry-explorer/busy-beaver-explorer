@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "Hole-wandering pair: four branches of the round map proved in Lean; three blocks fitted",
+ "text": "For 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA and 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB: the round map is proved in Lean on four classes of round starts. [4n + 4, c, ...] gives [n + 1 + c, 3n + 6 (+ d), ...] and [4n + 2, c, ...] gives [n + c, 3n + 6 (+ d), ...] for every length; two odd blocks [4q + 5, 4m + 7] give [m + q + 2, 3m + 3q + 15] and [4q + 3, 4m + 7] give [m + q + 2, 3m + 3q + 12]. On three blocks the fitted map has the same shape: affine branches chosen by b mod 4 and the base-4 digits of c and d (404 of 512 odd classes at mod 16).",
+ "rests": "Lean kernel for the four branches (RoundMap.lean on Atm.lean); trusted fit for three blocks",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}
