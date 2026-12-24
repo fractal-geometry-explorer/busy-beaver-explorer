@@ -858,24 +858,69 @@ def build_studied_pages():
 
 
 def _log10(m):
-    a, e1, e2, plain = m.groups()
+    a, e1, e2, plain = m.groups()[:4]
     if e1 or e2:
         return int((e1 or e2).replace(",", "")) + (math.log10(float(a)) if a else 0)
     v = int(plain.replace(",", ""))
     return math.log10(v) if v > 0 else 0
 
 
-def lean_bound(spec):
+# units a Lean run is counted in when it follows a proved map instead of single steps; each takes at least one step
+_UNITS = r"(?:closed |macro |map )?(?:passes|frames|phases|rounds|visits|moves|sweeps|cycles|epochs|steps)"
+_FIRST = re.compile(r"first\s+(?:" + _NUM + r")\s+(" + _UNITS + r")\b")
+_BOUND = re.compile(r"(?:" + _NUM + r")\s+(" + _UNITS + r")\b")
+_LEAN_BOUNDS = None
+
+
+def lean_bounds():
+    """holdouts/lean_bounds.json: Lean no-halt results whose ledger title does not say so in so many words."""
+    global _LEAN_BOUNDS
+    if _LEAN_BOUNDS is None:
+        with open(os.path.join(HERE, "lean_bounds.json")) as f:
+            _LEAN_BOUNDS = json.load(f)["machines"]
+    return _LEAN_BOUNDS
+
+
+def _unit(u):
+    return "" if u.endswith("steps") and not u.startswith(("macro", "map")) else u
+
+
+def lean_bound(spec, M=None):
     """The largest number of steps from blank tape that a Lean claim (kernel or native_decide) of the ledger says
-    the machine runs without halting, read from the claim titles: (log10 of it, level), or None."""
+    the machine runs without halting: (log10 of it, level, unit), or None. Read from the claim titles: "no halt
+    ... N steps", or "no halt ... first N passes" (frames, phases, ...), which is at least N steps since each of
+    them takes at least one step; the unit is then kept so that the index can say so. holdouts/lean_bounds.json adds
+    the Lean results whose title is worded differently."""
     best = None
+    def take(v, level, unit):
+        nonlocal best
+        if best is None or v > best[0]:
+            best = (v, level, unit)
     for c in spec.get("claims", []):
         t = c.get("title", "")
-        if c.get("level") not in ("kernel", "native") or not re.search(r"(?i)no halt|without a halt|without halting", t):
+        if c.get("level") not in ("kernel", "native") or not _NOHALT.search(t):
             continue
-        vals = [_log10(m) for m in _STEPS.finditer(t)]
-        if vals and (best is None or max(vals) > best[0]):
-            best = (max(vals), c["level"])
+        for m in _STEPS.finditer(t):
+            take(_log10(m), c["level"], "")
+        for m in _FIRST.finditer(t):
+            take(_log10(m), c["level"], _unit(m.group(5)))
+    for b in lean_bounds().get(M, []):
+        m = _BOUND.fullmatch(b["bound"])
+        take(_log10(m), b["level"], _unit(m.group(5)))
+    return best
+
+
+def deepest_run(spec, lean=None):
+    """The deepest exact run from blank tape without a halt in the ledger, at any level but heuristic (a trusted
+    computation, or Lean): (log10 of the steps, level), or None."""
+    best = (lean[0], lean[1]) if lean else None
+    for c in spec.get("claims", []):
+        t = c.get("title", "")
+        if c.get("level") not in ("kernel", "native", "trusted") or not _NOHALT.search(t):
+            continue
+        for m in _STEPS.finditer(t):
+            if best is None or _log10(m) > best[0]:
+                best = (_log10(m), c["level"])
     return best
 
 
@@ -915,7 +960,7 @@ def dm_url(dm):
 
 def lean_results(M, folder, spec):
     """The index fields of a machine's Lean results: its map (mp), halt-together partners (ht), Lean no-halt bound
-    (bl, bk), DeepMind's Lean file (dm, from external.json) and the link to its Lean folder."""
+    (bl, bk, and bu when it is counted in passes or frames), deepest run at any level (br, brk), DeepMind's Lean file (dm, from external.json) and the link to its Lean folder."""
     red = reductions()
     mp = red["maps"].get(M)
     if mp:
@@ -923,10 +968,18 @@ def lean_results(M, folder, spec):
               "h": mp["halts_when"], "fn": mp["file"] or "lean/",
               "f": GITHUB + f"holdouts/{M}/lean/" + mp["file"]}
     dm = external()["machines"].get(M, {}).get("deepmind")
-    b = lean_bound(spec)
+    ledger = spec
+    if not ledger.get("claims") and M in STUDIED:      # a studied machine keeps its ledger in its own folder
+        p = os.path.join(REPO, STUDIED[M], "status.json")
+        if os.path.isfile(p):
+            with open(p) as f:
+                ledger = json.load(f)
+    b = lean_bound(ledger, M)
+    run = deepest_run(ledger, b)
     lean = folder + "/lean" if os.path.isdir(os.path.join(REPO, folder, "lean")) else folder
     return {"mp": mp, "mt": 0 if not mp else (1 if mp["t"] == "iff" else 2), "mn": mp["n"] if mp else None,
             "ht": red["together_by"].get(M, []), "bl": round(b[0], 2) if b else None, "bk": b[1] if b else "",
+            "bu": b[2] if b else "", "br": round(run[0], 2) if run else None, "brk": run[1] if run else "",
             "dm": {"k": dm["kind"], "h": dm.get("here", ""), "c": 1 if dm.get("compiled") else 0, "u": dm_url(dm)} if dm else None,
             "lean": GITHUB.replace("/blob/", "/tree/") + lean}
 
@@ -1130,7 +1183,7 @@ td.fm{white-space:nowrap;font-family:var(--mono);font-size:.75rem}
  <div class="tblwrap hide-run" id="tw"><table id="tbl"><thead><tr>
   <th data-k="id">id</th><th data-k="m">machine</th><th data-k="c">growth</th><th class="run" data-k="al">left exp.</th>
   <th class="run" data-k="ar">right exp.</th><th class="run" data-k="w">cells</th><th class="run" data-k="d">density</th><th data-k="so">standing</th><th data-k="fm">family</th>
-  <th data-k="mt">proved map</th><th data-k="mt">halts when</th><th data-k="bl">no halt before</th><th data-k="htn">halts together with</th><th data-k="exn">external</th><th>links</th>
+  <th data-k="mt">proved map</th><th data-k="mt">halts when</th><th data-k="bl" title="the most steps from blank tape for which Lean proves there is no halt">no halt before (Lean)</th><th data-k="br" title="the deepest run from blank tape without a halt, by Lean or by a trusted computation">deepest run</th><th data-k="htn">halts together with</th><th data-k="exn">external</th><th>links</th>
   <th data-k="tc">community class</th><th data-k="n">notes</th>
  </tr></thead><tbody></tbody></table></div>
  <p id="count" class="crumb"></p>
@@ -1139,7 +1192,7 @@ td.fm{white-space:nowrap;font-family:var(--mono);font-size:.75rem}
 <footer>
  <p>Built by <code>holdouts/build_pages.py</code> from <code>holdouts/triage.json</code> (the triage run,
  <code>tools/c/triage.c</code> and <code>tools/py/bbtools/triage.py</code>), each machine's <code>status.json</code>,
- <code>holdouts/known.json</code> (community names from the bbchallenge wiki), <code>holdouts/reductions.json</code> (the proved maps and halt-together groups; the no-halt bounds are read from each ledger's Lean claims) and <code>holdouts/external.json</code>
+ <code>holdouts/known.json</code> (community names from the bbchallenge wiki), <code>holdouts/reductions.json</code> (the proved maps and halt-together groups; the Lean no-halt bounds are read from each ledger's Lean claims and <code>holdouts/lean_bounds.json</code>; a bound marked &ge; is counted in passes or frames of a proved map, each at least one step; the deepest run is the deepest no-halt claim of the ledger at any level, Lean or a trusted computation) and <code>holdouts/external.json</code>
  (outside proofs: busycoq pull requests __ASOF__, DeepMind's cryptids at commit 3647718 of 12 November 2026 and its open pull request 37 (commit ee4318b, 21 November 2026), the wiki export of 17 November 2026; and the community tracker's labels). The growth class is a heuristic read off one
  bounded run. Larger, outlined dots in the plot are the machines that are not simply open.</p>
 </footer>
@@ -1266,11 +1319,13 @@ function rchips(){
   $("lstats").innerHTML = RF.map(([k, t, f, g]) => `<div class="stat"><button data-r="${k}"><b>${rows.filter(f).length}</b><span>${t}<br><small>${g}</small></span></button></div>`).join("");
   for (const b of $("lstats").querySelectorAll("button")) b.onclick = () => { activeR = new Set([b.dataset.r]); render(); $("tbl").scrollIntoView({behavior: "smooth"}); };
 }
-const LV = {kernel: "kernel", native: "native_decide"};
+const LV = {kernel: "kernel", native: "native_decide", trusted: "computed"};
 function mapCell(r){ const p = r.mp; if (!p) return "";
   return `<code>${p.v}</code>${p.s ? " from <code>" + p.s + "</code>" : ""}<span class="lvl ${p.t === "iff" ? "k" : "c"}">${p.t === "iff" ? "iff, Lean" : "conditional"}</span>`; }
 function haltCell(r){ const p = r.mp; if (!p) return ""; return p.h.replace(/\^(\d+)/g, "<sup>$1</sup>"); }
-function boundCell(r){ if (r.bl == null) return ""; return pow10(r.bl) + `<span class="lvl k">${LV[r.bk] || r.bk}</span>`; }
+function boundCell(r){ if (r.bl == null) return ""; const v = pow10(r.bl);
+  return (r.bu ? `<span title="Lean follows the run for ${v} ${r.bu}; each takes at least one step">&ge; ${v}</span>` : v) + `<span class="lvl k">${LV[r.bk] || r.bk}</span>`; }
+function runCell(r){ if (r.br == null) return ""; return (r.bu && r.br === r.bl ? "&ge; " : "") + pow10(r.br) + `<span class="lvl k">${LV[r.brk] || r.brk}</span>`; }
 function htCell(r){ return r.ht.map(h => `<a href="${XB[h.m] || h.m + "/explainer.html"}">${h.m}</a> <span class="crumb">(${h.h.replace(/\^(\d+)/g, "<sup>$1</sup>")})</span>`).join("<br>"); }
 const DMW = {halts: "<b>halts</b>", nonhalting: "<b>never halts</b>", map: "halts-iff map", reduction: "structural reduction",
   acceleration: "acceleration (open)", cryptid: "hard cryptid"};
@@ -1293,7 +1348,7 @@ function table(){
   $("tbl").querySelector("tbody").innerHTML = vs.map(r => `<tr><td>${r.id}</td><td class="m"><a href="${r.x}">${r.m}</a></td>
    <td><span class="dot" style="background:${color(r.c)}"></span>${r.c}</td><td class="run">${r.al ?? ""}</td><td class="run">${r.ar ?? ""}</td><td class="run">${fmt(r.w)}</td><td class="run">${r.d}</td>
    <td class="st"><span class="dot" style="background:${cssv("--s-" + r.st)}"></span><a href="${r.p}">${standingText(r)}</a></td><td class="fm" title="${FN[r.fm] || ""}">${r.fm}</td>
-   <td class="mp">${mapCell(r)}</td><td class="hc">${haltCell(r)}</td><td class="bd">${boundCell(r)}</td><td class="tg">${htCell(r)}</td><td class="tg">${extCell(r)}</td><td class="lk">${linkCell(r)}</td><td>${r.tc}</td><td class="n">${r.n ? "<b>" + r.n + "</b> " : ""}${r.sum || r.k}</td></tr>`).join("");
+   <td class="mp">${mapCell(r)}</td><td class="hc">${haltCell(r)}</td><td class="bd">${boundCell(r)}</td><td class="bd">${runCell(r)}</td><td class="tg">${htCell(r)}</td><td class="tg">${extCell(r)}</td><td class="lk">${linkCell(r)}</td><td>${r.tc}</td><td class="n">${r.n ? "<b>" + r.n + "</b> " : ""}${r.sum || r.k}</td></tr>`).join("");
   $("count").textContent = `${vs.length} of ${rows.length} machines shown.`;
 }
 for (const th of document.querySelectorAll("th")) th.onclick = () => { const k = th.dataset.k; sortD = sortK === k ? -sortD : 1; sortK = k; table(); };
