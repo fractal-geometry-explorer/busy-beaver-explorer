@@ -16,16 +16,17 @@
   "<b>Third pass.</b> No halt in 10<sup>18</sup> steps (macro simulation); no pushdown certificate with a DFA of at most 6 states on either side."
  ],
  "halting_odds": {
-  "asof": "7 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "small: near misses die out (closest distance 1, 39 times, last at about 2^29 macro steps)",
+  "asof": "24 December 2026",
+  "log10_p_ever": -12000,
+  "p_ever": "about 10^-12,000 or less",
   "p_hunt": "negligible",
   "outlook": "unlikely",
-  "route": "proof",
-  "target": "receding",
-  "model": "Distance of each state to the map's halting arms (literals and guards relaxed); the closest states become rarer as the run grows, none within distance 1 after about 2^29 of the 10^9 macro steps. Closest: stepMacro arm `.mCL, 0 :: 0 :: _, _ => none`; the slots (0, 0) it needs held (0, 1) 23 times.",
-  "proof": "Approaches to the halting arms die out as the numbers grow; a size or monotonicity lemma on the list heads is the natural route.",
-  "basis": "new: DeepMind's computable segmented step map run natively to 1,000,000,000 macro steps with near-miss logging (jobs/dm-stepmaps-nearmiss, tools/deepmind/stepmap-nearmiss/summary.json, entry m030)"
+  "route": "model",
+  "target": "unknown",
+  "model": "The run is a walk on a ladder of prefixes: on a branch rung the main block M goes to about 3M/2, an odd M climbs and an even M drops to an early rung. A halt needs a prefix about as long as M. A branch climb makes the prefix about 4.8 times as long, so with M beyond 10^20,000 that takes about 40,000 odd values in a row, chance about 2^-40,000 if the parities behave like coin flips.",
+  "proof": "The map is fitted and tested (166,000 stages without an exception), not proved; non-halting would need a bound on runs of odd values of a 3/2 map.",
+  "basis": "new: py/ladder32.py of 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA--- (orbit, map, climb, edge)",
+  "confidence": "medium"
  },
  "claims": [
   {
