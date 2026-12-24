@@ -47,3 +47,29 @@ back, or halts.
 | `clustersnap.c` | tape snapshots: `001111` clusters, `1111` and `111` words, and `111`/`1111` words 4 to 20 cells after a cluster |
 
 Words in `census.py` output are written left to right on the tape, whatever the direction of the head.
+
+## Any periodic background: collision tables and halting windows (24 December 2026)
+
+The tools above assume a `10` background. These work on any machine whose head sweeps periodic stretches, and were
+written for 1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA, 1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA,
+1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE--- and 1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---.
+
+A *travel rule* is a one-cycle shift rule `s> w → w' s>` or its mirror, with `w` of at most 12 cells, found by running
+the machine inside `w`. A *collision* is the stretch of steps between two travels, recorded with the cells the head
+visited, so each collision is a window rule that holds on any tape.
+
+| file | what it does |
+|---|---|
+| `gencol.cpp` | the census: cuts a run from blank tape into travel and collisions and counts each kind (`./gencol M STEPS K P maxwin T`; `1 12 400 1` is the fine table, where any applicable rule is travel; `2 12 400 8` only counts travel over at least 2 copies and 8 cells, which gives the table of the head against whole defects) |
+| `coltree.py` | every way the head can leave travel: exhaustive case analysis on the cells read, ending in a collision, a halt (a *halting window*) or an unresolved case |
+| `gencollean.py` | writes a machine's `lean/Collisions.lean` from its `collisions.txt`: shift rules for any number of copies, collisions and halting windows by `rfl`, and `halts_iff_window` |
+| `colreport.py` | the tables as Markdown for a README |
+| `cpsmark.py` | n-gram closed position set in which never-visited cells are a third symbol: shows when a halt can only happen at the edge of the visited tape |
+| `edge.c` | every arrival of the head at the outermost visited cell on one side, with the cells next to it |
+| `edgecps.cpp`, `edgecps.py` | a closed set that keeps the Z cells at one edge exact and uses n-grams elsewhere (the two programs agree; the Python one can print a path to a halting configuration with `--trace`) |
+| `filt.py` | local test of the left edge: every 00-free filler after each real edge zone, entered by the leftward sweep |
+
+Results (details in each machine's README): all four runs are finite tables (19 + 10, 18 + 10, 25 + 18 and 15 + 19
+shift rules and collisions) with no new collision kind late in runs of 10^11 steps (2·10^10 for
+1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---); the exit analysis has no unresolved case for any of them. For the twin pair
+a halt can only happen at the slow edge of the tape. None of the four is decided.
