@@ -2,8 +2,8 @@
  "date": "2026-12-24",
  "prs": [],
  "kind": "structure",
- "title": "The pair-list map of 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB is explicit; a halt needs a defect to cross the whole tape",
- "text": "The round trip of 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB is now an explicit map on its list of pieces 1^a 00 (10)^k: the leftward sweep reads a mod 4, the rightward sweep reads run lengths mod 3, and both agree with the machine on every sweep checked. Every completed rightward sweep has only even a (11,584 sweeps, 10^10 steps). A halt needs a block of length 3 mod 4 with two 0s on its left, which can only happen if a parity defect born at the right end crosses the whole list: small synthetic tapes halt this way, and from blank tape the deepest of 1,735 cascades changed 14 pieces of about 4,000. The machine stays open.",
+ "title": "The pair-list map of 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB is explicit",
+ "text": "The round trip of 1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB is now an explicit map on its list of pieces 1^a 00 (10)^k: the leftward sweep reads a mod 4, the rightward sweep reads run lengths mod 3, and both agree with the machine on every sweep checked. Every completed rightward sweep has only even a (11,584 sweeps, 10^10 steps). A halt needs a block of length 3 mod 4 with two 0s on its left, which can only happen if a parity defect born at the right end crosses the whole list: small synthetic tapes halt this way, and from blank tape the deepest of 1,735 cascades changed 14 pieces of about 4,000. The machine stays open. Corrected the same day: see the correction entry.",
  "rests": "computation",
  "machines": [
   "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB"

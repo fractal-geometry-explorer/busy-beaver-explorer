@@ -5476,7 +5476,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "nearly",
      "threads": []
     },
     {
@@ -6056,7 +6056,7 @@
      "map": false,
      "dm": "",
      "route": "",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -6705,7 +6705,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -7137,7 +7137,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },

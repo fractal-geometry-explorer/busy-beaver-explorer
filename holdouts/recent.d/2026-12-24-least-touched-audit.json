@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "screen",
+ "title": "Audit of the 70 least-touched machines: family laws hold, 25 runs raised to 10^12 steps, groups by background words",
+ "text": "Three passes over the undecided machines with the fewest commits (<code>holdouts/least-touched-audit/README.md</code>). The four least-touched family members named in the work item follow the law of their family in runs made again from scratch; the page of 1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD--- listed three rebuilds and now lists the eight of the first 1.5&middot;10<sup>11</sup> steps, which stop spacing out by a factor of ten. A new exact simulator on 8-cell blocks (<code>tools/c/bytesim.c</code>, 1.5&middot;10<sup>9</sup> steps a second) ran the 25 machines with no run past 10<sup>12</sup> steps to that depth: none halts. The tape background words of all 464 undecided machines link 57 machines without a family to ranked families and give four new groups, but of the candidates tested against a family's law only 1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC passes (the reservoir-counter law of R08).",
+ "rests": "computation (plain and block simulation); nothing proved",
+ "machines": [
+  "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---",
+  "1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB",
+  "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA",
+  "1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---",
+  "1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC"
+ ]
+}

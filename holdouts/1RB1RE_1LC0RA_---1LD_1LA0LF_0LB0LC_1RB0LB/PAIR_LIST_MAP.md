@@ -1,11 +1,14 @@
 # The pair-list map of `1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB`
 
-24 December 2026 (item 18 of the 24 December brainstorm). The round trip is now an explicit map on the list of
-pairs, exact away from the two ends of the tape. The halting question comes down to one event: a parity defect
-born at the right end crossing the whole tape to the left end. The machine stays **open**; nothing here is proved
-as a whole in Lean. The local rules (the four rightward cases, the bounce, the walk through a block, the edges of a
-block for each `a mod 4`, and the defect rules below) are theorems of `lean/Rules.lean`, checked by the kernel; that
-the tape stays in the two formats, and the statistics, rest on direct simulation.
+24 December 2026 (item 18 of the 24 December brainstorm). The round trip is an explicit map on the list of pairs,
+checked against the machine away from the two ends of the tape. The machine stays **open**. The local rules (the
+four rightward cases, the bounce, the walk through a block, the edges of a block for each `a mod 4`, and the first
+step of a defect) are theorems of `lean/Rules.lean`, checked by the kernel; that the tape stays in the two formats,
+and all statistics, rest on direct simulation.
+
+**Corrected later on 24 December.** The first version said that a halt needs a defect to cross the whole list, gave
+odds below 10^-1000, and said that every piece with `a = 0 mod 4` stops a defect. All three were wrong: halts inside
+the tape exist, there is no odds estimate, and `(4, 1)`, the commonest piece, does not stop a defect.
 
 ## Two formats
 
@@ -83,16 +86,18 @@ meets only `a = 0` or `2 mod 4` and cannot halt. Odd blocks exist only during th
   described in the next section. Of 10,849 turns at the right end (10^10 steps, tapes over 3,000 cells), 1,735
   changed 3 to 14 pieces: 571, 519, 285, 180, 96, 40, 19, 8, 10, 4, 2, 1 of them. Each further piece is reached
   about 0.55 times as often.
-- **Synthetic tapes.** Starting the machine on a tape in the class above with small random even pieces, it does
-  halt, and every halt is on the leftmost cell ever visited: an odd block of length 3 mod 4 became the leftmost
-  piece. 642 of 1,296 two-piece tapes and 1,914 of 4,096 three-piece tapes halt (all within 110,000 steps); 44
-  of 300 random four-piece tapes; 1 of 300 twelve-piece tapes; 0 of 200 forty-piece tapes in 3·10^7 steps
-  (`c/synth.c`).
+- **Synthetic tapes.** Tapes in the class above with random even pieces do halt, in two ways.
+  - *At the left end:* a defect reaches the leftmost piece. 642 of 1,296 two-piece tapes, 1,914 of 4,096 three-piece
+    tapes, 44 of 300 random four-piece tapes, 1 of 300 with twelve pieces, 0 of 200 with forty (`c/synth.c`).
+  - *Inside the tape*, 29 to 117 cells from the right end, with most of the list untouched. This is rare, and in
+    `c/turns.c` (random tapes of 4 to 14 pieces) all 18 such halts came in the first two turns after the random
+    start: none in 9.8 million later turns.
 
-So the class of completed rightward sweeps is **not** closed against halting. The machine halts if a cascade ever
-crosses the whole list. On the real tape the list had 4,127 pieces at 10^10 steps and grows by about 0.36 pieces
-per turn, and no cascade has gone deeper than 14. If the factor 0.55 per piece keeps holding, the chance of a
-halt after 10^10 steps is below 10^-1000. That is a model, not a proof.
+So the class of completed rightward sweeps is **not** closed against halting, and a halt does not need a defect to
+cross the whole list. The left-end route gets less likely as the list grows (no cascade on the real tape has gone
+deeper than 14 pieces). The inside route does not depend on the length of the list. That it was never seen after the
+second turn suggests that one or two round trips rule out the endings that lead to it, but this is not proved, and
+no probability is claimed.
 
 ## How a defect moves (rules proved in Lean)
 
@@ -106,29 +111,35 @@ its left:
 | `a = 3 mod 4` | `k' = 1` | D enters the block on the left (`walk4_D`, `edge_D_0`, `edge_D_2`) | `odd_3_k1` |
 | `a = 3 mod 4` | `k' = 0`, or blank tape | **halt** | `halt_route` |
 
-So one pass of a defect runs straight through every piece with `a' = 2 mod 4` (then `a' + 1 = 3 mod 4`) and is
-stopped by the first piece with `a' = 0 mod 4` (then `a' + 1 = 1 mod 4`): the head bounces off the piece left of
-that one and sweeps right. Checked on synthetic lists (`check_defect` in `py/pairmap.py`): 2,000 of 2,000 lists
-with every `a = 2 mod 4` and `k` at least 2 halt at the left end, and 2,000 of 2,000 lists with one piece
-`a = 0 mod 4` at position j turn the head back at piece j − 1.
+With `k'` at least 2 the defect therefore goes on through a piece with `a' = 2 mod 4` and is stopped by a piece with
+`a' = 0 mod 4`. Pieces with `k' = 1` need separate treatment. Measured from the entry of the defect until the head
+is back at the entry point:
+
+- A **stopper** is a piece with `a = 0 mod 4` other than `(4, 1)`. The head never got further than one piece past
+  the first stopper (18,943 of 18,943 random lists without `(2, 1)` and `(6, 1)`).
+- `(4, 1)` is not a stopper: with only `(6, 3)` pieces around it the defect goes through and the machine halts.
+- `(2, 1)` and `(6, 1)` can let a defect through a stopper further left. On the real tape `(2, 1)` is 0.3% of the
+  pieces and `(6, 1)` was not seen.
+
+`check_defect` in `py/pairmap.py` tests these.
 
 A second halting pattern exists for D: `0 0 1 D> 1`, D entering a block of length 2 mod 4 with `00` on its left.
 It needs the `k' = 1` case first.
 
-## Why this does not give a proof
+## What is open
 
-Every piece with `a = 0 mod 4` stops a pass, and about two thirds of the pieces on the real tape are of that kind
-(`(4, 1)` alone is a quarter of them). But the stop is not permanent. After the bounce the head sweeps right and
-rebuilds every piece from the bounce point on, reaches the right end again, and the new last piece is odd and
-3 mod 4 again some of the time. The next pass starts from the rebuilt pieces, whose `a mod 4` are new, and can
-reach one or more pieces further left. On the real tape every common piece type shows up among the pieces changed
-by cascades (`(4, 1)` 1,457 times in 10^10 steps).
+Stoppers are 39% of the pieces on the real tape (`a = 0 mod 4` is 65%, `(4, 1)` alone 26%). They stop one entry of a
+defect, not a whole turn: the head rebuilds the pieces to the right and can send a new defect. In 10^10 steps one
+turn changed at most 3 stoppers; on synthetic tapes that start with a turn at the right end it changed up to 5 in a
+row (1.6 million trials). So no fixed small number of stoppers has been shown to be a barrier.
 
-A halt from blank tape therefore needs a run of passes within one turn at the right end that between them reach
-the leftmost piece. Nothing in the rules forbids it: small tapes do it. What makes it unlikely is only the length
-of the list. A proof would have to show that the rebuilt pieces never line up that way, which is a statement
-about the long-run statistics of the mod 3 and mod 4 carries of the map above. I do not see a method for that
-here; the fixed-window and regular-language searches tried before fail for the same reason.
+Two separate statements would be needed for a proof:
+
+1. **Right end.** The endings that the map produces never lead to an inside halt. The last piece when A reaches the
+   blank is very restricted on the real tape: when it is 3 mod 4 it is one of (11, 5), (11, 7), (11, 8), (15, 9),
+   (15, 10), (15, 11), (15, 12), (19, 12), ... and never `(7, k)`, the ending behind most synthetic inside halts.
+   A closed description of the endings is the natural next step.
+2. **Left end.** No turn reaches the leftmost piece.
 
 ## Check
 
@@ -137,5 +148,6 @@ python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/pairmap.py       #
 . /etc/profile.d/lean.sh && holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/lean/check.sh   # the local rules, 20 s
 gcc -O2 -o /tmp/evencheck holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/evencheck.c && /tmp/evencheck 10000000000   # 50 s
 gcc -O2 -o /tmp/synth holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/synth.c
+gcc -O2 -o /tmp/turns holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/turns.c && /tmp/turns 6 100000000 25 12 50   # halts by turn number, 50 s
 /tmp/synth exhaustive 2 12 6 1000000 && /tmp/synth exhaustive 3 8 4 1000000 && /tmp/synth random 40 200 30000000 3
 ```

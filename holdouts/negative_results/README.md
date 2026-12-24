@@ -14,7 +14,7 @@ Outcome classes: `closed` (decided it), `nothing` (searched its whole stated spa
 reaches a halt at every setting tried), `limit` (stopped at a budget, inconclusive), `depth` (simulation only, no halt
 to the stated depth), `candidate` (a screen flagged it). No entry means the technique was not run on that machine.
 
-## Sources (32 techniques, 7 December 2026)
+## Sources (33 techniques, 24 December 2026)
 | family | techniques | log |
 |---|---|---|
 | standard deciders | cyclers 2e9, backward reasoning, n-gram CPS, RepWL | `deciders_rerun/results.json` (257 unfamilied machines) |
@@ -34,6 +34,7 @@ to the stated depth), `candidate` (a screen flagged it). No entry means the tech
 | reduced maps | halting preimages, exact and widened (4 Dec); residue invariants by absfix on 37 maps (6 Dec) | `tools/hpre/summary.json`, `tools/hpre/modscreen.json` |
 | acceleration | blockjump, 120 s per machine (6 Dec) | `tools/py/blockjump/sweep.tsv` |
 | | rleaccel.cpp, auto mode, back symbol, affine rules, Collatz rules, order splits, checked rsim, deepest claim | `recent-proofs/followup/*-sweep.tsv`, `accel_runs.json` |
+| | direct runs to 10^12 steps on 8-cell blocks (24 Dec), for the least-touched machines with no deeper run | `least-touched-audit/depth-1e12.tsv` (`tools/c/bytesim.c`) |
 
 Notes on reading it:
 - The two IQS "formal inductive proofs" (1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA--- and

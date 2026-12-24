@@ -157,19 +157,22 @@ def defect_pass(pieces, limit=10**6):
 
 
 def check_defect(trials=2000, seed=5):
-    """One pass of a defect: it goes through pieces with a = 2 mod 4 (k at least 2) and halts at the left end if
-    there is nothing else; the first piece with a = 0 mod 4 stops it one piece further left."""
+    """One entry of a defect.  A stopper is a piece with a = 0 mod 4 other than (4, 1).  On lists without (2, 1) and
+    (6, 1) the head gets at most one piece past the first stopper.  (4, 1) alone does not stop a defect."""
     import random
     rnd = random.Random(seed)
-    for _ in range(trials):
-        pieces = [(rnd.choice([2, 6, 10, 14]), rnd.randint(2, 6)) for _ in range(rnd.randint(1, 8))]
-        assert defect_pass(pieces) == ('halt', None)
-        pieces = [(rnd.choice([2, 6, 10, 14]), rnd.randint(2, 6)) for _ in range(rnd.randint(3, 8))]
-        j = rnd.randrange(1, len(pieces))
-        pieces[j] = (rnd.choice([4, 8, 12]), pieces[j][1])
-        assert defect_pass(pieces) == ('back', j - 1)
-    print(f'defect pass: {trials} lists with every a = 2 mod 4 halt; {trials} lists with one a = 0 mod 4 at piece j '
-          f'turn the head back at piece j - 1')
+    assert defect_pass([(6, 3)] * 3 + [(4, 1)] + [(6, 3)] * 2) == ('halt', None)
+    assert defect_pass([(6, 3)] * 3 + [(4, 2)] + [(6, 3)] * 2) == ('back', 2)
+    done = 0
+    while done < trials:
+        pieces = [(rnd.choice([2, 4, 6, 8, 10, 12]), rnd.randint(1, 6)) for _ in range(rnd.randint(3, 10))]
+        stop = [i for i, p in enumerate(pieces) if p[0] % 4 == 0 and p != (4, 1)]
+        if not stop or (2, 1) in pieces or (6, 1) in pieces:
+            continue
+        out, i = defect_pass(pieces)
+        assert out == 'back' and i >= stop[-1] - 1
+        done += 1
+    print(f'defect entry: stopped at the first stopper on {trials} random lists; (4, 1) is not a stopper')
 
 
 if __name__ == '__main__':
