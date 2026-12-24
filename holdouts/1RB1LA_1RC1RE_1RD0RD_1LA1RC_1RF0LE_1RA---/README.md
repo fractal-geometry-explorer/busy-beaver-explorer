@@ -197,6 +197,16 @@ real run). All runs below are exact (`c/msimh.c`, 24-cell blocks) unless said ot
   40944; N = 4 at about 70 blocks (10^43 trips); N = 9 at about 50 blocks (10^30 trips). The others are still in
   their second counter at 30 to 140 blocks (up to 10^87 trips).
 
+* **What happens at the end of a run of w** (`py/synth/wake.py` on the outputs of `gen2.py`; few examples each,
+  no common rule yet). Three different things were seen. (1) Waking, on the shortened real tape: the dead counter
+  on the left runs, its blocks grow by a third and its top block becomes the new run (section "When the stock runs
+  out"). (2) Joining, N = 6 and N = 9: the dead counter on the left has only one or two small blocks
+  (19, 32 and 44 words); when the run `w^5` or `w^4` is gone, these blocks become the lowest blocks of the live
+  counter, which goes from 17 or 18 to 19 or 20 blocks. (3) A new run out of the live counter itself, N = 6 and
+  N = 9 later on: with no run left, the lowest block of the live counter is turned into a run (`w^11`, `w^26`) and
+  the counter goes on with one block less. Which of the three happens seems to depend on the size of what lies
+  left of the run; the real tape is of kind (1) at its first four runs.
+
 What this gives: the counter trip and the first collapse now have many examples and a clear dependence on the
 parameters; the waking of a dead counter and the second collapse have a few. What it does not give is a proof of
 any of them. The number of marker shapes keeps growing with each generation (three digit sets, inert strings
