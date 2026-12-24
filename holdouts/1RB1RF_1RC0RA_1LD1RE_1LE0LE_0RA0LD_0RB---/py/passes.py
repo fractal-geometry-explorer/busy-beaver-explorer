@@ -11,11 +11,25 @@ mirror image of 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB, so every rule here ho
   passes.py resets [--start S] [N]   the reset tapes of the first N steps with their seas changed
   passes.py windows [--start S] [N]  for each reset tape, the main-sea lengths up to 600 that would halt
   passes.py samerun [N]              do the three start states ever share a reset tape (default 4e10 steps each)
+  passes.py counter [--start S] [N]  check the counter rules (one tick; a low digit that runs out) on the first N steps
+  passes.py inner [--start S] [N]    whenever a low digit of value 1 runs out: which leftmost-sea lengths would halt
+  passes.py long [--start S] [N]     no halt in N steps (default 1e13), by the sea-jumping simulator ../c/fastcfg.cpp
+  passes.py merge [N]                the reset tapes of the three starts in N steps (default 2e13): which runs have merged
+  passes.py bulkcheck [--start S] [N] the run with many ticks at once against the plain run: same reset tapes at the
+                                     same steps for the first N steps (default 1e13)
+  passes.py far [--start S] [SEC]    the run with many ticks at once for SEC seconds (default 60): how far, any halt
+  passes.py cleaning [--start S] [N] the cleaning time Tc of every reset tape's tail (ticks, behind an endless sea, until
+                                     the digits are all on one grid), against the real sea; and seas Tc..Tc+7 redrawn
+  passes.py closure [--start S] [N]  from every fifth reset tape with the sea redrawn to Tc..1.3 Tc: are the next 12
+                                     reset tapes again at or above their cleaning time (default 3e9 steps)
+  passes.py ceiling [--start S] [N]  every third reset tape after 1e8 steps: the largest main-sea length that halts,
+                                     on a grid from 0.1 to 1.1 times the real length (default 1e12 steps, 25 minutes)
 
 Everything but `rules` is a computation on bounded runs (C helpers in ../c, compiled to a temporary folder).
 """
 import collections
 import itertools
+import math
 import os
 import random
 import re
@@ -108,7 +122,11 @@ def binary(name):
     if name not in _BIN:
         d = tempfile.mkdtemp(prefix="passes-")
         out = os.path.join(d, name)
-        subprocess.run(["gcc", "-O2", "-o", out, os.path.join(HERE, "..", "c", name + ".c")], check=True)
+        src = os.path.join(HERE, "..", "c", name + ".c")
+        if os.path.exists(src):
+            subprocess.run(["gcc", "-O2", "-o", out, src], check=True)
+        else:
+            subprocess.run(["g++", "-O2", "-o", out, src + "pp"], check=True)
         _BIN[name] = out
     return _BIN[name]
 
@@ -122,14 +140,14 @@ def turns(start, nsteps, every=1):
     p.wait()
 
 
-def halts(cfgs, nsteps, jobs=4):
-    """cfgs: list of (L, R) strings; returns {index: step} for those that halt within nsteps"""
+def halts(cfgs, nsteps, jobs=4, fast=False):
+    """cfgs: list of (L, R) strings; returns {index: step} for those that halt within nsteps (fast: by fastcfg)"""
     parts = [list(range(i, len(cfgs), jobs)) for i in range(jobs)]
     procs = []
     for part in parts:
         inp = "".join("%s %s\n" % (cfgs[i][0], cfgs[i][1] or "-") for i in part)
         f = tempfile.TemporaryFile("w+"); f.write(inp); f.seek(0)
-        procs.append(subprocess.Popen([binary("runcfg"), str(nsteps)], stdin=f, stdout=subprocess.PIPE,
+        procs.append(subprocess.Popen([binary("fastcfg" if fast else "runcfg"), str(nsteps)], stdin=f, stdout=subprocess.PIPE,
                                       stderr=subprocess.DEVNULL, text=True))
     res = {}
     for part, p in zip(parts, procs):
@@ -268,6 +286,249 @@ def cmd_samerun(nsteps):
         print("start %s (%d reset tapes) and start %s (%d): %d in common" % (a, len(sets[a]), b, len(sets[b]), len(sets[a] & sets[b])))
 
 
+# ---- the counter: one tick, and the three ways a low digit runs out ----
+
+LEFT_SHAPE = re.compile(r"^((?:10)*)(?:0((?:10)+))?((?:11(?:10)*)*)$")
+
+
+def parse_left(left):
+    """the cells up to the head at a marker turn as (m, q, walls): seas (10)^m 0 (10)^q (or (10)^q alone, m = 0),
+    then walls 11 each followed by a sea (10)^s, listed by s; None for any other shape"""
+    m = LEFT_SHAPE.match(left.lstrip("0"))
+    if not m:
+        return None
+    a = len(m.group(1)) // 2
+    mk, q = (0, a) if m.group(2) is None else (a, len(m.group(2)) // 2)
+    return mk, q, [len(x) // 2 for x in re.findall(r"11((?:10)*)", m.group(3))]
+
+
+def increment(digits):
+    """add one to the digit values, lowest first; a carry out of the top makes a new top digit of width 0, value 2"""
+    d = list(digits)
+    for i, (w, v) in enumerate(d):
+        if v < 2:
+            d[i] = (w, v + 1)
+            return d
+        d[i] = (w, 0)
+    return d + [(0, 2)]
+
+
+def run_out(left, digits):
+    """the next clean marker turn after a low digit of width 0, when the next digit has width >= 1; None if the
+    inner marker's jump 2*3^k does not fit in the leftmost sea"""
+    mk, q, walls = left
+    walls = list(walls)
+    v = digits[0][1]
+    rest = [(digits[1][0] - 1, digits[1][1])] + list(digits[2:])
+    grow = {0: 3, 1: 1, 2: 1}[v]
+    if walls: walls[-1] += grow
+    else: q += grow
+    if v == 0:                       # absorbed into the sea
+        return (mk, q, walls), increment(rest)
+    walls.append(1)                  # values 1 and 2 become a wall 11 10
+    if v == 2:
+        return (mk, q, walls), increment(rest)
+    jump = 2 * 3 ** (len(walls) - 1)
+    if jump >= q - 1:
+        return None
+    return (mk + jump, q - jump, walls), rest
+
+
+def cmd_counter(start, nsteps):
+    prev = None; st = collections.Counter(); bad = []
+    for t, left, right in turns(start, nsteps):
+        d = parse_digits(right)
+        if not d:
+            continue
+        cur = (parse_left(left), d, left.lstrip("0"))
+        if prev and prev[1][0][0] >= 1:
+            want = increment([(prev[1][0][0] - 1, prev[1][0][1])] + prev[1][1:])
+            ok = d == want and cur[2] == prev[2] + "10"
+            st["tick", ok] += 1
+            if not ok: bad.append((t, "tick"))
+        elif prev and prev[0] and len(prev[1]) >= 2 and prev[1][1][0] >= 1:
+            p = run_out(prev[0], prev[1]); v = prev[1][0][1]
+            k = "jump does not fit" if p is None else p == (cur[0], cur[1])
+            st["run-out of value %d" % v, k] += 1
+            if k is False: bad.append((t, "run-out"))
+        prev = cur
+    for k, n in sorted(st.items(), key=str):
+        print("start %s  %-22s %-18s %d" % (start, k[0], {True: "as the rule says", False: "DIFFERENT"}.get(k[1], k[1]), n))
+    assert not bad, bad[:5]
+    print("counter: OK")
+
+
+def cmd_inner(start, nsteps, cap=1500):
+    ev = []
+    for t, left, right in turns(start, nsteps):
+        d = parse_digits(right)
+        sh = parse_left(left)
+        if d and d[0] == (0, 1) and sh and sh[1] >= 2:
+            m = LEFT_SHAPE.match(left.lstrip("0"))
+            ev.append((t, sh, m.group(3), right))
+    scanned = hit = 0
+    for t, (mk, q, walls), rest, right in ev:
+        jump = 2 * 3 ** len(walls); hi = min(cap, 2 * (mk + jump) + 80)
+        if mk + jump + 40 > cap:
+            continue
+        qs = list(range(2, hi + 1))
+        pre = "0" + "10" * mk + "0" if mk else "0"
+        hs = halts([(pre + "10" * x + rest, right.rstrip("0") + "0") for x in qs], 40 * hi * hi + 2000000, fast=True)
+        scanned += 1
+        if hs:
+            hit += 1
+            hq = sorted(qs[i] for i in hs)
+            print("start %s step %d: inner marker %d, real sea %d, %d walls, jump %d: halts for sea %d..%d (%d lengths),"
+                  " that is leftmost sea %d..%d in all" % (start, t, mk, q, len(walls), jump, hq[0], hq[-1], len(hq),
+                                                           mk + hq[0], mk + hq[-1]))
+    print("start %s: %d moments in %d steps, %d scanned (sea 2..%d), %d with a halting length"
+          % (start, len(ev), nsteps, scanned, cap, hit))
+
+
+def cmd_long(start, nsteps):
+    out = subprocess.run([binary("fastcfg"), "runq", start, str(nsteps)], capture_output=True, text=True).stdout
+    last = out.strip().split("\n")[-1] if out.strip() else ""
+    assert "HALT" not in out, out[-200:]
+    print("start %s: no halt in %d steps (last line: %s)" % (start, nsteps, last))
+
+
+def reset_hashes(start, nsteps):
+    """{hash of the tape at a reset sweep: step}, first occurrence"""
+    out = {}
+    p = subprocess.Popen([binary("fastcfg"), "runh", start, str(nsteps)], stdout=subprocess.PIPE, text=True)
+    for line in p.stdout:
+        f = line.split()
+        if len(f) >= 3 and f[0].isdigit():
+            out.setdefault(f[1], int(f[0]))
+    p.wait()
+    return out
+
+
+def cmd_merge(nsteps):
+    runs = {s: reset_hashes(s, nsteps) for s in "ABD"}
+    for x, y in ("AD", "AB", "BD"):
+        common = sorted(set(runs[x]) & set(runs[y]), key=lambda k: runs[x][k])
+        msg = "starts %s and %s: %d and %d reset tapes in %d steps, %d in common" % (
+            x, y, len(runs[x]), len(runs[y]), nsteps, len(common))
+        if common:
+            k = common[0]
+            later = [h for h in runs[x] if runs[x][h] >= runs[x][k]]
+            msg += "; first at step %d of %s = step %d of %s; step differences %s; %d of the %d later tapes of %s" \
+                   " are tapes of %s" % (runs[x][k], x, runs[y][k], y, sorted(set(runs[x][h] - runs[y][h] for h in common)),
+                                         sum(h in runs[y] for h in later), len(later), x, y)
+        print(msg)
+
+
+def cmd_ceiling(start, nsteps, stride=3):
+    p = subprocess.Popen([binary("fastcfg"), "run", start, str(nsteps)], stdout=subprocess.PIPE, text=True)
+    k = seen = 0; worst = 0.0; hits = []
+    for line in p.stdout:
+        sp = line.find(" ")
+        if sp < 0 or line.startswith("HALT"):
+            continue
+        k += 1
+        t = int(line[:sp]); body = line[sp + 1:].strip()
+        m = re.match(r"(?:10){2,}", body)
+        if k % stride or not m or t < 1e8:
+            continue
+        n0 = m.end() // 2; tail = body[m.end():]
+        grid = set(); x = 0.1 * n0
+        while x < 1.1 * n0:
+            grid.add(int(x)); grid.add(int(x) + 1); x *= 1.03
+        grid = sorted(grid)
+        hs = halts([("0", "10" * n + tail) for n in grid], 6 * grid[-1] ** 2 + 1000000, fast=True)
+        seen += 1
+        if hs:
+            top = max(grid[i] for i in hs); worst = max(worst, top / n0); hits.append(t)
+            print("start %s step %d: sea %d = %.2f x 3^%d; largest halting length %d (%.3f of it)"
+                  % (start, t, n0, n0 / 3 ** int(math.log(n0 / 3.0, 3)), int(math.log(n0 / 3.0, 3)), top, top / n0), flush=True)
+    print("start %s: %d reset tapes, %d halt for some length from 0.1 to 1.1 of the real one; largest ratio %.3f"
+          % (start, seen, len(hits), worst))
+
+
+# ---- the cleaning time of a tail ----
+
+def cleaning_time(tail, sea):
+    big = 4 * sea + 20000
+    out = subprocess.run([binary("fastcfg"), "clean", str(60 * big * big)], input="0 " + "10" * big + tail + "\n",
+                         capture_output=True, text=True).stdout
+    return int(out.split()[6]) if out.startswith("CLEAN") else None
+
+
+def reset_tapes(start, nsteps, first=10 ** 6):
+    p = subprocess.Popen([binary("fastcfg"), "run", start, str(nsteps)], stdout=subprocess.PIPE, text=True)
+    for line in p.stdout:
+        sp = line.find(" ")
+        if sp < 0 or not line[:sp].isdigit() or int(line[:sp]) < first:
+            continue
+        body = line[sp + 1:].strip()
+        m = re.match(r"(?:10){2,}", body)
+        if m:
+            yield int(line[:sp]), m.end() // 2, body[m.end():]
+
+
+def cmd_cleaning(start, nsteps):
+    rows = []; tested = 0; bad = []
+    for t, sea, tail in reset_tapes(start, nsteps):
+        tc = cleaning_time(tail, sea)
+        assert tc is not None, t
+        rows.append((sea / max(tc, 1), t, sea, tc))
+        ns = list(range(max(2, tc), tc + 8))
+        hs = halts([("0", "10" * n + tail) for n in ns], 20 * ns[-1] ** 2 + 2000000, fast=True)
+        tested += len(ns); bad += [(t, ns[i]) for i in hs]
+    rows.sort()
+    print("start %s: %d reset tapes from step 1e6 to %d, each has a cleaning time; real sea / cleaning time: smallest"
+          " %.2f, below 2: %d, below 3: %d" % (start, len(rows), nsteps, rows[0][0], sum(r[0] < 2 for r in rows),
+                                               sum(r[0] < 3 for r in rows)))
+    for r in rows[:4]:
+        print("   ratio %.2f at step %d: sea %d, cleaning time %d" % r)
+    print("   %d seas redrawn to the cleaning time or up to 7 more: %d halt %s" % (tested, len(bad), bad[:5]))
+
+
+def cmd_closure(start, nsteps, stride=5, gens=12):
+    k = starts = checked = below = halted = 0
+    for t, sea, tail in reset_tapes(start, nsteps):
+        k += 1
+        if k % stride:
+            continue
+        tc = cleaning_time(tail, sea)
+        for n in sorted({max(tc, 2), tc + 1, tc + 2, int(1.1 * tc) + 2, int(1.3 * tc) + 3, int(1.3 * tc) + 4}):
+            starts += 1
+            out = subprocess.run([binary("fastcfg"), "resets", str(gens), str(4000 * (n + len(tail)) ** 2 + 10 ** 8)],
+                                 input="0 " + "10" * n + tail + "\n", capture_output=True, text=True).stdout
+            halted += "HALT" in out
+            for line in out.split("\n"):
+                f = line.split()
+                if line.startswith("RESET") and len(f) > 5:
+                    m = re.match(r"(?:10)*", f[5]); n2 = m.end() // 2
+                    checked += 1
+                    below += n2 < cleaning_time(f[5][m.end():], n2)
+    print("start %s: %d redrawn starts, %d halt within %d resets; %d later reset tapes, %d with a sea below their"
+          " cleaning time" % (start, starts, halted, gens, checked, below))
+
+
+def cmd_bulkcheck(start, nsteps):
+    def seq(extra):
+        out = subprocess.run([binary("fastcfg"), "runh", start, str(nsteps)] + extra, capture_output=True, text=True).stdout
+        return [tuple(l.split()[:2]) for l in out.split("\n") if len(l.split()) >= 3]
+    plain = seq([]); bulk = seq(["bulk"])
+    n = len(plain)
+    assert n > 10 and bulk[:n] == plain, "the two runs differ"
+    print("start %s: the %d reset tapes of the first %d steps are the same, at the same steps, with many ticks at once"
+          " (which goes on to step %s)" % (start, n, nsteps, bulk[-1][0]))
+
+
+def cmd_far(start, seconds):
+    try:
+        out = subprocess.run([binary("fastcfg"), "runq", start, "9000000000000000000", "bulk"], capture_output=True,
+                             text=True, timeout=seconds).stdout
+    except subprocess.TimeoutExpired as e:
+        out = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
+    lines = [l for l in out.strip().split("\n") if l]
+    halted = [l for l in lines if l.startswith("HALT")]
+    print("start %s after %d seconds: %s" % (start, seconds, halted[0] if halted else "no halt; last report: " + lines[-1]))
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     start = "A"
@@ -282,4 +543,13 @@ if __name__ == "__main__":
     elif cmd == "resets": cmd_resets(start, num or 300000000)
     elif cmd == "windows": cmd_windows(start, num or 300000000)
     elif cmd == "samerun": cmd_samerun(num or 40000000000)
+    elif cmd == "counter": cmd_counter(start, num or 300000000)
+    elif cmd == "inner": cmd_inner(start, num or 300000000)
+    elif cmd == "long": cmd_long(start, num or 10 ** 13)
+    elif cmd == "merge": cmd_merge(num or 2 * 10 ** 13)
+    elif cmd == "bulkcheck": cmd_bulkcheck(start, num or 10 ** 13)
+    elif cmd == "far": cmd_far(start, num or 60)
+    elif cmd == "cleaning": cmd_cleaning(start, num or 10 ** 11)
+    elif cmd == "closure": cmd_closure(start, num or 3 * 10 ** 9)
+    elif cmd == "ceiling": cmd_ceiling(start, num or 10 ** 12)
     else: sys.exit(__doc__)

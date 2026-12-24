@@ -2,4 +2,6 @@
 # Check this machine's Lean files with the shared library (tools/lean). LEAN, LEANLIB as for tools/lean/check.sh.
 set -e
 cd "$(dirname "$0")"
-../../../tools/lean/check.sh . Machine.lean Blank.lean Rules.lean Counter.lean Induct.lean Second.lean
+# Zone.lean (2 MB, 32 theorems) is not kept in the repository: it is written here by its generator.
+python3 zone_rules.py > Zone.lean
+../../../tools/lean/check.sh . Machine.lean Blank.lean Rules.lean Counter.lean Induct.lean Second.lean Zone.lean

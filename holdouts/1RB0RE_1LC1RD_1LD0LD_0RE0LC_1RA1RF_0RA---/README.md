@@ -78,6 +78,24 @@ reset tapes has such a window up to n = 600. So the halt is excluded by how long
 the tape, and a proof needs the round map and a bound on the narrow-digit clusters it creates
 (`passes.py windows --start B`).
 
+## Counter rules, the siblings' merge, and the one inequality (24 December 2026, second pass)
+
+Details and commands are in the README of `1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---` (same table, this machine is
+`--start B` of its `py/passes.py`).
+
+- No halt in 10^16 steps (`passes.py --start B long`).
+- The runs of `1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---` and of the mirror image of
+  `1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB` become one run near 1.3·10^13 steps. This machine's run shares no
+  reset tape with them up to 10^15 steps (24,841 tapes), so it is still a separate question.
+- The counter rules hold here too: all 143,610 ticks and all 652 run-outs of a low digit in the first 3·10^8 steps
+  (`passes.py --start B counter`).
+- Only a leftmost sea that is too short for its tail halts. All 4 halting cases at the moments where a digit of
+  value 1 runs out belong to this machine, and all need a sea under 85 pairs where the run has about 750 and 1,390.
+  At reset tapes the largest halting length is at most 0.62·3^j pairs and such tapes appear only once the sea is
+  longer than 3.1·3^j; the closest case seen anywhere is this machine's tape at step 22,501,734,428,515: it halts
+  for a sea of up to 12,158 pairs and has 68,465 (ratio 0.178).
+- A proof needs that margin for every round, and the round map behind it. Neither is proved.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---/explainer.html`](../../pages/holdouts/1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---/explainer.html)

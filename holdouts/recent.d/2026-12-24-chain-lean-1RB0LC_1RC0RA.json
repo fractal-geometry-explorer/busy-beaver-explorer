@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA: the carry through a separator in Lean; a class of tapes that looks closed and never halts",
+ "text": "For 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA the recursion of the trip rule is now a kernel-checked Lean theorem: a separator of 4(m+1)+1 cells passes exactly 2^m increments to the counter on its left, for every m. The halt was pinned down: state F reads a 0 only two cells from the left end, then walks right, and the machine halts exactly if that walk reaches three 0s before two 1s in a row. A candidate invariant came out of this: at each visit of the right end the tape is blocks of 1s separated by single 0s and ends 1^x 0 1 0 1 1 with x not 2 or 3. From all 98,040 small tapes of this class and 23,000 random ones no run halts and all 3.4 million later visits are in the class again; the real run is in it from its second visit; and with x = 2 or 3 small tapes do halt, so the boundary is exact. Not proved: the proof needs the trip into the word for every block length. A closed-set search with marked cells does not close. The machine stays open.",
+ "rests": "Lean kernel (the carry rule); computation (the rest)",
+ "machines": [
+  "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA"
+ ]
+}

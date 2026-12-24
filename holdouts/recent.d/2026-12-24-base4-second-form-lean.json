@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "proof",
+ "title": "Base-4 odometer: the second-form trip proved in Lean",
+ "text": "For 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- one trip of the second form of the list (blocks of 100, after a block has run out) is proved in Lean for a carry chain of any length and digits of any width. The closed-form count over many visits that the accelerator uses is arithmetic on top of it and remains checked, not proved.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---"
+ ]
+}

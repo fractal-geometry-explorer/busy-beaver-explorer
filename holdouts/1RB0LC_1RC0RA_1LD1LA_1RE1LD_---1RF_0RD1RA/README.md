@@ -13,7 +13,7 @@ bbchallenge id 133770. One of the six-state holdouts whose halting from blank ta
 
 ## Status
 
-Open. Trusted: the clock test (tick k = 2^k applications of a map on the word, see below). Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `F> 0 0 0`, the 21-step rule at the right end and 8 shift rules (`lean/Rules.lean`, kernel); that every halt passes through `F> 0 0 0` (`lean/HaltPred.lean`, kernel). C: no halt in 30,000,000,000 steps.
+Open. Trusted: the clock test (tick k = 2^k applications of a map on the word, see below). Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `F> 0 0 0`, the 21-step rule at the right end and 8 shift rules (`lean/Rules.lean`, kernel); that every halt passes through `F> 0 0 0` (`lean/HaltPred.lean`, kernel). C: no halt in 30,000,000,000 steps. Tested, not proved: an exact rule for the word (an odometer of binary counters) and an accelerated run through four phase changes, no halt up to a clock of 241 digits (section "The trip map"). Lean (kernel): the carry of that rule through a separator, for every width (`lean/Chain.lean`). The halt needs F to walk from the very left end of the tape to three 0s before it meets two 1s; a class V of right-end visits is closed and free of halts in every test (3,400,000 visits), with an exact boundary; it is not proved (section "What the halt needs").
 
 ## What it does
 
@@ -39,6 +39,8 @@ F on a 0 moving right: `F> 0 0 0` (Lean `halt_ctx`; the converse, that nothing e
 2,371,684,619 (the only ones up to that step; `forbid` with `FROM`), each just after a long block was written at the
 very left end: `1^54 F>0 0 1 0 1 0 1 ...` at the last one. The halt is the same picture with one more 0.
 
+An exact rule for the word was found later (next section); the paragraph below is the earlier state.
+
 No exact rule for a period was found. A finite-automata-reduction search
 (`../1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE/c/far.c`) finds no certificate with at most 6 DFA states on either
 side.
@@ -58,8 +60,215 @@ into the word, so the induction needs a different decomposition of the tick.
 
 `TMRUN=./tmrun python3 ../1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/py/clocktest2.py 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA R C 2400000000 16962494 0 110101 1111 16`
 
+## The trip map (exact rule, tested) and the phases
+
+Between two increments of the clock the tape is `W | 1010 g_0 ... g_(n-2) 111 01010`, head on the last cell of `W` in
+state A, moving left. `g_i` is `1110` if bit i of the trip index k is 1 and `1111` if not: the right part is a plain
+binary counter. Tick n is the 2^(n-1) trips k = 0 .. 2^(n-1)-1; after the last one the counter overflows, the head
+visits a new cell (`W 0 1^(4n+1) 0 1 0 1 1 C>0`) and tick n+1 starts. A trip runs inside `W` and comes back in state B.
+(Cut log of tick 22: 2^21 entries in A, 2^21 exits in B.)
+
+**One trip, on a word of blocks 4m+1.** Number the blocks of `W` from the right, starting at 0. A block at an odd
+position that is longer than one cell is a *separator*. Between separators the blocks form one binary counter of
+fixed width: the blocks at even positions are runs of one-bits (4e+1 cells are e ones) and the single 1s between them
+are zero-bits, most significant bit on the left. A trip adds one to the rightmost counter. A counter that is all
+ones (a single block) goes back to zero, and the separator on its left, of 4m+1 cells, makes the machine add one
+2^(m-1) times to the counter on its left; that counter passes its own carries on in the same way. So the word is an
+odometer of binary counters, and any number of trips is done by arithmetic (`py/tripmap.py`, `cap` and `adv`). The
+rule was read off the table (the leftward scan in states A/C/D turns back at the first single 1 at an odd position;
+on the way back each separator bounces the head 2^(m-1)-1 times) and then tested: 19,816 of 19,816 random words
+(184 more run off the left end), and all 2,097,141 trips of tick 22 that do not touch the first block. Separators of
+4m+2 cells pass 2^m (tested the same way, except directly before a final single 1); a block of any other length
+is treated as a wall and the trip that reaches it is run on the machine.
+
+**Phases.** When the leftmost counter is all ones and the carry reaches the first block, the trip can come back in
+state D instead of B. The head then enters the clock in the wrong state, and word and clock merge: the machine eats
+the low bits of the clock into the word and goes on with a longer word and a shorter clock (a new phase). This
+happened in ticks 8, 19 (steps 9,362 and 14,720,768 on, both inside the plain run) and next in tick 37, trip
+8,631,884,874: the word is `1^101 0 1^2 0 1^41`, the real machine started from that configuration is back in the
+form above after 512,986 steps, at tick 23, trip 526,848 (= the old trip index without its low 14 bits) with a word
+of 62 blocks. `tripmap.run` follows this: arithmetic for the trips, the real machine for a trip that reaches a wall
+and for the phase change, then it reads word and clock off the tape again.
+
+| phase ends in tick | at trip | word before the event | back in form after | new tick |
+|---|---|---|---|---|
+| 19 | 37,810 | `33, 2, 37` | 119,632 steps | 7 |
+| 37 | 8,631,884,874 | `101, 2, 41` | 512,986 steps | 23 |
+| 59 | 72,700,980,143,610,368 | `191, 2, 49` | 1,464,126 steps | 43 |
+| 90 | 5,526,497,599,054,645,704,015,945 | `353` | not within 2·10^10 steps | |
+
+No halt up to there (tick 89 alone is 3·10^26 trips, each some hundreds of steps). In tick 90 the form with a blank
+tape right of the clock does not come back within 2·10^10 steps, so `tripmap.run` stops there.
+
+What happens there was found afterwards (tools not in this folder yet; notes and scratch tools in the project files,
+`1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/NOTES.md`): the machine keeps the same protocol at a cut further right. A
+new clock `1010 g...` grows through the old one, one group per overflow, and its tail is the rest of the old clock
+instead of `111 01010`. A clock with any tail counts by plain binary increments (3,000 random clocks and tails run on
+the machine, 0 wrong); only the carry out of its last group depends on the tail. A second driver built on this (the
+right part alone is run on the machine at each carry into the tail) reproduces the same 27 visits and goes on: the
+phases end with one-block words `1^353`, `1^361` (clock of 90 and 91 groups) and `1^953`, `1^961` (239 and 241
+groups, about 10^72 trips), with no halt. After that the tape is a word, a clock of 90 groups and 484 alternating
+pairs `10`; the carry into those pairs takes about 2^242 steps of the machine (measured law on small cases) and
+builds a new clock at the far right, with the old clock left inside the word. Following that needs old clocks inside
+the word to be handled as counter stages; this is where the work stops now.
+A first attempt that stopped the trip at the word's right edge reported a halt in tick 37; that was an error of
+the harness (the head leaves in state D and the run was continued on blank cells), which is why `c/trip.c` reports
+the state in which the head leaves.
+
+Checks (`py/test_tripmap.py`, all against the machine): the rule on 3,000 random words; `cap`/`adv` against
+trip-by-trip runs on words with walls; the accelerated run against the machine at all 27 visits between steps 21,020
+and 2.6·10^8, which includes the phase change of tick 19; the phase change of tick 37 and the visit after it.
+
+## The carry through a separator (Lean)
+
+`lean/Chain.lean` proves the recursion of the trip rule, with the four local rules of `lean/TripRules.lean`
+(generated by `lean/trip_rules.py`). `Trip P Q` says: from state A on the last cell of the word `P 1`, the head comes
+back in state B just right of the word, which is now `Q`, whatever lies right of the word.
+
+- `trip_inc'`: a word that ends `0 1 0 1^(4n+1)` becomes `... 1 1 1 1 (0101)^n`: the binary increment.
+- `clk_step`: while a separator is being crossed it is a clock `1010 g_0 .. g_(m-1)` (`1111` is 0, `1110` is 1, low
+  digit left); a clock showing k < 2^m - 1 that meets the head in B shows k + 1 and sends the head back in A.
+- `trip_sep`: if `P 0, P 1, ..., P 2^m` are words with a trip from each to the next, then one trip on
+  `P 0 · 0 · 1^(4m+5) · 0 · 1^(4n+1)` gives `P 2^m · 0 · 1^(4m+5) · 0 · 1 (01)^(2n)`. So a separator of 4(m+1)+1
+  cells passes exactly 2^m increments, for every m and n.
+- `trip_turn'` and `trip_even'`: the two ways a trip ends at the last block, for every length: an odd block after
+  `0 1 0` (the increment, any odd length) and an even block after a 0. `descend_two` (in `TripRules.lean`): past a
+  block of two cells the scan goes on to the left.
+- `trip_two_levels`: the two chained on a separator of 9 cells.
+- `hop_start`, `walk_alt`, `walk_glitch`, `walk_stop` (in `TripRules.lean`) are the walk of F described in the next
+  section; `walk_into_clock`: a walk over any number of `0 1` that then meets `1 0 1 0 1 1` (a clock, or any block of
+  at least four cells the head has just crossed) stops there.
+- `visit_x_one`: a right-end visit whose tape ends `0 1 0 1 0 1 1` (the class V below with x = 1) is followed 22
+  steps later by the next visit, whose tape ends `1 1 1 1 0 1 0 1 1`; so after x = 1 comes x >= 4.
+
+Not in Lean: separators of 4m+2 cells, other block lengths, the top block and the trips that come back in D.
+
+## What the halt needs
+
+Read off the table: F is entered only from E, and a walk of F over 0s can only start at a cell that A has just
+cleared while the two cells left of it were 0 (`0 0 A>1`). From there F walks right: over `0 1` it writes `1 1` and goes on, over `0 0 1` it
+writes `0 1 1` and goes on, on a 1 it stops (the head leaves in A), and on `0 0 0` the machine halts. So **the machine
+halts exactly when such a walk reaches three 0s before it reaches two 1s in a row**.
+
+- In 3,000,000,000 steps from blank tape F reads a 0 in 14 walks, each starting two cells from the left end of the
+  tape (`c/hopscan.c`); each ends on two 1s in a row, at most one `0 0 1` on the way.
+- Every word of at most 5 blocks of length at most 6, with every clock of at most 2 digits attached (65,310
+  configurations, 20,000 steps each, 2,124,729 steps of F on a 0): no halt (`c/smallwords.c 5 6 20000 2`). 60,000
+  random words of up to 8 blocks of length up to 13 with clocks of up to 4 digits, 200,000 steps each: no halt.
+- The margin is one cell. The word `111 0 11 0 1` with a single 0 between it and the clock `1010 111 01010` halts
+  after 31 steps, and `1010 11111 A>0 1010` on an otherwise blank tape halts too. Three 0s in a row do occur inside the
+  real tape (written 2,965 times in 10^9 steps), away from any walk of F.
+- A parity fact that holds in 3,000 random runs (697 cases against 0): when the head turns left in A with only
+  `1 0 1 0` and blank tape on its right, and the ones on its left reach the blank left end, their number is odd, so
+  the zigzag ends in a turn and not in a walk of F.
+
+### A class of tapes that looks closed and free of halts (tested, not proved)
+
+Look at the tape each time the head, in state C, steps onto a blank cell right of everything (a right-end visit).
+Let **V** be the tapes of this form: blocks of 1s separated by single 0s, the last three blocks being `x, 1, 2` with x
+not 2 or 3 (so the tape ends `1^x 0 1 0 1 1 C>0`), and anything before.
+
+- From every member of V with at most 6 blocks of length at most 7 before the `1, 2` (98,040 starts, 100,000 steps
+  each): no halt, and all 2,829,437 later visits are in V again. From 23,000 random members with up to 12 blocks of
+  length up to 40: no halt, 659,853 later visits, all in V (`c/visitclass.c`).
+- The real run from blank tape: 97 visits in 3,000,000,000 steps, all in V except the very first (tape `1 1`).
+- The bound on x is exact: of the 5,600 visit tapes with at most 4 blocks of length at most 7 before `1 2` or
+  `1 1 2`, exactly 72 halt, all with x = 2 or 3 (for example `1 0 1 1 0 1 0 1 1 C>0` after 42 steps). With x = 2 or 3
+  the head's first run to the left leaves no two 1s behind, and if it reaches the left end the walk of F runs through
+  to the blank cells.
+
+Proved in Lean so far: the case x = 1 (`visit_x_one`), and that a walk of F that meets a crossed block of at least
+four cells stops (`walk_into_clock`), which is where the bound on x comes from.
+
+So the statement to prove is: **a visit in V is followed by another visit in V**. With it the machine never halts,
+since the real run is in V from its second visit on. The proof needs the trip into the word for every block length
+(in Lean: blocks of 4m+1 cells, and the two ways a trip ends at the last block), and the trips that do not come
+back in B. A test of the induction step (300,000 random block words, a trip stopped when the head first steps right
+of the word): the machine never halts inside the word, the word is again blocks with single 0s, and the head
+leaves in B (85%), D (a walk of F ran to the end of the word), C or E.
+
+### Towards a proof for x >= 4 (tested steps, not a proof)
+
+After a visit `P 0 1^x 0 1 0 1 1 C>0` with x >= 4 the head fills the 0 before the block, crosses the block and stands
+in A on the last cell of the word P, with `1 0 1 0 1^(x-2) 0 1 0 1 0` on its right: the crossed block is now a device
+that answers the head each time it comes back out of P.
+
+1. **The word as a black box** (`c/entries.c`, 300,000 random block words per entry state). Entered on its last cell
+   in A, the head comes back out in B, C, E, or in D leaving a 0 on the last cell; entered in C it comes back in A
+   (leaving a 0) or F; entered in D, in A, B, C, D or F. It never halts inside, and the word is again blocks with
+   single 0s. This is the statement to prove by induction on the word.
+2. **The crossed block** `1 0 1 0 1^k 0 (10)^j`, k = 4q + r (simulated for k up to 16). To B it answers by sending
+   the head back in A, 2^q - 1 times, and then lets it out to the right in B, restored to blocks with single 0s (for
+   r = 3 this is `clk_step` and `clk_over` in Lean). To C it sends the head straight back. To D or E it lets F walk in;
+   for k >= 2 the walk stops on its fifth and sixth cell (`walk_into_clock`), for k < 2 it passes through to whatever
+   is on the right. This is where x >= 4 is needed.
+3. **After a walk** the word ends in a run of 1s of odd length (the walk fills two cells at a time), so the head,
+   coming back in C, turns at the first 0 instead of starting a second walk.
+4. **The whole tick with 1 to 3 as the only knowledge about P** (`py/tick_blackbox.py`): closes with no halt for
+   x = 4 to 9 and every odd x up to 29, but not for even x from 10 on. The black box is too coarse there.
+5. **What makes it close: the head comes back in D or E only from the left end of the tape.** Entered in A, a block
+   word with blank tape on its left gives the head back in D or E only after the head has reached that blank, and
+   the word is then one solid block of even length followed by blocks of even length: `1^(2a) 0 (1^even 0)*` for D
+   and the same plus a final 1 for E (`py/solid_word.py`: all 19,607 words of up to 5 blocks of up to 7 cells, 292
+   exits in D or E, no exception). So a tick has two phases.
+   - *Phase 1*, the word unknown: only entries in A and answers in B or C occur, the crossed block counts as in 2,
+     and if the head gets out on the right the visit is `.. 1 1 2` (x = 4 to 40: 3,578 states of the crossed block,
+     37 visits, all in V).
+   - *Phase 2*, after an answer in D or E: the whole tape is known up to a, the even blocks and the state of the
+     crossed block, and is simply run (`py/tick_two_phase.py | c/tick_finish`): x = 4 to 40, 2a up to 40, 15 lists
+     of even blocks, 2,289,920 tapes: no halt, every next visit in V, at most 161,990 steps. With the solid block of
+     odd length there are halts (32 of 54,272 in a smaller run), so the parity in 5 is needed.
+
+   Which words do this: in the same enumeration (blocks up to 9, up to 4 blocks) exactly the words `o`, `o t o`,
+   with o odd and t = 2 or 3 (`o 2 1` gives E, the others D); with 5 blocks, `o t o t o`. A block of 2 or 3 is a
+   crossed block that does not count (k = 0 or 1 in step 2) and lets the walk through, which is the same exception as
+   x = 2, 3 in the class V.
+
+6. **Why (proof from the table).** The halt is E reading 0. E is entered only by D reading 0, and D is entered from
+   C reading 0 (C leaves a 1 on E's cell) or from F reading 0. F is entered only from E, one cell to the right. So the
+   halt is `F>0 0 0`, and F first stands on a 0 only through `0 0 A>1` (`hop_start`): the zigzag of a trip (A writes
+   0, C keeps the 1) reaches the first cell of a block with A on it and two 0s on its left. In a tape of blocks with
+   single 0s that is the left end of the tape. Behind it the zigzag has left one unbroken alternation `0 1 0 1 ..`:
+   when a trip descends (C fills a separator, D runs over the next block u, E, F, and A restarts on its third
+   cell), the cells u3, u2, u1 and the filled 0 before the block continue the alternation. The walk retraces this
+   trail, writing `1 1` for each pair. At each descent it meets the u - 2 remaining ones of block u: for u >= 4 it
+   reads `0 1 1` and stops; for u = 3 the filled separator pairs with u3 and the walk goes on; for u = 2 it reads
+   `0 0 1`, writes `0 1 1` and goes on (this leaves the even blocks). So the walk leaves the word only if every
+   block the trip descended through has 2 or 3 cells, and then the word is solid as in 5.
+
+7. **A local condition (tested, almost preserved).** Look at each moment the head is in A on a 1. Let b1 be the block up to
+   and including the head, b2 the block before it, and call the right side *dangerous* if it consists only of single 1s
+   separated by one or two 0s up to the blank. The walk of step 6 can halt only over a dangerous right side. Condition J:
+   *if the right side is dangerous, then b1 is even, or b2 exists and is not 2 or 3.* It looks at two blocks of the word
+   only. In 46,000 random ticks from V (x = 4 to 44, `c/last_block.c`) the reason why the word is safe was always in
+   these two blocks. From arbitrary starts J is not an invariant by itself: of 28,595 small starts with the right tail
+   that visits have, followed for 1,500 steps, 48 lose it, all with the right side (1 0)* 11 followed by `00` or
+   `0 1 0 11` and a word o (3 o)*; of 67,742 longer random ones, 410 lose it. The other starts did not halt.
+   So J needs a second condition on which right sides can occur.
+8. **Search for that condition as an automaton** (`c/right_dfa.h`, `c/right_closure.cpp`: the FAR closure of
+   `tools/far` with the word kept exactly and the right side read by the automaton). Features that turned out to be
+   needed, found by `c/merge_search.cpp`, which looks for a chain of merged right sides that ends in a false halt: the
+   number of blocks of 2 or more cells up to the blank (capped), the exact last blocks of the tape, run lengths exact
+   up to 6 and then mod 4, whether a single 1 is isolated, and the exact length of zero gaps. About 400 parameter
+   choices were tried and none has closed. The failures of the better ones come after 5 to 22 million events, against
+   less than 0.3 million for a plain window of tokens. The real run visits few states of these automata (460 to 2,648
+   in 5*10^8 steps), but the closure needs far more, so a more exact grammar of the right sides is the thing to find.
+
+So the invariant, and with it "the machine never halts", is reduced to two statements that are tested but not proved:
+the rest of the trip lemma in 5 (that the head otherwise comes back in B or C over a block word; the part about
+D and E is 6) and phase 2 for all a, all lists of even blocks and all x.
+
+A closed-set search was tried for this (`c/acps.cpp`): n-gram closed position sets in which every cell carries a mark
+that is a function of the tape beyond it (whether F would stop safely from there, run lengths mod 4, the bit before
+the run, the distance to the end of the tape mod 2 or 4, or a run-length summary of the next tokens), seeded from the
+real configuration at step 3,000,000. None of the variants closes at windows of 4 to 12 cells (up to 17 million local
+configurations). The false halts are all of one kind: a short left part and a short right part that each occur, put
+together into a small tape that really halts. So an invariant has to tie the block at the left end to the tail at the
+right end exactly, which a product of two side languages does not do.
+
 ## Files
 
+- `py/tripmap.py` (the rule `trip_model`, the arithmetic `cap`/`adv`, the driver `run`), `py/test_tripmap.py`, and the tools they call: `c/trip.c` (one trip, or any run up to the next new cell on the right, from a given configuration), `c/resync.c` (run from a configuration until the tape is again word | clock), `c/visits.c` (tapes at the visits of the right end). `for f in trip resync visits; do gcc -O2 -o c/$f c/$f.c; done; cd py && python3 test_tripmap.py` prints `TRIPMAP_OK` (about a minute); `python3 tripmap.py 100` prints the phases up to tick 90.
 - `lean/HaltPred.lean` (every configuration that halts after exactly k more steps, k = 1, 2, 3, both directions) is written by
   the batch's generator: `python3 ../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/py/halt_pred.py 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA 1 2 3 > lean/HaltPred.lean`.
 - `lean/rules.py` writes `lean/Rules.lean` (the halting context, the right-end rule and the shift rules, proved by
@@ -68,6 +277,15 @@ into the word, so the induction needs a different decomposition of the tick.
   python3 py/periods.py rec.txt B` prints the steps between records and the corrections to doubling.
 - The near-miss search: `FROM=20000000 ./forbid M 3e10 F:001` with `c/forbid.c` of
   [`../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c`](../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c).
+- `lean/TripRules.lean` (written by `lean/trip_rules.py`) and `lean/Chain.lean`: the carry through a separator, kernel
+  checked by `lean/check.sh`.
+- `c/visitclass.c`: the closure test for the class V of right-end visits.
+- `c/entries.c`, `py/tick_blackbox.py`, `py/solid_word.py`, `py/tick_two_phase.py`, `c/tick_finish.c`: the tested
+  steps of the proof plan for x >= 4.
+- `c/last_block.c`, `py/local_condition.py`, `c/right_dfa.h`, `c/right_closure.cpp`, `c/merge_search.cpp`: the local
+  condition and the search for an automaton of right sides (steps 7 and 8).
+- `c/hopscan.c` (every walk of F over 0s in the real run), `c/smallwords.c` (all small words with a clock) and
+  `c/acps.cpp` (the closed-set search with marked cells; does not close).
 
 ## Next steps
 

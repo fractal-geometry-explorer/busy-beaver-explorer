@@ -208,3 +208,106 @@ learned at 12 to 16 cells; that needs the checker of `py/closure_ngram.py` in a 
 one stops at 4 million abstract tapes). That is the next step, with the carry-chain reading above as the thing
 to prove by hand if it fails.
 
+## The compiled pattern closure does not scale; the trip to the left for even x (24 December 2026, night)
+
+**Compiled checker.** `c/closure_ngram.cpp` is `py/closure_ngram.py` in C++ (round by round the same number of
+abstract tapes on N = 6, W = 6, P = 6: 40,644, 132,652, 209,961, ...; 20 times faster). With 10-cell patterns
+and 16 cells written out before the block (`./closure_ngram 10 10 16 10 30000000`) it passes 30 million abstract
+tapes in the first round, in 90 s, with 187 patterns and 819 right ends, and no end in sight. The cost is the
+window around the head: soundness needs as many cells written out on each side of the head as the patterns are
+long, so the tapes multiply as (left half) x (right half). 12 to 16 cells with 20 to 25 before the block, the
+sizes the random test asks for, are out of reach this way. No answer either way.
+
+**The trip for even x**, from the move table. After the visit B joins the single 1 to the run (x + 2 cells) and
+arrives at its left gap as B. Then, run by run to the left, with y the next run and y' the one after it:
+
+- y = 1: C bridges it to y' (a run of y' + 2) and B walks on; it arrives at the next gap as D if y' is odd.
+- y odd, 3 or more: C zigzags over y, leaves (y - 1) / 2 single 1s, bridges the first cell to y' and B walks on
+  (D at the next gap if y' is odd).
+- y even: C zigzags, leaves (y - 2) / 2 single 1s, fills two cells (a run of y' + 3) and B walks on (D at the
+  next gap if y' is even).
+- B at a gap repeats the step one run further left. D at a gap moves that gap one cell to the right and F turns
+  back: it bounces off or passes whatever the way down left behind, and each bounce sends C down again.
+
+So the depth of a trip is set by the parities of the runs, one binary choice per run, like a carry. The cost of
+the visit is not a function of a few runs: on 3,183 real visits with even x (10^9 steps; cost 2: 2,533, cost 3:
+155, cost 4: 495), knowing x alone misjudges 616, knowing three runs exactly 162, five runs 58, six runs 54.
+
+**Where this leaves the proof.** The bound of four holds on 21,383 real visits and fails on 0.1% of random tapes,
+and it depends on the parities of runs arbitrarily far to the left. A cell-level pattern closure cannot hold
+that at a feasible size. The description that fits is at the level of runs: an alphabet of run lengths (small
+ones exact, long ones by parity or mod 4), the twelve moves as the step relation (they are Lean theorems
+already), and the same closure with the block as a bound. That engine is not written.
+
+## The closure at the level of runs fills up (24 December 2026, late night)
+
+`py/closure_runs.py` is the engine proposed above: runs of more than K ones are one token with a parity, the left
+part is any list of runs whose every N consecutive run classes are in a learned set, the block is a bound, and
+the steps are plain machine steps (long runs are crossed by F in one move and by B and D by parity). It runs, and
+it does not close: with K = 4 or K = 6 and patterns of N = 3 runs it passes 1.5 million abstract tapes in the
+first round, and by then the learned set contains **every** triple of run classes (216 of 216, 512 of 512). The
+left part has become "any runs", which the first closure test already showed is too weak. The cause is a
+feedback: an abstract tape that is not a real one leaves its own patterns in the set when the head moves on,
+and those allow more tapes that are not real.
+
+For comparison, the real left part at wall visits uses 335 of the 729 triples of runs clipped at 9. So a set
+that small is not what a closure of this kind finds on its own, and longer patterns only postpone the filling
+up while the number of abstract tapes grows.
+
+**Where this leaves the machine.** Three closure engines (any left part, cell patterns, run patterns) all fail
+for the same reason: the bound of four cells per visit depends on parities along the whole trip to the left,
+and these engines forget what the trip did as soon as it is a few runs away. What is known and checked:
+the twelve moves and the wall rules (Lean), a halt only behind the block (hand argument), gain 4 and loss 1 to 4
+on 21,383 visits (10^9 steps), and the exact cost rule for odd x. What a proof still needs is a statement about
+the trip itself: for instance that the tape left of the block is always a tape a trip has just rebuilt, in a
+form small enough to state. I do not have that statement.
+
+## What a visit leaves behind: a set of tapes that is almost closed under one visit (24 December 2026, after midnight)
+
+Seen from one wall visit to the next the machine is a counter with carries: the tape left of the block has about
+650 runs at step 3e6, and a visit rewrites the last 6 to 40 of them in most cases and 100 to 400 now and then
+(visits 302 to 310: 6, 39, 14, 10, 6, 14, 8, 22, 77 runs; visit 326: 428).
+
+`py/visit_language.py` takes the 21,201 tapes at the ends of the visits of a 10^9-step run, read as runs clipped
+at 12: S = the 743 triples of consecutive runs that occur, E = the 178 endings (last four runs before the gap).
+It then builds random tapes whose triples are all in S and whose ending is in E, and runs one whole visit on
+each:
+
+- **Cost:** in seven rounds of about 2,400 visits (16,800 in all) none costs more than 4 cells, none halts, none
+  fails to end. (With real cell patterns and a 3-run ending, the earlier test, 0.1% did.) Over the nine
+  combinations of 3, 4, 5 runs and endings of 4, 6, 8 runs there was one costly visit in 17,000.
+- **Closure:** the tape after the visit has all its triples in S in 99.6% of cases and its ending in E in 98.7%.
+  Adding what leaks out and repeating, the sets grow slowly and have not settled after seven rounds: 743 to 776
+  triples (of 1,728 possible), 178 to 216 endings.
+
+So here is a statement of the kind the proof needs, as a conjecture: **at the end of every visit the runs left
+of the block lie in a set given by its triples of runs and its four-run endings, of roughly these sizes, and
+from every tape in that set the next visit costs at most four cells and ends in the set.** What is missing for
+a proof: the sets are not yet closed (the leak is small but has not stopped), and "from every tape" needs an
+exhaustive check of one visit over an abstract tape, for which `py/closure_runs.py` would have to run with this
+set fixed for the untouched part instead of a learned one.
+
+## Correction: the visit-end set does not close (24 December 2026, after midnight, later)
+
+The section above called the set "almost closed". Followed up properly it is not. `py/visit_closure.py` draws
+the random tapes uniformly instead of by frequency, keeps long runs by parity, and follows every new pattern or
+ending with tapes that contain it:
+
+| patterns of | start | after | possible | costly visits |
+|---|---|---|---|---|
+| 3 runs, endings of 4 | 829 | 2,053, no longer growing | 2,744 | 19 of 99,352 |
+| 4 runs, endings of 6 | 3,422 | 16,550 after 280 s, still growing | 38,416 | 12 of 78,804 |
+| 5 runs, endings of 6 | 12,038 | 46,366 after 280 s, still growing | 537,824 | 5 of 91,071 |
+
+So the triples close only when three quarters of all triples are allowed, and then a visit can cost more than
+four cells (6 in the examples; endings such as `7 7 1 2 1 2 1` and `7 1 6 1`); with longer patterns the set keeps
+growing. The earlier test looked closed because drawing by frequency keeps to typical tapes. No halts and no
+visits that fail to end in any of these runs.
+
+**Summary of the search for the invariant.** Every description by local patterns, of cells or of runs, at all
+times or only at the ends of visits, either fails to close or closes on a set that admits costly visits. The
+real run's bound of four (21,383 visits) is a property of where the run actually goes, not of a pattern
+language of these sizes. What a costly visit would mean for halting is also open: one visit costing 5 to 9
+cells does not halt the machine; the block would have to be used up, and it is 18,737 after 10^9 steps and has
+never shrunk.
+

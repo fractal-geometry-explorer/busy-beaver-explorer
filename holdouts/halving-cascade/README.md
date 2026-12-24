@@ -92,9 +92,65 @@ three sweeps per 16 by an exactly known clock; if its response to a sweep could 
 list of blocks, the halting question becomes a question about that map, as for the F10 pair
 (`holdouts/F10-doubling/`).
 
+## 5. The halt chain of Y and Z (24 December 2026)
+
+Y and Z move right with the same four transitions (A0, A1, B1, F0), so the following holds for both.
+
+**Only one kind of wall matters.** A head moving left never crosses two 0s in a row (E on a 0 goes to F, and F on a 0
+turns back), so a run of three 0s that lies right of the head is always met from the right first, and that meeting
+shortens it. The walls of section 2 that are hit 113,000 (Y) and 169,000 (Z) times are of this kind: a rightward sweep
+in state A makes them by erasing a run of 1s and the same sweep removes them on its way back. A halt needs a run of
+three 0s made with the head on its *left*. Reading the tables, the only way to make one is F turning back on a 1 that
+is followed by `0 0`.
+
+**The chain.** That takes four visits of the rightward sweep to the same place, with the state on arrival
+alternating (each step is a Lean theorem for every tape around it, `chain1_…` to `chain4_…` in each machine's
+`lean/Rules.lean`):
+
+| visit | arrives | sees | leaves | Lean |
+|---|---|---|---|---|
+| 1 | A | `0 0 1 0 0` (two `00` defects one pair apart) | `1 1 1 0 0`, turns back | `chain1_make_111_00` |
+| 2 | F | the run of 1s | `0 1 1 0 0`, turns back | `chain2_F_turns_at_111` |
+| 3 | A | `0 1 1 0 0` | `0 1 0 0 0`: a wall right of the head | `chain3_wall_left_of_head` |
+| 4 | F | `0 1 0 0 0 1` | D on a 1: **halt** | `chain4_halt` |
+
+If visit 2 or 3 arrives in the other state the pattern is erased, and if visit 4 arrives in A the wall is filled
+with 1s (`chain4_safe`). Whether a visit arrives in A or F is the parity of the block before it (section 1).
+
+**How far the runs get.** Plain simulation to 4·10^10 steps (`c/chain.c`, outputs `py/chain-4e10-Y.txt`,
+`py/chain-4e10-Z.txt`) and an exact run-length simulation to 10^13 steps (`c/hunt.cpp`, 7 seconds a machine; its
+events agree with the plain run step for step up to 4·10^10):
+
+| to 10^13 steps | visit 1 (S1) | visit 2 in the turning state (S2) | visit 3 (S3: wall left of the head) | visit 4 in the turning state (halt) |
+|---|---|---|---|---|
+| X | 46 | 18 | 0 | 0 |
+| Y | 25 | 8 | 2 (steps 237,808 and 12,617,745,441) | 0 |
+| Z | 10 | 1 | 0 | 0 |
+
+**X has the same chain** with B and A in the roles of A and F (B and A swap on every `01` crossed, B erases 1s, A
+turns back on a 1) and D in the role of C: `B> 0 0 1 0 0` leaves `1 1 1 0 0`, and a halt is `B> 0 0 0 1`. The
+five steps are Lean theorems for X too (`chain1_make_111_00`, `chain2_A_turns_at_111`, `chain3_wall_left_of_head`,
+`chain4_halt`, `chain4_safe`).
+
+The visit-1 events are spread over the whole run (Y: 2 to 3 per factor of 10 in the step count). Y has twice been
+one arrival parity away from halting; both times the fourth visit came in the safe state. This is an observation,
+not a proof in either direction: nothing here shows the arrival parities are free (X reaching visit 2 eighteen
+times and visit 3 never suggests they are not, at least in X), and nothing shows a law that forbids the fourth
+step. It does change what the question is: these machines may halt after a very long time. The four-step chain is
+the only route found; that there is no other way to put a wall left of the head rests on reading the tables, not
+on Lean.
+
+**Halt hunt.** Three longrun jobs (`<machine>-halt-chain-hunt` under `/mnt/project-files/jobs/`, started
+24 December 2026) run `c/hunt.cpp` towards 10^20 steps, logging S1, S2, S3, the safe fourth visit (V4) and a halt.
+
 ## Files
 
 * `c/cascade.c`: plain simulator with three outputs (defect lists per sweep, depth per sweep, wall entries).
+* `c/chain.c`: logs the stages S1, S2, S3 of the halt chain (section 5); `py/chain-4e10-Y.txt`, `py/chain-4e10-Z.txt`
+  are its outputs to 4·10^10 steps (about 7 minutes each).
+* `c/hunt.cpp`, `c/verify.py`: the exact run-length simulator of the halt hunt (two stacks of cells and runs
+  `(ab)^n`; a run is crossed in one go only by a rule checked by direct simulation; 128-bit step count) and its
+  checkpoint check. `LR_CKPT=dir ./hunt MACHINE 13` runs to 10^13 steps and writes `dir/events.txt`.
 * `py/cascade.py`: runs it for the three machines and prints and saves the checks above
   (`python3 holdouts/halving-cascade/py/cascade.py 1e10` takes about 15 minutes; `py/cascade-1e10.json` is its output).
 * Lean: `holdouts/<machine>/lean/Rules.lean` (regenerate with each folder's `py/rules.py`, check with `lean/check.sh`).

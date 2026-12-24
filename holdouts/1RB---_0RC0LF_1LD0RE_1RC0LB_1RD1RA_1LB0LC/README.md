@@ -230,6 +230,66 @@ the same order; the direct run stopped there with a tape 16,529 cells wide, befo
 do not count the same moves, since the Lean run also crosses some of these shapes by its general crossing rule,
 so the comparison goes by configuration.)
 
+**The cycle as a queue** (observed; `py/cycle_starts.py`, 45 cycle starts in the first 10^8 steps). At the start of each cycle the tape is
+a list of blocks `1110 (110)^k` on the left, the three cells `1 1 1`, and the counter `0 1 (001)^N`. Written as
+the sizes k from the head outwards, the list of one cycle and the next compare as follows in every one of the 43
+cycles that start with at least two blocks: the two blocks nearest the head, of sizes A and B, are gone; the new counter is N' = A + 4B + 13; every
+other block has grown by 2, in the same order; and only the far end is different, by a piece that takes a
+few forms (nothing added; `2 0 2 2 ... 2` added; a final `2 2` replaced by `14 0 2 0 2 2 2`; a final `0` replaced
+by `4 0 0 ... 0`; a final run of `0`s removed; three more seen once or twice). So the list is a queue: two blocks
+leave at the near end and feed the counter, the rest age by 2, and new small blocks enter at the far end. For
+example the cycle starting at step 26,373,565 has N = 193 and the list `38 38 40 40 32 ...` (92 blocks); the next
+has N = 203 = 38 + 4·38 + 13 and the list `42 42 34 ...` followed by nine new blocks `2 0 2 2 2 2 2 2 2`. The
+formula for N' agrees with the proved rules (`full_turn`, `transfer_end_gen`). Beyond the blocks the left end of the tape holds a run of the same period 4 (`1110` shifted), up to 239 cells
+long in these cycles; it shrinks by about 30 to 40 cells per cycle while it lasts, and runs of blocks of size 0
+are created and removed in bulk (up to 60 at once). Which form the far end takes is not
+worked out yet; it is where the remaining counter meets the end of the list, and it is the part a proof would
+have to control. Blocks of odd size appear there (sizes `1 2`, `1 0 2 ...`) and are even again one cycle later.
+
+**The far end of the queue** (observed; `py/cycle_table.py` on the cycle starts printed by
+`lean/EngineRun.lean ... cycles`). In 225 consecutive cycles of the Lean run the counter rule N' = A + 4B + 13
+holds every time. Let d be (N − 1)/2 minus the number of blocks: roughly, how much of the counter is left when the
+conveyor has passed the whole list. The change at the far end depends on d, on the last few blocks, and on r,
+the length of the run of period 4 beyond the last block; blocks of size 0 (`1110` repeated) are the same pattern
+as that run, one cell out of step. What the table shows:
+
+- d < 0: the counter runs out inside the list. The blocks beyond that point do not grow, and the block at that
+  point loses 1 (so it has odd size, for example `2^7` becomes `1 2^6`); one cycle later it has lost 1 again. A
+  final run of z blocks of size 0 always came with d = −z − 4 and was read as 4z − 1 cells of the run afterwards.
+- d ≥ 0 and a long run: new blocks are cut from the run. After an empty far end the new blocks are `2 0 2^(d+3)`
+  and r drops by 23 + 4d; after a final `2 2` they are `14 0 2 0 2^(d+1)` and r drops by 21 + 4d.
+- d ≥ 0 and the run used up (r = 2): a final `0` becomes `4 0^(2d+6)`: two new blocks of size 0 for each unit of
+  d. When the run ends part of the way, mixed forms appear (`14 0 2 0 2^3 4 0^7`, `12 2 0^17`, `18 0^13`).
+
+So the far end is a small machine with counters (d, r, the number of zeros) and a few shapes, driven by d, which
+in turn comes from blocks that were made at the far end about half a list earlier. This is not a proof of
+anything; the forms above are fitted to the cycles seen, 36 different far ends among them.
+
+**The far end one counter unit at a time** (observed; `py/far_end_steps.py`, first 3·10^7 steps). The per-cycle
+forms above come from a small set of single steps. Take the moments when the head is in state D at the boundary
+`1 1 D> 0 1 (001)^g1 1 (001)^g2`, the list of entries and the counter `(001)^m` to the right, and little left on
+the left; from one such moment to the next m goes down by one. When no ordinary block is left on the left, 28
+kinds of change occur in 264 such steps, and two of them do most of the work:
+
+- *run step* (two units of the counter, 34 of 34 cases): the left side `(1011)^k 1` becomes `(1011)^(k-1) 1`, the
+  boundary becomes g1' = 2, g2' = g1, and one new entry `(001)^(g2+1)` joins the head of the list. One `1011` of
+  the left-end run is turned into a run of two `001`: this is where the new blocks of size 2 come from.
+- *bare step* (one unit, 132 of 132 cases): the left side is just `1011`; g1' = 0, g2' = g1, and one new entry
+  `(001)^(g2+1)` joins the list. Repeated, it adds entries `0 001`, the blocks of size 0, one per unit.
+
+The other 26 kinds are the passage from the last ordinary blocks into the run (each seen 1 to 7 times). They are
+what gives the far end its odd pieces (`14 0 2 0`, `12 2`, `18`). A halt needs state C to meet `1 1 1` on its way
+right (C1, E1, then A on a `1`). A run of blocks of size 0, `1110 1110`, holds exactly that after each `0`: if the
+head came onto one of those `0`s in state B or D, the machine would halt within four steps. So the far end is also
+where the halting transition is closest, and a proof has to show that the 26 kinds above, and any others, never
+do that.
+
+```sh
+# cycle starts from the Lean run (LEAN_PATH as lean/check.sh sets it), then the far-end table
+lean --run holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/EngineRun.lean 20000 A cycles > /tmp/cycles.txt
+python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/cycle_table.py /tmp/cycles.txt
+```
+
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh
 python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/engine_check.py 20000000

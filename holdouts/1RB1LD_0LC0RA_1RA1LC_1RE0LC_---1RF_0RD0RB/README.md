@@ -33,6 +33,196 @@ of ticks:
 How far back a tick rewrites the region is heavy-tailed. Over 11,392 ticks, about half touch only the last 20 cells,
 563 reach 20-39 cells, 109 reach 80-99, and 30 still reach 720-739.
 
+## The region is layered, not irregular (24 December 2026, measured)
+
+Item 15 of the 24 December brainstorm asked to treat the region as a register read once per tick. The region turns
+out to have three levels. Nothing in this section is proved; `py/macro.py` checks the first point against the
+machine, the rest is read off a run of 3·10^10 steps (195,775 ticks).
+
+**1. The machine is "fill the nearest 00, then transduce".** Between two visits of B to a 0 the machine does exactly
+two things (`py/macro.py`, compared with the raw machine at every turn):
+
+- *fill*: C walks left to the nearest `00`, writes `11` there, and B starts on the next cell;
+- *pass*: B reads left to right as a transducer until it stands on a 0:
+  `111 → 110`, `10 → 01`, `1101 → 1111`, `11001 → 11011` (then F: `1 → 0`, `01 → 11`, `001 → 011`).
+
+A halt is B on `11000` or F on `000`. The `00` pairs are therefore the only places where work starts, and they behave
+like a stack: the rightmost one is used first.
+
+**2. Level one: a sea of 6s.** Past the first 2,000 cells the region is made of long stretches of runs of length 6
+(`1111110` repeated) and stretches of `2 10 6` repeated, with small clusters of 2s and 10s between them. One pass
+over a stretch of 6s leaves it as it is, and each cluster flips between two or three shapes (`2 10 2` and `10 2 10`
+for example), which is why a snapshot looks irregular. At the tail the last few runs go through a fixed cycle: either
+**22 ticks** that add two runs of 6 and four copies of `10` to the tail, or **27 ticks** that add one `2 10 6` and
+three copies of `10`. Of the 195,775 ticks, 136,843 lie in 22-cycles and 47,979 in 27-cycles.
+
+**3. Level two: a slow `00` crossing the region.** While a cycle repeats, one `00` (seen as `2 . 3` or `2 . 7` in
+run lengths) travels from the left part to the tail: 15 to 110 runs per cycle through 6s and clusters, and 6 triples
+per 22-cycle through `2 10 6`. The passes start at it, so everything to its left stands still. When it reaches the tail the
+cycle breaks for 65 to 148 ticks, a new stretch begins, and a new `00` starts from the left. From tick 5,000 on the
+run is 81 such stretches (`py/regimes_3e10.txt`; the last is cut off by the end of the run), with a clear pattern:
+
+- a 22-stretch is followed by another 22-stretch of nearly the same number of cycles (break of 65 to 71 ticks), or
+  by a 27-stretch of about 1.2 times as many cycles, which is 1.5 times as many ticks (break of exactly 148 ticks);
+- a 27-stretch is always followed by a 22-stretch of nearly the same number of cycles (break of 71 to 126 ticks);
+- the number of cycles per stretch grows slowly, from 9 at tick 5,000 to 323 at tick 181,584, because the region
+  the `00` has to cross gets longer. Neighbouring stretches that leave no cluster between them merge into one.
+
+**4. Level three: the left 2,000 cells.** At 3·10^9 steps the region holds 36 `00` pairs; 34 of them sit in the
+first 2,000 cells and the same 20 leftmost ones were there at 10^8, 3·10^8, 10^9 and 3·10^9 steps. How far left the
+machine still reaches grows roughly like the logarithm of the step count (counted from the start cell, nothing left of cell 729 is rewritten after
+step 10^6, nothing left of 1,195 after 7·10^7, nothing left of 1,410 after 6·10^8, up to 3·10^9). This part acts as the store from which each new `00` is launched.
+
+**What this says about halting.** The tail holds at least 0.29 cells per tick after tick 1,000 and gains 8 cells per
+22-cycle and 6 per 27-cycle, so a halt would need a break between stretches that eats the whole tail, or a `000`
+inside the region; neither has been ruled out. The next section gives the two laws that say which stretch comes
+next and how long it is.
+
+```sh
+python3 holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/py/macro.py 3000000       # model = machine
+gcc -O2 -o /tmp/ticks holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/c/ticks.c
+/tmp/ticks 30000000000 > /tmp/ticks.txt                                               # 80 s
+python3 holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/py/regimes.py /tmp/ticks.txt
+gcc -O2 -o /tmp/snap holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/c/snap.c
+/tmp/snap 9000000000 62532 65039 67612 | python3 holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/py/strata.py 420
+```
+
+## The two stretch laws, and no halt in 1.2359·10^14 steps (24 December 2026, measured)
+
+`c/rsim.cpp` runs the fill-and-transduce model on runs instead of cells: the tape is two stacks of blocks
+(pattern, count), and a pass that meets a long block whose pattern returns the head to the same state jumps the
+whole block. It counts raw machine steps exactly. Checked against the plain machine: the whole tape at ticks 5, 20,
+100, 331, 1,000, 5,000, 20,000 and 40,000, and the step count at tick 195,771 (29,998,814,083, the same as
+`c/ticks.c`). **It reaches 12,000,000 ticks, which is 123,594,446,670,983 machine steps, in about ten minutes, with
+no halt.** (The earlier bound was 4.14·10^10 steps.)
+
+From tick 20,000 to tick 12,000,000 the run is 183 stretches (`py/stretches_12M.txt`, read by `py/stretches.py`).
+
+**Law 1: what follows is set by how the crossing `00` meets the tail, and there are eleven ways.** The last six runs
+before the tail at the moment the cycle breaks decide the rest, with no exception in 182 breaks:
+
+| stretch | last runs at the break | break (ticks) | next stretch | seen |
+|---|---|---|---|---|
+| 22 | `2 2 2 4 3 .` | 134 | 27 | 28 |
+| 22 | `6 6 6 6 8 9` | 80 | 22 | 28 |
+| 22 | `6 10 2 8 3 .` | 95 | 22 | 26 |
+| 22 | `6 6 10 4 3 .` | 95 | 22 | 26 |
+| 22 | `6 6 6 6 6 12` | 92 | 22 | 23 |
+| 22 | `6 2 2 2 2 .` | 22 | 22 | 23 |
+| 27 | `6 2 10 4 7 8` | 101 | 22 | 9 |
+| 27 | `2 6 2 6 6 .` | 115 | 22 | 8 |
+| 27 | `2 10 6 10 2 8` | 126 | 22 | 4 |
+| 27 | `6 2 6 . 7 12` | 156 | 22 | 4 |
+| 27 | `10 2 8 3 6 12` | 167 | 22 | 3 |
+
+(Break lengths here are as `c/rsim.cpp` detects them, 14 ticks shorter than in `py/regimes.py`.) The six ways a
+22-stretch can end are close to equally frequent, so a 27-stretch follows about one time in six (28 of 154). Which
+way occurs depends on the tick of the cycle at which the `00` arrives, that is on the crossing time mod 22, and the
+sequence of ways looks random; one run of 40 22-stretches in a row occurs between ticks 4.1 and 10.0 million.
+
+**Law 2: the crossing time is the number of `2 10 6` triples divided by 6.** The `00` crosses a stretch of 6s in a
+single pass, takes one cycle per 6 triples of `2 10 6` (in either cycle), and loses a little time at each cluster.
+With t the number of triples in the region when a stretch starts and q its number of cycles:
+
+- 22-stretch: q = t/6 + r;
+- 27-stretch: q = (6/5)(t/6 + r), because the tail lays down one new triple per cycle while the `00` catches up at 6
+  per cycle; it adds q triples, so t grows by the factor 1.2 at every 27-stretch and stays put otherwise;
+- the remainder r grows slowly with the number of clusters: 18 at tick 20,829, 65 at 199,200, 121 at 982,487, 203
+  at 3,659,066, 303 at 11,680,967, while t/6 grows from 22 to 11,391.
+
+So the run from tick 20,000 on is, to the precision of r, a walk: draw one of six endings; five keep t, one
+multiplies it by 1.2.
+
+**What is still missing for a decision.** (a) A proof that the eleven endings are all there are: the ending depends
+on the arrival tick, the shape of the `00` and the shape of the left store it restarts from, and only the first has
+been varied by the run. (b) The clusters: 4,500 blocks at tick 11.7 million, each crossed and changed once per
+stretch; their shapes repeat but no closed list is proved. (c) The left 2,000 cells, which change at ever longer
+intervals. None of the eleven endings comes near a halt: the tail holds over 32% of all cells at every stretch start after tick 20,000.
+
+```sh
+g++ -O2 -o /tmp/rsim holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/c/rsim.cpp
+/tmp/rsim 12000000 /tmp/dump.txt > /tmp/stretches.txt        # prints the step count at the end
+python3 holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/py/stretches.py /tmp/stretches.txt /tmp/dump.txt
+/tmp/rsim 40001 /tmp/d.txt 5 20 100 331 1000 5000 20000 40000   # run lists to compare with c/snap.c
+```
+
+## Toward a proof: what holds, what fails (24 December 2026)
+
+**No `000` forms inside the tape (argument on the run-level model, not yet in Lean).** Write the tape as runs of 1s
+separated by single 0s, a run of length 0 standing for `00`. A pass creates an empty run only by `10 → 01` with no
+pending 1s, and then leaves one pending 1 right after it, so the next run is not empty; the runs emitted by the
+other rules are never empty; a fill or a return removes an empty run and never puts two next to each other. So two empty runs are never adjacent, and
+`11000` or `000` under the head can only be the blank at the right end. A halt therefore needs the head to reach
+the right end either in F on a last run of length 1, or in B on a last run of length 2 mod 3; both need the tail of
+`10`s to be down to at most one copy. The 12-million-tick run has no empty runs side by side in any of its 435 dumps.
+**So the machine never halts if the tail never shrinks to one copy**, and everything else is about the tail.
+
+**The tail cannot be protected locally (`py/game.py`, negative result).** Take the last K runs before the tail as
+known and let an adversary choose the head state of every pass that arrives from further left. Then the tail can be
+shrunk for ever: for K = 2, 3, 4 the search finds cycles that lose one or two copies per round (for example
+`8 | tail` → `2 4 | tail` → `8 | tail`, one copy lost each time). The growth of the tail is not a property of the
+boundary alone; it needs what the passes bring from the region.
+
+**Law 1 is exact: the ending is the number of triples to cross, mod 6 or mod 5 (`py/exper.py`).** Restart the
+simulator from the tape at tick 117,000 (a 22-stretch) with m triples of `2 10 6` deleted ahead of the crossing `00`,
+m = 0..65: the six endings come in the fixed order `6 6 6 6 6 12`, `6 10 2 8 3 .`, `2 2 2 4 3 .`, `6 6 6 6 8 9`,
+`6 6 10 4 3 .`, `6 2 2 2 2 .` with period 6, each 11 times, and nothing else. From tick 123,000 (a 27-stretch),
+m = 0..35: the five endings with period 5 (the `00` gains 5 triples per cycle on the tail). So the eleven endings
+are all the endings these arrivals can produce, and "one time in six" is the residue of a count.
+
+**The region is a two-state medium: a sea of 6s with alternating 2s and 10s (`py/sweep.py`).** A pass crosses 6s
+in one of two modes and leaves them unchanged: F (4 pending 1s, next run whole) and O (4 pending, first 1 of the
+next run already used). A 2 met in mode F becomes a 10 and switches the pass to O; a 10 met in mode O becomes a 2
+and switches it to F. So along the region 2s and 10s alternate, every pass flips all of them, and successive passes
+must enter in alternating modes. The stretches of `2 10 6` are this pattern at its densest. In the dumps at ticks
+59,567, 702,843 and 11,938,365 the region right of the store holds 492, 1,506 and 3,510 such defects with no break
+of the alternation. The wrong meeting makes the crossing `00`: a 10 met in mode F becomes `2 2 . 3`, a 2 met in mode
+O becomes `4 3`. The crossing `00` is therefore a domain wall: left of it the medium has been flipped once more than
+right of it. This also explains the clusters: 3,207 different ones have occurred between the long stretches and new
+ones keep coming, but they are only different spacings of the same alternating 2s and 10s.
+
+**Both boundary cycles are closed rules (`py/cycles.py`).** Call a pass that starts left of the last stretch of
+the region a far pass. In a sea of 6s with far passes arriving alternately in modes F and O, the boundary returns
+to the same word after 22 ticks and 12 far passes with 4 more copies in the tail. Over `2 10 6` triples with the
+word `10 12 5` it returns after 27 ticks and 12 far passes with 3 more copies. The check records that no pass looks
+at the far ends of the window outside the invariant states, so one run covers every longer region and tail. This is
+a check on the run-level model, not Lean. There is a third closed cycle in the model (4 ticks, 2 far passes, 2
+copies) that the machine was not seen to hold for long.
+
+**What the wall is, and why there are eleven endings (`py/walls.py`).** A far pass starts at the wall. In pure 6s
+the wall's `2 2 . 3` dissolves into a matched pair `2 10` and the pass runs on in mode F. At the next 2 or 10 it
+arrives in the wrong mode and the wall forms again there. So the wall moves one 2 or 10 per far pass, which is the
+6 triples per cycle of law 2, and it lives exactly as long as there is a 2 or 10 ahead of it. After the last one
+the pass reaches the boundary out of turn, and that single out-of-turn pass is the break. A model with nothing
+else in it (triples, a wall of the shape `2 . 3`, then the boundary in its cycle; later far passes enter in the
+mode that fits the leftmost 2 or 10) gives exactly six outcomes for a 22-cycle boundary, by the number of triples
+mod 6, one of them leading to the 27-cycle, and exactly five for a 27-cycle boundary, by the number mod 5, all
+leading to the 22-cycle. That is law 1. The break lengths differ from the table above because `c/rsim.cpp`
+needs extra cycles to recognise a stretch. In all eleven cases the tail is longer after the break than before
+(by 1 to 19 copies), and in the real run the tail grew across each of the 217 breaks (by 5 to 27 copies
+between detected stretches). With 30 to 80 alternating 2s and 10s at random spacings in place of the triples,
+150 trials gave no halt; the 72 trials with a stretch long enough to detect ended in the same six ways.
+
+**So the right side is understood, under one assumption.** If every far pass starts at a wall, and the 2s and 10s
+between the walls alternate, then the boundary only ever runs its cycles and the eleven breaks, the tail gains in
+each of them, and the machine does not halt. The assumption is about the left store: it must release walls one at
+a time into a medium in the right phase. That is what the run shows for 12 million ticks, and it is not proved.
+
+**With the sea known and only the mode hostile, the tail search does not close (`py/seagame.py`, inconclusive).**
+If the left side is 6s and an adversary picks F or O for every arriving pass, no tail-shrinking cycle shows up in
+300,000 explored windows (worst total loss 17 copies), but the adversary can write ever longer words in front of the
+tail, so the search does not finish. The real passes alternate modes except once per stretch.
+
+**The left store grows by accretion.** The part of the tape that is the same at every later stretch start grows
+from 1,025 cells (tick 4,461) to 2,054 (tick 116,953), 2,630 (tick 1.13 million) and 3,456 cells (tick 11.9
+million), a few runs per stretch, with setbacks (608 runs unchanged at tick 10.2 million, 558 one stretch later).
+Each new `00` starts from its right edge.
+
+Still open, in order: (1) the left store: which words it can hold, and that it releases one wall at a time with
+the medium to its right in the right phase; (2) the cases of `py/cycles.py` and `py/walls.py` as proved rules (the
+wall's step through one 2 or 10, the two cycles, the eleven breaks) instead of checked runs; (3) the bound on the
+tail inside a break, which the model shows but does not yet state as a rule.
+
 ## Rules proved in Lean (`lean/Rules.lean`, generated by `lean/rules.py`)
 
 - `zig`: `L (10)^n 1 0 C> 1 R` reaches `L C> (10)^n 1 0 1 R` in 4n + 4 steps.
@@ -45,8 +235,10 @@ machine halts only when D reads 0 with a 0 to its right (E reading 0). No rule f
 
 ## For later
 
-- Find the signals that rewrite the irregular region: where a tick's change starts, how it travels, and what it
-  leaves behind. Then look for a larger-scale structure in the sequence of 2s, 6s and 10s.
+- Prove the two boundary cycles, the 6-triples-per-cycle crossing and the eleven endings as rules on run lengths
+  (the pass is a transducer with a pending count and a one-cell offset; `c/rsim.cpp` already finds its block jumps).
+- Vary the shape of the `00` and of the left store by hand to see whether a twelfth ending exists.
+- List the cluster shapes and their change per crossing; look for the same layering in the left 2,000 cells.
 
 ## Check
 

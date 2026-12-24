@@ -48,6 +48,7 @@ See [decode/NOTES.md](decode/NOTES.md). Its first part (the growth law) is obser
 | kernel | the right part of the tape as a nest of one-bit gates around a counter: every such nest answers the head's visit with another nest of the same depth (`nest_ticker`), and with such a right part a bar of b + 2j words is carried 2j words in j rounds (`bar_run`) | `lean/Nest.lean` (by hand), on the 13 rules of `lean/Tick.lean` (from `py/tick.py`) |
 | kernel | the bar at the left end used up, with a gate behind it: the old bar is rebuilt and parked and the gate's block becomes the new bar, for every length (`used_up_in`, `used_up_out`) | `lean/Tick.lean` |
 | trusted | F is entered only in the step that adds a word at the left edge of a bar, always on a 0 that step wrote (3·10⁹ steps, 61,224 entries) | `c/fcen.c` |
+| trusted | no halt in the first 7.72·10^469 steps: 200,000 moves of the run by rounds with the frontier rules (5 minutes) | `py/nestsim.py` (see "The frontier") |
 | trusted | no halt in the first 2.49·10⁸⁹ steps: 30,000,022 moves of the run by rounds from blank tape (14 minutes) |  `py/nestsim.py` on `py/blocksim.py` (see "Running it by rounds") |
 | kernel | 22 turns (and 5 of the partner's run), each for every tape around | `lean/Turns.lean` (from `py/turns.py`, `c/turns.c`) |
 | trusted | the first 2·10¹¹ steps are copies of the 15 rules and these 22 turns, nothing else | `c/turns.c` |
@@ -181,6 +182,39 @@ code is Python and is not checked in Lean; the trust level of a run is "trusted 
 
 What it does not jump yet is a bar that sits inside the nest: it moves one phase per visit that reaches it, and
 each such visit is walked move by move. See [decode/NOTES.md](decode/NOTES.md), "One picture".
+
+## The frontier (24 December 2026, afternoon)
+
+The parts the run by rounds could not read turned out to be one thing: a **frontier** that moves through the nest of
+gates from left to right. As a marker `001010` in front of a gate, one visit lets it turn the gate's block into a
+bar, run all that bar's rounds against everything behind the gate, and put the block back as a gate one or two
+words longer, with the marker (or the frontier in a waiting phase) behind it. In front of the counter it runs the
+counter's block against the end of the tape, which is the 7/5 loop, and two of the five residues of the block
+length mod 5 leave a new gate with a new counter behind it. `decode/NOTES.md`, section "The frontier", has every
+rule with its step count.
+
+With these rules in `py/nestsim.py`, the run from blank tape is a single cycle, again and again: the bar of 189
+words at the left end gives the nest 94 visits (one jump), a fixed stretch of 10,218 steps puts the bar and the
+first gate (633 words) back, and the next 94 visits follow. Everything that changes is inside the nest, and it
+changes by the rules. Only two kinds of stretches are still walked step by step: that fixed stretch, and the marker
+arriving at a counter in one of its two short-lived end forms (22 times in 200,000 moves).
+
+**Result.** `python3 py/nestsim.py 200000` stands at a step count of 470 digits, 7.72·10^469, without a
+halt, after under 5 minutes (`py/nestsim_frontier_2e5.txt`). The same table started in D, which is the run of the
+partner 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC, stands at 6.76·10^489 after 200,000 moves, also without a halt
+(`python3 py/nestsim.py 200000 D`, `py/nestsim_frontier_2e5_D.txt`).
+
+**How far this is trusted.** The frontier rules were read off direct runs on small tapes and are not Lean theorems
+yet. Tests: `--selftest` compared 46,000 jumps on random small tapes containing every form with direct runs, tape
+and step count; `--check-frontier 60` compares the real run with and without the frontier rules at every jump
+(205 jumps, to 10^43 steps); against the first version of the simulator the run agrees at every one of 364 jumps
+up to 10^72 steps, and the partner's run up to 10^57. Beyond 10^89 steps nothing but the rules themselves vouches
+for the figure.
+
+**Why this matters more than the figure.** The machine halts only if the nest, under these rules, ever shows the
+bar something the rules do not cover. So the open question has become: is the set of nests built from gates,
+counters and the frontier closed under the rules? That is a statement about a short list of rules on terms, and it
+is the next thing to prove (rules in Lean first, then the closed set).
 
 ## Reproduce
 
