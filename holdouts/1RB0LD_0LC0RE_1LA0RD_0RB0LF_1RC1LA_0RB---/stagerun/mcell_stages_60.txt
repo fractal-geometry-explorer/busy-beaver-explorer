@@ -1,0 +1,8 @@
+ 237  back to the cell  q110
+  43  new cell          q110
+   8  new cell          q3
+   5  new cell          q1
+   1  new cell          open: Q = 1^w, left end 100010010100
+   1  new cell          open: Q = 0 1^k, left end 010100110101010101100101001010
+   1  new cell          open: Q = 1^w, left end 100010110110
+   1  new cell          open: Q = 1^w, left end 010110100110

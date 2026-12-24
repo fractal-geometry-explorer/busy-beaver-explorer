@@ -92,7 +92,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       <p><b>The question is open.</b> No halt in 30,000,000,000 steps of the C simulator; Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and the laws of the outer parts of the tape for every size.</p>
       <p><b>Followed much further.</b> The middle is the stage layout of the family; the stage law, now proved in Lean for this table, follows the run through 365 stages, about 10<sup>280</sup> events, with no halt (inside a stage every event is a case of the proved law; the changes of stage were run cell by cell).</p>
       <p><b>Where a halt would come from.</b> Only F1 halts and F is entered only from D reading 1 (<code>0LF</code>), millions of times (3,571,420 in 10<sup>8</sup> steps), always with a 0 left of D. The rare transition is E1 (66 times in 10<sup>8</sup> steps), the counterpart of the rare D1 events of its relative.</p>
-      <p><b>What is missing.</b> One condition (<code>Crossings</code>, proved to imply non-halting): every change of stage that is not a unit into the right side is followed by another event of the stage layout. In the first 60 stages that leaves 58 of 297 changes (57 to a new event cell, one carry off the left words). Also an invariant explaining why D never reads 1 next to a 1.</p>
+      <p><b>What is missing.</b> One condition (<code>OpenCells</code>, proved to imply non-halting): every event of the run at which none of seven proved rules applies is followed by another event. In the first 5·10<sup>9</sup> steps that leaves 19 of 446,426,828 events, all of two shapes, at which the left end of the tape is not one the rules handle; of the 297 changes of stage in the first 60 stages it leaves 4. Also an invariant explaining why D never reads 1 next to a 1.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -158,6 +158,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>If the run from blank tape reaches an event of the stage layout, and every event of the run at which the law is undefined (a change of stage) is followed by another event, the machine never halts.</p>
         <p class="where"><code>not_halts_of_stage_changes</code>, <code>StageChanges</code>, <code>lean/StageReduction.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Seven rules for the next event, and a smaller condition</h3>
+        <p>Seven rules give the next event, with any tape at the far ends. Among them are the moves to a new event cell: they happen when the word Q is one, two or three increments short of its wrap and <code>01 00</code> follows. The machine never halts if every event of its run at which none of the rules applies is followed by another event.</p>
+        <p class="where"><code>Rule</code>, <code>not_halts_of_open_cells</code>, <code>OpenCells</code>, <code>lean/MCell.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -193,6 +198,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 1.23&middot;10<sup>10</sup> steps (accelerated run, blocks of 6 and a back symbol)</h3>
         <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 630,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.23&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- 6b 630800000</code></p>
+      </div>
+      <div class="card">
+        <h3>The rules cover all but 19 of the first 446,426,828 events</h3>
+        <p>Every event of the first 5·10<sup>9</sup> steps was classified. The 19 not covered have Q = 0 1<sup>k</sup> (12) or Q = 1<sup>w</sup> (7) and a left end that the rules do not handle. In the first 60 stages the rules cover 293 of the 297 changes of stage.</p>
+        <p class="where"><code>c/mcell.cpp</code>, <code>py/mcell_stages.py</code>, <code>stagerun/mcell_5e9.txt</code>, <code>stagerun/mcell_stages_60.txt</code></p>
       </div>
       <div class="card">
         <h3>No halt in about 10<sup>280</sup> events (stage law)</h3>

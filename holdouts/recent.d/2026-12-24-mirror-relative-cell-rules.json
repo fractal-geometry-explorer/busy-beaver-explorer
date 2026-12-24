@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---: seven rules cover all but 19 of the first 446 million events",
+ "text": "This machine never halts if every event of its run is followed by another. Lean now proves seven rules that give the next event (<code>lean/MCell.lean</code>), among them the moves to a new event cell: they happen when the word Q is one, two or three increments short of its wrap and <code>01 00</code> follows, and the rest of the tape is never read. In the first 5·10<sup>9</sup> steps the rules cover 446,426,809 of 446,426,828 events. They also cover 56 of the 60 changes to a new event cell in the first 60 stages. The 19 others have two of these shapes with a different left end. The non-halting question is reduced to such events (<code>not_halts_of_open_cells</code>). This also corrects the count given with the tail law, which looked only at the changes the stage follower lists.",
+ "rests": "kernel (the rules and the reduction); the count is a trusted run of 5·10^9 steps; the events not covered are open",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---"
+ ]
+}
