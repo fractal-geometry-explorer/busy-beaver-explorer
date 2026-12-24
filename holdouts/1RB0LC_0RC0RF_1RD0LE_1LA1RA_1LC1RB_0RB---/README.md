@@ -204,6 +204,9 @@ halt, after under 5 minutes (`py/nestsim_frontier_2e5.txt`). The same table star
 partner 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC, stands at 6.76·10^489 after 200,000 moves, also without a halt
 (`python3 py/nestsim.py 200000 D`, `py/nestsim_frontier_2e5_D.txt`).
 
+Continued on 24 December as long runs, the two stand at about 10^1194 steps (449,728 moves) and 10^1228 steps
+(584,832 moves, start state D), no halt; they were stopped there.
+
 **How far this is trusted.** The frontier rules were first read off direct runs on small tapes; the main ones are Lean theorems now
 (below), but the simulator's step counts and its handling of short-lived end forms are only tested. Tests: `--selftest` compared 46,000 jumps on random small tapes containing every form with direct runs, tape
 and step count; `--check-frontier 60` compares the real run with and without the frontier rules at every jump
@@ -247,6 +250,8 @@ The rules of the frontier are now theorems, for every length and every tape arou
   marker over a gate of at least two words in its four cases (`marker_wait_0/1`, `marker_pass_0/1`).
 - `lean/CounterMarker.lean`: the marker at the counter for each of the seven tails (`marker_counter`), with the 7/5
   loop as `loop_run`.
+- `lean/Clears.lean`: a frontier waiting behind a gate, short or long, has moved on after three visits (four if the
+  gate's flag is 1).
 - `lean/Cycle.lean`: `cycle`, the whole cycle from the start form
   `0^inf (1110)^189 1101 B> 001110 (0010)^633 0 0 R` back to the start form, given that the part behind the first gate
   answers its visits (one, then 317, then 46); and `cycle_forever`, that a set of parts closed under this cycle never

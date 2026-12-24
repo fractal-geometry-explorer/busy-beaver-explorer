@@ -270,8 +270,8 @@ short and A, B long. In the case check every halt has a waiting phase between g 
 empty, or with the marker in it, none of the 1,280 starts halted, whatever stood between A and g, down to one word.
 Something new can only appear between A and g when a marker crosses A. During that one crossing the part behind A gets
 about n/2 visits, n the length of A (`marker_wait_0/1`, `marker_pass_0/1`), and a waiting phase between g and B needs
-three visits handed on by g, about six visits to g, to leave (`wait0_tick`, `wait1_tick`, `wait2_tick`). So if A has a
-few dozen words, the joint behind g is clear again before the next frontier reaches g. Missing for a proof: the same
+only three visits to g to leave, four if g's flag is 1 (proved: `waiting_clears_0/1` in `lean/Clears.lean`). So if A has a
+dozen words or more, the joint behind g is clear again before the next frontier reaches g. Missing for a proof: the same
 for the forms g leaves when it is used up, and the case of two short gates side by side.
 
 **What to expect** (heuristic). Two neighbouring gates must both be down to a few words at the same time for the
