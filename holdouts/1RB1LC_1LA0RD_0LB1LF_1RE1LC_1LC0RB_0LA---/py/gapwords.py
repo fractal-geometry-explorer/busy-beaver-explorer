@@ -12,6 +12,10 @@ from one event to the next (simulated exactly, by a C program compiled on first 
                                            shapes of twoblock.py with k < KMAX, m < MMAX (default 41, 81), each run
                                            until the tape is longer than 1,500 cells; counts halts
     python3 gapwords.py tails              how one round changes the far tail, for 24 two-block classes
+    python3 gapwords.py family A [A ...]   the three-block tapes 0 0 T^A 1 0 T^b 1 T^c 3 (b <= 60, c <= 44) that halt
+                                           within 12 rounds
+    python3 gapwords.py census [KMAX MMAX] true runs as in "runs" (default 31, 61, to 900 cells): every tape that
+                                           ends in T 3 or T 3 1, by skeleton and size of its first block
 
 Everything here is exact simulation of finite tapes: trusted computation, no proof.
 """
@@ -245,6 +249,43 @@ def tails():
         print('  tail', ''.join(map(str, t)) or '(empty)', ': rounds to a halt', lvl.get(t, 'none'))
 
 
+def family(As):
+    ev = Ev(cap=10 ** 8)
+    for a in As:
+        hs = []
+        for b in range(1, 61):
+            for c in range(1, 45):
+                w = inst('00T10T1T3', (a, b, c)); r = 0
+                while len(w) <= 700 and r < 12:
+                    o = ev(w)
+                    if o[0] != 'ok':
+                        if o[0] == 'HALT':
+                            hs.append((b, c, r + 1))
+                        break
+                    w = o[4]; r += 1
+        print('A =', a, ': halting (b, c, round)', len(hs), hs[:8], flush=True)
+
+
+def census(kmax, mmax, maxlen=900):
+    ev = Ev(cap=10 ** 8); cen = collections.Counter(); rounds = 0; halts = 0
+    for P, V, S, U in SHAPES:
+        for B in ('1', '01', '101'):
+            for k in range(1, kmax):
+                for m in range(1, mmax):
+                    w = P + V * k + S + U * m + B
+                    while len(w) <= maxlen:
+                        o = ev(w); rounds += 1
+                        if o[0] != 'ok':
+                            halts += o[0] == 'HALT'; break
+                        w = o[4]
+                        s, c = skeleton(w, 1)
+                        if s.endswith('T3') or s.endswith('T31'):
+                            cen[(s, c[0] if c[0] <= 8 else 'more than 8')] += 1
+    print('rounds', rounds, 'halts', halts)
+    for (s, a), n in cen.most_common():
+        print('  ', n, s, 'first block:', a)
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     cmd = a[0] if a else 'examples'
@@ -256,3 +297,7 @@ if __name__ == '__main__':
         runs(int(a[1]) if len(a) > 1 else 41, int(a[2]) if len(a) > 2 else 81)
     elif cmd == 'tails':
         tails()
+    elif cmd == 'family':
+        family([int(x) for x in a[1:]])
+    elif cmd == 'census':
+        census(int(a[1]) if len(a) > 1 else 31, int(a[2]) if len(a) > 2 else 61)

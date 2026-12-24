@@ -137,6 +137,29 @@ So the lemma in its plain form is false: tapes of the family with long blocks do
 a dangerous tail never meets two word-moving rounds in a row, and that is a statement about exact block lengths
 along the orbit, of the same kind as the 3/2 map itself. Not decided, and no rule is proved here.
 
+## Three blocks: a halting family, and why true runs miss it (24 December 2026)
+
+Third follow-up (`py/gapwords.py`, commands `family` and `census`; trusted computation, small sizes).
+
+- **Random three-block tapes.** About 280,000 tapes of twelve three-block skeletons seen in runs from two-block
+  tapes, block lengths drawn from 1..40, each run until it passed 900 cells (2.3 million rounds): 33 halt, all
+  of the one skeleton `0 0 T 1 0 T 1 T 3`.
+- **The halting family.** `0 0 T^a 1 0 T^b 1 T^c 3` halts in its fourth or fifth round when b is odd, c = (b + 1)/2, b is
+  large enough against a (from b = 9 at a = 4 to b = 47 at a = 28) and a is 4, 7, 12, 15, 20, 23 or 28, that is
+  4 or 7 mod 8; a = 1, 5, 13 halt on other lines, and a = 2, 3, 6, 8 to 11, 14, 16 to 19, 21, 22, 24 to 27 never
+  (all b <= 60, c <= 44, 12 rounds). So tapes with three long blocks and separators that do occur halt on a
+  whole line of block lengths. Command: `python3 py/gapwords.py family 4 7 12`.
+- **True runs meet this skeleton only with a newborn first block.** In 197,016 rounds from 7,200 two-block tapes
+  (k <= 30, m <= 60) the skeleton `0 0 T 1 0 T 1 T 3` occurs 1,652 times, always with a = 2 (its parent is
+  `1 1 T 1 0 T 3`), with every combination of b and c. From a = 2 the next round always removes the gap 3
+  (checked for 6 <= b < 90, 6 <= c < 70: the far end becomes `1 0`), so the first block never reaches 4 with the
+  gap 3 still there. Other tapes ending in a gap 3 are two-block ones (`1 T 1 T 3 1`, `0 0 T 1 0 T 3 1` with
+  a = 8), which do not halt. Command: `python3 py/gapwords.py census`.
+
+The run is kept away from the halting family by a timing relation (the gap 3 at the far end is born together with
+a new first block and is gone one round later), not by the shapes. No proof: a proof would have to list every such
+relation, for every number of blocks, with rules that hold for all lengths.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
