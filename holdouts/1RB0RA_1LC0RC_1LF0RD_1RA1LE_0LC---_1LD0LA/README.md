@@ -47,7 +47,8 @@ the separators:
   The four sweeps marked Lean are proved for every length of the blocks and every tape beyond them.
 - **Level 2** (S3, n3, S4) is exactly periodic with period **16 sweeps** from sweep 60 on; n2 grows like n0/4.
 - **Level 3** (S5, n5, S6) is exactly periodic with period **64 sweeps** from sweep 224 on; n4 stays at 21.
-- **Level 4 and beyond** have no period up to 4,096 sweeps in the first 3·10^9 steps. Here the blocks between the
+- **Level 4 and beyond** have no period up to 4,096 sweeps in the first 3·10^9 steps (explained below: the
+  periods keep doubling, but a draining block shifts their phase now and then). Here the blocks between the
   separators are no longer small: after n6 (which grows like n0/16) come blocks of tens of words (at step 3·10^9:
   69, 101, 59, 65, 44, 42, 32, 17, 31, 26, 21, 22, 11, ...), shrinking towards the right end. A carry from below
   changes a few separators and moves one to three words between neighbouring blocks. The carries arrive on a
@@ -58,6 +59,91 @@ the separators:
 
 So the machine is a counter with exact low digits and a chaotic tail, a variant of the "counter beside a chaotic
 edge" of family F08: the chaotic part is the high end of the counter, which the sweeps reach less and less often.
+
+## The wall-and-defect model (24 December 2026)
+
+`py/walls.py` runs the machine sweep by sweep in a form that explains the schedule. During a sweep the head is a
+**wall** between two regions: on its left the tape is blocks of `100`, on its right blocks of `011`. Going right,
+the wall turns `011` into `100` (D and A take turns, so the state at the far side of a block is its parity); going
+left it turns `100` back into `011` (a wave of 7 steps per block). A separator is a **defect** with three forms on
+each side of the wall, and the wall either passes a defect or turns back at it:
+
+| wall | at defect | what happens |
+|---|---|---|
+| right, state A | `1` | passes, leaves `0` behind |
+| right, state D | `1` | turns back; the defect becomes `01` |
+| right, state A | `01` | turns back; the defect becomes `111` |
+| right, state D | `01` | passes, leaves `10` behind, goes on as A |
+| right, state A | `111` | passes, leaves `000` behind |
+| right, state D | `111` | turns back; the defect becomes `1` |
+| left | `0` | passes; the defect is `1` again |
+| left | `10` | turns back as D; the defect becomes `0` |
+| left | `000` | turns back as D; the defect becomes `10` |
+
+Each interaction also moves a block or two across the defect, which is how the parities change. The two crossings
+are exact for every block length, so a block of 6 or more enters the computation only through its parity; the
+simulator runs everything else (the wall within 3 blocks of a defect or of a tape end) cell by cell. It reproduces
+the direct run exactly: the tape and the step count of all 21,693 sweeps of the first 3·10^9 steps
+(`walls.py check`), and it reaches 4,000,000 sweeps (step 1.0·10^14) in a few minutes without a halt.
+
+**Why the low part is a clock.** What the wall does left of a long block does not depend on anything right of
+it: when the wall comes back, it comes back as the same left-going wave. So the tape cut after the block that
+follows separator J runs by itself (`walls.py cycle J T0 P` runs it with the long blocks set to 10^9 and the wall
+handed back whenever it leaves). For J = 6 the cut tape returns to the same state after 64 sweeps, with n0 + 64 and
+n2 + 16 and no long block ever shorter than at the start. Since the long blocks count only through their parity,
+the low part therefore repeats with period 64 for as long as the machine runs. In those 64 sweeps the wall goes
+past separator 6 nineteen times, in the sweeps numbered 10, 11, 18, 27, 43, 50, 58 and 59 mod 64 (three times in
+sweep 10, four in sweep 27, because it is turned back at separator 6 and sent out again). In sweeps 26 and 42 it
+only turns at separator 6, which changes the block behind it: that accounts for the ten sweeps of the measured
+schedule.
+
+`lean/Cycle64.lean` (written by `py/cycle64.py`) proves the cycle piece by piece in Lean's kernel: 83 theorems, one
+for each of the 64 sweeps and one for each of the 19 returns of the wall, each for every n0 = 2a+4 or 2a+5, every
+n2 = 2b+4 or 2b+5 and every tape beyond the first four blocks of n6. A piece runs from the start of a sweep, or
+from the wall coming back through n6, to the end of the sweep or to the wall leaving through n6. The script checks
+on numbers that each sweep ends in the state from which the next theorem starts and that the 64 close up (n0 + 64,
+n2 + 16). Not in Lean: the glue between the pieces, namely that the tape beyond n6 hands the wall back as the same
+left-going wave (true whenever it comes back at all) and the re-bracketing between one theorem's end and the
+next one's start. So "the low part repeats every 64 sweeps for all time" is proved up to that glue.
+
+**Mod 128, 256 and beyond: every separator doubles the period.** The first J separators have period 4, 8, 8, 16,
+32, 64 for J = 1..6 and then 2^J: 128, 256, 512, ... 8192 for J = 7..13 (`walls.py periods 300000`; the cut tapes
+for J = 7 and 8 repeat exactly, `walls.py cycle 7 262144 128` and `cycle 8 262144 256`). So the machine is a
+binary odometer in which separator J turns over once per 2^J sweeps. The earlier "no period up to 4,096" at level
+4 has one cause: the block after separator 7 **drains**. Per 256 sweeps the long blocks change by n0 + 256,
+n2 + 64, n6 + 8 and n7 − 4, and every block further right grows. When n7 reaches 0, separators 7 and 8 meet, merge
+into one, and the block that was n8 takes its place and drains in turn. Each merge shifts the phase of the
+periods above 64; they happened at sweeps 779, 2,763, 4,427, 6,283, 14,731, 19,915, 26,059, 33,163, 42,251,
+54,795, 71,179, 92,235, 153,483, 197,323 and 255,819, further and further apart because the blocks grow.
+
+**Where a halt can happen.** A halt is C reading the last cell of `1100` (then F, D, E follow and E reads a 1).
+With the defect forms of the table the left region holds no `11` and the right region no `00`, so the pattern can
+form only where defects crowd around the wall or at the blank right end. `walls.py halts` runs every window with
+up to 2 left and 3 right defects and gaps of 0 to 2 blocks: none of the 223,860 windows inside the tape halts,
+none of the 223,860 at the left end, and 59 of the 223,860 at the right end do. The halting tapes found all end
+in `1 01` and the blank tape, after exactly one `011`, with two separators side by side just before that (for
+example `1 1`, `01 111`, `01 01`, `1 01`, `111 01`, `111 1`). The wall reaches the right end about as often as
+the logarithm of the sweep count (1,124 times in the first 100,000 sweeps, 1,761 in 4,000,000, about 200 more
+per factor 10 in steps), and the right end is where the tape is irregular: short blocks, separators side by
+side, new separators forming.
+
+**A halt is possible: it is a lottery at the right end.** No property of the tape's form excludes it. The tape
+
+    2 01 5 1 3 111 6 1 3 1 1 01 6 1 2 1 2      (block lengths and separators, head in D on the first cell)
+
+has the same form as the tapes of the run, and from it the machine halts in its 41st sweep, after 18,701 steps
+(`walls.py tape 60 2 01 5 ...`, a plain cell-by-cell run, and Lean's kernel: `haltTape_halts` in
+`lean/HaltExample.lean`). It was the only halt among 73,000 random starting tapes (2 to 8 separators, blocks of 1
+to 9; `walls.py random 22 20000 400` finds it), which made about 10^7 visits to the right end. The shape that
+halts is assembled in steps: the end `111, one 011, 1 01` is what the wall leaves when it eats the last two
+blocks at the blank end; a pair `111 111` before it was seen about once per 400 runs; and from
+`111 111, one 011, 1 01` the machine halts for 164 of 1,872 small tapes put on its left.
+
+So the run from blank tape is one ticket after another in that lottery: a chance of the order of 10^-7 per
+visit to the right end (one halt seen, so uncertain by a factor of 10 or more either way) and about 200 visits
+per factor 10 in steps. If the visits keep coming at that rate the machine halts, but the expected time is of the
+order of 10^50,000 steps, far beyond any run, and nothing here proves the visits keep that rate or that the
+real run's right end is as random as a random tape's. No halt in 3.1·10^16 steps (about 2,300 visits).
 
 ## Halting
 
@@ -71,11 +157,16 @@ right read `111101`.
 ## What is proved, and where
 
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10^4 steps (kernel) and 10^7 (`native_decide`).
+- `lean/HaltExample.lean` (kernel): a tape of the run's form from which the machine halts after 18,701 steps.
+- `lean/Cycle64.lean` (kernel, written by `py/cycle64.py`): the 64-sweep cycle of the low part in 83 pieces, for
+  all lengths of the long blocks.
 - `lean/Rules.lean` (kernel, written by `py/rules.py`): the rightward crossing `walk_DA` (D and A take turns over
   the blocks); the sweeps `sweep_1` and `sweep_01` for all block lengths and any tape beyond; the halting situation
   `halt_D`.
 - Trusted computation: `tools/c/rleaccel.cpp` with blocks of 6 cells finds no halt in 3.1·10^16 steps (tape 2.8·10^8
-  cells); `py/levels.py` on the sweeps of the first 3·10^9 steps gives the periods above and the schedule of the carries into the high part.
+  cells); `py/levels.py` on the sweeps of the first 3·10^9 steps gives the periods above and the schedule of the carries into the high part;
+  `py/walls.py` (the wall-and-defect simulator, checked against the direct run) gives the 64-sweep cycle of the cut
+  tape, the doubling periods, no halt in 1.0·10^14 steps and the windows that halt.
 
 ## Deciders tried without success
 
@@ -84,19 +175,22 @@ right read `111101`.
 
 ## For later
 
-- The rules of all eight sweeps of level 1, then a "level" lemma: what one carry into level j does to the blocks
-  of level j and what it sends on. The periods 8, 16, 64 suggest the low levels can be written as a closed rule.
-- The high part as a system of its own: a row of medium blocks fed ten carries per 64 sweeps. If a carry's effect
-  on it does not depend on the lengths of the big blocks n0, n2, n6 below (only on their parities, which are periodic),
-  the high part can be simulated alone, much faster. A halt needs two separators side by side, which can only
-  happen if a block empties.
-- Same family as 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC.
+- One Lean theorem for the whole cycle: state the cut tape as a system of its own and compose the 83 pieces of
+  `lean/Cycle64.lean`, so that the glue between them is checked too.
+- A sharper lottery estimate: the chance per right-end visit rests on one halt in 10^7 visits. A C version of
+  `walls.py` would give 100 times the sample, and the real run's right end could be compared with the random ones.
+- The same odometer in 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC and in the three cascade machines whose first
+  five blocks have period 64 sweeps (item 5 of the 24 December brainstorm): test whether their periods also double
+  per separator.
 
 ## Check
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/lean/check.sh
 python3 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/py/rules.py      # rewrites lean/Rules.lean
+python3 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/py/cycle64.py    # rewrites lean/Cycle64.lean (83 theorems, 2.3 MB)
+/tmp/leftsnaps 3000000000 | python3 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/py/walls.py check
+python3 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/py/walls.py cycle 6 1024 64   # also: rules, periods N, halts, run N
 gcc -O3 -o /tmp/leftsnaps holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/c/leftsnaps.c
 /tmp/leftsnaps 3000000000 | python3 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/py/levels.py
 g++ -O2 -o /tmp/rleaccel tools/c/rleaccel.cpp && /tmp/rleaccel 1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA 6 3000000000 ck.bin 300
