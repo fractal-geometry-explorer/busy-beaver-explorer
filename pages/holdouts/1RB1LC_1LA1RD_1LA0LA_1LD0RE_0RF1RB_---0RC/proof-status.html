@@ -84,14 +84,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>Its run is a counter of the Fibonacci kind on the left, whose overflows come at times growing by the golden ratio, and a word of binary digits on the right that the counter's carries rewrite; at rare restructures the word is rebuilt longer. Lean proves that a halt can only happen at the right edge.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 24 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and that a halt can only happen at the right edge (kernel); the C simulator finds no halt in the first 10<sup>11</sup> steps, and an exact accelerated simulator none in 1.63&middot;10<sup>4920</sup>.</p>
       <p><b>What it does.</b> At each overflow of its counter the tape is <code>C&gt;0 (1 0)^z W</code>; z grows by one per overflow and the step counts grow by a factor tending to the golden ratio. Eleven times in 10<sup>11</sup> steps the word W is rebuilt (a restructure), the last at step 75,515,153,373.</p>
-      <p><b>Why it is hard.</b> A halt can only come out of a restructure, they are rare and come at growing intervals, and the rule that maps one epoch to the next has not been decoded.</p>
+      <p><b>Why it is hard.</b> A halt needs a sweep to reach the last run of 1s with effective length 2 modulo 3. The last run is 6 or 8 cells and has always been reached safely, but the same top on other lower runs can halt, so the safety is a relation between the whole right side and its top that has not been decoded.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -169,6 +169,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Exact accelerated simulation (left side memoised by region, right side a chain of transducers, every assumed response checked, failures replayed by plain simulation); its tapes equal plain C simulation at 40 events to 3&middot;10<sup>9</sup> steps and at step 75,515,201,517. New restructures at about 2,119,016,897,522, 2,948,226,508,301,309, 5.354&middot;10<sup>23</sup>, 7.508&middot;10<sup>31</sup>, 5.912&middot;10<sup>38</sup>, 3.983&middot;10<sup>47</sup>, 6.717&middot;10<sup>67</sup>, 2.796&middot;10<sup>88</sup>, 5.539&middot;10<sup>122</sup>, 3.258&middot;10<sup>163</sup> and 2.467&middot;10<sup>201</sup> steps; the tape grows by a factor of about 1.3 per epoch (4470, 6018 and about 7900 cells at the last three). From 5.4&middot;10<sup>152</sup> steps the run uses the C++ port <code>chain2x.cpp</code> (same events as the Python engine from a cold start to 1.47&middot;10<sup>25</sup>; from 3.26&middot;10<sup>163</sup> with node cleanup, checked to give byte-identical events, and with the pivot chosen from 2&middot;10<sup>6</sup>-step samples).</p>
         <p class="where"><code>tools/py/chain2/chain2.py</code>, <code>tools/py/chain2/check2.py</code>, <code>tools/py/chain2/chain2x.cpp</code></p>
       </div>
+      <div class="card">
+        <h3>What a halt at the right edge needs</h3>
+        <p>Right of the shuttle the tape is runs of 1s separated by single 0s; the head sweeps right in the cycle B, D, E, and at the 0 after a run of effective length e it turns back (e = 0 mod 3), goes on with the next run at full length (e = 1), or goes on with the next run shortened by 2 (e = 2; a halt if the next cell is 0). The machine halts exactly when a sweep reaches the last run with effective length 2 mod 3. Checked by simulation for all run lengths up to 40 (5,148 sweeps).</p>
+        <p class="where"><code>py/rightend.py rule</code></p>
+      </div>
+      <div class="card">
+        <h3>The 20 sweeps to the right end in 8&middot;10<sup>10</sup> steps</h3>
+        <p>The last nine at steps 13,774, 50,265, 148,981, 370,426, 899,127, 1,992,605, 442,705,410, 24,314,756,257 and 75,515,152,629. Each ends with B or D on the blank. The last run is 6 cells (safe after any crossing) or, after a visit that ended in D, 8 cells (safe only after a crossing in state E), and it was always reached by a crossing in state E. The visit at 24,314,756,257 is not one of the falls of z listed as restructures.</p>
+        <p class="where"><code>c/visits.c</code></p>
+      </div>
+      <div class="card">
+        <h3>The right end is not protected locally</h3>
+        <p>A right side fed alone (B entering at its left edge) reproduces the machine's next visit from the last 13 to 16 runs of a real tape. The top <code>1 0 1^8</code> of one moment on the lower runs of another can halt (an example halts at its 152nd entry); in random lower contexts about a tenth of those containing a run of 3 or 9 halt, none of those built from runs of 1, 5 and 7. So non-halting rests on a relation between the top and the runs below it, not on the last few runs.</p>
+        <p class="where"><code>py/rightend.py graft</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -192,7 +207,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>The restructures, and the question itself</h3>
-        <p>Not known: the rule from one epoch to the next, whether a restructure can produce the halting configuration, and whether the machine halts.</p>
+        <p>Not known: a grammar of the right-side words closed under the sweeps and the rebuild at a visit (it would have to exclude a crossing in state D into a last run of 8), the rule from one epoch to the next, and whether the machine halts.</p>
       </div>
     </div>
   </section>

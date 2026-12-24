@@ -76,6 +76,66 @@ The restructures (the right side rebuilt, z back to 1, the pivot moved left) it 
 irregularly (log10 of the restructure steps: 4.6, 5.2, 5.6, 6.3, 8.6, 10.9, 12.3, 15.5, 23.7, 31.9, 38.8, 47.6, 67.8, 88.4, 122.7, 163.5, 201.4). The pivot moves left by 1.2 to 1.5 times as much each epoch
 (-745, -1014, -1229, -1650, -2427, -3258, -4233, then -5942 (the engine first alternated with -5346), then -7853, cells from the start).
 
+## The right end: what a halt would need (24 December 2026)
+
+Lean proves that a halt can only happen at the right edge. `py/rightend.py` and `c/visits.c` say what happens there.
+
+**The sweep rule.** Right of the shuttle the tape is a list of runs of 1s separated by single 0s. The head enters
+in state B and walks right in the cycle B, D, E (writing 1, 0, 1), so what happens at the 0 after a run depends only
+on the run's effective length e modulo 3:
+
+| e mod 3 | at the 0 after the run | next run starts with |
+|---|---|---|
+| 0 | B reads it: the sweep turns back (this run absorbs the carry) | |
+| 1 | D reads it: the sweep goes on (a "d crossing") | its full length |
+| 2 | E reads it, F the next cell (an "e crossing"): goes on if that cell is 1, **halts if it is 0** | its length minus 2; for `1 0 1^k` the effective length is k + 1 |
+
+At the last run the next cell is blank. So a sweep that gets that far ends with B on the blank (e = 0, the tape grows
+by one cell), with D on the blank (e = 1, the tape grows by two cells), or with a halt (e = 2). **The machine halts
+exactly when a sweep reaches the last run with effective length 2 modulo 3.** `python3 py/rightend.py rule` checks
+the table by simulation for all run lengths up to 40 (5,148 sweeps, no mismatch).
+
+**The visits.** In the first 8*10^10 steps the head reaches a new cell at the right 27 times, in 20 sweeps
+(`c/visits.c`, 4 minutes): at steps 1, 8, 25, 61, 132, 225, 405, 584, 1,729, 3,281, 7,480, 13,774, 50,265, 148,981,
+370,426, 899,127, 1,992,605, 442,705,410, 24,314,756,257 and 75,515,152,629. Thirteen end in B and seven in D (the
+tape then grows by two cells). The visit at 24,314,756,257 is not among the restructures listed above
+(that list counts falls of z at the left end), so right-end visits and falls of z are not the same events.
+
+The last runs before the final sweep and the crossings, for the nine visits from step 13,774:
+
+| step | tape end before the sweep | last crossing | effective last run | ends in | tape end after the return sweep |
+|---|---|---|---|---|---|
+| 13,774 | `1 0 1^14` | e | 12 | B | `1^5 0 1^6` |
+| 50,265 | `1^10 0 1^6` | e | 4 | D | `1 0 1^8` |
+| 148,981 | `1^10 0 1^8` | e | 6 | B | `1^3 0 1^3 0 1^6` |
+| 370,426 | `1^3 0 1 0 1^14` | e, over `1 0` | 15 | B | `1^9 0 1^5 0 1^6` |
+| 899,127 | `1^8 0 1^5 0 1^6` | d then e | 4 | D | `1^7 0 1 0 1^8` |
+| 1,992,605 | `1^12 0 1 0 1^8` | e, over `1 0` | 9 | B | `1^9 0 1^5 0 1^6` |
+| 442,705,410 | `1^17 0 1^6` | d | 6 | B | `1^7 0 1^6` |
+| 24,314,756,257 | `1^18 0 1^6` | e | 4 | D | `1 0 1^8` |
+| 75,515,152,629 | `1^18 0 1^8` | e | 6 | B | `1^3 0 1^3 0 1^6` |
+
+The last run is 6 cells long except after a visit that ended in D, when it is 8. A last run of 6 is safe whatever
+the crossing (6 or 4). A last run of 8 is safe only after an e crossing: after a d crossing its effective length
+is 8 and the machine halts. In the run it has always been reached by an e crossing.
+
+**That safety is not local.** Feed a right side alone (B entering at its left edge again and again, which is all the
+left side ever does to it) until its first visit to the blank end. The real resting right sides, cut down to their
+last 13 to 16 runs, give the visit the machine really makes next (D, B, B, B, D for the tapes at steps 20,000,
+100,000, 1,500,000, 3,000,000 and 10^9). But put the top `1 0 1^8` of one moment on the lower runs of another and
+the result can be a halt: `1 0 1 0 1^5 0 1^5 0 1^13 0 1^5 0 1^5 0 1^5 0 1^15 0 1^5 0 1^3 0 1^3 0 1 0 1^8` halts at
+its 152nd entry (`python3 py/rightend.py graft`). In random lower contexts under that top, about a tenth of those
+that contain a run of length 3 or 9 halt, and none of those built only from runs of 1, 5 and 7. So the right end
+is not protected by its last few runs. What keeps a d crossing away from a last run of 8 is a relation between that
+top and the runs below it, which the return sweep of a D visit creates together. In the real tapes the run in front
+of `1 0 1^8` has length 5, 7, 11 or 13, never a multiple of 3.
+
+**Where this leaves the question.** A proof that the machine never halts needs a grammar of the right-side words
+that is closed under the sweeps and under the rebuild at a visit, and that excludes a d crossing into a last run
+of 8. A halt needs one visit where that relation fails. Neither is found. The timing of the visits follows no
+Fibonacci law: a visit comes when the right counter overflows, and its length is set by what the left counter held at
+the previous rebuild.
+
 ## What is established
 
 **Proved in Lean, kernel only** (`lean/Blank.lean`): the halting configurations (`step_none_iff`); no halt in 10,000
@@ -182,6 +242,8 @@ change of W is known only by simulation, which costs as many steps as the overfl
 | `lean/EdgeCert.lean`, `lean/Edge.lean` | the closed tape language (from `bbtools.ctl`, K = 4) and the right-edge theorem |
 | `py/overflows.py` | the overflow events as (z, W), the changes of W between them, the re-runs with other z |
 | `py/tmsim.py` | a plain simulator started from a given tape, run to the next event |
+| `py/rightend.py` | the sweep rule at the right end (which sweeps halt), checked by simulation; right sides fed alone |
+| `c/visits.c` | every visit to a new cell at the right: the crossings of the final sweep, the tape end before and after |
 
 ## Check
 
