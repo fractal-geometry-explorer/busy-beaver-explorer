@@ -67,6 +67,37 @@ machine halts from blank tape if and only if the frame map reaches a left sweep 
 transducers agrees with direct simulation after every move to 3 * 10^6 steps (`sweeps.py MACHINE check 3000000`);
 89,069 turns in 10^9 steps. This restates the halting question; it does not decide it.
 
+## Two blocks: the round map with a second counter (24 December 2026)
+
+Follow-up to the screen in `holdouts/VASS_SCREEN.md`, where this machine's odd exit was the 3/2-type map that did
+not fit one counter. `py/twoblock.py` samples the run as `py/ctxround.py` does (word `A U^m B`, read leftwards from
+the head) but lets the context A hold a long block of its own: the word is `P V^k S U^m B`.
+
+- **What the context is** (observed). The context is not a counter-like word but a second block of the same
+  3-cell words, born short (`101`, then `1^3 00100101`, `1 (010)^4 01`, `1^3 (001)^8 01`, 13, 21, 33, ...) and
+  growing by 3/2 per round while the main block stands still and gives up about k/2 words per round. Whether the
+  inner block keeps growing or merges back into the main block (m to about 3(m + k)/2) depends on m mod 4 and
+  k mod 4. A third block is born left of the second in the same way (`1 (010)^4 01 [010]^k 1`), so the tape is a
+  stack of blocks, each a 3/2 map, and the depth is not bounded by anything seen.
+- **Two-block class table** (heuristic). Breadth first from the start context over shapes (P, V, S, U, B), every
+  remainder class of (k, m), each fitted as an affine map of both counts on 8 simulated tapes: 26 shapes, 408
+  classes, 160 fitted, **none halts**. The other 248 classes belong to the 4 shapes that hold a third
+  block of 13 or more words, which the fit does not describe. The table agrees with all 35 rounds, of the first 200 of the one-block
+  class map, in which the context has a block of 16 or more words. Commands: `python3 py/twoblock.py table`,
+  `python3 py/twoblock.py orbit 200`.
+- **Where a halt sits** (trusted computation, small sizes). Among the four two-block shapes of the table, the only
+  halting tapes found have an empty second block: `1 (010)^k 01 1` halts for every k = 0..39, since the two
+  separators then meet as `11`. With 6 <= k <= 30 and 1 <= m < 3k (5,300 tapes, every remainder class, including
+  the sizes where the fitted table does not apply because m is not large against k) no tape halts within 5 rounds.
+  Commands: `python3 py/twoblock.py empty`, `python3 py/twoblock.py small`.
+
+So the exit is not one Collatz-like map but a stack of them, and a halt needs a block to be used up exactly while
+its right separator is `1`. This does not decide the machine: the fitted table is an extrapolation, it is not
+closed (third blocks), and the sizes where two blocks are comparable are only sampled. A proof would need rules
+for the two leftmost blocks with the rest of the stack unknown, plus the statement that a merge always comes before
+a block is used up; neither is attempted here. n-gram CPS was rerun at widths 9, 12, 15 and 18, with history
+lengths 2 and 3 and with the LRU history at widths 6, 9 and 12: all UNKNOWN.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
