@@ -72,21 +72,10 @@ cell. It gives the same sweep number, width and Q as the direct run at every ove
 machine): no halt, frozen block 150, j = 3, one more runaway marker at width 22 that left the form unchanged after
 five sweeps. Table: `py/counter/overflows.txt`.
 
-**Why this does not decide the machine.**
-
-1. The excursion needs about 0.63·k blocks of the frozen block and the block has 150. Near width 235, about 10^140
-   steps in, the excursion will reach the end of the block. With made-up short blocks this is easy to reach, and
-   then the tape leaves the usual form: with a block of 8 and width 16 the marker ran through the ternary counter and the
-   whole right part, as it did at step 96,697 (`probe.py 16 8 4 1`).
-2. Which widths give a runaway marker looks like a question about the ternary digits of a number near 2^k/9 (the
-   state of the growing ternary counter when the binary counter fills up). No rule for it is known yet.
-3. No halt was seen in any replay, but a halt needs only `0 1 0` in front of A (`lean/Route.lean`), and the collisions
-   after a runaway marker have not been classified.
-
-So the machine is a binary counter driving a growing ternary counter, with rare events that rebuild the tape. The
-next step is an exact rule for the excursion (the binary count against the growing ternary count, and the unwinding),
-so that the overflow can be computed without replaying 78·2^k steps; with it one could say which widths run away and
-follow the machine past width 235.
+**Why this did not decide the machine** (as of the first pass; the three points are answered in the next section).
+The excursion needs about 0.63·k blocks of the frozen block, which has 150, so it had to reach the end of the block
+near width 235; which widths give a runaway marker was not understood; and the collisions after a runaway had not
+been classified.
 
 Reproduce:
 
@@ -97,6 +86,78 @@ gcc -O3 -o sweeplog sweeplog.c && gcc -O3 -o gsim gsim.c
 python3 hybrid.py "$(awk '$1==1080653{print $2}' sweeps.txt)0" 22   # jump-ahead run to width 22, about 1 minute
 python3 probe.py 14        # one overflow with a runaway marker (depth 149)
 python3 probe.py 16 8 4 1  # a frozen block that is too short
+```
+
+## The excursion rule, and the run to width 262 (24 December 2026, second pass)
+
+Measured on runs, not proved. Scripts in `py/counter/` (`fast.py`, `verify2.py`, `hybrid3.py`, `gsimx.c`, `rs2.c`,
+`gsimk.c`); table in `py/counter/excursions.txt`.
+
+**The excursion is exact arithmetic.** Take the overflow without the leading `10110`, at width k.
+
+- The binary counter acts as a mirror. The head enters its last cell from the right and comes back, and it does so
+  exactly **B = 3·2^(k−1)** times; after the last return the counter reads all ones (`110110`^k) and the excursion
+  is over. Each return adds one to the counter. Checked cell by cell for k = 4 to 10.
+- Everything to the right of the mirror is a chain of ternary runs, and one law covers all of them. A run of m
+  ternary digits that has been hit i times shows `ACB`[i mod 3] as its first digit and the number floor(2i/3) in
+  plain base 3 (least significant digit first) in the other digits, and has passed floor(2i/3^m) hits on to whatever
+  is on its right. The digit cells are `1001`, `1000`, `1011` (A, B, C) in the frozen block and `0110`, `0010`,
+  `1110` in the other alignment.
+- The first run is the 20 cells next to the mirror (3 digits, period 27, i = N − 1 after N returns). The second
+  run is the frozen block itself: 149 digits, hit e = floor(2(N−1)/27) times. So after the last return the frozen
+  block holds floor(2e/3) with e = floor((2^k − 1)/9) roughly, which is why the depth is 0.63·k blocks: it is the
+  number of ternary digits of 2^k.
+- Then the head unwinds the digits (one ordinary replay from the predicted tape, which is cheap). Whether a marker
+  runs away at the end depends on the digits found, so the runaway widths are computed, not guessed.
+
+Checks: the closed form for the digits against 400,000 simulated returns (no mismatch); the predicted tape after
+the excursion against a full cell-by-cell replay for 390 overflows (k = 6 to 20, blocks of 150, 40 and 25), and 728
+more with short blocks so that hits pass beyond the block (388 of those do); all agree.
+
+**The run.** `hybrid3.py` skips sweeps by the count rule, computes each excursion by the law above and replays only
+the unwinding. Every excursion is computed again with a longer right part (and, once it exists, with two longer second blocks), and
+the run stops if the answers differ in anything but those lengths. Starting from the real tape at step 1,080,653:
+
+- Widths 8 to 236: the tape keeps the usual form. The unwinding ends in a runaway marker that changes the tape for a
+  few sweeps at widths 14, 22, 39, 49, 60, 77, 87, 115, 144, 152, 171, 182, 188, 196 and 228; each time the usual
+  form comes back. The small ternary counter went from 4 digits to 3 at width 14 and to 2 at width 41.
+- Widths 237 to 245: the digits fill the frozen block (149 of 149) and hits pass beyond it: 1, 3, 6, 12, 25, 50, 101
+  at widths 239 to 245, doubling with each width. The tape still returns to the usual form.
+- **Width 246**: after the excursion a marker `000` leaves the block region and travels right through the whole right
+  part, one copy of `1101` for each bounce. The right part then has about 1.5·10^74 copies. The binary counter keeps counting, 9 for every 2 copies, so it
+  overflows once on the way (width 246 with the marker to width 247). When the marker arrives, the old right part is a
+  **second frozen block of 150,770,949,527,755,462,791,108,053,396,729,046,683,945,292,533,386,151,093,043,727,222,282,872,686
+  copies**, the small ternary counter beyond it has 4 digits again, and a new right part starts from nothing. This is
+  what happened at step 96,697 (148 copies became the first frozen block), one level up.
+- Widths 247 to 261: the usual form again, with the second block in it:
+  `counter, 1110^3, flag, (1101)^150, v, 0|00 1110 1110, (1101)^(1.5·10^74), 0|10 1110^4, (1101)^n 110`.
+  The hits beyond the first block double with each width (407 at width 247, 6,676,508 at width 261). At width 254 the
+  unwinding sends a marker across the second block and back, which adds 6.8·10^74 to the count (1.2% of the
+  counter's range); the calculation extrapolates this from three block lengths. No other width up to 261 depends on
+  the length of the second block. The two shortenings tried (30 and 47 copies) give the same log to width 257.
+- No halt anywhere. The run stops at width 262 only because the zone beyond the first block is still replayed hit by
+  hit, which doubles in cost with each width.
+
+**What is still open.**
+
+1. The zone beyond the first frozen block (the two-digit counter, the second block, the four-digit counter) is
+   replayed, not computed. Watching it hit by hit, it looks like the same law again: the two-digit counter is a
+   ternary run, its carries cross the second block as a signal and are counted by the four-digit counter on the far
+   side. A closed form for this would let the run go on to widths in the thousands.
+2. The picture is a tower: a block of 150 was made at step 96,697, a block of 1.5·10^74 at width 246. The first block
+   was used up at width 237 (2^237 has about 150 ternary digits). The second will be used up only when the digits have crossed it,
+   at a width near 2.4·10^74, and then presumably the right part of that time (about 2^(2.4·10^74) copies) becomes a third
+   block. A proof would have to be an induction over this tower with the run law as the invariant; nothing here is
+   proved.
+3. A halt needs `0 1 0` in front of A. None was seen, but the unwinding and the marker collisions are replayed, not
+   classified.
+
+Reproduce (about 10 minutes; the first minute reaches width 257):
+
+```sh
+cd holdouts/1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD/py/counter
+gcc -O3 -o sweeplog sweeplog.c && ./sweeplog 2000000000 > sweeps.txt
+python3 hybrid3.py "$(awk '$1==1080653{print $2}' sweeps.txt)0" 262    # compiles the other helpers itself
 ```
 
 ## Status
