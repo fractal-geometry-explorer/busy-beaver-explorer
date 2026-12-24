@@ -247,12 +247,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>After n rounds the left end has received n + B letters a and n + A &minus; B letters b, where A and B count the letters read by the r's (exact in 5,000 rounds). The supply is enough if 5B &minus; 7E &gt; 2n, where E counts how often an r reads aa; measured 3.59 n. Linear programs over local patterns with up to 4 letters of context on each side do not give this. From a tape filled with groups without supply an r was held 1,270 groups deep, so a proof has to use what the machine itself writes.</p>
         <p class="where"><code>py/unit_supply.py</code>, <code>README.md</code></p>
       </div>
+      <div class="card">
+        <h3>Some tapes starve the long unit, but the chain does not seem to write them</h3>
+        <p>In the chain of groups a repeating tape (gaps 7, 4, 6, 3, 4, 3 between the groups of size 1) gives a supply of 0.324, below the 1/3 that is needed. The tape written from it gives 0.464. A search for the worst tape that the chain itself has written from some other tape came down to 0.37. In 20 million rounds of the chain the supply was never below 0.44 over 2,000 rounds, and no r went deeper than 56 groups. Searches and runs, not proofs.</p>
+        <p class="where"><code>py/unit_hostile.py</code>, <code>c/unit_adversary.cpp</code>, <code>c/unit_groups_run.c</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Lean proves that a halt needs the last long unit to shrink to 3 or less first (or a tape of at most two units). Open is that this never happens. In 9,123 sweeps by the rule from step 18,219 the long unit was never below 27 at a turn at the right end, and 627 at the last one. In the simpler chain of groups this would follow if no letter r ever reaches the left end and the groups bring more than a third of a supply each on average (0.46 is measured). No argument about a few neighbouring units can show it, and both statements fail for a while on tapes that the machine does not write.</p>
+        <p>Lean proves that a halt needs the last long unit to shrink to 3 or less first (or a tape of at most two units). Open is that this never happens. In 9,123 sweeps by the rule from step 18,219 the long unit was never below 27 at a turn at the right end, and 627 at the last one. In the simpler chain of groups this would follow if no letter r ever reaches the left end and the groups bring more than a third of a supply each on average (0.46 is measured). The searches suggest that any tape the chain has written brings enough, whatever it was written from; that is not proved. No argument about a few neighbouring units can show it, and both statements fail for a while on tapes that the machine does not write.</p>
       </div>
     </div>
   </section>
