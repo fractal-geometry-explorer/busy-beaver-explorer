@@ -51,6 +51,52 @@ by walls `(10)^s` (s = 4, 5, 6 or 8), and a short tail separated by single 1s.
 The main-phase decrements agree with every pair of consecutive visits in the run (`c_right`, `c_bounce` and the
 other shift rules of `lean/Rules.lean` are the sweeps they are made of).
 
+### The same list seen from the right end: a base-4 odometer (24 December 2026)
+
+Item 9 of the 24 December brainstorm asked for the drain law of this list. Seen at the visits of the **right** end
+(head in F on the cell after the last block) the tape is
+
+    P (010)^Xn Dn (010)^X(n-1) ... D2 (010)^X1 D1 (010)^X0
+
+a short prefix `P` at the left end, blocks of `010`, and between them **digits** of a base-4 counter. A digit has
+four shapes, A = `(10)^2`, B = `0`, C = `011 (10)^2`, D = `011 0`, and a width e ≥ 0: e extra copies of `(10)^2` in
+front of its last part (`(10)^(2e+2)`, `(10)^(2e) 0`, `011 (10)^(2e+2)`, `011 (10)^(2e) 0`). The walls `(10)^s` of
+the left-end view above are these digits; the width counts the blocks that ran out there. One trip adds 1 to the
+counter, lowest digit last:
+
+- the digits D at the end become A (the carry), and the first digit that is not D steps A → B → C → D;
+- A → B and C → D add one copy to the block on the digit's right, B → C takes two copies from the block on its
+  left, and the last block gains one more copy on every trip. The width plays no part.
+
+Over the 16 trips of two neighbouring digits a block loses 6 copies; the rates 3·4^(i−1) per left-end visit above
+follow. This rule was compared with the raw machine on every one of the first 20,000 visits (19,862 are such
+steps, no mismatch; `c/digits_acc.c 20000 0 1`), and `c/digits_acc.c` uses it to follow the run for 1.3·10^8 visits,
+running the raw machine at every visit the rule does not cover (436 of them, 4·10^10 raw steps). Those visits are:
+
+- a **carry out of the left end** (every digit is D): the prefix alternates between `1` and `10` and the first block
+  changes by −1, +1, −1, +1 in turn (with the −2 of its own digit between carries: −4 per two carries, the
+  countdown above); every fourth carry the head stays at the left for two visits and a new last digit D with a
+  block of 4 appears;
+- a **block running out**: it is always at exactly 3 copies, with C on its left and B on its right, when its digit
+  wants two more; the block disappears and the two digits become one digit of width e1 + e2 + 1.
+- the first block running out (visits 29,147 and 119,254; not again before visit 1.3·10^8, where it holds 613
+  copies and loses four per 2·4^12 visits).
+
+Every inner block is 0 mod 6 when both its digits show A (and a fixed residue for each other pair of shapes), which
+is why it reaches 3 exactly. Lists of this shape with other residues do halt: `(010)^2 0110 (010) 0 (010)^4` after
+212 steps, and `1 (010)^4 (10)^2 (010)^34 0110 (010)^4` after 40,501 visits, when a block is at 4 instead of 3 with B on both
+sides (`py/halting_lists.py`, `c/digits_acc.c 50000 1 0 1 4 A 34 D 4`). So here too the drain law does not decide
+the machine by itself: what has to be shown is that every new block starts with the right residue, at the right
+end (the block of 4, and the last block when it stops being last) and after the first block runs out.
+
+This is the odometer of [`1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF`](../1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF/README.md),
+the same table started in another state (there mirrored, with words `100` and walls `1010`, `0`, `1110`, `1`): its
+digit rules are proved in Lean for every block length (`lean/Odometer.lean` there) and an exact macro follows that
+run to 10^1520 steps. Its rules are statements about this table, so they hold here after renaming the states; what neither
+folder has is the induction over a whole carry chain and the left-end visit. `lean/Drain.lean` of
+`1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC` does that induction for a binary list of the same kind and is the
+model for it.
+
 ### Halting
 
 The machine halts on reading 1 in state F. The main phase needs a1 = 1 mod 4 to come down to exactly 5; the reload

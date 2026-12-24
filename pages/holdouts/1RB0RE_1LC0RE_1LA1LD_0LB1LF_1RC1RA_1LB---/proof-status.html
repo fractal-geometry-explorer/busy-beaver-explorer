@@ -177,6 +177,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
       <div class="card">
+        <h3>Lists of the run's shape can halt</h3>
+        <p>At the right end the tape is blocks <code>(01)^n</code> with separators of one cell that act as the digits of a binary counter, each draining the block beside it: the same kind of list as 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC, mirrored. Small lists of this shape halt on the raw machine, for example <code>(01)^3 0 (01)^4 0 (01)^12 1</code> after 3,293 steps, so the drain law does not decide the machine: a halt depends on the block sizes when blocks run out.</p>
+        <p class="where"><code>py/halting_lists.py</code>; README, 'The list is a binary counter with fuel'</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>

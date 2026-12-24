@@ -177,6 +177,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
       <div class="card">
+        <h3>The list is a base-4 odometer (right-end view)</h3>
+        <p>At the visits of the right end the tape is blocks of <code>010</code> separated by digits of a base-4 counter with four shapes (<code>(10)^2</code>, <code>0</code>, <code>011 (10)^2</code>, <code>011 0</code>, each with a width that counts the blocks that ran out there). One trip adds 1; a digit's steps add one copy to the block on its right or take two from the block on its left. The rule agrees with the raw machine on every one of the first 20,000 visits it covers (19,862), and a simulator built on it follows 1.3&times;10<sup>8</sup> visits with 436 visits run on the raw machine: carries out of the left end, and blocks running out, always at exactly 3 copies (every inner block is 0 mod 6 when both its digits show the first shape). Lists of the same shape with other residues halt, one after 40,501 visits, so the drain law alone does not decide the machine. The digit rules are those of the sibling 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF (same table), proved there in Lean.</p>
+        <p class="where"><code>c/digits_acc.c</code>, <code>py/halting_lists.py</code>; README, 'a base-4 odometer'</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>

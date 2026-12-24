@@ -49,6 +49,23 @@ appears. For example [146,126,22,102,182] -> [145,118,6,70,118,374] (steps 49,83
 involve a block running out or a leading block of length 1, which shifts the indexing. These have not been decoded
 yet.
 
+## The list is a binary counter with fuel (24 December 2026)
+
+Item 9 of the 24 December brainstorm. Seen at the visits of the right end (head in A) the tape is
+`(01)^n1 s1 (01)^n2 s2 ... (01)^nk` with separators of one cell, 0 or 1, as in the draft rule table: the last block
+gains 3 copies per trip, and one block loses a copy, the block next to the last on every second trip, the one
+before it on every fourth, and so on, while the separators in between flip. This is the same kind of list as
+[`1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC`](../1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/README.md), mirrored: the
+separators are the digits of a binary counter and each digit drains the block beside it. There the drain step is
+proved in Lean for any number of blocks (`lean/Drain.lean`), and the halting pattern is two neighbouring blocks
+running out together.
+
+The same holds here in one respect that matters: the drain law does not decide the machine. Small lists of this
+shape halt, for example `(01)^3 0 (01)^4 0 (01)^12 1` after 84 visits of the right end (3,293 steps), and 69 of 2,000
+random lists with blocks of 3 to 12 copies (`py/halting_lists.py 2 2000 9 3`). So a halt depends on the block
+sizes at the moments blocks run out, and the "irregular refills" are those moments. Not done here: the drain step
+in Lean for this machine, and the list of its refill events.
+
 ## Status
 
 Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), and the three sweep rules
