@@ -8,7 +8,8 @@ After a completed leftward sweep it is a list of runs of ones of odd length sepa
   right_sweep  runs -> pieces    reads the cells two at a time with four local rules; a run of r ones is eaten
                                  three cells at a time, so the outcome depends on r mod 3
 
-Both are exact away from the two ends of the tape (see PAIR_LIST_MAP.md).  Run this file to check them against a
+Both are exact away from the two ends of the tape (see PAIR_LIST_MAP.md).  check_defect tests the rule for one
+pass of a parity defect.  Run this file to check them against a
 direct simulation from the blank tape:  python3 pairmap.py [steps]
 """
 import re
@@ -133,5 +134,44 @@ def check(steps=8_000_000, skip=6, tail=20):
           f'(pieces within {tail} of the right end not compared)')
 
 
+def defect_pass(pieces, limit=10**6):
+    """C enters, from the right, a block of three ones placed right of the list of pieces (blank tape on the left).
+    Returns ('halt', None) or ('back', i): the head came back out on the right and piece i is the leftmost reached."""
+    s = ''.join('1' * a + '00' + '10' * k for a, k in pieces) + '111'
+    tape, p, st, low = {i: int(c) for i, c in enumerate(s)}, len(s) - 1, 'C', len(s)
+    for _ in range(limit):
+        r = tape.get(p, 0)
+        if st == 'C' and r == 0:
+            return 'halt', None
+        w, d, st = T[(st, r)]
+        tape[p] = w
+        p += d
+        low = min(low, p)
+        if p >= len(s):
+            starts, pos = [], 0
+            for a, k in pieces:
+                starts.append(pos)
+                pos += a + 2 + 2 * k
+            return 'back', max(i for i, x in enumerate(starts) if x <= max(low, 0))
+    raise RuntimeError('no outcome')
+
+
+def check_defect(trials=2000, seed=5):
+    """One pass of a defect: it goes through pieces with a = 2 mod 4 (k at least 2) and halts at the left end if
+    there is nothing else; the first piece with a = 0 mod 4 stops it one piece further left."""
+    import random
+    rnd = random.Random(seed)
+    for _ in range(trials):
+        pieces = [(rnd.choice([2, 6, 10, 14]), rnd.randint(2, 6)) for _ in range(rnd.randint(1, 8))]
+        assert defect_pass(pieces) == ('halt', None)
+        pieces = [(rnd.choice([2, 6, 10, 14]), rnd.randint(2, 6)) for _ in range(rnd.randint(3, 8))]
+        j = rnd.randrange(1, len(pieces))
+        pieces[j] = (rnd.choice([4, 8, 12]), pieces[j][1])
+        assert defect_pass(pieces) == ('back', j - 1)
+    print(f'defect pass: {trials} lists with every a = 2 mod 4 halt; {trials} lists with one a = 0 mod 4 at piece j '
+          f'turn the head back at piece j - 1')
+
+
 if __name__ == '__main__':
+    check_defect()
     check(int(sys.argv[1]) if len(sys.argv) > 1 else 8_000_000)

@@ -3,7 +3,9 @@
 24 December 2026 (item 18 of the 24 December brainstorm). The round trip is now an explicit map on the list of
 pairs, exact away from the two ends of the tape. The halting question comes down to one event: a parity defect
 born at the right end crossing the whole tape to the left end. The machine stays **open**; nothing here is proved
-in Lean. The rules were derived by hand from the transition table and then checked against direct simulation.
+as a whole in Lean. The local rules (the four rightward cases, the bounce, the walk through a block, the edges of a
+block for each `a mod 4`, and the defect rules below) are theorems of `lean/Rules.lean`, checked by the kernel; that
+the tape stays in the two formats, and the statistics, rest on direct simulation.
 
 ## Two formats
 
@@ -45,7 +47,8 @@ A moves right with one piece `(a, k)` under construction on its left and reads t
 | `0 0` | bounce: `a + 1`; the second cell becomes 1; one cell on | about `6k` steps |
 | `1 0` | the piece is finished as `(a, k − 1)`; a new piece starts with `a = 1` | 3 steps |
 
-The bounce is the exact rule `1^a 00 (10)^j 1 <C y → 1^(a+1) 00 (10)^j A> y`. A run of `r` ones is first entered
+The bounce is the exact rule `1^a 00 (10)^j 1 <C y → 1^(a+1) 00 (10)^j A> y` for `j` at least 1 (`bounce`,
+`pair_11`, `pair_00` in `lean/Rules.lean`); in the bulk the piece being built always has `k` at least 1. A run of `r` ones is first entered
 by `0 1`, then eaten three cells at a time (`1 1` then `0 1`: `a + 1`, `k + 1`), so what is left over at its
 end, and with it where the next piece starts, depends on `(r − 1) mod 3`:
 
@@ -76,9 +79,8 @@ meets only `a = 0` or `2 mod 4` and cannot halt. Odd blocks exist only during th
   during turns at the right end. The number `k'` of `10` pairs between that block and the one before it was 1 in
   1,518 of them, 3 in 581, 5 in 317, 7 or more in 1,099, 2, 4 or 6 in 59, and never 0.
 - **Cascades.** When A first reaches the blank at the right end, the last piece has `a` even (state B) or odd
-  (state E). Even `a` and `a = 1 mod 4` settle at once (1 or 2 pieces change). `a = 3 mod 4` starts a cascade:
-  the odd block passes one unit of `a` to the piece on its left, the head sweeps right again and comes back, and
-  the oddness can move left piece by piece. Of 10,849 turns at the right end (10^10 steps, tapes over 3,000 cells), 1,735
+  (state E). Even `a` and `a = 1 mod 4` settle at once (1 or 2 pieces change). `a = 3 mod 4` starts a cascade,
+  described in the next section. Of 10,849 turns at the right end (10^10 steps, tapes over 3,000 cells), 1,735
   changed 3 to 14 pieces: 571, 519, 285, 180, 96, 40, 19, 8, 10, 4, 2, 1 of them. Each further piece is reached
   about 0.55 times as often.
 - **Synthetic tapes.** Starting the machine on a tape in the class above with small random even pieces, it does
@@ -92,19 +94,47 @@ crosses the whole list. On the real tape the list had 4,127 pieces at 10^10 step
 per turn, and no cascade has gone deeper than 14. If the factor 0.55 per piece keeps holding, the chance of a
 halt after 10^10 steps is below 10^-1000. That is a model, not a proof.
 
-## What a proof would need
+## How a defect moves (rules proved in Lean)
 
-A statement that some piece always stops a cascade and that such a piece is always present. Only the first step
-of a cascade is worked out here; what is missing is the full table of how an odd block and the piece on its left
-react, for every `a mod 4` and small `k`, including the cases where the head goes to the right end and back
-before the oddness moves on. A cascade ends when a piece absorbs it (seen as `(a, k) → (a + 4, k + 1)` at the leftmost changed
-piece). If one class of pieces always absorbs, the remaining question is whether the bulk map above can ever
-produce a tape without that class.
+A defect is an odd block being entered by C from the right during a leftward sweep. With `(a', k')` the piece on
+its left:
+
+| the odd block | piece on the left | what happens | theorem |
+|---|---|---|---|
+| `a = 1 mod 4` | any `k'` | bounce: `a' + 1`, the head turns and sweeps right again from that piece | `odd_1`, `bounce_k0` |
+| `a = 3 mod 4` | `k'` at least 2 | no turn: the stretch becomes a run, the block on the left becomes `a' + 1` and C enters it. The defect has moved one piece left | `odd_3` |
+| `a = 3 mod 4` | `k' = 1` | D enters the block on the left (`walk4_D`, `edge_D_0`, `edge_D_2`) | `odd_3_k1` |
+| `a = 3 mod 4` | `k' = 0`, or blank tape | **halt** | `halt_route` |
+
+So one pass of a defect runs straight through every piece with `a' = 2 mod 4` (then `a' + 1 = 3 mod 4`) and is
+stopped by the first piece with `a' = 0 mod 4` (then `a' + 1 = 1 mod 4`): the head bounces off the piece left of
+that one and sweeps right. Checked on synthetic lists (`check_defect` in `py/pairmap.py`): 2,000 of 2,000 lists
+with every `a = 2 mod 4` and `k` at least 2 halt at the left end, and 2,000 of 2,000 lists with one piece
+`a = 0 mod 4` at position j turn the head back at piece j − 1.
+
+A second halting pattern exists for D: `0 0 1 D> 1`, D entering a block of length 2 mod 4 with `00` on its left.
+It needs the `k' = 1` case first.
+
+## Why this does not give a proof
+
+Every piece with `a = 0 mod 4` stops a pass, and about two thirds of the pieces on the real tape are of that kind
+(`(4, 1)` alone is a quarter of them). But the stop is not permanent. After the bounce the head sweeps right and
+rebuilds every piece from the bounce point on, reaches the right end again, and the new last piece is odd and
+3 mod 4 again some of the time. The next pass starts from the rebuilt pieces, whose `a mod 4` are new, and can
+reach one or more pieces further left. On the real tape every common piece type shows up among the pieces changed
+by cascades (`(4, 1)` 1,457 times in 10^10 steps).
+
+A halt from blank tape therefore needs a run of passes within one turn at the right end that between them reach
+the leftmost piece. Nothing in the rules forbids it: small tapes do it. What makes it unlikely is only the length
+of the list. A proof would have to show that the rebuilt pieces never line up that way, which is a statement
+about the long-run statistics of the mod 3 and mod 4 carries of the map above. I do not see a method for that
+here; the fixed-window and regular-language searches tried before fail for the same reason.
 
 ## Check
 
 ```sh
-python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/pairmap.py       # both sweep rules against the machine, 8·10^6 steps, 2 s
+python3 holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/py/pairmap.py       # one defect pass; both sweep rules against the machine, 8·10^6 steps
+. /etc/profile.d/lean.sh && holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/lean/check.sh   # the local rules, 20 s
 gcc -O2 -o /tmp/evencheck holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/evencheck.c && /tmp/evencheck 10000000000   # 50 s
 gcc -O2 -o /tmp/synth holdouts/1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB/c/synth.c
 /tmp/synth exhaustive 2 12 6 1000000 && /tmp/synth exhaustive 3 8 4 1000000 && /tmp/synth random 40 200 30000000 3
