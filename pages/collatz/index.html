@@ -45,7 +45,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </style>
 <header class="band" style="padding-bottom:12px">
 <div class="w">
-<nav class="nav" aria-label="Sections"><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#third">Dividing by 3</a><a href="#slots">Slots</a><a href="#machine">Few-slot machine</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#merge">Merging</a><a href="#pack">Packing</a><a href="#memory">Slots as memory</a><a href="#program">The program</a><a href="#compile">Compile your own</a><a href="#logspace">Log space</a><a href="#status">What it proves</a></nav>
+<nav class="nav" aria-label="Sections"><a href="#rule">The rule</a><a href="#digits">Last digits</a><a href="#third">Dividing by 3</a><a href="#slots">Slots</a><a href="#machine">Few-slot machine</a><a href="#steer">Steering</a><a href="#swap">One swap</a><a href="#pack">Packing</a><a href="#memory">Slots as memory</a><a href="#program">The program</a><a href="#compile">Compile your own</a><a href="#logspace">Log space</a><a href="#status">What it proves</a></nav>
 <div class="hero" id="rule" style="margin-top:26px">
 <div>
 <h1>A Collatz number that runs a program</h1>
@@ -198,36 +198,46 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </section>
 
 <section class="band" id="swap" style="background:var(--pan)">
-<style>.sw7{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:700px){.sw7{grid-template-columns:minmax(0,1fr)}}.sw7 .pan{margin:0;background:var(--bg)}.toggle{display:inline-flex;align-items:center;gap:10px;font-weight:600}.stagebar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.stagebar span{padding:4px 10px;border-radius:20px;font-size:14px;border:1px solid var(--ln)}.stagebar span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}</style>
+<style>.sw7{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px}@media(max-width:700px){.sw7{grid-template-columns:minmax(0,1fr)}}.sw7 .pan{margin:0;background:var(--bg)}.toggle{display:inline-flex;align-items:center;gap:10px;font-weight:600}.stagebar{display:flex;gap:6px;flex-wrap:wrap;margin:10px 0}.stagebar span{padding:4px 10px;border-radius:20px;font-size:14px;border:1px solid var(--ln);cursor:pointer}.stagebar span.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}.sth{margin:30px 0 6px;font-size:19px}.sth .n{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--ink);color:var(--bg);font-size:14px;margin-right:8px;vertical-align:2px}.trk{border-collapse:collapse;font-size:14px;margin-top:4px}.trk td,.trk th{padding:3px 10px;border-bottom:1px solid var(--ln);text-align:left}.dot.gh{bottom:18px}.trk .y{color:var(--tl);font-weight:700}.trk .n2{color:var(--cl);font-weight:700}.mrib{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(3px,1fr);gap:1px;height:16px;margin:4px 0}.mrib i{display:block}.bars{display:grid;gap:8px;margin-top:14px}.bars .b{display:grid;grid-template-columns:7em minmax(0,1fr) 3.2em 5.6em;gap:10px;align-items:center;font-size:14px}.bars .t{height:22px;background:var(--ln);border-radius:5px;overflow:hidden;position:relative}.bars .f{height:100%;background:var(--cl)}.bars .fit{position:absolute;top:-3px;bottom:-3px;width:3px;background:var(--ink)}#mgchart{width:100%;height:200px;display:block}</style>
 <div class="w">
 <h2>One switchable swap, in five stages</h2>
-<p>The swap itself is a tiny exact calculation. Bring two records to the same exponent with offsets one apart. Then 7 Collatz steps turn 128H + 74, 75, 76 into 27H + 17, 16, 17, so shifting the start by one swaps which record comes out lower. The input bit chooses that shift.</p>
-<div class="pan" style="background:var(--bg)">
-<div class="row"><label class="toggle"><input type="checkbox" id="swbit" style="width:24px;min-height:24px"> Input bit = 1 (shift by one)</label><button id="swq">Try different higher digits</button></div>
-<div class="sw7" id="sw7" style="margin-top:12px"></div>
-</div>
-<p>That gadget swaps the two chosen records. It also leaves every other record in <em>two possible versions</em>, one for each value of the bit, which differ slightly. Before the next instruction, the two versions have to become the same again, so that later choices don't depend on the input. The whole swap runs in five stages:</p>
+<p>A program is a list of instructions like "swap slots 1 and 2 if input bit 7 is 1". This section builds one such instruction. The hard part isn't the swap. It's making sure that afterwards, nothing else about the records depends on the bit, so the next instruction can be built without knowing the input. The stepper gives the overview, and the numbered parts below go through each stage with real numbers.</p>
 <div class="pan" style="background:var(--bg)">
 <div class="stagebar" id="stbar"></div>
 <div class="axis" id="swaxis" style="margin-bottom:46px"></div>
 <p id="sttext" aria-live="polite"></p>
 <div class="row"><button id="stb">Back</button><button id="stn" class="pri">Next stage</button></div>
+<p class="small" style="margin:12px 0 2px"><b>Is each record the same for bit 0 and bit 1?</b></p>
+<div class="scroll"><table class="trk" id="sttrk"></table></div>
 </div>
-<p class="small mut">This stage diagram is schematic. The spacings in the actual proof are enormous powers of the input size.</p>
-</div>
-</section>
+<p class="small mut">The diagram is schematic: dots are placed by exponent, and a dashed dot just above a record is its bit-1 copy. In the tracker, "swapped" means β and γ are the same records in both versions, only in each other's slots. The spacings in the actual proof are enormous powers of the input size.</p>
 
-<section class="band" id="merge">
-<style>.mrib{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(3px,1fr);gap:1px;height:20px;margin:6px 0}.mrib i{display:block}.bars{display:grid;gap:8px;margin-top:14px}.bars .b{display:grid;grid-template-columns:7.5em minmax(0,1fr) 3.5em;gap:10px;align-items:center;font-size:14px}.bars .t{height:22px;background:var(--ln);border-radius:5px;overflow:hidden}.bars .f{height:100%;background:var(--cl)}</style>
-<div class="w">
-<h2>Merging the two versions</h2>
-<p>How do two versions of a record become one? By letting Collatz paths <b>merge</b>. Take any number and the next number up. Run both. Sooner or later they usually land on the same value after the same number of odd steps, and from then on they stay identical forever. The draft relies on a 2026 result of Leen (<a href="https://doi.org/10.5281/zenodo.23268751">Theorem 2.11</a>) for how fast this happens: the chance two paths are still apart after t steps falls like 1/√t.</p>
+<h3 class="sth"><span class="n">1</span>Approach: line up the two records</h3>
+<p>Steering (previous section) brings the exponents of β and γ close together, within some small gap d. Then an exact procedure, the draft's Lemma 2, chooses digits one at a time until the two records have <em>equal</em> exponents and additive parts exactly one apart: b + 3<sup>a</sup>·H and b + 1 + 3<sup>a</sup>·H. The Lean formalization bounds this at about 200·(1 + d + log<sub>2</sub>(2 + |c|))<sup>2</sup> steps, where c measures how far apart their additive parts started. Every other record just rides along.</p>
+
+<h3 class="sth"><span class="n">2</span>Switch: the input bit decides the order</h3>
+<p>Now a tiny exact calculation does the swap. Take a = 0 for simplicity, so the two records are 128H + 74 and 128H + 75 on their last 7 digits. Seven Collatz steps turn 128H + 74, 75, 76 into 27H + 17, 16, 17. So shifting the switch block's digits by one swaps which record comes out lower, and the input bit chooses that shift: the bit picks one of two stored constants for this block.</p>
+<div class="pan" style="background:var(--bg)">
+<div class="row"><label class="toggle"><input type="checkbox" id="swbit" style="width:24px;min-height:24px"> Input bit = 1 (shift by one)</label><button id="swq">Try different higher digits</button></div>
+<div class="sw7" id="sw7" style="margin-top:12px"></div>
+</div>
+<p><b>The side effect: two copies of every other record.</b> All records share the same H, so the shift doesn't only touch β and γ. In general the bit changes the switch block's digits by 3<sup>−a</sup>, and a record with exponent α sees that change multiplied by 3<sup>α</sup>. Its additive part moves by 3<sup>α−a</sup>. With a = 0, a spectator 1 + 3<sup>α</sup>·H becomes 1 + 3<sup>α</sup>·(H + 1) = (1 + 3<sup>α</sup>) + 3<sup>α</sup>·H when the bit is 1. So every spectator now exists as two copies: the same exponent, additive parts a known amount apart. Here is one spectator, α = 5, through the same 7 steps:</p>
+<div class="pan" style="background:var(--bg)"><div id="swcopy"></div></div>
+<p>The two copies take different steps, so their exponents can drift a little apart too. In the draft's terms the pair is X and Y = 3<sup>p</sup>·X + Z: p is the gap between their exponents and Z the leftover difference. Right after the switch, p is small and Z is a known number. If this pair stayed split, every later block would have to know the bit, and the packing trick (one sum where the input only picks constants) would break.</p>
+
+<h3 class="sth"><span class="n">3</span>Separate: push the active pair apart, keep the copies together</h3>
+<p>Before merging, steering pushes β and γ far apart (to a gap R), with the right one on top, and holds each spectator's two copies close to each other. Both are needed for the next stage. The merging block works on anything whose exponents are close, so β and γ must be far apart or they would merge with each other. The exponent gap of a pair changes by at most 1 per step, so a pair that starts more than t apart can't merge within t steps. And each spectator's copies must stay close, or they wouldn't merge.</p>
+
+<h3 class="sth" id="merge"><span class="n">4</span>Merge: one shared block fuses every pair of copies</h3>
+<p>Two Collatz paths <b>merge</b> when they land on the same value after the same number of odd steps. From then on they are identical forever. In record terms, merging means the pair (p, Z) reaches (0, 0). The draft relies on a 2026 result of Leen (<a href="https://doi.org/10.5281/zenodo.23268751">Theorem 2.11</a>) for how fast this happens: for random digits, the chance a pair is still apart after t steps falls like 1/√t. The Lean formalization proves the version it needs, starting from any (p, Z): the chance is at most a constant times (1 + p + √log(2 + |Z|)) / √t. That is small for every spectator at once, so one long shared block can be chosen that merges all of them.</p>
 <div class="pan">
-<div class="row"><button id="mg1" class="pri">Try one pair</button><button id="mg300">Run 300 pairs</button><span id="mgp" class="small mut"></span></div>
+<div class="row"><button id="mg1" class="pri">Merge the spectator's copies</button><button id="mgx">Merge x and x + 1</button><button id="mg300">Run 300 pairs</button><span id="mgp" class="small mut"></span></div>
 <div id="mgout" style="margin-top:12px"></div>
 <div class="bars" id="mgbars"></div>
 </div>
-<p>In the proof, a long block of digits is chosen once so that every spectator's two versions merge, while different slots stay far apart and never merge by accident. After that, the list of records is the same whichever way the switch went. The last stage moves every exponent back to its grid position, ready for the next instruction.</p>
+
+<h3 class="sth"><span class="n">5</span>Restore: back to the grid</h3>
+<p>Finally, steering moves every exponent back to its grid position, ready for the next instruction. Now the two versions of the whole list agree, except that γ sits in slot 1 and β in slot 2 when the bit was 1. Nothing else remembers the bit, so the next instruction can be built the same way, and the whole program can be written down ahead of time.</p>
 </div>
 </section>
 
@@ -718,30 +728,49 @@ function sw(){const on=$('swbit').checked;const base=128n*q;const ins=on?[75n,76
  ins.forEach((o,j)=>{let x=base+o,p='';const x0=x;let u=0;for(let i=0;i<7;i++){const od=(x&1n)===1n;if(od)u++;p+=`<span class="${od?'o':'e'}" style="padding:0 4px;border-radius:3px;margin-right:1px;font-size:12px">${od?'o':'e'}</span>`;x=T(x)}
   const off=x-27n*q;h+=`<div class="pan"><b>${nm[j]}</b> starts at 128H + ${o}<div class="big mut">${esc(short(x0))}</div><div style="margin:6px 0">${p}</div>ends at 27H + <b style="font-size:22px;color:${off===16n?'var(--tl)':'var(--cl)'}">${off}</b> &nbsp;<span class="small mut">(${u} odd steps)</span></div>`});
  $('sw7').innerHTML=h+`<p class="small" style="grid-column:1/-1;margin:0">With the bit ${on?'on, record β now comes out lower':'off, record γ comes out lower'}. Both take 3 odd steps, so their exponents stay equal. Only their order changes.</p>`}
-$('swbit').addEventListener('change',sw);$('swq').addEventListener('click',()=>{q=rbits(30,true);sw()});
+$('swbit').addEventListener('change',sw);$('swq').addEventListener('click',()=>{q=rbits(30,true);sw();swcopy()});
 
 /* five stages */
 const ST=[
- ['Start','Five slots on the grid. We want to swap the contents of slots 1 and 2 (β and γ) if the bit is 1.',{α:10,β:30,γ:50,δ:70,ε:90},{}],
- ['Approach','Steering brings the exponents of β and γ close together, then an exact procedure makes them equal with offsets one apart.',{α:10,β:37,γ:43,δ:70,ε:90},{}],
- ['Switch','The 7-step gadget swaps β and γ if the bit is 1. Every other record now has two versions (dashed), one per bit value.',{α:10,β:43,γ:37,δ:70,ε:90},{α:12,δ:72,ε:92}],
- ['Separate','β and γ are pushed far apart, while each spectator\u2019s two versions are steered to stay close to each other.',{α:10,β:52,γ:28,δ:70,ε:90},{α:12.5,δ:71.5,ε:91.5}],
- ['Merge','One long shared block of digits makes each pair of versions merge into a single record. Different slots stay apart.',{α:10,β:52,γ:28,δ:70,ε:90},{α:10,δ:70,ε:90}],
- ['Restore','Steering returns everyone to the grid. γ now sits in slot 1 and β in slot 2. The list of records is identical whichever way the bit went.',{α:10,β:50,γ:30,δ:70,ε:90},{}]];
+ ['Start','Five slots on the grid. We want to swap the contents of slots 1 and 2 (β and γ) if the bit is 1.',{α:10,β:30,γ:50,δ:70,ε:90},{},'yyyyy'],
+ ['Approach','Steering brings β and γ together, then an exact procedure gives them equal exponents with additive parts one apart.',{α:10,β:38,γ:42,δ:70,ε:90},{},'yyyyy'],
+ ['Switch','The 7-step block swaps β and γ if the bit is 1. Every other record now has two copies, one per bit value (dashed, just above: the bit-1 copy).',{α:10,β:42,γ:38,δ:70,ε:90},{α:11,δ:71,ε:91},'nssnn'],
+ ['Separate','β and γ are pushed far apart, while each spectator\u2019s two copies are held close to each other.',{α:10,β:54,γ:26,δ:70,ε:90},{α:11.5,δ:71.5,ε:91.5},'nssnn'],
+ ['Merge','One long shared block makes each pair of copies merge into a single record. β and γ are too far apart to merge.',{α:10,β:54,γ:26,δ:70,ε:90},{α:10,δ:70,ε:90},'yssyy'],
+ ['Restore','Steering returns everyone to the grid. With the bit at 1, γ now sits in slot 1 and β in slot 2. Nothing else depends on the bit.',{α:10,β:50,γ:30,δ:70,ε:90},{},'yssyy']];
 let si=0;{const ax=$('swaxis');let h='';for(const k of 'αβγδε')h+=`<div class="dot${k==='β'||k==='γ'?' tok':''}" id="d${k}">${k}</div>`;for(const k of 'αδε')h+=`<div class="dot gh" id="g${k}" style="opacity:0">${k}</div>`;
  [10,30,50,70,90].forEach((p,i)=>h+=`<span class="axl" style="left:${p}%;transform:translateX(-50%)">slot ${i}</span>`);ax.innerHTML=h;
- $('stbar').innerHTML=ST.map((s,i)=>`<span id="sb${i}">${s[0]}</span>`).join('')}
-function stage(){const [n,t,pos,gh]=ST[si];for(const k in pos)$('d'+k).style.left=pos[k]+'%';for(const k of 'αδε'){const g=$('g'+k);if(gh[k]!==undefined){g.style.left=gh[k]+'%';g.style.opacity=(si===4?0:1)}else{g.style.left=pos[k]+'%';g.style.opacity=0}}
- ST.forEach((s,i)=>$('sb'+i).className=i===si?'on':'');$('sttext').textContent=`Stage ${si} of 5 · ${n}: ${t}`;$('stb').disabled=si===0;$('stn').disabled=si===ST.length-1}
+ $('stbar').innerHTML=ST.map((s,i)=>`<span id="sb${i}">${s[0]}</span>`).join('');ST.forEach((s,i)=>$('sb'+i).addEventListener('click',()=>{si=i;stage()}))}
+function stage(){const [n,t,pos,gh,tr]=ST[si];for(const k in pos)$('d'+k).style.left=pos[k]+'%';for(const k of 'αδε'){const g=$('g'+k);if(gh[k]!==undefined){g.style.left=gh[k]+'%';g.style.opacity=(si===4?0:1)}else{g.style.left=pos[k]+'%';g.style.opacity=0}}
+ ST.forEach((s,i)=>$('sb'+i).className=i===si?'on':'');$('sttext').textContent=`Stage ${si} of 5 · ${n}: ${t}`;$('stb').disabled=si===0;$('stn').disabled=si===ST.length-1;
+ const lab={y:['y','yes'],n:['n2','no: two copies'],s:['y','yes, swapped']};
+ $('sttrk').innerHTML='<tr>'+[...'αβγδε'].map(k=>`<th>${k}</th>`).join('')+'</tr><tr>'+[...tr].map(c=>`<td class="${lab[c][0]}">${lab[c][1]}</td>`).join('')+'</tr>'}
 $('stn').addEventListener('click',()=>{if(si<ST.length-1){si++;stage()}});$('stb').addEventListener('click',()=>{if(si>0){si--;stage()}});
 
-/* merging */
-function pair(bits,tmax,keep){const H=rbits(bits,true);let X=H,Y=H+1n,ux=0,uy=0,px=[],py=[];for(let t=0;t<tmax;t++){if(X===Y&&ux===uy)return{t,px,py};const ox=(X&1n)===1n,oy=(Y&1n)===1n;if(ox)ux++;if(oy)uy++;if(t<keep){px.push(ox);py.push(oy)}X=T(X);Y=T(Y)}return{t:tmax+1,px,py}}
-$('mg1').addEventListener('click',()=>{const r=pair(2600,2400,100);const n=r.px.length;const rb=a=>`<div class="mrib">${a.map((o,i)=>`<i class="${o?'o':'e'}" style="${i>=r.t?'opacity:.45':''}"></i>`).join('')}</div>`;
- $('mgout').innerHTML=r.t>2400?`<p>This pair was still apart after 2,400 steps. It happens: the chance falls slowly, like 1/√t. Try again.</p>`:`<p>A random ${2600}-bit number and the next number up merged after <b style="color:var(--cl)">${r.t} steps</b>, with equal odd-step counts. From there on they're identical.</p>${rb(r.px)}${rb(r.py)}<p class="small mut">First ${n} steps of each path (faded after the merge).</p>`});
+/* the spectator's two copies, and merging */
+const ribP=a=>`<div class="mrib">${a.map(o=>`<i class="${o?'o':'e'}"></i>`).join('')}</div>`;
+function pz(X,Y,ux,uy){const p=uy-ux;return p>=0?{p,Z:Y-p3(p)*X}:{p,Z:X-p3(-p)*Y}}
+let SC=null;
+function swcopy(){const H=q,A=5;let X=1n+p3(A)*H,Y=1n+p3(A)+p3(A)*H;const X0=X,Y0=Y;let ux=0,uy=0,rx='',ry='';
+ const sp=o=>`<span class="${o?'o':'e'}" style="padding:0 4px;border-radius:3px;margin-right:1px;font-size:12px">${o?'o':'e'}</span>`;
+ for(let i=0;i<7;i++){const ox=(X&1n)===1n,oy=(Y&1n)===1n;if(ox)ux++;if(oy)uy++;rx+=sp(ox);ry+=sp(oy);X=T(X);Y=T(Y)}
+ const r=pz(X,Y,ux,uy);SC={X,Y,ux,uy};
+ $('swcopy').innerHTML=`<div class="sw7"><div class="pan"><b>bit 0 copy</b>: 1 + 3<sup>5</sup>·H<div class="big mut">${esc(short(X0))}</div><div style="margin:6px 0">${rx}</div>${ux} odd steps</div><div class="pan"><b>bit 1 copy</b>: 244 + 3<sup>5</sup>·H<div class="big mut">${esc(short(Y0))}</div><div style="margin:6px 0">${ry}</div>${uy} odd steps</div></div>
+ <p class="small" style="margin:10px 0 0">Same H as the switch demo above. After the 7 steps the copies are ${r.p===0?'at the same exponent':`${Math.abs(r.p)} apart in exponent`}, and the pair is p = ${Math.abs(r.p)}, Z = ${esc(short(r.Z))}${r.p<0?' (with the bit-1 copy as the lower one)':''}. They are not the same record, so the bit still shows.</p>`}
+function mergeRun(X,Y,ux,uy,tmax){const ps=[],zs=[],rx=[],ry=[];for(let t=0;t<tmax;t++){const r=pz(X,Y,ux,uy);ps.push(Math.abs(r.p));const az=r.Z<0n?-r.Z:r.Z;zs.push(az.toString(2).length-(az===0n?1:0));if(r.p===0&&r.Z===0n)return{t,ps,zs,rx,ry};const ox=(X&1n)===1n,oy=(Y&1n)===1n;if(ox)ux++;if(oy)uy++;if(t<120){rx.push(ox);ry.push(oy)}X=T(X);Y=T(Y)}return{t:tmax+1,ps,zs,rx,ry}}
+function mgShow(r,what){if(r.t>r.ps.length){$('mgout').innerHTML=`<p>${what} were still apart after ${r.ps.length.toLocaleString()} steps. It happens: the chance falls slowly, like 1/√t. Try again.</p>`;return}
+ const n=r.ps.length,W=600,Hh=180,mx=Math.max(4,...r.ps,...r.zs),x=i=>8+i*(W-16)/Math.max(1,n-1),y=v=>Hh-14-v*(Hh-30)/mx;
+ const line=(a,c)=>`<polyline fill="none" stroke="${c}" stroke-width="2" points="${a.map((v,i)=>x(i).toFixed(1)+','+y(v).toFixed(1)).join(' ')}"/>`;
+ $('mgout').innerHTML=`<p style="margin:0 0 6px">${what} merged after <b style="color:var(--cl)">${r.t.toLocaleString()} steps</b>, with equal odd-step counts. From there on they're identical.</p>
+ <svg id="mgchart" viewBox="0 0 ${W} ${Hh}" role="img" aria-label="The exponent gap p and the size of Z over time"><line x1="8" x2="${W-8}" y1="${y(0)}" y2="${y(0)}" stroke="var(--ln)"/>${line(r.zs,'var(--cl)')}${line(r.ps,'var(--tl)')}<text x="${W-8}" y="${Hh-2}" text-anchor="end" font-size="12" fill="var(--mut)">step ${r.t}</text><text x="8" y="${Hh-2}" font-size="12" fill="var(--mut)">0</text></svg>
+ <p class="small" style="margin:4px 0 0"><b style="color:var(--tl)">Teal</b>: the exponent gap p. <b style="color:var(--cl)">Red</b>: the number of binary digits of Z. The pair has merged when both reach 0.</p>
+ ${ribP(r.rx)}${ribP(r.ry)}<p class="small mut" style="margin:0">First ${r.rx.length} steps of each path, odd and even.</p>`}
+$('mg1').addEventListener('click',()=>{const Hb=rbits(2400,true);const X=1n+p3(5)*Hb,Y=1n+p3(5)+p3(5)*Hb;mgShow(mergeRun(X,Y,0,0,6000),'The spectator\u2019s two copies, 1 + 3<sup>5</sup>·H and 244 + 3<sup>5</sup>·H for a random 2,400-digit H,')});
+$('mgx').addEventListener('click',()=>{const Hb=rbits(2400,true);mgShow(mergeRun(Hb,Hb+1n,0,0,6000),'A random 2,400-digit number x and x + 1')});
 $('mg300').addEventListener('click',async()=>{const btn=$('mg300');btn.disabled=true;const marks=[10,40,160,640,2000],cnt=marks.map(()=>0),NN=300;
- for(let s=0;s<NN;s++){const r=pair(2200,2000,0);marks.forEach((m,i)=>{if(r.t>m)cnt[i]++});if(s%10===9){$('mgp').textContent=`${s+1} of ${NN} pairs`;await new Promise(z=>setTimeout(z,0))}}
- $('mgp').textContent=`${NN} pairs done`;$('mgbars').innerHTML='<p class="small mut" style="margin:0">Share of pairs still apart after t steps</p>'+marks.map((m,i)=>{const f=cnt[i]/NN;return `<div class="b"><span>t = ${m.toLocaleString()}</span><div class="t"><div class="f" style="width:${(f*100).toFixed(1)}%"></div></div><span>${(f*100).toFixed(0)}%</span></div>`}).join('')+'<p class="small mut" style="margin:6px 0 0">Each fourfold increase in t should roughly halve the share once t is large.</p>';btn.disabled=false});
+ for(let s=0;s<NN;s++){const Hb=rbits(2200,true);const r=mergeRun(Hb,Hb+1n,0,0,2000);marks.forEach((m,i)=>{if(r.t>m)cnt[i]++});if(s%10===9){$('mgp').textContent=`${s+1} of ${NN} pairs`;await new Promise(z=>setTimeout(z,0))}}
+ const fr=cnt.map(c=>c/NN),c=[2,3,4].reduce((a,i)=>a+fr[i]*Math.sqrt(marks[i]),0)/3;
+ $('mgp').textContent=`${NN} pairs of x and x + 1 done`;$('mgbars').innerHTML='<p class="small mut" style="margin:0">Share of pairs still apart after t steps. The black tick is the curve c/√t fitted to the last three bars.</p>'+marks.map((m,i)=>{const f=fr[i],g=Math.min(1,c/Math.sqrt(m));return `<div class="b"><span>t = ${m.toLocaleString()}</span><div class="t"><div class="f" style="width:${(f*100).toFixed(1)}%"></div><div class="fit" style="left:calc(${(g*100).toFixed(1)}% - 1px)"></div></div><span>${(f*100).toFixed(0)}%</span><span class="small mut">c/√t: ${(g*100).toFixed(0)}%</span></div>`}).join('')+'<p class="small mut" style="margin:6px 0 0">Each fourfold increase in t roughly halves the share once t is large.</p>';btn.disabled=false});
 
 /* packing toy */
 const KB=8,NJ=5,KT=KB*NJ,MT=1n<<BigInt(KT);const R=[...Array(NJ)].map(()=>[rbits(KB,false),rbits(KB,false)]);const sel=[0,1,1,0,1];
@@ -863,7 +892,7 @@ $('cpnext').addEventListener('click',()=>{cpStop();const s=cpR.segs.find(s=>s.to
 $('cpfin').addEventListener('click',()=>{cpStop();cpT=cpR.N;cpDraw()});$('cprst').addEventListener('click',()=>{cpStop();cpT=0;cpDraw()});
 $('cpall').addEventListener('click',cpAll);
 
-hero();twins();mdraw();lsdraw();fdraw();ddraw();dinv();dmap();newLine();setWidth(3);sw();stage();pack();cpLoad(0);drawChart($('schR'),[]);drawChart($('schS'),[]);
+hero();twins();mdraw();lsdraw();fdraw();ddraw();dinv();dmap();newLine();setWidth(3);sw();swcopy();stage();pack();cpLoad(0);drawChart($('schR'),[]);drawChart($('schS'),[]);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#hx,#tx,#tk').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
