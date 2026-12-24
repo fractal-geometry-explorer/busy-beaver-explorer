@@ -5,6 +5,7 @@
 //   n odd, z == 2     -> pass
 //   n odd, z >= 3     -> stop: (n,z) becomes (n,2)(3,z-3)   (z = 3: (n,2)(3+n',z'))
 // usage: qsim2 MAXVISITS MODE [LOGEVERY]   MODE 0 stats at powers of two, 1 hash of every visit tape, 2 front block of every visit,
+//   6 M SP RES SEED: start from a random clean queue instead of the real run (prints HALT, UNMODELLED, EVEN or OK)
 //   4 one line per visit: visit, front block, clean blocks, pairs, reservoir pairs, stops even/101/z3 so far, end trips so far, ones
 #include <cstdio>
 #include <cstdlib>
@@ -80,8 +81,14 @@ int main(int c,char**v){
     if(t[0]=='-'){S[q][b]=-1;W[q][b]=1;Mv[q][b]=1;}else{W[q][b]=t[0]-'0';Mv[q][b]=t[1]=='R'?1:-1;S[q][b]=t[2]-'A';}}
   unsigned long long maxv=strtoull(v[1],0,10);int mode=atoi(v[2]);
   // start: visit 4 of the real run (step 178): 0 1^11 0^2 1^3
-  Rs.push_back({3,INF});Rs.push_back({11,2});
-  visits=4; steps=178; unsigned long long nextrep=8; ll minfront=INF; ll minsmall=INF;
+  if(mode==6){ // random clean queue: M blocks of weight about M (sizes 6(M-j)+1+2*rand(0..SP)), then RES reservoir units
+    int M=atoi(v[3]),SP=atoi(v[4]),RES=atoi(v[5]); srand(atoi(v[6])); vector<P> L;
+    for(int j=1;j<=M;j++){ ll n=6*(M-j)+1+2*(rand()%(SP+1)); L.push_back({n,2}); L.push_back({1,2}); }
+    for(int r=0;r<RES;r++) L.push_back({3,2});
+    L.push_back({3,INF});
+    for(size_t i=L.size();i-->0;) Rs.push_back(L[i]);
+    visits=0; steps=0; }
+  else { Rs.push_back({3,INF});Rs.push_back({11,2}); visits=4; steps=178; } unsigned long long nextrep=8; ll minfront=INF; ll minsmall=INF;
   for(;;){
     while(!Ls.empty()){Rs.push_back(Ls.back());Ls.pop_back();} ltok=0;
     if(mode==1){printf("%llu %016llx\n",visits,(unsigned long long)hashR());}
@@ -95,6 +102,7 @@ int main(int c,char**v){
     if(mode==0&&visits==nextrep){ ll cells=0; for(auto&a:Rs)cells+=a.n+(a.z<INF?a.z:0);
        printf("steps %.6e visit %llu trips %llu cells %lld front %lld pairs %zu minfront %lld  stops even/101/z3 %llu %llu %llu\n",(double)steps,visits,trips,cells,n1,Rs.size(),minfront,cnt[0],cnt[1],cnt[2]);fflush(stdout);
        nextrep*=2;minfront=INF;}
+    if(mode==6){ static ll mn=INF; if(n1<mn)mn=n1; if(visits>=maxv)printf("OK minfront %lld endfront %lld pairs %zu\n",mn,n1,Rs.size()); }
     if(visits>=maxv)break;
     int r=post_visit();
     if(r==1){printf("HALT after visit %llu\n",visits);return 0;}

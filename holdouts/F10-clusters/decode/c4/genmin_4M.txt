@@ -1,0 +1,6 @@
+T of a front block minus the smallest T of the Lc fronts before it (visits 2,004 to 200003): min -3; [(-3, 12), (-2, 6), (-1, 76), (0, 340), (1, 1149)]
+4127 generations (consecutive stretches of Lc visits); smallest T per generation changes by: min -4 max 6 mean 1.472
+  lowest changes: [(-4, 2), (-3, 16), (-2, 1), (-1, 164), (0, 649)]
+  over 2 generations: min change -3
+  over 3 generations: min change -1
+  over 5 generations: min change 1

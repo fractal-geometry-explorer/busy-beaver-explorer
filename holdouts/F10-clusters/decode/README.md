@@ -131,6 +131,50 @@ least linearly in the visits, which by the bookkeeping is a bound on B stops aga
 smallest block weight in the queue stays within a constant of the average. Statement (b) is the smoothing seen in
 measurement 3. Neither is proved.
 
+**Towards the two bounds (24 December, third pass).** Neither bound is proved. What is new: the exceptions are
+explained, bound (a) is reduced to a statement about gaps, and bound (b) is replaced by a sharper measured law.
+
+*The two exceptions* to the ones bookkeeping are visits 4 and 9 of the run, the only visits where the front block is
+not followed by the separator (`11 3` and `29 3 3 3`: the reservoir comes straight after the front block). The visits
+after them, 5 and 10, have a front block of 3, the smallest of the run. From visit 10 to visit 4,194,304 the rule
+5 + Z − 2B is exact.
+
+*Bound (a), ones at least linear in the visits.* With T = Z + B trips in a visit the rule reads 5 + T − 3B: the ones
+grow as long as fewer than a third of the stops are B stops, plus 5. Passing a block is exactly one third B, so the
+margin is the 5 free ones per visit against the extra B stops at the frontier, which cost 2.045 ones per visit on
+average. A worst-case bound on those is missing. One exact tool, `c4/potential.py`: for the list right of the counter,
+Ω = ones − zeros + 2·(pairs with finitely many zeros) − 2·(pairs with exactly one zero) is not decreased by any trip
+(by cases on the four trip rules; 111,022 trips checked, changes 0 to 6). It gives zeros ≤ 3·ones − Ω, so (a) would
+follow from "no gap is much wider than the blocks around it". That is not a local fact: a separator's gap grows by
+one each time a carrier runs out of trips exactly there, and gaps of 3, 4, 5 and 6 zeros after a single 1 occur
+(101,645, 3,939, 143 and 12 times at the visits of the first 300,000). After visit 20 the zeros never exceed 0.42 of the ones (first 300,000 visits).
+
+*Bound (b), smallest block near the average.* Measured on the 4,194,304-visit log with `c4/genmin.py` (output in
+`c4/genmin_4M.txt`), cutting the visits into 4,127 generations (stretches as long as the clean prefix):
+
+* a front block pays at most 3 trips fewer than the smallest of the queue-length of front blocks before it (visits
+  2,004 to 200,003: 12 cases of −3, 6 of −2, 76 of −1, all others 0 or more);
+* the smallest T of a generation changes by −4 to +6 from one generation to the next, +1.47 on average; over any
+  three generations it changes by at least −1 and over any five by at least +1.
+
+So the conjecture to prove is "the generation minimum never falls by more than 4 and rises over five generations".
+The reason it holds is that a new block's T is set by where the frontier is when it is born, and the frontier is
+pushed by the pooled spare trips of all recent front blocks, so a child follows the average of its parents and a
+low block leaves no low descendants. In the pure reservoir mode this is exact: from a flat queue with T = 59 the next
+generations are 59 60 67 repeated, then 60 62 65/66/69, and the minimum never drops.
+
+*Random clean queues do not halt.* `c4/random_queues.sh` starts the run-length model (new mode 6 of `qsim2.cpp`) from
+queues of M = 2 to 40 clean blocks of equal weight, with a random spread of the sizes and 0, 3 or 20 reservoir units:
+81 settings, 300 seeds each, 3,000 visits, no halt and no tape outside the model (`c4/random_queues.txt`; the seeds
+of a setting coincide when the spread is 0). Even a queue of two blocks grows. With the free-trip test above this
+places the danger exactly: a halt needs junk next to a front block that is too small for its place, and the machine's
+own rule does not seem to produce that from any clean queue.
+
+*What a proof would take.* Relative to the frontier, the block sizes that matter stay in a bounded band, so the
+map from one generation of front blocks to the next should be a finite-state transducer acting at the frontier
+(state: the junk word, the stuck carriers and the spare trips). The conjecture is then a worst-case statement about
+iterating that transducer five times. Extracting it exactly is the next step; it was not attempted here.
+
 Rebuild: `g++ -O2 -o qsim2 c4/qsim2.cpp; ./qsim2 4194304 0`; `./qsim2 7090 2` prints the step of
 every visit; `gcc -O2 -o direct c4/direct.c` is the plain simulator that prints the same hashes.
 
