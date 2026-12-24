@@ -159,6 +159,55 @@ To decide the machine one needs every link of this as a rule with parameters: th
 level, the waking of a dead counter, the end of the chain, the collapse, and a reason why none of them ever puts
 `0 1 0 1` under state A. The first two are exact here; the others are seen once or twice and depend on remainders.
 
+### The bottom of the second counter, and what the "dead" counters do (24 December 2026)
+
+More runs on shortened stocks (`py/g2/endings.py`, `py/g2/zonelog.py`) and a symbolic run of the bottom
+(`lean/zone_rules.py`) change the picture of the last subsection in two ways.
+
+**The bottom is an automaton with a round of 18 moves.** Between the stock `w^m` and the lowest marker of the
+live counter there is a short string B, the bottom. A carry out of the live counter reaches it as the usual
+packet, and B answers in one of 18 ways, always in the same order (`python3 lean/zone_rules.py list`). One round
+uses exactly 11 words of the stock and makes two new markers at digit 0 with a block of one word and one inert
+string K. This is the "11 words per two levels" of the jump run. All 18 moves are Lean theorems for every stock
+length m and every block length n (`bottom_1` to `bottom_18` in `lean/Zone.lean`, 32 theorems with those below; that file is 2 MB, so it
+is not kept in the repository: `lean/check.sh` writes it with `lean/zone_rules.py` and checks it).
+
+**The counters left of the stock are not dead.** In 17 of the 18 moves the packet turns inside B. In the first
+one it does not: it crosses the whole stock (78 steps per word), crosses the fixed string
+X = `a 1^6 a 1^8 u a^2 u 1^4 a^2 u` and steps the marker of the block on the left like any marker of a counter.
+In a run with a stock of 60 words that marker went through the digits 1, 2, 3, 0, 1, 2, one step every 28
+checkpoints, and its block from 1000 to 1003 words. This move is proved for all four digits of that marker:
+`bottom_1_d0`, `bottom_1_d1` and `bottom_1` (digits 0, 1, 2: the marker turns the packet), `bottom_1_pass` and
+`bottom_1_back` (digit 3: the packet goes on into the counter on the left and comes back). So the
+whole tape is one nested counter: a run of w is a place where a higher part of the counter makes its new levels,
+and it passes one carry in every 18 on to the part on its left. By this rule the real stock of 6,291,382 words
+will step the marker on its left about 572,000 times before it is used up.
+
+**The oldest levels.** In the start tape of the second counter (`py/g2/start.txt`) the levels 5, 6, 7, 8 and 11
+have their own inert strings before the marker, not K. The packet passes each of the five like K, with one word
+of the block on the left, and the way back gives the string and the word again (`pass_I5`, `back_I5`, ...,
+`back_I11` in `lean/Zone.lean`). Levels 10 and 12 (the top) have markers of another digit set and are not done.
+
+**The end of a stock is always the same event.** Stocks of 9 to 30 words (22 runs, all remainders mod 11) and,
+with a stock of 12 words, 16 lengths of the block on the left from 101 to 4,000,001 words: no halt, and every
+time the block `u^n` on the left becomes a new stock, three words u for two words w. In the run that was logged
+trip by trip (stock 12, block 1000) this goes as follows. The carries first step the marker of the block as
+before (digits 2, 3, 0; block 1001, 1002). The carry at digit 0 takes three words and leaves the inert string
+`1^6 u 1^6` (the move `carry_S0_T2` of `lean/Counter.lean`). The next 12 carries only change the bottom. Then,
+between two checkpoints at the right end of the tape, `u^999` becomes `w^663`, and the blocks of the counter on
+the left grow, most next to the eaten block: 786421 to 786505, 196596 to 196617, 49148 to 49154, 12279 to 12281,
+3069 to 3070. The head does not come back to the right end in between, so the counter on the left runs
+meanwhile: this is the "waking" of the earlier subsection. How the block is turned is not decoded. On small test
+tapes (the same bottom, a block of 12 to 48 words, one level of a counter on the left) the head crosses the
+inert strings left of the block 10 or 12 times and, for all lengths but 14 and 15, leaves through the left end
+of the test tape: the event is not local, it needs the counter on the left in the model. After it the bottom runs through other forms for about 300 carries (the oldest levels of
+the new counter get their irregular inert strings there) before the round of 18 starts. The new
+stock has floor(2(n+1)/3) - 11 words in all 16 runs (for the 22 runs with n = 3145729 or 3145730: 2097137 to
+2097147 words, the same value again 11 words later in 19 of 22 cases). With a block of only 31 words the next
+block further left (786421 words) was taken instead and gave `w^524275`. The "waking", the "joining" and the
+"new run from the lowest block" of the earlier sections are this one event seen at blocks of different sizes.
+These are synthetic tapes; the rule for the new stock is read off the runs, not proved.
+
 ## Synthetic stocks: 140 more runs, no halt (24 December 2026)
 
 To get more than one example of each event, the first stock was varied. At step 38000 of the run from blank tape
@@ -262,7 +311,7 @@ string) and the feeding on the run of w.
 
 ## Status
 
-Open. Lean: `lean/Counter.lean` (one trip of the counter, see above), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
+Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean` (the counter rule and the bottom moves, see above), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
 `native_decide`), `lean/Rules.lean`. No halt in 3.07*10^19 steps (exact simulation, see above). The only halting
 transition is F reading 1: the machine halts exactly when A reads a 0 that is followed by `1 0 1`.
 
@@ -275,8 +324,13 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
 * Then prove, with parameters: the first collapse as a function of the stock length N (period 7, section
   "Synthetic stocks"), the waking of a dead counter, and the end of the chain.
 * Counter rule in Lean: done for the first counter with its stock (section "The counter rule in Lean"). Next:
-  an invariant that carries the run from step 45,000 to the end of the stock; for the second counter (rows with
-  the inert string K are done, `lean/Second.lean`) the top marker, the ten oldest levels and the feeding on w.
+  an invariant that carries the run from step 45,000 to the end of the stock. For the second counter, rows with
+  the inert string K (`lean/Second.lean`) and the 18 bottom moves that feed on w (`lean/Zone.lean`) are done.
+  Next: join them in one model (a row whose lowest item is the stock with its bottom; the carry across the
+  stock is proved for all digits of the marker on its left), the top marker and the ten oldest levels.
+* The end of a stock (see "The bottom of the second counter"): decode how the block is turned into the new
+  stock while the counter on its left runs (not local), then find the bottom forms of the first 300 carries the
+  same way as the 18 bottom moves.
 
 ## Check
 
