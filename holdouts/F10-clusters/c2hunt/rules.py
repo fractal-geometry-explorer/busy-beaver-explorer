@@ -6,6 +6,8 @@ of lemmas.cfg:  EV2, P (pinch), W (walk), S (sweep), B (walk against the blank e
 
     python3 rules.py prove        prove every rule with prover.py
     python3 rules.py check [N]    the rules, applied one at a time, against model.py on N random states
+    python3 rules.py test [N]     every rule on the plain machine, N random instances each
+    python3 rules.py big N C BITS f(n) by the rules with jumps against model.py
 """
 import sys, random
 from prover import E, Fail, reach
@@ -131,11 +133,44 @@ def step(s):
         if t is not None: return rl[0], t
     raise NoRule(s)
 
-def f(n):
+def _shifted(s, d, n):
+    """The state s with n times the difference d added to its numbers."""
+    L = [x + n * y if isinstance(x, int) else x for x, y in zip(s[1], d[1])]
+    R = [x + n * y if isinstance(x, int) else x for x, y in zip(s[4], d[4])]
+    return (s[0], L, s[2] + n * d[2], s[3] + n * d[3], R)
+
+def jump(s):
+    """Like step, but a rule that applies again and again (a bounce) is done as often as it applies, in one go.
+
+    If the rule takes s to t and t to u, and t and u have the same tokens with numbers that differ by d, then
+    it takes t + j d to t + (j+1) d for every j for which its left side still matches (the rule is linear in
+    its variables), so by induction it takes s to t + J d for the largest such J.  J is found by bisection and
+    the last application is done for real and compared."""
+    for rl in RULES:
+        t = apply(rl, s)
+        if t is None: continue
+        if t == 'HALT': return rl[0], t, 1
+        u = apply(rl, t)
+        if u is None or u == 'HALT' or u[0] != t[0]: return rl[0], t, 1
+        shape = lambda x: [y if isinstance(y, str) else 0 for y in x]
+        if shape(t[1]) != shape(u[1]) or shape(t[4]) != shape(u[4]): return rl[0], t, 1
+        num = lambda a, b: [0 if isinstance(x, str) else y - x for x, y in zip(a, b)]
+        d = (None, num(t[1], u[1]), u[2] - t[2], u[3] - t[3], num(t[4], u[4]))
+        ok = lambda n: (lambda v: v[3] >= 0 and v[2] >= 0 and apply(rl, v) == _shifted(t, d, n + 1))(_shifted(t, d, n))
+        lo, hi = 0, 1                       # ok(lo) holds
+        while ok(hi): lo, hi = hi, 2 * hi
+        while hi - lo > 1:
+            mid = (lo + hi) // 2
+            if ok(mid): lo = mid
+            else: hi = mid
+        return rl[0], norm(_shifted(t, d, lo + 1)), lo + 2
+    raise NoRule(s)
+
+def f(n, fast=True):
     """Ones of the next single tape after the single tape with n ones, by the rules alone (None = halt)."""
     s = norm(('EV2', [], 0, 0, [n - 1]))
     while True:
-        s = step(s)[1]
+        s = jump(s)[1] if fast else step(s)[1]
         if s == 'HALT': return None
         if s[0] == 'EV2' and len(s[4]) == 1: return s[4][0] + 1
 
@@ -242,3 +277,17 @@ if __name__ == '__main__' and sys.argv[1] == 'test':
             if (tr is None) != (rhs == 'HALT'): raise SystemExit('rule %s: wrong halt with %s %s %s' % (name, env, lw, rw))
             n += 1
     print(n, 'runs of the plain machine, every rule confirmed')
+
+if __name__ == '__main__' and sys.argv[1] == 'big':
+    # f(n) by the rules with jumps against model.py: n = 5 .. N, then COUNT random n of each size 2^20 .. 2^BITS
+    import model
+    N = int(sys.argv[2]); count = int(sys.argv[3]); bits = int(sys.argv[4]); bad = 0
+    for n in range(5, N + 1):
+        if f(n) != model.f(n): bad += 1; print('f differs at', n)
+    print('n = 5 ..', N, 'differences:', bad)
+    rnd = random.Random(7); bad = 0; tot = 0
+    for b in range(20, bits + 1, 4):
+        for _ in range(count):
+            n = rnd.randrange(2 ** (b - 1), 2 ** b); tot += 1
+            if f(n) != model.f(n): bad += 1; print('f differs at', n)
+    print(tot, 'random n up to 2^%d, differences:' % bits, bad)

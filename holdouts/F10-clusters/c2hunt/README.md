@@ -296,9 +296,20 @@ Three checks tie this together, all passing:
   cases where `model.py` has a rule (0 different, 0 without a rule here).
 * The class search above stops whenever the model has no rule; it had 0 stops below 2^56.
 
-What is proved: each of the 49 rules, for all block lengths (given that `prover.py` is right, which the plain-machine
-test guards). What is tested, not proved: that `model.py` and the C++ copies of it are these rules iterated. What stays
-open is unchanged: nobody knows that the rules never lead to one of the two halting rules from the blank tape.
+The closed forms no longer need `model.py` at all. `rules.jump` repeats a rule that applies again and again in
+one go: if the rule takes s to t and t to t + d (same tokens, numbers shifted by d), it takes t + j d to
+t + (j+1) d as long as its left side matches, because a rule is linear in its variables, so by induction it takes
+s to t + J d; J is found by bisection and the last application is done for real. `rules.f(n)` therefore computes
+f(n) from the 49 proved rules and this one induction, at any size. `python3 rules.py big 40000 400 200` (5 minutes)
+compares it with `model.py`: no difference for n = 5 to 40,000 and for 18,400 random n between 2^19 and 2^200.
+
+What is proved: each of the 49 rules, for all block lengths, and with them every value `rules.f(n)` returns
+(given that `prover.py` and the 60 lines of matching in `rules.py` are right; the plain-machine test guards the
+first). What is tested, not proved: that `model.py` and its C++ copies (`c2model`, `c2classes`) compute the same
+thing. The 2^56 bound was computed by `c2classes`, so it is a theorem only up to that equality, which holds on
+every comparison made so far. Closing it fully would take a class search driven by the rule table itself and a
+second run of the 2^56 job. What stays open is unchanged: nobody knows that the rules never lead to one of the two
+halting rules from the blank tape.
 
 ## Files and checks
 
@@ -317,7 +328,7 @@ open is unchanged: nobody knows that the rules never lead to one of the two halt
     (cd holdouts/F10-clusters/c2hunt && g++ -O2 -w -o c2lists c2lists.cpp && python3 model_big.py 20000 60 8)   # 4 s
     g++ -O2 -w -o c2near holdouts/F10-clusters/c2hunt/c2near.cpp && ./c2near 1 2000000   # 30 s
     g++ -O2 -w -o c2classes holdouts/F10-clusters/c2hunt/c2classes.cpp && ./c2classes 36 20 0 1  # dig=53e1033fa8abfc82 (11 s)
-    (cd holdouts/F10-clusters/c2hunt && python3 rules.py prove && python3 rules.py test 300)   # 49 of 49 rules proved
+    (cd holdouts/F10-clusters/c2hunt && python3 rules.py prove && python3 rules.py test 300 && python3 rules.py big 2000 20 200)   # 49 of 49 rules proved
 
 `orbit` and `scan` write `state.txt` and `PROGRESS` in the current directory (or `$LR_CKPT`) and resume from them;
 `verify.py` checks a checkpoint. `c2first N0 N1` prints the smallest first block per call (`c2first -1 0 1 < list`
