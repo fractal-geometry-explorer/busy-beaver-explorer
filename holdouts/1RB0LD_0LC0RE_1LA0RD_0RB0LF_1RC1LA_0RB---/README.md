@@ -309,6 +309,28 @@ automaton states for the far cells, repeated stretches as one item, exact langua
 that no real tape was seen to have, because they lose what the head changed far from where it is now. Widening the
 pair until every event stays inside it fails too: left tapes with `111` near the event cell occur, and they halt with some
 right sides of the pattern, so those events need a link between the sides.
+**A tighter pair that every tested tape comes back to (24 December 2026, tested, not proved).** The 2 members above that
+did not come back are not near a halt: they keep a stretch deep on the right that the grammar does not allow, so they are
+only outside the pair. Two automata replace the grammar and the 9 words (`stagerun/mpair_left.aut`, 19 states, and
+`stagerun/mpair_right.aut`, 29 states, format in `c/mpair_aut.cpp`):
+
+- Left: `0 (010|110|100|1010)* 1`, that is 3-cell digits and the 4-cell separator, with at most one extra cell between two
+  of them.
+- Right: a language given by its 8-cell windows, grown until no tested move left it, restricted to tapes that are events.
+
+`stagerun/mpair_aut.txt` (trusted):
+
+- On the run to 5·10^9 steps the right side is in its pattern at all 7,055,859 events tested, the left side at all but 5
+  (the first at step 166,585). So events of the run lie in the pair.
+- Of 5,000,000 random members, with the two sides drawn independently, none halts and every one comes back to the pair,
+  the slowest after 10,717 steps. On the way back 94,539 of them pass an event with the left side outside its pattern;
+  in 150 of these the right side is outside too, never before the left.
+
+If every member comes back, this machine never halts. That is still open. The checks for all members at once still do not
+close: they report halts that no real tape was seen to have, or reach their size limit (about 640,000 configurations)
+without a halt. One cause of false halts is known: treating a repeated 2-cell stretch as one item forgets whether the
+number of repeats is even. What is missing is a description of the events on the way back, where the left side has two or
+more extra cells: there some right sides do lead to a halt, so the two sides are linked.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 
@@ -320,6 +342,8 @@ right sides of the pattern, so those events need a link between the sides.
   `py/mcell_stages.py`: the same at the changes of stage (`ST=60`: about a minute).
 - `c/mpair.cpp`: tests the candidate pair of patterns on the run and on random members (the log: first two lines of
   `mpair 5000000000 1000 1000000`, last line of `mpair 1000 1000000 20000000`).
+- `c/mpair_aut.cpp`: the same test for the tighter pair (a minute; the log: `mpair_aut stagerun/mpair_left.aut
+  stagerun/mpair_right.aut 5000000000 5000000 20000000`).
 - `py/msweep_gen.py` writes the word lists and the certificate of `lean/MSweep.lean`, or checks them (a second).
 - `py/make_lean.py py/lean_config.json lean/` (from this folder; the config holds the renaming) writes
   `lean/VisitL.lean`, `lean/VisitR.lean`, `lean/Counter.lean`, `lean/Stream.lean`; `py/rows.json` holds the rows.
