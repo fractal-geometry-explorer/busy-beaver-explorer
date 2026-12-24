@@ -140,8 +140,30 @@ step. It does change what the question is: these machines may halt after a very 
 the only route found; that there is no other way to put a wall left of the head rests on reading the tables, not
 on Lean.
 
-**Halt hunt.** Three longrun jobs (`<machine>-halt-chain-hunt` under `/mnt/project-files/jobs/`, started
-24 December 2026) run `c/hunt.cpp` towards 10^20 steps, logging S1, S2, S3, the safe fourth visit (V4) and a halt.
+**Where the time goes at depth** (measured from checkpoints near 2·10^17 (Y), 4.6·10^16 (X) and 3.5·10^16 (Z)
+steps, 4·10^8 simulator operations each). The driver (the first 20 to 30 pieces of the tape) takes about 1% (Z), 4% (Y)
+and 0.5% (X) of the operations of `c/hunt.cpp`, so jumping its 64-sweep clock would gain almost nothing. Between 94%
+and 97% go into the 0.02% to 0.1% of left-end visits that reach the far region. At the start of the run it is
+different: at 10^13 steps the first 30 pieces take 64% (Y) and 36% (Z).
+
+**The far region is orderly.** More than 99% of the tape's pieces (single cells and runs `(ab)^n`) lie in 57 (X), 80
+(Y) and 95 (Z) stretches that repeat one short word, for example `(01)^10 10 11` in Z and `01 1 (01)^6 1` in Y. The
+heap of section 4 is thus not a random list of blocks: most of it is a few dozen long periodic stretches. The head
+eats such a stretch either in one crossing or one copy at a time while bouncing locally.
+
+**Halt hunt.** `c/hunt2.cpp` keeps runs `(w)^n` of words up to 256 cells and crosses them with rules found by direct
+simulation, including rules in which the head bounces back up to 256 cells. The tape shrinks from about 460,000 to
+about 1,500 to 2,100 pieces, and the run is 2.5 (Y) to about 5 (X, Z) times faster than `c/hunt.cpp` at this depth.
+Checked against `c/hunt.cpp`: same step, state, tape and events in 27 runs of 10^3 to 10^11 steps, and again cell by
+cell over 6.7·10^14 to 3.8·10^15 steps at the current depth of each machine (`c/cmpstate.cpp`). Three longrun jobs
+(`<machine>-halt-chain-hunt2` under `/mnt/project-files/jobs/`) run it towards 10^20 steps, logging S1, S2, S3, the
+safe fourth visit (V4) and a halt. On 24 December 2026, 21:30 UTC: no halt.
+
+| | steps | S1 | S2 | S3 |
+|---|---|---|---|---|
+| X | 6.4·10^16 | 60 | 18 | 0 |
+| Y | 2.6·10^17 | 35 | 9 | 3 (the third at step 895,574,799,011,560) |
+| Z | 4.9·10^16 | 16 | 1 | 0 |
 
 ## Files
 
@@ -151,6 +173,8 @@ on Lean.
 * `c/hunt.cpp`, `c/verify.py`: the exact run-length simulator of the halt hunt (two stacks of cells and runs
   `(ab)^n`; a run is crossed in one go only by a rule checked by direct simulation; 128-bit step count) and its
   checkpoint check. `LR_CKPT=dir ./hunt MACHINE 13` runs to 10^13 steps and writes `dir/events.txt`.
+* `c/hunt2.cpp`, `c/verify2.py`, `c/cmpstate.cpp`: the faster simulator with runs of long words, its checkpoint check,
+  and the cell-by-cell comparison of two saved states of either simulator.
 * `py/cascade.py`: runs it for the three machines and prints and saves the checks above
   (`python3 holdouts/halving-cascade/py/cascade.py 1e10` takes about 15 minutes; `py/cascade-1e10.json` is its output).
 * Lean: `holdouts/<machine>/lean/Rules.lean` (regenerate with each folder's `py/rules.py`, check with `lean/check.sh`).
