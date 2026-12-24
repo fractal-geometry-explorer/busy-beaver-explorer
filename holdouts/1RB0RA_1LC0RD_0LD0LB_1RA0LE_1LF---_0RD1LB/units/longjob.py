@@ -1,8 +1,8 @@
-"""Long run of the cluster simulator (macro2.Sim2).  usage: python3 longjob.py TARGET_STEPS
+"""Long run of the cluster simulator (macro2.Sim2, with the row jump of rowjump.py).  usage: python3 longjob.py TARGET_STEPS
 Checkpoint contract of /mnt/project-files/tools/longrun: state in $LR_CKPT/state.pkl (atomic), results in results.json."""
 import sys, os, pickle, json, time, hashlib, math
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import macro2
+import macro2, rowjump
 from macro import Halt
 CK = os.environ.get('LR_CKPT', '.'); target = float(sys.argv[1])
 sp = os.path.join(CK, 'state.pkl'); rp = os.path.join(CK, 'results.json')
@@ -22,11 +22,11 @@ def milestone(tag):
                               'tape_cells': len(tp), 'tape_md5': hashlib.md5(tp).hexdigest(), 'max_window': max(len(k[0]) for k in S.memo)})
 nextm = 10 ** math.ceil(math.log10(max(S.steps, 2)))
 if res['milestones'] and res['milestones'][-1]['steps'] >= nextm: nextm *= 10
-last = time.time(); nent = len(S.memo)
+last = time.time(); nent = len(S.memo); R = rowjump.Runner(S)
 try:
     while S.steps < target:
         for _ in range(20000):
-            S.meet()
+            R.advance()
             if len(S.memo) != nent:
                 nent = len(S.memo); res['new_entries'].append([S.steps, nent])
             if S.steps >= nextm: milestone("1e%d" % round(math.log10(nextm))); nextm *= 10 if str(nextm)[0] != '1' or True else 1

@@ -227,6 +227,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Running only the left edge and the first m units from the table (a head returning from the right always arrives in the same phase, so they never see the rest) reproduces all 19,086 left-end visits to 10<sup>9</sup> steps for m = 1 with 22 meetings, and all but the stretches where an inner gap closes for m up to 9 with 58 meetings. The joint period is 7 visits for one unit, 14 for two, 28 for three, 56 for four to six, and doubles every three units. Per period every third gap shrinks by 4 cells and all others grow, which predicts where units collide.</p>
         <p class="where"><code>units/prefix.py</code>, <code>units/prefixcheck.py</code>, <code>units/orbit.py</code>, <code>units/orbit_out.txt</code></p>
       </div>
+      <div class="card">
+        <h3>After 10<sup>12</sup> steps the units form long rows of identical units</h3>
+        <p>The list of units grows in bursts: about 50 units up to 1.6&middot;10<sup>12</sup> steps, about 100 from 1.7&middot;10<sup>12</sup>, about 590 from 3.9&middot;10<sup>12</sup> and about 7,070 from 6.6&middot;10<sup>13</sup>. Almost all of them are one unit, <code>11100</code>, 26 cells apart, in a row at the right end. During a burst the head converts the row one unit at a time, 6 meetings per unit. The table of meetings does not grow in the bursts: it has had 560 entries since step 3.4&middot;10<sup>12</sup>.</p>
+        <p class="where"><code>units/lattice.py</code>, <code>units/lattice_out.txt</code>, <code>units/rowjump.py</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2.2&middot;10<sup>14</sup> steps (cluster simulator with row jump)</h3>
+        <p>The cluster simulator, with a jump that crosses a row of identical units in one operation (checked against the plain cluster simulator over 60 million meetings, which was checked cell for cell against direct runs to 10<sup>11</sup> steps), reached step 221,156,443,276,119 without a halt. The run continues as a long-run job toward 10<sup>16</sup> steps.</p>
+        <p class="where"><code>units/longjob.py</code>, <code>units/rowjump.py</code>; job <code>1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB-cluster-run</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

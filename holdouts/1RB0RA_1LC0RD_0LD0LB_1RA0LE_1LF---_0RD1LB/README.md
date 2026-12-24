@@ -177,9 +177,27 @@ The period doubles every three units, and every third gap (the fourth, seventh, 
 period of its own level while all the others grow. So the gaps that close are predictable: they are the
 "units disappear inside the list" events of the first pass, and after each the units regroup.
 
-**Beyond 10^12 steps the list changes scale.** The run has 28 units at 10^9 steps and 50 clusters at 10^12, then
-100 at 2·10^12 and about 590 from 4·10^12 on, most of them 26 cells apart near the right end. The table grows by
-only 5 meetings while this happens.
+**Beyond 10^12 steps: rows of identical units (third pass).** The list of units grows in bursts
+(`units/lattice.py`, `units/lattice_out.txt`). It has 28 units at 10^9 steps and about 50 from 10^11 to 1.6·10^12.
+Then a row of identical units appears at the right end: about 100 units from 1.7·10^12 steps, about 590 from
+3.9·10^12 to 4.8·10^13, and about 7,070 from 6.6·10^13 on (7,072 at 10^14 steps, 7,059 at 2.2·10^14). Between
+bursts the count slowly falls. At 2.2·10^14 steps 6,956 of the 7,059 clusters are the unit `11100` and 6,531 of
+the gaps are 26 cells: a lattice of period 31 that takes up 36,000 cells of a tape of 18.6 million; the eight
+gaps at the left end hold most of the rest. During a burst the row alternates between `11100` with gaps of 26 and
+`1110101010000` with gaps of 18 (also period 31), and the head converts it one unit at a time, bouncing between
+two neighbouring units: 6 meetings move the front by one unit. The five newest meetings of the table all arrived
+within 802 steps of each other at step 3,394,141,599,288, when the second row formed; none has been added since.
+
+**Row jump (trusted, exact).** `units/rowjump.py` records one such cycle of meetings as a template and applies it
+to a whole row in one operation, as far as the units ahead are identical and the gaps are in the same class mod 4
+and wide enough; this is exact because everything a meeting does is additive in the gap lengths. Checked against
+the plain simulator from the states at 5.4·10^13 and 6.6·10^13 steps: identical clusters, gaps, head, step count
+and use counts after 40 million and 20 million meetings (4,668 and 287 jumps). In a burst it is 23 times faster.
+
+**No halt in the first 2.2·10^14 steps (trusted).** The run with `units/longjob.py` (long-run job
+`1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB-cluster-run`, target 10^16 steps, still running when this was
+written) has reached step 221,156,443,276,119 with 784,222,692 meetings and no halt, and the table still has 560
+meetings. Tape at 10^14 steps (step 100,000,000,369,586): 12,639,660 cells, md5 `fa6dc01914e72c612ddfdc0da9125fb6`.
 
 **Wider windows (Monte Carlo, inconclusive).** The closure of the first pass, repeated with windows of 3, 4 and 6
 units, found no halting tape in 5 rounds and almost no tape leaving the unit grammar (38, 1 and 0 samples), but
@@ -195,6 +213,7 @@ python3 macro2.py 1e11                          # exact run meeting by meeting, 
 python3 prefixcheck.py snap.txt 6               # the first 6 units from the table against the run
 python3 orbit.py snap.txt 5.5e8 12              # periods and gap drifts (orbit_out.txt)
 python3 macro.py 1e12 && python3 genlean.py memo_1e+12_10.pkl 1 ../lean/Units.lean
+python3 lattice.py 5.6e13 560 > lattice_out.txt  # how the rows of identical units form (9 minutes)
 ```
 
 ## Evidence and how to reproduce
