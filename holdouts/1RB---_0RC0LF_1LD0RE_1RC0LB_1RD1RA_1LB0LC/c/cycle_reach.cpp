@@ -70,6 +70,7 @@ static bool cycle(Sim &x) {
     }
 }
 
+#ifndef CYCLE_REACH_PARTS_ONLY   // queue_run.cpp uses the functions above
 int main(int argc, char **argv) {
     const string mode = argc > 1 ? argv[1] : "";
     make_table();
@@ -132,3 +133,4 @@ int main(int argc, char **argv) {
     }
     printf("cycles %ld  halts %ld\n", cycles, halts);
 }
+#endif

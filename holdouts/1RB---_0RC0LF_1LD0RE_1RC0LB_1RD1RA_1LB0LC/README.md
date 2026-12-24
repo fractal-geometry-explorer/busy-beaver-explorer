@@ -388,7 +388,7 @@ times, then 0, the machine halts in the 21st cycle, after 485,475 steps of it. A
 
 So no closed set that allows every odd counter, or even just the reaches seen in the real run in any order, can avoid the halt, even if it
 remembers the far end exactly. A proof has to use N' = A + 4B + 13: the next counter comes from blocks made at the far end earlier.
-That may well be enough to forbid the chain above, but this is not shown. In the real run up to 10^15 steps, a reach of −5 or
+By itself that rule does not forbid the chain either (next paragraph). In the real run up to 10^15 steps, a reach of −5 or
 less was never seen more than 10 cycles in a row (the chain has 17), and the end piece `(011)^E 0011`, E at least 2, stood at 3 of the 7,817 cycle starts
 of the three start states, with last blocks 4, 8 and 4; the form with a 1 in front never did. The 26.0 million cycles above did not meet the chain
 because a random counter almost never hits the same block so many times in a row; so if halts are possible at all, the true chance per cycle may be far below the
@@ -396,6 +396,27 @@ bound given above.
 
 Closed sets with less memory fail sooner (observed, by sampling): when it is only known which 2 to 14 neighbouring pieces of the left side may follow
 each other, and sizes only as 1, 2, or larger odd or even, a halt turns up within a few thousand tries for every length.
+
+**The counter rule alone does not forbid the halt** (24 December 2026, `c/queue_run.cpp`). There is a start of the ordinary shape on which the machine, left alone,
+follows the whole chain: N = 419, end piece `01`, and 200 blocks, nearest first 86 84 88 80 78 78 80 74 74 72 76 68 70 66 70 62 64 60 58 58 60 54 54 52 56
+48 50 46 44 44 46 40 40 38 42 34 36 32 32 32 and then 160 blocks of size 2. It halts in the 21st cycle, after 338,117,287 steps, run cell by cell.
+The front blocks were chosen so that A + 4B + 13 gives the counters of the chain. So a proof needs more: which lists of block sizes the far end can make.
+
+**A run to about 10^31 steps** (observed; `c/queue_run.cpp run`). If the rule N' = A + 4B + 13 and "+2 for every block away from the end" are taken as
+given, a cycle needs only the last 14 or so blocks and two numbers from the front, about 15 microseconds. The rule is not proved in Lean. Against the run of the whole tape it is exact in every cycle
+compared: the complete list, counter and end piece in cycles 61 to 700 for the start states A, C and D, and N, the number of blocks and the last 14 blocks up to 10^15 steps (7,637 cycles).
+Run this way for 30 million cycles from each of the three start states (about 1.8·10^31 steps each, by steps ≈ 21.7 × cycles^4), the machine does not halt.
+
+- Rows of cycles with reach −5 or less get longer with time: at most 10 up to 10^15 steps, at most 22 in the 90 million cycles. Beyond length 6, each further cycle is a little less than half as likely.
+- The end piece `(011)^E 0011` (E at least 2) stood at about 44,600 cycle starts. Its last block was 4 at 34,320 of them, 3 at 982 and 2 at 29. It was never 1 or 0, and the form
+  with a 1 in front, one step before the halt, never came. So one more hit on the last block has a chance of about 3%, twice in a row.
+- The chain needs about 17 such hits. If each has a chance of 3% whatever came before, a cycle completes the chain with chance about 5·10^-30, at any tape size, and a halt would be
+  expected after about 10^29 cycles, some 10^118 steps. This is a rough guess: it stretches two measured factors to seventeen.
+
+*Why low reaches come in rows* (rough averages, not a proof). A cycle makes about 2d + 6 new blocks when d is around 0 or more and hardly any when d is −4 or less. If b blocks are made per cycle for a while, then when these blocks
+reach the front the pair used up changes by 2 − 4/b per cycle, so the reach stays level only if 5 − 10/b = b' − 2, with b' the number made then.
+This has two solutions with b' = b: b = 5, which is stable and is what the run does (3 blocks more per cycle), and b = 2, which is unstable. A long row at reach −5 needs b near 1.4 half a
+list earlier, before that about 1.8, and so on towards 2: a list balanced near the unstable value for many rounds. The rule allows it; the run just rarely comes near.
 
 ```sh
 # cycle starts from the Lean run (LEAN_PATH as lean/check.sh sets it), then the far-end table
@@ -416,6 +437,10 @@ g++ -O2 -march=native -o cycle_reach holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA
 ./cycle_reach draw 5 100 30 12      # counter drawn at random: no halt
 ./cycle_reach draw 21 100 30 12 10 4   # last 10 blocks drawn too: a halt every few 100,000 cycles
 python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/drain.py    # chosen counters lead to a halt, 2 seconds
+g++ -O3 -march=native -o queue_run holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/queue_run.cpp
+./queue_run halt                # the start that halts by itself, a second
+./queue_run check A 700         # queue against the whole tape, 20 seconds
+./queue_run run A 30000000      # 8 minutes
 ```
 
 ## Pages
