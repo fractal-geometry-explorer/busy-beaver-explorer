@@ -165,9 +165,9 @@
     "level": "trusted",
     "value": "15 + 19 rules",
     "text": "Shift rules and collisions that cover the whole run to 10<sup>11</sup> steps."
-    },
-    {
-     "level": "trusted",
+   },
+   {
+    "level": "trusted",
     "value": "1.00&middot;10<sup>15</sup> steps",
     "text": "No halt in a simulator that jumps over whole counter units with a rule proved in Lean."
    },
