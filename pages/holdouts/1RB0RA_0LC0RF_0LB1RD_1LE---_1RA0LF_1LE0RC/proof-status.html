@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The two long passes of an excursion over the <code>11010</code> block are proved in Lean for every block length (kernel). In between, the head works on a counter whose digit rule is found (a carry table of 73 entries, through the mirror machine) but not proved. From that table the next overflow of the counter is computed exactly: the first carry reaches the end of the counter 2,451,333,747,878,070,949 sweeps from now, and 57,868,270,494,902,622,715 sweeps from now (about 7&middot;10<sup>40</sup> steps) the counter has turned, without a halt and without a rebuild, into a slower counter of another form. What that one does at its own end is not known. The machine halts exactly four steps after A reads a 0 with four 1s on its right.</p>
+      <p><b>The question is open.</b> The two long passes of an excursion over the <code>11010</code> block are proved in Lean for every block length (kernel). In between, the head works on a counter whose digit rule is found (a carry table of 73 entries, through the mirror machine) but not proved. From that table the future of the counter is computed exactly, with the machine itself run on every sweep that matters: 57,868,270,494,902,622,715 sweeps from now (about 7&middot;10<sup>40</sup> steps) it has turned into a slower counter, and at sweep 58,019,099,112,297,856,033 that one ends and a rebuild starts, with a block of 58,019,099,112,297,856,786 words. No halt up to there. How that rebuild ends is not known. The machine halts exactly four steps after A reads a 0 with four 1s on its right.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -206,6 +206,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/overflow.py</code>; the README, section &ldquo;The next overflow, computed exactly&rdquo;</p>
       </div>
       <div class="card">
+        <h3>The slower counter ends at sweep 58,019,099,112,297,856,033, where a rebuild starts</h3>
+        <p>The counter that the present one turns into sends one carry every 16 sweeps into the rest of its wall. A carry acts word by word (a word is a piece of the wall ending in 110) and what follows a word does not matter (299 of 299 random tests). Tables for the first 80 positions, learned by running the machine on prefixes (at most 25 carry states at a position), agree with the machine on 3,000 random walls and with a direct run of 515 carries. The carry streams are periodic, so the words after any number of carries are exact; every sweep in which a carry enters the last modelled word is run with the machine. 103 carries enter the far part; at carry 9,426,788,587,202,083 the block (58,019,099,112,297,856,786 words) is rewritten. With a stand-in block of 61 words the rebuild then counts the block down one word per doubling of the time; no halt in 8&middot;10<sup>9</sup> steps of it.</p>
+        <p class="where"><code>python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/slowcounter.py</code>; the README, section &ldquo;The slower counter, to its end&rdquo;</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -233,7 +238,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. It halts exactly four steps after A reads a 0 with four 1s on its right. Counting has not come closer than two 1s in 2&middot;10<sup>10</sup> steps, and the next overflow of the counter (about 7&middot;10<sup>40</sup> steps) is computed to pass without a halt, the counter turning into a slower one. Open: the end of that slower counter and the rebuild that should follow; and, beyond it, the state of a counter of about 10<sup>26</sup> digits at its overflow, which depends on a map of the kind k &#8614; 8k/3 iterated once per digit.</p>
+        <p>Not known. It halts exactly four steps after A reads a 0 with four 1s on its right. The run is predicted without a halt to sweep 58,019,099,112,297,856,033 (about 7&middot;10<sup>40</sup> steps): the present counter turns into a slower one, and that one ends in a rebuild. Open: when the countdown of that rebuild stops (the wall counts in a third form, not decoded), and whether its last stage, which turns about 5.8&middot;10<sup>19</sup> block words into fresh digits, can halt; beyond it, the state of a counter of about 10<sup>19</sup> digits at its overflow, which depends on a map of the kind k &#8614; 8k/3 iterated once per digit.</p>
       </div>
     </div>
   </section>

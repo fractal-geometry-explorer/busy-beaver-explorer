@@ -6,7 +6,9 @@ the square root of the step count; the left end stops at 204 cells left of the s
 visit. The two long passes over that block are proved in Lean for all lengths. The counter's digit rule is found
 (a carry table of 73 entries, section "The digit carry rule"); the next overflow of the counter is computed exactly from it
 (section "The next overflow, computed exactly": no halt before about 7·10^40 steps if the table is right; the
-counter then turns into a slower one). What that slower counter does at its own end is not known. The run is followed to 10^11 steps without a halt;
+counter then turns into a slower one). The slower one is followed in the same way to sweep
+58,019,099,112,297,856,033, where a rebuild of the counter starts (section "The slower counter, to its end"). How
+that rebuild ends is not known. The run is followed to 10^11 steps without a halt;
 the tape is then 202,789 cells wide.
 
 | state | read 0 | read 1 |
@@ -107,6 +109,7 @@ python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/gen_rules.py      
 | `py/gen_rules.py` | writes `lean/Rules.lean` |
 | `c/near.c` | counts the 1s right of the head each time A reads a 0 (the halting pattern needs four) |
 | `py/smallwalls.py`, `c/records.c` | made-up walls with 0 to 3 digits, run to their first overflow |
+| `py/slowcounter.py`, `c/sweep.c` | the slower counter that follows: carry tables learned from the machine word by word, exact streams, machine replay to the start of the next rebuild |
 | `py/overflow.py` | the next overflow of the counter: exact carry streams, and a replay with the machine of every sweep in which a carry reaches the end |
 
 ## Family screen (F09, 13 November 2026)
@@ -321,15 +324,14 @@ whose carries stop at that digit). On a made-up wall with 3 digits the replay gi
 of the machine.
 
 **So: no halt before about 7·10^40 steps, if the table is right, and the present counter ends by turning into a
-slow counter, not by a rebuild.** The slow counter then needs its own table. Its cells are not all of one form
-(bits in groups of 5, 6, 4, …), so that table has to be found again; with it the same method gives the sweep at
-which the slow counter ends and the block (by then perhaps 10^27 words) is rebuilt into fresh digits.
+slow counter, not by a rebuild.** The slow counter needs its own table; the next section finds it and
+follows that counter to its end.
 
 **Where it becomes hard.** After a rebuild from a block of n words the counter has about n/5 fresh digits. The
 state of the digits when that counter overflows is read off the numbers k_0 = 1, k_(i+1) = F(k_i), where F(k) is
 the number of carries a fresh digit must receive to pass on k of them: F(258q + r) = 688q + f(r) for a fixed
 table f. That is a map of the kind k ↦ 8k/3 with rounding, iterated once per digit. For 46 digits it is the table
-above. For 10^26 digits no way is known to say anything about k_i mod 688 short of doing the iteration, the same
+above. For 10^19 digits no way is known to say anything about k_i mod 688 short of doing the iteration, the same
 obstacle as for the powers of 3/2 mod 1. So an exact prediction stops at the counter after the next rebuild,
 unless the rebuild can be shown safe for every state of the digits.
 
@@ -337,6 +339,49 @@ Reproduce:
 
     python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/overflow.py           # the table above
     python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/overflow.py check     # the stream arithmetic and the replay against brute force
+
+## The slower counter, to its end (24 December 2026)
+
+`py/slowcounter.py` follows the counter that the present one turns into (section above), again without running
+the steps in between. Sweeps are counted as there; S = 57,868,270,494,902,622,715.
+
+**Words.** Cut the wall after every `110`. Its 382 pieces are the words `0110`, `1110`, `00110`, `10110` (a bit
+in front of `110` or `0110`), a few `110` and `100110`, and the tail. The first 9 words step through 16 values,
+one per sweep, and every 16 sweeps a carry goes into the rest. The counter is not plain binary: its first five
+bits count to 32, but its 99th carry already sets a bit and goes on.
+
+**A carry acts word by word.** What follows a word does not change what the carry does to it (299 of 299 random
+tests). For arbitrary word strings the carry has too many internal states to tabulate (996 and growing). For the
+words this wall has it is small: learned position by position, by running the machine on prefixes, there are at
+most 25 carry states at a position. The 80 tables agree with the machine on 3,000 random walls and with a direct
+run of 515 carries.
+
+**The streams are periodic again**, with short periods, so the first 80 words after any number of
+carries are an exact computation. Replaying with the machine every sweep in which a carry enters the last
+modelled word:
+
+| what | sweep |
+|---|---|
+| first carry of the slow counter | S + 6 |
+| first carry into the far part (words 89 and on); 102 more follow, about 10^14 carries apart | 57,869,631,075,557,233,185 |
+| carry 9,413,921,233,323,171: words 80 to 88 change form | 58,018,893,234,635,793,441 |
+| carry 9,426,788,587,202,083: **the block is rewritten; a rebuild starts** | 58,019,099,112,297,856,033 |
+
+The block then has 58,019,099,112,297,856,786 words. No halt up to there (if the two tables are right).
+
+**The rebuild, with stand-in blocks.** From the exact wall at that sweep and a block of 61 words: the block
+becomes `(11000)^61`, then `(10100)^n`, and the countdown of the section "What ends a counter" starts. It is slow
+in a precise way: 47 words left after 10^7 steps, 45 after 3·10^7, 44 after 10^8, 42 after 3·10^8, 40 after 10^9,
+39, 38, 37 after 2, 4, 8·10^9. One word per doubling of the time: the words taken from the block become a binary
+counter between the block and the wall. So the countdown uses up only about log2 of its duration, and a block of
+5.8·10^19 words cannot run out. When the countdown stops is decided by the wall, which is still counting in a
+third form. That form is the next thing to decode, by the same method. After it comes the last stage, the
+turning of the remaining block into about 1.16·10^19 fresh digits; whether that stage can halt is where the
+question now sits. No halt in 8·10^9 steps of the stand-in run.
+
+Reproduce:
+
+    python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/slowcounter.py        # about half a minute; compiles c/sweep.c
 
 ## Pages
 
