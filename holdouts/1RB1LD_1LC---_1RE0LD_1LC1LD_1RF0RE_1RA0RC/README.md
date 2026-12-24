@@ -7,7 +7,11 @@ bbchallenge id 5380. One of the six-state holdouts whose halting from blank tape
 | A | 1RB | 1LD |
 | B | 1LC | --- |
 | C | 1RE | 0LD |
-| D | 1LC ## What it does (decoded 9 December 2026)
+| D | 1LC | 1LD |
+| E | 1RF | 0RE |
+| F | 1RA | 0RC |
+
+## What it does (decoded 9 December 2026)
 
 **The ray picture.** Read cell by cell, the tape alternates `1010...` except at *walls*: two equal neighbouring cells
 (runs `00`, `11`, `111`, `1111`, `11111`; a zero run longer than 2 stands ahead of the head only in three short
@@ -58,6 +62,38 @@ sweep 4,194,304 (step 6.3e13): from the left end, each wall as  gap from the pre
 
 Run: sweep S ends near step 3.6·S², the tape reaches 2S cells left of the start and only some 10^4 to the right.
 
+## The low part never stops, whatever stands beyond it (Lean, 24 December 2026)
+
+Take the tape at the start of a sweep k = 0 (mod 32) and cut it a little way into the third long stretch: on the left
+levels 0 to 2 with their two long stretches, `(1010)^(a+3)` and `(1010)^(b+3)`, on the right n pairs `10` and then **any**
+tape Y. `forever` (`lean/Forever.lean`, checked by Lean's kernel, no assumption on Y): if n is at least 17, then either
+
+- the low part goes round its 32-sweep cycle for ever, the first stretch 32 cells and the second 8 cells longer each time, or
+- at some arrival at the pairs the ray never comes back: the machine halts further right, or stays there for ever.
+
+The run from blank tape is at the start of this cycle after 130,171 steps (sweep 128, a = 37, b = 14, n = 27;
+`run_from_blank`, `lean/FromBlank.lean`, also in the kernel). So if the machine halts, the ray has first been lost beyond
+the third stretch (`lost_of_haltsFromBlank`), and the periods 2, 8 and 32 of the three low levels, measured above, hold for
+all time or up to that moment.
+
+The proof is the one found for
+[`1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA`](../1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/README.md), in four steps:
+
+1. `cycle32` (`lean/Cycle32.lean`, `lean/Cycle32Glue.lean`, written by `py/cycle32.py`): the 32 sweeps for all a and b, in
+   69 pieces. The ray goes over to the pairs 37 times, in the states `EFFEFFFEEEEEFEEEEEFEEEFEEFFFEFFEFFEFF` (at a fixed
+   cell), and the theorem asks that each time it comes back as the leftward ray (D, with `00` in front of it). Then 12
+   more pairs stand there at the end.
+2. A table of 1,066 claims (`lean/ReturnData.lean`, written by `py/returns.py`), each listing every way the head can come
+   back from a tape of which only the first cells (at most 12) are known. The kernel checks that the table supports itself;
+   `sound` (`lean/Return.lean`) then says it is right for every tape.
+3. So three pairs left of the arrival point, the ray always comes back as the leftward ray, or not at all; behind it stand
+   some pairs `10` again, up to 2 fewer than before.
+4. A second table (1,313 entries, by the first cells of Y and the parity of n) shows that these losses never add up to
+   more than 14 pairs, since the cycle adds 12: with 17 pairs at the start, at least 3 always remain.
+
+What remains open is only what happens beyond the third stretch: a tape that sees the ray come in E or F, again and again,
+in an order fixed by the 37 letters and the length of the stretch. It says nothing about the chance of a halt out there.
+
 ## Halting
 
 Only B on 1 halts. B is entered only from A on 0 and A only from F on 0 (`enter_B`, `enter_A`), so a halt is a
@@ -97,6 +133,10 @@ steps would take weeks. The odds row now reads "probably halts, out of reach" (r
   `halt_0000`.
 - `lean/Sweeps.lean` (kernel, written by `py/sweeps.py`): the 22 low-level sweep classes `sweep_k`, each for all
   lengths of the blocks it crosses (the step count is linear in them, e.g. `24 * a + 16 * b + 112482`).
+- `lean/Cycle32.lean`, `lean/Cycle32Glue.lean` (written by `py/cycle32.py`), `lean/Return.lean`, `lean/ReturnData.lean`
+  (written by `py/returns.py`), `lean/Forever.lean`, `lean/FromBlank.lean` (written by `py/cycle32.py`), all kernel:
+  `forever` and `lost_of_halts` for every tape beyond the third stretch, `run_from_blank` and `lost_of_haltsFromBlank`
+  for the run from blank tape from step 130,171 on.
 - Trusted computation: `c/raysim.cpp` (exact, checked against `c/leftsnaps.c`): no halt in 10^15 steps (15 minutes;
   16,732,401 sweeps, tape from -33,464,802 to 139,039, 33,743 walls, still only the 3 near misses); its checkpointed
   copy `c/raysim_lr.cpp`: no halt in 3.17·10^15 steps, still only the 3 near misses.
@@ -105,13 +145,16 @@ steps would take weeks. The odds row now reads "probably halts, out of reach" (r
 ## What is open
 
 Whether it halts. A proof of non-halting would need to show that the `1100` turns never come back in phase E, which
-depends on the irregular high part; the local rules allow it. A halt is plausible but not expected soon.
+depends on the irregular high part; the local rules allow it. The low part is settled (`forever`): it can only fail to go
+round if the ray is lost beyond it. A halt is plausible but not expected soon.
 
 ## Check
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/lean/check.sh
 python3 holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/py/rules.py            # rewrites lean/Rules.lean
+python3 holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/py/cycle32.py          # rewrites lean/Cycle32.lean, Cycle32Glue.lean, FromBlank.lean
+python3 holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/py/returns.py          # rewrites lean/ReturnData.lean
 g++ -O2 -o /tmp/raysim holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/c/raysim.cpp
 /tmp/raysim 1000000000 1 | python3 holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/py/sweeps.py 16001 32   # rewrites lean/Sweeps.lean
 python3 holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/py/check_raysim.py      # raysim = direct, 10^9 steps
@@ -123,8 +166,6 @@ python3 holdouts/1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/py/check_raysim.py   
 `bbtools.ctl` with windows K = 2..6 (no closed language without halts), `ngramcps` with widths 2..6, plain and with
 `-H 2`, `-H 3`, `-U`; the December screens (best-mode accelerator, globcycle, Quick_Sim, level screen, token
 grammars). `tools/c/rleaccel.cpp` (blocks of 4) ran 2.85·10^13 steps without a halt.
-
-ycle and carries as a counter and check it.
 
 ## Pages
 
