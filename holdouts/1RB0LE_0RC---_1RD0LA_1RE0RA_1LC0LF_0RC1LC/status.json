@@ -139,14 +139,20 @@
   {
    "level": "trusted",
    "title": "Some tapes of the right shape do halt",
-   "text": "Walls of blocks of 1s with single 0s between them can halt, for example block lengths 1 11 1 1 10 2 1 2 1 6 2 (635 steps from the right end). Of 10 million random walls 237 halt within one bounce, and all have at least four blocks whose length is not 4a+1. The real run has had one such block from bounce 317 to at least bounce 4.4 million. So &ldquo;no two 0s in a row&rdquo; is not enough for a proof; the invariant has to limit these blocks.",
+   "text": "Walls of blocks of 1s with single 0s between them can halt, for example block lengths 1 11 1 1 10 2 1 2 1 6 2 (635 steps from the right end). Of 10 million random walls 237 halt within one bounce, and all have at least four blocks whose length is not 4a+1. The real run has one such block from bounce 317 to bounce 1.4 billion, then two. So &ldquo;no two 0s in a row&rdquo; is not enough for a proof; the invariant has to limit these blocks.",
    "where": "<code>c/haltwalls.c</code>"
   },
   {
+   "level": "trusted",
+   "title": "The plain stretch at the left end ran out at bounce 1,417,690,346, and a second marker followed",
+   "text": "The wall begins with a stretch of plain pairs, and one irregular block stays the only one while that stretch lasts. It changes only at rare flips of the left part; its lengths there were 8, 4, 6, 5, 3, 3, 2, 1 and, as predicted, 0 at bounce 211,017,137. A compressed simulator of the rule table (<code>c/runs.cpp</code>) ran to bounce 1.5&middot;10<sup>9</sup> (about 8&middot;10<sup>18</sup> steps, estimated) without a halt and without a wall that the table does not cover: the stretch was used up at bounce 1,417,690,346, and at the next flip a second marker was born at the left end, 117,962 blocks from the first. The rules are tested, not proved.",
+   "where": "<code>c/runs.cpp</code>, <code>py/front.py</code>; README, section &ldquo;The rule table written by hand&rdquo;"
+  },
+  {
    "level": "heuristic",
-   "title": "The plain stretch at the left end will probably run out, and that looks harmless",
-   "text": "The wall begins with a stretch of plain pairs, and one irregular block stays the only one while that stretch lasts. The stretch changes only at rare flips of the left part; its lengths there were 8, 4, 6, 5, 3, 3, 2, 1 (the last at bounce 30,526,758, as predicted). A small rule gives each change, and on average it is slightly negative. The model predicts 0 at the next flip, near bounce 2&middot;10<sup>8</sup>, and that the stretch is used up after it. In 897 test walls with a short stretch, 85 ran out: a second irregular block then appears at the left end, far from the first, and none of these walls halted.",
-   "where": "<code>py/front.py</code>, <code>c/table.cpp</code>"
+   "title": "Two markers move apart, and no more than three irregular blocks were seen at once",
+   "text": "The rule table now covers several markers by the same rules one level down (4,200 random walls, 6.3 million bounces, equal to the machine except for 1% without a rule). The wall between two markers changes by a few blocks per cycle and roughly doubles at each flip of both levels, while the inner marker stays within a few places of the left end. The exception is a wall of only 1s between them, which keeps its length for a while; 4 of 11,262 test walls with other values, all short, settled into it. In 7,246 small walls with two markers there were never more than three irregular blocks at once after bounce 200, and none halted; the known halting walls have at least four close together.",
+   "where": "<code>py/levels.py</code>; README, same section"
   },
   {
    "level": "heuristic",

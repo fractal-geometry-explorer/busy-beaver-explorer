@@ -93,9 +93,34 @@ def F(v):
     return [1, 0] + [0, 0] * (v - 1)
 
 
+def flip_right(S, V):
+    """What a flip makes of the marker <S> and the regular values V right of it."""
+    if S >= 1:
+        out = [MARK, 0] + [0, 0] * (S - 1)
+    else:                                          # <0> takes the first value: its 1 becomes <1>
+        out = F(V[0])
+        out[0] = MARK + 1
+        V = V[1:]
+    return out + [x for v in V for x in F(v)] + [MARK]
+
+
 def flip(t, i):
-    """t[i] is a marker on a value place and everything to its right is regular."""
+    """t[i] is a marker on a value place and everything to its right is regular.  The part left of it may hold
+    further markers: it is then flipped by the same rule, one level down."""
     H, S, V = t[:i], t[i] - MARK, t[i + 2::2]
+    if i >= 2 and H[-1] == 0 and 0 <= H[-2] < MARK and active(H[:-2] + [1])[0] is not None:
+        # H has a break. If that is a marker of its own which sends the head on to be flipped there (or the
+        # block [4k] at the left end), the flip goes through both levels.
+        c = H[-2]
+        if not c and (len(H) < 3 or H[-3] != 0):    # a separator which is not 0: not in the table
+            return None
+        W = H[:-1] if c else H[:-3]
+        if not W or active(W)[0] is None:
+            return None
+        r = rule(W)
+        if r is None or r[0] not in ("flip", "left bounce, flip"):
+            return None
+        return r[1][:-1] + ([0, 0] if c else [1, 0]) + flip_right(S, V)
     if len(H) % 2 == 0 or H[0] != 0:
         return None
     vals, seps = H[1::2], H[2::2]
@@ -106,17 +131,7 @@ def flip(t, i):
     for v in (vals[:-1] if cancel else vals):
         out += F(v)
     out += [1, 0] if cancel else [0, 0]
-    if S >= 1:
-        out += [MARK, 0] + [0, 0] * (S - 1)
-        for v in V:
-            out += F(v)
-    else:                                          # <0> takes the first value: its 1 becomes <1>
-        f = F(V[0])
-        f[0] = MARK + 1
-        out += f
-        for v in V[1:]:
-            out += F(v)
-    return out + [MARK]
+    return out + flip_right(S, V)
 
 
 def rule(t, below=None):
@@ -191,7 +206,7 @@ def left_bounce(t, i):
         return None
     S, V = t[i] - MARK, t[i + 2::2]
     r = rule(t[:i - 2] + [t[i - 2] + 2])
-    if r is None or r[0] not in LOCAL:
+    if r is None or r[0] not in LOCAL + ("left bounce",):
         return None
     left = r[1][:-2]
     if S >= 1:                                    # the right part is flipped on the way back

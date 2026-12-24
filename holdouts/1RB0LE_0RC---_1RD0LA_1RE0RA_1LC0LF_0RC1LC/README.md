@@ -337,7 +337,7 @@ blocks, 3 with four, 51 with five. Another 5 million with irregular blocks of an
 five. The halting walls printed all contain `2 1 2 1` after a block of 6 or 10 and before another one, that is
 `<S> <0> 0 <0> 0 .. <S'>` with S and S' at least 1: several markers next to each other. Following random walls
 for 300,000 steps each (82,000 walls) gave one halt, from five irregular blocks, and none from the 61,000 that
-start with at most two. The real run has had one marker from bounce 317 to at least bounce 4,469,993. So a proof does not need the table
+start with at most two. The real run has one marker from bounce 317 to bounce 1,417,690,346 (see below). So a proof does not need the table
 to be total. It needs an invariant that keeps the markers from piling up, and one marker (or few) is the
 candidate.
 
@@ -386,7 +386,7 @@ run then reached exactly these at bounce 30,526,758. From there it predicts a st
 2 1 1 1 3 1 .., near bounce 2·10^8 if the bounce number grows as before), and that the stretch is used up while the
 left part settles after that flip.
 
-**The stretch will probably run out.** Over 600 places in the last three recorded walls the model gives an
+**The stretch was expected to run out** (it did, see below). Over 600 places in the last three recorded walls the model gives an
 average change per flip of -0.2 to -0.4, with a spread of 2.2 to 2.3 (`front.py drift`). A quantity that small, with no upward
 drift, should be expected to reach 0 at some flip. This is a heuristic, not a proof. So "the stretch never runs out" is
 probably the wrong thing to prove, and the proof has to cover what comes after.
@@ -402,6 +402,54 @@ grown to `[12]` by a merge, was flipped as an ordinary block, and one marker was
 left (a third level). In every wall of a 50-second sample the two irregular blocks stayed at least 28 blocks apart, about the whole
 length of the left part when the second one appeared. So the statement to aim for is about spacing: a new marker is born at the left end, far from
 the others, and four of them never come close together.
+
+**The stretch did run out (24 December 2026, night).** `c/runs.cpp` is the same table with every plain stretch
+`0 1 0 1 ..` stored as one item; it runs 4.47 million bounces in 0.3 s. It gives the same wall as `table.cpp` at
+bounces 2^17 to 2^22, and ran to bounce 1,500,000,000 in under two minutes. That is about 8·10^18 steps, estimated
+from the bounce count. After bounce 13 no wall without a rule came up, so there is no halt up to there if the table
+is right on these walls.
+
+| bounce | what happens |
+|---|---|
+| 211,017,137 | flip of the left part: stretch 0, as predicted; the values are 2 1 1 1 3 1 .. as predicted |
+| 1,417,690,346 | the stretch is used up: `[4]` stands at the left end |
+| 1,417,743,599 | next flip: `[4]` becomes `0 0 0 <1>`, a second marker. The first marker is then at place 117,965 |
+
+Up to 1,500,000,000 there are these two markers.
+
+**Several markers: the same rules, one level down.** When the left part of a flip has a marker of its own (or
+`[4k]` at its left end) and no other break, it is flipped by the same rule first, and the head comes back to the outer marker:
+the result is the flipped left part without its final `<0>`, then `0 0` (or `1 0` for a cancelled value 0), then the
+flipped right part. In a left bounce the left part may itself make a left bounce. `rules.py` and `runs.cpp` have
+this for any number of markers. `levels.py check` compares every bounce of random walls with 1 to 4 markers with
+the machine: 4,200 walls, 6.3 million bounces, all equal except 1% where the table has no rule. (A first
+version of `runs.cpp` was wrong on 8 of 400 walls, in three shapes near a marker; the table now
+refuses them, and the real run up to 1.5·10^9 never meets them.)
+
+**How the wall between two markers grows and shrinks.** Seen from the outer marker, everything on its left is one
+wall, the inner marker included, and it behaves like the left part of a wall with one marker:
+
+- *Between flips of both levels* the outer marker moves by a few places per cycle of the right part, both ways. In
+  one wall it wandered between places 79 and 95 for 73 left bounces.
+- *At a flip of both levels* every value v between the markers becomes 2v places. So the wall between them grows by
+  about its mean value: walls that have settled consist mostly of 2s, and the outer marker's place grew by a factor
+  of about 2 (mean 1.85 over 2,080 flips past place 60, at most 2.5).
+- *The inner marker* hardly moves: `<S>` with S at least 1 stays, `<0>` goes 2 places out. So it takes places 3, 5, 7, 9 in
+  turn. A left bounce of the inner level can bring it back to the left end, where it is absorbed or born again.
+
+So the distance is roughly doubled at each such flip, while the births stay at the left end. There is one exception. When
+all values between the markers are 1, a flip gives the same wall back and the two markers travel together, 6 to
+30 places apart. Among test walls, 37 of 57 that start with only 1s between the markers had a pair at most 20 places
+apart past place 12. Of 11,262 walls that start with other values, 4 did: all four are short (3 to 5 values, most
+of them 1) and then went through one flip of both levels after another at a constant distance, which only a wall of 1s
+does. So a short wall can settle into 1s, and a proof has to deal with that; for a long wall it looks very unlikely. All 28 walls of 1s that were followed for 300,000 bounces came apart or
+lost a marker. In the real run the wall between the markers was 117,962 places long at the birth
+and far from all 1s.
+
+**No pile-up seen.** In 7,246 small walls that start with two markers (20,000 bounces each) there were never more
+than three irregular blocks at once after bounce 200, and none halted. The known halting walls need four, close together.
+This is evidence, not a proof. What a proof needs now: a fourth irregular block is never born while the other
+three are still near the left end.
 
 **One cycle.** The run repeats one cycle (`rules.py show 345 376` prints one):
 
@@ -457,6 +505,10 @@ g++ -O2 -o leftlang holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/leftlan
 g++ -O2 -o table holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/table.cpp
 ./table 4600000 0 flips > f.txt  # the left part at each of its flips, 40 s
 python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/front.py predict f.txt   # the plain stretch; also: table, drift f.txt
+g++ -O2 -o runs holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/runs.cpp
+./runs 1.5e9                     # the compressed table, under 2 minutes: the stretch runs out at bounce 1,417,690,346
+python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/levels.py ./runs check 1000   # random walls with several markers against the machine
+python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/levels.py ./runs wall 1200    # the wall between two markers
 ./table 28384 1                  # rule table as a simulator, every bounce compared with the machine, 20 s
 gcc -O2 -o haltwalls holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/haltwalls.c
 ./haltwalls 5000000 1 2 16       # random walls that halt, by number of irregular blocks
@@ -499,9 +551,9 @@ The order-based idea of lead 44 does not apply as stated: the separators move li
    that Lean can check.
 6. A proof in the 4a+1 form. `py/rules.py` and `c/table.cpp` have a rule for every bounce of the real run after
    the 13th. Next: (a) each rule in Lean, one induction each; (b) an invariant under which a rule always applies.
-   The plain stretch at the left end is predicted to run out two flips from now, so (b) has to allow a second and
-   further irregular blocks, and show that they stay far apart: how the wall between two markers grows and
-   shrinks is the open point.
+   The plain stretch at the left end ran out at bounce 1,417,690,346 and a second marker followed, so (b) has to
+   allow several. The left end is the place to work on: markers are born and absorbed there, and at most
+   three irregular blocks have been seen at once.
 
 <!-- related machines: written by holdouts/related.py -->
 
