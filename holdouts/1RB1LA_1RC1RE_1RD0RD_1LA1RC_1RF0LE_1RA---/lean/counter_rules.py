@@ -75,10 +75,14 @@ JW=w('a 1^6 a u a 1^8 u a 1^6 a 1^8 a^2 u 1^6')
 YJT="1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 1 1 1 1 1 1 1 0 0 0 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1"
 R.append(("top_pass_JT",f"L {w('u')} {JW} {w(SETS['T'][3])} ({U})^n+1 {TAIL0}",f"L {P} {YJT} ({V})^n+2 {w('1^7')} 0 0 0 0 R","The first counter has the fixed string J = a 1^6 a u a 1^8 u a 1^6 a 1^8 a^2 u 1^6 between its lower blocks and the top marker.  A trip with the top marker at digit 3, first half: the packet goes on below J, which is left in a swept form with runs of zeros."))
 R.append(("top_back_JT",f"L {w('u')} D> {YJT} ({V})^n+1 {w('1^7')} 0 0 0 0 R",f"L {w('u')} {JW} {w(SETS['T'][0])} ({U})^n+1 {TAIL1}","Second half: the way back over the swept J (the head bounces off its zeros and touches the last word of the block below) and the top marker, to the next checkpoint."))
+KW=w('a^2 u 1^4 u 1^6 u a 1^6 a 1^8 u^2 a^4 u a u a 1^8 a^2 u 1^6')
+YK="1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 0 0 0 0 0 0 0 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 1 1 1 1 1 0 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 1 1 1 1 1 0"
+R.append(("pass_K",f"L {w('u')} {KW} {P} R",f"L {P} {YK} R","The second counter has the inert string K = a^2 u 1^4 u 1^6 u a 1^6 a 1^8 u^2 a^4 u a u a 1^8 a^2 u 1^6 (followed by one word u) between some blocks and the next marker.  The packet passes K with one word of the block on the left and leaves a swept form with runs of zeros."))
+R.append(("back_K",f"L D> {YK} R",f"L {KW} {w('u')} D> R","The way back over the swept K: K and one word u."))
 def main():
     ths=[]
     for name,a,b,doc in R:
-        try: ths.append(prove(M,name,a,b,doc=doc,count_first=True,max_seg=(30 if name.startswith(("level_pass_e","top_pass_JT","top_back_JT")) else 60),rotate=False)[0])
+        try: ths.append(prove(M,name,a,b,doc=doc,count_first=True,max_seg=(30 if name.startswith(("level_pass_e","top_pass_JT","top_back_JT","pass_K","back_K")) else 60),rotate=False)[0])
         except Exception as e:
             sys.stderr.write(f"FAIL {name}: {type(e).__name__} {str(e)[:300]}\n"); raise
     sys.stdout.write(rules_file("Machine","H60438",ths,f"Counter rules of {M}, generated; do not edit by hand."))

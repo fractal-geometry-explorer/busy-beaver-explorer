@@ -214,7 +214,7 @@ before digits, tails after the top block), so a proof by rules would need a clos
 
 ## The counter rule in Lean (24 December 2026)
 
-`lean/Counter.lean` (written by `lean/counter_rules.py` with the symbolic prover, checked by the Lean kernel) has 48
+`lean/Counter.lean` (written by `lean/counter_rules.py` with the symbolic prover, checked by the Lean kernel) has 50
 theorems about one trip of the counter, each for every tape left and right of the stated cells and every block
 length. Words: u = `101011`, v = `111110`, a = `10`; the packet is `E> 1000111110`.
 
@@ -247,9 +247,18 @@ length. Words: u = `101011`, v = `111110`, a = `10`; the packet is `E> 100011111
   2*10^7 in the form of these theorems and compares the next checkpoint with `nxt`: 1,656 of 1,657 trips agree
   (413 carries, rows of up to 8 markers), one checkpoint is not of that form, no mismatch.
 
+* **Rows of the second counter** (`lean/Second.lean`). In the second counter every other block is followed by
+  the inert string K = `a^2 u 1^4 u 1^6 u a 1^6 a 1^8 u^2 a^4 u a u a 1^8 a^2 u 1^6` and one word u before the next
+  marker. The packet passes K with one word of the block on its left and leaves a swept form with runs of zeros;
+  the way back rebuilds K and the word (`pass_K`, 498 steps, and `back_K`, 256 steps). `rowI_step` is the counter
+  rule for any row made of markers with blocks and of copies of K. So inert strings do not change the rule: they
+  cost two fixed moves per carry that crosses them.
+
 So the base-4 rule of the first counter, including its feeding on the stock, is a Lean theorem for every number
-of markers and all block lengths. Not in Lean: that the run stays in this form from step 45,000 to the collapse
-(the end of the stock and the cells left of it), and the second counter, whose markers carry inert strings.
+of markers and all block lengths, and so is the rule for the regular part of a row of the second counter. Not in
+Lean: that the run stays in this form from step 45,000 to the collapse (the end of the stock and the cells left
+of it); for the second counter, the top marker with its tail, the ten oldest levels (each has its own inert
+string) and the feeding on the run of w.
 
 ## Status
 
@@ -266,8 +275,8 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
 * Then prove, with parameters: the first collapse as a function of the stock length N (period 7, section
   "Synthetic stocks"), the waking of a dead counter, and the end of the chain.
 * Counter rule in Lean: done for the first counter with its stock (section "The counter rule in Lean"). Next:
-  an invariant that carries the run from step 45,000 to the end of the stock, and the passes at markers with an
-  inert string (second counter).
+  an invariant that carries the run from step 45,000 to the end of the stock; for the second counter (rows with
+  the inert string K are done, `lean/Second.lean`) the top marker, the ten oldest levels and the feeding on w.
 
 ## Check
 
