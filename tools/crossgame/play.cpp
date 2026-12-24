@@ -1,0 +1,18 @@
+// play M m JFILE OUT SECS SEED MAXLEN CAP : coverage-guided play of whole rounds on class tapes behind P40. Writes hashes of the visit words that occurred
+// (free: every factor up to LF visits; bound: window at the round start + prefix up to LA visits). Used only to judge which words can be forbidden.
+#include <bits/stdc++.h>
+#include "wordhash.h"
+using namespace std;static int W[6][2],D[6][2],N[6][2];
+struct Set{vector<u64> t;size_t n=0,mk;Set(size_t b):t(1ull<<b,0),mk((1ull<<b)-1){}bool has(u64 h){size_t i=(h*0x9E3779B97F4A7C15ULL)>>20&mk;while(t[i]){if(t[i]==h)return true;i=(i+1)&mk;}return false;}bool add(u64 h){if(!h)h=1;size_t i=(h*0x9E3779B97F4A7C15ULL)>>20&mk;while(t[i]){if(t[i]==h)return false;i=(i+1)&mk;}if(n*4>t.size()*3)return false;t[i]=h;n++;return true;}};
+int main(int c,char**v){const char*m=v[1];for(int s=0;s<6;s++)for(int b=0;b<2;b++){const char*t=m+s*7+b*3;if(t[0]=='-'){N[s][b]=-1;continue;}W[s][b]=t[0]-'0';D[s][b]=t[1]=='R'?1:-1;N[s][b]=t[2]-'A';}
+ int M=atoi(v[2]);unordered_map<string,string> nx;{ifstream f(v[3]);string a,b;while(f>>a>>b)nx[b.substr(0,M)]+=b[M];}int TL=atoi(v[5]);mt19937_64 rng(atoi(v[6]));int ML=atoi(v[7]);int BITS=atoi(v[8]);string P="1101110110101110111011001011101101011101";
+ Set S(BITS),seen(23);vector<string> pool;long n=0,halts=0,badb=0,wn=0;auto t0=time(0);
+ while(time(0)-t0<TL){string t=P;if(pool.size()&&rng()%8){const string&q=pool[rng()%3?pool.size()-1-rng()%min<size_t>(pool.size(),400):rng()%pool.size()];size_t k=40+rng()%(q.size()-39);t=q.substr(0,k);}
+  double bias=(rng()%100)/100.0;size_t len=t.size()+rng()%200;if(len>(size_t)ML)len=ML;bool ok=true;auto ext=[&](bool end){auto it=nx.find(t.substr(t.size()-M));if(it==nx.end())return false;string&o=it->second;char ch=o[rng()%o.size()];if(o.size()==2){if(end)ch=rng()%3?'0':'1';else if((rng()%1000)/1000.0<bias)ch=t[t.size()-(rng()%2?4:rng()%2?10:23)];}t+=ch;return true;};
+  while(ok&&t.size()<len)ok=ext(false);int g=0;while(ok&&t.substr(t.size()-M).find('1')!=string::npos&&g++<3000)ok=ext(true);if(!ok||t.substr(t.size()-M).find('1')!=string::npos)continue;n++;
+  const int O=600;vector<char> T(t.size()+O+400,0);for(size_t i=0;i<t.size();i++)T[O+i]=t[i]-'0';vector<vector<unsigned char>> w(T.size()+1);long p=O-1,lo=O-1;int s=4;bool fin=false;for(long k=0;k<3000000;k++){if(p<lo){lo=p;if(s==4){fin=true;break;}}int b=T[p];if(N[s][b]<0){halts++;printf("HALT %s\n",t.c_str());break;}T[p]=W[s][b];long q=p+D[s][b];s=N[s][b];long cut=max(p,q);if(cut>=O+40)w[cut].push_back(s);p=q;if(p+5>=(long)T.size()){T.resize(T.size()+2000,0);w.resize(T.size()+1);}if(p<4)break;}
+  if(!fin)continue;string z;for(int i=0;i<40;i++)z+=char('0'+T[lo+1+i]);if(z!=P){badb++;if(badb<9)printf("OTHER BEGINNING %s from %s\n",z.c_str(),t.c_str());}
+  long nw=0;for(size_t i=O+40;i<w.size();i++){auto&q=w[i];int L=q.size()/2;if(!L)continue;vector<int> a(L);for(int j=0;j<L;j++)a[j]=q[2*j]*5+q[2*j+1];u64 win=0;for(int j=0;j<M;j++){size_t x=i-O+j;win=win*2+(x<t.size()?t[x]-'0':0);}
+   {u64 H[LA];u64 h=hw(win+7);int k=0;for(;k<L&&k<LA;k++)H[k]=h=ha(h,a[k]);while(k>0&&S.add(H[k-1]))k--;}u64 full=1;for(int x:a)full=ha(full,x);if(!seen.add(full))continue;wn++;for(int j=0;j<L;j++){u64 H[LF];u64 f=1;int l=0;for(;l<LF&&j+l<L;l++)H[l]=f=ha(f,a[j+l]);while(l>0&&S.add(H[l-1])){l--;if(l<11)nw++;}}}
+  if(nw>0&&pool.size()<200000)pool.push_back(t);}
+ printf("tapes %ld, halts %ld, other beginnings %ld, pool %zu, words %ld, stored %zu\n",n,halts,badb,pool.size(),wn,S.n);ofstream o(v[4],ios::binary);for(u64 h:S.t)if(h)o.write((char*)&h,8);ofstream po((string(v[4])+".pool").c_str());for(auto&t:pool)po<<t<<"\n";}

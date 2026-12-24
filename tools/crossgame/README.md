@@ -25,6 +25,9 @@ is only known through the set of visit words it can produce.
 | `rules.cpp`, `rules28.txt` | lists of forbidden visit words that justify each other one cell deeper, and the 28 rules found with it |
 | `memory.cpp` | the least set of `joint.cpp` with such a list as memory, repaired automatically after each false losing play |
 | `backward.cpp` | works back from a visit word to a tape that answers it, for free tapes or inside a class |
+| `play.cpp`, `wordhash.h` | guided play of whole rounds on tapes built from such pieces; keeps the visit words that occurred |
+| `demand.cpp` | questions and answers derived together with a rule list as memory; breaks of a rule give new rules, judged by the words from `play` |
+| `check_broken.py`, `broken28.txt` | two tapes that break seven of the 28 rules, and a plain simulator that shows it |
 | `weights.py` | linear program for one bounded running total of visit weights |
 | `visits.cpp` | visit words at each depth during one round of the real run |
 | `front.cpp` | length of the 23-cell lattice at each edge visit, and the check of the 87-round schedule |
@@ -95,9 +98,30 @@ CAP=60 TL=55 ./memory $M 40 30 J30.txt low30.txt up30.txt 3000 /dev/null out.txt
 * **28 rules make the edge safe.** With only the pieces that occur at edge visits of the real run (632 pieces of 31 cells) the
   words in `rules28.txt`, forbidden at any time in a round, leave no losing play. 24 of them follow from the list one cell
   deeper. Of the other four, `BcAb`, `EaEbFeAd` and `FdBc` follow with 283, 74 and 368 more rules tied to the pattern
-  at the cut. `FcFbFcEaEbFcEaEbFe` does not: its chain runs into the 23-cell lattice and grows without end.
+  at the cut. `FcFbFcEaEbFcEaEbFe` does not: its chain runs into the 23-cell lattice and grows without end. It is false, see the third round.
 * **Least set with repaired memory.** Each pass is finite (seconds), but the repair did not end: after 9 minutes with pieces of
   13, 21, 31 and 41 cells there were about 2,400 to 3,100 rules, 2 to 3.5 million cases, and still at least 2,000 false plays per
   pass. The repeat counts in the rules stay small (almost all at most 3), so the growth comes from combinations of
   patterns and not only from two unbounded counts as guessed above.
 * **Not shown.** That the pieces seen at edge visits are closed from one round to the next. A proof on this basis needs that too.
+
+## Third round: seven of the 28 rules are false (24 December 2026)
+
+```sh
+python3 check_broken.py S_40.txt               # list of 41-cell pieces from ./windows
+./play $M 40 S_40.txt words.bin 50 1 400 27    # guided play, 50 seconds
+REF=words.bin CAP=20000 TL=80 VERB=1 ./demand $M 40 40 J40.txt low40.txt up40.txt 60 rules28.txt out.txt
+```
+
+* **The last rule is false.** `broken28.txt` holds a tape of 409 cells on which `FcFbFcEaEbFcEaEbFe` occurs during an ordinary
+  round, 255 cells from the edge. The tape starts with the 40 known cells and every piece of 41 cells in it occurs at edge
+  visits of the real run. So no longer search could have justified it for this class of tapes.
+* **Six more fall with it:** `BdBdAdAb`, `FcAdAb`, `AbBbFcEaEbFe`, `FeFeAbAd`, `AdAdEbFeEbFc`, `AdAdEaEbFeEbFc` (tape of 458 cells). The
+  statement above that the other rules follow was relative to the whole list, so it does not save them. The other 21
+  rules were not broken in any play. Pieces of 61 cells do not help: random tapes made from them break the same seven.
+* **The edge itself held.** In about 350,000 random tapes made from pieces of 41 and 61 cells no round ended in a halt, and every
+  round ended with the same 40 cells at the edge. This is a test, not a proof.
+* **Repairing the list does not close it.** Starting from the 21 rules, with new rules allowed only if guided play never showed
+  the word, the list grew from 1,790 entries (rules tied to patterns included) to 47,084 in 80 seconds, and 5,102 were
+  dropped again. The new rules get longer each pass. So lists of forbidden visit words look unsuitable here; what the head
+  asks at a depth depends on the whole tape in front of it. No impossibility is proved.
