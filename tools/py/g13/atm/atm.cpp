@@ -33,7 +33,9 @@ int main(int argc,char**argv){
   auto lg=[&](ll x){ int k=0; ll q=curw/(x>0?x:1); while(q>1){q>>=1;k++;} return k; };
   // quarter rounds: the bottom run opens and its sub-round ends in a split, so the first block b comes back as (b+1)/4 rounded down
   ll ninner[4]={0,0,0,0};   // inner blocks of 2 and of 4 cells crossed (odd stretch 1 or 3 behind a mark)
-  ll hsplit[16]={0}, hinner[16]={0}, hlater[16]={0}, hland[16]={0};   // small values: first block at a split, inner block crossed, least later block at an opening, block landed on
+  ll hsplit[16]={0}, hinner[16]={0}, hlater[16]={0}, hland[16]={0};
+  ll cr[1024]={0}, sp[1024]={0}, crl[4]={0,0,0,0}, crr[4]={0,0,0,0};   // blocks entered by an odd stretch (crossLe of lean/Scale.lean) and first blocks at a split, below 1024; per size limit 21, 64, 256, 1023 the count and the last round
+  const int lim[4]={21,64,256,1023};   // small values: first block at a split, inner block crossed, least later block at an opening, block landed on
   ll nshort=0;   // moves by the short-run rules (a seam pop or split on a run of fewer than 1 or 2 pairs)
   ll pb=0, chain=0, maxchain=0, nqbad=0, hchain[64]={0}, c3[8]={0}; bool bopen=false, bsplit=false;
   auto bump=[&](ll k,ll j){ B[0]+=k; if(B.size()>1) B[1]+=3*j; else B.push_back(3*j); };
@@ -79,6 +81,7 @@ int main(int argc,char**argv){
         bool last=(i==B.size()-1);
         if((s&1) && !last){
           if(s<minodd) minodd=s; if(s<16) hist_odd[s]++; hodd[lg(s)]++; nodd++;
+          if(B[i+1]<1024){ ll c=B[i+1]; cr[c]++; for(int k=0;k<4;k++) if(c<=lim[k]){ crl[k]=rounds; crr[k]++; } }
           if(i>=1 && s<=3) ninner[s]++;
           if(i>=1 && s+1<16) hinner[s+1]++;
           if(B[i+1]<(twin?2:1)){deg="cross into a short block";break;}
@@ -159,6 +162,7 @@ int main(int argc,char**argv){
     if(sep=='M'){ steps+=9+6*(u128)B[0]; S.pop_back(); if(S.back().n<1){deg="mark pop on an empty run";break;} S.back().n-=1; bump(0,1); cnt[7]++; continue; }
     if(sep=='S'){
       It lo=S[S.size()-2];
+      if(lo.n>=1 && B[0]<1024) sp[B[0]]++;
       if(lo.n>=2){ if(B[0]<16) hsplit[B[0]]++; steps+=11; S.pop_back(); S.back().n-=2; if(S.size()==1) bsplit=true; B.insert(B.begin(),1); B[1]+=3; cnt[8]++; continue; }
       nshort++;
       if(lo.n==1){
@@ -200,6 +204,9 @@ int main(int argc,char**argv){
   printf("chains of consecutive quarter rounds, length:count"); for(int i=0;i<64;i++) if(hchain[i]) printf(" %d:%lld",i,hchain[i]); printf("\n");
   printf("moves by the short-run rules: %lld\n",nshort);
   printf("inner blocks crossed: of 2 cells %lld, of 4 cells %lld\n",ninner[1],ninner[3]);
+  printf("blocks crossed or entered by a crossing (value:count, below 1024, first 24 values):"); { int k=0; for(int i=0;i<1024&&k<24;i++) if(cr[i]){ printf(" %d:%lld",i,cr[i]); k++; } } printf("\n");
+  for(int k=0;k<4;k++) printf("  of at most %d cells: %lld, last in round %lld\n",lim[k],crr[k],crl[k]);
+  printf("first block at a split (value:count, below 1024, first 24 values):"); { int k=0; for(int i=0;i<1024&&k<24;i++) if(sp[i]){ printf(" %d:%lld",i,sp[i]); k++; } } printf("\n");
   { const char*nm[4]={"first block at a split","inner block crossed","least later block at an opening","block landed on"}; ll*h[4]={hsplit,hinner,hlater,hland};
     for(int k=0;k<4;k++){ printf("%s, values below 16:",nm[k]); for(int i=0;i<16;i++) if(h[k][i]) printf(" %d:%lld",i,h[k][i]); printf("\n"); } }
   printf("sub-openings %lld, max stack items %lld, max blocks at a round start %lld, min middle block at a round start %lld, min last block %lld\n",nsub,maxdepth,maxblocks,minmid,minlast);

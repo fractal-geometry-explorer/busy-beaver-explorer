@@ -591,10 +591,8 @@ no proof):
 | 4 | 14 to 200 | 17 |
 | 5 | 14 to 400 | 5 |
 
-The listed examples with the largest least block all have a middle block of exactly 20. The likely reason (by hand,
-not proved): a split of 1 needs an earlier opening on a first block of 5, and that needs a crossed inner block of
-about 20 or less. The same step again would ask for a block of about 80 or less before that, and so on by factors of
-about 4.
+The listed examples with the largest least block all have a middle block of exactly 20. The reason is the
+theorem of the seventh part below.
 
 **An endless descent: the machine can also stop having rounds (Lean, `lean/Trap.lean`).** The step a to (3a + 5)/4 of
 the nested rounds has the fixed point a = 5. With the frame off on blocks [5, 6] over any non-empty stack, two moves
@@ -607,6 +605,32 @@ from 6 to 60 and 149 with 4 blocks from 6 to 60. The sister machine has no such 
 
 So from here the machine has three possible futures: it crosses a last block of 6 and cycles; it splits a first
 block of 1, after which a halt is possible; or neither ever happens and it runs for ever through rounds.
+
+## What comes before the small split (24 December 2026, seventh part)
+
+**A small split needs a small crossing in the same round (Lean, `lean/Scale.lean`).** For every N at least 1
+(`split_needs_cross_round`): if a round from a good round start splits a first block of at most N cells, then
+earlier in that round a sweep goes on across a block, or into it, of at most 16 N + 5 cells. So a halt needs
+(`halt_needs_cross21`), in this order: a crossed block of at most 21 cells; in the same round a split of a first block
+of exactly 1; and then, in that round or later, a crossed inner block of exactly 4.
+
+The proof is an invariant `Big N`: with only larger crossings, a crossed block leaves a run of at least 8 N + 3
+pairs, using that run up makes the first block at least 4 N + 2 when the frame goes off, an opening on such a block
+leaves a run of at least 2 N + 1, and using that up makes the first block at least N + 1 when the run ends in a split.
+At a round start the stack is empty, so the invariant holds there for every N: each round starts afresh. The factor 16
+is two steps of 4. The bound is nearly attained for N = 1: the starts of the census use a block of 20.
+
+**In the long run** (10^9 rounds, trusted C++, `atm.cpp` with the counters of this statement):
+
+| crossed or entered block | times | last in round |
+|---|---|---|
+| at most 21 cells | 5 | 48 |
+| at most 64 cells | 21 | 256 |
+| at most 256 cells | 115 | 297,103 |
+| at most 1,023 cells | 440 | 395,937 |
+
+The smallest first blocks at a split were 4, 9, 19, 28 (3 times), 31. After round 48 no round of this run met even the first
+of the three conditions. This is no proof that a later round will not: nothing proved keeps the blocks large.
 
 ## Later
 

@@ -329,9 +329,15 @@
    "where": "<code>lean/Cross4.lean</code>: <code>good_next</code>, <code>halt_needs_cross4</code>, <code>halt_needs_split1</code>"
   },
   {
+   "level": "kernel",
+   "title": "A small split needs a small crossing in the same round",
+   "text": "For every N at least 1: a round from a good round start that splits a first block of at most N cells has earlier crossed or entered a block of at most 16 N + 5 cells. So a halt needs a crossed block of at most 21 cells, then in the same round a split of a first block of exactly 1 cell, then a crossed inner block of exactly 4. In a trusted C++ run of 10^9 rounds the last crossing of at most 21 cells was in round 136.",
+   "where": "<code>lean/Scale.lean</code>: <code>big_next</code>, <code>split_needs_cross_round</code>, <code>halt_needs_cross21</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Every move of the run is proved, and non-halting is reduced to one statement about an arithmetic machine (<code>no_halt_of_atm</code>). That statement is Collatz-like: the rules leave their domain only on a run or block below 8, and whether one turns up depends on the residues of the runs at every level of the stack. <b>Next step (24 December 2026, sixth part).</b> The machine is decided as non-halting if no first block of exactly 1 cell is ever split. Next: prove the step before it (a split of 1 needs a crossed inner block of about 20 cells or less, at first by hand only), then the general step from size c to about 4c; that would show how many coincidences at growing sizes a halt from the present state needs. A proof that the split never happens needs control of the base-4 digits of the blocks, which is not in sight. The sister machine is 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB.",
+   "text": "Not known. Every move of the run is proved, and non-halting is reduced to one statement about an arithmetic machine (<code>no_halt_of_atm</code>). That statement is Collatz-like: the rules leave their domain only on a run or block below 8, and whether one turns up depends on the residues of the runs at every level of the stack. <b>Next step (24 December 2026, seventh part).</b> A halt is now tied to three small events in a fixed order: a crossed block of at most 21 cells, in the same round a split of a first block of exactly 1, and a crossed inner block of exactly 4. Next: carry the size bound across rounds, that is, say which round starts can lead to a round start with a small block; small last blocks are the main source, since each sweep to the right end makes a new last block of 3 or 6 that then grows. No invariant that keeps the blocks large is known. The sister machine is 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB.",
    "where": ""
   }
  ],
@@ -491,7 +497,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (24 December 2026, sixth part).</b> It is now proved that this machine can only halt after one particular small event: a first block of exactly 1 cell has to be split. In ten billion rounds that never happened. The next step is to show which larger coincidence has to come before the small one.</p>"
+     "<p><b>Next step (24 December 2026, seventh part).</b> It is now proved that a halt needs three small coincidences in a fixed order: the machine has to cross a block of at most 21 cells, then in the same round split a first block of exactly 1 cell, and after that cross an inner block of exactly 4 cells. In a billion rounds the first of these last happened in round 136. The next step is to understand how one round can leave a small block for the next.</p>"
     ]
    },
    {
