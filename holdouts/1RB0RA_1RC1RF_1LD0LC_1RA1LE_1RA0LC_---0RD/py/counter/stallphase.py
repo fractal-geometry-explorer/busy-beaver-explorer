@@ -26,7 +26,18 @@ def x0_of(tape):
     t=tape.replace('^','')
     m=HD.match(t); runs=[z for z in re.finditer(r'(?:1101){12,}|(?:1001){12,}',t[m.end():])]
     return None
+_ECACHE={}
 def entries(tape,state,x0,E,maxsteps=20000000000):
+    """the first E entries (one sample is shared by the jumps that look at the same tape)"""
+    key=(tape,state,x0)
+    if key in _ECACHE:
+        R,end,E0,m0=_ECACHE[key]
+        if E<=len(R): return R[:E],None
+        if end is not None or m0>=maxsteps and E0>=E: return R,end
+    R,end=_entries(tape,state,x0,E,maxsteps)
+    _ECACHE.clear(); _ECACHE[key]=(R,end,E,maxsteps)
+    return R,end
+def _entries(tape,state,x0,E,maxsteps):
     out=run([BIN+'cross',tape,state,str(x0),str(E),str(maxsteps)])
     R=[]
     for l in out:
@@ -217,9 +228,9 @@ def jump5(tape,state,x0,log,E=700):
         lo,hi=d[0],d[-1]+1
         for enc,o in [(a,b) for a in ('plain','run') for b in range(4)]:
             T,val=(TOK2,val2) if enc=='plain' else (TOKV,val1)
-            w=[tok2_run(x,lo,hi,o,T) for x in (ra,rb,rc)]
-            if None in w or len(set(w))!=1: continue
-            s,e=w[0]
+            w=_window((ra,rb,rc),lo,hi,o,T,'0110' if enc=='plain' else '1001')
+            if w is None: continue
+            s,e=w
             if not (ra[:s]==rb[:s]==rc[:s] and ra[e:]==rb[e:]==rc[e:]): continue
             va,vb,vc=(val(x,s,e) for x in (ra,rb,rc))
             if None in (va,vb,vc) or not va-vb==vb-vc>0: continue
@@ -227,7 +238,7 @@ def jump5(tape,state,x0,log,E=700):
             ok=True
             for q in range(3,max(4,min(len(A)//P,100//P+1))):     # the last 100 entries, period by period
                 xq=A[-1-q*P][1]
-                if len(xq)!=len(ra) or xq[:s]!=ra[:s] or xq[e:]!=ra[e:] or tok2_run(xq,s,e,o,T)!=(s,e) or val(xq,s,e)!=va-q*(va-vb) or A[-1-q*P][0][2]!=sa[2]-q*(sa[2]-sb[2]): ok=False; break
+                if len(xq)!=len(ra) or xq[:s]!=ra[:s] or xq[e:]!=ra[e:] or not all(xq[q_:q_+4] in T for q_ in range(s,e,4)) or val(xq,s,e)!=va-q*(va-vb) or A[-1-q*P][0][2]!=sa[2]-q*(sa[2]-sb[2]): ok=False; break
             if not ok: continue
             dC=sa[2]-sb[2]; dN=va-vb; L,k,C,rest=sa; nd=(e-s)//4
             cap=2**(k+1)-1; m=(cap-C)//dC-2
@@ -239,13 +250,111 @@ def jump5(tape,state,x0,log,E=700):
                     if len(urun(va+mid*dN))//4<=nd-1: lo_=mid
                     else: hi_=mid-1
                 lim=lo_-2
-            m=min(m,lim)
-            if m<=0: return None,None,'number: too close to the overflow or to its width'
+            if m<=0: return None,None,'number: too close to the overflow'
+            m=max(0,min(m,lim))                # m = 0: already at the edge of its window (a wrap may follow)
             v2=va+m*dN
             if enc=='plain':
                 o_=[]
                 for _ in range(nd): o_.append(UN2[v2%3]); v2//=3
                 body=''.join(o_)
             else: u=urun(v2); body=u+'1001'*(nd-len(u)//4)
-            return head_of(L,k,C+m*dC)+rest+'^'+ra[:s]+body+ra[e:],ta,dict(note='jumped',k=k,L=L,P=P,dC=dC,di=dN,i=va+m*dN,form=5,entries=m*P,limited=(m==lim))
+            return head_of(L,k,C+m*dC)+rest+'^'+ra[:s]+body+ra[e:],ta,dict(note='jumped',k=k,L=L,P=P,dC=dC,di=dN,i=va+m*dN,form=5,entries=m*P,limited=(m!=(cap-C)//dC-2),enc=enc,win=(s,e,o))
     return None,None,'no period found (general)'
+
+def _window(xs,lo,hi,o,T,zero):
+    """the token run at offset o that covers [lo,hi) in every x of xs, cut above after the first run of three or more zero digits beyond
+    the part that changes (what lies further up is other structure)"""
+    w=[tok2_run(x,lo,hi,o,T) for x in xs]
+    if None in w or len(set(w))!=1: return None
+    s,e=w[0]
+    # the number's own digits, then its padding (a run of zero digits), then other structure: cut after the padding
+    q=hi+((o-hi)%4)
+    while q<e:
+        if all(x[q:q+4]==zero for x in xs):
+            r=q
+            while r<e and all(x[r:r+4]==zero for x in xs): r+=4
+            if (r-q)//4>=3: return s,r
+            q=r
+        else: q+=4
+    # no padding: keep only the changing part and the zero digits right above it
+    top=hi+((o-hi)%4)
+    while top<e and all(x[top:top+4]==zero for x in xs): top+=4
+    return s,top
+
+# ---- two levels: the number of jump5 wraps around its window and each wrap adds 1 to a second number just above
+# (one token between them). Watch one wrap by plain simulation, check it, then jump with both as one number. ----
+def jump6(tape,state,x0,log):
+    t2,s2,info=jump5(tape,state,x0,log)
+    if t2 is None or not info.get('limited') or info.get('enc')!='plain': return None,None,'no wrapping number'
+    P,dC,dN,(s,e,o)=info['P'],info['dC'],info['di'],info['win']
+    l0,r0=t2.split('^')
+    w0=tok2_run(r0,s,s+4,o)                # the whole digit run, not only the part that changed in the sample
+    if w0 is None: return None,None,'no wrapping number'
+    s,e=w0; nd=(e-s)//4
+    def parts(r):
+        if r[e:e+4] in TOK2 or not all(r[q:q+4] in TOK2 for q in range(s,e,4)): return None
+        w=tok2_run(r,e+4,e+8,o) if r[e+4:e+8] in TOK2 else None
+        if w is None or w[0]!=e+4: return None
+        return val2(r,s,e),val2(r,*w),w
+    p0=parts(r0)
+    if p0 is None: return None,None,'no second number above the window'
+    n=6*P+P*(-(-60//P))
+    R,end=entries(t2,s2,x0,n)
+    if len(R)<n: return None,None,'wrap not reached: '+str(end)[:60]
+    l1,r1,s1=R[-1]; p1=parts(r1); sl0,sl1=split_left(l0),split_left(l1)
+    if p1 is None or sl1 is None or sl1[:2]!=sl0[:2] or sl1[3]!=sl0[3] or s1!=s2: return None,None,'the wrap changed the form'
+    V0=p0[0]+3**nd*p0[1]; V1=p1[0]+3**nd*p1[1]
+    if p1[1]!=p0[1]+1 or (sl1[2]-sl0[2])*dN!=dC*(V1-V0) or r1[:s]!=r0[:s] or r1[p1[2][1]:]!=r0[p1[2][1]:] or p1[2]!=p0[2]: return None,None,'the wrap does not carry into the number above'
+    # jump with V = low + 3^nd * high, keeping three top digits of the high number zero
+    hs,he=p1[2]; hd=(he-hs)//4
+    L,k,C,rest=sl1; cap=2**(k+1)-1
+    m=min((cap-C)//dC-2,(3**nd*3**(hd-3)-1-V1)//dN)
+    if m<=0: return None,None,'two levels: too close to the overflow or to the end'
+    V2=V1+m*dN; lo,hi=V2%3**nd,V2//3**nd
+    def w(v,nn):
+        o_=[]
+        for _ in range(nn): o_.append(UN2[v%3]); v//=3
+        return ''.join(o_)
+    t3=head_of(L,k,C+m*dC)+rest+'^'+r1[:s]+w(lo,nd)+r1[e:e+4]+w(hi,hd)+r1[he:]
+    return t3,s1,dict(note='jumped',k=k,L=L,P=P,dC=dC,di=dN,i=V2,form=6,entries=n+m*P)
+
+# ---- two levels seen directly: the low number is short and wraps several times inside one sample, so jump5 finds no
+# window. Read V = low + 3^nl * high (separator token 1100 between them) and check it grows linearly with the count. ----
+def jump7(tape,state,x0,log,E=700):
+    R,end=entries(tape,state,x0,E)
+    if len(R)<E: return None,None,'stall ended while sampling: '+str(end)[:80]
+    A=[(split_left(l),r,s) for l,r,s in R[-600:]]
+    if any(a[0] is None for a in A): return None,None,'left part not a counter'
+    for P in range(1,199):
+        (sa,ra,ta),(sb,rb,tb),(sc,rc,tc)=A[-1],A[-1-P],A[-1-2*P]
+        if not (ta==tb==tc and sa[:2]==sb[:2]==sc[:2] and sa[3]==sb[3]==sc[3] and sa[2]-sb[2]==sb[2]-sc[2]>0 and len(ra)==len(rb)==len(rc)): continue
+        d=[i for i in range(len(ra)) if not ra[i]==rb[i]==rc[i]]
+        if not d: continue
+        lo=d[0]
+        for o in range(4):
+            lw=[tok2_run(x,lo,lo+1,o) for x in (ra,rb,rc)]
+            if None in lw or len(set(lw))!=1: continue
+            s,e1=lw[0]; nl=(e1-s)//4
+            if not all(x[e1:e1+4]=='1100' for x in (ra,rb,rc)): continue
+            hw=_window((ra,rb,rc),e1+4,max(d[-1]+1,e1+5),o,TOK2,'0110')
+            if hw is None or hw[0]!=e1+4: continue
+            e2=hw[1]; nh=(e2-e1-4)//4
+            if nh<4: continue
+            def V(x):
+                if not (all(x[q:q+4] in TOK2 for q in range(s,e1,4)) and x[e1:e1+4]=='1100' and all(x[q:q+4] in TOK2 for q in range(e1+4,e2,4))): return None
+                return val2(x,s,e1)+3**nl*val2(x,e1+4,e2)
+            va,vb,vc=V(ra),V(rb),V(rc)
+            if None in (va,vb,vc) or not va-vb==vb-vc>0: continue
+            ok=all(len(A[-1-q*P][1])==len(ra) and A[-1-q*P][1][:s]==ra[:s] and A[-1-q*P][1][e2:]==ra[e2:] and V(A[-1-q*P][1])==va-q*(va-vb)
+                   and A[-1-q*P][0][2]==sa[2]-q*(sa[2]-sb[2]) and A[-1-q*P][0][:2]==sa[:2] and A[-1-q*P][2]==ta for q in range(3,len(A)//P))
+            if not ok: continue
+            dC=sa[2]-sb[2]; dN=va-vb; L,k,C,rest=sa; cap=2**(k+1)-1
+            m=min((cap-C)//dC-2,(3**(nl+nh-3)-1-va)//dN)        # three top digits of the high number stay zero
+            if m<=0: return None,None,'two levels (direct): too close to the overflow or to the end'
+            V2=va+m*dN; lo_,hi_=V2%3**nl,V2//3**nl
+            def w(v,nn):
+                o_=[]
+                for _ in range(nn): o_.append(UN2[v%3]); v//=3
+                return ''.join(o_)
+            return head_of(L,k,C+m*dC)+rest+'^'+ra[:s]+w(lo_,nl)+'1100'+w(hi_,nh)+ra[e2:],ta,dict(note='jumped',k=k,L=L,P=P,dC=dC,di=dN,i=V2,form=7,entries=m*P,limited=(m!=(cap-C)//dC-2))
+    return None,None,'no period found (two levels, direct)'

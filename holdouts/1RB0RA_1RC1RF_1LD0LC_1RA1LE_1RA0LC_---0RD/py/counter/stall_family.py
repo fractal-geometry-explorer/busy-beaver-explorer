@@ -17,8 +17,12 @@ def cross_all(n,mem):
         if v=='CYCLE' and cl is None: cl,_=F.register(c)
         out.append((v,cl,F.MEMBERS.get(cl)))
     return 'cross',n,out
+def _limit():
+    import resource
+    resource.setrlimit(resource.RLIMIT_AS,(3<<30,3<<30))     # 3 GB per worker: a runaway sample is refused, not the run
 def end_one(a):
-    a,v,w,t,lg=case(a)
+    try: a,v,w,t,lg=case(a)
+    except MemoryError: return 'end',a,('MEMORY over 3 GB',None,None)
     if t is None: return 'end',a,(v,None,None)
     v,cl,c=F.cyc(t,700)
     if v=='CYCLE' and cl is None: cl,_=F.register(c)
@@ -36,7 +40,7 @@ if __name__=='__main__':
             if cl not in stalled: stalled[cl]=src; todo.append(('s',cl))
             res[src]['stalled '+cl]+=1
         else: res[src][v[:60]]+=1
-    with ProcessPoolExecutor(W) as ex:
+    with ProcessPoolExecutor(W,initializer=_limit) as ex:
         while todo and time.time()-T0<lim:
             fs=[]; now,todo=todo,[]
             for k,z in now:
@@ -49,7 +53,9 @@ if __name__=='__main__':
                 kind,src,o=f.result()
                 if kind=='cross':
                     for x in o: note(src,*x)
-                else: note(src[0],*o)
+                else:
+                    note(src[0],*o)
+                    if o[0] not in ('CYCLE','STALL'): print('refused',src,o[0][:70],flush=True)
             print('%.0fs round done: %d sweeping classes, %d stalled zones, %d new'%(time.time()-T0,len(classes),len(stalled),len(todo)),flush=True)
     for z in classes: print('sweeping',z,'(%d phases)'%len(classes[z]),dict(res[z]) if res[z] else 'not treated')
     for z in stalled: print('stalled ',z,dict(res[z]) if res[z] else 'not treated')

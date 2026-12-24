@@ -7,13 +7,14 @@ at which the two blocks are used up; prints how each stall ends and the counter 
 import sys,time,random,collections
 from concurrent.futures import ProcessPoolExecutor,as_completed
 from stalldrv import *
+MAXW=700
 ZONES=['001110111011010110','001110011011001110','001110011011101110','0011010110']
 def case(a):
     zone,b1,b2,k,C=a
     t=build(dict(kind='ext',L='10110',k=k,C=C,Y='1101'*b1+'0011101110'+'1101'*b2+zone,n=300))[:-2]+'111^0'
     x0=len(head_of('10110',k,C))+4*b1+10-1
     w=[]
-    try: r=drive(t,'C',x0,lambda x:w.append(x),9)
+    try: r=drive(t,'C',x0,lambda x:w.append(x),MAXW)
     except AssertionError as e: return a,'ASSERT '+str(e)[:60],len(w),None,w
     return a,r[0][:90],len(w),(r[1] if r[0]=='EXT' else None),w
 def both(a):

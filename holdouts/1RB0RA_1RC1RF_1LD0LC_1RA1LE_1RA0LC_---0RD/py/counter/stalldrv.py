@@ -22,6 +22,7 @@ def exitB(tape,state,k):
     B=3*2**(k-1)
     return '110110'*k+'^'+predict(S,B),'D'
 def anyjump(tape,state,x0):
+    entries(tape,state,x0,700)          # one shared sample for all the jumps
     t2,st,info=jump(tape,state,x0,None)
     if t2 is None:
         t2,st,info2=jump2(tape,state,x0,None)
@@ -31,7 +32,10 @@ def anyjump(tape,state,x0):
                 t2,st,info4=jump4(tape,state,x0,None)
                 if t2 is None:
                     t2,st,info5=jump5(tape,state,x0,None)
-                    info=info5 if t2 is not None else (info,info2,info3,info4,info5)
+                    if t2 is None:
+                        t2,st,info7=jump7(tape,state,x0,None)
+                        info=info7 if t2 is not None else (info,info2,info3,info4,info5,info7)
+                    else: info=info5
                 else: info=info4
             else: info=info3
         else: info=info2
@@ -40,18 +44,37 @@ def fmt(v): return str(v) if v<10**9 else '%.3e'%v
 def drive(tape,state,x0,log,maxw=40):
     """jump to the overflow, pass it, repeat. After every jump the tape is written with the head just right of the entry
     cell, so the entry cell is the one before the '^'."""
-    w=0
+    w=0; stuck=0; lastkey=None; blind=0
     while w<maxw:
         t2,st,info=anyjump(tape,state,x0)
         if t2 is None:
             R,end=entries(tape,state,x0,3000)
             if end and end.startswith('EXT'): return 'EXT',end.split()[3][:-1]+'^0',len(R)
-            return 'STOP '+str(info)[:200],tape,(state,x0)
+            # no regular form in this sample (e.g. a wrap of a number happens inside it): simulate past it and look again
+            blind=blind+1 if R and len(R)==3000 else 9
+            if blind>3: return 'STOP '+str(info)[:200],tape,(state,x0)
+            l2,r2,s2=R[-1]; tape,state,x0=l2+'^'+r2,s2,len(l2)-1; continue
+        blind=0
         L,k=info['L'],info['k']; x0=t2.index('^')-1
         log('  width %d%s: form %d, number %s; period %d entries, count +%d, number +%d'%(k,' with 10110' if L else '',info.get('form',1),fmt(info['i']),info['P'],info['dC'],info['di']))
-        if (info.get('form')==3 and info['i']<6+info['di']) or info.get('limited'):     # the marker is near the end of the right part: go on entry by entry
-            tape,state=t2,st; w+=0.01; continue
-        R,end=entries(t2,st,x0,3*info['P']+60 if L else 4*info['P']+20,20000000000 if L else 1000000000)
+        if info.get('limited') and info.get('form')==5:
+            t6,s6,i6=jump6(tape,state,x0,None)
+            if t6 is not None:
+                log('  width %d%s: two-level number %s; period %d entries, count +%d, number +%d'%(k,' with 10110' if L else '',fmt(i6['i']),i6['P'],i6['dC'],i6['di']))
+                t2,st,info=t6,s6,i6
+        if (info.get('form')==3 and info['i']<6+info['di']) or info.get('limited'):
+            # the jump stopped short of an event (a marker at the end of the right part, a number at the edge of its
+            # window): simulate past it, and give up if the jumps make no progress
+            key=(info['k'],info['L'],info['i'])
+            stuck=stuck+1 if key==lastkey else 0; lastkey=key
+            if stuck>=3: return 'STOP no progress past a short jump',t2,(st,x0)
+            R2,end2=entries(t2,st,x0,6*info['P']+60)
+            if end2 and end2.startswith('EXT'): return 'EXT',end2.split()[3][:-1]+'^0',k
+            if not R2: return 'STOP '+str(end2)[:60],t2,(st,x0)
+            l2,r2,s2=R2[-1]; tape,state,x0=l2+'^'+r2,s2,len(l2)-1; w+=0.01; continue
+        R,end=entries(t2,st,x0,3*info['P']+60 if L else 4*info['P']+20,20000000000 if L else 30000000)
+        if not L and not any((lambda sl: sl is not None and not sl[0] and sl[1]==k)(split_left(r_[0])) for r_ in R[-1:]) and len(R)<4*info['P']+20 and end is None:
+            R,end=entries(t2,st,x0,4*info['P']+20,1000000000)     # slow entries: allow more steps
         if L:                       # the cheap overflow, simulated
             if end and end.startswith('EXT'): return 'EXT',end.split()[3][:-1]+'^0',k
             if not R: return 'STOP no entries after the overflow '+str(end)[:60],t2,(st,x0)

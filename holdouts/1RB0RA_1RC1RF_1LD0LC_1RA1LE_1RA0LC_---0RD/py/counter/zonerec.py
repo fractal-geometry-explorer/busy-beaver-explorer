@@ -83,6 +83,8 @@ def zoneR(Z0,c,info=None):
     if out: tail=zoneR(tail,out,info)
     return pre+''.join(OUT[x] for x in d)+tail
 
+UN2=['0110','0010','1110']
+TOK2={'0110':0,'0010':1,'1110':2}
 TOKA=({'1001':0,'1000':1,'1011':2},{'0110':0,'0010':1,'1110':2})
 def numeral(x,a):
     """the longest run of tokens of alignment a that reaches the right end (up to 3 cells): prefix, digits, tail"""
@@ -123,4 +125,115 @@ def zoneG(Z0,c,M=700):
                 inv={b:t for t,b in TOKA[a].items()}
                 for _ in range(nd): o.append(inv[v%3]); v//=3
                 return pre+''.join(o)+tl
+    try: return zoneW(Z0,c,r,M)
+    except AssertionError:
+        if c<=EXACT_BIG: return zs(Z0,[c])[c]     # no rule found, but few enough hits to reflect exactly
+        raise
+
+TOKV1={'1001':0,'1000':1,'1011':2}
+def _run(x,lo,hi,o,T):
+    s=lo-((lo-o)%4)
+    if s<0: return None
+    e=s
+    while e<hi:
+        if x[e:e+4] not in T: return None
+        e+=4
+    while s>=4 and x[s-4:s] in T: s-=4
+    while x[e:e+4] in T: e+=4
+    return s,e
+def _plain(x,s,e,T):
+    v=0
+    for q in range(e-4,s-4,-4): v=3*v+T[x[q:q+4]]
+    return v
+def _runlaw(x,s,e):
+    L=[]
+    for q in range(s,e,4): L.append('ABC'[TOKV1[x[q:q+4]]])
+    while len(L)>1 and L[-1]=='A': L.pop()
+    r=0
+    for d in reversed(L[1:]): r=3*r+'ABC'.index(d)
+    for i in (3*r//2,3*r//2+1,3*r//2+2):
+        if i>=1 and (2*i)//3==r and 'ACB'[i%3]==L[0]: return i
+    return None
+_DEPTH=0
+EXACT_BIG=3000000
+def zoneW(Z0,c,r,M):
+    """hits change only one window, which holds a number (plain base 3 in the other alignment, or a run by the run
+    law) growing by dN every P hits; read off the last 300 hits, checked over them, extrapolated to c hits"""
+    for P in range(1,150):
+        a,b,d=r[M],r[M-P],r[M-2*P]
+        if not len(a)==len(b)==len(d): continue
+        df=[i for i in range(len(a)) if not a[i]==b[i]==d[i]]
+        if not df: continue
+        lo,hi=df[0],df[-1]+1
+        for enc in ('plain','run'):
+            T=TOK2 if enc=='plain' else TOKV1
+            val=(lambda x,s,e:_plain(x,s,e,TOK2)) if enc=='plain' else _runlaw
+            for o in range(4):
+                w=_window((a,b,d),lo,hi,o,T,'0110' if enc=='plain' else '1001')
+                if w is None: continue
+                s_,e_=w
+                if not (a[:s_]==b[:s_]==d[:s_] and a[e_:]==b[e_:]==d[e_:]): continue
+                va,vb,vd=(val(x,s_,e_) for x in (a,b,d))
+                if None in (va,vb,vd) or not va-vb==vb-vd>0: continue
+                dN=va-vb; ok=True
+                for q in range(3,max(4,300//P)):
+                    x=r[M-q*P]
+                    if len(x)!=len(a) or x[:s_]!=a[:s_] or x[e_:]!=a[e_:] or not all(x[q_:q_+4] in T for q_ in range(s_,e_,4)) or val(x,s_,e_)!=va-q*dN: ok=False; break
+                if not ok: continue
+                n0=M-((M-c)%P) if c>=M else None
+                n0=M-((P-(c-M)%P)%P)        # an index = c mod P, at most M
+                x=r[n0]; v=val(x,s_,e_)+(c-n0)//P*dN; nd=(e_-s_)//4
+                fits=(v<3**(nd-1)) if enc=='plain' else (len(urun(v))//4<=nd-1)
+                if not fits:
+                    # the number reaches the top of its window before c hits: stop two periods short of that, and
+                    # read the zone afresh from there (every hit acts the same way on the zone, so hits compose)
+                    v0=val(x,s_,e_); lo_,hi_=0,(c-n0)//P
+                    while lo_<hi_:
+                        mid=(lo_+hi_+1)//2; vm=v0+mid*dN
+                        if ((vm<3**(nd-1)) if enc=='plain' else (len(urun(vm))//4<=nd-1)): lo_=mid
+                        else: hi_=mid-1
+                    j=lo_-2; c1=n0+j*P
+                    if c1<=M and c<=EXACT_BIG: return zs(Z0,[c])[c]     # the carry leaves the window: exact reflections (about 1 s per 100,000)
+                    if c1<=M:               # already at the top: pass the next carry exactly, then read the zone again
+                        global _DEPTH
+                        _DEPTH+=1
+                        try:
+                            assert _DEPTH<=20,'NOFIT the number has outgrown its window'
+                            return zoneG(r[M],c-M,M)
+                        finally: _DEPTH-=1
+                    vm=v0+j*dN
+                    if enc=='plain':
+                        o_=[]
+                        for _ in range(nd): o_.append(UN2[vm%3]); vm//=3
+                        Z1=x[:s_]+''.join(o_)+x[e_:]
+                    else: u=urun(vm); Z1=x[:s_]+u+'1001'*(nd-len(u)//4)+x[e_:]
+                    return zoneG(Z1,c-c1,M)
+                if enc=='plain':
+                    assert v<3**(nd-1),'NOFIT the number has outgrown its window'
+                    o_=[]
+                    for _ in range(nd): o_.append(UN2[v%3]); v//=3
+                    body=''.join(o_)
+                else:
+                    u=urun(v); assert len(u)//4<=nd-1,'NOFIT the run has outgrown its window'
+                    body=u+'1001'*(nd-len(u)//4)
+                return x[:s_]+body+x[e_:]
     raise AssertionError('NOFIT zone is not periodic in the hits')
+
+def _window(xs,lo,hi,o,T,zero):
+    """the token run at offset o that covers [lo,hi) in every x of xs, cut above after the first run of three or more zero digits beyond
+    the part that changes (what lies further up is other structure)"""
+    w=[_run(x,lo,hi,o,T) for x in xs]
+    if None in w or len(set(w))!=1: return None
+    s,e=w[0]
+    # the number's own digits, then its padding (a run of zero digits), then other structure: cut after the padding
+    q=hi+((o-hi)%4)
+    while q<e:
+        if all(x[q:q+4]==zero for x in xs):
+            r=q
+            while r<e and all(x[r:r+4]==zero for x in xs): r+=4
+            if (r-q)//4>=3: return s,r
+            q=r
+        else: q+=4
+    # no padding: the whole token run is the number (a carry past its top is caught by zoneW, which then passes it
+    # exactly and reads the zone again)
+    return s,e

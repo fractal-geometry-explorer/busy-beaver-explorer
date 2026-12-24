@@ -88,7 +88,7 @@ python3 probe.py 14        # one overflow with a runaway marker (depth 149)
 python3 probe.py 16 8 4 1  # a frozen block that is too short
 ```
 
-## The excursion rule, and the run to width 1,688 (24 December 2026, second to eighth pass)
+## The excursion rule, and the run to width 1,688 (24 December 2026, second to ninth pass)
 
 Measured on runs, not proved. Scripts in `py/counter/` (`fast.py`, `verify2.py`, `zonerec.py`, `hybrid3.py`, `gsimx.c`,
 `rs2.c`, `gsimk.c`, `cross.c`, `stall.py`); table in `py/counter/excursions.txt`.
@@ -346,6 +346,67 @@ stall ends undecided. Four extensions bring that to 0, each checked against plai
   sample: how a stall ends depends on the number in the right part, and that has not been turned into a finite
   statement.
 
+**Ninth pass: the long stalls followed to their end; the family of forms is not a finite list.** The 4 samples of
+the eighth pass that were still stalled after 9 overflows are now followed to their end (`MAXW=700` widths), and the
+larger searches that this allows show that the 27 forms were only part of the family.
+
+- **Long stalls.** A long stall stays in one regular form for hundreds of widths while a base-3 number in the right
+  part grows. The driver replays each excursion only up to its last entry (16 widths in 3 s instead of 40 s), and two
+  new jumps cover the cases that stopped it:
+  - *Two levels* (`stallphase.jump6`). The number of `jump5` fills its window (21 digits in the first case), wraps
+    to 0, and each wrap adds 1 to a second number just above it, one token `1100` between them. With
+    V = low + 3^21 * high, the count minus 9V/24 is the same at every wrap (checked on 4 wraps of the real tape).
+    The jump watches one wrap by plain simulation, checks it, then jumps with V.
+  - *Two levels, short low part* (`stallphase.jump7`). If the low part has only a few digits it wraps several times
+    in one sample and `jump5` finds no window; V is then read directly and checked over the sample. Against plain
+    simulation: exact after 5,518, 79,518 and 599,518 entries, on three tapes taken from a refused sample.
+  - When no regular form shows in a sample (a wrap inside it), the driver simulates 3,000 entries and looks again,
+    up to three times.
+- **Zones with a number in them** (`zonerec.zoneW`). Where a zone's last part holds a growing number (plain base 3 or
+  a run by the run law), the zone after c hits is read off 300 hits and extrapolated. It matched exact reflections
+  at 5,000, 20,000 and 150,000 hits. If the number would carry out of its window first, the rule stops two periods
+  short and reads the zone again from there (hits act the same way every time, so they compose); if the carry is
+  already due and c is at most 3,000,000, the zone is reflected exactly (about 1 s per 100,000 hits, checked at
+  260,148 hits on the zone that needed it).
+- **The first long stall that ends** (zone `001110011011101110`, width 45) ends at width 57 by making a third block
+  of 33 copies, and leaves the zone `1110`, which is not among the 27 forms. Crossed by a marker it gives itself or
+  a new stalled zone `0110`.
+- **Checks.** Self test 12 of 12 after every change. Driver against plain simulation on 120 more small stalls
+  (`stall_ends.py check`, seeds 9, 11 and 12): every case that plain simulation finishes agrees (94 at the first new
+  cell on the right, 24 at the end of an excursion inside which the plain run reaches the right end); in 2 the plain
+  run was too slow.
+- **Result.** `stall_family.py 12 4 1 9.3`: 204 stall ends sampled, all computed, 30 forms (13 sweeping, 17
+  stalled), closed. `stall_family.py 36 3 2 9.3`: 936 stall ends, all computed, 45 forms (19 sweeping, 26
+  stalled), closed. `stall_family.py 72 3 3 27`: 1,737 stall ends, 1 refused (a worker went over 3 GB), 40 forms,
+  closed. No halt anywhere. But the last two searches share only 28 forms; together they have 57. Each search
+  closes only because it samples a fixed number of tapes per form; the list keeps growing with the sample.
+- **Why it grows: the forms are towers again.** Cut into 4-cell pieces after the first two cells, all 57 forms are
+  short words except for one repeated piece:
+
+  ```
+  sweeping  00 1101 0011 0100 1110 1110 (1101)^n 1110                          5 forms, n = 3, 4, 5, 6, 8
+  sweeping  00 1101 0011 0100 1110 1110 (1101)^n 0011 0100                     8 forms, n = 1 to 7 and 10
+  stalled   [00|10] 1101 [0011|1011] [0100|0110] 1110 1110 (1101)^n 0110     19 forms, n = 2 to 6 and 8
+  ```
+
+  plus 25 short words (4 to 22 cells). The `(1101)^n` is a block, like the long blocks of the tape, and what
+  follows it is a small zone. So a zone is itself a short block followed by a smaller zone: the tape grammar
+  repeats one level down, and n is a free number.
+
+**What a closure proof needs.** With the list replaced by this grammar, three statements would close the family:
+
+1. *Crossings, symbolically in n.* For each of the three patterns above (and the 25 short words), a marker crossing
+   gives a word of the same grammar, for every n. `family.py` checks this for each n separately; what is missing is
+   the step in n, which is the same kind of statement as the run law for the long blocks (a run through
+   `(1101)^n` passes n copies at a fixed cost).
+2. *Stall ends, as a function of the numbers.* A stall is a linear jump in the binary count and in one or two base-3
+   numbers; it ends when the first of a few limits is reached (overflow, a window carry, a wrap). Which one comes
+   first is a comparison of numbers, and what each leaves behind is read off a few top digits. That should reduce
+   to finitely many cases on the top digits and the phase, each checkable by plain simulation on small tapes.
+3. *The excursion rule for all widths* (the run law with `zonerec.zoneR`), so far checked, not proved.
+
+None of these is done. The family is now known to be infinite, but in a regular way.
+
 Reproduce (about 7 minutes to width 800; the miniature towers take a few minutes each):
 
 ```sh
@@ -368,7 +429,8 @@ python3 stalldrv.py tw40 700 14       # a stalled tower: the second overflow unw
 python3 stalldrv.py tw30 700 14       # the same, a second stalled form follows, and it ends at width 286
 python3 family.py 60 4 usual4=1110111011101110 tw30=11011011010011101110110111011101110100110100   # crossings: closed
 python3 stall_ends.py check 9 40      # driver against plain simulation on small stalled tapes (3 minutes)
-python3 stall_family.py 12 4 1 8      # sweeping and stalled forms together (about 6 minutes)
+python3 stall_family.py 12 4 1 9.3    # sweeping and stalled forms together, long stalls followed (about 1 minute)
+python3 stall_family.py 36 3 2 9.3    # more samples: 45 forms (2 minutes)
 ```
 
 ## Status
