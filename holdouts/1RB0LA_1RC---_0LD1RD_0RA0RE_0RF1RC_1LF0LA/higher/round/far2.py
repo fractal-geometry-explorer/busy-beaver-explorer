@@ -73,10 +73,18 @@ while time.time()<DEAD:
     try:
         try: model.cycle_rev(B); how='model'
         except model.Arrive as a:
-            r2,how=hyb.cycle(B[::-1],info,ck=os.path.join(CK,'sim_%d'%(k+1)),deadline=DEAD,arr=a); B=r2[::-1]; del r2
+            # a merge gets the old tape's memory: the state is saved, the tape handed over and emptied by hyb.cycle;
+            # if the merge stops (deadline, failure) the saved state is what the next chunk starts from
+            save_state(); lastsave=time.time(); r=B[::-1]; B=None
+            r2,how=hyb.cycle(r,info,ck=os.path.join(CK,'sim_%d'%(k+1)),deadline=DEAD,arr=a,own=True); B=r2[::-1]; del r2,r
     except Deadline: print('deadline inside cycle',k+1,flush=True); break
     except model.Fail as e:
-        print('cycle',k+1,'FAIL',e,flush=True); S['log'].append(dict(cycle=k+1,how='FAIL',why=str(e))); save_state(); sys.exit(0)
+        print('cycle',k+1,'FAIL',e,flush=True)
+        if B is None: S=load()
+        S['log'].append(dict(cycle=k+1,how='FAIL',why=str(e)))
+        if B is None: save(S)
+        else: save_state()
+        sys.exit(0)
     ev={}
     for e in model.LOG:
         m=e[-1]
@@ -89,5 +97,6 @@ while time.time()<DEAD:
     if how!='model' or time.time()-lastsave>max(120,min(900,12*savesecs)):      # a save of a long tape takes a minute:
         t2=time.time(); save_state(); lastsave=time.time(); savesecs=lastsave-t2  # keep saving under a tenth of the time
         print('restart',S['k'],how,'runs',len(B),{a:b for a,b in info.items() if a!='wall'},flush=True)
-save_state(); print('saved at restart',S['k'])
+if B is not None: save_state(); print('saved at restart',S['k'])
+else: print('stopped inside the merge after restart',S['k'],'(state on disk is the one before it)')
 while True: time.sleep(5)      # chunk over: wait for the wrapper to stop us (state is saved)

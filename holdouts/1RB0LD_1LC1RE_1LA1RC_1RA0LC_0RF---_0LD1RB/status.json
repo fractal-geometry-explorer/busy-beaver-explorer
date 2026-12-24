@@ -8,11 +8,12 @@
  "home": "../index.html",
  "source": "holdouts/1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 23 December 2026 an outside Rocq proof, submitted to busycoq, settled it: it halts. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 23 December 2026.",
+ "asof": "Status as of 24 December 2026.",
  "verdict": [
-  "<b>A full replay now reaches the halt, but it is a computation, not a proof.</b> Lean proves the machine halts exactly when DeepMind's table 1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA halts from state C. On that table, a long untouched far digit block can be crossed in only one way from each side, so the far end of the tape evolves as a function of the number of crossings alone, and an exact replay of the far end by itself halts when the outermost far block runs out (21 December). What was missing was that the chaotic near end keeps crossing that long. On 23 December an accelerated replay of the whole tape, near end included, ran from the same checkpoint through all four far events without the near end halting or stalling, and stopped in the configuration the far-end replay predicted: state E on a 1 at the far end. The replay keeps most of the 758,740 digit counts only as lower bounds and uses shortcuts checked on samples, so the question stays open until the run is checked exactly or proved."
+  "<b>Decided by an outside Rocq proof: it halts.</b> Alex Gu submitted a halting proof as <a href=\"https://github.com/ccz181078/busycoq/pull/160\">busycoq pull request 160</a> on 23 December 2026 (open, not yet reviewed by the maintainer). We compiled <code>verify/M_1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RFHHH_0LD1RB.v</code> on 24 December 2026 with Coq 8.20.1 on busycoq's BB6 branch (2e09779): its theorem <code>halt : halts tm c0</code> takes 1,025 s, <code>Print Assumptions</code> lists only the axioms of Coq's primitive 63-bit integers, and <code>tm</code> is this machine. Between visits of the head to the right end the proof cuts the tape at the 3s into a row of words with gaps; every word but the leftmost falls into one of three periodic orbits ([2], [9] and [5;2;2;6]), so only three events can happen (a gap runs out and two words merge, the leftmost word turns, or a full frame leaves a new [2] at the right end). A checked event machine jumps from event to event, and once the same events recur at twice the clock it does n rounds in one step; the run is 1.4&middot;10<sup>7</sup> ticks with 52 such leaps. It is their proof, not one written in this repository.",
+  "<b>From this repository's own work alone: a full replay reaches the halt, but it is a computation, not a proof.</b> Lean proves the machine halts exactly when DeepMind's table 1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA halts from state C. On that table, a long untouched far digit block can be crossed in only one way from each side, so the far end of the tape evolves as a function of the number of crossings alone, and an exact replay of the far end by itself halts when the outermost far block runs out (21 December). What was missing was that the chaotic near end keeps crossing that long. On 23 December an accelerated replay of the whole tape, near end included, ran from the same checkpoint through all four far events without the near end halting or stalling, and stopped in the configuration the far-end replay predicted: state E on a 1 at the far end. The replay keeps most of the 758,740 digit counts only as lower bounds and uses shortcuts checked on samples, so the question stays open until the run is checked exactly or proved."
  ],
  "halting_odds": {
   "asof": "23 December 2026",
@@ -102,8 +103,8 @@
   },
   {
    "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Open as a proof. The replay above computes a halt, but it rests on lower-bound digits and on shortcuts checked on samples. What would close it: an exact re-run of the near end (all digits kept, no stand-ins), or a proof that the near end (a Collatz-like nested counter, growing to counts of millions of bits) keeps crossing the far digit block for the remaining far units; plus, in Lean, the far end before its last 150 hand-backs and the run from blank tape to the checkpoint. The crossing rule is proved in Lean (<code>lean/CrossX.lean</code>).",
+   "title": "Does it halt from blank tape? (this repository’s own ledger)",
+   "text": "Not decided by the results on this page alone; it is decided by an outside Rocq proof, which shows that it halts (see the verdict). From this repository's own work: Open as a proof. The replay above computes a halt, but it rests on lower-bound digits and on shortcuts checked on samples. What would close it: an exact re-run of the near end (all digits kept, no stand-ins), or a proof that the near end (a Collatz-like nested counter, growing to counts of millions of bits) keeps crossing the far digit block for the remaining far units; plus, in Lean, the far end before its last 150 hand-backs and the run from blank tape to the checkpoint. The crossing rule is proved in Lean (<code>lean/CrossX.lean</code>).",
    "where": ""
   }
  ],
@@ -203,6 +204,7 @@
   ]
  },
  "family": "base-2/base-3 recoding: blocks 1^(3d+2), travelling defects in a background of 1^8",
- "summary": "The tape is blocks of 3d+2 ones, mostly 1^8; each leftward pass recodes even blocks into pairs (halving) and each rightward pass regroups the pairs by threes, so a few defects drift left through the 1^8 background like particles; open.",
- "decision": "open"
+ "summary": "The tape is blocks of 3d+2 ones, mostly 1^8; each leftward pass recodes even blocks into pairs (halving) and each rightward pass regroups the pairs by threes, so a few defects drift left through the 1^8 background like particles; halts by an outside Rocq proof (busycoq pull request 160, 23 December 2026).",
+ "decision": "halts",
+ "decision_level": "outside"
 }

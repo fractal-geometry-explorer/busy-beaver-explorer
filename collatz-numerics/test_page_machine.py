@@ -75,9 +75,12 @@ const esc = s => String(s);
 let lastX = null;
 const short = x => { lastX = x; return x.toString(); };
 let word = [], NS = 0, BL = {};
-// The drawings and the seed breakdown are not under test.
+// The drawings, the seed breakdown and the read-out section are not under test.
 const wires = (svg, w) => { let G = [...Array(NS).keys()]; for (const c of w) G = G.map(x => BL[c].g[x]); return G; };
 const seedParts = () => {};
+// machine() records its result in RO and asks the read-out section to redraw from it.
+let RO = null;
+const rdAll = () => {};
 %SECTION%
 const out = [];
 const table = {};

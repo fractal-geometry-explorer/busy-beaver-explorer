@@ -158,11 +158,11 @@ def rem_step(st):
         else: R[-1]=b-7; R.append(7); S.append(1)
     return [K,sepL,R,S]
 def rem_runs(st):
-    K,sepL,R,S=st; out=[[1,7]]+[[0,1],[1,6]]*K+[[0,sepL]]
+    K,sepL,R,S=st; out=[run(1,7)]+[run(0,1),run(1,6)]*K+[run(0,sepL)]      # shared runs: K is the digit count
     for i,r in enumerate(R):
-        out.append([1,r])
-        if i<len(S): out.append([0,S[i]])
-    return [list(q) for q in out]
+        out.append(run(1,r))
+        if i<len(S): out.append(run(0,S[i]))
+    return out
 def rem_rule(n):
     """REM(n) by the counting rule: REM(1) = 1^7 0 1^6 0 1^3 0^2 1^7; one step per further digit adds a cell 0 1^6 after
     the leading 1^7 and sends a signal through the double blanks from left to right. At 1^a 0^2 1^b with a = 3 the
@@ -205,7 +205,7 @@ def back(X,W,tp,n,ck=None,deadline=None):
     G=W+3*n+6 if tp=='2' else W+2*4**(n+1)+3*n+7
     return g+[[0,G]]+rem(n,ck,deadline)
 TAIL2=parse('0^2 1^3 0^1 1^3 0^1 1^2 0^1 1^3 0^1 1^3 0^1 1^1')
-def chain(line,L=None):
+def chain(line,L=None,top=None):
     """Overflow chain of a lone counter 1 2^(n-1) at its maximum on blank tape (checked against the simulator):
     X 1^W(n) 0^2 [1 2^(n-1)] 01  ->  X 1^(2*4^n) 0 1^2 0 1^W(n-1) 0^2 [1 2^(n-2)] 01,  W(2) = 20, W(n) = 4W(n-1)+9n+6,
     repeated down to n = 2. Returns the left side at n = 2 and the number of stages skipped."""
@@ -217,10 +217,21 @@ def chain(line,L=None):
     tail=parse('0^2 1^3 0^1')+parse('1^3 0^1 1^2 0^1')*(n-1)+parse('1^3 0^1 1^3 0^1 1^1')
     req(L[-len(tail)-1:]==[[1,w]]+tail,'chain: tape shape'); X=L[:-len(tail)-1]; n0=n
     # the walls W(n) are a closed form (checked above for the first); the new blocks 2*4^n = 2^(2n+1) stay symbolic
+    if top is not None and n0-2>=SWEEPMIN and not NOSWEEP:
+        # for the sweep rule: only the top blocks and the next block's run (the rest never exists as a list)
+        return X+[x for k in range(n,n-top,-1) for x in ([1,Pow(2*k+1)],run(0,1),run(1,2),run(0,1))]+[[1,Pow(2*(n-top)+1)]], n0-2
     X=X+[x for k in range(n,2,-1) for x in ([1,Pow(2*k+1)],run(0,1),run(1,2),run(0,1))]
     return X+[[1,20]]+[list(q) for q in TAIL2], n0-2
-def cycle(r, info=None, ck=None, deadline=None, arr=None):
-    """one cycle of the restart tape r; arr: the Arrive already raised for r by the model (the climb is not redone)"""
+def trim():
+    """hand freed memory back to the system before a simulator run (the two share the machine's memory)"""
+    import gc, ctypes
+    gc.collect()
+    try: ctypes.CDLL('libc.so.6').malloc_trim(0)
+    except Exception: pass
+def cycle(r, info=None, ck=None, deadline=None, arr=None, own=False):
+    """one cycle of the restart tape r; arr: the Arrive already raised for r by the model (the climb is not redone);
+    own: r may be emptied once the walker's tape is made (the caller has saved it and keeps no other copy), so that
+    a large merge has the memory of the old tape and of its shared gaps for itself"""
     if arr is None:
         try:
             r2,steps,st=model.cycle(r); return r2,'model'
@@ -228,6 +239,9 @@ def cycle(r, info=None, ck=None, deadline=None, arr=None):
     t0=time.time()
     L1,r1=walker_tape(r,arr); Lh=None
     short=L1 is not None
+    if own and short:
+        import sp
+        del r[:]; sp._SE.clear(); sp._SH.clear(); trim()
     fl='Tx1r' if NOCHAIN else 'JFSTx1r'
     if L1 is not None and not NOARRIVE:
         Lh=arrive(L1,r1)
@@ -265,11 +279,12 @@ def cycle(r, info=None, ck=None, deadline=None, arr=None):
     else:
         L1s,real=standin(L1)
         Lt=fmt(L1s); del L1,L1s,Lh                       # the tapes of a large merge are gigabytes as lists: drop each
+        trim()
         out=sim(r1,10**15,fl,L=Lt,ckpt=ck and ck+'.p1',deadline=deadline); del Lt      # one as soon as its text exists
     if out[-1].startswith('J '):        # the old counter, at its maximum on blank tape: skip its overflow chain
         m0=re.match(r'(.* L: )(.*?)( R:.*)?$',out[-1])
         Lj=unstand(parse(m0[2]),real)                     # real blocks back before the chain rule adds its own
-        Lc,nc=chain(out[-1],Lj); del Lj
+        Lc,nc=chain(out[-1],Lj,top=KEEP-1); del Lj
         if info is not None: info['chain']=nc
         # the stretch after the chain needs every chain block as an exact number in the simulator's text input
         Lcs,real=standin(Lc); del Lc
@@ -283,18 +298,19 @@ def cycle(r, info=None, ck=None, deadline=None, arr=None):
             # (B(k) = 2*4^k), from the bottom ... 0^30 1^6 0^6 1^12 0^2 1^4. The simulator starts in the middle of this
             # sweep with the top KEEP blocks left; the marks behind the first gap are stand-ins, and the run reports
             # that it never read them.
-            kk=nc+3-KEEP; base=len(Lcs)-len(TAIL2)-1-4*nc; cutL=base+4*(nc+2-kk)+1
-            req(all(Lcs[base+4*j][1]==Pow(2*(nc+2-j)+1) for j in (0,1,nc-1)) and Lcs[base+4*nc]==[1,20],'sweep: chain blocks')
+            kk=nc+3-KEEP; cutL=len(Lcs); base=cutL-1-4*(KEEP-1)       # Lcs ends after the top KEEP-1 blocks and one run
+            req(all(Lcs[base+4*j][1]==Pow(2*(nc+2-j)+1) for j in range(KEEP)),'sweep: chain blocks')
             Rs=[[1,7],[0,(1<<(2*kk-1))-2],[1,6]]+SWEEPSTAND
             Lt=fmt(Lcs[:cutL]); del Lcs
+            trim()
             out=sim(fmt(Rs),10**15,'Tx1r',L=Lt,ckpt=ck and ck+'.p1b',deadline=deadline,st='F'); del Lt
             req(out[-1].startswith('TDIG'),'sweep: '+out[-1][:60])
             req(h.TOUCH[1] is not None and h.TOUCH[1]>=len(SWEEPSTAND),'sweep: the simulator read a stand-in mark')
             head,sep,Rt=out[-1].partition(' R:'); Rt=Rt.split(); ns=len(SWEEPSTAND)
             req([[int(x[0]),pnum(x[2:])] for x in Rt[-ns:]]==SWEEPSTAND and len(Rt)>ns,'sweep: stand-in marks changed')
             # the true marks behind: gaps B(k)-2 for k = kk-2 .. 1, then 1^12 0^2 1^4
-            rest=[t for k in range(kk-2,1,-1) for t in ('0^P%d-2'%(2*k+1),'1^6')]+['0^6','1^12','0^2','1^4']
-            out=[head+sep+' '+' '.join(Rt[:-ns]+rest)]
+            rest=[' '.join('0^P%d-2 1^6'%(2*k+1) for k in range(k0,max(1,k0-65536),-1)) for k0 in range(kk-2,1,-65536)]
+            out=[head+sep+' '+' '.join(Rt[:-ns]+rest+['0^6','1^12','0^2','1^4'])]; del rest
             if info is not None: info['sweep']=nc-KEEP
     if info is not None: info['short']=short
     last=out[-1]
