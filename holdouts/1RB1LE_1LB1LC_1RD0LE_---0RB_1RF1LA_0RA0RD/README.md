@@ -52,6 +52,21 @@ them, so **the machine halts iff the orbit reaches a state `E true 1 b c`** (`ha
 `0^inf E> 0 0 1 0 1^b 0 1^c 0^inf`. The invariant was found by `tools/py/smtinv` and simplified by hand. Axioms:
 propext, Classical.choice, Quot.sound.
 
+**Proved in Lean, kernel only (`lean/Ten.lean`, 24 December 2026): the halt goes through `E false 10 b c`.**
+Walking `E true 1 b c` back along the map: it can only follow `F_even 2 1`, that only `F_even 1 3`, that only
+`F_even 0 5`, and that only `E false 10 b c`. Every other way in is ruled out by a sharper invariant of the orbit
+(`Good2`: also an `E true` state has a odd or a ≥ 7, an `F_even` state with k = 0 has d ≥ 1, and one with d = 1 and
+k ≤ 1 has b ≥ 3). So **the machine halts iff the orbit reaches a state `E false 10 b c`** (`halts_iff_Ef10`), the
+tape `0^inf E> 0 1^10 0 1^b 0 1^c 0^inf`; the halt comes four steps of the map later. Axioms: propext,
+Classical.choice, Quot.sound. This is where the Collatz-like part starts: `E false a b c` with a + 2 a multiple of 8
+leads to `E false ((a + 2)/4 − 2)` with other b, c (the family below), and other values of a scatter.
+
+**Heuristic only: how unlikely a halt after the run is (`python3 py/dmorbit.py odds`).** Over the 817,652 sweep
+ends of the run below, the share with a gap of at least g bits is about 2^(0.82 − 0.656 g) (fit on g = 4 to 22;
+the largest seen is 28), and there are about 3 sweep ends per bit of the counters. A halt needs a gap of about the
+counters' whole length. If the same tail went on that far, the expected number of halts after the run would be
+about 10^−54,000. That is an extrapolation from gaps of 28 bits to gaps of 273,000 bits, not a bound.
+
 **Why the last case is out of reach of such invariants (computed, `py/dmorbit.py`).** `E true 1 b c` follows
 `F_even 2 1 b c` or `F_even 0 0 0 0`: a sweep has to end (k ≤ 1) with d = 2 or 0. For example `E false (3·4^j − 2) b c`
 halts for every j tried (1 to 13) and any b, c, because a + 2 is divided by 4 at each sweep while it stays a
@@ -97,7 +112,7 @@ cd holdouts/1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD && python3 py/gen_rules.py
 gcc -O2 -o /tmp/rle_test c/rle_test.c && /tmp/rle_test 1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD 300000
 gcc -O2 -o /tmp/orbit c/orbit.c && /tmp/orbit 30000000000
 gcc -O2 -o /tmp/ymap c/ymap.c && /tmp/ymap 2 2000 2
-python3 py/dmorbit.py check && python3 py/dmorbit.py family && python3 py/dmorbit.py run 200000
+python3 py/dmorbit.py check && python3 py/dmorbit.py family && python3 py/dmorbit.py run 200000 && python3 py/dmorbit.py odds
 ```
 
 ## Long orbit run (16 November 2026)
