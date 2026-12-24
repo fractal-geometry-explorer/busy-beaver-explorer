@@ -35,6 +35,8 @@ int main(int argc,char**argv){
   ll ninner[4]={0,0,0,0};   // inner blocks of 2 and of 4 cells crossed (odd stretch 1 or 3 behind a mark)
   ll hsplit[16]={0}, hinner[16]={0}, hlater[16]={0}, hland[16]={0};
   ll cr[1024]={0}, sp[1024]={0}, crl[4]={0,0,0,0}, crr[4]={0,0,0,0};   // blocks entered by an odd stretch (crossLe of lean/Scale.lean) and first blocks at a split, below 1024; per size limit 21, 64, 256, 1023 the count and the last round
+  // size of a round start (Wide of lean/Drop.lean): min(first block - 1, least later block - 4)
+  ll hsize[70]={0}, hspw[70]={0}, hshr[70]={0}, dmin[20], psz=0; for(int i=0;i<20;i++) dmin[i]=1LL<<62;
   const int lim[4]={21,64,256,1023};   // small values: first block at a split, inner block crossed, least later block at an opening, block landed on
   ll nshort=0;   // moves by the short-run rules (a seam pop or split on a run of fewer than 1 or 2 pairs)
   ll pb=0, chain=0, maxchain=0, nqbad=0, hchain[64]={0}, c3[8]={0}; bool bopen=false, bsplit=false;
@@ -53,6 +55,7 @@ int main(int argc,char**argv){
         pb=B[0]; bopen=false; bsplit=false;
         rounds++;
         curw=0; for(ll b:B) curw+=b; nrs++; hb1[lg(B[0])]++; hlast[lg(B.back())]++; for(size_t i=1;i+1<B.size();i++){hmid[lg(B[i])]++; nmid++;}
+        { ll z=B[0]-1; for(size_t i=1;i<B.size();i++) if(B[i]-4<z) z=B[i]-4; if(z<1) z=1; hsize[lg(z)]++; int k=0; if(psz>0){ ll q=psz/z; while(q>1){q>>=1;k++;} hshr[k]++; } psz=z; int e=0; for(ll r=rounds;r>=10;r/=10) e++; if(z<dmin[e]) dmin[e]=z; }
         if(B[0]<16) small_b1[B[0]]++;
         if(B[0]<minb1) minb1=B[0];
         if((ll)B.size()>maxblocks) maxblocks=B.size();
@@ -162,7 +165,7 @@ int main(int argc,char**argv){
     if(sep=='M'){ steps+=9+6*(u128)B[0]; S.pop_back(); if(S.back().n<1){deg="mark pop on an empty run";break;} S.back().n-=1; bump(0,1); cnt[7]++; continue; }
     if(sep=='S'){
       It lo=S[S.size()-2];
-      if(lo.n>=1 && B[0]<1024) sp[B[0]]++;
+      if(lo.n>=1){ if(B[0]<1024) sp[B[0]]++; hspw[lg(B[0])]++; }
       if(lo.n>=2){ if(B[0]<16) hsplit[B[0]]++; steps+=11; S.pop_back(); S.back().n-=2; if(S.size()==1) bsplit=true; B.insert(B.begin(),1); B[1]+=3; cnt[8]++; continue; }
       nshort++;
       if(lo.n==1){
@@ -209,5 +212,8 @@ int main(int argc,char**argv){
   printf("first block at a split (value:count, below 1024, first 24 values):"); { int k=0; for(int i=0;i<1024&&k<24;i++) if(sp[i]){ printf(" %d:%lld",i,sp[i]); k++; } } printf("\n");
   { const char*nm[4]={"first block at a split","inner block crossed","least later block at an opening","block landed on"}; ll*h[4]={hsplit,hinner,hlater,hland};
     for(int k=0;k<4;k++){ printf("%s, values below 16:",nm[k]); for(int i=0;i<16;i++) if(h[k][i]) printf(" %d:%lld",i,h[k][i]); printf("\n"); } }
+  printf("size of round starts, least per decade of rounds:"); for(int i=0;i<20;i++) if(dmin[i]<(1LL<<62)) printf(" 1e%d:%lld",i,dmin[i]); printf("\n");
+  { const char*nm[3]={"log2(width/size) at round starts","log2(width/first block) at splits","log2(size before/size after) over one round"}; ll*h[3]={hsize,hspw,hshr};
+    for(int k=0;k<3;k++){ printf("%s:",nm[k]); for(int i=0;i<70;i++) if(h[k][i]) printf(" %d:%lld",i,h[k][i]); printf("\n"); } }
   printf("sub-openings %lld, max stack items %lld, max blocks at a round start %lld, min middle block at a round start %lld, min last block %lld\n",nsub,maxdepth,maxblocks,minmid,minlast);
 }

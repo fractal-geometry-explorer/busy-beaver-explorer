@@ -687,6 +687,40 @@ is two steps of 4. The bound is nearly attained for N = 1: the starts of the cen
 The smallest first blocks at a split were 2 (twice), 5 (5 times), 8 (4 times), 13, 14. After round 136 no round of this run met even the first
 of the three conditions. This is no proof that a later round will not: nothing proved keeps the blocks large.
 
+## How one round can leave a small block for the next (24 December 2026, eighth part)
+
+**Where small blocks come from.** Blocks behind the first arise in three ways: by a split (the first block b goes
+behind the new first block as b + 3 cells), at the right end (a sweep across the last block of L cells makes a new
+last block of 3 or 6, which then grows to about 3L/4 while the run left by L is used up), and at an opening
+that lands on the last block (an even first block of b cells leaves a new last block of about 3b/4). The first block at the end of a round comes
+from the run at the left end and is about a quarter of the first block at its start, or more. So a small block needs
+a smaller-than-usual block one step before.
+
+**The bound (Lean, `lean/Drop.lean`).** `Wide N` says that a state has size N: at a round start the first block has at
+least N + 1 cells and every other at least N + 4, and inside a round the runs of the stack are long in proportion.
+
+- `wide_frame`: moves with the frame on keep the size.
+- `wide_sweep`: a sweep takes size N to at least N' whenever N is at least 16 N' + 2.
+- The end of a round needs no extra step, so this runs through any number of rounds. With the sizes 1, 18, 290, 4642,
+  ... (`size d`, 16 times the one before plus 2): from a good state of size `size d` no first block of 1 is split and
+  no inner block of 4 is crossed before more than d further sweeps (`wide_run`), and if the machine halts, more than
+  d sweeps follow every such state (`halt_needs_sweeps`).
+
+So a halt cannot come suddenly: the blocks have to shrink over several sweeps, each by a factor of about 16 at most.
+The state after 2*10^9 rounds is [9168238780, 2115747414]; if the machine halts, at least 8 more sweeps come first. This is no bound on
+how long the machine runs without halting, since a round has at least one sweep and only a few on average.
+
+**What the run does** (2*10^9 rounds, trusted C++, new counters in `atm.cpp`). The width grows in proportion to the
+number of rounds (about 5.6 cells a round; 11,283,986,194 at the end). The least size of a round start in each decade of
+rounds (1 to 9, 10 to 99, and so on; the last is 10^9 to 2*10^9) was 1, 4, 10, 1, 52, 159, 69, 391, 738, 7,526. The largest shrinkage in one round was by a
+factor between 2^12 and 2^13, in a round with several sweeps. The number of splits with width / first block between
+2^k and 2^(k+1) was 110,112 for k = 10, 378 for k = 15, 3 for k = 20: it falls like the ratio to the power 1.5.
+
+**An estimate, not a proof.** If that power law goes on and the width keeps growing in proportion to the rounds, the
+expected number of splits of a first block of 1 after round 2*10^9 is about 10^-5. The sum over rounds converges because
+the power is above 1. So the machine most likely never halts, and the open part is a statement about the digits of the
+block lengths, of the same kind as in Collatz-like problems.
+
 ## Later
 
 Items 2 and 3 of the 9 December list are done (section "The round as arithmetic": the moves are chained in Lean as
