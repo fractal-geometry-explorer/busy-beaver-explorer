@@ -220,3 +220,24 @@ by hand plus a small closure; the chain itself rests on the measured sweep rule,
   (1,500 rounds: 1,501 groups gone, one r fewer on the tape). In threes, x loses 1 per round and gains 3d for every d that reaches it. So x grows if the groups
   have d above 1/3 on average and the groups in motion stay few. Measured average: 0.46. In letters, `aa` must make up more than 1/6 of all
   neighbouring letters at the left end; the closed set alone does not give this, since it allows long runs `abab...`.
+
+### An exact count for the supply (24 December 2026, late night)
+
+`py/unit_supply.py` writes down the letters each r reads. Let n be the number of rounds, A and B the letters a and b
+read by all r's so far, and E the number of times an r reads `aa`. No r reads `bb`, so A = B + E up to the ends of the
+words. Each step of an r writes a fixed number of letters, so the left end has received exactly
+
+    n + B letters a   and   n + A - B letters b        (5,000 rounds: 13,250 and 8,329, both exact)
+
+and the condition "`aa` above 1/6 of all letters" becomes **5B - 7E > 2n** (measured: 3.59 n; `aa` is 0.228 of the letters).
+In 5,000 rounds every r read R, then blocks `ba` and `baa`; `aaa` never came. If about every block were `baa`, the
+supply would be zero, so what is needed is a bound on how often `baa` comes.
+
+**Local patterns do not give that bound.** A linear program over all steps of the r's, with the balance of every
+pattern of c + 1 letters as constraints and c letters of context on each side, still allows no supply at all for
+c = 1, 2, 3 and 4 (c = 5 did not finish in the time limit). The program leaves out where the groups of size b = 1 are. (Scratch program,
+not kept.)
+
+**The start matters.** With 1,499 groups of d = 0 put on the tape (letters `abab...`), x loses 1 in every round and an r was
+held 1,270 groups deep. So neither open point holds for every tape of this form; a proof has to use what the machine
+itself writes. In the five starts tried, the newest groups at the left end had d of 0.41 to 0.53 on average.

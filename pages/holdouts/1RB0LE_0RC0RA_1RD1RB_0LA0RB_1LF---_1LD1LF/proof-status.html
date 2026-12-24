@@ -232,6 +232,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In the settled part the units 3 and 21 strictly alternate, with an even number of 12s in between, so units average 12; the long unit x plus the running sum of (unit - 12) rises by about 1 per visit to the right end, and x stayed within -33 and 179 of it over 1,051 visits. Short patterns do not suffice: random tapes in which every four neighbouring marks occur in the run use up x in 60 of 60 trials, and 11 of 60 with pieces of 21 marks.</p>
         <p class="where"><code>py/unit_balance.py</code></p>
       </div>
+      <div class="card">
+        <h3>The supply of the long unit is an exact count of what each R reads</h3>
+        <p>After n rounds the left end has received n + B letters a and n + A &minus; B letters b, where A and B count the letters read by the r's (exact in 5,000 rounds). The supply is enough if 5B &minus; 7E &gt; 2n, where E counts how often an r reads aa; measured 3.59 n. Linear programs over local patterns with up to 4 letters of context on each side do not give this. From a tape filled with groups without supply an r was held 1,270 groups deep, so a proof has to use what the machine itself writes.</p>
+        <p class="where"><code>py/unit_supply.py</code>, <code>README.md</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
@@ -253,7 +258,8 @@ python3 holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/py/last_pair.py   # t
 python3 holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/py/sweep_rule.py 20000000   # the sweep rule against the machine (10 seconds)
 python3 holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/py/unit_closure.py              # the closed set of triples (a few seconds)
 python3 holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/py/unit_chain.py                # the unit chain against the sweep rule (10 seconds)
-python3 holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/py/unit_groups.py               # the groups, the closed set and the counts (3 seconds)</code></pre>
+python3 holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/py/unit_groups.py               # the groups, the closed set and the counts (3 seconds)
+python3 holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/py/unit_supply.py               # what each r reads, and the count (15 seconds)</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/status.json</code>; edit that file and rebuild rather than editing this page.</p>
