@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "A third ray machine: its low part never stops, unless the head is lost beyond it (Lean)",
+ "text": "For 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD, whose table differs from that of 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC in one transition up to renaming, Lean's kernel now proves that the part of the tape left of the third block comes back every 16 sweeps for ever, whatever stands on the tape beyond, unless the ray is lost out there because the machine halts or stays there. The run from blank tape is on this cycle from step 196,415 on, so if the machine halts, the ray has first been lost further right. By computation the same holds behind the later blocks, with periods 16, 32, 128 and 512 sweeps for blocks 4 to 7: each block sees only a fixed periodic word in two letters. The machine stays open.",
+ "rests": "Lean kernel for the theorem, the first 196,415 steps from blank tape included; Python computation for the deeper cuts",
+ "machines": [
+  "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD"
+ ]
+}
