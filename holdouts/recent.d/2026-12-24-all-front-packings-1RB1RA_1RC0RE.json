@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC: every tested packing of fronts and walls is safe",
+ "text": "In the stack model of 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC, all words made of the entries 1, 3, 4 (each 4 directly after a 1) with up to 12 entries, and 1.2 million longer random ones (186 million trips), run without a halt. The run from blank tape is in this set at its first trip, so a proof that the set is safe would show the machine never halts. This withdraws the earlier note that a proof needs the timing of the fronts. No closed set was found: the exact reachable set keeps growing for 24 rounds, and a closure on the streams of crossings per cell, with memory of 2 to 5 trips, still allows a halt. The machine stays open.",
+ "rests": "numerical tests (trip map compared with the raw machine on 19,999 trips); no proof",
+ "machines": [
+  "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"
+ ]
+}

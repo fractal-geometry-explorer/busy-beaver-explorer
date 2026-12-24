@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "negative",
+ "title": "Walking back from the halting cases of 45 Lean counter maps: nothing closes",
+ "text": "Inside the best invariant found by smtinv, the states that lead to a halt are traced back rule by rule (tools/py/smtinv/backwalk.py). If they died out, the map would never halt. On all 43 exportable maps the walk stops at a time, depth or width limit with states left, also with residues mod 3, 4 and 8 added. No machine is decided. Table: holdouts/recent-proofs/followup/smt-backward-walk.md.",
+ "rests": "Z3 runs with limits; not a proof that no finite backward set exists",
+ "machines": []
+}

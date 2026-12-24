@@ -2,15 +2,16 @@
 """Value-level round model of 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA (pure part: lone walkers, no remains)."""
 import sys
 from collections import Counter
+from itertools import chain
 from sp import SP, pack, mk, terms, sum_shifted, run
 def M(n): return ((1 << (2 * n + 3)) - 5) // 3          # (2*4^(n+1) - 5)/3
 def Z2(N): return 0 if N == 0 else 12 + (2 * 4**(N + 1) - 32) // 3      # = 12 + sum of 2*4^j for j = 2..N
-def KS(N, x):
-    out = []
+def KSdown(N, x):
+    """the gaps of KS from the nearest one outwards, one at a time: a full staircase has tens of millions"""
     # 2*4^N - 3N - 8 goes in compact form (sp.py): the n gaps of a staircase never exist as plain numbers
-    while N >= 2: out.append(pack(x + 3 * N + 9)); x = mk(1, 2 * N + 1, -3 * N - 8); N -= 1
-    if N == 1: out.append(pack(x + 12))
-    return out[::-1]
+    while N >= 2: yield pack(x + 3 * N + 9); x = mk(1, 2 * N + 1, -3 * N - 8); N -= 1
+    if N == 1: yield pack(x + 12)
+def KS(N, x): return list(KSdown(N, x))[::-1]
 def S3B(ks):
     out = []
     for k in reversed(ks): out += [[0, k], [1, 6]]
@@ -54,7 +55,7 @@ LOG = None
 def log(*a):
     if LOG is not None: LOG.append(a)
 
-BIG = 1 << 64; MINB = 32; NOBATCH = False
+BIG = 1 << 64; MINB = 32; MAXB = 1 << 20; NOBATCH = False
 def leM(u, N):                      # u <= M(N), from the size where possible
     if u < 0: return True
     b = u.bit_length()
@@ -73,7 +74,7 @@ def batch(W, i, v, n):
     at every later one. Only the first and the last u are computed (the last as one sum of shifted terms). Returns (m, new v, increase of T), or the gap index up to which no
     batch is possible."""
     L = len(W); gaps = []; j = i
-    while j + 1 < L:
+    while j + 1 < L and len(gaps) < MAXB:      # a longer run is taken in pieces: the terms of all its gaps take gigabytes
         a = W[j]; g = a[1]
         if a[0] != 0 or not (isinstance(g, SP) or g >= BIG) or g % 2 or W[j + 1] != [1, 6]: break
         gaps.append(g); j += 2
@@ -198,12 +199,12 @@ def cycle_rev(B):
     st, steps, c, rest, gi = derive(W)
     ks = st['ks']; n = st['n']; x = st['T'] + 2 * c - (7 * n + 8)
     req(n >= 1, 'end: n >= 1')
-    full = KS(n, x) + ks
-    req(full[-1] >= 46, 'end: kl')
+    down = chain(reversed(ks), KSdown(n, x)); first = next(down)       # the new gaps, nearest first
+    req(first >= 46, 'end: kl')
     log('death', n, rest if gi < len(W) else None)
     # the new near end, as shared runs from the start: a full staircase has tens of millions of gaps, and a plain
     # list for each of them (as S3B and norm make) would take gigabytes for a moment
-    P = [[(0, full[-1] - 24), (1, 6)], ((s, v) for k in reversed(full[:-1]) for s, v in ((0, k), (1, 6))), E]
+    P = [[(0, first - 24), (1, 6)], ((s, v) for k in down for s, v in ((0, k), (1, 6))), E]
     if gi < len(W):
         P += [[(0, pack(rest))], W[gi + 1:gi + 3]]
         new = norm_shared(x for part in P for x in part)

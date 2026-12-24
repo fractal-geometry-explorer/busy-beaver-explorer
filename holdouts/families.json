@@ -936,24 +936,6 @@
      ]
     },
     {
-     "m": "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---",
-     "id": 27795,
-     "st": "open",
-     "tc": "Shift-overflow counter",
-     "old": "F02",
-     "set": "T62",
-     "set_size": 2,
-     "folder": "holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
-    },
-    {
      "m": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
      "id": 22262,
      "st": "open",
@@ -3069,7 +3051,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "proof",
+     "route": "model",
      "tier": "",
      "threads": []
     },
@@ -3607,7 +3589,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "model",
      "tier": "",
      "threads": []
     },
@@ -3655,7 +3637,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "proof",
+     "route": "model",
      "tier": "",
      "threads": []
     },
@@ -3671,7 +3653,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "model",
      "tier": "",
      "threads": []
     },
@@ -3703,7 +3685,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "proof",
+     "route": "model",
      "tier": "",
      "threads": []
     },
@@ -5156,6 +5138,24 @@
      "route": "proof",
      "tier": "",
      "threads": []
+    },
+    {
+     "m": "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---",
+     "id": 27795,
+     "st": "open",
+     "tc": "Shift-overflow counter",
+     "old": "F02",
+     "set": "T62",
+     "set_size": 2,
+     "folder": "holdouts/1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---",
+     "pr": [],
+     "map": false,
+     "dm": "",
+     "route": "decode",
+     "tier": "",
+     "threads": [
+      "Decode deep tapes of G11 and G12 machines"
+     ]
     }
    ]
   },
@@ -8648,7 +8648,7 @@
   "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA": "F01",
   "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE": "F09",
   "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---": "F03",
-  "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---": "R02",
+  "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---": "F02",
   "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---": "R11",
   "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC": "R15",
   "1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD": "F10",

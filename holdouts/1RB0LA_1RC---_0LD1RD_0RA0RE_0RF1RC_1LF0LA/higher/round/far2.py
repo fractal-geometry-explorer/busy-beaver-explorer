@@ -6,7 +6,7 @@ from h import *; import hyb, model
 from sp import SP, pack, run
 CK=os.environ.get('LR_CKPT','ckpt'); os.makedirs(CK,exist_ok=True)
 SF=os.path.join(CK,'far_state.pkl'); LF=os.path.join(CK,'far_log.jsonl')
-DEAD=float(os.environ.get('LR_DEADLINE',time.time()+3600))-90
+DEAD=float(os.environ.get('LR_DEADLINE',time.time()+3600))-300   # the last save of a long tape takes minutes
 class ZOut:                      # pickle straight into a zlib stream: the pickled state (several GB) never sits in memory
     def __init__(s,f): s.f=f; s.c=zlib.compressobj(6)
     def write(s,b): s.f.write(s.c.compress(b)); return len(b)

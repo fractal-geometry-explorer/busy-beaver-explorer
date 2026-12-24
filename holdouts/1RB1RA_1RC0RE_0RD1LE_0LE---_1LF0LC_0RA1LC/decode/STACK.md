@@ -139,7 +139,7 @@ left front. This is observed, not proved.
 **The left end.** The head's run shrinks by one `13` every two trips: a plain separator `1 4` walks to the head
 (`4 (13)^3 14`, `1 (13)^3 14`, `4 (13)^2 14`, ...). When it arrives the start value is 5 for one trip, then 2,
 then a new front is born next to the head (`1 3 1 3 ...`, `4 1 13 ...`, `1 1 3 3 1 1 3 ...`), a new lowest digit.
-Births are rare (twice in the last 20,000 trips of the 10^9 run).
+Births are rare (twice in the last 20,000 trips of the 10^9 run); the last section lists them.
 
 **Grammar attempt.** A grammar built from this census (14 heads, 82 separators between runs of at least two `13`,
 41 tail words, start value 2 or 5 only with at least three `13` first) does not close: the exact check fails on
@@ -196,19 +196,66 @@ and T = `[1]` becomes `[3]`. The script checks this against the rules for k up t
 pairs (20,951 cases). In the real run p is always 2, so the entry left before the tail is a 4.
 
 **No halt in or past the tail.** A halt needs BR to stop at `0 0 x` with x ≥ 1. The tail has no 0, and past it
-everything is 0, which gives case C. So the right end can only take part in a halt in two ways:
-- a stop at `0 0` directly before the tail;
-- entering the tail off the pair grid, that is, a lone `1` directly before it, so BR stops on the tail's first 4.
+everything is 0, which gives case C. So the right end takes part in a halt only if BR stops at `0 0` directly before
+the tail. (Corrected later on 24
+December: an earlier version also listed a lone `1` directly before the tail, on the pair grid. There BR stops on the
+tail's first 4, which is case A. It changes the tail, but it is not a halt.)
 
 Census over 60,000 trips: 1,456 trips cross the whole tail. One trip (trip 89, while k was 11) enters it off the
 grid, which shortens the tail by one; this never happens again. Trips that stop just before the tail stop on a 0, 2
 or 4 (about 170 each) or on a 3. A stop on a 0 there is case B (the tail starts with 1), never `0 0`.
 
-So the right end needs no model of its own. A proof of the body only has to show that the entry before the tail is
-never a lone `1` on the pair grid and that the body never ends in `0 0`. Both are statements about the body's last
-token, so they belong in the same front model. The window closure on the last W body entries with free arrival
+So a proof about the body has to show that the body never ends in `0 0` on the pair grid when a trip gets there.
+The window closure on the last W body entries with free arrival
 does not close (W = 6 to 12, from 847 to over 100,000 states, with spurious halts from a `0` arriving before the
 window). That is the body problem again, not something specific to the right end.
+
+## The left end, and words read one way (24 December 2026)
+
+Programs in `decode/oneway/`; `trips.cpp` and `backward.py` were checked against `py/stack.py` on random words.
+Everything here is observed or computed for the ranges given; the machine is still open.
+
+**Births.** `trips births 300000 14` prints the word at each of the 40 trips that start with c = 5, the sign of a birth.
+Numbers are copies of `13`, `|` is a wall `14`, `<..>` a front:
+
+    107704  8183<11> 1| 2041<3> 47| 251| 253| 254| 254| ...
+    140457  8555| 2021| 2034| 2040| 1719<11> 25| 254| 254| ...
+    174682  4043| 4069| 4082| 3544| 1019| 347<11> 336| 510| ...
+    190859  8087<11> 25| 4082| 3544| 1019| 1021| 1022| 446| ...
+    223420  16201| 77<1> 3505| 1019| 1021| 1022| 446| 510| ...
+    288229  14179| 4081| 4088| 4091| 1789| 2046| 2046| 72<11> 77<3> 453| ...
+
+The time to the next birth is set by the first run alone. If the first run has r copies and ends at a wall, the next
+birth comes exactly 4r + 5 trips later, in every such case from trip 23 on (r from 2 to 16,201). If a front stands
+there instead, it is 4r + 21 trips in most cases (4r + 13 once, 4r + 213 once). So births get rarer in proportion to the
+run lengths. No birth in this run led to a halt; that a birth can never do so is not proved.
+
+**What lies right of a cut depends only on what crosses the cut.** `pass_map` reads the word from left to right with
+finitely many states and never looks back. So the part of the word right of any cut changes only in the trips that reach it, and
+only through the state in which they arrive. That is a property of the map, not an observation. For cuts after a single
+entry almost all arrivals are the same (a `1` just read, pending value 2). The others come at irregular distances: in
+20,000 random words there are about 20 other kinds, with every spacing seen for the common ones, so no simple rule for them was found.
+
+**A start set.** No word `c M` with c = 1 to 5 and entries only 1, 3, 4 halts, for all 35,872,265 words of up to 14
+entries (`trips words 134 14 120`, 120 trips each). The first trip of the blank-tape run starts with such a word (c = 2, `1 3`), so if this holds for
+every length the machine never halts. FRONTS-PUSHDOWN.md reached nearly the same set independently (with each 4
+directly after a 1). Words that do halt do so early: over 0 to 4, up to 8 entries, between long runs of `13`, always within 23 trips
+(400 to 600 trips tried each).
+
+**Looking for a closed set around it.** None found:
+
+- `forward -1`: the exact set after r trips, as an automaton. No halt in the first 23 trips, for words of any length. The number of states
+  grows by about 1.3 per trip (25,722 after 23).
+- `forward K`: the same with states merged when they accept the same continuations of up to K entries, started from
+  this set or from the single word of the blank-tape run. K = 1 (both starts) and K = 2 (this set) reach a possible
+  halt, which may come from the merging. K = 2 to 7 (one word) and 3 to 8 (this set) exceed 1.5 million states when made
+  deterministic, after 10 to 94 rounds. K = 8 from the single word was still growing after 105 rounds (two minutes).
+- `backward.py`: the words that halt within t trips. With entries up to 4 the automaton has only 11, 27, 48, 76, 110, ..., 786
+  states for t = 1 to 14, much slower growth than forward. It never settles, and merging its states reached a start
+  word or became too large in every setting tried (that merging script is not included).
+
+The slow backward growth is the most promising lead: the words that halt within t trips seem to need only a few counters bounded by t. If
+that structure can be written down for all t, checking it against the start set might be a finite task.
 
 ## Next steps
 

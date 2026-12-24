@@ -26,12 +26,388 @@ Open. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no
   have three 1s in a row; in 10^9 steps C reads a 1 166,617,942 times
   and the 1s to its right number at most 2.
 
+## Four 1s in a row at C (24 December)
+
+Item 12 of the 24 December brainstorm: show that C never arrives on four 1s. Not proved. What is established, and
+where the attempt stops (tools in `c/fourones/`; everything below is computation, nothing is in Lean):
+
+**The halting pattern, exactly.** With C on a 1 whose right neighbour is a 1, the machine reads the following cells
+two at a time: `01` moves C two cells right (`C>1 1 0 1` becomes `0 1 C>1 1`, 4 steps), `00` turns it back
+(`C>1 1 0 0` becomes `C>0 1 0 1`), `10` is a bump (`C>1 1 1 0` becomes `0 1 1 1 B>`), and `11` halts. So the machine
+halts exactly when C stands at the start of `1 1 (01)^n 1 1`, that is of `110 (10)^(n-1) 1 110` for n >= 1: a word
+`110`, then words `10`, then **three 1s that start where a word should start**. With C on a 1 followed by `0 1` it
+moves one cell right into the same situation. A leftward pass that enters a block of 1s from its right end always
+leaves C with at most two 1s to its right, so a block of 1s on the left of the head is harmless.
+
+**Where three 1s occur.** In the first 2·10^10 steps (`episodes.cpp`) three 1s in a row lie right of the head only
+during six short episodes, each of the same 67 steps and each at the left end (the head starts 8 cells from it; steps 256,002,
+3,184,162, 8,230,362, 501,538,765, 7,724,783,063 and 8,435,832,112; four of them just before a loop starts). In
+those 2·10^10 steps C reads a 1 3,332,988,188 times and never has more than two 1s to its right. The episode starts from the left-end tape `0 a^2 b a ...`
+(a = `10`, b = `110`): the usual left-end rewrite `0 a^x` to `a^2 b a^(x-1)` to `0 a b^3 a^(x-3)` runs out of a's
+and leaves `0 a b^2 1 b`, with a misplaced `1 b`; C meets it one cell out of step (after a bump on the `b` before
+it), reads `10` and not `11`, and the next pass removes it. Outside these episodes the 1s right of the head come in runs of at most two.
+
+**No halt from random tapes of the same form.** `random_segments.cpp` starts B at the left end of
+`0 0 a^x [0 a b^y a^z]{n} 0 a b^c 1` with every exponent random in 0..29: 10,000 tapes with n = 1 and 10,000 with
+n = 2, 10^6 steps each, and 300 tapes with n = 1 for 2·10^7 steps: no halt. Every small tape of that form
+(`small_segments.cpp`) also runs without a halt: n = 1 with x <= 10 and y, z, c <= 8 (8,019 tapes, 10^6 steps each),
+n = 2 with x <= 6 and the rest <= 4 (21,875 tapes, 3·10^5 steps each), n = 0 with x <= 30 and c <= 12 (403 tapes,
+10^6 steps each). The form matters: of the 10,548 tapes `0 w 1` with w any string of at most nine words a, b
+and single 0s (`word_tapes.cpp`), 4,234 halt within 10^5 steps, most of them within 25 steps where a 0 is followed
+by b instead of a (`0 0 b`, `a 0 b`). This suggests that the halt does not depend on the residues of the counters: the tape form itself looks
+safe, and a proof might not need the Collatz-like outer map.
+
+**A candidate closed family of left-end tapes.** Call a left-end tape the tape right of the head when B reads a 0
+left of every 1. `grammar.py` holds a grammar G = HEAD SEG* END fitted to these tapes, with
+SEG = `0 a b^* (a^2 b^+)^* a^*`, END = `0 a b^* 1` or `1`, and eight HEAD forms: `a^*`, `a^2 b^+ (a^2 b^+)^* a^*`,
+the three under-run forms `0 a^2 b^+ a^*`, `a 0 a^2 b^+ a^*`, `a^2 b a b^* a^*`, and the three episode forms
+`0 a b^2 1 b^+ a^*`, `a 0 a b^2 1 b^+ a^*`, `a^2 b^3 1 b^+ a^*`. Measured (`left_shapes.cpp`, `left_shapes_from.cpp`):
+
+- all 3,179 left-end tapes of the real run after step 100, to 10^9 steps, are in G (87 shapes);
+- all 1,159,194 left-end tapes of 8,000 runs from random segment tapes (5·10^5 steps each) are in G (9,961 shapes);
+- 16,358 random members of G itself (exponents 0 to 5, up to three segments), run 2·10^5 steps each: no halt, and
+  of the 103,674 shapes they reach 1,687 are outside G, so G is not closed (more on this below).
+
+G is tight where it matters: with a segment that is any string of a's and b's after `0 a` (`grammar.py loose`),
+722 of 21,579 random tapes halt within 2·10^5 steps; 700 of them have a single a between two b's, or a 0 followed
+by two or more a's and then b.
+
+**G is closed only together with relations between the exponents.** `one_step.py` runs members of a family to
+their next left-end tape (`one_step.cpp`) and checks that it is in the family again:
+
+- G: of 20,363 random members none halts, but 392 (1.9%) have their next left-end tape outside G, and 75 are outside
+  at the 30th. Two kinds dominate: a short head such as `a^3` before a segment with pieces `a^2 b^+` (the result starts
+  `0 a^2 b^+ a^2 b^+`), and a tail with a single a before the final 1 (the result has lost the final 1).
+- Real runs avoid both by exact counts. In 854,335 left-end tapes of 3,000 runs from random segment tapes
+  (`one_step.py counts`), a head `a^x` before a segment has x = 1 (276,583 times), 2 (1,183), 4 (4), 5 (1), 6 (29)
+  or more (42,054), never 3; and the a's before a final 1 that does not close `0 a b^* 1` number 0 (24,543 times),
+  2 (181) or 3 (2), never 1.
+- Tightening G by these counts (`tight`) does not close it: 784 of 42,613 members leave (a tail `0 a a^2 1` becomes
+  `0 a b a 1`, a single a again), and 42 of the 854,335 real tapes are outside.
+- Widening G instead (`wide`: pieces `a^k b^+` for k up to 6 after every head form, tails with or without the final
+  1) brings the halting patterns back: 2,808 of 28,681 members halt within 30 left-end tapes, the shortest being
+  `0 a^2 b a^3 b`.
+
+So no family of this kind (head form, segments, tail, all exponents free) is both closed and free of halting
+members. Which members stay inside depends on the exact exponents, that is on the arithmetic of the transition
+phases, and the plan to prove a fixed list of head cases for all exponents does not work as stated.
+
+**A closure over shapes with free exponents does not close.** `shape_closure.cpp` searches for a finite set of
+abstract configurations closed under one step: exact cells, blocks "T or more copies of a word", and optionally a
+symbol R for "any further segments, then the tail". A closed set would be a proof. From the configuration at step
+256,267 (start of the first loop):
+
+| setting | result |
+|---|---|
+| T = 4, no R | reaches a halt after 59,874 configurations (too coarse: 4 copies of a word are both a constant and a counter) |
+| T = 6, no R | no halt in 10^7 configurations (3·10^7 in a longer run), not closed |
+| T = 8, no R | no halt in 10^7 configurations, not closed |
+| T = 6, R with any segments | reaches a halt after 4,893,621 configurations |
+| T = 6, R with y >= 1, c >= 1 | no halt in 10^7 configurations (4·10^7 in a longer run), not closed |
+| T = 6, R with z >= 6 | no halt in 10^7 configurations, not closed |
+
+The halt with a free R comes from the fold: the tail `0 a b^3 1`, with the head next to it, is folded into R and
+read back as `0 a b` followed by more segments. It does not show that a tape of the form above halts. Why nothing
+closes, as far as the longest configurations of each search show: without R the set
+multiplies over the exact small exponents of two or three segments; with R the abstract head can run through any
+number of far segments whose a-block is empty (a bump at the end of `b^y` crosses the separator, as in the real
+merge when z reaches 0), leaving an unbounded row of pieces `1 1 1 0 (01)+` on its left; and when far segments must
+have a long a-block, segments with a short one are created near the head and pile up unfolded.
+
+**A closure over block languages on both sides does not close either.** `block_closure.cpp` computes the least set
+of configurations (state, exact window of 2K+1 cells, left side, right side) closed under one step, where a side
+is known by its last NB blocks of equal words (lengths capped at T) and nothing else. The state space is finite, so
+the search always ends. From the configuration at step 1,000:
+
+| K, NB, T | result |
+|---|---|
+| 2, 3, 2 | reaches a halt (27,960 configurations) |
+| 1, 4, 3 | reaches a halt (40,132) |
+| 2, 4, 3 | reaches a halt (2,787,750) |
+| 2, 4, 4 | reaches a halt (7,540,305) |
+| 1, 5, 3 | reaches a halt (14,206,059) |
+| 2, 5, 3 | reaches a halt (26,660,261) |
+| 3, 5, 3 | no halt in 2·10^7 configurations, not finished |
+| 1, 6, 3 and 3, 6, 4 | no halt in 3·10^7 and 2·10^7 configurations, not finished |
+
+The two sides are independent in this set, and a few capped blocks do not carry the count relations above.
+
+**What a proof still needs.** The exact rule of the transition phases (the entry under "Later"): the three under-run
+head forms and the 67-step episode are what a wrong count produces, and only the counts decide that the dangerous
+neighbours (`b a b`, `0 a^2 b` away from the left end, `a^2 b^3 1 b` followed by `a^3 b`) are never reached. The
+halting pattern, the eight head forms and the count facts above are the checks such a rule has to pass.
+
+```sh
+cd holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/c/fourones
+g++ -O2 -o episodes episodes.cpp && ./episodes 20000000000    # about 20 minutes
+g++ -O2 -o random_segments random_segments.cpp && ./random_segments 10000 1000000 30 1 11 0
+g++ -O2 -o small_segments small_segments.cpp && ./small_segments 10 8 1000000 1 && CM=4 ./small_segments 6 4 300000 2
+g++ -O2 -o word_tapes word_tapes.cpp && ./word_tapes 9 100000
+g++ -O2 -o left_shapes left_shapes.cpp && ./left_shapes 1 1000000000 1 1 1 1 > blank.txt && ./left_shapes 8000 500000 12 3 21 > random.txt
+g++ -O2 -o left_shapes_from left_shapes_from.cpp && python3 grammar.py members 2 20000 5 | ./left_shapes_from 200000 > members.txt
+python3 grammar.py check blank.txt random.txt members.txt
+python3 grammar.py loose 3 30000 4 | ./left_shapes_from 200000 | grep -c HALT
+g++ -O2 -o one_step one_step.cpp
+python3 one_step.py test G 40000 && python3 one_step.py test G 40000 1 30 && python3 one_step.py test tight 60000
+python3 one_step.py test wide 40000 1 30
+python3 one_step.py counts 3000                  # about 2 minutes
+g++ -O2 -o block_closure block_closure.cpp && ./block_closure 2 4 3 1000    # K NB T SEEDSTEP [MAXCFG]
+g++ -O2 -o shape_closure shape_closure.cpp
+./shape_closure 4 400000 256267 0 0 0 0 1        # T = 4, no R: abstract halt
+./shape_closure 6 10000000 256267 0 0 0 0 0 0    # T = 6, free R: abstract halt
+./shape_closure 6 10000000 256267 0 1 0 1 0 0    # T = 6, y >= 1, c >= 1: budget (needs about 4 GB)
+```
+
+## The pass, decoded (24 December)
+
+Every step from one left-end tape to the next is the same process, a **pass**, and it has a closed form. Write a
+left-end tape as a head `a^x`, segments `0 a b^y a^z` and the tail `0 a b^c 1` (a = `10`, b = `110`).
+
+**Three kinds of rounds.** `c/pass/phase.cpp` prints the tape at every turn that ends a long leftward run. Inside one
+pass the turns are of three kinds (k is the length of a block of 1s that the head leaves at the left end):
+
+| round | before | after |
+|---|---|---|
+| eat | `1^k [B 0] a^r 0 a b^Y` | `1^(k+1) [B 0] a^(r-2) 0 a b^(Y+1)` |
+| close, r = 2 | `1^k [B 0] a^2 0 a b^Y` | `1^(k-4) [C 1] a 0 a b^(Y+2)` |
+| convert, r = 1, Y even | `1^k [B 0] a 0 a b^Y a^z` | `1^(k-5) [C 1] a^(3Y/2+4) 0 a b a^(z-2)` |
+| convert, r = 1, Y odd | `1^k [B 0] a 0 a b^Y a^z 0 a b^y2` | `1^(k-5) [C 1] a^((3Y+7)/2+z) 0 a b^(y2+1)` |
+| unwind | `1^k [C 1] a^X 0 a b^Y` | `1^(k-3) [C 1] a^X 0 a b^(Y+1)` |
+
+The eat rounds turn the head's a's into b's of the first segment, two a's for one b. If x is even the pass closes
+without touching anything else. If x is odd one sweep converts the whole block `b^Y` back into a's, three for two
+b's, and the parity of Y decides what happens at its far end: for even Y the segment keeps its a's (two fewer) and
+starts a new b-block; for odd Y the segment is absorbed, a's included, and the next block gets one more b. The
+unwind rounds then use up the 1s three at a time, each adding a b; the last 0, 1 or 2 ones decide whether the new
+tape starts `a^(X-1)`, `a^X` or `0 a^X`. A head `a^2 b^m a^x` enters the same process as `a^(3m/2+x+2)` for even m,
+and as `a^((3m+5)/2)` in front of a new segment `0 a a^(x-2)` for odd m. `phase_rules.py` fits these rules from
+1,829,789 round transitions of 1,500 random runs (4,282 pairs of forms): every pair is an exact linear rule, some
+after a split by one exponent modulo 2, 3 or 4.
+
+**Closed form** (`c/pass/pass_model.py`). For a head `a^x` in front of a segment (y, z):
+
+- x even: with n = (x-2)/2 and k = n-4 = 3q+r, the segment becomes (y+n+q+3, z) behind the head `a`, `0 a` or
+  nothing (then the tape starts `0 a b...`) for r = 1, 2, 0.
+- x odd, x >= 5: with n = (x-1)/2, Y = y+n and k = n-5 = 3q+r: for even Y the new head is `a^X` with
+  X = 3Y/2+4 and the segment becomes (q+2, z-2); for odd Y the new head has X = (3Y+7)/2+z and the next block
+  gets q+2 more b's. The head is `a^(X-1)`, `a^X` or `0 a^X` for r = 0, 1, 2.
+- x = 1 gives `a^2 b^(y+1) a^z`, x = 3 gives `0 a^2 b^(y+2) a^z` (the under-run form of the previous section).
+
+The same formulas hold for negative k with floor division, and with the tail in place of the segment
+(X = floor((3Y+9)/2), new tail b-count q+1). Checked against direct simulation: exact on all 39,172 of 40,000 random
+tapes where the model applies, and on 9,674 of the 9,793 steps between left-end tapes of the real run to 2·10^10
+steps. Not covered: 91 steps from the under-run and episode head forms, and 28 steps where Y is even and the
+segment has fewer than two a's, so that the conversion sweep runs on into the next block.
+
+**The loops are the neutral direction of one linear map.** Six steps from `0 a^x 0 a b^y a^z` are five short passes
+(x = 0, 1, the head `a^2 b`, x = 0, 1 again) and one long pass from `a^2 b^4 a^(x-3)`, which acts as `a^(x+5)`.
+For even x and even Y that is, up to rounding, x' = 3x/4 + 3y/2 + 7 and y' = x/6 + 1, z' = z - 2. The matrix
+((3/4, 3/2), (1/6, 0)) has eigenvalues 1 and -1/4: the direction (6, 1) is kept and everything else shrinks by
+four per round, which is why the run sits on a line. On the line x = 6j+4, y = j the six steps give exactly
+(x+6, y+1, z-2), the known main loop (232 of 232 cases, model and direct run). With the tail as first block the
+line is x = 6j, c = j-2 and seven steps give (x+6, c+1) (37 of 37). Nothing in a loop changes parity or the
+residue of k modulo 3, so a loop only ends when z runs out.
+
+**What the transition phases are.** A loop ends in the case the model does not cover: Y even and z < 2. The round
+table shows what happens there: the conversion sweep leaves `b^Y` converted, enters the next block and starts a
+second eat-convert-unwind process on it, with its own block of four 1s, while the outer block of 1s waits
+(`1^(k-4) b a^(3Y/2+2) 1^4 [B 0] a^(3 y2/2) ...`). So a transition is a nested pass on the following segment, and its
+outcome depends on the parities of the b-counts it meets, one after another. The halting question of the previous
+section lives in the same place: the under-run forms come from x = 3, that is from the exact value of X after a
+pass.
+
+**The transitions of the real run.** Of the 28 real steps the model does not cover, 3 are the nested case above
+and 25 start from the short head `a^2 b` with no a's behind it: 19 times directly in front of the tail,
+`a^2 b 0 a b^c 1` (the tape two steps after `0 a 0 a b^c 1`), 6 times in front of another block. For the 19 the
+outcome goes by c modulo 4
+(`short_head.py`, exact for all c < 3000 in the first three rows):
+
+| c mod 4 | next left-end tape |
+|---|---|
+| 3 | `0 a b^(c+3) 1` |
+| 0 | `0 a^2 b 0 a b^(c+1) 1` (under-run form) |
+| 1 | `0 a^2 b a^(3+ceil(9j/2)) 0 a b^j 1` with j = (c-1)/4 (under-run form) |
+| 2 | by c mod 16: 10 gives `a^2 0 a b^(c+3) 1`, 14 gives `0 a 0 a 0 a b^(c+2) 1`; 2 and 6 split further |
+
+So for half of all c this step leads into the under-run forms, whose six steps end in the 67-step episode with
+three 1s (6 of the 19 real cases, the six episodes of the run); and for c = 2 modulo 4 the outcome depends on ever
+higher binary digits of c, because each nested pass hands a converted count to the next. That digit-by-digit dependence is the Collatz-like
+part of this machine.
+
+**The episode with three 1s cannot halt, whatever follows.** `unknown_cells.py` runs the machine on a known prefix
+with every cell beyond it unknown, and stops when the head first reads an unknown cell; what it prints holds for
+every tape with that prefix. From the under-run form, B on the 0 in front of `0 a^2 b`: the head reads no cell
+beyond these eight for 107 steps and does not halt. In these steps it passes all five further left-end tapes of the
+chain (after 4, 12, 59, 63 and 71 steps: `a 0 a^2 b`, `a^2 b a b`, `0 a b^2 1 b`, `a 0 a b^2 1 b`, `a^2 b^3 1 b`)
+and then dissolves the lone 1: at step 107 the tape left of the head is `a 0 a^6 1 1 1` and B stands on the first
+cell behind the prefix. So the three 1s of the episode, `110 1 110` in the tape, are never met by C in step, for
+any continuation of the tape; this covers every under-run form `0 a^2 b^j a^x ...` and with it both residues 0 and
+1 of the table above. What comes after step 107 is ordinary round machinery at the nested level: with a's behind
+the prefix the next configurations are `1^3 b a^14 1 [F]`, `1^6 b a^20 1 [F]`, `1^21 b a^50 1 [F]` for 3, 5, 15 a's,
+with j = 2, 3, 4 b's they are `a 0 a^n` with n = 8, 9, 11, then two or three 1s and the head. A halt can then only come from what the rounds
+meet further right, and outside the family they do halt: `0 a^2 b a b` halts after 264 steps (a single a between
+two b's, the first dangerous neighbour of the previous section). By the halting pattern, a round halts exactly when
+C slides from the block of 1s across a's that start after a 0 and end at a lone 1 in front of a b. In a left-end
+tape of the family a run of a's ends at a 0 or at a b, where C turns back or bumps; whether the sweeps inside a
+nested pass can leave a lone 1 in front of a b at the wrong moment is the part that is still open.
+
+```sh
+cd holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/c/pass
+g++ -O2 -o one_step ../fourones/one_step.cpp && g++ -O2 -o phase phase.cpp
+python3 pass_model.py random 40000 5 && python3 pass_model.py loops
+python3 pass_model.py real 2e10                 # about 1 minute
+python3 phase_rules.py 1500 300000 300 '^T 1\^k (B0|C1) (a|aN) 0 a bN 1'    # about 3 minutes
+python3 short_head.py 3000                      # about 6 minutes
+python3 unknown_cells.py 0aab 0aabaaa 0aabaaaaa 0aabbb 0aabab
+```
+
+## Where a halt has to start (24 December)
+
+**Three 1s right of the head are created in exactly one way.** A halt needs C on a 1 with three more 1s to its
+right. Only D writes a 1 while moving left (B and C write 0 when they move left), and a right move never puts a new
+run right of the head. So the first step at which a run of three 1s lies strictly right of the head is always:
+E or F reads 0 and moves right, D reads 0 in front of `1 1`, writes 1 and moves left, and B now stands on a 1 with
+`1 1 1` behind it. (If D read 1 there, three 1s were right of the head already.) E and F get there from C on the
+first cell of a word, so in words: **C reaches a word `10` or `110` that is followed by a 0 and then by `110`.**
+In pair mode (the halting pattern above) this is C sliding across a's to a separator 0 behind which a `110` stands
+where the family has `10 110`.
+
+**From there the left side alone decides.** `birth_cases.py` starts from `[B on 1] 1 1 1` with every other cell
+unknown and branches on each cell the head reads until the three 1s are gone or the machine halts. Up to 22 known
+cells, 3,250 neighbourhoods are safe, 80 halt (the shortest know 14 cells left of the head, for example
+`0 0 1 0 0 0 0 0 1 0 0 0 0 1 [1] 1 1 1`, which halts after 111 steps) and 55,908 need more cells; no decided
+neighbourhood reads a cell right of the three 1s. So a halt of this machine is exactly: a birth as above, with
+one of the halting left sides.
+
+**Every birth seen has the same left side, and it is safe.** `births.cpp` records each birth with its surroundings.
+In 7,205 random members of the family G (2·10^5 steps each) there are 7,073 births, and in 2,000 random segment
+tapes with short a-blocks (3·10^5 steps) 1,564; all 8,637 have the same 14 cells up to the head: blank, then
+`1 0 0 1 0 1 0 1` with B on the last 1. This is the episode at the left end. With those cells known and everything
+right of the three 1s unknown, the three 1s are gone after 67 steps without a halt (last lines of
+`birth_cases.py`). At the 1,391,744 round events of 1,500 of these runs, no 0 right of the head is directly
+followed by `110`.
+
+**What is left to prove.** That a birth can only happen in the under-run chain at the left end: that C, sliding
+across a's inside a pass, never reaches a separator 0 that is followed by `110`. The round rules of the previous
+section keep `0 a` at the start of every block they write; a proof needs this for all rounds, the nested ones
+included.
+
+```sh
+cd holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/c/pass
+python3 birth_cases.py 22                       # about 1 minute
+g++ -O2 -o births births.cpp && python3 member_tapes.py 12000 11 | ./births 200000
+```
+
+## Which left-end tapes are safe for one pass (24 December)
+
+Call a birth *unsafe* if it is not the one in the episode at the left end. `c/pass/one_pass.cpp` runs a left-end
+tape to the next one and stops at an unsafe birth. This splits the open statement in two: (A) a class X of left-end
+tapes from which one pass has no unsafe birth, and (B) the left-end tapes of the run stay in X.
+
+**(A) holds for a class given by local conditions.** Of 60,000 random strings of runs of a, b and 0
+(`word_class.py free 60000 1`), 13,391 have an unsafe birth within one pass. Every one of them has a b that is not
+introduced the way the family does it. The class X of `word_class.py` forbids `0 0`, a b at the start or after 0,
+`b a b`, `b a^k b` with k >= 3 (so `b a^2 b` is allowed), `0 a^2 b`, `0 a^k b` with k >= 4, and a 1 before the
+end, each with the exceptions at the head that the episode chain of the real run needs (`0 a^2 b`, `a 0 a^2 b`,
+`a^2 b a b`, `a? 0 a b^2 1 b`, `a^2 b^3 1 b`). None of the 7,054 random strings in X has an unsafe birth, and none
+of 80,746 further passes from structured random members of X and their images (`word_class.py 60000 6 5`).
+
+**(B) is where exact counts come back, but so far only as small numbers and parities.** X is not closed: 406 of
+those 80,746 passes leave it, all through a block `0 a^3 b`. Such a block is written by the nested pass when one
+a follows the b's (`a^9 0 a b^2 a 0 a b^3 a^5 ...` becomes `0 a^13 0 a^3 b^3 a^5 ...`), and it is harmless when the
+head in front of it is the one the pass leaves, harmful after `a^2 b a`. Checks that the forms of the real run stay
+safe for all counts tried, each run for 3 to 5 million steps with `one_pass`: `a^2 b 0 a b^c 1` for c < 1500 and
+`a^x 0 a b^c 1` for x < 60, c < 40 (3,900 tapes); the nested case `a^x 0 a b^y a 0 a b^y2 a^z2 0 a b^2 1` for odd x
+from 5 to 39, y < 12, y2 = 1..4, z2 in {0, 1, 2, 5} (3,456 tapes). No unsafe birth in any of them. The left-end
+tapes of the real run to 2·10^10 steps are in X except for the episode chain at the head and one tail
+`b^160 a^2 b^71 1`.
+
+**Widening X at the block `0 a^3 b` does not close it.** In 490,293 left-end tapes of 6,000 orbits of standard
+tapes the block `0 a^3 b` occurs 326 times, always behind one of the head forms `a^k`, `0 a^k`, `a 0 a^k`,
+`a^2 b a^k`, `a? 0 a b^3 a^k`, `a^2 b^m a^k` (m >= 4) with k >= 6, and no `0 a^k b` with k >= 4 or `b a^k b` with k >= 3
+occurs outside the first runs. But the fronts X forbids are not dangerous either: `0 a^k 0 a^3 b^2 0 a b^2 1`,
+`0 a b^3 a^k 0 a^3 b^2 ...` for every k < 14, and `a^2 b^3 1 b a^k 0 a^3 b^2 ...` for k = 2..13, have no unsafe birth in 2·10^7
+steps, although some pass through `b a^4 b` at the head. So X is too strict at the head, and each exception
+admitted there (any front: 131,611 passes, no unsafe birth, 255 escapes, mostly through `0 a^5 b` and `b a^4 b`; head forms
+with a run of four a's or more: 263,409 passes, no unsafe birth, 3,071 escapes) opens new escapes. The forbidden
+words are only dangerous where a pass sweeps over them, and the head region has its own, larger language.
+
+**A learned class.** `learn_class.py` cuts a tape into runs, keeps a run's length up to 6 (a) or 4 (b) and beyond
+that only its parity, marks the first 8 runs with their position and the final 1, and takes as the class every tape
+all of whose windows of k runs occur in the orbits of random standard tapes. Each round samples members, runs one
+pass and adds the windows of the images. With k = 5 (`learn_class.py 6 4 5 2 9 20000 8 101`, 14,035 windows from
+14,925 orbits) none of 97,655 sampled members has an unsafe birth or halts in nine rounds, but the class does not
+level off: it gains 450 to 620 windows in every round and has 18,723 after the ninth, and about a tenth of the
+members still leave it. (Without the mark on the final 1, k = 3 and k = 5 give halting members: a chain head read
+in the middle of a tape.) So a class with bounded counts and parities is not refuted, and sampling does not close
+it. The next section treats all counts at once instead.
+
+**The standard form is not a base for an induction.** From 2,505 random tapes `a^x (0 a b^y a^z)* 0 a b^c 1`
+(281,549 left-end tapes, no halt) the run is back in this form after 1 pass in 83,419 excursions, but excursions
+of up to 121 passes occur (pieces `b a^2 b` that persist).
+
+```sh
+cd holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/c/pass
+g++ -O2 -o one_pass one_pass.cpp && g++ -O2 -o one_step ../fourones/one_step.cpp
+python3 word_class.py free 60000 1 && python3 word_class.py 60000 6 5
+python3 learn_class.py 6 4 5 2 9 20000 8 101  # about 25 minutes
+```
+
+## One pass for all counts at once (24 December)
+
+`c/pass/sympass.py` runs one pass on a tape whose run lengths are variables, and splits into cases where the course
+depends on them (Z3 decides). It makes exact steps and two kinds of jumps, each justified by induction: over a whole
+block `w^e`, and over a loop of rounds whose exponents change by constants. `R` at the end of a pattern stands for
+any cells at all; a path that reads one of them ends as OPEN. So a pattern whose cases all end as NEXT is safe for
+one pass for every value of its counts: no halt, and no birth of three 1s away from the left end. This is a computer
+check that rests on the program and on Z3, not a formal proof. In `check` mode random values of the counts (0 to 40)
+are compared with `one_pass`; nothing disagreed in any pattern below.
+
+| pattern (counts are free and >= 0) | cases | result |
+|---|---|---|
+| `a^x 0 a b^y a^z 0 a R`, x even | 15 | safe |
+| `a^x 0 a b^y a^z 0 a R`, x odd, z >= 1 | 258 | safe |
+| `a^x 0 a b^y 0 a R`, x odd, y + (x-1)/2 odd | 32 | safe |
+| `a^x 0 a b^y 0 a R`, x odd, y + (x-1)/2 even | 13 | 2 safe, 11 open |
+| `a^x 0 a b^c 1` | 79 | safe |
+| `0 a^2 b^m a^x 0 a R`, `a 0 a^2 b^m a^x 0 a R`, `0 a b^2 1 b^m a^x 0 a R`, `a 0 a b^2 1 b^m a^x 0 a R`, m >= 1 | 1 each | safe |
+| `a^2 b a b^m a^x 0 a R` | 3 | safe |
+| `a^2 b^m a^x 0 a b^y a^z 0 a R`, `a^2 b^3 1 b^m a^x 0 a b^y a^z 0 a R`, m, z >= 1 | | not finished in 50 s |
+| control: `a^x 0 a^2 b^y 0 a b 1` | 143 | 4 cases with an unsafe birth, as in the simulator |
+
+**One case is left for the standard head: the merge.** With x odd, no a behind the b's (z = 0) and y + (x-1)/2 even,
+the sweep runs on across the separator into the next block. With the tail behind it, `a^x 0 a b^y 0 a b^c 1`, the
+number of inner rounds has no bound: each inner round leaves a new block of 1s and of `01`s on the left and goes on
+with about 3/4 of the count, for as long as the parities allow. So the case tree is infinite, and this is where the
+dependence on c modulo 4, 16, ... comes from. A finite argument has to treat the blocks on the left as a stack.
+
+**The stack looks tractable.** `c/pass/sections.py` starts in the middle of the pass, with an unknown stack L on the
+left. After the sweep has run past the empty a-block (`L [F] 0 b 0 a ...`) every case either comes back into L or
+reads R: 176 cases for `0 b 0 a b^y a^z 0 a R` with z >= 1, 15 for `0 b 0 a b^y 0 a R`, 34 for the tail
+`0 b 0 a b^c 1`, no halt and no birth. The head comes back with `(01)^p 00 (101)^q` on its right or a few close
+variants. Started from that form behind a stack block `1^k (01)^m`, all of 2,250 cases go further down the stack or
+read R (32), again with no halt and no birth, and mostly with the same form on the right. A closed list of these right
+sides, together with the rows above, would prove the merge case. It is not established: the list of right sides was
+not closed, and the cases that read R were not followed.
+
+This covers one pass. For the machine one also needs that every left-end tape of the run is of one of these forms
+(statement (B) above).
+
+```sh
+cd holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/c/pass    # needs pip install z3-solver
+g++ -O2 -o one_pass one_pass.cpp
+python3 sympass.py check "a:x 0 a b:y a:z 0 a R" "x%2==1" "z>=1" 40     # about 10 seconds
+python3 sections.py sweep; python3 sections.py return                   # about a minute
+```
+
 ## Later
 
 - Prove the main loop for all x, y, z, c (the head crosses `a^x` in a zigzag that `bbtools.symtm` does not yet
   cross with words of up to 3 cells; a 6-cell word or a hand-made shift rule may be needed).
-- Describe the transition phase as a function of (x, y, c) at the end of a loop; if the next loop's start is a
-  closed form, the run is a recursive map like 1RB1RF_1LC1LF's.
+- Model the nested pass (Y even, z < 2) and the six under-run and episode head forms, so that `pass_model.py` covers
+  every step; then the run is an exact map on (x, segments, c) and the counts that keep the halting pattern away can
+  be stated as properties of that map.
+- Prove the round rules for all exponents (each is one sweep with a fixed pattern), ideally in Lean.
 
 ## First look
 

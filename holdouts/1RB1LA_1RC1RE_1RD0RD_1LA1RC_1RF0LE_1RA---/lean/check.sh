@@ -4,4 +4,7 @@ set -e
 cd "$(dirname "$0")"
 # Zone.lean (2 MB, 32 theorems) is not kept in the repository: it is written here by its generator.
 python3 zone_rules.py > Zone.lean
-../../../tools/lean/check.sh . Machine.lean Blank.lean Rules.lean Counter.lean Induct.lean Second.lean Zone.lean
+# Moves.lean (2 MB) is written the same way.
+python3 nested_rules.py > Moves.lean
+python3 regular_rules.py > RegMoves.lean
+../../../tools/lean/check.sh . Machine.lean Blank.lean Rules.lean Counter.lean Induct.lean Second.lean Zone.lean Moves.lean Nested.lean RegMoves.lean Regular.lean

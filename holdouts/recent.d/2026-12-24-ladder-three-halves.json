@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three 3/2-map holdouts reduced to a walk on a ladder of prefixes",
+ "text": "Three more holdouts that share one table have an exact map of the same kind as the 4/3 machines: a main block M goes to about 3M/2, a prefix climbs a fixed ladder when M is odd and drops back when M is even. The map has no exception on about 166,000 stages of each run (M up to 20,000 digits) and no halt occurs. The map failed in tests only when M was below 0.65 times the longest block of the prefix. The three runs do not merge.",
+ "rests": "exact integer simulation (trusted computation); the map is fitted and tested, not proved; the halting chance is heuristic",
+ "machines": [
+  "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---",
+  "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA",
+  "1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---"
+ ]
+}

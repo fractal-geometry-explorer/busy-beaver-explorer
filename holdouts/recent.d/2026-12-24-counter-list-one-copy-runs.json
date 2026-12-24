@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "proof",
+ "title": "Binary-counter list: every trip with one empty counter is proved",
+ "text": "For 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC merge, merge-overflow and rebuild are now proved in Lean for any number of one-copy counters in a row next to the empty counter, which was the last open corner. Every trip on which the head meets a single empty counter is covered. Whether the machine halts stays open: that depends on two neighbouring counters running out together.",
+ "rests": "Lean kernel",
+ "machines": [
+  "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC"
+ ]
+}

@@ -4,7 +4,8 @@ Companion table of [`smt-invariants.md`](smt-invariants.md). Z3 5.5.0, 45 s per 
 orbit as samples. "export ok" means the program built from the Lean definition reproduces the first 300 states of
 the map's own run. A bad case is one branch of the map that halts, is stuck or is not covered; "excluded" means
 the best inductive invariant found contains no state of that branch. Raw results (one JSON per map, with the
-invariant): project files `smtinv-batch/out/`.
+invariant): project files `smtinv-batch/out/`. Follow-up, walking back from the cases that are left:
+[`smt-backward-walk.md`](smt-backward-walk.md) (nothing closes).
 
 | machine | Lean map | export | halting question | domain lemma (halts go to a sink) |
 |---|---|---|---|---|

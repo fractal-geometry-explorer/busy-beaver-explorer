@@ -518,6 +518,11 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   15,571, 43,663, 150,249, 494,044, 1,017,821, 2,858,406, 8,358,349, 16,744,909, 47,474,807. Where both are
   logged, the new level is the walker's level plus the previous level plus 2 or 3 (the two counts of the walker's
   level differ by one). For 18,826 and 2,093,706 the walker's level was not logged.
+- **Long climbs in pieces.** The run ran out of memory again after cycle 11,851,914: `model.batch` collected the
+  terms of all gaps of a climb at once, gigabytes for tens of millions of steps. It now takes at most 2^20 steps at a
+  time, and the new staircase is written gap by gap instead of from a list. Same states and tapes as before on 6,000
+  cycles from each of two saved states, with three piece sizes.
+
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall
@@ -527,6 +532,68 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   (it stalls in the late lemma before `Section Glue`). The walker's arrival is covered by `merge_half` only for
   remains without a `D3` digit. The return stretch has no Coq counterpart yet; its natural statement is one pass
   (wall + 3, marker one digit left, one increment of the tail counter) iterated n times.
+
+- **Where the run stops: cycle 11,864,202.** All cycles up to 11,864,201 pass with no failed side condition. In cycle
+  11,864,202 the walker climbs to level 47,430,321 and dies there, again with no failed condition, but writing the
+  47 million gaps of its staircase needs more than 16 GB together with the 190 million runs of the tape. The run is
+  stopped here, with its last saved state at cycle 11,851,915. To go on, the tape would have to hold a whole staircase as
+  one object, and a merge would have to work on such objects.
+
+### The near end of the tape is a binary counter, in closed form (24 December 2026)
+
+Between two absorptions the tape near `L0` follows an exact law. Level `j = 0, 1, 2, ...` has `N = 2^(j+4) - 3`
+digits and `e = 2N + 3`; its group of marks has the gaps `2^e + D(m)` with
+
+    D(m) = (6e - 38 + 9 (e+17) (-4)^m) / 10,      so D(m+2) = 16 D(m) - 9e + 57.
+
+- **State.** A level has one number, its count `c`. For odd `c` its marks are `m = 1, 3, ..., c`, followed by the
+  staircase of a walker with `N` digits; for even `c` they are `m = 2, 4, ..., c` with no staircase. In front of the
+  group stands one lead gap, which depends only on the parities of `c` and
+  of the count one level below once that level is full.
+- **Motion.** A walker that finds an odd level turns it even and goes on; at the first even level it dies and turns it
+  odd. Each visit raises `c` by one until the group is full (`c = C_j`); after that visits switch between `C_j - 1` and
+  `C_j`. This is a binary counter, the reason for the ruler pattern of levels seen before. (Every second restart is a
+  short one below level 0.)
+- **Checked cycle by cycle.** `levels_check.py`: no departure over cycles 166,688 to 172,688 of the real run (levels
+  0 to 6; lead gaps over the first 2,600 of them) and 4,000 cycles of the pure run (levels 0 to 4). `levels_grow.py`
+  builds the lower levels from the formula and grows each next one visit by visit in front of an endless gap: levels
+  0 to 6 follow the law up to their full sizes 11, 27, 57, 121, 249, 505, 1015. A walker that passes a full level `j`
+  has `2^(j+5) - 3` digits, the size for level `j + 1`; one that passes a level that is not full has one digit less.
+- **Why it cannot halt there.** Let `w` be what the walker's counter lacks to its maximum. A mark with gap `g` takes
+  `w` to `4w + 5 - 2g` without an overflow and to `4^(n+1) + 5 - 4J` with one, `J = g/2 - w`. With the marks above,
+  `w` before mark `m` is `(2A-5)/3 - B(-4)^m/6` in an odd group and `4^(N+1) - (5-2A)/3 - B 4^m/6` in an even one
+  (`A + B(-4)^m = D(m)`), and every mark causes exactly one overflow. So `C_j` is the largest odd `m` with
+  `0.6 (e+17) 4^m < 4^(N+1)`. As `e + 17 = 2^(j+5) + 14`, the two sides differ at the last mark by a factor near 0.6
+  times a power of 2, at every level: the last `J` stays a fixed fraction of `4^(N+1)`, and the smallest `J` in a group
+  grows linearly with `N`. No near miss is possible inside a full level. `levels_formula.py` checks the recurrences and
+  side conditions exactly for levels 0 to 9 and the factor for levels 0 to 40.
+- **Proved for the model (`higher/round/NearEnd.v`, Coq 8.20.1, no axioms).** For every number of full levels, and any
+  gap and tape behind them, one restart adds 1 to the binary number whose bits are the parities (the short part in
+  front of level 0 is the lowest bit). So with `m` levels, `2^(m+1) - 1` restarts lead from all even to all odd
+  without touching anything behind, and the next walker leaves all even and goes on with `2^(m+4) - 3` digits. A full
+  size exists at every level: the two sides are `6 (2^k + 7) 4^m` and `5 * 4^(N+1)`, a comparison of two powers of 2.
+  `near_end_check.py` writes the tapes out from the Coq definitions; the round model gives the next one in all 486
+  cases with up to 5 levels, and every tape of the pure run from cycle 28 to 3,000 begins with one of them.
+- **What this is not.** It is a theorem about the round model; that the model describes the machine is checked, not
+  proved. It covers full levels: a level that is still filling up is proved only on its even visits (`die_level`). And
+  the law covers only the near end. Where it stops, the walkers meet the outer, not yet full levels and the remains of
+  the old main counter; the absorptions happen there, and that part has no closed form yet. The machine stays open.
+- **Behind the level that is filling up (observed, levels 0 to 3, in front of an endless gap; `levels_far.py`).** While
+  level `j` fills, the walkers that pass it have `2N + 2` digits instead of `2N + 3`. They build groups of their own
+  behind it, at every doubling of `N`, and these follow the ruler pattern too: for level 1 the walkers have 29, 60,
+  29, 122, 29, 61, 29, 246, ... digits. The offsets of these outer marks are not small numbers but fractions of powers of 4
+  that grow with `c`. When level `j` is full, the groups behind it break up within a few visits, and one long walker
+  absorbs everything there and leaves a single staircase far out (278, 1,070, 4,191 and 16,318 digits for levels 0 to 3).
+  Level `j + 1` then starts to fill in the same way in front of it.
+- **What that leaves open.** The break-up at the end of a level, and the meeting with whatever stands further out: an
+  older staircase or, in the real run, the remains of the main counter (the absorptions). The break-up compares
+  fractions like `1.4584 * 2^115` with powers of 2, and compared at levels 0 to 4 it does not settle into one pattern.
+  One reason: `C_j = 2^(j+4) - 5, -5, -7, -7, -7, -7, -9, -9, -9, -9` for levels 0 to 9 (the
+  term `log4(0.6 (e+17))` grows by 2 every four levels), so every four levels the group is full two visits earlier in
+  the ruler pattern of the outer walkers, and the break-up starts from another tape. So a proof has infinitely many
+  forms of break-up to cover. One more warning: after the break-up of level 3 the endless-gap
+  run entered level 4 with the two kinds of group swapped (odd marks without a staircase, even marks with one of 254
+  digits). Neither long run has shown this form in the cycles checked, but a proof has to cover it.
 
 ## Pages
 
@@ -542,6 +609,8 @@ python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passmap.py 1RB0LA_
 gcc -O2 -o /tmp/crit holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/c/crit.c && /tmp/crit 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 1000000000 D   # how often D reads a 0 (add `show` for the tapes)
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passrel.py 1000000000   # how many passes are proved passes, ~1 min
 g++ -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/sim2 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/sim2.cpp && (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 check.py)   # round model against the jump simulator, 30 restarts, 1 min
+(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 levels_check.py pure 2000 && python3 levels_grow.py 4 && python3 levels_formula.py)   # the near end as a binary counter, 1 min
+(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && coqc NearEnd.v && python3 near_end_check.py 4 1000)   # the near-end law in Coq (8.20.1), and its tapes against the round model, 20 s
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 margins.py 3000)   # margins by level on the pure run and their closed forms, 30 s
 gcc -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.c && python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.py   # the merge shortcut rule by plain simulation, n = 3..11, 15 s
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && g++ -O2 -o sim2 ../sim2.cpp && gcc -O2 -o p3rem p3rem.c && gcc -O2 -o arrive arrive.c && python3 back_check.py && python3 check.py)   # the merged counter's return, closed form against the jump simulator, 114 cases

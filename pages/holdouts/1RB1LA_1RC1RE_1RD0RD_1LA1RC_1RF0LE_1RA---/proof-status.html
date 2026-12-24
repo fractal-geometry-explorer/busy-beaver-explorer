@@ -140,6 +140,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Between its stock (a run of <code>w = 10101011</code>) and its lowest marker the second counter has a short string, the bottom. A carry that reaches the bottom is answered in one of 18 ways, in a fixed round that uses 11 words of the stock and makes two new markers and one inert string. Each move is a Lean theorem for every stock length and every block length (<code>bottom_1</code> to <code>bottom_18</code>, generated from a symbolic run). In the first move the packet crosses the whole stock and steps the marker of the block on its left (proved for all four digits of that marker; at digit 3 it goes on to the left and comes back). Also proved: the packet passes the five irregular inert strings of the oldest levels like any other. 32 theorems. Not covered: levels 10 and 12 (the top) of the second counter, that the run stays in this round, and the end of the stock.</p>
         <p class="where"><code>lean/Zone.lean</code>, <code>lean/zone_rules.py</code>; README section 'The bottom of the second counter'</p>
       </div>
+      <div class="card">
+        <h3>One nested counter, and how a used-up stock is replaced</h3>
+        <p>The tape left of the head is a list of levels, inert strings and stocks. <code>nested_step</code> is the rule for one packet on every such list: a carry goes through levels, inert strings and whole stocks into the counter on the left and comes back. <code>conv_run</code> is the step at the end of a stock, any number of times: three words u of the block on the left become one swept word w, and the counter there gets one ordinary packet. Not covered: 13 of the 51 levels and stocks of the start tape of the second counter, the first and the last move of the conversion, and visits to the blank left end.</p>
+        <p class="where"><code>lean/Nested.lean</code>, <code>lean/nested_rules.py</code>; checked against the machine by <code>py/nested.py</code>; README section 'One nested counter'</p>
+      </div>
+      <div class="card">
+        <h3>Tapes on which the machine provably runs forever</h3>
+        <p>There is a left end that answers every carry and never runs out: one of five tips on blank tape and any number of copies of a fixed string of 48 cells. Theorem <code>regular_never_halts</code>: every tape of the first counter's form with this left end runs forever, for all digits, block lengths and numbers of markers. About 3 of 100 small random tapes end like this. Whether the run from blank tape ever does is not known.</p>
+        <p class="where"><code>lean/Regular.lean</code>, <code>lean/regular_rules.py</code>; README section 'Left ends'</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -210,12 +220,22 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The end of a stock is one event: the block on its left becomes the next stock</h3>
-        <p>On 38 synthetic tapes (stocks of 9 to 30 words; blocks of 101 to 4,000,001 words left of a stock of 12 words) no run halts, and each time the block <code>u^n</code> left of the used-up stock is turned into a new stock, three words u for two words w: floor(2(n+1)/3) - 11 words in all 16 runs with a stock of 12 words. The counters left of a stock are not dead: one carry in every 18 crosses the stock and steps them. In the one run logged trip by trip the block is turned between two checkpoints at the right end, while the counter on its left runs (the 'waking' seen earlier); how it is turned is not decoded. Read off exact runs of synthetic tapes; not proved.</p>
+        <p>On 38 synthetic tapes (stocks of 9 to 30 words; blocks of 101 to 4,000,001 words left of a stock of 12 words) no run halts, and each time the block <code>u^n</code> left of the used-up stock is turned into a new stock, three words u for two words w: floor(2(n+1)/3) - 11 words in all 16 runs with a stock of 12 words. The counters left of a stock are not dead: one carry in every 18 crosses the stock and steps them. The step that does it is proved, see the next claim; the final count is read off exact runs of synthetic tapes.</p>
         <p class="where">README section 'The bottom of the second counter'; <code>py/g2/endings.py</code>, <code>py/g2/zonelog.py</code></p>
       </div>
       <div class="card">
+        <h3>Halts need a visit to the blank left end, and are rare after the first visits</h3>
+        <p>No halt on 60,000 random tapes made of the pairs 10 and 11 while the head stays inside them. On 20,000 such tapes with a blank left end, 597 halted before the second visit to it from more than 60 cells away, 2 in the 52,914 cases after two to four visits, and none in the 31,728 cases after five to eleven. Regular invariants from windows of up to 28 cells do not prove that late tapes are safe.</p>
+        <p class="where">README section 'One nested counter'; <code>regular/</code></p>
+      </div>
+      <div class="card">
+        <h3>The left end of the real tape: no halt, then a second collapse</h3>
+        <p>The left end meets the rest of the tape only through identical carries, so its future can be computed alone. The left end left by the first collapse (stock <code>a^762</code>) survives until that stock is used up, and then the row collapses again without a halt. What this collapse does to the counters that stand to the right of it was not followed.</p>
+        <p class="where"><code>py/left_end.py</code> (compared with exact cell runs from 204 starting points); README section 'Left ends'</p>
+      </div>
+      <div class="card">
         <h3>140 synthetic runs: no halt, and the collapse has period 7 in the stock length</h3>
-        <p>With the first stock <code>(10)^66</code> replaced by <code>(10)^N</code>, N = 2 to 76, exact runs of about 10<sup>17</sup> steps never halt; each has one collapse, and the chain of runs it leaves depends on N mod 7, with one more run (four times the last) for 7 more words. The second counter with its stock cut to 0 to 40 words does not halt or collapse in 10<sup>16</sup> steps. Continued with the jump simulator, the runs N = 2 to 25 do not halt either; three of them (N = 2, 4, 9) pass a second collapse and build a third counter. These are other start tapes, so they say nothing certain about the real run; the rules are read off, not proved.</p>
+        <p>With the first stock <code>(10)^66</code> replaced by <code>(10)^N</code>, N = 2 to 76, exact runs of about 10<sup>17</sup> steps never halt; each has one collapse, and the chain of runs it leaves depends on N mod 7, with one more run (four times the last) for 7 more words. The second counter with its stock cut to 0 to 40 words does not halt or collapse in 10<sup>16</sup> steps. Continued with the jump simulator, the runs N = 2 to 25 do not halt either; five of them (N = 2, 4, 5, 9, 10) reach a second collapse. These are other start tapes, so they say nothing certain about the real run; the rules are read off, not proved.</p>
         <p class="where">README section 'Synthetic stocks'; <code>py/synth/</code></p>
       </div>
     </div>
@@ -223,7 +243,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The only halting transition is F reading 1; the machine halts exactly when A reads a 0 followed by 1 0 1. <b>Next step (24 December 2026).</b> Find a closed list of marker shapes that the collapse and the rebuild never leave (three digit sets, inert strings and tails are known so far); only then can the collapse (period 7 in the stock length), the waking of a dead counter and the end of the chain be stated and proved as rules for all generations. The counter rule is proved in Lean for any number of markers, for rows with the inert string K, and so are the 18 bottom moves by which the second counter feeds on its stock; next are one model that joins them (the tape is one nested counter: carries cross a stock and step the counter on its left) and the moves at the end of a stock. 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA has the same table (<code>holdouts/related.json</code>), so it probably runs the same counter.</p>
+        <p>Not known. The only halting transition is F reading 1; the machine halts exactly when A reads a 0 followed by 1 0 1. <b>Next step (24 December 2026).</b> Find a closed list of marker shapes that the collapse and the rebuild never leave (three digit sets, inert strings and tails are known so far); only then can the collapse (period 7 in the stock length), the waking of a dead counter and the end of the chain be stated and proved as rules for all generations. The counter rule is proved in Lean for any number of markers, for rows with the inert string K, and so are the 18 bottom moves by which the second counter feeds on its stock; they are joined in one Lean model of a nested counter, with the step that replaces a used-up stock. What is missing for a proof is the blank left end: either that every collapse, which starts there, is survived, or that the run reaches the left end of <code>regular_never_halts</code>, on which it provably runs forever. 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA has the same table (<code>holdouts/related.json</code>), so it probably runs the same counter.</p>
       </div>
     </div>
   </section>

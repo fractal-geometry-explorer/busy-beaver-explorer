@@ -60,6 +60,12 @@
    "where": "<code>is_mirror</code>, <code>halts_iff</code>, <code>lean/Mirror.lean</code> (from <code>py/mirror.py</code>)"
   },
   {
+   "level": "kernel",
+   "title": "The frontier rules, and the run as one repeated cycle",
+   "text": "For every gate length from two words up and every tape around it: the three waiting phases of the frontier behind a gate, the marker crossing a gate, and the marker at the counter for each of its seven tails. From the form <code>0^inf (1110)^189 1101 B&gt; 001110 (0010)^633 00 R</code> the machine returns to the same form with another R, if the part behind the first gate answers its visits; and a set of parts R closed under this cycle never halts. Not proved: that the run from blank tape has such a set.",
+   "where": "<code>lean/FrontierGate.lean</code>, <code>lean/CounterMarker.lean</code>, <code>lean/Cycle.lean</code> (pieces from <code>py/frontier.py</code>)"
+  },
+  {
    "level": "trusted",
    "title": "The rules cover 99.75% of the run",
    "text": "Of the first 10<sup>8</sup> steps from blank tape, 99.75% are copies of the fifteen rules: 74.75% the leftward rule over 1110, 24.90% the rightward rule over 0100. The partner's twelve rules alone cover 62%. The rest is the turns at block borders and at the two ends, which are not proved.",
@@ -112,6 +118,12 @@
    "title": "No halt in the first 6.93&middot;10<sup>22</sup> steps (accelerated run, blocks of 4 and a back symbol)",
    "text": "The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,525,400,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 6.93&middot;10<sup>22</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.",
    "where": "<code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- 4b 1525400000</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Gates run out, and some small nests halt",
+   "text": "The gates drift: followed on its own, the front of the nest has its sixth gate (1,188,876 words) losing one word every six cycles, down to 2 words after 7,133,218 cycles. Played with a stand-in for the far part, it disappears without a halt. But the shape alone does not exclude a halt: in direct runs from the machine's real front with 3 to 6 random gates of 1 to 8 words behind it, 4 of 255 tapes halted, all with one-word gates close to others. With one short gate between two long ones, a systematic check found halts for a gate of one word (52 of 800 starts) or two (16 of 800), always with the frontier waiting on both sides of it, and none for three or four (1,600 starts, 5&middot;10<sup>7</sup> steps each). A proof of non-halting therefore needs control of the gate lengths.",
+   "where": "<code>c/smallnests.c</code>, <code>c/shortgate.c</code>; <code>python3 py/cyclerun.py --front 9 CYCLES</code>; <code>decode/NOTES.md</code>, section \"Gates run out\""
   },
   {
    "level": "trusted",
@@ -280,7 +292,7 @@
    }
   ]
  },
- "summary": "A growing list of frozen blocks: the last block of the tape grows by a factor of about 1.4 per sweep while the earlier blocks stay fixed, and from time to time a new level with a new word starts; the map and halting condition are not yet known. Run by rounds with the frontier rules: no halt in 7.72e469 steps; the run is one fixed cycle on a nest of gates.",
+ "summary": "A growing list of frozen blocks: the last block of the tape grows by a factor of about 1.4 per sweep while the earlier blocks stay fixed, and from time to time a new level with a new word starts; the map and halting condition are not yet known. Run by rounds with the frontier rules: no halt in 7.72e469 steps; the run is one fixed cycle on a nest of gates; gates can run out, and some small nests of this shape halt.",
  "family": "List of frozen blocks with a last block growing by about 1.4 per sweep",
  "decision": "open"
 }

@@ -125,8 +125,8 @@ every time the cell after it is 0, in 14 different neighbourhoods.
 **Perturbations.** Halts are not easy to provoke. From every distinct local shape of the real run (239 shapes, up
 to 10^9 steps), setting the reservoir to each value 0 to 30 and running 80 rounds gives no halt (7,161 runs). Setting
 each of the last eight numbers of a snapshot (runs of t, the `t^2` inside a D included) in turn to 0 to 15 and
-running 60 rounds gives no halt either (216 shapes up to 2·10^8 steps, 26,352 runs). So the halting question is about the merges and
-the many-defect rounds, not about where the countdowns happen to end.
+running 60 rounds gives no halt either (216 shapes up to 2·10^8 steps, 26,352 runs). (24 December: where a
+countdown ends does matter, when it ends in a merge round; see "How a halt happens".)
 
 **Exact accelerated run.** `py/levels/levelsim.py` runs the machine with the run-length simulator and jumps over
 repeated rounds (drift, generator cycles, a marker crossing a group of equal runs). Its tape and step count are
@@ -182,7 +182,8 @@ exact small runs and an abstract frozen part does not close, because it lets bir
 **Next.** (1) The merges as rules: list the frozen wall forms (every wall form, frozen at a birth) and prove what an
 arriving marker does with each (a marker reaching the generator, a fast marker reaching the generator, a marker
 reaching a frozen passage). (2) With the merges and the rules above (now for any number of defects), the reachable
-wall forms are a finite set of templates, and if no template reaches `B> 0 1 1 1`, that is a non-halting proof.
+wall forms are a finite set of templates, and if no template reaches `B> 0 1 1 1`, that is a non-halting proof. (24 December:
+templates with free run lengths do reach it; see "How a halt happens".)
 
 ## Where fuel runs out (18 December 2026)
 
@@ -195,6 +196,49 @@ frozen marker, at every scale. So busycoq PR 158's kind of invariant ("a call fi
 remainder") is false here. A closed template set has to list these wall shapes. What an inequality can still give
 is that births are spaced: each new marker starts with 3z + 1 fuel from a converted run z >= 51
 (`holdouts/recent-proofs/pr158-inequality-transfer-dec18.md`).
+
+## How a halt happens (24 December 2026)
+
+Halts are rare but real, and all the ones looked at have one shape (`py/levels/halt_rule.py`, simulation;
+the last stage is proved, see below). A marker, slow or fast, that
+reaches a frozen marker shows the wall `1 1` for one round before it goes on as the fast marker. If a birth falls in exactly
+that round, the `1 1` freezes. Later, a fast marker `1 0` in the same run eats two t per round towards it:
+
+* `L 1 1 t^r 1 0 t^s D ... D t^e` halts, after (r-1)/2 full rounds, if r is odd, and passes if r is even (198 tapes:
+  r = 1 to 20, 101, 102, three left parts, three right parts).
+  The odd case is proved in Lean (`wall_halts`, `lean/HaltRule.lean`) for all lengths, every list of active defects and
+  every tape further left, when the two cells left of the wall are `1 0`, as after any run of t, and the reservoir
+  outlasts the approach. With one more 0 there (`t^m 0 1 1`) the last sweep runs on to the left, so what stands
+  there matters; that case is only tested.
+* The fast marker comes from a second marker frozen in that run: `1 1 t^r 0 t^q D ...` halts for even r >= 4 and
+  `1 1 t^r 1 t^q D ...` for odd r >= 3 when the next marker arrives (r <= 12, one right part, 1,000 rounds).
+
+**From block tapes.** `t^10 D t^6 D t^9 D t^3 D t^4 D t^4` halts after 610,324 steps, and so do three other small tapes
+in the script. All four are pure lists of runs, the shape the real tape has at every generation start. So a tape
+language that leaves the run lengths free contains halting tapes: **a non-halting proof has to use the numbers.**
+(Random search, lengths 1 to 8, 10^6 steps each: about 1 tape in 3,000 halts.)
+
+**How much reservoir is left** (`py/levels/merge_law.py`, simulation; the law for direct merges is proved in
+Lean, see below). A birth leaves `1 1` standing exactly if the merge would have shown it at reservoir -2.
+
+* **Direct merges.** A marker born next to a run z' crosses at least one run, meets no older wall and dies as
+  `t^a 1 t^b`. If the next one, born next to z, meets that wall first, it shows `1 1` with exactly **5(z - 3z') - 41** t
+  left. (Its predecessor's passages y -> 5y - 14 make every later crossing cost 5 times as much: 2(5y - 14) - 7 =
+  5(2y - 7).) This number is 4 mod 5 and -2 is 3 mod 5, so **a direct merge never freezes**.
+  Proved in Lean (`direct_merge`, `lean/MergeLaw.lean`): the run from the first birth through the second to the wall
+  `1 1`, with exactly this reservoir, for every number of crossed runs, every tape further left and all lengths with
+  z' >= 3, crossed runs of at least 8 t and enough reservoir to get there. That -2 is the only value that freezes is
+  tested, not proved.
+* **Other merges** (an older wall, or a predecessor that had merged itself) have no such residue. No bound can come
+  from the shape alone: with an older wall behind it, `t^10 D t^13 D t^505 1 t^202 D t^Y D t^101 D t^101 D` freezes a
+  `1 1` for Y = 1035 and not for Y = 1033 or 1037, and the same works with all lengths 10 times larger.
+
+**The real run.** Up to 5·10^73 steps (`lsim3.py`: exact to 4.2·10^16, trusted jumps beyond) the wall `1 1` appears 49
+times and never lasts a second round. 23 of these are direct merges with exactly the reservoir above, 2 happen before
+the new marker has finished its first run (its whole budget is left), and 24 are others. Among those 24 the smallest
+reservoir is 74,508, and the smallest share of the starting budget F = 3z + 1 is 1.8%. If each had stopped at a random
+point of its budget, all 24 together would have frozen a `1 1` with probability about 2·10^-6, and later ones add
+almost nothing, since F keeps growing. That is a rough guess, not a model, and other ways to halt are not ruled out.
 
 ## Accelerated run (13 November 2026)
 

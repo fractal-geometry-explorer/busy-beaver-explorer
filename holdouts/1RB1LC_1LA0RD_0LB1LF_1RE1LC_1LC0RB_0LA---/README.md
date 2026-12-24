@@ -160,6 +160,52 @@ The run is kept away from the halting family by a timing relation (the gap 3 at 
 a new first block and is gone one round later), not by the shapes. No proof: a proof would have to list every such
 relation, for every number of blocks, with rules that hold for all lengths.
 
+## The exact map: a ladder of prefixes (24 December 2026)
+
+`py/ladder32.py`. This table is shared, up to renaming and mirror, by three holdouts: this machine,
+`1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA` (this table started in state D) and
+`1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---` (started in state B, mirrored). Everything below holds for all three. It is
+the same structure as in the 4/3 table of `1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---`.
+
+**Stages.** A stage is the head in state E on a blank cell right after a 1, with only blanks to its right. In gap
+words (previous sections; `T^c` is a run of c gaps 2) the tape is `Q T^M S`: a prefix Q next to the head, the main
+block, and a tail S that is empty or `1`. The prefixes are the *rungs* of one fixed ladder
+
+    Q_0 = (empty), Q_1 = 1 0, Q_2 = 2 1, Q_3 = 1 0 2 2 1 0, Q_4 = T^5 1, Q_5 = 1 0 T^8 1 0, Q_6 = T^14 1, Q_7 = T^22 1,
+    Q_8 = T^34 1, Q_9 = T^52 1, Q_10 = T^79 1, Q_11 = 1 0 T^119 1 0, Q_12 = 2 1 T^179 1 0, ...
+
+and from one stage to the next, with constants that depend only on the rung:
+
+| rung | M | next rung | next main block |
+|---|---|---|---|
+| branch (0, 1, 3, 5, 11, 15, 17, ...) | even | an earlier rung, nearly always 0 or 2 | (3M + a_i)/2 |
+| branch | odd | the next rung | (3M + b_i)/2 |
+| forced (2, 4, 6 to 10, 12, 13, ...) | any | the next rung | M + c_i |
+
+For example a_0 = 4, b_0 = 3; a_1 = 6, b_1 = 3; c_2 = -1; a_3 = 14, b_3 = 1; a_5 = 32, b_5 = -5 (`rungs`). The tail does
+not influence the rung or M. The stack of blocks of the previous sections is this ladder: the inner blocks have no
+freedom of their own, they are fixed by the number of climbs since the last drop.
+
+- **Checked** (trusted computation; the map is fitted and tested, not proved). No exception on rungs 0 to 399 for
+  every M mod 12, M of 600 digits, both tails (9,600 stages, `map 400`). The three true runs agree with the map at every
+  stage until M has 20,000 digits: 166,917 stages from state A, 165,840 from B, 166,565 from D, no halt
+  (`orbit A 20000`, about 6 minutes each). The highest rung met is 56 in all three.
+- **The ladder does not halt as far as climbed.** 49,717 rungs, 8,835 of them branch rungs, blocks up to 5,998 digits
+  (`climb 6000`). A branch rung costs one odd M and makes the prefix about 4.8 times as long (0.68 digits). The drops
+  go to rungs 0, 1, 2, 4 and twice to 55.
+- **Where the map fails.** On 1.25 million random tapes (rungs 6 to 199, M from 1/100 to 5 times the longest block of
+  the rung) it failed only for M below 0.65 times that block, and none of these tapes halted at the next stage (`edge`, three
+  seeds of 4 minutes). Every M from 3 to four times the prefix on rungs 0 to 16 gives no halt either (`small 17`). So leaving the map is
+  necessary for a halt and does not cause one directly; the halting tapes known are the ones in the sections above.
+- **No merging.** The first 20,000 stages of the three starts have no prefix and main block in common (`merge 20000`),
+  unlike two of the 4/3 machines.
+- **Halting odds** (heuristic). To leave the map from rung 0 with M of 20,000 digits, the prefix has to gain 0.68 digits
+  per branch climb against 0.18 digits for M, so about 40,000 odd remainders in a row: about 2^-40,000, or 10^-12,000, if the
+  parities behave like coin flips.
+
+A proof of non-halting would need the map in Lean (each rung is a finite computation with M free, but the ladder
+has infinitely many rungs) and a bound on runs of odd values under a 3/2 map, which is a problem of the Mahler kind. Not decided.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

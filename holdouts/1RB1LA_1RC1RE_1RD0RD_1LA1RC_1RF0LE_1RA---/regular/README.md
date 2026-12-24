@@ -1,0 +1,13 @@
+# Search for a regular invariant (negative, 24 December 2026)
+
+See the section "One nested counter" of `../README.md` for the result.  Files:
+
+* `visits.c`: random tapes, halts per visit to the blank left end.
+* `grams.c`, `rgrams.c`: all windows of M cells left (right) of the head along runs of random tapes.
+* `g2d.py`: makes an automaton from a set of windows.
+* `far.cpp`: given an automaton that reads the tape left of the head, computes the exact set of right-hand sides that
+  may lead to a halt and says whether the blank tape is outside it (a proof that the machine does not halt).
+* `fate.c`: how often random tapes halt or end in the regular mode (section "Left ends").
+* `walk.c`: random tapes all of whose windows are in a set, and how often they halt.
+
+Example: `./grams 20 1000000 128 1 5 9 d > w; ./grams 20 1000000 1 1 0 0 d > b; python3 g2d.py 20 w b | ./far`

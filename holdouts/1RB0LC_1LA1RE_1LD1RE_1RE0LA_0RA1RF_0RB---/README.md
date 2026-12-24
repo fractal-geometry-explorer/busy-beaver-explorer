@@ -115,6 +115,20 @@ machine halts from blank tape if and only if the frame map reaches a right sweep
 transducers agrees with direct simulation after every move to 3 * 10^6 steps (`sweeps.py MACHINE check 3000000`);
 84,451 turns in 10^9 steps. This restates the halting question; it does not decide it.
 
+## The exact map: a ladder of prefixes (24 December 2026)
+
+This machine is the table of `1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---` started in state B (mirrored), and that folder has an
+exact map for it (`py/ladder32.py`, README section of the same name). The tape at a stage is a prefix, a main block of
+M words and a short tail. The prefixes are the rungs of one fixed ladder. On a branch rung M goes to about 3M/2,
+an odd M climbs one rung and an even M drops to an earlier rung (nearly always rung 0 or 2); on the other rungs the
+run climbs whatever M is.
+
+The true run of this machine agrees with the map at 165,840 stages, until M has 20,000 digits, without a halt
+(`python3 ladder32.py orbit B 20000`; trusted computation; the map is fitted and tested, not proved). In tests the
+map failed only for M below 0.65 times the longest block of the prefix, so a halt needs about 40,000 odd remainders in
+a row from here (heuristic odds about 10^-12,000). The run does not merge with those of the two sister machines
+within 20,000 stages. Not decided.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

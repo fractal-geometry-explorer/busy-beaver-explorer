@@ -196,17 +196,108 @@ before (digits 2, 3, 0; block 1001, 1002). The carry at digit 0 takes three word
 `1^6 u 1^6` (the move `carry_S0_T2` of `lean/Counter.lean`). The next 12 carries only change the bottom. Then,
 between two checkpoints at the right end of the tape, `u^999` becomes `w^663`, and the blocks of the counter on
 the left grow, most next to the eaten block: 786421 to 786505, 196596 to 196617, 49148 to 49154, 12279 to 12281,
-3069 to 3070. The head does not come back to the right end in between, so the counter on the left runs
-meanwhile: this is the "waking" of the earlier subsection. How the block is turned is not decoded. On small test
-tapes (the same bottom, a block of 12 to 48 words, one level of a counter on the left) the head crosses the
-inert strings left of the block 10 or 12 times and, for all lengths but 14 and 15, leaves through the left end
-of the test tape: the event is not local, it needs the counter on the left in the model. After it the bottom runs through other forms for about 300 carries (the oldest levels of
-the new counter get their irregular inert strings there) before the round of 18 starts. The new
+3069 to 3070. The head does not come back to the right end in between: this is the "waking" of the earlier
+subsection. (An earlier version of this file said that this step is not local. That was wrong: the test tapes were
+too short. The step is decoded in the section "One nested counter" below.) After it the bottom runs through other
+forms for about 300 carries (the oldest levels of the new counter get their irregular inert strings there)
+before the round of 18 starts. The new
 stock has floor(2(n+1)/3) - 11 words in all 16 runs (for the 22 runs with n = 3145729 or 3145730: 2097137 to
 2097147 words, the same value again 11 words later in 19 of 22 cases). With a block of only 31 words the next
 block further left (786421 words) was taken instead and gave `w^524275`. The "waking", the "joining" and the
 "new run from the lowest block" of the earlier sections are this one event seen at blocks of different sizes.
-These are synthetic tapes; the rule for the new stock is read off the runs, not proved.
+These are synthetic tapes. The step itself is proved (`conv_run`, next section); the final count is read off the runs.
+
+### One nested counter (24 December 2026)
+
+**The model.** The tape left of the head is a list of three kinds of items, nearest first: a level (a block `u^n`
+and its marker, digit 0 to 3), an inert string with one word u, and a stock `w^m` with one of the 18 bottoms on its
+right and a fixed string on its left. `nxtN` in `lean/Nested.lean` is a short recursive rule for what one packet
+does to such a list, and `nested_step` proves it for every list: the carry goes through levels, 8 different inert
+strings and whole stocks (3 different strings on their left) into the counter on the left, and comes back.
+`py/nested.py check` compares the rule with the machine cell by cell on 3,000 random lists: no difference.
+`py/nested.py start` reads the start tape of the second counter with it: 38 of its 51 levels and stocks are items
+of the model. The other 13 are 7 of the 14 oldest ones, the string left of the stock 1572810, one level of an older
+counter (block 49151) and the levels 43, 46, 48 and 50 of the live counter.
+
+**How a used-up stock is replaced.** The front is twelve blank cells right of the head. One step takes three words
+u of the block left of the used-up stock, leaves one swept word w behind the front, and sends one ordinary packet
+into the rest of the block and the counter on its left (154 steps, `conv_step`). The packet gives one or two words
+back. `conv_run` proves any number of such steps, for every list of items. A cycle of four digits costs
+2+1+2+1 words, so a block of n words gives about 2n/3 words of new stock, and the counter on the left gets as many
+packets. Applied to the logged run (`py/nested.py convert`, block 999), the rule takes 665 steps and gives 786504,
+196617, 49154, 12281 and 3070 for the blocks on the left; the run shows 786505 and the same four others. The
+one word more is one more packet, sent when fewer than three words are left; that last move is not in the model.
+
+**Pairs.** Every cell pattern left of the head is a row of the pairs 10 and 11 (u = 10 10 11), after one or two
+cells at the left end. This held at all 57,000 moments sampled in the first 400,000 steps. On 60,000 random rows of pairs no
+run halted while the head stayed inside the row. So in the runs seen, a halt needs a visit to the blank left end.
+
+**Halts after a visit to the left end** (`regular/visits.c`, 20,000 random tapes of 6 words, 600,000 steps each).
+Here visit 0 is the time before the head first returns to the left end from more than 60 cells away.
+
+| visits so far | tapes | halted |
+|---|---|---|
+| 0 | 20,000 | 531 |
+| 1 | 19,469 | 66 |
+| 2 and 3 | 38,029 | 0 |
+| 4 | 14,885 | 2 |
+| 5 to 11 | 31,728 | 0 |
+
+So halts are common on a random tape and rare or absent once the machine has rewritten it a few times. The real run
+has passed several such visits in its first 36,000 steps and the collapse at step 4.39*10^15. The next one comes
+only after the second counter with its whole chain is used up.
+
+**No regular invariant found.** If the tapes after a few visits formed a regular set that never halts, that would
+prove that the machine does not halt. `regular/far.cpp` decides this for a given automaton on one side of the head.
+Automata that remember the last 8 to 28 cells on the left (up to 6,283 states) or 8 to 24 cells on the right (up
+to 4,696 states), built from all windows seen, fail. The reason is not only their size: random tapes that use only
+windows of 36 cells seen in late runs still halt after the first visit in 107 of 4,932 cases. The rule that keeps
+late tapes safe is not visible in windows of that length. One trace of it: runs of the pair 11 in late tapes have
+lengths 1, 3, 4, 6, 7, 9, 10, 12, 13, 15, 16, 18, never 2 modulo 3.
+
+### Left ends (24 December 2026)
+
+**The left end lives on its own.** Everything left of a long block `u^n` meets the rest of the tape only through
+the packets that arrive, and all packets are the same. So one can cut the tape at such a block, put a small live
+counter to its right, and see the whole future of the left end, up to the moment when it no longer answers with an
+ordinary return. `py/left_end.py` does this. It jumps over levels, but only where a carry passes and rebuilds every
+string between them, and it takes distant levels off the tape. `py/left_end.py check` starts exact cell simulations
+from 204 strings of two such runs and finds the next strings of the run each time (1,614 in total).
+
+**A left end that never runs out.** About 3 of 100 small random tapes end in a regular mode. Its left end is one of
+five tips on blank tape, then any number of copies of `u Q` with Q = `a^4 u a 1^8 a 1^6 a 1^8`, then u:
+
+    X0 = 1^9 a u a 1^6 a 1^6 Q      X1 = 1^15 u a 1^6 a      X2 = 1^15 u a 1^12
+    X3 = 1^9 a u a 1^6 a 1^6 u 1^4 a 1^8      X4 = 1^9 a u a 1^6 a 1^12 a 1^6 a 1^8
+
+Every packet that arrives comes back, the tip becomes the next one (X4 is followed by X0), and after X0 there is one
+more `u Q`. No stock is used up. `lean/Regular.lean` proves it: `left_step` is this rule, `row_regular` the same
+with any row of markers and blocks on the right of it, and **`regular_never_halts`** says that every tape of the
+first counter's form with such a left end runs forever, for all digits, all block lengths and every number of
+markers. So the machine has a way to run forever that can be proved, and a tape that enters it is decided.
+
+| words in the random tape | tapes | halt | regular mode | neither in 3*10^6 steps |
+|---|---|---|---|---|
+| 2 | 300 | 0 | 50 | 250 |
+| 3 | 300 | 12 | 5 | 283 |
+| 4 | 600 | 29 | 21 | 550 |
+| 6 | 600 | 19 | 18 | 563 |
+| 9 | 600 | 23 | 15 | 562 |
+| 14 | 600 | 22 | 8 | 570 |
+| 24 | 600 | 26 | 4 | 570 |
+| 40 | 600 | 22 | 1 | 577 |
+
+(`regular/fate.c`. Larger tapes get fewer visits to the left end in the same time.) That the run from blank tape
+ever enters this mode is not known; it has not in 3.07*10^19 steps.
+
+**The left end of the real tape.** The start tape of the second counter begins with
+`1^3 a 1^6 a^3 u 1^4 ...` and a stock `a^762`, a remainder of the first generation. Fed with carries, it builds a base-4
+counter on this stock at 7 words per level, as at the start of the run. When the stock is used up, the whole row
+collapses again, after 962 jumps, without a halt. With shorter stocks of the same remainder modulo 7 (6 and 13 words)
+the same happens. For the other remainders: a collapse for 7, 9 and 10 words, and no collapse for 8, 11 and 12 words
+in 5,000 to 10,000 jumps. The collapse reaches the short counter that was put on the right. What it does to the
+levels and stocks that really stand there was not followed. So the next collapse of the machine starts at the
+left end, but only after more than 4^100 packets have arrived there.
 
 ## Synthetic stocks: 140 more runs, no halt (24 December 2026)
 
@@ -241,10 +332,13 @@ real run). All runs below are exact (`c/msimh.c`, 24-cell blocks) unless said ot
 * **Second collapses.** They are out of reach of the exact simulator even for N = 2, so `py/synth/gen2.py`
   continues each run N = 2 to 25 with the jump simulator: the counter rule for the parsed levels (now with any
   digit set and any inert tail; 6,028 consecutive exact trips of the run N = 2 agree), and exact simulation of
-  every carry out of them and of every collapse. No halt in any of the 24 runs. Three of them reach their second
-  collapse: N = 2 at 16 blocks (about 10^11 trips), after which a third counter is built on the runs 3170, 10204,
-  40944; N = 4 at about 70 blocks (10^43 trips); N = 9 at about 50 blocks (10^30 trips). The others are still in
-  their second counter at 30 to 140 blocks (up to 10^87 trips).
+  every carry out of them and of every collapse. No halt in any of the 24 runs. Five of them reach their second
+  collapse: N = 2 (about 10^9 trips), 5 (10^12), 10 (10^20), 9 (10^30) and 4 (10^42). The others are still in
+  their second counter after up to 10^73 trips.
+  (These are the results of a rerun. The first version jumped over levels without testing that a carry rebuilds the
+  strings between them. `py/synth/passes.py` now tests every string cell by cell. In the runs N = 2, 4, 5, 6, 10 and
+  12 some strings fail the test, so the earlier numbers for them were not reliable. The jump run of the second
+  counter in `py/g2/` is not affected: the strings between the levels of its start tape pass the test.)
 
 * **What happens at the end of a run of w** (`py/synth/wake.py` on the outputs of `gen2.py`; few examples each,
   no common rule yet). Three different things were seen. (1) Waking, on the shortened real tape: the dead counter
@@ -311,7 +405,7 @@ string) and the feeding on the run of w.
 
 ## Status
 
-Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean` (the counter rule and the bottom moves, see above), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
+Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
 `native_decide`), `lean/Rules.lean`. No halt in 3.07*10^19 steps (exact simulation, see above). The only halting
 transition is F reading 1: the machine halts exactly when A reads a 0 that is followed by `1 0 1`.
 
@@ -326,11 +420,11 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
 * Counter rule in Lean: done for the first counter with its stock (section "The counter rule in Lean"). Next:
   an invariant that carries the run from step 45,000 to the end of the stock. For the second counter, rows with
   the inert string K (`lean/Second.lean`) and the 18 bottom moves that feed on w (`lean/Zone.lean`) are done.
-  Next: join them in one model (a row whose lowest item is the stock with its bottom; the carry across the
-  stock is proved for all digits of the marker on its left), the top marker and the ten oldest levels.
-* The end of a stock (see "The bottom of the second counter"): decode how the block is turned into the new
-  stock while the counter on its left runs (not local), then find the bottom forms of the first 300 carries the
-  same way as the 18 bottom moves.
+  They are joined in one model (`lean/Nested.lean`). Next: the top marker and the levels that are not items yet.
+* The end of a stock: the conversion step is proved (section "One nested counter"). Next: the packet that meets the
+  used-up stock, the last move with fewer than three words, and the bottom forms of the 300 carries after it.
+* The left end: which left ends halt, collapse or become regular (section "Left ends"). A proof that the machine never
+  halts has to show either that a collapse is always survived, or that the regular left end is reached.
 
 ## Check
 
