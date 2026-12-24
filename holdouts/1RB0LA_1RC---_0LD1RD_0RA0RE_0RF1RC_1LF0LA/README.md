@@ -533,6 +533,12 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   remains without a `D3` digit. The return stretch has no Coq counterpart yet; its natural statement is one pass
   (wall + 3, marker one digit left, one increment of the tail counter) iterated n times.
 
+- **Where the run stops: cycle 11,864,202.** All cycles up to 11,864,201 pass with no failed side condition. In cycle
+  11,864,202 the walker climbs to level 47,430,321 and dies there, again with no failed condition, but writing the
+  47 million gaps of its staircase needs more than 16 GB together with the 190 million runs of the tape. The run is
+  stopped here, with its last saved state at cycle 11,851,915. To go on, the tape would have to hold a whole staircase as
+  one object, and a merge would have to work on such objects.
+
 ### The near end of the tape is a binary counter, in closed form (24 December 2026)
 
 Between two absorptions the tape near `L0` follows an exact law. Level `j = 0, 1, 2, ...` has `N = 2^(j+4) - 3`
