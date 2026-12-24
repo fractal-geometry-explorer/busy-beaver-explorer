@@ -28,6 +28,77 @@ Three parts (D at the right end):
 Over the first 2e9 steps the control word takes 19,905 distinct values in 19,908 sweeps, none longer than 111
 cells (trusted count).
 
+## The control word is a counter, not a cycle (24 December 2026)
+
+Item 16 of the 24 December brainstorm asked whether the control word repeats (a translated cycle that the late-cycler
+sweep missed). It does not. It is a binary counter, and the rest of the tape is built from two more counting devices.
+Everything in this section is measured on runs, not proved; scripts in `py/counter/`.
+
+**The usual form of the tape**, each time the head (state D) reaches a new cell on the right:
+
+    [10110]? d_1 ... d_k  1110 1110 1110  f  (1101)^150 [1]?  0 or 00  (1110)^j  (1101)^n 110  D> 0
+
+- `d_i` is `100110` (digit 0) or `110110` (digit 1), a binary number written most significant digit first; `f` is
+  `100` (0) or `110` (1); the frozen block is followed by `1 0` (bit 1) or by `00` (bit 0). The count is
+  **Q = 4·(d_1...d_k) + 2·f + (that last bit)**. The optional leading `10110` marks the second half of a width.
+- `(1110)^j` is a ternary counter with j digits. Inside a sweep the head bounces between it and the binary counter
+  across the frozen block: 3^j bounces, each adding 1 to Q, and then the head gets through to the right part and adds
+  one copy of `1101`. So **one sweep is Q → Q + 3^j, n → n + 1**. j was 4 (81 bounces) until sweep 2,571 and has
+  been 3 (27 bounces) since.
+- Q runs up to 4·2^k − 1 twice for each width k: once without and once with the leading `10110`. Width k lasts about
+  2^(k+3)/3^j sweeps, so the control word grows like a logarithm of the step count. That is why 19,905 of the first
+  19,908 control words were different.
+
+**The two overflows.**
+
+- With the leading `10110`: Q wraps to a small value, the width becomes k + 1, the marker goes. It costs no more
+  than an ordinary sweep.
+- Without it: the counter restarts at 0 with the marker added, and the head starts turning copies of `1101` at the
+  left of the frozen block into a second ternary counter that gains a digit each time it overflows (27, then 81, then
+  243 bounces, ...), while the binary counter counts those bounces. When the binary counter has counted about
+  2^k/9 of them the ternary digits are unwound again, the frozen block is whole and Q is a small number. This
+  excursion costs about 78·2^k steps and reaches a depth of about 0.63·k + 1 blocks into the frozen block
+  (width 13: 9 blocks, width 18: 11, width 24: 16).
+- For some widths (5, 14 and 22 among 3 to 29) the unwinding fails and a marker `000` runs to the right through
+  the whole frozen block, one block for each bounce. Width 5 is how the frozen block was made: at step 96,697 the right
+  part had 148 copies and the marker turned all of them into the block. At widths 14 and 22 the marker crossed the
+  block and was taken up by the ternary counter on its right. What that does depends on where that counter stands:
+  out of the 162 starting positions tried for width 14 with j = 4, 153 leave the form unchanged, 6 turn j = 4 into
+  j = 3 (the real run did this, at sweep 2,571) and 3 leave a different stable form in which one ternary digit is damaged.
+
+**Checked.** `hybrid.py` skips the ordinary sweeps by the rule above and replays only the overflow sweeps cell by
+cell. It gives the same sweep number, width and Q as the direct run at every overflow of the first 10^11 steps
+(156,070 sweeps, widths 8 to 19, no halt), and continues through width 29 (4.8·10^8 sweeps, about 9·10^17 steps of the
+machine): no halt, frozen block 150, j = 3, one more runaway marker at width 22 that left the form unchanged after
+five sweeps. Table: `py/counter/overflows.txt`.
+
+**Why this does not decide the machine.**
+
+1. The excursion needs about 0.63·k blocks of the frozen block and the block has 150. Near width 235, about 10^140
+   steps in, the excursion will reach the end of the block. With made-up short blocks this is easy to reach, and
+   then the tape leaves the usual form: with a block of 8 and width 16 the marker ran through the ternary counter and the
+   whole right part, as it did at step 96,697 (`probe.py 16 8 4 1`).
+2. Which widths give a runaway marker looks like a question about the ternary digits of a number near 2^k/9 (the
+   state of the growing ternary counter when the binary counter fills up). No rule for it is known yet.
+3. No halt was seen in any replay, but a halt needs only `0 1 0` in front of A (`lean/Route.lean`), and the collisions
+   after a runaway marker have not been classified.
+
+So the machine is a binary counter driving a growing ternary counter, with rare events that rebuild the tape. The
+next step is an exact rule for the excursion (the binary count against the growing ternary count, and the unwinding),
+so that the overflow can be computed without replaying 78·2^k steps; with it one could say which widths run away and
+follow the machine past width 235.
+
+Reproduce:
+
+```sh
+cd holdouts/1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD/py/counter
+gcc -O3 -o sweeplog sweeplog.c && gcc -O3 -o gsim gsim.c
+./sweeplog 2000000000 > sweeps.txt                 # one line per sweep
+python3 hybrid.py "$(awk '$1==1080653{print $2}' sweeps.txt)0" 22   # jump-ahead run to width 22, about 1 minute
+python3 probe.py 14        # one overflow with a runaway marker (depth 149)
+python3 probe.py 16 8 4 1  # a frozen block that is too short
+```
+
 ## Status
 
 Open. Kernel: halting configurations, no halt in 10^4 steps (10^7 native), the three crossing rules. Halting needs F
