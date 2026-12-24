@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "proof",
  "title": "Binary-counter list: rebuild and merge-overflow proved in Lean",
- "text": "For 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC the last two trip rules are proved in Lean for any number of counters: merge-overflow, and rebuild (the way to the short wall in two cases, then the drain step from the short wall). With drain, overflow and merge the whole trip table is now proved, except for lists with very small counters next to the empty one.",
+ "text": "For 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC the last two trip rules are proved in Lean for any number of counters: merge-overflow, and rebuild (the way to the short wall, then the drain step from the short wall). Overflow, rebuild and merge-overflow are also proved for counters of any size, so the whole trip table is proved except for three small cases.",
  "rests": "Lean kernel",
  "machines": [
   "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC"
