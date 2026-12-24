@@ -204,6 +204,30 @@ is: a sea `(10)^X` up to the head, and right of it the digit list (width, value)
   one, and 21 from 61,992 on do. The largest is 12,158 = 0.62·3^9 behind a real sea of 68,465 (start B, ratio
   0.178, the largest ratio seen anywhere); for this machine it is 10,696 behind 66,507 (0.161).
 
+**Where the halting lengths come from (24 December 2026, third pass; one case followed by hand, the rest
+measured).** The tail of a reset tape is not all on one pair grid. Read from the marker it is digits on the grid,
+then one skipped cell, then more digits, and so on; the last stretch, the top, is usually `10 01` or longer. A
+carry that arrives at a skipped cell from the low side reads the cells beyond it one cell off, and in every case
+followed that is how the `11` comes to be read.
+
+- The case followed: start B, step 33,407,655,544, real sea 7,342, tail of 7 grid digits (base-3 value 190) under
+  the top `10 01`. The 7 digits overflow after T = 3^7 - 190 = 1,997 ticks, and that overflow rewrites the top
+  onto the grid: with a sea of 3,000 the marker is at 54 + 8·243 = 1,998 when the tail becomes the clean list
+  `1001a 30a 0a 1a 0a 1a 0a 1a 1c`. Before that the top is changed once every 3^5 = 243 ticks, and it is harmless
+  as long as the carries keep arriving along the original digits. With a sea of 1,178 the marker reaches the first
+  digit after 5 of those changes; the round end turns the low digits into walls and digits with other widths, the
+  next carries arrive on the other grid, and the run halts near step 4,852,420. With 1,180 the round end lands
+  differently and the tail is cleaned at step 2,860,970. So this tape halts only for seas below 0.59·T.
+- Measured on the 27 reset tapes of the scan to 10^12 steps that halt for some sea up to 1,500 pairs: writing T for
+  the ticks until all digits of the tail (on any grid, top digit included) overflow, the largest halting sea is at
+  most 0.59·T in every case (0.59, 0.49, 0.48, 0.48 the largest; two tapes whose range passed 1,500 were rescanned
+  exactly: 0.48 and 0.34).
+- That T is not bounded by the real sea: about a tenth of all reset tapes have T above the real sea, and in the
+  ceiling scan almost none of them halts for a sea above a tenth of the real one. A bound from the digits under the first skipped cell alone fails the other way
+  (the halting range can be 50 times that overflow time when the skipped cell is low in the list). So neither
+  simple overflow count is the invariant. What a proof has to track is, for each skipped cell, whether a round
+  can end between two carries into it; the scans say the real rounds never do, with the margin given above.
+
 **What a proof needs now.** One inequality instead of a tape language: a tail that halts behind a sea of up to
 W pairs is only ever written by a round whose sea is longer than about 5·W (5.6 in the closest case seen), and
 the leftmost sea never shrinks (it does not from one reset tape to the next in 3·10^11 steps of starts A and B).
