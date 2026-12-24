@@ -35,6 +35,24 @@
    "where": "<code>step_none_iff</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "trusted",
+   "title": "Left of the head the tape always has one block form (steps 10<sup>6</sup> to 3&middot;10<sup>9</sup>)",
+   "text": "At every step of the real run from 10<sup>6</sup> to 3&middot;10<sup>9</sup>, the tape left of the head is blocks of 1s separated by single 0s: the first block a lone 1 (<code>11</code> or <code>111</code> while the head is next to it), every completed block of length 1 mod 4 except one of length 2 mod 4, and at most one irregular block, which is the last completed one with at most 3 cells after it. A deterministic automaton checks it step by step. This is a bounded check, not a proof.",
+   "where": "<code>holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/leftlang.cpp</code> (<code>leftlang run 3000000000</code>); README, section &ldquo;A language for the left side&rdquo;"
+  },
+  {
+   "level": "heuristic",
+   "title": "A closure with that language reaches no halting configuration, but is not closed",
+   "text": "With the left side replaced by the state of that automaton and the right side kept exact (pushdown post*), no halting configuration is reachable from the real configuration at step 20,463,386. Five pushes leave the language, of three kinds, all at the left end of the tape (first block <code>1111</code>; first block <code>11</code> then <code>0 1 0</code>; a block <code>1111</code> then <code>0 1 0</code>). They are real behaviour of short tapes: 3,000 random small tapes leave the language in exactly these three ways and none halts. So this is not a proof: the modes of the left end on short tapes are not covered, and nothing yet shows the real run stays away from them.",
+   "where": "<code>leftlang close 20463386</code>, <code>leftlang small 3000 300000 1</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Tapes with no two 0s in a row never halted",
+   "text": "State E on the blank after a tape that ends <code>0 1 1</code> and has no two 0s in a row: all 17,711 such tapes of up to 20 cells run 200,000 steps without a halt, and every right-end moment of the real run to 3&middot;10<sup>9</sup> steps (13,952 of them) has this shape. Of 1.5 million fully random tapes 129 halt.",
+   "where": "<code>leftlang nozz 20 200000</code>; README, same section"
+  },
+  {
    "level": "kernel",
    "title": "No halt in the first 10,000 steps",
    "text": "The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.",
@@ -126,7 +144,9 @@
   "python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/view.py 1.5e8 2.3e7      # about a minute",
   "python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/wordmodel.py random 3000",
   "python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/wordmodel.py run 1e7",
-  "python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/blockseq.py wall 600 3"
+  "python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/blockseq.py wall 600 3",
+  "g++ -O2 -o leftlang holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/leftlang.cpp && ./leftlang run 3000000000 && ./leftlang nozz 20 200000",
+  "./leftlang close 20463386; ./leftlang small 3000 300000 1      # both report the three escapes; exit code 1 is expected"
  ],
  "explainer": {
   "lede": "Nobody knows. Most of the run is now an exact rule: the tape is a word over two letters, and each double bounce of the head rewrites it in one place and adds four letters at the end. That rule never halts. What is left is the wall at the left, which turned out to be a second copy of the same texture.",

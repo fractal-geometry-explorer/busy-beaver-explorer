@@ -91,6 +91,60 @@ Still open, and the only places left for a halt: what a turn does to `R` (it los
 end, and the count depends on the marker); a marker above 0 next to a defect of `R`; zeros of `R` that touch the
 marker; and a rule-D pattern that touches the left end of the tape.
 
+## A language for the left side, and a partial closure (24 December 2026, night)
+
+Three observations, and one tool (`c/leftlang.cpp`) that checks them. None of this is a proof yet.
+
+1. **At a right-end moment the tape has no two 0s in a row.** A right-end moment is state E stepping onto a new
+   blank cell at the right end. This held at all 13,952 such moments of the first 3·10^9 steps, and it is much
+   more robust than the block-size form: a tape made of any blocks of 1s with single 0s between them, ending
+   `0 1 1` with E on the blank after it, never halted in any test (all 17,711 such tapes of up to 20 cells, and
+   about 140,000 random longer ones), and its later right-end moments have the same shape (9,000 checked).
+   Of 1.5 million fully random tapes 129 halt, and they share `0 0` before a `0 1 1 0` pattern.
+2. **Left of the head the tape always has a simple block form.** At every one of the steps 10^6 to 3·10^9 of the
+   real run (`leftlang run 3000000000`, 46 s, no exception): blocks of 1s separated by single 0s; the first block
+   a lone 1 (`11` or `111` while the head is next to it); every completed block of length 1 mod 4, except one of
+   length 2 mod 4 (the marker); and at most one irregular block (0 or 3 mod 4, or a second 2 mod 4), which is the
+   last completed block with at most 3 cells after it. The two-0 patterns of the sweeps (`1100`, `0011`, `1000`)
+   only ever stand to the right of the head.
+3. **With that language on the left and the right side kept exact, no halting configuration is reachable**
+   (`leftlang close 20463386`: 230 automaton states, 6,533 transitions, 0 halting). The closure replaces the left
+   side by its automaton state, keeps the right side as an exact pushdown stack, and lets a left move pop any
+   cell the automaton allows (post* saturation). It is not closed: 5 pushes leave the language, of three kinds,
+   and all three need the left end of the tape to be closer than it is in the real run:
+   - the first block grows to `1111` and is closed;
+   - the first block is `11`, followed by `0 1 0`;
+   - a block `1111` after a lone first block, followed by `0 1 0`.
+
+These three are real behaviour of short tapes, not artefacts: `leftlang small 3000 300000 1` runs 3,000 small
+block-size tapes (wall of up to 6 values) and finds exactly these three ways out, 2,222 times, and no halt. On
+short tapes the left end has other modes (first block `1111` or `11` for long stretches, two markers at once),
+which the real run has not visited since step 10^6. The closure cannot tell that the left end is far away,
+because how far the head travels into the wall depends on the wall having a zero somewhere, which the automaton
+does not know when it pops. Whether the real run can come back to those modes is the open question: the plain
+front `1^k` of the wall was 4, 5, 7 and 6 values long after the four left-end visits seen so far, and nothing
+yet shows that it stays long.
+
+What was needed to get rid of the halting configurations, each found from the shortest abstract path to a halt
+(a path is spurious where a pop returns a different automaton state than the push before it):
+the kind of the irregular block; block lengths exact up to 4 (a lone 1 is not a block of 5); the lengths of the
+last two completed blocks; the first block being a lone 1. Plain n-gram closures do not work here, with or
+without position mod 4, run length mod 4 or an exact end zone (about 300 settings, two-sided and one-sided).
+
+**A second language for the short-tape modes did not close either (24 December 2026, late).** On short tapes the
+left side has 0 to 4 markers, a first block of 1, 2, 4, 5 or 6 cells, and blocks of 3 mod 4 that stay for a
+while, so the only language common to all modes is observation 1 (no two 0s in a row). With that language, and
+the lengths of the last 1 to 5 completed blocks remembered, the closure never leaves the language, but halting
+configurations are reachable at every depth tried (52, 1,104, 7,600, 28 and 288 of them for 1 to 5 blocks; with
+a count of blocks from the left end as well, 25,512). Every shortest path to one is spurious in the same way:
+the head writes a few blocks, turns, and on the way back the automaton has forgotten the blocks that lay just
+beyond its window, so it pops a tape that was never there. The content that was there before the current sweep
+may be anything without two 0s, safely; the content written during the sweep must be remembered exactly, and no
+bounded window does that. The mirror image (left side exact, right side as an n-gram language) fails for the
+same reason on the right: the sweep texture `1100 1100 ...` has unbounded length (55 to 1,118 halting
+configurations for 10- to 20-grams). A count of the head's crossings per cell does not help, since one sweep
+cycle crosses a cell up to 52 times and the number grows with the irregular blocks.
+
 ## Status and evidence
 
 - **Lean** (`lean/Blank.lean`, generated):
@@ -119,6 +173,11 @@ python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/wordmodel.py rando
 python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/wordmodel.py run 1e7       # the run, classified
 python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/gen_rules.py               # rewrites lean/Rules.lean
 python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/blockseq.py wall 600 3     # the wall rules against the machine
+g++ -O2 -o leftlang holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/leftlang.cpp
+./leftlang run 3000000000        # the left-side language on the real run, 46 s
+./leftlang close 20463386        # closure with exact right side: 0 halting, 5 escapes
+./leftlang small 3000 300000 1   # the same three escapes on small tapes, no halt
+./leftlang nozz 20 200000        # all short tapes with no two 0s in a row: none halts
 ```
 
 ## Accelerated run (13 November 2026)
@@ -149,6 +208,10 @@ The order-based idea of lead 44 does not apply as stated: the separators move li
 3. Rule D in Lean for any word: a lemma for each of the four sweeps over one group `x^i y`, and an induction over
    the list of groups.
 4. With 1 and 2, decide whether an event at the wall can put `1 0 1` after `C>0`, the only way to halt.
+5. The closure route (`c/leftlang.cpp`): either widen the left language to the left-end modes of short tapes
+   (first block `1111` or `11`, two markers) without bringing halting configurations back, or prove that the
+   wall keeps a plain front so that those modes are never entered. A closed set would then be a certificate
+   that Lean can check.
 
 <!-- related machines: written by holdouts/related.py -->
 
