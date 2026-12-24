@@ -112,6 +112,53 @@ gives 4,784,002,132,344,489,172 steps in 280 seconds). With 6-cell blocks the sa
 step for step at 10^13 steps. The run of 6-cell blocks below stopped at 7.7*10^15 because the word `a u` has 8 cells
 and does not fit a 6-cell grid.
 
+## The second counter (24 December 2026)
+
+What the rebuild leaves, read from snapshots of the exact run (`c/msimh.c` prints the tape on a geometric grid of
+steps when `SNAP=1.15 SNAP0=1e15` is set in the environment):
+
+* The zeros made by the collapse (66 million cells at 4.65*10^15 steps) are all used up by about 8*10^15 steps.
+  The counters that ate through them are dead; they leave runs of `w = a u = 10101011` of 556, 81276, 393167,
+  1572810 and 6,291,404 words, about half of the old blocks 3071, ..., 12,582,912 counted in cells.
+* The last run, `w^6291404`, is the stock of a new base-4 counter that works on blank tape right of it. Its top
+  marker has the states `a u a^4`, `a u a u 1^4`, `a 1^6 a^5`, `a 1^6 a^2 u 1^4`; the lower markers are a digit
+  preceded by an inert string. The rule per trip is the old one: top digit plus one with carries to the left, and
+  a block gains a word when the marker on its left goes from 1 to 2 or from 3 to 0. Checked against 2,694
+  consecutive exact trips: no mismatch.
+* Every two new levels cost exactly 11 words of the stock (8 and 3 alternately), from level 14 to level 74 without
+  exception: 6291382 words at 14 levels, 6291052 at 74. The live tape then has period two levels.
+  At that rate the stock lasts for about 1,144,000 levels, that is about 4^1144000 trips.
+* `py/g2/g2run.py` (jump simulator for the second counter: exact cell-level simulation at the right end for a
+  carry out of the parsed levels, counter rule in between) followed it for 850 jumps: 74 levels, 4.85*10^45
+  trips, no halt. This rests on the counter rule read off the run, so it is evidence, not an exact bound. A direct
+  jump run to the end of the stock is out of reach: the blocks alone would need about 10^11 bytes.
+
+### When the stock runs out (test on shortened stocks)
+
+The end of the stock cannot be reached by simulation, so `py/g2/multi.py` shortens it: the run `w^6291382` in the
+start tape is replaced by `w^20` (the same remainder mod 11), only the live levels are jumped and every carry out
+of the live counter is simulated exactly. These tapes are synthetic; they show the mechanism only.
+
+* The tape left of the live counter is a chain: run of w, dead counter, run of w, dead counter, ..., with the
+  runs 556, 81276, 393167, 1572810 and dead counters whose top blocks are 40655, 196607, 786422, 3145724.
+* When the stock is gone there is no collapse. The dead counter on the left wakes up and runs for about 9*10^13
+  steps (about 4^11 trips of its own). Its blocks 189, 760, 3069, ..., 786421 become 253, 1016, 4093, ..., 1048566
+  (4/3 of the old ones), its top block `u^3145724` becomes the run `w^2097149` (2/3 of it), two words of its own
+  stock `w^1572810` are used, and every block of the live counter gains one word. The live counter then goes on
+  with `w^2097149` as its new stock.
+* Shortening that stock again: the dead counter ticks a few times and then gives up its next top block the same way
+  (`u^1048571` becomes `w^699047`, the lower blocks become 339, 1357, ..., 349516).
+
+So the dead counters are eaten from the top down, one block per exhausted stock, and each block buys the live
+counter about 4/33 of its length in new levels. All of the chain together is worth roughly 2 million levels. Only
+after that can a collapse like the first one happen, and by the first collapse (9 levels gave 5 runs and 4 dead
+counters) it should leave a chain with a number of links of the order of the number of levels and a last run of
+about 4^2000000 words. The generations grow like a tower of powers.
+
+To decide the machine one needs every link of this as a rule with parameters: the counter trip, the birth of a
+level, the waking of a dead counter, the end of the chain, the collapse, and a reason why none of them ever puts
+`0 1 0 1` under state A. The first two are exact here; the others are seen once or twice and depend on remainders.
+
 ## Status
 
 Open. Lean: `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
@@ -121,8 +168,10 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
 ## For later
 
 * Done on 24 December 2026: the markers are base-4 digits (section "Exact growth" above).
-* Decode the rebuild after a collapse: a counter of the same kind eating through runs of zeros, which leaves runs
-  of `a u` behind. Then find what fixes the length of the next stock (64, 762, 223646 so far).
+* Done on 24 December 2026: the rebuild is decoded as far as the second counter (section above).
+* Find the remaining rules with parameters: the waking of a dead counter when the stock runs out (seen on
+  shortened stocks, `py/g2/multi.py`), the end of the chain of dead counters, and the collapse itself (decode the
+  first one, steps 4.391*10^15 to 8*10^15, with the block sizes as parameters).
 * Prove the counter rule (the four reflections of a packet at a marker and the pass through it) with symtm.
 
 ## Check

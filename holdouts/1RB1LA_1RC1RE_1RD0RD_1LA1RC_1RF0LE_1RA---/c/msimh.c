@@ -3,7 +3,9 @@
  * msim.c (holdouts/1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---/c/msim.c) with the table of window rules replaced by a
  * hash table filled on demand, so that blocks of K = 24 cells work (K <= 32).  Needed here because the tape of
  * 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA--- has runs of the 6-cell word 101011 and runs of the 8-cell word 10101011.
- * Same output as msim for the same K.  The text below is msim's.
+ * Same output as msim for the same K.  With SNAP=f (f > 1) in the environment it also prints the tape, as a line
+ * "SNAP ...", at the first macro step past SNAP0 (default 1e15) steps and then each time the step count has grown by
+ * the factor f.  The text below is msim's.
  *
  *
  * A macro simulator for machines whose tape is long runs of one repeated word that the head sweeps across.
@@ -86,7 +88,9 @@ int main(int argc,char**argv){
     for(long i=n-K;i>=hidx;i-=K){ uint32_t v=0; for(int j=0;j<K;j++) v=v*2+(bb[i+j]-'0'); push(R,&nr,v,1);}
   }
   u128 steps=0; long ev=0; uint64_t ms=0; double wall= argc>7? atof(argv[7]):1e30; time_t t0=time(0);
+  double snapf = getenv("SNAP")? atof(getenv("SNAP")):0; long double snext = getenv("SNAP0")? strtold(getenv("SNAP0"),0):1e15;
   while(steps<maxs){
+    if(snapf>1 && (long double)steps>=snext){ printf("SNAP "); dump(steps,st,dir); while((long double)steps>=snext) snext*=snapf; }
     if(nl>cap-8||nr>cap-8){ printf("END cap ms=%llu ",(unsigned long long)ms); dump(steps,st,dir); return 0; }
     ms++; if((ms&0xFFFFF)==0 && difftime(time(0),t0)>wall) break;
     run *F = dir? R:L, *B = dir? L:R; long *nf = dir? &nr:&nl, *nb = dir? &nl:&nr;

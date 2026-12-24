@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 24 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Right of the start the tape is a row of blocks <code>u^n</code> (u = <code>101011</code>) separated by short markers. The markers are the digits of a base-4 counter that grows by one each trip of the head, and a block gains a word when the marker on its left goes from 1 to 2 or from 3 to 0, so each block is four times the one before it plus a digit (blocks of 4<sup>j</sup> &minus; 1 words whenever all markers show 3). But the counter is not a bouncer: its lowest carry feeds on a finite stock of cells on the left, and at step 4.39&middot;10<sup>15</sup> the whole row collapses into zeros and the machine builds a new counter. No halt in 3.07&middot;10<sup>19</sup> steps (exact simulation). The rule for a collapse and a rebuild is not known."
+  "<b>The question is open.</b> Right of the start the tape is a row of blocks <code>u^n</code> (u = <code>101011</code>) separated by short markers. The markers are the digits of a base-4 counter that grows by one each trip of the head, and a block gains a word when the marker on its left goes from 1 to 2 or from 3 to 0, so each block is four times the one before it plus a digit (blocks of 4<sup>j</sup> &minus; 1 words whenever all markers show 3). But the counter is not a bouncer: its lowest carry feeds on a finite stock of cells on the left, and at step 4.39&middot;10<sup>15</sup> the whole row collapses into zeros and the machine builds a new counter. No halt in 3.07&middot;10<sup>19</sup> steps (exact simulation). The new counter obeys the same rule and lives on a stock of 6,291,404 words, which lasts for about 1,144,000 digits (about 4<sup>1144000</sup> trips). Tests on shortened stocks show that the dead counters left of it are then eaten block by block as further stock, so the next collapse comes only after about 2 million digits. The rules for those steps are seen but not proved, and the collapse itself is not decoded."
  ],
  "halting_odds": {
   "asof": "24 December 2026",
@@ -107,9 +107,15 @@
    "where": "<code>c/msimh.c</code>, README section 'Deep exact run (24 December 2026)'"
   },
   {
+   "level": "heuristic",
+   "title": "The second counter lasts at least 4^1144000 trips",
+   "text": "After the collapse the zeros are used up by about 8&middot;10<sup>15</sup> steps. What remains is a run of 6,291,404 copies of <code>10101011</code> and, right of it, a new base-4 counter with the same rule (2,694 consecutive exact trips agree with it). Every two new digits cost exactly 11 words of the run (digits 14 to 74, no exception), so the run lasts about 1,144,000 digits. A jump simulator that applies the counter rule between exactly simulated carries shows 74 digits and 4.85&middot;10<sup>45</sup> trips without a halt. When the stock is gone there is no collapse: on a shortened stock (20 words, same remainder mod 11, carries simulated exactly) the dead counter on the left wakes up, turns its top block of 3,145,724 words into a new stock of 2,097,149 copies of <code>10101011</code>, and the live counter goes on. The rules are read off the runs, not proved.",
+   "where": "README section 'The second counter'; <code>py/g2/</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The only halting transition is F reading 1; the machine halts exactly when A reads a 0 followed by 1 0 1. <b>Next step (24 December 2026).</b> Decode the rebuild that follows a collapse: a counter of the same kind eating through runs of zeros and leaving runs of the 8-cell word 10101011 behind. Then find what fixes the length of the next stock (64, 762 and 223646 words so far). The counter rule itself (four reflections of a packet at a marker and one pass through it) is ready to be proved with symtm. 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA has the same table (<code>holdouts/related.json</code>), so it probably runs the same counter.",
+   "text": "Not known. The only halting transition is F reading 1; the machine halts exactly when A reads a 0 followed by 1 0 1. <b>Next step (24 December 2026).</b> Get the remaining rules with parameters: the waking of a dead counter when the stock runs out (<code>py/g2/multi.py</code>), the end of the chain of dead counters, and the collapse (decode the first one, steps 4.391&middot;10<sup>15</sup> to 8&middot;10<sup>15</sup>). The next real collapse is beyond any simulation. The counter rule itself (four reflections of a packet at a marker and one pass through it) is ready to be proved with symtm. 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA has the same table (<code>holdouts/related.json</code>), so it probably runs the same counter.",
    "where": ""
   },
   {
@@ -212,6 +218,6 @@
   ]
  },
  "family": "nested blocks growing at rates 1 : 4 : 16 : ...",
- "summary": "An exact base-4 counter: a row of blocks of 101011, each four times the one before plus a digit. The counter lives on a finite stock of cells; at step 4.39*10^15 the row collapses and is rebuilt. No halt in 3.07*10^19 steps; open.",
+ "summary": "An exact base-4 counter on a finite stock of cells. It collapses at step 4.39*10^15 and is rebuilt as a counter that feeds on a chain of stocks and dead counters worth about 2 million digits. No halt in 3.07*10^19 steps; open.",
  "decision": "open"
 }
