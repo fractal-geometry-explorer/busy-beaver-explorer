@@ -214,6 +214,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A run of 1 keeps the five streams only under D.. and B..; fed from D.., a row of runs of 1 gives FD.., DFD.., FDDFD.., with periods of lengths 2, 3, 5, 8, 13, 21, 34. The <code>(1 0)^z</code> at the left end is z such blocks: the Fibonacci counter. Along the 5,746 resting runs of the tape at 3.6&middot;10<sup>4095</sup> steps (eight runs of 1, in seven markers) the stream is one of the five at all but 3 run starts, and D.. reaches the top whichever of the five enters the word.</p>
         <p class="where"><code>py/blocks.py streams</code>, <code>py/blocks.py word</code></p>
       </div>
+      <div class="card">
+        <h3>Between rebuilds, a word of odd runs of 3 or more ending in 6 cannot halt</h3>
+        <p>A last run of 6 with blank tape after it does not halt under any of the five streams (D..: a visit ending in D, then one ending in B; B.. and BE..: one visit ending in B; FD.., FDD..: as D..). With the five-stream table this covers every word of odd runs of 3 or more, of any length. Exact computations, not yet in Lean. The 19 forms of the top are not needed.</p>
+        <p class="where"><code>py/blocks.py streams</code>, <code>py/rebuild.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The rebuild is computed exactly, in time linear in the word</h3>
+        <p>The cells of every block at the visit that ends in B follow from each block's periodic behaviour by big-integer arithmetic; the return of the head is then run on them. Equal to plain simulation on all 291 comparable words of 300 random ones, and it reproduces the right parts of the real tapes at steps 1,993,257 and 442,705,820 from the one at 370,694.</p>
+        <p class="where"><code>py/rebuild.py check</code>, <code>py/rebuild.py iterate</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -237,12 +247,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The visits that end in B came at exponents growing by a factor of about 1.34 each in the deep run (10<sup>163</sup> to 10<sup>4095</sup>, 12 of them). If that goes on, the 5,153 decided ones carry the run beyond 10^(10^600) steps.</p>
         <p class="where">the restructure times of the deep run</p>
       </div>
+      <div class="card">
+        <h3>Words without runs of 1 never halt; a halt needs a run of 1 in the wrong place</h3>
+        <p>2,000 random words of odd runs 3 to 17 ending in 6, right of a row of fives, followed through 26,844 rebuilds: no halt, last run 6 every time, all drain to fives. Rebuilds make runs of 1 only between two runs of 3. With runs of 1 allowed anywhere, 55 of 2,000 words halt (<code>5 5 5 3 1 3 6</code> at its first visit).</p>
+        <p class="where"><code>py/rebuild.py closure</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>The restructures, and the question itself</h3>
-        <p>Not known, and enough for a proof that it never halts: (1) the Lean theorem for fives extended to runs of 3 and 9 under each of their streams and to the 19 forms of the top; (2) that the material a rebuild makes from the left counter, which contains runs of 1, becomes runs of 5 and 9, pairs 3 3 and the two markers within a bounded number of rebuilds, before the top can reach it; (3) that each overflow at the left end adds one <code>1 0</code> block and nothing else.</p>
+        <p>Not known, and enough for a proof that it never halts: (1) the set of words reached from words without runs of 1, and that it is closed under the rebuild with no halt (a finite check per block once the set is guessed); (2) that the material the left counter leaves, which contains runs of 1, enters that set; the exact calculator does not yet contain the left end; (3) the Lean theorem for fives extended to runs of 3 and 9.</p>
       </div>
     </div>
   </section>

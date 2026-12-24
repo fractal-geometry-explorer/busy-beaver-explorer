@@ -254,6 +254,43 @@ resting word (`3 3 3 1 3` six times, `3 1 3 3 1 3` once) show that not every run
    and that the top (which eats at most 2 runs per rebuild) never reaches material that is not yet of that kind.
 3. The left end: that each overflow adds one `1 0` block and nothing else.
 
+## The rebuild computed exactly, and what it shows (24 December 2026, evening)
+
+**A last run of 6 is safe under all five streams** (exact, five cases; the table is in `py/rebuild.py`'s top
+loop). Under D.. the last run of 6 gives a visit ending in D, then one ending in B; under B.. and BE.. one visit
+ending in B; under FD.. and FDD.. the F arrivals do nothing and the D arrivals act as under D... No case halts. A
+last run of 4, 7 or 10 under D.., or of 2, 5 or 8 under B.., would halt. So the 19 forms of the top are not needed:
+a top such as `7 6` is the block 7 and the last run 6. **Between two rebuilds no word of odd runs of 3 or more that
+ends in a run of 6 can halt**, whichever of the five streams enters it and however long it is (this follows from the
+five-stream table and these five cases; both are exact computations, neither is in Lean yet).
+
+**The rebuild itself, computed without running the epoch** (`py/rebuild.py`). Each block's behaviour is
+eventually periodic, so the cells of every block at the moment of the visit that ends in B follow from big-integer
+arithmetic, right to left; the return of the head in A is then run on those cells directly. This gives the word
+after the rebuild exactly, in time linear in the word instead of 2^(its length). Checks: on 300 random words of up to
+10 runs it equals the plain simulation `c/stepb.c` in all 291 comparable cases (in the other 9 two visits fall
+within one arrival, which stepb.c does not separate). Started from the right part of the real tape at step 370,694
+it gives the right parts of the real tapes at steps 1,993,257 and 442,705,820
+(`python3 py/rebuild.py iterate 13,7,1,1,7,5,3,5,1,3,5,5,9,5,5,5,3,3,5,5,5,5,5,9,5,6`).
+
+**What it shows.**
+* The resting word is not fixed: with fives on its left a word drains. `5 5 9 5 5 3 3 5 6` becomes
+  `5 5 5 5 9 5 5 3 3 6`, then `5 5 5 5 5 5 9 5 5 6`, and after two more rebuilds only fives. The top eats, fives come
+  in on the left, and the tokens between stay as they are: that is the conveyor.
+* Random words of odd runs from 3 to 17 ending in 6 (2,000 words of up to 30 runs, 26,844 rebuilds,
+  `py/rebuild.py closure`): no halt, the last run is 6 after every rebuild, and all drain to fives (at most 57
+  rebuilds).
+* A rebuild of such a word can make runs of 1, but in 3,000 more words (every rebuild until drained) a run of 1
+  only ever appeared between two runs of 3 (`3 1 3`, as in the two markers of the deep word).
+* Runs of 1 elsewhere are where a halt can come from: of 2,000 random words with runs of 1 allowed anywhere, 55
+  halted at some rebuild, and `5 5 5 3 1 3 6` halts at its first visit. So `3 1 3` is not safe in every place: what
+  matters is the stream that reaches it.
+
+**What is left**, sharper than before: (1) describe the set of words reached from words without runs of 1, and
+prove it closed under the rebuild with no halt (the rebuild is now a finite computation per block, so this is a
+finite check once the set is guessed); (2) show that the left counter's material enters that set: the calculator
+does not yet contain the left end, where the `1 0` blocks are made; (3) the Lean proofs for runs of 3 and 9.
+
 ## What is established
 
 **Proved in Lean, kernel only** (`lean/Blank.lean`): the halting configurations (`step_none_iff`); no halt in 10,000
@@ -367,6 +404,7 @@ change of W is known only by simulation, which costs as many steps as the overfl
 | `lean/EdgeCert.lean`, `lean/Edge.lean` | the closed tape language (from `bbtools.ctl`, K = 4) and the right-edge theorem |
 | `lean/Conveyor.lean` | runs of 5 as a binary counter, and one turn of the conveyor for a word of fives of any length |
 | `py/blocks.py` | the tape as a chain of blocks: the five streams and their table (`streams`), the digit (`digit`), the check on the real run (`protocol`) |
+| `py/rebuild.py` | one whole epoch of the right side computed exactly (`check`, `iterate`, `closure`) |
 | `py/overflows.py` | the overflow events as (z, W), the changes of W between them, the re-runs with other z |
 | `py/tmsim.py` | a plain simulator started from a given tape, run to the next event |
 | `py/rightend.py` | the sweep rule at the right end (which sweeps halt), checked by simulation; right sides fed alone |
@@ -386,6 +424,8 @@ python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/overflows.py slots
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/blocks.py streams
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/blocks.py protocol
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/blocks.py word
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py check
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py closure
 ```
 
 ## Pages
