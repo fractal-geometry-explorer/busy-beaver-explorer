@@ -559,6 +559,55 @@ gives [1, 4, 4, ...]. So there is no statement about single moves that excludes 
 second block of 4. Excluding them needs a property of the stack that rounds keep (no two empty runs on top after
 a landing on a block of 4), and no such closed property is known; in the searches they have no predecessor.
 
+## What a halt needs: one small split (24 December 2026, sixth part)
+
+**The criterion (Lean, `lean/Cross4.lean`, axioms propext, Classical.choice, Quot.sound only).**
+
+- A state is *good* when every block behind the first has at least 3 cells, the last block is a multiple of 3, and
+  no run below the top of the stack is short (`Good`, `okBelow`). The round start after 284 steps, [12, 6], is good.
+- `good_next`: from a good state the next move is defined and leads to a good state, unless it is a sweep that
+  crosses an inner block of **exactly 4** cells.
+- `halt_needs_cross4`: so if the machine halts from blank tape, some sweep crosses an inner block of exactly 4.
+- `next_no4`, `halt_needs_split1`: a block of 4 behind the first can only be made by a split of a first block of
+  **exactly 1** cell. So if the machine halts, such a split happens first.
+
+The multiple of 3 is what removes the short right ends: last blocks of 1, 4 and 5 never occur. This replaces the
+earlier searches for a closed set of states: the rules are closed except for one event.
+
+**What the long run says.** In the run of 10^10 rounds (`atm.cpp`, trusted C++) no split of a first block of 1
+happened, no inner block of 4 was crossed, and the smallest first block at a split was 4. With the theorem, that run
+contains no block of 4 behind the first at any time.
+
+**Which rounds make such a split** (`tools/py/g13/atm/splits.py`, 60,000 random round starts per line of the table,
+no proof):
+
+| blocks | sizes | rounds with a split of 1 |
+|---|---|---|
+| 2 | 6 to 300, 200 to 3000 | 0, 0 |
+| 3 | 6 to 60 | 30 |
+| 3 | 14 to 200 | 13 |
+| 3 | 100 to 1000 | 0 |
+| 4 | 6 to 60 | 35 |
+| 4 | 14 to 200 | 17 |
+| 5 | 14 to 400 | 5 |
+
+The listed examples with the largest least block all have a middle block of exactly 20. The likely reason (by hand,
+not proved): a split of 1 needs an earlier opening on a first block of 5, and that needs a crossed inner block of
+about 20 or less. The same step again would ask for a block of about 80 or less before that, and so on by factors of
+about 4.
+
+**An endless descent: the machine can also stop having rounds (Lean, `lean/Trap.lean`).** The step a to (3a + 5)/4 of
+the nested rounds has the fixed point a = 5. With the frame off on blocks [5, 6] over any non-empty stack, two moves
+give blocks [5, 6] again with one more run on the stack (`trap_step`), so the rules apply for ever (`trap`): a
+translated cycle that never halts. It starts exactly when a sweep goes on into a last block of 6 cells
+(`cross_last6`), for example from every round start [2q + 1, 6] (`odd6_endless`). `no_halt_of_trap`: if the run from
+blank tape ever reaches such a state, the machine does not halt, and that would decide it. It did not happen in
+10^10 rounds. In the census above it happened in 111 of 60,000 starts with 2 blocks from 6 to 300, 279 with 3 blocks
+from 6 to 60 and 149 with 4 blocks from 6 to 60. The sister machine has no such fixed point.
+
+So from here the machine has three possible futures: it crosses a last block of 6 and cycles; it splits a first
+block of 1, after which a halt is possible; or neither ever happens and it runs for ever through rounds.
+
 ## Later
 
 Items 2 and 3 of the 9 December list are done (section "The round as arithmetic": the moves are chained in Lean as
@@ -633,6 +682,7 @@ python3 tools/py/g13/atm/roundfit.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB  
 python3 tools/py/g13/atm/roundfit3.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB  # the same for three blocks (about five minutes)
 python3 tools/py/g13/atm/preimages.py 1 42   # small halting round starts and their predecessors (two minutes)
 python3 tools/py/g13/atm/deepstart.py 1   # the generated first-quarter theorems inside lean/RoundDeep.lean
+python3 tools/py/g13/atm/splits.py 1 3 14 200 60000   # which round starts split a first block of 1 (a minute or two)
 python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB roundmap | diff - holdouts/1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB/lean/RoundMap.lean
 python3 tools/py/g13/atm/chains.py 1 64 320           # chains of quarter rounds from two-block starts; none leaves the rules
 python3 tools/py/g13/atm/census.py 1 40000 60 6       # what is still outside the rules

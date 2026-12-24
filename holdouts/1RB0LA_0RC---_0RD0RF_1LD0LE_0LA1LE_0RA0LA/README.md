@@ -614,11 +614,54 @@ the ones where this goes on past three levels; no modulus ends it.
   it computes any. Checked in the file: [9, 120] gives [18, 53, 63, 12], [9, 1144] gives [130, 425, 522, 93],
   [9, 157] gives [2, 34, 74, 63, 12].
 
-**What is not proved:** that `deepEnd` always gives a value. It gives none when a run is too short for the plain
+**When `deepEnd` gives a value:** proved in the sixth part for b at least 5 and c from 12 (0 mod 4) or 29
+(13 mod 16). It gives none when a run is too short for the plain
 rules. Compared with the simulator on 82,984 round starts (b in 1, 3, 5, 7, 9, 11, 13, 19; c = 0 mod 4 below 40,000
 and c = 13 mod 16 below 6,000): no disagreement; for b at least 5 it gives a value on all but 2 starts per b; for
 b = 1 and 3 the run at the left end is too short in 14,710 cases. On the sister machine
 `1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB` the matching statement is proved without exceptions.
+
+## What a halt needs: one small split (24 December 2026, sixth part)
+
+**The criterion (Lean, `lean/Cross4.lean`, axioms propext, Classical.choice, Quot.sound only).**
+
+- A state is *good* when every block behind the first has at least 3 cells, the last block is a multiple of 3, and
+  no run below the top of the stack is short (`Good`, `okBelow`). The round start after 284 steps, [12, 6], is good.
+- `good_next`: from a good state the next move is defined and leads to a good state, unless it is a sweep that
+  crosses an inner block of **exactly 4** cells.
+- `halt_needs_cross4`: so if the machine halts from blank tape, some sweep crosses an inner block of exactly 4.
+- `next_no4`, `halt_needs_split1`: a block of 4 behind the first can only be made by a split of a first block of
+  **exactly 1** cell. So if the machine halts, such a split happens first.
+
+The multiple of 3 is what removes the short right ends: last blocks of 1, 4 and 5 never occur. This replaces the
+earlier searches for a closed set of states: the rules are closed except for one event.
+
+**What the long run says.** In the run of 10^10 rounds (`atm.cpp`, trusted C++) no split of a first block of 1
+happened, no inner block of 4 was crossed, and the smallest first block at a split was 2. With the theorem, that run
+contains no block of 4 behind the first at any time.
+
+**Which rounds make such a split** (`tools/py/g13/atm/splits.py`, 60,000 random round starts per line of the table,
+no proof):
+
+| blocks | sizes | rounds with a split of 1 |
+|---|---|---|
+| 2 | 6 to 300, 200 to 3000 | 0, 0 |
+| 3 | 6 to 60 | 81 |
+| 3 | 14 to 200 | 10 |
+| 3 | 100 to 1000 | 0 |
+| 4 | 14 to 200 | 14 |
+| 5 | 14 to 400 | 5 |
+
+The listed examples with the largest least block all have a middle block of exactly 20. The likely reason (by hand,
+not proved): a split of 1 needs an earlier opening on a first block of 5, and that needs a crossed inner block of
+about 20 or less. The same step again would ask for a block of about 80 or less before that, and so on by factors of
+about 4.
+
+**The nested rounds always end (Lean, `lean/RoundDeep.lean`).** `totalP`, `totalQ`: the function `deepEnd` gives a
+value for every first block of at least 6 (kind P) or 4 (kind Q) when the runs of the stack have at least 2 pairs;
+two levels down the first block is (9a + 39)/16, which is smaller than a. So `round_ends1_c0`, `round_ends3_c0`,
+`round_ends1_c13`, `round_ends3_c13`: every round from [b, c] with b odd, b at least 5, and c = 0 mod 4 from 12 or
+c = 13 mod 16 from 29 ends at a round start.
 
 ## Later
 
@@ -685,6 +728,7 @@ python3 tools/py/g13/atm/atmcheck.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 1
 g++ -O2 -o /tmp/atm tools/py/g13/atm/atm.cpp && /tmp/atm 0 1000000000 100000000   # 0: this machine; 10^9 rounds in about 4 minutes
 python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA | diff - holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/lean/Atm.lean
 python3 tools/py/g13/atm/deepstart.py 0   # the generated first-quarter theorems inside lean/RoundDeep.lean
+python3 tools/py/g13/atm/splits.py 0 3 14 200 60000   # which round starts split a first block of 1 (a minute or two)
 python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA fast | diff - holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/lean/AtmFast.lean   # needs g++
 python3 tools/py/g13/atm/quarter.py                  # a quarter round gives a first block of (b+1)/4 rounded down
 python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 2 200000 0   # the short-run rules: stacks with empty runs
