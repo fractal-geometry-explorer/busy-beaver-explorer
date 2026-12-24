@@ -133,6 +133,22 @@ Open.
   What this changes: the machine halts only if some excursion between two short tails halts, and among 10,000
   starts none does. It does not decide the machine: the excursions are not bounded in length, N = 16 shows that
   G is not defined everywhere, and nothing here is proved. The branches are fits to computed values, not theorems.
+- **Branches of the first-return map, proved** (24 December 2026, `py/branches.py`, `lean/Branches.lean`).
+  With n = N - 1 as in `lean/Round.lean` (`RS n Ts` is the round start with the short tail), **Lean, kernel**,
+  for every i, with exact step counts and no halt in between:
+  `RS (4i+8) Ts -> RS (9i+42) Ts` (one round), `RS (8i+13) Ts -> RS (33i+84) Ts` and
+  `RS (8i+10) Ts -> RS (33i+76) Ts` (two rounds), `RS (16i+14) Ts -> RS (111i+152) Ts` (three rounds).
+  These are the fitted branches N = 1 mod 4, 6 mod 8, 3 mod 8 and 15 mod 16, now theorems; they cover 56% of
+  all N. The script follows the rounds symbolically from `RS (4i+r) Ts`, splits i by parity when the next count is
+  not fixed mod 4, and writes one theorem per branch that returns. `branches.py lean 5` writes nine branches
+  (also n = 32i+9, 32i+38, 64i+22, 128i+54, 128i+57; 66% of all N, 239 of the first 345 returns of the run); that
+  file is 8 MB and was checked once (ALL CHECKED, 110 s), the file kept here has the first four.
+  **Where it stops.** Every N = 0 mod 4 goes at once to a round start whose run of `10` is followed by `11` and
+  not by `10010`. There the sweeps do not turn at the end of the run: each one runs on into the tail, so the
+  closed form of the counting phase (`sweeps`) does not apply and the rounds depend on the whole tail. All
+  branches not proved here pass through such a round. A counting rule for that form is the missing piece.
+- **The orbit, further** (trusted, `py/return_map.py orbit`): 2,437 returns to the short tail, 16,317 rounds, N
+  with 4,298 digits, no halt.
 - **Trusted**: no halt in 10^9 steps; the near-miss count (`c/nbhd.c`); the round start at step 4,516,954,072.
 - **Open**: the round map is not closed: new tail shapes keep appearing (TD at 19199, another at 28802).
 

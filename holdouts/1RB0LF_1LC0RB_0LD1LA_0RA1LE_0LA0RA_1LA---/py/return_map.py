@@ -15,6 +15,7 @@ import sys
 
 _a = sys.argv[1:]
 sys.argv = [sys.argv[0], "0"]
+sys.set_int_max_str_digits(0)
 import fast_rounds as fr  # noqa: E402
 from fast_rounds import Config, itersym, symtm  # noqa: E402
 
