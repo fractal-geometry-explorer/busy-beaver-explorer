@@ -619,6 +619,13 @@ digits and `e = 2N + 3`; its group of marks has the gaps `2^e + D(m)` with
     For this last bound on the gap `Absorbed.room` asks a little more in both cases.
   - `real_levels_grow`: on the machine's own tape, with remains behind any listed gaps, `K` more full levels appear within `N`
     restarts, absorptions included, as long as every walker either dies as in the round model or arrives with room.
+  - Who has room (`room_easy`, `no_room`, `room_distance`): every walker with more digits than the remains and `v >= -4^n/2`; no
+    walker with fewer digits. By the paper count, a walker lacks room exactly when its last overflow (or its start) was within about
+    `4.3*4^m` cells of the remains.
+  - Without room it did not halt in any case tried (`noroom_check.py`, plain simulation): 756 walkers with 2 to 7 digits against remains of 1 to 6 digits
+    all return to the restart. The counter reaches its maximum on the staircase, and the unused rest of the staircase stays behind the new
+    remains. A second walker against such tapes: 4,400 tries of 12 million steps, no halt (many not yet back at the
+    restart). The proof does not cover remains with tape behind them.
   - `room_check.py`: at the merges of cycles 2, 6, 14, 30, 90, 266, 938 and 1,962 the remains have exactly this form and the walker
     has room. All eight arrive with 1 blank left.
 - **No remainder rule for the distances.** The halting cases are exact distances between a walker's end and a mark, so a rule
@@ -628,8 +635,9 @@ digits and `e = 2N + 3`; its group of marks has the gaps `2^e + D(m)` with
   one object, so the pure run gets to restart 2.8 million (levels 0 to 8 full) in 3 minutes, with no failed condition.
   How a full level breaks up depends on `j mod 4`: levels 4 and 8 both show the form with the two kinds of group swapped.
 - **What this is not.** Not proved: that the walkers never meet a failed condition in the outer region (this is where the
-  machine could still halt), and that every walker that arrives at the remains with 1 blank left has room. By size, room could
-  only be missing when the walker has about as many digits as the remains; the smallest lead so far is 6 digits
+  machine could still halt), and that every walker that arrives at the remains with 1 blank left has room. Room can only
+  be missing when the walker overflowed shortly before the remains or is no longer than they are; sizes alone do not exclude that.
+  A missing room is a gap in the proof, not a halt seen; the smallest lead so far is 6 digits
   (cycles 2, 6 and 30, the last with 120 against 114), and 684 at cycle 1,962. The machine stays open.
 - **Behind the level that is filling up (observed, levels 0 to 3, in front of an endless gap; `levels_far.py`).** While
   level `j` fills, the walkers that pass it have `2N + 2` digits instead of `2N + 3`. They build groups of their own
@@ -668,5 +676,5 @@ g++ -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/sim2 
 sh holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/round/check_round.sh /path/to/busycoq   # every cycle of the round model is a run of the machine; the near-end law and the absorptions for the machine (Coq 8.20.1, 5 min)
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 margins.py 3000)   # margins by level on the pure run and their closed forms, 30 s
 gcc -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.c && python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.py   # the merge shortcut rule by plain simulation, n = 3..11, 15 s
-(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && g++ -O2 -o sim2 ../sim2.cpp && gcc -O2 -o p3rem p3rem.c && gcc -O2 -o arrive arrive.c && python3 back_check.py && python3 check.py && python3 absorb_check.py && ./sim2 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 300000000 rx > first.txt && python3 room_check.py first.txt)   # the merged counter's return, closed form against the jump simulator, 114 cases
+(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && g++ -O2 -o sim2 ../sim2.cpp && gcc -O2 -o p3rem p3rem.c && gcc -O2 -o arrive arrive.c && python3 back_check.py && python3 check.py && python3 absorb_check.py && gcc -O2 -o noroom noroom.c && python3 noroom_check.py second && ./sim2 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 300000000 rx > first.txt && python3 room_check.py first.txt)   # the merged counter's return, closed form against the jump simulator, 114 cases
 ```

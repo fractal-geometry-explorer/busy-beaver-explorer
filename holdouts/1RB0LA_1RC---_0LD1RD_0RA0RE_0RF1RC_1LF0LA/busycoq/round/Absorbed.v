@@ -57,6 +57,32 @@ Proof.
 Qed.
 Print Assumptions absorbed.
 
+(** ** When is there room? *)
+(* J is the walker's value counted from its minimum, so half the cells it has gone since its last overflow. *)
+Lemma room_distance m n v J : (3 <= n -> v <= NearEnd.M n -> 3 * J = 3 * v + 4 * 4 ^ n - 1 ->
+  (room m n v 1 <-> 8 * 4 ^ n <= 4 ^ Z.of_nat m * (30 * J - 210 - 64 * 4 ^ Z.of_nat m)))%Z.
+Proof. intros Hn Hv HJ. unfold room. replace (30 * J - 210)%Z with (40 * 4 ^ n + 30 * v - 220)%Z by lia. intuition lia. Qed.
+(* one digit more than the remains and a value that is not near the minimum are enough *)
+Lemma room_easy m n v : 1 <= m -> (3 <= n -> v <= NearEnd.M n -> Z.of_nat m < n -> - 4 ^ n <= 2 * v -> room m n v 1)%Z.
+Proof.
+  intros Hm Hn Hv Hmn Hv2. split; [exact Hn|]. split; [exact Hv|]. right. split; [reflexivity|].
+  assert (HP : (4 <= 4 ^ Z.of_nat m)%Z) by (change 4%Z with (4 ^ 1)%Z at 1; apply Z.pow_le_mono_r; lia).
+  assert (HW : (64 <= 4 ^ n)%Z) by (change 64%Z with (4 ^ 3)%Z; apply Z.pow_le_mono_r; lia).
+  assert (HPW : (4 * 4 ^ Z.of_nat m <= 4 ^ n)%Z) by (rewrite <- Z.pow_succ_r by lia; apply Z.pow_le_mono_r; lia).
+  set (Y := (40 * 4 ^ n + 30 * v - 220 - 64 * 4 ^ Z.of_nat m)%Z). assert (HY : (2 * 4 ^ n <= Y)%Z) by lia.
+  pose proof (Z.mul_le_mono_nonneg_r 4 (4 ^ Z.of_nat m) Y ltac:(lia) HP). lia.
+Qed.
+(* fewer digits than the remains are never enough *)
+Lemma no_room m n v : 1 <= m -> (3 <= n -> n < Z.of_nat m -> ~ room m n v 1)%Z.
+Proof.
+  intros Hm Hn Hmn (_ & Hv & [[H _] | [_ H]]); [discriminate|]. pose proof (NearEnd.p4lin n ltac:(lia)) as Hn4.
+  assert (HPW : (4 * 4 ^ n <= 4 ^ Z.of_nat m)%Z) by (rewrite <- Z.pow_succ_r by lia; apply Z.pow_le_mono_r; lia).
+  assert (HW : (64 <= 4 ^ n)%Z) by (change 64%Z with (4 ^ 3)%Z; apply Z.pow_le_mono_r; lia).
+  pose proof (M_nat (Z.to_nat n)) as HM. rewrite Z2Nat.id, Nat2Z.inj_succ, Z2Nat.id, Z.pow_succ_r in HM by lia.
+  assert ((40 * 4 ^ n + 30 * v - 220 - 64 * 4 ^ Z.of_nat m < 0)%Z) by lia.
+  assert ((4 ^ Z.of_nat m * (40 * 4 ^ n + 30 * v - 220 - 64 * 4 ^ Z.of_nat m) <= 0)%Z) by (apply Z.mul_nonneg_nonpos; lia). lia.
+Qed.
+
 (** ** Restarts of the real run *)
 (* the walker of the restart tape a gets through: it dies on the way, or it arrives with room *)
 Definition goes (m : nat) (a : list NearEnd.tok) : Prop := (exists y, NearEnd.cycle a y) \/
@@ -115,4 +141,6 @@ Proof.
 Qed.
 Print Assumptions one_restart.
 Print Assumptions real_levels_grow.
+Print Assumptions room_easy.
+Print Assumptions no_room.
 End Absorbed.
