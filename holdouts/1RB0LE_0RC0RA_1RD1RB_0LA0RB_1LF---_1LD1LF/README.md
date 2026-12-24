@@ -92,3 +92,25 @@ passes, `18 9` to `17 6` to `14 3`, `9 9` to `8 6` to `5 3`, after which the pai
 is made of the largest sizes, 12 and 21. This is a description of 49 snapshots, not a rule: what sends
 a defect, and whether the last unit can run out, is not decoded.
 
+### The rule at the very end, exact on the run (24 December 2026, late)
+
+A snapshot that is a list of units ends `... a b x 15`. From one such snapshot to the next (`py/last_pair.py`,
+126 of 126 over 2e7 steps):
+
+- x goes down by 3;
+- if b is more than 3, the pair (a, b) becomes (a - 1, b - 3) when a is a multiple of 3 and (a - 3, b - 3)
+  otherwise: `18 9`, `17 6`, `14 3`; `9 9`, `8 6`, `5 3`;
+- if b is 3, the pair is taken in and x gains a - 3 (a a multiple of 3) or a - 5 (otherwise): `12 3` and `14 3`
+  give 9, `21 3` and `23 3` give 18, `3 3` and `5 3` give nothing.
+
+So x is a budget: a pair that arrives as (b, b) costs it b in all, a pair (b + 9, b) changes it by 9 - b, and
+`12 3` or `21 3` add 6 or 15. On the run x went from 27 to 135 in 2e7 steps and the last unit was always 15.
+
+Further left the same thing happens more slowly and with more cases: a pair first loses 1 from its second unit
+(`9 9` to `9 8`, `18 9` to `18 8`, `21 12` to `21 11`), then becomes the pair 3 lower (`6 6`, `15 6`, `18 9`),
+sometimes both in one round; and a pair whose second unit has run out joins the next one, which is where the
+pairs (b + 9, b) come from (`12 2` and `9 9` become `18 9`). These are read off 40 snapshots and not checked
+by a script. Not decoded: which pairs are hit in a given round (it looks like a counter: the further left, the
+less often), and therefore what arrives at the end. Halting is not decided: the question is whether x can run
+out, and that depends on the supply of pairs.
+
