@@ -206,7 +206,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <div class="stagebar" id="stbar"></div>
 <div class="axis" id="swaxis" style="margin-bottom:46px"></div>
 <p id="sttext" aria-live="polite"></p>
-<div class="row"><button id="stb">Back</button><button id="stn" class="pri">Next stage</button></div>
+<div class="row"><button id="stb">Back</button><button id="stn" class="pri">Next stage</button><button id="str">Start over</button></div>
 <p class="small" style="margin:12px 0 2px"><b>Is each record the same for bit 0 and bit 1?</b></p>
 <div class="scroll"><table class="trk" id="sttrk"></table></div>
 </div>
@@ -742,10 +742,10 @@ let si=0;{const ax=$('swaxis');let h='';for(const k of 'αβγδε')h+=`<div cla
  [10,30,50,70,90].forEach((p,i)=>h+=`<span class="axl" style="left:${p}%;transform:translateX(-50%)">slot ${i}</span>`);ax.innerHTML=h;
  $('stbar').innerHTML=ST.map((s,i)=>`<span id="sb${i}">${s[0]}</span>`).join('');ST.forEach((s,i)=>$('sb'+i).addEventListener('click',()=>{si=i;stage()}))}
 function stage(){const [n,t,pos,gh,tr]=ST[si];for(const k in pos)$('d'+k).style.left=pos[k]+'%';for(const k of 'αδε'){const g=$('g'+k);if(gh[k]!==undefined){g.style.left=gh[k]+'%';g.style.opacity=(si===4?0:1)}else{g.style.left=pos[k]+'%';g.style.opacity=0}}
- ST.forEach((s,i)=>$('sb'+i).className=i===si?'on':'');$('sttext').textContent=`Stage ${si} of 5 · ${n}: ${t}`;$('stb').disabled=si===0;$('stn').disabled=si===ST.length-1;
+ ST.forEach((s,i)=>$('sb'+i).className=i===si?'on':'');$('sttext').textContent=`Stage ${si} of 5 · ${n}: ${t}`;$('stb').disabled=si===0;$('stn').disabled=si===ST.length-1;$('str').disabled=si===0;
  const lab={y:['y','yes'],n:['n2','no: two copies'],s:['y','yes, swapped']};
  $('sttrk').innerHTML='<tr>'+[...'αβγδε'].map(k=>`<th>${k}</th>`).join('')+'</tr><tr>'+[...tr].map(c=>`<td class="${lab[c][0]}">${lab[c][1]}</td>`).join('')+'</tr>'}
-$('stn').addEventListener('click',()=>{if(si<ST.length-1){si++;stage()}});$('stb').addEventListener('click',()=>{if(si>0){si--;stage()}});
+$('stn').addEventListener('click',()=>{if(si<ST.length-1){si++;stage()}});$('str').addEventListener('click',()=>{si=0;stage()});$('stb').addEventListener('click',()=>{if(si>0){si--;stage()}});
 
 /* the spectator's two copies, and merging */
 const ribP=a=>`<div class="mrib">${a.map(o=>`<i class="${o?'o':'e'}"></i>`).join('')}</div>`;
