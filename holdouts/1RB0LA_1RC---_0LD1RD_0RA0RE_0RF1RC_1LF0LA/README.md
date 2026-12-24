@@ -506,8 +506,10 @@ and the wall `1^W`, the next restart is, in closed form (`hyb.back`):
   skipped for tapes above 20 MB of text, so such a stretch is redone after a stop. Each change gives the same tape
   on the replay of cycles 119,179 to 127,370 with its merge, and passes check.py and back_check.py.
 - **Cycle 5,935,242.** The walker arrived at level 30,729,896 and ended as a counter of 47,474,808 digits (walker
-  tape level 47,474,807, no chain stages, as at cycles 18,826 and 2,093,706). 605 s, peak 12.8 GB of 16. Computed
-  twice by the same code (trial and run); not cross-checked by other means.
+  tape level 47,474,807, no chain stages, as at cycles 18,826 and 2,093,706). 513 s in the run. The remains of
+  the new counter are built as shared runs (as plain lists they took 6 GB and the run's first pass died there).
+  Computed twice by the same code (a trial and the run, same run count 94,963,882); not cross-checked by other
+  means.
 - **Towards a proof.** The first shortcut is proved in Coq: it is the general lemma `s2_run` of the merge
   development (`busycoq/merge`), and `busycoq/merge/HoldChain.v` states it for this machine as `HChain.chain`
   (closed under the global context, Coq 8.20.1). The lemma holds for any wall `1^(x+2)`; with the wall

@@ -158,11 +158,11 @@ def rem_step(st):
         else: R[-1]=b-7; R.append(7); S.append(1)
     return [K,sepL,R,S]
 def rem_runs(st):
-    K,sepL,R,S=st; out=[[1,7]]+[[0,1],[1,6]]*K+[[0,sepL]]
+    K,sepL,R,S=st; out=[run(1,7)]+[run(0,1),run(1,6)]*K+[run(0,sepL)]      # shared runs: K is the digit count
     for i,r in enumerate(R):
-        out.append([1,r])
-        if i<len(S): out.append([0,S[i]])
-    return [list(q) for q in out]
+        out.append(run(1,r))
+        if i<len(S): out.append(run(0,S[i]))
+    return out
 def rem_rule(n):
     """REM(n) by the counting rule: REM(1) = 1^7 0 1^6 0 1^3 0^2 1^7; one step per further digit adds a cell 0 1^6 after
     the leading 1^7 and sends a signal through the double blanks from left to right. At 1^a 0^2 1^b with a = 3 the
