@@ -63,7 +63,7 @@ def step (x : Cfg) : Res :=
           else if 2 ≤ k2 then .ok ⟨true, x.L, x.c + 4, some (2 * k - 3), (k2 - 1, z2) :: rest2⟩
           else match z2 with
             | none => .ok ⟨true, x.L, x.c + 4, none, []⟩
-            | some z2 => .ok ⟨true, x.L, x.c + 4, some (2 * k - 2 + z2), rest2⟩
+            | some z2 => .ok ⟨true, x.L, x.c + 4, some (2 * k - 4 + z2), rest2⟩
 
 /-- The one dangerous shape: S at a defect whose next chain is a lone 1 followed by a finite gap. -/
 def Danger (x : Cfg) : Prop :=

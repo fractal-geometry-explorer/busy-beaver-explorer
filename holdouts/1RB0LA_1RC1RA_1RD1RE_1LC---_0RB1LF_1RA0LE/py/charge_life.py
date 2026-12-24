@@ -57,7 +57,7 @@ def sym_step(cfg):
         return ('D', L, c + 4, None, []), 'SdefL'
     if z2 == 0:
         raise Odd(('111', cfg))
-    return ('D', L, c + 4, 2 * k - 2 + z2, rest2), 'SdefL'
+    return ('D', L, c + 4, 2 * k - 4 + z2, rest2), 'SdefL'
 
 # ---- part 2: charges ----
 from collections import Counter, defaultdict
