@@ -145,6 +145,31 @@ g++ -O2 -o /tmp/wrun holdouts/1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/c/wrun.c
 /tmp/wrun 1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD 304411 --every 1000000000 --tape   # the tape when the wedge is empty
 ```
 
+## Every domain triples from one cycle to the next (24 December 2026)
+
+Observed, not proved; from `wrun --tape` at the moments T when the wedge is empty (see above). Listing the domains
+of 100 or more copies of the background, right end last:
+
+| record T | domains |
+|---|---|
+| 913,276 | 325, 410, 305, 1424, 522, 2321, 4443, 1258, 11411, 7609, 15220, 45660 |
+| 2,739,841 | 147, 535, 1015, 1239, 893, 4284, 1583, 6971, 13305, 3810, 34242, 22828, 45662, 136989 |
+| 8,219,546 | … 1600, 168, 3037, 3724, 2689, 12840, 4747, 20939, 39940, 11425, 102737, 68488, 136994, 410971 |
+
+The last twelve domains at T = 8,219,546 are three times the last twelve at T = 2,739,841, one by one, with
+corrections −8, +7, +10, −12, −2, +26, +25, −5, +11, +4, +8, +4. The last nine at 2,739,841 are likewise three
+times those at 913,276 (corrections +12, +17, +8, −24, +36, +9, +1, +2, +9), and the same holds at the earlier
+moments with corrections up to 40. New, shorter domains enter the list on the left. So one cycle acts on the right
+part of the tape as "multiply every domain by three", not only on the wedge. This is why the wedge peak triples:
+the peak is twice the last domain plus 8, 9 or 10 words in every cycle seen (P = 2N + 9 ± 1).
+
+The walls between the domains are short: among the last four domains they are `11`, `1111`, `1111111`, eighteen
+`1`s, `1111100111`, `11111010111`, `1111100111111` and `11111110011`; the wall between the third and second
+domain from the right is `1111111` in every cycle from the second on. The correction of a domain is not a function
+of its two walls alone: the last domain has the wall `1111100111` on its left at T = 33,869 and at T = 913,276 and
+gets the corrections 0 and +9. An exact cycle map therefore still needs the rule for the corrections; what this
+section adds is that the unknown is a bounded correction per domain on top of an exact-looking factor three.
+
 ## Further work
 
 Identify the domain types at the right end and their erosion, the gliders they release, and how a glider increments the counter; then accelerate the run event by event.
