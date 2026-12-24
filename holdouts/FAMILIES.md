@@ -1,6 +1,6 @@
 # Families of the undecided holdouts (9 December 2026)
 
-Of the 608 holdouts, **465** are undecided here: open, cryptid, or covered only by an outside proof that has not been compiled here (0 machines). The first version of this ranking (21 November 2026) had 520; the 55 decided since are listed [at the end](#decided-since-21-november-2026). This note regroups the undecided machines into families where one proof technique could settle several at once, and ranks the families. The machine-readable version is [`families.json`](families.json), written with this note by [`regroup.py`](regroup.py); the [holdout map](../pages/holdouts/index.html) can filter by family.
+Of the 608 holdouts, **464** are undecided here: open, cryptid, or covered only by an outside proof that has not been compiled here (0 machines). The first version of this ranking (21 November 2026) had 520; the 56 decided since are listed [at the end](#decided-since-21-november-2026). This note regroups the undecided machines into families where one proof technique could settle several at once, and ranks the families. The machine-readable version is [`families.json`](families.json), written with this note by [`regroup.py`](regroup.py); the [holdout map](../pages/holdouts/index.html) can filter by family.
 
 Each family now also shows three things read from today's files:
 
@@ -37,7 +37,7 @@ Each family now also shows three things read from today's files:
 | - | **[F01](#f01-periodic-blocks-driven-by-a-bounded-engine-rest-36-machines)** Periodic blocks driven by a bounded engine (rest) | 36 | model 3 · proof 18 · decode 15 | orbit 11 · nearly 1 | 1 on 1 | no shared technique found | |
 | - | **[F02](#f02-clock-and-word-and-two-counter-shift-overflow-counters-rest-12-machines)** Clock-and-word and two-counter shift-overflow counters (rest) | 12 | model 1 · proof 6 · decode 5 | orbit 2 | 2 on 5 | no shared technique found | |
 | - | **[F03](#f03-binary-counters-with-markers-epochs-and-resets-rest-8-machines)** Binary counters with markers, epochs and resets (rest) | 8 | proof 2 · decode 6 | - | 1 on 2 | no shared technique found | |
-| - | **[F06](#f06-other-block-list-countdown-counters-skelet-1-like-rest-19-machines)** Other block-list countdown counters (Skelet 1-like) (rest) | 19 | model 4 · proof 5 · decode 10 | lemma 1 | 2 on 2 | no shared technique found | |
+| - | **[F06](#f06-other-block-list-countdown-counters-skelet-1-like-rest-18-machines)** Other block-list countdown counters (Skelet 1-like) (rest) | 18 | model 4 · proof 5 · decode 9 | - | 1 on 1 | no shared technique found | |
 | - | **[F07](#f07-chaotic-bells-over-block-lists-rest-22-machines)** Chaotic bells over block lists (rest) | 22 | model 1 · proof 8 · decode 13 | nearly 1 | 1 on 1 | no shared technique found | |
 | - | **[F08](#f08-counter-beside-a-chaotic-edge-or-wall-rest-27-machines)** Counter beside a chaotic edge or wall (rest) | 27 | hunt 1 · neither 4 · model 4 · proof 7 · decode 10 | lemma 5 · orbit 1 · nearly 3 | 3 on 6 | no shared technique found | |
 | - | **[F09](#f09-bouncers-over-lists-of-counters-rest-10-machines)** Bouncers over lists of counters (rest) | 10 | decode 10 | nearly 1 | 1 on 1 | no shared technique found | |
@@ -46,7 +46,7 @@ Each family now also shows three things read from today's files:
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
-In all: routes hunt 9 · neither 42 · model 40 · proof 218 · decode 151 · none 5; on the board 184 (lemma 29 · pair 20 · orbit 120 · nearly 15); 92 machines have a thread.
+In all: routes hunt 9 · neither 42 · model 40 · proof 218 · decode 150 · none 5; on the board 183 (lemma 28 · pair 20 · orbit 120 · nearly 15); 91 machines have a thread.
 
 ## Recommended next attacks
 
@@ -55,8 +55,8 @@ Read from the columns above (9 December 2026); these point at gaps, they are not
 - **Families with no thread:** R01 (45 machines), R09 (7 machines), R13 (4 machines).
 - **Cheap machines with no thread:** 34 machines are on the `lemma` or `pair` tier of the board or on route `verify` or `hunt` and have no thread (F11 2, R01 20, R05 3, R12 3, R15 6); they are listed in the next section.
 - **Halt hunts:** 9 machines are on route `verify` or `hunt`; 5 of them have a thread.
-- **Structural lemmas:** 29 machines are on the `lemma` tier; 19 of them have a thread.
-- **Decode first:** 151 machines have no random model yet (route `decode`), 39 of them with a thread; the residual F families hold most of them.
+- **Structural lemmas:** 28 machines are on the `lemma` tier; 18 of them have a thread.
+- **Decode first:** 150 machines have no random model yet (route `decode`), 38 of them with a thread; the residual F families hold most of them.
 
 ## Cheap machines with no thread
 
@@ -659,9 +659,9 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---`](1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/README.md) | open | Shift-overflow counter | - | F03 | decode | - |  |
 | [`1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA`](1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/README.md) | open | Shift-overflow counter | - | F03 | decode | - |  |
 
-### F06 Other block-list countdown counters (Skelet 1-like) (rest) (19 machines)
+### F06 Other block-list countdown counters (Skelet 1-like) (rest) (18 machines)
 
-**Now (9 December 2026).** Routes: model 4 · proof 5 · decode 10. Board: lemma 1. Threads: Prove the Skelet 1-like fuel lemma; Write the far-end map for 1RB0LD_1LC1RE.
+**Now (9 December 2026).** Routes: model 4 · proof 5 · decode 9. Board: -. Threads: Prove the Skelet 1-like fuel lemma.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -683,7 +683,6 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD`](1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/README.md) | open | Skelet 1-like Class 1 | T93 (2) | F06 | proof | - |  |
 | [`1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD`](1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD/README.md) | open | Skelet 1-like Class 1 | T93 (2) | F06 | decode | - |  |
 | [`1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---`](1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/README.md) | open | Shift-overflow structural counter | T120 (2) | F06 | decode | - |  |
-| [`1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB`](1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/README.md) | open | Skelet 1-like Class 1 | - | F06 | decode | lemma | thread: Write the far-end map for 1RB0LD_1LC1RE |
 
 ### F07 Chaotic bells over block lists (rest) (22 machines)
 
@@ -881,6 +880,7 @@ Machines undecided in the 21 November 2026 ranking that are decided now, by the 
 | [`1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE`](1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE/README.md) | F02 | decided by a compiled outside proof |
 | [`1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC`](1RB0LB_1LC1RE_1LA1LD_0RB1LF_1LA0RC_---1LC/README.md) | F06 | decided by a compiled outside proof |
 | [`1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE`](1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE/README.md) | F06 | decided by a compiled outside proof |
+| [`1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB`](1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/README.md) | F06 | decided by a compiled outside proof |
 | [`1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---`](1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---/README.md) | F07 | decided by a compiled outside proof |
 | [`1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF`](1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF/README.md) | F07 | decided by a compiled outside proof |
 | [`1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC`](1RB0RA_1RC0RD_1RD0LC_1LE1RA_---1LF_1RB0LC/README.md) | F07 | decided by a compiled outside proof |
