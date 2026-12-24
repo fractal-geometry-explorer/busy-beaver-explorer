@@ -1,8 +1,9 @@
 // The rule table of py/rules.py as a stand-alone simulator of 1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC.
 // The wall is kept as L (up to the place looked at) and R (right of it), so a bounce costs only the
 // distance to the next break.  Bounces without a rule are printed and done on the machine itself.
-//   g++ -O2 -o table table.cpp && ./table BOUNCES [CHECK_EVERY]
-// With CHECK_EVERY every such bounce is also compared with the machine on the whole tape.
+//   g++ -O2 -o table table.cpp && ./table BOUNCES [CHECK_EVERY [flips]]
+// With CHECK_EVERY (0: never) every such bounce is also compared with the machine on the whole tape.
+// With `flips` the part of the wall left of the marker is printed whenever it is flipped (for py/front.py).
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -199,7 +200,9 @@ int main(int argc, char **argv) {
     if (chk || danger) save = word();
     if (chk) { truth = machine(save, st); checked++; }
     size_t brk = L.size();
+    Vec H; if (argc > 3 && br && vp && !R.empty() && L.back() >= MARK) H = L;
     const char *r = step();
+    if (!H.empty() && r && string(r) == "flip") printf("flip %ld: %s\n", n, show(H, 0, H.size()).c_str());
     if (!r) {
       norule++;
       if (save.empty()) { printf("no rule at bounce %ld without a copy\n", n); return 5; }

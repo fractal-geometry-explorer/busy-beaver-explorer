@@ -320,11 +320,10 @@ kind in the left part) the rule equals the machine every time.
 28,384 bounces (to step 3,000,199,684) only 9 have no rule, the last of them bounce 13 (short walls of up to 16
 blocks with `[3]` or `<0>` at the end), and every other bounce equals the machine. `c/table.cpp` is the same
 table as a stand-alone simulator, which needs only the distance to the next break for each bounce. With every
-bounce compared it gives the same result (17 s). On its own it ran past bounce 16,777,216 (about 10^15 steps, estimated
+bounce compared it gives the same result (17 s). On its own it ran to bounce 33,000,000 (about 4·10^15 steps, estimated
 from the bounce count; the known run without a halt is longer), and no other wall without a rule came up. The
 tape at bounces 2^16, 2^17, 2^18, 2^19 and 2^20 (4.19·10^12 steps) is the same as in `bsim.py`. After every
-flip from bounce 400 to 4,469,993 the wall has exactly one irregular block besides the final `<0>`. The plain
-front has 3 or 4 pairs at bounces 2^17 to 2^24.
+flip from bounce 400 to 4,469,993 the wall has exactly one irregular block besides the final `<0>`. 
 
 **Walls that halt.** The table is not total on all walls, and it cannot be: some walls with no two 0s in a row
 do halt. The first ones found are, as block lengths with the final 11 as the last 2,
@@ -355,7 +354,54 @@ the machine:
 (The final `<0>` after a flip is not counted.) In the examples printed the second block appears at the left end. No bounce of
 these 2.2 million halted, and wherever the table has a rule it was right. These walls do reach forms the table
 lacks, mostly a marker or `[3]` as the last block. So the open part is the left end: the front of the real run
-has 3 or 4 pairs, and a proof has to show that it is never used up, or that what follows is harmless.
+has been down to 1 pair, and a proof has to show that it is never used up, or that what follows is harmless (see the
+next paragraphs).
+
+**What uses up and refills the plain stretch.** The stretch is the number of values 1 at the left end (pairs
+`0 1`). It changes only when the part left of the marker has no break any more: that part is then flipped, and
+settles again by its own bounces. This happens rarely, and the bounce number grows by a factor of 2 to 8 from one flip to the next.
+At these flips (`table 4600000 0 flips`):
+
+| bounce | 1,421 | 2,470 | 4,835 | 20,680 | 103,649 | 774,070 | 4,524,033 | 30,526,758 |
+|---|---|---|---|---|---|---|---|---|
+| stretch | 8 | 4 | 6 | 5 | 3 | 3 | 2 | 1 |
+
+The change from one flip to the next is a small rule (`py/front.py table`). The flip itself adds 1. Let v be the
+first value of at least 2, k = v-1, and w1, w2, .. the values that stand right of that gap when everything
+further right has settled:
+
+| k mod 3 | change after the +1 |
+|---|---|
+| 0 | plus the number of 1s at the start of w1, w2, .. |
+| 1 | minus 2 if w1 is at least 2; minus 3 if w1 = w2 = 1; minus w2+2 if w1 = 1 and w2 is at least 2 |
+| 2 | minus 1 |
+
+(The rows were read off for k up to 6 and the values listed in the script, with a long stretch.) So a gap with k divisible by 3
+refills the stretch, and every other gap costs more than the flip gives back, except that k = 2 mod 3 breaks even.
+
+`front.py predict` treats the left part as a wall of its own that appends a 2 at each bounce. This model gives the
+next stretch right in 6 of 7 cases (it says 6 instead of 5 for the flip at 20,680). The last of them was a real
+prediction: from the flip at 4,524,033 it gave a stretch of 1 and the values 1 3 1 2 1 1 1 1 1 1 1 2 1 4 1 1, and the
+run then reached exactly these at bounce 30,526,758. From there it predicts a stretch of 0 at the next flip (values
+2 1 1 1 3 1 .., near bounce 2·10^8 if the bounce number grows as before), and that the stretch is used up while the
+left part settles after that flip.
+
+**The stretch will probably run out.** Over 600 places in the last three recorded walls the model gives an
+average change per flip of -0.2 to -0.4, with a spread of 2.2 to 2.3 (`front.py drift`). A quantity that small, with no upward
+drift, should be expected to reach 0 at some flip. This is a heuristic, not a proof. So "the stretch never runs out" is
+probably the wrong thing to prove, and the proof has to cover what comes after.
+
+**What comes after.** When the stretch is used up, the shift at the left end puts a block `[4]` there. Among 897
+walls made like the real ones with a stretch of 1 to 3, followed for 1,200 bounces, 85 reached this. In 51 of them the
+wall was back to one irregular block at the end, and in 34 it still had two. None had three, and none halted. All known
+halting walls have at least four irregular blocks close together. 
+
+In two walls followed step by step, the next flip of the left part decided what became of `[4]`. In one it had
+grown to `[12]` by a merge, was flipped as an ordinary block, and one marker was left. In the other it was still
+`[4]` with a value next to it, and became `0 0 0 <1>`: a new marker at the left end, with a wall of its own on its
+left (a third level). In every wall of a 50-second sample the two irregular blocks stayed at least 28 blocks apart, about the whole
+length of the left part when the second one appeared. So the statement to aim for is about spacing: a new marker is born at the left end, far from
+the others, and four of them never come close together.
 
 **One cycle.** The run repeats one cycle (`rules.py show 345 376` prints one):
 
@@ -409,6 +455,8 @@ g++ -O2 -o leftlang holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/leftlan
 ./leftlang small 3000 300000 1   # the same three escapes on small tapes, no halt
 ./leftlang nozz 20 200000        # all short tapes with no two 0s in a row: none halts
 g++ -O2 -o table holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/table.cpp
+./table 4600000 0 flips > f.txt  # the left part at each of its flips, 40 s
+python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/front.py predict f.txt   # the plain stretch; also: table, drift f.txt
 ./table 28384 1                  # rule table as a simulator, every bounce compared with the machine, 20 s
 gcc -O2 -o haltwalls holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/haltwalls.c
 ./haltwalls 5000000 1 2 16       # random walls that halt, by number of irregular blocks
@@ -450,10 +498,10 @@ The order-based idea of lead 44 does not apply as stated: the separators move li
    wall keeps a plain front so that those modes are never entered. A closed set would then be a certificate
    that Lean can check.
 6. A proof in the 4a+1 form. `py/rules.py` and `c/table.cpp` have a rule for every bounce of the real run after
-   the 13th. Next: (a) each rule in Lean, one induction each; (b) an invariant on walls with one marker under
-   which a rule always applies. Walls with several markers next to each other can halt, so (b) must show that a
-   second marker does not appear, or that few markers are harmless. A second marker can appear when the left end
-   is reached with no plain pair in front (`[4] v V'`), and nothing known keeps the plain front above 0.
+   the 13th. Next: (a) each rule in Lean, one induction each; (b) an invariant under which a rule always applies.
+   The plain stretch at the left end is predicted to run out two flips from now, so (b) has to allow a second and
+   further irregular blocks, and show that they stay far apart: how the wall between two markers grows and
+   shrinks is the open point.
 
 <!-- related machines: written by holdouts/related.py -->
 
