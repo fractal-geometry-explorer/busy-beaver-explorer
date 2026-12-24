@@ -124,9 +124,21 @@
    "text": "A unit snapshot ends <code>a b x 15</code>. To the next one x goes down by 3; the pair (a, b) becomes (a - 1, b - 3) or (a - 3, b - 3) as a is or is not a multiple of 3; when b is 3 the pair is taken in and x gains a - 3 or a - 5. 126 of 126 snapshot pairs in 2&middot;10<sup>7</sup> steps (<code>py/last_pair.py</code>). x is a budget fed by the pairs that arrive; it went from 27 to 135. Measured, not proved."
   },
   {
+   "level": "trusted",
+   "title": "One sweep is a finite rule on the unit boundaries",
+   "text": "Between sweeps the tape is a list of unit boundaries and stop marks. The head goes right to the leftmost stop mark and back, and moves each boundary it passes by 6, 4, 3 or 1 cells, chosen by a small finite automaton that reads only distances mod 6. Run freely, the rule agrees with the machine on every mark at all 2,044 arrivals at the left end between steps 20,520 and 2&middot;10<sup>7</sup>, and on 429 of 429 tapes edited near the left end. Measured, not proved.",
+   "where": "<code>py/sweep_rule.py</code>, <code>py/edited_tapes.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A halt needs the last long unit to become short",
+   "text": "Granting the sweep rule, the triples of neighbouring marks close under a sweep: 449 triples, every case with a rule, as long as the last long unit has more than 4 pairs of cells. The one case left out by that assumption (a boundary 4 cells after a stop) does lead to a halt in 32 of 33 edited tapes. The last long unit is 2,833 after 40,000 further sweeps of the rule; that it never becomes short is not proved.",
+   "where": "<code>py/unit_closure.py</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The unit sequences look like the fixed point of a substitution, generated one unit per sweep near each end; a proof would need that substitution (how the run at the right end is cut into units, and what decides between 3, 12 and 21), and then a check that the head's passes over the units never produce <code>1 A&gt;1</code>. <b>Next step (5 December 2026).</b> Find the substitution that generates the unit sequences on each side (how the run at the right end is cut into units, and what chooses between 3, 12 and 21), then check that the head's passes over the units never produce <code>1 A&gt;1</code>. DeepMind's Lean file accelerates this machine with a transducer, which is close to the substitution wanted: read the substitution off that transducer. <b>24 December 2026, night.</b> At the right end the units that still change come in pairs (b + 9, b) and (b, b), with a last pair (x, 15) whose x goes down by 3 per snapshot; a unit that is 1 short moves left through the pairs and lowers them by 3 (49 snapshots, measured). The rule that sends these is the next thing to decode. <b>Late.</b> The end of the tape is now an exact rule (last pair and the budget x). Open: which pairs further left are hit in a given round, and so what arrives at the end.",
+   "text": "Not known. The unit sequences look like the fixed point of a substitution, generated one unit per sweep near each end; a proof would need that substitution (how the run at the right end is cut into units, and what decides between 3, 12 and 21), and then a check that the head's passes over the units never produce <code>1 A&gt;1</code>. <b>Next step (5 December 2026).</b> Find the substitution that generates the unit sequences on each side (how the run at the right end is cut into units, and what chooses between 3, 12 and 21), then check that the head's passes over the units never produce <code>1 A&gt;1</code>. DeepMind's Lean file accelerates this machine with a transducer, which is close to the substitution wanted: read the substitution off that transducer. <b>24 December 2026, night.</b> At the right end the units that still change come in pairs (b + 9, b) and (b, b), with a last pair (x, 15) whose x goes down by 3 per snapshot; a unit that is 1 short moves left through the pairs and lowers them by 3 (49 snapshots, measured). The rule that sends these is the next thing to decode. <b>Late.</b> The end of the tape is now an exact rule (last pair and the budget x). Open: which pairs further left are hit in a given round, and so what arrives at the end. <b>24 December 2026, evening.</b> The whole sweep is now a finite rule, and with it a halt needs the last long unit to shrink to 4 or less. Open: prove the sweep rule in Lean, and prove that this unit stays long.",
    "where": ""
   }
  ],
@@ -137,7 +149,9 @@
   "gcc -O2 -o haltwatch holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/c/haltwatch.c && ./haltwatch 1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF 100000000",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF 1000000000",
   "python3 holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/py/route.py        # rewrites lean/Route.lean",
-  "python3 holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/py/last_pair.py   # the last-pair rule against the run (1 minute)"
+  "python3 holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/py/last_pair.py   # the last-pair rule against the run (1 minute)",
+  "python3 holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/py/sweep_rule.py 20000000   # the sweep rule against the machine (10 seconds)",
+  "python3 holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/py/unit_closure.py              # the closed set of triples (a few seconds)"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine sweeps back and forth and leaves behind, on each side, a long sequence built from a few kinds of block, in an order that never settles into a repeat. Working out the rule behind that order is the open part.",

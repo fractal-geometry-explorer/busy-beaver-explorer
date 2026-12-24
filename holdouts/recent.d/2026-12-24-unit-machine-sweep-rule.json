@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "reduction",
+ "title": "A machine that rewrites its whole tape reduced to one question about one number",
+ "text": "One sweep of 1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF is now a finite rule on the boundaries between its units; run freely it agrees with the machine on every mark over 2&middot;10<sup>7</sup> steps. Granting that rule, a closed set of 449 triples shows that a halt needs the long unit at the right end to shrink to 4 or less. The rule is measured, not proved, and that the unit stays long is open, so the machine is not decided.",
+ "rests": "trusted",
+ "machines": [
+  "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF"
+ ]
+}
