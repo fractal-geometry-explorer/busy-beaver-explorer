@@ -132,8 +132,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The base-4 rule of the first counter, for any number of markers</h3>
-        <p>Lean theorems <code>row_step</code> and <code>trip_carry</code>: a trip from one checkpoint to the next with the top marker at digit 3 over any row of lower markers follows the counter rule (the first marker below 3 goes up by one, every marker passed goes from 3 to 0, blocks gain a word at 1 to 2 and 3 to 0), for all block lengths, by induction on the length of the row. Built on 44 generated theorems about the packet (sweep of a block in 20n steps, turns, passes, the way back) for three marker sets. Not covered: the carry out of the lowest marker, and rows of the second counter with inert strings.</p>
-        <p class="where"><code>lean/Induct.lean</code>, <code>lean/Counter.lean</code> (written by <code>lean/counter_rules.py</code>)</p>
+        <p>Lean theorems <code>row_step</code>, <code>trip_carry</code> and <code>trip_carry_J</code>: a trip from one checkpoint to the next with the top marker at digit 3 over any row of lower markers follows the counter rule (the first marker below 3 goes up by one, every marker passed goes from 3 to 0, blocks gain a word at 1 to 2 and 3 to 0), for all block lengths, by induction on the length of the row. The stock is a row of markers at digit 0 with empty blocks, so the lowest carry is covered, and <code>trip_carry_J</code> is stated for the tape of the run (with its fixed string J). <code>py/check_rule.py</code>: 1,656 of 1,657 trips of the run between steps 45,000 and 2&middot;10<sup>7</sup> have this form and agree. Built on 48 generated theorems about the packet. Not covered: that the run keeps this form until the collapse, and the second counter.</p>
+        <p class="where"><code>lean/Induct.lean</code>, <code>lean/Counter.lean</code> (written by <code>lean/counter_rules.py</code>), <code>py/check_rule.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -213,7 +213,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The only halting transition is F reading 1; the machine halts exactly when A reads a 0 followed by 1 0 1. <b>Next step (24 December 2026).</b> Find a closed list of marker shapes that the collapse and the rebuild never leave (three digit sets, inert strings and tails are known so far); only then can the collapse (period 7 in the stock length), the waking of a dead counter and the end of the chain be stated and proved as rules for all generations. The counter rule of the first counter is proved in Lean for any number of markers; the second counter (inert strings) and the lowest carry are next. 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA has the same table (<code>holdouts/related.json</code>), so it probably runs the same counter.</p>
+        <p>Not known. The only halting transition is F reading 1; the machine halts exactly when A reads a 0 followed by 1 0 1. <b>Next step (24 December 2026).</b> Find a closed list of marker shapes that the collapse and the rebuild never leave (three digit sets, inert strings and tails are known so far); only then can the collapse (period 7 in the stock length), the waking of a dead counter and the end of the chain be stated and proved as rules for all generations. The counter rule of the first counter is proved in Lean for any number of markers; an invariant up to the end of the stock and the second counter (inert strings) are next. 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA has the same table (<code>holdouts/related.json</code>), so it probably runs the same counter.</p>
       </div>
     </div>
   </section>

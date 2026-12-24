@@ -69,10 +69,16 @@ for g in ('T','T2'):
         R.append((f"top_turn_{g}{d}",f"L {w(X[d])} ({U})^n+1 {TAIL0}",f"L {w(X[d+1])} ({U})^n+{1+gg} {TAIL1}",f"A trip that turns at the top marker (set {g}, digit {d})."))
 R.append(("top_pass_T",f"L {w('u')} {w(SETS['T'][3])} ({U})^n+1 {TAIL0}",f"L {P} {phi(SETS['T'][0])} ({V})^n+2 {w('1^7')} 0 0 0 0 R","A trip with the top marker (set T) at digit 3, first half: the packet goes on below the top marker."))
 R.append(("top_back_T",f"L D> {phi(SETS['T'][0])} ({V})^n+1 {w('1^7')} 0 0 0 0 R",f"L {w(SETS['T'][0])} ({U})^n+1 {TAIL1}","Second half: the way back over the top marker and block to the next checkpoint."))
+R.append(("level_pass_e0",f"L {w(S[0])} {w(S[3])} ({U})^n {P} R",f"L {w(S[1])} {w(S[0])} ({U})^n+2 D> R","A packet arriving at a block with its marker at digit 3, when the marker below is at digit 0 with an empty block (as in the stock a^7 a^7 ...): the lower digit becomes 1, its block stays empty."))
+R.append(("level_pass_e1",f"L {w(S[1])} {w(S[3])} ({U})^n {P} R",f"L {w(S[2])} {w('u')} {w(S[0])} ({U})^n+2 D> R","The same with the marker below at digit 1 with an empty block: digit 2 and a block of one word."))
+JW=w('a 1^6 a u a 1^8 u a 1^6 a 1^8 a^2 u 1^6')
+YJT="1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 1 1 1 1 1 1 1 0 0 0 1 1 1 1 1 0 1 1 1 1 1 1 1 1 1 1 1 0 0 0 0 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 1 1 1 1 1 1"
+R.append(("top_pass_JT",f"L {w('u')} {JW} {w(SETS['T'][3])} ({U})^n+1 {TAIL0}",f"L {P} {YJT} ({V})^n+2 {w('1^7')} 0 0 0 0 R","The first counter has the fixed string J = a 1^6 a u a 1^8 u a 1^6 a 1^8 a^2 u 1^6 between its lower blocks and the top marker.  A trip with the top marker at digit 3, first half: the packet goes on below J, which is left in a swept form with runs of zeros."))
+R.append(("top_back_JT",f"L {w('u')} D> {YJT} ({V})^n+1 {w('1^7')} 0 0 0 0 R",f"L {w('u')} {JW} {w(SETS['T'][0])} ({U})^n+1 {TAIL1}","Second half: the way back over the swept J (the head bounces off its zeros and touches the last word of the block below) and the top marker, to the next checkpoint."))
 def main():
     ths=[]
     for name,a,b,doc in R:
-        try: ths.append(prove(M,name,a,b,doc=doc,count_first=True,max_seg=60,rotate=False)[0])
+        try: ths.append(prove(M,name,a,b,doc=doc,count_first=True,max_seg=(30 if name.startswith(("level_pass_e","top_pass_JT","top_back_JT")) else 60),rotate=False)[0])
         except Exception as e:
             sys.stderr.write(f"FAIL {name}: {type(e).__name__} {str(e)[:300]}\n"); raise
     sys.stdout.write(rules_file("Machine","H60438",ths,f"Counter rules of {M}, generated; do not edit by hand."))

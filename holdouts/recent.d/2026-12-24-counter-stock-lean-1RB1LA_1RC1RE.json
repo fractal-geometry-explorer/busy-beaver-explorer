@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: the first counter with its stock in Lean, checked against 1,656 trips of the run",
+ "text": "The stock of the first counter, a run of a^7, turns out to be a row of markers at digit 0 with empty blocks, so the carry out of the lowest marker is an ordinary carry and every new level costs exactly 7 words. With two more generated rules and the fixed string J below the top marker, the Lean theorem trip_carry_J now describes a whole trip on the tape of the run for any number of markers. A script parses the run from blank tape between steps 45,000 and 2·10^7 in that form: 1,656 of 1,657 trips agree with the rule. The second counter and an invariant up to the collapse are not done; the machine stays open.",
+ "rests": "Lean kernel for the rule (lean/Induct.lean on lean/Counter.lean); direct simulation for the comparison with the run (py/check_rule.py)",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}
