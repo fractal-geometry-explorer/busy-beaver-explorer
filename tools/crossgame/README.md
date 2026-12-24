@@ -1,0 +1,75 @@
+# crossgame: visit sequences at a cut of the tape
+
+Written on 24 December 2026 for the twin defect sweepers `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA` and
+`1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA`, which have one transition table up to mirror image and start state. All runs
+use the table and the start of the first one. Neither machine is decided.
+
+## The setting
+
+The slow edge is the left one. A *round* runs from one edge visit (state E on the never visited cell left of the
+tape) to the next. Cut the tape Z cells from the edge. The part right of the cut is visited in a state from
+A, B, E, F and answers by letting the head leave to the left in a state from A to E. `FeAbAb` means: visited in F it
+answers E, then in A it answers B, then in A it answers B. The near part of the tape is played exactly; the far part
+is only known through the set of visit words it can produce.
+
+## Files
+
+| file | purpose |
+|---|---|
+| `exactgame_any.cpp` | visit words of all right sides with n real cells, as an exact minimal automaton for each n, and the game at the edge with Z known cells. The rest behind the n cells may answer anything, or is blank with `LEAST=1` |
+| `exactgame.cpp` | the same when the tape at the start of the round lies in a class: every piece of m+1 cells is in a list closed under all visits |
+| `evis.c` | the starting list for that class from the real run |
+| `joint.cpp` | questions and answers derived together as a least set, from the blank end and from the known cells, with the last K visits or with repeated blocks shortened (`RR`) as memory |
+| `windows.cpp` | tape pieces that occur at edge visits |
+| `snap.cpp`, `rle.py` | tape at chosen edge visits, written as runs of periodic words |
+| `visits.cpp` | visit words at each depth during one round of the real run |
+| `front.cpp` | length of the 23-cell lattice at each edge visit, and the check of the 87-round schedule |
+
+```sh
+M=1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA
+for f in *.cpp; do g++ -O2 -std=c++17 -o ${f%.cpp} $f; done; gcc -O2 -o evis evis.c
+./exactgame_any $M 9 40 1e6                    # free rest: 18 states from n = 6, no halt inside
+LEAST=1 ./exactgame_any $M 35 40 3e7           # blank rest, every content of up to n cells
+./evis $M 1e8 1e6 13 40 > ez12.txt && LEAST=1 ./exactgame $M 49 40 12 ez12.txt 3e6
+./windows $M 1e8 && LIM=6e6 ./joint $M 40 12 0 400 S_12.txt
+./front $M 5e10                                # 3,943 rounds, a few minutes
+./snap $M 289 290 > s.txt && python3 rle.py s.txt 400
+```
+
+## Findings
+
+**Proved by finite computation (no independent checker yet).**
+
+* No halt can happen inside the tape. With any answers at all from the rest behind one real cell, no cell in front of
+  it is ever left into a halt (`exactgame_any`, "inner halts dropped: 0" from n = 1). A halt needs state C on the
+  never visited cell at the slow edge.
+* If the 40 cells next to the edge are `1101110110101110111011001011101101011101`, then for every content of up to 35
+  cells behind them and blank after that, no later round halts, even if those cells are replaced by any other content
+  of up to 35 cells at each edge visit. Only 48 beginnings of 40 cells ever occur.
+* With the class of tapes (list of 139 pieces of 13 cells, closed under all visits) the same holds up to 49 cells, and
+  those 40 cells come back to themselves every round.
+
+**Observed in the real run.**
+
+* The edge moves out exactly 3 cells per round. Behind it grows a lattice `1 (10111011010111011101100)^a`, and at each
+  depth inside the lattice the head's visits are the same word in every round, with period 23 in the depth.
+* The length F(r) of the lattice at round r satisfies F(r+87) = F(r) + 23 for every r from 160 to 3,856 (all rounds of the
+  first 5*10^10 steps), whatever happens deeper in the tape.
+* At edge visits the tape is a chain of at most a few dozen runs of `1011`, `0101110110` and the lattice, with a fixed
+  list of joints. The number of different 60-cell pieces is 2,194 after 3*10^7 steps and still 2,194 after 2*10^10.
+* Next to the lattice a short series of 5 or 3 rounds repeats, each series fed by the run behind it. When that run is
+  used up, a longer series one level deeper refills it. The machine works like a counter with several levels.
+
+**What does not close.**
+
+* From above (free rest) the automaton stops at 18 states, but the game keeps two false losing plays in which the
+  rest answers `EbFe` again and again.
+* A finite list of impossible visit words (up to 28 visits, inside the class) makes the edge safe, but the list has to
+  grow without end to justify itself; stopped at 35,000 entries.
+* `joint` with short memory (K up to 8, or repeats shortened to 2) finds a halt. For 26 such plays the tape was
+  written out and run from the known beginnings: 25 return to a known beginning, one had not returned after 3*10^6
+  steps. None halts, so these look like false alarms. With long memory (K = 12 and more) it finds no
+  halt, but it does not finish: stopped at 35 million cases, with pieces of 6 to 60 cells.
+* Likely reason: in a run of `1011` the head leaves blocks behind on `Ab` visits and takes the same number back on
+  `EbFe` visits. A cut inside a long run sees two unbounded counts that have to be compared, which a memory of
+  fixed size cannot do. A proof along these lines needs counts in the invariant, for example as in `../symsim/`.
