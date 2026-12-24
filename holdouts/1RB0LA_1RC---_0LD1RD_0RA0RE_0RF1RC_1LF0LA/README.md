@@ -565,6 +565,19 @@ digits and `e = 2N + 3`; its group of marks has the gaps `2^e + D(m)` with
   lead gap and first mark), the staircases between levels and the model itself are checked, not proved. And the law
   covers only the near end. Where it stops, the walkers meet the outer, not yet full levels and the remains of the old
   main counter; the absorptions happen there, and that part has no closed form yet. The machine stays open.
+- **Behind the level that is filling up (observed, levels 0 to 3, in front of an endless gap; `levels_far.py`).** While
+  level `j` fills, the walkers that pass it have `2N + 2` digits instead of `2N + 3`. They build groups of their own
+  behind it, at every doubling of `N`, and these follow the ruler pattern too: for level 1 the walkers have 29, 60,
+  29, 122, 29, 61, 29, 246, ... digits. The offsets of these outer marks are not small numbers but fractions of powers of 4
+  that grow with `c`. When level `j` is full, the groups behind it break up within a few visits, and one long walker
+  absorbs everything there and leaves a single staircase far out (278, 1,070, 4,191 and 16,318 digits for levels 0 to 3).
+  Level `j + 1` then starts to fill in the same way in front of it.
+- **What that leaves open.** The break-up at the end of a level, and the meeting with whatever stands further out: an
+  older staircase or, in the real run, the remains of the main counter (the absorptions). The break-up compares
+  fractions like `1.4584 * 2^115` with powers of 2. These look as if they settle to fixed values as levels grow, which
+  would give a margin again, but that is not shown. One more warning: after the break-up of level 3 the endless-gap
+  run entered level 4 with the two kinds of group swapped (odd marks without a staircase, even marks with one of 254
+  digits). Neither long run has shown this form in the cycles checked, but a proof has to cover it.
 
 ## Pages
 
