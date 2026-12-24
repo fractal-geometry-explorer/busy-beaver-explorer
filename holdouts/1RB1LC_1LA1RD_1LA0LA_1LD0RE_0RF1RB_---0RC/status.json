@@ -200,9 +200,15 @@
    "where": "<code>py/rebuild.py deep</code>"
   },
   {
+   "level": "heuristic",
+   "title": "A halt does not depend on what the left counter holds",
+   "text": "From the real tape after epoch 10, with a random string (no two 0s in a row, random length) put into the left end at every rebuild in place of the true count: 850 trials, 9,450 epochs, no halt, last run 6 every time. The material the counter leaves is clean (runs of 3, 5, 9 and a few <code>3 1 3</code>) after three rebuilds, and in clean material the rebuild is a finite-state rule (the state of a block at the visit is decided by its right neighbour in 309 of 313 cases met).",
+   "where": "<code>py/rebuild.py randleft</code>, README"
+  },
+  {
    "level": "open",
    "title": "The restructures, and the question itself",
-   "text": "Not known, and enough for a proof that it never halts: a description of the words the epoch map produces (which runs of 1 survive as <code>3 1 3</code>, and under which stream), shown closed under the epoch map with no halt. The epoch map is now a finite computation per block plus a counter of strings, so this is a finite check once the set is guessed. None of it beyond runs of 5 is in Lean.",
+   "text": "Not known, and enough for a proof that it never halts: a set of words, closed under the epoch map for every string the left end may hold, in which the last run is 6 and the stream reaching it is one of the five. The experiments say such a set exists and does not involve the arithmetic of the counts. None of this beyond runs of 5 is in Lean.",
    "where": ""
   }
  ],

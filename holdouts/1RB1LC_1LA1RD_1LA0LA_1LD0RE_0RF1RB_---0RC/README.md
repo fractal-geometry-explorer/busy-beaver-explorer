@@ -326,6 +326,36 @@ at most two runs per rebuild.
 closed under the epoch map, which is now a finite computation per block plus the string counter; and the pieces of
 it in Lean.
 
+## Toward a closed description of the words (24 December 2026, late)
+
+**The word in generations.** Compare the tape after one rebuild with the tape after the next, cell by cell from
+the right end: about a third of the old word (its right part) is carried over unchanged, 6 or 8 cells further from
+the end; the rest is rewritten. Sorted by age (the rebuild at which the cells were added), the word after epoch 28
+(9,040 runs) is:
+
+| age in rebuilds | runs | run lengths | streams at the run starts |
+|---|---|---|---|
+| 0 (just left by the counter) | 2,630 | 1 (1,636 of them), 5, 9, 13, 17, 21, ...: almost all of the form 4k+1 | 101 different, Fibonacci words of many orders |
+| 1 | 1,869 | 1, 3, 5, 7, 9 and a few longer | 30 |
+| 2 | 1,185 | 3, 5, 9, with 28 runs of 1 and 7 of 7 | 12 |
+| 3 and more | 2,310 | 3, 5, 9 and seven runs of 1, each as `3 1 3` | the five, and twice B(D), (E) at a `3 1 3` |
+
+So the counter's material is clean after three rebuilds, and the top, which eats at most two runs per rebuild,
+works in material that is dozens of rebuilds old.
+
+**In the old part the rebuild is a finite-state rule.** For 13,541 words without raw material (random odd runs
+and everything they turn into, with fives on the left) the state of a block at the visit that ends in B (which of
+its waiting shapes it is in) was decided by its run, its stream, the next run and the next block's state in 309 of
+313 cases met, with only seven streams occurring. In the four others (a run of 5 or 11 under BE.. before a run of 7 or 13) there are two
+possibilities. In the material of age 0 this fails: there the state depends on remainders of the huge counts.
+
+**A halt does not depend on what the left counter holds** (`py/rebuild.py randleft`). From the real tape after
+epoch 10, put at every rebuild a random string with no two 0s in a row into the left end in place of the true count
+(of the true length in 450 trials, of a random length up to twice that in 400): in 850 trials and 9,450 epochs no halt, and the last run was 6 after every rebuild. So the
+reason it does not halt should be a property of words that holds for every counter value, not arithmetic of the
+counts. That is the description still to be found: a set of words, closed under the rebuild for every string the
+left end may hold, in which the last run is 6 and the stream that reaches it is one of the five.
+
 ## What is established
 
 **Proved in Lean, kernel only** (`lean/Blank.lean`): the halting configurations (`step_none_iff`); no halt in 10,000
@@ -463,6 +493,7 @@ python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py check
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py closure
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py real
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py deep 32
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py randleft 100 10
 ```
 
 ## Pages

@@ -17,7 +17,7 @@ Command `iterate RUNS [K]` applies K rebuilds under the stream D.. and prints th
 Command `closure N` iterates rebuilds on N random words (see cmd_closure).
 Command `real` follows the whole machine (left end included, see `epoch`) and compares with the plain run;
 `deep K` follows it for K epochs and compares with the tape of the deep run.
-usage: python3 rebuild.py check [N] | iterate 5,5,3,3,5,6 [K] | closure [N] | real [K] | deep [K]
+usage: python3 rebuild.py check [N] | iterate 5,5,3,3,5,6 [K] | closure [N] | real [K] | deep [K] | randleft [TRIALS EPOCHS SEED]
 """
 import random
 import sys
@@ -151,21 +151,25 @@ def situation(runs, stream):
     return visits, cells, top, e
 
 
-def epoch(runs):
+def epoch(runs, digits=None):
     """One whole epoch of the machine from the tape `0 1 0 W` (head in C on the first 0, W the word `runs`) to the
     next such tape: (visits, new W), or (problem, None).
 
     The left end alone is a counter: after its n-th sending-on its cells are the n-th string of fib_string after
     the first, written with `1 1` for 1 and `0 0` for 0, and it sends F if the string ends in 0 and D if it ends
     in 1. A first run of 3 or more does nothing on F, so W behaves as under D D D ..; if it used m arrivals in D,
-    the counter stands at the string fib_string(m) followed by 1."""
+    the counter stands at the string fib_string(m) followed by 1.
+
+    `digits`, if given, is a function (length of the true string) -> list of digits put in the left end instead:
+    an experiment (cmd_randleft), not the machine."""
     if runs[0] < 3:
         return 'FIRST RUN 1', None
     vis, cells, top, m = situation(runs, ('', 'D'))
     if cells is None:
         return vis, None
     left = [0] * 6
-    for d in fib_string(m) + [1]:
+    true = fib_string(m)
+    for d in (true if digits is None else digits(len(true))) + [1]:
         left += [d, d]
     t = left + cells + top + [0] * 4
     pos, st = len(left) + len(cells) - 1, S.A
@@ -229,6 +233,35 @@ def cmd_deep(k=32):
             i, vis, len(w), sum(w) + len(w), w[-1], len(w) - 1 - ones[-1] if ones else '-', time.time() - t0,
             '   <- ends in the %d runs of the deep run at 3.6e4095' % len(data) if same else ''), flush=True)
     return met or k < 32
+
+
+def cmd_randleft(trials=100, epochs=10, seed=1, start=10):
+    """Does a halt depend on what the left counter holds? From the real tape after `start` epochs, run `epochs`
+    more, but at every rebuild put a random string with no two 0s in a row (and of random length up to twice the
+    true one) into the left end instead of the true count. Counts the trials that halt or lose the last run 6."""
+    rnd = random.Random(seed)
+
+    def digits(n):
+        d = [1]
+        for _ in range(rnd.randint(2, 2 * n) - 1):
+            d.append(1 if d[-1] == 0 else rnd.choice([0, 1]))
+        return d
+    w0 = [8]
+    for _ in range(start):
+        w0 = epoch(w0)[1]
+    bad = done = 0
+    for _ in range(trials):
+        w = list(w0)
+        for _ in range(epochs):
+            if w[0] < 3:
+                break
+            vis, w = epoch(w, digits)
+            done += 1
+            if w is None or w[-1] != 6:
+                bad += 1
+                break
+    print('%d trials, %d epochs with random left-end contents: %d halted or lost the last run 6' % (trials, done, bad))
+    return bad == 0
 
 
 def cmd_check(n=300):
@@ -306,6 +339,8 @@ def cmd_closure(n=2000, seed=3):
 
 
 if __name__ == '__main__':
+    if sys.argv[1] == 'randleft':
+        sys.exit(0 if cmd_randleft(*[int(a) for a in sys.argv[2:]]) else 1)
     if sys.argv[1] == 'deep':
         sys.exit(0 if cmd_deep(*[int(a) for a in sys.argv[2:]]) else 1)
     if sys.argv[1] == 'real':
