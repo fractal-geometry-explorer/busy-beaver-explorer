@@ -239,3 +239,26 @@ that at a feasible size. The description that fits is at the level of runs: an a
 ones exact, long ones by parity or mod 4), the twelve moves as the step relation (they are Lean theorems
 already), and the same closure with the block as a bound. That engine is not written.
 
+## The closure at the level of runs fills up (24 December 2026, late night)
+
+`py/closure_runs.py` is the engine proposed above: runs of more than K ones are one token with a parity, the left
+part is any list of runs whose every N consecutive run classes are in a learned set, the block is a bound, and
+the steps are plain machine steps (long runs are crossed by F in one move and by B and D by parity). It runs, and
+it does not close: with K = 4 or K = 6 and patterns of N = 3 runs it passes 1.5 million abstract tapes in the
+first round, and by then the learned set contains **every** triple of run classes (216 of 216, 512 of 512). The
+left part has become "any runs", which the first closure test already showed is too weak. The cause is a
+feedback: an abstract tape that is not a real one leaves its own patterns in the set when the head moves on,
+and those allow more tapes that are not real.
+
+For comparison, the real left part at wall visits uses 335 of the 729 triples of runs clipped at 9. So a set
+that small is not what a closure of this kind finds on its own, and longer patterns only postpone the filling
+up while the number of abstract tapes grows.
+
+**Where this leaves the machine.** Three closure engines (any left part, cell patterns, run patterns) all fail
+for the same reason: the bound of four cells per visit depends on parities along the whole trip to the left,
+and these engines forget what the trip did as soon as it is a few runs away. What is known and checked:
+the twelve moves and the wall rules (Lean), a halt only behind the block (hand argument), gain 4 and loss 1 to 4
+on 21,383 visits (10^9 steps), and the exact cost rule for odd x. What a proof still needs is a statement about
+the trip itself: for instance that the tape left of the block is always a tape a trip has just rebuilt, in a
+form small enough to state. I do not have that statement.
+
