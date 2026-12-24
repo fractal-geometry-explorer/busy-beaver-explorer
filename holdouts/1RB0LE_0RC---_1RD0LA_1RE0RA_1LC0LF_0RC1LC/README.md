@@ -98,8 +98,9 @@ Three observations, and one tool (`c/leftlang.cpp`) that checks them. None of th
 1. **At a right-end moment the tape has no two 0s in a row.** A right-end moment is state E stepping onto a new
    blank cell at the right end. This held at all 13,952 such moments of the first 3·10^9 steps, and it is much
    more robust than the block-size form: a tape made of any blocks of 1s with single 0s between them, ending
-   `0 1 1` with E on the blank after it, never halted in any test (all 17,711 such tapes of up to 20 cells, and
-   about 140,000 random longer ones), and its later right-end moments have the same shape (9,000 checked).
+   `0 1 1` with E on the blank after it, did not halt in these tests (all 17,711 such tapes of up to 20 cells, and
+   about 140,000 random longer ones; rare walls that do halt were found later, see "Walls that halt" below), and
+   its later right-end moments have the same shape (9,000 checked).
    Of 1.5 million fully random tapes 129 halt, and they share `0 0` before a `0 1 1 0` pattern.
 2. **Left of the head the tape always has a simple block form.** At every one of the steps 10^6 to 3·10^9 of the
    real run (`leftlang run 3000000000`, 46 s, no exception): blocks of 1s separated by single 0s; the first block
@@ -197,10 +198,12 @@ shapes and what follows them are not independent.
 **On arbitrary tapes the bounce is not local at all.** On a tape of arbitrary blocks (no two 0s) one bounce can
 sweep the whole tape several times and rewrites it towards the 4a+1 form (for 20,000 random tapes of up to 11
 blocks the head returned up to 80 cells into cells it had already rewritten). In the real run this return is at
-most 19 cells, twice more (87 and 639 cells). So "no two 0s in a row" is the right statement at right-end
+most 19 cells, twice more (87 and 639 cells). So "no two 0s in a row" holds at right-end
 moments, but the proof has to go through the 4a+1 form, not through arbitrary tapes.
 
-**Which set is closed, and why a finite-memory closure does not reach it (24 December 2026, last).** Random
+**Which set is closed, and why a finite-memory closure does not reach it (24 December 2026, last).**
+*Corrected later the same day: S below is not free of halts. It contains rare walls that halt ("Walls that
+halt" below), so no closure of S itself can succeed, and the class to prove has to limit the markers.* Random
 tapes of 4a+1 blocks with defects anywhere, any left end and one marker (3,000 tapes, 3·10^6 steps each), and
 the same with 0 to 14 irregular blocks (6,000 tapes, 2·10^6 steps each): no halt, and no two 0s in a row at any
 of 7 million right-end moments. But the 4a+1 form is not kept: from no irregular block at all, up to 5 blocks
@@ -265,7 +268,8 @@ on the left and 10 or 14 cells on the right, every pair of halting states is sti
 
 `py/bsim.py` learns its windows from the machine. **`py/rules.py`** is the same bounce with every rule
 written out. The wall at a right-end moment is the list of its blocks of 1s, and each block is one token:
-block 4a+1 is the value `a` (a lone 1 is the value 0), block 4S+2 is the marker `<S>`. Count places from the
+block 4a+1 is the value `a` (a lone 1 is the value 0), block 4S+2 is the marker `<S>`, and any other block of
+length n is `[n]`. Count places from the
 right end: the last token is on a value place, the one before it on a separator place, and so on. A wall is
 **regular** when every value place holds a value of at least 1 and every separator place holds 0. The
 rightmost token that breaks this is the active one (starred below), and the bounce is decided there.
@@ -274,6 +278,7 @@ rightmost token that breaks this is the active one (starred below), and the boun
 |---|---|---|---|
 | merge | `a 0* 0 c` | `a+c` | `0 1` |
 | shift | `a 0 b* c` | `a+1`, then 2b-1 zeros, then `c-1` | `0 1` |
+| push | `x b* c` with x at least 1 | `x 0 1`, then 2b-1 zeros, then `c-1`; the head goes on to the next break on the left | (by that break) |
 | marker step | `x <S>* c` | `<x>`, then 2S zeros, then `c-1` | `0 1` |
 | end step | `W 0 0*` at the right end | `W 1` | nothing |
 | turn | `W c 0 <0>*` at the right end | the bounce of `W c+1`, then `0 0` | (inside) |
@@ -292,20 +297,65 @@ makes one bounce of its own. First the value before the marker grows by 2 and th
 | `c 0 <S> 0 V`, S at least 2 | `c+2 0 0 0 <0> 0`, then S-2 pairs `0 0` | flipped, wall ends in `<0>` |
 | `c 0 <1> 0 v V'` | `c+2 0 0 0 <1> 0`, then v-1 pairs `0 0` | V' flipped, wall ends in `<0>` |
 | `c 0 <0> 0 1 0 v V'` | `c+2 0 0 0 <v>` | V' unchanged, `0 1` appended |
-| `c 0 <0> 0 2 0 v V'` | `c+2 0 0 <0> 0 0 v` | V' unchanged, `0 1` appended |
+| `c 0 <0> 0 v V'`, v at least 2 | `c+2 0 0 <0>`, then `v-2` | V' unchanged, `0 1` appended |
 
-Then merge, shift or marker step is applied at the rightmost break of `H c+2`, without its appended pair.
+Then merge, shift, push or marker step is applied at the rightmost break of `H c+2`, without its appended
+pair. When there is no separator before the marker (`H x <S>*` with x at least 1), the left part bounces
+twice: one local rule at the break of `H x`, then `0 0` is put before the marker and the left bounce above
+follows with c = 0. When `H x` has no break it is flipped instead of the first of these two bounces.
+
+**The left end.** The blank left of the tape acts as a block of length 0, and a block `[4k]` as a value that
+grows by 4 cells per unit. So merge and shift need no new case: `0* 0 c` at the left end gives `[4c]`, and
+`0 b* c` gives `[4]`, 2b-1 zeros, `c-1`. A wall `[4k] 0 V` with V regular is flipped with 2k+1 zeros in
+front, and `[4] v V'` gives `0 0 0 <1> 0`, v-1 pairs `0 0`, and V' flipped. This last one is where the marker
+of the real run comes from (bounce 317).
+
 So the left part is a wall of the same kind, one level up: it makes one bounce per cycle of the right part,
 its plain value is 2 where the right part has 1 (a value 0 before the marker grows to 2, which is its
 appended pair), and the flip of the table is what happens when it has no break and the head reaches the left
 end of the tape. On 4,000 random walls of this shape (S from 0 to 4, c from 0 to 3, one break of each
 kind in the left part) the rule equals the machine every time.
 
-`rules.py check 3e9` runs the table next to the machine: of the first 28,384 bounces (to step
-3,000,199,684) it covers 28,351, and every covered bounce equals the machine. Merge and shift are 97% of
-all bounces. The 33 bounces without a rule are 28 at the left end or among the first 317 bounces, and 5
-single forms at the marker (a marker that follows a value without a separator, a `<0>` followed by the value
-3, and a left part with two breaks next to each other).
+**On the real run the table is complete.** `rules.py check 3e9` runs it next to the machine: of the first
+28,384 bounces (to step 3,000,199,684) only 9 have no rule, the last of them bounce 13 (short walls of up to 16
+blocks with `[3]` or `<0>` at the end), and every other bounce equals the machine. `c/table.cpp` is the same
+table as a stand-alone simulator, which needs only the distance to the next break for each bounce. With every
+bounce compared it gives the same result (17 s). On its own it ran past bounce 16,777,216 (about 10^15 steps, estimated
+from the bounce count; the known run without a halt is longer), and no other wall without a rule came up. The
+tape at bounces 2^16, 2^17, 2^18, 2^19 and 2^20 (4.19·10^12 steps) is the same as in `bsim.py`. After every
+flip from bounce 400 to 4,469,993 the wall has exactly one irregular block besides the final `<0>`. The plain
+front has 3 or 4 pairs at bounces 2^17 to 2^24.
+
+**Walls that halt.** The table is not total on all walls, and it cannot be: some walls with no two 0s in a row
+do halt. The first ones found are, as block lengths with the final 11 as the last 2,
+
+    1 11 1 1 10 2 1 2 1 6 2                      halts after 635 steps
+    1 10 6 10 1 6 2 1 2 1 10 1 2 6 11 2          halts after 905 steps
+
+(checked with a separate plain simulator). In `c/haltwalls.c` 5 million random walls with irregular blocks of
+2, 6 or 10 cells give 236 halts within one bounce: none among 2.6 million walls with at most 3 irregular
+blocks, 3 with four, 51 with five. Another 5 million with irregular blocks of any length give one halt, with
+five. The halting walls printed all contain `2 1 2 1` after a block of 6 or 10 and before another one, that is
+`<S> <0> 0 <0> 0 .. <S'>` with S and S' at least 1: several markers next to each other. Following random walls
+for 300,000 steps each (82,000 walls) gave one halt, from five irregular blocks, and none from the 61,000 that
+start with at most two. The real run has had one marker from bounce 317 to at least bounce 4,469,993. So a proof does not need the table
+to be total. It needs an invariant that keeps the markers from piling up, and one marker (or few) is the
+candidate.
+
+**One marker stays one marker while the plain front lasts (tested, not proved).** Random walls with one
+marker, values 0 to 3 around it, and a front of plain pairs `0 1` at the left, followed for up to 150 bounces on
+the machine:
+
+| plain pairs in front | walls | a second irregular block appears |
+|---|---|---|
+| 0 | 15,809 | 12,348 |
+| 4 | 5,278 | 504 |
+| 12 | 4,395 | 0 |
+
+(The final `<0>` after a flip is not counted.) In the examples printed the second block appears at the left end. No bounce of
+these 2.2 million halted, and wherever the table has a rule it was right. These walls do reach forms the table
+lacks, mostly a marker or `[3]` as the last block. So the open part is the left end: the front of the real run
+has 3 or 4 pairs, and a proof has to show that it is never used up, or that what follows is harmless.
 
 **One cycle.** The run repeats one cycle (`rules.py show 345 376` prints one):
 
@@ -358,6 +408,10 @@ g++ -O2 -o leftlang holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/leftlan
 ./leftlang close 20463386        # closure with exact right side: 0 halting, 5 escapes
 ./leftlang small 3000 300000 1   # the same three escapes on small tapes, no halt
 ./leftlang nozz 20 200000        # all short tapes with no two 0s in a row: none halts
+g++ -O2 -o table holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/table.cpp
+./table 28384 1                  # rule table as a simulator, every bounce compared with the machine, 20 s
+gcc -O2 -o haltwalls holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/haltwalls.c
+./haltwalls 5000000 1 2 16       # random walls that halt, by number of irregular blocks
 python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/bsim.py check 3e9   # block simulator, every bounce against the machine, 42 s
 python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/bsim.py run 1500    # 25 minutes: 7.6e13 steps
 python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/rules.py check 3e9  # hand-written rule table against the machine, 2 minutes
@@ -395,13 +449,11 @@ The order-based idea of lead 44 does not apply as stated: the separators move li
    (first block `1111` or `11`, two markers) without bringing halting configurations back, or prove that the
    wall keeps a plain front so that those modes are never entered. A closed set would then be a certificate
    that Lean can check.
-6. A proof in the 4a+1 form. `py/rules.py` has the rule table by hand (merge, shift, marker step, end step,
-   turn, flip, left bounce). Still to write: five rare forms at the marker and the left end, both listed by
-   `rules.py check`, and what happens when the left part has a marker of its own (a third level). Then each
-   rule is one induction in Lean, and the open question becomes whether the rules are total on the walls they
-   produce. The left end must be part of the invariant, since the plain front goes down to 3 pairs and nothing
-   keeps it from 0. A faster checker for the table (it now runs the machine once per bounce) and a port of
-   `bsim.py` to C would reach 10^16 steps and more.
+6. A proof in the 4a+1 form. `py/rules.py` and `c/table.cpp` have a rule for every bounce of the real run after
+   the 13th. Next: (a) each rule in Lean, one induction each; (b) an invariant on walls with one marker under
+   which a rule always applies. Walls with several markers next to each other can halt, so (b) must show that a
+   second marker does not appear, or that few markers are harmless. A second marker can appear when the left end
+   is reached with no plain pair in front (`[4] v V'`), and nothing known keeps the plain front above 0.
 
 <!-- related machines: written by holdouts/related.py -->
 

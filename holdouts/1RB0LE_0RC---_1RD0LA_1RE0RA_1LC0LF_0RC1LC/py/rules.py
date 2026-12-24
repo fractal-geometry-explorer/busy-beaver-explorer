@@ -19,6 +19,8 @@ decided there:
 
     merge        a 0* 0 c        ->  a+c                   + 0 1    (0 on a value place; a may be a marker)
     shift        a 0 b* c        ->  a+1, 0^(2b-1), c-1    + 0 1    (b >= 1 on a separator place)
+    push         x b* c          ->  x 0 1, 0^(2b-1), c-1           (x >= 1; the head goes on to the next
+                                                                     break on the left, in the same bounce)
     marker step  x <S>* c        ->  <x>, 0^(2S), c-1      + 0 1    (marker on a separator place)
     end step     W 0 0*          ->  W 1                            (0 on the last place)
     turn         W c 0 <0>*      ->  bounce(W c+1), 0 0             (marker <0> on the last place)
@@ -31,9 +33,14 @@ separator after it becomes 1 0 followed by v-1 pairs 0 0, and the wall ends in <
 value before the marker grows by 2, the marker moves on, and the left part H makes one bounce of its own by
 merge, shift or marker step: H is a slower wall whose right end is the marker.
 
-`check` lists the bounces without a rule: the left end, the first bounces, and a few rare forms at the marker.
+Without a separator before the marker the left part bounces twice.  The blank left of the tape is a block of
+length 0, so merge and shift also hold at the left end.
+
+After bounce 13 the table covers every bounce of the real run that was checked.  It is not total on all
+walls: some walls with several markers next to each other make the machine halt (c/haltwalls.c).
 
 Usage:  rules.py check STEPS      e.g. rules.py check 3e9  (about two minutes)
+        rules.py sample SECONDS BOUNCES   let bsim.py run for SECONDS, then check the next BOUNCES bounces
         rules.py show FROM TO     print the walls of bounces FROM..TO with the rule used
 """
 import collections
@@ -58,10 +65,12 @@ def show(ts):
     return " ".join(str(t) if 0 <= t < MARK else (f"<{t - MARK}>" if t >= MARK else f"[{-t}]") for t in ts)
 
 
-def active(t):
-    """(index, on a value place?) of the rightmost token that breaks the regular pattern, or (None, None)."""
-    value_place = True
-    for i in range(len(t) - 1, -1, -1):
+def active(t, below=None):
+    """(index, on a value place?) of the rightmost token that breaks the regular pattern, or (None, None).
+    With `below`, only the tokens left of that index are looked at."""
+    start = len(t) - 1 if below is None else below - 1
+    value_place = (len(t) - 1 - start) % 2 == 0
+    for i in range(start, -1, -1):
         x = t[i]
         if value_place:
             if not 1 <= x < MARK:
@@ -70,6 +79,13 @@ def active(t):
             return i, False
         value_place = not value_place
     return None, None
+
+
+def add(a, c):
+    """The block a made longer by 4c cells; a = None is the blank left of the tape, a block of length 0."""
+    if a is None:
+        return -4 * c
+    return a + c if a >= 0 else a - 4 * c
 
 
 def F(v):
@@ -103,32 +119,45 @@ def flip(t, i):
     return out + [MARK]
 
 
-def rule(t):
-    """(name, wall after the bounce) or None when the table has no rule for this wall."""
-    i, vp = active(t)
-    if i is None:
-        return None
+def rule(t, below=None):
+    """(name, wall after the bounce) or None when the table has no rule for this wall.
+    `below` is used by the push rule: the head goes on to the next break left of that index."""
+    i, vp = active(t, below)
+    if i is None:                                 # a regular wall without a marker: every value is flipped
+        if below is not None or len(t) % 2 or not t or t[0] != 0:
+            return None
+        return "flip", [0] + [x for v in t[1::2] for x in F(v)] + [MARK]
     n, v = len(t), t[i]
-    if vp and v == 0 and i == n - 1 and i >= 1 and t[i - 1] == 0:
-        return "end step", t[:-2] + [1]
-    if vp and v == MARK and i == n - 1 and i >= 2 and t[i - 1] == 0 and 1 <= t[i - 2] < MARK:
-        r = rule(t[:i - 2] + [t[i - 2] + 1])
+    if below is None:
+        if vp and v == 0 and i == n - 1 and i >= 1 and t[i - 1] == 0:
+            return "end step", t[:-2] + [1]
+        if vp and v == MARK and i == n - 1 and i >= 2 and t[i - 1] == 0 and 1 <= t[i - 2] < MARK:
+            r = rule(t[:i - 2] + [t[i - 2] + 1])
+            if r is None or r[0] not in LOCAL:
+                return None
+            return "turn", r[1] + [0, 0]
+    if vp and v == 0 and i + 2 < n and 1 <= t[i + 2] < MARK:
+        a, c = t[i - 1] if i else None, t[i + 2]
+        return "merge", t[:max(i - 1, 0)] + [add(a, c)] + t[i + 3:] + [0, 1]
+    if not vp and 1 <= v < MARK and i >= 1 and i + 1 < n and t[i - 1] == 0:
+        a, c = t[i - 2] if i >= 2 else None, t[i + 1]
+        if 1 <= c < MARK:
+            return "shift", t[:max(i - 2, 0)] + [add(a, 1)] + [0] * (2 * v - 1) + [c - 1] + t[i + 2:] + [0, 1]
+    if not vp and 1 <= v < MARK and i >= 1 and i + 1 < n and 1 <= t[i - 1] < MARK and 1 <= t[i + 1] < MARK:
+        # push: x b* c -> x 0 1, 0^(2b-1), c-1, and the head goes on to the next break on the left
+        r = rule(t[:i] + [0, 1] + [0] * (2 * v - 1) + [t[i + 1] - 1] + t[i + 2:], below=i)
         if r is None or r[0] not in LOCAL:
             return None
-        return "turn", r[1] + [0, 0]
-    if vp and v == 0 and i >= 1 and i + 2 < n:
-        a, c = t[i - 1], t[i + 2]
-        if a >= 0 and 1 <= c < MARK:
-            return "merge", t[:i - 1] + [a + c] + t[i + 3:] + [0, 1]
-    if not vp and 1 <= v < MARK and i >= 2 and i + 1 < n and t[i - 1] == 0:
-        a, c = t[i - 2], t[i + 1]
-        if a >= 0 and 1 <= c < MARK:
-            return "shift", t[:i - 2] + [a + 1] + [0] * (2 * v - 1) + [c - 1] + t[i + 2:] + [0, 1]
+        return r
     if not vp and v >= MARK and i >= 1 and i + 1 < n:
         x, c = t[i - 1], t[i + 1]
         if 0 <= x < MARK and 1 <= c < MARK:
             return "marker step", t[:i - 1] + [MARK + x] + [0] * (2 * (v - MARK)) + [c - 1] + t[i + 2:] + [0, 1]
-    if vp and v >= MARK and i < n - 1:
+    if below is None and i == 0 and vp and v < 0 and v % 4 == 0 and i < n - 1:
+        return "flip", [0] * (-v // 2 + 1) + [x for w in t[2::2] for x in F(w)] + [MARK]
+    if below is None and i == 0 and not vp and v == -4 and n > 1:
+        return "flip", [0, 0, 0, MARK + 1, 0] + [0, 0] * (t[1] - 1) + [x for w in t[3::2] for x in F(w)] + [MARK]
+    if below is None and vp and v >= MARK and i < n - 1:
         r = flip(t, i)
         if r is not None:
             return "flip", r
@@ -143,6 +172,21 @@ def left_bounce(t, i):
     """t[i] is a marker on a value place, the right part V is regular and the left part has a break.
     The value c before the marker grows by 2, the marker moves on, and then the left part makes one
     bounce of its own (without the appended pair)."""
+    if i == 0 or 1 <= t[i - 1] < MARK:            # no separator before the marker: the left part bounces twice
+        r = rule(t[:i]) if i else ("flip", [0, MARK])
+        if r is not None and r[0] == "flip" and active(t[:i])[0] is None:
+            left, S, V = r[1][:-1], t[i] - MARK, t[i + 2]     # the left part is flipped, then meets the marker
+            if S == 0:
+                return "left bounce", left + [-4 * V] + t[i + 3:] + [0, 1]
+            if any(x != 1 for x in t[1:i:2]):
+                return left_bounce(left + t[i:], len(left)) if left[-2:] == [0, 0] else None
+            if S == 1:
+                return "left bounce", left + [0, 0, MARK + V] + t[i + 3:] + [0, 1]
+            return "left bounce", left + [0, MARK, S - 2] + t[i + 1:] + [0, 1]
+        if r is None or r[0] not in LOCAL:
+            return None
+        t = r[1][:-2] + [0, 0, 0] + t[i:]
+        i = len(r[1]) + 1
     if i < 2 or t[i - 1] != 0 or not 0 <= t[i - 2] < MARK:
         return None
     S, V = t[i] - MARK, t[i + 2::2]
@@ -161,11 +205,10 @@ def left_bounce(t, i):
         for v in rest:
             right += F(v)
         return "left bounce, flip", left + [0, 0, 0] + right + [MARK]
-    if V[0] == 1 and len(V) >= 2:                 # <0> takes two values and becomes <v2>
-        return "left bounce", left + [0, 0, 0, MARK + V[1]] + t[i + 5:] + [0, 1]
-    if V[0] == 2:
-        return "left bounce", left + [0, 0, MARK, 0] + t[i + 3:] + [0, 1]
-    return None
+    tail = t[i + 1:] + [0, 1]                     # 0 v1 0 v2 ... and the appended pair
+    if V[0] == 1:                                 # <0> takes two values and becomes <v2>
+        return "left bounce", left + [0, 0, 0, MARK + tail[3]] + tail[4:]
+    return "left bounce", left + [0, 0, MARK, V[0] - 2] + tail[2:]
 
 
 def machine(t):
@@ -190,12 +233,13 @@ def compress(t):
     return " ".join(out)
 
 
-def check(limit):
-    steps, blocks = bsim.first_moment()
-    t = [tok(b) for b in blocks]
+def check(limit=None, t=None, steps=0, bounces=None):
+    if t is None:
+        steps, blocks = bsim.first_moment()
+        t = [tok(b) for b in blocks]
     used, open_cases, first_open = collections.Counter(), collections.Counter(), {}
     n = last_plain = 0
-    while steps < limit:
+    while (limit is None or steps < limit) and (bounces is None or n < bounces):
         truth, ds = machine(t)
         steps += ds
         n += 1
@@ -224,6 +268,19 @@ def check(limit):
         print(f"  {v:6d}  first at bounce {first_open[k]:6d}  {k}")
 
 
+def sample(seconds, bounces):
+    """Let bsim.py run for `seconds`, then check the table on the next `bounces` bounces."""
+    import time
+    steps, blocks = bsim.first_moment()
+    sim = bsim.Sim(blocks, steps)
+    t0 = time.time()
+    while time.time() - t0 < seconds:
+        if sim.bounce() != "ok":
+            raise SystemExit("bsim stopped")
+    print(f"start: bounce {sim.nb}, step {sim.steps:.4e}, {len(sim.tokens())} blocks")
+    check(t=[tok(b) for b in sim.tokens()], steps=sim.steps, bounces=bounces)
+
+
 def show_run(lo, hi):
     steps, blocks = bsim.first_moment()
     t = [tok(b) for b in blocks]
@@ -237,6 +294,8 @@ def show_run(lo, hi):
 if __name__ == "__main__":
     if len(sys.argv) == 3 and sys.argv[1] == "check":
         check(float(sys.argv[2]))
+    elif len(sys.argv) == 4 and sys.argv[1] == "sample":
+        sample(float(sys.argv[2]), int(sys.argv[3]))
     elif len(sys.argv) == 4 and sys.argv[1] == "show":
         show_run(int(sys.argv[2]), int(sys.argv[3]))
     else:

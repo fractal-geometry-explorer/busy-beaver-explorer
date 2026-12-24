@@ -177,9 +177,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/c/msim_ca.c</code>, <code>holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/py/check_msim_ca.py</code>; <code>python3 holdouts/1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/py/check_msim_ca.py deep 1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC 1e22 33554432</code></p>
       </div>
       <div class="card">
-        <h3>A hand-written rule table covers all but 33 of the first 28,384 bounces</h3>
-        <p>With each block of 1s written as a value (block 4a+1 is the value a), seven rules with explicit parameters (merge, shift, marker step, end step, turn, flip, left bounce) predict 28,351 of the first 28,384 bounces, up to 3&middot;10<sup>9</sup> steps, and every prediction equals the machine. The run repeats one cycle: a flip of the right part of the wall, a turn at the right end, then only merges and shifts. The part left of the marker is a wall of the same kind that makes one bounce per cycle. The 33 bounces without a rule are at the left end, among the first 317 bounces, or one of five rare forms at the marker.</p>
-        <p class="where"><code>py/rules.py check 3e9</code></p>
+        <h3>A hand-written rule table predicts every bounce after the 13th</h3>
+        <p>With each block of 1s written as a value (block 4a+1 is the value a), nine explicit rules (merge, shift, push, marker step, end step, turn, two flips, left bounce) predict every one of the first 28,384 bounces except nine among the first 13, up to 3&middot;10<sup>9</sup> steps, and each prediction equals the machine. The left end of the tape needs no rule of its own: the blank acts as a block of length 0. As a stand-alone simulator the table agrees with the block simulator at bounce 1,048,576 (4.2&middot;10<sup>12</sup> steps).</p>
+        <p class="where"><code>py/rules.py check 3e9</code>, <code>c/table.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>Some tapes of the right shape do halt</h3>
+        <p>Walls of blocks of 1s with single 0s between them can halt, for example block lengths 1 11 1 1 10 2 1 2 1 6 2 (635 steps from the right end). Of 10 million random walls 237 halt within one bounce, and all have at least four blocks whose length is not 4a+1. The real run has had one such block from bounce 317 to at least bounce 4.4 million. So &ldquo;no two 0s in a row&rdquo; is not enough for a proof; the invariant has to limit these blocks.</p>
+        <p class="where"><code>c/haltwalls.c</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
