@@ -131,6 +131,24 @@ the list above (all but turn 0, the start), and five more, four of which happen 
 
 These five are in `lean/Turns.lean` too (`turnD_n`).
 
+## A closed set of tapes: tried, not found (24 December 2026)
+
+`py/closedset.py` looks for a set of tapes that the machine maps into itself and that holds no halting tape. Tapes
+are written as cells and blocks `(w)^n` of repeated words, and a block's count is kept exactly up to a bound M and
+modulo P beyond it. From blank tape:
+
+| counts kept | result |
+|---|---|
+| none beyond 6 copies (M = 6, P = 1) | reaches a halting tape after 187,335 abstract tapes |
+| mod 2 (M = 4) or mod 4 (M = 8) | no halting tape and no closed set within 300,000 abstract tapes |
+
+The halt in the first row is `(1110)^n 1 1 A> 0 1 1 ...`: A on a single 0 in front of `11`. The real run has more
+zeros there, so the number of zeros in front of the right end matters, and a set that forgets block counts cannot
+work. With counts mod 2 or 4 the search finds no halt, but it does not close either: its tapes keep getting longer
+as the search goes on (more blocks side by side), as the real tape does when a new level starts. A closed set would
+have to repeat whole groups of blocks, which needs the level structure of the Decode section first. Nothing here is a
+proof either way.
+
 ## Reproduce
 
 ```sh
@@ -147,9 +165,9 @@ cd holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- && python3 py/turns.py --i
 
 More than a day. The next steps:
 
-- The 15 rules and 22 turns replay the run to 2·10¹¹ steps. Next: a set of tapes, written in the rules' words, that
-  the 37 moves map into itself. That would prove the list complete and the machine non-halting; failing that, compose
-  one round trip as a map on the block list.
+- The 15 rules and 22 turns replay the run to 2·10¹¹ steps. A closed set of tapes in words and counted blocks was
+  tried and does not close (section above). Next: compose one round trip as a map on the block list, and find what
+  starts a new level; a closed set needs both.
 - Find a finer sampling (the right-end B-events look regular) and the exact rule for one sweep, with the tail.
 - Understand when a level freezes and a new word starts (0100, then 0010, then 0001, and now perhaps a fourth level),
   and how halting (F1 read) could happen.
