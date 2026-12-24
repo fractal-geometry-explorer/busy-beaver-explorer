@@ -328,7 +328,8 @@ instead of tape cells. It is checked against the jump simulator, not proved.
 remains) and tabulates every side condition by level; 10,000 cycles were run, levels up to 8,126 digits.
 
 - **The safety statement.** A walker with `n` digits that reaches its maximum with `J` half-cells of gap left
-  is safe if `J >= 2n + 5`; a `J` of 0..4 is the halting case. An odd mark needs `K >= 2n + 5`.
+  is safe if `J >= 2n + 5`. An odd mark needs `K >= 2n + 5`. (These are the model's conditions; the machine halts only at the
+  one distance of `Halt.v`, see below.)
 - **Ruler levels.** At `n = 2^(j+3) - 3` (5, 13, 29, 61, 125, 253) three things repeat in every cycle that reaches
   the level: the odd-mark margin is exactly 2 (`K = 2n + 7`); the short overflow has `J = n + 14` (27, 43, 75,
   139, 267; the model's `overe` step, `n >= 13`); and the ordinary overflows have small values in closed form,
@@ -628,6 +629,18 @@ digits and `e = 2N + 3`; its group of marks has the gaps `2^e + D(m)` with
     restart). The proof does not cover remains with tape behind them.
   - `room_check.py`: at the merges of cycles 2, 6, 14, 30, 90, 266, 938 and 1,962 the remains have exactly this form and the walker
     has room. All eight arrive with 1 blank left.
+- **There is one distance that halts (`busycoq/round/Halt.v`, `higher/round/halt_law_check.py`).** A walker with `n` digits that lacks `w` to its maximum
+  dies safely when the gap has at least `2w + Z2(n) + 9` blanks left. With exactly 5 blanks less, `2w + Z2(n) + 4`, the machine halts,
+  whatever stands behind the mark (Coq: `mark_halts`, and `cycle_halts` from a restart tape).
+  - No other distance halted in plain simulation. 24,393 random walks against 2 to 5 marks, half of them aimed close to this distance: the 1,447 that
+    meet it halt before the next restart, 22,468 others return, 478 are undecided after 30 million steps. The other failed
+    conditions of the model (a short odd mark, a small overflow) are gaps in the rules, not halts. One exception to the rule, a halt less: the two least
+    values (`J` = 2, 3 right after an overflow) at an odd mark. Not covered: walks down to 0 digits, and odd marks with under 4 blanks behind.
+    Behind unusual tapes left by a failed condition a later walker can still halt (gap 2 behind a staircase end).
+  - How close the run comes (`outer.py 7`, 695,688 restarts of the pure run): the least distance in units of `4^n` is
+    0.00049 at level 4,095, then 0.0062 (1,023) and 0.0095 (2,047). It gets smaller as more levels are visited, as random fractions would, so no fixed
+    share of `4^n` is a safe margin that a proof could use. A halt needs the fraction to be exactly 0, a chance of about `4^-n` per visit.
+    In the real run, cycles 90 to 940, the least is 0.145 (level 254).
 - **No remainder rule for the distances.** The halting cases are exact distances between a walker's end and a mark, so a rule
   modulo a small number could exclude them. There is none for the moduli tried: over levels 0 to 5 of the pure run the
   214,000 distances take every remainder modulo 3, 4, 5, 7, 8, 9, 11, 13, 16 and 17, for even and for odd gaps.
@@ -676,5 +689,5 @@ g++ -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/sim2 
 sh holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/round/check_round.sh /path/to/busycoq   # every cycle of the round model is a run of the machine; the near-end law and the absorptions for the machine (Coq 8.20.1, 5 min)
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 margins.py 3000)   # margins by level on the pure run and their closed forms, 30 s
 gcc -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.c && python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.py   # the merge shortcut rule by plain simulation, n = 3..11, 15 s
-(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && g++ -O2 -o sim2 ../sim2.cpp && gcc -O2 -o p3rem p3rem.c && gcc -O2 -o arrive arrive.c && python3 back_check.py && python3 check.py && python3 absorb_check.py && gcc -O2 -o noroom noroom.c && python3 noroom_check.py second && ./sim2 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 300000000 rx > first.txt && python3 room_check.py first.txt)   # the merged counter's return, closed form against the jump simulator, 114 cases
+(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && g++ -O2 -o sim2 ../sim2.cpp && gcc -O2 -o p3rem p3rem.c && gcc -O2 -o arrive arrive.c && python3 back_check.py && python3 check.py && python3 absorb_check.py && gcc -O2 -o noroom noroom.c && python3 noroom_check.py second && python3 halt_law_check.py 940 && ./sim2 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA 300000000 rx > first.txt && python3 room_check.py first.txt)   # the merged counter's return, closed form against the jump simulator, 114 cases
 ```

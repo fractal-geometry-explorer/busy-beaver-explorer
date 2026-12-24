@@ -118,6 +118,7 @@ def derive(W):
                 if nv < 0 or nv.bit_length() <= 2 * n + 1: inc(I); return None
             c = M(n) - v
             if I <= c: inc(I); return None
+            if LOG is not None: LOG.append(('near', n, zz - (2 * c + Z2(n) + 4)))      # 0 would be a halt (busycoq/round/Halt.v)
             if zz >= 2 * c + Z2(n) + 9: return (c, zz - (2 * c + Z2(n) + 9))
             req(n >= 2, 'overflow at n = 1')
             J = min(I - c, 4**n)
