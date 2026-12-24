@@ -202,9 +202,36 @@ parameters; the waking of a dead counter and the second collapse have a few. Wha
 any of them. The number of marker shapes keeps growing with each generation (three digit sets, inert strings
 before digits, tails after the top block), so a proof by rules would need a closed list of shapes first.
 
+## The counter rule in Lean (24 December 2026)
+
+`lean/Counter.lean` (written by `lean/counter_rules.py` with the symbolic prover, checked by the Lean kernel) has 44
+theorems about one trip of the counter, each for every tape left and right of the stated cells and every block
+length. Words: u = `101011`, v = `111110`, a = `10`; the packet is `E> 1000111110`.
+
+* The moves of a trip: `start` (checkpoint to packet, 33 steps), `sweep` (the packet crosses `u^n` leftwards and
+  leaves `v^n`, 20n steps), `turn_Xd` (the packet turns at digit d = 0, 1, 2 of marker set X = S, T, T2 and the
+  digit becomes d + 1; one word is handed back, two at d = 1), `pass_X` (the packet passes digit 3 and leaves the
+  swept image of digit 0), `back_X` and `back_a` (the way back rebuilds digit 0), `cross_u'` in `Rules.lean` (the
+  way back over a block), `finish` (the tail is rebuilt, 31 steps, four new cells).
+* Whole trips, for all block lengths: `trip_Td` and `trip_T2d` (top marker at digit d = 0, 1, 2: digit d + 1, the
+  block gains a word exactly at d = 1) and `carry_Sd_T`, `carry_Sd_T2` (top marker at 3, the marker below at d: the
+  top digit becomes 0 and its block gains a word, the lower digit becomes d + 1). With the top marker in set T2
+  the carry also writes the inert string `1^6 u 1^6` before the new digit 0, out of three words of the lower
+  block. That is where the inert strings of the second counter come from.
+
+* **Any number of markers** (`lean/Induct.lean`, hand-written on top of the generated rules). A row of lower
+  markers and blocks is a list of pairs (digit, block length). `row_step`: a packet arriving at any row turns at
+  the first marker whose digit is below 3 and every marker it passed goes from 3 to 0, with the block gains of the
+  counter rule (function `nxt`); proved by induction on the length of the row. `trip_carry`: a whole trip, from a
+  checkpoint to the next, with the top marker (set T) at digit 3 over any such row.
+
+So the base-4 rule of the first counter is a Lean theorem for every number of markers and all block lengths, as
+long as the carry stops inside the row. Not in Lean: the carry out of the lowest marker (it eats the stock), and
+rows of the second counter, whose markers carry inert strings.
+
 ## Status
 
-Open. Lean: `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
+Open. Lean: `lean/Counter.lean` (one trip of the counter, see above), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
 `native_decide`), `lean/Rules.lean`. No halt in 3.07*10^19 steps (exact simulation, see above). The only halting
 transition is F reading 1: the machine halts exactly when A reads a 0 that is followed by `1 0 1`.
 
@@ -216,7 +243,8 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
   leave; without it the rules of the sections above cannot be stated for all generations.
 * Then prove, with parameters: the first collapse as a function of the stock length N (period 7, section
   "Synthetic stocks"), the waking of a dead counter, and the end of the chain.
-* Prove the counter rule (the four reflections of a packet at a marker and the pass through it) with symtm.
+* Counter rule in Lean: done for any number of markers of the first counter (section "The counter rule in
+  Lean"). Next: the passes at markers with an inert string (second counter) and the lowest carry.
 
 ## Check
 
