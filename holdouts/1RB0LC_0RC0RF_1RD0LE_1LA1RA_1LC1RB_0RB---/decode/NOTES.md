@@ -96,5 +96,52 @@ left in the form `01 (0100)^m 11`, whose next tick is the 7/5 reset of the first
 454 → 649, 741 → 1051, ...). The two phases alternate from then on. With no gate (first level) the same event is the
 reset above: the counter's own block is the bar for a while, against a right part of two to five cells.
 
-**Not done:** the bar-used-up event as rules for any right part (wake a block, park the bar, put it back), the end
-cases of the 7/5 reset (which decide when a new gate is made, as at 634), and where F could read a 1 in this picture.
+Both halves of this event are now rules for every length (`used_up_in`, `used_up_out` in `lean/Tick.lean`): with
+the bar at the left end of the tape, a gate with its flag at 1 behind it and any part R behind the gate,
+
+    0^inf (1110)^a 0 0111 01101 B> (0010)^(n+1) 01 0 R   becomes   0^inf (1110)^(a+1) 11010 (1011)^(n+1) 01 B> 00 R
+    (one tick of 0 0 R)
+    0^inf (1110)^(a+2) 11010 (1011)^(n+3) 0 C> 1 1 0 R   becomes
+          0^inf (1110)^2 0 (0111)^a 0110 10 (1110)^2 0 (0111)^n 01101 B> 0 0 R
+
+# One picture: a driver eats a block, one word a visit (24 December 2026, night)
+
+Read the bar from its left edge. `(1110)^a 0` is a *driver*: each time the head comes back to it, it turns one more
+word of the block in front of it into `1110` and sends the head right again. The block in front of it is a gate
+like any other, so its flag alternates: one visit clears the flag, the next is handed on to the part behind. That is
+the round of the first section (two words of the bar, one tick of the right part), and it is why a gate that the
+head has crossed looks like the bar's edge.
+
+When the driver has eaten its block, the words it made are swept back to the right as a block again, and the next
+block wakes up with a driver of its own, inside the first. A driver inside a nest does not run by itself: it moves
+only when a visit reaches it. The tape late in the run is a stack of such drivers, each waiting for the one outside
+it.
+
+**Where a halt can come from.** State F is entered in one place only: the driver's step. In 3·10^9 steps F is
+entered 61,224 times, always just after `1110` has been written and always on a 0 that the same step wrote two
+moves earlier (`c/fcen.c` counts the cells around every F). The halting transition is
+F reading 1, which needs B to read `1 1`. In the driver's step B reads `1 0`. So a halt needs the head to come
+back to a driver over a right part that does not start as a block does (`0 1 0 0 0 1 0 ...`). For every nest of
+gates around a counter that cannot happen (`nest_ticker`); what is not covered is the short stretch after a block
+is used up or rebuilt, where the forms `00 1010 (0010)^n`, `0000 (1000)^n`, `0110 (1000)^n`, `0011 (1000)^n`
+appear behind a gate. Those are the forms `py/nestsim.py` does not jump (below).
+
+# Running it by rounds (24 December 2026, night)
+
+`py/blocksim.py` keeps the tape as words with exact repeat counts and moves by sweeps (the 15 rules of
+`lean/Rules.lean`, plus sweeps it finds itself and checks on their own cells) and single steps. After every move
+its tape equals a direct run's (checked for 5·10^6 steps). `py/nestsim.py` adds two jumps on top: all the rounds of
+a bar at once (`bar_run`; each gate's flag is a binary digit, the counter takes ticks seven at a time), and the 7/5
+loop. If the innermost part is not a counter, the round jump stops before the first visit that would reach it.
+
+Checks: the run with jumps and the run without pass through the same tape at the same step after each of the
+first 88 jumps (to 8.8·10^10 steps); 4,400 jumps on random small tapes (nests up to five gates deep, junk at the core,
+random tape on the left) equal a direct run in tape and step count; and the block sizes at 5·10^21 steps (189, 634,
+40,230, 8,119, 92,820, 5,890,876, 1,188,870, 19,851,058, 48,010,874, 11,795,336, ...) are those of the README's
+list from the earlier macro run, up to the drift it describes.
+
+What still goes slowly: a driver deep in the nest moves one phase per visit that reaches it, and each such visit is
+walked move by move (a few hundred moves). The next jump to write is for that cycle (four phases a word).
+
+**Not done:** the driver inside a nest as rules (its four phases), the end cases of the 7/5 loop (which decide when
+a new gate is made, as at 634), and a proof that the forms after a used-up block never give B the cells `1 1`.

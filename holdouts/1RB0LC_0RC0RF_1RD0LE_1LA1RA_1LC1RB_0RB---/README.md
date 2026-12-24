@@ -45,7 +45,10 @@ See [decode/NOTES.md](decode/NOTES.md). Its first part (the growth law) is obser
 | native | no halt in 10⁷ steps | `lean/Blank.lean` |
 | kernel | 15 sweep rules, each for every n and every tape around (see below) | `lean/Rules.lean` (from `py/rules.py`) |
 | kernel | 7 round rules and 3 reset rules on blocks, for every block length | `lean/Rounds.lean` (from `py/rounds.py`) |
-| kernel | the right part of the tape as a nest of one-bit gates around a counter: every such nest answers the head's visit with another nest of the same depth (`nest_ticker`), and with such a right part a bar of b + 2j words is carried 2j words in j rounds (`bar_run`) | `lean/Nest.lean` (by hand), on the 11 rules of `lean/Tick.lean` (from `py/tick.py`) |
+| kernel | the right part of the tape as a nest of one-bit gates around a counter: every such nest answers the head's visit with another nest of the same depth (`nest_ticker`), and with such a right part a bar of b + 2j words is carried 2j words in j rounds (`bar_run`) | `lean/Nest.lean` (by hand), on the 13 rules of `lean/Tick.lean` (from `py/tick.py`) |
+| kernel | the bar at the left end used up, with a gate behind it: the old bar is rebuilt and parked and the gate's block becomes the new bar, for every length (`used_up_in`, `used_up_out`) | `lean/Tick.lean` |
+| trusted | F is entered only in the step that adds a word at the left edge of a bar, always on a 0 that step wrote (3·10⁹ steps, 61,224 entries) | `c/fcen.c` |
+| trusted | no halt in the first 2.49·10⁸⁹ steps: 30,000,022 moves of the run by rounds from blank tape (14 minutes) |  `py/nestsim.py` on `py/blocksim.py` (see "Running it by rounds") |
 | kernel | 22 turns (and 5 of the partner's run), each for every tape around | `lean/Turns.lean` (from `py/turns.py`, `c/turns.c`) |
 | trusted | the first 2·10¹¹ steps are copies of the 15 rules and these 22 turns, nothing else | `c/turns.c` |
 | kernel | this table is the table of 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC in a mirror; this machine halts if and only if that table halts when started in its state B | `is_mirror`, `halts_iff`, `lean/Mirror.lean` (from `py/mirror.py`) |
@@ -151,6 +154,34 @@ as the search goes on (more blocks side by side), as the real tape does when a n
 have to repeat whole groups of blocks, which needs the level structure of the Decode section first. Nothing here is a
 proof either way.
 
+## Running it by rounds (24 December 2026)
+
+`py/blocksim.py` is a simulator on words with exact repeat counts (Python integers): a move is a sweep over a whole
+entry `(X)^n` by one of the 15 rules of `lean/Rules.lean`, or a single step. It also finds sweeps of its own when a
+stretch is being walked word by word, and uses one only after running a single copy on its own cells (`verify`:
+the head must stay inside the word and its context, which proves the sweep for every n). `python3 py/blocksim.py
+--check 5e6` compares the tape with a direct run after every move.
+
+`py/nestsim.py` adds two jumps, both applications of theorems of this folder:
+
+* all the rounds of a bar at once (`bar_run`, `nest_ticker` in `lean/Nest.lean`): the right part is read as gates
+  around a counter, each gate's flag is a binary digit, and the counter takes its ticks seven at a time. If the
+  innermost part is not a counter, the jump stops before the first visit that would reach it;
+* the 7/5 loop (`reset_0` to `reset_2` in `lean/Rounds.lean`), all its turns at once.
+
+Checks: `--check SECONDS` runs with and without jumps and compares tape and step count after every jump (88 jumps,
+to 8.8·10^10 steps, in 200 s); `--selftest 6000` compares 4,400 jumps on random small tapes with a direct run. The
+code is Python and is not checked in Lean; the trust level of a run is "trusted computation, tested".
+
+**Result.** `python3 py/nestsim.py 30000000` runs 30,000,022 moves from blank tape in 14 minutes and stands at step
+249,566,722,582,655,036,837,341,563,832,980,171,601,298,863,323,699,345,790,092,774,326,656,902,889,877,871,904,964,488
+(2.49·10^89) without a halt; its last lines are in `py/nestsim_3e7.txt`. The tape then has 76 blocks of more than
+100 words, the largest with 40 digits in its length. The earlier records here were 6.93·10^22 steps
+(`tools/c/rleaccel.cpp`) and, on the community tracker, 2·10^32.
+
+What it does not jump yet is a bar that sits inside the nest: it moves one phase per visit that reaches it, and
+each such visit is walked move by move. See [decode/NOTES.md](decode/NOTES.md), "One picture".
+
 ## Reproduce
 
 ```sh
@@ -161,6 +192,12 @@ python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/coverage.py 1e8   
 python3 holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---/py/coverage.py 3e7 D   # the same for the partner's run
 cd holdouts/1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB--- && python3 py/turns.py --inc c && gcc -O2 -o /tmp/turns c/turns.c
 /tmp/turns 100000000 A      # the 22 turns, 1 s; 200000000000 takes 20 min.  D instead of A: the partner's run
+python3 py/tick.py > lean/Tick.lean     # the 13 tick, gate and bar rules (then lean/check.sh)
+python3 py/blocksim.py --check 5e6      # block simulator against a direct run after every move, 12 s
+python3 py/nestsim.py --selftest 6000   # the two jumps on random small tapes against a direct run, 9 s
+python3 py/nestsim.py --check 200       # with and without jumps: same tape and step count after each jump
+python3 py/nestsim.py 3000000           # 3 million moves from blank tape: about 10^45 steps, 80 s
+cc -O2 -o /tmp/fcen c/fcen.c && /tmp/fcen 3000000000 | sort   # every visit to state F, 15 s
 ```
 
 ## Further work

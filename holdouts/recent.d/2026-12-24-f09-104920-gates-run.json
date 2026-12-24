@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0LC_0RC0RF: frozen blocks are one-bit gates, and a run by rounds to 2.49e89 steps",
+ "text": "For 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---: in every round the head visits the right part of the tape once, and a frozen block answers such a visit as a one-bit gate (flag at 1: clear it; flag at 0: hand the visit on and set the flag). Lean proves that any nest of gates around the counter answers visits forever and that a bar then runs all its rounds, and gives the event where the bar at the left end is used up as two rules for every length. A simulator that applies these theorems a whole bar at a time runs 2.49&middot;10<sup>89</sup> steps from blank tape without a halt (earlier record here: 6.93&middot;10<sup>22</sup>). State F is entered only in the step that adds a word at the left edge of a bar. The machine is still open: what happens just after a block is used up is not proved.",
+ "rests": "Lean kernel for the 13 rules and the two theorems; the run and the F census are computations (py/nestsim.py, tested against direct runs; c/fcen.c)",
+ "machines": [
+  "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+ ]
+}
