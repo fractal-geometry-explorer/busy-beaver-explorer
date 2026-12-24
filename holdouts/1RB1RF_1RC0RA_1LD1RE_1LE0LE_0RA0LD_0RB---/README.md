@@ -256,6 +256,27 @@ not halt in that round (checked, not proved; it needs the run-out rules with the
 two: the next reset tape has sea at least Tc again; this needs a property of the digit widths that the real run
 has and redrawn tapes do not, and it is not found yet.
 
+**Looking for the property that carries the condition (24 December 2026, fifth pass; nothing closed).**
+
+- The closure failures are partly an artefact: "sea at least Tc" is sufficient for a safe round, not necessary. In
+  the worst failure (start B, tape of step 173,823,600, real sea 1,237, Tc 54, sea redrawn to 54) the next reset
+  comes after one tick with the tail almost unchanged (`14z 0b 1b 3a 1a 2a 1c`, where `z` is the half-done digit
+  `00 00`, and one skipped cell after the first digit); its Tc is 2,022 behind a sea of 55, and it is safe: the two
+  resets after it have Tc 6. So a tail whose first digit is half done right after a reset needs its own rule.
+- The halting seas of one tail are not an interval. For the tape followed above (start B, step 33,407,655,544)
+  the 568 halting lengths up to 1,178 are 11 runs: 2..248, then 262..302, 316..356, 370..410, 424..464 (period
+  54 = 2·27, length 41), 478..734, 748..788, 817..827, 1045..1085, 1099..1139, 1168..1178, most of them of one
+  parity. Whether a round end is fatal depends on the values the digits have when the marker reaches them, that
+  is on the sea length in base 3, not on its size alone.
+- Three candidate properties were tested against the real reset tapes and none separates them: the cleaning time
+  against the count of digits 2 and 1 in the base-3 form of the previous sea (no relation; log3 of Tc ranges
+  over 5 units at fixed counts); Tc = 3^D - v for the D digits under the first skipped cell (true up to a small
+  constant, +1 in 321 of 1,315 tapes, but the sea is anywhere from 0.25 to 16 times 3^D); and the sea against
+  3^D and v together (no bound in either direction).
+- In the tightest real cases the sea grows by exactly 1 from the reset before (912 to 913, 306 to 307, 2,900 to
+  2,901) and the same tail value comes back at different seas (Tc 423 at seas 913 and 1,044), so the tail there
+  is older than the last round. A property that carries itself has to describe tails that survive several resets.
+
 **What a proof needs now.** One inequality instead of a tape language: a tail that halts behind a sea of up to
 W pairs is only ever written by a round whose sea is longer than about 5·W (5.6 in the closest case seen), and
 the leftmost sea never shrinks (it does not from one reset tape to the next in 3·10^11 steps of starts A and B).
