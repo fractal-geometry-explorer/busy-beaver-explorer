@@ -302,3 +302,21 @@ position to go on. After `1 0 0` it leaves a pending marker `[0]` that moves up 
 if every digit of B above it is 0 and enough carries arrive in the same round. That means B overflowing during the
 port's walk. In the model run the port never got more than 12 digits into B. In rounds 600 to 700, B still held at
 least 26 ones above the port's deepest point (`pen2.py`, `pen3.py` in the shared notes).
+
+## The last step looks like a cryptid condition (24 December 2026)
+
+Scripts: [`py/price/race.py`](py/price/race.py), [`py/price/danger.py`](py/price/danger.py), run from `py/roundmodel`.
+
+**An overflow cannot happen while a port is alive in B.** A carry that reaches a stalled port or the pending
+marker `[0]` stops there. Either it ends the port (`V([0] 1 X) = [0110] X`) or it moves the marker up one digit
+(`V([0] 0 X) = 1 [0] X`). So the end word is reached only if the marker climbs all the way to the top of B. In the
+model run, every port action inside B, in rounds 600 to 700, had at least 18 ones of B above it.
+
+**Which values of B are dangerous.** `danger.py` lets a port enter every B of n digits, then sends calls one at a time.
+The port or its marker reaches the end word for only 14 of 64 values (n = 6), 17 of 128 (n = 7) and 20 of 256
+(n = 8), that is 3n − 4 values. They are 0, 1, 2, 2^m, 2^m + 1, 2^m + 2 and 2^m − 2^j + 2, so B (lowest digit first)
+reads `0 1`, a run of 0s, a run of 1s, then 0s. Even then the marker needs about 2^(n−1) more calls. So a halt needs
+B's value, when the port arrives, to be one of about 3n special values out of 2^n, with |B| between 50 and 160 and
+growing. That is the shape of the probabilistic cryptids. The price cannot exclude it, because it fixes B's fill
+only up to 2^−H. Parked unless B's value at the port's arrival turns out to have arithmetic structure. That value is
+B's previous value plus the round's flux, modulo 2^n, and the frozen prefix's 27/47 law fixes the flux.
