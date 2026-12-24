@@ -139,7 +139,17 @@ So, granting the sweep rule (measured, not proved), the machine can halt only af
 4 or less. That unit is the budget x of the section above: it loses 3 per round and is fed by the units arriving
 from the left.
 
-**Not found yet:** a proof that x stays large. A linear program looked for a weight on triples (also quadruples and
-quintuples) of marks that no sweep lowers. It has a solution when the steps that write new units at the left end are
-left out, and none when they are included. In those tries unit sizes were exact only up to 9, which hides the gain
-from units of 12 and 21, so the next try needs exact sizes up to 21.
+**Not found yet:** a proof that x stays large. What was tried and measured (`py/unit_balance.py`):
+
+- *Short patterns are not enough.* In 60 of 60 random tapes with x near 150 in which every four neighbouring marks
+  occur in the run, x is used up and the sweep reaches the dangerous case. With pieces of 11 or 21 marks it is still
+  11 of 60. So no argument that looks only at a few neighbouring units can work, and a linear program for
+  a weight on triples to quintuples of marks (unit sizes exact up to 9) indeed has no solution. With sizes exact up to
+  21 it did not finish.
+- *What keeps x up is a long-range order.* In the settled part 3 and 21 strictly alternate, with an even number of 12s
+  between them, so the units average 12 (1,142 units of 12, 169 of 3, 169 of 21).
+- *x follows a balance.* x plus the sum of (unit - 12) over the units to its left rises by about 1 per visit to the
+  right end (25 to 1,123 for x over 1,051 visits). The difference between x and this balance stayed between -33 and 179.
+
+The next step is therefore to prove the alternation of 3 and 21 at the left end, and then to bound the
+difference between x and the balance.
