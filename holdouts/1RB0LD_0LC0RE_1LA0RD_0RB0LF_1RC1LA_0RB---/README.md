@@ -206,9 +206,12 @@ everything from that item on acts as one more stream that takes a single carry, 
 the chain ending in such a tail (`dUx`, `evNextX`, `event_visX`) is then the right half of the return, for every
 layout of the items left of the hit: those items change by the ordinary law (the drop law of the notes), the hit
 item and what is right of it as `hit_a2` and the crossings say (`return_vis_a2` for a middle hit item followed by
-items crossed B to A, `return_vis_a2_R1` for the last item with R = 1). Still to do: the same for the D1 at an
-item's 01 (b = 2, which changes a Q increment rather than a P carry), the other end shapes, and the left half (the
-left words, as in `chain_event`) to discharge `StageChanges` case by case.
+items crossed B to A, `return_vis_a2_R1` for the last item with R = 1). The D1 at an item's 01 (b = 2) is done the same way one level down:
+the hit makes the block 01, visited in A at the increment where Q wraps, come back in D as an ordinary increment does
+(`q_inc_hit`), so the item still takes its unit (`ud_hit`, for a wrap at the first, second or third increment) and
+again acts as a one-carry tail (`tail_b2`, `return_vis_b2`, middle hit item followed by items crossed B to A). Still
+to do: hit items at the end of the chain (R in place of P), and the left half (the left words, as in
+`chain_event`) to discharge `StageChanges` case by case.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 
