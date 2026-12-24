@@ -4280,7 +4280,7 @@
      "folder": "holdouts/1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC",
      "pr": [],
      "map": false,
-     "dm": "",
+     "dm": "reduction",
      "route": "neither",
      "tier": "orbit",
      "threads": []
