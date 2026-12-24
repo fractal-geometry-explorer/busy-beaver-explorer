@@ -115,7 +115,27 @@ static inline u64 rbit(u64 x){ x=__builtin_bswap64(x);
   x=((x>>2)&0x3333333333333333ULL)|((x&0x3333333333333333ULL)<<2);
   x=((x>>1)&0x5555555555555555ULL)|((x&0x5555555555555555ULL)<<1); return x; }
 static inline u64 msk(int m){ return m>=64?~0ULL:((1ULL<<m)-1); }
+#ifdef __PCLMUL__
+#include <immintrin.h>
+static inline u64 pfx(u64 y){ return (u64)_mm_cvtsi128_si64(_mm_clmulepi64_si128(_mm_cvtsi64_si128((long long)y),_mm_set1_epi8((char)0xFF),0)); }   // prefix XOR as a carry-less product by all ones
+#else
 static inline u64 pfx(u64 y){ y^=y<<1; y^=y<<2; y^=y<<4; y^=y<<8; y^=y<<16; y^=y<<32; return y; }
+#endif
+#ifdef __AVX512DQ__
+// eight words at a time (24 Dec 2026): prefix XOR inside each word, and the carries between the words from the top bits
+#ifdef __VPCLMULQDQ__
+static inline __m512i pfxv(__m512i y){ const __m512i on=_mm512_set1_epi8((char)0xFF);   // carry-less product by all ones, each word of a pair
+  return _mm512_unpacklo_epi64(_mm512_clmulepi64_epi128(y,on,0x00),_mm512_clmulepi64_epi128(y,on,0x01)); }
+#else
+static inline __m512i pfxv(__m512i y){ y=_mm512_xor_si512(y,_mm512_slli_epi64(y,1)); y=_mm512_xor_si512(y,_mm512_slli_epi64(y,2)); y=_mm512_xor_si512(y,_mm512_slli_epi64(y,4));
+  y=_mm512_xor_si512(y,_mm512_slli_epi64(y,8)); y=_mm512_xor_si512(y,_mm512_slli_epi64(y,16)); y=_mm512_xor_si512(y,_mm512_slli_epi64(y,32)); return y; }
+#endif
+static inline __m512i ld8(const u64*p,int o){ __m512i v0=_mm512_loadu_si512((const void*)p), v1=_mm512_loadu_si512((const void*)(p+1));
+  return _mm512_or_si512(_mm512_srl_epi64(v0,_mm_cvtsi32_si128(o)),_mm512_sll_epi64(v1,_mm_cvtsi32_si128(64-o))); }
+// lane j gets carry ^ (XOR of the top bits of lanes below j); carry becomes carry ^ (XOR of all eight)
+static inline __m512i carryv(__m512i top,int&carry){ unsigned t=_mm512_movepi64_mask(top); unsigned q=t; q^=q<<1; q^=q<<2; q^=q<<4;
+  unsigned pe=((q<<1)&0xFF)^(carry?0xFFu:0u); carry^=(q>>7)&1; return _mm512_movm_epi64((__mmask8)pe); }
+#endif
 
 struct BV {
   vector<u64> a; size_t base=0, n=0;
@@ -160,14 +180,29 @@ static int scanW(const BV&w,int cfix,BV&out,bool hasTail,const BV&s,size_t&where
   for(int b=0;b<T;b++){ Bw0[b]=nwd*b/T; Bw1[b]=nwd*(b+1)/T; }
   #pragma omp parallel for num_threads(T) schedule(static,1) if(T>1)
   for(int b=0;b<T;b++){ size_t L=min(n,Bw1[b]*64)-Bw0[b]*64; u64 am=(L&1)?0xAAAAAAAAAAAAAAAAULL:0x5555555555555555ULL; int px=0,pa=0;
-    for(size_t i=Bw0[b];i<Bw1[b];i++){ int m=min<size_t>(64,n-i*64); u64 x=w.get64(i*64)&msk(m); px^=__builtin_parityll(x); pa^=__builtin_parityll(x&am); }
+    size_t i=Bw0[b];
+#ifdef __AVX512DQ__
+    if(T==1){ size_t nf=n/64&~(size_t)7; int o=w.base&63; const u64*wp=w.a.data()+(w.base>>6);   // the XOR of the first nf words of w from one pass over the stored words
+      if(nf){ __m512i acc=_mm512_setzero_si512(); for(size_t j=0;j<nf;j+=8) acc=_mm512_xor_si512(acc,_mm512_loadu_si512((const void*)(wp+j)));
+        u64 t[8]; _mm512_storeu_si512((void*)t,acc); u64 R=t[0]^t[1]^t[2]^t[3]^t[4]^t[5]^t[6]^t[7]; u64 X=R>>o; if(o) X|=(R^wp[0]^wp[nf])<<(64-o);
+        px^=__builtin_parityll(X); pa^=__builtin_parityll(X&am); i=nf; } }
+#endif
+    for(;i<Bw1[b];i++){ int m=min<size_t>(64,n-i*64); u64 x=w.get64(i*64)&msk(m); px^=__builtin_parityll(x); pa^=__builtin_parityll(x&am); }
     Bpx[b]=px; Bpa[b]=pa; }
   pw=0; for(int b=0;b<T;b++) pw^=Bpx[b];
   int c=cfix^pw; Bcc[0]=c; Bee[0]=0;
   for(int b=0;b<T;b++){ size_t L=min(n,Bw1[b]*64)-Bw0[b]*64; Bcc[b+1]=Bcc[b]^Bpx[b]; Bee[b+1]=Bee[b]^Bpa[b]^(Bcc[b]&(int)(L&1)); }
   #pragma omp parallel for num_threads(T) schedule(static,1) if(T>1)
   for(int b=0;b<T;b++){ u64 ccm=Bcc[b]?~0ULL:0, eem=Bee[b]?~0ULL:0;
-    for(size_t i=Bw0[b];i<Bw1[b];i++){ int m=min<size_t>(64,n-i*64); u64 mm=msk(m); u64 x=w.get64(i*64)&mm; u64 Q=pfx(x)^ccm; u64 a=(Q^x)&mm; u64 y=(pfx(a)^eem)&mm;
+    size_t i=Bw0[b];
+#ifdef __AVX512DQ__
+    if(T==1){ size_t nf=n/64; int o=w.base&63; int cin=ccm?1:0, ein=eem?1:0; const u64*wp=w.a.data()+(w.base>>6); u64*op=out.a.data()+ob;
+      for(;i+8<=nf;i+=8){ __m512i x=ld8(wp+i,o), px=pfxv(x); int c2=cin, e2=ein; __m512i Q=_mm512_xor_si512(px,carryv(px,c2)), a=_mm512_xor_si512(Q,x), pa=pfxv(a);
+        __m512i y=_mm512_xor_si512(pa,carryv(pa,e2)); if(_mm512_test_epi64_mask(_mm512_andnot_si512(a,y),_mm512_andnot_si512(a,y))) break;   // a stop in these words: the plain loop finds it
+        _mm512_storeu_si512((void*)(op+i),y); cin=c2; ein=e2; }
+      ccm=cin?~0ULL:0; eem=ein?~0ULL:0; }
+#endif
+    for(;i<Bw1[b];i++){ int m=min<size_t>(64,n-i*64); u64 mm=msk(m); u64 x=w.get64(i*64)&mm; u64 Q=pfx(x)^ccm; u64 a=(Q^x)&mm; u64 y=(pfx(a)^eem)&mm;
       out.a[ob+i]=y; u64 hit=y&~a&mm; if(hit){ Bhit[b]=(long)(i*64+__builtin_ctzll(hit)); Bhcc[b]=ccm; break; }
       ccm=((Q>>(m-1))&1)?~0ULL:0; eem=((y>>(m-1))&1)?~0ULL:0; } }
   for(int b=0;b<T;b++) if(Bhit[b]>=0){ size_t iA=Bhit[b]; out.n+=iA; where=iA;
