@@ -1,5 +1,6 @@
 import Turn
 import Start
+import Sweep
 import TM.RLE
 import TM.RLEIff
 
@@ -895,10 +896,112 @@ theorem endS_spec (s : SN) (hb : isBlank s.R = true) : ∃ k, 0 < k ∧ steps k 
   simp only [SN.cfg, den_isBlank R hb]
   exact h
 
+/-- The turn at the end of the list (`term_turn_c`), when the terminator `0 1` and a counter follow the two
+entries at the boundary. -/
+def termS (s : SN) (R' : Side) : RCfg St :=
+  ⟨([true], 1) :: ([true], 1) :: (c3, 2 * (s.v + 1)) :: ([true], 1) :: (c3, 2 * (s.u + 1)) ::
+      pushCells [false, true, true, true] s.L,
+    pushCells [false, false, true] R', .C⟩
+
+theorem termS_spec (s : SN) {R' : Side} (h : expect [false, true, false, false, true] s.R = some R') :
+    ∃ k, 0 < k ∧ steps k s.cfg = some (termS s R').toCfg := by
+  obtain ⟨L, u, v, R⟩ := s
+  simp only at h
+  refine ⟨6 * u + 18 * v + 29, by omega, ?_⟩
+  show _ = some (⟨den (([true], 1) :: ([true], 1) :: (c3, 2 * (v + 1)) :: ([true], 1) :: (c3, 2 * (u + 1)) ::
+      pushCells [false, true, true, true] L), den (pushCells [false, false, true] R'), St.C⟩ : Config)
+  simp only [SN.cfg, den_cons, den_pushCells, rep_double_word, expect_spec h]
+  exact term_turn_c u v (den L) (den R')
+
+/-! ## The complementing pass to the left (`Sweep.lean`) -/
+
+/-- `w^n` in front of `u`, as cells. -/
+def repL : Nat → List Bool → List Bool → List Bool
+  | 0, _, u => u
+  | n + 1, w, u => w ++ repL n w u
+
+theorem app_repL : ∀ (n : Nat) (w u : List Bool) (X : Tape), app (repL n w u) X = rep n w (app u X)
+  | 0, _, _, _ => rfl
+  | n + 1, w, u, X => by
+    show app (w ++ repL n w u) X = _
+    rw [← app_app, app_repL n w u X]; rfl
+
+/-- The cells of a side, up to where it is blank. -/
+def cellsOf : Side → List Bool
+  | [] => []
+  | (w, n) :: s => repL n w (cellsOf s)
+
+theorem den_cellsOf : ∀ (s : Side), den s = app (cellsOf s) blank
+  | [] => rfl
+  | (w, n) :: s => by
+    show rep n w (den s) = app (repL n w (cellsOf s)) blank
+    rw [app_repL, den_cellsOf s]
+
+/-- Put cells in front of a side, folding them into runs of `001` and `011` on the way. -/
+def pushF : List Bool → Side → Side
+  | [], s => s
+  | b :: u, s => fold [a3, c3] (pushCells [b] (pushF u s))
+
+theorem den_pushF : ∀ (u : List Bool) (s : Side), den (pushF u s) = app u (den s)
+  | [], _ => rfl
+  | b :: u, s => by
+    show den (fold [a3, c3] (pushCells [b] (pushF u s))) = _
+    rw [den_fold, den_pushCells, den_pushF u s]; rfl
+
+/-- The pass: in state C on a `0` with `1 1` on the left, run left as far as the five left-moving transitions
+go, if that is at least twelve cells. Two blank cells are added so that the pass always ends at a cell it
+cannot cross. -/
+def sweepJ (c : RCfg St) : Option (RCfg St × Nat) :=
+  if c.st = .C then
+    match pop c.r with
+    | (false, r1) =>
+      match expect [true, true] c.l with
+      | none => none
+      | some _ =>
+        match sw (cellsOf c.l ++ [false, false]) .C false [] with
+        | (q, a, acc, rest) =>
+          if 12 ≤ acc.length then some (⟨pushF rest [], pushF (a :: acc) r1, q⟩, 1) else none
+    | (true, _) => none
+  else none
+
+theorem sweepJ_ok {c c' : RCfg St} {n : Nat} (h : sweepJ c = some (c', n)) : ReachGe trans c.toCfg c'.toCfg n := by
+  obtain ⟨l, r, st⟩ := c
+  unfold sweepJ at h
+  split at h
+  · next hst =>
+    simp only at hst
+    subst hst
+    have ep := den_pop r
+    generalize pop r = p at ep h
+    obtain ⟨a0, r1⟩ := p
+    cases a0
+    · simp only at ep h
+      split at h
+      · cases h
+      · have el : den l = app (cellsOf l ++ [false, false]) blank := by
+          rw [← app_app, den_cellsOf l]
+          show _ = app (cellsOf l) (cons false (cons false blank))
+          rw [cons_false_blank, cons_false_blank]
+        obtain ⟨m, hm, hs⟩ := sw_spec (cellsOf l ++ [false, false]) .C false [] blank (den r1)
+        generalize sw (cellsOf l ++ [false, false]) .C false [] = p at hm hs h
+        obtain ⟨q, a, acc, rest⟩ := p
+        simp only at hm hs h
+        split at h
+        · next hc =>
+          simp only [Option.some.injEq, Prod.mk.injEq] at h
+          obtain ⟨rfl, rfl⟩ := h
+          refine ⟨m, by simp only [List.length_nil] at hm; omega, ?_⟩
+          show steps m (⟨den l, den r, St.C⟩ : Config) = some (⟨den (pushF rest []), den (pushF (a :: acc) r1), q⟩ : Config)
+          rw [el, ep, den_pushF, den_pushF]
+          exact hs
+        · cases h
+    · cases h
+  · cases h
+
 /-- The jump rule: at the boundary shape, as many conveyor steps as apply, and the end of the cycle if the counter
 is used up; at the boundary the turnaround leaves, the start-up of the next cycle first; at the shape of the
-transfer back, as many of its steps as apply, and its end if the list on the right is used up. The number counts
-the steps taken. -/
+transfer back, as many of its steps as apply, then its end if the list on the right is used up, or the turn at
+the terminator if a counter is left; and the complementing pass to the left. The number counts the steps taken. -/
 def jump (c : RCfg St) : Option (RCfg St × Nat) :=
   match toCN c with
   | some s =>
@@ -915,8 +1018,11 @@ def jump (c : RCfg St) : Option (RCfg St × Nat) :=
         match sloop rfuel s with
         | (t, j) =>
           if isBlank t.R = true then some (endS t, j + 1)
-          else if j = 0 then none else some (ofSN t, j)
-      | none => none
+          else
+            match expect [false, true, false, false, true] t.R with
+            | some R' => some (termS t R', j + 1)
+            | none => if j = 0 then none else some (ofSN t, j)
+      | none => sweepJ c
 
 theorem jump_ok : JumpOK trans jump := by
   intro c c' n h
@@ -956,12 +1062,18 @@ theorem jump_ok : JumpOK trans jump := by
           obtain ⟨k2, p2, h2⟩ := endS_spec t hb
           exact ⟨k + k2, by omega, steps_seq trans hsteps h2⟩
         · split at h
-          · cases h
-          · simp only [Option.some.injEq, Prod.mk.injEq] at h
+          · next R' hx =>
+            simp only [Option.some.injEq, Prod.mk.injEq] at h
             obtain ⟨rfl, rfl⟩ := h
-            rw [ofSN_spec]
-            exact ⟨k, hk, hsteps⟩
-      · cases h
+            obtain ⟨k2, p2, h2⟩ := termS_spec t hx
+            exact ⟨k + k2, by omega, steps_seq trans hsteps h2⟩
+          · split at h
+            · cases h
+            · simp only [Option.some.injEq, Prod.mk.injEq] at h
+              obtain ⟨rfl, rfl⟩ := h
+              rw [ofSN_spec]
+              exact ⟨k, hk, hsteps⟩
+      · exact sweepJ_ok h
 
 /-- The words the simulator folds literal cells into. -/
 def ws : List (List Bool) := [a3, c3]

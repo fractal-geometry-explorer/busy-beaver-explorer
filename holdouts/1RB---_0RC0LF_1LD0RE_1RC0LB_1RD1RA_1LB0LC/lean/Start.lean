@@ -109,4 +109,23 @@ theorem transfer_end (u v : Nat) (L : Tape) :
   · omega
   · rw [show 2 * (v + 2 * (2 * u + 2)) + 5 = 8 * u + 2 * v + 13 by omega]
 
+/-- **The turn at the end of the list.** The transfer back reaches the terminator `0 1` while the counter is not
+empty: the two entries at the boundary become blocks on the left, and the head is on the first cell of the counter
+in state C. The complementing pass to the left (`Sweep.lean`) starts here. -/
+theorem term_turn_c (u v : Nat) (L R : Tape) :
+    steps (6 * u + 18 * v + 29)
+      ⟨cons true (cons true L), cons false (cons true (rep (u + 1) [false, false, true, false, false, true] (cons true
+        (rep (v + 1) [false, false, true, false, false, true]
+          (cons false (cons true (cons false (cons false (cons true R))))))))), .D⟩ =
+      some ⟨cons true (cons true (rep (v + 1) [false, true, true, false, true, true] (cons true
+          (rep (u + 1) [false, true, true, false, true, true] (app [false, true, true, true] L))))),
+        cons false (cons false (cons true R)), .C⟩ := by
+  have e2 : rep (v + 1) [false, true, true, false, true, true] (cons true
+        (rep (u + 1) [false, true, true, false, true, true] (app [false, true, true, true] L))) =
+      rep v [false, true, true, false, true, true] (app [false, true, true, false, true, true] (cons true
+        (rep (u + 1) [false, true, true, false, true, true] (app [false, true, true, true] L)))) :=
+    (rep_app_comm v [false, true, true, false, true, true] _).symm
+  rw [term_turn u v L R, rot01, rot01, e2]
+  rfl
+
 end H29687
