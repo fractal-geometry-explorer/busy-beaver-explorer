@@ -182,6 +182,34 @@ theorem tm (L Y : Tape) :
   have h0 : steps 7 ⟨cons false (L), cons false (cons false (cons true (cons true (cons false (Y))))), .C⟩ = some ⟨L, cons false (cons true (cons true (cons false (cons true (cons false (Y)))))), .D⟩ := rfl
   exact steps_congr trans hn (h0)
 
+/-- Going right onto an empty counter behind a separator 0 with another separator 0 after it: the head marks the gap with `11` and goes on. -/
+theorem g0 (L Y : Tape) :
+    steps (4) ⟨L, cons false (cons false (cons false (cons true (cons false (Y))))), .C⟩ = some ⟨cons true (cons true (L)), cons false (cons true (cons false (Y))), .C⟩ := by
+  have hn : 4 = 4 := by omega
+  have h0 : steps 4 ⟨L, cons false (cons false (cons false (cons true (cons false (Y))))), .C⟩ = some ⟨cons true (cons true (L)), cons false (cons true (cons false (Y))), .C⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+/-- Merge-overflow: coming back from the right end, the head meets the `11` of the gap and closes it. -/
+theorem gA (L Y : Tape) :
+    steps (6) ⟨cons true (cons true (cons true (cons false (L)))), cons false (cons false (Y)), .A⟩ = some ⟨L, cons false (cons true (cons true (cons false (cons true (cons false (Y)))))), .D⟩ := by
+  have hn : 6 = 6 := by omega
+  have h0 : steps 6 ⟨cons true (cons true (cons true (cons false (L)))), cons false (cons false (Y)), .A⟩ = some ⟨L, cons false (cons true (cons true (cons false (cons true (cons false (Y)))))), .D⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+/-- Rebuild, the bounce at the gap: coming back in A, the head takes two copies of `10` from the counter left of the gap and leaves them behind a separator 1. -/
+theorem gB (L Y : Tape) :
+    steps (18) ⟨cons true (cons true (cons true (cons false (cons true (cons false (cons true (L))))))), cons true (Y), .A⟩ = some ⟨cons true (L), cons false (cons false (cons true (cons true (cons false (cons true (cons false (Y))))))), .A⟩ := by
+  have hn : 18 = 18 := by omega
+  have h0 : steps 18 ⟨cons true (cons true (cons true (cons false (cons true (cons false (cons true (L))))))), cons true (Y), .A⟩ = some ⟨cons true (L), cons false (cons false (cons true (cons true (cons false (cons true (cons false (Y))))))), .A⟩ := rfl
+  exact steps_congr trans hn (h0)
+
+/-- Rebuild, the bounce at the gap when the turn was at the first counter after it. -/
+theorem gD (L Y : Tape) :
+    steps (20) ⟨cons true (cons true (cons true (cons false (cons true (cons false (cons true (L))))))), cons false (cons true (Y)), .D⟩ = some ⟨cons true (L), cons false (cons false (cons true (cons true (cons false (cons true (cons false (cons false (Y)))))))), .A⟩ := by
+  have hn : 20 = 20 := by omega
+  have h0 : steps 20 ⟨cons true (cons true (cons true (cons false (cons true (cons false (cons true (L))))))), cons false (cons true (Y)), .D⟩ = some ⟨cons true (L), cons false (cons false (cons true (cons true (cons false (cons true (cons false (cons false (Y)))))))), .A⟩ := rfl
+  exact steps_congr trans hn (h0)
+
 /-! ## The list of counters
 
 At a visit of the head to the left end the tape is `C> 1 (10)^a s₁ (10)^b₁ s₂ (10)^b₂ ...`: a wall `(10)^a` and a
@@ -467,5 +495,183 @@ theorem merge (a c : Nat) (bs : List Nat) (d : Nat) (R : Tape) :
     rfl
   rw [e2] at h4
   exact (Reach.of_steps h0).trans (h1.trans (h2.trans (h3.trans (Reach.of_steps h4))))
+
+/-! ## Merge-overflow
+
+An empty counter behind a separator 0 with only separators 0 after it.  The head marks the gap, runs off the right
+end as in an overflow, and on the way back closes the gap: the counters on both sides of the empty one become one
+counter, every separator becomes 1, a counter of one copy is added at the far end and the wall gains two. -/
+
+/-- **Merge-overflow.**  From `C> 1 (10)^(a+2) 0 (10)^(b₁+1) ... 0 (10)^(bₖ+1) 0 (10)^(d+2) 0 0 (10)^(c+2)
+0 (10)^(c₂+2) ... 0 (10)^(cⱼ+2)` on blank tape (the counter between `(10)^(d+2)` and `(10)^(c+2)` is empty) the head
+comes back to the left end with
+`C> 1 (10)^(a+4) 1 (10)^(b₁+1) ... 1 (10)^(bₖ+1) 1 (10)^(d+c+4) 1 (10)^(c₂+2) ... 1 (10)^(cⱼ+2) 1 (10)^1`. -/
+theorem merge_overflow (a c d : Nat) (bs cs : List Nat) :
+    Reach ⟨blank, cons true (rep (a + 2) [true, false] (Z (bs ++ [d + 1])
+        (cons false (Z ((c :: cs).map (· + 1)) blank)))), .C⟩
+      ⟨blank, cons true (rep (a + 4) [true, false] (O bs (cons true (rep (d + c + 4) [true, false]
+        (O (cs.map (· + 1)) (cons true (cons true (cons false blank)))))))), .C⟩ := by
+  let L0 : Tape := rep (a + 2) [false, true] (cons false (cons true blank))
+  let Q : Tape := cons true (cons true (cons true (Lz bs L0)))
+  let W : Tape := Z (cs.map (· + 1)) blank
+  let R0 : Tape := O (cs.map (· + 1)) (cons true (cons true (cons false blank)))
+  let X : Tape := cons true (cons true (rep (d + 1) [false, true] Q))
+  let T1 : Tape := cons true (rep (c + 1) [false, true] X)
+  have h0 := p0 a (Z (bs ++ [d + 1]) (cons false (Z ((c :: cs).map (· + 1)) blank)))
+  have h1 := rpass (bs ++ [d + 1]) L0 (cons false (Z ((c :: cs).map (· + 1)) blank))
+  rw [Lz_append] at h1
+  have h2 := g0 (rep (d + 1) [false, true] Q) (rep (c + 1) [true, false] W)
+  have h3 := rx (c + 2) X (cons false W)
+  rw [← rot_ft] at h3
+  have h4 := rpass (cs.map (· + 1)) (rep (c + 2) [false, true] X) blank
+  have e4 : rep (c + 2) [false, true] X = cons false T1 := rfl
+  rw [e4, Lz_succ, cons_false_blank] at h4
+  have h5 := te (LzA cs T1)
+  rw [cons_false_blank] at h5
+  have h6 := lpassO cs T1 (cons true (cons true (cons false blank)))
+  have h7 := zl (c + 1) (cons true X) R0
+  rw [← rot_tf] at h7
+  have h8 := gA (cons true (rep d [false, true] Q)) (rep (c + 1) [true, false] R0)
+  have h9 := dx d (cons true Q) (cons true (cons false (cons true (cons false (rep (c + 1) [true, false] R0)))))
+  rw [← rot_tf] at h9
+  have h10 := da (Lz bs L0) (rep d [true, false] (cons true (cons false (cons true (cons false
+    (rep (c + 1) [true, false] R0))))))
+  have e : cons true (cons false (rep d [true, false] (cons true (cons false (cons true (cons false
+      (rep (c + 1) [true, false] R0))))))) = rep (d + c + 4) [true, false] R0 := by
+    conv => rhs; rw [show d + c + 4 = 1 + (d + (2 + (c + 1))) by omega, rep_add, rep_add, rep_add]
+    rfl
+  rw [e] at h10
+  have h11 := lpass bs L0 (cons false (cons true (rep (d + c + 4) [true, false] R0)))
+  rw [Wz_zero bs, rot_tf] at h11
+  have h12 := pf a (O bs (cons true (rep (d + c + 4) [true, false] R0)))
+  have e2 : ∀ V : Tape, cons true (cons true (cons false (cons true (rep (a + 2) [false, true] (cons false V)))))
+      = cons true (rep (a + 4) [true, false] V) := by
+    intro V
+    have h := rep_app_comm (a + 2) [true, false] V
+    simp only [app_cons, app_nil] at h
+    rw [rot_tf, h]
+    rfl
+  rw [e2] at h12
+  exact (Reach.of_steps h0).trans (h1.trans ((Reach.of_steps h2).trans ((Reach.of_steps h3).trans (h4.trans
+    ((Reach.of_steps h5).trans (h6.trans ((Reach.of_steps h7).trans ((Reach.of_steps h8).trans
+    ((Reach.of_steps h9).trans ((Reach.of_steps h10).trans (h11.trans (Reach.of_steps h12))))))))))))
+
+/-! ## Rebuild
+
+An empty counter behind a separator 0, then another separator 0, and a separator 1 further on.  The head marks the
+gap with `11`, does the drain step in the part after the gap, and on the way back bounces once at the gap: the empty
+counter is refilled with two copies taken from its left neighbour.  From there the trip is the second half of an
+overflow: the head comes back to the left end turning every separator into 1 and starts again from the short wall
+`0100` (`rebuild_far`, `rebuild_near`); the drain step from the short wall is `short_wall`. -/
+
+/-- The way out of a rebuild, up to the first counter after the gap. -/
+theorem rebuild_out (a c d : Nat) (bs : List Nat) (W : Tape) :
+    Reach ⟨blank, cons true (rep (a + 2) [true, false] (Z (bs.map (· + 1) ++ [d + 2])
+        (cons false (cons false (rep (c + 1) [true, false] W))))), .C⟩
+      ⟨rep (c + 1) [false, true] (cons true (cons true (rep (d + 2) [false, true] (cons true (cons true (cons true
+        (cons false (LzA bs (cons true (rep (a + 2) [false, true] blank)))))))))), cons false W, .C⟩ := by
+  have eL : rep (a + 2) [false, true] (cons false (cons true blank))
+      = cons false (cons true (rep (a + 2) [false, true] blank)) := by
+    have h := rep_app_comm (a + 2) [false, true] blank
+    simp only [app_cons, app_nil] at h
+    exact h
+  have h0 := p0 a (Z (bs.map (· + 1) ++ [d + 2]) (cons false (cons false (rep (c + 1) [true, false] W))))
+  have h1 := rpass (bs.map (· + 1) ++ [d + 2]) (rep (a + 2) [false, true] (cons false (cons true blank)))
+    (cons false (cons false (rep (c + 1) [true, false] W)))
+  rw [Lz_append, eL, Lz_succ] at h1
+  rw [eL] at h0
+  have h2 := g0 (rep (d + 2) [false, true] (cons true (cons true (cons true
+    (cons false (LzA bs (cons true (rep (a + 2) [false, true] blank)))))))) (rep c [true, false] W)
+  have h3 := rx (c + 1) (cons true (cons true (rep (d + 2) [false, true] (cons true (cons true (cons true
+    (cons false (LzA bs (cons true (rep (a + 2) [false, true] blank)))))))))) (cons false W)
+  rw [← rot_ft] at h3
+  exact (Reach.of_steps h0).trans (h1.trans ((Reach.of_steps h2).trans (Reach.of_steps h3)))
+
+/-- The way back of a rebuild from the gap to the left end: every separator becomes 1 and the head starts again
+from the short wall `0100`. -/
+theorem rebuild_back (a d : Nat) (bs : List Nat) (V : Tape) :
+    Reach ⟨cons true (rep d [false, true] (cons true (cons true (cons true
+        (cons false (LzA bs (cons true (rep (a + 2) [false, true] blank)))))))),
+        cons false (cons false (cons true (cons true (cons false (cons true (cons false V)))))), .A⟩
+      ⟨blank, cons false (cons true (cons false (cons false (rep (a + 3) [true, false] (O (bs.map (· + 1))
+        (cons true (rep (d + 2) [true, false] (cons true (rep 2 [true, false] V))))))))), .C⟩ := by
+  have k1 := zl d (cons true (cons true (cons true (cons true
+    (cons false (LzA bs (cons true (rep (a + 2) [false, true] blank))))))))
+    (cons true (cons true (cons false (cons true (cons false V)))))
+  rw [← rot_tf] at k1
+  have k2 := m3 (LzA bs (cons true (rep (a + 2) [false, true] blank)))
+    (rep d [true, false] (cons true (cons true (cons false (cons true (cons false V))))))
+  have k3 := lpassO bs (cons true (rep (a + 2) [false, true] blank))
+    (cons true (rep (d + 2) [true, false] (cons true (rep 2 [true, false] V))))
+  have k4 := zl (a + 2) (cons true blank) (O (bs.map (· + 1))
+    (cons true (rep (d + 2) [true, false] (cons true (rep 2 [true, false] V)))))
+  rw [← rot_tf] at k4
+  have k5 := le (rep (a + 2) [true, false] (O (bs.map (· + 1))
+    (cons true (rep (d + 2) [true, false] (cons true (rep 2 [true, false] V))))))
+  exact (Reach.of_steps k1).trans ((Reach.of_steps k2).trans (k3.trans ((Reach.of_steps k4).trans
+    (Reach.of_steps k5))))
+
+/-- **Rebuild, the turn two or more counters after the gap.**  From
+`C> 1 (10)^(a+2) 0 (10)^(b₁+2) ... 0 (10)^(bₖ+2) 0 (10)^(d+3) 0 0 (10)^(c+1) 0 (10)^(c₁+1) ... 0 (10)^(cⱼ+1) 0 (10)^(e+1)
+1 (10)^(x+1) R` (the counter between `(10)^(d+3)` and `(10)^(c+1)` is empty) the head reaches the left end with the
+short wall: `C> 0100 (10)^(a+3) 1 (10)^(b₁+2) ... 1 (10)^(bₖ+2) 1 (10)^(d+2) 1 (10)^2 0 (10)^(c+1) 1 (10)^(c₁+1) ...
+1 (10)^(cⱼ+1) 1 (10)^(e+1) 0 (10)^x R`. -/
+theorem rebuild_far (a c d e x : Nat) (bs cs : List Nat) (R : Tape) :
+    Reach ⟨blank, cons true (rep (a + 2) [true, false] (Z (bs.map (· + 1) ++ [d + 2])
+        (cons false (cons false (rep (c + 1) [true, false] (Z (cs ++ [e])
+          (cons true (rep (x + 1) [true, false] R)))))))), .C⟩
+      ⟨blank, cons false (cons true (cons false (cons false (rep (a + 3) [true, false] (O (bs.map (· + 1))
+        (cons true (rep (d + 2) [true, false] (cons true (rep 2 [true, false] (cons false (rep (c + 1) [true, false]
+          (O cs (O [e] (cons false (rep x [true, false] R))))))))))))))), .C⟩ := by
+  let Q : Tape := cons true (cons true (cons true (cons false (LzA bs (cons true (rep (a + 2) [false, true] blank))))))
+  let X : Tape := cons true (cons true (rep (d + 2) [false, true] Q))
+  let G : Tape := rep (c + 1) [false, true] X
+  let Oc : Tape := O cs (O [e] (cons false (rep x [true, false] R)))
+  have out := rebuild_out a c d bs (Z (cs ++ [e]) (cons true (rep (x + 1) [true, false] R)))
+  have r1 := rpass (cs ++ [e]) G (cons true (rep (x + 1) [true, false] R))
+  rw [Lz_append] at r1
+  have r2 := turn e (Lz cs G) (rep x [true, false] R)
+  have r3 := lpass cs G (Wz [e] (cons false (cons false (rep x [true, false] R))))
+  rw [Wz_zero [e]] at r2
+  rw [Wz_zero [e], Wz_zero cs] at r3
+  have r4 := ax (c + 1) (cons true X) (cons false Oc)
+  rw [← rot_tf] at r4
+  have r5 := gB (rep d [false, true] Q) (rep (c + 1) [false, true] (cons false Oc))
+  have back := rebuild_back a d bs (rep (c + 1) [false, true] (cons false Oc))
+  have eY : rep (c + 1) [false, true] (cons false Oc) = cons false (rep (c + 1) [true, false] Oc) :=
+    (rot_ft (c + 1) Oc).symm
+  rw [eY] at back r5
+  rw [eY] at r4
+  exact out.trans (r1.trans (r2.trans (r3.trans ((Reach.of_steps r4).trans ((Reach.of_steps r5).trans back)))))
+
+/-- **Rebuild, the turn at the first counter after the gap.**  From
+`C> 1 (10)^(a+2) 0 (10)^(b₁+2) ... 0 (10)^(bₖ+2) 0 (10)^(d+3) 0 0 (10)^(c+1) 1 (10)^(x+1) R` the head reaches the left end
+with the short wall: `C> 0100 (10)^(a+3) 1 (10)^(b₁+2) ... 1 (10)^(bₖ+2) 1 (10)^(d+2) 1 (10)^2 0 (10)^(c+1) 0 (10)^x R`. -/
+theorem rebuild_near (a c d x : Nat) (bs : List Nat) (R : Tape) :
+    Reach ⟨blank, cons true (rep (a + 2) [true, false] (Z (bs.map (· + 1) ++ [d + 2])
+        (cons false (cons false (rep (c + 1) [true, false] (cons true (rep (x + 1) [true, false] R))))))), .C⟩
+      ⟨blank, cons false (cons true (cons false (cons false (rep (a + 3) [true, false] (O (bs.map (· + 1))
+        (cons true (rep (d + 2) [true, false] (cons true (rep 2 [true, false] (cons false (rep (c + 1) [true, false]
+          (cons false (rep x [true, false] R))))))))))))), .C⟩ := by
+  let Q : Tape := cons true (cons true (cons true (cons false (LzA bs (cons true (rep (a + 2) [false, true] blank))))))
+  let X : Tape := cons true (cons true (rep (d + 2) [false, true] Q))
+  let G : Tape := rep (c + 1) [false, true] X
+  have out := rebuild_out a c d bs (cons true (rep (x + 1) [true, false] R))
+  have n1 := tn G (rep x [true, false] R)
+  have n2 := dx (c + 1) (cons true X) (cons false (rep x [true, false] R))
+  rw [← rot_tf] at n2
+  have n3 := gD (rep d [false, true] Q) (rep (c + 1) [true, false] (cons false (rep x [true, false] R)))
+  have back := rebuild_back a d bs (cons false (rep (c + 1) [true, false] (cons false (rep x [true, false] R))))
+  exact out.trans ((Reach.of_steps n1).trans ((Reach.of_steps n2).trans ((Reach.of_steps n3).trans back)))
+
+/-- **The drain step from the short wall**, which ends a rebuild (and an overflow): from
+`C> 0100 (10)^(a+3) 1 (10)^(b+2) Y` the head comes back to the left end with `C> 1 (10)^2 1 (10)^(a+3) 0 (10)^(b+1) Y`.
+The wall is 2, the old wall is a counter behind a separator 1, and the first counter has lost one copy. -/
+theorem short_wall (a b : Nat) (Y : Tape) :
+    Reach ⟨blank, cons false (cons true (cons false (cons false (rep (a + 3) [true, false]
+        (cons true (rep (b + 2) [true, false] Y)))))), .C⟩
+      ⟨blank, cons true (rep 2 [true, false] (cons true (rep (a + 3) [true, false]
+        (cons false (rep (b + 1) [true, false] Y))))), .C⟩ :=
+  Reach.of_steps (ph2 (a + 2) (rep (b + 1) [true, false] Y))
 
 end H103901
