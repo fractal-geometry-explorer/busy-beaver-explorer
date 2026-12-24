@@ -75,6 +75,65 @@ This machine has the same two routes as the other three bouncers, and in 10^10 s
 **What is left.** Show that a `1100` is never left behind a head that turns back to the right, or that when it is,
 the head returns in a phase that turns before reaching it.
 
+## The tape as a list of units (24 December 2026)
+
+Looked at only when the head is at the left end, the tape is much simpler than the defect gas suggests.
+
+**Units (trusted, C and Python).** At every one of the 19,087 left-end visits between steps 10^6 and 10^9 the tape is
+a list of *units* separated by stretches of the alternating background. A unit is `111`, then k alternating cells,
+then `00` or `0000` (written k/2 and k/4 below). k is always even and at most 14, so there are 15 kinds of unit. In
+0.3% of the unit occurrences the unit is followed by a *satellite*: 3 or 9 alternating cells and another `0000`.
+Every gap between two units has even length; the first gap, from the left end, is odd. The gap from the last unit
+to the blank tape is one of 5, 13, 15, 21, 29. There are 12 to 28 units.
+
+**Each unit turns like a gear.** From one visit to the next the first unit always takes the next step of the cycle
+0/2, 4/2, 0/4, 4/4, 2/2, 6/2, 2/4 (2,727 full turns, no exception). In each of the six longest stretches with a
+constant number of units (751 to 2,312 visits) the second to sixth units also repeat fixed cycles, of lengths
+8, 10, 14, 9 and 7, the same in all six stretches; the second unit changes at 4 visits out of 7, the sixth at 1 in 8.
+The deeper a unit sits, the more rarely the head reaches it: a visit changes only the first unit 45% of the time
+and more than ten units 3% of the time. A gap changes by an amount fixed by how its two neighbours change
+(453 combinations seen, 7 of them with two values), so a gap drifts steadily while its neighbours cycle.
+
+**Rare events.** The number of units changed 91 times: a unit appeared 57 times (44 of them at the right end) and
+one or two units disappeared 34 times (30 of them inside the list, where a gap had closed). These events, and the
+dense right end, are the part of the run with no rule yet.
+
+**What matters and what does not (experiments on changed tapes).** `units/perturb.py` takes real tapes near step
+10^8 and changes every gap of 16 cells or more. Adding multiples of 4, resetting to short lengths with the same
+residue mod 4, or adding multiples of 2: 0 of 300 tapes halt in 3·10^8 steps. Adding arbitrary amounts, which breaks
+the parity: 15 of 100 halt. Random lists of the 15 unit kinds with random even gaps: 0 of 1,500 halt in 10^7 steps
+when the gaps are up to 400 cells, 4 of 1,500 when they are up to 40, and 15 of 1,500 when they are up to 8. The halts
+come from units that touch: `0000` directly followed by `11100` (a k/4 unit, no gap, then a 0/2 unit) halts within
+one excursion, for example the tape `51 I3 8 O4 I3 O2 15` in the notation of `units/snap.c` halts after 592 steps.
+The real run has 2,931 touching pairs at its left-end visits and in every one the left unit ends in `00`, never `0000`.
+
+**No language of neighbouring units is closed (Monte Carlo).** `units/pairclosure.py` starts from the 559 triples
+(unit, gap, next unit) of the real run, with gaps kept exactly up to 30 cells and mod 4 above, draws tapes whose
+triples are all in the set, runs them for 12 visits and adds the new triples. Tapes made of real triples only: 0 of
+60,000 halt in 3·10^5 steps. But the set does not close: it grows by about 2,500 triples a round for 8 rounds, k
+reaches 56, a quarter of the samples leave the unit grammar, and the fifth round draws a tape that halts. Any set
+of allowed triples that contains the real run and is closed under the machine contains all these tapes, so no such
+set proves that the machine runs forever. What keeps the real run safe is not which units stand next to each other;
+it has to involve where each gear is in its cycle relative to its neighbours.
+
+**Closure on a run-length tape (no result).** `units/rlcps.cpp` is a closed-set search (windows of n symbols on
+each side of the head) on a tape where every alternating stretch is one symbol: exact up to 4(K-1) cells, "long"
+above, always a multiple of 4 so that parities and residues are kept. With K = 1 it reaches a halt for n = 6 to 16.
+With K = 2, 4 or 8 and n = 8 to 12 it was stopped at 2·10^7 to 3·10^7 head contexts without closing or halting.
+
+**What is left.** A proof would need the gear train as a theorem: the table of what a head arriving in each phase
+does to each kind of unit and in which phase it leaves, the proof that the first units cycle forever, and a table
+of the rare events (a gap closing, a unit appearing at the right end).
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+gcc -O2 -o snap snap.c && gcc -O2 -o runtok runtok.c && gcc -O2 -o runsnap runsnap.c
+./snap 1e9 > snap.txt && python3 units.py snap.txt        # report_1e9.txt, about 10 seconds
+python3 perturb.py snap.txt                               # perturb_out.txt, about 20 minutes
+python3 pairclosure.py snap.txt 8                         # pairclosure_out.txt, about 5 minutes
+g++ -O2 -o rlcps rlcps.cpp && ./rlcps 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB 8 1
+```
+
 ## Evidence and how to reproduce
 
 ```sh
