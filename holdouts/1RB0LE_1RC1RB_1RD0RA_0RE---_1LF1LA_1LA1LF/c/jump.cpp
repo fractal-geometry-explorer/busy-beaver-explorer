@@ -19,7 +19,9 @@
 //                                             startlist.cpp), full state compared after every block, K list steps
 //   START=X LB=12 ./jump run K [ck] [resume]  run to list step K (checkpoint format of startlist.cpp / bitlist.cpp)
 //   LB2=n                                     block size exponent for crossing blocks (default LB)
-//   START=X LB=12 ./jump lr K                 longrun job (notes/long-runs.md): $LR_CKPT/state.bin, EVENTS, RESULT
+//   START=X LB=12 ./jump lr K                 longrun job (notes/long-runs.md): $LR_CKPT/state.bin.000 ..., state.bin.idx,
+//                                             EVENTS, PROGRESS, COMMIT, RESULT, on a failure fail.bin.000 ...
+//   START=X ./jump ckload 0 [out.bin [name]]  check a longrun checkpoint, and write it as one file
 //   ./jump tm H state.bin                     rebuild the tape of a saved list state and run the Pascal table
 //   HINT=file with `run`: also write one bit per list step done, the parity of the far list (w, or O in an even
 //                                             crossing bounce) swept in that step, 0 if none: the hints c/pv.cpp checks
@@ -40,6 +42,8 @@
 //   of 4096 for LB >= 13, LB2 for crossing blocks.  Checked as before, and from the first list state after that
 //   machine's break 2*10^8 steps (a whole crossing, a plain phase, three E events) give the byte-identical checkpoint
 //   with the old build (LB=14) and with both new ones.
+//   Checkpoints of `lr` in parts: 4*10^6 plain steps at list step 5,656,931,256 of that run give the same state as
+//   `run`, also with a stop, a resume and another part size in between; a truncated part is refused.
 #define main startlist_main   // reuse the bit-parallel list machine of startlist.cpp as is
 #include "startlist.cpp"
 #undef main
@@ -179,6 +183,32 @@ static long long blockT2(BS&st,int LB,long long Jmax,Ctr&c){
   c.zmax=zmax; jumps2++; jumped2+=J; return J;
 }
 
+// A longrun checkpoint in parts (24 Dec 2026: project storage takes no file over 512 MB).  The state file `pre` of
+// save() is cut into pre.000, pre.001, ... of PARTMB megabytes (default 384), and pre.idx names their number, the
+// total size and a checksum; an old single file `pre` is still read.
+static u64 cksum(u64 h,const unsigned char*p,size_t n){ for(size_t i=0;i<n;i++){ h^=p[i]; h*=0x100000001b3ULL; } return h; }
+static string partName(const string&d,const string&pre,int k){ char bb[16]; snprintf(bb,16,".%03d",k); return d+"/"+pre+bb; }
+static void saveParts(const string&d,const string&pre,const BS&st,const Ctr&c){
+  size_t PART=(size_t)(getenv("PARTMB")?atol(getenv("PARTMB")):384)<<20; string full=d+"/"+pre+".full.tmp"; save(full.c_str(),st,c);
+  FILE*in=fopen(full.c_str(),"rb"); if(!in){ perror("saveParts"); exit(6); } vector<unsigned char> buf(8<<20); u64 h=0xcbf29ce484222325ULL; size_t tot=0; int k=0; FILE*out=nullptr; size_t inpart=0;
+  for(;;){ size_t want=min(buf.size(),PART-inpart); size_t got=fread(buf.data(),1,want,in); if(!got) break;
+    if(!out){ out=fopen((partName(d,pre,k)+".tmp").c_str(),"wb"); if(!out){ perror("saveParts"); exit(6); } }
+    if(fwrite(buf.data(),1,got,out)!=got){ perror("saveParts"); exit(6); } h=cksum(h,buf.data(),got); tot+=got; inpart+=got;
+    if(inpart==PART){ fclose(out); out=nullptr; rename((partName(d,pre,k)+".tmp").c_str(),partName(d,pre,k).c_str()); k++; inpart=0; } }
+  if(out){ fclose(out); rename((partName(d,pre,k)+".tmp").c_str(),partName(d,pre,k).c_str()); k++; }
+  fclose(in); for(int j=k;;j++){ if(remove(partName(d,pre,j).c_str())!=0) break; } remove((d+"/"+pre).c_str());
+  FILE*f=fopen((d+"/"+pre+".idx.tmp").c_str(),"w"); fprintf(f,"parts %d bytes %zu sum %llu\n",k,tot,(unsigned long long)h); fclose(f); rename((d+"/"+pre+".idx.tmp").c_str(),(d+"/"+pre+".idx").c_str());
+  remove(full.c_str()); }
+// 1 loaded, 0 nothing there, -1 parts that do not fit their index
+static int loadParts(const string&d,const string&pre,BS&st,Ctr&c){
+  FILE*f=fopen((d+"/"+pre+".idx").c_str(),"r");
+  if(!f){ FILE*t=fopen((d+"/"+pre).c_str(),"rb"); if(!t) return 0; fclose(t); load((d+"/"+pre).c_str(),st,c); return 1; }
+  int k=0; size_t tot=0; unsigned long long hs=0; int ok=fscanf(f,"parts %d bytes %zu sum %llu",&k,&tot,&hs); fclose(f); if(ok!=3) return -1;
+  string full=d+"/"+pre+".full.tmp"; FILE*out=fopen(full.c_str(),"wb"); if(!out) return -1; vector<unsigned char> buf(8<<20); u64 h=0xcbf29ce484222325ULL; size_t got_tot=0;
+  for(int j=0;j<k;j++){ FILE*in=fopen(partName(d,pre,j).c_str(),"rb"); if(!in){ fclose(out); remove(full.c_str()); return -1; }
+    size_t got; while((got=fread(buf.data(),1,buf.size(),in))>0){ fwrite(buf.data(),1,got,out); h=cksum(h,buf.data(),got); got_tot+=got; } fclose(in); }
+  fclose(out); if(got_tot!=tot||h!=(u64)hs){ remove(full.c_str()); return -1; }
+  load(full.c_str(),st,c); remove(full.c_str()); return 1; }
 int main(int argc,char**argv){
   string mode=argv[1]; BS st; byt::St b; char X; startState(st,b,X);
   int LB=getenv("LB")?atoi(getenv("LB")):13; int LB2=getenv("LB2")?atoi(getenv("LB2")):LB;   // block size exponent for crossing blocks if(getenv("MARGIN")) MARGIN=atol(getenv("MARGIN"));
@@ -191,27 +221,29 @@ int main(int argc,char**argv){
     printf("test ok: %lld list steps, %lld blocks compared, %lld bounces jumped (%lld in crossings), %lld aborts, %lld bad-class refusals\n",K,cmp,jumped+jumped2,jumped2,aborts,badclass); return 0; }
   if(mode=="lr"){ // longrun checkpoint contract (notes/long-runs.md): $LR_CKPT/state.bin (same format as startlist), EVENTS, PROGRESS, RESULT
     long long K=atoll(argv[2]); string d=getenv("LR_CKPT")?getenv("LR_CKPT"):"."; string ckf=d+"/state.bin"; Ctr c;
-    { FILE*tf=fopen(ckf.c_str(),"rb"); if(tf){ fclose(tf); load(ckf.c_str(),st,c); } }
+    if(loadParts(d,"state.bin",st,c)<0){ fprintf(stderr,"checkpoint parts do not fit their index\n"); return 5; }
     size_t MIN=getenv("MIN")?atol(getenv("MIN")):20000; string evs; { FILE*f=fopen((d+"/EVENTS").c_str(),"r"); if(f){ char bb[512]; while(fgets(bb,512,f)) evs+=bb; fclose(f);} }
     auto wr=[&](const string&nm,const string&txt){ string t=d+"/"+nm+".tmp"; FILE*f=fopen(t.c_str(),"w"); fputs(txt.c_str(),f); fclose(f); rename(t.c_str(),(d+"/"+nm).c_str()); };
     auto prog=[&](const char*extra){ char bb[512]; snprintf(bb,512,"start %c list step %lld T %lld T2 %lld EO %lld zone %zu |O| %zu |s| %zu blank-end crossing turns %lld no-witness %lld %s\n",X,c.i,c.kinds[0],c.kinds[1],c.kinds[2],c.zmax,st.O.n,st.s.n,c.tot,c.nw,extra); wr("PROGRESS",bb); };
-    auto ckpt=[&](){ CB.sync(st); save(ckf.c_str(),st,c); wr("EVENTS",evs); prog(""); };
+    auto ckpt=[&](){ CB.sync(st); saveParts(d,"state.bin",st,c); wr("EVENTS",evs); prog(""); char cb[64]; snprintf(cb,64,"%lld\n",c.i); wr("COMMIT",cb); };   // COMMIT last: the parts belong together
     auto tl=chrono::steady_clock::now();
     while(c.i<K){
       if(st.k==2){ c.eo++; c.k=0; string pf; for(size_t j=0;j<16&&j<st.w.n;j++) pf+=char(48+st.w.get(st.w.n-1-j)); char bb[300];
         snprintf(bb,300,"list step %lld: E reads the last 1, %s, zone %zu letters, p %d, near %s\n",c.i,st.zk?"during a crossing":"no crossing",st.w.n,st.p,pf.c_str()); evs+=bb; }
       long long J=0; if(st.k==0&&st.w.n>=MIN) J=blockT(st,LB,K-c.i,c); else if(st.k==1&&st.O.n>=MIN) J=blockT2(st,LB2,K-c.i,c);
       if(J>0){ for(auto&e:NWEV){ char bb[200]; snprintf(bb,200,"  no witness: list step %lld, bounce %lld after it, |s| = %lld\n",c.i+e[0],e[1],e[2]); evs+=bb; } c.i+=J; }
-      else { CB.drop(st); if(!step1(st)){ save((d+"/fail.bin").c_str(),st,c); char bb[256]; snprintf(bb,256,"DANGER at list step %lld: %s\n",c.i,dmsg.c_str()); evs+=bb; wr("RESULT",evs); ckpt(); prog("FAILED"); return 0; }
+      else { CB.drop(st); if(!step1(st)){ saveParts(d,"fail.bin",st,c); char bb[256]; snprintf(bb,256,"DANGER at list step %lld: %s\n",c.i,dmsg.c_str()); evs+=bb; wr("RESULT",evs); ckpt(); prog("FAILED"); return 0; }
         c.kinds[st.k]++; c.zmax=max(c.zmax,st.w.n+st.O.n);
         if(st.k==1&&!st.r){ if(c.k>=0) c.k++; c.tot++; if(!witnessTop(st.s)){ c.nw++; char bb[200]; snprintf(bb,200,"  no witness: list step %lld, bounce %lld after it, |s| = %zu\n",c.i,c.k,st.s.n); evs+=bb; } }
         c.i++; }
       if(chrono::duration<double>(chrono::steady_clock::now()-tl).count()>240){ ckpt(); tl=chrono::steady_clock::now(); }
     }
     ckpt(); char bb[128]; snprintf(bb,128,"no failure of astep in %lld list steps\n",K); wr("RESULT",evs+bb); prog("DONE"); return 0; }
-  if(mode=="ckload"){ string d=getenv("LR_CKPT")?getenv("LR_CKPT"):"."; string ckf=d+"/state.bin"; FILE*tf=fopen(ckf.c_str(),"rb"); if(!tf) return 0; fclose(tf);
-    Ctr c; load(ckf.c_str(),st,c); bool ok=st.k>=0&&st.k<=2&&(st.p|st.r|st.zk)<=1&&c.i>=0&&c.kinds[0]+c.kinds[1]+c.kinds[2]==c.i&&c.zmax>=st.w.n+st.O.n;
-    printf("checkpoint list step %lld: %s\n",c.i,ok?"ok":"BAD"); return ok?0:1; }
+  if(mode=="ckload"){ string d=getenv("LR_CKPT")?getenv("LR_CKPT"):"."; Ctr c; int r=loadParts(d,argc>4?argv[4]:"state.bin",st,c); if(r==0) return 0;
+    if(r<0){ puts("checkpoint parts do not fit their index: BAD"); return 1; }
+    bool ok=st.k>=0&&st.k<=2&&(st.p|st.r|st.zk)<=1&&c.i>=0&&c.kinds[0]+c.kinds[1]+c.kinds[2]==c.i&&c.zmax>=st.w.n+st.O.n;
+    printf("checkpoint list step %lld: %s\n",c.i,ok?"ok":"BAD"); if(ok&&argc>3&&string(argv[3])!="-") save(argv[3],st,c);   // ckload 0 out.bin [name]: also write it as one file
+    return ok?0:1; }
   if(mode=="tm"){ long long H=atoll(argv[2]); Ctr c0; load(argv[3],st,c0); byt::St bb=toByte(st); long long r=byt::runTM(bb,H);
     printf("list step %lld, state k=%d, |w| %zu |O| %zu |s| %zu: %s %lld\n",c0.i,st.k,st.w.n,st.O.n,st.s.n,r>=0?"the machine halts after":(r==-2?"tape overflow after":"no halt within"),r>=0?r:H); return 0; }
   if(mode=="run"){ long long K=atoll(argv[2]); const char*ck=argc>3?argv[3]:nullptr; Ctr c; if(argc>4) load(argv[4],st,c);

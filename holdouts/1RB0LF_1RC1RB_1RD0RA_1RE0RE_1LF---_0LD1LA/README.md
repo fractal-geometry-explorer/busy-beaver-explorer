@@ -35,7 +35,7 @@ writes 0 and goes on (`break_one`). Two steps later it is tied to the partner ag
 with two cells changed (`lean/AfterBreak.lean`), and that run of the partner is again a run of the Pascal list
 program, from a crossing state with a far part of 184,168,204 letters (section "After the break" below). So this
 machine's question is now: does the list program fail again from that state, and which break follows. It does not fail in the next
-6,939,361,461 list steps (six more epochs).
+12,334,043,241 list steps (seven more epochs).
 
 - **Lean, kernel** (`lean/Rules.lean`, from `py/rules.py`): `b_run`, `a_right`, `b_right`, `a_left`, `f_left`,
   `d_left`, `halt_shape0`, `halt_shape1`, `halt_after_shape`. `lean/Blank.lean`: no halt in 10^7 steps.
@@ -155,13 +155,14 @@ partner (184,168,219 letters) is now the far part of an ordinary crossing.
 
 **3. The list program run on from that state (trusted computation, the partner's `c/jump.cpp`, longrun job
 `1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA-pascal-jump-after-break`).** List steps are counted from the state of
-step 2 (list step 0). No failure in 6,939,361,461 list steps (24 December 2026, 11:37 UTC; the job goes
+step 2 (list step 0). No failure in 12,334,043,241 list steps (24 December 2026, 22:32 UTC; the job goes
 on, and its PROGRESS file has the current count). E reads the last 1 at list
 step 1 (during the first crossing), at 185,003,301 and 185,003,306 (zone 323,126,920 letters), at 509,553,102 (zone
 566,897,526 letters, nearest letters `1010001010100010`, the same sixteen as at the partner's fatal moment), at
 1,078,946,255 (zone 994,571,072 letters), at 2,077,961,796 and 2,077,961,801 (zone 1,744,945,614 letters), at
-3,830,829,112 (zone 3,061,570,954 letters) and at 6,906,239,165 (zone 5,371,584,676 letters, nearest letters
-`1010010001000000`); each time the next crossing starts without a failure. The epochs are
+3,830,829,112 (zone 3,061,570,954 letters), at 6,906,239,165 (zone 5,371,584,676 letters, nearest letters
+`1010010001000000`) and at 12,302,257,006 (zone 9,424,702,576 letters, nearest letters
+`1010001010100010`); each time the next crossing starts without a failure. The epochs are
 again about 1.75 times apart. The block size matters for speed: `LB=14` is about 3.7 times faster than `LB=12` at a
 zone of 6·10^8 letters and gives the byte-identical state (compared after 10^6 list steps); the job ran with `LB=12`
 to list step 9.7·10^8, then `LB=14`, and `LB=15` from 1.9·10^9, about 18.5 hours on one core for the five epochs.
@@ -172,10 +173,11 @@ eight words at a time, and two parts that were quadratic in the block size are t
 same: from list step 3,889,599,896 the old and the new build give the byte-identical checkpoint after 2·10^6 steps,
 from list step 0 after 2·10^8 steps (a whole crossing, a plain phase and three of the events above), and the exact
 side-by-side test of `jump.cpp` passes from three starts. The job runs the new build from list step 3,951,278,498
-(`LB=16 LB2=15`, four threads); its checkpoint is stored packed (`tools/ckpack/bvpack.cpp`), because project
-storage takes no file over 512 MB. The sixth epoch (list steps 3.83·10^9 to 6.91·10^9) took under 4 hours,
-the last 3·10^9 steps of it under 3 hours with the new build. The seventh ends near list step 1.23·10^10 (zone about
-9.4·10^9 letters).
+(four threads, `LB=15`, and `LB=16 LB2=15` from the plain phase of the sixth epoch on). `jump.cpp lr` writes its
+checkpoint in parts of 384 MB with a checksum over all of them, because project storage takes no file over 512 MB.
+The sixth epoch (list steps 3.83·10^9 to 6.91·10^9) took under 4 hours,
+the last 3·10^9 steps of it under 3 hours with the new build. The seventh took about 5 hours of running.
+The eighth would end near list step 2.2·10^10 (zone about 1.65·10^10 letters, a checkpoint of about 2 GB).
 A failure would be recorded with its list state (`fail.bin`) and then needs the raw replay to see which break
 follows.
 
