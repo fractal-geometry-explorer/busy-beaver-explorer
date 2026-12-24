@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "Blocks machine: a table of eight trip rules, followed for 10^11 trips, and the shape that halts",
+ "text": "For 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- seven rules beside the proved drain step cover every trip: drains across a separator 1, overflow, rebuilds and merges. The table matches all 3,493 trips of the raw run and 60,000 random small lists, and followed alone it runs 10^11 trips with no gap. The raw machine halts when the head stops at an even block behind a separator 1 whose left neighbour is an empty block behind another separator 1; the run has not reached that shape.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+ ]
+}
