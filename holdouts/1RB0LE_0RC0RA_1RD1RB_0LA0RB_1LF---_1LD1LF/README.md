@@ -274,6 +274,28 @@ where many letters are never rewritten, that is where many r's in a row die at t
 **So the property to prove** is about two generations: a tape that the chain has written from any tape with gaps of
 at least 3 gives a supply above 1/3 when it is read. The searches leave a clear margin. A proof must also bound how deep an r goes.
 
+### Cutting the run into stretches, and the first halting odds (24 December 2026)
+
+Still about the chain of groups; measurements, except for the first point, which follows from the rules by hand.
+
+- **Stretches.** A letter is rewritten by the first held r it meets. So a round's own two letters stay as they are
+  exactly when no older r is left on the tape. Cut the run at those rounds: apart from one letter at the cut, letters of
+  different stretches never mix, and the gain (6 times the number of `aa`, minus the number of letters) is the sum over the stretches.
+- **In the run** 3 million rounds fall into 197,783 stretches. A stretch gains 23.6 on average. The plain losses, stretches of one
+  round (gain -2), are 74,065, or 2.5% of the rounds. The bad tape above has half of its stretches of that kind and loses 0.5
+  per stretch. (`c/unit_stretches.cpp`)
+- **No rule for a single stretch.** With group sizes 1 to 4 chosen freely, a stretch of 60 rounds can have a gain of -69.
+  So "a long stretch gains" is false for free sizes, and a proof has to use which sizes earlier r's leave behind. (Scratch
+  program, not kept.)
+- **The gains look like independent steps.** Over blocks of 1 to 50,000 gaps the variance per gap stays between 1.17 and 1.21,
+  with mean gain 1.588. No memory is visible at any scale. (`py/unit_walk.py`)
+- **Halting odds.** If the steps were random with that mean and variance, a long unit of 7,198,334 threes would ever run out
+  with chance about 10^-8,000,000. This is a heuristic: it assumes the chain describes the machine beyond the rounds
+  that were compared.
+
+This points to a drift that is real but looks random, with no exact rule found that pays for every loss. No proof was found, and the
+two-generation property stays open.
+
 ### The sweep rule proved in Lean (24 December 2026)
 
 `lean/SweepRule.lean` proves the sweep rule for the machine itself, for tapes with any number of units of any size

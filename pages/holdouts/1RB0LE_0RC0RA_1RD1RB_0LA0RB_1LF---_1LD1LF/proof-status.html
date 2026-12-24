@@ -252,6 +252,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In the chain of groups a repeating tape (gaps 7, 4, 6, 3, 4, 3 between the groups of size 1) gives a supply of 0.324, below the 1/3 that is needed. The tape written from it gives 0.464. A search for the worst tape that the chain itself has written from some other tape came down to 0.37. In 20 million rounds of the chain the supply was never below 0.44 over 2,000 rounds, and no r went deeper than 56 groups. Searches and runs, not proofs.</p>
         <p class="where"><code>py/unit_hostile.py</code>, <code>c/unit_adversary.cpp</code>, <code>c/unit_groups_run.c</code></p>
       </div>
+      <div class="card">
+        <h3>The long unit grows like an upward random walk</h3>
+        <p>In 20 million rounds of the chain of groups the gains of the long unit look like independent steps with a positive mean: the variance per step is the same, within 4%, over blocks of 1 to 50,000 steps. Under that model the chance of ever halting is about 10<sup>-8,000,000</sup>. A model, not a proof.</p>
+        <p class="where"><code>py/unit_walk.py</code>, <code>c/unit_stretches.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
