@@ -327,6 +327,38 @@ left and entries of any size on the right, run for 3·10^5 or 10^6 steps, did no
 one tape met in such runs was joined to the right half of another, with the same state and the same few cells next to the head (2 or more on
 each side), 2 of about 90,000 joined tapes halted within 30,000 steps. So the two halves must know something about each other, but little.
 
+**One whole cycle as a map on the two sides of the tape** (24 December 2026). Write the left side with the
+nearest cell first, c = `011`, and let a cycle start be state B on the 0 of `0 1 (001)^N`, with `1 1 1`, blocks
+`c^k 0111` and a short end piece on the left. Then a cycle is:
+
+1. *Rounds.* While the counter has units left, `round` (proved in Lean) gives one unit: the list on the right is only
+   stored, and all that happens is a short rewriting at the near end of the left side. Whole blocks of even size are crossed in one pass
+   to the left, and each comes back as one odd entry of the list, so the left side is read like a stack.
+2. *The last two rounds* (observed, on random tapes with last entry at least 3). The round that takes the last unit follows the same rule (2,239 of
+   2,239). The round after it, with the counter used up, ends in the next cycle start (3,000 of 3,000): with s = (g1, g2, entries − 1) its last two numbers y, z
+   make the new counter N = 4y + z + 3, which is odd, and the others become the new blocks, the last one nearest the head.
+
+So all the machine keeps from cycle to cycle is the left side and N. In 74,000 cycles from 6,000 random starts the left side always had
+the shape above, with about 310 different end pieces (`01`, `101`, `(1011)^j 101`, ...), and none halted.
+
+**A cycle start of this shape can halt** (`c/cycle_random.cpp`, exact runs from made-up starts). When the counter
+and the leading even blocks are drawn at random before every cycle, and only what lies beyond them is kept from
+the cycle before, 22 of 6,887,472 cycles halt. Two of the shortest, each checked with a second, plain simulator like the other 20:
+
+| N | left side, nearest cell first | halts after |
+|---|---|---|
+| 19 | `111011101101101101101110111101101101111101` | 915 steps |
+| 5 | `1110111011011011110110110110110011` | 1,023 steps |
+
+When nothing is redrawn, so that N and the blocks are the ones the machine made itself, 5.1 million cycles from random starts gave
+no halt. The two counts are not a fair comparison of rates, because the tapes of the unchanged runs grow larger (about 100,000
+steps per cycle against 10,000).
+
+What this rules out: a proof that every cycle start of this shape, with any odd counter and any even blocks, runs
+on. A closed set must tie N and the leading blocks to the end piece, that is, use where they came from.
+What it does not show: that the machine halts, or how likely that is. None of the halting starts is known to occur
+in the run from blank tape.
+
 ```sh
 # cycle starts from the Lean run (LEAN_PATH as lean/check.sh sets it), then the far-end table
 lean --run holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/EngineRun.lean 20000 A cycles > /tmp/cycles.txt
@@ -338,6 +370,9 @@ python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/cycle_table.py /tm
 python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/engine_check.py 20000000
 g++ -O2 -march=native -o round_sim holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/round_sim.cpp
 ./round_sim A 12000 check    # compares the whole tape after every jump, a minute; ./round_sim A 100000000 for a long run
+g++ -O2 -march=native -o cycle_random holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/cycle_random.cpp
+./cycle_random 21 170 12 12 4       # counter and leading blocks redrawn: a halt every few 100,000 cycles
+./cycle_random 24 170 10 10 4 12    # the machine left alone for 12 cycles at a time
 ```
 
 ## Pages

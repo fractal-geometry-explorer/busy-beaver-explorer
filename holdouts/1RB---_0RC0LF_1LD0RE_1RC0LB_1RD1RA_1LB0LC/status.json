@@ -15,14 +15,14 @@
   "<b>The question is open.</b> The tape is a list of numbers: runs <code>(001)^(2j)</code> separated by single <code>0001</code>. The bouncer side writes the same list in the complemented words <code>110</code> / <code>1110</code>. The recoding sweeps are proved in Lean (six crossing rules). In the samples, a cycle adds 2 to every entry and pushes new small entries at the left end. How the cycle starts and ends is not proved, so halting (A reading a 1) is not ruled out."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "24 December 2026",
   "log10_p_ever": null,
   "p_ever": "no model yet",
   "p_hunt": "unknown",
   "outlook": "unknown",
   "route": "decode",
   "target": "unknown",
-  "model": "A list of counters all incremented together each cycle; how a cycle starts and ends is not proved, and a halt (A reading a 1) is never seen; no random element is identified.",
+  "model": "A list of counters all incremented together each cycle; a halt (A reading a 1) is never seen in the run. Cycle starts of the same shape with a made-up counter and blocks can halt, so a halt is not excluded by the shape alone; how likely one is in the real run has not been estimated.",
   "proof": "No random model yet.",
   "basis": "digest verdict and 'Does it halt from blank tape?' (open); no halt in 1.00*10^15 steps with whole rounds jumped",
   "confidence": "medium"
@@ -123,6 +123,12 @@
    "title": "Halts if and only if the run with whole rounds jumped stops",
    "text": "A second, faster run in Lean: its only jump is the rule for one unit of the counter, which does not depend on the length of the list; everything else is one machine step at a time. Lean proves with no hypothesis that the machine halts from blank tape if and only if this run stops. This does not decide the machine.",
    "where": "<code>halts_iff_stops</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/RoundRun.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "An ordinary-looking cycle start can halt",
+   "text": "At the start of a cycle the tape is a list of blocks on the left and a counter N on the right. With N odd and the leading blocks even, all drawn at random before every cycle, 22 of 6,887,472 cycles halt; for example N = 19 with left side <code>111011101101101101101110111101101101111101</code> (nearest cell first) halts after 915 steps. So no proof can work for every such start: it must use how N and the blocks were made. None of these starts is known to occur in the run from blank tape, and 5.1 million cycles of the unchanged machine from random starts gave no halt.",
+   "where": "<code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/cycle_random.cpp</code>"
   },
   {
    "level": "open",
