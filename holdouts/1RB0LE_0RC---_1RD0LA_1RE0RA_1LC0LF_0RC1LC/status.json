@@ -53,6 +53,12 @@
    "where": "<code>leftlang nozz 20 200000</code>; README, same section"
   },
   {
+   "level": "trusted",
+   "title": "Every right-end moment up to 7.6&middot;10<sup>13</sup> steps has no two 0s in a row (block simulator)",
+   "text": "A simulator on block lengths, <code>py/bsim.py</code>, learns local rules from the machine itself: the window at the rightmost irregular block is run on the machine with five different regular tails, and becomes a rule when the head stays inside it and the five results agree; everything else is run on the machine. Up to 3&middot;10<sup>9</sup> steps every one of its 28,384 bounces equals the machine run on the whole tape, in tape and step count. A 25-minute run started at the right-end moment of step 26 reached step 76,386,083,299,427 in 4,469,993 bounces without a halt, with 222 further whole-tape comparisons, all equal. At every right-end moment the tape was blocks of 1s separated by single 0s, ending <code>0 1 1</code>. The left end of the tape was reached 53 times, the last at step 2.28&middot;10<sup>12</sup>, and the plain front there went down to 3 pairs of blocks. This is a bounded run, and a rule is assumed, not proved, to be independent of the tail beyond the five tails tried.",
+   "where": "<code>holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/bsim.py</code> (<code>check 3e9</code>, <code>run 1500</code>), <code>c/bounce.c</code>; README, section &ldquo;All blocks as 4a+1&rdquo;"
+  },
+  {
    "level": "kernel",
    "title": "No halt in the first 10,000 steps",
    "text": "The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.",

@@ -145,6 +145,122 @@ same reason on the right: the sweep texture `1100 1100 ...` has unbounded length
 configurations for 10- to 20-grams). A count of the head's crossings per cell does not help, since one sweep
 cycle crosses a cell up to 52 times and the number grows with the irregular blocks.
 
+## All blocks as 4a+1, and a simulator that learns its rules (24 December 2026, late)
+
+**The block-size form above covers only part of the run.** Of the 13,952 right-end moments recorded up to
+3·10^9 steps (those where the tape length is 3 mod 4), 8,533 are not of the form `L <S> R`: two long blocks stand
+next to each other with no lone 1 between them (`... 1 5 5 1 5 ...`), in `R` for a few bounces after every
+turn and in the wall for up to a hundred bounces. A uniform description takes every block as 4a+1 and writes
+the tape as the list of the a: the background is `0 1 0 1 ...`, a value at least 2 in the place of a 1 is inert
+until the next turn, and the active defects are the places where the alternation breaks (`0 0 0`, `0 0`, `1 1`).
+In these terms one bounce rewrites a small window at the rightmost active defect and appends `0 1 0 1`; the four
+commonest windows are rule D (`a 0 b 0 0 0 c` → `a+1, 0^(2b-2), 0, c-1`, and `a 0 0 0 0 0 c` → `a+c`), about
+200 further window shapes occur with other neighbours (inert values, the marker), and about 1 bounce in 120 is
+not local (a turn, or two defects far apart changing together).
+
+**`py/bsim.py`** turns this into a simulator without a hand-written rule table. It keeps the tape as block
+lengths. At a bounce it takes the window at the rightmost block that breaks the pattern and runs the machine
+itself (`c/bounce.c`) on that window with five different regular tails; if the head stays inside the window and
+the five results agree, the window becomes a rule, with its step count as a linear function of the tail.
+Anything else is run on the machine, on as much of the tape as the head needs. A rule is therefore exact on the
+cells it reads; the unproved part is that it does not depend on the tail beyond the five tails tried.
+
+- `bsim.py check 3e9` compares every bounce with the machine run on the whole tape: 28,384 bounces to step
+  3,000,199,684, tapes and step counts all equal (42 s). 26,591 bounces went by a learned rule (607 windows).
+- A 25-minute run, started at the right-end moment of step 26, reached step 76,386,083,299,427 (7.6·10^13)
+  in 4,469,993 bounces without a halt; every
+  20,000th rule application was compared with the machine on the whole tape (222 comparisons, all equal). The
+  tape is then 2,237,334 blocks. This is fewer steps than the block macro run below (6.92·10^15), but it reads
+  the tape at every right-end moment: **at all 4.47 million of them the tape has no two 0s in a row and ends
+  `0 1 1`** (the simulator stops otherwise).
+- **The left end of the tape was reached 53 times**, the last five at steps 2.30·10^7, 8.68·10^7, 1.59·10^9,
+  4.06·10^10 and 2.28·10^12; the tape grew to the left by 2 cells in 45 of the visits (by 1 cell six
+  times, by 4 cells twice). The plain
+  front `1 5 1 5 ...` at the left end does not stay long: it was 10 pairs at step 5·10^6, 4 at 1.6·10^7, 7 at
+  10^9, and 3 pairs just before the visits at 4.06·10^10 and 2.28·10^12 (4 after them). Nothing protects it, so
+  a proof cannot assume that the left end is far away.
+
+**What happens when the front is gone.** Six real tapes (from the record, 2·10^7 to 2·10^9 steps) with their
+front cut down to 0, 1, 2 and 3 pairs, 3·10^8 steps each: no halt, every later right-end moment keeps the
+4a+1 form beyond its first four blocks, and the first three blocks of the tape take only about 35 shapes, the
+run from blank tape included (`1 5 1`, `1 1 1`, `1 4 1`, `4 1 1`, `4 5 1`, `5 1 1`, `9 1 1`, a first block of 8
+or more cells that is 0 mod 4, and those with the third block still being written). So the left end has a small behaviour of its
+own on real tapes, far tamer than on the random small tapes of the section above.
+
+**A closure with that left end is still not closed.** Left automaton: the first three blocks remembered exactly
+and required to be one of the 35 shapes, the main block language after them, right side exact. It reaches 510
+halting configurations, and more when blocks are counted further from the left end (2,568 with 8, 9,072 with
+12). The shortest path to one swaps the left end for a longer tape in the middle of a visit of the left end:
+the automaton forgets how far the left end is as soon as the head has moved a few blocks away, and the three
+shapes and what follows them are not independent.
+
+**On arbitrary tapes the bounce is not local at all.** On a tape of arbitrary blocks (no two 0s) one bounce can
+sweep the whole tape several times and rewrites it towards the 4a+1 form (for 20,000 random tapes of up to 11
+blocks the head returned up to 80 cells into cells it had already rewritten). In the real run this return is at
+most 19 cells, twice more (87 and 639 cells). So "no two 0s in a row" is the right statement at right-end
+moments, but the proof has to go through the 4a+1 form, not through arbitrary tapes.
+
+**Which set is closed, and why a finite-memory closure does not reach it (24 December 2026, last).** Random
+tapes of 4a+1 blocks with defects anywhere, any left end and one marker (3,000 tapes, 3·10^6 steps each), and
+the same with 0 to 14 irregular blocks (6,000 tapes, 2·10^6 steps each): no halt, and no two 0s in a row at any
+of 7 million right-end moments. But the 4a+1 form is not kept: from no irregular block at all, up to 5 blocks
+of length 2, 0 or 3 mod 4 appear, and a tape that starts with k of them reaches about k+1. So the only set that
+was closed in every test is S: the tapes with no two 0s in a row that end `0 1 1`, with E on the blank after
+them. A closure for S itself was built (it starts from every tape of S at once; cells not touched in the current
+bounce may be anything in S, cells written in it follow a learned language with the lengths of the last blocks;
+right side exact; a branch stops when it is back in S). It does not close: 104 halting configurations with one
+remembered block, 2,208 with two, 1,300 with block lengths exact up to 20, and more, not fewer, when each
+written cell also carries the state that wrote it (3,312) or a depth counter (8,832).
+
+The reason is visible in a single bounce on a tape of S with several irregular blocks: every irregular block
+acts as the right end of a smaller tape. When the part right of it has no defect left, the head turns that
+part over and then makes a bounce of the smaller tape, which may in turn do the same one level further left,
+down to the left end of the tape. A tape of ten blocks can be swept to its left end three times in one bounce.
+The cells written on the way back are read again by the next sweep, to any depth, and what they must contain
+depends on what is still on the right. A left side with finite memory forgets them, pops something else, and
+the abstraction halts. In the real run there are two levels (the word, the wall) and the left end as a third,
+which is why the block language of the section above worked everywhere except at the left end. A proof
+therefore needs an induction over these levels (a bounce of `L <S>` as a tape of its own, with the marker in
+the role of the final `11`), not a finite-state closure. That is the next thing to try; the rules for the
+second level are the wall step above, and the third level is the left end, where `py/bsim.py` shows the cases.
+
+**The interface between levels (24 December 2026, last).** Two tests of the induction over levels.
+
+1. *A bounce of the whole tape is not a bounce of the smaller tape.* For tapes `P m U` (`P` a wall with defects,
+   `m` a marker of 2, 6 or 10 cells, `U` without defects) the turn rewrites `P` at a defect, and so does one bounce
+   of the tape `P` alone, but in 11 of 18 cases at a different defect: the wall skips its last value, and it
+   appends other blocks. So "it holds for the smaller tape" cannot be used as it stands.
+2. *The head enters the part left of a marker in very few ways.* Cut the tape at the 0 right of the marker (or of
+   any irregular block, also a second, deeper marker; 2,700 random tapes). Every long stay of the head left of
+   the cut begins in state C or E, with one of seven textures on the first eight cells right of the cut
+   (`10011001` and `00111001` in most cases), and ends with the head leaving in state A, C, D or E and
+   those cells unchanged. What the stay does to the left part was the same whenever the left part, the state
+   and the first six cells agreed (414 cases, no exception). A bounce makes at most two such stays.
+
+So the statement to prove is a call lemma: *for every left part in the class, entered in state C or E, the head
+comes back out in one of four states, the left part is again in the class, and no halt.* The whole bounce is
+the case where the "texture" is the blank tape. Proving it needs the class of left parts and, inside the proof,
+the same lemma for the next marker to the left; at the left end of the tape it is a direct case analysis. Not
+done.
+
+**The call lemma holds in every test, and is not proved.** At 53 real turns (tapes from the record) the stays
+left of the marker are: entry F leaving in C or A, entry A leaving in B, entry E leaving in A or C, entry C
+leaving in E or D; the stays that go deeper than 40 cells all enter in C or E. Directly: 4,000 random walls
+(plain front of 0 to 4 pairs, then background, defects `1 1`, `5 5`, `1 1 1 1` and inert blocks, then a marker of
+2, 6 or 10 cells), with the head put on the last cell of the marker in state C: the head always came back
+across the cut, in state E (2,147), C (878), D (866) or A (109), never a halt, never two 0s in a row; in state E
+it comes straight back in state B. But the walls are not kept in their form: afterwards one or two blocks
+inside are irregular, and the last block is 1, 2 or 3 mod 4. A machine check of the lemma for the block
+language of the sections above (every wall of the language, entered in C or E, followed until the head leaves)
+reaches 655 halting configurations and leaves the language 10,202 times, for the same reason as the closures
+before: the class that is really closed is not that block language, and inside the larger class the left side
+needs exact memory. What is missing is the list of forms a wall can take between two calls, with the rule for
+each; `py/bsim.py` gives the cases, and the proof would be an induction on the wall with those rules.
+
+One more closure idea was tried and failed: two closures at once, one exact on the right side and one exact on
+the left side, since a real halting configuration would have to be in both. With one or two remembered blocks
+on the left and 10 or 14 cells on the right, every pair of halting states is still in both (55 and 1,288).
+
 ## Status and evidence
 
 - **Lean** (`lean/Blank.lean`, generated):
@@ -178,6 +294,8 @@ g++ -O2 -o leftlang holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/leftlan
 ./leftlang close 20463386        # closure with exact right side: 0 halting, 5 escapes
 ./leftlang small 3000 300000 1   # the same three escapes on small tapes, no halt
 ./leftlang nozz 20 200000        # all short tapes with no two 0s in a row: none halts
+python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/bsim.py check 3e9   # block simulator, every bounce against the machine, 42 s
+python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/bsim.py run 1500    # 25 minutes: 7.6e13 steps
 ```
 
 ## Accelerated run (13 November 2026)
@@ -212,6 +330,10 @@ The order-based idea of lead 44 does not apply as stated: the separators move li
    (first block `1111` or `11`, two markers) without bringing halting configurations back, or prove that the
    wall keeps a plain front so that those modes are never entered. A closed set would then be a certificate
    that Lean can check.
+6. A proof in the 4a+1 form (`py/bsim.py`): the windows it learns are the rule table to prove (rule D with
+   inert neighbours, the marker, the turn, and the left end with a short front). The left end must be part of
+   the invariant, since the plain front goes down to 3 pairs and nothing keeps it from 0. A port of `bsim.py`
+   to C would reach 10^16 steps and more, and show the first visit of the left end with a front of 0 to 2 pairs.
 
 <!-- related machines: written by holdouts/related.py -->
 
