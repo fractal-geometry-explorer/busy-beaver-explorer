@@ -384,6 +384,54 @@ reached, and the longest seen in 10^10 rounds is 10.
 makes (they are built by gliders from run lengths, so this is a statement about run lengths mod
 powers of 4), or the full list of states that lead to a bad tail, in every later round, shown to be unreachable.
 
+## The round map on two blocks is a Collatz-like map (24 December 2026)
+
+`tools/py/g13/atm/roundfit.py` takes every round start [b, c] with b up to 700 and c from 3 to 700 (488,600
+starts), plays one round with `atm.py`, and looks for classes of (b mod 4, c mod 4^j) on which the next round start
+is one affine function of b and c. Of the starts, 447,388 give two blocks, 30,734 three, 7,684 four and 2,094 five. For 700 starts the round does not end within 20,000 moves (the nesting loop); they are left out.
+
+**Even first block** (all 237,360 starts checked agree):
+
+| b mod 4 | next round start |
+|---|---|
+| 0 | `[b/4 + c, 3b/4 + 3]` |
+| 2 | `[(b - 2)/4 + c, (3b + 18)/4]` |
+
+**Odd first block**, by c mod 16 (202,616 starts checked agree; the formulas are written with fractions as fitted):
+
+| c mod 16 | b = 1 mod 4 | b = 3 mod 4 |
+|---|---|---|
+| 0, 4, 8, 12 | `[1/4·b + 1/4·c + 11/4, 3/4·b + 3/4·c + 21/4]` | `[1/4·b + 1/4·c + 13/4, 3/4·b + 3/4·c + 15/4]` |
+| 1 | `[1/4·b + 13/16·c + 47/16, 3/4·b + 3/16·c + 33/16]` | `[1/4·b + 13/16·c + 39/16, 3/4·b + 3/16·c + 57/16]` |
+| 2 | `[1/4·b + 13/16·c + 25/8, 3/4·b + 3/16·c + 39/8]` | `[1/4·b + 13/16·c + 21/8, 3/4·b + 3/16·c + 51/8]` |
+| 3, 7, 11, 15 | `[1/4·b + 1/4·c - 1, 3/4·b + 3/4·c + 6]` | `[1/4·b + 1/4·c - 1/2, 3/4·b + 3/4·c + 9/2]` |
+| 9 | `[1/4·b - 1/4, 3/4·b + 13/16·c + 63/16, 3/16·c + 21/16]` | `[1/4·b + 1/4, 3/4·b + 13/16·c + 39/16, 3/16·c + 21/16]` |
+| 10 | `[1/4·b - 1/4, 3/4·b + 13/16·c + 33/8, 3/16·c + 33/8]` | `[1/4·b + 1/4, 3/4·b + 13/16·c + 21/8, 3/16·c + 33/8]` |
+| 13 | `[1/4·b + 1/4·c + 9/2, 3/4·b + 3/4·c + 9/2]` | `[1/4·b + 1/4·c + 4, 3/4·b + 3/4·c + 6]` |
+| 14 | `[1/4·b + 1/4·c + 21/4, 3/4·b + 3/4·c + 27/4]` | `[1/4·b + 1/4·c + 19/4, 3/4·b + 3/4·c + 33/4]` |
+
+Not one branch at this level: c = 5 or 6 mod 16; of these, c = 5 or 6 mod 64 are still not one branch at the next level. The share of classes that are one branch is
+1/2 at c mod 4, 7/8 at c mod 16 and 31/32 at c mod 64: each further base-4 digit of c settles three quarters of
+what was left. So on two blocks the round is a map with infinitely many affine branches, chosen by b mod 4 and
+by the base-4 digits of c, with slopes 1/4, 3/4, 3/16 and 13/16: a map of the Collatz kind in two variables.
+
+What can be read off it:
+
+- **The quarter round is a branch.** The branches whose first block is (b - 1)/4 or (b + 1)/4 are the ones with
+  c = 9 or 10 mod 16 (and deeper ones). They give three blocks, and c does not enter the new first block
+  at all. This is the "b to (b + 1)/4 rounded down" of the sections above, now with the other blocks.
+- **Many branches forget one variable.** Where the result is `[(b + c)/4 + r, 3(b + c)/4 + s]` the next round
+  start depends on b + c only, and its second block is three times its first plus a constant. After such a round
+  the state is on a line, and the next branch is decided by the first block alone.
+- **Small first blocks come from the digits.** A chain of k quarter rounds needs the first block to stay odd k
+  times, which is the digit condition of the seventh part, and it needs the second block of each new round start
+  to fall in a quarter-round class again. Both are conditions on base-4 digits of numbers that the branches
+  multiply by 3/4, 3/16 and 13/16, so no periodic pattern in the digits is obviously kept.
+
+This is a fit, not a proof: each formula was checked on every start of its class up to 700, and the rules behind
+it are proved in Lean, but the formulas themselves are not derived symbolically. For round starts of three and
+more blocks (about one round in ten along the run) no such table has been fitted.
+
 ## Later
 
 Items 2 and 3 of the 9 December list are done (section "The round as arithmetic": the moves are chained in Lean as
@@ -454,6 +502,7 @@ python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB 5 
 python3 tools/py/g13/atm/orbits.py 1 1000 300000 60 14 3000    # orbits of small round starts (larger arguments: the table in the README)
 python3 tools/py/g13/atm/onemap.py 1 10 5                    # one round from every small round start: what goes wrong, and where
 python3 tools/py/g13/atm/tails.py 1 44 30                    # the tails behind a crossed block of 4 that go wrong in one round
+python3 tools/py/g13/atm/roundfit.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB   # the round map on two blocks as affine branches (about two minutes)
 python3 tools/py/g13/atm/chains.py 1 64 320           # chains of quarter rounds from two-block starts; none leaves the rules
 python3 tools/py/g13/atm/census.py 1 40000 60 6       # what is still outside the rules
 ```

@@ -287,9 +287,15 @@
    "where": "<code>tools/py/g13/atm/atm.cpp</code> (counters of small values), <code>tails.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "The round map on two blocks is a Collatz-like map",
+   "text": "From a round start [b, c] the next round start is an affine function of b and c on classes of b mod 4 and c mod a power of 4. Even b: [b/4 + c, 3b/4 + 3] for b = 0 mod 4 and [(b - 2)/4 + c, (3b + 18)/4] for b = 2 mod 4. Odd b: 28 of the 32 classes of (b mod 4, c mod 16) are one branch each (slopes 1/4, 3/4, 3/16, 13/16), and each further base-4 digit of c settles three quarters of the rest. Fitted and checked on all 488,600 starts with b, c up to 700; not derived symbolically. The quarter rounds are the branches with c = 5, 9 or 12 mod 16.",
+   "where": "<code>tools/py/g13/atm/roundfit.py</code>; table in the README"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Every move of the run is proved, and non-halting is reduced to one statement about an arithmetic machine (<code>no_halt_of_atm</code>). That statement is Collatz-like: the rules leave their domain only on a run or block below 8, and whether one turns up depends on the residues of the runs at every level of the stack. <b>Next step (23 December 2026, seventh part).</b> No condition that the rules keep separates the run from the block of 4: the margin grows with the tape but is used up by chains of quarter rounds, which need only that the base-4 digits of the first block are +1 or -1. Two ways remain: show that the first blocks the run makes fail that digit condition often enough, a statement about run lengths mod powers of 4; or map every state that leads to a bad tail behind a crossed block of 4 and show the run cannot reach it. The sister machine is 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB.",
+   "text": "Not known. Every move of the run is proved, and non-halting is reduced to one statement about an arithmetic machine (<code>no_halt_of_atm</code>). That statement is Collatz-like: the rules leave their domain only on a run or block below 8, and whether one turns up depends on the residues of the runs at every level of the stack. <b>Next step (24 December 2026).</b> On two blocks the round is now an explicit map with affine branches chosen by b mod 4 and the base-4 digits of c. Next: derive the branches symbolically from the rules (so the table is proved, not fitted), fit the same table for three blocks, and then ask the Collatz-type question on the explicit map: can the orbit of the run reach the few small states that go wrong. The sister machine is 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB; its table differs in the classes of c only.",
    "where": ""
   }
  ],
@@ -318,7 +324,8 @@
   "python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 5 60000 end3",
   "python3 tools/py/g13/atm/orbits.py 0 1000 3000000 60 14 3000",
   "python3 tools/py/g13/atm/onemap.py 0 10 5",
-  "python3 tools/py/g13/atm/tails.py 0 44 30"
+  "python3 tools/py/g13/atm/tails.py 0 44 30",
+  "python3 tools/py/g13/atm/roundfit.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA"
  ],
  "explainer": {
   "lede": "Nobody knows. This machine keeps a solid block of 1s with one or two holes in it, and spends each round moving a hole: the first block is turned into <code>0 1</code> pairs, and every two pairs come back as a glider that knocks the hole 3 cells left. Rounds cost about the square of the width and add a few cells, so the width grows like the cube root of the time.",
@@ -444,7 +451,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (23 December 2026, seventh part).</b> The real run stays far from the dangerous block of 4: in 10<sup>10</sup> rounds it never crosses an inner block shorter than 16 cells. But no rule enforces that distance. The first block can be divided by 4 again and again when its base-4 digits happen to line up, and nothing found so far forbids a long enough chain. A proof needs either a reason why the digits cannot line up that long, or a complete map of the states that lead to trouble.</p>"
+     "<p><b>Next step (24 December 2026).</b> When the tape holds just two blocks of 1s, of lengths b and c, a whole round turns them into new blocks by a simple formula, and which formula applies depends on b mod 4 and on the base-4 digits of c. For example, when b is a multiple of 4 the new blocks are b/4 + c and 3b/4 + 3. This makes the machine a relative of the Collatz map, where a number is halved or tripled depending on its parity. The formulas are fitted and checked on 488,600 cases; the next step is to prove them and to extend them to three blocks.</p>"
     ]
    },
    {

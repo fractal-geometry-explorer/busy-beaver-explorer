@@ -301,6 +301,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In 10<sup>10</sup> rounds of the run from blank tape no inner block below 16 cells is crossed, and the few small values (a first block below 16 at a split: 13 times (2, 5, 8, 13, 14)) all occur in the first 10<sup>8</sup> rounds. On this machine 61 tails behind a crossed block of 4 give a later block of 1 or 2 in one round and 14 leave the rules, among 71,148 starts; some are large, so the list may not be finite. No stronger condition kept by the rules was found: a chain of k quarter rounds needs only a condition on the base-4 digits of the first block (digits +1 or -1), which the rules do not prevent.</p>
         <p class="where"><code>tools/py/g13/atm/atm.cpp</code> (counters of small values), <code>tails.py</code></p>
       </div>
+      <div class="card">
+        <h3>The round map on two blocks is a Collatz-like map</h3>
+        <p>From a round start [b, c] the next round start is an affine function of b and c on classes of b mod 4 and c mod a power of 4. Even b: [b/4 + c, 3b/4 + 3] for b = 0 mod 4 and [(b - 2)/4 + c, (3b + 18)/4] for b = 2 mod 4. Odd b: 28 of the 32 classes of (b mod 4, c mod 16) are one branch each (slopes 1/4, 3/4, 3/16, 13/16), and each further base-4 digit of c settles three quarters of the rest. Fitted and checked on all 488,600 starts with b, c up to 700; not derived symbolically. The quarter rounds are the branches with c = 5, 9 or 12 mod 16.</p>
+        <p class="where"><code>tools/py/g13/atm/roundfit.py</code>; table in the README</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -344,7 +349,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Every move of the run is proved, and non-halting is reduced to one statement about an arithmetic machine (<code>no_halt_of_atm</code>). That statement is Collatz-like: the rules leave their domain only on a run or block below 8, and whether one turns up depends on the residues of the runs at every level of the stack. <b>Next step (23 December 2026, seventh part).</b> No condition that the rules keep separates the run from the block of 4: the margin grows with the tape but is used up by chains of quarter rounds, which need only that the base-4 digits of the first block are +1 or -1. Two ways remain: show that the first blocks the run makes fail that digit condition often enough, a statement about run lengths mod powers of 4; or map every state that leads to a bad tail behind a crossed block of 4 and show the run cannot reach it. The sister machine is 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB.</p>
+        <p>Not known. Every move of the run is proved, and non-halting is reduced to one statement about an arithmetic machine (<code>no_halt_of_atm</code>). That statement is Collatz-like: the rules leave their domain only on a run or block below 8, and whether one turns up depends on the residues of the runs at every level of the stack. <b>Next step (24 December 2026).</b> On two blocks the round is now an explicit map with affine branches chosen by b mod 4 and the base-4 digits of c. Next: derive the branches symbolically from the rules (so the table is proved, not fitted), fit the same table for three blocks, and then ask the Collatz-type question on the explicit map: can the orbit of the run reach the few small states that go wrong. The sister machine is 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB; its table differs in the classes of c only.</p>
       </div>
     </div>
   </section>
@@ -374,7 +379,8 @@ python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 4 
 python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 5 60000 end3
 python3 tools/py/g13/atm/orbits.py 0 1000 3000000 60 14 3000
 python3 tools/py/g13/atm/onemap.py 0 10 5
-python3 tools/py/g13/atm/tails.py 0 44 30</code></pre>
+python3 tools/py/g13/atm/tails.py 0 44 30
+python3 tools/py/g13/atm/roundfit.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

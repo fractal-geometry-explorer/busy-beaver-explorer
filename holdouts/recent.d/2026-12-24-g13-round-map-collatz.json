@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "Hole-wandering pair: the round on two blocks is an explicit Collatz-like map",
+ "text": "For 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA and 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB: from a round start with two blocks b and c the next round start is an affine function of b and c, chosen by b mod 4 and the base-4 digits of c. Even b gives [b/4 + c, 3b/4 + 3] or [(b - 2)/4 + c, (3b + 18)/4]; odd b has 28 one-branch classes of 32 at c mod 16, with slopes 1/4, 3/4, 3/16 and 13/16, and each further digit of c settles three quarters of the rest. Fitted and checked on all 488,600 starts up to 700.",
+ "rests": "trusted fit with exact rationals over one round of the arithmetic machine, whose rules are proved in Lean",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}
