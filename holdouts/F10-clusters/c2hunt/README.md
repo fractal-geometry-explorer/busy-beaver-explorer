@@ -303,13 +303,30 @@ s to t + J d; J is found by bisection and the last application is done for real.
 f(n) from the 49 proved rules and this one induction, at any size. `python3 rules.py big 40000 400 200` (5 minutes)
 compares it with `model.py`: no difference for n = 5 to 40,000 and for 18,400 random n between 2^19 and 2^200.
 
-What is proved: each of the 49 rules, for all block lengths, and with them every value `rules.f(n)` returns
-(given that `prover.py` and the 60 lines of matching in `rules.py` are right; the plain-machine test guards the
-first). What is tested, not proved: that `model.py` and its C++ copies (`c2model`, `c2classes`) compute the same
-thing. The 2^56 bound was computed by `c2classes`, so it is a theorem only up to that equality, which holds on
-every comparison made so far. Closing it fully would take a class search driven by the rule table itself and a
-second run of the 2^56 job. What stays open is unchanged: nobody knows that the rules never lead to one of the two
-halting rules from the blank tape.
+**The class search from the rule table.** `c2rules.cpp` is the class search of `c2classes.cpp` with no model in
+it: `python3 rules.py emit` writes the 49 rules as data (`rules.inc`), and a step looks up the first rule whose
+left side matches and builds its right side, with block lengths c0 + c1 t for a class. A bounce is repeated by
+the induction above (the count J is the largest for which every number of the left side stays above its bound;
+the last application is done for real and compared). `c2rules f 5 3000000` prints the same f(n) as `c2model` for
+every n (same md5), and `c2rules 36 20 0 1` finds no halt and no missing rule below 2^36. It splits a few more
+classes than `c2classes` (7,596 class runs against 7,574 below 2^21), so its digests are its own.
+
+The rerun of the 2^56 search with this program is in progress (jobs `...-c2-rules56-0` to `-3`, about 20% done on
+24 December, no halt and no missing rule). Until it ends, the 2^56 bound comes from `c2classes`, and the bound from
+the rule table is 2^36.
+
+**Almost every number returns.** A decided class n = r mod 2^d is decided for all its members, not only those
+below 2^56. So the numbers that are not known to return lie in the classes still split at the last depth, and
+their share of all numbers is 4,953,896,771 / 2^55 = 1.4·10^-7 (counted by `c2classes`). The count of split classes grows by a factor 1.53 per bit against 2
+for all classes, so the share keeps falling by about a quarter per bit as far as it was followed, but nothing proves
+that it goes to 0, and the orbit from the blank tape is one single sequence: a density statement says nothing
+about it.
+
+What is proved: each of the 49 rules, for all block lengths, and with them every value `rules.f(n)` returns and
+every class `c2rules` decides (given that `prover.py`, the 60 lines of matching in `rules.py` and their C++ copy in
+`c2rules.cpp` are right; the plain-machine test guards the first, the f(n) comparison the others). What is tested, not
+proved: that `model.py`, `c2model` and `c2classes` compute the same thing; they agree with the rules wherever compared.
+What stays open is unchanged: nobody knows that the rules never lead to one of the two halting rules from the blank tape.
 
 ## Files and checks
 
@@ -328,6 +345,7 @@ halting rules from the blank tape.
     (cd holdouts/F10-clusters/c2hunt && g++ -O2 -w -o c2lists c2lists.cpp && python3 model_big.py 20000 60 8)   # 4 s
     g++ -O2 -w -o c2near holdouts/F10-clusters/c2hunt/c2near.cpp && ./c2near 1 2000000   # 30 s
     g++ -O2 -w -o c2classes holdouts/F10-clusters/c2hunt/c2classes.cpp && ./c2classes 36 20 0 1  # dig=53e1033fa8abfc82 (11 s)
+    (cd holdouts/F10-clusters/c2hunt && python3 rules.py emit > rules.inc && g++ -std=c++17 -O3 -march=native -w -o c2rules c2rules.cpp && ./c2rules 36 20 0 1)   # 25 s, stops=0
     (cd holdouts/F10-clusters/c2hunt && python3 rules.py prove && python3 rules.py test 300 && python3 rules.py big 2000 20 200)   # 49 of 49 rules proved
 
 `orbit` and `scan` write `state.txt` and `PROGRESS` in the current directory (or `$LR_CKPT`) and resume from them;
