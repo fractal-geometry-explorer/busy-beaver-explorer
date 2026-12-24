@@ -368,14 +368,34 @@ reach of a cycle be d = (N − 1)/2 − (number of blocks), the d of the far-end
   last three, or only blocks at least one, three or six places further in, gave none in about a million cycles each, too few to tell.
 
 So the halting starts above come from putting made-up blocks next to an end piece that does not belong to them; `cycle_random` does that
-too. A proof has to say which last blocks go with which end piece. The measurements suggest that it may leave the counter free, but
-that is not proved.
+too. A proof has to say which last blocks go with which end piece. It cannot leave the counter free, though: see the next paragraph.
 
 What it means for the run: no halt was seen at any tape size, so there is no rate to scale, only a bound. The spread of the reach
 is the same at every size, so if there is a chance of a halt per cycle at all, it should not fade as the tape grows. The 4.6 million cycles with
 real reaches put it below about 7·10^-7 per cycle (95%). In this model the run so far had less than a 0.2% chance
 to halt, and a halt would typically take more than a million cycles, about 10^25 steps. The model takes the reach as given from outside, which in the
 real run it is not: it comes from blocks made earlier at the far end.
+
+**A free counter can drive the machine into a halt** (24 December 2026, `py/drain.py`, exact, cell by cell). Start from 50 blocks of size 2
+and the end piece `01`, run every cycle exactly, and before each cycle choose only the counter N. With the reaches 9, −5, −4, then −5 seventeen
+times, then 0, the machine halts in the 21st cycle, after 485,475 steps of it. All these reaches occur in the real run. What happens:
+
+1. Reaches 9, −5, −4 leave the end piece `(011)^4 0011` behind blocks of size 4.
+2. A cycle with reach −5 stops at the last block and takes 1 off it (the first time it goes from 4 to 3). After five of them the block is used up, and the end piece is `1 (011)^4 0011`.
+3. Reach −5 again takes 1 off the new last block each time, from 14 down to 2.
+4. With end piece `1 (011)^E 0011` (tried: E = 2, 4, ..., 14) and a last block of exactly 2, every reach tried from −4 to 30 halts. With last blocks of 0, 1 and 3 to 8
+   none did (12 and 20 blocks, the others of size 2, 4 or 6).
+
+So no closed set that allows every odd counter, or even just the reaches seen in the real run in any order, can avoid the halt, even if it
+remembers the far end exactly. A proof has to use N' = A + 4B + 13: the next counter comes from blocks made at the far end earlier.
+That may well be enough to forbid the chain above, but this is not shown. In the real run up to 10^15 steps, a reach of −5 or
+less was never seen more than 10 cycles in a row (the chain has 17), and the end piece `(011)^E 0011`, E at least 2, stood at 3 of the 7,817 cycle starts
+of the three start states, with last blocks 4, 8 and 4; the form with a 1 in front never did. The 26.0 million cycles above did not meet the chain
+because a random counter almost never hits the same block so many times in a row; so if halts are possible at all, the true chance per cycle may be far below the
+bound given above.
+
+Closed sets with less memory fail sooner (observed, by sampling): when it is only known which 2 to 14 neighbouring pieces of the left side may follow
+each other, and sizes only as 1, 2, or larger odd or even, a halt turns up within a few thousand tries for every length.
 
 ```sh
 # cycle starts from the Lean run (LEAN_PATH as lean/check.sh sets it), then the far-end table
@@ -395,6 +415,7 @@ g++ -O2 -march=native -o cycle_reach holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA
 ./cycle_reach real A 1e13           # cycle starts of the real run
 ./cycle_reach draw 5 100 30 12      # counter drawn at random: no halt
 ./cycle_reach draw 21 100 30 12 10 4   # last 10 blocks drawn too: a halt every few 100,000 cycles
+python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/drain.py    # chosen counters lead to a halt, 2 seconds
 ```
 
 ## Pages
