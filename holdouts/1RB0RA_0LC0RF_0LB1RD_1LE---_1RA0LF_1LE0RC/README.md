@@ -462,24 +462,48 @@ like this:
   words from there on are learned again. Some carries that reach the far words rewrite words behind them. No
   word-by-word table can express that, so the model stops before the word where it is decided, and every carry that
   gets there is run with the machine.
+- If the cause of a wrong prediction lies in words learned earlier (possible after the far words have changed form,
+  first seen in round 14), all words are learned again.
 
 The streams get long periods (over 10^12 carries), so they are stored compressed (`c/streams.cpp`, `py/streams.py`):
 a word is cut up in a way that depends only on its content, and equal pieces are stored once.
 
-Ten rounds were followed this way from the start of the rebuild. No halt.
+Thirty-two rounds were followed this way from the start of the rebuild. No halt.
 
 | round | added to the binary number | wall cells after it | block words in use |
 | --- | --- | --- | --- |
-| 1 | 1.42·10^27 | 1,550 | 97 |
+| 1 | 1.41·10^27 | 1,550 | 97 |
 | 2 | 9.33·10^49 | 1,651 | 176 |
-| 3 | 1.10·10^50 | 1,687 | 171 |
-| 4 | 9.35·10^46 | 1,690 | 171 |
-| 5 | 3.28·10^56 | 1,756 | 193 |
+| 3 | 1.09·10^50 | 1,687 | 171 |
+| 4 | 9.34·10^46 | 1,690 | 171 |
+| 5 | 3.27·10^56 | 1,756 | 193 |
 | 6 | 8.72·10^12 | 1,783 | 187 |
 | 7 | 8.93·10^57 | 1,829 | 193 |
-| 8 | 4.07·10^15 | 1,826 | 193 |
+| 8 | 4.06·10^15 | 1,826 | 193 |
 | 9 | 6.91·10^69 | 1,939 | 239 |
 | 10 | 8.18·10^67 | 1,976 | 238 |
+| 11 | 3.90·10^67 | 1,887 | 262 |
+| 12 | 2.00·10^81 | 1,998 | 287 |
+| 13 | 1.10·10^65 | 2,059 | 275 |
+| 14 | 2.02·10^72 | 2,255 | 275 |
+| 15 | 1.24·10^75 | 2,323 | 268 |
+| 16 | 2.33·10^66 | 2,334 | 268 |
+| 17 | 9.53·10^76 | 2,428 | 261 |
+| 18 | 2.76·10^63 | 2,489 | 251 |
+| 19 | 7.45·10^41 | 2,489 | 251 |
+| 20 | 3.31·10^75 | 2,552 | 254 |
+| 21 | 5.50·10^16 | 2,584 | 248 |
+| 22 | 2.91·10^89 | 2,871 | 301 |
+| 23 | 7.80·10^83 | 2,873 | 301 |
+| 24 | 1.68·10^86 | 2,956 | 293 |
+| 25 | 2.57·10^76 | 2,972 | 292 |
+| 26 | 1.06·10^85 | 2,981 | 290 |
+| 27 | 2.69·10^30 | 3,083 | 279 |
+| 28 | 1.16·10^92 | 3,147 | 312 |
+| 29 | 2.81·10^17 | 3,176 | 306 |
+| 30 | 1.33·10^86 | 3,187 | 306 |
+| 31 | 3.11·10^92 | 3,176 | 333 |
+| 32 | 9.19·10^94 | 3,350 | 320 |
 
 (The number of ticks in a round depends on where the boundary is put. The amount added to the binary number does
 not, so it is used as the length of a round.)
@@ -487,17 +511,20 @@ not, so it is used as the length of a round.)
 Checks: rounds 1 and 2 agree with `countdown.py` as first written, up to the few ten thousand ticks that the set-up
 runs skip. Rounds 1 to 6 came out identical with a differently built learner (all flips of all words tabulated, no
 self-repair). The slower counter of the section above was learned again with carries compared on the whole rest of the
-wall: the same tables and the same end. Rounds 7 to 10 rest on the present learner alone.
+wall: the same tables and the same end. Rounds 7 to 32 rest on the present learner alone.
 
 **What ends a countdown.** A short round takes a few words from the right end of the binary number, or none (6 words
 in round 6, none in round 8). The number is refilled from the block only when a round is longer than about all the
-counting before it, as rounds 2, 5, 7 and 9 were. The real run shows what happens when it is not refilled. In the
+counting before it, as for example rounds 2, 5, 9, 12, 22 and 28 were. The real run shows what happens when it is not refilled. In the
 second rebuild (steps 50,000 to 66,000 of the mirror machine) and the third (steps 1.45·10^6 to 4.48·10^6) the
 number had 6 and 13 words after the last long round; short rounds then ate it (13, 10, 7, 2 words in the third),
 and from there on the block words themselves are taken, about five per digit, which is stage 3 of the section "What
 ends a counter". So stages 2 and 3 are one process, and the countdown ends when a run of short rounds has eaten the
-whole number. Whether that ever happens in the present rebuild is open: the wall has grown from 1,550 to 1,976 cells,
-and the longest rounds get longer with it.
+whole number. In the present rebuild this gets less likely, not more: between refills the number loses about 6 words
+a round, but after 32 rounds it has 320 words in use, up from 97, because the wall has grown from 1,550 to 3,350 cells
+and the longest rounds get longer with it. It would now take some 50 rounds in a row without a long one. So the
+countdown may well go on for a very long time. That is a trend seen in 32 rounds, not a law: no formula is known for
+the next round's wall in terms of this one's.
 
 **Where a halt can come from.** In the first 2·10^7 steps of the real run the 75 near misses (three 1s next to the
 head where four halt) fall into the stretches where the wall is rewritten as a whole and grows at its right end.
@@ -510,7 +537,7 @@ for any time that can be followed. All this is observed, not proved. Later round
 
 Reproduce:
 
-    python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/rounds.py 10       # about a quarter of an hour, needs numpy; state is kept, so it can be stopped and continued
+    python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/rounds.py 32       # about 40 minutes, needs numpy; state is kept, so it can be stopped and continued
 
 ## Pages
 

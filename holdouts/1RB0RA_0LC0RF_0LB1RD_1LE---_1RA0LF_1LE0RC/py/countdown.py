@@ -277,7 +277,14 @@ class Follower:
                 if w is None:
                     break
                 (c, w), say = w, 'test wall compared with the machine'
+            before = len(F.done), F.cap
             print(f'    {say}: a rule is wrong; {F.repair(c, w)}', flush=True)
+            if (len(F.done), F.cap) == before:    # not in the new part: the words before it take two carries for one
+                assert L, 'the cause of a wrong rule was not found'
+                print(f'    the cause is in the {nd} words learned earlier: learning all words again', flush=True)
+                x = sc.states_after(L, s.t)[0]
+                s.levels, s.opq = [], ''.join(x) + ''.join(kinds) + rest
+                return s.extend()
         new = [sh] + new
         print(f'  rule learned for {len(new) - 1} more words ({len(inits)} kinds of carry entering; '
               f'{s.asked:,} carries and {F.tested:,} test walls compared with the machine)', flush=True)
