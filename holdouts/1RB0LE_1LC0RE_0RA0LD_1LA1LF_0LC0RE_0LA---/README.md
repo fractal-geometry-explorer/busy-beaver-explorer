@@ -143,8 +143,15 @@ phases; that item and every item before it take the carry as in the chain law. S
 item has b = 2 (`change_absorbed`), or a later item has a phase 2 (`change_absorbed_event`), the event is an ordinary one: the
 left words get one increment and the head is back on the event cell in A. In the second case the result is an event of the
 layout again. The item that ended the return keeps a defect. `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/absorb_port.py` writes the file, and its `check` finds no
-mismatch in 1,500 random chains. Open: a phase 2 only as a = 2 of the first item, no phase 2 at all, and chains that
-already carry defects.
+mismatch in 1,500 random chains. Open: chains that already carry defects.
+
+**Every change of stage on a wide chain reaches another event** (`stage_wide`, `lean/StageWide.lean`, kernel only), for
+any number of items, any phases and any left words of digits and separators, with Q of the first item at least 3 digits wide and P at least 3
+(Z empty). The one case left out is a first item with b = 2 and no phase 2 after it: there the head is back on the event cell, but the item has a defect. After the return the head works only on the left
+words and on cells it wrote itself; `lean/Walk.lean` follows that as an automaton with 104 nodes that reads the left words
+one unit at a time. `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wide_port.py` and `change_walk.py` write the files. `change_walk.py test`
+finds no mismatch in 3,000 random left words. Open: narrower first items, Z not empty, left words with a junction cell, chains with
+defects, and that the run only meets the covered shapes.
 
 The files are written by `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wave_port.py` from those of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`. Its
 `check` compares the law with direct runs: 1,500 random chains, no mismatch. Narrower

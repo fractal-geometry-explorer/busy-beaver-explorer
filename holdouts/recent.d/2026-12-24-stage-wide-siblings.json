@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "Four more stage-layout sweepers: a change of stage on a wide chain leads to another event",
+ "text": "The stage-layout sweepers can only halt at a change of stage, when a carry runs off the end of the chain. For 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- and 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- every such change on a chain of wide words is now proved to reach another event, for any number of items and any left words (<code>stage_wide</code>). For 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA--- and 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- the same holds except when the first item has b = 2 and no later item is in phase 2. Narrow words, chains with defects and the shapes the run really meets are open, so no machine is decided.",
+ "rests": "Lean 4 kernel (standard axioms)",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---"
+ ]
+}

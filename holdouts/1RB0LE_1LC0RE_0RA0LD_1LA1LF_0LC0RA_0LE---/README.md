@@ -244,7 +244,15 @@ P at least 3 digits: Q becomes a - 1, P becomes b - 1, the `11` and `01` of the 
 two left otherwise, and R gets the top digit 1. So this machine keeps the clean layout in every phase. In
 `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---` the phase 2 gives 2, not 1.
 
+**Every change of stage on a wide chain reaches another event** (`stage_wide`, `lean/StageWide.lean`, kernel only), for
+any number of items, any phases and any left words of digits and separators, with Q at least 2 digits wide (3 in the first item when a = 1 and b is not 1) and P at least 3
+(Z empty). After the return the head works only on the left
+words and on cells it wrote itself; `lean/Walk.lean` follows that as an automaton with 56 nodes that reads the left words
+one unit at a time. `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wide_port.py` and `change_walk.py` write the files. `change_walk.py test`
+finds no mismatch in 3,000 random left words. Open: narrower first items, Z not empty, left words with a junction cell, chains with
+defects, and that the run only meets the covered shapes.
+
 The files are written by `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wave_port.py` from those of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`. Its
-`check` compares the law with direct runs: 1,500 random chains, no mismatch. The event cell after the return, narrower
+`check` compares the law with direct runs: 1,500 random chains, no mismatch. Narrower
 words and the lemma `StageChanges` are still open.
 
