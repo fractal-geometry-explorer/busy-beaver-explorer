@@ -38,6 +38,31 @@ LOCAL = [
      "The last run of ones, 2m+3 of them before blank tape, becomes the block `(01)^(m+1)` and the end marker (start in A)."),
     ("finB", "L 0 B> 1 (11)^m 1 1 0^inf", "L 0 (01)^m 0 1 0 0 1 1 B> 0^inf",
      "The last run of ones, 2m+3 of them before blank tape, becomes the block `(01)^(m+1)` and the end marker (start in B)."),
+    ("wallO", "0^inf 1 0 1 0 B> 1 0 1 R", "0^inf 1 B> 1 1 1 1 1 1 1 1 1 R",
+     "The turn at the left end with one copy left in the first block: the head goes two cells past the old end of "
+     "the tape, leaves a 1 there and comes back over nine ones."),
+    ("wallE", "0^inf 1 0 B> 1 0 1 R", "0^inf 1 0 1 1 B> 1 1 1 1 1 R",
+     "The turn at the left end with no copy left in the first block: the head leaves a new first block `1 01` and "
+     "a separator 1 and comes back over five ones."),
+    ("turnR", "L 0 0 0 B> 1 0 1 R", "L 1 B> 1 1 1 1 1 R",
+     "No copy left in the block and an empty block behind a separator 0 on its left: the two separators are "
+     "replaced by a single 1 and the head turns right."),
+    ("turnU", "L 1 0 0 B> 1 0 1 R", "L A> 1 1 1 1 1 1 R",
+     "No copy left in the block and an empty block behind a separator 1 on its left: both separators are taken "
+     "and the head turns right in A."),
+    ("turnM", "L 1 0 1 1 0 B> 1 0 1 R", "L B> 1 1 1 1 1 1 1 1 R",
+     "No copy left in the block, a separator 1 and the block `(01)^1` behind a separator 1 on its left: all of "
+     "that is taken and the head turns right."),
+    ("swB", "L B> 1 1 (11)^m 0 R", "L 0 1 (01)^m 1 B> R",
+     "Going right after an overflow or rebuild turn, a run of 2m+2 ones before a 0 becomes the block `(01)^(m+1)` "
+     "and a separator 1."),
+    ("finO", "L B> 1 1 (11)^m 1 1 0^inf", "L (01)^m 0 0 1 0 1 0 0 1 1 B> 0^inf",
+     "After an overflow or rebuild turn the last run of ones, 2m+4 of them before blank tape, becomes the block "
+     "`(01)^m`, a separator 0, a new block `(01)^2` and the end marker."),
+    ("rpA0", "L A> 1 (11)^m 1 1 0 1 R", "L (01)^m 0 B> 1 1 1 1 R",
+     "`rpA` without the 0 on the left of the head."),
+    ("rpB0", "L B> 1 (11)^m 1 1 0 1 R", "L (01)^m 0 B> 1 1 1 1 R",
+     "`rpB` without the 0 on the left of the head."),
 ]
 
 FIXED = r'''
@@ -339,6 +364,178 @@ theorem drain_odd1_last (c d : Nat) (L : Tape) :
     congrArg (cons true) (ones_norm 7 c 5 (2 * c + 5) _ (by omega)).symm
   rw [e, ← rot_ft] at h4
   exact (Reach.of_steps h1).trans ((Reach.of_steps h2).trans ((Reach.of_steps h3).trans (Reach.of_steps h4)))
+
+/-! ## The five other trips
+
+`overflow`, `rebuild_left` and `rebuild` end with a right sweep that puts a separator 1 in front of every block it
+rebuilds and appends a new block `(01)^2`; `trip1_of_turn` is the part they share.  `unwall` and `merge` end like a
+drain and use `trip_of_turn`.  All five are stated for a list whose last block is odd (the head crosses it and any
+number of further odd blocks before it turns). -/
+
+/-- The crossed blocks after an overflow or rebuild trip: `1 (01)^(2c+3)` for each `c` of the list. -/
+def OL1 : List Nat → Tape → Tape
+  | [], L => L
+  | c :: cs, L => OL1 cs (rep (2 * c + 3) [true, false] (cons true L))
+
+theorem ones_pre (k n j m : Nat) (X : Tape) (h : k + 4 * n + j = 2 * m + 2) :
+    rep k [true] (rep n [true, true, true, true] (rep j [true] X)) = rep 2 [true] (rep m [true, true] X) := by
+  rw [ones_four, ones_two]
+  simp only [← rep_add]
+  exact ones_eq (by omega) X
+
+theorem rot1 (m : Nat) (L : Tape) :
+    cons true (rep m [false, true] (cons false L)) = rep (m + 1) [true, false] L := by
+  rw [← rot_ft]; rfl
+
+/-- The head enters an even block `(01)^(2n+2)` from the right and takes all of it. -/
+theorem into_even (n : Nat) (Y V : Tape) :
+    Reach ⟨cons false (cons true (cons false (cons false (rep (2 * n + 2) [true, false] Y)))),
+        cons true (cons false (cons true V)), .B⟩
+      ⟨cons false Y, cons true (cons false (cons true (rep n [true, true, true, true]
+        (cons true (cons false (rep 5 [true] V)))))), .B⟩ := by
+  have h1 := pass (rep n [true, false, true, false] Y) V
+  rw [← blk_even] at h1
+  have h2 := zz n Y (cons true (cons false (cons true (cons true (cons true (cons true (cons true V)))))))
+  exact (Reach.of_steps h1).trans (Reach.of_steps h2)
+
+/-- The head enters an odd block `(01)^(2c+3)` from the right and takes all but one copy. -/
+theorem into_odd (c : Nat) (Y V : Tape) :
+    Reach ⟨cons false (cons true (cons false (cons false (rep (2 * c + 3) [true, false] Y)))),
+        cons true (cons false (cons true V)), .B⟩
+      ⟨cons false (cons true (cons false Y)), cons true (cons false (cons true (rep c [true, true, true, true]
+        (cons true (cons false (rep 5 [true] V)))))), .B⟩ := by
+  have h1 := pass (rep c [true, false, true, false] (cons true (cons false Y))) V
+  rw [← blk_odd] at h1
+  have h2 := zz c (cons true (cons false Y)) (cons true (cons false (cons true (cons true (cons true (cons true (cons true V)))))))
+  exact (Reach.of_steps h1).trans (Reach.of_steps h2)
+
+/-- Going right in B over `k + 4n + 1 = 2m + 2` ones and a 0: they become the block `(01)^(m+1)` and a
+separator 1. -/
+theorem sweep1 (k n m : Nat) (h : k + 4 * n + 1 = 2 * m + 2) (Z W : Tape) :
+    Reach ⟨Z, rep k [true] (rep n [true, true, true, true] (cons true (cons false W))), .B⟩
+      ⟨cons true (rep (m + 1) [true, false] Z), W, .B⟩ := by
+  have h1 := swB m Z W
+  have e : cons true (cons true (rep m [true, true] (cons false W)))
+      = rep k [true] (rep n [true, true, true, true] (cons true (cons false W))) :=
+    (ones_pre k n 1 m (cons false W) h).symm
+  rw [e, rot1] at h1
+  exact Reach.of_steps h1
+
+/-- The way right after an overflow or rebuild turn: every listed block comes back behind a separator 1. -/
+theorem ascend1 (cs : List Nat) : ∀ (X V : Tape),
+    Reach ⟨cons true X, rep 5 [true] (RW cs V), .B⟩ ⟨cons true (OL1 cs X), rep 5 [true] V, .B⟩ := by
+  induction cs with
+  | nil => intro X V; exact Reach.refl _
+  | cons c cs ih =>
+    intro X V
+    exact (sweep1 5 c (2 * c + 2) (by omega) (cons true X) (rep 5 [true] (RW cs V))).trans (ih _ V)
+
+/-- The trip around an overflow or rebuild turn: the head crosses the last block and the listed odd blocks, turns
+in `X` leaving `X'` and a separator 1, puts a separator 1 in front of every block it rebuilds, and appends the new
+block `(01)^2`. -/
+theorem trip1_of_turn (cs : List Nat) (c : Nat) (X X' : Tape)
+    (hturn : ∀ V : Tape, Reach ⟨cons false (cons true (cons false (cons false X))), cons true (cons false (cons true V)), .B⟩
+      ⟨cons true X', rep 5 [true] V, .B⟩) :
+    Reach ⟨cons true (cons true (cons false (cons false (rep (2 * c + 3) [true, false] (cons false (OL cs X)))))), blank, .B⟩
+      ⟨cons true (cons true (cons false (cons false (rep 2 [true, false] (cons false
+        (rep (2 * c + 3) [true, false] (cons true (OL1 cs X')))))))), blank, .B⟩ := by
+  have h1 := enter (rep c [true, false, true, false] (cons true (cons false (cons false (OL cs X))))) blank
+  rw [← blk_odd, cons_false_blank] at h1
+  have h2 := zz c (cons true (cons false (cons false (OL cs X)))) (rep 5 [true] blank)
+  have h3 := descend cs X (rep c [true, true, true, true] (rep 5 [true] blank))
+  have h4 := hturn (RW cs (rep c [true, true, true, true] (rep 5 [true] blank)))
+  have h5 := ascend1 cs X' (rep c [true, true, true, true] (rep 5 [true] blank))
+  have h6 := finO (2 * c + 3) (cons true (OL1 cs X'))
+  have e : cons true (cons true (rep (2 * c + 3) [true, true] (cons true (cons true blank))))
+      = rep 5 [true] (rep c [true, true, true, true] (rep 5 [true] blank)) :=
+    congrArg (cons true) (congrArg (cons true) (ones_norm 3 c 5 (2 * c + 3) _ (by omega)).symm)
+  rw [e, ← rot_ft] at h6
+  exact (Reach.of_steps h1).trans ((Reach.of_steps h2).trans (h3.trans (h4.trans (h5.trans (Reach.of_steps h6)))))
+
+/-- **overflow.**  Every block is odd, the first one included.  From
+`1 (01)^(2c₀+3) 0 (01)^(2c₁+3) 0 ... 0 (01)^(2c+3) 0011 B>` on blank tape the head comes back to the right end with
+`1 (01)^(2c₀+5) 1 (01)^(2c₁+3) 1 ... 1 (01)^(2c+3) 0 (01)^2 0011 B>`: the first block has gained two copies, every
+separator is 1, and there is a new last block of two copies. -/
+theorem overflow (cs : List Nat) (c c₀ : Nat) :
+    Reach ⟨cons true (cons true (cons false (cons false (rep (2 * c + 3) [true, false] (cons false
+        (OL cs (rep (2 * c₀ + 3) [true, false] (cons true blank)))))))), blank, .B⟩
+      ⟨cons true (cons true (cons false (cons false (rep 2 [true, false] (cons false
+        (rep (2 * c + 3) [true, false] (cons true (OL1 cs (rep (2 * c₀ + 5) [true, false] (cons true blank)))))))))),
+        blank, .B⟩ := by
+  refine trip1_of_turn cs c _ _ (fun V => ?_)
+  have h1 := into_odd c₀ (cons true blank) V
+  have h2 := wallO (rep c₀ [true, true, true, true] (cons true (cons false (rep 5 [true] V))))
+  have h3 := sweep1 9 c₀ (2 * c₀ + 4) (by omega) (cons true blank) (rep 5 [true] V)
+  exact h1.trans ((Reach.of_steps h2).trans h3)
+
+/-- **rebuild-left.**  The first block is even and every later block is odd.  From
+`1 (01)^(2n+2) 0 (01)^(2c₁+3) 0 ... 0 (01)^(2c+3) 0011 B>` on blank tape the head comes back to the right end with
+`1 01 1 (01)^(2n+3) 1 (01)^(2c₁+3) 1 ... 1 (01)^(2c+3) 0 (01)^2 0011 B>`. -/
+theorem rebuild_left (cs : List Nat) (c n : Nat) :
+    Reach ⟨cons true (cons true (cons false (cons false (rep (2 * c + 3) [true, false] (cons false
+        (OL cs (rep (2 * n + 2) [true, false] (cons true blank)))))))), blank, .B⟩
+      ⟨cons true (cons true (cons false (cons false (rep 2 [true, false] (cons false
+        (rep (2 * c + 3) [true, false] (cons true (OL1 cs (rep (2 * n + 3) [true, false]
+          (cons true (cons true (cons false (cons true blank))))))))))))),
+        blank, .B⟩ := by
+  refine trip1_of_turn cs c _ _ (fun V => ?_)
+  have h1 := into_even n (cons true blank) V
+  have h2 := wallE (rep n [true, true, true, true] (cons true (cons false (rep 5 [true] V))))
+  have h3 := sweep1 5 n (2 * n + 2) (by omega) (cons true (cons true (cons false (cons true blank)))) (rep 5 [true] V)
+  exact h1.trans ((Reach.of_steps h2).trans h3)
+
+/-- **rebuild.**  The head stops in an even block behind a separator 0, and the block on its left is empty behind
+a separator 0.  From `L 0 0 (01)^(2n+2) 0 (01)^(2c₁+3) 0 ... 0 (01)^(2c+3) 0011 B>` on blank tape the head comes back
+to the right end with `L 1 (01)^(2n+3) 1 (01)^(2c₁+3) 1 ... 1 (01)^(2c+3) 0 (01)^2 0011 B>`: the empty block is gone. -/
+theorem rebuild (cs : List Nat) (c n : Nat) (L : Tape) :
+    Reach ⟨cons true (cons true (cons false (cons false (rep (2 * c + 3) [true, false] (cons false
+        (OL cs (rep (2 * n + 2) [true, false] (cons false (cons false L))))))))), blank, .B⟩
+      ⟨cons true (cons true (cons false (cons false (rep 2 [true, false] (cons false
+        (rep (2 * c + 3) [true, false] (cons true (OL1 cs (rep (2 * n + 3) [true, false] (cons true L)))))))))),
+        blank, .B⟩ := by
+  refine trip1_of_turn cs c _ _ (fun V => ?_)
+  have h1 := into_even n (cons false (cons false L)) V
+  have h2 := turnR L (rep n [true, true, true, true] (cons true (cons false (rep 5 [true] V))))
+  have h3 := sweep1 5 n (2 * n + 2) (by omega) (cons true L) (rep 5 [true] V)
+  exact h1.trans ((Reach.of_steps h2).trans h3)
+
+/-- **unwall.**  The head stops in an even block behind a separator 0, and the block on its left is empty behind a
+separator 1.  From `L 1 0 (01)^(2n+2) 0 (01)^(2c₁+3) 0 ... 0 (01)^(2c+3) 0011 B>` on blank tape the head comes back to
+the right end with `L (01)^(2n+2) 0 (01)^(2c₁+3) 0 ... 0 (01)^(2c+6) 0011 B>`: the two separators are gone, so the even
+block joins whatever `L` ends with. -/
+theorem unwall (cs : List Nat) (c n : Nat) (L : Tape) :
+    Reach ⟨cons true (cons true (cons false (cons false (rep (2 * c + 3) [true, false] (cons false
+        (OL cs (rep (2 * n + 2) [true, false] (cons false (cons true L))))))))), blank, .B⟩
+      ⟨cons true (cons true (cons false (cons false (rep (2 * c + 6) [true, false] (cons false
+        (OL cs (rep (2 * n + 2) [true, false] L))))))), blank, .B⟩ := by
+  refine trip_of_turn cs c _ _ (fun V => ?_)
+  have h1 := into_even n (cons false (cons true L)) V
+  have h2 := turnU L (rep n [true, true, true, true] (cons true (cons false (rep 5 [true] V))))
+  have h3 := rpA0 (2 * n + 2) L (rep 4 [true] V)
+  have e : cons true (rep (2 * n + 2) [true, true] (cons true (cons true (cons false (cons true (rep 4 [true] V))))))
+      = cons true (rep 5 [true] (rep n [true, true, true, true] (cons true (cons false (rep 5 [true] V))))) :=
+    congrArg (cons true) (ones_norm 5 n 1 (2 * n + 2) _ (by omega)).symm
+  rw [e] at h3
+  exact h1.trans ((Reach.of_steps h2).trans (Reach.of_steps h3))
+
+/-- **merge.**  The head stops in an even block behind a separator 1, and the block on its left is `(01)^1` behind
+a separator 1.  From `L 1 01 1 (01)^(2n+2) 0 (01)^(2c₁+3) 0 ... 0 (01)^(2c+3) 0011 B>` on blank tape the head comes back
+to the right end with `L (01)^(2n+3) 0 (01)^(2c₁+3) 0 ... 0 (01)^(2c+6) 0011 B>`: both separators are gone, so the two
+blocks join whatever `L` ends with. -/
+theorem merge (cs : List Nat) (c n : Nat) (L : Tape) :
+    Reach ⟨cons true (cons true (cons false (cons false (rep (2 * c + 3) [true, false] (cons false
+        (OL cs (rep (2 * n + 2) [true, false] (cons true (cons true (cons false (cons true L))))))))))), blank, .B⟩
+      ⟨cons true (cons true (cons false (cons false (rep (2 * c + 6) [true, false] (cons false
+        (OL cs (rep (2 * n + 3) [true, false] L))))))), blank, .B⟩ := by
+  refine trip_of_turn cs c _ _ (fun V => ?_)
+  have h1 := into_even n (cons true (cons true (cons false (cons true L)))) V
+  have h2 := turnM L (rep n [true, true, true, true] (cons true (cons false (rep 5 [true] V))))
+  have h3 := rpB0 (2 * n + 3) L (rep 4 [true] V)
+  have e : cons true (rep (2 * n + 3) [true, true] (cons true (cons true (cons false (cons true (rep 4 [true] V))))))
+      = cons true (rep 7 [true] (rep n [true, true, true, true] (cons true (cons false (rep 5 [true] V))))) :=
+    congrArg (cons true) (ones_norm 7 n 1 (2 * n + 3) _ (by omega)).symm
+  rw [e, ← rot_ft] at h3
+  exact h1.trans ((Reach.of_steps h2).trans (Reach.of_steps h3))
 '''
 
 

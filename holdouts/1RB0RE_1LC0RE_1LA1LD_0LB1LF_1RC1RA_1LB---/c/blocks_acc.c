@@ -5,7 +5,9 @@
    trip table"); py/trip_table.py checks the same table against the raw machine.  This program applies the table
    TRIPS times from the list after the machine's second visit, `1 (01)^5 0 (01)^2`, and stops if no rule applies.
 
-   usage: blocks_acc TRIPS [REPORT_EVERY]
+   usage: blocks_acc TRIPS [REPORT_EVERY [v]]
+   With a third argument, every rebuild prints the block two places left of the stop block (separator:copies); a
+   halt needs that block to be empty or nearly so (README, "No invariant, but one event to watch").
    output: counts of each rule, the smallest block a drain took from (after the first 1000 trips), the list at the end. */
 #include <stdio.h>
 #include <stdlib.h>
@@ -19,7 +21,7 @@ static void norm(void) {
     if (k && sep[0] == 0) { sep[0] = 1; n[0]--; }
 }
 static void show(void) { for (int i = 0; i < k; i++) printf("%d:%lld ", sep[i], n[i]); printf("\n"); }
-static long long minfrom = -1; static long long trips;
+static long long minfrom = -1; static long long trips; static int verbose;
 static void took(long long left) { if (trips > 1000 && (minfrom < 0 || left < minfrom)) minfrom = left; }
 static int trip(void) {
     int i = k - 1, last = k - 1;
@@ -45,6 +47,7 @@ static int trip(void) {
             if (i - 1 == 0) del(0); else { n[i - 2] += n[i]; del(i - 1); del(i - 1); }
             norm(); return 6;
         }
+        if (verbose) { printf("REBUILD trip %lld at block %d of %d: second neighbour ", trips, i + 1, k); if (i >= 2) printf("%d:%lld\n", sep[i - 2], n[i - 2]); else printf("none (left end)\n"); }
         sep[i] = 1; n[i]++; for (int m = i + 1; m < k; m++) sep[m] = 1;
         del(i - 1); sep[k] = 0; n[k] = 2; k++; return 5;
     }
@@ -59,6 +62,7 @@ static int trip(void) {
 }
 int main(int argc, char **argv) {
     long long T = argc > 1 ? (long long)atof(argv[1]) : 1000000, every = argc > 2 ? (long long)atof(argv[2]) : 0, cnt[8] = {0};
+    verbose = argc > 3;
     sep[0] = 1; n[0] = 5; sep[1] = 0; n[1] = 2; k = 2;
     int maxk = 2;
     for (trips = 0; trips < T; trips++) {
