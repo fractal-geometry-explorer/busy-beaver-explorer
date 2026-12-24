@@ -14,20 +14,20 @@ def stair(N): return [x for k in range(N, 1, -1) for x in G(2 * 4 ** k - 2)] + [
 def gz(s, N, y, c): return [x for i in range(c) for x in G(2 * 4 ** (N + 1) + (6 * N - 10 + s * 9 * y * 16 ** i) // 5)]
 def levels(m):
     """(N, h, w0, d) of levels 0 .. m-1: the group's size from `full`, T1 and w1 from the lemma pass_level"""
-    N, T, w = 13, 8674, 57667306; out = []
+    N, T, w = 13, 8684, 57667301; out = []
     for _ in range(m):
         P = 4 ** (N + 1); y = 4 * (N + 10); h = 0
         while 6 * 16 ** (h + 1) * y <= 5 * P - 11 * N - 25: h += 1
         assert 6 * 16 ** h * y <= 5 * P - 11 * N - 25 and P <= 16 * 16 ** h * y          # full N h
         r, q = divmod(16 ** h * y + N, 5); assert q == 0
-        T1, q = divmod(8 * P + 30 * N + 52 - 36 * r, 3); assert q == 0
-        w1, q = divmod(256 * (4 ** (N - 2) * (15 * (24 * r - 4 * N - 3) - 16 * 4 ** N + 45) + 211) - 54090, 15); assert q == 0
-        out.append((N, h, w, T1 - 3 * (2 * N + 3) - 4)); N, T, w = 2 * N + 3, T1, w1
+        T1, q = divmod(8 * P + 30 * N + 82 - 36 * r, 3); assert q == 0
+        w1, q = divmod(256 * (4 ** (N - 2) * (15 * (24 * r - 4 * N - 3) - 16 * 4 ** N + 45) + 211) - 54165, 15); assert q == 0
+        out.append((N, h, w, T1 - 3 * (2 * N + 3) - 14)); N, T, w = 2 * N + 3, T1, w1
     return out
 def tape_of(ls, bits, g, t):
     r = G(1257) + G(8088) + G(6468) + stair(5) if bits[0] else G(1296) + G(8628); d = 0 if bits[0] else 8631
     for (N, h, w, ld), b in zip(ls, bits[1:]):
-        r += G((2 * w - N + 5 if b else 2 * w + 2 * N + 29) + d)
+        r += G((2 * w - N + 15 if b else 2 * w + 2 * N + 39) + d)
         r += gz(-1, N, 4 * (N + 10), h + 1) + stair(N) if b else gz(1, N, 16 * (N + 10), h)
         d = 0 if b else ld
     return r + G(g + d) + t
@@ -39,7 +39,7 @@ if __name__ == '__main__':
     print('odd marks of a full level:', [2 * h + 1 for _, h, _, _ in levels(top)])
     for m in range(top + 1):
         ls = levels(m)
-        for g, t in ((5, []), (6, G(1) + G(2)), (12345, G(7) * 3), (3 ** 40, G(2 * 4 ** 9) + model.E + G(50))):
+        for g, t in ((11, []), (12, G(1) + G(2)), (12345, G(7) * 3), (3 ** 40, G(2 * 4 ** 9) + model.E + G(50))):
             for x in range(2 ** (m + 1) - 1):
                 b = [x >> i & 1 for i in range(m + 1)]
                 r, _, _ = model.cycle(tape_of(ls, b, g, t)); n += 1
