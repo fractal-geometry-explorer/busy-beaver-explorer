@@ -574,8 +574,11 @@ digits and `e = 2N + 3`; its group of marks has the gaps `2^e + D(m)` with
   Level `j + 1` then starts to fill in the same way in front of it.
 - **What that leaves open.** The break-up at the end of a level, and the meeting with whatever stands further out: an
   older staircase or, in the real run, the remains of the main counter (the absorptions). The break-up compares
-  fractions like `1.4584 * 2^115` with powers of 2. These look as if they settle to fixed values as levels grow, which
-  would give a margin again, but that is not shown. One more warning: after the break-up of level 3 the endless-gap
+  fractions like `1.4584 * 2^115` with powers of 2, and compared at levels 0 to 4 it does not settle into one pattern.
+  One reason: `C_j = 2^(j+4) - 5, -5, -7, -7, -7, -7, -9, -9, -9, -9` for levels 0 to 9 (the
+  term `log4(0.6 (e+17))` grows by 2 every four levels), so every four levels the group is full two visits earlier in
+  the ruler pattern of the outer walkers, and the break-up starts from another tape. So a proof has infinitely many
+  forms of break-up to cover. One more warning: after the break-up of level 3 the endless-gap
   run entered level 4 with the two kinds of group swapped (odd marks without a staircase, even marks with one of 254
   digits). Neither long run has shown this form in the cycles checked, but a proof has to cover it.
 
