@@ -902,6 +902,19 @@ on yet. The bound `k ≥ 4t + 2` that `ovf_long` needs is therefore not a budget
 the engine end adds blocks slowly (0.05 per epoch net) while the far end adds a digit per epoch, and the first
 half of that is the open rule for how many right-counter words the transient moves across the engine.
 
+**The engine end (`py/budget/engine_end.py`; measured, 24 December).** The chains logged by `events.py` start at
+the head of the final carry, which stands on the engine cell at only 112 of the 465 overflows with an engine
+start; elsewhere the rows between the head and the engine are in a mid-carry state and are not read. On the 55
+pairs of consecutive overflows where both chains are whole, the chain from casc + fill to capacity + re-read is
+compared with the real next chain. In 34 pairs the prediction is exactly the far part of the real chain and the
+transient only adds rows at the engine; in 16 the last digits of the prediction are ones where the real chain
+has a 0 (the engine-side level got one more call and wrapped); 5 differ deeper (3 of them after an absorbed
+overflow). The real chain is longer by 0 rows (14 pairs), 1 (25), 2 (9), or 3 to 10 (7), and the 55 pairs add 6
+blocks net. So the level rule is the whole story behind the engine-side level, and every block of the chain is
+written by the transient in those few rows. Which rows it writes depends on the digits of the right counter
+next to the engine; there is no rule for that here, and it is the same open point as in
+"The overflow transient, cell by cell" above.
+
 **What is left of the lemma, in this form.** (1) Φ = k + 2f is a theorem for the two main forms (`lean/FarEnd.lean`,
 413 of 464 overflows); left are the other forms and the link from one overflow to the next (the form and the
 slope check as invariants). (2) A bound on the blocks the engine end adds per epoch, or a
@@ -977,6 +990,8 @@ statement about the junk, and halting asks whether a sweep ever finds `1 1 1`.
   hypotheses and the conclusion of `lean/FarEnd.lean` at every overflow (`results/farend_check.txt`).
   `python3 py/budget/levels.py run` / `random SEED N` checks the level rule (block moves, sizes, rooms) against
   `casc` + refill + re-read (`results/levels_run.txt`, `results/levels_random.txt`).
+  `PREOV=... python3 py/budget/engine_end.py` compares that prediction with the real next chain where both
+  chains are whole up to the engine (`results/engine_end.txt`; about 5 minutes).
 - `c/w111kinds.c STEPS`: every `1 1 1` window by kind; `c/p2.c STEPS`: every P2 window and how the head comes back;
   `py/blockjump/lrjob111.py`: the accelerator as a `longrun` job with the P2 logger.
 - `py/blockjump/run.py TMAX LOG [START]`: the block-cycle accelerator (a `J` line per jump, a `T` line with the
