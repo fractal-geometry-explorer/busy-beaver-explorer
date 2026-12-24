@@ -6,7 +6,9 @@ import RoundMap
 A quarter round opens on a first block `a` with second block `3a - 9` over a stack of runs.  When `a = 1 mod 4` it
 leaves the same shape one level deeper with `a' = (3a + 5) / 4` (`descend`).  When `a = 3 mod 4` or `a = 0 mod 4`
 the descent ends and the whole stack is unwound, each run giving its pairs to the two blocks (`unwind`), so the
-round ends with two blocks (`deep_round`).  The depth is arbitrary: this is an induction, not a finite check. -/
+round ends with two blocks (`deep_round`).  When `a = 2 mod 4` every run ends in a split and the round ends with one
+block more per level (`unwind2`, `deep_round2`).  Every descent ends (`deep_total`), so the rounds of these classes
+always end (`round_ends1_c5` and three more).  The depth is arbitrary: this is an induction, not a finite check. -/
 namespace H77933
 open TM
 
@@ -253,10 +255,145 @@ theorem deep_round : ∀ (f a : Nat) (L : List Nat) (v x y : Nat), deepEnd f a L
           · simp only [c8, ↓reduceIte] at h; cases h
         · simp only [c0, ↓reduceIte] at h; cases h
 
+/-! The third ending: a first block `4k + 6`.  The opening lands at once and leaves an even run on top; every run
+of the stack then ends in a split, which puts a new first block in front, so the round ends with one block more
+per level. -/
+
+/-- The left end with general blocks behind: the last run gives its pairs and the round is over. -/
+theorem bottom (v x y : Nat) (B : List Nat) :
+    Reach ⟨[(v, .bot)], true, (x + 1) :: (y + 1) :: B⟩ ⟨[], false, (x + 1 + (v + 1) / 2) :: (y + 1 + (3 * (v / 2) + 3)) :: B⟩ := by
+  obtain ⟨w, hv | hv⟩ : ∃ w, v = 2 * w ∨ v = 2 * w + 1 := ⟨v / 2, by omega⟩
+  · subst hv
+    have s0 := pops0 .bot [] B w 0 x y
+    have e : next ⟨[(0, .bot)], true, (x + 1 + w) :: (y + 1 + 3 * w) :: B⟩ =
+        some ⟨[], false, (x + 1 + (2 * w + 1) / 2) :: (y + 1 + (3 * (2 * w / 2) + 3)) :: B⟩ := by
+      have e0 : next ⟨[(0, .bot)], true, (x + w + 1) :: (y + 3 * w + 1) :: B⟩ = some _ := rfl
+      have a1 : (⟨[(0, .bot)], true, (x + 1 + w) :: (y + 1 + 3 * w) :: B⟩ : AState) = ⟨[(0, .bot)], true, (x + w + 1) :: (y + 3 * w + 1) :: B⟩ := by
+        (try simp) <;> omega
+      rw [a1, e0]; simp; omega
+    have a0 : (⟨[(2 * w, .bot)], true, (x + 1) :: (y + 1) :: B⟩ : AState) = ⟨[(0 + 2 * w, .bot)], true, (x + 1) :: (y + 1) :: B⟩ := by
+      simp
+    rw [a0]
+    exact Reach.trans ⟨w, s0⟩ (Reach.one e)
+  · subst hv
+    have s0 := pops0 .bot [] B w 1 x y
+    have e : next ⟨[(1, .bot)], true, (x + 1 + w) :: (y + 1 + 3 * w) :: B⟩ =
+        some ⟨[], false, (x + 1 + (2 * w + 1 + 1) / 2) :: (y + 1 + (3 * ((2 * w + 1) / 2) + 3)) :: B⟩ := by
+      have e0 : next ⟨[(1, .bot)], true, (x + w + 1) :: (y + 3 * w + 1) :: B⟩ = some _ := rfl
+      have a1 : (⟨[(1, .bot)], true, (x + 1 + w) :: (y + 1 + 3 * w) :: B⟩ : AState) = ⟨[(1, .bot)], true, (x + w + 1) :: (y + 3 * w + 1) :: B⟩ := by
+        (try simp) <;> omega
+      rw [a1, e0]; simp; omega
+    have a0 : (⟨[(2 * w + 1, .bot)], true, (x + 1) :: (y + 1) :: B⟩ : AState) = ⟨[(1 + 2 * w, .bot)], true, (x + 1) :: (y + 1) :: B⟩ := by
+      simp; omega
+    rw [a0]
+    exact Reach.trans ⟨w, s0⟩ (Reach.one e)
+
+/-- The blocks at the end of the round when the stack is unwound by splits: top run `2j`, then `evs L (u + 1)`. -/
+def w2 : Nat → List Nat → Nat → Nat → Nat → List Nat → List Nat
+  | j, [], u, x, y, B => (1 + (u + 1) / 2) :: (x + j + 3 + 1 + (3 * (u / 2) + 3)) :: (y + 3 * j + 1) :: B
+  | j, j' :: r, u, x, y, B => w2 j' r u 0 (x + j + 3) ((y + 3 * j + 1) :: B)
+
+/-- Unwinding by splits. -/
+theorem unwind2 : ∀ (L : List Nat) (j u x y : Nat) (B : List Nat),
+    Reach ⟨(2 * j, .seam) :: evs L (u + 1), true, (x + 1) :: (y + 1) :: B⟩ ⟨[], false, w2 j L u x y B⟩ := by
+  intro L
+  induction L with
+  | nil =>
+    intro j u x y B
+    have s0 := pops0 .seam (evs [] (u + 1)) B j 0 x y
+    have e : next ⟨(0, .seam) :: evs [] (u + 1), true, (x + 1 + j) :: (y + 1 + 3 * j) :: B⟩ =
+        some ⟨[(u, .bot)], true, (0 + 1) :: (x + j + 3 + 1) :: (y + 3 * j + 1) :: B⟩ := by
+      have a1 : (⟨(0, .seam) :: evs [] (u + 1), true, (x + 1 + j) :: (y + 1 + 3 * j) :: B⟩ : AState) =
+          ⟨(0, .seam) :: (u + 2, .bot) :: [], true, (x + j + 1) :: (y + 3 * j + 1) :: B⟩ := by
+        simp [evs]; omega
+      have e0 : next ⟨(0, .seam) :: (u + 2, .bot) :: [], true, (x + j + 1) :: (y + 3 * j + 1) :: B⟩ = some _ := rfl
+      rw [a1, e0]
+    have a0 : (⟨(2 * j, .seam) :: evs [] (u + 1), true, (x + 1) :: (y + 1) :: B⟩ : AState) =
+        ⟨(0 + 2 * j, .seam) :: evs [] (u + 1), true, (x + 1) :: (y + 1) :: B⟩ := by simp
+    have r := bottom u 0 (x + j + 3) ((y + 3 * j + 1) :: B)
+    have a2 : (⟨[], false, (0 + 1 + (u + 1) / 2) :: (x + j + 3 + 1 + (3 * (u / 2) + 3)) :: (y + 3 * j + 1) :: B⟩ : AState) =
+        ⟨[], false, w2 j [] u x y B⟩ := by simp [w2]
+    rw [a0, ← a2]
+    exact Reach.trans ⟨j, s0⟩ (Reach.trans (Reach.one e) r)
+  | cons j' r ih =>
+    intro j u x y B
+    have s0 := pops0 .seam (evs (j' :: r) (u + 1)) B j 0 x y
+    have e : next ⟨(0, .seam) :: evs (j' :: r) (u + 1), true, (x + 1 + j) :: (y + 1 + 3 * j) :: B⟩ =
+        some ⟨(2 * j', .seam) :: evs r (u + 1), true, (0 + 1) :: (x + j + 3 + 1) :: (y + 3 * j + 1) :: B⟩ := by
+      have a1 : (⟨(0, .seam) :: evs (j' :: r) (u + 1), true, (x + 1 + j) :: (y + 1 + 3 * j) :: B⟩ : AState) =
+          ⟨(0, .seam) :: (2 * j' + 2, .seam) :: evs r (u + 1), true, (x + j + 1) :: (y + 3 * j + 1) :: B⟩ := by
+        simp [evs]; omega
+      have e0 : next ⟨(0, .seam) :: (2 * j' + 2, .seam) :: evs r (u + 1), true, (x + j + 1) :: (y + 3 * j + 1) :: B⟩ = some _ := rfl
+      rw [a1, e0]
+    have a0 : (⟨(2 * j, .seam) :: evs (j' :: r) (u + 1), true, (x + 1) :: (y + 1) :: B⟩ : AState) =
+        ⟨(0 + 2 * j, .seam) :: evs (j' :: r) (u + 1), true, (x + 1) :: (y + 1) :: B⟩ := by simp
+    rw [a0]
+    exact Reach.trans ⟨j, s0⟩ (Reach.trans (Reach.one e) (ih j' u 0 (x + j + 3) ((y + 3 * j + 1) :: B)))
+
+/-- The descent ends on a first block `4k + 6`. -/
+theorem end2 (L : List Nat) (w k : Nat) :
+    Reach ⟨odd3 L w, false, [4 * k + 6, 12 * k + 9]⟩ ⟨(2 * (k + 1), .seam) :: evs L w, true, [12 * k + 8 + 1, 2 + 1]⟩ := by
+  obtain ⟨n, sp, S, h1, h2⟩ := odd3_pop L w
+  have e : next ⟨(n + 1, sp) :: S, false, [4 * k + 5 + 1, 12 * k + 9]⟩ =
+      some ⟨(2 * (k + 1), .seam) :: (n, sp) :: S, true, [12 * k + 8 + 1, 2 + 1]⟩ := by
+    have h0 : ¬ (4 * k + 5 + 1) % 2 = 1 := by omega
+    have h1 : 1 ≤ 12 * k + 9 := by omega
+    have h2 : 2 ≤ 1 + (4 * k + 5 + 1) / 2 := by omega
+    rw [next_open]
+    simp only [sweepA, bump3, h0, h1, h2, ↓reduceIte]
+    first | done | ((try simp) <;> omega)
+  rw [h1, h2]
+  exact Reach.one e
+
+/-- The end of a round whose descent ends on a first block 2 mod 4: all its blocks. -/
+def deepEnd2 : Nat → Nat → List Nat → Nat → Option (List Nat)
+  | 0, _, _, _ => none
+  | f + 1, a, L, u =>
+    if a % 4 = 1 then (if 5 ≤ a then deepEnd2 f ((3 * a + 5) / 4) ((a - 5) / 4 :: L) u else none)
+    else if a % 4 = 2 then (if 6 ≤ a then some (w2 ((a - 2) / 4) L u (3 * a - 10) 2 []) else none)
+    else none
+
+theorem deep_round2 : ∀ (f a : Nat) (L : List Nat) (u : Nat) (R : List Nat), deepEnd2 f a L u = some R →
+    Reach ⟨odd3 L (u + 1), false, [a, 3 * a - 9]⟩ ⟨[], false, R⟩ := by
+  intro f
+  induction f with
+  | zero => intro a L u R h; simp [deepEnd2] at h
+  | succ f ih =>
+    intro a L u R h
+    unfold deepEnd2 at h
+    by_cases c1 : a % 4 = 1
+    · simp only [c1, ↓reduceIte] at h
+      by_cases c5 : 5 ≤ a
+      · simp only [c5, ↓reduceIte] at h
+        obtain ⟨k, rfl⟩ : ∃ k, a = 4 * k + 5 := ⟨(a - 5) / 4, by omega⟩
+        have a1 : (3 * (4 * k + 5) + 5) / 4 = 3 * k + 5 := by omega
+        have a2 : (4 * k + 5 - 5) / 4 = k := by omega
+        rw [a1, a2] at h
+        have r := ih _ _ _ _ h
+        have a3 : 3 * (3 * k + 5) - 9 = 9 * k + 6 := by omega
+        have a4 : 3 * (4 * k + 5) - 9 = 12 * k + 6 := by omega
+        rw [a3] at r; rw [a4]
+        exact Reach.trans (descend L (u + 1) k) r
+      · simp only [c5, ↓reduceIte] at h; cases h
+    · simp only [c1, ↓reduceIte] at h
+      by_cases c2 : a % 4 = 2
+      · simp only [c2, ↓reduceIte] at h
+        by_cases c6 : 6 ≤ a
+        · simp only [c6, ↓reduceIte] at h
+          obtain ⟨k, rfl⟩ : ∃ k, a = 4 * k + 6 := ⟨(a - 6) / 4, by omega⟩
+          have a2 : (4 * k + 6 - 2) / 4 = k + 1 := by omega
+          have a5 : 3 * (4 * k + 6) - 10 = 12 * k + 8 := by omega
+          rw [a2, a5] at h
+          have a4 : 3 * (4 * k + 6) - 9 = 12 * k + 9 := by omega
+          rw [a4, ← Option.some.inj h]
+          exact Reach.trans (end2 L (u + 1) k) (unwind2 L (k + 1) u (12 * k + 8) 2 [])
+        · simp only [c6, ↓reduceIte] at h; cases h
+      · simp only [c2, ↓reduceIte] at h; cases h
+
 set_option linter.unusedSimpArgs false
 set_option linter.unusedVariables false
 
-/-! The first quarter of a round from the two classes (generated by `tools/py/g13/atm/roundproof.py`). -/
+/-! The first quarter of a round from the two classes (generated by `tools/py/g13/atm/deepstart.py 1`). -/
 
 /-- The first quarter of a round from `[b, c]` with b = 1 mod 4 (from 5) and c = 5 mod 16 (from 21). -/
 theorem deep_start1_c5 (q m : Nat) :
@@ -497,5 +634,102 @@ theorem deep3_c6 (q m f x y : Nat) (h : deepEnd f (3 * m + 8) [m + 1] (2 * q) = 
 /-- Two examples: `[9, 293]` (two levels, the next round start is `[82, 234]`) and `[9, 1157]` (three levels). -/
 example : Reach ⟨[], false, [9, 293]⟩ ⟨[], false, [82, 234]⟩ := deep1_c5 1 17 5 82 234 (by decide)
 example : Reach ⟨[], false, [9, 1157]⟩ ⟨[], false, [300, 885]⟩ := deep1_c5 1 71 5 300 885 (by decide)
+
+/-- Every descent ends: from a first block of at least 6 one of the two functions gives the end of the round. -/
+theorem deep_total : ∀ (a : Nat), 6 ≤ a → ∀ (L : List Nat) (v u : Nat),
+    ∃ f, (∃ p, deepEnd f a L v = some p) ∨ (∃ R, deepEnd2 f a L u = some R) := by
+  intro a
+  induction a using Nat.strongRecOn with
+  | _ a ih =>
+    intro h6 L v u
+    by_cases c1 : a % 4 = 1
+    · have c5 : 5 ≤ a := by omega
+      have hlt : (3 * a + 5) / 4 < a := by omega
+      have hge : 6 ≤ (3 * a + 5) / 4 := by omega
+      obtain ⟨f, hf⟩ := ih _ hlt hge ((a - 5) / 4 :: L) v u
+      refine ⟨f + 1, ?_⟩
+      simp only [deepEnd, deepEnd2, c1, c5, ↓reduceIte]
+      exact hf
+    · by_cases c3 : a % 4 = 3
+      · refine ⟨1, Or.inl ?_⟩
+        have c7 : 7 ≤ a := by omega
+        simp [deepEnd, c3, c7]
+      · by_cases c0 : a % 4 = 0
+        · refine ⟨1, Or.inl ?_⟩
+          have c8 : 8 ≤ a := by omega
+          simp [deepEnd, c0, c8]
+        · refine ⟨1, Or.inr ?_⟩
+          have c2 : a % 4 = 2 := by omega
+          simp [deepEnd2, c2, h6]
+
+/-- The third ending for the four classes of round starts: all blocks of the next round start. -/
+theorem deep1_c5' (q m f : Nat) (R : List Nat) (h : deepEnd2 f (3 * m + 8) [m] (2 * q) = some R) :
+    Reach ⟨[], false, [4 * q + 5, 16 * m + 21]⟩ ⟨[], false, R⟩ := by
+  have s := deep_start1_c5 q m
+  have r := deep_round2 _ _ _ _ _ h
+  have a : (⟨[(2 * m + 3, .seam), (2 * q + 2, .bot)], false, [3 * m + 8, 9 * m + 15]⟩ : AState) =
+      ⟨odd3 [m] (2 * q + 1), false, [3 * m + 8, 3 * (3 * m + 8) - 9]⟩ := by simp [odd3, evs]; omega
+  rw [a] at s
+  exact Reach.trans ⟨_, s⟩ r
+
+theorem deep1_c6' (q m f : Nat) (R : List Nat) (h : deepEnd2 f (3 * m + 8) [m + 1] (2 * q) = some R) :
+    Reach ⟨[], false, [4 * q + 5, 16 * m + 22]⟩ ⟨[], false, R⟩ := by
+  have s := deep_start1_c6 q m
+  have r := deep_round2 _ _ _ _ _ h
+  have a : (⟨[(2 * m + 5, .seam), (2 * q + 2, .bot)], false, [3 * m + 8, 9 * m + 15]⟩ : AState) =
+      ⟨odd3 [m + 1] (2 * q + 1), false, [3 * m + 8, 3 * (3 * m + 8) - 9]⟩ := by simp [odd3, evs]; omega
+  rw [a] at s
+  exact Reach.trans ⟨_, s⟩ r
+
+theorem deep3_c5' (q m f : Nat) (R : List Nat) (h : deepEnd2 f (3 * m + 8) [m] (2 * q + 1) = some R) :
+    Reach ⟨[], false, [4 * q + 7, 16 * m + 21]⟩ ⟨[], false, R⟩ := by
+  have s := deep_start3_c5 (q + 1) m
+  have r := deep_round2 _ _ _ _ _ h
+  have a : (⟨[(2 * m + 3, .seam), (2 * (q + 1) + 1, .bot)], false, [3 * m + 8, 9 * m + 15]⟩ : AState) =
+      ⟨odd3 [m] (2 * q + 1 + 1), false, [3 * m + 8, 3 * (3 * m + 8) - 9]⟩ := by simp [odd3, evs]; omega
+  rw [a] at s
+  have b : (⟨[], false, [4 * (q + 1) + 3, 16 * m + 21]⟩ : AState) = ⟨[], false, [4 * q + 7, 16 * m + 21]⟩ := by simp; omega
+  rw [b] at s
+  exact Reach.trans ⟨_, s⟩ r
+
+theorem deep3_c6' (q m f : Nat) (R : List Nat) (h : deepEnd2 f (3 * m + 8) [m + 1] (2 * q + 1) = some R) :
+    Reach ⟨[], false, [4 * q + 7, 16 * m + 22]⟩ ⟨[], false, R⟩ := by
+  have s := deep_start3_c6 (q + 1) m
+  have r := deep_round2 _ _ _ _ _ h
+  have a : (⟨[(2 * m + 5, .seam), (2 * (q + 1) + 1, .bot)], false, [3 * m + 8, 9 * m + 15]⟩ : AState) =
+      ⟨odd3 [m + 1] (2 * q + 1 + 1), false, [3 * m + 8, 3 * (3 * m + 8) - 9]⟩ := by simp [odd3, evs]; omega
+  rw [a] at s
+  have b : (⟨[], false, [4 * (q + 1) + 3, 16 * m + 22]⟩ : AState) = ⟨[], false, [4 * q + 7, 16 * m + 22]⟩ := by simp; omega
+  rw [b] at s
+  exact Reach.trans ⟨_, s⟩ r
+
+/-- An example three levels deep: `[9, 773]` gives six blocks. -/
+example : Reach ⟨[], false, [9, 773]⟩ ⟨[], false, [2, 57, 181, 139, 354, 66]⟩ := deep1_c5' 1 47 5 _ (by decide)
+
+/-- The two classes are closed: for odd `b` and `c = 5` or `6 mod 16` (from the offsets shown) the round ends, at
+whatever depth, and its end is what `deepEnd` or `deepEnd2` computes. -/
+theorem round_ends1_c5 (q m : Nat) : ∃ R, Reach ⟨[], false, [4 * q + 5, 16 * m + 21]⟩ ⟨[], false, R⟩ := by
+  obtain ⟨f, ⟨⟨x, y⟩, h⟩ | ⟨R, h⟩⟩ := deep_total (3 * m + 8) (by omega) [m] (2 * q + 1) (2 * q)
+  · exact ⟨_, deep1_c5 q m f x y h⟩
+  · exact ⟨_, deep1_c5' q m f R h⟩
+
+theorem round_ends1_c6 (q m : Nat) : ∃ R, Reach ⟨[], false, [4 * q + 5, 16 * m + 22]⟩ ⟨[], false, R⟩ := by
+  obtain ⟨f, ⟨⟨x, y⟩, h⟩ | ⟨R, h⟩⟩ := deep_total (3 * m + 8) (by omega) [m + 1] (2 * q + 1) (2 * q)
+  · exact ⟨_, deep1_c6 q m f x y h⟩
+  · exact ⟨_, deep1_c6' q m f R h⟩
+
+theorem round_ends3_c5 (q m : Nat) : ∃ R, Reach ⟨[], false, [4 * q + 7, 16 * m + 21]⟩ ⟨[], false, R⟩ := by
+  obtain ⟨f, ⟨⟨x, y⟩, h⟩ | ⟨R, h⟩⟩ := deep_total (3 * m + 8) (by omega) [m] (2 * (q + 1)) (2 * q + 1)
+  · have := deep3_c5 (q + 1) m f x y h
+    have b : (⟨[], false, [4 * (q + 1) + 3, 16 * m + 21]⟩ : AState) = ⟨[], false, [4 * q + 7, 16 * m + 21]⟩ := by simp; omega
+    rw [b] at this; exact ⟨_, this⟩
+  · exact ⟨_, deep3_c5' q m f R h⟩
+
+theorem round_ends3_c6 (q m : Nat) : ∃ R, Reach ⟨[], false, [4 * q + 7, 16 * m + 22]⟩ ⟨[], false, R⟩ := by
+  obtain ⟨f, ⟨⟨x, y⟩, h⟩ | ⟨R, h⟩⟩ := deep_total (3 * m + 8) (by omega) [m + 1] (2 * (q + 1)) (2 * q + 1)
+  · have := deep3_c6 (q + 1) m f x y h
+    have b : (⟨[], false, [4 * (q + 1) + 3, 16 * m + 22]⟩ : AState) = ⟨[], false, [4 * q + 7, 16 * m + 22]⟩ := by simp; omega
+    rw [b] at this; exact ⟨_, this⟩
+  · exact ⟨_, deep3_c6' q m f R h⟩
 
 end H77933

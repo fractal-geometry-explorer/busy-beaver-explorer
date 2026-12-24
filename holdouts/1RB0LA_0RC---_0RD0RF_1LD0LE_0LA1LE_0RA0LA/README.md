@@ -591,11 +591,34 @@ moves ends on `[x, 4, ...]` with x at least 5. Such a round start is never the e
 size and any number of blocks. The one small round start found to leave the rules, [33, 4, 12, 10, 40, 25], has this shape, so it
 is not the end of any round.
 
-**The two open classes are not closed here.** For c = 120 or 157 mod 256 (b odd) the round descends through quarter
-rounds to a depth that depends on all base-4 digits of c, as on the sister machine, but the runs left on the stack
-have mixed parities and the round ends with four or five blocks ([9, 120] gives [18, 53, 63, 12], [9, 157] gives
-[2, 34, 74, 63, 12]). On the sister machine `1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB` the matching descent is proved
-by induction over the depth for two of its three endings; here that proof does not carry over as it stands.
+**The two open classes** are treated in the fifth part below.
+
+## The nested rounds proved (24 December 2026, fifth part)
+
+**What the two open classes are.** For c = 0 mod 4 or c = 13 mod 16 (b odd) the round reaches, after its first
+quarter, an opening on a first block a with second block 3a - 6 (kind P; a = c/4 + 3) or 3a + 3 (kind Q;
+a = (c - 1)/4). The two kinds alternate: P with a = 1 mod 4 leads to Q with (3a - 7)/4, and Q with a = 3 mod 4
+leads to P with (3a + 15)/4, each time leaving one more run on the stack. The classes c = 120 and 157 mod 256 are
+the ones where this goes on past three levels; no modulus ends it.
+
+**Proved in Lean (`lean/RoundDeep.lean`), for any depth.**
+
+- `descendP`, `descendQ`: one level down, over any stack.
+- `endP3`, `endQ1`, `endE`: every other case (P with a = 3 mod 4, Q with a = 1 mod 4, a even of either kind)
+  turns the frame on.
+- `gun_sound`: the unwinding of a stack whose runs have any parities. A run with an odd number of pairs is used
+  up and the run below loses one pair; a run with an even number ends in a split, which puts a new first block
+  in front, and the run below loses two. The function `gun` gives the blocks at the end.
+- `deep_round`, and `deep1_c0`, `deep3_c0`, `deep1_c13`, `deep3_c13`: from [4q + 1, 4m + 8], [4q + 3, 4m + 8],
+  [4q + 1, 16m + 13], [4q + 3, 16m + 13] the round ends with the blocks the function `deepEnd` computes, whenever
+  it computes any. Checked in the file: [9, 120] gives [18, 53, 63, 12], [9, 1144] gives [130, 425, 522, 93],
+  [9, 157] gives [2, 34, 74, 63, 12].
+
+**What is not proved:** that `deepEnd` always gives a value. It gives none when a run is too short for the plain
+rules. Compared with the simulator on 82,984 round starts (b in 1, 3, 5, 7, 9, 11, 13, 19; c = 0 mod 4 below 40,000
+and c = 13 mod 16 below 6,000): no disagreement; for b at least 5 it gives a value on all but 2 starts per b; for
+b = 1 and 3 the run at the left end is too short in 14,710 cases. On the sister machine
+`1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB` the matching statement is proved without exceptions.
 
 ## Later
 
@@ -661,6 +684,7 @@ python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 30
 python3 tools/py/g13/atm/atmcheck.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 1e15         # every round start to 10^15 steps = exact run-length simulator
 g++ -O2 -o /tmp/atm tools/py/g13/atm/atm.cpp && /tmp/atm 0 1000000000 100000000   # 0: this machine; 10^9 rounds in about 4 minutes
 python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA | diff - holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/lean/Atm.lean
+python3 tools/py/g13/atm/deepstart.py 0   # the generated first-quarter theorems inside lean/RoundDeep.lean
 python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA fast | diff - holdouts/1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/lean/AtmFast.lean   # needs g++
 python3 tools/py/g13/atm/quarter.py                  # a quarter round gives a first block of (b+1)/4 rounded down
 python3 tools/py/g13/atm/atmtest.py 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA 2 200000 0   # the short-run rules: stacks with empty runs

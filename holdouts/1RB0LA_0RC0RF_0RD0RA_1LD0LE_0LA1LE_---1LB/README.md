@@ -519,9 +519,7 @@ digits of a fixed form and is unbounded. That is why no modulus closes the class
   (for example [9, 293] gives [82, 234] and [9, 1157] gives [300, 885], both checked in the file).
 
 Of the three ways a descent can end, this settles two (two thirds of the class: 3,999 of 6,000 values of c in a
-count). **Not proved:** a descent that ends on a first block 2 mod 4. There the first split leaves a new first
-block of 1 and the round ends with four or more blocks (4 blocks in 3/4 of the cases, 5 in 3/16, up to 9 seen), so
-it is not a two-block statement at all.
+count). The third, a first block 2 mod 4, is in the fifth part below.
 
 **No round ends on a start [x, 4, ...] with x at least 5 (Lean).** `lean/Eden.lean` proves three things about
 the arithmetic machine: no move leaves a second block of exactly one cell (`next_sec1`); a state with empty stack,
@@ -534,6 +532,32 @@ size and any number of blocks. Of the 16 small halting round starts of the third
 statement is still only the search (a third block of 4 does occur at the end of rounds).
 
 This does not decide the machine: it closes one way of entering the known halting route, not all of them.
+
+## The two classes closed (24 December 2026, fifth part)
+
+**The third ending (Lean).** When the descent ends on a first block 4k + 6 the opening lands at once and leaves an
+even run on top of the stack. Every run then ends in a split: its pairs go to the first two blocks, a new first
+block of 1 appears in front, and the run below loses two pairs. So the round ends with one block more per level:
+depth + 3 blocks, the first being q + 1 for b = 4q + 5 (for example [9, 773], three levels, gives
+[2, 57, 181, 139, 354, 66]). `unwind2` proves this for any stack, `deep_round2` joins it to the descent, and
+`deepEnd2` is the function that gives all blocks.
+
+**Every such round ends (Lean).** `deep_total`: from a first block of at least 6 the descent reaches one of the
+three endings (the first block falls strictly while it is 1 mod 4). With it, `round_ends1_c5`, `round_ends1_c6`,
+`round_ends3_c5`, `round_ends3_c6`: for every q and m the round from [4q + 5, 16m + 21], [4q + 5, 16m + 22],
+[4q + 7, 16m + 21], [4q + 7, 16m + 22] ends at a round start, whatever the depth, and that start is the value of
+`deepEnd` or `deepEnd2`.
+
+So the two-block round map of this machine is now a theorem on all classes: every even b; for odd b the 254
+classes of c mod 256 of the third part; and c = 5, 6 mod 16 by this induction (from b = 5 or 7 and c = 21 or 22
+on). The result is not a formula in b and c on the last two classes: it depends on all base-4 digits of c.
+
+**The two halting starts with a longer prefix: why the same argument stops.** [3, 10, 4, 17, 6] and
+[7, 6, 4, 17, 6] have the block of 4 in third place. A third block of exactly 4 can be made by a move: the
+three-1s rule turns blocks [4, ...] under two empty runs into [1, 3, 4, ...], and a split after a first block of 1
+gives [1, 4, 4, ...]. So there is no statement about single moves that excludes these starts, as there is for a
+second block of 4. Excluding them needs a property of the stack that rounds keep (no two empty runs on top after
+a landing on a block of 4), and no such closed property is known; in the searches they have no predecessor.
 
 ## Later
 
@@ -608,7 +632,7 @@ python3 tools/py/g13/atm/tails.py 1 44 30                    # the tails behind 
 python3 tools/py/g13/atm/roundfit.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB   # the round map on two blocks as affine branches (about two minutes)
 python3 tools/py/g13/atm/roundfit3.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB  # the same for three blocks (about five minutes)
 python3 tools/py/g13/atm/preimages.py 1 42   # small halting round starts and their predecessors (two minutes)
-python3 tools/py/g13/atm/deepstart.py   # the generated first-quarter theorems inside lean/RoundDeep.lean
+python3 tools/py/g13/atm/deepstart.py 1   # the generated first-quarter theorems inside lean/RoundDeep.lean
 python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB roundmap | diff - holdouts/1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB/lean/RoundMap.lean
 python3 tools/py/g13/atm/chains.py 1 64 320           # chains of quarter rounds from two-block starts; none leaves the rules
 python3 tools/py/g13/atm/census.py 1 40000 60 6       # what is still outside the rules

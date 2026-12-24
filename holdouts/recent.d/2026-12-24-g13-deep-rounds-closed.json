@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "Hole-wandering pair: the nested rounds proved for all endings",
+ "text": "For 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB: the third ending of the nested rounds is proved, and every descent ends, so the two-block round map is a theorem on every class. For 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA: the two alternating kinds of descent and the unwinding of a stack with mixed parities are proved, so its nested rounds end with the blocks an explicit function gives whenever it gives any. Two of the 16 small halting starts of 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB still rest on a search. Neither machine is decided.",
+ "rests": "Lean kernel (RoundDeep.lean)",
+ "machines": [
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA",
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB"
+ ]
+}
