@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: the block row is an exact base-4 counter, it collapses at step 4.39·10^15, and there is no halt in 3.07·10^19 steps",
+ "text": "The markers between the blocks of 101011 are the digits of a base-4 counter that grows by one each trip; a block gains a word when the marker on its left goes from 1 to 2 or from 3 to 0, so each block is four times the one before plus a digit. The counter is not a bouncer: its lowest carry eats a stock of 64 words, then older cells, and at step 4.39·10^15 (top block exactly 3·4^11 words) the whole row is turned into zeros and a new, larger counter is built through them. A jump simulator that applies the counter rule for up to 4^9 trips at a time reaches the collapse in 2 seconds, and an exact run on 24-cell blocks takes the no-halt bound from 7.7·10^15 to 3.07·10^19 steps. The machine stays open: the rule for a collapse and a rebuild is not known.",
+ "rests": "exact run-length simulation (checked against msim at 10^13 steps); the counter rule is read off the run and checked by comparing the jump simulator with the plain run, not proved",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}
