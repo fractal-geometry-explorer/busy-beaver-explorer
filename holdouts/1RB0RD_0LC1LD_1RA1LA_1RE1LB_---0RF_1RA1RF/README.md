@@ -262,3 +262,28 @@ on 21,383 visits (10^9 steps), and the exact cost rule for odd x. What a proof s
 the trip itself: for instance that the tape left of the block is always a tape a trip has just rebuilt, in a
 form small enough to state. I do not have that statement.
 
+## What a visit leaves behind: a set of tapes that is almost closed under one visit (24 December 2026, after midnight)
+
+Seen from one wall visit to the next the machine is a counter with carries: the tape left of the block has about
+650 runs at step 3e6, and a visit rewrites the last 6 to 40 of them in most cases and 100 to 400 now and then
+(visits 302 to 310: 6, 39, 14, 10, 6, 14, 8, 22, 77 runs; visit 326: 428).
+
+`py/visit_language.py` takes the 21,201 tapes at the ends of the visits of a 10^9-step run, read as runs clipped
+at 12: S = the 743 triples of consecutive runs that occur, E = the 178 endings (last four runs before the gap).
+It then builds random tapes whose triples are all in S and whose ending is in E, and runs one whole visit on
+each:
+
+- **Cost:** in seven rounds of about 2,400 visits (16,800 in all) none costs more than 4 cells, none halts, none
+  fails to end. (With real cell patterns and a 3-run ending, the earlier test, 0.1% did.) Over the nine
+  combinations of 3, 4, 5 runs and endings of 4, 6, 8 runs there was one costly visit in 17,000.
+- **Closure:** the tape after the visit has all its triples in S in 99.6% of cases and its ending in E in 98.7%.
+  Adding what leaks out and repeating, the sets grow slowly and have not settled after seven rounds: 743 to 776
+  triples (of 1,728 possible), 178 to 216 endings.
+
+So here is a statement of the kind the proof needs, as a conjecture: **at the end of every visit the runs left
+of the block lie in a set given by its triples of runs and its four-run endings, of roughly these sizes, and
+from every tape in that set the next visit costs at most four cells and ends in the set.** What is missing for
+a proof: the sets are not yet closed (the leak is small but has not stopped), and "from every tape" needs an
+exhaustive check of one visit over an abstract tape, for which `py/closure_runs.py` would have to run with this
+set fixed for the untouched part instead of a learned one.
+
