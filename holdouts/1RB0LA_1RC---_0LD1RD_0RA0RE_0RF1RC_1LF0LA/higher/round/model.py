@@ -22,6 +22,17 @@ def norm(runs):
         if o and o[-1][0] == a: o[-1][1] += b
         else: o.append([a, b])
     return o
+def norm_shared(runs):
+    """norm of a stream of runs, as shared runs (sp.run)"""
+    o = []; pa = None; pb = 0
+    for a, b in runs:
+        if b == 0: continue
+        if a == pa: pb += b
+        else:
+            if pa is not None: o.append(run(pa, pb))
+            pa, pb = a, b
+    if pa is not None: o.append(run(pa, pb))
+    return o
 E = [[0, 6], [1, 12], [0, 2], [1, 4]]
 SEED = [[0, 3], [1, 6]] + E
 def cap(v, n):
@@ -190,11 +201,14 @@ def cycle_rev(B):
     full = KS(n, x) + ks
     req(full[-1] >= 46, 'end: kl')
     log('death', n, rest if gi < len(W) else None)
-    P = [[0, full[-1] - 24], [1, 6]] + S3B(full[:-1]) + E
+    # the new near end, as shared runs from the start: a full staircase has tens of millions of gaps, and a plain
+    # list for each of them (as S3B and norm make) would take gigabytes for a moment
+    P = [[(0, full[-1] - 24), (1, 6)], ((s, v) for k in reversed(full[:-1]) for s, v in ((0, k), (1, 6))), E]
     if gi < len(W):
-        new = norm(P + [[0, pack(rest)]] + W[gi + 1:gi + 3])
+        P += [[(0, pack(rest))], W[gi + 1:gi + 3]]
+        new = norm_shared(x for part in P for x in part)
         del B[max(0, len(B) - (gi + 3)):]
     else:
-        new = norm(P); del B[:]
-    B.extend(run(a, b) for a, b in reversed(new))      # small runs (the marks) as shared objects: half the memory
+        new = norm_shared(x for part in P for x in part); del B[:]
+    new.reverse(); B.extend(new)
     return steps, st
