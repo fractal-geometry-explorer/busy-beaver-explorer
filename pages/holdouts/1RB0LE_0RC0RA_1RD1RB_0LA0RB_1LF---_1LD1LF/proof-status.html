@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. The head sweeps over the whole tape; on both sides it leaves sequences of a few kinds of unit, in an order with no visible period. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 24 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -130,6 +130,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The sweep transducers are exact</h3>
+        <p>Lean checks each of the 14 rightward and 15 leftward transitions against the table (<code>sweepR_ok</code>, <code>sweepL_ok</code>) and proves that every path of either transducer is the machine's run across the word it reads, in every tape around it (<code>sweepR_run</code>, <code>sweepL_run</code>). 11 cycles are stated as block rewrites <code>u<sup>k</sup></code> &rarr; <code>v<sup>k</sup></code> for every k, and the turn tiles are checked too (<code>turnR_ok</code>, <code>turnL_ok</code>). These are the machine's first proved sweep rules; they describe single sweeps and do not decide it.</p>
+        <p class="where"><code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -165,6 +170,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.3&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
+      <div class="card">
+        <h3>Every sweep is a small transducer</h3>
+        <p>Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 11 states for rightward sweeps, 10 for leftward ones. All 29 transitions pass an exact cell-by-cell check against the table. Busiest rewrites that change the tape: rightward <code>01</code> &rarr; <code>10</code>, leftward <code>010101</code> &rarr; <code>011010</code> (tape order). A run of 3&middot;10<sup>8</sup> steps meets no new crossing sequence.</p>
+        <p class="where"><code>holdouts/1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>

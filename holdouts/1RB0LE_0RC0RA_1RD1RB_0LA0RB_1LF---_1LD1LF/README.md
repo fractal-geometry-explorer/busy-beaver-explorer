@@ -64,3 +64,10 @@ None closes. Each reaches a halting configuration in its abstraction, which says
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one
 of: D with 1 two left, 1 left, 0 under the head.
 
+
+## Sweep rules (24 December 2026)
+
+`TRANSDUCERS.md` (written by `tools/sweep-transducer/report.py`) cuts the run into sweeps and gives each direction
+as a finite transducer over crossing sequences; `lean/Transducers.lean` (written by `leangen.py`, checked by
+`lean/check.sh`) proves every transition, every path and the block rewrites of every cycle. These are the first
+proved sweep rules of this machine. Not done: reading the units `(01)^k 0` and `(110100)^k 110 (010011)^j` as words of these transducers. Most turns (145,000 of 145,400 in 3e7 steps) are inside the tape, so the next step is the list of turn walls in `TRANSDUCERS.md`, not the ends.

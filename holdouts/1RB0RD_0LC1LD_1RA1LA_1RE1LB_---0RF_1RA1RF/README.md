@@ -68,3 +68,10 @@ No closed-form era of its sweeps has been found yet.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/lean/check.sh
 ```
+
+## Sweep rules (24 December 2026)
+
+`TRANSDUCERS.md` (written by `tools/sweep-transducer/report.py`) cuts the run into sweeps and gives each direction
+as a finite transducer over crossing sequences; `lean/Transducers.lean` (written by `leangen.py`, checked by
+`lean/check.sh`) proves every transition, every path and the block rewrites of every cycle. These are the first
+proved sweep rules of this machine. Hand reading of the same sweeps on 1-runs separated by single 0s: F runs over a 1-run and `F> 0 -> 1 A>`; `A> 1 1` writes 0 and hands to C one cell left; `A> 1 0 1 -> 0 1 0 F>`; `A> 1 0 0` halts; C zigzags left over `11 -> 01`, or fills a single 0 and lets B and D walk left. So a halt needs `F> 1^a 0 1 0 0` (argued by hand, not proved). The right end carries one large block (about 630 ones at 1.6e7 steps) with a tail alternating between run sizes `N 1 4` and `N+1 3 1 2`; the interior is rewritten on every sweep and was not decoded.

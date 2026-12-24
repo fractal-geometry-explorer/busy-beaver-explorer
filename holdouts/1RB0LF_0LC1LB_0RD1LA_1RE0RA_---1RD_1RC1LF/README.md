@@ -84,3 +84,10 @@ No era rule is given there.
 `lean/Route.lean` (kernel, written by `py/route.py`): `halt_route`, two steps before any halt the machine is in one
 of: C with 0 under the head, 0 right, 0 two right; E with 1 under the head, 0 right, 0 two right.
 
+
+## Sweep rules (24 December 2026)
+
+`TRANSDUCERS.md` (written by `tools/sweep-transducer/report.py`) cuts the run into sweeps and gives each direction
+as a finite transducer over crossing sequences; `lean/Transducers.lean` (written by `leangen.py`, checked by
+`lean/check.sh`) proves every transition, every path and the block rewrites of every cycle. These are the first
+proved sweep rules of this machine. The whole tape is read in these words in `LAP_COUNTER.md`: a bit string incremented at the right end and complemented on every lap, with two regimes of the left part; exact run to 1.89e13 steps and a model run to about 1e41 steps, no halt, machine not decided.

@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. This page describes what its run looks like at the level of words and counters, what a halt would need, and what is still missing. The description comes from simulation (first look, about an hour of study); nothing beyond the bounded runs is proved."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 24 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 1.5&middot;10<sup>11</sup>. The macro structure described below is observed in the simulation, not proved."
  ],
@@ -109,6 +109,18 @@
    "title": "Draft rule table (batch decode pass, 2026-12-21): open-ended",
    "text": "At 10^9 steps the 2908 visits to the tape ends show 996 different kinds of change (474 of them first seen in the second half); the 10 most common cover only 61%. Changes stay near the ends (only 0% of visits reach the far half; median 5 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^6 steps. Commonest kinds: R-end visits F→F (1454 times): x0 at N3 → x0 + 1; z0 → 3, rewriting b^* a^* 0 to 0 a^* 0100 at N2 | R-end visits F→F (95 times): x0 at N7 → x0 + 1; z0 → 2; z1 → y3 + 1; z2 → 2; z3 → 2, rewriting b^* a^* b^* a^* 0 a^* 0100 to 0 c^* a^* b^* a^* 0 at N6 | R-end visits F→F (76 times): x0 at M → x0 + 1; x1 at M → x1 + 4; z0 → 4; z1 → 2; z2 → 2; z3 → y3 − 1; z4 → 2; z5 → 2, rewriting 0 a^* 0 a^* b^* a^* 0 a^* 0100 to b^* a^* b^* a^* b^* a^* 0 at M.",
    "where": "<code>holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Every sweep is a small transducer",
+   "text": "Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 19 states for rightward sweeps, 22 for leftward ones. All 59 transitions pass an exact cell-by-cell check against the table. Busiest rewrites that change the tape: rightward <code>1010</code> &rarr; <code>0101</code>, leftward <code>11</code> &rarr; <code>10</code> (tape order). A run of 3&middot;10<sup>8</sup> steps meets no new crossing sequence.",
+   "where": "<code>holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The sweep transducers are exact",
+   "text": "Lean checks each of the 25 rightward and 34 leftward transitions against the table (<code>sweepR_ok</code>, <code>sweepL_ok</code>) and proves that every path of either transducer is the machine's run across the word it reads, in every tape around it (<code>sweepR_run</code>, <code>sweepL_run</code>). 14 cycles are stated as block rewrites <code>u<sup>k</sup></code> &rarr; <code>v<sup>k</sup></code> for every k, and the turn tiles are checked too (<code>turnR_ok</code>, <code>turnL_ok</code>). These are the machine's first proved sweep rules; they describe single sweeps and do not decide it.",
+   "where": "<code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code>"
   },
   {
    "level": "open",
