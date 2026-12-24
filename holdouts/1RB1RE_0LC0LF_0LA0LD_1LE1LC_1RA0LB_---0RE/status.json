@@ -15,17 +15,17 @@
   "<b>The question is open.</b> The machine rewrites the left end of a word of blocks a<sup>n</sup> and x<sup>n</sup>: each sweep of the head turns one x into three a (proved in Lean for all block lengths, with or without a stack of a's to the left). The rules for the deeper levels of the word are only observed, so no map is known yet. No halt in 10<sup>9</sup> steps."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A nested rewriting system on blocks a^n, x^n with a slow counter; only the basic sweeps are proved and the deeper levels are observed, so there is no map and no random model.",
-  "proof": "No random model yet.",
-  "basis": "none: status claims 'The basic sweeps' (Lean) and 'The next level, observed'",
-  "confidence": "low"
+  "asof": "24 December 2026",
+  "log10_p_ever": -28,
+  "p_ever": "about 10^-28 (heuristic)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "exact",
+  "model": "Tape words over a = 10, x = 1000, | = 100. A halt needs a left-end front a^n | with n = 1 mod 3, which takes an exact equality between two block lengths; its chance per left-end visit is about 0.26/N for block size N, and N grows exponentially with the visits, so the expected number still to come is a convergent sum.",
+  "proof": "Rule out the length equalities (q = p - 1 and deeper versions), or show that what stands behind such a front fails within (2n+4)/3 inner rounds.",
+  "basis": "holdouts/F10-clusters/README.md: accelerated run past 10^60 steps with one such front, at the start; random-tape rates for N = 12 to 400.",
+  "confidence": "medium"
  },
  "claims": [
   {

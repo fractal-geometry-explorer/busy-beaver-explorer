@@ -249,8 +249,9 @@ Token oracle and helpers: `c/t81.py` (oracle re-checked: 207/207 trace steps mat
 3. **Only one way into the gate in the trace.** Front classes over the 24,782 E-left configs of the 40254 trace:
    `a^n |` with n≡2: 24,190; n≡0: 345; `| a`: 187; `a x`: 55; n≡1: **1** (step 171, `a4 | a2 e`, which did not halt).
    R1 (`a^p | x^(q+1) W -> a^(p+3) | x^q W`) keeps n mod 3, so the residue only changes at a `| a^p | x^q` level step.
-   The only level case that outputs n ≡ 1 is d = q - p = -1, and only when the x-run is followed by `a^m |`:
-   `| a^p | x^(p-1) a^5 | ... -> a^(3p+1) | x ...` (checked p = 1..8). Followed by `|` it gives an x-front instead (safe).
+   The usual way to get n ≡ 1 is d = q - p = -1, with the x-run followed by an a-run:
+   `| a^p | x^(p-1) a^5 | ... -> a^(3p+1) | x ...` (checked p = 1..8). *Corrected in the evening:* it is not the only
+   way. Of 328 random steps that made such a front, 293 had q = p - 1 and 35 came from an equality between deeper blocks.
    In the trace d = -1 happened 3 times: once at the start (p=1), twice with a long a-run after the x's (outputs `x5 ...`, `g4 ...`, safe).
 4. **So a halt needs two coincidences:** a level step with q = p - 1 exactly and an `a^m |` right after the x-run,
    and then a front `a^(3p+4) | W` whose W matches one of the rare halting patterns, which get rarer quickly as p grows
@@ -285,10 +286,10 @@ of the bound (86) all return, and cases at the bound (212) all halt.
 |---|---|
 | `x^p Z` | `a2 \| x^(p-1) Z` |
 | `a^(2j) x^q Z` | `x^j a2 \| x^(q-1) Z` |
-| `a^(2j+1) x^q Z` | `a2 \| x^(j-1) a2 \| x^(q-1) Z` |
-| `a^(2j+1) \| Z` | `x^j a3 \| Z` |
-| `a^(2j) \| Z` (in some contexts) | `a2 \| x^(j-2) a3 \| Z` |
-| `a^(2j) \| a^q \| x^r Z` | `x^j a^(3q+5) \| x^(r-q-1) Z` |
+| `a^(2j+1) x^q Z`, j ≥ 1 | `a2 \| x^(j-1) a2 \| x^(q-1) Z` |
+| `a^(2j+1) \| a3 \| Z` | `x^j a3 \| a3 \| Z` |
+| `a^(2j) \| a3 \| Z`, j ≥ 2 | `a2 \| x^(j-2) a3 \| a3 \| Z` |
+| `a^(2j) \| a^q \| x^r Z`, r > q | `x^j a^(3q+5) \| x^(r-q-1) Z` |
 
 So a round halves a leading a-run into x's, turns each x back into `a2 |`, and contains a 3q+5 level rule like the
 outer `| a^p | x^q -> | a^(3p+4) | x^(q-p-1)`. Two rounds on `a2 | a^m | x^k` give `a2 | a^(3m+5) | x^(k-m-1)`
@@ -300,10 +301,11 @@ sub-cases and are marked NOT EXACT or UNDERDETERMINED. It still needs splitting 
 **Halting is therefore recursive:** a^(3k+1) | W halts only if W survives 2k+2 rounds of a map that itself
 contains a Collatz-style level rule. There is no finite pattern for the halting W.
 
-**Distance from halting along the real run.** For 982 sampled `a^n | W` configurations of the 40254 trace
-(every 25th), S(W) < 2 in every case: W fails within two rounds. So even with the leading count changed to the
-best possible value (n = 1), none of them would halt. Halting needs S(W) >= 2 at the very least, and
-S(W) >= (2n+4)/3 for the actual n (tens to thousands).
+**Distance from halting along the real run (corrected in the evening).** The first version of this paragraph said that W
+fails within two rounds in all 982 sampled configurations. That was true but empty: nearly all of them have W starting
+with x, and such a W never lasts two rounds. The fair question is about W once those x's are used up. Over the direct
+traces of both machines there are 73 such W (30 and 43 distinct ones with less than 4,000 tokens). 24 of them (5 and 19)
+have S(W) = 2 or 3, so they would halt behind `a |`; none has S(W) >= 4, which the next front `a^4 |` needs.
 
 Possible next step toward a proof: describe {W : S(W) >= 2} exactly (a condition on W's first few runs), and show that the
 outer step never produces a front `a^(3k+1) |` followed by such a W. That is narrower than the earlier closure
@@ -322,13 +324,42 @@ Both parts fail as a cheap argument:
 2. **S(W) >= 2 is not a local condition.** For W in D starting with an a-block, whether `a | W` halts (that is,
    S(W) >= 2) still mixes outcomes after splitting by the first three blocks' counts mod 8 (43 mixed classes).
    Each inner round is a full sweep of the tape, so the stop decision can come from deep in W.
-   W starting with x never has S(W) >= 2 (the outer R1 step applies instead): 0 of 3,126.
+   W starting with x never has S(W) >= 2 (the outer R1 step applies instead): 0 of 3,163.
 3. **The gate output is itself the deep dynamics.** From `| a^p | x^(p-1) a^m | Z` the outer step applies 3q+5-type
    level rules to Z's blocks. Example: `| a2 | x a2 | a2 | x6 a8 | ...` -> `a7 | a11 | x3 a8 | ...`. So the W behind a
    new `a^(3k+1) |` front is whatever the deep dynamics make of Z, not a fixed pattern.
-   Empirically it never halts: 3,000 gate inputs with Z random in D, each followed for up to 40 visits, gave 0 halts.
-   Another 4,000 with Z random over all tokens, followed for up to 10 visits, also gave 0 halts.
+   No halt was seen: 3,000 starts `| a^p | x^(p-1) a^m | Z` with Z random in D, and 4,000 with random tokens after
+   the x's. Each was followed only while the front stayed `a^n |` with n ≡ 1 (at most 40 and 10 visits). In the
+   second set only 876 starts made such a front at all.
 
 So ruling out the halt needs an invariant on the whole deep tape, in D plus count conditions, that is closed under
 the outer step and excludes the halting W. That is a Collatz-type problem of the same kind as the machine itself.
 The cheap route is closed.
+
+### T81 pair: accelerated run to 10^60 steps, and the odds (2026-12-24, evening)
+
+`c/t81_gate.py` repeats this section. `c/gatelog.cpp` runs the repo's `tools/c/rleaccel.cpp` (blocks of 4 cells) and prints the left end of the tape each time
+the head enters the blank on the left. Decoded to token words, all 318 (first machine) and 418 (second machine) logged
+visits that fall inside the direct traces occur in those traces. Repeats jumped by a proved cycle rule are not
+listed; the repeats of R1 keep n mod 3.
+
+| machine | steps reached | logged visits | fronts `a^n \|` with n ≡ 1 (mod 3) |
+|---|---|---|---|
+| `1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE` | 3.6·10^61 | 23,010 | 1 (`a4 \| a2 e`, step 10^2.2) |
+| `1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA` | 6.0·10^60 | 25,074 | 1 (`a7 \| a2 e`, step 10^2.4) |
+
+Both runs stopped at the simulator's limit (run lengths near 2^100), not at a halt.
+
+**Why the front does not come back.** It needs an exact equality between two block lengths. On tapes with the block
+patterns of the real runs and random lengths up to N, one step makes such a front with chance about 0.26/N:
+
+| N | 12 | 25 | 50 | 100 | 200 | 400 |
+|---|---|---|---|---|---|---|
+| steps tried | 6,000 | 6,000 | 6,000 | 6,000 | 3,000 | 1,500 |
+| halting-type fronts made | 141 | 61 | 31 | 14 | 4 | 2 |
+
+The longest run grows exponentially in the number of logged visits (about 412 and 451 visits per factor e). So the
+expected number of such fronts is a convergent sum. Taking 0.26/(longest run) per visit gives about 1.1 and 0.8 expected so
+far (1 and 1 seen), and about 10^-28 for all time after these runs. Even then a halt needs S(W) >= (2n+4)/3.
+**Heuristic, not a proof:** it treats the block lengths as random. It says that a halt hunt is pointless, and that the
+missing statement is one about equalities (q = p - 1 and its deeper versions), not about residues alone.
