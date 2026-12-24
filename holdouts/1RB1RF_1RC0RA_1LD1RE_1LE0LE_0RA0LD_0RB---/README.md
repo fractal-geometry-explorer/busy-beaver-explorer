@@ -228,6 +228,34 @@ followed that is how the `11` comes to be read.
   simple overflow count is the invariant. What a proof has to track is, for each skipped cell, whether a round
   can end between two carries into it; the scans say the real rounds never do, with the margin given above.
 
+**The cleaning time: a one-round criterion that holds, and why it is not yet an invariant (24 December 2026,
+fourth pass).** For a tail, let Tc be the number of ticks, behind an endless sea, until the tape is a sea and a
+digit list on one pair grid (`fastcfg clean`; 1,998 for the tape followed above). It replaces the overflow counts
+tried there, and it tracks every skipped cell at once.
+
+- Every reset tape has one: all 8,137 of the three starts up to 10^12 steps, and all 14,166 of starts A and B up
+  to 2·10^13.
+- *A sea at least as long as Tc does not halt.* For each of the 8,137 tapes the sea was redrawn to Tc, Tc + 1, ...,
+  Tc + 7 and to about 1.25, 1.6 and 2 times Tc: 102,142 tapes, no halt. Below Tc there are halts, up to 0.65·Tc
+  (45 of 150,302 seas sampled from 0.55·Tc to Tc).
+- *The real sea is always longer.* Real sea over Tc is at least 2.14 at every reset tape after 10^7 steps (1.73
+  once before, at step 7,639,491), and below 3 at only 17 of the 14,166. The closest late case is step
+  5,694,317,170,935 of this machine: sea 43,695, Tc 20,405, just above 3^9. The margin does not shrink with time
+  in this range; it comes back to about 2.1 each time the sea passes about 2.2 times a power of 3.
+- *But the condition does not carry itself.* Starting from real tails with the sea redrawn to Tc..1.3·Tc and
+  following 12 resets (`passes.py closure`, start B, 446 starts): none halts, yet 262 of the 5,352 later reset
+  tapes have a sea below their own Tc. Asking for 2.1·Tc, and in addition for a third of the time until all digits
+  of the tail overflow (both hold on the real run), still lets 286 of 848 edge starts leave the set. The next
+  tail's Tc is set by how many digits are not 0 when the marker reaches them, and with a redrawn sea that number
+  is not tied to the sea any more. In the real run it is, because the widths of the digits are the seas of the
+  round before.
+
+So the statement to prove is now exact in one half and open in the other. Half one: a reset tape with sea at
+least Tc reaches a clean list before the marker reaches the first digit, and a clean list behind a pure sea does
+not halt in that round (checked, not proved; it needs the run-out rules with the next digit of width 0). Half
+two: the next reset tape has sea at least Tc again; this needs a property of the digit widths that the real run
+has and redrawn tapes do not, and it is not found yet.
+
 **What a proof needs now.** One inequality instead of a tape language: a tail that halts behind a sea of up to
 W pairs is only ever written by a round whose sea is longer than about 5·W (5.6 in the closest case seen), and
 the leftmost sea never shrinks (it does not from one reset tape to the next in 3·10^11 steps of starts A and B).
@@ -251,7 +279,7 @@ marker turns that are off the grid (6 to 8% of all marker turns).
 . /etc/profile.d/lean.sh && holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/check.sh
 gcc -O2 -o mrun holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/mrun.c && ./mrun 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- 2 1000000000000000
 gcc -O2 -I tools/c -o sstat holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/sstat.c && ./sstat 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- 100000000
-python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py rules      # then: digits, lists, marker, resets, windows, samerun, counter, inner, long, merge, ceiling
+python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py rules      # then: digits, lists, marker, resets, windows, samerun, counter, inner, long, merge, ceiling, cleaning, closure
 ```
 
 ## Later

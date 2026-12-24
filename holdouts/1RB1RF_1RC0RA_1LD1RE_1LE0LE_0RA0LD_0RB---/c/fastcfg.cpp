@@ -20,6 +20,10 @@ struct Stack{ std::vector<ll> v; // 0,1 bits; x>=2: block of x-1 units
 };
 static char Lb[4000000],Rb[4000000];
 static void dump(const Stack&R){ for(int i=(int)R.v.size()-1;i>=0;i--){ ll t=R.v[i]; if(t<2) putchar('0'+(int)t); else for(ll j=0;j<t-1;j++){putchar('0');putchar('1');} } }
+// fastcfg clean NSTEPS < file    for each line, the first marker turn (E reads 0) at which the tape is 0 (10)^m, the head,
+//   then a clean digit list (seas (01)^k and digits 00 01 / 00 11 / 00 10 on one pair grid): "CLEAN cfg INDEX at STEP marker m".
+// fastcfg resets K NSTEPS < file  for each line, its first K reset sweeps (E reads 0, only 0s to its left): step and
+//   the cells right of the head.
 // fastcfg run START NSTEPS  : the run from blank tape; at each reset sweep (E reads 0, nothing but 0s to its left)
 //   prints the step and the cells right of the head.
 // fastcfg runq START NSTEPS : the same run, one line per 1024 reset sweeps.
@@ -46,10 +50,25 @@ static int runmode(char**v){ ll nb=0,nbad=0,nbig=0; double best=0; Stack L,R; in
     if(d>0){ L.pushbit(w); if(s==0) while(R.topblock()){ ll k=R.v.back()-1; R.v.pop_back(); L.pushblock(k); t+=2*k; } cur=R.pop(); }
     else { R.pushbit(w); if(s==3) while(L.topblock()){ ll k=L.v.back()-1; L.v.pop_back(); R.pushblock(k); t+=2*k; } cur=L.pop(); }
   } if(v[1][3]=='b') printf("END events %lld odd %lld big %lld best %.4f\n",nb,nbad,nbig,best); return 0; }
-int main(int c,char**v){ if(c>1&&!strncmp(v[1],"run",3)) return runmode(v); ll lim=atoll(v[1]); ll idx=0,halts=0; int verbose=c>2;
+int main(int c,char**v){ if(c>1&&!strncmp(v[1],"run",3)) return runmode(v); bool cleanmode=!strcmp(v[1],"clean"); bool resetmode=!strcmp(v[1],"resets"); int resetK=resetmode?atoi(v[2]):0; ll lim=atoll(v[cleanmode?2:resetmode?3:1]); ll idx=0,halts=0; int verbose=!cleanmode&&!resetmode&&c>2;
   while(scanf("%s %s",Lb,Rb)==2){ Stack L,R; int ll_=strlen(Lb); for(int i=0;i<ll_;i++) L.pushbit(Lb[i]-'0');
-    int rl=strlen(Rb); if(Rb[0]=='-') rl=0; for(int i=rl-1;i>=1;i--) R.pushbit(Rb[i]-'0'); int cur= rl? Rb[0]-'0':0; int s=0; ll t=0;
+    int rl=strlen(Rb); if(Rb[0]=='-') rl=0; for(int i=rl-1;i>=1;i--) R.pushbit(Rb[i]-'0'); int cur= rl? Rb[0]-'0':0; int s=0; ll t=0; int nres=0;
     while(t<lim){ int nx=S[s][cur]; if(nx<0){ printf("HALT cfg %lld at %lld\n",idx,t); halts++; break; }
+      if(resetmode&&s==4&&cur==0&&t>0){ bool allz=true; for(size_t i=0;i<L.v.size();i++) if(L.v[i]!=0){allz=false;break;}
+        if(allz){ L.v.clear(); printf("RESET cfg %lld at %lld ",idx,t); dump(R); putchar(10); if(++nres>=resetK) break; } }
+      if(cleanmode&&s==4&&cur==0){ // left pure 0 (10)^m and right a clean digit list?
+        size_t n=L.v.size(), i=n; ll m=0; bool pure=true;
+        if(i>0&&L.v[i-1]==1){ i--; m=1; if(i>0&&L.v[i-1]>=2){ m+=L.v[i-1]-1; i--; } }
+        for(size_t j=0;j<i;j++) if(L.v[j]!=0){pure=false;break;}
+        size_t rn=R.v.size();
+        if(pure&&rn>=2&&R.v[rn-1]==1&&R.v[rn-2]>=2){ // expand the rest
+          static std::vector<char> b; b.clear();
+          for(int j=(int)rn-3;j>=0;j--){ ll x=R.v[j]; if(x<2) b.push_back((char)x); else for(ll q=0;q<x-1;q++){ b.push_back(0); b.push_back(1);} }
+          while(!b.empty()&&b.back()==0) b.pop_back(); b.push_back(0); b.push_back(0); b.push_back(0); b.push_back(0);
+          size_t p=0, e=b.size()-4; bool ok=true; int nd=0;
+          while(p<e){ if(b[p]==0&&b[p+1]==1) p+=2; else if(b[p]==0&&b[p+1]==0&&(b[p+2]||b[p+3])){ p+=4; nd++; } else { ok=false; break; } }
+          if(ok){ printf("CLEAN cfg %lld at %lld marker %lld digits %d\n",idx,t,m,nd); break; }
+        } }
       int w=W[s][cur], d=Dm[s][cur]; s=nx; t++;
       if(d>0){ L.pushbit(w); if(s==0) while(R.topblock()){ ll k=R.v.back()-1; R.v.pop_back(); L.pushblock(k); t+=2*k; } cur=R.pop(); }
       else { R.pushbit(w); if(s==3) while(L.topblock()){ ll k=L.v.back()-1; L.v.pop_back(); R.pushblock(k); t+=2*k; } cur=L.pop(); }

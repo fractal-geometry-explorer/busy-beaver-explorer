@@ -15,6 +15,10 @@ mirror image of 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB, so every rule here ho
   passes.py inner [--start S] [N]    whenever a low digit of value 1 runs out: which leftmost-sea lengths would halt
   passes.py long [--start S] [N]     no halt in N steps (default 1e13), by the sea-jumping simulator ../c/fastcfg.cpp
   passes.py merge [N]                the reset tapes of the three starts in N steps (default 2e13): which runs have merged
+  passes.py cleaning [--start S] [N] the cleaning time Tc of every reset tape's tail (ticks, behind an endless sea, until
+                                     the digits are all on one grid), against the real sea; and seas Tc..Tc+7 redrawn
+  passes.py closure [--start S] [N]  from every fifth reset tape with the sea redrawn to Tc..1.3 Tc: are the next 12
+                                     reset tapes again at or above their cleaning time (default 3e9 steps)
   passes.py ceiling [--start S] [N]  every third reset tape after 1e8 steps: the largest main-sea length that halts,
                                      on a grid from 0.1 to 1.1 times the real length (default 1e12 steps, 25 minutes)
 
@@ -439,6 +443,67 @@ def cmd_ceiling(start, nsteps, stride=3):
           % (start, seen, len(hits), worst))
 
 
+# ---- the cleaning time of a tail ----
+
+def cleaning_time(tail, sea):
+    big = 4 * sea + 20000
+    out = subprocess.run([binary("fastcfg"), "clean", str(60 * big * big)], input="0 " + "10" * big + tail + "\n",
+                         capture_output=True, text=True).stdout
+    return int(out.split()[6]) if out.startswith("CLEAN") else None
+
+
+def reset_tapes(start, nsteps, first=10 ** 6):
+    p = subprocess.Popen([binary("fastcfg"), "run", start, str(nsteps)], stdout=subprocess.PIPE, text=True)
+    for line in p.stdout:
+        sp = line.find(" ")
+        if sp < 0 or not line[:sp].isdigit() or int(line[:sp]) < first:
+            continue
+        body = line[sp + 1:].strip()
+        m = re.match(r"(?:10){2,}", body)
+        if m:
+            yield int(line[:sp]), m.end() // 2, body[m.end():]
+
+
+def cmd_cleaning(start, nsteps):
+    rows = []; tested = 0; bad = []
+    for t, sea, tail in reset_tapes(start, nsteps):
+        tc = cleaning_time(tail, sea)
+        assert tc is not None, t
+        rows.append((sea / max(tc, 1), t, sea, tc))
+        ns = list(range(max(2, tc), tc + 8))
+        hs = halts([("0", "10" * n + tail) for n in ns], 20 * ns[-1] ** 2 + 2000000, fast=True)
+        tested += len(ns); bad += [(t, ns[i]) for i in hs]
+    rows.sort()
+    print("start %s: %d reset tapes from step 1e6 to %d, each has a cleaning time; real sea / cleaning time: smallest"
+          " %.2f, below 2: %d, below 3: %d" % (start, len(rows), nsteps, rows[0][0], sum(r[0] < 2 for r in rows),
+                                               sum(r[0] < 3 for r in rows)))
+    for r in rows[:4]:
+        print("   ratio %.2f at step %d: sea %d, cleaning time %d" % r)
+    print("   %d seas redrawn to the cleaning time or up to 7 more: %d halt %s" % (tested, len(bad), bad[:5]))
+
+
+def cmd_closure(start, nsteps, stride=5, gens=12):
+    k = starts = checked = below = halted = 0
+    for t, sea, tail in reset_tapes(start, nsteps):
+        k += 1
+        if k % stride:
+            continue
+        tc = cleaning_time(tail, sea)
+        for n in sorted({max(tc, 2), tc + 1, tc + 2, int(1.1 * tc) + 2, int(1.3 * tc) + 3, int(1.3 * tc) + 4}):
+            starts += 1
+            out = subprocess.run([binary("fastcfg"), "resets", str(gens), str(4000 * (n + len(tail)) ** 2 + 10 ** 8)],
+                                 input="0 " + "10" * n + tail + "\n", capture_output=True, text=True).stdout
+            halted += "HALT" in out
+            for line in out.split("\n"):
+                f = line.split()
+                if line.startswith("RESET") and len(f) > 5:
+                    m = re.match(r"(?:10)*", f[5]); n2 = m.end() // 2
+                    checked += 1
+                    below += n2 < cleaning_time(f[5][m.end():], n2)
+    print("start %s: %d redrawn starts, %d halt within %d resets; %d later reset tapes, %d with a sea below their"
+          " cleaning time" % (start, starts, halted, gens, checked, below))
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     start = "A"
@@ -457,5 +522,7 @@ if __name__ == "__main__":
     elif cmd == "inner": cmd_inner(start, num or 300000000)
     elif cmd == "long": cmd_long(start, num or 10 ** 13)
     elif cmd == "merge": cmd_merge(num or 2 * 10 ** 13)
+    elif cmd == "cleaning": cmd_cleaning(start, num or 10 ** 11)
+    elif cmd == "closure": cmd_closure(start, num or 3 * 10 ** 9)
     elif cmd == "ceiling": cmd_ceiling(start, num or 10 ** 12)
     else: sys.exit(__doc__)
