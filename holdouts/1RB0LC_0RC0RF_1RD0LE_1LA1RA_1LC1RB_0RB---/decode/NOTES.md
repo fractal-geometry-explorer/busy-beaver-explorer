@@ -271,11 +271,43 @@ empty, or with the marker in it, none of the 1,280 starts halted, whatever stood
 Something new can only appear between A and g when a marker crosses A. During that one crossing the part behind A gets
 about n/2 visits, n the length of A (`marker_wait_0/1`, `marker_pass_0/1`), and a waiting phase between g and B needs
 only three visits to g to leave, four if g's flag is 1 (proved: `waiting_clears_0/1` in `lean/Clears.lean`). So if A has a
-dozen words or more, the joint behind g is clear again before the next frontier reaches g. Missing for a proof: the same
-for the forms g leaves when it is used up, and the case of two short gates side by side.
+dozen words or more, the joint behind g is clear again before the next frontier reaches g. In Lean this is `long_gate_clears`
+(`lean/Clears.lean`), for A of at least 10 words. The next section settles the rest of the one-gate case by computation;
+open is the case of two short gates side by side.
 
 **What to expect** (heuristic). Two neighbouring gates must both be down to a few words at the same time for the
 remaining danger. If their lengths behave like unrelated numbers, the chance for a pair is of the order of one over
 the length of the longer one. The lengths grow steadily with depth (4 or more digits from the second gate on, 50
 digits by the ninetieth), so the sum of these chances is small. This speaks for a machine that never halts, for no
 simple reason; it proves nothing.
+
+# Short gates as a finite graph (24 December 2026, late)
+
+`c/shortgraph.cpp` follows the part `A | short gates | B` between two long gates completely. Every visit is simulated cell
+by cell, no fitted rule. Two things make it finite. A run of at least 15 words counts as long and is replaced by 24 or 25
+words of the same parity; and what stands behind B is replaced by a fixed counter, since nothing behind B can influence
+what is in front of it. Moves: a visit; and, once 12 visits have passed since the last one, the arrival of a marker at A,
+which may or may not have lost a word just before. So arrivals may come at the worst moments. Joints, from the
+front: 0 nothing, 1 the marker, 2 3 4 the waiting phases `00`, `011010`, `001110`.
+
+**One short gate** (1 to 14 words, all flags and joints; 52,758 situations): the halt can be reached from exactly these
+starts (joint in front, words/flag, joint behind), and from no other of the 700:
+
+    1 1/0 2    1 1/1 2    1 1/1 3    1 2/1 2    2 1/0 2    2 1/1 2    2 1/1 3    2 2/1 2    3 1/1 2    4 1/1 2
+
+The same list comes out with 28 or 29 words for a long run, and with arrivals 5, 25 or 50 visits apart. All ten have a
+waiting phase behind the gate and one or two words. So a gate that runs down from three or more words between two
+long ones is used up without a halt, whatever arrives and when, as long as A and B stay at 15 words or more. (That
+replacing a long run by another of the same parity changes nothing is not proved here; the two lengths agreeing is a test.)
+
+**Two short gates** (1 to 3 words each, all flags and joints; 822,863 situations): here 4,168 of 4,500 starts can reach the
+halt, and longer gaps do not remove this (gap 40, up to 2 words: 1,774 of 2,000). So no argument that ignores when
+the markers arrive can exclude the halt once two neighbours are short together.
+
+**How often.** `c/shortpairs_random.cpp` lets the marker arrive after a random number of visits (12 to 211), from two short
+gates with clear joints: 38 of 13,800 trials halted (0.3%), 37 of them among the 10,800 with a gate of one or two
+words, 1 among the 3,000 with both gates at three or four. In the real run arrival times are not random; this only
+shows the size of the danger.
+
+**What is left** is therefore one statement about lengths: no two neighbouring gates of the real run are ever below 15 words
+together (or, if they are, the arrivals miss the bad moments).
