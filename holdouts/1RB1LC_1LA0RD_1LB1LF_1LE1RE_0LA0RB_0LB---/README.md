@@ -65,6 +65,10 @@ an exception and without a halt (trusted computation; fitted, not proved). A hal
 main block. This answers the first note for later above. Its run is not one of the two that merge. Tool, table and checks:
 [`holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/`](../1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/README.md), `py/ladder.py`; this machine is that table started in state C.
 
+**The map is now proved in Lean** (24 December 2026, for every prefix; `lean/Stage.lean` and `lean/Ladder.lean` in the same folder), and with it
+that this machine never halts if the main block stays at least as long as each climb needs. For this machine: `not_halts_sister1`: from rung 0 with M = 1034, reached after 718,109 steps
+(the start by `native_decide`, the rest kernel only). The condition itself, and that the ladder goes on forever, are open.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

@@ -76,15 +76,17 @@ produce the mismatch is open.
   the pass (gap below 6, the head turning into the left sweep), the left-end turn with a prefix, and launches with a
   marker at gap ≡ 0 or 2 (mod 3) are not proved: there the symbolic run reaches the cells left of the marker, so each
   case depends on the prefix.
+- `lean/Stage.lean`, `lean/Ladder.lean`: the exact map from stage to stage, for every prefix, and a condition under which the
+  machine never halts (last section).
 - Computed (`c/passes.c`): no halt in 2·10^10 steps.
 
-Heuristic: the end of a pass and the left-end turn, the 4/3 law, the prefix shapes.
+Heuristic: that the prefix shapes stay on the ladder of the last section.
 
 ## For later
 
-- Prove the end of a pass for each residue of the final gap, and the launches with a marker for gap ≡ 0, 2 (mod 3)
+- (Done, 24 December 2026, `lean/Stage.lean`.) Prove the end of a pass for each residue of the final gap, and the launches with a marker for gap ≡ 0, 2 (mod 3)
   for each prefix shape (`py/pass.py` gives `TouchContext` for these: the head reaches the prefix).
-- Write the left-end turn for each prefix shape and each residue of W mod 3, and so the exact pass map
+- (Done as a map on (rung, main block), last section; the closed set of cases does not exist, the ladder is infinite as far as computed.) Write the left-end turn for each prefix shape and each residue of W mod 3, and so the exact pass map
   (W, prefix) → (W', prefix'). Iterating that map (in Python, exactly) would reach far beyond 10^10 steps and would
   say whether the residues are equidistributed; a closed finite set of (prefix, residue) cases with no halting
   case would prove nonhalting, a halting case reachable from the run would give the halt.
@@ -96,6 +98,8 @@ Heuristic: the end of a pass and the left-end turn, the 4/3 law, the prefix shap
 python3 holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/py/rules.py > /tmp/R.lean   # = lean/Rules.lean
 (cd holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB--- && python3 py/pass.py) > /tmp/P.lean   # pieces of lean/Pass.lean
 gcc -O2 -o passes holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/c/passes.c
+python3 holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/py/stage.py pieces > /tmp/S.lean   # = lean/StagePieces.lean
+python3 holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/py/stage.py safe   # the length condition, 30,000 stages (1 second)
 ./passes 20000000000            # every launch of a marker: width, gap, prefix (about 4 minutes)
 ```
 
@@ -142,7 +146,7 @@ and from one stage to the next, with one constant C_i per rung (6, -38, -34, -78
 The last block e does not influence P or M. So the run is a walk: two thirds of the remainders climb one rung, one third
 drops to the rung on which the current one was built.
 
-- **Checked** (trusted computation; the map is fitted and tested, not proved). The list simulator agrees with a
+- **Checked** (trusted computation; written when the map was fitted; the next section proves it). The list simulator agrees with a
   cell-by-cell simulator on 17,841 events from random lists (`check`). The map has no exception on rungs 0 to 1,499 for
   every remainder of M mod 18, M of 2,500 digits, both values of e (54,000 stages, `map 1500`), and none on the
   240,000 stages of each of the three runs from blank tape until M has 30,000 digits (`orbit A 30000`, also C and D).
@@ -165,6 +169,40 @@ drops to the rung on which the current one was built.
 of M behave like random digits the chance is about (2/3)^80,000, below 10^-14,000, and M grows by 4/3 per stage, so later
 chances add little. A proof of non-halting would need a bound on runs of non-zero remainders along a 4/3 map, which is an
 open kind of question.
+
+## The map proved: one stage for every prefix (24 December 2026)
+
+`lean/Stage.lean` (with the generated pieces `lean/StagePieces.lean`) and `lean/Ladder.lean`; `py/stage.py` writes the generated
+parts. A stage is `X 0 1^M 0 1^e C> 0^∞` with e = 0 or 3; the prefix X may be any tape at all.
+
+**Why the prefix does not see M.** Between two sweeps over the main block the head visits the prefix. A visit (`Visit X c Y r`)
+uses exactly c triples of the main block, turns X into Y and leaves r new 1s; the cells beyond the c triples are never read.
+At the right end seven forms occur. In all of them the length n of the main block goes up by 1 mod 3 and one quantity
+S = 4n + 3φ (φ = 0, 4 or 8, a number attached to the form) goes up by exactly 4. So neither the visits nor their number depend on
+the form, and the next main block is S/3 + 1 plus the last block of the prefix.
+
+**Proved in Lean, kernel only:**
+
+- `climb_run`: the chain of visits that starts at X (`Climb X ρ Y K g l`, an object about X and ρ = M mod 3 alone) is what the
+  machine does for every M ≥ K, for each of the seven forms.
+- `stage_run`: if that chain ends in Q 0 1^a, the next stage is (Q, M') with 3M' + l = 4M + 15 + 3a + g.
+- `stage_drop`: for M = 0 mod 3, M ≥ 12: `X 0 1^L 0 1^M` goes to `X 0 1^(4M/3 + L + 5)`, for every X and L.
+- `not_halts_of_safe`: take a ladder (each rung reached from the one before by its chain, each rung without its last block
+  again a rung). If at every stage M is at least the length K that the chain of the present rung needs (`Ladder.Safe`; 12 for a drop),
+  the machine never halts from there.
+- `not_halts_blank`: the same from blank tape, which is at rung 1, M = 27 after 387 steps (`blank_start`).
+- `not_halts_two`: this machine and `1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---` both reach rung 1 with M = 167 (after 12,021 and 20,026 steps; the second run
+  by `native_decide`). One and the same condition then says that neither halts. `not_halts_sister1` is the statement for
+  `1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---`, from rung 0 with M = 1034 (after 718,109 steps, `native_decide`).
+- `rung0` to `rung4` (kernel), `rung5` to `rung7` (`native_decide`): the chains of the first eight rungs, with K = 20, 61, 58, 83,
+  465, 826, 470, 611 and the constants C_i of the table above.
+
+**Computed:** the condition holds at 30,000 stages of each of the three runs, by the map (`stage.py safe`; the K of rungs above 7
+is an estimate with a margin, -3 C_i/4 + 200). The closest it comes is M = 2.25 K, at the first stage of this machine's run.
+
+**What is still open.** Two things, both hypotheses of the theorems: that the ladder goes on forever (no visit of any rung
+halts, and a rung without its last block is a rung; 53,529 rungs computed), and that M stays above K. The second is about how
+long the remainders of a 4/3 map can avoid 0 mod 3, and no method for that is known. This is a reduction, not a decision.
 
 <!-- related machines: written by holdouts/related.py -->
 
