@@ -334,23 +334,26 @@ only) and halts at step 2,475. Random members miss such tapes: all six found by 
 digits `100` in a row next to the event cell, or nearly so, and the extra cell behind them. So both sides being in their
 patterns is not enough.
 
-What the left side does can be written down exactly. A visit in D to `0 y` that comes back changes y as follows; y'
-stands for y after k more visits (n ≥ 0; derived by running the machine on unread tapes, not proved in Lean):
+What the left side does can be written down exactly. A visit in D to `0 y` that comes back changes y as follows; w* stands
+for w after one visit, w** after two (`visit` in `py/mtop.py`; equal to the machine run directly on all 65,535 y of up to
+16 cells, not proved in Lean):
 
-| y begins with | becomes | visits to the rest |
-|---|---|---|
-| `0` | `1` | 0 |
-| `11` | `10` | 0 |
-| `10 (110)^n 0` | `(010)^n 010` | n + 1 |
-| `10 (110)^n 10` | `(010)^n 1010` | n + 2 |
-| `10 (110)^n 1110` | `(010)^n 010110` | n + 1 |
-| `10 (110)^n 1111` | halts | |
+| y | becomes |
+|---|---|
+| `0 w` | `1 w` |
+| `11 w` | `10 w` |
+| `10 0 w` | `010 w*` |
+| `10 10 w` | `1010 w**` |
+| `10 1110 w` | `010 110 w*` |
+| `10 1111 w` | halts |
+| `10 110 w` | `010` and then what this table makes of `10 w*`, without a new visit |
 
 - Rule z1 puts `1010` in front of y, rule q110 puts `010`, and q3 puts one extra `1`.
 - *One extra cell is safe for ordinary moves.* Take every left side made of digits and separators with one extra `1` or
   one extra `0` in front, and close it under visits and the pushes `010` and `1010`. Up to 26 cells the result is exactly
   the language of a small automaton and no visit halts. `stagerun/mleft_closed.aut` (32 states) is the union of the two.
-- *Three extra cells are not.* With 3 extra `1`s some of these sequences halt; with 2, none of 200,000 random ones did.
+- *Three extra cells are not.* With extra `1`s put in front at any time in between, up to 22 cells: none of the left sides
+  halts with 1 (40,786 of them) or 2 (141,274), and 314 halt with 3.
 - Extra cells come only from the **rare events**: Z empty, then Q = 1^w, 0 1^k or 1 0 1^k before `01 00` (the shapes of q1,
   q2, q3). From a left side without an extra cell all rare moves tested stay inside the closed set. From one with an extra
   cell some leave it.
@@ -363,6 +366,27 @@ On the run (`c/mrare.cpp`, `stagerun/mrare.txt`, trusted): to 5·10^9 steps the 
 So what is missing is a statement about time, not about shape: after each rare event the extra cell is gone before the
 next one. That compares the left counter with the counters on the right, and it fails for some tapes of the same shape.
 Patterns for each side separately do not seem able to express it.
+
+**The gap between rare events against the life of the extra cell (24 December 2026, tested, not proved).** Some rare
+events follow each other after one or two events. Those lie inside a visit to the left side, which halts only at
+`10 1111`, so they can be left out. `py/mtop.py` lists the others, the outermost ones. It does visits by the table above and
+runs of events at one cell by the chain law, and it agrees with a run cell by cell over 10^8 steps (45 outermost events).
+
+The outermost rare events form a cycle. Once in each round (type A) the right side is `011000101` and then blank, two cells
+further to the right than the round before, and the left side starts with s^5 1 s 0 1 s^n (s = `1010`, digits
+0 = `010`, 1 = `110`, 2 = `100`). Then comes one with a fixed right side of 44 cells (type B), and in some rounds one or
+more others (type x). In 480 rounds (`stagerun/mtop.txt`, trusted):
+
+- there are 1,071 such events, and **all of them start from a left side with no extra cell**;
+- the extra cell is seen only between a type B or x event and the next type A event. It is gone after 2 visits in 431
+  of 480 rounds, after at most 20 in 478, and after 140 and 4,670 in the other two;
+- the gap before type A grows with n: 2·10^5 visits in round 20, at least 10^25 from round 100 on and at least 10^92
+  from round 440 on. The extra cell came closest in round 4 (5 visits of 36); in round 75, where it lasted 4,670 visits,
+  the gap was 10^34.
+
+The extra cell lasts long only if many digits 2 follow it directly, and in late rounds the words between long runs of s
+are mostly single digits. So a failure looks less and less likely, but this is no proof: it needs a law for the cycle,
+from the left side at one type A event to the left side at the next.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 
@@ -379,6 +403,9 @@ Patterns for each side separately do not seem able to express it.
 - `c/mrare.cpp`: extra cells on the left at the events of the run, and the member of the tighter pair that halts (under a
   minute; the log: `mrare stagerun/mleft_plain.aut stagerun/mleft_closed.aut 5000000000`, then with the two sides above and
   10000 steps).
+- `py/mtop.py`: the outermost rare events, their gaps and the life of the extra cell (`run 480`: under two minutes;
+  `check 100000000`: half a minute; the log holds the first and last lines of the
+  one, rounds 44 and 75, and the other).
 - `py/msweep_gen.py` writes the word lists and the certificate of `lean/MSweep.lean`, or checks them (a second).
 - `py/make_lean.py py/lean_config.json lean/` (from this folder; the config holds the renaming) writes
   `lean/VisitL.lean`, `lean/VisitR.lean`, `lean/Counter.lean`, `lean/Stream.lean`; `py/rows.json` holds the rows.
