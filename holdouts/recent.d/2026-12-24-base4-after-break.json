@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "computation",
+ "title": "Base-4 odometer: what happens after its pattern breaks",
+ "text": "For 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- a simulator for lists past the break agrees with the machine. A halt needs one specific broken digit next to the last block when a carry reaches the left end. In about 640 broken lists, two halted and the rest ran on for 2^60 to 2^145 visits. The machine's own run has about 2^31,000 digits at its break, so it cannot be followed there, and the machine stays open.",
+ "rests": "computation (Python and C), compared with the plain machine",
+ "machines": [
+  "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---"
+ ]
+}

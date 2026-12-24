@@ -222,11 +222,22 @@ last one, the 6,931st in all, **ends at a digit of width 26**, after about 2^31,
 used up before its digit on the way. So by this computation the machine runs without a halt up to there, and the hope that its pattern
 of remainders holds forever is wrong.
 
-*After an even width* the next first block has the wrong remainder mod 4, and some time later blocks turn up that the
-rules above do not cover. This does not mean a halt. Of 1,200 small lists that start with an even width, 398 left the
-rules within 10^33 visits (`c/digits_acc.c`), and none halted. In a smaller sample with smaller blocks one list halted, `1 4 A 36 B 1` (at visit
-40,503, after leaving the rules at visit 33,848). So a halt is possible there but was rare. What the machine does
-after its first even width is open, and no invariant of the kind above can decide it.
+*After an even width (24 December 2026, later).* `py/broken_lists.py` follows lists past the break: standard digits
+jump as before, every other trip runs on the machine with long blocks cut short (same remainder mod 6) and matched back.
+It agrees with the machine step by step on random lists (`check 1 25`: 2,891 steps, 0 differences) and reproduces the halt of
+`1 4 A 36 B 1` at visit 40,503. What it shows:
+
+- When an inner block runs out with a wrong remainder, its two digits either merge into one or vanish together and the
+  blocks beside them join. The 96 local cases with digits of width up to 2 all go on; none halts at once.
+- A halt needs a broken digit `01110` directly in front of the last block when a carry goes all the way to the left
+  end (prefix blank), with an even number of copies on its left. Then the head reads the 1 in state F.
+- In about 640 broken lists followed to 2^60 to 2^145 visits, a broken digit met a full carry more than a hundred times, always within the first few left-end visits after the
+  first block had changed its remainder from 2. Two of the lists halted (at 2^16 and 2^71 visits); all the others went
+  on.
+
+*The real run past its break cannot be followed this way:* at the even width it has about 2^31,000 digits. Whether it
+halts there depends on the remainders of those digits at the next few full carries, which the old-block chain does not
+give. So the machine stays open; a halt soon after its first even width is possible but, going by the samples, not likely.
 
 *How far it goes now* (each run under a second, no halt in any):
 
@@ -357,6 +368,7 @@ python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/list_model.py even
 gcc -O2 -o left_events holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/c/left_events.c && ./left_events 6e7   # the small list far ahead, about 70 seconds
 ./left_events 3.2e6 3178918 blocks.txt && python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/first_blocks.py blocks.txt   # the first even width, about eight minutes
 ./digits_acc 50000 1 0 1 4 A 36 B 1   # a list with an even width that halts
+python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/broken_lists.py check 1 25   # the rule for broken lists against the machine
 python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/jump_check.py      # the two jump theorems against the machine
 gcc -O2 -o visit_classes holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/c/visit_classes.c && ./visit_classes 2.2e9   # which theorem covers each visit, 15 seconds
 ./digits_acc 1e20 1 0 | grep -B3 -A3 "^EXC 21446236337915146606"   # the first block runs out
