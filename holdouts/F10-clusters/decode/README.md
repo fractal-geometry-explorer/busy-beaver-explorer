@@ -64,6 +64,35 @@ block is about 6 times the number of blocks and its minimum over each doubling g
 unlikely, but the proof needs an invariant of the queue (a lower bound on the second block in terms of the queue
 length), which is not found yet. The model makes that question cheap to study.
 
+**Block weights (24 December): why no simple invariant was found.** Call the first L blocks *clean* when they are
+odd and separated by `00100` (pairs (n_j,2)(1,2)). Three exact facts, checked on visits 60 to 2,500 with
+`c4/pairmodel.py` (a Python pair model that agrees with the cell model on every visit up to 400) and
+`c4/frontier_stats.py`:
+
+1. *Carrier law.* Inside the clean prefix the carrier of a visit spends exactly 3 trips per block and never stops. A
+   block that it passes moves one place forward and gains exactly 6, or 8 when it becomes the front block (74,088
+   and 2,440 cases, no other value). The other 1,229 old clean blocks were not clean at their new place, because
+   the carrier ran out of trips before it reached them.
+2. *Weight.* So w_j = j + (n_j − 1)/6 does not change while block j walks to the front (it gains 1/3 at the last
+   step). The front block gives T = (n_1 + 1)/2 = 3·w_1 − 2 trips, and the carrier needs 3·(L − 1) of them to reach
+   the end of the clean prefix: the trips left for the frontier are 3·(w_1 − L) + 1.
+3. *Halting.* The halt needs a front block of 1, that is a block of weight about 1 at the front. Weights are fixed at
+   birth, and blocks are born only at the frontier, so the question is only how small the weight of a new block can be
+   compared with the weight w_1 of the front block at that moment.
+
+The answer in the data is "anything from w_1 − 6 to w_1 + 8", with a bell-shaped spread (3,715 births: mean +0.02,
+variance 2.6). The frontier (the junk words such as `7 1_3 9 1 1 1 9_1 3 3 3` before the reservoir) behaves like a
+pseudo-random source, driven by a leftover trip count that itself ranges from below −12 to +21. So the weight of the front block is a
+walk over generations (one generation is about w_1 visits) with a small upward drift, about +0.4 per generation
+including the 1/3 above, which matches the measured growth front = 5.95·sqrt(visits). No inequality between
+neighbouring blocks is preserved, which is why the thresholds tried (n_j ≥ 6·(L − j) + c) do not close: they lose
+one block of clean prefix per visit unless the frontier supplies one.
+
+*Heuristic odds.* At visit 4,194,304 the front weight is about 2,000. For a walk with drift 0.4 and variance 2.6 per
+generation the chance of ever coming down to 1 is about exp(−2·0.4·2000/2.6), below 10^−200. This is a heuristic
+estimate from a random-walk picture, not a bound. A proof would need a deterministic lower bound on birth weights from
+an exact description of the frontier words, and nothing found so far suggests that the frontier is regular.
+
 Rebuild: `g++ -O2 -o qsim2 c4/qsim2.cpp; ./qsim2 4194304 0`; `./qsim2 7090 2` prints the step of
 every visit; `gcc -O2 -o direct c4/direct.c` is the plain simulator that prints the same hashes.
 
