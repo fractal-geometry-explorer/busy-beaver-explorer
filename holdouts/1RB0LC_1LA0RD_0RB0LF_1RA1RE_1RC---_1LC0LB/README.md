@@ -92,6 +92,9 @@ This is the table of [`1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC`](../1RB---_0RC
 (`lean/Round.lean`), `c/round_sim.cpp` in that folder runs this machine to 1.00·10^15 steps (20,413,426 rounds) without a halt.
 Exact simulation, not proved in Lean.
 
+Inside Lean (`lean/RoundRun.lean` and `lean/Siblings.lean` there): this machine halts if and only if the run with rounds
+jumped stops (`H29687SibD.halts_iff_stops`), and compiled evaluation finds no halt in the first 10^9 steps (`no_halt_D`).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

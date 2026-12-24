@@ -135,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>This machine is the table of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC with the states renamed, and its run from blank tape is that table's run from state D. Lean proves, with no hypothesis, that it halts from blank tape if and only if the run-length simulator with the proved conveyor jump, started on the empty tape in state D, stops (axioms propext, Quot.sound). This does not decide the machine.</p>
         <p class="where"><code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Siblings.lean</code>; <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh</code></p>
       </div>
+      <div class="card">
+        <h3>Halts if and only if the run with whole rounds jumped stops</h3>
+        <p>A second, faster run in Lean: its only jump is the rule for one unit of the counter, which does not depend on the length of the list; everything else is one machine step at a time. Lean proves with no hypothesis that the machine halts from blank tape if and only if this run stops. This does not decide the machine.</p>
+        <p class="where"><code>H29687SibD.halts_iff_stops</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Siblings.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -142,6 +147,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>9</sup> steps (rounds jumped)</h3>
+        <p>A run in Lean that jumps over whole counter units with the proved rule <code>round</code> and counts steps exactly, evaluated by compiled code. The statement is about the table of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC started in state D, which is this machine with the states renamed.</p>
+        <p class="where"><code>no_halt_D</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/RoundBlank.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

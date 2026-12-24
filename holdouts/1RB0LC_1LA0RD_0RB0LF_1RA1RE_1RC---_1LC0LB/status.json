@@ -47,6 +47,12 @@
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>9</sup> steps (rounds jumped)",
+   "text": "A run in Lean that jumps over whole counter units with the proved rule <code>round</code> and counts steps exactly, evaluated by compiled code. The statement is about the table of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC started in state D, which is this machine with the states renamed.",
+   "where": "<code>no_halt_D</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/RoundBlank.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 37,503 cells have been visited and 23,195 of them hold a 1.",
@@ -107,6 +113,12 @@
    "where": "<code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Siblings.lean</code>; <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh</code>"
   },
   {
+   "level": "kernel",
+   "title": "Halts if and only if the run with whole rounds jumped stops",
+   "text": "A second, faster run in Lean: its only jump is the rule for one unit of the counter, which does not depend on the length of the list; everything else is one machine step at a time. Lean proves with no hypothesis that the machine halts from blank tape if and only if this run stops. This does not decide the machine.",
+   "where": "<code>H29687SibD.halts_iff_stops</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Siblings.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The decider pipeline of bbchallenge left it open; no proof either way is recorded here yet.",
@@ -144,8 +156,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>7</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "value": "10<sup>9</sup> steps",
+    "text": "No halt, checked in Lean by compiled evaluation; the first 10,000 by the kernel alone."
    },
    {
     "level": "heuristic",

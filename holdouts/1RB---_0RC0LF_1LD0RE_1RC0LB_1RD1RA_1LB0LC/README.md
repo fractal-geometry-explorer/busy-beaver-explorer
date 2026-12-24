@@ -309,6 +309,14 @@ the three start states. Results from blank tape, no halt in any of them (exact s
 
 The bounds before were 1.62·10^12 steps for the first and 8.62·10^11 for the second and 8.72·10^11 for the third.
 
+**The same jump inside Lean** (24 December 2026; `lean/RoundRun.lean`, `lean/RoundBlank.lean`). A run in Lean that uses `round`
+as its only jump and keeps the exact number of steps: from the empty tape in any state, the machine halts if and only
+if this run stops (`halts_iff_stops`; axioms propext, Quot.sound), and `Siblings.lean` carries that over to the two
+other machines with this table. The jump does not read the list, so it is much faster than the run of `Engine.lean`. By compiled evaluation (`native_decide`) none of the
+three machines halts in the first 10^9 steps (`no_halt_A`, `no_halt_C`, `no_halt_D`). A compiled copy of the run
+(`lean/RoundMain.lean`) reaches 10^11 steps for each of the three without a halt, in a little over two minutes, and at 18 places between
+10^9 and 9·10^9 steps it stops at exactly the step count that `c/round_sim.cpp` reports there.
+
 **No small closed set found** (24 December 2026, observed; scripts not kept). A closed set of tapes that contains the run and
 no halting tape would settle the machine. Tried: the two halves of the tape remembered as their last K cells after
 shortening runs of period 3 by an even number of units (K = 6 to 30, equal or different

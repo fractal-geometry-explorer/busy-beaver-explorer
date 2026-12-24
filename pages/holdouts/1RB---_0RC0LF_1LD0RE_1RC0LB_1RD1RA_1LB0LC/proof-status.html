@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The run-length simulator of the shared library with one jump rule added. At the boundary shape it applies, as often as the counter and the left side allow, the conveyor step or one of its two variants at 0-entries (<code>conveyor_step</code>, <code>conveyor_step_z</code>, <code>ext_step</code>); when the counter is down to one <code>001</code> it goes on with the step that finishes the counter, the last pass and the refill (<code>end_step_x/z/e</code>, <code>full_turn</code>); from the boundary this leaves it takes the start-up of the next cycle (<code>startup_trip</code>); and when the list on the left has run out it moves the entries on the right back, one at a time, and feeds the last block into the new counter (<code>shift_step</code>, <code>transfer_end</code>), or, if a counter is left, turns and complements the whole list in one pass to the left (<code>term_turn_gen</code>, <code>sw_spec</code>); if the counter is exactly used up, the head comes back over the last two entries and the pass starts from state F (<code>term_empty_gen</code>). All are proved for a list of any length, with no comparison of sizes, and the transfer step for runs of any even length, zero included. Lean proves, with no hypothesis, that the machine halts from blank tape if and only if this run stops (<code>halts_iff</code>; axioms propext, Quot.sound). Every step of the machine belongs to a pass to the left or to a pass to the right, each proved for any word (<code>sw_spec</code>, <code>swR_spec</code>), and the jump takes any pass of at least twelve cells; the machine halts exactly when a pass to the right meets state A on a 1. In a direct simulation of the first 2&middot;10<sup>8</sup> steps the jumps cover 99.99% of the steps (observed). State A is entered 287,994 times in the first 10<sup>8</sup> steps and reads 0 each time (observed). This does not decide the machine, and the run is slow between jumps.</p>
         <p class="where"><code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Engine.lean</code>, <code>Ext.lean</code>, <code>End.lean</code>, <code>Turn.lean</code>, <code>Start.lean</code>, <code>Sweep.lean</code>, on <code>tools/lean/TM/RLEIff.lean</code>; <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh</code></p>
       </div>
+      <div class="card">
+        <h3>Halts if and only if the run with whole rounds jumped stops</h3>
+        <p>A second, faster run in Lean: its only jump is the rule for one unit of the counter, which does not depend on the length of the list; everything else is one machine step at a time. Lean proves with no hypothesis that the machine halts from blank tape if and only if this run stops. This does not decide the machine.</p>
+        <p class="where"><code>halts_iff_stops</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/RoundRun.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -152,6 +157,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>9</sup> steps (rounds jumped)</h3>
+        <p>A run in Lean that jumps over whole counter units with the proved rule <code>round</code> and counts steps exactly, evaluated by compiled code.</p>
+        <p class="where"><code>no_halt_A</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/RoundBlank.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
