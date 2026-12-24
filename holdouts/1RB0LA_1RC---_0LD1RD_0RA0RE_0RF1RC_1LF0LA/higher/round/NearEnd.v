@@ -8,7 +8,7 @@
     - [restart_adds_one]: one restart adds 1 to the bits (one for the front part, one per level; odd = 1);
     - [near_end_law]: so 2^(m+1) - 1 restarts lead from all bits even to all bits odd, and nothing behind is touched;
     - [at_the_top]: the next walker leaves all bits even and goes on into g.
-    Not covered: a level that is still filling up (only its even visits are, by [die_level]), and what stands behind.
+    Fill.v covers a level that is still filling up.  Not covered: what stands behind.
 
     coqc NearEnd.v (Coq 8.20.1, 10 s); near_end_check.py compares the tapes with model.py. *)
 From Coq Require Import ZArith Lia List Bool.

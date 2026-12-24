@@ -3,7 +3,7 @@
 # Builds in busycoq's verify folder: TCGenD.v (mkTCGenD.py of the relative 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA),
 # ExhaustD.v (this machine's 18 tape rules), the relative's general files (busycoq/parametric; adapt() drops the rule
 # arguments that Coq 8.20 no longer asks for and puts this machine's left end PB in place of blank tape), then
-# TailH.v, ../../higher/round/NearEnd.v and HoldRound.v.  About 4 minutes, 40 s when TCGenD.vo is there.
+# TailH.v, ../../higher/round/NearEnd.v and Fill.v, and HoldRound.v.  About 4 minutes, 40 s when TCGenD.vo is there.
 # Expect only "Closed under the global context" lines after the headings.
 V=${1:?give the path of a busycoq checkout}/verify
 HERE=$(cd "$(dirname "$0")" && pwd)
@@ -24,5 +24,5 @@ for f in RPXr RPX RPXE IncXr IncX IncX2 TC_Borrow BorXr OddX OddX2 Climb MarkX B
          Overflow OverSmall; do
   adapt $f < "$REL/parametric/$f.v" > "$f.v"; one $f
 done
-cp "$HERE/TailH.v" "$HERE/HoldRound.v" "$HERE/../../higher/round/NearEnd.v" .
-for f in TailH NearEnd HoldRound; do one $f; done
+cp "$HERE/TailH.v" "$HERE/HoldRound.v" "$HERE/../../higher/round/NearEnd.v" "$HERE/../../higher/round/Fill.v" .
+for f in TailH NearEnd Fill HoldRound; do one $f; done
