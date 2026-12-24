@@ -1,0 +1,5335 @@
+{
+ "steps": 100000000,
+ "machines": {
+  "1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA": {
+   "family": "R01",
+   "cells": 23240,
+   "cover": {
+    "0001": 0.948,
+    "01": 0.051
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE": {
+   "family": "R14",
+   "cells": 11315,
+   "cover": {
+    "01": 0.315,
+    "1": 0.178,
+    "0001": 0.135,
+    "0111": 0.024
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB": {
+   "family": "R11",
+   "cells": 28615,
+   "cover": {
+    "0001": 0.672,
+    "0111": 0.328
+   },
+   "signature": [
+    "0001",
+    "0111"
+   ]
+  },
+  "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE": {
+   "family": "R14",
+   "cells": 11563,
+   "cover": {
+    "01": 0.283,
+    "1": 0.207,
+    "0001": 0.105,
+    "0111": 0.051
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB---_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA": {
+   "family": "F10",
+   "cells": 1643,
+   "cover": {
+    "1": 0.996
+   },
+   "signature": []
+  },
+  "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC": {
+   "family": "F07",
+   "cells": 12059,
+   "cover": {
+    "011": 0.745,
+    "001": 0.241
+   },
+   "signature": [
+    "001",
+    "011"
+   ]
+  },
+  "1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD": {
+   "family": "R15",
+   "cells": 19949,
+   "cover": {
+    "1": 0.547,
+    "01": 0.425,
+    "0": 0.028
+   },
+   "signature": []
+  },
+  "1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA": {
+   "family": "F07",
+   "cells": 20512,
+   "cover": {
+    "01": 0.499,
+    "1": 0.498
+   },
+   "signature": []
+  },
+  "1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA": {
+   "family": "R15",
+   "cells": 25164,
+   "cover": {
+    "01": 0.67,
+    "1": 0.33
+   },
+   "signature": []
+  },
+  "1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE": {
+   "family": "F11",
+   "cells": 13737,
+   "cover": {
+    "01": 0.995
+   },
+   "signature": []
+  },
+  "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC": {
+   "family": "F01",
+   "cells": 16583,
+   "cover": {
+    "01011111": 0.961
+   },
+   "signature": [
+    "01011111"
+   ]
+  },
+  "1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF": {
+   "family": "F11",
+   "cells": 9864,
+   "cover": {
+    "00101111": 0.566,
+    "0111": 0.327,
+    "1": 0.101
+   },
+   "signature": [
+    "00101111",
+    "0111"
+   ]
+  },
+  "1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD": {
+   "family": "R05",
+   "cells": 17203,
+   "cover": {
+    "1": 0.532,
+    "0111": 0.099,
+    "01": 0.08,
+    "011111": 0.035
+   },
+   "signature": []
+  },
+  "1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC": {
+   "family": "F11",
+   "cells": 14373,
+   "cover": {
+    "1": 0.422,
+    "01": 0.214,
+    "0111": 0.138,
+    "01111111": 0.034
+   },
+   "signature": [
+    "0111"
+   ]
+  },
+  "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF": {
+   "family": "R04",
+   "cells": 14762,
+   "cover": {
+    "010111": 0.761,
+    "011111": 0.2,
+    "1": 0.022
+   },
+   "signature": [
+    "010111",
+    "011111"
+   ]
+  },
+  "1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD": {
+   "family": "R15",
+   "cells": 4096,
+   "cover": {
+    "01": 0.999
+   },
+   "signature": []
+  },
+  "1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC": {
+   "family": "F07",
+   "cells": 17484,
+   "cover": {
+    "0111": 0.716,
+    "01": 0.28
+   },
+   "signature": [
+    "0111"
+   ]
+  },
+  "1RB---_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE": {
+   "family": "R15",
+   "cells": 19186,
+   "cover": {
+    "0": 0.604,
+    "1": 0.223,
+    "01": 0.173
+   },
+   "signature": []
+  },
+  "1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA": {
+   "family": "R12",
+   "cells": 175,
+   "cover": {
+    "0001": 0.24,
+    "01": 0.189,
+    "0": 0.023
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE": {
+   "family": "F09",
+   "cells": 11405,
+   "cover": {
+    "01011": 0.862,
+    "00011011": 0.021
+   },
+   "signature": [
+    "01011"
+   ]
+  },
+  "1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA": {
+   "family": "F11",
+   "cells": 13500,
+   "cover": {
+    "01": 0.992
+   },
+   "signature": []
+  },
+  "1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA": {
+   "family": "F02",
+   "cells": 139,
+   "cover": {
+    "01": 0.374,
+    "0": 0.18,
+    "000001": 0.173,
+    "001": 0.094,
+    "1": 0.036
+   },
+   "signature": [
+    "000001"
+   ]
+  },
+  "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA": {
+   "family": "F10",
+   "cells": 2465,
+   "cover": {
+    "01": 0.671,
+    "011": 0.312
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA": {
+   "family": "R12",
+   "cells": 134,
+   "cover": {
+    "01": 0.313,
+    "001": 0.224
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB": {
+   "family": "F02",
+   "cells": 292,
+   "cover": {
+    "1": 0.507,
+    "01": 0.116,
+    "011111": 0.082
+   },
+   "signature": []
+  },
+  "1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB": {
+   "family": "F06",
+   "cells": 24244,
+   "cover": {
+    "01": 1.0
+   },
+   "signature": []
+  },
+  "1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD": {
+   "family": "R09",
+   "cells": 119,
+   "cover": {
+    "0": 0.286,
+    "1": 0.269,
+    "001": 0.101,
+    "01": 0.076
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD": {
+   "family": "R15",
+   "cells": 8449,
+   "cover": {
+    "01": 0.894,
+    "1": 0.106
+   },
+   "signature": []
+  },
+  "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA": {
+   "family": "F08",
+   "cells": 12162,
+   "cover": {
+    "01": 0.991
+   },
+   "signature": []
+  },
+  "1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD": {
+   "family": "F01",
+   "cells": 26750,
+   "cover": {
+    "01": 0.877,
+    "1": 0.123
+   },
+   "signature": []
+  },
+  "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD": {
+   "family": "R04",
+   "cells": 21815,
+   "cover": {
+    "001": 0.865,
+    "1": 0.135
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF": {
+   "family": "R02",
+   "cells": 221,
+   "cover": {
+    "1": 0.258,
+    "0": 0.199,
+    "01": 0.154,
+    "01011111": 0.154,
+    "0001": 0.095
+   },
+   "signature": [
+    "01011111"
+   ]
+  },
+  "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---": {
+   "family": "F11",
+   "cells": 15398,
+   "cover": {
+    "1": 0.266,
+    "01": 0.162,
+    "0011": 0.161,
+    "0111": 0.072,
+    "01010111": 0.041,
+    "01011111": 0.036
+   },
+   "signature": [
+    "0011"
+   ]
+  },
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA": {
+   "family": "F10",
+   "cells": 1776,
+   "cover": {
+    "1": 0.651,
+    "01": 0.347
+   },
+   "signature": []
+  },
+  "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE": {
+   "family": "F10",
+   "cells": 1804,
+   "cover": {
+    "1": 0.672,
+    "01": 0.326
+   },
+   "signature": []
+  },
+  "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD": {
+   "family": "F02",
+   "cells": 226,
+   "cover": {
+    "01": 0.265,
+    "001": 0.093
+   },
+   "signature": []
+  },
+  "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LA---": {
+   "family": "R15",
+   "cells": 18410,
+   "cover": {
+    "0": 0.772,
+    "1": 0.201,
+    "01": 0.027
+   },
+   "signature": []
+  },
+  "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB": {
+   "family": "F10",
+   "cells": 1791,
+   "cover": {
+    "1": 0.672,
+    "01": 0.326
+   },
+   "signature": []
+  },
+  "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA": {
+   "family": "F11",
+   "cells": 10346,
+   "cover": {
+    "0111": 0.726,
+    "1": 0.12,
+    "0111111": 0.024
+   },
+   "signature": [
+    "0111"
+   ]
+  },
+  "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---": {
+   "family": "R15",
+   "cells": 16400,
+   "cover": {
+    "01": 0.735,
+    "011": 0.264
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD": {
+   "family": "F02",
+   "cells": 187,
+   "cover": {
+    "0": 0.38,
+    "01": 0.219
+   },
+   "signature": []
+  },
+  "1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA": {
+   "family": "F08",
+   "cells": 400000,
+   "cover": {
+    "1": 1.0
+   },
+   "signature": []
+  },
+  "1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA": {
+   "family": "F08",
+   "cells": 400000,
+   "cover": {
+    "1": 1.0
+   },
+   "signature": []
+  },
+  "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD": {
+   "family": "R02",
+   "cells": 232,
+   "cover": {
+    "1": 0.388,
+    "0": 0.315,
+    "01": 0.091
+   },
+   "signature": []
+  },
+  "1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC": {
+   "family": "F01",
+   "cells": 17225,
+   "cover": {
+    "01011": 0.522,
+    "001": 0.313,
+    "01111": 0.163
+   },
+   "signature": [
+    "001",
+    "01011",
+    "01111"
+   ]
+  },
+  "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE": {
+   "family": "F08",
+   "cells": 407,
+   "cover": {
+    "01": 0.322,
+    "0": 0.263,
+    "1": 0.172,
+    "011": 0.057
+   },
+   "signature": []
+  },
+  "1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE": {
+   "family": "F07",
+   "cells": 28693,
+   "cover": {
+    "01": 0.999
+   },
+   "signature": []
+  },
+  "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---": {
+   "family": "R10",
+   "cells": 217,
+   "cover": {
+    "01": 0.263,
+    "0": 0.253,
+    "0001": 0.106,
+    "011": 0.065
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---": {
+   "family": "R10",
+   "cells": 217,
+   "cover": {
+    "0": 0.295,
+    "01": 0.24,
+    "0001": 0.088
+   },
+   "signature": []
+  },
+  "1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB": {
+   "family": "R15",
+   "cells": 13531,
+   "cover": {
+    "01": 0.928,
+    "0": 0.071
+   },
+   "signature": []
+  },
+  "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---": {
+   "family": "R11",
+   "cells": 87753,
+   "cover": {
+    "0111": 0.648,
+    "0001": 0.352
+   },
+   "signature": [
+    "0001",
+    "0111"
+   ]
+  },
+  "1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB": {
+   "family": "F06",
+   "cells": 10723,
+   "cover": {
+    "0011111111": 0.957,
+    "0011011011": 0.04
+   },
+   "signature": [
+    "0011111111"
+   ]
+  },
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF": {
+   "family": "F09",
+   "cells": 7163,
+   "cover": {
+    "00101011": 0.745,
+    "01": 0.062
+   },
+   "signature": [
+    "00101011"
+   ]
+  },
+  "1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF": {
+   "family": "F09",
+   "cells": 7462,
+   "cover": {
+    "00101011": 0.695,
+    "01": 0.166
+   },
+   "signature": [
+    "00101011"
+   ]
+  },
+  "1RB0LB_1RC1LD_1LD0RD_1LE0RC_1LF---_0LA1RF": {
+   "family": "F06",
+   "cells": 10873,
+   "cover": {
+    "0011111111": 0.931,
+    "0011011011": 0.065
+   },
+   "signature": [
+    "0011111111"
+   ]
+  },
+  "1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA": {
+   "family": "F11",
+   "cells": 15044,
+   "cover": {
+    "01": 0.453,
+    "1": 0.274,
+    "0101101111": 0.027
+   },
+   "signature": []
+  },
+  "1RB0LC_0LC0RF_1RD1LC_0RA1LE_---0LD_1LF1LA": {
+   "family": "R15",
+   "cells": 14624,
+   "cover": {
+    "01": 0.675,
+    "1": 0.325
+   },
+   "signature": []
+  },
+  "1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA": {
+   "family": "R15",
+   "cells": 10979,
+   "cover": {
+    "1": 1.0
+   },
+   "signature": []
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---": {
+   "family": "R01",
+   "cells": 21955,
+   "cover": {
+    "0001": 0.896,
+    "01": 0.103
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---": {
+   "family": "R01",
+   "cells": 23299,
+   "cover": {
+    "01": 0.65,
+    "0001": 0.349
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---": {
+   "family": "R01",
+   "cells": 23901,
+   "cover": {
+    "0001": 0.654,
+    "01": 0.345
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---": {
+   "family": "R01",
+   "cells": 25148,
+   "cover": {
+    "0001": 0.833,
+    "01": 0.166
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---": {
+   "family": "R01",
+   "cells": 25659,
+   "cover": {
+    "0001": 0.927,
+    "01": 0.072
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---": {
+   "family": "R01",
+   "cells": 23983,
+   "cover": {
+    "0001": 0.654,
+    "01": 0.345
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---": {
+   "family": "R01",
+   "cells": 23901,
+   "cover": {
+    "0001": 0.655,
+    "01": 0.344
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---": {
+   "family": "R01",
+   "cells": 23983,
+   "cover": {
+    "0001": 0.654,
+    "01": 0.346
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---": {
+   "family": "R01",
+   "cells": 26562,
+   "cover": {
+    "0001": 0.92,
+    "01": 0.079
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---": {
+   "family": "R01",
+   "cells": 24431,
+   "cover": {
+    "01": 0.506,
+    "0001": 0.494
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---": {
+   "family": "R01",
+   "cells": 24209,
+   "cover": {
+    "0001": 0.668,
+    "01": 0.332
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---": {
+   "family": "R01",
+   "cells": 22702,
+   "cover": {
+    "0001": 0.647,
+    "01": 0.352
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---": {
+   "family": "R01",
+   "cells": 21958,
+   "cover": {
+    "0001": 0.694,
+    "01": 0.305
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---": {
+   "family": "R01",
+   "cells": 21958,
+   "cover": {
+    "0001": 0.694,
+    "01": 0.305
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---": {
+   "family": "R01",
+   "cells": 24209,
+   "cover": {
+    "0001": 0.667,
+    "01": 0.332
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---": {
+   "family": "R01",
+   "cells": 21987,
+   "cover": {
+    "0001": 0.977,
+    "01": 0.022
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---": {
+   "family": "F09",
+   "cells": 10998,
+   "cover": {
+    "0111": 0.705,
+    "0001": 0.294
+   },
+   "signature": [
+    "0001",
+    "0111"
+   ]
+  },
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---": {
+   "family": "R01",
+   "cells": 25180,
+   "cover": {
+    "0001": 0.9,
+    "01": 0.1
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---": {
+   "family": "R01",
+   "cells": 25691,
+   "cover": {
+    "0001": 0.995
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---": {
+   "family": "R01",
+   "cells": 24005,
+   "cover": {
+    "01": 0.541,
+    "0001": 0.459
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---": {
+   "family": "R01",
+   "cells": 23933,
+   "cover": {
+    "0001": 0.609,
+    "01": 0.39
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---": {
+   "family": "R01",
+   "cells": 24463,
+   "cover": {
+    "01": 0.545,
+    "0001": 0.454
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---": {
+   "family": "R01",
+   "cells": 26594,
+   "cover": {
+    "0001": 0.985
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---": {
+   "family": "R01",
+   "cells": 24015,
+   "cover": {
+    "0001": 0.611,
+    "01": 0.389
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---": {
+   "family": "R01",
+   "cells": 23933,
+   "cover": {
+    "0001": 0.609,
+    "01": 0.39
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---": {
+   "family": "R01",
+   "cells": 22734,
+   "cover": {
+    "0001": 0.721,
+    "01": 0.279
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---": {
+   "family": "R01",
+   "cells": 24241,
+   "cover": {
+    "0001": 0.739,
+    "01": 0.261
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---": {
+   "family": "R01",
+   "cells": 24015,
+   "cover": {
+    "0001": 0.611,
+    "01": 0.389
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---": {
+   "family": "R01",
+   "cells": 24241,
+   "cover": {
+    "0001": 0.739,
+    "01": 0.261
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---": {
+   "family": "R01",
+   "cells": 21990,
+   "cover": {
+    "0001": 0.642,
+    "01": 0.357
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---": {
+   "family": "F07",
+   "cells": 18220,
+   "cover": {
+    "011": 0.708,
+    "001": 0.275
+   },
+   "signature": [
+    "001",
+    "011"
+   ]
+  },
+  "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB": {
+   "family": "F07",
+   "cells": 12001,
+   "cover": {
+    "001": 0.54,
+    "011": 0.451
+   },
+   "signature": [
+    "001",
+    "011"
+   ]
+  },
+  "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---": {
+   "family": "F07",
+   "cells": 11847,
+   "cover": {
+    "011": 0.773,
+    "001": 0.216
+   },
+   "signature": [
+    "001",
+    "011"
+   ]
+  },
+  "1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---": {
+   "family": "R11",
+   "cells": 87331,
+   "cover": {
+    "0001": 0.897,
+    "0111": 0.103
+   },
+   "signature": [
+    "0001",
+    "0111"
+   ]
+  },
+  "1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---": {
+   "family": "F07",
+   "cells": 22167,
+   "cover": {
+    "011": 0.843,
+    "001": 0.094
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA": {
+   "family": "F01",
+   "cells": 17322,
+   "cover": {
+    "00101010101": 0.549,
+    "01010101111": 0.25,
+    "01": 0.17
+   },
+   "signature": [
+    "00101010101",
+    "01010101111"
+   ]
+  },
+  "1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---": {
+   "family": "R15",
+   "cells": 13056,
+   "cover": {
+    "001": 0.893,
+    "011": 0.074,
+    "1": 0.034
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---": {
+   "family": "R03",
+   "cells": 19674,
+   "cover": {
+    "0101011": 0.515,
+    "01": 0.375,
+    "0010011": 0.11
+   },
+   "signature": [
+    "0010011",
+    "0101011"
+   ]
+  },
+  "1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---": {
+   "family": "R02",
+   "cells": 188,
+   "cover": {
+    "0": 0.324,
+    "01": 0.229,
+    "001": 0.08,
+    "1": 0.027
+   },
+   "signature": []
+  },
+  "1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE": {
+   "family": "R15",
+   "cells": 8522,
+   "cover": {
+    "1": 0.992
+   },
+   "signature": []
+  },
+  "1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD": {
+   "family": "F10",
+   "cells": 15275,
+   "cover": {
+    "1": 0.998
+   },
+   "signature": []
+  },
+  "1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB": {
+   "family": "F10",
+   "cells": 1843,
+   "cover": {
+    "1": 0.995
+   },
+   "signature": []
+  },
+  "1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD": {
+   "family": "F11",
+   "cells": 11671,
+   "cover": {
+    "1": 0.596,
+    "0111": 0.12,
+    "01": 0.092,
+    "01111111": 0.024
+   },
+   "signature": [
+    "0111"
+   ]
+  },
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---": {
+   "family": "R03",
+   "cells": 24124,
+   "cover": {
+    "01": 0.799,
+    "0010011": 0.187
+   },
+   "signature": [
+    "0010011"
+   ]
+  },
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---": {
+   "family": "R03",
+   "cells": 23692,
+   "cover": {
+    "01": 0.983
+   },
+   "signature": []
+  },
+  "1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---": {
+   "family": "R03",
+   "cells": 27335,
+   "cover": {
+    "01": 0.708,
+    "0010011": 0.26
+   },
+   "signature": [
+    "0010011"
+   ]
+  },
+  "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA": {
+   "family": "F02",
+   "cells": 218,
+   "cover": {
+    "1": 0.537,
+    "01": 0.216,
+    "0111": 0.073
+   },
+   "signature": []
+  },
+  "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---": {
+   "family": "F06",
+   "cells": 23974,
+   "cover": {
+    "01": 0.999
+   },
+   "signature": []
+  },
+  "1RB0LC_1RC0RF_1LA0LD_0LE0RA_0RB1LD_0LA---": {
+   "family": "F10",
+   "cells": 1634,
+   "cover": {
+    "01": 0.998
+   },
+   "signature": []
+  },
+  "1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA": {
+   "family": "F10",
+   "cells": 12232,
+   "cover": {
+    "1": 0.465,
+    "01": 0.441,
+    "0001": 0.063,
+    "001010101": 0.031
+   },
+   "signature": []
+  },
+  "1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD": {
+   "family": "F11",
+   "cells": 20226,
+   "cover": {
+    "0111011111": 0.685,
+    "0111": 0.177,
+    "0101110111": 0.127
+   },
+   "signature": [
+    "0101110111",
+    "0111",
+    "0111011111"
+   ]
+  },
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF": {
+   "family": "R06",
+   "cells": 10540,
+   "cover": {
+    "010101011": 0.463,
+    "01": 0.44,
+    "001": 0.065
+   },
+   "signature": [
+    "010101011"
+   ]
+  },
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD": {
+   "family": "R06",
+   "cells": 11977,
+   "cover": {
+    "01": 0.248,
+    "001": 0.196,
+    "1": 0.115,
+    "011": 0.063,
+    "00111": 0.049,
+    "01011": 0.043
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1RF": {
+   "family": "R06",
+   "cells": 13786,
+   "cover": {
+    "001110011111": 0.604,
+    "1": 0.227,
+    "01": 0.086,
+    "001": 0.028
+   },
+   "signature": [
+    "001110011111"
+   ]
+  },
+  "1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---": {
+   "family": "R15",
+   "cells": 25798,
+   "cover": {
+    "01": 0.523,
+    "1": 0.477
+   },
+   "signature": []
+  },
+  "1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF": {
+   "family": "R01",
+   "cells": 20064,
+   "cover": {
+    "0001": 0.765,
+    "01": 0.234
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---": {
+   "family": "R12",
+   "cells": 141,
+   "cover": {
+    "01": 0.277,
+    "0001": 0.135,
+    "001": 0.135
+   },
+   "signature": [
+    "0001",
+    "001"
+   ]
+  },
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---": {
+   "family": "R12",
+   "cells": 222,
+   "cover": {
+    "01": 0.577,
+    "001": 0.113
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB": {
+   "family": "F02",
+   "cells": 200,
+   "cover": {
+    "01": 0.31
+   },
+   "signature": []
+  },
+  "1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA": {
+   "family": "F01",
+   "cells": 9567,
+   "cover": {
+    "1": 0.854,
+    "0001": 0.142
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA": {
+   "family": "F01",
+   "cells": 15445,
+   "cover": {
+    "01011": 0.794,
+    "00101": 0.03
+   },
+   "signature": [
+    "01011"
+   ]
+  },
+  "1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---": {
+   "family": "F01",
+   "cells": 27443,
+   "cover": {
+    "01": 0.833,
+    "1": 0.167
+   },
+   "signature": []
+  },
+  "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---": {
+   "family": "F01",
+   "cells": 16583,
+   "cover": {
+    "01011111": 0.961
+   },
+   "signature": [
+    "01011111"
+   ]
+  },
+  "1RB0LD_0RC1RB_0RD0RA_1LE0RD_1LF---_0LA1LA": {
+   "family": "R15",
+   "cells": 2089,
+   "cover": {
+    "1": 0.605,
+    "0": 0.393
+   },
+   "signature": []
+  },
+  "1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE": {
+   "family": "R15",
+   "cells": 14702,
+   "cover": {
+    "01": 0.668,
+    "1": 0.332
+   },
+   "signature": []
+  },
+  "1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF": {
+   "family": "F10",
+   "cells": 15013,
+   "cover": {
+    "1": 0.999
+   },
+   "signature": []
+  },
+  "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC": {
+   "family": "F02",
+   "cells": 237,
+   "cover": {
+    "01": 0.232,
+    "1": 0.181,
+    "01011": 0.135,
+    "0": 0.076
+   },
+   "signature": [
+    "01011"
+   ]
+  },
+  "1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB": {
+   "family": "F07",
+   "cells": 38357,
+   "cover": {
+    "1": 0.96,
+    "01": 0.035
+   },
+   "signature": []
+  },
+  "1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF": {
+   "family": "F02",
+   "cells": 240,
+   "cover": {
+    "0": 0.146,
+    "0010101": 0.129,
+    "0011": 0.1,
+    "01": 0.062,
+    "001": 0.05
+   },
+   "signature": [
+    "0010101",
+    "0011"
+   ]
+  },
+  "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE": {
+   "family": "F11",
+   "cells": 14718,
+   "cover": {
+    "0011": 0.992
+   },
+   "signature": [
+    "0011"
+   ]
+  },
+  "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE": {
+   "family": "F08",
+   "cells": 9531,
+   "cover": {
+    "1": 0.253,
+    "011": 0.211,
+    "001011011": 0.088,
+    "011111111": 0.062
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---": {
+   "family": "F06",
+   "cells": 22179,
+   "cover": {
+    "001": 0.999
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD": {
+   "family": "R11",
+   "cells": 23910,
+   "cover": {
+    "0001": 0.541,
+    "0111": 0.459
+   },
+   "signature": [
+    "0001",
+    "0111"
+   ]
+  },
+  "1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE": {
+   "family": "R15",
+   "cells": 13065,
+   "cover": {
+    "1": 0.781,
+    "01": 0.219
+   },
+   "signature": []
+  },
+  "1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC": {
+   "family": "F09",
+   "cells": 15651,
+   "cover": {
+    "01": 0.341,
+    "0101011": 0.314,
+    "0111": 0.186,
+    "0110111": 0.138
+   },
+   "signature": [
+    "0101011",
+    "0110111",
+    "0111"
+   ]
+  },
+  "1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---": {
+   "family": "F06",
+   "cells": 27003,
+   "cover": {
+    "01": 0.748,
+    "1": 0.252
+   },
+   "signature": []
+  },
+  "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA": {
+   "family": "F10",
+   "cells": 14726,
+   "cover": {
+    "011": 0.998
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---": {
+   "family": "R15",
+   "cells": 14219,
+   "cover": {
+    "01": 0.646,
+    "0": 0.353
+   },
+   "signature": []
+  },
+  "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF": {
+   "family": "F02",
+   "cells": 237,
+   "cover": {
+    "01": 0.156,
+    "0001": 0.101,
+    "0": 0.093,
+    "001": 0.063
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---": {
+   "family": "F11",
+   "cells": 15815,
+   "cover": {
+    "0001": 0.688,
+    "0111": 0.058,
+    "01": 0.051
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC": {
+   "family": "F07",
+   "cells": 10878,
+   "cover": {
+    "01011111": 0.762,
+    "0011": 0.197,
+    "010101011111": 0.023
+   },
+   "signature": [
+    "0011",
+    "01011111"
+   ]
+  },
+  "1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---": {
+   "family": "F06",
+   "cells": 28634,
+   "cover": {
+    "01": 1.0
+   },
+   "signature": []
+  },
+  "1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC": {
+   "family": "F08",
+   "cells": 12569,
+   "cover": {
+    "010111": 0.974
+   },
+   "signature": [
+    "010111"
+   ]
+  },
+  "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF": {
+   "family": "F11",
+   "cells": 18699,
+   "cover": {
+    "001011": 0.541,
+    "01": 0.129
+   },
+   "signature": [
+    "001011"
+   ]
+  },
+  "1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---": {
+   "family": "R13",
+   "cells": 25548,
+   "cover": {
+    "01": 1.0
+   },
+   "signature": []
+  },
+  "1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---": {
+   "family": "F10",
+   "cells": 2378,
+   "cover": {
+    "1": 0.994
+   },
+   "signature": []
+  },
+  "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE": {
+   "family": "F07",
+   "cells": 9675,
+   "cover": {
+    "01": 0.449,
+    "001111111": 0.223,
+    "1": 0.181,
+    "001": 0.085
+   },
+   "signature": [
+    "001111111"
+   ]
+  },
+  "1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA": {
+   "family": "R15",
+   "cells": 8973,
+   "cover": {
+    "01": 0.525,
+    "011": 0.262,
+    "1": 0.212
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB": {
+   "family": "F10",
+   "cells": 7993,
+   "cover": {
+    "1": 1.0
+   },
+   "signature": []
+  },
+  "1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---": {
+   "family": "R03",
+   "cells": 24185,
+   "cover": {
+    "01": 0.936,
+    "001010011": 0.049
+   },
+   "signature": []
+  },
+  "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---": {
+   "family": "F11",
+   "cells": 7920,
+   "cover": {
+    "01": 0.543,
+    "001011": 0.18
+   },
+   "signature": [
+    "001011"
+   ]
+  },
+  "1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA": {
+   "family": "R15",
+   "cells": 14183,
+   "cover": {
+    "011": 0.611,
+    "1": 0.388
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---": {
+   "family": "R12",
+   "cells": 222,
+   "cover": {
+    "0001": 0.257,
+    "01": 0.212,
+    "001": 0.054
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---": {
+   "family": "R12",
+   "cells": 167,
+   "cover": {
+    "01": 0.138,
+    "0001": 0.114
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---": {
+   "family": "R12",
+   "cells": 156,
+   "cover": {
+    "01": 0.231,
+    "0001": 0.147,
+    "001": 0.077
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---": {
+   "family": "R12",
+   "cells": 181,
+   "cover": {
+    "01": 0.431,
+    "0001": 0.105
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---": {
+   "family": "R12",
+   "cells": 196,
+   "cover": {
+    "01": 0.48,
+    "001": 0.071
+   },
+   "signature": []
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---": {
+   "family": "R12",
+   "cells": 163,
+   "cover": {
+    "01": 0.307
+   },
+   "signature": []
+  },
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---": {
+   "family": "R12",
+   "cells": 172,
+   "cover": {
+    "01": 0.291,
+    "0001": 0.244
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---": {
+   "family": "R15",
+   "cells": 1663,
+   "cover": {
+    "01": 0.761,
+    "1": 0.239
+   },
+   "signature": []
+  },
+  "1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD": {
+   "family": "F01",
+   "cells": 10156,
+   "cover": {
+    "1": 0.55,
+    "0001": 0.448
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0LE_1RC0LB_1RD1RF_1RE0RB_1LA0RD_0RE---": {
+   "family": "R03",
+   "cells": 18987,
+   "cover": {
+    "001010011": 0.556,
+    "01": 0.345,
+    "010101011": 0.099
+   },
+   "signature": [
+    "001010011"
+   ]
+  },
+  "1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---": {
+   "family": "R14",
+   "cells": 11376,
+   "cover": {
+    "1": 0.32,
+    "01": 0.238,
+    "0111": 0.086,
+    "0001": 0.075,
+    "00010101": 0.023
+   },
+   "signature": []
+  },
+  "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---": {
+   "family": "R15",
+   "cells": 24589,
+   "cover": {
+    "01": 0.994
+   },
+   "signature": []
+  },
+  "1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---": {
+   "family": "F01",
+   "cells": 22818,
+   "cover": {
+    "011111": 0.571,
+    "001": 0.273,
+    "1": 0.122
+   },
+   "signature": [
+    "001",
+    "011111"
+   ]
+  },
+  "1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---": {
+   "family": "R03",
+   "cells": 24126,
+   "cover": {
+    "01": 0.798,
+    "0010011": 0.19
+   },
+   "signature": [
+    "0010011"
+   ]
+  },
+  "1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---": {
+   "family": "R15",
+   "cells": 17369,
+   "cover": {
+    "01": 0.914,
+    "0011": 0.074
+   },
+   "signature": []
+  },
+  "1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF": {
+   "family": "F11",
+   "cells": 13990,
+   "cover": {
+    "011111": 0.69,
+    "010111": 0.282,
+    "0111": 0.023
+   },
+   "signature": [
+    "010111",
+    "011111"
+   ]
+  },
+  "1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD": {
+   "family": "F06",
+   "cells": 18836,
+   "cover": {
+    "0101111": 0.837,
+    "0011111": 0.163
+   },
+   "signature": [
+    "0011111",
+    "0101111"
+   ]
+  },
+  "1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB": {
+   "family": "F07",
+   "cells": 13772,
+   "cover": {
+    "01": 0.927,
+    "0111": 0.066
+   },
+   "signature": []
+  },
+  "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---": {
+   "family": "R15",
+   "cells": 15384,
+   "cover": {
+    "01": 0.696,
+    "011": 0.304
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA": {
+   "family": "R04",
+   "cells": 15485,
+   "cover": {
+    "011": 0.999
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD": {
+   "family": "F10",
+   "cells": 13707,
+   "cover": {
+    "001": 0.999
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA": {
+   "family": "R15",
+   "cells": 10365,
+   "cover": {
+    "1": 0.614,
+    "01": 0.386
+   },
+   "signature": []
+  },
+  "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---": {
+   "family": "F02",
+   "cells": 233,
+   "cover": {
+    "01": 0.288,
+    "0": 0.288,
+    "0111": 0.099
+   },
+   "signature": []
+  },
+  "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB": {
+   "family": "F07",
+   "cells": 19545,
+   "cover": {
+    "011": 0.889,
+    "0101111": 0.036,
+    "1": 0.035
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA": {
+   "family": "F08",
+   "cells": 370,
+   "cover": {
+    "01": 0.397,
+    "1": 0.268,
+    "0": 0.159
+   },
+   "signature": []
+  },
+  "1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF": {
+   "family": "F08",
+   "cells": 12357,
+   "cover": {
+    "01": 0.996
+   },
+   "signature": []
+  },
+  "1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF": {
+   "family": "F08",
+   "cells": 11912,
+   "cover": {
+    "01": 0.991
+   },
+   "signature": []
+  },
+  "1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---": {
+   "family": "R13",
+   "cells": 25548,
+   "cover": {
+    "01": 1.0
+   },
+   "signature": []
+  },
+  "1RB0LF_1RC1RB_0RD0RC_1LE1LF_1LD---_0LB1LA": {
+   "family": "F08",
+   "cells": 10165,
+   "cover": {
+    "1": 0.937,
+    "01": 0.06
+   },
+   "signature": []
+  },
+  "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---": {
+   "family": "F11",
+   "cells": 10490,
+   "cover": {
+    "0111": 0.551,
+    "00101111": 0.391,
+    "1": 0.052
+   },
+   "signature": [
+    "00101111",
+    "0111"
+   ]
+  },
+  "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA": {
+   "family": "R05",
+   "cells": 15028,
+   "cover": {
+    "1": 0.624,
+    "0111": 0.139,
+    "01": 0.021
+   },
+   "signature": [
+    "0111"
+   ]
+  },
+  "1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE": {
+   "family": "R02",
+   "cells": 208,
+   "cover": {
+    "01": 0.216,
+    "1": 0.12,
+    "0": 0.096
+   },
+   "signature": []
+  },
+  "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC": {
+   "family": "F09",
+   "cells": 11413,
+   "cover": {
+    "01011": 0.861,
+    "00011011": 0.022
+   },
+   "signature": [
+    "01011"
+   ]
+  },
+  "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---": {
+   "family": "R15",
+   "cells": 13280,
+   "cover": {
+    "01011": 0.565,
+    "00101": 0.255,
+    "00001": 0.177
+   },
+   "signature": [
+    "00001",
+    "00101",
+    "01011"
+   ]
+  },
+  "1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---": {
+   "family": "R15",
+   "cells": 17605,
+   "cover": {
+    "01": 0.737,
+    "0011": 0.249
+   },
+   "signature": [
+    "0011"
+   ]
+  },
+  "1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB": {
+   "family": "F11",
+   "cells": 21103,
+   "cover": {
+    "01": 0.975,
+    "0111": 0.022
+   },
+   "signature": []
+  },
+  "1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE": {
+   "family": "F11",
+   "cells": 13745,
+   "cover": {
+    "01": 0.994
+   },
+   "signature": []
+  },
+  "1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA": {
+   "family": "F08",
+   "cells": 16139,
+   "cover": {
+    "001": 0.589,
+    "011": 0.409
+   },
+   "signature": [
+    "001",
+    "011"
+   ]
+  },
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB": {
+   "family": "F11",
+   "cells": 9808,
+   "cover": {
+    "01": 0.994
+   },
+   "signature": []
+  },
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB": {
+   "family": "F08",
+   "cells": 12872,
+   "cover": {
+    "01": 0.993
+   },
+   "signature": []
+  },
+  "1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---": {
+   "family": "R13",
+   "cells": 25552,
+   "cover": {
+    "01": 1.0
+   },
+   "signature": []
+  },
+  "1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---": {
+   "family": "R02",
+   "cells": 182,
+   "cover": {
+    "01": 0.319,
+    "0": 0.077,
+    "1": 0.077
+   },
+   "signature": []
+  },
+  "1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC": {
+   "family": "F08",
+   "cells": 9709,
+   "cover": {
+    "01": 0.985
+   },
+   "signature": []
+  },
+  "1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE": {
+   "family": "F08",
+   "cells": 12128,
+   "cover": {
+    "01": 0.993
+   },
+   "signature": []
+  },
+  "1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA": {
+   "family": "F10",
+   "cells": 13016,
+   "cover": {
+    "0101010111": 0.573,
+    "0111": 0.217,
+    "01": 0.207
+   },
+   "signature": [
+    "0101010111",
+    "0111"
+   ]
+  },
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD": {
+   "family": "F11",
+   "cells": 7556,
+   "cover": {
+    "0011": 0.602,
+    "0111": 0.387
+   },
+   "signature": [
+    "0011",
+    "0111"
+   ]
+  },
+  "1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB": {
+   "family": "F07",
+   "cells": 2116,
+   "cover": {
+    "01": 0.986
+   },
+   "signature": []
+  },
+  "1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB": {
+   "family": "R15",
+   "cells": 6137,
+   "cover": {
+    "1": 1.0
+   },
+   "signature": []
+  },
+  "1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD": {
+   "family": "R05",
+   "cells": 14939,
+   "cover": {
+    "1": 0.508,
+    "01": 0.26,
+    "01011111": 0.037,
+    "0111": 0.02
+   },
+   "signature": []
+  },
+  "1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---": {
+   "family": "R02",
+   "cells": 195,
+   "cover": {
+    "01": 0.221,
+    "1": 0.149,
+    "0": 0.041
+   },
+   "signature": []
+  },
+  "1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE": {
+   "family": "F01",
+   "cells": 10755,
+   "cover": {
+    "01": 0.925,
+    "1": 0.075
+   },
+   "signature": []
+  },
+  "1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC": {
+   "family": "F08",
+   "cells": 14860,
+   "cover": {
+    "01": 0.757,
+    "1": 0.237
+   },
+   "signature": []
+  },
+  "1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA": {
+   "family": "F08",
+   "cells": 10192,
+   "cover": {
+    "011111": 0.98
+   },
+   "signature": [
+    "011111"
+   ]
+  },
+  "1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA": {
+   "family": "R08",
+   "cells": 14228,
+   "cover": {
+    "010111": 0.952,
+    "011111": 0.04
+   },
+   "signature": [
+    "010111"
+   ]
+  },
+  "1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA": {
+   "family": "R08",
+   "cells": 14232,
+   "cover": {
+    "010111": 0.83,
+    "011111": 0.163
+   },
+   "signature": [
+    "010111",
+    "011111"
+   ]
+  },
+  "1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC": {
+   "family": "R15",
+   "cells": 7694,
+   "cover": {
+    "1": 1.0
+   },
+   "signature": []
+  },
+  "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA": {
+   "family": "F10",
+   "cells": 2535,
+   "cover": {
+    "1": 0.864,
+    "011": 0.132
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA": {
+   "family": "R08",
+   "cells": 14254,
+   "cover": {
+    "010111": 0.797,
+    "011111": 0.194
+   },
+   "signature": [
+    "010111",
+    "011111"
+   ]
+  },
+  "1RB0RC_0LA0RA_0LD0RA_1LE---_0LF1LB_1LA1LD": {
+   "family": "F11",
+   "cells": 15667,
+   "cover": {
+    "01": 0.648,
+    "000101": 0.08,
+    "010111": 0.062,
+    "010101010111": 0.033
+   },
+   "signature": []
+  },
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---": {
+   "family": "R03",
+   "cells": 21189,
+   "cover": {
+    "01": 0.889,
+    "0010011": 0.092
+   },
+   "signature": []
+  },
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---": {
+   "family": "R03",
+   "cells": 20335,
+   "cover": {
+    "0101011": 0.465,
+    "01": 0.325,
+    "0010011": 0.21
+   },
+   "signature": [
+    "0010011",
+    "0101011"
+   ]
+  },
+  "1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---": {
+   "family": "R03",
+   "cells": 26759,
+   "cover": {
+    "01": 0.94,
+    "0010011": 0.027
+   },
+   "signature": []
+  },
+  "1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD": {
+   "family": "F01",
+   "cells": 17893,
+   "cover": {
+    "0010101": 0.238,
+    "01": 0.185,
+    "011": 0.176,
+    "0101011": 0.083
+   },
+   "signature": [
+    "0010101",
+    "011"
+   ]
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---": {
+   "family": "R01",
+   "cells": 19758,
+   "cover": {
+    "0001": 0.759,
+    "01": 0.241
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---": {
+   "family": "R01",
+   "cells": 22979,
+   "cover": {
+    "0001": 0.54,
+    "01": 0.46
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---": {
+   "family": "R01",
+   "cells": 26557,
+   "cover": {
+    "0001": 0.887,
+    "01": 0.112
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---": {
+   "family": "R01",
+   "cells": 26248,
+   "cover": {
+    "0001": 0.578,
+    "01": 0.422
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---": {
+   "family": "R01",
+   "cells": 27412,
+   "cover": {
+    "0001": 0.902,
+    "01": 0.097
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---": {
+   "family": "R01",
+   "cells": 24656,
+   "cover": {
+    "0001": 0.731,
+    "01": 0.268
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---": {
+   "family": "R01",
+   "cells": 33553,
+   "cover": {
+    "0001": 0.998
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---": {
+   "family": "R01",
+   "cells": 22979,
+   "cover": {
+    "0001": 0.54,
+    "01": 0.46
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---": {
+   "family": "R01",
+   "cells": 22918,
+   "cover": {
+    "0001": 0.81,
+    "01": 0.19
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---": {
+   "family": "R01",
+   "cells": 27412,
+   "cover": {
+    "0001": 0.901,
+    "01": 0.099
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---": {
+   "family": "R01",
+   "cells": 21880,
+   "cover": {
+    "0001": 0.858,
+    "01": 0.142
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---": {
+   "family": "R01",
+   "cells": 23240,
+   "cover": {
+    "0001": 0.948,
+    "01": 0.052
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---": {
+   "family": "R01",
+   "cells": 21880,
+   "cover": {
+    "0001": 0.857,
+    "01": 0.142
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD": {
+   "family": "F03",
+   "cells": 173,
+   "cover": {
+    "01": 0.434,
+    "1": 0.191,
+    "0": 0.116
+   },
+   "signature": []
+  },
+  "1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---": {
+   "family": "F01",
+   "cells": 23247,
+   "cover": {
+    "001": 0.872,
+    "011111": 0.116
+   },
+   "signature": [
+    "001",
+    "011111"
+   ]
+  },
+  "1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD": {
+   "family": "R15",
+   "cells": 1959,
+   "cover": {
+    "01": 0.814,
+    "1": 0.186
+   },
+   "signature": []
+  },
+  "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA": {
+   "family": "R15",
+   "cells": 13966,
+   "cover": {
+    "01": 0.52,
+    "001": 0.479
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB0RC_1RC1RA_1LD0RA_0LE1RA_---1LF_1RB0LF": {
+   "family": "F08",
+   "cells": 22300,
+   "cover": {
+    "01111111111": 0.805,
+    "00000000101": 0.16,
+    "011": 0.028
+   },
+   "signature": [
+    "00000000101",
+    "01111111111"
+   ]
+  },
+  "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF": {
+   "family": "R04",
+   "cells": 22151,
+   "cover": {
+    "001": 0.999
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF": {
+   "family": "F11",
+   "cells": 18371,
+   "cover": {
+    "1": 0.496,
+    "01": 0.133
+   },
+   "signature": []
+  },
+  "1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA": {
+   "family": "R15",
+   "cells": 25757,
+   "cover": {
+    "01": 0.548,
+    "1": 0.452
+   },
+   "signature": []
+  },
+  "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LC1RF_0RB---": {
+   "family": "R03",
+   "cells": 19487,
+   "cover": {
+    "01": 0.628,
+    "0010011": 0.364
+   },
+   "signature": [
+    "0010011"
+   ]
+  },
+  "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1LD1RF_0RB---": {
+   "family": "R03",
+   "cells": 24368,
+   "cover": {
+    "01": 0.657,
+    "0010011": 0.333
+   },
+   "signature": [
+    "0010011"
+   ]
+  },
+  "1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB---": {
+   "family": "R03",
+   "cells": 25537,
+   "cover": {
+    "01": 0.809,
+    "0010011": 0.157
+   },
+   "signature": [
+    "0010011"
+   ]
+  },
+  "1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC": {
+   "family": "R15",
+   "cells": 11755,
+   "cover": {
+    "01": 0.985
+   },
+   "signature": []
+  },
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD": {
+   "family": "F09",
+   "cells": 42987,
+   "cover": {
+    "01": 0.969
+   },
+   "signature": []
+  },
+  "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---": {
+   "family": "R14",
+   "cells": 11274,
+   "cover": {
+    "01": 0.415,
+    "0001": 0.175,
+    "1": 0.042,
+    "00010101": 0.03
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF": {
+   "family": "F08",
+   "cells": 12087,
+   "cover": {
+    "01": 0.96
+   },
+   "signature": []
+  },
+  "1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB": {
+   "family": "F01",
+   "cells": 16005,
+   "cover": {
+    "00111": 0.777,
+    "001": 0.142,
+    "01011": 0.08
+   },
+   "signature": [
+    "001",
+    "00111"
+   ]
+  },
+  "1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---": {
+   "family": "R15",
+   "cells": 11545,
+   "cover": {
+    "0": 0.559,
+    "011": 0.284,
+    "001": 0.156
+   },
+   "signature": [
+    "001",
+    "011"
+   ]
+  },
+  "1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF": {
+   "family": "R05",
+   "cells": 20617,
+   "cover": {
+    "1": 0.572,
+    "0111": 0.125,
+    "01": 0.047,
+    "01011111": 0.023
+   },
+   "signature": [
+    "0111"
+   ]
+  },
+  "1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---": {
+   "family": "R07",
+   "cells": 177,
+   "cover": {
+    "0": 0.424,
+    "011": 0.226,
+    "1": 0.209
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC": {
+   "family": "F06",
+   "cells": 20478,
+   "cover": {
+    "01": 1.0
+   },
+   "signature": []
+  },
+  "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE": {
+   "family": "F11",
+   "cells": 5213,
+   "cover": {
+    "0111": 0.563,
+    "1": 0.152
+   },
+   "signature": [
+    "0111"
+   ]
+  },
+  "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA": {
+   "family": "F01",
+   "cells": 14129,
+   "cover": {
+    "0111111": 0.625,
+    "1": 0.374
+   },
+   "signature": [
+    "0111111"
+   ]
+  },
+  "1RB0RE_1LC0RA_0LD0LB_1RE0LB_1RF---_0RB0RC": {
+   "family": "F07",
+   "cells": 21137,
+   "cover": {
+    "01": 0.626,
+    "1": 0.372
+   },
+   "signature": []
+  },
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---": {
+   "family": "F01",
+   "cells": 29150,
+   "cover": {
+    "1": 0.713,
+    "01": 0.287
+   },
+   "signature": []
+  },
+  "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---": {
+   "family": "F01",
+   "cells": 16115,
+   "cover": {
+    "01011111": 0.887,
+    "00100101": 0.101
+   },
+   "signature": [
+    "00100101",
+    "01011111"
+   ]
+  },
+  "1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE": {
+   "family": "F10",
+   "cells": 1642,
+   "cover": {
+    "01": 0.999
+   },
+   "signature": []
+  },
+  "1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---": {
+   "family": "R15",
+   "cells": 22993,
+   "cover": {
+    "01": 0.878,
+    "1": 0.122
+   },
+   "signature": []
+  },
+  "1RB0RE_1LC0RD_1LD0LD_1RA0LC_1RA1RF_1RA---": {
+   "family": "F06",
+   "cells": 28390,
+   "cover": {
+    "01": 1.0
+   },
+   "signature": []
+  },
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---": {
+   "family": "F06",
+   "cells": 27007,
+   "cover": {
+    "01": 0.754,
+    "1": 0.246
+   },
+   "signature": []
+  },
+  "1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB": {
+   "family": "R15",
+   "cells": 15316,
+   "cover": {
+    "01": 0.72,
+    "1": 0.28
+   },
+   "signature": []
+  },
+  "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA": {
+   "family": "R04",
+   "cells": 20916,
+   "cover": {
+    "001": 0.895,
+    "011": 0.105
+   },
+   "signature": [
+    "001",
+    "011"
+   ]
+  },
+  "1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---": {
+   "family": "R02",
+   "cells": 276,
+   "cover": {
+    "01": 0.214,
+    "1": 0.112,
+    "001": 0.094,
+    "0001": 0.065,
+    "0": 0.043
+   },
+   "signature": []
+  },
+  "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---": {
+   "family": "R02",
+   "cells": 218,
+   "cover": {
+    "0": 0.161,
+    "01": 0.128,
+    "0111": 0.115,
+    "011111": 0.11,
+    "1": 0.064
+   },
+   "signature": [
+    "0111",
+    "011111"
+   ]
+  },
+  "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---": {
+   "family": "F07",
+   "cells": 2062,
+   "cover": {
+    "01": 0.989
+   },
+   "signature": []
+  },
+  "1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF": {
+   "family": "R05",
+   "cells": 14985,
+   "cover": {
+    "1": 0.531,
+    "01": 0.164,
+    "0111": 0.066,
+    "01011111": 0.027
+   },
+   "signature": []
+  },
+  "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC": {
+   "family": "F11",
+   "cells": 32583,
+   "cover": {
+    "011": 0.726
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB0RE_1RC0RF_1LD1RA_1LB1LD_1RA1LB_---0LD": {
+   "family": "R15",
+   "cells": 16312,
+   "cover": {
+    "0": 0.628,
+    "1": 0.372
+   },
+   "signature": []
+  },
+  "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA": {
+   "family": "F11",
+   "cells": 18617,
+   "cover": {
+    "01011111": 0.609,
+    "1": 0.166,
+    "01": 0.067
+   },
+   "signature": [
+    "01011111"
+   ]
+  },
+  "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF": {
+   "family": "R06",
+   "cells": 11158,
+   "cover": {
+    "01": 0.587,
+    "011": 0.212,
+    "010101011": 0.103,
+    "1": 0.059,
+    "001": 0.022
+   },
+   "signature": [
+    "010101011",
+    "011"
+   ]
+  },
+  "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD1RF": {
+   "family": "R06",
+   "cells": 15193,
+   "cover": {
+    "010101101011": 0.799,
+    "001110011111": 0.097,
+    "001": 0.034,
+    "01": 0.031,
+    "011": 0.027
+   },
+   "signature": [
+    "010101101011"
+   ]
+  },
+  "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC": {
+   "family": "F07",
+   "cells": 9639,
+   "cover": {
+    "001111111": 0.475,
+    "01": 0.401,
+    "1": 0.071,
+    "001": 0.036
+   },
+   "signature": [
+    "001111111"
+   ]
+  },
+  "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA": {
+   "family": "R15",
+   "cells": 15710,
+   "cover": {
+    "01": 0.627,
+    "0111": 0.373
+   },
+   "signature": [
+    "0111"
+   ]
+  },
+  "1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA": {
+   "family": "R15",
+   "cells": 19947,
+   "cover": {
+    "01": 0.425,
+    "0": 0.33,
+    "1": 0.245
+   },
+   "signature": []
+  },
+  "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---": {
+   "family": "F06",
+   "cells": 29978,
+   "cover": {
+    "01": 1.0
+   },
+   "signature": []
+  },
+  "1RB0RF_1LC0RA_1LD1LB_0LE---_1LA0LA_1RE1LD": {
+   "family": "F01",
+   "cells": 10737,
+   "cover": {
+    "01": 0.951,
+    "1": 0.049
+   },
+   "signature": []
+  },
+  "1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA": {
+   "family": "F01",
+   "cells": 13335,
+   "cover": {
+    "1": 0.554,
+    "01": 0.321,
+    "011111": 0.041
+   },
+   "signature": []
+  },
+  "1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB": {
+   "family": "F07",
+   "cells": 11067,
+   "cover": {
+    "01011111": 0.497,
+    "0011": 0.437,
+    "010111111111": 0.024
+   },
+   "signature": [
+    "0011",
+    "01011111"
+   ]
+  },
+  "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB": {
+   "family": "F02",
+   "cells": 215,
+   "cover": {
+    "1": 0.507,
+    "01": 0.26,
+    "0111": 0.074
+   },
+   "signature": []
+  },
+  "1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC": {
+   "family": "F11",
+   "cells": 16868,
+   "cover": {
+    "1": 0.57,
+    "0": 0.115,
+    "011": 0.086,
+    "001111111": 0.049
+   },
+   "signature": []
+  },
+  "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC": {
+   "family": "F11",
+   "cells": 21515,
+   "cover": {
+    "001111111": 0.405,
+    "1": 0.354,
+    "011": 0.084,
+    "0": 0.033
+   },
+   "signature": [
+    "001111111"
+   ]
+  },
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0LC---": {
+   "family": "R09",
+   "cells": 126,
+   "cover": {
+    "0": 0.421,
+    "1": 0.198,
+    "01": 0.159
+   },
+   "signature": []
+  },
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---": {
+   "family": "R09",
+   "cells": 124,
+   "cover": {
+    "0": 0.452,
+    "1": 0.226,
+    "01": 0.073
+   },
+   "signature": []
+  },
+  "1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---": {
+   "family": "R09",
+   "cells": 124,
+   "cover": {
+    "0": 0.452,
+    "1": 0.218,
+    "01": 0.073
+   },
+   "signature": []
+  },
+  "1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD": {
+   "family": "R11",
+   "cells": 43547,
+   "cover": {
+    "0001": 0.855,
+    "0111": 0.145
+   },
+   "signature": [
+    "0001",
+    "0111"
+   ]
+  },
+  "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---": {
+   "family": "F11",
+   "cells": 7293,
+   "cover": {
+    "01": 0.527,
+    "001011": 0.312,
+    "0010101": 0.03
+   },
+   "signature": [
+    "001011"
+   ]
+  },
+  "1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---": {
+   "family": "R02",
+   "cells": 196,
+   "cover": {
+    "01": 0.194,
+    "0": 0.107,
+    "0111": 0.092,
+    "1": 0.077
+   },
+   "signature": []
+  },
+  "1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---": {
+   "family": "F01",
+   "cells": 24333,
+   "cover": {
+    "001": 0.718,
+    "011111": 0.247,
+    "1": 0.029
+   },
+   "signature": [
+    "001",
+    "011111"
+   ]
+  },
+  "1RB0RF_1RC1LB_1LD1RE_1LB0LD_1RF0RC_1RA---": {
+   "family": "R07",
+   "cells": 188,
+   "cover": {
+    "0": 0.537,
+    "01": 0.282,
+    "1": 0.096
+   },
+   "signature": []
+  },
+  "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB": {
+   "family": "F11",
+   "cells": 13772,
+   "cover": {
+    "1": 0.729,
+    "01": 0.078
+   },
+   "signature": []
+  },
+  "1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB": {
+   "family": "R15",
+   "cells": 7378,
+   "cover": {
+    "1": 0.999
+   },
+   "signature": []
+  },
+  "1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE": {
+   "family": "R15",
+   "cells": 7131,
+   "cover": {
+    "1": 1.0
+   },
+   "signature": []
+  },
+  "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---": {
+   "family": "R04",
+   "cells": 19254,
+   "cover": {
+    "001": 0.822,
+    "011": 0.178
+   },
+   "signature": [
+    "001",
+    "011"
+   ]
+  },
+  "1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA": {
+   "family": "F10",
+   "cells": 2359,
+   "cover": {
+    "1": 0.841,
+    "01": 0.155
+   },
+   "signature": []
+  },
+  "1RB1LA_1LC0RA_0LF0LD_1RE1LD_1RE0RB_---0LC": {
+   "family": "F10",
+   "cells": 1861,
+   "cover": {
+    "1": 0.994
+   },
+   "signature": []
+  },
+  "1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB": {
+   "family": "F10",
+   "cells": 2985,
+   "cover": {
+    "1": 0.994
+   },
+   "signature": []
+  },
+  "1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB": {
+   "family": "F10",
+   "cells": 2997,
+   "cover": {
+    "1": 0.992
+   },
+   "signature": []
+  },
+  "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD": {
+   "family": "R15",
+   "cells": 1664,
+   "cover": {
+    "1": 0.999
+   },
+   "signature": []
+  },
+  "1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA": {
+   "family": "R15",
+   "cells": 10932,
+   "cover": {
+    "1": 0.796,
+    "01": 0.203
+   },
+   "signature": []
+  },
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---": {
+   "family": "R07",
+   "cells": 128,
+   "cover": {
+    "0": 0.328,
+    "1": 0.18,
+    "01": 0.172
+   },
+   "signature": []
+  },
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---": {
+   "family": "R07",
+   "cells": 128,
+   "cover": {
+    "0": 0.328,
+    "1": 0.18,
+    "01": 0.172
+   },
+   "signature": []
+  },
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---": {
+   "family": "R07",
+   "cells": 166,
+   "cover": {
+    "0": 0.608,
+    "1": 0.145
+   },
+   "signature": []
+  },
+  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---": {
+   "family": "R07",
+   "cells": 167,
+   "cover": {
+    "0": 0.551,
+    "01": 0.198,
+    "1": 0.054
+   },
+   "signature": []
+  },
+  "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---": {
+   "family": "F07",
+   "cells": 23171,
+   "cover": {
+    "011": 0.917,
+    "001": 0.024
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF": {
+   "family": "R15",
+   "cells": 2096,
+   "cover": {
+    "1": 0.997
+   },
+   "signature": []
+  },
+  "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA": {
+   "family": "F11",
+   "cells": 8484,
+   "cover": {
+    "01011": 0.675,
+    "01": 0.084,
+    "1": 0.064
+   },
+   "signature": [
+    "01011"
+   ]
+  },
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---": {
+   "family": "F06",
+   "cells": 15434,
+   "cover": {
+    "010111": 0.648,
+    "011111": 0.329
+   },
+   "signature": [
+    "010111",
+    "011111"
+   ]
+  },
+  "1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---": {
+   "family": "R15",
+   "cells": 14336,
+   "cover": {
+    "1": 0.884,
+    "001": 0.115
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB1LB_1LC0LD_---1LD_1RE0LA_0RF1RD_1RA1RE": {
+   "family": "F01",
+   "cells": 15691,
+   "cover": {
+    "00101": 0.443,
+    "1": 0.215,
+    "01011": 0.188
+   },
+   "signature": [
+    "00101",
+    "01011"
+   ]
+  },
+  "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB": {
+   "family": "R05",
+   "cells": 13826,
+   "cover": {
+    "0": 0.473,
+    "011": 0.164,
+    "1": 0.083,
+    "000011": 0.021
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC": {
+   "family": "F09",
+   "cells": 10055,
+   "cover": {
+    "0111": 0.516,
+    "0001": 0.483
+   },
+   "signature": [
+    "0001",
+    "0111"
+   ]
+  },
+  "1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_---1RD": {
+   "family": "R15",
+   "cells": 20003,
+   "cover": {
+    "01": 0.813,
+    "1": 0.187
+   },
+   "signature": []
+  },
+  "1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---": {
+   "family": "R15",
+   "cells": 14085,
+   "cover": {
+    "011": 0.993
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC": {
+   "family": "F06",
+   "cells": 31370,
+   "cover": {
+    "01": 1.0
+   },
+   "signature": []
+  },
+  "1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB": {
+   "family": "R07",
+   "cells": 175,
+   "cover": {
+    "0": 0.531,
+    "1": 0.131,
+    "01": 0.109
+   },
+   "signature": []
+  },
+  "1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD": {
+   "family": "F01",
+   "cells": 12959,
+   "cover": {
+    "1": 0.525,
+    "01": 0.354,
+    "011111": 0.052
+   },
+   "signature": []
+  },
+  "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---": {
+   "family": "R15",
+   "cells": 13908,
+   "cover": {
+    "001": 0.522,
+    "1": 0.292,
+    "011": 0.186
+   },
+   "signature": [
+    "001",
+    "011"
+   ]
+  },
+  "1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---": {
+   "family": "R15",
+   "cells": 14547,
+   "cover": {
+    "1": 0.54,
+    "001": 0.46
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB": {
+   "family": "F01",
+   "cells": 17275,
+   "cover": {
+    "00101010101": 0.502,
+    "01": 0.216,
+    "01010101111": 0.191
+   },
+   "signature": [
+    "00101010101",
+    "01010101111"
+   ]
+  },
+  "1RB1LC_1LA0RE_0LD---_1RE0LF_1RF0RD_1LD0LB": {
+   "family": "R03",
+   "cells": 22198,
+   "cover": {
+    "01": 0.903,
+    "0010011": 0.054
+   },
+   "signature": []
+  },
+  "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---": {
+   "family": "R15",
+   "cells": 13568,
+   "cover": {
+    "00101": 0.483,
+    "01011": 0.279,
+    "00001": 0.234
+   },
+   "signature": [
+    "00001",
+    "00101",
+    "01011"
+   ]
+  },
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC": {
+   "family": "F03",
+   "cells": 256,
+   "cover": {
+    "1": 0.547,
+    "011111": 0.211,
+    "0011": 0.062,
+    "01": 0.043
+   },
+   "signature": [
+    "011111"
+   ]
+  },
+  "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB": {
+   "family": "R02",
+   "cells": 244,
+   "cover": {
+    "1": 0.689,
+    "011111": 0.123,
+    "0": 0.045
+   },
+   "signature": [
+    "011111"
+   ]
+  },
+  "1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB": {
+   "family": "F10",
+   "cells": 4762,
+   "cover": {
+    "1": 0.999
+   },
+   "signature": []
+  },
+  "1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB": {
+   "family": "F01",
+   "cells": 3732,
+   "cover": {
+    "1": 0.999
+   },
+   "signature": []
+  },
+  "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA": {
+   "family": "R15",
+   "cells": 13984,
+   "cover": {
+    "1": 0.673,
+    "001": 0.196,
+    "011": 0.131
+   },
+   "signature": [
+    "001",
+    "011"
+   ]
+  },
+  "1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD": {
+   "family": "F08",
+   "cells": 12112,
+   "cover": {
+    "01": 0.991
+   },
+   "signature": []
+  },
+  "1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE": {
+   "family": "R15",
+   "cells": 13268,
+   "cover": {
+    "01": 0.983
+   },
+   "signature": []
+  },
+  "1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA": {
+   "family": "R15",
+   "cells": 16656,
+   "cover": {
+    "0011": 0.697,
+    "01011011": 0.302
+   },
+   "signature": [
+    "0011",
+    "01011011"
+   ]
+  },
+  "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB": {
+   "family": "F11",
+   "cells": 11768,
+   "cover": {
+    "01": 0.328,
+    "0111111": 0.309,
+    "1": 0.264
+   },
+   "signature": [
+    "0111111"
+   ]
+  },
+  "1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA": {
+   "family": "F01",
+   "cells": 13542,
+   "cover": {
+    "010110110111": 0.564,
+    "011111111111": 0.217,
+    "011111": 0.208
+   },
+   "signature": [
+    "010110110111",
+    "011111",
+    "011111111111"
+   ]
+  },
+  "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---": {
+   "family": "R10",
+   "cells": 222,
+   "cover": {
+    "0": 0.275,
+    "0001": 0.225,
+    "01": 0.14
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF": {
+   "family": "F10",
+   "cells": 2177,
+   "cover": {
+    "1": 0.997
+   },
+   "signature": []
+  },
+  "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB": {
+   "family": "F10",
+   "cells": 13312,
+   "cover": {
+    "1": 0.923,
+    "0111111": 0.076
+   },
+   "signature": []
+  },
+  "1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA": {
+   "family": "F01",
+   "cells": 9160,
+   "cover": {
+    "011": 0.595,
+    "1": 0.405
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC": {
+   "family": "F08",
+   "cells": 11978,
+   "cover": {
+    "01": 0.986
+   },
+   "signature": []
+  },
+  "1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB": {
+   "family": "F01",
+   "cells": 5705,
+   "cover": {
+    "1": 0.999
+   },
+   "signature": []
+  },
+  "1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---": {
+   "family": "F03",
+   "cells": 208,
+   "cover": {
+    "01": 0.168,
+    "0001": 0.106,
+    "0": 0.024
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---": {
+   "family": "R11",
+   "cells": 22692,
+   "cover": {
+    "0111": 0.623,
+    "0001": 0.377
+   },
+   "signature": [
+    "0001",
+    "0111"
+   ]
+  },
+  "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA": {
+   "family": "F07",
+   "cells": 10201,
+   "cover": {
+    "01": 0.403,
+    "001": 0.258,
+    "1": 0.162,
+    "001111111": 0.074,
+    "010101011": 0.031
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_---0LB": {
+   "family": "R08",
+   "cells": 16523,
+   "cover": {
+    "1": 0.909,
+    "011": 0.089
+   },
+   "signature": []
+  },
+  "1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD": {
+   "family": "R15",
+   "cells": 15167,
+   "cover": {
+    "01": 0.979,
+    "1": 0.021
+   },
+   "signature": []
+  },
+  "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---": {
+   "family": "F03",
+   "cells": 128,
+   "cover": {
+    "0": 0.375,
+    "1": 0.164,
+    "01": 0.148
+   },
+   "signature": []
+  },
+  "1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---": {
+   "family": "R07",
+   "cells": 172,
+   "cover": {
+    "0": 0.523,
+    "1": 0.18,
+    "01": 0.122
+   },
+   "signature": []
+  },
+  "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC": {
+   "family": "F08",
+   "cells": 9467,
+   "cover": {
+    "010111": 0.074,
+    "00011": 0.073,
+    "1": 0.067,
+    "01": 0.048
+   },
+   "signature": []
+  },
+  "1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB": {
+   "family": "R08",
+   "cells": 14219,
+   "cover": {
+    "010111": 0.969,
+    "011111": 0.025
+   },
+   "signature": [
+    "010111"
+   ]
+  },
+  "1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC": {
+   "family": "R15",
+   "cells": 13409,
+   "cover": {
+    "01": 0.608,
+    "011111": 0.389
+   },
+   "signature": [
+    "011111"
+   ]
+  },
+  "1RB1LE_0LC0LB_1RD1LC_1RD1RA_1RF0LA_---1RE": {
+   "family": "R15",
+   "cells": 25319,
+   "cover": {
+    "1": 0.834,
+    "01": 0.125,
+    "0": 0.041
+   },
+   "signature": []
+  },
+  "1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---": {
+   "family": "R14",
+   "cells": 11659,
+   "cover": {
+    "01": 0.319,
+    "1": 0.186,
+    "0001": 0.099,
+    "0111": 0.056,
+    "00010101": 0.024
+   },
+   "signature": []
+  },
+  "1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF": {
+   "family": "R04",
+   "cells": 20741,
+   "cover": {
+    "001": 1.0
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---": {
+   "family": "F11",
+   "cells": 15374,
+   "cover": {
+    "0": 0.222,
+    "1": 0.146,
+    "01010111": 0.145,
+    "01": 0.124
+   },
+   "signature": [
+    "01010111"
+   ]
+  },
+  "1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_---0RD": {
+   "family": "R15",
+   "cells": 463,
+   "cover": {
+    "011": 0.326,
+    "0": 0.171,
+    "000011": 0.114,
+    "0111": 0.037
+   },
+   "signature": [
+    "000011",
+    "011"
+   ]
+  },
+  "1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD": {
+   "family": "R15",
+   "cells": 13613,
+   "cover": {
+    "1": 1.0
+   },
+   "signature": []
+  },
+  "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA": {
+   "family": "F03",
+   "cells": 239,
+   "cover": {
+    "1": 0.343,
+    "0": 0.28,
+    "01": 0.268
+   },
+   "signature": []
+  },
+  "1RB1LE_1LC0RA_0RF0LD_1LE1LA_1RC0LB_---1RC": {
+   "family": "R15",
+   "cells": 4292,
+   "cover": {
+    "01": 1.0
+   },
+   "signature": []
+  },
+  "1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---": {
+   "family": "R15",
+   "cells": 14021,
+   "cover": {
+    "1": 0.559,
+    "011": 0.441
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE": {
+   "family": "R07",
+   "cells": 121,
+   "cover": {
+    "0": 0.463,
+    "1": 0.165,
+    "01": 0.074
+   },
+   "signature": []
+  },
+  "1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA": {
+   "family": "F03",
+   "cells": 171,
+   "cover": {
+    "01": 0.38,
+    "1": 0.187,
+    "0": 0.117
+   },
+   "signature": []
+  },
+  "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE": {
+   "family": "R04",
+   "cells": 19476,
+   "cover": {
+    "011": 0.881,
+    "1": 0.119
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE": {
+   "family": "R15",
+   "cells": 1929,
+   "cover": {
+    "1": 0.968,
+    "01": 0.032
+   },
+   "signature": []
+  },
+  "1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD": {
+   "family": "R04",
+   "cells": 19656,
+   "cover": {
+    "011": 0.994
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA": {
+   "family": "R15",
+   "cells": 10134,
+   "cover": {
+    "1": 1.0
+   },
+   "signature": []
+  },
+  "1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD": {
+   "family": "R15",
+   "cells": 12603,
+   "cover": {
+    "0111": 0.505,
+    "1": 0.378,
+    "0011": 0.117
+   },
+   "signature": [
+    "0011",
+    "0111"
+   ]
+  },
+  "1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE": {
+   "family": "R15",
+   "cells": 12356,
+   "cover": {
+    "01": 0.814,
+    "001": 0.185
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---": {
+   "family": "R01",
+   "cells": 23234,
+   "cover": {
+    "0001": 0.921,
+    "01": 0.078
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA": {
+   "family": "R04",
+   "cells": 15430,
+   "cover": {
+    "010111": 0.936,
+    "011111": 0.038
+   },
+   "signature": [
+    "010111"
+   ]
+  },
+  "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA": {
+   "family": "R04",
+   "cells": 16434,
+   "cover": {
+    "01010111": 0.307,
+    "010111": 0.281,
+    "011111": 0.193,
+    "1": 0.181,
+    "01": 0.023
+   },
+   "signature": [
+    "01010111",
+    "010111",
+    "011111"
+   ]
+  },
+  "1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC": {
+   "family": "R15",
+   "cells": 14033,
+   "cover": {
+    "011": 0.521,
+    "1": 0.479
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD": {
+   "family": "F06",
+   "cells": 18441,
+   "cover": {
+    "01": 1.0
+   },
+   "signature": []
+  },
+  "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---": {
+   "family": "R15",
+   "cells": 13204,
+   "cover": {
+    "00101": 0.431,
+    "01011": 0.407,
+    "00001": 0.158
+   },
+   "signature": [
+    "00001",
+    "00101",
+    "01011"
+   ]
+  },
+  "1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE": {
+   "family": "R15",
+   "cells": 1358,
+   "cover": {
+    "01": 0.57,
+    "1": 0.43
+   },
+   "signature": []
+  },
+  "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---": {
+   "family": "F11",
+   "cells": 6120,
+   "cover": {
+    "0111": 0.411,
+    "1": 0.225
+   },
+   "signature": [
+    "0111"
+   ]
+  },
+  "1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC": {
+   "family": "R15",
+   "cells": 2110,
+   "cover": {
+    "01": 0.724,
+    "1": 0.275
+   },
+   "signature": []
+  },
+  "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD": {
+   "family": "F08",
+   "cells": 10413,
+   "cover": {
+    "1": 0.918,
+    "01": 0.027
+   },
+   "signature": []
+  },
+  "1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_---0RA": {
+   "family": "R15",
+   "cells": 14148,
+   "cover": {
+    "1": 1.0
+   },
+   "signature": []
+  },
+  "1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE": {
+   "family": "R15",
+   "cells": 12124,
+   "cover": {
+    "1": 0.89,
+    "0111": 0.097
+   },
+   "signature": []
+  },
+  "1RB1RA_0RC1RC_1LD0LF_0LE1LE_1RA0LB_---0LC": {
+   "family": "R15",
+   "cells": 11256,
+   "cover": {
+    "1": 0.776,
+    "0": 0.224
+   },
+   "signature": []
+  },
+  "1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA": {
+   "family": "F11",
+   "cells": 20456,
+   "cover": {
+    "1": 0.555,
+    "011": 0.149,
+    "001111111": 0.08
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA": {
+   "family": "F11",
+   "cells": 21392,
+   "cover": {
+    "1": 0.42,
+    "001111111": 0.269,
+    "011": 0.108,
+    "011011111": 0.045
+   },
+   "signature": [
+    "001111111",
+    "011"
+   ]
+  },
+  "1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---": {
+   "family": "F08",
+   "cells": 11939,
+   "cover": {
+    "01": 0.98
+   },
+   "signature": []
+  },
+  "1RB1RA_1LC0RB_1LD0LB_1RA0LE_---1LF_1LB0LA": {
+   "family": "R15",
+   "cells": 12573,
+   "cover": {
+    "1": 0.688,
+    "0": 0.312
+   },
+   "signature": []
+  },
+  "1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE": {
+   "family": "F01",
+   "cells": 16230,
+   "cover": {
+    "00111": 0.521,
+    "001": 0.256,
+    "01011": 0.221
+   },
+   "signature": [
+    "001",
+    "00111",
+    "01011"
+   ]
+  },
+  "1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB": {
+   "family": "F10",
+   "cells": 1112,
+   "cover": {
+    "1": 0.991
+   },
+   "signature": []
+  },
+  "1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF": {
+   "family": "F10",
+   "cells": 15012,
+   "cover": {
+    "1": 0.999
+   },
+   "signature": []
+  },
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF": {
+   "family": "R06",
+   "cells": 10969,
+   "cover": {
+    "01": 0.595,
+    "1": 0.163,
+    "001": 0.102,
+    "001111111": 0.078
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1LF": {
+   "family": "R06",
+   "cells": 15326,
+   "cover": {
+    "001110011111": 0.536,
+    "011": 0.352
+   },
+   "signature": [
+    "001110011111",
+    "011"
+   ]
+  },
+  "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE": {
+   "family": "R06",
+   "cells": 11874,
+   "cover": {
+    "1": 0.269,
+    "001": 0.223,
+    "00111": 0.186,
+    "01": 0.028
+   },
+   "signature": [
+    "001",
+    "00111"
+   ]
+  },
+  "1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---": {
+   "family": "F11",
+   "cells": 10183,
+   "cover": {
+    "00101111": 0.651,
+    "0111": 0.313,
+    "1": 0.029
+   },
+   "signature": [
+    "00101111",
+    "0111"
+   ]
+  },
+  "1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB": {
+   "family": "R05",
+   "cells": 19891,
+   "cover": {
+    "1": 0.534,
+    "01": 0.208,
+    "0111": 0.074
+   },
+   "signature": []
+  },
+  "1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA": {
+   "family": "F10",
+   "cells": 2161,
+   "cover": {
+    "1": 0.996
+   },
+   "signature": []
+  },
+  "1RB1RA_1LC1LD_1LD0LB_1RE0RF_---1RD_1RA1RB": {
+   "family": "F10",
+   "cells": 1339,
+   "cover": {
+    "1": 0.555,
+    "011": 0.441
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---": {
+   "family": "F02",
+   "cells": 273,
+   "cover": {
+    "1": 0.355,
+    "01": 0.256,
+    "0": 0.216,
+    "0001": 0.059
+   },
+   "signature": []
+  },
+  "1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB": {
+   "family": "F08",
+   "cells": 10413,
+   "cover": {
+    "1": 0.918,
+    "01": 0.027
+   },
+   "signature": []
+  },
+  "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC": {
+   "family": "F10",
+   "cells": 2042,
+   "cover": {
+    "01": 0.619,
+    "1": 0.32
+   },
+   "signature": []
+  },
+  "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC": {
+   "family": "F09",
+   "cells": 13840,
+   "cover": {
+    "011111": 0.595,
+    "010111": 0.38
+   },
+   "signature": [
+    "010111",
+    "011111"
+   ]
+  },
+  "1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---": {
+   "family": "R14",
+   "cells": 11521,
+   "cover": {
+    "1": 0.275,
+    "01": 0.258,
+    "0001": 0.087,
+    "0111": 0.072
+   },
+   "signature": []
+  },
+  "1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE": {
+   "family": "R05",
+   "cells": 15003,
+   "cover": {
+    "1": 0.539,
+    "01": 0.147,
+    "0111": 0.052,
+    "01011111": 0.025
+   },
+   "signature": []
+  },
+  "1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB": {
+   "family": "F10",
+   "cells": 15471,
+   "cover": {
+    "1": 0.998
+   },
+   "signature": []
+  },
+  "1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_---0LD": {
+   "family": "F10",
+   "cells": 1866,
+   "cover": {
+    "1": 0.819,
+    "01": 0.181
+   },
+   "signature": []
+  },
+  "1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE": {
+   "family": "R15",
+   "cells": 10015,
+   "cover": {
+    "1": 0.999
+   },
+   "signature": []
+  },
+  "1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF": {
+   "family": "F10",
+   "cells": 15012,
+   "cover": {
+    "1": 0.999
+   },
+   "signature": []
+  },
+  "1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE": {
+   "family": "F07",
+   "cells": 24549,
+   "cover": {
+    "01": 1.0
+   },
+   "signature": []
+  },
+  "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---0RC": {
+   "family": "R08",
+   "cells": 11802,
+   "cover": {
+    "01": 0.554,
+    "1": 0.434
+   },
+   "signature": []
+  },
+  "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA0RF_---1RE": {
+   "family": "R08",
+   "cells": 11726,
+   "cover": {
+    "1": 0.951,
+    "01": 0.042
+   },
+   "signature": []
+  },
+  "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD": {
+   "family": "R08",
+   "cells": 14090,
+   "cover": {
+    "1": 0.578,
+    "01": 0.234,
+    "010111": 0.175
+   },
+   "signature": [
+    "010111"
+   ]
+  },
+  "1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD": {
+   "family": "R15",
+   "cells": 10522,
+   "cover": {
+    "1": 0.999
+   },
+   "signature": []
+  },
+  "1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA": {
+   "family": "R15",
+   "cells": 19426,
+   "cover": {
+    "01": 0.663,
+    "1": 0.337
+   },
+   "signature": []
+  },
+  "1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---": {
+   "family": "F06",
+   "cells": 26955,
+   "cover": {
+    "01": 0.662,
+    "1": 0.338
+   },
+   "signature": []
+  },
+  "1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---": {
+   "family": "R05",
+   "cells": 20638,
+   "cover": {
+    "1": 0.52,
+    "01": 0.218,
+    "0111": 0.034,
+    "01011111": 0.032
+   },
+   "signature": []
+  },
+  "1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE": {
+   "family": "R15",
+   "cells": 1933,
+   "cover": {
+    "1": 0.575,
+    "01": 0.425
+   },
+   "signature": []
+  },
+  "1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE": {
+   "family": "R15",
+   "cells": 1925,
+   "cover": {
+    "1": 0.993
+   },
+   "signature": []
+  },
+  "1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE": {
+   "family": "R15",
+   "cells": 1903,
+   "cover": {
+    "1": 0.673,
+    "01": 0.327
+   },
+   "signature": []
+  },
+  "1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE": {
+   "family": "F10",
+   "cells": 1249,
+   "cover": {
+    "01": 0.827,
+    "1": 0.093,
+    "0": 0.075
+   },
+   "signature": []
+  },
+  "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF": {
+   "family": "F08",
+   "cells": 405,
+   "cover": {
+    "01": 0.363,
+    "0": 0.277,
+    "1": 0.121,
+    "0111111": 0.081,
+    "011": 0.059
+   },
+   "signature": []
+  },
+  "1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC": {
+   "family": "F11",
+   "cells": 15700,
+   "cover": {
+    "01": 0.651,
+    "000101": 0.128,
+    "000101010101": 0.021
+   },
+   "signature": [
+    "000101"
+   ]
+  },
+  "1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB": {
+   "family": "R08",
+   "cells": 14220,
+   "cover": {
+    "010111": 0.963,
+    "011111": 0.03
+   },
+   "signature": [
+    "010111"
+   ]
+  },
+  "1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---": {
+   "family": "R15",
+   "cells": 25149,
+   "cover": {
+    "01": 0.671,
+    "1": 0.328
+   },
+   "signature": []
+  },
+  "1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE": {
+   "family": "F10",
+   "cells": 1644,
+   "cover": {
+    "01": 0.999
+   },
+   "signature": []
+  },
+  "1RB1RD_1LC0RD_0LE1RD_1RA0RB_---1LF_1RA0LF": {
+   "family": "F08",
+   "cells": 22345,
+   "cover": {
+    "00000000101": 0.543,
+    "01111111111": 0.418,
+    "011": 0.034
+   },
+   "signature": [
+    "00000000101",
+    "01111111111"
+   ]
+  },
+  "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---": {
+   "family": "F03",
+   "cells": 157,
+   "cover": {
+    "01": 0.21,
+    "0001": 0.102,
+    "0": 0.076
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC": {
+   "family": "R15",
+   "cells": 15522,
+   "cover": {
+    "01011": 0.548,
+    "01": 0.348,
+    "1": 0.104
+   },
+   "signature": [
+    "01011"
+   ]
+  },
+  "1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD": {
+   "family": "F06",
+   "cells": 22968,
+   "cover": {
+    "0101111": 0.806,
+    "0011111": 0.193
+   },
+   "signature": [
+    "0011111",
+    "0101111"
+   ]
+  },
+  "1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC": {
+   "family": "F01",
+   "cells": 15190,
+   "cover": {
+    "1": 0.583,
+    "0111111": 0.416
+   },
+   "signature": [
+    "0111111"
+   ]
+  },
+  "1RB1RD_1LC1RA_---1LD_1LE0RA_1LF0LE_0RB0LB": {
+   "family": "R08",
+   "cells": 12847,
+   "cover": {
+    "01010111": 0.654,
+    "00010111": 0.329
+   },
+   "signature": [
+    "00010111",
+    "01010111"
+   ]
+  },
+  "1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB": {
+   "family": "F01",
+   "cells": 13100,
+   "cover": {
+    "010110110111": 0.528,
+    "011111": 0.433,
+    "011111111111": 0.024
+   },
+   "signature": [
+    "010110110111",
+    "011111"
+   ]
+  },
+  "1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE": {
+   "family": "F10",
+   "cells": 17421,
+   "cover": {
+    "0001": 0.457,
+    "01": 0.445,
+    "1": 0.076,
+    "001010101": 0.021
+   },
+   "signature": [
+    "0001"
+   ]
+  },
+  "1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA": {
+   "family": "F10",
+   "cells": 12763,
+   "cover": {
+    "0111": 0.536,
+    "0101010111": 0.368,
+    "01": 0.094
+   },
+   "signature": [
+    "0101010111",
+    "0111"
+   ]
+  },
+  "1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB": {
+   "family": "F01",
+   "cells": 10479,
+   "cover": {
+    "01": 0.886,
+    "1": 0.114
+   },
+   "signature": []
+  },
+  "1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---": {
+   "family": "F06",
+   "cells": 26963,
+   "cover": {
+    "01": 0.675,
+    "1": 0.324
+   },
+   "signature": []
+  },
+  "1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---": {
+   "family": "F01",
+   "cells": 28107,
+   "cover": {
+    "01": 0.792,
+    "1": 0.208
+   },
+   "signature": []
+  },
+  "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB": {
+   "family": "F11",
+   "cells": 9311,
+   "cover": {
+    "1": 0.466,
+    "01": 0.174,
+    "0111": 0.139
+   },
+   "signature": [
+    "0111"
+   ]
+  },
+  "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE": {
+   "family": "R15",
+   "cells": 10511,
+   "cover": {
+    "01": 0.974,
+    "1": 0.026
+   },
+   "signature": []
+  },
+  "1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---": {
+   "family": "F01",
+   "cells": 23141,
+   "cover": {
+    "001": 0.819,
+    "011111": 0.161
+   },
+   "signature": [
+    "001",
+    "011111"
+   ]
+  },
+  "1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE": {
+   "family": "R15",
+   "cells": 12138,
+   "cover": {
+    "1": 0.564,
+    "01": 0.436
+   },
+   "signature": []
+  },
+  "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---": {
+   "family": "R04",
+   "cells": 16613,
+   "cover": {
+    "011": 0.589,
+    "001": 0.41
+   },
+   "signature": [
+    "001",
+    "011"
+   ]
+  },
+  "1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC": {
+   "family": "R15",
+   "cells": 11657,
+   "cover": {
+    "01": 0.993
+   },
+   "signature": []
+  },
+  "1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA": {
+   "family": "R15",
+   "cells": 18570,
+   "cover": {
+    "1": 0.955,
+    "01": 0.044
+   },
+   "signature": []
+  },
+  "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---": {
+   "family": "R02",
+   "cells": 280,
+   "cover": {
+    "1": 0.393,
+    "01": 0.236,
+    "0": 0.154
+   },
+   "signature": []
+  },
+  "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA": {
+   "family": "R15",
+   "cells": 15712,
+   "cover": {
+    "01": 0.556,
+    "0111": 0.444
+   },
+   "signature": [
+    "0111"
+   ]
+  },
+  "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC": {
+   "family": "F01",
+   "cells": 12840,
+   "cover": {
+    "01011111": 0.554,
+    "1": 0.215,
+    "01": 0.049,
+    "00010111": 0.022
+   },
+   "signature": [
+    "01011111"
+   ]
+  },
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF": {
+   "family": "R06",
+   "cells": 10638,
+   "cover": {
+    "01": 0.483,
+    "1": 0.164,
+    "001": 0.153,
+    "001111111": 0.042
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC": {
+   "family": "R06",
+   "cells": 15031,
+   "cover": {
+    "001": 0.41,
+    "01": 0.236,
+    "00111": 0.064,
+    "011": 0.057,
+    "1": 0.04,
+    "01011": 0.031
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF": {
+   "family": "R06",
+   "cells": 14942,
+   "cover": {
+    "1": 0.287,
+    "001110011111": 0.189,
+    "011": 0.146
+   },
+   "signature": [
+    "001110011111",
+    "011"
+   ]
+  },
+  "1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD": {
+   "family": "F11",
+   "cells": 27286,
+   "cover": {
+    "1": 0.556,
+    "0": 0.227,
+    "011": 0.048,
+    "001111111": 0.031
+   },
+   "signature": []
+  },
+  "1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE": {
+   "family": "R15",
+   "cells": 2016,
+   "cover": {
+    "1": 0.823,
+    "01": 0.177
+   },
+   "signature": []
+  },
+  "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC": {
+   "family": "F11",
+   "cells": 6395,
+   "cover": {
+    "1": 0.383,
+    "0111": 0.171
+   },
+   "signature": [
+    "0111"
+   ]
+  },
+  "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC": {
+   "family": "F08",
+   "cells": 400000,
+   "cover": {
+    "1": 1.0
+   },
+   "signature": []
+  },
+  "1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB": {
+   "family": "R15",
+   "cells": 8200,
+   "cover": {
+    "01": 0.795,
+    "1": 0.205
+   },
+   "signature": []
+  },
+  "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE": {
+   "family": "F10",
+   "cells": 17412,
+   "cover": {
+    "001011": 0.7,
+    "011": 0.155,
+    "010111": 0.143
+   },
+   "signature": [
+    "001011",
+    "010111",
+    "011"
+   ]
+  },
+  "1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---": {
+   "family": "R13",
+   "cells": 25548,
+   "cover": {
+    "01": 1.0
+   },
+   "signature": []
+  },
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC": {
+   "family": "F11",
+   "cells": 19768,
+   "cover": {
+    "0111": 0.811,
+    "0011": 0.184
+   },
+   "signature": [
+    "0011",
+    "0111"
+   ]
+  },
+  "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA": {
+   "family": "F01",
+   "cells": 16115,
+   "cover": {
+    "01011111": 0.886,
+    "00100101": 0.101
+   },
+   "signature": [
+    "00100101",
+    "01011111"
+   ]
+  },
+  "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE": {
+   "family": "F09",
+   "cells": 1229,
+   "cover": {
+    "00111": 0.591,
+    "01111": 0.107,
+    "1": 0.103,
+    "0": 0.041
+   },
+   "signature": [
+    "00111",
+    "01111"
+   ]
+  },
+  "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---": {
+   "family": "F03",
+   "cells": 136,
+   "cover": {
+    "01": 0.309,
+    "0": 0.132
+   },
+   "signature": []
+  },
+  "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---": {
+   "family": "R02",
+   "cells": 242,
+   "cover": {
+    "1": 0.413,
+    "011111": 0.198,
+    "01": 0.066
+   },
+   "signature": [
+    "011111"
+   ]
+  },
+  "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---": {
+   "family": "R11",
+   "cells": 24093,
+   "cover": {
+    "0111": 0.984
+   },
+   "signature": [
+    "0111"
+   ]
+  },
+  "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC": {
+   "family": "R15",
+   "cells": 17484,
+   "cover": {
+    "0111": 0.43,
+    "001": 0.351,
+    "011": 0.219
+   },
+   "signature": [
+    "001",
+    "011",
+    "0111"
+   ]
+  },
+  "1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD": {
+   "family": "F10",
+   "cells": 14154,
+   "cover": {
+    "011": 0.999
+   },
+   "signature": [
+    "011"
+   ]
+  },
+  "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD": {
+   "family": "R15",
+   "cells": 1338,
+   "cover": {
+    "01": 0.908,
+    "1": 0.092
+   },
+   "signature": []
+  },
+  "1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE": {
+   "family": "R15",
+   "cells": 16332,
+   "cover": {
+    "0": 0.628,
+    "1": 0.371
+   },
+   "signature": []
+  },
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---": {
+   "family": "R09",
+   "cells": 161,
+   "cover": {
+    "001": 0.273,
+    "01": 0.242,
+    "1": 0.224,
+    "0": 0.087
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---": {
+   "family": "R09",
+   "cells": 120,
+   "cover": {
+    "000001": 0.225,
+    "1": 0.133,
+    "0": 0.133,
+    "001": 0.125,
+    "01": 0.1
+   },
+   "signature": [
+    "000001",
+    "001"
+   ]
+  },
+  "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---": {
+   "family": "R09",
+   "cells": 124,
+   "cover": {
+    "0": 0.403,
+    "01": 0.145,
+    "1": 0.129
+   },
+   "signature": []
+  },
+  "1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---": {
+   "family": "R15",
+   "cells": 14337,
+   "cover": {
+    "1": 0.557,
+    "001": 0.443
+   },
+   "signature": [
+    "001"
+   ]
+  },
+  "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---": {
+   "family": "R02",
+   "cells": 242,
+   "cover": {
+    "01": 0.442,
+    "1": 0.149,
+    "0": 0.087
+   },
+   "signature": []
+  },
+  "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---": {
+   "family": "F07",
+   "cells": 2057,
+   "cover": {
+    "01": 0.986
+   },
+   "signature": []
+  },
+  "1RB1RF_1RC0RB_0RD1LF_1LE1RE_1LA---_1RA0LC": {
+   "family": "F10",
+   "cells": 4143,
+   "cover": {
+    "01": 0.872,
+    "1": 0.128
+   },
+   "signature": []
+  },
+  "1RB1RF_1RC0RE_1LD0RB_1RE0LC_1RA0LE_0RC---": {
+   "family": "R03",
+   "cells": 23121,
+   "cover": {
+    "01": 0.883,
+    "001010011": 0.05
+   },
+   "signature": []
+  },
+  "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE": {
+   "family": "F01",
+   "cells": 15707,
+   "cover": {
+    "00101": 0.34,
+    "01011": 0.309,
+    "1": 0.194
+   },
+   "signature": [
+    "00101",
+    "01011"
+   ]
+  }
+ },
+ "join": [
+  {
+   "signature": [
+    "0001"
+   ],
+   "no_family": [
+    "1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA",
+    "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF",
+    "1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---",
+    "1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD",
+    "1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---",
+    "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
+    "1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE"
+   ],
+   "families": {
+    "R01": 45,
+    "R14": 3,
+    "R12": 6,
+    "R10": 2
+   },
+   "members": [
+    "1RB---_0LC0LB_1RF0LD_1RE0RB_1LB0RC_0RD1RA",
+    "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE",
+    "1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE",
+    "1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA",
+    "1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LB_1LA1RF_0LD---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LC---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0LE---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RA---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RB---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_0RE---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LA---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LB---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1LC---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE0LF_1LA0LB_1RA---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LB---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0LD---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LB---",
+    "1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_1LD---",
+    "1RB0LC_0RC0RE_1RD1LF_1LE0RA_0LA0LE_0RB---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LD---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0LE---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RA---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_0RC---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RA---",
+    "1RB0LC_0RC0RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0LA---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RB---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_0RE---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---",
+    "1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---",
+    "1RB0LD_0LB1RC_0RD---_1RE0RF_1LF0RA_0LA0LF",
+    "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---",
+    "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+    "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+    "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---",
+    "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LA---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LB---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0LC---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RA---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1LB---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RC---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_1RD---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0LD---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RC---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_0RE---",
+    "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA1RF_1RE---",
+    "1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---",
+    "1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---",
+    "1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---"
+   ]
+  },
+  {
+   "signature": [
+    "011"
+   ],
+   "no_family": [
+    "1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA",
+    "1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---",
+    "1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE",
+    "1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA",
+    "1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB",
+    "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA",
+    "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC",
+    "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---",
+    "1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA",
+    "1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA",
+    "1RB1RA_1LC1LD_1LD0LB_1RE0RF_---1RD_1RA1RB",
+    "1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD"
+   ],
+   "families": {
+    "R15": 7,
+    "R04": 3,
+    "R07": 1,
+    "R05": 1
+   },
+   "members": [
+    "1RB0LA_0RC1RD_0LD1RE_1LA0RF_0RD0LD_1RD---",
+    "1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA",
+    "1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA",
+    "1RB0LF_1LC0RB_0LD1LA_0RA1LE_0LA0RA_1LA---",
+    "1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA",
+    "1RB0RE_0RC0RF_1LD1RA_1RE0LD_0LB1RC_1LE---",
+    "1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB",
+    "1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA---",
+    "1RB1LE_1LC1RC_1LA1RD_1LD0RB_0LC0LF_0LB---",
+    "1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE",
+    "1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD",
+    "1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC"
+   ]
+  },
+  {
+   "signature": [
+    "001"
+   ],
+   "no_family": [
+    "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---",
+    "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD",
+    "1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA"
+   ],
+   "families": {
+    "R12": 2,
+    "R09": 2,
+    "R04": 3,
+    "R15": 6,
+    "R06": 4
+   },
+   "members": [
+    "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
+    "1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD",
+    "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD",
+    "1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---",
+    "1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA1LD",
+    "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---",
+    "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA",
+    "1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF",
+    "1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---",
+    "1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---",
+    "1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF",
+    "1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE",
+    "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF",
+    "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF",
+    "1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC",
+    "1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---",
+    "1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---"
+   ]
+  },
+  {
+   "signature": [
+    "0111"
+   ],
+   "no_family": [
+    "1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC",
+    "1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC",
+    "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA",
+    "1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD",
+    "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE",
+    "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---",
+    "1RB1RE_1LC0RA_---1LD_1LA0LF_0LB0LC_1RB0LB",
+    "1RB1RF_0RC0LE_1RD0RF_1LB---_1LB1LE_1RA0LC"
+   ],
+   "families": {
+    "R05": 2,
+    "R15": 2,
+    "R11": 1
+   },
+   "members": [
+    "1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA",
+    "1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF",
+    "1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA",
+    "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA",
+    "1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---"
+   ]
+  },
+  {
+   "signature": [
+    "001",
+    "011"
+   ],
+   "no_family": [
+    "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC",
+    "1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---",
+    "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB",
+    "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---",
+    "1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA"
+   ],
+   "families": {
+    "R15": 3,
+    "R04": 3
+   },
+   "members": [
+    "1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---",
+    "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA",
+    "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---",
+    "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---",
+    "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA",
+    "1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---"
+   ]
+  },
+  {
+   "signature": [
+    "0001",
+    "0111"
+   ],
+   "no_family": [
+    "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---",
+    "1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC"
+   ],
+   "families": {
+    "R11": 6
+   },
+   "members": [
+    "1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB",
+    "1RB0LB_1RC0LA_1LB0RD_1RE1RD_1RB1RF_1LA---",
+    "1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---",
+    "1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD",
+    "1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD",
+    "1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---"
+   ]
+  },
+  {
+   "signature": [
+    "01011"
+   ],
+   "no_family": [
+    "1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE",
+    "1RB0LD_0RC1RA_1RD1RB_1RE1LE_1LF0LA_---1LA",
+    "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC",
+    "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC",
+    "1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA"
+   ],
+   "families": {
+    "R15": 1
+   },
+   "members": [
+    "1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC"
+   ]
+  },
+  {
+   "signature": [
+    "010111"
+   ],
+   "no_family": [
+    "1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC"
+   ],
+   "families": {
+    "R08": 4,
+    "R04": 1
+   },
+   "members": [
+    "1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA",
+    "1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB",
+    "1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA",
+    "1RB1RC_1LC0RE_1LD0LB_1RA1LC_1RA1RF_---1RD",
+    "1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB"
+   ]
+  },
+  {
+   "signature": [
+    "010111",
+    "011111"
+   ],
+   "no_family": [
+    "1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF",
+    "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
+    "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"
+   ],
+   "families": {
+    "R04": 1,
+    "R08": 2
+   },
+   "members": [
+    "1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF",
+    "1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA",
+    "1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA"
+   ]
+  },
+  {
+   "signature": [
+    "01011111"
+   ],
+   "no_family": [
+    "1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC",
+    "1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---",
+    "1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA",
+    "1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC"
+   ],
+   "families": {
+    "R02": 1
+   },
+   "members": [
+    "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF"
+   ]
+  },
+  {
+   "signature": [
+    "011111"
+   ],
+   "no_family": [
+    "1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA",
+    "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"
+   ],
+   "families": {
+    "R02": 2,
+    "R15": 1
+   },
+   "members": [
+    "1RB1LC_1LA1RE_0RD0LA_---1LB_1LD0RF_0RE1RB",
+    "1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_---0RC",
+    "1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---"
+   ]
+  },
+  {
+   "signature": [
+    "0011"
+   ],
+   "no_family": [
+    "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---",
+    "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE"
+   ],
+   "families": {
+    "R15": 1
+   },
+   "members": [
+    "1RB0RA_0RC0LE_0LD1RA_1LB0RF_0LD1LC_1RD---"
+   ]
+  },
+  {
+   "signature": [
+    "0011",
+    "0111"
+   ],
+   "no_family": [
+    "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD",
+    "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+   ],
+   "families": {
+    "R15": 1
+   },
+   "members": [
+    "1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD"
+   ]
+  },
+  {
+   "signature": [
+    "001",
+    "00111"
+   ],
+   "no_family": [
+    "1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB"
+   ],
+   "families": {
+    "R06": 1
+   },
+   "members": [
+    "1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB1RE"
+   ]
+  }
+ ],
+ "new": [
+  {
+   "signature": [
+    "001011"
+   ],
+   "no_family": [
+    "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF",
+    "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---",
+    "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---"
+   ],
+   "table_sets": [
+    "T184",
+    "T90",
+    "T90"
+   ]
+  },
+  {
+   "signature": [
+    "001111111"
+   ],
+   "no_family": [
+    "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE",
+    "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC",
+    "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC"
+   ],
+   "table_sets": [
+    "T42",
+    "T42",
+    "T54"
+   ]
+  },
+  {
+   "signature": [
+    "0111111"
+   ],
+   "no_family": [
+    "1RB0RE_1LC0LE_---1LD_1LE1LB_1RA0LF_0RD1LA",
+    "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB",
+    "1RB1RD_1LC0RF_1LD0LB_1RE0RB_---1RA_0LA1RC"
+   ],
+   "table_sets": [
+    "T109",
+    "T260",
+    "T109"
+   ]
+  },
+  {
+   "signature": [
+    "00100101",
+    "01011111"
+   ],
+   "no_family": [
+    "1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---",
+    "1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA"
+   ],
+   "table_sets": [
+    "T86",
+    "T59"
+   ]
+  }
+ ]
+}

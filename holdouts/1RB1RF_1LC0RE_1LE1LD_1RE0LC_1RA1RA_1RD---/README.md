@@ -25,7 +25,7 @@ At the moments the head is in A on the first blank cell right of everything writ
 
 Left of it the slow list is made of blocks of length 2 mod 3 (5, 8, 11, 17, …) behind a fixed head `6 2 6`. In each round one walker, an 11, moves one block to the left through the 5s (`5 11 → 11 5`), sometimes merging (`8 11 → … 14`); when it reaches the head of the list the list is rebuilt: the 2s of the fast counter are absorbed into new 5s and a new walk starts with more blocks to cross.
 
-Rebuilds seen at about 2.0·10^5, 1.06·10^7 and 1.78·10^8 steps.
+Rebuilds seen at about 2.0·10^5, 1.06·10^7, 1.78·10^8, 1.54·10^9, 5.55·10^9, 1.28·10^10, 2.25·10^10 and 4.36·10^10 steps (direct run to 1.5·10^11 steps, 24 December 2026; no halt, no ninth rebuild yet). After the fourth they no longer space out by a factor of ten: a rebuild does not reset the round length, so each new walk starts with longer rounds and has fewer doublings to make.
 
 ## What is established
 

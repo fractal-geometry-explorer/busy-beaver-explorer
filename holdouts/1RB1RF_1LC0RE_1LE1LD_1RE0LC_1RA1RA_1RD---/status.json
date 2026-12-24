@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 24 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> A two-level counter: blocks of 2 at the right end grow by one per round in doubling time while an 11 walks left through a list of 5s; rebuilt at 2e5, 1.1e7, 1.8e8 steps; open."
+  "<b>The question is open.</b> A two-level counter: blocks of 2 at the right end grow by one per round in doubling time while an 11 walks left through a list of 5s; rebuilt eight times in the first 1.5e11 steps (2e5, 1.1e7, 1.8e8, 1.5e9, 5.5e9, 1.3e10, 2.3e10, 4.4e10); open."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -63,6 +63,12 @@
    "title": "No halt in 10<sup>9</sup> steps; rebuilds",
    "text": "Direct simulation. The fast counter is the run of blocks of length 2 at the right end, after the last 8: it grows by one block in every round, and each round takes about twice as long as the one before (T′ = 2T + 9 in the regular stretches). The slow list was rebuilt at about 2.0·10<sup>5</sup>, 1.06·10<sup>7</sup> and 1.78·10<sup>8</sup> steps; between rebuilds each round makes one local change in it.",
    "where": "<code>tools/c/tmrun.c</code> (<code>at A R</code>)"
+  },
+  {
+   "level": "trusted",
+   "title": "Eight rebuilds and no halt in the first 1.5&middot;10<sup>11</sup> steps",
+   "text": "Direct simulation, 24 December 2026, with the tape printed at each of the 147 rounds. A rebuild shows as a round far shorter than the one before it. Rebuilds end at steps 203,986, 10,600,439, 178,406,527, 1,541,384,851, 5,551,652,915, 12,753,280,557, 22,532,496,161 and 43,577,858,969; the three known before are the first three. The later ones come closer together than doubling would give (the gaps are 1.4&middot;10<sup>9</sup>, 4.0&middot;10<sup>9</sup>, 7.2&middot;10<sup>9</sup>, 9.8&middot;10<sup>9</sup> and 2.1&middot;10<sup>10</sup> steps), because a rebuild does not reset the round length: the first round after the eighth rebuild already takes 8.5&middot;10<sup>7</sup> steps. Away from rebuilds the round lengths obey T&prime; = 2T + c with c one of 9, 177, 157, &minus;307 in 75 of 145 cases. There is no ninth rebuild before step 1.5&middot;10<sup>11</sup>. The exact simulator on 8-cell blocks (<code>tools/c/bytesim.c</code>, which does not print the rounds) ran on to 10<sup>12</sup> steps without a halt; 616 cells have been visited by then.",
+   "where": "<code>gcc -O2 -o tmrun tools/c/tmrun.c -I tools/c && ./tmrun 1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD--- 150000000000 at A R 100000</code>; <code>holdouts/least-touched-audit/README.md</code>"
   },
   {
    "level": "trusted",
@@ -183,6 +189,6 @@
   ]
  },
  "family": "two-level block counter (fast tail of 2s, walker in a list of 5s, rebuilds)",
- "summary": "A two-level counter: blocks of 2 at the right end grow by one per round in doubling time while an 11 walks left through a list of 5s; rebuilt at 2e5, 1.1e7, 1.8e8 steps; open. Accelerated run: no halt in 1.27e10 steps.",
+ "summary": "A two-level counter: blocks of 2 at the right end grow by one per round in doubling time while an 11 walks left through a list of 5s; rebuilt eight times in the first 1.5e11 steps (2e5, 1.1e7, 1.8e8, 1.5e9, 5.5e9, 1.3e10, 2.3e10, 4.4e10); open. Accelerated run: no halt in 1.27e10 steps.",
  "decision": "open"
 }

@@ -435,6 +435,13 @@ def _(M):
     return _depth_tsv("order-splits.tsv", "log10_steps_with_order_splits")
 
 
+@tech("direct-1e12", "Direct run to 10^12 steps (byte blocks)", "acceleration (depth only)", "2026-12-24",
+      "the least-touched machines with no deeper run", "holdouts/least-touched-audit/README.md",
+      "tools/c/bytesim.c, exact step count")
+def _(M):
+    return _depth_tsv(os.path.join(HOLD, "least-touched-audit", "depth-1e12.tsv"), "log10_steps", "result")
+
+
 @tech("rsim-checked", "Checked recursive simulation (deepest)", "acceleration (depth only)", "2026-12",
       "128 machines", "holdouts/recent-proofs/followup/rsim-checked-deep.md", "30 s; 600 s for the deepest 69")
 def _(M):
