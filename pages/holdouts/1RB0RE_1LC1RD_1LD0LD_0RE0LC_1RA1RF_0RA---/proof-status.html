@@ -162,6 +162,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py</code>, <code>holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/data/rsim_screen.json</code></p>
       </div>
       <div class="card">
+        <h3>Two passes: the halt is a carry that starts on 11</h3>
+        <p>The run alternates between a left pass that rewrites pairs (10 to 01, 11 to 00, ending at a pair that begins with 0) and a carry that reads one of nine words, a complete prefix code: five are rewritten and passed, three turn the head round, and the ninth, 11, halts. Each rule is checked for every surrounding tape by an exhaustive run of the table (stated for the table of 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---, which is this table with the states renamed A→B, B→C, C→D, D→E, E→A). The same rules hold for the two other holdouts with this table.</p>
+        <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>rules</code></p>
+      </div>
+      <div class="card">
+        <h3>The halt is excluded by the lengths of the rounds, not by the shape of the tape</h3>
+        <p>Tapes of the run with only a sea length changed can halt. Of the 617 tapes at the reset sweeps of the first 3&times;10<sup>8</sup> steps of the three runs of this table, 3 halt when the main sea is given a smaller odd length (19 to 53, 51 to 85 and 13 to 23 pairs, where the run has 750, 1,391 and 1,488); all three belong to this run. In mid round, the digit list of step 2,962,044 of 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- halts for marker distances 1, 3, 7 and 9 behind a left sea of 20 pairs and for none behind 200. So no closed set that leaves the sea lengths free excludes the halt; the n-gram decider (cells, widths up to 20, also seeded from a late real configuration), the rule-level closed-set search and a token-level n-gram search written for this table do not close.</p>
+        <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>lists</code>, <code>marker</code>, <code>resets</code>, <code>windows</code>; <code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/tcps.py</code></p>
+      </div>
+      <div class="card">
+        <h3>Three runs of one table that do not meet</h3>
+        <p>This table started in states A, B and D gives 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---, 1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA--- and the mirror image of 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB. The tapes at the reset sweeps of the three runs have no member in common in 4&times;10<sup>10</sup> steps each (984, 1,009 and 979 tapes); runs that had met would share every later one.</p>
+        <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>samerun</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -183,6 +198,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
         <p>At 10^9 steps the 1484 visits to the tape ends show 636 different kinds of change (261 of them first seen in the second half); the 10 most common cover only 50%. A visit often changes the tape far from the end the head came from (85% of visits change a word in the far half; median 3 words changed, 90th percentile 12): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 17 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 2b) reached about 10^8 steps; between its phase starts there are 12 kinds of change in 24 phases, and 9 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8). Commonest kinds: R-end visits B→B (230 times): x0 at F0 → ? (Δ 243..729); x1 at F3 → ? (Δ -729..-243); z0 → 3, rewriting nothing to 0 b^* at N0 | R-end visits A→B (155 times): x0 at F0 → ? (Δ 81..729); x1 at F3 → ? (Δ -729..-81); z0 → 2, rewriting 0 to a^* at N1 | R-end visits B→A (134 times): z0 → 2; z1 → 2, rewriting 1 to b^* 0 b^* at N0.</p>
         <p class="where"><code>holdouts/1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+      <div class="card">
+        <h3>The counter's digits on the pair grid</h3>
+        <p>At the turns of the left pass at the marker, the tape right of the head is a list of seas (01)^k and digits: the pair 00 followed by 01, 11 or 10 (values 0, 1, 2), and the carry rules add one in base 3. 94% of the marker turns of the first 3&times;10<sup>8</sup> steps have this form; the others follow a round end, where part of the list sits one cell off the grid. Left of the marker the tape is a sea, then the digits the marker has already passed.</p>
+        <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>digits --start B</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
