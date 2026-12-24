@@ -1,0 +1,10 @@
+    1000 visits: distinct frontier words    446,    438,    434
+    3000 visits: distinct frontier words   1046,   1005,    989
+   10000 visits: distinct frontier words   2914,   2742,   2655
+   30000 visits: distinct frontier words   6866,   6304,   6012
+  100000 visits: distinct frontier words  18167,  16456,  15341
+  300000 visits: distinct frontier words  41499,  36945,  33720
+  999997 visits: distinct frontier words 104097,  90557,  80993
+share of visits covered by the 50, 200, 1000 commonest words (abstraction 3): 0.547 0.679 0.801
+frontier length in pairs: share at least 10, 20, 30, 40: 0.12423 0.00837 0.00055 0.00004 ; longest 48
+T - 3*(clean blocks): min -51 max 36 ; reservoir pairs: max 82

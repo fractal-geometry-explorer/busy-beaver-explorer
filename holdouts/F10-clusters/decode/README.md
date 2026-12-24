@@ -170,10 +170,20 @@ of a setting coincide when the spread is 0). Even a queue of two blocks grows. W
 places the danger exactly: a halt needs junk next to a front block that is too small for its place, and the machine's
 own rule does not seem to produce that from any clean queue.
 
-*What a proof would take.* Relative to the frontier, the block sizes that matter stay in a bounded band, so the
-map from one generation of front blocks to the next should be a finite-state transducer acting at the frontier
-(state: the junk word, the stuck carriers and the spare trips). The conjecture is then a worst-case statement about
-iterating that transducer five times. Extracting it exactly is the next step; it was not attempted here.
+*The frontier is not finite-state (24 December, fourth pass).* The hope was that the frontier (the pairs between the
+clean prefix and the reservoir: junk, stuck carriers and the blocks behind them) takes finitely many shapes, so that
+the map from one generation to the next is a finite-state transducer. It does not. `c4/frontier_shapes.py` on
+1,000,000 visits (new mode 9 of `qsim2.cpp`, output `c4/frontier_shapes_1M.txt`) counts the distinct frontier words
+with sizes above 3 reduced to odd or even: 2,914 after 10,000 visits, 18,167 after 100,000, 104,097 after 1,000,000,
+still growing by about one new word per ten visits. Collapsing runs of clean blocks and runs of unit blocks to one
+letter each leaves 80,993. The 1,000 commonest words cover only 80% of the visits. The length of the frontier has a
+geometric tail (12% of visits have 10 or more pairs, 0.8% have 20 or more, the longest has 48), the reservoir
+reaches 82 pairs, and the spare trips T − 3·(clean blocks) range from −51 to +36.
+
+So the frontier is an unbounded word with a thin tail, like the queue of a stable but busy server, and a proof of
+the generation-minimum conjecture cannot be a finite case check. It would need a potential on frontier words of any
+length (a drift argument), with the exact trip rules as its only input. The quantity Ω above is one such potential
+for the gaps; none is known for the spare trips.
 
 Rebuild: `g++ -O2 -o qsim2 c4/qsim2.cpp; ./qsim2 4194304 0`; `./qsim2 7090 2` prints the step of
 every visit; `gcc -O2 -o direct c4/direct.c` is the plain simulator that prints the same hashes.
