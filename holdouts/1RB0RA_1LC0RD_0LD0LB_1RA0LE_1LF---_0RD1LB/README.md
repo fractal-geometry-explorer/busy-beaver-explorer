@@ -198,12 +198,12 @@ and wide enough; this is exact because everything a meeting does is additive in 
 the plain simulator from the states at 5.4·10^13 and 6.6·10^13 steps: identical clusters, gaps, head, step count
 and use counts after 40 million and 20 million meetings (4,668 and 287 jumps). In a burst it is 23 times faster.
 
-**No halt in the first 2.19·10^15 steps (trusted).** The run with `units/longjob.py` (long-run job
-`1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB-cluster-run`, target 10^16 steps, still running when this was
-written) has reached step 2,199,585,896,845,077 with 7,821,306,530 meetings and no halt; the list has 21,201
-clusters and the table 562 meetings. Tape at 10^14 steps (step 100,000,000,369,586): 12,639,660 cells, md5
+**No halt in the first 10^16 steps (trusted).** The run with `units/longjob.py 1e16` (long-run job
+`1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB-cluster-run`, finished 24 December 2026) reached step
+10,000,228,515,240,853 after 8,509,601,555 meetings without a halt. The list then has 21,180 clusters and the table
+562 meetings, none new since step 4.48·10^14. Tape at 10^14 steps (step 100,000,000,369,586): 12,639,660 cells, md5
 `fa6dc01914e72c612ddfdc0da9125fb6`; at 10^15 steps (step 1,000,000,000,691,731): 39,773,797 cells, md5
-`539e2540e86c8bdef54eaa4f5865e196`.
+`539e2540e86c8bdef54eaa4f5865e196`; at the end: 125,166,957 cells, md5 `deac7f72762ef95ef570d376e8f07994`.
 
 **Wider windows (Monte Carlo, inconclusive).** The closure of the first pass, repeated with windows of 3, 4 and 6
 units, found no halting tape in 5 rounds and almost no tape leaving the unit grammar (38, 1 and 0 samples), but

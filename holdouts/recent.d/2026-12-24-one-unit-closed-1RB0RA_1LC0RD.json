@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "lean",
  "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: a single unit can never halt, and two units do not at their first collision under the run's phase words",
- "text": "Starting from the unit <code>11100</code>, a lone unit of 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB takes only 25 forms however the head arrives, and none of its 39 meetings halts (each a Lean rule). First collisions of two units form a finite set too: a few halt if the head may arrive in any phase, none if it follows the phase words of length 12 or more that the run shows. The machine stays open: those words are measured, not proved, and later collisions are not covered. No halt in the first 2.19&middot;10<sup>15</sup> steps.",
+ "text": "Starting from the unit <code>11100</code>, a lone unit of 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB takes only 25 forms however the head arrives, and none of its 39 meetings halts (each a Lean rule). First collisions of two units form a finite set too: a few halt if the head may arrive in any phase, none if it follows the phase words of length 12 or more that the run shows. The machine stays open: those words are measured, not proved, and later collisions are not covered. No halt in the first 10<sup>16</sup> steps.",
  "rests": "lean",
  "machines": [
   "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
