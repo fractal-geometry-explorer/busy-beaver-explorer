@@ -25,7 +25,16 @@ def anyjump(tape,state,x0):
     t2,st,info=jump(tape,state,x0,None)
     if t2 is None:
         t2,st,info2=jump2(tape,state,x0,None)
-        info=info2 if t2 is not None else (info,info2)
+        if t2 is None:
+            t2,st,info3=jump3(tape,state,x0,None)
+            if t2 is None:
+                t2,st,info4=jump4(tape,state,x0,None)
+                if t2 is None:
+                    t2,st,info5=jump5(tape,state,x0,None)
+                    info=info5 if t2 is not None else (info,info2,info3,info4,info5)
+                else: info=info4
+            else: info=info3
+        else: info=info2
     return t2,st,info
 def fmt(v): return str(v) if v<10**9 else '%.3e'%v
 def drive(tape,state,x0,log,maxw=40):
@@ -40,6 +49,8 @@ def drive(tape,state,x0,log,maxw=40):
             return 'STOP '+str(info)[:200],tape,(state,x0)
         L,k=info['L'],info['k']; x0=t2.index('^')-1
         log('  width %d%s: form %d, number %s; period %d entries, count +%d, number +%d'%(k,' with 10110' if L else '',info.get('form',1),fmt(info['i']),info['P'],info['dC'],info['di']))
+        if (info.get('form')==3 and info['i']<6+info['di']) or info.get('limited'):     # the marker is near the end of the right part: go on entry by entry
+            tape,state=t2,st; w+=0.01; continue
         R,end=entries(t2,st,x0,3*info['P']+60 if L else 4*info['P']+20,20000000000 if L else 1000000000)
         if L:                       # the cheap overflow, simulated
             if end and end.startswith('EXT'): return 'EXT',end.split()[3][:-1]+'^0',k

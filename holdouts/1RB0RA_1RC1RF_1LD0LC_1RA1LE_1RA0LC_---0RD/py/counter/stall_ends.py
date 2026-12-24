@@ -20,7 +20,7 @@ def both(a):
     import subprocess
     from hybrid3 import parse
     a,v,w,t,lg=case(a)
-    if v!='EXT': return a,v.split()[0][:6]
+    if v!='EXT': return a,v[:70]
     z,b1,b2,k,C=a
     t0=build(dict(kind='ext',L='10110',k=k,C=C,Y='1101'*b1+'0011101110'+'1101'*b2+z,n=300))[:-2]+'111^0'
     o=subprocess.run([BIN+'gsimk',t0,'C','40000000000','100000000000'],capture_output=True,text=True).stdout.strip().split('\n')[-1].split()

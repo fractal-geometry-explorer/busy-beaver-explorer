@@ -6,6 +6,7 @@ from fast import BIN, run, INNER
 from verify2 import rundigits, OUT
 K=14
 DUMP=os.environ.get('ZDUMP')
+EXACT=200000
 def NP(c,mp=1):
     ep=-((-c*3**mp)//2); return 1+(-((-27*ep)//2))
 def zs(Z0,cs):
@@ -13,7 +14,7 @@ def zs(Z0,cs):
     want={NP(c):c for c in cs if c>0}
     res={0:Z0}
     if not want: return res
-    out=run([BIN+'rs2',Sp,str(max(want)),'1','100000'])
+    out=run([BIN+'rs2',Sp,str(max(want)),str(max(want)) if len(want)==1 else '1','100000'])
     for l in out:
         p=l.split()
         if len(p)==2 and p[0].isdigit() and int(p[0]) in want: res[want[int(p[0])]]=p[1][24:].ljust(len(Z0),'0')
@@ -36,32 +37,48 @@ def fit(Z0):
     return None
 CHECKED={}
 def check_boundary(Z0,pre,c0,ntok,tail,m=(2,3),omax=8):
-    """the run law hands floor(2(c-c0)/3^ntok) hits on to the tail. Check that the tail then behaves as it does on its
-    own, with the run shortened to m tokens: exact reflections against run law + zs(tail, carries) for 1..omax carries."""
+    """the run law hands floor(2(c-c0)/3^ntok) hits on to the tail. For some tails the last copy of the run takes part
+    in the hand-over: then the run is one copy shorter and that copy belongs to the tail. Returns the number j of copies
+    (0, 1 or 2) that must be moved for the hand-over to agree with exact reflections on copies of the zone with the run
+    shortened to 2 and 3 copies, at 1..omax carries; refuses if none does."""
     key=(Z0,ntok)
-    if key in CHECKED: 
-        if CHECKED[key]: raise AssertionError('NOFIT '+CHECKED[key])
-        return
-    msg=None; Lp=len(pre)
-    if Z0[Lp:Lp+4*ntok]!='1001'*ntok: msg='run not empty at the start'
-    else:
-        for mm in m:
-            Zm=Z0[:Lp]+'1001'*mm+Z0[Lp+4*ntok:]     # the first c0 hits may still change the tail once
-            cs=[c0+(-(-(o*3**mm)//2)) + j for o in range(1,omax+1) for j in (0,1,2)]+[c0+1,c0+2]
-            ex=zs(Zm,cs); tz=zs(tail,list(range(omax+2)))
-            for cc in cs:
-                dd,oo=rundigits(cc-c0,mm)
-                if ex[cc]!=pre+''.join(OUT[x] for x in dd)+tz[oo]: msg='the tail beyond a run of %d tokens does not take the carries as on its own (at %d hits)'%(mm,cc); break
-            if msg: break
-    CHECKED[key]=msg
+    if key not in CHECKED:
+        msg=None; Lp=len(pre); res=None
+        if c0 and Z0[Lp:Lp+4*ntok]!='1001'*ntok:
+            # the boundary of the run may only settle during the first c0 hits: decide on the zone after them
+            Zb=zs(Z0,[c0])[c0]
+            if Zb[Lp:Lp+4*ntok]!='1001'*ntok: msg='run not empty at the start'
+            else:
+                try: res=check_boundary(Zb,pre,0,ntok,tail,m=m,omax=omax)
+                except AssertionError as e: msg=str(e)[6:]
+            CHECKED[key]=(msg,res)
+        elif Z0[Lp:Lp+4*ntok]!='1001'*ntok: msg='run not empty at the start'
+        else:
+            for j in (0,1,2):
+                ok=True; tj='1001'*j+tail; tz=zs(tj,list(range(omax+2)))
+                for mm in m:
+                    Zm=Z0[:Lp]+'1001'*(mm+j)+Z0[Lp+4*ntok:]     # the first c0 hits may still change the tail once
+                    cs=[c0+(-(-(o*3**mm)//2)) + i for o in range(1,omax+1) for i in (0,1,2)]+[c0+1,c0+2]
+                    ex=zs(Zm,cs)
+                    for cc in cs:
+                        dd,oo=rundigits(cc-c0,mm)
+                        if ex[cc]!=pre+''.join(OUT[x] for x in dd)+tz[oo]: ok=False; break
+                    if not ok: break
+                if ok: res=j; break
+            if res is None: msg='the tail does not take the carries as on its own, with 0, 1 or 2 copies of the run added to it'
+        CHECKED[key]=(msg,res)
+    msg,res=CHECKED[key]
     if msg: raise AssertionError('NOFIT '+msg)
+    return res
 def zoneR(Z0,c,info=None):
     if c<=K: return zs(Z0,[c])[c]
     f=fit(Z0)
     if f is None: return zoneG(Z0,c)
     pre,c0,ntok,tail=f
     d,out=rundigits(c-c0,ntok)
-    if out: check_boundary(Z0,pre,c0,ntok,tail)
+    if out:
+        j=check_boundary(Z0,pre,c0,ntok,tail)
+        if j: ntok-=j; tail='1001'*j+tail; d,out=rundigits(c-c0,ntok)
     if info is not None: info.append((ntok,len(rundigits(c-c0)[0]),out))
     if out: tail=zoneR(tail,out,info)
     return pre+''.join(OUT[x] for x in d)+tail
@@ -84,8 +101,8 @@ def zoneG(Z0,c,M=700):
     (read as a plain base-3 number, low digit first, in one of the two alignments); P and dN are read off M hits and
     checked on three periods"""
     if DUMP: open(DUMP,'w').write('%s %d\n'%(Z0,c))
+    if c<=EXACT: return zs(Z0,[c])[c]          # small counts: exact reflections
     r=zs(Z0,range(1,M+1))
-    if c<=M: return r[c]
     for a in (0,1):
         q={}
         for n in range(M-600,M+1):
