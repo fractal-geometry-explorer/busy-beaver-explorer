@@ -75,9 +75,8 @@ step 10^6, nothing left of 1,195 after 7·10^7, nothing left of 1,410 after 6·1
 
 **What this says about halting.** The tail holds at least 0.29 cells per tick after tick 1,000 and gains 8 cells per
 22-cycle and 6 per 27-cycle, so a halt would need a break between stretches that eats the whole tail, or a `000`
-inside the region; neither has been ruled out. What decides whether a 22-stretch is followed by 22 or 27 is not
-known: the cycle count mod 22 does not settle it. That choice, and the exact cycle count of the next stretch, are
-the two laws still missing; with them the machine becomes a short list of stretch sizes updated once per crossing.
+inside the region; neither has been ruled out. The next section gives the two laws that say which stretch comes
+next and how long it is.
 
 ```sh
 python3 holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/py/macro.py 3000000       # model = machine
@@ -86,6 +85,65 @@ gcc -O2 -o /tmp/ticks holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/c/ticks
 python3 holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/py/regimes.py /tmp/ticks.txt
 gcc -O2 -o /tmp/snap holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/c/snap.c
 /tmp/snap 9000000000 62532 65039 67612 | python3 holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/py/strata.py 420
+```
+
+## The two stretch laws, and no halt in 1.2359·10^14 steps (24 December 2026, measured)
+
+`c/rsim.cpp` runs the fill-and-transduce model on runs instead of cells: the tape is two stacks of blocks
+(pattern, count), and a pass that meets a long block whose pattern returns the head to the same state jumps the
+whole block. It counts raw machine steps exactly. Checked against the plain machine: the whole tape at ticks 5, 20,
+100, 331, 1,000, 5,000, 20,000 and 40,000, and the step count at tick 195,771 (29,998,814,083, the same as
+`c/ticks.c`). **It reaches 12,000,000 ticks, which is 123,594,446,670,983 machine steps, in about ten minutes, with
+no halt.** (The earlier bound was 4.14·10^10 steps.)
+
+From tick 20,000 to tick 12,000,000 the run is 183 stretches (`py/stretches_12M.txt`, read by `py/stretches.py`).
+
+**Law 1: what follows is set by how the crossing `00` meets the tail, and there are eleven ways.** The last six runs
+before the tail at the moment the cycle breaks decide the rest, with no exception in 182 breaks:
+
+| stretch | last runs at the break | break (ticks) | next stretch | seen |
+|---|---|---|---|---|
+| 22 | `2 2 2 4 3 .` | 134 | 27 | 28 |
+| 22 | `6 6 6 6 8 9` | 80 | 22 | 28 |
+| 22 | `6 10 2 8 3 .` | 95 | 22 | 26 |
+| 22 | `6 6 10 4 3 .` | 95 | 22 | 26 |
+| 22 | `6 6 6 6 6 12` | 92 | 22 | 23 |
+| 22 | `6 2 2 2 2 .` | 22 | 22 | 23 |
+| 27 | `6 2 10 4 7 8` | 101 | 22 | 9 |
+| 27 | `2 6 2 6 6 .` | 115 | 22 | 8 |
+| 27 | `2 10 6 10 2 8` | 126 | 22 | 4 |
+| 27 | `6 2 6 . 7 12` | 156 | 22 | 4 |
+| 27 | `10 2 8 3 6 12` | 167 | 22 | 3 |
+
+(Break lengths here are as `c/rsim.cpp` detects them, 14 ticks shorter than in `py/regimes.py`.) The six ways a
+22-stretch can end are close to equally frequent, so a 27-stretch follows about one time in six (28 of 154). Which
+way occurs depends on the tick of the cycle at which the `00` arrives, that is on the crossing time mod 22, and the
+sequence of ways looks random; one run of 40 22-stretches in a row occurs between ticks 4.1 and 10.0 million.
+
+**Law 2: the crossing time is the number of `2 10 6` triples divided by 6.** The `00` crosses a stretch of 6s in a
+single pass, takes one cycle per 6 triples of `2 10 6` (in either cycle), and loses a little time at each cluster.
+With t the number of triples in the region when a stretch starts and q its number of cycles:
+
+- 22-stretch: q = t/6 + r;
+- 27-stretch: q = (6/5)(t/6 + r), because the tail lays down one new triple per cycle while the `00` catches up at 6
+  per cycle; it adds q triples, so t grows by the factor 1.2 at every 27-stretch and stays put otherwise;
+- the remainder r grows slowly with the number of clusters: 18 at tick 20,829, 65 at 199,200, 121 at 982,487, 203
+  at 3,659,066, 303 at 11,680,967, while t/6 grows from 22 to 11,391.
+
+So the run from tick 20,000 on is, to the precision of r, a walk: draw one of six endings; five keep t, one
+multiplies it by 1.2.
+
+**What is still missing for a decision.** (a) A proof that the eleven endings are all there are: the ending depends
+on the arrival tick, the shape of the `00` and the shape of the left store it restarts from, and only the first has
+been varied by the run. (b) The clusters: 4,500 blocks at tick 11.7 million, each crossed and changed once per
+stretch; their shapes repeat but no closed list is proved. (c) The left 2,000 cells, which change at ever longer
+intervals. None of the eleven endings comes near a halt: the tail holds over 32% of all cells at every stretch start after tick 20,000.
+
+```sh
+g++ -O2 -o /tmp/rsim holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/c/rsim.cpp
+/tmp/rsim 12000000 /tmp/dump.txt > /tmp/stretches.txt        # prints the step count at the end
+python3 holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/py/stretches.py /tmp/stretches.txt /tmp/dump.txt
+/tmp/rsim 40001 /tmp/d.txt 5 20 100 331 1000 5000 20000 40000   # run lists to compare with c/snap.c
 ```
 
 ## Rules proved in Lean (`lean/Rules.lean`, generated by `lean/rules.py`)
@@ -100,10 +158,10 @@ machine halts only when D reads 0 with a 0 to its right (E reading 0). No rule f
 
 ## For later
 
-- Write the pass as a transducer on run lengths (it is one: a pending count and a one-cell offset) and prove the
-  two boundary cycles and the crossing speeds as rules, so that a simulator can jump whole stretches.
-- With that simulator, log each crossing: the list of stretch sizes before and after, the break type, and whether
-  22 or 27 follows. Fit the two missing laws and look for the same layering one level up in the left 2,000 cells.
+- Prove the two boundary cycles, the 6-triples-per-cycle crossing and the eleven endings as rules on run lengths
+  (the pass is a transducer with a pending count and a one-cell offset; `c/rsim.cpp` already finds its block jumps).
+- Vary the shape of the `00` and of the left store by hand to see whether a twelfth ending exists.
+- List the cluster shapes and their change per crossing; look for the same layering in the left 2,000 cells.
 
 ## Check
 

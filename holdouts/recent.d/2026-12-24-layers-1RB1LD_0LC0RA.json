@@ -2,8 +2,8 @@
  "date": "2026-12-24",
  "prs": [],
  "kind": "structure",
- "title": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB: the irregular region is layered",
- "text": "The region of 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB is not irregular. The machine only ever fills the nearest 00 and then reads rightwards as a small transducer (checked against the machine). On top of that, the region is long stretches of 6-runs and of 2 10 6, the cells before the tail repeat with period 22 or 27 ticks, and a single 00 crosses the region once per stretch; 81 stretches in 3e10 steps follow a simple succession pattern. Measured, not proved; the machine stays open.",
+ "title": "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB: layered region, two stretch laws, no halt in 1.2359e14 steps",
+ "text": "The region of 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB is not irregular. The machine only ever fills the nearest 00 and then reads rightwards as a small transducer (checked against the machine). On top of that, the region is long stretches of 6-runs and of 2 10 6, the cells before the tail repeat with period 22 or 27 ticks, and a single 00 crosses the region once per stretch; 81 stretches in 3e10 steps follow a simple succession pattern. A simulator on runs with block jumps (step counts checked against the plain machine) reaches 12 million ticks, 1.2359e14 steps, without a halt. Over 183 stretches, what follows a stretch is fixed by one of eleven ways the 00 meets the tail, and the length of a stretch is the number of 2 10 6 triples divided by 6 plus a small remainder. Measured, not proved; the machine stays open.",
  "rests": "computation",
  "machines": [
   "1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB"
