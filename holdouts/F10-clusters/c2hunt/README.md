@@ -260,6 +260,46 @@ from the blank tape up to there. The exact orbit job was then paused at **n = 6,
 `c2model scan 4400000001 5017640001` gives the exact job's `calls=617640000 dig=513fa0f5a347513d`. The exact jobs
 stay paused; the class search above replaces them.
 
+## The list rules are theorems (24 December)
+
+Until now the list model (`model.py`) was a description fitted to traces and then tested against the machine.
+Its rules are now proved for every block length, as single events (one bounce, one turn) that the model strings together.
+
+`prover.py` runs the machine on a tape whose blocks have symbolic lengths (`(01)^K` with K any number above a
+stated bound). It steps the machine exactly and does only two things to a block: it crosses it in one go when
+one copy is crossed in the same state (induction on the length), with or without a few cells of pattern that
+travel with the head, and otherwise it takes one copy off when the bounds say there is one. A tape end is blank
+or a WALL, cells the run is not allowed to touch, so a statement proved next to a wall holds whatever is behind it.
+
+`rules.py` lists 49 rules of the form "this state reaches that state" (two of them "this state halts") and
+`python3 rules.py prove` proves all 49 (under a second). Besides the three states of `model.py` (EV2, pinch P, walk W) there
+are three in-between ones: the sweep S, the state M right after a walk has merged two blocks, and the walk B
+against the blank end. The rules are single events:
+
+| group | rules |
+|---|---|
+| sweep | start; pass a `\|` in front of a block; run into `\| \|` (halt); lone 1 at the right end; turn at the right end, at a `y` or at an `x`, back to a `\|` (pinch) or a `y` (walk) |
+| pinch | one bounce `K \| (m+2) x r` to `(K+1) \| m x (r+1)`; the end with m = 1 (a `y` and a sweep) and with m = 0 (the head leaves left to a `\|`, a `y` or the blank end); `Q \| \| m x` fuses the two `\|`; `\| \| m x` at the blank end halts |
+| walk | one bounce `K y (a+1) x r` to `K y a x (r+1)`; the merge into one block of K + r + 3 units |
+| after a merge | at the blank end, under `\|`, under `\| \|`, under `Q \|` (three left contexts), under `Q \| \|`, under `y` |
+| blank end | one bounce of `m x r`, and the end with m = 0 |
+
+Each closed form of `model.py` is one of these bounces repeated (m/2 pinch bounces, a walk bounces, the walk
+against the blank end), so it follows by induction on the count.
+
+Three checks tie this together, all passing:
+
+* `python3 rules.py test 300`: every rule on the plain machine (no prover) with random numbers and random tokens
+  behind each wall, 14,700 runs.
+* `python3 rules.py check 4000` (4 minutes): applying the rules one at a time gives the same f(n) as `model.py`
+  for n = 5 to 3,999, and from 40,000 random states the rules reach the state `model.py` gives in all 35,551
+  cases where `model.py` has a rule (0 different, 0 without a rule here).
+* The class search above stops whenever the model has no rule; it had 0 stops below 2^56.
+
+What is proved: each of the 49 rules, for all block lengths (given that `prover.py` is right, which the plain-machine
+test guards). What is tested, not proved: that `model.py` and the C++ copies of it are these rules iterated. What stays
+open is unchanged: nobody knows that the rules never lead to one of the two halting rules from the blank tape.
+
 ## Files and checks
 
     g++ -O2 -w -o c2hunt holdouts/F10-clusters/c2hunt/c2hunt.cpp
@@ -277,6 +317,7 @@ stay paused; the class search above replaces them.
     (cd holdouts/F10-clusters/c2hunt && g++ -O2 -w -o c2lists c2lists.cpp && python3 model_big.py 20000 60 8)   # 4 s
     g++ -O2 -w -o c2near holdouts/F10-clusters/c2hunt/c2near.cpp && ./c2near 1 2000000   # 30 s
     g++ -O2 -w -o c2classes holdouts/F10-clusters/c2hunt/c2classes.cpp && ./c2classes 36 20 0 1  # dig=53e1033fa8abfc82 (11 s)
+    (cd holdouts/F10-clusters/c2hunt && python3 rules.py prove && python3 rules.py test 300)   # 49 of 49 rules proved
 
 `orbit` and `scan` write `state.txt` and `PROGRESS` in the current directory (or `$LR_CKPT`) and resume from them;
 `verify.py` checks a checkpoint. `c2first N0 N1` prints the smallest first block per call (`c2first -1 0 1 < list`
