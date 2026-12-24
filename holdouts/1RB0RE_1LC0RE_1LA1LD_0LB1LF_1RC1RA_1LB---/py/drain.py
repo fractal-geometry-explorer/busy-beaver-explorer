@@ -24,6 +24,12 @@ LOCAL = [
      "next block."),
     ("stop", "L 0 1 0 0 B> 1 0 1 R", "L 0 A> 1 1 1 1 1 1 R",
      "No copy left in the block (it was even): the head takes one copy of `01` from the next block and turns right."),
+    ("stop1", "L 0 1 0 1 1 0 B> 1 0 1 R", "L 0 B> 1 1 1 1 1 1 1 1 R",
+     "No copy left in the block and a separator 1 on its left: the head takes that 1 and two copies of `01` from the "
+     "next block and turns right."),
+    ("stopodd", "L 0 1 1 0 1 0 B> 1 0 1 R", "L 0 B> 1 1 1 1 1 1 1 1 R",
+     "One copy left in the block and a separator 1 on its left: the head takes that copy, the 1 and one copy of "
+     "`01` from the next block and turns right."),
     ("rpA", "L 0 A> 1 (11)^m 1 1 0 1 R", "L 0 (01)^m 0 B> 1 1 1 1 R",
      "Going right, a run of 2m+3 ones before a 0 becomes the block `(01)^m`, a separator and three ones (start in A)."),
     ("rpB", "L 0 B> 1 (11)^m 1 1 0 1 R", "L 0 (01)^m 0 B> 1 1 1 1 R",
@@ -211,6 +217,128 @@ theorem drain_odd (cs : List Nat) (c n d : Nat) (L : Tape) :
     fun _ => rfl
   rw [e2] at h6
   exact (Reach.of_steps h1).trans ((Reach.of_steps h2).trans (h3.trans (h4.trans (h5.trans (Reach.of_steps h6)))))
+
+/-! ## Trips across a separator 1
+
+Overflow and rebuild trips leave separators 1 in the list.  The first trip that stops at such a separator clears
+it: if the block behind it is even the block on its left loses two copies and the even block gains one (`drain2`);
+if it is odd the block on its left loses one (`drain_odd1`).  `trip_of_turn` is the part all trips share. -/
+
+/-- The trip around any turn: the head crosses the last block and the listed odd blocks, turns in `X` leaving
+`X'`, and rebuilds what it crossed; the last block gains three copies. -/
+theorem trip_of_turn (cs : List Nat) (c : Nat) (X X' : Tape)
+    (hturn : ∀ V : Tape, Reach ⟨cons false (cons true (cons false (cons false X))), cons true (cons false (cons true V)), .B⟩
+      ⟨cons false X', rep 8 [true] V, .B⟩) :
+    Reach ⟨cons true (cons true (cons false (cons false (rep (2 * c + 3) [true, false] (cons false (OL cs X)))))), blank, .B⟩
+      ⟨cons true (cons true (cons false (cons false (rep (2 * c + 6) [true, false] (cons false (OL cs X')))))), blank, .B⟩ := by
+  have h1 := enter (rep c [true, false, true, false] (cons true (cons false (cons false (OL cs X))))) blank
+  rw [← blk_odd, cons_false_blank] at h1
+  have h2 := zz c (cons true (cons false (cons false (OL cs X)))) (rep 5 [true] blank)
+  have h3 := descend cs X (rep c [true, true, true, true] (rep 5 [true] blank))
+  have h4 := hturn (RW cs (rep c [true, true, true, true] (rep 5 [true] blank)))
+  have h5 := ascend cs X' (rep c [true, true, true, true] (rep 5 [true] blank))
+  have h6 := finB (2 * c + 5) (OL cs X')
+  have e : cons true (rep (2 * c + 5) [true, true] (cons true (cons true blank)))
+      = rep 8 [true] (rep c [true, true, true, true] (rep 5 [true] blank)) :=
+    congrArg (cons true) (ones_norm 7 c 5 (2 * c + 5) _ (by omega)).symm
+  rw [e, ← rot_ft] at h6
+  exact (Reach.of_steps h1).trans ((Reach.of_steps h2).trans (h3.trans (h4.trans (h5.trans (Reach.of_steps h6)))))
+
+/-- The turn in an even block `(01)^(2n+2)` behind a separator 1: the block on its left loses two copies, the
+separator becomes 0 and the even block gains one copy. -/
+theorem turn2 (n d : Nat) (L V : Tape) :
+    Reach ⟨cons false (cons true (cons false (cons false (rep (2 * n + 2) [true, false]
+        (cons true (rep (d + 2) [true, false] L)))))), cons true (cons false (cons true V)), .B⟩
+      ⟨cons false (rep (2 * n + 3) [true, false] (cons false (rep d [true, false] L))), rep 8 [true] V, .B⟩ := by
+  have h1 := pass (rep n [true, false, true, false] (cons true (rep (d + 2) [true, false] L))) V
+  rw [← blk_even] at h1
+  have h2 := zz n (cons true (rep (d + 2) [true, false] L))
+    (cons true (cons false (cons true (cons true (cons true (cons true (cons true V)))))))
+  have h3 := stop1 (rep d [true, false] L)
+    (rep n [true, true, true, true] (cons true (cons false (cons true (cons true (cons true (cons true (cons true V))))))))
+  have h4 := rpB (2 * n + 3) (rep d [true, false] L) (rep 4 [true] V)
+  have e : cons true (rep (2 * n + 3) [true, true] (cons true (cons true (cons false (cons true (rep 4 [true] V))))))
+      = cons true (rep 7 [true] (rep n [true, true, true, true]
+        (cons true (cons false (cons true (cons true (cons true (cons true (cons true V)))))))))  :=
+    congrArg (cons true) (ones_norm 7 n 1 (2 * n + 3) _ (by omega)).symm
+  rw [e, ← rot_ft] at h4
+  exact (Reach.of_steps h1).trans ((Reach.of_steps h2).trans ((Reach.of_steps h3).trans (Reach.of_steps h4)))
+
+/-- The turn at an odd block `(01)^(2c+3)` behind a separator 1: the block on its left loses one copy and the
+separator becomes 0. -/
+theorem turn3 (c d : Nat) (L V : Tape) :
+    Reach ⟨cons false (cons true (cons false (cons false (rep (2 * c + 3) [true, false]
+        (cons true (rep (d + 1) [true, false] L)))))), cons true (cons false (cons true V)), .B⟩
+      ⟨cons false (rep (2 * c + 3) [true, false] (cons false (rep d [true, false] L))), rep 8 [true] V, .B⟩ := by
+  have h1 := pass (rep c [true, false, true, false] (cons true (cons false (cons true (rep (d + 1) [true, false] L))))) V
+  rw [← blk_odd] at h1
+  have h2 := zz c (cons true (cons false (cons true (rep (d + 1) [true, false] L))))
+    (cons true (cons false (cons true (cons true (cons true (cons true (cons true V)))))))
+  have h3 := stopodd (rep d [true, false] L)
+    (rep c [true, true, true, true] (cons true (cons false (cons true (cons true (cons true (cons true (cons true V))))))))
+  have h4 := rpB (2 * c + 3) (rep d [true, false] L) (rep 4 [true] V)
+  have e : cons true (rep (2 * c + 3) [true, true] (cons true (cons true (cons false (cons true (rep 4 [true] V))))))
+      = cons true (rep 7 [true] (rep c [true, true, true, true]
+        (cons true (cons false (cons true (cons true (cons true (cons true (cons true V)))))))))  :=
+    congrArg (cons true) (ones_norm 7 c 1 (2 * c + 3) _ (by omega)).symm
+  rw [e, ← rot_ft] at h4
+  exact (Reach.of_steps h1).trans ((Reach.of_steps h2).trans ((Reach.of_steps h3).trans (Reach.of_steps h4)))
+
+/-- **drain2, any number of odd blocks at the right end.**  From
+`L (01)^(d+2) 1 (01)^(2n+2) 0 (01)^(2c₁+3) 0 ... 0 (01)^(2c+3) 0011 B>` on blank tape the head comes back to the right end
+with `L (01)^d 0 (01)^(2n+3) 0 (01)^(2c₁+3) 0 ... 0 (01)^(2c+6) 0011 B>`. -/
+theorem drain2 (cs : List Nat) (c n d : Nat) (L : Tape) :
+    Reach ⟨cons true (cons true (cons false (cons false (rep (2 * c + 3) [true, false] (cons false
+        (OL cs (rep (2 * n + 2) [true, false] (cons true (rep (d + 2) [true, false] L))))))))), blank, .B⟩
+      ⟨cons true (cons true (cons false (cons false (rep (2 * c + 6) [true, false] (cons false
+        (OL cs (rep (2 * n + 3) [true, false] (cons false (rep d [true, false] L))))))))), blank, .B⟩ :=
+  trip_of_turn cs c _ _ (turn2 n d L)
+
+/-- **drain-odd1, any number of odd blocks at the right end.**  From
+`L (01)^(d+1) 1 (01)^(2c'+3) 0 (01)^(2c₁+3) 0 ... 0 (01)^(2c+3) 0011 B>` on blank tape the head comes back to the right
+end with `L (01)^d 0 (01)^(2c'+3) 0 (01)^(2c₁+3) 0 ... 0 (01)^(2c+6) 0011 B>`. -/
+theorem drain_odd1 (cs : List Nat) (c c' d : Nat) (L : Tape) :
+    Reach ⟨cons true (cons true (cons false (cons false (rep (2 * c + 3) [true, false] (cons false
+        (OL cs (rep (2 * c' + 3) [true, false] (cons true (rep (d + 1) [true, false] L))))))))), blank, .B⟩
+      ⟨cons true (cons true (cons false (cons false (rep (2 * c + 6) [true, false] (cons false
+        (OL cs (rep (2 * c' + 3) [true, false] (cons false (rep d [true, false] L))))))))), blank, .B⟩ :=
+  trip_of_turn cs c _ _ (turn3 c' d L)
+
+/-- **drain2, last block even.**  From `L (01)^(d+2) 1 (01)^(2n+2) 0011 B>` on blank tape the head comes back to the
+right end with `L (01)^d 0 (01)^(2n+6) 0011 B>`. -/
+theorem drain2_last (n d : Nat) (L : Tape) :
+    Reach ⟨cons true (cons true (cons false (cons false (rep (2 * n + 2) [true, false]
+        (cons true (rep (d + 2) [true, false] L)))))), blank, .B⟩
+      ⟨cons true (cons true (cons false (cons false (rep (2 * n + 6) [true, false]
+        (cons false (rep d [true, false] L)))))), blank, .B⟩ := by
+  have h1 := enter (rep n [true, false, true, false] (cons true (rep (d + 2) [true, false] L))) blank
+  rw [← blk_even, cons_false_blank] at h1
+  have h2 := zz n (cons true (rep (d + 2) [true, false] L)) (rep 5 [true] blank)
+  have h3 := stop1 (rep d [true, false] L) (rep n [true, true, true, true] (rep 5 [true] blank))
+  have h4 := finB (2 * n + 5) (rep d [true, false] L)
+  have e : cons true (rep (2 * n + 5) [true, true] (cons true (cons true blank)))
+      = cons true (rep 7 [true] (rep n [true, true, true, true] (rep 5 [true] blank))) :=
+    congrArg (cons true) (ones_norm 7 n 5 (2 * n + 5) _ (by omega)).symm
+  rw [e, ← rot_ft] at h4
+  exact (Reach.of_steps h1).trans ((Reach.of_steps h2).trans ((Reach.of_steps h3).trans (Reach.of_steps h4)))
+
+/-- **drain-odd1, the last block itself.**  From `L (01)^(d+1) 1 (01)^(2c+3) 0011 B>` on blank tape the head comes
+back to the right end with `L (01)^d 0 (01)^(2c+6) 0011 B>`. -/
+theorem drain_odd1_last (c d : Nat) (L : Tape) :
+    Reach ⟨cons true (cons true (cons false (cons false (rep (2 * c + 3) [true, false]
+        (cons true (rep (d + 1) [true, false] L)))))), blank, .B⟩
+      ⟨cons true (cons true (cons false (cons false (rep (2 * c + 6) [true, false]
+        (cons false (rep d [true, false] L)))))), blank, .B⟩ := by
+  have h1 := enter (rep c [true, false, true, false] (cons true (cons false (cons true (rep (d + 1) [true, false] L))))) blank
+  rw [← blk_odd, cons_false_blank] at h1
+  have h2 := zz c (cons true (cons false (cons true (rep (d + 1) [true, false] L)))) (rep 5 [true] blank)
+  have h3 := stopodd (rep d [true, false] L) (rep c [true, true, true, true] (rep 5 [true] blank))
+  have h4 := finB (2 * c + 5) (rep d [true, false] L)
+  have e : cons true (rep (2 * c + 5) [true, true] (cons true (cons true blank)))
+      = cons true (rep 7 [true] (rep c [true, true, true, true] (rep 5 [true] blank))) :=
+    congrArg (cons true) (ones_norm 7 c 5 (2 * c + 5) _ (by omega)).symm
+  rw [e, ← rot_ft] at h4
+  exact (Reach.of_steps h1).trans ((Reach.of_steps h2).trans ((Reach.of_steps h3).trans (Reach.of_steps h4)))
 '''
 
 

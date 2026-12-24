@@ -92,15 +92,17 @@ first even block, or at an odd block behind a separator 1. Eight rules cover eve
 | rule | when | what happens |
 |---|---|---|
 | drain | stop block behind 0, block on its left not empty | left block −1, last block +3 (`drain_even`, `drain_odd`) |
-| drain2 | stop block behind 1, left block at least 2 | left block −2, that 1 becomes 0, stop block +1, last +3 |
-| drain-odd1 | an odd block behind a 1 (not the first block), left block not empty | left block −1, that 1 becomes 0, last +3 |
+| drain2 | stop block behind 1, left block at least 2 | left block −2, that 1 becomes 0, stop block +1, last +3 (`drain2`, `drain2_last`) |
+| drain-odd1 | an odd block behind a 1 (not the first block), left block not empty | left block −1, that 1 becomes 0, last +3 (`drain_odd1`, `drain_odd1_last`) |
 | overflow | every block odd, back to the first | first block +2, every later separator becomes 1, a new block of 2 at the end |
 | rebuild-left | the first block is the even one | first block +1, a block of 1 behind a 1 appears in front of it, every later separator becomes 1, a new block of 2 at the end |
 | rebuild | stop block behind 0, left block empty behind 0 | the empty block goes; stop block +1 behind a 1; every later separator becomes 1; a new block of 2 at the end |
 | unwall | stop block behind 0, left block empty behind 1 | the cells `1 0` go and the two blocks around them join; last +3 |
 | merge | stop block behind 1, left block one copy behind 1 | `1 01 1` becomes `01`: three blocks join into one; last +3 |
 
-So the separators 1 are a second kind of marker: overflow and rebuild set them, and each is cleared the first time
+The first three rules are proved in Lean for any number of crossed blocks (`lean/Drain.lean`; the crossed odd blocks
+with at least 3 copies and the even stop block with at least 2); they are all but 134 of the first 10^11 trips.
+The other five are checked against the raw machine only. The separators 1 are a second kind of marker: overflow and rebuild set them, and each is cleared the first time
 the counter reaches it, at the price of two copies instead of one. Checks:
 
 - all 3,493 trips of the raw run in the first 3x10^7 steps follow the table (`py/trip_table.py run 3e7`: 3,391
@@ -130,14 +132,14 @@ decide the machine: a halt depends on which block is empty when.
 ## Status
 
 Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), the three sweep rules
-(`lean/Rules.lean`), and the drain step of the list of blocks for any number of blocks (`lean/Drain.lean`). C: no
+(`lean/Rules.lean`), and the three drain rules of the list of blocks for any number of blocks (`lean/Drain.lean`). C: no
 halt in 4*10^9 steps. A table of eight trip rules, checked against the raw machine but not proved, covers every
 trip of the run, and followed alone it runs 10^11 trips. One shape of the list halts; nothing shows the run avoids it.
 
 ## For later
 
-- The seven rules other than drain are checked against the raw machine, not proved. Each is one or two more
-  symbolic lemmas on top of `lean/Drain.lean` (a turn across a separator 1, the turn at the left end).
+- Overflow, the two rebuilds, unwall and merge are checked against the raw machine, not proved. Each is one more
+  turn lemma for `trip_of_turn` in `lean/Drain.lean`, plus a way right that sets the separators to 1.
 - The shape that halts needs an empty block between two separators 1. An invariant that rules it out, or a list
   of the run that reaches it, would decide the machine.
 - Compare it with `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA`, which looks like the same mechanism in base 4.
