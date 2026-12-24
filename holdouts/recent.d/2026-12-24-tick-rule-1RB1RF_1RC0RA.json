@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "proof",
+ "title": "The counter tick of the sweep-counter pair proved in Lean",
+ "text": "For 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- (and so for 1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---, the same table started in B) the counter tick is now a kernel-checked theorem for any number of digits passed and any sea widths: one marker turn is a base-3 increment. On 112 tapes of the family that do halt, the halting word shows in the tail 2 to 164 marker turns before the halt, once the tail is cut into the words a carry will use, and it never leaves again; on 1,200 tapes that did not halt it never shows. That gives a clear target for an invariant, but no closed set has been found. Both machines stay open.",
+ "rests": "kernel",
+ "machines": [
+  "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+  "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---"
+ ]
+}
