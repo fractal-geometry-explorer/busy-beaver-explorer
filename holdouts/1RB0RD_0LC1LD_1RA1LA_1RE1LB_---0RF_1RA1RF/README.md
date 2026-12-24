@@ -160,3 +160,25 @@ What a proof now needs: a description of the left part that is closed under the 
 before the gap at the end of a visit. The parity of the runs near the block is the place to look; a plain
 "no 00" left part is too weak, and so is any argument that treats the trips to the left as arbitrary.
 
+## A left part described by cell patterns is not enough either (24 December 2026, later)
+
+- **The bound of four is exact on the real run as far as measured:** `py/budget.py 1e9` gives 21,383 visits, each
+  gaining 4 cells and losing 1 (163 visits), 2 (9,016), 3 (163) or 4 (12,041). The block is 18,737 at the end.
+- **What the real left part never contains** (1,015 visits in 3e7 steps, runs clipped at 9): half of all runs are
+  single 1s; two long runs are almost never neighbours (the pairs 4 8, 5 9, 6 8, 6 9, 7 8, 7 9, 8 8, 8 9, 9 8
+  and 9 9 never occur, and 3 6, 4 7, 5 6 fewer than 20 times in a million pairs); a run of 4 or more is never
+  followed by 2 and then 1. Of the 377 possible 12-cell
+  patterns without `00` it uses 328, of the 2,584 possible 16-cell patterns 1,654.
+- **But those patterns do not protect the block.** `py/random_left.py` builds random left parts from the real
+  16-cell patterns, ending in one of the 23 real endings, and starts a visit on them: 12 of 11,743 lose 5 to 8
+  cells (0.1%). At that rate the real run would have shown about 21 such visits and shows none, so what protects
+  it is of longer range than 16 cells.
+- `py/closure_ngram.py` is the closure test with the left part learned as N-cell patterns. It works (N = 6 runs
+  to a failure in a minute, as it must) but is too slow in Python for N = 12 and 14, and by the test above it
+  would most likely not close there either.
+
+So the next description to try is not a pattern language. Two leads from the traces: a visit costs an extra
+bounce when a trip to the left comes back through an even number of single 1s, and the trips are long chains of
+the same four moves (bridge, D gap, pass, bounce) that carry a gap or a single 1 across many runs. A statement
+about how many single 1s such a chain can deliver to the block, by parity, is what is missing.
+
