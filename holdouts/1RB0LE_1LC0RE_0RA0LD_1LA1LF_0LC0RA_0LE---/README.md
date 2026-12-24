@@ -256,9 +256,17 @@ defects, and that the run only meets the covered shapes.
 another event when P is a word of ones of any length, or in phase b = 2 (at least 2 digits) or b = 3 (at least 3),
 or empty at the end of the chain (an empty R) or before an item with a = 1. Q may have a single digit (two if b is 2 or 3);
 Q of the first item leaves at least two zero digits. The proof only keeps what the rest of the
-change needs: the return leaves the chain in A, and the first Q then begins with zero digits. In the 400 changes of era followed so far Z always has a digit at the change, so the theorem does not reach the real run yet: Z not empty is the next case here.
+change needs: the return leaves the chain in A, and the first Q then begins with zero digits. In the 400 changes of era followed so far Z always has a digit at the change, so this theorem alone does not reach the real run; the next one does.
 `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/narrow_port.py` writes the file, and its `check` finds an event after all of 1,500 random
-covered chains. Open: an empty Q, an empty P before an item with a = 2 or 3, Z not empty, and chains with defects.
+covered chains. Open: an empty Q, an empty P before an item with a = 2 or 3, and chains with defects.
+
+**A first word Z** (`stage_z`, `lean/StageZ.lean`, kernel only). The same holds when Z is not empty. At a change of stage Z is all
+ones. The return passes each digit `1010`, leaves `1000` and is back on the event cell in A. The tape then begins in one of four
+ways (`Fr`), and the automaton of `lean/Walk.lean` leads from each to the next event without a new node. Z may have any length, the
+items are as above, and the first item needs no extra width.
+Of the first 400 changes of era from blank tape, all with Z not empty, 77 have a covered shape; no earlier theorem covers any of them (`stage_count.py`).
+`narrow_port.py` writes the file, and its `check` finds an event after all of 1,500 random covered chains with 1 to 5 digits in Z.
+Open: an empty Q, an empty P before an item with a = 2 or 3, chains with defects, and left words with a junction cell.
 
 The files are written by `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wave_port.py` from those of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`. Its
 `check` compares the law with direct runs: 1,500 random chains, no mismatch. Narrower
