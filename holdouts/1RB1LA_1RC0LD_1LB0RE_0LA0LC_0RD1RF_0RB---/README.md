@@ -204,6 +204,10 @@ Observed, not proved: the accelerated simulator `rsim.py` ran 1.25x10^14 steps f
 python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB--- 400
 ```
 
+## Visit rules (24 December 2026)
+
+This run is the mirror image of the transition table of 1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB--- started in its state E. Read from this machine's right end, the run follows the same ten local rewrite rules as that machine (one word of a block eaten per two visits, 5 new words for it, blocks of 13 appended at the far end); the table and what it means for a decision are in the section "Visit rules" of [its README](../1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/README.md). Checked against direct simulation: `python3 holdouts/1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---/py/visit_rules.py 3e9 --start E` finds that 45,855 of 45,856 visits follow the table and no rule predicts a wrong tape (trusted computation, nothing proved). No decision.
+
 ## Pages
 
 - [`pages/holdouts/1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/explainer.html`](../../pages/holdouts/1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/explainer.html)
