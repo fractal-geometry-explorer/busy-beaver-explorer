@@ -214,19 +214,25 @@
   {
    "level": "trusted",
    "title": "A halt can depend on what the left counter holds",
-   "text": "New material is explicit: the counter's string cut between adjacent 1s, a piece with z zeros leaving a run of 4z+1 (all 17,710 strings of up to 20 digits). From the machine's own tape after its fourth rebuild cut, two of the 6,764 strings of up to 18 digits lead to a halt, confirmed by plain simulation (3,441 steps); the machine itself had another string there. This corrects an earlier claim here. From the sixth tape on, random and directed searches (2.4 million epochs) found no halting string.",
+   "text": "New material is explicit: the counter's string cut between adjacent 1s, a piece with z zeros leaving a run of 4z+1 (all 17,710 strings of up to 20 digits). From the machine's own tape after its fourth rebuild cut, two of the 6,764 strings of up to 18 digits lead to a halt, confirmed by plain simulation (3,441 steps); the machine itself had another string there. This corrects an earlier claim here. From the sixth tape eight chosen strings in a row lead to a halt too (see the entry on a dangerous pattern crossing a clean part).",
    "where": "<code>py/raw_material.py</code>"
   },
   {
    "level": "heuristic",
    "title": "Dangerous patterns stay in new material",
-   "text": "On the machine's own words after rebuilds 30 to 38 no dangerous arrival pattern reaches material 5 or more rebuilds old. Sent into that old part at any place (35,602 runs after rebuild 38), each of 75 dangerous patterns dies out within 43 runs. The length alone is no proof: an attacker free to send one at every rebuild moves the damage right by about 1.6 runs per rebuild and can reach a halt. An attacker who only chooses the counter's strings made no progress in 454,509 rebuilds.",
+   "text": "On the machine's own words after rebuilds 30 to 38 no dangerous arrival pattern reaches material 5 or more rebuilds old. Sent into that old part at any place (35,602 runs after rebuild 38), each of 75 dangerous patterns dies out within 43 runs. The length alone is no proof: an attacker free to send one at every rebuild moves the damage right by about 1.6 runs per rebuild and can reach a halt. An attacker who chooses the counter's strings one rebuild at a time made no progress in 454,509 rebuilds; choosing eight together works from the sixth tape.",
    "where": "<code>py/crossing.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "One dangerous pattern can cross a clean part of any length",
+   "text": "For every k the tapes with runs 1 1 5 11, k runs of 5, then 7 6 (or 3 3 5 6) halt: a run of 5 passes the pattern DFDB(D) on unchanged. Exact computation, plain simulation for k up to 9. And from the machine's own sixth tape eight chosen counter strings lead to such a tape, which halts after 50,912,981,177 steps of plain simulation. The machine had other strings there. So no proof can allow every counter string from there, and the length of the clean part is no argument.",
+   "where": "<code>py/shield.py</code>, <code>c/plain.cpp</code>"
   },
   {
    "level": "open",
    "title": "The restructures, and the question itself",
-   "text": "Not known, and enough (with the closed set for the clean part) for a proof that it never halts: that the bad arrival patterns new material can send out never cross the clean part of the word. It cannot hold for every counter string from the fourth tape on, where some strings halt; from the sixth tape on none was found that does. None of this beyond runs of 5 is in Lean.",
+   "text": "Not known, and enough (with the closed set for the clean part) for a proof that it never halts: that the bad arrival patterns new material can send out never cross the clean part of the word. It cannot hold for every counter string: from the fourth and from the sixth tape some strings lead to a halt. So a proof has to use the strings the counter really has. None of this beyond runs of 5 is in Lean.",
    "where": ""
   }
  ],
