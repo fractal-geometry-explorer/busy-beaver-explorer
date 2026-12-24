@@ -246,6 +246,31 @@ are created and removed in bulk (up to 60 at once). Which form the far end takes
 worked out yet; it is where the remaining counter meets the end of the list, and it is the part a proof would
 have to control. Blocks of odd size appear there (sizes `1 2`, `1 0 2 ...`) and are even again one cycle later.
 
+**The far end of the queue** (observed; `py/cycle_table.py` on the cycle starts printed by
+`lean/EngineRun.lean ... cycles`). In 225 consecutive cycles of the Lean run the counter rule N' = A + 4B + 13
+holds every time. Let d be (N − 1)/2 minus the number of blocks: roughly, how much of the counter is left when the
+conveyor has passed the whole list. The change at the far end depends on d, on the last few blocks, and on r,
+the length of the run of period 4 beyond the last block; blocks of size 0 (`1110` repeated) are the same pattern
+as that run, one cell out of step. What the table shows:
+
+- d < 0: the counter runs out inside the list. The blocks beyond that point do not grow, and the block at that
+  point loses 1 (so it has odd size, for example `2^7` becomes `1 2^6`); one cycle later it has lost 1 again. A
+  final run of z blocks of size 0 always came with d = −z − 4 and was read as 4z − 1 cells of the run afterwards.
+- d ≥ 0 and a long run: new blocks are cut from the run. After an empty far end the new blocks are `2 0 2^(d+3)`
+  and r drops by 23 + 4d; after a final `2 2` they are `14 0 2 0 2^(d+1)` and r drops by 21 + 4d.
+- d ≥ 0 and the run used up (r = 2): a final `0` becomes `4 0^(2d+6)`: two new blocks of size 0 for each unit of
+  d. When the run ends part of the way, mixed forms appear (`14 0 2 0 2^3 4 0^7`, `12 2 0^17`, `18 0^13`).
+
+So the far end is a small machine with counters (d, r, the number of zeros) and a few shapes, driven by d, which
+in turn comes from blocks that were made at the far end about half a list earlier. This is not a proof of
+anything; the forms above are fitted to the cycles seen, 36 different far ends among them.
+
+```sh
+# cycle starts from the Lean run (LEAN_PATH as lean/check.sh sets it), then the far-end table
+lean --run holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/EngineRun.lean 20000 A cycles > /tmp/cycles.txt
+python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/cycle_table.py /tmp/cycles.txt
+```
+
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh
 python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/engine_check.py 20000000
