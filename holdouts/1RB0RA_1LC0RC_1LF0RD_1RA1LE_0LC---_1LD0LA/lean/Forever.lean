@@ -297,6 +297,57 @@ theorem arrive {M i n : Nat} {Y : Tape} (hi : i < 19) (hM : 2 ≤ M) (h : Inv M 
     refine Reach.trans (hcr L) (.inr ⟨0, _, Y, _, rfl, ?_, hs⟩)
     cases (ent i ^^ odd (k + 2)) <;> simp [st]
 
+/-! ## Any block of at least two, before any tape -/
+
+/-- Is every return from arrival in state q at an unknown tape the wave? -/
+def waves (q : St) : Bool := match chain T six [(q, 1)] with
+  | none => false
+  | some r => r.all fun x => (x.1 == .F || x.1 == .D) && pre [true, true] (bits 40 x.2)
+
+theorem waves_A : waves .A = true := by decide +kernel
+theorem waves_D : waves .D = true := by decide +kernel
+
+/-- **A block of two or more shields what is left of it.**  Whatever tape Y stands behind n + 2 blocks: a wall that crosses
+them comes back as the left-going wave, over the first n of them unchanged, or never comes back over the last two. -/
+theorem shield (n : Nat) (q : St) (hq : q = .A ∨ q = .D) (Y : Tape) :
+    ∃ X', Back q (rep (n + 2) [false, true, true] Y) (rep n [false, true, true] X') := by
+  have hcr : ∀ L : Tape, Reach ⟨cons false L, rep (n + 2) [false, true, true] Y, q⟩
+      ⟨app six (rep n [false, false, true] (cons false L)), Y, far (n + 2) q⟩ :=
+    fun L => cross_far (n + 2) q hq (cons false L) Y
+  have hf : far (n + 2) q = .A ∨ far (n + 2) q = .D := by
+    have h : ∀ b, st b = .A ∨ st b = .D := by intro b; cases b <;> simp [st]
+    rcases hq with rfl | rfl
+    · rw [show St.A = st false from rfl, far_st]; exact h _
+    · rw [show St.D = st true from rfl, far_st]; exact h _
+  have hw : waves (far (n + 2) q) = true := by
+    rcases hf with h | h <;> rw [h]
+    · exact waves_A
+    · exact waves_D
+  rcases dich six (far (n + 2) q) Y with ⟨m, s', R', hr⟩ | hs
+  · unfold waves at hw
+    split at hw
+    · cases hw
+    · rename_i r hc
+      obtain ⟨p, hp, e, hb⟩ := chain_sound (Ok_all (m + 1)) hc (by omega)
+        ⟨_, List.mem_cons_self .., rfl, Y, rfl⟩ hr
+      rw [List.all_eq_true] at hw
+      have := hw p hp
+      rw [Bool.and_eq_true, Bool.or_eq_true, beq_iff_eq, beq_iff_eq, e] at this
+      obtain ⟨hs', h2⟩ := this
+      obtain ⟨X', rfl⟩ := pre_sound h2 hb
+      refine ⟨X', fun L => ?_⟩
+      refine Reach.trans (hcr L) (Reach.trans (.inl ⟨m, hr.steps _⟩) (Reach.trans ?_ (wave n L X')))
+      have hd : ∃ T, rep n [false, false, true] (cons false L) = cons false T := by
+        cases n with
+        | zero => exact ⟨_, rfl⟩
+        | succ n => exact ⟨_, rfl⟩
+      obtain ⟨T, hT⟩ := hd
+      rw [hT]
+      rcases hs' with rfl | rfl
+      · exact .inl ⟨4, rfl⟩
+      · exact .inl ⟨0, rfl⟩
+  · exact ⟨Y, fun L => Reach.trans (hcr L) (.inr ⟨0, _, Y, _, rfl, hf, hs⟩)⟩
+
 /-! ## The cycle, for ever -/
 
 /-- One cycle, whatever the tape: n more blocks behind the ten, then Y. -/

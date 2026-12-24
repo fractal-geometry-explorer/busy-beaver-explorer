@@ -120,6 +120,23 @@ An earlier version of this page first claimed the endless cycle without proof, t
 arbitrary tape beyond the wall can come back in other forms. That second statement was wrong as well: next to the point of
 arrival there are other forms, but six cells further left there is only the wave.
 
+**What lies beyond, as a system of its own.** `shield` (`lean/Forever.lean`, kernel) says that every block of two or more
+shields what is left of it: whatever tape stands behind the block, a wall that crosses it comes back as the left-going
+wave or never. So behind any long block the rest of the tape sees only a word in two letters, the states A or D in which
+the wall arrives, and nothing else of the machine. `c/endsystem.cpp` runs that system with the blank end behind the
+block and any word as input:
+
+- The shortest halting word from a blank end is `ADDDADDADADDA`, 13 arrivals (all words up to 30 letters were run). From an
+  end that is one separator `1` it has 26 letters, from `01` or `111` one more.
+- In every one of these runs, about 8 million arrivals at different tapes, the head came back or halted; it never stayed beyond
+  for ever. If that is so for every finite tape (not proved), then "lost" in `forever` means "halts", and the machine
+  halts exactly when its low part stops counting.
+- With random letters 48 of 152,427 runs of 100 arrivals halted, 45 of them in the first 50 arrivals: halts get rarer as the
+  end fills with separators. An arrival uses up 0.85 blocks on average (16/19 = 0.842 would match the worst tapes above).
+
+So a halt depends only on the word that reaches the last blocks. That word is fixed by the counter in front, and
+whether it ever contains a halting piece is the open question.
+
 **Mod 128, 256 and beyond: every separator doubles the period.** The first J separators have period 4, 8, 8, 16,
 32, 64 for J = 1..6 and then 2^J: 128, 256, 512, ... 8192 for J = 7..13 (`walls.py periods 300000`; the cut tapes
 for J = 7 and 8 repeat exactly, `walls.py cycle 7 262144 128` and `cycle 8 262144 256`). So the machine is a
@@ -183,7 +200,8 @@ right read `111101`.
 - `lean/Cycle64Glue.lean` (kernel, written by `py/cycle64glue.py`): `cycle64`, the pieces composed into one theorem,
   with the condition on the tape beyond n6 as a hypothesis.
 - `lean/Return.lean`, `lean/ReturnData.lean` (written by `py/returns.py`), `lean/Forever.lean` (all kernel): `forever`, the
-  same for every tape beyond, without the hypothesis: the cycle goes on for ever or the head is lost beyond n6.
+  same for every tape beyond, without the hypothesis: the cycle goes on for ever or the head is lost beyond n6; and
+  `shield`, the same protection by any block of two or more.
 - `lean/FromBlank.lean`: `run_from_blank` and `lost_of_haltsFromBlank`, the same for the run from blank tape. The first
   2,244,487 steps are evaluated by `native_decide`, the rest by the kernel.
 - `lean/Rules.lean` (kernel, written by `py/rules.py`): the rightward crossing `walk_DA` (D and A take turns over
@@ -204,8 +222,16 @@ right read `111101`.
 
 - One level more: with the block after separator 7 long as well the same theorem for J = 7 gives n6 + 4 per 128 sweeps,
   but that block drains, so the statement can hold only between two merges of separators 7 and 8.
-- `Return.lean` uses nothing of this machine but its table: it could show for other machines that the head comes back
-  from any tape in one form only.
+- Other machines (`py/shield_scan.py`, `c/wallwords.cpp`, a screen over 515 open machines with 4 seconds each): in 198 the
+  head comes back from any tape in one form only for some periodic wall, and in 136 of these such a wall of at least 60
+  cells occurs in the run. The closest to this one are eight more machines of family F08, all with an alternating
+  background `10` and a counter in front of an irregular end:
+  1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC, 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD,
+  1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF, 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC,
+  1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF, 1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE,
+  1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF and 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB. For the first five a periodic
+  low part is already known (32 or 64 sweeps, or two regular levels), so the same theorem looks reachable. Not checked
+  yet: that their arrivals never use up the shielding block.
 - The same odometer in 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC and in the three cascade machines whose first
   five blocks have period 64 sweeps (item 5 of the 24 December brainstorm): test whether their periods also double
   per separator.
@@ -219,6 +245,7 @@ python3 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/py/cycle64.py    # re
 python3 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/py/cycle64glue.py  # rewrites lean/Cycle64Glue.lean
 python3 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/py/returns.py    # rewrites lean/ReturnData.lean
 g++ -O2 -std=c++17 -o /tmp/walls holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/c/walls.cpp && /tmp/walls snaps 21693 | tail -1   # also: run N, clock N, random SEED RUNS SWEEPS
+g++ -O2 -std=c++17 -o /tmp/endsystem holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/c/endsystem.cpp && /tmp/endsystem search 30 9000000   # also: random 1 100 15
 /tmp/leftsnaps 3000000000 | python3 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/py/walls.py check
 python3 holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/py/walls.py cycle 6 1024 64   # also: rules, periods N, halts, run N
 gcc -O3 -o /tmp/leftsnaps holdouts/1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA/c/leftsnaps.c

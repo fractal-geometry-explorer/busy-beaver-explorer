@@ -120,6 +120,18 @@
    "where": "<code>forever</code>, <code>lean/Forever.lean</code>; <code>sound</code>, <code>lean/Return.lean</code>; <code>lean/ReturnData.lean</code> (written by <code>py/returns.py</code>)"
   },
   {
+   "level": "kernel",
+   "title": "Every block of two or more shields what is left of it",
+   "text": "Whatever tape stands behind a block of n + 2 words <code>011</code>: a wall that crosses it comes back as the left-going wave with the first n words unchanged, or never comes back. So the tape behind a long block sees nothing of the rest of the machine but the state, A or D, in which the wall arrives each time.",
+   "where": "<code>shield</code>, <code>lean/Forever.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The right end on its own: the shortest halting word has 13 arrivals",
+   "text": "Behind a long block the blank end is driven by a word in the letters A and D. Of all words up to 30 letters the shortest that halts from a blank end is <code>ADDDADDADADDA</code>. In every run of this search the head came back or halted; it never stayed beyond for ever. With random letters 48 of 152,427 runs of 100 arrivals halted, 45 of them within the first 50 arrivals.",
+   "where": "<code>c/endsystem.cpp</code>, <code>search 30 4000000</code>, <code>random 1 100 15</code>"
+  },
+  {
    "level": "native",
    "title": "The run from blank tape is on that cycle; a halt can only come after the head is lost beyond it",
    "text": "After 2,244,487 steps from blank tape (sweep 576) the machine is at the start of the cycle with 31 blocks after separator 6. So the low part goes round its cycle for ever or the head is lost beyond it, and if the machine halts, it has first been lost there. The 2,244,487 steps are evaluated by compiled code; everything else is checked by the kernel.",
