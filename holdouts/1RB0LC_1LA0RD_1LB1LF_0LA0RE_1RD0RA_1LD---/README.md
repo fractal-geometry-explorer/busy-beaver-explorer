@@ -155,6 +155,12 @@ the middle of the tape, so the edge argument that works for 1RB1RE_0LC1RF_---1LD
 . /etc/profile.d/lean.sh && holdouts/1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---/lean/check.sh
 ```
 
+## Rounds jumped (24 December 2026)
+
+This is the table of [`1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC`](../1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/README.md) started in state C, in a mirror. With the rule proved there for one unit of the counter
+(`lean/Round.lean`), `c/round_sim.cpp` in that folder runs this machine to 1.00·10^15 steps (20,413,426 rounds) without a halt.
+Exact simulation, not proved in Lean.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

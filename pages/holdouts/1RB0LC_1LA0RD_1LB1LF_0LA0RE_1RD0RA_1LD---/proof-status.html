@@ -167,6 +167,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD--- 6 2136000000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 1.00&middot;10<sup>15</sup> steps (rounds jumped)</h3>
+        <p>The simulator <code>round_sim.cpp</code> jumps over one whole unit of the counter at a time with a rule that Lean proves for a list of any length (<code>round</code>), and runs the machine cell by cell in between. It made 20,413,426 jumps from blank tape without a halt. Its whole tape was compared with a plain run after each of the first 12,000 jumps (3.7&middot;10<sup>8</sup> steps) and was equal every time.</p>
+        <p class="where"><code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/round_sim.cpp</code>, start state C; <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Round.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Complete collision table: 15 shift rules and 19 collisions cover 10<sup>11</sup> steps</h3>
         <p>The run is cut into <em>travel</em> (a one-cycle shift rule <code>s&gt; w &rarr; w&prime; s&gt;</code> or its mirror applies, for a word of at most 12 cells) and <em>collisions</em> (the steps between two travels, with the cells the head visited). In the first 10<sup>11</sup> steps from blank tape 99.894% of the steps are travel, by 15 shift rules, and the 105,808,337 collisions between them are of only 19 kinds; the last new kind appears at step 351,590,884. So in that stretch the machine is exactly a table of 34 window rules. The census is a C++ program, not a proof that no other collision can occur.</p>
         <p class="where"><code>collisions.txt</code>; <code>g++ -O2 -o gencol tools/defectgas/gencol.cpp &amp;&amp; ./gencol 1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD--- 1e+11 1 12 400 1</code></p>

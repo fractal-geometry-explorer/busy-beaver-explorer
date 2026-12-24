@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "progress",
+ "title": "Three machines with one table: no halt in 1.00·10^15 steps, from a rule proved for lists of any length",
+ "text": "In this table one unit of the counter costs a trip over the whole list and back. Lean now proves that such a trip leaves the list unchanged and acts only at the boundary, for a list of any length. A simulator that jumps over whole trips takes the no-halt bounds of the three machines to 1.00·10^15, 1.00·10^15 and 1.00·10^15 steps (before: 1.62·10^12, 8.62·10^11, 8.72·10^11).",
+ "rests": "the jump is proved in Lean; the runs are exact simulation, checked against plain runs to 3.7·10^8 steps",
+ "machines": [
+  "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC",
+  "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---",
+  "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB"
+ ]
+}
