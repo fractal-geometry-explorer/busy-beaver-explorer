@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD: the marker's escape is a 10-state automaton on base-3 digits; stalls can be jumped",
+ "text": "For 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD the question of whether a marker escapes when the binary counter overflows is now a finite rule: a 10-state automaton that reads the base-3 digits of a number near 2^k/9, built from 19,683 direct runs and exact on 29,973 more, and consistent with every escape of the real run. The step to a new frozen block leaves the same layout in four miniature towers. The stalled form can be jumped to its overflow and passed through it (12 of 12 against direct simulation). Driven on, one stalled tower resumes sweeping and three enter a second stalled form that was not followed, so the family of stalled forms is the piece still open. No halt in any run.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD"
+ ]
+}

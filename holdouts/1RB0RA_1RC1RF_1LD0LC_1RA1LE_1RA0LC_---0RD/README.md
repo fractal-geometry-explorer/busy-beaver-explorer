@@ -88,7 +88,7 @@ python3 probe.py 14        # one overflow with a runaway marker (depth 149)
 python3 probe.py 16 8 4 1  # a frozen block that is too short
 ```
 
-## The excursion rule, and the run to width 1,688 (24 December 2026, second to fifth pass)
+## The excursion rule, and the run to width 1,688 (24 December 2026, second to sixth pass)
 
 Measured on runs, not proved. Scripts in `py/counter/` (`fast.py`, `verify2.py`, `zonerec.py`, `hybrid3.py`, `gsimx.c`,
 `rs2.c`, `gsimk.c`, `cross.c`, `stall.py`); table in `py/counter/excursions.txt`.
@@ -176,6 +176,7 @@ the run stops if the answers differ in anything but those lengths. Starting from
   right part stops growing and holds a number that grows with the count of the binary counter, about 0.63 digits per
   width. In two small direct runs (counter width 6, blocks of 8, right part of 20 copies) the form ended when that
   number had used up the right part: a marker crossed it, it became one more frozen block, and sweeps started again.
+  (Two runs only. The sixth pass shows that a stall usually ends differently, see there.)
 - **The tower step with the counter as it will be.** The same test as before but cut at width 801, where the far
   counter has 2 digits (`hybrid3.py TAPE 800 H W`), with the second block cut to H = 362, 368, 375, 385, 400, 420
   copies (the digits needed 355 of them at width 801). In five of the six a marker crosses the right part and turns
@@ -220,14 +221,58 @@ copies before the end of the second block) and runs the machine directly.
   width 1.58·n. A few widths later a marker turns the right part of that time, about 2^(1.58·n) copies, into the next
   block. So the next block is expected near width 2.4·10^74.
 - The small counters lose digits when a marker crosses a block (4, then 3, then 2) and can be damaged; a damaged
-  counter stops the sweeps until the run in the right part has used it up, which also ends in a new block.
+  counter can stop the sweeps. A stall lasts until an overflow of the binary counter unwinds the run in the right
+  part; after that the sweeps resume or another stalled form follows (sixth pass).
 - For a proof one needs, as lemmas: (1) the mirror count; (2) the run law for a block and for a chain of blocks;
   (3) what a marker does to each small counter; (4) the unwinding after the last reflection, which decides whether a
-  marker escapes; (5) the stalled form from its start to the new block that ends it; (6) what the step to a new
-  block leaves between the blocks. (1) and (2) are clean statements checked against replay. (3) is now a finite
-  table, checked by direct runs of every case. (4) depends on the top ternary digits of a number near 2^k/9 and is
-  only replayed; (5) and (6) have been seen in a few runs each. So the induction is over a small family of forms,
-  not one form, and (4) to (6) are what is missing. No halt was seen in any run, including all the damaged cases.
+  marker escapes; (5) the stalled forms and how each ends; (6) what the step to a new block leaves between the
+  blocks. (1) and (2) are clean statements checked against replay. (3) is a finite table, checked by direct runs of
+  every case. (4) is now a 10-state automaton on the ternary digits, learned from direct runs and exact on all of
+  them, for one block; for two blocks only the replay exists. (6) has the same shape in four miniature towers. (5) is
+  the open one: the first stalled form can be jumped and passed through its overflows, but what follows it is a
+  second stalled form in three of four towers, and the family of stalled forms is not known to be closed. So the
+  induction is over a family of forms that is not yet complete. No halt was seen in any run.
+
+**Sixth pass: the three missing pieces** (`escape_rule.py`, `stallphase.py`, `stalldrv.py`).
+
+- **When a marker escapes at the unwinding: a finite automaton.** After the last of the M + 1 reflections the tape
+  right of the mirror is 20 cells that depend on x = M mod 27, then the ternary digits of e = floor(2M/27) as the run
+  law writes them. Whether a marker then runs through the rest of the block is decided by a deterministic automaton
+  with 10 states that starts in a state given by x and reads the digits from the low end; the marker escapes exactly
+  when it ends in state 3 (table in `escape_rule.py`). The automaton was built from the machine run on every x and
+  every digit word of up to 6 digits (19,683 runs: 10 classes of futures, every transition determined, no
+  contradiction) and then checked on the machine run for every M from 27 to 29,999 (29,973 runs, 4,914 escapes, no
+  error). On a block with A digits above the word it is the leading digits that decide: the top digit must be B.
+  For the real run with one block (widths 8 to 236) it gives escapes at 33 widths (14, 22, 39, 41, 44, ..., 228,
+  229), which include all 15 widths where the far zone changed; at the other 18 the crossing shows in the count.
+  With two blocks (widths 248 to 1,687) the automaton applied to the second block's digits agrees with the log at
+  1,484 of 1,489 widths whatever state it is started in, and at the other 5 the answer depends on the start state,
+  which there comes out of the first block and was not modelled. So lemma (4) is a regular condition on the base-3
+  digits of a number near 2^k/9. Nothing is known about how often powers of 2 meet such a condition in the long run,
+  which is the same kind of question as for the other counter machines of this family.
+- **What the step to a new block leaves** (four miniature towers: second block cut to 20 and 25 copies at width 248,
+  to 362 and 375 at width 801). After the marker has crossed the right part the tape is, each time: first block, its
+  2-digit counter, second block, the old far counter unchanged in digit count (3, 3, 1 and 2 digits), the new block,
+  a fresh counter of 4 digits, and a new right part. One tower was then followed for 56 more widths at three levels in
+  the usual form; one lost a digit to the damaged form and then stalled, as the table of the fifth pass allows.
+- **The stalled form can be jumped** (`stallphase.py`). In the stalled form the entries of the head into the far zone
+  are periodic: per period of P entries the binary counter gains a fixed amount and the run in the right part a
+  fixed number of hits (for the form `1110 1110 1101 0110`: 18 entries, count + 81, hits + 4). `jump` reads P and the
+  two gains off 120 simulated entries and writes down the tape two periods before the overflow. Against direct
+  simulation: 15 of 15 jumps. With the overflow added (`stalldrv.py test`: jump, last entries by simulation, excursion
+  rule, the counter base moves 3 cells left) the tape at a checkpoint after the overflow is the same as in direct
+  simulation in 12 of 12 small cases.
+- **How a stall goes on** (`stalldrv.py NAME`, the four stalled miniature towers in `stalled_towers.txt`). The
+  overflow of the form with `10110` in front changes nothing. At the next overflow the run in the right part has
+  about 6·10^89 hits (tower `tw40`) and the excursion unwinds it. In `tw40` the sweeps then resume, with the right
+  part intact and the far counter in a new form (`1110 1101 0011 0110`). In the other three (`tw8`, `tw30`,
+  `tw3_385`) the head does not reach the right end in the next 3,000 entries: the far zone now holds two runs in the
+  other alignment (digits `0110`, `0010`, `1110`), a first one of 4 digits that changes every second entry, then
+  `1100`, then a second one that changes slowly. This is a second stalled form, with the binary counter gaining 4.5
+  per entry. It was not followed further; the jump would need the chain law of the third pass for this form. The
+  statement of the fourth pass that a stall ends in a new block does not hold in general.
+- `hybrid3.py` now handles three levels (sweep periods up to 32, hidden parts of blocks in multiples of 16, crossing
+  corrections with periods 2 to 16); its log is unchanged through width 420.
 
 Reproduce (about 7 minutes to width 800; the miniature towers take a few minutes each):
 
@@ -243,6 +288,12 @@ python3 stall.py 30 001110011011001110 1500   # the damaged form: 2 hits per ent
 python3 stall.py 40 001110111011010110 3000   # 2 hits per 9 entries
 python3 marker_cases.py enum 4                # a marker against every counter state: the table of the fifth pass
 python3 marker_cases.py closure 1110 11101110 111011101110 1110111011101110   # the closed family
+python3 escape_rule.py learn 6        # the escape automaton rebuilt from 19,683 direct runs (35 s)
+python3 escape_rule.py check 27 30000 # and checked on 29,973 more (2 minutes)
+python3 escape_rule.py widths 8 236   # predicted escape widths of the real run, first block
+python3 stalldrv.py test              # stalled form through an overflow against direct simulation (2 minutes)
+python3 stalldrv.py tw40 700 14       # a stalled tower: the second overflow unwinds the run, sweeps resume
+python3 stalldrv.py tw30 700 14       # the same, but a second stalled form follows
 ```
 
 ## Status
