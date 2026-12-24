@@ -67,6 +67,12 @@
   },
   {
    "level": "kernel",
+   "title": "Rounds and resets on blocks",
+   "text": "Ten rules for every block length. A round: the bar (1110)<sup>a</sup> 0 (0111)<sup>b</sup> moves two words from its right part to its left part and the tail steps through seven forms, adding two words to the next block every seven rounds. A reset: with the bar used up, the next block is rebuilt, seven new words for five old ones. This is the origin of the growth factor 7/5. The start and end of a reset, the second level and the condition for a block to freeze are not proved.",
+   "where": "<code>lean/Rounds.lean</code> (from <code>py/rounds.py</code>), <code>decode/NOTES.md</code>"
+  },
+  {
+   "level": "kernel",
    "title": "The turns",
    "text": "Cut the run wherever a copy of a sweep rule starts at the head; the stretches in between are the turns. The 22 kinds seen in the run, and 5 more from the partner's run, are each proved as a rule for every tape around: a turn reads only the cells it visits. None contains the halting transition.",
    "where": "<code>lean/Turns.lean</code> (from <code>py/turns.py</code>)"

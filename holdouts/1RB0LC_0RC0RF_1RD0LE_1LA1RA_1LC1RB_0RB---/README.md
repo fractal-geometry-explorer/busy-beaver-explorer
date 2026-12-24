@@ -36,7 +36,7 @@ single number. Neither the map nor the halting condition is known yet.
 
 ## Decode (14 December 2026)
 
-See [decode/NOTES.md](decode/NOTES.md) (observed, not proved).
+See [decode/NOTES.md](decode/NOTES.md). Its first part (the growth law) is observed, not proved. Its second part (24 December 2026) gives one round trip as a rule on blocks, proved in Lean for every block length (`lean/Rounds.lean`, from `py/rounds.py`): in a round the bar `(1110)^a 0 (0111)^b` moves two words and a seven-form tail counts; when the bar is used up, a reset rebuilds the block next to it with seven new words for five old ones. That is where the growth factor 7/5 comes from.
 ## What is proved
 
 | level | result | where |
@@ -44,6 +44,7 @@ See [decode/NOTES.md](decode/NOTES.md) (observed, not proved).
 | kernel | the halting configurations (F1); no halt in 10⁴ steps | `lean/Blank.lean` (generated) |
 | native | no halt in 10⁷ steps | `lean/Blank.lean` |
 | kernel | 15 sweep rules, each for every n and every tape around (see below) | `lean/Rules.lean` (from `py/rules.py`) |
+| kernel | 7 round rules and 3 reset rules on blocks, for every block length | `lean/Rounds.lean` (from `py/rounds.py`) |
 | kernel | 22 turns (and 5 of the partner's run), each for every tape around | `lean/Turns.lean` (from `py/turns.py`, `c/turns.c`) |
 | trusted | the first 2·10¹¹ steps are copies of the 15 rules and these 22 turns, nothing else | `c/turns.c` |
 | kernel | this table is the table of 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC in a mirror; this machine halts if and only if that table halts when started in its state B | `is_mirror`, `halts_iff`, `lean/Mirror.lean` (from `py/mirror.py`) |
