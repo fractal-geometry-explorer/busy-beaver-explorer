@@ -239,7 +239,7 @@ entry almost all arrivals are the same (a `1` just read, pending value 2). The o
 **A start set.** No word `c M` with c = 1 to 5 and entries only 1, 3, 4 halts, for all 35,872,265 words of up to 14
 entries (`trips words 134 14 120`, 120 trips each). The first trip of the blank-tape run starts with such a word (c = 2, `1 3`), so if this holds for
 every length the machine never halts. FRONTS-PUSHDOWN.md reached nearly the same set independently (with each 4
-directly after a 1). Words that do halt do so early: over 0 to 4, up to 8 entries, between long runs of `13`, always within 23 trips
+directly after a 1). Short words that halt do so early: over 0 to 4, up to 8 entries, between long runs of `13`, always within 23 trips
 (400 to 600 trips tried each).
 
 **Looking for a closed set around it.** None found:
@@ -254,8 +254,27 @@ directly after a 1). Words that do halt do so early: over 0 to 4, up to 8 entrie
   states for t = 1 to 14, much slower growth than forward. It never settles, and merging its states reached a start
   word or became too large in every setting tried (that merging script is not included).
 
-The slow backward growth is the most promising lead: the words that halt within t trips seem to need only a few counters bounded by t. If
-that structure can be written down for all t, checking it against the start set might be a finite task.
+The slow backward growth looked like the best lead, but no pattern that covers every t was found. The other F09 thread
+measured that arbitrary words can halt late (trip 151 at 30 entries), and that in about 1% of 600 random tests halting depended on
+two gaps jointly. So the limit over all words is probably not a regular set. The search below keeps to words like those of the real run.
+
+**Local patterns of the real run.** In 60,000 trips the word uses entries 0 to 7 and only 26 pairs, 61 triples, 125 fours and
+228 fives of neighbouring entries (with the two ends marked), none new after trip 15,841. Stepping back from "outside
+these patterns, or halts" does not settle either (triples: 10,558 states after 28 steps), but it never
+reaches one of the first 3,000 words of the real run.
+
+**Learning a closed set.** A closed set here is an automaton that accepts `2 1 3`, accepts the next word after every word it accepts, and
+accepts no word that halts. Finding one would prove the machine never halts.
+
+- An exact solver search (SAT, entries up to 9) shows that no automaton with at most 5 states does this.
+- Merely separating the reachable words from the halting ones is easy: 4 to 7 states are enough for the samples used (reachable words
+  up to 9 entries, halting words up to 8).
+- A state-merging learner, corrected with the shortest failures each round and kept to the patterns above, had 87 to 104 states after
+  about 15 to 19 minutes in four runs. The shortest failure had 8 to 13 entries at that point (7 or 8 at the start). None closed. The
+  size kept growing slowly, so this does not show whether such a set exists.
+- Control: started from three words that halt, the learner reports a contradiction each time.
+
+The scripts are in the project notes (`/mnt/project-files/notes/f09-oneway/`).
 
 ## Next steps
 
