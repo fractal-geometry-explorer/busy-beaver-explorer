@@ -128,8 +128,9 @@ events agree with the plain run step for step up to 4·10^10):
 | Z | 10 | 1 | 0 | 0 |
 
 **X has the same chain** with B and A in the roles of A and F (B and A swap on every `01` crossed, B erases 1s, A
-turns back on a 1) and D in the role of C: `B> 0 0 1 0 0` leaves `1 1 1 0 0`, and a halt is `B> 0 0 0 1`. This
-was read off the table and checked on the run; it is not yet in Lean for X.
+turns back on a 1) and D in the role of C: `B> 0 0 1 0 0` leaves `1 1 1 0 0`, and a halt is `B> 0 0 0 1`. The
+five steps are Lean theorems for X too (`chain1_make_111_00`, `chain2_A_turns_at_111`, `chain3_wall_left_of_head`,
+`chain4_halt`, `chain4_safe`).
 
 The visit-1 events are spread over the whole run (Y: 2 to 3 per factor of 10 in the step count). Y has twice been
 one arrival parity away from halting; both times the fourth visit came in the safe state. This is an observation,
