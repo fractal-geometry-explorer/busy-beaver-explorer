@@ -61,3 +61,26 @@ of: A with 1 under the head, 0 right, 0 two right; B with 1 under the head, 0 ri
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC/lean/check.sh
 ```
+
+## Sweep rules (24 December 2026)
+
+`TRANSDUCERS.md` (written by `tools/sweep-transducer/report.py`) cuts the run into sweeps and gives each direction
+as a finite transducer over crossing sequences; `lean/Transducers.lean` (written by `leangen.py`, checked by
+`lean/check.sh`) proves every transition, every path and the block rewrites of every cycle. These are the first
+proved sweep rules of this machine. First look at the tape between left-end visits: a string of 1-runs of sizes 1, 2 and 3 with deep irregular rewrites (hundreds of symbols) between visits and a fixed right end. Most turns (202,000 in 3e7 steps) are inside the tape. Not decoded further.
+
+## An active zone and a trail (24 December 2026, evening)
+
+`py/trail.py` takes one snapshot per period at the right end. Measured on 6e6 steps (225 periods) and 1.2e7:
+
+- the right end moves by exactly 14 cells per period;
+- with the right ends aligned, a long right part of the tape is the same in every later snapshot (999 of 1,371
+  cells at step 8e5, 3,345 of 4,041 at step 6.7e6): a **trail** that each period moves 14 cells to the right
+  unchanged and gets about 14 new cells at its left end;
+- the rest, a **zone** of 180 to 940 cells at the left end, is rewritten every period to a depth that varies
+  like a carry (usually the last 40 to 150 cells, sometimes all of it).
+
+In words of runs of 1s (a = `1 3`, b = `1 7`, c = `1 5`, X = `12`, W = `10`) the trail reads `...XaXaaaXaaaXbaaaXaXba...`.
+A halt needs E to read `0 0`, that is A or B on `1 0 0`, or C on `1 1 0 0`; pairs of 0s inside the tape exist only within five
+cells of the head in 2e6 steps. Not proved, and the zone's rule is not decoded: the sweep rules of
+`lean/Transducers.lean` describe each pass over the trail, but no statement about the trail as a whole is proved.

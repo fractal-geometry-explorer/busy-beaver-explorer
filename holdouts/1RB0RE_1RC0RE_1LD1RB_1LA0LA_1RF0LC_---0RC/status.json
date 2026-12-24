@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. This page describes what its run looks like at the level of words and counters, what a halt would need, and what is still missing. The description comes from simulation (first look, about an hour of study); nothing beyond the bounded runs is proved."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 24 December 2026.",
  "verdict": [
   "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 10<sup>9</sup>. The macro structure described below is observed in the simulation, not proved."
  ],
@@ -109,6 +109,24 @@
    "title": "Draft rule table (batch decode pass, 2026-12-21): open-ended",
    "text": "At 10^9 steps the 361 visits to the tape ends show 289 different kinds of change (135 of them first seen in the second half); the 10 most common cover only 18%. Changes stay near the ends (only 0% of visits reach the far half; median 25 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: L-end visits D→A (17 times): x0 at N0 → x0 + 1; z0 → 2; z1 → 2; z2 → 2; z3 → 2; z4 → 2; z5 → 2, rewriting d^* g^* 0 g^* 0 g^* 0 d^* to g^* 0 g^* 0 g^* 0 d^* g^* 0 g^* 0 at N2 | L-end visits A→D (12 times): x0 at N0 → x0 − 1; x1 at N2 → x1 + 1; z0 → 2; z1 → 2, rewriting d^* to g^* 0 g^* 0 at N5 | L-end visits A→A (9 times): z0 → 3; z1 → 4; z2 → 2; z3 → 2, rewriting d^* g^* 0 g^* 0 d^* to g^* 0 d^* g^* 0 g^* 0 at N0.",
    "where": "<code>holdouts/1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Every sweep is a small transducer",
+   "text": "Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 12 states for rightward sweeps, 12 for leftward ones. All 33 transitions pass an exact cell-by-cell check against the table. Busiest rewrites that change the tape: rightward <code>01</code> &rarr; <code>11</code>, leftward <code>111</code> &rarr; <code>110</code> (tape order). A run of 3&middot;10<sup>8</sup> steps meets no new crossing sequence.",
+   "where": "<code>holdouts/1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The sweep transducers are exact",
+   "text": "Lean checks each of the 15 rightward and 18 leftward transitions against the table (<code>sweepR_ok</code>, <code>sweepL_ok</code>) and proves that every path of either transducer is the machine's run across the word it reads, in every tape around it (<code>sweepR_run</code>, <code>sweepL_run</code>). 10 cycles are stated as block rewrites <code>u<sup>k</sup></code> &rarr; <code>v<sup>k</sup></code> for every k, and the turn tiles are checked too (<code>turnR_ok</code>, <code>turnL_ok</code>). These are the machine's first proved sweep rules; they describe single sweeps and do not decide it.",
+   "where": "<code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "An active zone on the left and a trail that moves 14 cells per period",
+   "text": "One snapshot per period at the right end (225 periods in 6&middot;10<sup>6</sup> steps): the right end moves by exactly 14 cells; with the right ends aligned a long right part is the same in every later snapshot (3,345 of 4,041 cells at step 6.7&middot;10<sup>6</sup>), so each period moves this trail 14 cells to the right unchanged; the remaining 180 to 940 cells at the left end are rewritten to a depth that varies like a carry. In runs of 1s the trail is made of the words <code>1 3</code>, <code>1 7</code> and <code>12</code>. Measured, not proved; the rule of the zone is not decoded.",
+   "where": "<code>py/trail.py</code>, <code>README.md</code>"
   },
   {
    "level": "open",

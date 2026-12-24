@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its run has a clean, growing left part and an irregular right end. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 24 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves the halting configurations and no halt in the first 10<sup>7</sup> steps. The structure described below is observed in simulations, not proved. No halt in the first 10<sup>9</sup> steps."
+  "<b>The question is open.</b> Lean proves the halting configurations, no halt in the first 10<sup>7</sup> steps, the sweep rules, the lap on a window (complement, then increment), regime 1 on the whole tape, and a halting criterion for the sweep after an odd left turn. Regime 2 and the changes of regime are checked against the run but not proved. An exact accelerated run shows no halt in the first 1.89&middot;10<sup>13</sup> steps; following the counter model, none through about 10<sup>41</sup> steps."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "24 December 2026",
   "log10_p_ever": null,
   "p_ever": "no model yet",
   "p_hunt": "unknown",
   "outlook": "unknown",
   "route": "decode",
   "target": "unknown",
-  "model": "A halt needs D to read a 0 with a 0 to its right; the left part is a regular bouncer, but the right end is an irregular region of 20 to 60 cells rewritten on every visit and not decoded, so there is no random element to model.",
+  "model": "A halt needs D to read a 0 with a 0 to its right. The tape is a counter complemented on every lap; in the steady regimes no 00 pair meets the D sweep, so a halt can only come at a change of regime, and depends on the counter word then. Random counter words halt in about 10% of trials; the seven events followed so far did not.",
   "proof": "No random model yet.",
-  "basis": "digest claims 'D never reads 0 then 0 (so far)' (8,152,495 entries to E in 10^8 steps, all onto a 1) and 'A growing left part and an irregular right end'; accelerated run to 5.05*10^12 steps",
+  "basis": "LAP_COUNTER.md (lap map checked on 23,762 laps; exact run to 1.89*10^13 steps; model with exact event replays to about 3*10^20 laps)",
   "confidence": "medium"
  },
  "claims": [
@@ -107,6 +107,54 @@
    "where": "<code>holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "trusted",
+   "title": "Every sweep is a small transducer",
+   "text": "Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 14 states for rightward sweeps, 6 for leftward ones. All 26 transitions pass an exact cell-by-cell check against the table. Busiest rewrites that change the tape: rightward <code>01</code> &rarr; <code>11</code>, leftward <code>100</code> &rarr; <code>101</code> (tape order). A run of 3&middot;10<sup>8</sup> steps meets no new crossing sequence.",
+   "where": "<code>holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The sweep transducers are exact",
+   "text": "Lean checks each of the 17 rightward and 9 leftward transitions against the table (<code>sweepR_ok</code>, <code>sweepL_ok</code>) and proves that every path of either transducer is the machine's run across the word it reads, in every tape around it (<code>sweepR_run</code>, <code>sweepL_run</code>). 8 cycles are stated as block rewrites <code>u<sup>k</sup></code> &rarr; <code>v<sup>k</sup></code> for every k, and the turn tiles are checked too (<code>turnR_ok</code>, <code>turnL_ok</code>). These are the machine's first proved sweep rules; they describe single sweeps and do not decide it.",
+   "where": "<code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The tape is a bit string that is incremented at the right end and complemented on every lap",
+   "text": "At a right-end turn, read every second cell from the right as a bit string V (the cells between are 1). One lap replaces V by not Inc(V), where Inc scans from the right: skip 1s to the first 0, toggle the bit after it, stop if that bit became 0, else go on. Compared with the raw run on 23,762 consecutive laps (first 3&middot;10<sup>9</sup> steps, 43-bit window, carries up to 40 bits): no mismatch. So the 'irregular right end' is a carry chain and information only moves leftwards. A check on the run, not a proof.",
+   "where": "<code>LAP_COUNTER.md</code> sections 1 and 2, <code>py/lapmap.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 1.89&middot;10<sup>13</sup> steps; two regimes of the left part",
+   "text": "An exact accelerated simulator (runs of 12-cell blocks, memoized two-block steps) follows the blank-tape run to step 18,938,778,072,691 (lap 1,834,901) without a halt. Until lap 917,502 the left part grows by one block every two laps in front of the fixed block of 77 (regime 1). Then a carry escapes the counter and ripples to the left end; after that the grown part shrinks by one block every two laps while the fixed block grows by three (regime 2), until at lap 1,834,900 the grown part is used up and regime 1 restarts with a fixed block of 1,376,071.",
+   "where": "<code>LAP_COUNTER.md</code> section 3, <code>c/lapmacro.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "No halt found through about 3&middot;10<sup>20</sup> laps (about 10<sup>41</sup> steps), by model",
+   "text": "Chaining a memoized model of the lap map (for the long stretches) with exact replays of each change of regime (on tapes whose long runs are cut short): four full cycles and three later ripples, fixed block 1.1&middot;10<sup>17</sup>, grown part 1.7&middot;10<sup>20</sup> blocks, no halt at any replayed event. This rests on the lap map and the regime laws holding between events, which is checked only on the first cycle and for some laps around each event. The next event was not found (the model ran out of memory). Random tapes of the same shape do halt in about 10% of trials, so the shape alone does not exclude a halt.",
+   "where": "<code>LAP_COUNTER.md</code> sections 4 to 6, <code>c/lapmodel.cpp</code>, <code>py/lap_epochs.py</code>, <code>py/lap_epochs2.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "One lap on a window of arbitrary bits: complement, then increment",
+   "text": "Lean proves the lap map for every bit string and every tape outside the window: D turns each pair (v, 1) into (1, not v) (<code>d_sweep</code>), the turn adds one cell (<code>right_turn</code>), the way back is the increment and F runs home unchanged (<code>b_sweep</code>, <code>f_sweep</code>); together <code>lap</code>, as long as the carry stops inside the window.",
+   "where": "<code>lean/Lap.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Regime 1 on the whole tape, for all sizes",
+   "text": "With the left part blank, <code>10</code>, <code>(1110)<sup>k+1</sup></code>, <code>11110111</code>, <code>(010111)<sup>n</sup></code>, <code>0</code> and any window after it, two laps later the left part is the same with n + 1 and the window bits have been complemented and incremented twice (<code>regime1</code>, for all k and n, carries inside the window). <code>two_laps</code> is the same statement for any window that starts with 0.",
+   "where": "<code>lean/Regime.lean</code>, <code>lean/Mode.lean</code>, <code>lean/Rules.lean</code> (from <code>py/gen_rules.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "A halting criterion: the second sweep mode reaching the right end",
+   "text": "After an odd left turn D comes back one cell early and complements the bits in place until the first 0 that follows a 0, where it falls into step (<code>m_sweep</code>, <code>resync</code>). If no such 0 comes before the right end, D reads two blank cells and the machine halts (<code>odd_halts</code>): at an odd left turn with the block <code>(0111)<sup>k+1</sup> 0</code> and a window of pairs up to the right end whose bits do not start with 0 and have no two 0s in a row, the machine halts. All 8,190 windows of up to 12 bits agree, and the others do not halt in that sweep. On the blank-tape run this situation has not occurred; regime 2 and the changes of regime are not proved.",
+   "where": "<code>lean/Mode.lean</code>, <code>LAP_COUNTER.md</code> section 7"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The left part is regular, but the right end is an irregular region with no visible period: a proof needs a description of that region (perhaps as a finite set of words the head keeps rewriting, a closed-language argument), and the slow loss of the counter m suggests a long-term change of regime when m reaches 0, which has not been observed yet. <b>Next step (5 December 2026).</b> The lap-carry screen found its carries bounded and fixed (42 and 27 carries, at most 10 entries, unchanged from 10<sup>8</sup> to 4&middot;10<sup>8</sup> steps): the irregular right end is rewritten by a bounded transducer. That is the shape a closed-language proof needs. Run the lap-carry closure checker (<code>lapclose.py</code>) on this machine at the right end, and use DeepMind's stack reduction (PR 55, compiled here) for the regular left part.",
@@ -119,7 +167,9 @@
   "python3 holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/py/snapshots.py 3e6 L 40",
   "gcc -O2 -o haltwatch holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/c/haltwatch.c && ./haltwatch 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF 100000000",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF 1000000000",
-  "python3 holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/py/route.py        # rewrites lean/Route.lean"
+  "python3 holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/py/route.py        # rewrites lean/Route.lean",
+  "LAP_WORK=/tmp/lap python3 holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/py/lapmap.py   # after the build lines in LAP_COUNTER.md",
+  "python3 holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/py/gen_rules.py > holdouts/1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF/lean/Rules.lean   # the left-turn rules"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this machine sweeps back and forth over a tape that grows by about one cell per trip on each side. The left part is a neat stack of 6-cell blocks; the right end is a small region that comes out different every time the head visits it. That region is the open part.",
@@ -216,7 +266,7 @@
    }
   ]
  },
- "summary": "Bouncer whose left part grows by one 6-cell block 101110 every two round trips, in front of a fixed block (1011)^77 and a slowly changing middle counter; the right end is an irregular region that the head rewrites on every visit. No regime proved yet. Accelerated run: no halt in 5.05e12 steps.",
+ "summary": "Bouncer whose tape is a bit string incremented at the right end and complemented on every lap; the left part alternates between a growing and a shrinking regime, switched when a carry escapes the counter. Sweep rules proved in Lean; counter reading checked on 23,762 laps, not proved. Exact run: no halt in 1.89e13 steps; by model, none through about 1e41 steps.",
  "family": "bouncer with an irregular right end",
  "decision": "open"
 }

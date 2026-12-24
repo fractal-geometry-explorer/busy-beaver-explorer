@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "Base-4 odometer: one trip proved for a carry chain of any length",
+ "text": "For 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- the list seen at the right end is blocks (010)^X with digits 1, 0, 0111, 0110 between them. Lean now proves a whole trip for any number of carried digits (trip_A, trip_B): the trailing digits 0110 become 1, the first other digit is stepped, and stepping 0 takes two copies from the block on its left. These are 4,277 of the first 4,578 trips from blank tape. The machine stays open: the other trips are blocks running out, and whether they always run out at the harmless size is the question.",
+ "rests": "lean",
+ "machines": [
+  "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---"
+ ]
+}

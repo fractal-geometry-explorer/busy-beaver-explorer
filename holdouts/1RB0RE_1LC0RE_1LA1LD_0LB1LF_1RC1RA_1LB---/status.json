@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 7 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is a list of blocks. On the way right the head rewrites them as copies of <code>10</code>, and on the way left it turns them back into ones. Each time the head reaches the left end, block i has lost about 2<sup>i+2</sup> ones: the list counts like the digits of a binary counter, refilling blocks that run low. Lean proves the three shift rules of the sweeps. The list map, with its refills, has not been worked out."
+  "<b>The question is open.</b> The tape is a list of blocks <code>(01)^b</code>. Their parities count in binary: each trip of the head crosses the odd blocks at the right end, takes one copy from the block left of the first even one, and adds three copies to the last block. Lean proves this step for any number of blocks. Seven more rules, checked against the raw machine, cover the trips where a block is empty or a separator is 1; the eight together run 10<sup>11</sup> trips. One shape of the list halts (an empty block between two separators 1 when the counter arrives), and small lists reach it, so the block sizes decide the machine."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -99,6 +99,24 @@
    "title": "Draft rule table (batch decode pass, 2026-12-21): mostly",
    "text": "At 10^9 steps the visits to the tape ends follow 59 kinds of change, and the 10 most common cover 99% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 3% of visits reach the far half; median 2 words changed). The accelerated run (rleaccel_rec, setting 2b) reached about 10^8 steps; between its phase starts there are 18 kinds of change in 993 phases, a candidate phase map, and 4 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8). Commonest kinds: R-end visits A→A (9979 times): x0 at N3 → x0 − 1; x1 at N1 → x1 + 3 | R-end visits A→A (4981 times): x0 at N5 → x0 − 1; x1 at N1 → x1 + 3 | R-end visits A→A (2479 times): x0 at N7 → x0 − 1; x1 at N1 → x1 + 3.",
    "where": "<code>holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The three drain rules of the list of blocks, for any number of blocks",
+   "text": "At a visit of the right end the tape is <code>... (01)^b<sub>1</sub> 0 (01)^b<sub>2</sub> 0 ... (01)^b<sub>k</sub> 0011 B&gt;</code>. The parities of the blocks are the digits of a binary counter. One trip of the head crosses the odd blocks at the right end, stops in the first even block, takes one copy of <code>01</code> from the block on its left, and comes back with every crossed block as it was and three more copies in the last block. Lean proves this for any number of odd blocks, any block sizes and any tape on the left (<code>drain_even</code>, <code>drain_odd</code>). From blank tape 3,380 of the first 3,493 trips are this step (checked against the raw run, no mismatch); the other 113 are a separator 1 in the crossed part, a trip that reaches the left end, or a block too small to take from. Two more rules are proved the same way, for the trips that stop at a separator 1 left by an overflow or a rebuild: an even block behind it gains one copy and the block on its left loses two (<code>drain2</code>, <code>drain2_last</code>); an odd block behind it stays and the block on its left loses one (<code>drain_odd1</code>, <code>drain_odd1_last</code>); either way the separator becomes 0. In the list-level run these three rules are all but 134 of the first 10<sup>11</sup> trips (the Lean statements ask for at least 3 copies in each crossed block and 2 in the even one; the few trips with smaller blocks are checked against the raw machine only).",
+   "where": "<code>lean/Drain.lean</code>, written by <code>py/drain.py</code>; <code>py/blocks.py 3e7</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The whole trip table: eight rules, followed for 10<sup>11</sup> trips",
+   "text": "Beside the proved drain step seven more rules describe a trip: two drains across a separator 1 (which clear it), overflow, two rebuilds (which set every later separator to 1 and add a block of 2), and two merges. All 3,493 trips of the raw run in the first 3&middot;10<sup>7</sup> steps follow the table, and so does one raw trip from each of 60,000 random small lists where a rule applies. Followed alone, the table runs 10<sup>11</sup> trips without meeting a list it does not cover; 1,022 of them are not the plain drain step. One uncovered shape halts on the raw machine: the head stops at an even block behind a separator 1 whose left neighbour is an empty block behind another separator 1. It did not occur.",
+   "where": "<code>py/trip_table.py run 3e7</code>, <code>py/trip_table.py random 5 60000</code>, <code>c/blocks_acc.c 1e11</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Lists of the run's shape can halt",
+   "text": "At the right end the tape is blocks <code>(01)^n</code> with separators of one cell that act as the digits of a binary counter, each draining the block beside it: the same kind of list as 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC, mirrored. Small lists of this shape halt on the raw machine, for example <code>(01)^3 0 (01)^4 0 (01)^12 1</code> after 3,293 steps, so the drain law does not decide the machine: a halt depends on the block sizes when blocks run out.",
+   "where": "<code>py/halting_lists.py</code>; README, 'The list is a binary counter with fuel'"
   },
   {
    "level": "open",
@@ -204,7 +222,7 @@
    }
   ]
  },
- "summary": "A list of blocks of ones that are rewritten as copies of 10 and back on each sweep; between visits to the left end block i shrinks by about 2^(i+2), a base-2 counter on block lengths with irregular refills.",
+ "summary": "A list of blocks (01)^b whose parities are the digits of a binary counter: each trip of the head takes one copy from the block left of the first even block and adds three to the last. The step is proved in Lean for any number of blocks; what happens when a block runs low is not.",
  "family": "base-2 counter on block lengths (block list)",
  "decision": "open"
 }

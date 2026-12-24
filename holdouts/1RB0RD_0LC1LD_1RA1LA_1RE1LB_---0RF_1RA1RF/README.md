@@ -68,3 +68,36 @@ No closed-form era of its sweeps has been found yet.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/lean/check.sh
 ```
+
+## Sweep rules (24 December 2026)
+
+`TRANSDUCERS.md` (written by `tools/sweep-transducer/report.py`) cuts the run into sweeps and gives each direction
+as a finite transducer over crossing sequences; `lean/Transducers.lean` (written by `leangen.py`, checked by
+`lean/check.sh`) proves every transition, every path and the block rewrites of every cycle. These are the first
+proved sweep rules of this machine. Hand reading of the same sweeps on 1-runs separated by single 0s: F runs over a 1-run and `F> 0 -> 1 A>`; `A> 1 1` writes 0 and hands to C one cell left; `A> 1 0 1 -> 0 1 0 F>`; `A> 1 0 0` halts; C zigzags left over `11 -> 01`, or fills a single 0 and lets B and D walk left. So a halt needs `F> 1^a 0 1 0 0` (argued by hand, not proved). The right end carries one large block (about 630 ones at 1.6e7 steps) with a tail alternating between run sizes `N 1 4` and `N+1 3 1 2`; the interior is rewritten on every sweep and was not decoded.
+
+## A complete table of moves on runs of 1s, and the right wall (24 December 2026, evening)
+
+`py/runsim.py` states the machine as twelve moves between the states A, B, C, D and F (E never stands alone):
+F run, F fill, A 11, A 101, A 01, A 00, C fill, C zigzag, C bridge, B walk, D walk, B gap, D gap. Replayed side by
+side with the plain machine, the table gives the same tape, head and state after every move for 2e7 steps
+(8.6 million moves). `lean/Rules.lean` proves each move for every tape (19 theorems with the two older shift
+rules; `zigzag` and `walk` for runs of any length).
+
+Read with the table:
+
+- **Where a halt can happen.** The only halting move is A on `1 0 0`. Going through the table move by move, two
+  0s in a row inside the visited tape exist only directly at the head (F standing on the second, or C on the
+  first), provided A always has a 1 on its left and D a 1 on its right, which the moves keep. `runsim.py zeros`
+  finds exactly these two cases in 1e8 steps. So A can read `1 0 0` only when the second 0 is the blank tape
+  right of the tape: a halt needs **F or C to hand over to A on a single 1 that is the last 1 of the tape**.
+  This is argued by hand from the table, not in Lean.
+- **The right wall.** At rest the right end is a block of N ones, then `0 1 0 1111`. `wallEven` and `wallOdd`
+  (Lean, all N): when F enters the block, the tape grows by 4 cells (N even: block N + 4, B leaves) or by 8
+  (N odd: two visits, block N + 7 counted from where F entered), and the tail is the same afterwards. The
+  interior takes one cell off the block each time it comes to the gap left of it (move A 11 or A 101).
+- **Measured.** At the 1,459 extensions of the tape in 4e7 steps the tails are always `N 1 5` and `N+1 3 1 2`,
+  and N never decreased from one to the next (53 to 1,253; changes 0, 1, 2 or 3). From random interiors with a
+  block of 20 or more, no halt in 120 runs of 1.5e6 steps; with a block of 2 to 4, most runs halt within 2e5
+  steps. So the machine halts only if the interior eats the block faster than the wall rebuilds it, and nothing
+  proved bounds that. The interior is not decoded.

@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "Proved sweep rules for four machines that had none; one read as a counter complemented on every lap",
+ "text": "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF, 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF, 1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC and 1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF had only structure seen in simulation. Each now has its sweeps as a small transducer with every transition and block rewrite proved in Lean. For 1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF the whole tape is read in those words: a bit string incremented at the right end and complemented on every lap (checked on 23,762 laps, not proved), with a growing and a shrinking regime of the left part. An exact accelerated run shows no halt in 1.89&middot;10<sup>13</sup> steps, and a model with exact replays of each change of regime finds none through about 10<sup>41</sup> steps. None of the four is decided.",
+ "rests": "lean",
+ "machines": [
+  "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF",
+  "1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF",
+  "1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC",
+  "1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF"
+ ]
+}

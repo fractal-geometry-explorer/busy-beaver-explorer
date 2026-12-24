@@ -13,6 +13,32 @@ RULES = [
      'L A> (1010)^n R', 'L (0101)^n A> R'),
     ('shiftF', 'Shift rule: F crosses (0101)^n to the right, leaving (1010)^n.',
      'L F> (0101)^n R', 'L (1010)^n F> R'),
+    # the run-level table of py/runsim.py, move by move
+    ('runF', 'F run: F crosses a run of 1s.', 'L F> 1^n R', 'L 1^n F> R'),
+    ('fillF', 'F fill: F fills the gap after a run and hands over to A.', 'L F> 0 R', 'L 1 A> R'),
+    ('a11_0', 'A 11: A takes the first 1 of a run of two or more; C turns back.', 'L 0 A> 1 1 R', 'L C> 0 0 1 R'),
+    ('a11_1', 'A 11, a 1 on the left.', 'L 1 A> 1 1 R', 'L C> 1 0 1 R'),
+    ('a101', 'A 101: a single 1 moves one cell to the right.', 'L A> 1 0 1 R', 'L 0 1 0 F> R'),
+    ('a01_0', 'A 01: A fills a cell in front of a run; B turns back.', 'L 0 A> 0 1 R', 'L B> 0 1 1 R'),
+    ('a01_1', 'A 01, a 1 on the left.', 'L 1 A> 0 1 R', 'L B> 1 1 1 R'),
+    ('a00', 'A 00: A writes a 1 in a gap of two; C stands on it.', 'L A> 0 0 R', 'L C> 1 0 R'),
+    ('fillC', 'C fill: C fills a 0 and hands over to A.', 'L C> 0 R', 'L 1 A> R'),
+    ('zigzag', 'C zigzag: C goes left through a run two cells at a time, leaving 01 for each 11.',
+     'L (11)^n C> 1 R', 'L C> 1 (01)^n R'),
+    ('bridge_0', 'C bridge: C on a 1 with a 0 to its left fills that 0; B goes on.', 'L 0 0 C> 1 R', 'L B> 0 1 1 R'),
+    ('bridge_1', 'C bridge, a 1 beyond the gap.', 'L 1 0 C> 1 R', 'L B> 1 1 1 R'),
+    ('walk', 'B walk and D walk: B crosses a run of 1s two cells at a time.', 'L (11)^n B> 1 R', 'L B> 1 (11)^n R'),
+    ('walkD', 'The same for D.', 'L (11)^n D> 1 R', 'L D> 1 (11)^n R'),
+    ('gapB_0', 'B gap: B on a 0 hands over to C one cell to the left.', 'L 0 B> 0 R', 'L C> 0 0 R'),
+    ('gapB_1', 'B gap, a 1 on the left.', 'L 1 B> 0 R', 'L C> 1 0 R'),
+    ('gapD', 'D gap: D on a 0 moves the gap one cell to the right; F goes on.', 'L D> 0 1 R', 'L 1 0 F> R'),
+    # the right wall: a block of 1s, then the tail 0 1 0 1111 and blank tape
+    ('wallEven', 'Right wall, F enters a block of even length 2n: the tape grows by four cells, the block is 2n + 4 '
+                 'and the tail is the same; B leaves on the gap left of the block.',
+     'L 0 F> (11)^n 0 1 0 1 1 1 1 0^inf', 'L B> 0 1 1 (11)^n 1 1 0 1 0 1 1 1 1 0 0^inf'),
+    ('wallOdd', 'Right wall, F enters a block of odd length 2n + 1: two visits; the gap left of the block moves one '
+                'cell to the right, the block is 2n + 8, the tail is the same; C leaves on the cell left of the gap.',
+     'L 0 F> 1 (11)^n 0 1 0 1 1 1 1 0^inf', 'L C> 1 0 1 1 (11)^n 1 1 1 1 1 1 0 1 0 1 1 1 1 0 0^inf'),
 ]
 out = []
 for name, doc, a, b in RULES:

@@ -49,15 +49,99 @@ appears. For example [146,126,22,102,182] -> [145,118,6,70,118,374] (steps 49,83
 involve a block running out or a leading block of length 1, which shifts the indexing. These have not been decoded
 yet.
 
+## The list is a binary counter with fuel (24 December 2026)
+
+Item 9 of the 24 December brainstorm. At a visit of the right end the tape ends in `0011` with the head in B on the
+blank cell after it, and in front of that are blocks `(01)^b` separated by single cells:
+
+```
+... (01)^b1 0 (01)^b2 0 ... 0 (01)^bk 0011 B>
+```
+
+The parities of the blocks are the digits of a binary counter, lowest digit last, and one trip of the head adds one
+to it. Going left the head takes two copies of `01` at a time. A block that is odd is crossed; the first block that
+is even stops the head, which takes one copy from the block on its left (the drain) and turns. Going right it
+rebuilds every block it crossed as it was, and the last block gains three copies. So the last block changes parity
+every trip, the one before it loses a copy every second trip, the one before that every fourth, and so on.
+
+**Proved in Lean** (`lean/Drain.lean`, written by `py/drain.py`), for any number of odd blocks and any tape `L`:
+
+| theorem | from | to |
+|---|---|---|
+| `drain_even` | `L (01)^(d+1) 0 (01)^(2n+2) 0011 B>` | `L (01)^d 0 (01)^(2n+5) 0011 B>` |
+| `drain_odd` | `L (01)^(d+1) 0 (01)^(2n+2) 0 (01)^(2c1+3) 0 ... 0 (01)^(2ck+3) 0 (01)^(2c+3) 0011 B>` | `L (01)^d 0 (01)^(2n+2) 0 (01)^(2c1+3) 0 ... 0 (01)^(2ck+3) 0 (01)^(2c+6) 0011 B>` |
+
+Eight local lemmas come from symbolic runs (`enter`, `zz`, `pass`, `stop`, `rpA`, `rpB`, `finA`, `finB`); the
+induction over the list of crossed blocks is `descend` (way left) and `ascend` (way right), with `turn` between
+them. Against the raw run from blank tape (`py/blocks.py 3e7`): 3,380 of the 3,493 trips in the first 3x10^7 steps
+are this step, with no mismatch. The other 113 are the events the step does not cover: a separator 1 in the part
+the head crosses (72), every block odd so the trip reaches the left prefix (23, the list grows by a block), and a
+block too small to take from (15, the refills).
+
+This is the same kind of list as
+[`1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC`](../1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/README.md), mirrored. There
+the counter digits are the separators; here they are the parities of the blocks.
+
+### The whole trip table
+
+Write the list as `s1:n1 s2:n2 ... sk:nk`, a separator and the number of copies of `01` behind it; `s1` is 1 with
+blank tape on its left. Going left from the end the head crosses odd blocks behind separators 0 and stops at the
+first even block, or at an odd block behind a separator 1. Eight rules cover every trip of the run
+(`py/trip_table.py`, function `step`):
+
+| rule | when | what happens |
+|---|---|---|
+| drain | stop block behind 0, block on its left not empty | left block −1, last block +3 (`drain_even`, `drain_odd`) |
+| drain2 | stop block behind 1, left block at least 2 | left block −2, that 1 becomes 0, stop block +1, last +3 (`drain2`, `drain2_last`) |
+| drain-odd1 | an odd block behind a 1 (not the first block), left block not empty | left block −1, that 1 becomes 0, last +3 (`drain_odd1`, `drain_odd1_last`) |
+| overflow | every block odd, back to the first | first block +2, every later separator becomes 1, a new block of 2 at the end |
+| rebuild-left | the first block is the even one | first block +1, a block of 1 behind a 1 appears in front of it, every later separator becomes 1, a new block of 2 at the end |
+| rebuild | stop block behind 0, left block empty behind 0 | the empty block goes; stop block +1 behind a 1; every later separator becomes 1; a new block of 2 at the end |
+| unwall | stop block behind 0, left block empty behind 1 | the cells `1 0` go and the two blocks around them join; last +3 |
+| merge | stop block behind 1, left block one copy behind 1 | `1 01 1` becomes `01`: three blocks join into one; last +3 |
+
+The first three rules are proved in Lean for any number of crossed blocks (`lean/Drain.lean`; the crossed odd blocks
+with at least 3 copies and the even stop block with at least 2); they are all but 134 of the first 10^11 trips.
+The other five are checked against the raw machine only. The separators 1 are a second kind of marker: overflow and rebuild set them, and each is cleared the first time
+the counter reaches it, at the price of two copies instead of one. Checks:
+
+- all 3,493 trips of the raw run in the first 3x10^7 steps follow the table (`py/trip_table.py run 3e7`: 3,391
+  drain, 66 drain2, 5 drain-odd1, 8 overflow, 7 rebuild-left, 7 rebuild, 1 unwall, 8 merge);
+- on 60,000 random small lists every rule that applies agrees with one trip of the raw machine
+  (`py/trip_table.py random 5 60000`);
+- `c/blocks_acc.c` applies the table alone: 10^11 trips from the list of the second visit without meeting a list no
+  rule covers (all but 1,022 are drain; 846 drain2, 42 drain-odd1, 17 overflow, 23 rebuild-left, 69 rebuild, 8 unwall,
+  17 merge). At the end the list has 35 blocks, the largest with 1.3x10^11 copies.
+
+**Where the list halts.** Three shapes have no rule, and the random lists show what the raw machine does there:
+
+- the stop block is even behind a 1 and the block on its left is **empty behind another 1** (cells `1 1` in front
+  of the even block, not at the left end): the machine **halts**, in 893 of 893 random lists;
+- the stop block is even behind a 1 and the block on its left is one copy behind a 0: 967 lists go on to a next
+  visit, 5 halt;
+- an odd block behind a 1 whose left block is empty behind a 1: all 1,553 go on.
+
+None of them occurred in the run. For the first one an empty block must sit between two separators 1 when the
+counter arrives: rebuild can put a fresh separator 1 next to an older one with an empty block between them, and
+the block behind the fresh one must then be drained to an even size before its separator is cleared. That is a
+coincidence between block sizes, as in `1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC`. Small lists do it, for example
+`(01)^3 0 (01)^4 0 (01)^12 1` (head in A on the last cell) halts after 84 visits (3,293 steps), and 69 of 2,000
+random lists with blocks of 3 to 12 copies halt (`py/halting_lists.py 2 2000 9 3`). So the drain law does not
+decide the machine: a halt depends on which block is empty when.
+
 ## Status
 
-Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), and the three sweep rules
-(`lean/Rules.lean`). C: no halt in 4*10^9 steps. The binary-counter picture is a heuristic read off the run.
+Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), the three sweep rules
+(`lean/Rules.lean`), and the three drain rules of the list of blocks for any number of blocks (`lean/Drain.lean`). C: no
+halt in 4*10^9 steps. A table of eight trip rules, checked against the raw machine but not proved, covers every
+trip of the run, and followed alone it runs 10^11 trips. One shape of the list halts; nothing shows the run avoids it.
 
 ## For later
 
-- Prove the zigzag at a block boundary, i.e. how much the left block loses for each unit the right block gains,
-  as a symtm rule. Then derive the list map, including the refill of a block that runs low.
+- Overflow, the two rebuilds, unwall and merge are checked against the raw machine, not proved. Each is one more
+  turn lemma for `trip_of_turn` in `lean/Drain.lean`, plus a way right that sets the separators to 1.
+- The shape that halts needs an empty block between two separators 1. An invariant that rules it out, or a list
+  of the run that reaches it, would decide the machine.
 - Compare it with `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA`, which looks like the same mechanism in base 4.
 
 ## Check
@@ -65,6 +149,11 @@ Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.le
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/lean/check.sh
 python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/lean/rules.py | diff - holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/lean/Rules.lean
+python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/drain.py      # rewrites lean/Drain.lean
+python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/blocks.py 3e7 # the drain step against the raw run, about two minutes
+python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/trip_table.py run 3e7        # the eight-rule table against the raw run
+python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/trip_table.py random 5 60000 # the table on random small lists
+gcc -O2 -o blocks_acc holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/c/blocks_acc.c && ./blocks_acc 1e11   # the table alone, about ten minutes
 ```
 
 ## Deep exact run

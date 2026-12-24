@@ -38,33 +38,106 @@ speeds that halve from one counter to the next, which would be where the powers 
 In plain words: a binary counter laid out in space, whose j-th digit is a block that drains at rate 2^j, refilled
 from the left by a bouncer.
 
+## The list as a binary counter (24 December 2026)
+
+Look at the tape each time the head is back at the left end in state C. It reads
+
+    C> 1 (10)^a0  s1 (10)^a1  s2 (10)^a2  ...  sk (10)^ak
+
+a wall `(10)^a0` and a list of counters `(10)^ai`, each behind a **separator** `si` of one cell, 0 or 1. (The form
+with `1^3` between `(01)^n` above is the same list seen while the head is out on the right.) The separators are the
+digits of a binary counter, lowest digit first, and one trip of the head subtracts one from it:
+
+- **Drain step.** The separators 0 in front become 1, the first separator 1 becomes 0, the counter behind it loses
+  one copy of `10`, and the wall gains two. So counter j is drained once every 2^j trips: the powers of two of the
+  rate law. This is `drain` in `lean/Drain.lean`, proved for every number of counters, every size and any tape
+  behind the list (the induction over the list is written by hand on top of eleven sweep lemmas proved by symbolic
+  runs). It covers 1,264 of the 1,305 visits in the first 2·10^6 steps (`py/lists.py check 2e6`), and all but 535
+  of the first 10^9 trips (`c/list_acc.c`, about 10^18 steps).
+- **Overflow** (no separator 1 left, no empty counter): the wall becomes a new first counter, the wall starts
+  again at 2, and a counter of size 1 is added at the far end: `a0; 0:b1, 0:b2, ..., 0:bk` becomes
+  `2; 1:(a0+1), 0:(b1-1), 1:b2, ..., 1:bk, 1:1`.
+- **Merge** (an empty counter behind a separator 0, then a separator 1): the empty counter disappears and its two
+  neighbours join: `..., 0:q, 0:0, 1:b, ...` becomes `..., 1:(q+b), ...`; the separators 0 in front become 1 and
+  the wall gains two, as in a drain step.
+- **Rebuild** (an empty counter behind a separator 0, then another separator 0, and a separator 1 somewhere after
+  it). The part in front of the empty counter is rebuilt as in an overflow, and the empty counter is refilled from
+  its left neighbour: `a0; 0:b1, ..., 0:bm, 0:0, rest` becomes `2; 1:(a0+1), 0:(b1-1), 1:b2, ..., 1:(bm-1), 1:2, rest'`
+  (for m = 1: `2; 1:(a0+1), 0:(b1-2), 1:2, rest'`; for m = 0: `2; 1:a0, 0:1, rest'`). In `rest` the drain step
+  is done with its first separator left at 0: the later separators 0 become 1, the first separator 1 becomes 0 and
+  its counter loses one copy.
+- **Merge-overflow** (an empty counter behind a separator 0 and no separator 1 after it): the empty counter and its
+  two neighbours join, every separator becomes 1, a counter of size 1 is added at the far end, the wall gains two.
+
+### The whole trip table
+
+These five rules are all that happens. Checks:
+
+- the 403 trips among the first 3·10^7 that are not drain steps were run on the raw machine (`c/list_acc.c`,
+  which does that at every such trip); the rules reproduce every one of them: 153 overflows, 126 merges, 123
+  rebuilds, 1 merge-overflow (at trip 3,354,788);
+- on 60,000 random small lists every rule that applies agrees with one trip of the raw machine
+  (`py/table_random.py 2 60000`; the rebuild rule needs bm at least 2 when m is at least 2);
+- `c/list_table.c` applies the rules alone. After 10^9 trips its list is identical to that of `c/list_acc.c`
+  (27 counters; 201 overflows, 168 merges, 165 rebuilds, 1 merge-overflow), in three seconds instead of ten
+  minutes. It then runs 10^11 trips without meeting a list no rule covers: 297 overflows, 257 merges, 254 rebuilds,
+  1 merge-overflow, and a list of 33 counters at the end, the largest with 2.3·10^10 copies. After trip 20,000 a
+  drain step emptied a counter whose left neighbour held at most 3 copies twice (`list_table 1e11 3`): at trips
+  10,253,873,236 (3 copies) and 10,698,939,354 (1 copy). Both times it was the last counter of the list, with
+  nothing behind it, so the halting pattern below could not form.
+
+**Where the list halts.** The machine halts exactly when C stands on `0 0 0 0 1` (read off the table: B is entered
+only from A on a 0, A moving right only from F on a 0, F only from E on a 0, E only from C on a 0; four steps later B
+reads the 1, `halts_two_empty`). On the list this is what happens when the head, on its way out, meets two empty
+counters in a row behind separators 0 and then a third separator 0 with a non-empty counter: it steps over one 0
+per separator and expects a counter after each. In terms of sizes: counter j empties (its separator turns to 0), and counter
+j−1, which is drained next, has exactly one copy left. Small lists of the run's own shape do this:
+`3; 0:3, 1:2, 1:2` halts after six drain steps (`small_list_halts`, checked by Lean's kernel), and 76 of the 1,755
+lists with at most three counters of at most three copies halt (`py/lists.py halting 3 3`).
+
+So the drain law cannot decide the machine by itself. Whether it halts depends on the sizes: two neighbouring
+counters have to run out together, exactly. Between events the sizes change by fixed amounts per trip, and at an
+event the new sizes are sums of old ones (wall plus counter, counter plus counter): a Collatz-like question on a
+growing list of numbers. In the run this came close only early: at trips 888 and 3,984 a counter emptied while its
+left neighbour held 3 copies (1 would have been a halt). Among the inner counters emptied by a drain step between
+trip 2·10^4 and trip 2·10^8, the smallest left neighbour was 50 copies, and after trip 4·10^6 it was 64,974. The
+counters grow with the wall (about 10^8 copies at 10^9 trips), so an exact tie gets less likely with every event,
+but nothing found here rules it out.
+
 ## What is proved
 
 - Lean, kernel only (`lean/Blank.lean`, generated): the halting configurations (`step_none_iff`) and no halt in the first 10,000 steps; with `native_decide`, none in the first 10<sup>7</sup>.
 - Lean, kernel only (`lean/Rules.lean`, written by `py/rules.py`): the shift rules of the sweeps across the `(10)^n` / `(01)^n` blocks in states C, A and E (`shift_l_C_10`, `shift_r_C_01`, `shift_l_A_01`, `shift_r_E_10`).
+- Lean, kernel only (`lean/Drain.lean`, written by `py/drain.py`): the drain step for any number of counters (`drain`), the halting pattern (`halts_two_empty`) and a list of the run's shape that halts (`small_list_halts`).
 - C (`tools/c/triage.c`, trusted): no halt in the first 10<sup>9</sup> steps.
 
 Everything else above is measured on runs (heuristic), not proved.
 
 ## Open
 
-Whether it halts. The rate law (counter j loses 2^j per right extension) and the rebuilding of the counters
-that cannot pay are measured, not proved. Halting needs A reading 0 with a 1 to its right (A0 → 1RB, then B1
-halts).
+Whether it halts. It halts exactly if two neighbouring counters ever run out together in the way described above;
+the drain step is proved; the overflow, merge, rebuild and merge-overflow rules are exact on every trip checked
+(the run and 60,000 random lists) but not proved.
 
 ## For later
 
-More than a day. Next: (1) prove the one-sweep rules between two left visits with `symtm.prove` (the shift
-rules are in `lean/Rules.lean`), so the rate law becomes a theorem for the counters that can pay; (2) collect
-the rebuild events (the list printed by the right-extension samples) and fit the map on the leftmost counters;
-(3) look at the counters in binary: the law says the list is a counter whose digits have weights 2^j, so the
-rebuild should be a carry.
+(1) Prove the overflow, merge and rebuild rules in Lean (the same sweep lemmas, plus the zigzag of A and B that
+carries the wall back to the left end). (2) The machine is now a map on lists of numbers (`c/list_table.c`, five rules, 10^11 trips); with the rules
+proved it would be exact. Look for what keeps `a(j−1) = 1` away from the moment counter j empties, or for the event
+where it fails. (3) `1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---` is the same kind of binary list, mirrored, and
+`1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---` the base-4 version; one statement of the drain step should cover them.
 
 ## Reproduce
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/lean/check.sh
 python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/rules.py          # rewrites lean/Rules.lean
+python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/drain.py          # rewrites lean/Drain.lean
+python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/lists.py check 2e6   # the drain step against the run
+gcc -O2 -o list_acc holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/c/list_acc.c && ./list_acc 3e7 1   # the list after 3e7 trips, every other event printed
+./list_acc 3e7 1 | python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/table_check.py   # the rules against those raw trips
+python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/table_random.py 2 60000   # the rules on random small lists
+gcc -O2 -o list_table holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/c/list_table.c && ./list_table 1e11 3   # the rules alone, about ten minutes
 python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/observe.py 1e7 B 6  # the tape at the last moments each end grew
 ```
 

@@ -67,6 +67,99 @@ machine halts from blank tape if and only if the frame map reaches a left sweep 
 transducers agrees with direct simulation after every move to 3 * 10^6 steps (`sweeps.py MACHINE check 3000000`);
 89,069 turns in 10^9 steps. This restates the halting question; it does not decide it.
 
+## Two blocks: the round map with a second counter (24 December 2026)
+
+Follow-up to the screen in `holdouts/VASS_SCREEN.md`, where this machine's odd exit was the 3/2-type map that did
+not fit one counter. `py/twoblock.py` samples the run as `py/ctxround.py` does (word `A U^m B`, read leftwards from
+the head) but lets the context A hold a long block of its own: the word is `P V^k S U^m B`.
+
+- **What the context is** (observed). The context is not a counter-like word but a second block of the same
+  3-cell words, born short (`101`, then `1^3 00100101`, `1 (010)^4 01`, `1^3 (001)^8 01`, 13, 21, 33, ...) and
+  growing by 3/2 per round while the main block stands still and gives up about k/2 words per round. Whether the
+  inner block keeps growing or merges back into the main block (m to about 3(m + k)/2) depends on m mod 4 and
+  k mod 4. A third block is born left of the second in the same way (`1 (010)^4 01 [010]^k 1`), so the tape is a
+  stack of blocks, each a 3/2 map, and the depth is not bounded by anything seen.
+- **Two-block class table** (heuristic). Breadth first from the start context over shapes (P, V, S, U, B), every
+  remainder class of (k, m), each fitted as an affine map of both counts on 8 simulated tapes: 26 shapes, 408
+  classes, 160 fitted, **none halts**. The other 248 classes belong to the 4 shapes that hold a third
+  block of 13 or more words, which the fit does not describe. The table agrees with all 35 rounds, of the first 200 of the one-block
+  class map, in which the context has a block of 16 or more words. Commands: `python3 py/twoblock.py table`,
+  `python3 py/twoblock.py orbit 200`.
+- **Where a halt sits** (trusted computation, small sizes). Among the four two-block shapes of the table, the only
+  halting tapes found have an empty second block: `1 (010)^k 01 1` halts for every k = 0..39, since the two
+  separators then meet as `11`. With 6 <= k <= 30 and 1 <= m < 3k (5,300 tapes, every remainder class, including
+  the sizes where the fitted table does not apply because m is not large against k) no tape halts within 5 rounds.
+  Commands: `python3 py/twoblock.py empty`, `python3 py/twoblock.py small`.
+
+So the exit is not one Collatz-like map but a stack of them, and a halt needs a block to be used up exactly while
+its right separator is `1`. This does not decide the machine: the fitted table is an extrapolation, it is not
+closed (third blocks), and the sizes where two blocks are comparable are only sampled. A proof would need rules
+for the two leftmost blocks with the rest of the stack unknown, plus the statement that a merge always comes before
+a block is used up; neither is attempted here. n-gram CPS was rerun at widths 9, 12, 15 and 18, with history
+lengths 2 and 3 and with the LRU history at widths 6, 9 and 12: all UNKNOWN.
+
+## Gap words: the no-halt lemma fails with free block lengths (24 December 2026)
+
+Second follow-up, on the question whether "a merge always comes before a block is used up" can be proved from
+rules for the nearest blocks alone. `py/gapwords.py` writes an event tape as the gaps between consecutive 1s, read
+from the head: a block of 3-cell words is a run of gaps 2 (written T), and separators are the other gaps. The
+shapes of `py/twoblock.py` become `1 T 1 T`, `0 0 T 1 0 T`, `1 1 T`, with far tails such as `1`, `1 0`, `1 0 1`.
+
+- **Every round sweeps the whole tape** (trusted computation). Even the rounds that only move words from the main
+  block to the inner one read past the far end (deepest cell 367 on a tape of 365 cells): the whole main block is
+  shifted by one phase and the far tail is rewritten. So there are no rules "with the rest of the stack unknown";
+  the far tail is part of every round. At machine level (mirrored, head inward to the right) an inward pass in
+  state A turns words `100` into `101`, an outward pass in states B, D, E turns `101` into `010`, and the only
+  halt is state C on two adjacent 1s.
+- **Tapes with long blocks that halt** (trusted computation). `1 T^7 1 T^10 1 0 1 0 1` halts in its third round and
+  `0 0 T^12 1 0 T^39 1 T^20 3 1` in its fourth; `1 T^a 1 T^b 1 0 1 0 1` halts within 4 rounds for 112 of the 1,225 pairs
+  with 6 <= a, b <= 40. The mechanism is the far tail: `1 0 1 0 1` becomes `1 1 0 1`, then `0 1`, under two rounds
+  of the word-moving kind, and a tail `0 1` after a block halts on the next inward pass. A round of the other
+  kind (a merge) resets the tail, as in `1 T^20 1 T^31 1 0 1 0 1`. Command: `python3 py/gapwords.py examples`.
+- **No grammar with free block lengths is closed and halt-free** (trusted computation). Closing the skeletons under
+  rounds with the block lengths re-chosen at every step (all at least 3) reaches halting tapes: 32 halting
+  skeletons among 3,898 in a 25-second run (220,000 rounds), with chains of 11 rounds from `0 0 T 1 0 T 1`. With
+  lengths of at least 6 a chain exists too (it ends in the first example above). So non-halting depends on
+  relations between the block lengths, not only on the shapes. Command: `python3 py/gapwords.py closure 3 25`.
+- **True runs from two-block tapes do not halt** (trusted computation, small sizes). Every tape of four two-block
+  shapes with k <= 40, m <= 80 and far tail `1`, `01` or `101` (38,400 tapes) was run until it passed 1,500
+  cells: 389,578 rounds, no halt. Command: `python3 py/gapwords.py runs`. In a recount of the tails over 95,838 of
+  these rounds (k <= 20, m <= 40, to 900 cells) the tail `3 1` occurs 23 times and the dangerous tails
+  `1 0 1 0 1`, `1 1 0 1`, `0 1` never.
+- **Tail map** (trusted computation). For 24 two-block classes and 378 far tails, one round was simulated per
+  pair: 126 tails halt at once for some class, 206 have some chain of rounds to a halt, 172 have none within the
+  set. The tails of the real run (empty, `1`, `1 0`, `1 1`, `1 0 1`) and `3`, `3 1` are among the 172; `1 0 1 0 1`
+  and `1 1 0 1` are 2 and 1 rounds from a halt. The dangerous tails are made when the last block is used up and
+  its separator joins the tail (as `3 1` plus a merge gives `1 0 1 0 1` in the second example); that needs a
+  three-block tape, which this map does not cover. Command: `python3 py/gapwords.py tails`.
+
+So the lemma in its plain form is false: tapes of the family with long blocks do halt. What the run needs is that
+a dangerous tail never meets two word-moving rounds in a row, and that is a statement about exact block lengths
+along the orbit, of the same kind as the 3/2 map itself. Not decided, and no rule is proved here.
+
+## Three blocks: a halting family, and why true runs miss it (24 December 2026)
+
+Third follow-up (`py/gapwords.py`, commands `family` and `census`; trusted computation, small sizes).
+
+- **Random three-block tapes.** About 280,000 tapes of twelve three-block skeletons seen in runs from two-block
+  tapes, block lengths drawn from 1..40, each run until it passed 900 cells (2.3 million rounds): 33 halt, all
+  of the one skeleton `0 0 T 1 0 T 1 T 3`.
+- **The halting family.** `0 0 T^a 1 0 T^b 1 T^c 3` halts in its fourth or fifth round when b is odd, c = (b + 1)/2, b is
+  large enough against a (from b = 9 at a = 4 to b = 47 at a = 28) and a is 4, 7, 12, 15, 20, 23 or 28, that is
+  4 or 7 mod 8; a = 1, 5, 13 halt on other lines, and a = 2, 3, 6, 8 to 11, 14, 16 to 19, 21, 22, 24 to 27 never
+  (all b <= 60, c <= 44, 12 rounds). So tapes with three long blocks and separators that do occur halt on a
+  whole line of block lengths. Command: `python3 py/gapwords.py family 4 7 12`.
+- **True runs meet this skeleton only with a newborn first block.** In 197,016 rounds from 7,200 two-block tapes
+  (k <= 30, m <= 60) the skeleton `0 0 T 1 0 T 1 T 3` occurs 1,652 times, always with a = 2 (its parent is
+  `1 1 T 1 0 T 3`), with every combination of b and c. From a = 2 the next round always removes the gap 3
+  (checked for 6 <= b < 90, 6 <= c < 70: the far end becomes `1 0`), so the first block never reaches 4 with the
+  gap 3 still there. Other tapes ending in a gap 3 are two-block ones (`1 T 1 T 3 1`, `0 0 T 1 0 T 3 1` with
+  a = 8), which do not halt. Command: `python3 py/gapwords.py census`.
+
+The run is kept away from the halting family by a timing relation (the gap 3 at the far end is born together with
+a new first block and is gone one round later), not by the shapes. No proof: a proof would have to list every such
+relation, for every number of blocks, with rules that hold for all lengths.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

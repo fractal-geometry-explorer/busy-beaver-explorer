@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "Binary-counter list: exact rules for overflow, merge and rebuild, followed for 10^11 trips",
+ "text": "For 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC the trips that are not drain steps follow four exact rules (overflow, merge, rebuild, merge-overflow). They reproduce all 403 such trips of the raw machine among the first 3·10^7, agree with it on 60,000 random small lists, and a rules-only run gives the identical list after 10^9 trips. It then runs 10^11 trips with no gap. The two closest approaches to a halt in that stretch were at the far end of the list, where the halting pattern cannot form.",
+ "rests": "computation",
+ "machines": [
+  "1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC"
+ ]
+}

@@ -1,0 +1,39 @@
+# steps 100000010553 travel 99996543612 (1.0000) collisions 2310553 distinct 10 long 0 tape [-11829,394276]
+# by step 1000: 7 kinds
+# by step 10001: 9 kinds
+# by step 100001: 9 kinds
+# by step 1000002: 9 kinds
+# by step 10000003: 9 kinds
+# by step 100000001: 10 kinds
+# by step 1000000001: 10 kinds
+# by step 10000000000: 10 kinds
+# by step 100000010553: 10 kinds
+# rule A > 10 -> 10  (6 steps) used 7139963824
+# rule A > 11 -> 10  (4 steps) used 7139526141
+# rule A > 011 -> 110  (3 steps) used 803076
+# rule A > 0101 -> 1110  (4 steps) used 877022
+# rule B < 1010 -> 1110  (4 steps) used 7141250176
+# rule B < 10110 -> 11010  (5 steps) used 1156792
+# rule B < 101110 -> 110010  (6 steps) used 1266775
+# rule B > 110 -> 101  (3 steps) used 305859
+# rule B > 11100 -> 10101  (9 steps) used 189465
+# rule B > 11110 -> 10101  (7 steps) used 1079428
+# rule B > 101110 -> 110101  (8 steps) used 497870
+# rule B > 1110110 -> 1010101  (13 steps) used 5568
+# rule B > 111011100 -> 101010101  (19 steps) used 3
+# rule B > 111010110 -> 101010101  (19 steps) used 4439
+# rule B > 11101011100 -> 10101010101  (25 steps) used 1
+# rule B > 11101110110 -> 10101010101  (23 steps) used 1322
+# rule B > 101101011100 -> 110101010101  (26 steps) used 1
+# rule D < 1 -> 0  (1 steps) used 1
+# rule F > 0 -> 1  (1 steps) used 4516
+1144558	460	> [B]111 -> 10[A]1 >
+955880	90	> [A]00 -> 1[B]0 <
+197138	14	> END [A]00 -> 1[B]0 <
+4516	1603	> [B]10 -> 1[F]0 >
+4516	1605	> [F]11 -> 0[A]1 >
+3941	73	< END 0001[B]0 -> [A]01110 >
+1	0	. END 000[A]00 -> [A]01110 >
+1	22	< END 00[D]0 -> [A]011 >
+1	19	< END 11[B]0 -> [D]110 <
+1	10289074	< [B]111 -> 10[A]1 >

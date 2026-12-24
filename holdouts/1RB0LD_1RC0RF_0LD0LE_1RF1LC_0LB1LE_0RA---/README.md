@@ -51,6 +51,70 @@ by walls `(10)^s` (s = 4, 5, 6 or 8), and a short tail separated by single 1s.
 The main-phase decrements agree with every pair of consecutive visits in the run (`c_right`, `c_bounce` and the
 other shift rules of `lean/Rules.lean` are the sweeps they are made of).
 
+### The same list seen from the right end: a base-4 odometer (24 December 2026)
+
+Item 9 of the 24 December brainstorm asked for the drain law of this list. Seen at the visits of the **right** end
+(head in F on the cell after the last block) the tape is
+
+    P (010)^Xn Dn (010)^X(n-1) ... D2 (010)^X1 D1 (010)^X0
+
+a short prefix `P` at the left end, blocks of `010`, and between them **digits** of a base-4 counter. A digit has
+four shapes, A = `(10)^2`, B = `0`, C = `011 (10)^2`, D = `011 0`, and a width e ≥ 0: e extra copies of `(10)^2` in
+front of its last part (`(10)^(2e+2)`, `(10)^(2e) 0`, `011 (10)^(2e+2)`, `011 (10)^(2e) 0`). The walls `(10)^s` of
+the left-end view above are these digits; the width counts the blocks that ran out there. One trip adds 1 to the
+counter, lowest digit last:
+
+- the digits D at the end become A (the carry), and the first digit that is not D steps A → B → C → D;
+- A → B and C → D add one copy to the block on the digit's right, B → C takes two copies from the block on its
+  left, and the last block gains one more copy on every trip. The width plays no part.
+
+Over the 16 trips of two neighbouring digits a block loses 6 copies; the rates 3·4^(i−1) per left-end visit above
+follow. This rule was compared with the raw machine on every one of the first 20,000 visits (19,862 are such
+steps, no mismatch; `c/digits_acc.c 20000 0 1`), and `c/digits_acc.c` uses it to follow the run for 1.3·10^8 visits,
+running the raw machine at every visit the rule does not cover (436 of them, 4·10^10 raw steps). Those visits are:
+
+- a **carry out of the left end** (every digit is D): the prefix alternates between `1` and `10` and the first block
+  changes by −1, +1, −1, +1 in turn (with the −2 of its own digit between carries: −4 per two carries, the
+  countdown above); every fourth carry the head stays at the left for two visits and a new last digit D with a
+  block of 4 appears;
+- a **block running out**: it is always at exactly 3 copies, with C on its left and B on its right, when its digit
+  wants two more; the block disappears and the two digits become one digit of width e1 + e2 + 1.
+- the first block running out (visits 29,147 and 119,254; not again before visit 1.3·10^8, where it holds 613
+  copies and loses four per 2·4^12 visits).
+
+Every inner block is 0 mod 6 when both its digits show A (and a fixed residue for each other pair of shapes), which
+is why it reaches 3 exactly. Lists of this shape with other residues do halt: `(010)^2 0110 (010) 0 (010)^4` after
+212 steps, and `1 (010)^4 (10)^2 (010)^34 0110 (010)^4` after 40,501 visits, when a block is at 4 instead of 3 with B on both
+sides (`py/halting_lists.py`, `c/digits_acc.c 50000 1 0 1 4 A 34 D 4`). So here too the drain law does not decide
+the machine by itself: what has to be shown is that every new block starts with the right residue, at the right
+end (the block of 4, and the last block when it stops being last) and after the first block runs out.
+
+This is the odometer of [`1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF`](../1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF/README.md),
+the same table started in another state (there mirrored, with words `100` and walls `1010`, `0`, `1110`, `1`): its
+digit rules for the last digit and one carry are proved in Lean for every block length (`lean/Odometer.lean` there)
+and an exact macro follows that run to 10^1520 steps.
+
+**The trip in Lean, with a carry chain of any length** (`lean/Carry.lean`, written by `py/carry.py`). Cutting the
+tape one cell further left than above, the blocks are still `(010)^X` and the four digits are single short words:
+`1` (digit 0), `0` (digit 1), `0111` (digit 2), `0110` (digit 3). Going left the head carries a window
+`0 1 B> 0 0` through the blocks, five steps per copy. Every digit `0110` it meets becomes `1`; the first other
+digit is stepped and the head turns; going right F shifts `001` to `010`, three steps per copy, to the right end.
+
+| theorem | from | to |
+|---|---|---|
+| `trip_A` | `L 1 (010)^(b1+1) 0110 ... (010)^(bj+1) 0110 (010)^(x+1) F>` | `L 0 (010)^(b1+1) 1 (010)^(b2+2) 1 ... (010)^(bj+2) 1 (010)^(x+3) F>` |
+| `trip_B` | `L (010)^2 0 (010)^(b1+1) 0110 ... (010)^(bj+1) 0110 (010)^(x+1) F>` | `L 0111 (010)^(b1+2) 1 (010)^(b2+2) 1 ... (010)^(bj+2) 1 (010)^(x+3) F>` |
+
+Both hold for any number j of carried digits, any block sizes and any tape `L`; with no carried digit the last block
+gains one copy in `trip_A` and two in `trip_B`. `trip_A` is digit `1` becoming `0` and, with `L` ending in `011`,
+digit `0111` becoming `0110`. `trip_B` is the drain: digit `0` becomes `0111` and the block on its left loses two
+copies. Seven local lemmas come from symbolic runs (`start`, `zig`, `passD`, `turnA`, `turnB`, `rr`, `rrdig`); the
+induction over the carried digits is `descend` and `ascend`. Against the raw run (`py/trips.py 3e7`): 4,277 of the
+4,578 trips in the first 3x10^7 steps are one of the two theorems (2,948 and 1,329), with no mismatch. The other 301
+are not classified one by one here: they include a digit `0` whose left block has fewer than two whole copies (the
+blocks running out, and the wide digits of the description above, which in this cutting show up as very short
+blocks) and the trips that reach the left end.
+
 ### Halting
 
 The machine halts on reading 1 in state F. The main phase needs a1 = 1 mod 4 to come down to exactly 5; the reload
@@ -72,6 +136,7 @@ halting condition at the level of the list is not identified.
 | heuristic | **Growth shape: exp/sqrt.** Left of the start, the visited part of the tape grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a *counter* or of a Collatz-like map whose values are written on the tape (fitted exponent 0.051). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a *bouncer*-like shape) (fitted exponent 0.483). | `tools/py/bbtools/triage.py` |
 | kernel | **Shift rules over the (010) background.** Eight shift rules for every length n, among them the wall `1011` crossing `(010)^2n` to the right in 28n steps, the turn at the right end (38n+20 steps), and the left-going crossings of `(010)`, `(001)`, `(100)` in 5n steps. | `c_right`, `c_bounce`, `e_left` …, `lean/Rules.lean` |
 | trusted | **No halt in the first 10^11 steps.** A plain C simulator (`longrun.c`, on `tools/c/tm.h`) runs 10^11 steps from blank tape without a halt; at the end the head has visited cells -122 to 896,652 and 298,934 cells hold a 1. | `holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/longrun.c` |
+| kernel | **One trip of the base-4 odometer, for a carry chain of any length.** At a visit of the right end the tape is blocks `(010)^X` with digits `1`, `0`, `0111`, `0110` between them. A trip turns every trailing digit `0110` into `1` and steps the first other digit; stepping `0` takes two copies from the block on its left. Proved for any number of carried digits and any block sizes; 4,277 of the first 4,578 trips are these two theorems (raw run, no mismatch). | `trip_A`, `trip_B`, `lean/Carry.lean`; `py/trips.py` |
 | trusted | **The list at the left-end visits.** All 51 visits of the head to the left end in state C up to 1.54·10^10 steps were read off the direct run. Between consecutive visits of the main phase the first block loses 4 copies and block *i* loses 3·4^*i*−1 (every comparison agrees); a wall phase (96, 93, 90) reloads the first block with 89, which runs 89, 85, …, 5; a second wall phase (36, 33, …, 18) reloads it with 17, which runs 17, 13, 9, 5. | README.md, the map |
 | heuristic | **A deterministic counter, no sign of a halt.** The run is a nested counter whose digits are block lengths of the form 3·4^km (plus 1 at the tail); nothing random is involved, so the probviously argument does not apply. Halting needs F to read 1; hand-made tapes with other walls in front of the second block (s = 6 instead of 4 or 8) also ran 1.5·10^10 steps without a halt. | README.md |
 | open | **Does it halt from blank tape?** Not known. The list rule is deterministic but has more cases than are written down here (a second form with (001)^n blocks, the walls of 5 and 6 near the tail); the halting condition at the level of the list is not identified. | README.md, Further work |
@@ -84,6 +149,7 @@ Write the list-level simulator (main phase, merges, tail cycle, wall phase with 
 
 ## Files
 
+- `lean/Carry.lean`: one trip of the base-4 odometer with a carry chain of any length, written by `py/carry.py`; `py/trips.py` checks it against the raw run.
 - `lean/Rules.lean`: shift rules over the (010) background, generated by `py/gen_rules.py` (`bbtools.symtm.prove` through `holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/py/rulegen.py`).
 - Shared tools of this worker's six G01 machines, in `holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/`: `py/rulegen.py` (symbolic runs and Lean rule files on top of `bbtools.symtm`), `c/evw.c` (the tape at every visit of the head to one end, as runs of given words; `TAPE=...` starts from a constructed tape), `c/longrun.c` (plain direct simulation), `c/st.c` + `py/img.py` (the defect picture).
 
@@ -105,6 +171,8 @@ direct simulator after 2,000,061,359 steps (`python3 holdouts/1RB0LB_1RC0LA_1LB0
 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- 1000000000
 python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/gen_rules.py      # rewrites lean/Rules.lean
+python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/carry.py          # rewrites lean/Carry.lean
+python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/trips.py 3e7      # trip_A and trip_B against the raw run, about two minutes
 gcc -O2 -o evw holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/evw.c && ./evw 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- 1000000000 C L 010,10,1 | less -S   # the tape at each visit
 gcc -O2 -o longrun holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/longrun.c && ./longrun 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- 100000000000   # 15-40 min
 gcc -O2 -o st holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/st.c && ./st 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- 30000000 1500 st.pgm && python3 holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/py/img.py st.pgm pages/holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/defects.png 1400 1500 3

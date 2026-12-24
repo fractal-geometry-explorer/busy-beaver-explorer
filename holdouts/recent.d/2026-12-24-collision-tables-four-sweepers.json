@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "computation",
+ "title": "Four domain-and-defect sweepers are finite collision tables; for the twin pair a halt can only happen at the slow edge",
+ "text": "A census that cuts a run into travel (one-cycle shift rules over words of at most 12 cells) and collisions (the steps between) covers each of four machines with a small table: 19 shift rules and 10 collisions, 18 and 10, 25 and 18, 15 and 19, with no new collision late in runs of 10^11 steps (2 * 10^10 for 1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---). An exhaustive case analysis of every way the head can leave travel ends in every case (in a collision or a halt), which gives each machine its halting windows; Lean proves the shift rules for any number of copies, the collisions, the halting windows and a halts-iff theorem for each (lean/Collisions.lean). For the twins 1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA and 1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA a closed set that keeps never-visited cells apart shows that a halt can only happen at the slow edge of the visited tape, where in 10^10 steps the head always arrives the same way. A closed set that keeps that edge exact does not close, so no machine is decided. Tools in tools/defectgas (gencol.cpp, coltree.py, gencollean.py, cpsmark.py, edgecps.cpp).",
+ "rests": "trusted computation (gencol.cpp, coltree.py, cpsmark.py, edge.c); Lean kernel for the window rules and the halts-iff theorems",
+ "machines": [
+  "1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA",
+  "1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA",
+  "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---",
+  "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---"
+ ]
+}
