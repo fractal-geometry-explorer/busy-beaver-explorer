@@ -98,6 +98,45 @@ for the two leftmost blocks with the rest of the stack unknown, plus the stateme
 a block is used up; neither is attempted here. n-gram CPS was rerun at widths 9, 12, 15 and 18, with history
 lengths 2 and 3 and with the LRU history at widths 6, 9 and 12: all UNKNOWN.
 
+## Gap words: the no-halt lemma fails with free block lengths (24 December 2026)
+
+Second follow-up, on the question whether "a merge always comes before a block is used up" can be proved from
+rules for the nearest blocks alone. `py/gapwords.py` writes an event tape as the gaps between consecutive 1s, read
+from the head: a block of 3-cell words is a run of gaps 2 (written T), and separators are the other gaps. The
+shapes of `py/twoblock.py` become `1 T 1 T`, `0 0 T 1 0 T`, `1 1 T`, with far tails such as `1`, `1 0`, `1 0 1`.
+
+- **Every round sweeps the whole tape** (trusted computation). Even the rounds that only move words from the main
+  block to the inner one read past the far end (deepest cell 367 on a tape of 365 cells): the whole main block is
+  shifted by one phase and the far tail is rewritten. So there are no rules "with the rest of the stack unknown";
+  the far tail is part of every round. At machine level (mirrored, head inward to the right) an inward pass in
+  state A turns words `100` into `101`, an outward pass in states B, D, E turns `101` into `010`, and the only
+  halt is state C on two adjacent 1s.
+- **Tapes with long blocks that halt** (trusted computation). `1 T^7 1 T^10 1 0 1 0 1` halts in its third round and
+  `0 0 T^12 1 0 T^39 1 T^20 3 1` in its fourth; `1 T^a 1 T^b 1 0 1 0 1` halts within 4 rounds for 112 of the 1,225 pairs
+  with 6 <= a, b <= 40. The mechanism is the far tail: `1 0 1 0 1` becomes `1 1 0 1`, then `0 1`, under two rounds
+  of the word-moving kind, and a tail `0 1` after a block halts on the next inward pass. A round of the other
+  kind (a merge) resets the tail, as in `1 T^20 1 T^31 1 0 1 0 1`. Command: `python3 py/gapwords.py examples`.
+- **No grammar with free block lengths is closed and halt-free** (trusted computation). Closing the skeletons under
+  rounds with the block lengths re-chosen at every step (all at least 3) reaches halting tapes: 32 halting
+  skeletons among 3,898 in a 25-second run (220,000 rounds), with chains of 11 rounds from `0 0 T 1 0 T 1`. With
+  lengths of at least 6 a chain exists too (it ends in the first example above). So non-halting depends on
+  relations between the block lengths, not only on the shapes. Command: `python3 py/gapwords.py closure 3 25`.
+- **True runs from two-block tapes do not halt** (trusted computation, small sizes). Every tape of four two-block
+  shapes with k <= 40, m <= 80 and far tail `1`, `01` or `101` (38,400 tapes) was run until it passed 1,500
+  cells: 389,578 rounds, no halt. Command: `python3 py/gapwords.py runs`. In a recount of the tails over 95,838 of
+  these rounds (k <= 20, m <= 40, to 900 cells) the tail `3 1` occurs 23 times and the dangerous tails
+  `1 0 1 0 1`, `1 1 0 1`, `0 1` never.
+- **Tail map** (trusted computation). For 24 two-block classes and 378 far tails, one round was simulated per
+  pair: 126 tails halt at once for some class, 206 have some chain of rounds to a halt, 172 have none within the
+  set. The tails of the real run (empty, `1`, `1 0`, `1 1`, `1 0 1`) and `3`, `3 1` are among the 172; `1 0 1 0 1`
+  and `1 1 0 1` are 2 and 1 rounds from a halt. The dangerous tails are made when the last block is used up and
+  its separator joins the tail (as `3 1` plus a merge gives `1 0 1 0 1` in the second example); that needs a
+  three-block tape, which this map does not cover. Command: `python3 py/gapwords.py tails`.
+
+So the lemma in its plain form is false: tapes of the family with long blocks do halt. What the run needs is that
+a dangerous tail never meets two word-moving rounds in a row, and that is a statement about exact block lengths
+along the orbit, of the same kind as the 3/2 map itself. Not decided, and no rule is proved here.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
