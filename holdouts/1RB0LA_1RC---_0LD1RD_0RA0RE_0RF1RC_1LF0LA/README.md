@@ -567,10 +567,17 @@ digits and `e = 2N + 3`; its group of marks has the gaps `2^e + D(m)` with
   times a power of 2, at every level: the last `J` stays a fixed fraction of `4^(N+1)`, and the smallest `J` in a group
   grows linearly with `N`. No near miss is possible inside a full level. `levels_formula.py` checks the recurrences and
   side conditions exactly for levels 0 to 9 and the factor for levels 0 to 40.
-- **What this is not.** The two recurrences are derived from the model's step rules by hand; the start of a group (its
-  lead gap and first mark), the staircases between levels and the model itself are checked, not proved. And the law
-  covers only the near end. Where it stops, the walkers meet the outer, not yet full levels and the remains of the old
-  main counter; the absorptions happen there, and that part has no closed form yet. The machine stays open.
+- **Proved for the model (`higher/round/NearEnd.v`, Coq 8.20.1, no axioms).** For every number of full levels, and any
+  gap and tape behind them, one restart adds 1 to the binary number whose bits are the parities (the short part in
+  front of level 0 is the lowest bit). So with `m` levels, `2^(m+1) - 1` restarts lead from all even to all odd
+  without touching anything behind, and the next walker leaves all even and goes on with `2^(m+4) - 3` digits. A full
+  size exists at every level: the two sides are `6 (2^k + 7) 4^m` and `5 * 4^(N+1)`, a comparison of two powers of 2.
+  `near_end_check.py` writes the tapes out from the Coq definitions; the round model gives the next one in all 486
+  cases with up to 5 levels, and every tape of the pure run from cycle 28 to 3,000 begins with one of them.
+- **What this is not.** It is a theorem about the round model; that the model describes the machine is checked, not
+  proved. It covers full levels: a level that is still filling up is proved only on its even visits (`die_level`). And
+  the law covers only the near end. Where it stops, the walkers meet the outer, not yet full levels and the remains of
+  the old main counter; the absorptions happen there, and that part has no closed form yet. The machine stays open.
 - **Behind the level that is filling up (observed, levels 0 to 3, in front of an endless gap; `levels_far.py`).** While
   level `j` fills, the walkers that pass it have `2N + 2` digits instead of `2N + 3`. They build groups of their own
   behind it, at every doubling of `N`, and these follow the ruler pattern too: for level 1 the walkers have 29, 60,
@@ -603,6 +610,7 @@ gcc -O2 -o /tmp/crit holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/c/crit.c
 python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passrel.py 1000000000   # how many passes are proved passes, ~1 min
 g++ -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/sim2 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/sim2.cpp && (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 check.py)   # round model against the jump simulator, 30 restarts, 1 min
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 levels_check.py pure 2000 && python3 levels_grow.py 4 && python3 levels_formula.py)   # the near end as a binary counter, 1 min
+(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && coqc NearEnd.v && python3 near_end_check.py 4 1000)   # the near-end law in Coq (8.20.1), and its tapes against the round model, 20 s
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 margins.py 3000)   # margins by level on the pure run and their closed forms, 30 s
 gcc -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.c && python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.py   # the merge shortcut rule by plain simulation, n = 3..11, 15 s
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && g++ -O2 -o sim2 ../sim2.cpp && gcc -O2 -o p3rem p3rem.c && gcc -O2 -o arrive arrive.c && python3 back_check.py && python3 check.py)   # the merged counter's return, closed form against the jump simulator, 114 cases
