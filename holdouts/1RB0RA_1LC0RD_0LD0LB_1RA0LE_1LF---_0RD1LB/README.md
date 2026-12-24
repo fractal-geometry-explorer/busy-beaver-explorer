@@ -260,6 +260,13 @@ starts halts. (In the other starts units merge or vanish on the way, and the cyc
 ..., 6 units send 14, 64, 94, 160, 180 and 185 different words of length 16 (`units/cyclewords.py`). Adding all of them
 to the words of the run changes nothing: first collisions still form a finite set (355,319 states) with no halt.
 
+**Every lone cluster of the run (trusted, finite).** Up to 10^12 steps the run shows 177 pairs (cluster, side of the
+head) with more than 25 cells to the neighbours. Left alone and met by the head in every phase, they and all
+their descendants form a finite set of 1,037 pairs, the longest cluster 37 cells (`units/loneclusters.py`,
+`units/loneclusters_out.txt`; pieces that split off are followed alone). Exactly three of them halt, each with the
+head coming from the right: `1100`, `000101100` and `0001010101100`. So for lone clusters the question is whether one
+of these three is ever made; 142 of the 177 pairs could make one if the head could choose its phases freely.
+
 **What this does not show.** (1) The phase words are measured on the run, not proved; a unit can turn allowed words
 into new ones. (2) Only first collisions are covered, starting from two of the 25 units. They leave 543 further kinds
 of cluster, and the closure of second collisions (all of these with each other) did not finish. Starting from every
