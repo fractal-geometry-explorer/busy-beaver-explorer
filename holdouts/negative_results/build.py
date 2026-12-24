@@ -186,6 +186,13 @@ def _(M):
     return extract("contractsat")
 
 
+@tech("nerodefar", "FAR with an automaton learned from halting behaviour", "closed languages", "2026-12-24",
+      "all 608, both directions", "tools/c/nerodefar.cpp",
+      "test words of 2 to 8 cells (to 13 on 16 machines), 600 steps, 1,500 classes; + = class limit reached")
+def _(M):
+    return extract("nerodefar")
+
+
 @tech("token-grammar", "Token grammar closure", "closed languages", "2026-11",
       "501 open holdouts", "holdouts/recent-proofs/followup/token-grammar.md",
       "12 grammar settings per machine")

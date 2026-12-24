@@ -16,17 +16,17 @@
   "<b>The question is open.</b> The machine's cycle is understood (a block of ones multiplied by about 3/2, with a remainder mod 6 written into a short tail); the two sub-rounds are proved in Lean for all counts, the cycle map is computed, and the run has been followed to 10<sup>13</sup> steps without a halt. Which tails could lead to the halting pattern is not known."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "24 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
+  "p_ever": "not quantified (same mechanism as the sister machine 1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC)",
+  "p_hunt": "negligible: each step costs more than N machine steps (N has millions of bits)",
   "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A block X goes to about (3X+c)/2 with c set by X mod 6 and a slowly growing tail; how the halting pattern (C on a 0 with three 1s to its left) could arise is not understood, so there is no random model.",
-  "proof": "No random model yet.",
-  "basis": "none: status claim 'How it could halt' (no tried S-state halts), class-map search found no halting class among 530 contexts",
-  "confidence": "low"
+  "route": "model",
+  "target": "power",
+  "model": "Same table and same counter stack as 1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC, started elsewhere: a halt needs a count of the stack to fail, after a run of odd values about as long as the ratio of two neighbouring counts, and then two counts failing together. A coin model overcounts small pairs that are computed exactly and never fail, so no number is given.",
+  "proof": "The reduction to integers is proved for this machine too (Siblings.lean, not_halts_of_model); left is a 2-adic statement about the stack.",
+  "basis": "README of 1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC, sections 'Halting odds' and 'The same reduction for two same-table siblings'; py/prefixwalk.py of 1RB1LB_1RC1LD_1LA1RE_1RD0LA_0RB0RF_0RA--- as an independent check",
+  "confidence": "medium"
  },
  "claims": [
   {

@@ -14,7 +14,7 @@ Outcome classes: `closed` (decided it), `nothing` (searched its whole stated spa
 reaches a halt at every setting tried), `limit` (stopped at a budget, inconclusive), `depth` (simulation only, no halt
 to the stated depth), `candidate` (a screen flagged it). No entry means the technique was not run on that machine.
 
-## Sources (33 techniques, 24 December 2026)
+## Sources (34 techniques, 24 December 2026)
 | family | techniques | log |
 |---|---|---|
 | standard deciders | cyclers 2e9, backward reasoning, n-gram CPS, RepWL | `deciders_rerun/results.json` (257 unfamilied machines) |
@@ -23,6 +23,7 @@ to the stated depth), `candidate` (a screen flagged it). No entry means the tech
 | closed languages | SAT closed tape languages | `satctl.json` |
 | | token-tape FAR | `notes/tokfar-20261204.md`: one outcome for every machine open on 4 Dec (no per-machine log) |
 | | contract SAT | `extracts/contractsat.tsv` (from `contractsat/screen-n8-w12.tsv`) |
+| | FAR with an automaton learned from halting behaviour (24 Dec) | `extracts/nerodefar.tsv` (`tools/c/nerodefar.cpp`) |
 | | token grammar, return shape | `recent-proofs/followup/token-grammar-sweep.tsv`, `return-shape-sweep.txt` |
 | | remainder shields (modrle 1-3) | `extracts/modrle.tsv` (from `remainder-shields/sweep{1,2,3}.txt`) |
 | | ARMC FAR generator at larger sizes (7 Dec) | `extracts/armc_big.tsv` (from `notes/armc-big-open-20261207-results.txt`) |
@@ -48,6 +49,11 @@ Notes on reading it:
 - closedjump also found no certificate at the jump ends of the blockjump sweep (469 machines with recorded tapes); that
   pass has no per-machine log, so the rows show the blank-tape pass only.
 - The xseq "candidate" list is a screen (crossing sequences that look closed at 1e8 steps), not a result.
+
+- nerodefar (24 Dec) guesses the automaton from halting tests on short words and then checks it, so it can prove but not
+  refute. 0 of 608 closed: most pass 1,500 classes at test words of 2 to 5 cells; on 50 machines the classes were
+  still finite at 8 cells, and 16 of those were run on to 13 cells before time ran out. As a control it proves two easy
+  non-halting machines and claims none of 45 random halting ones.
 
 ## Not yet included
 Sweeps whose per-machine output is not in a parseable log yet: weighted FAR (never run here), the frontier-window
