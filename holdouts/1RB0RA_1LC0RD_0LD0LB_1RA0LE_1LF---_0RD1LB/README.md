@@ -236,15 +236,17 @@ that collide.
 **Two units, every phase allowed (trusted, finite).** Put any two of these units at any gap from 10 to 13 cells (or
 up to 25), let the head come back from outside in any phase, and cut the tape where a gap gets longer than the
 limit (`units/twobody.py`). The set of configurations is finite: 3,553 states for limit 10, 6,988 for 13, 49,217 for
-25, with nothing left open. A few of them halt (4 to 7), always by the head coming from the right onto a cluster that
-ends in `1100`: `1100`, `000101100`, `0001010101100`, or `1100` with `000` to its left.
+25, with nothing left open. In this list 4 to 7 arrivals halt, always by the head coming from the right onto a cluster
+that ends in `1100`. **Correction (fifth pass):** these halts come only from the cut. A piece that is cut off forgets
+which phases it can still receive; followed whole, two units never halt, in any rhythm.
 
 **Two units with the phases of the real run (trusted, finite, no halt).** The run uses very few phase words: 422 of
 the 65,536 words of length 16 up to 10^12 steps. The words in a stretch of 13.6 million meetings near 1.04·10^15 steps
 were all seen before 10^12. Allow only phase words whose last n letters occur in the run (`units/phasewords.py`), and
 keep pieces up to 25 cells apart together (`units/collisions.py`). For n = 12 and n = 16 the set of all first
 collisions of two units is finite (154,093 and 242,458 states) and **contains no halt**; for n = 6 and n = 8 it
-still halts. The limit of 25 cells matters: when pieces are separated at 13 cells the set halts for every n up to
+still halts. (Superseded by the fifth pass, which needs no phase words for two units.) The limit of 25 cells matters
+only because of the cut: when pieces are separated at 13 cells the set halts for every n up to
 16, because a piece that comes free on the right forgets which phases it can receive.
 
 **Every cycle of the first units (trusted).** The left edge with the first m units is a deterministic system, because
@@ -259,6 +261,7 @@ starts halts. (In the other starts units merge or vanish on the way, and the cyc
 **The phase words of these cycles settle (computed; complete for m ≤ 2, sampled above).** The cycles with up to 1, 2,
 ..., 6 units send 14, 64, 94, 160, 180 and 185 different words of length 16 (`units/cyclewords.py`). Adding all of them
 to the words of the run changes nothing: first collisions still form a finite set (355,319 states) with no halt.
+This is about cycles from sampled starts. Over all choices of units the words do not settle, see the fifth pass.
 
 **Every lone cluster of the run (trusted, finite).** Up to 10^12 steps the run shows 177 pairs (cluster, side of the
 head) with more than 25 cells to the neighbours. Left alone and met by the head in every phase, they and all
@@ -274,9 +277,7 @@ two of the 262 clusters that the run shows (pieces separated at 13 cells) the se
 does contain halts. (3) The two edges are not included. A simple rule that would have been enough, "never more than 4 phases A in a
 row", is false for the run: 6 in a row is common, and up to 9 occur in the first 10^12 steps.
 
-**What is left.** Prove which phase words can occur. The left edge sends a simple periodic word, each unit turns the
-word it gets into the word for the next unit, and the periods double every three units; a language of words that this
-map preserves, together with second collisions, would finish the proof.
+**What is left.** See the end of the fifth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -284,6 +285,57 @@ python3 twobody.py 13 1500000                                   # two units, eve
 GMAX=25 python3 phasewords.py 0 1e12 words25.pkl 90             # phase words of the run, 1 minute
 GMAX=25 python3 collisions.py words25.pkl 16 1500000 1          # two units, only those words
 python3 genunit.py ../lean/OneUnit.lean                         # the Lean rules of one unit
+```
+
+## Which rhythms can occur (24 December 2026, fifth pass)
+
+A *rhythm* is the sequence of phase differences (mod 4) between successive rightward trips of the head over one long gap.
+It does not depend on the length of the gap. All results here are computed, not kernel-checked, and are about units far
+apart (gaps counted mod 4; a long gap may close at any time). Outputs: `units/rhythms_out.txt`.
+
+**Two units never halt, in any rhythm (complete).** Start from any two of the 25 units, far apart, in any gap class,
+and let the head come back from outside in any phase for ever. Followed whole, without cutting, this gives 43,814
+configurations and no halt (`units/groups.cpp`). It covers first and all later collisions of the two.
+
+**Three units can halt, but only in special rhythms (complete).** With free phases there are 27,032,382 configurations,
+the longest 240 cells, and 2,786 arrivals that halt. So from three units on, the rhythm matters.
+
+**The rhythms behind k units, exactly.** The left edge alone sends 0, 2, 0, 2, ... One unit turns each rhythm into others,
+and the set of all rhythms behind k units, over every choice of units and gaps, is a regular language. `units/depth.py`
+computes its smallest automaton:
+
+| units k | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| states | 3 | 34 | 176 | 743 | 2,312 | 6,412 | 14,398 | 25,460 |
+| rhythms of length 6 (of 4,096) | 2 | 27 | 152 | 741 | 2,179 | 3,610 | 4,096 | 4,096 |
+| rhythms of length 10 (of 1,048,576) | 2 | 36 | 269 | 1,698 | 9,698 | 50,927 | 199,626 | 501,205 |
+
+Each language contains the one before, and they **do not settle**: behind six units every rhythm of length 6 occurs. So
+no rule that looks at 6 or fewer letters of the rhythm can hold at every depth. Check: plain simulation of random units
+(`units/rhythmcheck.c`) read 790,214 letters behind one to four units, all allowed by the automaton of that depth, while
+the automaton of one depth less fails.
+
+**Three units behind k others do not halt, for k = 0 to 7 (complete).** Allow only the rhythms of depth k: no halt for
+any k from 0 to 7 (64,901,556 states for k = 7). This holds as long as the k units in front stay apart from each other
+and from the three.
+
+**Random tapes.** Tapes made of the left edge, 3 to 24 random units and one of 7 right ends of the real run
+(`units/randtapes.c`): 35,000 tapes at 2 million steps and 250 at 50 million steps, no halt.
+
+**What this does not show.** Four or more units that meet; three units behind eight or more; collisions among the units in
+front; the right end, which is only sampled. That three units do not halt at depths 0 to 7 although every rhythm
+of length 6 occurs at depths 6 and 7 suggests a rule on longer rhythms, or on the units and rhythm together. It is not known.
+
+**What is left.** Find the rule that keeps three units from halting at every depth. A halting rhythm for three units,
+compared with the automata, would show which long words never occur.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+g++ -O3 -march=native -fopenmp -o /tmp/groups groups.cpp; gcc -O3 -march=native -o /tmp/rhythmcheck rhythmcheck.c
+python3 depth.py 7 400000 /tmp/L                                # the automata, 1 to 2 minutes
+/tmp/groups closed_units.txt 2 9e7                              # two units, every rhythm
+/tmp/groups closed_units.txt 3 9e7 /tmp/L[0-7].txt              # three units, about 5 minutes, several GB
+/tmp/rhythmcheck /tmp/L3.txt closed_units.txt 3 2500 120 3      # plain simulation against the automaton
 ```
 
 ## Evidence and how to reproduce

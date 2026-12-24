@@ -199,20 +199,26 @@
   },
   {
    "level": "trusted",
-   "title": "First collisions of two units form a finite set, and none halts with the run's own phase words",
-   "text": "Two units of the closed set, at a gap of 10 to 13 cells, with the head coming back in any phase, give a finite set of configurations; its few halts all have the head arriving from the right at a cluster ending in <code>1100</code>. If the phases follow the words of length 12 or 16 that the run shows (422 words of length 16 up to 10<sup>12</sup> steps) and pieces up to 25 cells apart are kept together, the set is finite (242,458 states for length 16) and has no halt. This is not a proof for the machine: the phase words are measured, later collisions and the two edges are not covered.",
-   "where": "<code>units/twobody.py</code>, <code>units/collisions.py</code>, <code>units/collisions_out.txt</code>"
+   "title": "Two units never halt, in any rhythm; three units do not halt behind up to seven others",
+   "text": "Two units of the closed set, starting far apart in any gap class, with the head coming back in any phase for ever, give 43,814 configurations and no halt, all their later collisions included. Three units give 27,032,382 configurations; 2,786 arrivals halt if the head may keep any rhythm. With exactly the rhythms that can occur behind k units, none halts for k = 0 to 7. These are complete searches, not Lean proofs. (An earlier version said that a few collisions of two units halt; that came from cutting the tape at long gaps.) Not covered: four or more units that meet, collisions among the units in front, and the right end.",
+   "where": "<code>units/groups.cpp</code>, <code>units/depth.py</code>, <code>units/rhythms_out.txt</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The rhythms behind k units are known exactly for k up to 7, and they do not settle",
+   "text": "The set of rhythms (phase differences of the head over a long gap) behind k units is a regular language. Its smallest automaton grows from 3 states at the left edge to 25,460 behind seven units, and behind six units every rhythm of length 6 occurs. So no rule on 6 or fewer letters holds at every depth. Plain simulation agrees on 790,214 letters.",
+   "where": "<code>units/depth.py</code>, <code>units/rhythmcheck.c</code>"
   },
   {
    "level": "trusted",
    "title": "The first two gaps between units always grow",
-   "text": "The left edge with its first one, two or three units is a deterministic system, and all its cycles were listed, for every kind of unit and every gap class. With one unit the gap grows by 4 per cycle; with two, both gaps grow; with three, only the third gap can shrink. No start halts. The phase words these cycles send to units one to six are few (185 of length 16) and their number has almost stopped growing with depth; first collisions of two units stay free of halts when they are all allowed.",
+   "text": "The left edge with its first one, two or three units is a deterministic system, and all its cycles were listed, for every kind of unit and every gap class. With one unit the gap grows by 4 per cycle; with two, both gaps grow; with three, only the third gap can shrink. No start halts. The phase words that the sampled cycles send to units one to six are few (185 of length 16); over all choices of units they keep growing with depth.",
    "where": "<code>units/prefixorbits.py</code>, <code>units/cyclewords.py</code>, <code>units/prefixorbits_out.txt</code>"
   },
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Lean reduces it to one question: does the run ever reach the halting collision (a head moving left meeting <code>1100</code> in state C)? <b>Next step (24 December 2026).</b> A single unit can never halt, and first collisions of two units do not halt when the head arrives with the phase words that the run shows. Prove which phase words can occur: the left edge sends a periodic word, and each unit turns the word it gets into the word for the next unit. Then close the later collisions and the right end under the same words.",
+   "text": "Not known. Lean reduces it to one question: does the run ever reach the halting collision (a head moving left meeting <code>1100</code> in state C)? <b>Next step (24 December 2026).</b> One unit or two can never lead to a halt, whatever rhythm the head keeps, and three do not behind up to seven others. Find the rule that keeps three units from halting at every depth, then cover larger groups and the right end.",
    "where": ""
   }
  ],
@@ -317,7 +323,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (24 December 2026).</b> Seen at the left end, the tape is a list of units, each <code>111</code>, an even number of alternating cells and <code>00</code> or <code>0000</code>, with even gaps between them. What the head does when it meets a unit depends only on the unit and the head's state, and the whole run to 10<sup>12</sup> steps uses only 556 such meetings, all proved in Lean. From that table the first unit must step through a cycle of 7 kinds, the first two through a joint cycle of 14 visits, the first three of 28, and the period doubles every three units, like a train of gears. Every third gap between units slowly closes, and those collisions are where the list rearranges. A unit alone can never lead to a halt, whatever the head does. When two units collide, a halt is possible only if the head arrives in the wrong rhythm, and the rhythms seen in the run avoid it at first collisions. What is left is to prove which rhythms can occur, and to follow the later collisions.</p>"
+     "<p><b>Next step (24 December 2026).</b> Seen at the left end, the tape is a list of units, each <code>111</code>, an even number of alternating cells and <code>00</code> or <code>0000</code>, with even gaps between them. What the head does when it meets a unit depends only on the unit and the head's state, and the whole run to 10<sup>12</sup> steps uses only 556 such meetings, all proved in Lean. From that table the first unit must step through a cycle of 7 kinds, the first two through a joint cycle of 14 visits, the first three of 28, and the period doubles every three units, like a train of gears. Every third gap between units slowly closes, and those collisions are where the list rearranges. One unit alone, or two units that collide, can never lead to a halt, whatever rhythm the head keeps. Three units could halt, but only in special rhythms, and none of these occurs behind up to seven other units. The rhythms get richer with every unit, so what is left is to find the rule that forbids the halting ones at every depth, and to follow larger groups and the right end.</p>"
     ]
    },
    {
