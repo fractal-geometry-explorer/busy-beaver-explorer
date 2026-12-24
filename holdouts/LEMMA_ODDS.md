@@ -139,6 +139,13 @@ their charges.
 **No round's cascade halts at the word's right end** (three machines). The junk shapes are now classified in Lean
 (lead16 patch: harmless iff the doubler's count is 2^j); the margin per j over 400,000 rounds is in
 `py/junkmargin.py` of 1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB---. Measured on 14 December (below): **H**.
+For 1RB0LB_0RC0LD_1LD1RE_0LA0RF_1RB0RD_0RB--- (21 to 24 December), `11100` at the word end is a proved rule
+(`vis_111e` in its `lean/Word.lean`). Its near-miss perturbations used to count every `111` met as a failure, and so
+measured a hazard. They are rerun with the rule, and any other visit to `111` is simulated on the machine
+(`c/nearmiss111.c`). Counts are changed by −2, −1, +1, +2, ×2 or ÷2 at one block start. 1.2M changed runs (depth 200,
+20 rounds after, rounds to 200,000), 2.4M (depth 60, 30 rounds after, to 400,000) and 2.76M (depth 60, 4 rounds
+after, to 460,000): no halt. That is **S** for this machine. A halt still needs a dangerous junk event, which the real
+run has never had, followed by a count that stops exactly next to the junk or a junk `11` left inside the word.
 
 **The phase orbit stays covered** (1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---). Perturbed: with residues free, a
 halting tail is reachable in 108 phases; with residues random, 3·10^6 phases never halt. A halt needs 108 prescribed
