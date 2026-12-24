@@ -80,6 +80,17 @@ So the list is a counter in which blocks 6m+2 are digits with period 2^m and blo
 
 **Why the left part is frozen.** After the collapse the 9 takes six cells per call from the odd block on its right (`9 119`, `15 113`, …, `123 5`, `129`) until it is one longer than the long block that was pending; `2 129` then becomes `8` and that long block again, part merged (`8 5^16 11 5 5`, which merges to 128). A collapse therefore puts back the head, the 8 and the long block, and the same sixteen calls follow. This part is observed, not proved.
 
+**What keeps the run from halting (measured, not proved).** The frozen part is not an invariant by itself. Keep only its first K blocks, put 8 random digit blocks and a tail of 2s after them, and some rounds halt (`blocksim.py nested K`). Every one of those halts is in a round where the bare head is called a second time before the round has ended:
+
+| K | rounds with one bare-head call | halts | rounds with two or more | halts |
+|---|---|---|---|---|
+| 9 | 16,951 | 0 | 8,477 | 5,608 |
+| 20 | 10,863 | 0 | 490 | 219 |
+| 48 | 3,445 | 0 | 0 | 0 |
+| 60 | 2,046 | 0 | 0 | 0 |
+
+In the run from step 124, no round among the first 1,230 has a second bare-head call. The likely reason is capacity: the head is called again only after the blocks behind it have absorbed a fixed number of calls, and that number is large and settles as the part freezes: 2^22.8 calls for the first 28 blocks, 2^31.8 for 60, 2^55.8 for 100, 2^134.8 for 200 (`blocksim.py capacity`). A halt would need one round to send that many extra calls to the left after a collapse. So the odds of a halt fall quickly from one rebuild to the next, but this is a statistical argument: a proof needs a bound on the calls a round makes after its collapse, against a list that keeps growing.
+
 **Not understood.** Blocks of even length 0 mod 3 (6, 12) also appear away from the head. They are pushed on the stack like the 6m+2 blocks and then turn into a four-cell token `1011` that walks right through the frames. On made-up lists such a walk can halt (`6 2 6 5 5 11 5 6 2 2 2 2`); in the run it never does, and why is not decoded. The head `6 2 6` followed by two or more blocks of 2 does not end its round at all (the tokens pile up on the right); the run never gets there.
 
 ## What is established
@@ -110,7 +121,7 @@ So the list is a counter in which blocks 6m+2 are digits with period 2^m and blo
 
 ## For later
 
-Prove the walk of the 9 after a collapse (six cells per call, ending as `8` and the long block), to close the cycle of the head, the 8 and the long block as one theorem. Then the blocks 6 and 12 further right and their token `1011`. Show that the two pending blocks at every collapse are an 8 in its second call and a longer block in its first. Count steps exactly in the simulator (now only the bound 2^k per round).
+Bound the calls that a round sends to the left after its collapse, and compare with the capacity of the list there: a proof that a round never calls the bare head twice, together with a proof that a round with one collapse cannot halt, would settle the machine. First smaller step: prove the walk of the 9 after a collapse (six cells per call, ending as `8` and the long block). Count steps exactly in the simulator (now only the bound 2^k per round).
 
 ## Reproduce
 

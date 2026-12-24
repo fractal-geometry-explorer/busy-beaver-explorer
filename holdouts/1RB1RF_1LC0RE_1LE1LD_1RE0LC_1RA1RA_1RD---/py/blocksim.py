@@ -33,6 +33,8 @@ usage:
   blocksim.py rules                the two call rules for blocks up to 209
   blocksim.py run SECONDS [TSV]    run rounds from blank tape, log every head collapse
   blocksim.py halts                which bare heads `6 2 6+3h 2^k` halt
+  blocksim.py nested K [SECONDS]   keep K blocks of the frozen left part, random list after them: bare-head calls, halts
+  blocksim.py capacity [SECONDS]   calls each frozen prefix takes before the head is called again
   blocksim.py collapse             does the frozen stack prefix protect the collapse?
 """
 import sys, time, random
@@ -621,6 +623,70 @@ def cmd_collapse():
     return 0
 
 
+def frozen_list(rounds):
+    """the list right after the last collapse in the first `rounds` rounds"""
+    L = list(FIRST)
+    after = None
+    for _ in range(rounds):
+        del HLOG[:]
+        L = round_(L)
+        if HLOG:
+            after = L
+    return after
+
+
+def cmd_nested(K, seconds):
+    """rounds with a collapse, from lists made of K frozen blocks, 8 random digit blocks and 6 to 30 blocks of 2"""
+    global GLIMIT
+    after = frozen_list(450)
+    GLIMIT = 60000
+    random.seed(77+K)
+    cnt = {1: [0, 0], 2: [0, 0]}
+    t0 = time.time()
+    while time.time()-t0 < seconds:
+        L = after[:K] + [random.choice([2, 5, 8, 11, 14, 17]) for _ in range(8)] + [2]*random.randint(6, 30)
+        for _ in range(80):
+            del HLOG[:]
+            h = 0
+            try:
+                L = round_(L)
+            except Halt:
+                h = 1
+            if HLOG or h:
+                c = cnt[min(max(len(HLOG), 1), 2)]
+                c[0] += 1
+                c[1] += h
+                break
+    print('K=%d: rounds with one bare-head call %d, halts %d; with two or more %d, halts %d'
+          % (K, *cnt[1], *cnt[2]))
+    return 0
+
+
+def cmd_capacity(seconds):
+    """log2 of the number of calls in a row the first k blocks take before a call the rules do not cover (at the head)"""
+    import math
+    L = list(FIRST)
+    t0 = time.time()
+    i = 0
+    ks = (28, 40, 60, 100, 200)
+    print('round  blocks  bare-head calls  ' + '  '.join('k=%d' % k for k in ks))
+    while time.time()-t0 < seconds:
+        del HLOG[:]
+        L = round_(L)
+        i += 1
+        if HLOG:
+            row = []
+            for k in ks:
+                if k > len(L):
+                    continue
+                try:
+                    applyP(L[:k], 1 << 4000, 0)
+                except Abn as e:
+                    row.append('%.1f' % math.log2(e.done) if e.done else '-')
+            print('%5d  %6d  %d  %s' % (i-1, len(L), len(HLOG), '  '.join(row)), flush=True)
+    return 0
+
+
 if __name__ == '__main__':
     a = sys.argv[1:]
     if not a:
@@ -640,5 +706,9 @@ if __name__ == '__main__':
         sys.exit(cmd_halts())
     if a[0] == 'collapse':
         sys.exit(cmd_collapse())
+    if a[0] == 'nested':
+        sys.exit(cmd_nested(int(a[1]), float(a[2]) if len(a) > 2 else 45))
+    if a[0] == 'capacity':
+        sys.exit(cmd_capacity(float(a[1]) if len(a) > 1 else 40))
     print(__doc__)
     sys.exit(2)
