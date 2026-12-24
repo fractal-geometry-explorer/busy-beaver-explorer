@@ -182,3 +182,41 @@ rounds then run without a missing case (x = 2,136 at the end, never below 417).
 - **How x is used up.** An R travels left through the units. At each unit it takes 3 if the next letter is P and
   nothing if it is Q, until a unit of size 3 vanishes and absorbs it. This is what a bound on x has to count; no
   bound is proved.
+
+### Groups of two units: the pairing proved for the chain (24 December 2026, late night)
+
+Left of the long unit, taken from right to left, the units group in twos of sizes (3b, 3b + 9d) with b >= 1, d >= 0.
+Write a = PQ, b = QP, r = PR for the letters between groups (`py/unit_groups.py`):
+
+| the group | reads a | reads b | reads r |
+|---|---|---|---|
+| holds no r | sends a | sends b | sends a, now holds r |
+| holds an r | sends b r, size b - 1 | sends r | sends b r, size b - 1 (only next to the long unit) |
+
+When b would reach 0 the group vanishes: it sends b a (or b, and the new r moves on), and its d goes to the group on
+its right, or 9d to the long unit. The table follows from the unit table by working through the cases by hand; it
+agrees with the unit chain in 375 of 375 rounds and in a free run of 330 rounds.
+
+**Pairing.** The table only ever sends whole letters a, b, r, so P and Q always come in pairs. What has to be shown is
+that the grouping itself survives:
+
+1. Between groups the words `bb` and `aaa` never occur, and `rr` only as the source next to the long unit. The set
+   of 4-letter words closes under the table at 29 words, with no `bb` and no `aaa` (`words()` in the script).
+2. The left end writes one unit per letter: a 12 when the letter changes, a 3 or a 21 in turn when it repeats. With
+   no `bb`, repeats are only `aa`, so an even number of 12s lies between two of them. So 3 always falls on the first
+   unit of a group and 21 on the second, and every new group is (12,12), (3,12), (12,21) or (3,21): d >= 0.
+3. A vanishing group only adds its d to another, so d >= 0 stays true, and the right unit of a group is always the
+   first to run out.
+
+So, starting from a tape of this form, letters stay paired and **3 and 21 alternate for ever, as long as no r reaches
+the left end** and x does not run out. The start (step 20,520 and the snapshots after it) has this form. This is a proof about the chain,
+by hand plus a small closure; the chain itself rests on the measured sweep rule, and nothing here is in Lean.
+
+**What is left.**
+
+- *No r reaches the left end.* Measured: in 11,250 rounds an r was held at most 24 groups from the right (looked at
+  every 25th round), while the number of groups grew to 13,063. Not proved.
+- *x does not run out.* Each r removes exactly one group before it disappears, so one group is used up per round
+  (1,500 rounds: 1,501 groups gone, one r fewer on the tape). In threes, x loses 1 per round and gains 3d for every d that reaches it. So x grows if the groups
+  have d above 1/3 on average and the groups in motion stay few. Measured average: 0.46. In letters, `aa` must make up more than 1/6 of all
+  neighbouring letters at the left end; the closed set alone does not give this, since it allows long runs `abab...`.

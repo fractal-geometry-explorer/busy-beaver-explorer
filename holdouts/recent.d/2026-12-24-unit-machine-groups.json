@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "reduction",
+ "title": "Why the units 3 and 21 alternate in 1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF",
+ "text": "The chain of units is really a chain of groups of two units, with three letters passed between them. For this chain the alternation of 3 and 21 is proved, as long as one letter never travels all the way to the left end (it was seen at most 24 groups deep out of up to 13,063). Each round uses up exactly one group, so what remains is an average: the groups must bring more than a third of a supply each, and 0.46 is measured. The chain rests on a measured sweep rule, and the machine is not decided.",
+ "rests": "trusted",
+ "machines": [
+  "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF"
+ ]
+}
