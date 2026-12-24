@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE halts only if the orbit of its macro map stops",
+ "text": "Lean chains the proved rebuild of 1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE into one statement about the run from blank tape: it reaches the V = 0 moment s<sub>0</sub> (n = 24), and the machine halts only if the orbit of the macro map from s<sub>0</sub> stops (<code>halts_only_if_orbit_stops</code>). The first 300 steps of the orbit are evaluated by the kernel (n = 1,593 after them).",
+ "rests": "Lean 4 kernel (standard axioms)",
+ "machines": [
+  "1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE"
+ ]
+}
