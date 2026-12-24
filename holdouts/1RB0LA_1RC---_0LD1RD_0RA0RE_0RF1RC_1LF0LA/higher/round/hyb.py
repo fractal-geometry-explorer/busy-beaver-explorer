@@ -205,7 +205,7 @@ def back(X,W,tp,n,ck=None,deadline=None):
     G=W+3*n+6 if tp=='2' else W+2*4**(n+1)+3*n+7
     return g+[[0,G]]+rem(n,ck,deadline)
 TAIL2=parse('0^2 1^3 0^1 1^3 0^1 1^2 0^1 1^3 0^1 1^3 0^1 1^1')
-def chain(line,L=None):
+def chain(line,L=None,top=None):
     """Overflow chain of a lone counter 1 2^(n-1) at its maximum on blank tape (checked against the simulator):
     X 1^W(n) 0^2 [1 2^(n-1)] 01  ->  X 1^(2*4^n) 0 1^2 0 1^W(n-1) 0^2 [1 2^(n-2)] 01,  W(2) = 20, W(n) = 4W(n-1)+9n+6,
     repeated down to n = 2. Returns the left side at n = 2 and the number of stages skipped."""
@@ -217,6 +217,9 @@ def chain(line,L=None):
     tail=parse('0^2 1^3 0^1')+parse('1^3 0^1 1^2 0^1')*(n-1)+parse('1^3 0^1 1^3 0^1 1^1')
     req(L[-len(tail)-1:]==[[1,w]]+tail,'chain: tape shape'); X=L[:-len(tail)-1]; n0=n
     # the walls W(n) are a closed form (checked above for the first); the new blocks 2*4^n = 2^(2n+1) stay symbolic
+    if top is not None and n0-2>=SWEEPMIN and not NOSWEEP:
+        # for the sweep rule: only the top blocks and the next block's run (the rest never exists as a list)
+        return X+[x for k in range(n,n-top,-1) for x in ([1,Pow(2*k+1)],run(0,1),run(1,2),run(0,1))]+[[1,Pow(2*(n-top)+1)]], n0-2
     X=X+[x for k in range(n,2,-1) for x in ([1,Pow(2*k+1)],run(0,1),run(1,2),run(0,1))]
     return X+[[1,20]]+[list(q) for q in TAIL2], n0-2
 def cycle(r, info=None, ck=None, deadline=None, arr=None):
@@ -269,7 +272,7 @@ def cycle(r, info=None, ck=None, deadline=None, arr=None):
     if out[-1].startswith('J '):        # the old counter, at its maximum on blank tape: skip its overflow chain
         m0=re.match(r'(.* L: )(.*?)( R:.*)?$',out[-1])
         Lj=unstand(parse(m0[2]),real)                     # real blocks back before the chain rule adds its own
-        Lc,nc=chain(out[-1],Lj); del Lj
+        Lc,nc=chain(out[-1],Lj,top=KEEP-1); del Lj
         if info is not None: info['chain']=nc
         # the stretch after the chain needs every chain block as an exact number in the simulator's text input
         Lcs,real=standin(Lc); del Lc
@@ -283,8 +286,8 @@ def cycle(r, info=None, ck=None, deadline=None, arr=None):
             # (B(k) = 2*4^k), from the bottom ... 0^30 1^6 0^6 1^12 0^2 1^4. The simulator starts in the middle of this
             # sweep with the top KEEP blocks left; the marks behind the first gap are stand-ins, and the run reports
             # that it never read them.
-            kk=nc+3-KEEP; base=len(Lcs)-len(TAIL2)-1-4*nc; cutL=base+4*(nc+2-kk)+1
-            req(all(Lcs[base+4*j][1]==Pow(2*(nc+2-j)+1) for j in (0,1,nc-1)) and Lcs[base+4*nc]==[1,20],'sweep: chain blocks')
+            kk=nc+3-KEEP; cutL=len(Lcs); base=cutL-1-4*(KEEP-1)       # Lcs ends after the top KEEP-1 blocks and one run
+            req(all(Lcs[base+4*j][1]==Pow(2*(nc+2-j)+1) for j in range(KEEP)),'sweep: chain blocks')
             Rs=[[1,7],[0,(1<<(2*kk-1))-2],[1,6]]+SWEEPSTAND
             Lt=fmt(Lcs[:cutL]); del Lcs
             out=sim(fmt(Rs),10**15,'Tx1r',L=Lt,ckpt=ck and ck+'.p1b',deadline=deadline,st='F'); del Lt
