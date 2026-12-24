@@ -137,3 +137,26 @@ configurations made of an arbitrary left part without `00`, the last few runs wr
 `N >= bound, parity`, with the bound moving down by one per bounce or pass and up by four per visit. An earlier
 closure test without the count of bounces failed, as it must.
 
+## The closure test for the block bound does not close, and why (24 December 2026, late)
+
+`py/closure.py` is the test proposed above: any left part without `00`, the cells near the head and the six cells
+left of the block written out, the block as a lower bound with its parity. From the real run at step 208,006
+(block 64) it stops after 21,784 abstract tapes with a path on which the block loses cell after cell without a
+wall visit. The reason is real, not only the abstraction: **with an arbitrary left part one visit can cost more
+than four cells.** `py/visit_loss.py` starts B on the gap right after a wall visit on every small tape without
+`00` (left parts of up to 20 cells, 17,710 tapes): the loss before the head is back at the wall is 1 to 4 on
+99.6% of them and 5 to 9 on the rest (32 of the 6,764 tapes with a single 1 before the gap, 32 of the others).
+The examples printed for each such loss end in the runs `5 2 1` before the gap, as in `1101010101111101101`
+(or `5 1 2`). No tape halted or failed to come back.
+
+So the bound of four rests on what the left part looks like after a visit. Measured on the real run (3,061 visits
+that end with B on the gap, 1e8 steps): the run before the gap is a single 1 in all but 19, the run before that
+is 3 (1,211 times), 1, 4, 7, 5 or 9 (about 300 to 500 each), rarely 2, 6 or 8, and after `1 2` the next run was
+always 1, never 5. Only 23 different triples of runs occur. At every bounce the run that F has just filled into
+is odd (3, 5, 7, 9 or more; rarely 1 or 6), which is what makes the single 1s
+left by the zigzag come out right.
+
+What a proof now needs: a description of the left part that is closed under the machine and excludes `5 2 1`
+before the gap at the end of a visit. The parity of the runs near the block is the place to look; a plain
+"no 00" left part is too weak, and so is any argument that treats the trips to the left as arbitrary.
+
