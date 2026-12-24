@@ -1,4 +1,5 @@
 import Engine
+import RoundRun
 import TM.Insert
 
 /-!
@@ -47,9 +48,14 @@ theorem halts_iff : TM.Halts trans (blankCfg .A) ↔ ∃ k, runP H29687.trans H2
   exact (TM.halts_of_map H29687.trans trans (renameCfg ρ) (step_renameCfg H29687.trans trans ρ trans_rename)
     (blankCfg .D)).symm
 
+/-- The same with the run that jumps over whole rounds (`RoundRun.lean`). -/
+theorem halts_iff_stops : TM.Halts trans (blankCfg .A) ↔ ∃ f, H29687.stops f (H29687.begin .D) = true :=
+  halts_iff.trans ((H29687.halts_iff_at .D).symm.trans (H29687.halts_iff_stops .D))
+
 end H29687SibD
 
 #print axioms H29687SibD.halts_iff
+#print axioms H29687SibD.halts_iff_stops
 
 namespace H29687SibC
 
@@ -94,6 +100,11 @@ theorem halts_iff : TM.Halts trans (blankCfg .A) ↔ ∃ k, runP H29687.trans H2
   rw [mirror_blank] at h
   exact h.symm
 
+/-- The same with the run that jumps over whole rounds (`RoundRun.lean`). -/
+theorem halts_iff_stops : TM.Halts trans (blankCfg .A) ↔ ∃ f, H29687.stops f (H29687.begin .C) = true :=
+  halts_iff.trans ((H29687.halts_iff_at .C).symm.trans (H29687.halts_iff_stops .C))
+
 end H29687SibC
 
 #print axioms H29687SibC.halts_iff
+#print axioms H29687SibC.halts_iff_stops

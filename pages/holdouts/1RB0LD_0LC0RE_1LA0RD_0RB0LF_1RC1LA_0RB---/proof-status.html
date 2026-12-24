@@ -92,7 +92,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       <p><b>The question is open.</b> No halt in 30,000,000,000 steps of the C simulator; Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>) and the laws of the outer parts of the tape for every size.</p>
       <p><b>Followed much further.</b> The middle is the stage layout of the family; the stage law, now proved in Lean for this table, follows the run through 365 stages, about 10<sup>280</sup> events, with no halt (inside a stage every event is a case of the proved law; the changes of stage were run cell by cell).</p>
       <p><b>Where a halt would come from.</b> Only F1 halts and F is entered only from D reading 1 (<code>0LF</code>), millions of times (3,571,420 in 10<sup>8</sup> steps), always with a 0 left of D. The rare transition is E1 (66 times in 10<sup>8</sup> steps), the counterpart of the rare D1 events of its relative.</p>
-      <p><b>What is missing.</b> One condition (<code>OpenCells</code>, proved to imply non-halting): every event of the run at which none of seven proved rules applies is followed by another event. In the first 5·10<sup>9</sup> steps that leaves 19 of 446,426,828 events, all of two shapes, at which the left end of the tape is not one the rules handle; of the 297 changes of stage in the first 60 stages it leaves 4. Also an invariant explaining why D never reads 1 next to a 1.</p>
+      <p><b>What is missing.</b> One condition (<code>OpenEnds</code>, proved to imply non-halting): every event of the run at which neither one of seven proved rules applies, nor the left tape is free of 14 short words, is followed by another event. No such event occurs in the first 5·10<sup>9</sup> steps, nor at the 297 changes of stage in the first 60 stages. What is needed is an invariant showing that the words never appear on the left, whatever the right side passes over. Also an invariant explaining why D never reads 1 next to a 1.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -163,6 +163,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Seven rules give the next event, with any tape at the far ends. Among them are the moves to a new event cell: they happen when the word Q is one, two or three increments short of its wrap and <code>01 00</code> follows. The machine never halts if every event of its run at which none of the rules applies is followed by another event.</p>
         <p class="where"><code>Rule</code>, <code>not_halts_of_open_cells</code>, <code>OpenCells</code>, <code>lean/MCell.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A clean left end always leads to another event</h3>
+        <p>If the left tape at an event contains none of 14 short words (at most 12 cells), another event follows, for four shapes of the right side, among them the two that the seven rules leave open. The proof is a certificate of 275 nodes. The machine never halts if every event of its run at which neither a rule nor this condition applies is followed by another event.</p>
+        <p class="where"><code>next_z0</code>, <code>next_unit</code>, <code>next_q1</code>, <code>next_q2</code>, <code>not_halts_of_open_ends</code>, <code>OpenEnds</code>, <code>lean/MSweep.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -198,6 +203,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 1.23&middot;10<sup>10</sup> steps (accelerated run, blocks of 6 and a back symbol)</h3>
         <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 630,800,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 1.23&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- 6b 630800000</code></p>
+      </div>
+      <div class="card">
+        <h3>No event is left open in the first 5·10<sup>9</sup> steps</h3>
+        <p>The condition on the left tape covers the 19 events that the seven rules leave open, and the 4 such changes of stage in the first 60 stages. None of the 14 words was found in the 9,305,291 left tapes tested (all at the rare shapes, 1 in 64 of the others). That they never occur is not proved.</p>
+        <p class="where"><code>c/mcell.cpp</code>, <code>py/mcell_stages.py</code>, <code>stagerun/mcell_5e9.txt</code>, <code>stagerun/mcell_stages_60.txt</code></p>
       </div>
       <div class="card">
         <h3>The rules cover all but 19 of the first 446,426,828 events</h3>

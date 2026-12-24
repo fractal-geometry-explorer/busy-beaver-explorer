@@ -1,10 +1,10 @@
 (** * The near end of the restart tape is a binary counter
 
     Machine [1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA].  This file is about the round model
-    (higher/round/model.py), a map on lists of gaps.  That the model describes the machine is checked by computation
-    only, so nothing here is a statement about the machine, which stays open.
+    (higher/round/model.py), a map on lists of gaps.  ../../busycoq/round/HoldRound.v proves that every step and every
+    cycle of this file is a run of the machine, and states the near-end law for the machine.  The machine stays open.
 
-    Proved, for every number of full levels and every gap g >= 5 and tape t behind them:
+    Proved, for every number of full levels and every gap g >= 11 and tape t behind them:
     - [restart_adds_one]: one restart adds 1 to the bits (one for the front part, one per level; odd = 1);
     - [near_end_law]: so 2^(m+1) - 1 restarts lead from all bits even to all bits odd, and nothing behind is touched;
     - [at_the_top]: the next walker leaves all bits even and goes on into g.
@@ -30,8 +30,8 @@ Inductive step : cfg -> cfg -> Prop :=
     step (Cfg k T v n z t) (Cfg k (T + 2 * I) (v + I) n (z - 2 * I) t)
 | s_even k T v n g t : v <= M n -> low (n + 1) (4 * v) ->
     step (Cfg k T v n 0 (G g :: t)) (Cfg k (T + 6) (4 * v) (n + 1) g t)
-| s_evenE k T v n g t : v <= M n -> 4 * v + 3 <= M (n + 1) -> 5 <= g -> low (n + 4) (64 * (4 * v) + 191) ->
-    step (Cfg k T v n 0 (E :: G g :: t)) (Cfg k (T + 6 + 25) (64 * (4 * v) + 191) (n + 4) (g - 1) t)
+| s_evenE k T v n g t : v <= M n -> 4 * v + 3 <= M (n + 1) -> 11 <= g -> low (n + 4) (64 * (4 * v) + 196) ->
+    step (Cfg k T v n 0 (E :: G g :: t)) (Cfg k (T + 6 + 35) (64 * (4 * v) + 196) (n + 4) (g - 11) t)
 | s_odd k T v n g t K : 1 <= n -> v <= M n -> K = Z.min ((g - 4) / 2) (M (n + 1) - 4 * (v - 2)) ->
     (v mod 4 = 0 -> 3 * (v / 4) + 4 ^ n <> 1 /\ 6 * (v / 4) <> 4 ^ n + 2) ->
     (v mod 4 = 3 -> 6 * (v / 4) <> 4 ^ n - 4) ->
@@ -65,8 +65,8 @@ Definition cut (l : list tok) := match l with G g :: t => G (g - 24) :: t | _ =>
 
 (** One cycle: from restart tape to restart tape.  The walker dies when the gap is long enough for it to run down. *)
 Inductive cycle : list tok -> list tok -> Prop :=
-| cyc g t k T v n z t' c i : 26 <= g ->
-    steps (Cfg [] 64 2111 5 (g - 22) t) (Cfg k T v n z t') ->
+| cyc g t k T v n z t' c i : 32 <= g ->
+    steps (Cfg [] 74 2116 5 (g - 32) t) (Cfg k T v n z t') ->
     c = M n - v -> 0 <= c -> 2 * c + Z2 n + 9 <= z -> n = Z.of_nat i + 1 -> 1 <= n ->
     46 <= hd 0 (k ++ [T + 2 * c - (4 * n - 1)]) ->
     cycle (G g :: t)
@@ -132,12 +132,12 @@ Proof.
 Qed.
 
 (** ** The staircase *)
-Lemma stair_run i : forall k T w n g t, 0 <= n -> 16 * 4 ^ (Z.of_nat i + 2) <= 15 * w -> w <= 4 ^ (n + 1) - 2 -> 5 <= g ->
+Lemma stair_run i : forall k T w n g t, 0 <= n -> 16 * 4 ^ (Z.of_nat i + 2) <= 15 * w -> w <= 4 ^ (n + 1) - 2 -> 11 <= g ->
   exists Tf wf, steps (At k T w n (2 * (4 ^ (Z.of_nat i + 2) - 1)) (stairs i ++ E :: G g :: t))
-                      (At k Tf wf (n + Z.of_nat i + 4) (g - 1) t)
-    /\ 3 * Tf = 3 * T + 2 * 4 ^ (Z.of_nat i + 3) + 12 * Z.of_nat i + 55
-    /\ 768 * 4 ^ Z.of_nat i - 22 <= wf /\ wf <= 4 ^ (n + Z.of_nat i + 5) - 2
-    /\ 15 * wf = 256 * (4 ^ Z.of_nat i * (15 * w - 16 * 4 ^ (Z.of_nat i + 2) + 45) + 211) - 54090.
+                      (At k Tf wf (n + Z.of_nat i + 4) (g - 11) t)
+    /\ 3 * Tf = 3 * T + 2 * 4 ^ (Z.of_nat i + 3) + 12 * Z.of_nat i + 85
+    /\ 768 * 4 ^ Z.of_nat i - 27 <= wf /\ wf <= 4 ^ (n + Z.of_nat i + 5) - 2
+    /\ 15 * wf = 256 * (4 ^ Z.of_nat i * (15 * w - 16 * 4 ^ (Z.of_nat i + 2) + 45) + 211) - 54165.
 Proof.
   induction i as [|i IH]; intros k T w n g t Hn Hw Hl Hg.
   - change (Z.of_nat 0) with 0 in *. change (4 ^ (0 + 2)) with 16 in *. change (4 ^ (0 + 3)) with 64. change (4 ^ 0) with 1.
@@ -146,7 +146,7 @@ Proof.
     replace (n + 1 + 1 + 1 + 1) with (n + 4) in * by lia.
     pose proof (p4s (n + 1)). pose proof (p4s (n + 1 + 1)). pose proof (p4s (n + 1 + 1 + 1)). pose proof (p4s (n + 1 + 1 + 1 + 1)).
     replace (n + 1 + 1 + 1 + 1) with (n + 4) in * by lia.
-    exists (T + 30 + 31), (64 * (4 * (w - 15) + 5) - 86). split; [|replace (n + 5) with (n + 4 + 1) by lia; lia].
+    exists (T + 30 + 41), (64 * (4 * (w - 15) + 5) - 91). split; [|replace (n + 5) with (n + 4 + 1) by lia; lia].
     unfold At. eapply st_step. { apply (s_inc _ _ _ _ _ _ 15); unfold low; lia. }
     replace (2 * (16 - 1) - 2 * 15) with 0 by lia. cbn [stairs app].
     eapply step_conv; [apply s_evenE | cfg_eq]; unfold low; lia.
@@ -278,12 +278,12 @@ Qed.
 
 Definition hide (P : Prop) := P.   (* keeps a nonlinear fact out of lia's sight *)
 (** Through an odd level: it becomes even, and the walker comes out as the entry of level 2N + 3. *)
-Lemma pass_level N h k T0 w0 g t : entry N w0 -> full N h -> 5 <= g ->
+Lemma pass_level N h k T0 w0 g t : entry N w0 -> full N h -> 11 <= g ->
   exists T1 w1 r, steps (At k T0 w0 N (2 * w0 - N + 4) (odd_group N h ++ G g :: t))
-      (At (k ++ (T0 + 2 * w0 - N + 25) :: gz 1 N (16 * (N + 10)) h) T1 w1 (2 * N + 3) (g - 1) t)
+      (At (k ++ (T0 + 2 * w0 - N + 25) :: gz 1 N (16 * (N + 10)) h) T1 w1 (2 * N + 3) (g - 11) t)
   /\ entry (2 * N + 3) w1 /\ 5 * r - N = 16 ^ Z.of_nat h * (4 * (N + 10))
-  /\ 3 * T1 = 8 * 4 ^ (N + 1) + 30 * N + 52 - 36 * r
-  /\ 15 * w1 = 256 * (4 ^ (N - 2) * (15 * (24 * r - 4 * N - 3) - 16 * 4 ^ N + 45) + 211) - 54090.
+  /\ 3 * T1 = 8 * 4 ^ (N + 1) + 30 * N + 82 - 36 * r
+  /\ 15 * w1 = 256 * (4 ^ (N - 2) * (15 * (24 * r - 4 * N - 3) - 16 * 4 ^ N + 45) + 211) - 54165.
 Proof.
   intros (HN & [q Hq] & Hw0 & Hlow) [Hf1 Hf2] Hg.
   pose proof (M_eq N) as HM. pose proof (M_s N) as HMs. pose proof (p4s N) as HP. pose proof (p4lin N) as Hlin.
@@ -299,7 +299,7 @@ Proof.
   destruct (stair_run i ((k ++ [T0 + 2 * w0 - N + 25]) ++ gz 1 N (4 * (4 * (N + 10))) h) (2 * 4 ^ (N + 1) + 6 * N + 7 - 12 * r)
      (24 * r - 4 * N - 3) (N + 1) g t) as (T1 & w1 & Hs2 & HT & Hlo & Hhi & Hw1); [lia | | lia | lia |].
   { replace (Z.of_nat i + 2) with N by lia. lia. }
-  change (hide (15 * w1 = 256 * (4 ^ Z.of_nat i * (15 * (24 * r - 4 * N - 3) - 16 * 4 ^ (Z.of_nat i + 2) + 45) + 211) - 54090)) in Hw1.
+  change (hide (15 * w1 = 256 * (4 ^ Z.of_nat i * (15 * (24 * r - 4 * N - 3) - 16 * 4 ^ (Z.of_nat i + 2) + 45) + 211) - 54165)) in Hw1.
   replace (N + 1 + Z.of_nat i + 4) with (2 * N + 3) in * by lia.
   replace (N + 1 + Z.of_nat i + 5) with (2 * N + 3 + 1) in * by lia.
   replace (Z.of_nat i + 3) with (N + 1) in * by lia.
@@ -385,36 +385,36 @@ Record lev := Lev { lN : Z; lh : nat; lT : Z; lw : Z; ld : Z }.
 Inductive levels : Z -> Z -> Z -> list lev -> Prop :=
 | lv_nil N T0 w0 : levels N T0 w0 []
 | lv_cons N T0 w0 h T1 w1 ls : entry N w0 -> full N (S h) -> entry (2 * N + 3) w1 ->
-    (forall k g t, 5 <= g -> steps (At k T0 w0 N (2 * w0 - N + 4) (odd_group N (S h) ++ G g :: t))
-       (At (k ++ (T0 + 2 * w0 - N + 25) :: gz 1 N (16 * (N + 10)) (S h)) T1 w1 (2 * N + 3) (g - 1) t)) ->
+    (forall k g t, 11 <= g -> steps (At k T0 w0 N (2 * w0 - N + 4) (odd_group N (S h) ++ G g :: t))
+       (At (k ++ (T0 + 2 * w0 - N + 25) :: gz 1 N (16 * (N + 10)) (S h)) T1 w1 (2 * N + 3) (g - 11) t)) ->
     (forall k g t, exists T w, steps (At k T0 w0 N (2 * w0 + 2 * N + 28) (even_group N (S h) ++ G g :: t))
        (At (k ++ (T0 + 2 * w0 - 4 * N + 1) :: gz (-1) N (4 * (N + 10)) (S h)) T w N g t) /\ 0 <= w /\
-       2 * w + Z2 N + 9 = T1 - 3 * (2 * N + 3) - 4 /\
+       2 * w + Z2 N + 9 = T1 - 3 * (2 * N + 3) - 14 /\
        T + 2 * w - (4 * N - 1) = 2 * 4 ^ (N + 1) + (6 * N - 10 + -1 * (9 * (16 ^ Z.of_nat (S h) * (4 * (N + 10))))) / 5) ->
-    levels (2 * N + 3) T1 w1 ls -> levels N T0 w0 (Lev N (S h) T0 w0 (T1 - 3 * (2 * N + 3) - 4) :: ls).
+    levels (2 * N + 3) T1 w1 ls -> levels N T0 w0 (Lev N (S h) T0 w0 (T1 - 3 * (2 * N + 3) - 14) :: ls).
 
 (** The tape: one bit per level (true = odd); a level below that is even lengthens the lead gap by d.  Behind the last
     level stands any gap g and any tape t. *)
-Definition lead l (b : bool) := if b then 2 * lw l - lN l + 5 else 2 * lw l + 2 * lN l + 29.
+Definition lead l (b : bool) := if b then 2 * lw l - lN l + 15 else 2 * lw l + 2 * lN l + 39.
 Definition group l (b : bool) := if b then odd_group (lN l) (lh l) else even_group (lN l) (lh l).
 Fixpoint tape (d : Z) (ls : list lev) (bs : list bool) (g : Z) (t : list tok) : list tok :=
   match ls, bs with
   | l :: ls, b :: bs => G (lead l b + d) :: group l b ++ tape (if b then 0 else ld l) ls bs g t
   | _, _ => G (g + d) :: t
   end.
-Lemma tape_head N T0 w0 ls bs g t : levels N T0 w0 ls -> 5 <= g ->
-  exists x t1, 5 <= x /\ forall d, tape d ls bs g t = G (x + d) :: t1.
+Lemma tape_head N T0 w0 ls bs g t : levels N T0 w0 ls -> 11 <= g ->
+  exists x t1, 11 <= x /\ forall d, tape d ls bs g t = G (x + d) :: t1.
 Proof.
   intros H Hg. destruct H as [|N T0 w0 h T1 w1 ls He]; [exists g, t; auto|]. destruct bs as [|b bs]; [exists g, t; auto|].
   cbn [tape]. do 2 eexists. split; [|reflexivity]. destruct He as (? & _ & ? & _). destruct b; unfold lead; cbn [lN lw]; lia.
 Qed.
 
 Lemma level_exists N k T0 w0 : 4 <= k -> N + 3 = 2 ^ k -> entry N w0 ->
-  exists h T1 w1, entry (2 * N + 3) w1 /\ forall ls, levels (2 * N + 3) T1 w1 ls -> levels N T0 w0 (Lev N (S h) T0 w0 (T1 - 3 * (2 * N + 3) - 4) :: ls).
+  exists h T1 w1, entry (2 * N + 3) w1 /\ forall ls, levels (2 * N + 3) T1 w1 ls -> levels N T0 w0 (Lev N (S h) T0 w0 (T1 - 3 * (2 * N + 3) - 14) :: ls).
 Proof.
   intros Hk HN He. destruct (full_exists N k Hk HN) as ([|h] & Hf); pose proof He as (H13 & _).
   { pose proof (p4big N H13). pose proof (p4s N). destruct Hf as [_ Hf]. change (16 ^ Z.of_nat 0) with 1 in Hf. lia. }
-  destruct (pass_level N (S h) [] T0 w0 5 [] He Hf ltac:(lia)) as (T1 & w1 & r & _ & He1 & Hr & HT & Hw).
+  destruct (pass_level N (S h) [] T0 w0 11 [] He Hf ltac:(lia)) as (T1 & w1 & r & _ & He1 & Hr & HT & Hw).
   exists h, T1, w1. split; [exact He1|]. intros ls Hl. apply (lv_cons _ _ _ _ _ w1); auto.
   - intros k0 g t Hg. destruct (pass_level N (S h) k0 T0 w0 g t He Hf Hg) as (T1' & w1' & r' & Hs & _ & Hr' & HT' & Hw').
     assert (r' = r) by lia. subst r'. assert (T1' = T1) by (clear Hw Hw'; lia). subst T1'.
@@ -444,11 +444,11 @@ Proof. apply map_app. Qed.
 
 (** A walker that enters the levels passes the odd ones, turns them even, dies at the first even one and turns it odd. *)
 Lemma walk_die N T0 w0 ls : levels N T0 w0 ls -> forall bs k g t x t1,
-  length bs = length ls -> In false bs -> 5 <= g -> tape 0 ls bs g t = G x :: t1 ->
-  exists k' T w n i z t', steps (At k T0 w0 N (x - 1) t1) (At k' T w n z t') /\ n = Z.of_nat i + 1 /\ 1 <= n /\ 0 <= w /\
+  length bs = length ls -> In false bs -> 11 <= g -> tape 0 ls bs g t = G x :: t1 ->
+  exists k' T w n i z t', steps (At k T0 w0 N (x - 11) t1) (At k' T w n z t') /\ n = Z.of_nat i + 1 /\ 1 <= n /\ 0 <= w /\
     2 * w + Z2 n + 9 <= z /\
     gaps (k' ++ [T + 2 * w - (4 * n - 1)]) ++ stairs i ++ E :: G (z - (2 * w + Z2 n + 9)) :: t'
-      = gaps k ++ tape (T0 - 3 * N - 4) ls (inc bs) g t.
+      = gaps k ++ tape (T0 - 3 * N - 14) ls (inc bs) g t.
 Proof.
   induction 1 as [|N T0 w0 h T1 w1 ls He Hf He1 Hpass Hdie Hl IH]; intros bs k g t x t1 Hlen Hin Hg Hx.
   { destruct bs; [destruct Hin|discriminate]. }
@@ -461,30 +461,30 @@ Proof.
       [cbn in Hlen; lia | destruct Hin; [discriminate|assumption] | exact Hg | exact Ht |].
     exists k', T, w, n, i, z, t2. split; [|do 4 (split; [assumption|]); rewrite Heq].
     + eapply steps_trans; [|exact Hs]. unfold group, lead in *. cbn [lN lw lh] in *.
-      rewrite <- Ht1, Ht. replace (x - 1) with (2 * w0 - N + 4) by lia. apply Hpass, H5.
+      rewrite <- Ht1, Ht. replace (x - 11) with (2 * w0 - N + 4) by lia. apply Hpass, H5.
     + rewrite gaps_app, <- app_assoc. cbn [inc tape]. unfold group, lead. cbn [lN lw lh ld].
       f_equal. cbn [gaps map app]. f_equal. f_equal. lia.
-  - destruct (Hdie k (x' + (T1 - 3 * (2 * N + 3) - 4)) t') as (T & w & Hs & Hw & Hz & HT).
+  - destruct (Hdie k (x' + (T1 - 3 * (2 * N + 3) - 14)) t') as (T & w & Hs & Hw & Hz & HT).
     pose proof (Z2_eq N). pose proof (p4pos (N + 1)).
-    exists (k ++ (T0 + 2 * w0 - 4 * N + 1) :: gz (-1) N (4 * (N + 10)) (S h)), T, w, N, (Z.to_nat N - 1)%nat, (x' + (T1 - 3 * (2 * N + 3) - 4)), t'.
+    exists (k ++ (T0 + 2 * w0 - 4 * N + 1) :: gz (-1) N (4 * (N + 10)) (S h)), T, w, N, (Z.to_nat N - 1)%nat, (x' + (T1 - 3 * (2 * N + 3) - 14)), t'.
     split; [|split; [lia|split; [lia|split; [lia|split; [lia|]]]]].
     + unfold group, lead in *. cbn [lN lw lh ld] in *. rewrite <- Ht1, Hd.
-      replace (x - 1) with (2 * w0 + 2 * N + 28) by lia. exact Hs.
+      replace (x - 11) with (2 * w0 + 2 * N + 28) by lia. exact Hs.
     + cbn [inc tape]. unfold group, lead, odd_group. cbn [lN lw lh ld]. rewrite Ht, (gz_snoc (-1) N (S h)), HT, Hz.
-      replace (x' + (T1 - 3 * (2 * N + 3) - 4) - (T1 - 3 * (2 * N + 3) - 4)) with x' by lia.
+      replace (x' + (T1 - 3 * (2 * N + 3) - 14) - (T1 - 3 * (2 * N + 3) - 14)) with x' by lia.
       rewrite !gaps_app. unfold gaps. cbn [map app]. rewrite <- !app_assoc. cbn [app]. f_equal.
-      replace (T0 + 2 * w0 - 4 * N + 1) with (2 * w0 - N + 5 + (T0 - 3 * N - 4)) by lia. f_equal.
+      replace (T0 + 2 * w0 - 4 * N + 1) with (2 * w0 - N + 15 + (T0 - 3 * N - 14)) by lia. f_equal.
 Qed.
 
 (** With all levels odd it leaves them all even, and goes on into whatever stands behind as an [entry] of the next size. *)
 Lemma walk_out N T0 w0 ls : levels N T0 w0 ls -> entry N w0 -> forall k g t x t1,
-  5 <= g -> tape 0 ls (map (fun _ => true) ls) g t = G x :: t1 ->
-  exists k' N' T1 w1, steps (At k T0 w0 N (x - 1) t1) (At (k ++ k') T1 w1 N' (g - 1) t) /\ entry N' w1 /\
+  11 <= g -> tape 0 ls (map (fun _ => true) ls) g t = G x :: t1 ->
+  exists k' N' T1 w1, steps (At k T0 w0 N (x - 11) t1) (At (k ++ k') T1 w1 N' (g - 11) t) /\ entry N' w1 /\
     N' + 3 = 2 ^ Z.of_nat (length ls) * (N + 3) /\
-    gaps k' ++ G (g + (T1 - 3 * N' - 4)) :: t = tape (T0 - 3 * N - 4) ls (map (fun _ => false) ls) g t.
+    gaps k' ++ G (g + (T1 - 3 * N' - 14)) :: t = tape (T0 - 3 * N - 14) ls (map (fun _ => false) ls) g t.
 Proof.
   induction 1 as [|N T0 w0 h T1 w1 ls He Hf He1 Hpass Hdie Hl IH]; intros He0 k g t x t1 Hg Hx.
-  - cbn [tape map] in Hx. apply Ginj in Hx as [<- <-]. exists [], N, T0, w0. replace (g + 0 - 1) with (g - 1) by lia.
+  - cbn [tape map] in Hx. apply Ginj in Hx as [<- <-]. exists [], N, T0, w0. replace (g + 0 - 11) with (g - 11) by lia.
     rewrite app_nil_r. split; [constructor|]. split; [assumption|]. split; [change (2 ^ Z.of_nat (length (@nil lev))) with 1; lia | reflexivity].
   - cbn [tape map] in Hx. apply Ginj in Hx as [Hx Ht1].
     destruct (tape_head _ _ _ _ (map (fun _ => true) ls) g t Hl Hg) as (x' & t' & H5 & Hd).
@@ -492,7 +492,7 @@ Proof.
     destruct (IH He1 (k ++ (T0 + 2 * w0 - N + 25) :: gz 1 N (16 * (N + 10)) (S h)) g t x' t' Hg Ht) as (k' & N' & T & w & Hs & Hen & HN & Heq).
     exists ((T0 + 2 * w0 - N + 25) :: gz 1 N (16 * (N + 10)) (S h) ++ k'), N', T, w. split; [|split; [exact Hen|split]].
     + rewrite <- app_assoc in Hs. cbn [app] in Hs. eapply steps_trans; [|exact Hs]. unfold group, lead in *. cbn [lN lw lh] in *.
-      rewrite <- Ht1, Ht. replace (x - 1) with (2 * w0 - N + 4) by lia. apply Hpass, H5.
+      rewrite <- Ht1, Ht. replace (x - 11) with (2 * w0 - N + 4) by lia. apply Hpass, H5.
     + rewrite HN. cbn [length]. rewrite Nat2Z.inj_succ, Z.pow_succ_r by lia. lia.
     + cbn [tape map]. unfold group, lead. cbn [lN lw lh ld]. rewrite <- Heq. unfold gaps, even_group, gaps.
       cbn [map app]. rewrite map_app, <- app_assoc. f_equal. f_equal. lia.
@@ -501,7 +501,7 @@ Qed.
 (** ** The part in front of level 0 is one more bit *)
 Definition front (b : bool) := if b then gaps [1257; 8088; 6468] ++ stairs 4 ++ [E] else gaps [1296; 8628].
 Definition near ls (b : bool) (bs : list bool) g t := front b ++ tape (if b then 0 else 8631) ls bs g t.
-Definition start := levels 13 8674 57667306.
+Definition start := levels 13 8684 57667301.
 
 Lemma step_to a b b' c : step a b -> b = b' -> steps b' c -> steps a c.
 Proof. intros H <-. apply st_step, H. Qed.
@@ -509,13 +509,13 @@ Ltac num := try reflexivity; try (unfold low; vm_compute; intuition discriminate
 Tactic Notation "to" uconstr(r) constr(k) constr(T) constr(v) constr(n) constr(z) :=
   eapply (step_to _ _ (Cfg k T v n z _)); [apply r; num | num |].
 
-Lemma front_even ls bs g t : start ls -> 5 <= g -> cycle (near ls false bs g t) (near ls true bs g t).
+Lemma front_even ls bs g t : start ls -> 11 <= g -> cycle (near ls false bs g t) (near ls true bs g t).
 Proof.
   intros Hl Hg. destruct (tape_head _ _ _ _ bs g t Hl Hg) as (x & t1 & H5 & Hd).
   unfold near. rewrite !Hd, Z.add_0_r. unfold front, gaps. cbn [map app].
-  assert (Hs : steps (Cfg [] 64 2111 5 (1296 - 22) (G 8628 :: G (x + 8631) :: t1)) (Cfg [1281; 8088] 597 (-216) 5 (x + 8631) t1)).
-  { change (1296 - 22) with 1274.
-    to (s_over _ _ _ _ _ _ 618 19) [1281] 51 (-324) 4 (0).
+  assert (Hs : steps (Cfg [] 74 2116 5 (1296 - 32) (G 8628 :: G (x + 8631) :: t1)) (Cfg [1281; 8088] 597 (-216) 5 (x + 8631) t1)).
+  { change (1296 - 32) with 1264.
+    to (s_over _ _ _ _ _ _ 613 19) [1281] 51 (-324) 4 (0).
     to (s_even _ _ _ _ 8628) [1281] 57 (-1296) 5 (8628).
     to (s_over _ _ _ _ _ _ 4025 289) [1281; 8088] 591 (-54) 4 (0).
     to (s_even _ _ _ _ (x + 8631)) [1281; 8088] 597 (-216) 5 (x + 8631).
@@ -525,13 +525,13 @@ Proof.
   replace (x + 8631 - (2 * 2945 + 2732 + 9)) with x in H by lia. exact H.
 Qed.
 
-Lemma front_odd x t : 5 <= x ->
-  steps (Cfg [] 64 2111 5 (1257 - 22) (List.tl (gaps [1257; 8088; 6468] ++ stairs 4 ++ [E]) ++ G x :: t))
-        (At [1320; 8628] 8674 57667306 13 (x - 1) t).
+Lemma front_odd x t : 11 <= x ->
+  steps (Cfg [] 74 2116 5 (1257 - 32) (List.tl (gaps [1257; 8088; 6468] ++ stairs 4 ++ [E]) ++ G x :: t))
+        (At [1320; 8628] 8684 57667301 13 (x - 11) t).
 Proof.
-  intros H5. unfold At. change (M 13 - 57667306) with 121289663. change (1257 - 22) with 1235. cbn [gaps map app List.tl].
+  intros H5. unfold At. change (M 13 - 57667301) with 121289668. change (1257 - 32) with 1225. cbn [gaps map app List.tl].
   replace (stairs 4) with [G 2046; G 510; G 126; G 30] by reflexivity. cbn [app].
-  to (s_inc _ _ _ _ _ _ 617) (@nil Z) 1298 (2728) 5 (1).
+  to (s_inc _ _ _ _ _ _ 612) (@nil Z) 1298 (2728) 5 (1).
   to (s_odd _ _ _ _ 8088 _ 17) (@nil Z) 1343 (10921) 6 (8050).
   to (s_over _ _ _ _ _ _ 0 4025) [1320] 8067 (2658) 5 (0).
   to (s_even _ _ _ _ 6468) [1320] 8073 (10632) 6 (6468).
@@ -544,7 +544,7 @@ Proof.
   to (s_inc _ _ _ _ _ _ 63) [1320; 8628] 8607 (118443) 8 (0).
   to (s_even _ _ _ _ 30) [1320; 8628] 8613 (473772) 9 (30).
   to (s_inc _ _ _ _ _ _ 15) [1320; 8628] 8643 (473787) 9 (0).
-  to (s_evenE _ _ _ _ x) [1320; 8628] 8674 (121289663) 13 (x - 1).
+  to (s_evenE _ _ _ _ x) [1320; 8628] 8684 (121289668) 13 (x - 11).
   constructor.
 Qed.
 
@@ -552,7 +552,7 @@ Qed.
 Definition tape_of ls (bits : list bool) g t := match bits with b :: bs => near ls b bs g t | [] => [] end.
 
 (** One restart adds 1 to the bits, whatever stands behind the last level. *)
-Theorem restart_adds_one ls bits g t : start ls -> length bits = S (length ls) -> In false bits -> 5 <= g ->
+Theorem restart_adds_one ls bits g t : start ls -> length bits = S (length ls) -> In false bits -> 11 <= g ->
   cycle (tape_of ls bits g t) (tape_of ls (inc bits) g t).
 Proof.
   intros Hl Hlen Hin Hg. destruct bits as [|[|] bs]; [discriminate| |apply front_even; assumption].
@@ -560,7 +560,7 @@ Proof.
   pose proof (Hd 0) as Ht. rewrite Z.add_0_r in Ht. injection Hlen as Hlen.
   destruct (walk_die _ _ _ _ Hl bs [1320; 8628] g t x t1 Hlen) as (k & T & w & n & i & z & t2 & Hs & Hn & H1 & Hw & Hz & Heq);
     [destruct Hin; [discriminate|assumption] | exact Hg | exact Ht |].
-  change (8674 - 3 * 13 - 4) with 8631 in Heq.
+  change (8684 - 3 * 13 - 14) with 8631 in Heq.
   assert (Hs' := steps_trans _ _ _ (front_odd x t1 H5) Hs). unfold At at 1 in Hs'.
   assert (Hh : hd 0 (k ++ [T + 2 * w - (4 * n - 1)]) = 1320).
   { destruct k; cbn [app gaps map] in Heq; apply Ginj in Heq as [Heq _]; exact Heq. }
@@ -590,10 +590,10 @@ Qed.
 
 (** The near-end law: for any number m of levels there is a tape with m full levels on which the walkers count in
     binary from 0 to the top, one restart for each step, and none of them reaches what stands behind (g, t). *)
-Theorem near_end_law m : exists ls, length ls = m /\ start ls /\ forall g t, 5 <= g ->
+Theorem near_end_law m : exists ls, length ls = m /\ start ls /\ forall g t, 11 <= g ->
   cycles (2 ^ S m - 1) (tape_of ls (repeat false (S m)) g t) (tape_of ls (repeat true (S m)) g t).
 Proof.
-  destruct (levels_exist m 13 4 8674 57667306) as (ls & Hl & Hm); [lia | reflexivity | |].
+  destruct (levels_exist m 13 4 8684 57667301) as (ls & Hl & Hm); [lia | reflexivity | |].
   { split; [lia|]. split; [exists 6; reflexivity|]. split; [lia|]. vm_compute. discriminate. }
   exists ls. split; [exact Hm|]. split; [exact Hl|]. intros g t Hg.
   rewrite <- (Nat.mul_1_l (2 ^ S m - 1)). apply (climb (S m) 1 (fun bs => tape_of ls bs g t)). intros bs Hb Hin.
@@ -602,18 +602,18 @@ Qed.
 Lemma repeat_map (b : bool) (ls : list lev) : repeat b (length ls) = map (fun _ => b) ls.
 Proof. induction ls as [|a l IH]; cbn; [reflexivity|]. rewrite IH. reflexivity. Qed.
 (** At the top the next walker leaves all bits even and enters what stands behind with 2^(m+4) - 3 digits. *)
-Theorem at_the_top ls g t : start ls -> 5 <= g ->
+Theorem at_the_top ls g t : start ls -> 11 <= g ->
   exists t0 k N T1 w1, tape_of ls (repeat true (S (length ls))) g t = G 1257 :: t0 /\
-    steps (Cfg [] 64 2111 5 (1257 - 22) t0) (At k T1 w1 N (g - 1) t) /\ entry N w1 /\ N + 3 = 2 ^ (Z.of_nat (length ls) + 4) /\
-    cut (gaps k) ++ G (g + (T1 - 3 * N - 4)) :: t = tape_of ls (repeat false (S (length ls))) g t.
+    steps (Cfg [] 74 2116 5 (1257 - 32) t0) (At k T1 w1 N (g - 11) t) /\ entry N w1 /\ N + 3 = 2 ^ (Z.of_nat (length ls) + 4) /\
+    cut (gaps k) ++ G (g + (T1 - 3 * N - 14)) :: t = tape_of ls (repeat false (S (length ls))) g t.
 Proof.
   intros Hl Hg.
   destruct (tape_head _ _ _ _ (map (fun _ => true) ls) g t Hl Hg) as (x & t1 & H5 & Hd).
   pose proof (Hd 0) as Ht. rewrite Z.add_0_r in Ht.
-  assert (He : entry 13 57667306).
+  assert (He : entry 13 57667301).
   { split; [lia|]. split; [exists 6; reflexivity|]. split; [lia|]. vm_compute. discriminate. }
   destruct (walk_out _ _ _ _ Hl He [1320; 8628] g t x t1 Hg Ht) as (k & N & T1 & w1 & Hs & He1 & HN & Heq).
-  change (8674 - 3 * 13 - 4) with 8631 in Heq.
+  change (8684 - 3 * 13 - 14) with 8631 in Heq.
   cbn [repeat tape_of]. rewrite !repeat_map. unfold near. rewrite Ht.
   do 5 eexists. split; [reflexivity|]. split; [eapply steps_trans; [exact (front_odd x t1 H5)|exact Hs]|].
   split; [exact He1|]. split; [rewrite HN, Z.pow_add_r by lia; lia|].

@@ -14,7 +14,7 @@ bbchallenge id 18251. One of the six-state holdouts whose halting from blank tap
 
 ## What it does
 
-**The question is open.** The tape is a list of blocks `(010)^n` separated by short walls `(10)^s` (s = 4, 5, 6 or 8) and, near the right end, by single 1s. Each time the head comes back to the left end in state C, the first block has lost 4 copies and the *i*-th block 3·4^*i*−1 copies: a counter in base 4 whose digits are whole blocks. When the first block is down to 5 copies, a wall phase of *s*−1 visits eats 3 copies per visit from the second block, which then becomes the new first block (seen: 48 → 17; predicted next: 792 → 773). The tail at the right end runs a cycle of four visits that adds one block of 4^k-sized length. Shift rules are proved in Lean; the list rule is checked against the run. The halting condition at the level of the list is not identified yet.
+**The question is open.** The tape is a list of blocks `(010)^n` separated by short walls `(10)^s` (s = 4, 5, 6 or 8) and, near the right end, by single 1s. Each time the head comes back to the left end in state C, the first block has lost 4 copies and the *i*-th block 3·4^*i*−1 copies: a counter in base 4 whose digits are whole blocks. When the first block is down to 5 copies, a wall phase of *s*−1 visits eats 3 copies per visit from the second block, which then becomes the new first block (seen: 48 → 17; predicted next: 792 → 773). The tail at the right end runs a cycle of four visits that adds one block of 4^k-sized length. Shift rules are proved in Lean; the list rule is checked against the run. The rules of the list are now all proved; what is left is one parity question at the end of each first block (*What is left of the question* below).
 
 ![defect picture](../../pages/holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/defects.png)
 
@@ -176,8 +176,42 @@ i+1 (at C → D if it is wide, at D → A if not). So it is enough that every bl
   `passDD`, and `jump2` is a second proof of the same count.
 
 On the raw run (`c/visit_classes.c 2.2e9`) `tripd_A` and `tripd_B` cover every visit whose carry does not reach the left end
-of the tape: 31,402 of 31,435 visits, the other 33 are at the left end. So the machine is this counter exactly, up
-to what happens at its left end. That part, and the C code, are not in Lean.
+of the tape: 31,402 of 31,435 visits, the other 33 are at the left end (next paragraphs).
+
+*The left end (24 December 2026).* Read in the same cut, the list starts with a prefix, blank or a single `1`, and a
+first block of n copies. `lean/LeftEnd.lean` (written by `py/left_end.py`) proves all trips whose carry gets there. The
+head turns into a window `011011 C>` that runs back to the right end two copies at a time (`sweep`) and moves one
+copy from the right of each digit to its left.
+
+| theorem | what the carry finds | what it leaves |
+|---|---|---|
+| `left_blank` | blank, a first block | prefix 1, the block unchanged |
+| `left_digit3` | blank, no first block, a digit 3 of width e | prefix 1, a digit 0 of width e |
+| `left_one` | prefix 1, no first block, a digit 1 of width e | blank, a digit 0 of width e |
+| `left_digit1` | blank, no first block, a digit 1 of width e + 1 | prefix 1, a digit 0 of width e |
+
+With prefix 1 and a first block the trip is `tripd_A`: the 1 becomes a 0 and the prefix is blank again. In the four
+trips the last block gains three copies if the number of copies the window crosses is odd; if it is even it gains two,
+and a new digit 1 with a block of one copy is made at the right end. So every kind of trip in the run is now proved.
+`py/list_model.py` puts them together as one list rule: on 20,000 random tapes it gives the machine's tape every time it
+applies (19,013 times); the other 987 have blocks too small for the rules.
+
+*What is left of the question.* In the own run every block between two digits keeps a fixed remainder mod 6 (`F` in
+`list_model.py`; 1 when both digits are 0) and the first block a fixed remainder mod 4, so no digit ever lacks copies; this was
+checked at each of 10^6 trips. All blocks run out exactly when a carry reaches the left end. The
+list then shrinks to a small one that changes only at the left-end visits (`left_event`): for each block the number of
+left-end visits u until it is empty, for each digit its width. Each visit takes 1 from every u; every second visit adds
+a block and a digit of width 0; an empty block joins its two digits (widths e + e' + 1) and multiplies every u on its
+right by 4. The one place where the remainders can go wrong is the end of a first block: the digit behind it must have **odd
+width** (then the next first block 6m + 6 is right mod 4), and the block after it must outlast it. The small list agrees with the trip
+rules at 2,500 left-end visits in a row (`events 2500`, about 2^614 visits of the right end; 4,988 in a longer run).
+
+Followed for 6·10^7 left-end visits (`c/left_events.c 6e7`), where the list has 7.2 million digits (more than
+10^4,300,000 visits of the right end), no halt. Eight first blocks have ended, with widths 1, 3, 1, 5, 13, 5, 9, 5
+behind them: all odd. Digits of even width do occur, about 54,000 of them, but in neighbouring pairs whose common
+block is smaller than the block on their left, wherever this was looked at. Such a pair becomes one digit of odd width before a first block can
+end there. Why this must always be so is not proved, and that is what a proof that this machine never halts
+still needs, besides carrying the reduction to the small list into Lean. What an even width would do has not been worked out.
 
 *How far it goes now* (each run under a second, no halt in any):
 
@@ -245,7 +279,7 @@ appears near the tail at 4.95·10^9 steps). That is not a halting condition, tho
 `C> (010)^5 (10)^s (010)^48 (10)^4 (010)^96` with s = 6 the machine ran 1.5·10^10 steps without a halt (s = 4: 1.1·10^8 steps checked),
 switching between the `(010)` form above and a second form with blocks `(001)^n` and walls `(01)^s`, in which the
 same counter runs. Small hand-made tapes with a1 ≤ 9 and walls of 4, 5, 6, 8 ran 3000 visits without a halt. The
-halting condition at the level of the list is not identified.
+halting condition at the level of the list was not identified then; see *What is left of the question* above.
 
 ## What is established
 
@@ -261,7 +295,7 @@ halting condition at the level of the list is not identified.
 | kernel | **One trip of the base-4 odometer, for a carry chain of any length.** At a visit of the right end the tape is blocks `(010)^X` with digits `1`, `0`, `0111`, `0110` between them. A trip turns every trailing digit `0110` into `1` and steps the first other digit; stepping `0` takes two copies from the block on its left. Proved for any number of carried digits and any block sizes; 4,277 of the first 4,578 trips are these two theorems (raw run, no mismatch). | `trip_A`, `trip_B`, `lean/Carry.lean`; `py/trips.py` |
 | trusted | **The list at the left-end visits.** All 51 visits of the head to the left end in state C up to 1.54·10^10 steps were read off the direct run. Between consecutive visits of the main phase the first block loses 4 copies and block *i* loses 3·4^*i*−1 (every comparison agrees); a wall phase (96, 93, 90) reloads the first block with 89, which runs 89, 85, …, 5; a second wall phase (36, 33, …, 18) reloads it with 17, which runs 17, 13, 9, 5. | README.md, the map |
 | heuristic | **A deterministic counter, no sign of a halt.** The run is a nested counter whose digits are block lengths of the form 3·4^km (plus 1 at the tail); nothing random is involved, so the probviously argument does not apply. Halting needs F to read 1; hand-made tapes with other walls in front of the second block (s = 6 instead of 4 or 8) also ran 1.5·10^10 steps without a halt. | README.md |
-| open | **Does it halt from blank tape?** Not known. The list rule is deterministic but has more cases than are written down here (a second form with (001)^n blocks, the walls of 5 and 6 near the tail); the halting condition at the level of the list is not identified. | README.md, Further work |
+| open | **Does it halt from blank tape?** Not known. Every trip of the run is proved. What is left is to prove that the digit behind each first block that ends has odd width, that the block after it outlasts it, and the reduction to the small list. | README.md, *What is left of the question* |
 
 Levels: kernel = checked by Lean's kernel; native = Lean with `native_decide`; trusted = a computation in this repository (C or Python) that is not formally verified; heuristic = an argument or an observation, not a proof.
 
@@ -302,6 +336,10 @@ python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/acc_check.py ./dig
 ./digits_acc 1e12 0 5     # the second-form rule against the tape at every visit it covers
 python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/second.py          # rewrites lean/Second.lean
 python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/wide.py            # rewrites lean/Wide.lean
+python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/left_end.py        # rewrites lean/LeftEnd.lean
+python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/list_model.py random 1 20000   # the complete list rule against the machine
+python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/list_model.py events 2500      # the small list against the trip rules, 6 seconds
+gcc -O2 -o left_events holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/c/left_events.c && ./left_events 6e7   # the small list far ahead, about 70 seconds
 python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/jump_check.py      # the two jump theorems against the machine
 gcc -O2 -o visit_classes holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/c/visit_classes.c && ./visit_classes 2.2e9   # which theorem covers each visit, 15 seconds
 ./digits_acc 1e20 1 0 | grep -B3 -A3 "^EXC 21446236337915146606"   # the first block runs out

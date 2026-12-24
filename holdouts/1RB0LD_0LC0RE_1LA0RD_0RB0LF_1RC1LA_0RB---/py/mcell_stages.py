@@ -1,4 +1,5 @@
-"""Which rule of lean/MCell.lean applies at the changes of stage of 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---.
+"""Which rule of lean/MCell.lean or lean/MSweep.lean applies at the changes of stage of
+1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---.
 
 c/mcell.cpp classifies every event of the first 5*10^9 steps.  This script does the same at the changes of stage of
 the stage follower, which jumps over the events in between and so gets much further.  It counts the
@@ -14,6 +15,10 @@ from mtail import L, D, E, F
 
 # the 29 cells of `stageEnd` in lean/MCell.lean, in tape order
 STAGE_END = '00101011010101010101010101010'
+
+# `words` and `startWords` of lean/MSweep.lean, read away from the event cell
+WORDS = ('110110010111', '00100010111', '00100100111', '10100010111', '0001000100', '1011001000', '1100100111', '001110101', '101110101', '1100111', '000001', '111000', '111011', '1111')
+START_WORDS = ('0010011100', '0011100')
 
 
 def left_ok(t, j):
@@ -31,6 +36,12 @@ def left_ok(t, j):
 
 def word(t, j, k):
     return ''.join(str(t[i]) for i in range(j, j + k))
+
+
+def clean(t, j, start=False):
+    """`Clean` (and `CleanStart`) of lean/MSweep.lean for the left tape from cell j leftwards."""
+    left = ''.join(str(t[j - i]) for i in range(j - t.find(1) + 20))
+    return not any(w in left for w in WORDS) and not (start and left.startswith(START_WORDS))
 
 
 def z_end(t, j):
@@ -98,6 +109,8 @@ def main():
         if ev != 'event':
             break
         key = rule(s, e)
+        if key.startswith('open: Q = ') and ' left end ' in key and clean(s.t, e - 1, '0 1^k' in key):
+            key = 'clean left tape (lean/MSweep.lean), ' + key[6:]
     for (a, b), v in sorted(stats.items(), key=lambda kv: -kv[1]):
         print('%4d  %-17s %s' % (v, a, b))
 

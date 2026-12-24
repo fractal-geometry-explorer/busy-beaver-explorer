@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. It belongs to a family of six holdouts with almost the same table (F0 = 0LC, E1 = 0RE). Their tapes are made of the words 10 and 110, grouped in sections split by 000, and they grow slowly to the left. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 24 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -173,6 +173,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Never halts if every change of stage returns to the stage layout</h3>
         <p>If the run from blank tape reaches an event of the stage layout, and every event of the run at which the law is undefined (a change of stage: a carry leaves R or the end of the left words) is followed by another event, the machine never halts.</p>
         <p class="where"><code>not_halts_of_stage_changes</code>, <code>StageChanges</code>, <code>lean/StageReduction.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The return at a change of stage</h3>
+        <p>At a change of stage the carry leaves R, the last word, and the head comes back in state C through every item. Proved for any number of items and every phase (a, b) of an item, with Q at least 2 and P at least 3 digits wide: the item comes out with Q = 0, 0, 2 for a = 1, 2, 3 and P = 0, 0, 2 for b = 1, 2, 3, its <code>11</code> two cells further right if a = 1 and two further left otherwise, its <code>01</code> the same way by b, and R gets the top digit 1. Phase 2 leaves a defect, one erased cell in the separator before the word: <code>11</code> becomes <code>01</code> if a = 2, <code>01</code> becomes <code>00</code> if b = 2. In 1,500 random chains direct runs agree with the law, with no mismatch. What happens at the event cell after the return, narrower words, and whether every change of stage leads to another event (<code>StageChanges</code>) are open.</p>
+        <p class="where"><code>cwave</code>, <code>lean/CWaveLaw.lean</code> (with <code>lean/CWave.lean</code>), written by <code>py/wave_port.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---</p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

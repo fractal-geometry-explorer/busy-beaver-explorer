@@ -247,7 +247,7 @@ worked out yet; it is where the remaining counter meets the end of the list, and
 have to control. Blocks of odd size appear there (sizes `1 2`, `1 0 2 ...`) and are even again one cycle later.
 
 **The far end of the queue** (observed; `py/cycle_table.py` on the cycle starts printed by
-`lean/EngineRun.lean ... cycles`). In 225 consecutive cycles of the Lean run the counter rule N' = A + 4B + 13
+`lean/EngineRun.lean ... cycles`). In 291 consecutive cycles of the Lean run the counter rule N' = A + 4B + 13
 holds every time. Let d be (N − 1)/2 minus the number of blocks: roughly, how much of the counter is left when the
 conveyor has passed the whole list. The change at the far end depends on d, on the last few blocks, and on r,
 the length of the run of period 4 beyond the last block; blocks of size 0 (`1110` repeated) are the same pattern
@@ -263,7 +263,8 @@ as that run, one cell out of step. What the table shows:
 
 So the far end is a small machine with counters (d, r, the number of zeros) and a few shapes, driven by d, which
 in turn comes from blocks that were made at the far end about half a list earlier. This is not a proof of
-anything; the forms above are fitted to the cycles seen, 36 different far ends among them.
+anything; the forms above are fitted to the cycles seen: 59 different far ends and 149 different changes in 291
+cycles (an earlier version of this text said 36, a miscount), so most far ends were seen only a few times.
 
 **The far end one counter unit at a time** (observed; `py/far_end_steps.py`, first 3·10^7 steps). The per-cycle
 forms above come from a small set of single steps. Take the moments when the head is in state D at the boundary
@@ -284,6 +285,48 @@ head came onto one of those `0`s in state B or D, the machine would halt within 
 where the halting transition is closest, and a proof has to show that the 26 kinds above, and any others, never
 do that.
 
+**One counter unit as one rule, for any list** (24 December 2026; `lean/Round.lean`, `c/round_sim.cpp`). With a = `001`, the head in state D
+at the boundary `L 1 1 D> 0 1 a^g1 1 a^g2`, then a list E of entries `0 a^e`, then the terminator and the counter
+`0 1 a^m`: the head crosses the whole list, turns at the terminator, comes back over the whole list and arrives in
+state C on the nearest cell of L. On the right there is then the list `0 a^(g1+1) 0 a^(g2+1) E`, with E unchanged,
+and the counter `0 1 a^(m-1)`. This is proved in Lean (`round`, axioms propext, Quot.sound) for every list E of odd
+entries whose last one is at least 3, for g1 and g2 even, m at least 1, and any tape L and any tape behind the
+first `001` of the counter; it takes exactly 13 + 6 g1 + 12 g2 + 12 (sum of the e) − 2 (number of entries) steps
+(`roundSteps_eq`, in halved sizes). So one unit of the counter acts on the tape as a rule at the boundary: only L
+and the two new entries matter, and the long list just waits. In the first 1.5·10^6 steps the shape came up 10,513
+times and the rule was right each time (observed).
+
+`c/round_sim.cpp` jumps with this rule and runs the machine plainly in between (16 cells at a time through a table).
+A round costs the same however long the list is. Its mode `check` runs the machine cell by cell as well and
+compares the whole tape after every jump: equal after each of the first 12,000 jumps (3.7·10^8 steps) for each of
+the three start states. Results from blank tape, no halt in any of them (exact simulation, not proved in Lean):
+
+| machine | start state in this table | steps | rounds | tape cells |
+|---|---|---|---|---|
+| `1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC` | A | 1.00·10^15 | 20,413,426 | 36,795,911 |
+| `1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---` | C | 1.00·10^15 | 20,413,426 | 36,799,704 |
+| `1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB` | D | 1.00·10^15 | 20,413,426 | 36,793,799 |
+
+The bounds before were 1.62·10^12 steps for the first and 8.62·10^11 for the second and 8.72·10^11 for the third.
+
+**The same jump inside Lean** (24 December 2026; `lean/RoundRun.lean`, `lean/RoundBlank.lean`). A run in Lean that uses `round`
+as its only jump and keeps the exact number of steps: from the empty tape in any state, the machine halts if and only
+if this run stops (`halts_iff_stops`; axioms propext, Quot.sound), and `Siblings.lean` carries that over to the two
+other machines with this table. The jump does not read the list, so it is much faster than the run of `Engine.lean`. By compiled evaluation (`native_decide`) none of the
+three machines halts in the first 10^9 steps (`no_halt_A`, `no_halt_C`, `no_halt_D`). A compiled copy of the run
+(`lean/RoundMain.lean`) reaches 10^11 steps for each of the three without a halt, in a little over two minutes, and at 18 places between
+10^9 and 9·10^9 steps it stops at exactly the step count that `c/round_sim.cpp` reports there.
+
+**No small closed set found** (24 December 2026, observed; scripts not kept). A closed set of tapes that contains the run and
+no halting tape would settle the machine. Tried: the two halves of the tape remembered as their last K cells after
+shortening runs of period 3 by an even number of units (K = 6 to 30, equal or different
+on the two sides, two run lengths, with and without shortening runs of period 4: 50 searches). Every one reached a halting tape that does not occur in the run
+(the deepest after 59 million contexts, K = 16), or passed 8 to 12 million contexts without closing.
+On the other hand halts are rare among tapes that look alike: 42,000 random tapes built from blocks of any size on the
+left and entries of any size on the right, run for 3·10^5 or 10^6 steps, did not halt; and when the left half of
+one tape met in such runs was joined to the right half of another, with the same state and the same few cells next to the head (2 or more on
+each side), 2 of about 90,000 joined tapes halted within 30,000 steps. So the two halves must know something about each other, but little.
+
 ```sh
 # cycle starts from the Lean run (LEAN_PATH as lean/check.sh sets it), then the far-end table
 lean --run holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/EngineRun.lean 20000 A cycles > /tmp/cycles.txt
@@ -293,6 +336,8 @@ python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/cycle_table.py /tm
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh
 python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/engine_check.py 20000000
+g++ -O2 -march=native -o round_sim holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/round_sim.cpp
+./round_sim A 12000 check    # compares the whole tape after every jump, a minute; ./round_sim A 100000000 for a long run
 ```
 
 ## Pages

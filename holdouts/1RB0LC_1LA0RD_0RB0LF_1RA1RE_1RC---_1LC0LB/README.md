@@ -86,6 +86,15 @@ jump), started on the empty tape in state D, stops (axioms propext, Quot.sound).
 - [`pages/holdouts/1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB/explainer.html`](../../pages/holdouts/1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB/explainer.html)
 - [`pages/holdouts/1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB/proof-status.html`](../../pages/holdouts/1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB/proof-status.html)
 
+## Rounds jumped (24 December 2026)
+
+This is the table of [`1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC`](../1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/README.md) started in state D. With the rule proved there for one unit of the counter
+(`lean/Round.lean`), `c/round_sim.cpp` in that folder runs this machine to 1.00·10^15 steps (20,413,426 rounds) without a halt.
+Exact simulation, not proved in Lean.
+
+Inside Lean (`lean/RoundRun.lean` and `lean/Siblings.lean` there): this machine halts if and only if the run with rounds
+jumped stops (`H29687SibD.halts_iff_stops`), and compiled evaluation finds no halt in the first 10^9 steps (`no_halt_D`).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

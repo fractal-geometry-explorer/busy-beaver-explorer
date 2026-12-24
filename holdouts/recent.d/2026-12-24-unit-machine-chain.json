@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "A machine that rewrites its whole tape becomes a chain of units passing four letters",
+ "text": "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF now has a short description: each unit reads letters from its right neighbour and sends letters to its left neighbour by a table with two rows. It agrees with the earlier sweep rule in 375 of 375 rounds. The alternation of the units 3 and 21, which keeps the long unit fed, follows if the letters come in pairs; that pairing is measured, not proved, and the machine is not decided.",
+ "rests": "trusted",
+ "machines": [
+  "1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF"
+ ]
+}

@@ -145,6 +145,21 @@ start, 47 right), 101 ones.
 . /etc/profile.d/lean.sh && holdouts/1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---/lean/check.sh
 ```
 
+## The return at a change of stage (24 December 2026)
+
+At a change of stage the carry leaves R, the last word, and the head comes back in state C through every item.
+`cwave` (`lean/CWaveLaw.lean`, kernel only) proves what this return leaves, for any number of items in the phases 1 and 3
+(which increment of Q and of P in the last unit wraps the word) and every width with Q at least 2 and P at least 3 digits:
+an item in phases (a, b) comes out with Q = a - 1 and P = b - 1, its `11` and `01` move two cells right in phase 1 and two
+left in phase 3, and R gets the top digit 1. This is the law of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`.
+
+An item in phase 2 is not covered. There this machine reads a 0 in state F, where the tables of the family differ, and
+leaves another tape (seen in direct runs of single items).
+
+The files are written by `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wave_port.py` from those of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`. Its
+`check` compares the law with direct runs: 1,500 random chains, no mismatch. The event cell after the return, narrower
+words and the lemma `StageChanges` are still open.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

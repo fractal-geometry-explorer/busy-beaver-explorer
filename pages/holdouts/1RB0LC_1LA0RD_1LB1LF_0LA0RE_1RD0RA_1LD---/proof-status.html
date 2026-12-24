@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The machine halts from blank tape exactly when its run reaches a configuration where state C reads 1 with a 1 on its left: one step later it has no transition, and every halt is reached that way.</p>
         <p class="where"><code>halts_iff_window</code>, <code>lean/Collisions.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Halts if and only if the run with whole rounds jumped stops</h3>
+        <p>A second, faster run in Lean: its only jump is the rule for one unit of the counter, which does not depend on the length of the list; everything else is one machine step at a time. Lean proves with no hypothesis that the machine halts from blank tape if and only if this run stops. This does not decide the machine.</p>
+        <p class="where"><code>H29687SibC.halts_iff_stops</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Siblings.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -152,6 +157,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>9</sup> steps (rounds jumped)</h3>
+        <p>A run in Lean that jumps over whole counter units with the proved rule <code>round</code> and counts steps exactly, evaluated by compiled code. The statement is about the table of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC started in state C, which is this machine in a mirror.</p>
+        <p class="where"><code>no_halt_C</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/RoundBlank.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -165,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 8.62&middot;10<sup>11</sup> steps (accelerated run, blocks of 6)</h3>
         <p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 6 cells, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 2,136,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 8.62&middot;10<sup>11</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p>
         <p class="where"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD--- 6 2136000000</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 1.00&middot;10<sup>15</sup> steps (rounds jumped)</h3>
+        <p>The simulator <code>round_sim.cpp</code> jumps over one whole unit of the counter at a time with a rule that Lean proves for a list of any length (<code>round</code>), and runs the machine cell by cell in between. It made 20,413,426 jumps from blank tape without a halt. Its whole tape was compared with a plain run after each of the first 12,000 jumps (3.7&middot;10<sup>8</sup> steps) and was equal every time.</p>
+        <p class="where"><code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/round_sim.cpp</code>, start state C; <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Round.lean</code></p>
       </div>
       <div class="card">
         <h3>Complete collision table: 15 shift rules and 19 collisions cover 10<sup>11</sup> steps</h3>

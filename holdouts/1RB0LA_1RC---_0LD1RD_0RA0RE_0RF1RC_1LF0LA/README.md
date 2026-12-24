@@ -574,8 +574,15 @@ digits and `e = 2N + 3`; its group of marks has the gaps `2^e + D(m)` with
   size exists at every level: the two sides are `6 (2^k + 7) 4^m` and `5 * 4^(N+1)`, a comparison of two powers of 2.
   `near_end_check.py` writes the tapes out from the Coq definitions; the round model gives the next one in all 486
   cases with up to 5 levels, and every tape of the pure run from cycle 28 to 3,000 begins with one of them.
-- **What this is not.** It is a theorem about the round model; that the model describes the machine is checked, not
-  proved. It covers full levels: a level that is still filling up is proved only on its even visits (`die_level`). And
+- **Proved for the machine (`busycoq/round/HoldRound.v`, on busycoq's translated-counter theory, no axioms).** Every
+  step and every whole cycle of the Coq round model is a run of the machine, for all counter sizes, gaps and tapes
+  behind (`step_sound`, `cycle_sound`). So the near-end law is a statement about the machine (`machine_adds_one`,
+  `machine_near_end_law`): from a restart tape with any number of full levels it reaches the restart tape with the next
+  binary number, and never halts in between. New for this machine are the staircase end (`TailH.v`: three passes over
+  the whole counter, value `v` to `64(v+3)+4`, three more digits) and the restart; the rest is the general part of the
+  proof for `1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA`, unchanged, on this machine's tape rules.
+- **What this is not.** That the machine's own run has such a near end is checked (cycles 28 to 3,000), not proved. The
+  law covers full levels: a level that is still filling up is proved only on its even visits (`die_level`). And
   the law covers only the near end. Where it stops, the walkers meet the outer, not yet full levels and the remains of
   the old main counter; the absorptions happen there, and that part has no closed form yet. The machine stays open.
 - **Behind the level that is filling up (observed, levels 0 to 3, in front of an endless gap; `levels_far.py`).** While
@@ -611,6 +618,7 @@ python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passrel.py 1000000
 g++ -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/sim2 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/sim2.cpp && (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 check.py)   # round model against the jump simulator, 30 restarts, 1 min
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 levels_check.py pure 2000 && python3 levels_grow.py 4 && python3 levels_formula.py)   # the near end as a binary counter, 1 min
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && coqc NearEnd.v && python3 near_end_check.py 4 1000)   # the near-end law in Coq (8.20.1), and its tapes against the round model, 20 s
+sh holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/round/check_round.sh /path/to/busycoq   # every cycle of the round model is a run of the machine; the near-end law for the machine (Coq 8.20.1, 4 min)
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 margins.py 3000)   # margins by level on the pure run and their closed forms, 30 s
 gcc -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.c && python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.py   # the merge shortcut rule by plain simulation, n = 3..11, 15 s
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && g++ -O2 -o sim2 ../sim2.cpp && gcc -O2 -o p3rem p3rem.c && gcc -O2 -o arrive arrive.c && python3 back_check.py && python3 check.py)   # the merged counter's return, closed form against the jump simulator, 114 cases

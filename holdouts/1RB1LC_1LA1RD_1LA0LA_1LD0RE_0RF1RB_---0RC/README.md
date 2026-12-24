@@ -349,12 +349,12 @@ its waiting shapes it is in) was decided by its run, its stream, the next run an
 313 cases met, with only seven streams occurring. In the four others (a run of 5 or 11 under BE.. before a run of 7 or 13) there are two
 possibilities. In the material of age 0 this fails: there the state depends on remainders of the huge counts.
 
-**A halt does not depend on what the left counter holds** (`py/rebuild.py randleft`). From the real tape after
+**Random strings in the left counter give no halt** (`py/rebuild.py randleft`; first headed "a halt does not depend on
+what the left counter holds", which is false in general, see "New material, and why the counter's value matters"). From the real tape after
 epoch 10, put at every rebuild a random string with no two 0s in a row into the left end in place of the true count
-(of the true length in 450 trials, of a random length up to twice that in 400): in 850 trials and 9,450 epochs no halt, and the last run was 6 after every rebuild. So the
-reason it does not halt should be a property of words that holds for every counter value, not arithmetic of the
-counts. That is the description still to be found: a set of words, closed under the rebuild for every string the
-left end may hold, in which the last run is 6 and the stream that reaches it is one of the five.
+(of the true length in 450 trials, of a random length up to twice that in 400): in 850 trials and 9,450 epochs no halt, and the last run was 6 after every rebuild. This was
+read as a reason to look for a set of words closed under the rebuild for every string the left end may hold. From an
+early tape there is none: some strings do halt.
 
 ## The clean part of the word is closed, and 52 epochs without a halt (24 December 2026, evening)
 
@@ -379,7 +379,8 @@ words of the language rebuilt by `py/rebuild.py` (which keeps every count) all s
 
 **What it does not cover: the raw material.** The length of the clean part is not a worry: a rebuild never removes
 cells, so if everything older than g rebuilds is clean, the clean part is at least as long as the whole word was g
-rebuilds ago. The missing statement is that material does become clean. Measured with five-run windows: of the
+rebuilds ago. The missing statement is that material does become clean
+(not true for every counter string, see the next section). Measured with five-run windows: of the
 12,380 runs of age 4 at epoch 38 none is outside the set, and at epoch 35 two of 5,002; nothing of age 5 or more was
 outside at epochs 35, 37 and 38. With random strings in the left counter at every rebuild (three-run windows, two
 samples of 2,574 and 1,143 epochs), the share outside is 95%, 24%, 3%, 0.2%, 0.01% at ages 0 to 4, and none of
@@ -396,6 +397,40 @@ reaches the blank tape on the left (in state A, the tape is `0 V`), instead of a
 the left end sends the head on in state B every time, and its cells are the strings of the counter that end in 1
 (first 3,000 sendings simulated). The epoch map on V under the stream B B B .. gave the next V exactly for V1 to V8,
 and the first nine V are on the machine's own tape in a plain simulation.
+
+## New material, and why the counter's value matters (24 December 2026, night)
+
+All of this is in `py/raw_material.py` (commands `rule`, `classes`, `halts`), exact Python computation.
+
+**What the counter leaves.** At the cut `0 V` of `py/new_cut.py` the left end holds a string of digits with no two 0s
+in a row. Cut it between adjacent 1s: a piece with z zeros becomes a run of **4z + 1**, so `1 1 0 1 0 1 1` leaves 1 9 1.
+Every string of up to 20 digits (17,710) follows this. So new material can be any sequence of runs 1, 5, 9, 13, ..
+
+**Streams over arbitrary odd runs.** Let X be all streams made of D and F with infinitely many D, periodic or not.
+
+* A run of 1 sends D on as FD and F as D, so it turns X into X. This is where the endless family of Fibonacci streams
+  comes from.
+* A run of 3 or more does nothing on F, in every cell state it can reach (runs 3 to 43). To it all of X is D D D ..,
+  so one such run ends the whole family.
+* The three classes B.., BE.. and X go into each other under every odd run up to 43, with **one exception**: BE.. into
+  a run of 1 gives BD.. . Then a run of 3 or 5 gives E.. or FDB(D), and streams outside the three classes can go on
+  from there. A last run of 6 halts under those two.
+
+**A halt can depend on the counter.** From the machine's own V4 = `1 3 3 3 9 5 6`, two of the 6,764 strings of up to 18
+digits lead to a halt, for example `11101111111111011`. The tape it leaves,
+`0 V` with V = `1 1 5 1 1 1 1 1 1 1 1 5 3 5 5 3 3 5 5 6`, halts at step 3,441 in a plain simulation. The machine itself had
+another string there and went on. So a proof that allows every string at every rebuild cannot start at V4.
+
+**From later tapes no such string was found.** Random strings of 6 to 25 digits, four epochs in a row (the last tape
+is not run on): 49 halts in 312,990 epochs from V4, none in 1,140,412 from V6, V8, .., V16. A directed search over up to 14 epochs, which
+keeps the strings whose streams outside the three classes come closest to the right end, found none in 1,333,000 epochs from V6, V8
+and V11. This is evidence, not a proof. A row of 1s on its own, with the count chosen freely, can also come back
+as a row of 1s at every rebuild, so "raw material is clean after a bounded number of rebuilds" cannot hold for every
+count either.
+
+**What a proof would need instead.** Not that all new material becomes clean, but that its bad streams never cross the
+clean part. That part gets longer (a rebuild never removes cells), but a row of 5s
+passes DFDB(D) on unchanged, so its length alone is not an argument.
 
 ## What is established
 
@@ -497,7 +532,7 @@ change of W is known only by simulation, which costs as many steps as the overfl
 * The left counter is lazy Fibonacci and the right one binary (above); still open: the weights of the upper left counter and the rule of a restructure.
 * (older) Find the numeration of the slots of W (positions 2, 19, 22, 25, ... at the event of step 2,554,963) so that one
   overflow is W -> W + F(z) for a Fibonacci-type F; the re-runs with every z give the data for it.
-* Prove that the raw material always enters the closed set of `py/clean_closure.py`; with the closed set that would prove the machine never halts.
+* Show that streams outside the classes B.., BE.., X (`py/raw_material.py classes`) never cross the clean part of the word; with the closed set of `py/clean_closure.py` that would prove the machine never halts. It cannot hold for every counter string from V4.
 * Decode one tick as shift rules and prove the counter laws in Lean (done for runs of 5, `lean/Conveyor.lean`; the
   three points at the end of *Why the conveyor works* are what is left).
 * Then the restructure, which decides the epochs.
@@ -513,6 +548,7 @@ change of W is known only by simulation, which costs as many steps as the overfl
 | `py/blocks.py` | the tape as a chain of blocks: the five streams and their table (`streams`), the digit (`digit`), the check on the real run (`protocol`) |
 | `py/rebuild.py` | one whole epoch computed exactly, right side alone (`check`, `iterate`, `closure`) or the whole machine with its left end (`real`, `deep`) |
 | `py/clean_closure.py` | the closed set of windows for the clean part of the word (`closed`, `age`, `check`) |
+| `py/raw_material.py` | what the counter leaves (`rule`), the stream classes (`classes`), counter strings that halt (`halts`) |
 | `py/new_cut.py` | the cut `0 V` of an epoch, checked against plain simulation |
 | `c/epoch.cpp` | the epoch map in C++ with GMP, resumable (the calculator behind the longest run) |
 | `py/overflows.py` | the overflow events as (z, W), the changes of W between them, the re-runs with other z |
@@ -541,6 +577,9 @@ python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py deep 32
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/clean_closure.py closed 3
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/clean_closure.py check 2000
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/new_cut.py
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/raw_material.py rule
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/raw_material.py classes
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/raw_material.py halts
 g++ -O2 -o epoch holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/c/epoch.cpp -lgmp && mkdir -p ck && ./epoch 42 ck
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py randleft 100 10
 ```

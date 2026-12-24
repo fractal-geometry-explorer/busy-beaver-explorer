@@ -153,3 +153,91 @@ from the left.
 
 The next step is therefore to prove the alternation of 3 and 21 at the left end, and then to bound the
 difference between x and the balance.
+
+### The machine as a chain of units, and what the alternation rests on (24 December 2026, night)
+
+A sweep reaches a boundary only by passing everything right of the stop first, so the sweep rule can be sorted by
+unit instead of by sweep. Each unit then reads a stream of letters P, Q, R, T from its right neighbour and sends one
+to its left neighbour (`py/unit_chain.py`):
+
+| unit u | P | Q | R | T |
+|---|---|---|---|---|
+| 0 mod 3 | send Q | send P | send P, u - 1 | - |
+| 2 mod 3 | send P R, u - 2 | send R, u + 1 | - | send P, u + w - 2 |
+
+A unit of size 2 that reads P sends P R T and vanishes, together with its right neighbour w, into its left neighbour.
+The long unit x loses 3 per round and sends R P. The left end reads P and Q and writes the units 3, 12 and 21.
+Checked: 375 of 375 single rounds, and a free run over 375 rounds that ends with all 932 units equal; 1,500 more
+rounds then run without a missing case (x = 2,136 at the end, never below 417).
+
+- **Alternation follows from pairing.** Suppose the letters that reach a settled boundary come in pairs PQ or QP. A
+  settled unit swaps P and Q, so all settled boundaries then have paired letters. Going through the states of the
+  left end with both kinds of pair, a 3 can only be followed (after 12s) by a 21, and a 21 by a 3.
+- **The pairing is measured, not proved.** It held at all 63 sampled boundaries that read P/Q letters, followed for
+  up to about 3,000 letters (11 more sampled marks were short-lived stop marks that read none). In the runs above the left end never
+  met a letter that breaks the alternation.
+- **Short letter words are not enough here either.** The words of up to 6 letters that units can produce close, but
+  the closed set contains nearly all P/Q words, because it lets a unit vanish at a moment its size does not allow. A
+  proof must tie the letters a unit reads to the units that the left end wrote from earlier letters.
+- **How x is used up.** An R travels left through the units. At each unit it takes 3 if the next letter is P and
+  nothing if it is Q, until a unit of size 3 vanishes and absorbs it. This is what a bound on x has to count; no
+  bound is proved.
+
+### Groups of two units: the pairing proved for the chain (24 December 2026, late night)
+
+Left of the long unit, taken from right to left, the units group in twos of sizes (3b, 3b + 9d) with b >= 1, d >= 0.
+Write a = PQ, b = QP, r = PR for the letters between groups (`py/unit_groups.py`):
+
+| the group | reads a | reads b | reads r |
+|---|---|---|---|
+| holds no r | sends a | sends b | sends a, now holds r |
+| holds an r | sends b r, size b - 1 | sends r | sends b r, size b - 1 (only next to the long unit) |
+
+When b would reach 0 the group vanishes: it sends b a (or b, and the new r moves on), and its d goes to the group on
+its right, or 9d to the long unit. The table follows from the unit table by working through the cases by hand; it
+agrees with the unit chain in 375 of 375 rounds and in a free run of 330 rounds.
+
+**Pairing.** The table only ever sends whole letters a, b, r, so P and Q always come in pairs. What has to be shown is
+that the grouping itself survives:
+
+1. Between groups the words `bb` and `aaa` never occur, and `rr` only as the source next to the long unit. The set
+   of 4-letter words closes under the table at 29 words, with no `bb` and no `aaa` (`words()` in the script).
+2. The left end writes one unit per letter: a 12 when the letter changes, a 3 or a 21 in turn when it repeats. With
+   no `bb`, repeats are only `aa`, so an even number of 12s lies between two of them. So 3 always falls on the first
+   unit of a group and 21 on the second, and every new group is (12,12), (3,12), (12,21) or (3,21): d >= 0.
+3. A vanishing group only adds its d to another, so d >= 0 stays true, and the right unit of a group is always the
+   first to run out.
+
+So, starting from a tape of this form, letters stay paired and **3 and 21 alternate for ever, as long as no r reaches
+the left end** and x does not run out. The start (step 20,520 and the snapshots after it) has this form. This is a proof about the chain,
+by hand plus a small closure; the chain itself rests on the measured sweep rule, and nothing here is in Lean.
+
+**What is left.**
+
+- *No r reaches the left end.* Measured: in 11,250 rounds an r was held at most 24 groups from the right (looked at
+  every 25th round), while the number of groups grew to 13,063. Not proved.
+- *x does not run out.* Each r removes exactly one group before it disappears, so one group is used up per round
+  (1,500 rounds: 1,501 groups gone, one r fewer on the tape). In threes, x loses 1 per round and gains 3d for every d that reaches it. So x grows if the groups
+  have d above 1/3 on average and the groups in motion stay few. Measured average: 0.46. In letters, `aa` must make up more than 1/6 of all
+  neighbouring letters at the left end; the closed set alone does not give this, since it allows long runs `abab...`.
+
+### An exact count for the supply (24 December 2026, late night)
+
+`py/unit_supply.py` writes down the letters each r reads. Let n be the number of rounds, A and B the letters a and b
+read by all r's so far, and E the number of times an r reads `aa`. No r reads `bb`, so A = B + E up to the ends of the
+words. Each step of an r writes a fixed number of letters, so the left end has received exactly
+
+    n + B letters a   and   n + A - B letters b        (5,000 rounds: 13,250 and 8,329, both exact)
+
+and the condition "`aa` above 1/6 of all letters" becomes **5B - 7E > 2n** (measured: 3.59 n; `aa` is 0.228 of the letters).
+In 5,000 rounds every r read R, then blocks `ba` and `baa`; `aaa` never came. If about every block were `baa`, the
+supply would be zero, so what is needed is a bound on how often `baa` comes.
+
+**Local patterns do not give that bound.** A linear program over all steps of the r's, with the balance of every
+pattern of c + 1 letters as constraints and c letters of context on each side, still allows no supply at all for
+c = 1, 2, 3 and 4 (c = 5 did not finish in the time limit). The program leaves out where the groups of size b = 1 are. (Scratch program,
+not kept.)
+
+**The start matters.** With 1,499 groups of d = 0 put on the tape (letters `abab...`), x loses 1 in every round and an r was
+held 1,270 groups deep. So neither open point holds for every tape of this form; a proof has to use what the machine
+itself writes. In the five starts tried, the newest groups at the left end had d of 0.41 to 0.53 on average.
