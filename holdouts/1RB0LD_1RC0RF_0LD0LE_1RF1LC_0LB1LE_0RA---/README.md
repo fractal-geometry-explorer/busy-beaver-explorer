@@ -134,9 +134,8 @@ the head turns: `trip2_A` (the window turns at `1010`: A becomes B for any width
 least 1), `trip2_B` (B of any width becomes C; the head runs through the digit and takes the copy on its left) and
 `trip2_C` (C of width 0 becomes D). On the way right the head passes the blocks and the digits A it has made
 (`rr`, `fpass`) and the last block gains one copy. So the single-visit rule behind the second-form jumps is proved,
-for carried blocks of at least two copies. Not proved: the count over many visits that the jump adds up (plain
-arithmetic on top of the rule, checked against one-visit runs), and the visit where the carry reaches the break and
-the second form ends.
+for carried blocks of at least two copies. The count over many visits is in the next paragraphs. Not proved: the visit where the carry
+reaches the break and the second form ends.
 
 *The count over many visits in Lean (24 December 2026).* `lean/Cycle.lean` (written by hand, on top of
 `lean/Carry.lean`) adds the trips of the first form up. `Trips n c c'` says that `c'` is reached from `c` by
@@ -146,8 +145,25 @@ copies, the block on the left of digit i < k has lost 6·4^(k−1−i) + 1 copie
 6·4^(k−1) − 2 (for any tape on the left and any block sizes that leave at least one copy). The proof is an
 induction on k: a cycle of k + 1 digits is four cycles of k digits with the three steps of digit k + 1 between
 them. This is the count behind `bulk`: any number of visits splits into such cycles and single trips, digit by
-digit. What it does not cover: the general formula for a start in the middle of a cycle (the same induction
-started from other digits), the wide digits, the second form, and the uncovered visits.
+digit. `cycle` starts from all digits 0; the next theorems start anywhere.
+
+*Any number of visits from any digits, in both forms (24 December 2026).* `vis_jump` (`lean/Cycle.lean`): if the
+lowest k digits show the number t and t + n is still below the next carry out of them, exactly n trips lead to t + n.
+With the sizes B_i the blocks would have at the number 0, the block on the left of digit i holds
+B_i + ⌊t/4^(i+1)⌋ + ⌊(⌊t/4^i⌋+2)/4⌋ − 2⌊(⌊t/4^(i−1)⌋+2)/4⌋ copies, and the last block has gained
+t + ⌊t/4⌋ + ⌊(t+2)/4⌋. The only condition is one inequality per block, checked once: the copies at the start (with
+the gains up to there) must outlast all drains up to the end. `bulk` makes a stricter test of this kind before a jump.
+
+`jump2` (`lean/SecondCount.lean`) is the same for the second form, for digits of any width. If a copy of `100` that
+ends a digit C or D is counted with the block on its right, blocks only shrink there: the block on the left of digit
+i loses one copy at each step B → C of digit i, one at each step A → B of digit i+1, and one more per cycle of digit
+i+1 (at C → D if it is wide, at D → A if not). So it is enough that every block still has two copies at the end.
+`py/jump_check.py` runs both statements on the machine for 60 random lists each; all agree.
+
+So the jumps of the accelerator are proved for the second form, and for the first form as long as the digits in the
+jump have width 0. Not in Lean: wide digits in the first form (also jumped by `bulk`; measured), the visits where a
+block runs out (run on the machine), the visit where the carry reaches the break of the second form, and the C code
+itself.
 
 *How far it goes now* (each run under a second, no halt in any):
 
@@ -271,6 +287,7 @@ python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/acc_check.py ./dig
 ./digits_acc 1e11 0 0     # 10^11 visits, under a second (NOBULK=1 ./digits_acc 3e9 0 0 for the run without many-visit jumps)
 ./digits_acc 1e12 0 5     # the second-form rule against the tape at every visit it covers
 python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/second.py          # rewrites lean/Second.lean
+python3 holdouts/1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/py/jump_check.py      # the two jump theorems against the machine
 ./digits_acc 1e20 1 0 | grep -B3 -A3 "^EXC 21446236337915146606"   # the first block runs out
 ./digits_acc 1e35 0 0     # the list at 10^35 visits
 gcc -O2 -o evw holdouts/1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB/c/evw.c && ./evw 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- 1000000000 C L 010,10,1 | less -S   # the tape at each visit
