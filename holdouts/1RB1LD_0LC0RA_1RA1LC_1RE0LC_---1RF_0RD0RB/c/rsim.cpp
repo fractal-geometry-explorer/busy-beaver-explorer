@@ -5,7 +5,7 @@
 // (st, p, e): st = B or F, p = ones directly left of the head that are not yet closed by a 0,
 // e = 1 when the first 1 of the next run on R has already been used.
 //
-// Usage: rsim <ticks> [dumpfile [tick ...]]
+// Usage: rsim <ticks> [dumpfile [tick ...]]      INIT=<file> starts from the run list in <file> (as dumped by T), head at the right end
 //   stdout: one line per start and end of a stretch whose boundary word repeats with period 22 or 27
 //   dumpfile: the block list at every stretch start (S) and end (E), and the plain run list at the given ticks (T)
 #include <cstdio>
@@ -111,7 +111,7 @@ static void on_tick(bool dot){
   per27 = (i>=27 && sigs[i]==sigs[i-27]) ? per27+1 : 0;
   int now = per22>=44 ? 22 : (per27>=54 ? 27 : 0);
   if(now!=cur){
-    if(cur!=0){ printf("end   tick %ld period %d length %ld step %llu\n", i, cur, i-curstart, S); dump_blocks(ticks,"E"); }
+    if(cur!=0){ { printf("end   tick %ld period %d length %ld step %llu word", i, cur, i-curstart, S); int kk=(int)L.size()-1; while(kk>=0 && pats[L[kk].pat].size()==1 && pats[L[kk].pat][0]==1) kk--; int w[6]; int g=0; for(;kk>=0 && g<6;kk--){ const Pat&P=pats[L[kk].pat]; long tot=L[kk].cnt*(long)P.size(); for(long j=0;j<tot && g<6;j++) w[g++]=P[P.size()-1-(j%P.size())]; } for(int j=g-1;j>=0;j--){ if(w[j]) printf(" %d",w[j]); else printf(" ."); } printf("\n"); } dump_blocks(ticks,"E"); }
     if(now!=0){ curstart=i-2*now; printf("start tick %ld period %d tail %ld blocks %zu\n", curstart, now, tl, L.size()); dump_blocks(ticks,"S"); }
     cur=now; fflush(stdout);
   }
@@ -135,6 +135,7 @@ static void do_return(){
 }
 static void run(long maxticks){
   L.clear(); R.clear(); st=0; p=1; e=0; S=1;
+  if(getenv("INIT")){ FILE*f=fopen(getenv("INIT"),"r"); char tok[64]; while(fscanf(f,"%63s",tok)==1){ if(tok[0]=='.') emit(0); else emit(atoi(tok)); } fclose(f); p=0; do_return(); }
   while(ticks<maxticks){
     if(!R.empty()){
       Item&t=R.back();
