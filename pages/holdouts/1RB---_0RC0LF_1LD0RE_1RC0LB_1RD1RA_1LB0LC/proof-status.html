@@ -182,9 +182,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/round_sim.cpp</code>, start state A; <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Round.lean</code></p>
       </div>
       <div class="card">
-        <h3>An ordinary-looking cycle start can halt</h3>
-        <p>At the start of a cycle the tape is a list of blocks on the left and a counter N on the right. With N odd and the leading blocks even, all drawn at random before every cycle, 22 of 6,887,472 cycles halt; for example N = 19 with left side <code>111011101101101101101110111101<wbr>101101111101</code> (nearest cell first) halts after 915 steps. So no proof can work for every such start: it must use how N and the blocks were made. None of these starts is known to occur in the run from blank tape, and 5.1 million cycles of the unchanged machine from random starts gave no halt.</p>
-        <p class="where"><code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/cycle_random.cpp</code></p>
+        <h3>A made-up cycle start can halt; none seen with the far end as the machine makes it</h3>
+        <p>At the start of a cycle the tape is a list of blocks on the left and a counter N on the right. With N and the leading even blocks drawn at random before every cycle, 22 of 6,887,472 cycles halt; for example N = 19 with left side <code>111011101101101101101110111101<wbr>101101111101</code> (nearest cell first) halts after 915 steps. The cause is the last blocks, next to the end of the tape: with N drawn at random but those blocks left as the machine made them, 26.0 million cycles gave no halt; with the last ten redrawn, 22 of 7.2 million halt. None of the halting starts is known to occur in the run from blank tape.</p>
+        <p class="where"><code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/cycle_random.cpp</code>, <code>cycle_reach.cpp</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

@@ -354,10 +354,28 @@ When nothing is redrawn, so that N and the blocks are the ones the machine made 
 no halt. The two counts are not a fair comparison of rates, because the tapes of the unchanged runs grow larger (about 100,000
 steps per cycle against 10,000).
 
-What this rules out: a proof that every cycle start of this shape, with any odd counter and any even blocks, runs
-on. A closed set must tie N and the leading blocks to the end piece, that is, use where they came from.
-What it does not show: that the machine halts, or how likely that is. None of the halting starts is known to occur
-in the run from blank tape.
+None of the halting starts is known to occur in the run from blank tape. The next measurement shows where they come from.
+
+**The halts come from the last blocks, not from the counter** (24 December 2026, `c/cycle_reach.cpp`, observed). Let the
+reach of a cycle be d = (N − 1)/2 − (number of blocks), the d of the far-end table above.
+
+- *Real run.* Up to 10^15 steps each of the three start states makes about 2,606 cycle starts, and step count ≈ 21.7 × (number of cycles)^4.
+  The number of blocks grows to 7,820, but the reach does not grow: half of its values lie between −5 and 3 and all
+  after the first ten cycles between −76 and 33, with much the same spread in cycles 200 to 400 as in cycles 1,600 to 2,600.
+- *Counter drawn at random, everything at the far end left as the machine made it.* No halt in 26.0 million cycles: 21.4 million with d drawn evenly
+  (widths 6 to 50, lists of 30 to 100 blocks) and 4.6 million with d taken from the real run (lists of 80, 160 and 320 blocks).
+- *The sizes of the last 10 even blocks redrawn as well* (from 0, 2, 4, 6): 22 halts in 7.2 million cycles. Redrawing only the
+  last three, or only blocks at least one, three or six places further in, gave none in about a million cycles each, too few to tell.
+
+So the halting starts above come from putting made-up blocks next to an end piece that does not belong to them; `cycle_random` does that
+too. A proof has to say which last blocks go with which end piece. The measurements suggest that it may leave the counter free, but
+that is not proved.
+
+What it means for the run: no halt was seen at any tape size, so there is no rate to scale, only a bound. The spread of the reach
+is the same at every size, so if there is a chance of a halt per cycle at all, it should not fade as the tape grows. The 4.6 million cycles with
+real reaches put it below about 7·10^-7 per cycle (95%). In this model the run so far had less than a 0.2% chance
+to halt, and a halt would typically take more than a million cycles, about 10^25 steps. The model takes the reach as given from outside, which in the
+real run it is not: it comes from blocks made earlier at the far end.
 
 ```sh
 # cycle starts from the Lean run (LEAN_PATH as lean/check.sh sets it), then the far-end table
@@ -373,6 +391,10 @@ g++ -O2 -march=native -o round_sim holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1
 g++ -O2 -march=native -o cycle_random holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/cycle_random.cpp
 ./cycle_random 21 170 12 12 4       # counter and leading blocks redrawn: a halt every few 100,000 cycles
 ./cycle_random 24 170 10 10 4 12    # the machine left alone for 12 cycles at a time
+g++ -O2 -march=native -o cycle_reach holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/cycle_reach.cpp
+./cycle_reach real A 1e13           # cycle starts of the real run
+./cycle_reach draw 5 100 30 12      # counter drawn at random: no halt
+./cycle_reach draw 21 100 30 12 10 4   # last 10 blocks drawn too: a halt every few 100,000 cycles
 ```
 
 ## Pages

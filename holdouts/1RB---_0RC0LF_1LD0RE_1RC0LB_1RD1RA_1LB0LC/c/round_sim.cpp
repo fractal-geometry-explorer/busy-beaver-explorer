@@ -281,4 +281,5 @@ int main(int argc, char **argv) {
         }
     }
     if (check) printf("whole tape equal to the plain run after each of %lld jumps\n", x.rounds);
+    return 0;
 }

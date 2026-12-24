@@ -2,8 +2,8 @@
  "date": "2026-12-24",
  "prs": [],
  "kind": "negative",
- "title": "Three machines with one table: ordinary-looking cycle starts can halt",
- "text": "At the start of each cycle the tape is a list of blocks and one counter. With the counter and the leading blocks drawn at random, 22 of 6.9 million cycles halt, the shortest after 915 steps. So a proof that the machines never halt cannot treat all such tapes alike: it has to use how the counter and the blocks were made. None of the halting tapes is known to occur in the runs from blank tape.",
+ "title": "Three machines with one table: made-up cycle starts can halt, none seen with the far end as the machine makes it",
+ "text": "At the start of each cycle the tape is a list of blocks and one counter. With the last ten blocks drawn at random, 22 of 7.2 million cycles halt. With only the counter drawn at random, 26.0 million cycles gave no halt. So a proof that the machines never halt has to say which last blocks go with which end of the tape, and it may be able to leave the counter free. How far the counter reaches past the list stays in the same range up to 10^15 steps.",
  "rests": "exact simulation from made-up starts, each halt checked with a second simulator",
  "machines": [
   "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC",
