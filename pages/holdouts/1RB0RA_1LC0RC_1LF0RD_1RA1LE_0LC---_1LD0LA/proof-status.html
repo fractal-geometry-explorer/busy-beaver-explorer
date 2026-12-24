@@ -83,13 +83,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RA_1LC0RC_1LF0RD_1RA1LE_0LC---_1LD0LA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 25 November 2026.</p>
+    <p class="asof">Status as of 24 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open.</b> A counter with many digits: blocks (011)<sup>n</sup> separated by separators <code>1</code>, <code>01</code>, <code>111</code> that the sweeps rewrite like odometer digits. The lowest three levels are exactly periodic, with periods 8, 16 and 64 sweeps; the levels above have no period up to 4,096 sweeps. Lean proves four of the eight sweeps of the lowest level for every block length. No halt in 3.1&middot;10<sup>16</sup> steps (run-length accelerator).</p>
-      <p><b>Where the disorder lives.</b> Above level 3 the blocks are tens of words long and shrink towards the right end; carries from below reach them on a fixed schedule, exactly at the sweeps numbered 10, 11, 18, 26, 27, 42, 43, 50, 58 and 59 mod 64, and move one to three words between neighbouring blocks.</p>
+      <p><b>Open.</b> A binary odometer: blocks (011)<sup>n</sup> separated by separators <code>1</code>, <code>01</code>, <code>111</code>, and the first J separators repeat with period 4, 8, 8, 16, 32, 64 and then 2<sup>J</sup> sweeps. The head is a wall that passes or turns back at each separator by nine rules; the low part (six separators) is a clock of 64 sweeps for all time: its 83 pieces are proved in Lean for all block lengths, and a finite computation glues them. No halt in 3.1&middot;10<sup>16</sup> steps (run-length accelerator).</p>
+      <p><b>A lottery at the right end.</b> One block (after separator 7) drains until two separators merge, which shifts the phase of the long periods, and the right end of the tape is irregular. A halt happens only there, when two separators side by side, one <code>011</code> and <code>1 01</code> stand at the blank end and the wall arrives in the right states. That can happen: a tape of the same form as the run's halts after 18,701 steps (Lean). In random tapes the chance is about 10<sup>&minus;7</sup> per visit to the right end, and the run makes about 200 visits per factor 10 in steps.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -131,6 +131,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>D and A take turns crossing the blocks going right, turning each <code>011</code> into <code>100</code>. A whole sweep from the left end, for every length of the first two blocks and any tape beyond: with an even first block and separator <code>1</code>, the block gains one <code>011</code> and the separator becomes <code>01</code>; with an odd first block and separator <code>01</code>, the block gains two, the separator becomes <code>111</code> and the next block loses one. <code>1 D&gt; 1</code> halts.</p>
         <p class="where"><code>walk_DA</code>, <code>sweep_1</code>, <code>sweep_01</code>, <code>halt_D</code>, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The 64-sweep cycle, piece by piece</h3>
+        <p>83 theorems: each of the 64 sweeps of the cycle and each of the 19 returns of the wall from beyond separator 6, for every n0 = 2a+4 or 2a+5, every n2 = 2b+4 or 2b+5 and every tape beyond the first four blocks of n6. A piece runs from the start of a sweep (or from the wall coming back) to the end of the sweep (or to the wall leaving). Not in Lean: that the tape beyond hands the wall back as the same left-going wave, and the re-bracketing between one theorem's end and the next one's start; the generator checks on numbers that the 64 sweeps close up with n0 + 64 and n2 + 16.</p>
+        <p class="where"><code>sweep00</code> &hellip; <code>sweep63</code>, <code>sweepNN_backK</code>, <code>lean/Cycle64.lean</code> (written by <code>py/cycle64.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>A tape of the run's form halts</h3>
+        <p>The tape with blocks and separators <code>2 01 5 1 3 111 6 1 3 1 1 01 6 1 2 1 2</code> (blocks of <code>011</code>, head in state D on the first cell, as at the start of every sweep of the run) halts after exactly 18,701 steps, evaluated by Lean's kernel. So no property shared by all tapes of this form excludes a halt. The run from blank tape does not pass through this tape.</p>
+        <p class="where"><code>haltTape_halts</code>, <code>lean/HaltExample.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -167,6 +177,26 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From sweep 1,000 to sweep 21,693 (step 3&middot;10<sup>9</sup>), the tape beyond level 3 changes exactly at the sweeps numbered 10, 11, 18, 26, 27, 42, 43, 50, 58, 59 mod 64: 3,235 changes, one at each such sweep.</p>
         <p class="where"><code>c/leftsnaps.c</code>, <code>py/levels.py</code></p>
       </div>
+      <div class="card">
+        <h3>Wall-and-defect simulator</h3>
+        <p>During a sweep the head is a wall between blocks of <code>100</code> on its left and <code>011</code> on its right. Two crossing rules are exact for every block length (3 steps per block going right, 7 going left), so a block of 6 or more counts only through its parity; near a separator or a tape end the simulator runs cell by cell. At a separator the wall passes or turns back by nine rules (A passes <code>1</code> and <code>111</code>, D passes <code>01</code>; going left it passes <code>0</code> and turns back at <code>10</code> and <code>000</code>). The simulator agrees with the direct run on the tape and the step count of all 21,693 sweeps of the first 3&middot;10<sup>9</sup> steps, and runs 4,000,000 sweeps (1.0&middot;10<sup>14</sup> steps) without a halt.</p>
+        <p class="where"><code>py/walls.py check</code>, <code>rules</code>, <code>run</code></p>
+      </div>
+      <div class="card">
+        <h3>The low part is a clock of 64 sweeps</h3>
+        <p>The tape cut after the block that follows separator 6, with the long blocks set to 10<sup>9</sup> and the wall handed back whenever it leaves, returns to the same state after 64 sweeps (n0 + 64, n2 + 16, no long block ever shorter than at the start). What the wall does left of a long block does not depend on the tape right of it, and long blocks count only through their parity, so the low part repeats every 64 sweeps for as long as the machine runs. The wall goes past separator 6 nineteen times per cycle, in the sweeps numbered 10, 11, 18, 27, 43, 50, 58, 59 mod 64; in sweeps 26 and 42 it only turns at separator 6. That is the measured schedule of ten sweeps. The pieces of this cycle are proved in Lean (next claim); the glue between them is this computation.</p>
+        <p class="where"><code>py/walls.py cycle 6 1024 64</code></p>
+      </div>
+      <div class="card">
+        <h3>Every separator doubles the period</h3>
+        <p>Over 300,000 sweeps the first J separators have period 4, 8, 8, 16, 32, 64 for J = 1..6 and 2<sup>J</sup> for J = 7..13 (128 to 8,192). The cut tapes for J = 7 and J = 8 repeat exactly after 128 and 256 sweeps. Per 256 sweeps the long blocks change by n0 + 256, n2 + 64, n6 + 8, n7 &minus; 4: the block after separator 7 drains, and when it is empty separators 7 and 8 merge and the next block takes its place. The 15 merges up to sweep 300,000 (the first at sweep 779, the last at 255,819) are the only breaks of the periods above 64.</p>
+        <p class="where"><code>py/walls.py periods 300000</code>, <code>cycle 7 262144 128</code>, <code>cycle 8 262144 256</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt only at the right end</h3>
+        <p>A halt is C reading the last cell of <code>1100</code>. Of all windows with up to 2 defects left of the wall and 3 right of it, gaps of 0 to 2 blocks: none of 223,860 inside the tape halts, none of 223,860 at the left end, 59 of 223,860 at the right end. The halting tapes found end in two separators side by side, one <code>011</code>, then <code>1 01</code> and blank tape. Bounded tests.</p>
+        <p class="where"><code>py/walls.py halts 2 3 2</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -174,6 +204,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Growth shape: power/sqrt</h3>
         <p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.503). Right of the start it grows like a power of the step count other than 1/2 (fitted exponent 0.169).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
+      </div>
+      <div class="card">
+        <h3>A lottery at the right end</h3>
+        <p>Of 73,000 random starting tapes (2 to 8 separators, blocks of 1 to 9, 400 to 3,000 sweeps each, about 10<sup>7</sup> visits to the right end) one halted. The halting shape is assembled in steps that are each seen: <code>111</code>, one <code>011</code>, <code>1 01</code> is what the wall leaves when it eats the last two blocks at the blank end; a pair <code>111 111</code> before it appears about once per 400 runs; from there 164 of 1,872 small left contexts lead to a halt. The run from blank tape reaches the right end 1,761 times in its first 10<sup>14</sup> steps, about 200 times more per factor 10. At 10<sup>&minus;7</sup> per visit the expected halt is of the order of 10<sup>50,000</sup> steps.</p>
+        <p class="where"><code>py/walls.py random 22 20000 400</code>, <code>run</code>; README</p>
       </div>
       <div class="card">
         <h3>Draft rule table (batch decode pass, 2026-12-21): no-words</h3>
