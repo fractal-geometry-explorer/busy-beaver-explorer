@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "computation",
+ "title": "Base-4 odometer: its pattern breaks after about 2^31,179 left-end visits",
+ "text": "The hope that 1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA--- keeps its pattern of remainders forever is wrong. Following the old blocks exactly, the first 6,930 first blocks end at digits of odd width, and the next one ends at a digit of width 26. Up to there the run does not halt, by this computation. After it the proved rules no longer cover everything. Of the small lists tried with an even width, one halts and hundreds go on for 10^33 visits. The machine stays open.",
+ "rests": "an exact computation on the small list (C and Python); the trip rules are in Lean, the step to the small list is not",
+ "machines": [
+  "1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---"
+ ]
+}

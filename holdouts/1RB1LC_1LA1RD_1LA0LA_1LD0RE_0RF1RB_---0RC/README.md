@@ -421,16 +421,84 @@ digits lead to a halt, for example `11101111111111011`. The tape it leaves,
 `0 V` with V = `1 1 5 1 1 1 1 1 1 1 1 5 3 5 5 3 3 5 5 6`, halts at step 3,441 in a plain simulation. The machine itself had
 another string there and went on. So a proof that allows every string at every rebuild cannot start at V4.
 
-**From later tapes no such string was found.** Random strings of 6 to 25 digits, four epochs in a row (the last tape
+**From later tapes these searches found none** (a better one did from V6, see "New material is no shield for every
+counter string"). Random strings of 6 to 25 digits, four epochs in a row (the last tape
 is not run on): 49 halts in 312,990 epochs from V4, none in 1,140,412 from V6, V8, .., V16. A directed search over up to 14 epochs, which
 keeps the strings whose streams outside the three classes come closest to the right end, found none in 1,333,000 epochs from V6, V8
 and V11. This is evidence, not a proof. A row of 1s on its own, with the count chosen freely, can also come back
-as a row of 1s at every rebuild, so "raw material is clean after a bounded number of rebuilds" cannot hold for every
-count either.
+as a row of 1s at every rebuild. That was seen on the row alone, not on a whole tape, where the count comes from the
+right side; on whole tapes a directed search kept material outside the closed set for at most 4 rebuilds (next section).
 
 **What a proof would need instead.** Not that all new material becomes clean, but that its bad streams never cross the
 clean part. That part gets longer (a rebuild never removes cells), but a row of 5s
 passes DFDB(D) on unchanged, so its length alone is not an argument.
+
+## Can a dangerous stream cross the old part? (24 December 2026, late night)
+
+`py/crossing.py` (commands `real`, `attack`, `strings`). A stream outside the three classes of `py/raw_material.py` is
+called odd here. The two short-lived ones inside a clean `1 3 3` are not counted. All of this is measured, not proved.
+
+**On the machine's own tapes odd streams stay in new material.** Runs reached by one, by age in rebuilds:
+
+| epoch | age 0 | 1 | 2 | 3 | 4 | 5 and more |
+|---|---|---|---|---|---|---|
+| 28 | 352 of 2,630 | 114 of 1,869 | 20 of 1,185 | 0 of 864 | 1 of 616 | 0 |
+| 34 | 2,542 of 16,058 | 729 of 10,677 | 117 of 7,041 | 12 of 5,050 | 0 of 3,772 | 0 |
+| 38 | 7,916 of 52,529 | 2,292 of 34,923 | 362 of 23,283 | 26 of 16,597 | 4 of 12,380 | 0 |
+
+None of the nine epochs 30 to 38 has one at age 5 or more.
+
+**The old part lets nothing through in one rebuild.** Take the part of age 5 or more and let each of 75 odd streams
+(those met behind 6,000 random words of odd runs) enter at every place. The longest-lived lasts 37 runs at epoch 28 (old
+part 1,876 runs), 39 at epoch 34 (10,891) and 43 at epoch 38 (35,602). The longest ways run along rows of 5s, which
+pass DFDB(D) on unchanged; the longest such row at epoch 38 has 41 runs.
+
+**Over many rebuilds the length alone does not protect.** Give an attacker the last 120 runs of the word after epoch
+25 and let it send any odd stream at every rebuild. The damage then moves right by about 1.6 runs per rebuild, more
+than the part gains on the right, and one such game ended in a halt after 53 rebuilds. So "the old part is closed
+under every stream" is false.
+
+**An attacker who only chooses the counter's strings, one rebuild at a time, gets nowhere** (choosing several rebuilds
+together does work, see the next section). With every string of up to 7 digits allowed at
+each rebuild, from V6, V8 and V10, the damage stayed near the left end and the undamaged part grew by about two runs
+per rebuild (454,509 epochs, no halt). In a separate search for strings that keep material outside the closed set as long as possible
+(513,180 epochs, strings of up to 40 digits), 4 rebuilds was the longest. The reason visible in the
+epoch map: how a block is rewritten depends on counts that come from its right, and a new string on its left acts on
+it only through the class of stream it sends.
+
+## New material is no shield for every counter string (24 December 2026, late night)
+
+`py/shield.py` (commands `family`, `v6`, `search`) and `c/plain.cpp`.
+
+**From V6 eight strings lead to a halt.** Choosing the strings of eight rebuilds together (simulated annealing) finds
+what choosing them one by one missed: from the machine's own V6 the strings 1111, 101, 11, 11101, 111, 11, 111111,
+1010101110110101 give V = `13 1 5 11 5^22 3 3 5 6`, and that tape halts after **50,912,981,177 steps** in a plain
+simulation. The machine itself had other strings there.
+
+**How it works.** Over the first seven rebuilds a long row of 5s forms next to the end. Then one
+dangerous stream runs through the whole row in a single rebuild.
+
+**An endless family of halting tapes.** For every k the tapes `0 V` with
+
+    V = 1 1 5 11 5^k 7 6     and     V = 1 1 5 11 5^k 3 3 5 6
+
+halt. The runs 1 1 5 11 turn B.. into DFDB(D), a run of 5 passes DFDB(D) on unchanged, and both ends halt under it: three finite
+exact computations, so this holds for all k (not a kernel proof). Plain simulation agrees for k = 0 to 9. The rows and
+both ends are clean word (all their windows are among the 69). So one dangerous stream can cross a clean part of any length.
+
+**What this rules out.** No proof can allow every counter string at every rebuild when it starts at V6 or before, and the length of
+the clean part cannot be the argument. A proof has to use which strings the counter really has, that is, the values of
+the counts, or a property of the real words that keeps such streams and such rows apart.
+
+**Later tapes.** The same search from V8 (30 runs; two runs of 15 minutes, 883,012 sequences of 12 or 16 strings) brings the
+damage from 16 to 6 runs from the right end, from V10 (53 runs; 173,551 sequences of 20) to 46 after 20 rebuilds.
+No halt was found from either, also not in 1.5 million further strings tried at the end of the best sequences from V8 (closest: 5 runs).
+Whether every later tape can be led to a halt is open.
+
+**Why the machine still looks safe.** In the real old part after epoch 38 the share of places a dangerous stream passes
+after more than n runs falls by a factor of about 0.79 per run (0.35 at n = 10, 0.0029 at n = 30). The old part at
+epoch 52 has about 2.5 million runs. If the real words go on behaving like this, a crossing in one rebuild has a chance of the order
+of 10^-262,000. This is an estimate, not a proof.
 
 ## What is established
 
@@ -532,7 +600,7 @@ change of W is known only by simulation, which costs as many steps as the overfl
 * The left counter is lazy Fibonacci and the right one binary (above); still open: the weights of the upper left counter and the rule of a restructure.
 * (older) Find the numeration of the slots of W (positions 2, 19, 22, 25, ... at the event of step 2,554,963) so that one
   overflow is W -> W + F(z) for a Fibonacci-type F; the re-runs with every z give the data for it.
-* Show that streams outside the classes B.., BE.., X (`py/raw_material.py classes`) never cross the clean part of the word; with the closed set of `py/clean_closure.py` that would prove the machine never halts. It cannot hold for every counter string from V4.
+* Find a property of the counter's real strings (not of all strings, `py/shield.py`) that keeps dangerous streams (`py/crossing.py`) out of the old part: streams outside the classes B.., BE.., X (`py/raw_material.py classes`) never cross the clean part of the word; with the closed set of `py/clean_closure.py` that would prove the machine never halts. It cannot hold for every counter string from V4.
 * Decode one tick as shift rules and prove the counter laws in Lean (done for runs of 5, `lean/Conveyor.lean`; the
   three points at the end of *Why the conveyor works* are what is left).
 * Then the restructure, which decides the epochs.
@@ -549,6 +617,9 @@ change of W is known only by simulation, which costs as many steps as the overfl
 | `py/rebuild.py` | one whole epoch computed exactly, right side alone (`check`, `iterate`, `closure`) or the whole machine with its left end (`real`, `deep`) |
 | `py/clean_closure.py` | the closed set of windows for the clean part of the word (`closed`, `age`, `check`) |
 | `py/raw_material.py` | what the counter leaves (`rule`), the stream classes (`classes`), counter strings that halt (`halts`) |
+| `py/crossing.py` | how far dangerous streams get: on the real words (`real`), sent by an attacker (`attack`), made by counter strings (`strings`) |
+| `py/shield.py` | counter strings that lead from V6 to a halt (`v6`), an endless family of halting tapes (`family`), the search (`search`) |
+| `c/plain.cpp` | plain simulation from a tape `0 V` |
 | `py/new_cut.py` | the cut `0 V` of an epoch, checked against plain simulation |
 | `c/epoch.cpp` | the epoch map in C++ with GMP, resumable (the calculator behind the longest run) |
 | `py/overflows.py` | the overflow events as (z, W), the changes of W between them, the re-runs with other z |
@@ -580,6 +651,11 @@ python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/new_cut.py
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/raw_material.py rule
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/raw_material.py classes
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/raw_material.py halts
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/crossing.py real
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/crossing.py strings
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/crossing.py attack
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/shield.py family
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/shield.py v6
 g++ -O2 -o epoch holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/c/epoch.cpp -lgmp && mkdir -p ck && ./epoch 42 ck
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py randleft 100 10
 ```

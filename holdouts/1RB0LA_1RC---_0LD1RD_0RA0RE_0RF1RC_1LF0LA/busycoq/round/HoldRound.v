@@ -2,7 +2,7 @@
    Every step of the round model (NearEnd.step) is a run of the machine, and so is every whole cycle (NearEnd.cycle). *)
 From BusyCoq Require Import Individual62 ES_v3 TCGenD ExhaustD RPXr RPX RPXE IncXr IncX IncX2 TC_Borrow BorXr
   OddX OddX2 Climb MarkX Bridge GapStep Middle LeadDesc Overflow OverSmall TailH.
-From BusyCoq Require NearEnd.
+From BusyCoq Require NearEnd Fill Emerge Clean Grow.
 From Coq Require Import List Lia ZArith.
 Import ListNotations.
 Open Scope list_scope.
@@ -369,7 +369,73 @@ Proof.
   destruct (NearEnd.near_end_law m) as (ls & Hm & Hl & H). exists ls. split; [exact Hm|]. split; [exact Hl|].
   intros g r Hg. eapply cycles_sound; [apply H; lia|]. apply start_ok; [exact Hl | lia | constructor].
 Qed.
+
+(** The filling law for the machine: the tapes are those of [Fill.level_fills], c = 2^(length ls + 1) restarts lie between
+    them, and r is any tape behind the listed gaps. *)
+Lemma put_ok ls bits N w0 m t : NearEnd.start ls -> NearEnd.entry N w0 -> Fill.fits N m -> Forall gap_ok t ->
+  Forall gap_ok (Fill.put ls bits (Fill.ev N w0 m t)) /\ Forall gap_ok (Fill.put ls bits (Fill.od N w0 m t)).
+Proof.
+  intros Hl (HN & _ & Hw & _) Hf Ht. unfold Fill.fits in Hf. pose proof (NearEnd.p4big N HN) as Hb. pose proof (NearEnd.p4s N).
+  assert (Hc: m = O \/ exists c, m = S c) by (destruct m; eauto).
+  assert (HP: (0 <= 16 ^ Z.of_nat m * (N + 10))%Z) by (apply Z.mul_nonneg_nonneg; [pose proof (NearEnd.p16pos m)|]; lia).
+  split; (apply start_ok; [exact Hl | lia|]); apply Forall_app; split; try exact Ht.
+  - unfold NearEnd.even_group. destruct Hc as [-> | [c ->]]; [constructor|]. rewrite NearEnd.p16s in *.
+    apply gaps_ok, gz_ok; [left; reflexivity | lia | lia | lia].
+  - unfold Fill.odd_marks. repeat (apply Forall_app; split); [|apply stairs_ok | repeat constructor].
+    destruct Hc as [-> | [c ->]]; [constructor|]. rewrite NearEnd.p16s in *.
+    apply gaps_ok, gz_ok; [right; reflexivity | lia | lia | lia].
+Qed.
+Theorem machine_level_fills ls : NearEnd.start ls -> exists N w0 l, NearEnd.start (ls ++ [l]) /\ NearEnd.lN l = N /\
+  (N + 3 = 2 ^ (Z.of_nat (length ls) + 4))%Z /\
+  (forall m g t r, m <= NearEnd.lh l -> (Fill.takes N m <= g)%Z -> (0 <= g)%Z -> Forall gap_ok t ->
+     RS (enc (Fill.put ls (Fill.zeros ls) (Fill.ev N w0 m (NearEnd.G g :: t))) r) -->*
+     RS (enc (Fill.put ls (Fill.zeros ls) (Fill.od N w0 (S m) (NearEnd.G (g - Fill.takes N m) :: t))) r)) /\
+  (forall m g t, m <= NearEnd.lh l -> (11 <= g)%Z -> Forall gap_ok t -> exists T1 w1, forall out,
+     Fill.leaves T1 w1 (2 * N + 2) (g - 11) t out -> (exists g' t', out = NearEnd.G g' :: t' /\ (Fill.takes N m + 11 <= g')%Z) /\
+     forall r, RS (enc (Fill.put ls (Fill.zeros ls) (Fill.od N w0 m (NearEnd.G g :: t))) r) -->*
+     RS (enc (Fill.put ls (Fill.zeros ls) (Fill.ev N w0 m out)) r)) /\
+  (forall g t, Fill.put ls (Fill.zeros ls) (Fill.od N w0 (S (NearEnd.lh l)) (NearEnd.G g :: t)) =
+     NearEnd.tape_of (ls ++ [l]) (Fill.zeros ls ++ [true]) g t).
+Proof.
+  intros Hl. destruct (Fill.level_fills ls Hl) as (N & w0 & l & Hs & Hn & HN & He & Hf & H1 & H2 & H3).
+  exists N, w0, l. split; [exact Hs|]. split; [exact Hn|]. split; [exact HN|]. split; [|split; [|exact H3]].
+  - intros m g t r Hm Hg Hg0 Ht. apply (cycles_sound _ _ _ (H1 m g t Hm Hg)). apply put_ok; auto.
+  - intros m g t Hm Hg Ht. destruct (H2 m g t Hm Hg) as (T1 & w1 & H). exists T1, w1. intros out Hout.
+    destruct (H out Hout) as [HC HR]. split; [exact HR|]. apply (cycles_sound _ _ _ HC). apply put_ok; auto.
+    constructor; [cbn; lia | exact Ht].
+Qed.
+
+(** The law of [Emerge.level_emerges] for the machine: from any gaps behind k full levels, as long as the round model goes on,
+    the machine reaches the restart tape on which the next level has m exact odd marks. *)
+Theorem machine_level_emerges ls : NearEnd.start ls -> exists N w0 l, NearEnd.start (ls ++ [l]) /\ NearEnd.lN l = N /\
+  (N + 3 = 2 ^ (Z.of_nat (length ls) + 4))%Z /\
+  forall g t s m y, (11 <= g)%Z -> Forall gap_ok t ->
+    (s = 1%nat /\ (2 * w0 + 4 * N + 21 <= g)%Z) \/ (s = 2%nat /\ (g <= 2 * w0 - 2 * N)%Z) -> m <= S (NearEnd.lh l) ->
+    NearEnd.cycles ((2 * m + s) * 2 ^ S (length ls)) (NearEnd.tape_of ls (Fill.zeros ls) g t) y ->
+    exists R, y = Fill.put ls (Fill.zeros ls) (Emerge.odR N w0 m R) /\
+      forall r, RS (enc (NearEnd.tape_of ls (Fill.zeros ls) g t) r) -->* RS (enc y r).
+Proof.
+  intros Hl. destruct (Emerge.level_emerges ls Hl) as (N & w0 & l & Hs & Hn & HN & H).
+  exists N, w0, l. split; [exact Hs|]. split; [exact Hn|]. split; [exact HN|]. intros g t s m y Hg Ht Hs1 Hm Hy.
+  destruct (H g t s m y Hg Hs1 Hm Hy) as (R & E & _). exists R. split; [exact E|].
+  apply (cycles_sound _ _ _ Hy). apply start_ok; [exact Hl | lia | exact Ht].
+Qed.
+
+(** [Grow.levels_grow] for the machine: whatever stands behind the full levels ls, within q restarts the machine reaches a
+    tape with K more full levels, unless the round model stops before that. *)
+Theorem machine_levels_grow ls K : NearEnd.start ls -> exists ls' q, NearEnd.start ls' /\ length ls' = (length ls + K)%nat /\
+  forall g t y, (11 <= g)%Z -> Forall gap_ok t -> NearEnd.cycles q (NearEnd.tape_of ls (Fill.ones ls) g t) y ->
+  exists g' t', (11 <= g')%Z /\
+    forall r, RS (enc (NearEnd.tape_of ls (Fill.ones ls) g t) r) -->* RS (enc (NearEnd.tape_of ls' (Fill.ones ls') g' t') r).
+Proof.
+  intros Hl. destruct (Grow.levels_grow K ls Hl) as (ls' & q & Hl' & Hlen & H). exists ls', q. split; [exact Hl'|]. split; [exact Hlen|].
+  intros g t y Hg Ht Hy. destruct (H g t y Hg Hy) as (i & g' & t' & _ & Hg' & HC). exists g', t'. split; [exact Hg'|].
+  apply (cycles_sound _ _ _ HC). apply start_ok; [exact Hl | lia | exact Ht].
+Qed.
 End HoldRound.
 Print Assumptions HoldRound.cycle_sound.
 Print Assumptions HoldRound.machine_adds_one.
 Print Assumptions HoldRound.machine_near_end_law.
+Print Assumptions HoldRound.machine_level_fills.
+Print Assumptions HoldRound.machine_level_emerges.
+Print Assumptions HoldRound.machine_levels_grow.

@@ -170,8 +170,20 @@
   {
    "level": "kernel",
    "title": "The return at a change of stage",
-   "text": "At a change of stage the carry leaves R, the last word, and the head comes back in state C through every item. Proved for any number of items and every phase (a, b) of an item, with Q at least 2 and P at least 3 digits wide: the item comes out with Q = a &minus; 1 and P = b &minus; 1, its <code>11</code> two cells further right if a = 1 and two further left otherwise, its <code>01</code> the same way by b, and R gets the top digit 1. The clean layout is kept in every phase. (In <code>1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---</code> the phase 2 gives 2, not 1.) In 1,500 random chains direct runs agree with the law, with no mismatch. What happens at the event cell after the return, narrower words, and whether every change of stage leads to another event (<code>StageChanges</code>) are open.",
+   "text": "At a change of stage the carry leaves R, the last word, and the head comes back in state C through every item. Proved for any number of items and every phase (a, b) of an item, with Q at least 2 and P at least 3 digits wide: the item comes out with Q = a &minus; 1 and P = b &minus; 1, its <code>11</code> two cells further right if a = 1 and two further left otherwise, its <code>01</code> the same way by b, and R gets the top digit 1. The clean layout is kept in every phase. (In <code>1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---</code> the phase 2 gives 2, not 1.) In 1,500 random chains direct runs agree with the law, with no mismatch. What happens at the event cell after the return is the next claim. Narrower words and whether every change of stage of the run leads to another event (<code>StageChanges</code>) are open.",
    "where": "<code>cwave</code>, <code>lean/CWaveLaw.lean</code> (with <code>lean/CWave.lean</code>), written by <code>py/wave_port.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
+  },
+  {
+   "level": "kernel",
+   "title": "Every change of stage on a wide chain reaches another event",
+   "text": "At a change of stage the machine reaches another event of the layout, for any number of items, any phases and any left words made of digits and separators, with Z empty, Q at least 2 digits wide (3 in the first item when a = 1 and b is not 1) and P at least 3. After the return the head works only on the left words and on cells it wrote itself; that stretch is an automaton with 56 nodes that reads the left words one unit at a time. In 3,000 random left words direct runs reach the event the automaton gives. Open: narrower first items, Z not empty, left words with a junction cell, chains with defects, and that the run only meets the covered shapes.",
+   "where": "<code>stage_wide</code>, <code>lean/StageWide.lean</code> (with <code>lean/Walk.lean</code>), written by <code>py/wide_port.py</code> and <code>py/change_walk.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
+  },
+  {
+   "level": "kernel",
+   "title": "A change of stage with short or empty words also reaches another event",
+   "text": "With Z empty, a change of stage also reaches another event when P of an item is a word of ones of any length, or in phase b = 2 (at least 2 digits) or b = 3 (at least 3), or empty at the end of the chain (an empty R) or before an item with a = 1. Q may have a single digit (two if b is 2 or 3); Q of the first item leaves at least two zero digits. Any number of items, any left words of digits and separators. In the 400 changes of era followed so far Z always has a digit at the change, so the theorem does not reach the real run yet: Z not empty is the next case here. In 1,500 random covered chains direct runs always reach an event. Open: an empty Q, an empty P before an item with a = 2 or 3, Z not empty, and chains with defects.",
+   "where": "<code>stage_narrow</code>, <code>lean/Narrow.lean</code>, written by <code>py/narrow_port.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
   },
   {
    "level": "open",

@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "negative",
+ "title": "An automaton learned from halting behaviour certifies none of the 608 holdouts",
+ "text": "A new decider groups half-tapes by whether short continuations halt, and checks the resulting automaton as a non-halting certificate. Tried on all 608 holdouts in both directions with up to 1,500 classes, it proves none of them. On 50 machines the number of classes stays finite at the largest common test size; 16 of these were run further, without a certificate.",
+ "rests": "trusted computation; a certificate would have been checked exactly, a miss proves nothing",
+ "machines": []
+}

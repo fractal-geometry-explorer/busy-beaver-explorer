@@ -204,6 +204,9 @@ halt, after under 5 minutes (`py/nestsim_frontier_2e5.txt`). The same table star
 partner 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC, stands at 6.76·10^489 after 200,000 moves, also without a halt
 (`python3 py/nestsim.py 200000 D`, `py/nestsim_frontier_2e5_D.txt`).
 
+Continued on 24 December as long runs, the two stand at about 10^1194 steps (449,728 moves) and 10^1228 steps
+(584,832 moves, start state D), no halt; they were stopped there.
+
 **How far this is trusted.** The frontier rules were first read off direct runs on small tapes; the main ones are Lean theorems now
 (below), but the simulator's step counts and its handling of short-lived end forms are only tested. Tests: `--selftest` compared 46,000 jumps on random small tapes containing every form with direct runs, tape
 and step count; `--check-frontier 60` compares the real run with and without the frontier rules at every jump
@@ -231,12 +234,15 @@ words, and gates do run down to nothing.
 - **One small gate between two long ones.** A random sample (191 tapes, gate of 1 to 4 words) had no halt, but a
   systematic check found some: of 800 starts each (all flags, all five things that can stand in front of and behind
   the gate, both parities of the neighbours), 52 halt with a gate of one word, 16 with two words, and none with
-  three or four (`c/shortgate.c`, 5·10⁷ steps each). In every halting start the frontier is waiting on **both** sides of the short gate.
+  three or four (`c/shortgate.c`, 5·10⁷ steps each). In every halting start the frontier waits right behind
+  the short gate, and there is something in front of it too.
 
 So a proof cannot say "every nest of this shape runs for ever". It needs a statement about what stands around a short
 gate: never a waiting frontier on both sides of a gate of one or two words, and never several short gates together.
-The first looks like a finite case check, since gates that started at three words ran out harmlessly; the second
-depends on how the lengths of far gates come out, and nothing here controls that yet.
+The first is settled by a finite graph, by computation (`c/shortgraph.cpp`; notes, "Short gates as a finite
+graph"): a gate running down from three or more words between two long ones is used up without a halt, whenever the
+markers arrive. With two short neighbours the same graph does reach the halt, from nearly every start, if the markers
+arrive at the worst moments; with random arrival times 38 of 13,800 trials halted. The second depends on how the lengths of far gates come out, and nothing here controls that yet.
 
 ### In Lean: the frontier rules and the cycle
 
@@ -247,6 +253,8 @@ The rules of the frontier are now theorems, for every length and every tape arou
   marker over a gate of at least two words in its four cases (`marker_wait_0/1`, `marker_pass_0/1`).
 - `lean/CounterMarker.lean`: the marker at the counter for each of the seven tails (`marker_counter`), with the 7/5
   loop as `loop_run`.
+- `lean/Clears.lean`: a frontier waiting behind a gate, short or long, has moved on after three visits (four if the
+  gate's flag is 1), and a marker crossing a gate of at least 10 words leaves time for that (`long_gate_clears`).
 - `lean/Cycle.lean`: `cycle`, the whole cycle from the start form
   `0^inf (1110)^189 1101 B> 001110 (0010)^633 0 0 R` back to the start form, given that the part behind the first gate
   answers its visits (one, then 317, then 46); and `cycle_forever`, that a set of parts closed under this cycle never

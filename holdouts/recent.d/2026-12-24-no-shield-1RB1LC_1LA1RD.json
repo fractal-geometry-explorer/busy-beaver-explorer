@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC: an endless family of halting tapes, and why a proof needs the counter's real values",
+ "text": "For 1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC the tapes with runs 1 1 5 11, any number of 5s, then 7 6 all halt, and from the machine's own sixth tape eight chosen counter strings lead to a halt (50,912,981,177 steps, plain simulation). The machine had other strings and went on. So no proof that allows every counter string from there can work. The question itself stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC"
+ ]
+}

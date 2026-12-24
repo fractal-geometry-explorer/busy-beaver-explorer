@@ -88,7 +88,7 @@ python3 probe.py 14        # one overflow with a runaway marker (depth 149)
 python3 probe.py 16 8 4 1  # a frozen block that is too short
 ```
 
-## The excursion rule, and the run to width 1,688 (24 December 2026, second to seventh pass)
+## The excursion rule, and the run to width 1,688 (24 December 2026, second to eighth pass)
 
 Measured on runs, not proved. Scripts in `py/counter/` (`fast.py`, `verify2.py`, `zonerec.py`, `hybrid3.py`, `gsimx.c`,
 `rs2.c`, `gsimk.c`, `cross.c`, `stall.py`); table in `py/counter/excursions.txt`.
@@ -318,6 +318,34 @@ copies before the end of the second block) and runs the machine directly.
   that the driver finishes agree, either at the first new cell on the right or, in 6 cases where the plain run
   reaches the right end inside the excursion, at the end of the excursion; 25 more were refused by the guard and 1 by the jump.
 
+**Eighth pass: the refused stall ends computed.** The guard of the seventh pass left about 97 of the 192 sampled
+stall ends undecided. Four extensions bring that to 0, each checked against plain simulation:
+
+- **The hand-over at the end of a block** (`zonerec.check_boundary`). Where the guard failed, the last copy of the
+  block takes part in the hand-over: with the block one copy shorter and that copy counted as part of the zone beyond,
+  the rule is exact (0 wrong of 7,698 hit counts on the first failing zone, against exact reflections). The guard now
+  tries 0, 1 or 2 copies and takes the first that passes on the shortened copies. Where the block's boundary only
+  settles during the first hits, the check runs on the zone after those hits. Small hit counts (up to 200,000) are
+  computed exactly instead of extrapolated.
+- **A marker walking through the right part** (`stallphase.jump3`). Some stalls are a boundary marker that moves through
+  the right part a fixed number of copies per period while the binary counter counts (for example 4 copies per 54
+  entries, count +243). The jump matched plain simulation after 3,294 entries.
+- **A number anywhere** (`stallphase.jump5`). In the rest, one window of the right part changes over a period, and it
+  is a base-3 number, either plain in the other alignment (its zero digits look like the padding around it) or a run
+  written by the run law. The jump reads it at any of the four offsets, checks the period over the last 100 entries,
+  and stops two periods before the number would carry out of its window. It matched plain simulation after 10,760,994
+  and after 400 entries on the two cases that needed it.
+- **Checks.** Self test 12 of 12. Driver against plain simulation on 80 more small stalls (`stall_ends.py check` with
+  seeds 9 and 10): 80 of 80 agree (63 at the first new cell on the right, 17 at the end of an excursion inside which
+  the plain run reached the right end), none refused. The real run log from width 248 to 331 and from 801 to 901 is
+  unchanged.
+- **Result** (`stall_family.py 12 4 1 8`). Of the 192 sampled stall ends, 188 are computed and every one lands in the
+  27 forms (11 sweeping, 16 stalled); the other 4 are still in their stalled form after 9 overflows (in this form the
+  number has a right part of 300 copies to fill, which takes hundreds of widths, and the driver goes one width at a
+  time). No sample is refused and none halts. So the family of 27 forms is closed for every sample, but it is still a
+  sample: how a stall ends depends on the number in the right part, and that has not been turned into a finite
+  statement.
+
 Reproduce (about 7 minutes to width 800; the miniature towers take a few minutes each):
 
 ```sh
@@ -339,8 +367,8 @@ python3 stalldrv.py test              # stalled form through an overflow against
 python3 stalldrv.py tw40 700 14       # a stalled tower: the second overflow unwinds the run, sweeps resume
 python3 stalldrv.py tw30 700 14       # the same, a second stalled form follows, and it ends at width 286
 python3 family.py 60 4 usual4=1110111011101110 tw30=11011011010011101110110111011101110100110100   # crossings: closed
-python3 stall_ends.py check 7 32      # driver against plain simulation on small stalled tapes (2 minutes)
-python3 stall_family.py 12 4 1 7      # sweeping and stalled forms together (about 4 minutes)
+python3 stall_ends.py check 9 40      # driver against plain simulation on small stalled tapes (3 minutes)
+python3 stall_family.py 12 4 1 8      # sweeping and stalled forms together (about 6 minutes)
 ```
 
 ## Status

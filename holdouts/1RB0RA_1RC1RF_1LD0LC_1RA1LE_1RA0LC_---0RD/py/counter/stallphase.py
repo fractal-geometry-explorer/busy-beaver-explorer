@@ -116,3 +116,136 @@ def jump2(tape,state,x0,log,E=700):
             if v2>=3**(n-3): return None,None,'the number has used up the right part'
             return head_of(L,k,C+m*dC)+rest+'^'+pre+num2(v2,n)+tl,ta,dict(note='jumped',k=k,L=L,P=P,dC=dC,di=dN,i=v2,form=2,entries=m*P)
     return None,None,'no period found (second form)'
+
+# ---- a marker walking through the right part: right = P + 1001^a + M + 1001^b + T, a grows and b shrinks ----
+def split3(x):
+    runs=[m for m in re.finditer(r'(?:1001){4,}',x)]
+    if len(runs)<2: return None
+    r1,r2=runs[-2],runs[-1]
+    return x[:r1.start()],(r1.end()-r1.start())//4,x[r1.end():r2.start()],(r2.end()-r2.start())//4,x[r2.end():]
+def jump3(tape,state,x0,log,E=600):
+    R,end=entries(tape,state,x0,E)
+    if len(R)<E: return None,None,'stall ended while sampling: '+str(end)[:80]
+    A=[]
+    for left,right,st in R[-500:]:
+        sl=split_left(left); sp=split3(right)
+        if sl is None or sp is None: return None,None,'not a walking marker'
+        A.append((sl,sp,st))
+    for P in range(1,160):
+        (sa,pa,ta),(sb,pb,tb),(sc,pc,tc)=A[-1],A[-1-P],A[-1-2*P]
+        if ta==tb==tc and sa[:2]==sb[:2]==sc[:2] and sa[3]==sb[3]==sc[3] and pa[0]==pb[0]==pc[0] and pa[2]==pb[2]==pc[2] and pa[4]==pb[4]==pc[4] \
+           and sa[2]-sb[2]==sb[2]-sc[2]>0 and pa[1]-pb[1]==pb[1]-pc[1]==pb[3]-pa[3]==pc[3]-pb[3]>0:
+            dC=sa[2]-sb[2]; da=pa[1]-pb[1]; L,k,C,rest=sa; pre,a,mid,b,tl=pa
+            cap=2**(k+1)-1; m=min((cap-C)//dC-2,(b-6)//da)
+            if m<=0: return None,None,'walking marker: too close to the end or to the overflow'
+            return head_of(L,k,C+m*dC)+rest+'^'+pre+'1001'*(a+m*da)+mid+'1001'*(b-m*da)+tl,ta,dict(note='jumped',k=k,L=L,P=P,dC=dC,di=da,i=b-m*da,form=3,entries=m*P)
+    return None,None,'no period found (walking marker)'
+
+# ---- a base-3 number in the other alignment that grows to the right into a run of 1001 (padding) ----
+def b3len(v):
+    n=0
+    while v: v//=3; n+=1
+    return n
+def split4(x):
+    best=None
+    for m in re.finditer(r'(?:1001){4,}',x):
+        s0=m.start(); p=s0; D=[]
+        while p>=4 and x[p-4:p] in TOK2: p-=4; D.append(TOK2[x[p:p+4]])
+        if len(D)>=4 and (best is None or len(D)>len(best[1])): best=(p,D[::-1],m)
+    if best is None: return None
+    p,D,m=best; v=0
+    for d in reversed(D): v=3*v+d
+    return x[:p],v,len(D),(m.end()-m.start())//4,x[m.end():]
+def jump4(tape,state,x0,log,E=700):
+    R,end=entries(tape,state,x0,E)
+    if len(R)<E: return None,None,'stall ended while sampling: '+str(end)[:80]
+    A=[]
+    for left,right,st in R[-600:]:
+        sl=split_left(left); sp=split4(right)
+        if sl is None or sp is None: return None,None,'no growing number'
+        A.append((sl,sp,st))
+    if len(set(a[1][2]+a[1][3] for a in A))!=1 or len(set(a[1][2]-b3len(a[1][1]) for a in A))!=1: return None,None,'growing number: width not regular'
+    tot=A[0][1][2]+A[0][1][3]; dl=A[0][1][2]-b3len(A[0][1][1])
+    for P in range(1,199):
+        (sa,pa,ta),(sb,pb,tb),(sc,pc,tc)=A[-1],A[-1-P],A[-1-2*P]
+        if ta==tb==tc and sa[:2]==sb[:2]==sc[:2] and sa[3]==sb[3]==sc[3] and pa[0]==pb[0]==pc[0] and pa[4]==pb[4]==pc[4] \
+           and sa[2]-sb[2]==sb[2]-sc[2]>0 and pa[1]-pb[1]==pb[1]-pc[1]>0:
+            dC=sa[2]-sb[2]; dN=pa[1]-pb[1]; L,k,C,rest=sa; pre,v,n,pad,tl=pa
+            cap=2**(k+1)-1; m=(cap-C)//dC-2
+            if m<=0: return None,None,'growing number: too close to the overflow'
+            # the number must keep at least 6 copies of padding
+            room=3**(tot-6-dl)-1
+            m=min(m,(room-v)//dN)
+            if m<=0: return None,None,'growing number: padding used up'
+            v2=v+m*dN; n2=b3len(v2)+dl
+            o=[]
+            vv=v2
+            for _ in range(n2): o.append(UN2[vv%3]); vv//=3
+            return head_of(L,k,C+m*dC)+rest+'^'+pre+''.join(o)+'1001'*(tot-n2)+tl,ta,dict(note='jumped',k=k,L=L,P=P,dC=dC,di=dN,i=v2,form=4,entries=m*P,limited=(m==(room-v)//dN))
+    return None,None,'no period found (growing number)'
+
+# ---- general: over a period only one window changes, and it is a plain base-3 number (tokens 0110/0010/1110) at
+# some offset; its high zeros may look like padding. Read it, extrapolate it linearly, write it back. ----
+def tok2_run(x,lo,hi,o,T=TOK2):
+    """maximal run of tokens of T at positions = o mod 4 that covers [lo,hi); (start,end) or None"""
+    s=lo-((lo-o)%4)
+    if s<0: return None
+    e=s
+    while e<hi:
+        if x[e:e+4] not in T: return None
+        e+=4
+    while s>=4 and x[s-4:s] in T: s-=4
+    while x[e:e+4] in T: e+=4
+    return s,e
+def val1(x,s,e):
+    """hits held by a run (run law, tokens 1001/1000/1011) in x[s:e]"""
+    return decode(x[s:e]+'1')
+def val2(x,s,e):
+    v=0
+    for q in range(e-4,s-4,-4): v=3*v+TOK2[x[q:q+4]]
+    return v
+def jump5(tape,state,x0,log,E=700):
+    R,end=entries(tape,state,x0,E)
+    if len(R)<E: return None,None,'stall ended while sampling: '+str(end)[:80]
+    A=[(split_left(l),r,s) for l,r,s in R[-600:]]
+    if any(a[0] is None for a in A): return None,None,'left part not a counter'
+    for P in range(1,199):
+        (sa,ra,ta),(sb,rb,tb),(sc,rc,tc)=A[-1],A[-1-P],A[-1-2*P]
+        if not (ta==tb==tc and sa[:2]==sb[:2]==sc[:2] and sa[3]==sb[3]==sc[3] and sa[2]-sb[2]==sb[2]-sc[2]>0 and len(ra)==len(rb)==len(rc)): continue
+        d=[i for i in range(len(ra)) if not ra[i]==rb[i]==rc[i]]
+        if not d: continue
+        lo,hi=d[0],d[-1]+1
+        for enc,o in [(a,b) for a in ('plain','run') for b in range(4)]:
+            T,val=(TOK2,val2) if enc=='plain' else (TOKV,val1)
+            w=[tok2_run(x,lo,hi,o,T) for x in (ra,rb,rc)]
+            if None in w or len(set(w))!=1: continue
+            s,e=w[0]
+            if not (ra[:s]==rb[:s]==rc[:s] and ra[e:]==rb[e:]==rc[e:]): continue
+            va,vb,vc=(val(x,s,e) for x in (ra,rb,rc))
+            if None in (va,vb,vc) or not va-vb==vb-vc>0: continue
+            # the same window and step must hold over the whole sample, period by period
+            ok=True
+            for q in range(3,max(4,min(len(A)//P,100//P+1))):     # the last 100 entries, period by period
+                xq=A[-1-q*P][1]
+                if len(xq)!=len(ra) or xq[:s]!=ra[:s] or xq[e:]!=ra[e:] or tok2_run(xq,s,e,o,T)!=(s,e) or val(xq,s,e)!=va-q*(va-vb) or A[-1-q*P][0][2]!=sa[2]-q*(sa[2]-sb[2]): ok=False; break
+            if not ok: continue
+            dC=sa[2]-sb[2]; dN=va-vb; L,k,C,rest=sa; nd=(e-s)//4
+            cap=2**(k+1)-1; m=(cap-C)//dC-2
+            if enc=='plain': lim=(3**nd-1-va)//dN-2     # stop two periods before the number carries out of its window
+            else:                                         # the run must keep its top token empty
+                lo_,hi_=0,(3**nd)//dN
+                while lo_<hi_:
+                    mid=(lo_+hi_+1)//2
+                    if len(urun(va+mid*dN))//4<=nd-1: lo_=mid
+                    else: hi_=mid-1
+                lim=lo_-2
+            m=min(m,lim)
+            if m<=0: return None,None,'number: too close to the overflow or to its width'
+            v2=va+m*dN
+            if enc=='plain':
+                o_=[]
+                for _ in range(nd): o_.append(UN2[v2%3]); v2//=3
+                body=''.join(o_)
+            else: u=urun(v2); body=u+'1001'*(nd-len(u)//4)
+            return head_of(L,k,C+m*dC)+rest+'^'+ra[:s]+body+ra[e:],ta,dict(note='jumped',k=k,L=L,P=P,dC=dC,di=dN,i=va+m*dN,form=5,entries=m*P,limited=(m==lim))
+    return None,None,'no period found (general)'

@@ -20,7 +20,7 @@ def cyc(t,nmax=1500):
         zs.append(f)
         if i%8==7:
             for P in range(1,i//3+1):
-                if zs[-2*P:]==zs[-3*P:-P]: 
+                if zs[-2*P:]==zs[-3*P:-P]:
                     c=zs[-P:]; return 'CYCLE',None,c
         p=gk(t)
         if p[0]!='EXT': return ('HALT' if p[0]=='HALT' else 'STALL'),zs[-1],[]
