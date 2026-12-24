@@ -1,6 +1,6 @@
 # Near-end liveness by replay (23 December 2026)
 
-Result: the replay halts at the far end, in the configuration the far-end-only run predicted. Computed, not proved; see Result below.
+Result: the replay halts at the far end, in the configuration the far-end-only run predicted, and an exact re-run (every digit kept, no stand-ins) confirms it on the whole tape. Computed, not proved here; an outside Rocq proof (busycoq pull request 160) proves the halt.
 
 Question. statec/faralone showed that the far segment of `1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB` (state-C orbit
 of `1RB1RE_1LC1RB_1RA0LD_1RC0LB_0RF---_0LD1RA`) halts about 3.6e7 far units after the 14 Dec true-orbit checkpoint
@@ -138,6 +138,40 @@ What this rests on, and what it does not show.
   The other 87 million failing calls of that stretch were run with stand-ins only.
 - No step count: the batches are closed forms over counts of millions of bits and the step total was not tracked.
 
+## Exact re-run (24 December 2026)
+
+The run was repeated from the same seed with every digit kept exactly (`IX=0`) and without stand-ins (`KSOFF=1`):
+job `1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB-statec-nearlive-exact`, wrapper `lr_nl3x.py`, 48,092 seconds on one
+core. It halts at the same failing call, 117,256,850, and this time the program's own confirmation runs: the last
+call is repeated on the whole tape with nothing left out (758,739 digits, 4,592,486 items left of the head) and ends
+in state E on a cell with no transition (exit code 10). Right of the head are the same 7 items, and the 68 items
+left of the head are those of the far-end replay's `../halt_final.ck`.
+
+Checks made along this run:
+
+- the lower-bound run against it, at the nine saved states of the lower-bound run (failing calls 20,567,542,
+  27,004,405, 28,767,477, 29,863,284, 34,057,970, 38,447,855, 43,741,421, 70,417,638 and 116,394,968): the exact
+  run is replayed from its nearest checkpoint to the same batch (`MAXFAIL`, `MAXB`) and compared entry by entry
+  (`CMPIX=exact.st ./nl3 lowerbound.st x 0`). Every exact entry of the lower-bound state is equal and every lower
+  bound is at most the true bit length (in fact one below it), 717,938 of them at the last state. So the lower
+  bounds of the first run were sound, and the stand-ins changed nothing on these states;
+- the older simulator `nl2` (GMP numbers, no cached lifts, no stand-ins, no base + offset) against `nl3`, both
+  exact, from the seed to failing call 1,500,000: identical whole tape (40,643 entries, 1.66 billion bits of counts);
+- one far call at failing call 50,302,849 run on the whole tape, once with the usual left-out stretch and once with
+  nothing left out, against the normal zone run: byte-identical states 2,000 failing calls later.
+
+This removes two of the limits listed above (lower-bound digits; stand-ins). What remains is that both runs are the
+same program family: no independently written simulator has repeated the run, and the exact engine `fe` cannot,
+because the counts only fit in run-compressed form (the final tape is 1.4 GB of run tokens). The final tape is not stored: it is rebuilt in 23 seconds from the last state of the job
+(`gen/00000081-*/state.st.gz`, 32 MB; `IX=0 KSOFF=1 ... ./nl3 state.st out.st 600` writes `nl_final.ck`).
+
+Independently of all this, busycoq pull request 160 (Alex Gu, 23 December 2026) proves in Rocq that the machine
+halts; see the machine's README. A Lean certificate of this replay was therefore not pursued. For the record, it
+would need: DeepMind's batch rule iterated n times with its allowance; the relay of a call through a passing digit
+(`lean/CrossX.lean` word by word); each failing call as a checked run on a window with symbolic long counts (which
+makes the stand-ins a theorem instead of a shortcut); and the lazy-digit bookkeeping (a digit behind the front as a
+function of its value at the node's origin and the calls received since), which is the largest piece.
+
 To repeat the last step (about 7 minutes; generation 79 of the job, 6.9 MB, is in the project files under
 `jobs/1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB-statec-nearlive-v2/gen/00000079/state.st.gz`):
 
@@ -151,3 +185,4 @@ To repeat the last step (about 7 minutes; generation 79 of the job, 6.9 MB, is i
     PDG=file  one digest line per failing call;  MAXFAIL=n  stop at failing call n;  CHKL=1  re-check cached lifts
 
 Exit code 10 = halt, 11 = glider (no progress), 13 = a safety check stopped the program.
+`CMPIX=b.st ./nl3 a.st x 0` compares a lower-bound state a with an exact state b; `MAXB=n` with `MAXFAIL` also finishes batch n.

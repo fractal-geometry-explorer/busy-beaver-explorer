@@ -132,7 +132,9 @@ far end, in the far-end replay's halting configuration (same 7 items right of th
 `statec/nearlive/halt_far.txt`). The near end never halted by itself and never stalled. This is a computed halt, not
 a proof: 717,938 of the 758,740 digits are lower bounds at the end, counts of millions of bits are replaced by round
 stand-ins inside a failing call (checked after each call, compared with the real counts on 1.2 million of 88 million
-calls), and the simulator was compared with the exact engine on samples only. Still open: an exact re-run or a proof
+calls), and the simulator was compared with the exact engine on samples only. On 24 December an exact re-run
+(every digit kept, no stand-ins, 13.4 CPU hours) halted at the same failing call and confirmed the halt on the whole
+tape; all nine saved states of the first run agree with it and all their lower bounds are true. Still open: an exact re-run or a proof
 of the near end, the far end before those 150 hand-backs in Lean, and the run from blank tape to the checkpoint in
 Lean.
 

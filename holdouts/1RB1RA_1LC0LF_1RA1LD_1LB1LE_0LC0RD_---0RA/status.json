@@ -230,6 +230,12 @@
    "where": "sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet"
   },
   {
+   "level": "kernel",
+   "title": "The reduction also decides 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC",
+   "text": "<a href=\"../1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/explainer.html\"><code>1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC</code></a> is this table started in another state: its sibling started in B reaches the model state CALL(3, &epsilon;) after four steps, and the reduction here holds from any such state, so that machine halts iff the same map halts from there (<code>halts_iff_from</code>).",
+   "where": "<code>lean/Sibling.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",

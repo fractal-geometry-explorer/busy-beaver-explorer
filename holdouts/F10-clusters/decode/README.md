@@ -8,7 +8,7 @@ says how far it was checked. No machine changes status.
 
 | cluster | machine | result |
 |---|---|---|
-| C4 | `1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC` | complete trip rule, halting condition, model checked against 4·10^10 direct steps, run to 3.4·10^17 steps without a halt |
+| C4 | `1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC` | complete trip rule, halting condition, model checked against 4·10^10 direct steps, run to 3.4·10^17 steps without a halt; the front block follows a square-root law with bounded error |
 | C3 | `1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA` | three-counter machine with a Collatz-like outer map; fitted rule tables reproduce 1,275 of 1,275 edge events; the set of shapes does not close |
 | C6 | `1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA` | partial: kink encoding and the three common regimes of a left-end turn; collisions not decoded |
 | C7 | `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE` | partial: block shape and the two inner laws that cover 93% of the turns |
@@ -63,6 +63,73 @@ and n1 = 2…8 do not).
 block is about 6 times the number of blocks and its minimum over each doubling grows by √2, so the halt is very
 unlikely, but the proof needs an invariant of the queue (a lower bound on the second block in terms of the queue
 length), which is not found yet. The model makes that question cheap to study.
+
+**Block weights (24 December): why no simple invariant was found.** Call the first L blocks *clean* when they are
+odd and separated by `00100` (pairs (n_j,2)(1,2)). Three exact facts, checked on visits 60 to 2,500 with
+`c4/pairmodel.py` (a Python pair model that agrees with the cell model on every visit up to 400) and
+`c4/frontier_stats.py`:
+
+1. *Carrier law.* Inside the clean prefix the carrier of a visit spends exactly 3 trips per block and never stops. A
+   block that it passes moves one place forward and gains exactly 6, or 8 when it becomes the front block (74,088
+   and 2,440 cases, no other value). The other 1,229 old clean blocks were not clean at their new place, because
+   the carrier ran out of trips before it reached them.
+2. *Weight.* So w_j = j + (n_j − 1)/6 does not change while block j walks to the front (it gains 1/3 at the last
+   step). The front block gives T = (n_1 + 1)/2 = 3·w_1 − 2 trips, and the carrier needs 3·(L − 1) of them to reach
+   the end of the clean prefix: the trips left for the frontier are 3·(w_1 − L) + 1.
+3. *Halting.* The halt needs a front block of 1, that is a block of weight about 1 at the front. Weights are fixed at
+   birth, and blocks are born only at the frontier, so the question is only how small the weight of a new block can be
+   compared with the weight w_1 of the front block at that moment.
+
+The answer in the data is "anything from w_1 − 6 to w_1 + 8", with a bell-shaped spread (3,715 births: mean +0.02,
+variance 2.6). The frontier (the junk words such as `7 1_3 9 1 1 1 9_1 3 3 3` before the reservoir) behaves like a
+pseudo-random source, driven by a leftover trip count that itself ranges from below −12 to +21. So the weight of the front block is a
+walk over generations (one generation is about w_1 visits) with a small upward drift, about +0.4 per generation
+including the 1/3 above, which matches the measured growth front = 5.95·sqrt(visits). No inequality between
+neighbouring blocks is preserved, which is why the thresholds tried (n_j ≥ 6·(L − j) + c) do not close: they lose
+one block of clean prefix per visit unless the frontier supplies one.
+
+*Heuristic odds.* At visit 4,194,304 the front weight is about 2,000. For a walk with drift 0.4 and variance 2.6 per
+generation the chance of ever coming down to 1 is about exp(−2·0.4·2000/2.6), below 10^−200. This is a heuristic
+estimate from a random-walk picture, not a bound. A proof would need a deterministic lower bound on birth weights from
+an exact description of the frontier words, and nothing found so far suggests that the frontier is regular.
+
+**The level is regulated (24 December, second pass).** Three measurements that change the picture above. All rest on
+trusted computation with the run-length model `c4/qsim2.cpp` (new mode 4: one line per visit) and `c4/level_law.py`;
+the full output for 4,194,304 visits is `c4/level_4M.txt`.
+
+1. *The front block does not walk.* Write T = (n_1 + 1)/2 for the trips a front block pays for. Following one line of
+   descent (a block, then the block that was at the front when it was born, and so on) through 4,106 generations, T
+   changes by +1.476 per generation on average with standard deviation 5.0, but the changes cancel: the line never
+   strays more than 17.8 below or 19.3 above a straight line. A walk with independent steps of that size would stray
+   about 320. The lag-1 autocorrelation of the changes is −0.43 (−0.5 is the value for noise around a fixed line).
+2. *A square-root law with bounded error.* Over all visits, T² = 8.863·visits − 5,229 fits with a residual that does
+   not grow: in each of the twelve doublings from visit 1,024 to 4,194,304 the standard deviation of T − sqrt(fit) is
+   between 4.4 and 5.1 trips, and since visit 8,192 its extremes stay inside −18.4 … +35.8 trips while T grows from
+   257 to 6,099.
+3. *Where the law comes from.* The number of ones on the tape pins the level: T stays within 35 trips of
+   sqrt(3·ones) at every visit after 1,024, because the weights in the queue are nearly equal (at visit 199,000 the
+   443 blocks in the queue will pay between 1,314 and 1,351 trips). The ones obey exact bookkeeping: a visit with Z
+   stops of the kind `0` → `111` and B stops of the kind `101` → `10010` changes the number of ones by 5 + Z − 2B
+   (4,194,298 of 4,194,300 visits; the other two differ by 3). Passing a block costs Z, B, Z and is neutral, so only work
+   at the frontier changes the count. The ones grow by 2.955 per visit, with 0.687 trips per visit writing on the
+   blank end.
+
+So the random-walk picture in the paragraph above is too pessimistic about the mechanism: the weight of the front
+block is noise of fixed size around a deterministic square-root curve, not a walk. The heuristic odds only get
+smaller. The halt still needs T = 1.
+
+*What does not work.* The block sizes cannot be dropped from a proof. `c4/adversary.py` replaces the trip count of
+every visit by a random number (the same as replacing the front block), on the cell-level model. With 4 or more trips
+per visit the normal shape almost always survives (no failure in 400 runs of 300 visits for trips fixed at 4, 5, 6 or
+7, or drawn from 4 to 5), but not always: one run in 400 halts for trips drawn from 4 to 6, from 4 to 7 and from 4 to
+12, each time from junk two or three blocks behind the front, such as `17 1 9_1 7_1 1_1 1 3 3 …`. With 3 or fewer
+trips allowed the halt is common. So no invariant that forgets the sizes ("at least 4 trips, any tape of this
+grammar") is closed, which agrees with the failed closed-language searches.
+
+*What a proof would need now.* Two statements, both about sums and not about single blocks: (a) the ones grow at
+least linearly in the visits, which by the bookkeeping is a bound on B stops against Z stops at the frontier; (b) the
+smallest block weight in the queue stays within a constant of the average. Statement (b) is the smoothing seen in
+measurement 3. Neither is proved.
 
 Rebuild: `g++ -O2 -o qsim2 c4/qsim2.cpp; ./qsim2 4194304 0`; `./qsim2 7090 2` prints the step of
 every visit; `gcc -O2 -o direct c4/direct.c` is the plain simulator that prints the same hashes.

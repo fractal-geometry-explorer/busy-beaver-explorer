@@ -10,8 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 14 November 2026.",
+ "asof": "Status as of 21 December 2026.",
  "verdict": [
+  "<b>The question is open, and reduced exactly to the XOR-sweep pass orbit of <a href=\"../1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/explainer.html\"><code>1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA</code></a>.</b> This machine is that machine's table, mirrored, started in state E. Five steps from blank tape it is at the turn configuration <code>RT [1] []</code>, and Lean proves (kernel only) that it halts from blank tape if and only if the pass orbit from there reaches a halting macro step.",
   "<b>The question is open.</b> At each visit of the left end the tape is a block of <code>011111</code> words that grows, then a region transformed by a fixed map: a chaotic near zone, a reservoir of runs of five 1s, and a far zone that is reached by rare sweeps crossing the whole reservoir (16 times in 300,000 sweeps). Two events so far (after sweeps 33 and 8,347) each turned the block into a new reservoir; the present one, 16,600 cells, should last about 2<sup>2400</sup> sweeps. A halt needs two 0s in a row, which only the far end offers."
  ],
  "halting_odds": {
@@ -33,6 +34,12 @@
    "title": "The halting configurations",
    "text": "The machine stops exactly when it reads the symbol of a halting transition (F0); the generated statement covers every configuration.",
    "where": "<code>step_none_iff</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Halts exactly when the pass orbit of 1RB0RB_1LC1RA&hellip; from RT [1] [] halts",
+   "text": "Mirrored and renamed (A&rarr;E, B&rarr;A, C&rarr;B, D&rarr;C, E&rarr;D, F unchanged), this table is that of <a href=\"../1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/explainer.html\"><code>1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA</code></a>, so this machine halts from blank tape iff that table does when started in E. Five steps in, that run is at <code>RT [true] []</code>; <code>mstep_sound</code> holds for every turn configuration, so <code>halts_iff_from</code> gives: this machine halts iff the orbit of <code>mstep</code> from <code>RT [true] []</code> reaches a halting macro step. The two orbits share no turn configuration in the first 3&middot;10<sup>6</sup> steps of each run.",
+   "where": "<code>H148224.halts_iff</code>, <code>H50378.halts_iff_from</code>, <code>holdouts/1RB0RB_1LC1RA_1LF0LD_0LE1LD_1LA1LC_---1LA/lean/Sibling.lean</code>"
   },
   {
    "level": "kernel",

@@ -1,0 +1,67 @@
+overflows with an engine start: 465; chain whole (head on the engine cell): 112; consecutive pairs: 55
+
+  i  kind  predicted beyond the common part | real beyond the common part
+ 16  brkD  - | 0
+ 20  abs   1 | 0
+ 23  brkD  1 | 0
+ 24  brkD  - | 1
+ 25  brkD  - | 1110
+ 26  brkD  - | 1
+ 27  brkD  - | 0
+ 28  brkD  11 | 01T0T111
+ 29  abs   - | -
+ 30  brkD  - | 1
+ 31  brkD  1 | 0
+ 72  brkD  11 | 0000
+ 75  brkD  - | 1
+ 81  brkD  - | 1
+ 91  brkD  - | 0
+106  brkD  - | 10
+107  brkD  - | T10
+108  brkD  - | 0
+115  abs   1 | 0
+116  brkD  - | 10
+139  brkD  1 | 0
+140  abs   111 | 011
+145  brkD  - | 1
+146  brkD  - | 1
+150  brkD  11 | 0010
+156  brkD  - | 1
+157  brkD  - | 0
+158  abs   - | -
+159  brkD  - | 1
+160  brkD  - | 1
+161  brkD  - | 0
+167  brkD  - | 10
+168  abs   0111111111111111111111111111111111111111111110T110T1111 | 1111111111111111111111111111111111111111111111T110T1110
+201  brkD  11 | 000TT1111T11
+218  brkD  - | 0
+219  abs   1 | 0
+243  abs   011111111101T1111111T11111111T11T111 | 111111111110T1111110T11111101T10T110
+271  abs   110T11 | 011T10
+274  brkD  - | 11110
+275  brkD  - | 0
+284  brkD  11T11 | 00T0110
+285  brkD  1111 | 01101
+289  brkD  110T1 | 011T011
+290  brkD  1 | 011
+291  brkD  1 | 000
+359  brkD  - | 0
+360  brkD  - | 1
+361  brkD  - | 0
+370  brkD  - | 1
+420  brkD  - | 1110
+437  abs   1 | 0
+438  brkD  - | 0
+439  brkD  - | 11110
+453  brkD  - | 0
+468  abs   11 | 00
+
+  32  brk / prediction is the whole far part, the engine adds rows
+  10  brk / the last digits of the prediction are ones, the real chain has a 0 there
+   6  abs / the last digits of the prediction are ones, the real chain has a 0 there
+   3  abs / differs deeper
+   2  abs / prediction is the whole far part, the engine adds rows
+   2  brk / differs deeper
+rows the real chain has more than the prediction: {0: 14, 1: 25, 2: 9, 3: 1, 4: 2, 5: 2, 6: 1, 10: 1}
+blocks more than the prediction, summed over the pairs: 6

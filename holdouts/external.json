@@ -1704,6 +1704,35 @@
   "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RBHHH_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RBHHH_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RBHHH_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---": {
@@ -2430,6 +2459,35 @@
   "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LA_1RCHHH_1RD1RA_1LE1RF_1LC1LE_0RC0RD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0LA_1RCHHH_1RD1RA_1LE1RF_1LC1LE_0RC0RD.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0LA_1RCHHH_1RD1RA_1LE1RF_1LC1LE_0RC0RD.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC": {
@@ -2440,6 +2498,35 @@
   "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE": {
    "tracker": {
     "class": "Counter Class 2"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LA_1RC1RA_1RD1RE_1LCHHH_0RB1LF_1RA0LE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0LA_1RC1RA_1RD1RE_1LCHHH_0RB1LF_1RA0LE.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0LA_1RC1RA_1RD1RE_1LCHHH_0RB1LF_1RA0LE.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0LB_0LC0RD_1LA1LB_0RE---_0RF1RD_1RB1RE": {
@@ -4303,6 +4390,35 @@
   "1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LB---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LBHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0LC_1LA0RD_0LD1LF_0RE0RA_1LB1RE_0LBHHH.isHalt_iff_stack_orbit_tm (Proof.lean) and isHalt_target_iff_tm",
+     "statement": "IsHalt target_tm ↔ ∃ j, iterGuardedStack stepStack j s₀_587 = none, and IsHalt target ↔ IsHalt target_tm",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB": {
@@ -4355,6 +4471,35 @@
   "1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RA---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RAHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0LC_1LA0RE_0LD0LB_1RA1LD_0RC1RF_0RAHHH.isHalt_iff_stack_orbit_tm (Proof.lean) and isHalt_target_iff_tm",
+     "statement": "IsHalt target_tm ↔ ∃ j, iterGuardedStack stepStack j s339_0 = none, and IsHalt target ↔ IsHalt target_tm",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA": {
@@ -4927,6 +5072,35 @@
   "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LC_1RC0RA_1LD1LA_1RE1LD_HHH1RF_0RD1RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0LC_1RC0RA_1LD1LA_1RE1LD_HHH1RF_0RD1RA.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0LC_1RC0RA_1LD1LA_1RE1LD_HHH1RF_0RD1RA.isHalt_iff_stack_orbit_tm (Proof.lean) and isHalt_target_iff_tm",
+     "statement": "IsHalt target_tm ↔ ∃ j, iterGuardedStack stepStack j start626 = none, and IsHalt target ↔ IsHalt target_tm",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---": {
@@ -6217,6 +6391,35 @@
   "1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_HHH1LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_HHH1LC.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_HHH1LC.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB": {
@@ -8821,6 +9024,35 @@
   "1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA": {
    "tracker": {
     "class": "Counter Class 2"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LAHHH_0RC1LA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LAHHH_0RC1LA.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LAHHH_0RC1LA.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0LF_1RC0RA_1LD0RB_0LE0LC_0LA0LC_0LB---": {
@@ -12157,6 +12389,35 @@
   "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0RD_1LC1LB_HHH1LD_1RA0RE_1RD0LF_1LE0LD.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0RD_1LC1LB_HHH1LD_1RA0RE_1RD0LF_1LE0LD.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0RD_1LC1LB_HHH1LD_1RA0RE_1RD0LF_1LE0LD.isHalt_iff_stack_orbit_tm (Proof.lean) and isHalt_target_iff_tm",
+     "statement": "IsHalt target_tm ↔ ∃ j, iterGuardedStack stepStack j s₀ = none, and IsHalt target ↔ IsHalt target_tm",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0RD_1LC1RE_0LD1LC_1RA0LA_1RF0RC_---1RA": {
@@ -13957,6 +14218,35 @@
   "1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0RF_1LC1LF_1RD1LC_HHH1RE_0RC1RF_1RA0LB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0RF_1LC1LF_1RD1LC_HHH1RE_0RC1RF_1RA0LB.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0RF_1LC1LF_1RD1LC_HHH1RE_0RC1RF_1RA0LB.isHalt_iff_stack_orbit_tm (Proof.lean) and isHalt_target_iff_tm",
+     "statement": "IsHalt target_tm ↔ ∃ j, iterGuardedStack stepStack j start204 = none, and IsHalt target ↔ IsHalt target_tm",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0RF_1LC1RA_0RD0LC_1LB1RE_---0RA_1RC1RA": {
@@ -13994,6 +14284,35 @@
   "1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC": {
    "tracker": {
     "class": "Spaghetti"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_HHH0LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_HHH0LC.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_HHH0LC.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC": {
@@ -14808,6 +15127,35 @@
   "1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---": {
    "tracker": {
     "class": "Chaotic Bell Class 3"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RBHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RBHHH.isHalt_iff_stack_orbit_tm (Proof.lean) and isHalt_target_iff_tm",
+     "statement": "IsHalt target_tm ↔ ∃ j, iterGuardedStack stepStack j s₀ = none, and IsHalt target ↔ IsHalt target_tm",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF": {
@@ -14874,6 +15222,35 @@
   "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---": {
    "tracker": {
     "class": "Shift-overflow structural counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RAHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RAHHH.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---": {
@@ -18006,6 +18383,35 @@
   "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA": {
    "tracker": {
     "class": "Shift-overflow structural counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LBHHH_1LA0LA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LBHHH_1LA0LA.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LBHHH_1LA0LA.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC": {
@@ -18379,6 +18785,35 @@
   "1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA": {
    "tracker": {
     "class": "Spaghetti"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_HHH0RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_HHH0RA.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_HHH0RA.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB1RA_1LC0LF_1RA1LD_1LB1LE_1LC0LC_---0RA": {
@@ -18822,6 +19257,35 @@
   "1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LBHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LBHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LBHHH.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB": {
@@ -19649,6 +20113,35 @@
   "1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF": {
    "tracker": {
     "class": "Counter Class 2"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1RD_1LCHHH_1RF0LD_0RE1LC_1RA1RF_1RE0LF.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB1RD_1LCHHH_1RF0LD_0RE1LC_1RA1RF_1RE0LF.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB1RD_1LCHHH_1RF0LD_0RE1LC_1RA1RF_1RE0LF.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC": {
@@ -20825,6 +21318,35 @@
   "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---": {
    "tracker": {
     "class": "Shift-overflow counter"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RAHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RAHHH.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RAHHH.isHalt_iff_stack_orbit",
+     "statement": "IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA": {
@@ -21366,6 +21888,35 @@
   "1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE": {
    "tracker": {
     "class": "Unknown"
+   },
+   "dm_onesided": {
+    "pr": 109,
+    "commit": "3392f63",
+    "date": "14 December 2026",
+    "path": "Accelerations/OneSidedWordStackReduction/M_1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_HHH1RE.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "at": "3392f63",
+     "theorem": "BusyBeaver.M_1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_HHH1RE.has_one_sided_word_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    },
+    "halts_iff": {
+     "theorem": "BusyBeaver.M_1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_HHH1RE.isHalt_iff_stack_orbit_tm (Proof.lean) and isHalt_target_iff_tm",
+     "statement": "IsHalt target_tm ↔ ∃ j, iterGuardedStack stepStack j startState = none, and IsHalt target ↔ IsHalt target_tm",
+     "lean": "v4.35.0-rc4",
+     "date": "21 December 2026",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "tool": "tools/deepmind/onesided-pr109"
+    }
    }
   },
   "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---": {

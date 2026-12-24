@@ -18,6 +18,7 @@
 //   START=X LB=9 MARGIN=512 ./jump test K MIN   exact and jumping runs side by side from start X (A, C, D, E as in
 //                                             startlist.cpp), full state compared after every block, K list steps
 //   START=X LB=12 ./jump run K [ck] [resume]  run to list step K (checkpoint format of startlist.cpp / bitlist.cpp)
+//   LB2=n                                     block size exponent for crossing blocks (default LB)
 //   START=X LB=12 ./jump lr K                 longrun job (notes/long-runs.md): $LR_CKPT/state.bin, EVENTS, RESULT
 //   ./jump tm H state.bin                     rebuild the tape of a saved list state and run the Pascal table
 //   HINT=file with `run`: also write one bit per list step done, the parity of the far list (w, or O in an even
@@ -29,6 +30,16 @@
 //   22 Dec 2026: crossing blocks also take blank-end turns (r = 0).  Checked again 10^6 steps from A, D, E state for
 //   state; a 2*10^7-step run from D gives a byte-identical checkpoint, counters and events to the r = 1-only build;
 //   2,000 steps from the start D checkpoint at list step 1,954,240,794 byte-identical to single stepping.
+//   24 Dec 2026: the packed far part is kept from block to block (struct Bulk: sync, drop), its passes use all OpenMP
+//   threads, and the window scans go eight words at a time (startlist.cpp, AVX-512 when the compiler has it).  About 8
+//   times the pace at a zone of 3*10^9 letters.  Checked: 10^6 steps from A, D, E state for state (also with DROP=3,
+//   which forgets the packed form every third block); from the start E crossing state at list step 3,889,599,896 of the
+//   run after the break (1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA) 2*10^6 steps give a byte-identical checkpoint to
+//   the build before this change.
+//   Later that day: the periodic part and V by transforms (no longer quadratic in the block size), cuts at multiples
+//   of 4096 for LB >= 13, LB2 for crossing blocks.  Checked as before, and from the first list state after that
+//   machine's break 2*10^8 steps (a whole crossing, a plain phase, three E events) give the byte-identical checkpoint
+//   with the old build (LB=14) and with both new ones.
 #define main startlist_main   // reuse the bit-parallel list machine of startlist.cpp as is
 #include "startlist.cpp"
 #undef main
@@ -50,30 +61,84 @@ long long jumps=0, jumped=0, aborts=0, badclass=0, jumps2=0, jumped2=0;
 static size_t MARGIN=1024;
 // The part of a zone below an even cut a (a multiple of 64) whose even class is zero: its odd class U evolves by
 // U -> b/(1+y) + y U/(1+y) at each application, and S() is the parity of U now.
-struct Bulk { size_t a,m,Q,mw,qw; int LB; W64 U; vector<uint8_t> F; vector<size_t> subs; vector<uint8_t> b;
-  bool init(const BV&Z,size_t a_,int LB_){ a=a_; m=a/2; LB=LB_; Q=(size_t)1<<LB; if(m<2*Q) return false; mw=(m+63)/64; qw=Q/64; U.assign(mw,0);
-    for(size_t i=0;i<a/64;i++){ u64 x=Z.get64(i*64); if(x&EV){ badclass++; return false; } u64 u=_pext_u64(x,OD); U[i>>1]|=u<<(32*(i&1)); }
-    W64 V(qw,0); for(long long lo=(long long)m-(long long)Q; lo>-(long long)Q; lo-=Q) for(size_t w=0;w<qw;w++) V[w]^=g64(U,lo+64*(long long)w,m);
-    F.assign(Q,0); for(size_t e=0;e<Q;e++) F[e]=gb(V,e);
+// The packed form is kept from one block to the next (24 Dec 2026): while `valid`, the list Z it stands for (w in a
+// plain phase, k = 0; O in a crossing, k = 1) has the right length and the right letters from a on, and its letters
+// below a are whatever they were: they are U.  sync() writes them back (before a save or a comparison), drop() also
+// forgets the packed form (before anything else touches the list).  The passes over U use all OpenMP threads.
+struct Bulk { size_t a=0,m=0,Q=0,mw=0,qw=0; int LB=0, k=-1; bool valid=false; W64 U; vector<uint8_t> F; vector<size_t> subs; vector<uint8_t> b;
+  inline u64 X(size_t i)const{ return _pdep_u64((U[i>>1]>>(32*(i&1)))&0xFFFFFFFFULL,OD); }
+  // letters [lo, hi) of Z from U (lo, hi multiples of 64)
+  void put(BV&Z,size_t lo,size_t hi)const{ if(hi<=lo) return; size_t i0=lo/64, cnt=(hi-lo)/64, g=Z.base+lo, w0=g>>6; int o=g&63; u64*za=Z.a.data();
+    if(!o){
+      #pragma omp parallel for schedule(static)
+      for(size_t j=0;j<cnt;j++) za[w0+j]=X(i0+j);
+    } else { za[w0]=(za[w0]&msk(o))|(X(i0)<<o);
+      #pragma omp parallel for schedule(static)
+      for(size_t j=1;j<cnt;j++) za[w0+j]=(X(i0+j-1)>>(64-o))|(X(i0+j)<<o);
+      za[w0+cnt]=(za[w0+cnt]&~msk(o))|(X(i0+cnt-1)>>(64-o)); } }
+  bool open(BV&Z,int k_,size_t a_,int LB_){ size_t Q_=(size_t)1<<LB_, m_=a_/2; if(m_<2*Q_) return false;
+    if(valid&&k!=k_){ fprintf(stderr,"packed form of the other list still open\n"); abort(); }
+    if(valid&&a_<=a){ put(Z,a_,a); }
+    else { size_t i0=valid?a/64:0, i1=a_/64; long bad=0;
+      #pragma omp parallel for schedule(static) reduction(+:bad)
+      for(size_t i=i0;i<i1;i++) if(Z.get64(i*64)&EV) bad++;
+      if(bad){ badclass++; return false; }
+      size_t w0=i0/2; U.resize((m_+63)/64); if(i0&1){ U[w0]|=_pext_u64(Z.get64(i0*64),OD)<<32; w0++; }
+      #pragma omp parallel for schedule(static)
+      for(size_t w=w0;w<(i1+1)/2;w++){ u64 u=_pext_u64(Z.get64(2*w*64),OD); if(2*w+1<i1) u|=_pext_u64(Z.get64((2*w+1)*64),OD)<<32; U[w]=u; } }
+    a=a_; m=m_; mw=(m+63)/64; U.resize(mw); if(m&63) U[mw-1]&=msk(m&63); valid=true; k=k_; LB=LB_; Q=Q_; qw=Q/64;
+    // V[e] = XOR_t U[m-Q+e-tQ]: fold U with period Q (whole words, Q is a multiple of 64), then turn by m mod Q
+    W64 V(qw,0); size_t nb=(mw+qw-1)/qw;
+    #pragma omp parallel
+    { W64 Vl(qw,0);
+      #pragma omp for schedule(static) nowait
+      for(size_t bq=0;bq<nb;bq++){ size_t w0=bq*qw, len=min(qw,mw-w0); const u64*up=&U[w0]; u64*vp=Vl.data(); for(size_t x=0;x<len;x++) vp[x]^=up[x]; }
+      #pragma omp critical
+      for(size_t w=0;w<qw;w++) V[w]^=Vl[w]; }
+    F.assign(Q,0); for(size_t e=0;e<Q;e++) F[e]=gb(V,(m+e)&(Q-1));
     for(int t=0;t<LB;t++){ size_t bit=(size_t)1<<t; for(size_t r=0;r<Q;r++) if(r&bit) F[r]^=F[r^bit]; }
     size_t ml=m&(Q-1); subs.clear(); for(size_t d=ml;d;d=(d-1)&ml) subs.push_back(d); reverse(subs.begin(),subs.end()); b.clear(); return true; }
   bool full()const{ return b.size()>=Q; }
   int S()const{ long long J=b.size(); int s=F[Q-1-J]; for(size_t d:subs){ if((long long)d>J) break; s^=b[J-d]; } return s; }
-  void rebuild(BV&Z,const vector<uint8_t>&Wd){ size_t J=b.size();
-    if(J){ size_t ex=Q-J; for(int t=0;t<LB;t++) if((ex>>t)&1){ W64 T=U; shl(T,m,(size_t)1<<t); for(size_t w=0;w<mw;w++) U[w]^=T[w]; }
-      shl(U,m,J); for(size_t w=qw;w<mw;w++) U[w]^=U[w-qw]; if(m&63) U[mw-1]&=msk(m&63);
-      W64 C(qw,0); for(size_t i=0;i<J;i++){ u64 bm=b[i]?~0ULL:0, cy=0; for(size_t w=0;w<qw;w++){ u64 x=C[w]; u64 y=pfx(x)^cy; u64 exl=(y<<1)|(cy&1); cy=(y>>63)?~0ULL:0; C[w]=exl^bm; } }
-      for(size_t w=0;w<mw;w++) U[w]^=C[w%qw]; if(m&63) U[mw-1]&=msk(m&63); }
-    BV N; for(size_t i=0;i<a/64;i++){ u64 u=(U[i>>1]>>(32*(i&1)))&0xFFFFFFFFULL; N.append64(_pdep_u64(u,OD),64); }
-    for(uint8_t x:Wd) N.push_back(x); swap(Z,N); }
+  // U after the J bounces of b: y^J (1+y)^(Q-J) U / (1+y^Q) + the periodic part
+  void advance(){ size_t J=b.size(); if(!J) return; size_t ex=Q-J;
+    { // y^J (1+y)^ex U in chunks; each chunk also reads the H words below it as they were
+      const size_t CH=16384, H=2*qw+2, nch=(mw+CH-1)/CH; W64 HL(nch*H,0);
+      for(size_t c=1;c<nch;c++){ size_t s0=c*CH; for(size_t h=0;h<H;h++){ if(s0+h>=H) HL[c*H+h]=U[s0+h-H]; } }
+      size_t jw=J>>6; int jb=J&63;
+      #pragma omp parallel
+      { W64 buf(H+CH);
+        #pragma omp for schedule(dynamic,4)
+        for(size_t c=0;c<nch;c++){ size_t s0=c*CH, len=min(CH,mw-s0), tot=H+len; memcpy(&buf[0],&HL[c*H],H*8); memcpy(&buf[H],&U[s0],len*8);
+          for(int t=0;t<LB;t++) if((ex>>t)&1){ size_t sh=(size_t)1<<t, ws=sh>>6; int bs=sh&63;
+            if(bs){ for(size_t i=tot;i-->0;){ u64 x=buf[i]<<bs; if(i>=1) x|=buf[i-1]>>(64-bs); buf[i]^=x; } }
+            else { for(size_t i=tot;i-->ws;) buf[i]^=buf[i-ws]; } }
+          if(jb){ for(size_t i=0;i<len;i++) U[s0+i]=(buf[H+i-jw]<<jb)|(buf[H+i-jw-1]>>(64-jb)); }
+          else { for(size_t i=0;i<len;i++) U[s0+i]=buf[H+i-jw]; } } } }
+    // the periodic part C = sum_i b_i (y/(1+y))^(J-1-i) / (1+y) mod y^Q: its coefficient at n is the XOR of the
+    // c_k = b_(J-1-k) with k a submask of n (Lucas), the same subset-sum transform as for F, here on packed words
+    W64 C(qw,0); for(size_t k=0;k<J;k++) if(b[J-1-k]) C[k>>6]|=1ULL<<(k&63);
+    { static const u64 MK[6]={0x5555555555555555ULL,0x3333333333333333ULL,0x0F0F0F0F0F0F0F0FULL,0x00FF00FF00FF00FFULL,0x0000FFFF0000FFFFULL,0x00000000FFFFFFFFULL};
+      for(int t=0;t<6&&t<LB;t++) for(size_t w=0;w<qw;w++) C[w]^=(C[w]&MK[t])<<(1<<t);
+      for(int t=6;t<LB;t++){ size_t bw=(size_t)1<<(t-6); for(size_t w=0;w<qw;w++) if(w&bw) C[w]^=C[w^bw]; } }
+    for(size_t w=0;w<qw&&w<mw;w++) U[w]^=C[w];
+    for(size_t w=qw;w<mw;w++) U[w]^=U[w-qw];
+    if(m&63) U[mw-1]&=msk(m&63); }
+  // the list's letters from a on become Wd
+  void top(BV&Z,const BV&Wd)const{ Z.pop_back(Z.n-a); Z.appendRange(Wd,0,Wd.n); }
+  void sync(BS&st)const{ if(valid) put(k==1?st.O:st.w,0,a); }
+  void drop(BS&st){ sync(st); valid=false; }
 };
+static Bulk CB;
+// the cut is a multiple of 4096 for the larger blocks, so that S() has few terms (m mod Q has its low 11 bits clear)
+static inline size_t cutMask(int LB){ return LB>=13?(size_t)4095:(size_t)63; }
 static void bvFromBytes(BV&o,const vector<uint8_t>&v){ o.clear(); for(uint8_t x:v) o.push_back(x); }
 // Block of plain bounces (T -> T).  The window (positions >= a) runs the exact bit-parallel sweep: inside it
 // t[k] = 1 ^ P ^ pre_k = 1 ^ parity(window) ^ (prefix inside the window), so S only enters P.
 static BV WIN, WO, WN;
 static long long blockT(BS&st,int LB,long long Jmax,Ctr&c){
   if(st.k!=0) return 0; size_t n=st.w.n; if(n<MARGIN+256) return 0;
-  Bulk B; if(!B.init(st.w,(n-MARGIN)&~(size_t)63,LB)) return 0; size_t a=B.a;
+  Bulk&B=CB; if(!B.open(st.w,0,(n-MARGIN)&~cutMask(LB),LB)) return 0; size_t a=B.a;
   WIN.clear(); WIN.appendRange(st.w,a,n);
   int p=st.p; long long J=0; size_t zmax=c.zmax;
   while(J<Jmax&&!B.full()){
@@ -82,8 +147,7 @@ static long long blockT(BS&st,int LB,long long Jmax,Ctr&c){
     applyRest(st,cls,where,true); swap(WIN,NW); int P=S^pw; p^=1^P; B.b.push_back(1^P); J++; emit(P); zmax=max(zmax,a+WIN.n);
   }
   if(J==0) return 0;
-  vector<uint8_t> Wd(WIN.n); for(size_t i=0;i<WIN.n;i++) Wd[i]=WIN.get(i);
-  B.rebuild(st.w,Wd); st.p=p; c.kinds[0]+=J; c.zmax=zmax; jumps++; jumped+=J; return J;
+  B.advance(); B.top(st.w,WIN); st.p=p; c.kinds[0]+=J; c.zmax=zmax; jumps++; jumped+=J; return J;
 }
 // Block of crossing bounces (T2 -> T2, near end 1 or blank): the far part O is the bulk, its near end (positions >= a) and the
 // near part N run the exact bit-parallel bounce.
@@ -93,7 +157,7 @@ static vector<array<long long,3>> NWEV;
 static long long blockT2(BS&st,int LB,long long Jmax,Ctr&c){
   NWEV.clear(); if(st.k!=1) return 0; Ctr c0=c; size_t n=st.O.n;
   size_t M2=max(MARGIN,(size_t)((getenv("W2")?atof(getenv("W2")):6.0)*((size_t)1<<LB))); if(n<M2+256) return 0;
-  Bulk B; if(!B.init(st.O,(n-M2)&~(size_t)63,LB)) return 0; size_t a=B.a;
+  Bulk&B=CB; if(!B.open(st.O,1,(n-M2)&~cutMask(LB),LB)) return 0; size_t a=B.a;
   WO.clear(); WO.appendRange(st.O,a,n); WN.clear(); WN.appendRange(st.w,0,st.w.n);
   int p=st.p; long long J=0; size_t zmax=c.zmax; bool emptied=false;
   while(J<Jmax&&!B.full()){
@@ -110,21 +174,20 @@ static long long blockT2(BS&st,int LB,long long Jmax,Ctr&c){
     if(!st.r){ if(c.k>=0) c.k++; c.tot++; if(!witnessTop(st.s)){ c.nw++; NWEV.push_back({J-1,c.k,(long long)st.s.n}); } }
   }
   if(J==0){ c=c0; NWEV.clear(); return 0; }
-  vector<uint8_t> Wd(WO.n); for(size_t i=0;i<WO.n;i++) Wd[i]=WO.get(i);
-  B.rebuild(st.O,Wd); swap(st.w,WN); st.p=p; canon(st);
+  B.advance(); B.top(st.O,WO); swap(st.w,WN); st.p=p; if(emptied||WO.n<64) B.drop(st); canon(st);
   if(emptied&&st.k==1&&!st.r){ if(c.k>=0) c.k++; c.tot++; if(!witnessTop(st.s)){ c.nw++; NWEV.push_back({J-1,c.k,(long long)st.s.n}); } }
   c.zmax=zmax; jumps2++; jumped2+=J; return J;
 }
 
 int main(int argc,char**argv){
   string mode=argv[1]; BS st; byt::St b; char X; startState(st,b,X);
-  int LB=getenv("LB")?atoi(getenv("LB")):13; if(getenv("MARGIN")) MARGIN=atol(getenv("MARGIN"));
+  int LB=getenv("LB")?atoi(getenv("LB")):13; int LB2=getenv("LB2")?atoi(getenv("LB2")):LB;   // block size exponent for crossing blocks if(getenv("MARGIN")) MARGIN=atol(getenv("MARGIN"));
   if(mode=="test"){ long long K=atoll(argv[2]); size_t MIN=argc>3?atol(argv[3]):4096; Ctr c;
     BS ex=st; long long i=0; long long cmp=0;
-    while(i<K){ long long J=0; if(st.w.n>=MIN&&st.k==0) J=blockT(st,LB,K-i,c); else if(st.k==1&&st.O.n>=MIN&&!getenv("NOT2")) J=blockT2(st,LB,K-i,c);
+    while(i<K){ long long J=0; if(st.w.n>=MIN&&st.k==0) J=blockT(st,LB,K-i,c); else if(st.k==1&&st.O.n>=MIN&&!getenv("NOT2")) J=blockT2(st,LB2,K-i,c);
       if(J>0){ for(long long r=0;r<J;r++){ if(!step1(ex)){ printf("exact fails inside block at %lld\n",i+r); return 1; } }
-        i+=J; cmp++; if(!sameSt(toByte(st),toByte(ex))){ printf("MISMATCH after block ending at list step %lld (J=%lld)\n",i,J); return 1; } }
-      else { if(!step1(st)){ puts("fail"); return 1; } step1(ex); i++; } }
+        i+=J; cmp++; CB.sync(st); if(getenv("DROP")&&cmp%atoi(getenv("DROP"))==0) CB.drop(st); if(!sameSt(toByte(st),toByte(ex))){ printf("MISMATCH after block ending at list step %lld (J=%lld)\n",i,J); return 1; } }
+      else { CB.drop(st); if(!step1(st)){ puts("fail"); return 1; } step1(ex); i++; } }
     printf("test ok: %lld list steps, %lld blocks compared, %lld bounces jumped (%lld in crossings), %lld aborts, %lld bad-class refusals\n",K,cmp,jumped+jumped2,jumped2,aborts,badclass); return 0; }
   if(mode=="lr"){ // longrun checkpoint contract (notes/long-runs.md): $LR_CKPT/state.bin (same format as startlist), EVENTS, PROGRESS, RESULT
     long long K=atoll(argv[2]); string d=getenv("LR_CKPT")?getenv("LR_CKPT"):"."; string ckf=d+"/state.bin"; Ctr c;
@@ -132,14 +195,14 @@ int main(int argc,char**argv){
     size_t MIN=getenv("MIN")?atol(getenv("MIN")):20000; string evs; { FILE*f=fopen((d+"/EVENTS").c_str(),"r"); if(f){ char bb[512]; while(fgets(bb,512,f)) evs+=bb; fclose(f);} }
     auto wr=[&](const string&nm,const string&txt){ string t=d+"/"+nm+".tmp"; FILE*f=fopen(t.c_str(),"w"); fputs(txt.c_str(),f); fclose(f); rename(t.c_str(),(d+"/"+nm).c_str()); };
     auto prog=[&](const char*extra){ char bb[512]; snprintf(bb,512,"start %c list step %lld T %lld T2 %lld EO %lld zone %zu |O| %zu |s| %zu blank-end crossing turns %lld no-witness %lld %s\n",X,c.i,c.kinds[0],c.kinds[1],c.kinds[2],c.zmax,st.O.n,st.s.n,c.tot,c.nw,extra); wr("PROGRESS",bb); };
-    auto ckpt=[&](){ save(ckf.c_str(),st,c); wr("EVENTS",evs); prog(""); };
+    auto ckpt=[&](){ CB.sync(st); save(ckf.c_str(),st,c); wr("EVENTS",evs); prog(""); };
     auto tl=chrono::steady_clock::now();
     while(c.i<K){
       if(st.k==2){ c.eo++; c.k=0; string pf; for(size_t j=0;j<16&&j<st.w.n;j++) pf+=char(48+st.w.get(st.w.n-1-j)); char bb[300];
         snprintf(bb,300,"list step %lld: E reads the last 1, %s, zone %zu letters, p %d, near %s\n",c.i,st.zk?"during a crossing":"no crossing",st.w.n,st.p,pf.c_str()); evs+=bb; }
-      long long J=0; if(st.k==0&&st.w.n>=MIN) J=blockT(st,LB,K-c.i,c); else if(st.k==1&&st.O.n>=MIN) J=blockT2(st,LB,K-c.i,c);
+      long long J=0; if(st.k==0&&st.w.n>=MIN) J=blockT(st,LB,K-c.i,c); else if(st.k==1&&st.O.n>=MIN) J=blockT2(st,LB2,K-c.i,c);
       if(J>0){ for(auto&e:NWEV){ char bb[200]; snprintf(bb,200,"  no witness: list step %lld, bounce %lld after it, |s| = %lld\n",c.i+e[0],e[1],e[2]); evs+=bb; } c.i+=J; }
-      else { if(!step1(st)){ save((d+"/fail.bin").c_str(),st,c); char bb[256]; snprintf(bb,256,"DANGER at list step %lld: %s\n",c.i,dmsg.c_str()); evs+=bb; wr("RESULT",evs); ckpt(); prog("FAILED"); return 0; }
+      else { CB.drop(st); if(!step1(st)){ save((d+"/fail.bin").c_str(),st,c); char bb[256]; snprintf(bb,256,"DANGER at list step %lld: %s\n",c.i,dmsg.c_str()); evs+=bb; wr("RESULT",evs); ckpt(); prog("FAILED"); return 0; }
         c.kinds[st.k]++; c.zmax=max(c.zmax,st.w.n+st.O.n);
         if(st.k==1&&!st.r){ if(c.k>=0) c.k++; c.tot++; if(!witnessTop(st.s)){ c.nw++; char bb[200]; snprintf(bb,200,"  no witness: list step %lld, bounce %lld after it, |s| = %zu\n",c.i,c.k,st.s.n); evs+=bb; } }
         c.i++; }
@@ -157,16 +220,16 @@ int main(int argc,char**argv){
     while(c.i<K){
       if(st.k==2){ c.eo++; c.k=0; string pf; for(size_t j=0;j<16&&j<st.w.n;j++) pf+=char(48+st.w.get(st.w.n-1-j));
         printf("list step %lld: E reads the last 1, %s, zone %zu letters, p %d, near %s\n",c.i,st.zk?"during a crossing":"no crossing",st.w.n,st.p,pf.c_str()); fflush(stdout); }
-      long long J=0; if(st.k==0&&st.w.n>=MIN) J=blockT(st,LB,K-c.i,c); else if(st.k==1&&st.O.n>=MIN) J=blockT2(st,LB,K-c.i,c);
+      long long J=0; if(st.k==0&&st.w.n>=MIN) J=blockT(st,LB,K-c.i,c); else if(st.k==1&&st.O.n>=MIN) J=blockT2(st,LB2,K-c.i,c);
       if(J>0){ for(auto&e:NWEV) printf("  no witness: step %lld, bounce %lld after it, |s| = %lld\n",c.i+e[0],e[1],e[2]); c.i+=J; }
-      else { if(!step1(st)){ printf("DANGER at %lld: %s\n",c.i,dmsg.c_str()); fflush(stdout); if(ck) save((string(ck)+".fail").c_str(),st,c); wh(); return 1; }
+      else { CB.drop(st); if(!step1(st)){ printf("DANGER at %lld: %s\n",c.i,dmsg.c_str()); fflush(stdout); if(ck) save((string(ck)+".fail").c_str(),st,c); wh(); return 1; }
         emit(g_hint); c.kinds[st.k]++; c.zmax=max(c.zmax,st.w.n+st.O.n);
         if(st.k==1&&!st.r){ if(c.k>=0) c.k++; c.tot++; if(!witnessTop(st.s)){ c.nw++; printf("  no witness: step %lld, bounce %lld after it, |s| = %zu\n",c.i,c.k,st.s.n); } }
         c.i++; }
       if(c.i>=nextp||c.i>=K){ nextp+=1000000; double el=chrono::duration<double>(chrono::steady_clock::now()-t0).count();
         printf("%lld steps: T %lld, T2 %lld, EO %lld; largest zone %zu; zone %zu |O| %zu |s| %zu; blank-end crossing turns %lld, no witness %lld; jumped %lld in %lld blocks, %lld in %lld crossing blocks (%lld aborts, %lld refusals); %.0f s\n",
           c.i,c.kinds[0],c.kinds[1],c.kinds[2],c.zmax,st.w.n,st.O.n,st.s.n,c.tot,c.nw,jumped,jumps,jumped2,jumps2,aborts,badclass,el); fflush(stdout); }
-      if(ck&&chrono::duration<double>(chrono::steady_clock::now()-tl).count()>600){ save(ck,st,c); tl=chrono::steady_clock::now(); }
+      if(ck&&chrono::duration<double>(chrono::steady_clock::now()-tl).count()>600){ CB.sync(st); save(ck,st,c); tl=chrono::steady_clock::now(); }
     }
-    if(ck) save(ck,st,c); wh(); return 0; }
+    CB.sync(st); if(ck) save(ck,st,c); wh(); return 0; }
 }

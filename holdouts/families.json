@@ -996,7 +996,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "nearly",
      "threads": []
     },
     {
@@ -1936,7 +1936,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -1952,7 +1952,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -1968,7 +1968,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     }
    ]
@@ -3992,7 +3992,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -4913,7 +4913,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "nearly",
      "threads": []
     },
     {
@@ -5916,7 +5916,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "nearly",
      "threads": []
     },
     {
@@ -6604,7 +6604,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "nearly",
+     "tier": "orbit",
      "threads": [
       "Decode the hole-wandering block triple"
      ]
@@ -6622,7 +6622,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "nearly",
+     "tier": "orbit",
      "threads": [
       "Decode the hole-wandering block triple"
      ]
@@ -6640,7 +6640,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "nearly",
+     "tier": "orbit",
      "threads": [
       "Decode the hole-wandering block triple"
      ]

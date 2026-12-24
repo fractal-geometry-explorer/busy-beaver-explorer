@@ -565,14 +565,14 @@ void save(const Tape& t,const char* fn, const string& extra){
     fprintf(f,"stats %llu %llu %llu %llu\n",nraw,nshift,nbatch,nterms);
     fprintf(f,"extra %s\n",extra.c_str());
     for(int side=0;side<2;side++){ const Stk& st= side? t.R: t.L; fprintf(f,"%s %zu\n",side?"R":"L",st.size());
-        for(auto& it:st){ for(uint8_t c:WORDS[it.w]) fputc('0'+c,f); fprintf(f," %s\n",it.n.get_str(16).c_str()); } }
+        for(auto& it:st){ for(uint8_t c:WORDS[it.w]) fputc('0'+c,f); fprintf(f," %s\n",(zbits(it.n)>4096? zput(it.n) : it.n.get_str(16)).c_str()); } }   // long counts as run tokens
     fclose(f); rename(tmp.c_str(),fn);
 }
 bool load(Tape& t,const char* fn, string& extra){
     ifstream in(fn); if(!in) return false; string tag; int dr;
     in>>tag>>t.q>>dr; t.dR=dr; in>>tag>>nraw>>nshift>>nbatch>>nterms; in>>tag; getline(in,extra); if(!extra.empty()&&extra[0]==' ') extra=extra.substr(1);
     for(int side=0;side<2;side++){ size_t m; in>>tag>>m; Stk& st= side? t.R: t.L; st.clear();
-        for(size_t i=0;i<m;i++){ string ws,ns; in>>ws>>ns; Wd w; for(char ch:ws) w.push_back(ch-'0'); Z n; n.set_str(ns,16); st.push_back(Item{wid(w),n}); } }
+        for(size_t i=0;i<m;i++){ string ws,ns; in>>ws>>ns; Wd w; for(char ch:ws) w.push_back(ch-'0'); Z n; zget(n,ns); st.push_back(Item{wid(w),n}); } }
     return true;
 }
 string brief(const Stk& st,int side,int m){
