@@ -230,3 +230,17 @@ What `StageChanges` asks is that the run keeps coming back to events. Evidence: 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---/lean/check.sh
 ```
+## The return at a change of stage (24 December 2026)
+
+At a change of stage the carry leaves R, the last word, and the head comes back in state C through every item.
+`cwave` (`lean/CWaveLaw.lean`, kernel only) proves what this return leaves, for any number of items, every phase (a, b)
+of an item (which increment of Q and of P in the last unit wraps the word: 1, 2 or 3) and every width with Q at least 2 and
+P at least 3 digits: Q becomes 0, 0, 2 for a = 1, 2, 3 and P 0, 0, 2 for b = 1, 2, 3, the `11` and `01` of the item move two cells right in phase 1 and
+two left otherwise, and R gets the top digit 1. In phase 2 the item also gets a
+defect, one erased cell in the separator before the word: its `11` becomes `01` if a = 2, its `01` becomes `00` if b = 2.
+(`1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---` gives 2 in phase 2, and no defect.)
+
+The files are written by `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wave_port.py` from those of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`. Its
+`check` compares the law with direct runs: 1,500 random chains, no mismatch. The event cell after the return, narrower
+words and the lemma `StageChanges` are still open.
+
