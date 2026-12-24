@@ -138,6 +138,27 @@ def parse_sweep(tape,pos,lo,hi,st):
     return left,right,q,n
 
 
+SWEEP_R = {('A', 0): ('B', 1), ('B', 0): ('C', 0), ('C', 1): ('E', 0), ('D', 0): ('C', 1), ('E', 0): ('D', 1),
+           ('E', 1): ('A', 1)}
+
+
+def parse_sweep_r(tape, pos, lo, hi, st):
+    # the pass to the right: the six right-moving transitions (Sweep.lean, swR_spec)
+    n = 0
+    q = st
+    p = pos
+    out = []
+    while (q, tape[p]) in SWEEP_R and p < hi + 3:
+        q, b = SWEEP_R[(q, tape[p])]
+        out.append(b)
+        p += 1
+        n += 1
+    if n < 12:
+        return None
+    left = out[::-1] + [tape[t] for t in range(pos - 1, lo - 1, -1)]
+    return left, list(tape[p:hi + 1]), q, n
+
+
 def trim(l):
     l = list(l)
     while l and l[-1] == 0:
@@ -171,8 +192,7 @@ def main():
                     bytes(trim(tape[pos:hi + 1])) == nxt[1]:
                 compared += 1
                 nxt = dump[compared] if compared < len(dump) else None
-        if ((st == 'B' or st == 'D') and tape[pos] == 0) or (pred is not None and pred[3] == steps) or \
-                (pred is None and st == 'C' and tape[pos] == 0 and tape[pos - 1] == 1 and tape[pos - 2] == 1):
+        if pred is None or ((st == 'B' or st == 'D') and tape[pos] == 0) or pred[3] == steps:
             if pred is not None and pred[2] == st and (pred[3] is None or pred[3] == steps):
                 left = trim(tape[i] for i in range(pos - 1, lo - 1, -1))
                 right = trim(tape[pos:hi + 1])
@@ -189,7 +209,7 @@ def main():
                 elif st == 'D':
                     r = parse_shift(tape, pos, lo, hi)
                 if r is None:
-                    r = parse_sweep(tape, pos, lo, hi, st)
+                    r = parse_sweep(tape, pos, lo, hi, st) or parse_sweep_r(tape, pos, lo, hi, st)
                     sweep = True
                 else:
                     sweep = False

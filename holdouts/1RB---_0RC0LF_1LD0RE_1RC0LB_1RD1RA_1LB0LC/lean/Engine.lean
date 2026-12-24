@@ -1039,10 +1039,40 @@ theorem sweepJ_ok {c c' : RCfg St} {n : Nat} (h : sweepJ c = some (c', n)) : Rea
     exact hs
   · cases h
 
+/-- The pass to the right (`swR_spec`): from any state and cell, run right as far as the six right-moving
+transitions go, if that is at least twelve cells. Three blank cells are added; no pass to the right crosses more
+than two. -/
+def sweepRJ (c : RCfg St) : Option (RCfg St × Nat) :=
+  match swR (cellsOf c.r ++ [false, false, false]) c.st [] with
+  | (q, acc, rest) =>
+    if 12 ≤ acc.length then some (⟨pushF acc c.l, pushF rest [], q⟩, 1) else none
+
+theorem sweepRJ_ok {c c' : RCfg St} {n : Nat} (h : sweepRJ c = some (c', n)) : ReachGe trans c.toCfg c'.toCfg n := by
+  obtain ⟨l, r, st⟩ := c
+  unfold sweepRJ at h
+  have er : den r = app (cellsOf r ++ [false, false, false]) blank := by
+    rw [← app_app, den_cellsOf r]
+    show _ = app (cellsOf r) (cons false (cons false (cons false blank)))
+    rw [cons_false_blank, cons_false_blank, cons_false_blank]
+  obtain ⟨m, hm, hs⟩ := swR_spec (cellsOf r ++ [false, false, false]) st [] (den l) blank
+  generalize swR (cellsOf r ++ [false, false, false]) st [] = p at hm hs h
+  obtain ⟨q, acc, rest⟩ := p
+  simp only at hm hs h
+  split at h
+  · next hc =>
+    simp only [Option.some.injEq, Prod.mk.injEq] at h
+    obtain ⟨rfl, rfl⟩ := h
+    refine ⟨m, by simp only [List.length_nil] at hm; omega, ?_⟩
+    show steps m (⟨den l, den r, st⟩ : Config) = some (⟨den (pushF acc l), den (pushF rest []), q⟩ : Config)
+    rw [er, den_pushF, den_pushF]
+    exact hs
+  · cases h
+
 /-- The jump rule: at the boundary shape, as many conveyor steps as apply, and the end of the cycle if the counter
 is used up; at the boundary the turnaround leaves, the start-up of the next cycle first; at the shape of the
 transfer back, as many of its steps as apply, then its end if the list on the right is used up, or the turn at
-the terminator if a counter is left; and the complementing pass to the left. The number counts the steps taken. -/
+the terminator if a counter is left; and a pass to the left or to the right of at least twelve cells. The number
+counts the steps taken. -/
 def jump (c : RCfg St) : Option (RCfg St × Nat) :=
   match toCN c with
   | some s =>
@@ -1061,7 +1091,10 @@ def jump (c : RCfg St) : Option (RCfg St × Nat) :=
           match finS t with
           | some c' => some (c', j + 1)
           | none => if j = 0 then none else some (ofSN t, j)
-      | none => sweepJ c
+      | none =>
+        match sweepJ c with
+        | some x => some x
+        | none => sweepRJ c
 
 theorem jump_ok : JumpOK trans jump := by
   intro c c' n h
@@ -1106,7 +1139,11 @@ theorem jump_ok : JumpOK trans jump := by
             obtain ⟨rfl, rfl⟩ := h
             rw [ofSN_spec]
             exact ⟨k, hk, hsteps⟩
-      · exact sweepJ_ok h
+      · split at h
+        · next x hx =>
+          cases h
+          exact sweepJ_ok hx
+        · exact sweepRJ_ok h
 
 /-- The words the simulator folds literal cells into: `001`, `011`, and the smallest entry `0001` with the block
 `1011` it becomes at the left end of the tape (so that the simulator crosses runs of them in one move). -/

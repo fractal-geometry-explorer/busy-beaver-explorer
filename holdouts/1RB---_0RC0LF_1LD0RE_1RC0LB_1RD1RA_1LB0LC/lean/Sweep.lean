@@ -50,4 +50,48 @@ theorem sw_spec : ∀ (w : List Bool) (q : St) (a : Bool) (acc : List Bool) (L R
       exact ⟨1 + n, by simp only [List.length_cons] at hn; omega, steps_seq trans h1 hs⟩
     · exact ⟨0, by simp, rfl⟩
 
+/-! ## The pass to the right
+
+The other six transitions that are defined move right: A0, B0, C1, D0, E0, E1. (The twelfth, A1, is the halting
+one.) So every step of the machine is a step of a pass to the left or of a pass to the right, and a pass to the
+right ends either at a cell where the machine turns or at the halting transition. Three of the six (C1, E0, D0)
+write the complement: they turn a run of `100` into a run of `011`. -/
+
+/-- The state after a step to the right and the cell it writes, when state and cell allow one. -/
+def nxtR : St → Bool → Option (St × Bool)
+  | .A, false => some (.B, true)
+  | .B, false => some (.C, false)
+  | .C, true => some (.E, false)
+  | .D, false => some (.C, true)
+  | .E, false => some (.D, true)
+  | .E, true => some (.A, true)
+  | _, _ => none
+
+theorem nxtR_step {q q' : St} {a b : Bool} (h : nxtR q a = some (q', b)) (L R : Tape) :
+    steps 1 ⟨L, cons a R, q⟩ = some ⟨cons b L, R, q'⟩ := by
+  cases q <;> cases a <;> simp [nxtR] at h <;> obtain ⟨rfl, rfl⟩ := h <;> rfl
+
+/-- Run the pass to the right over the cells `w` (the cell under the head first), from state `q`. Returns the
+state, the cells written, now left of the head (nearest first, before `acc`), and the cells of `w` not reached. -/
+def swR : List Bool → St → List Bool → St × List Bool × List Bool
+  | [], q, acc => (q, acc, [])
+  | a :: w, q, acc =>
+    match nxtR q a with
+    | some (q2, b) => swR w q2 (b :: acc)
+    | none => (q, acc, a :: w)
+
+theorem swR_spec : ∀ (w : List Bool) (q : St) (acc : List Bool) (L R : Tape),
+    ∃ n, n + acc.length = (swR w q acc).2.1.length ∧
+      steps n ⟨app acc L, app w R, q⟩ =
+        some ⟨app (swR w q acc).2.1 L, app (swR w q acc).2.2 R, (swR w q acc).1⟩
+  | [], q, acc, L, R => ⟨0, by simp [swR], rfl⟩
+  | a :: w, q, acc, L, R => by
+    unfold swR
+    split
+    · next q2 b h =>
+      obtain ⟨n, hn, hs⟩ := swR_spec w q2 (b :: acc) L R
+      have h1 := nxtR_step h (app acc L) (app w R)
+      exact ⟨1 + n, by simp only [List.length_cons] at hn; omega, steps_seq trans h1 hs⟩
+    · exact ⟨0, by simp, rfl⟩
+
 end H29687
