@@ -291,6 +291,41 @@ prove it closed under the rebuild with no halt (the rebuild is now a finite comp
 finite check once the set is guessed); (2) show that the left counter's material enters that set: the calculator
 does not yet contain the left end, where the `1 0` blocks are made; (3) the Lean proofs for runs of 3 and 9.
 
+## The whole machine, epoch by epoch, computed exactly: 39 rebuilds and no halt (24 December 2026, night)
+
+**The left end is a counter of strings.** Run alone (everything left of the first run of W, with the head handed
+back in C each time) its cells after the n-th time it sends the head on are the n-th string of 1s and 0s that
+starts with 1 and has no two 0s in a row (10, 11, 101, 110, 111, 1010, ...: shortest first, then dictionary order),
+written with `1 1` for 1 and `0 0` for 0. It sends F if the string ends in 0 and D if it ends in 1 (checked for
+the first 60; this is the lazy Fibonacci counter of 7 December seen whole). Every run of odd length 3 or more does
+nothing on an arrival in F (computed from the block cells for runs 3 to 25, in every state reachable under D and F arrivals), so W behaves as under D D D .. and only the number
+of D arrivals matters: if W used m of them, the left end stands at the m-th string (counting from "1") followed
+by 1.
+
+**So one epoch is a direct computation** (`py/rebuild.py`, function `epoch`): the right side as before, the left
+end from m, then the return of the head run on the cells. It takes the tape `0 1 0 W` to the next such tape in time
+about linear in the tape.
+
+* `rebuild.py real`: from the tape of step 40 it gives the W of the plain run at all the rebuilds compared (steps
+  105 to 370,694, eight in a row), and the next two equal the tapes of steps 1,993,257 and 442,705,820.
+* `rebuild.py deep 32`: at epoch 32 the word (29,557 runs, 153,113 cells) ends in exactly the 5,747 runs of the tape
+  of the deep run at 3.6·10^4095 steps (`data/right_word_3.6e4095.txt`). The deep run needed days for this; the
+  calculator 6 seconds.
+* `rebuild.py deep 39` (nine minutes): **39 epochs, no halt**, the last run is 6 after every rebuild from the fourth
+  on. Epoch 39 has 235,136 runs in 1,221,129 cells. That is 7 rebuilds past 3.6·10^4095; by the growth of the
+  exponents (about 1.34 per rebuild) it is near 10^30000 steps. The step counts themselves are not computed.
+
+**The runs of 1.** The material the left end leaves is full of runs of 1 (and 7, 11, 13, ... up to 49 seen). Later
+rebuilds turn it into runs of 3, 5 and 9 with a few `3 1 3` left in it (9 in the 1,916 clean runs at the top of
+epoch 26, in more shapes than the two markers named above). The top passes over them: at epochs 21 and 25 the last
+run of 1 is 4 runs below the top, and from epoch 26 to 39 it is 375 to 390 runs below and coming closer by one or
+two runs per rebuild. The clean part grows by about 1.3 per rebuild (1,916 of 5,023 runs at epoch 26), the top eats
+at most two runs per rebuild.
+
+**What a proof still needs**: a description of the words this produces (which `3 1 3` survive, under which stream)
+closed under the epoch map, which is now a finite computation per block plus the string counter; and the pieces of
+it in Lean.
+
 ## What is established
 
 **Proved in Lean, kernel only** (`lean/Blank.lean`): the halting configurations (`step_none_iff`); no halt in 10,000
@@ -404,7 +439,7 @@ change of W is known only by simulation, which costs as many steps as the overfl
 | `lean/EdgeCert.lean`, `lean/Edge.lean` | the closed tape language (from `bbtools.ctl`, K = 4) and the right-edge theorem |
 | `lean/Conveyor.lean` | runs of 5 as a binary counter, and one turn of the conveyor for a word of fives of any length |
 | `py/blocks.py` | the tape as a chain of blocks: the five streams and their table (`streams`), the digit (`digit`), the check on the real run (`protocol`) |
-| `py/rebuild.py` | one whole epoch of the right side computed exactly (`check`, `iterate`, `closure`) |
+| `py/rebuild.py` | one whole epoch computed exactly, right side alone (`check`, `iterate`, `closure`) or the whole machine with its left end (`real`, `deep`) |
 | `py/overflows.py` | the overflow events as (z, W), the changes of W between them, the re-runs with other z |
 | `py/tmsim.py` | a plain simulator started from a given tape, run to the next event |
 | `py/rightend.py` | the sweep rule at the right end (which sweeps halt), checked by simulation; right sides fed alone |
@@ -426,6 +461,8 @@ python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/blocks.py protocol
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/blocks.py word
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py check
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py closure
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py real
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py deep 32
 ```
 
 ## Pages

@@ -15,7 +15,9 @@ between grows like 2^(number of runs), but each block's behaviour is eventually 
 Command `check N` compares it with the plain simulation c/stepb.c on N random words (stream B.., as stepb feeds).
 Command `iterate RUNS [K]` applies K rebuilds under the stream D.. and prints the words.
 Command `closure N` iterates rebuilds on N random words (see cmd_closure).
-usage: python3 rebuild.py check [N] | iterate 5,5,3,3,5,6 [K] | closure [N]
+Command `real` follows the whole machine (left end included, see `epoch`) and compares with the plain run;
+`deep K` follows it for K epochs and compares with the tape of the deep run.
+usage: python3 rebuild.py check [N] | iterate 5,5,3,3,5,6 [K] | closure [N] | real [K] | deep [K]
 """
 import random
 import sys
@@ -23,6 +25,7 @@ import sys
 import blocks as S
 
 _PROF = {}
+_THRU = {}
 
 
 def profile(stream, r):
@@ -73,11 +76,54 @@ def waiting(stream, r, e):
 
 
 def rebuild(runs, stream=('', 'D')):
+    vis, cells, top, _ = situation(runs, stream)
+    if cells is None:
+        return (vis, None, None)
+    t = cells + top + [0] * 4
+    pos, st = len(cells) - 1, S.A
+    while 0 <= pos:
+        tr = S.TR[(st, t[pos])]
+        if tr is None:
+            return ('HALT', None, None)
+        t[pos], d, st = tr[0], tr[1], tr[2]
+        pos += d
+        if pos >= len(t):
+            t.append(0)
+    while t and t[-1] == 0:
+        t.pop()
+    return vis, [len(x) for x in ''.join(map(str, t)).split('0')], chr(65 + st)
+
+
+def fib_string(m):
+    """The m-th (m >= 1) string of digits that starts with 1 and has no two 0s in a row, shortest first and then
+    in dictionary order: 1, 10, 11, 101, 110, 111, 1010, ..."""
+    a1, a0, k = 1, 1, 1         # a1, a0: ways to go on for k - 1 more digits after a 1, after a 0
+    while m > a1:
+        m -= a1
+        a1, a0, k = a1 + a0, a1, k + 1
+    digits = [1]
+    for _ in range(k - 1):
+        a1, a0 = a0, a1 - a0    # now for one digit fewer
+        if digits[-1] == 1 and m <= a0:
+            digits.append(0)
+        else:
+            if digits[-1] == 1:
+                m -= a0
+            digits.append(1)
+    return digits
+
+
+def situation(runs, stream):
+    """The right side at the visit that ends in B: (visits, cells of the waiting blocks, cells of the top after
+    the visit, arrivals used at the left edge), or (problem, ...)."""
     streams = [stream]
     for r in runs[:-1]:
-        o = S.through(streams[-1], [1] * r + [0])
+        key = (streams[-1], r)
+        if key not in _THRU:
+            _THRU[key] = S.through(streams[-1], [1] * r + [0])
+        o = _THRU[key]
         if o[0] in ('silent', 'violation'):
-            return ('STUCK', o, None)
+            return ('STUCK', None, None, None)
         streams.append(o)
     u, v = streams[-1]
     top, visits, m = [1] * runs[-1], '', 0
@@ -90,32 +136,99 @@ def rebuild(runs, stream=('', 'D')):
         while c and c[-1] == 0:
             c.pop()
         if ex == 'H':
-            return ('HALT', visits + 'H', None)
+            return ('HALT', None, None, None)
         if len(c) > n0:
             visits += 'B' if st == S.A else 'D'
         top = c
         if st == S.A:
             break
         if m > 200:
-            return ('STUCK', 'top', None)
+            return ('STUCK', None, None, None)
     cells, e = [], m
     for i in range(len(runs) - 2, -1, -1):
         w, e = waiting(streams[i], runs[i], e)
         cells = list(w) + cells
-    t = cells + top + [0] * 4
-    pos, st = len(cells) - 1, S.A
-    while 0 <= pos:
+    return visits, cells, top, e
+
+
+def epoch(runs):
+    """One whole epoch of the machine from the tape `0 1 0 W` (head in C on the first 0, W the word `runs`) to the
+    next such tape: (visits, new W), or (problem, None).
+
+    The left end alone is a counter: after its n-th sending-on its cells are the n-th string of fib_string after
+    the first, written with `1 1` for 1 and `0 0` for 0, and it sends F if the string ends in 0 and D if it ends
+    in 1. A first run of 3 or more does nothing on F, so W behaves as under D D D ..; if it used m arrivals in D,
+    the counter stands at the string fib_string(m) followed by 1."""
+    if runs[0] < 3:
+        return 'FIRST RUN 1', None
+    vis, cells, top, m = situation(runs, ('', 'D'))
+    if cells is None:
+        return vis, None
+    left = [0] * 6
+    for d in fib_string(m) + [1]:
+        left += [d, d]
+    t = left + cells + top + [0] * 4
+    pos, st = len(left) + len(cells) - 1, S.A
+    for _ in range(len(t) * len(t) + 10 ** 7):
+        if st == S.C and t[pos] == 0 and t[pos + 1] == 1 and t[pos + 2] == 0 and not any(t[:pos]):
+            break
         tr = S.TR[(st, t[pos])]
         if tr is None:
-            return ('HALT', visits + 'H', None)
+            return 'HALT', None
         t[pos], d, st = tr[0], tr[1], tr[2]
         pos += d
         if pos >= len(t):
             t.append(0)
-    while t and t[-1] == 0:
+        if pos < 1:
+            t = [0] * 4 + t
+            pos += 4
+    else:
+        return 'STUCK', None
+    while t[-1] == 0:
         t.pop()
-    new = [len(x) for x in ''.join(map(str, t)).split('0')]
-    return visits, new, chr(65 + st)
+    return vis, [len(x) for x in ''.join(map(str, t[pos + 3:])).split('0')]
+
+
+def cmd_real(k=12):
+    """Follow the machine from the tape after its first rebuild (W = one run of 8, step 40) and print W after each
+    rebuild; the first lines are compared with the plain run."""
+    real = ['14', '13 6', '7 7 1 14', '11 3 9 5 6', '5 5 15 5 3 3 5 5 6', '11 13 5 5 5 5 9 5 3 3 5 6',
+            '5 7 1 1 1 1 15 5 5 5 3 3 5 5 5 5 5 9 5 3 3 6', '13 7 1 1 7 5 3 5 1 3 5 5 9 5 5 5 3 3 5 5 5 5 5 9 5 6']
+    w, ok = [8], True
+    for i in range(k):
+        vis, w = epoch(w)
+        if w is None:
+            print(vis)
+            return False
+        line = ' '.join(map(str, w))
+        if i < len(real):
+            ok &= line == real[i]
+        print('%2d %-3s %d runs%s: %s' % (i + 1, vis, len(w), '' if i >= len(real) else
+                                         (' (as the plain run)' if line == real[i] else ' (DIFFERS)'),
+                                         line if len(line) < 150 else line[:70] + ' ... ' + line[-70:]))
+    return ok
+
+
+def cmd_deep(k=32):
+    """Follow the machine for k epochs from W = one run of 8 (step 40). Prints one line per epoch and says when the
+    word ends in the runs of data/right_word_3.6e4095.txt (the tape of the deep run during its rebuild there)."""
+    import os
+    import time
+    path = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'data', 'right_word_3.6e4095.txt')
+    data = [int(x) for line in open(path) if not line.startswith('#') for x in line.split()]
+    w, t0, met = [8], time.time(), False
+    for i in range(1, k + 1):
+        vis, w = epoch(w)
+        if w is None:
+            print(i, vis)
+            return False
+        same = len(w) >= len(data) and w[-len(data):] == data
+        met |= same
+        ones = [j for j, r in enumerate(w) if r == 1]
+        print('%2d %-3s %7d runs %8d cells, last run %d, %s runs from the last run of 1 to the top, %.0f s%s' % (
+            i, vis, len(w), sum(w) + len(w), w[-1], len(w) - 1 - ones[-1] if ones else '-', time.time() - t0,
+            '   <- ends in the %d runs of the deep run at 3.6e4095' % len(data) if same else ''), flush=True)
+    return met or k < 32
 
 
 def cmd_check(n=300):
@@ -193,6 +306,10 @@ def cmd_closure(n=2000, seed=3):
 
 
 if __name__ == '__main__':
+    if sys.argv[1] == 'deep':
+        sys.exit(0 if cmd_deep(*[int(a) for a in sys.argv[2:]]) else 1)
+    if sys.argv[1] == 'real':
+        sys.exit(0 if cmd_real(*[int(a) for a in sys.argv[2:]]) else 1)
     if sys.argv[1] == 'closure':
         cmd_closure(*[int(a) for a in sys.argv[2:]])
         sys.exit(0)
