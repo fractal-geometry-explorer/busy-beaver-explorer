@@ -1,0 +1,54 @@
+# closure L B 17 14 4 3 15000000 1 0  (longrun jobs 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC-window-closure-L*-B*, 24 December 2026): notes of each run
+## L10-B3
+L 10 B 3 M 17: windows 0, pos 0, pass 0, quiet 0, new in pass 0, runs 3, dead 0, floor -3 | new floor; input: 1 1 1 2 2 0 1 0 2 6 2 1 2 1 0 4 3 2 0 0 0 0 2 2 0 2 6 2 0 2 0 2 ; output: 0 1 1 1 1 1 4 5 2 3 4 5 2 0 4 0 7 8 8 0 10 -3 4 3 10 0 4 0 4 0 7 2
+L 10 B 3 M 17: windows 7717, pos 0, pass 0, quiet 0, new in pass 7717, runs 20000, dead 0, floor -3 | after 20000 free starts
+L 10 B 3 M 17: windows 19421, pos 2162, pass 0, quiet 0, new in pass 19421, runs 28472, dead 740, floor -6 | new floor; input: 3 0 6 10 1 0 8 2 0 -2 0 16 16 1 6 15 4 3 5 -3 0 0 0 9 11 5 4 4 6 0 1 2 1 1 2 1 2 2 ; output: 0 1 1 1 1 1 4 3 1 3 6 6 3 6 24 -6 1 0 7 6 10 3 10 9 13 -2 0 3 5 13 9 10 6 15 4 10 1 9
+L 10 B 3 M 17: windows 118313, pos 116082, pass 0, quiet 0, new in pass 118313, runs 482864, dead 36690, floor -9 | new floor; input: 22 4 3 5 4 7 2 4 3 -4 -6 1 0 12 5 3 4 5 11 -3 0 1 3 -2 0 7 18 4 15 15 -5 0 0 5 2 20 5 4 7 0 2 2 16 0 2 7 2 1 1 0 24 1 0 2 1 2 2 2 ; output: 0 1 1 1 1 1 4 3 10 6 10 11 8 11 17 -9 -2 -3 4 3 4 6 17 10 5 -2 3 8 1 3 0 3 6 8 11 5 0 7 6 1 3 8 10 11 11 8 1 3 6 10 1 3 9 18 0 3 2 10
+L 10 B 3 M 17: windows 133995, pos 133995, pass 1, quiet 0, new in pass 133995, runs 554246, dead 43359, floor -9 | pass end
+L 10 B 3 M 17: windows 436794, pos 436794, pass 2, quiet 0, new in pass 302799, runs 2297392, dead 202415, floor -9 | pass end
+L 10 B 3 M 17: windows 1536330, pos 1536330, pass 3, quiet 0, new in pass 1099536, runs 7890363, dead 1326193, floor -9 | pass end
+L 10 B 3 M 17: windows 3576458, pos 3576458, pass 4, quiet 0, new in pass 2040128, runs 18565698, dead 5991816, floor -9 | pass end
+L 10 B 3 M 17: windows 6856268, pos 6856268, pass 5, quiet 0, new in pass 3279810, runs 34431082, dead 19113982, floor -9 | pass end
+L 10 B 3 M 17: windows 8556340, pos 4146184, pass 5, quiet 0, new in pass 1700072, runs 42355018, dead 28516451, floor -12 | new floor; input: 0 1 14 8 7 4 8 0 1 -5 -6 0 4 11 0 3 13 12 3 -1 -7 -9 -2 -3 12 0 20 1 10 -2 24 -1 21 -3 1 0 24 4 8 -4 -3 -5 -3 0 -2 1 12 1 10 0 -3 -3 ; output: 0 1 1 1 1 1 4 2 3 4 6 13 14 13 -2 -3 0 2 5 3 7 2 3 13 25 -12 -9 -6 0 0 13 3 1 3 3 0 0 8 0 -2 3 13 0 3 8 -3 5 2 0 8 -2 3
+L 10 B 3 M 17: windows 15000008, pos 11079025, pass 6, quiet 0, new in pass 3563566, runs 70834765, dead 76508342, floor -12 TOO MANY WINDOWS | END
+## L11-B3
+L 11 B 3 M 17: windows 0, pos 0, pass 0, quiet 0, new in pass 0, runs 2, dead 0, floor -3 | new floor; input: 0 2 1 0 0 1 5 2 0 0 4 2 1 1 0 2 1 24 0 0 0 1 2 2 0 0 6 2 2 1 1 2 2 ; output: 0 1 1 1 1 1 4 2 3 7 2 5 0 4 3 1 0 7 8 0 13 -3 4 3 4 1 3 0 3 6 5 2 0
+L 11 B 3 M 17: windows 15138, pos 0, pass 0, quiet 0, new in pass 15138, runs 20000, dead 0, floor -3 | after 20000 free starts
+L 11 B 3 M 17: windows 47524, pos 7900, pass 0, quiet 0, new in pass 47524, runs 49651, dead 4299, floor -6 | new floor; input: 3 6 1 4 1 3 5 6 2 0 -2 0 6 8 6 3 14 4 2 6 5 -3 4 -2 11 11 21 1 3 -2 0 19 5 6 -3 22 3 1 -2 20 ; output: 0 1 1 1 1 1 4 3 7 5 3 7 3 7 3 16 -6 1 0 7 6 13 11 5 3 10 0 -2 0 0 0 3 9 12 9 8 7 6 7 9
+L 11 B 3 M 17: windows 242021, pos 242021, pass 1, quiet 0, new in pass 242021, runs 976937, dead 94572, floor -6 | pass end
+L 11 B 3 M 17: windows 338642, pos 185333, pass 1, quiet 0, new in pass 96621, runs 1729907, dead 155099, floor -9 | new floor; input: 1 0 14 7 3 1 5 5 8 5 -1 -3 -5 -3 0 5 19 19 15 5 5 0 6 -2 2 0 5 3 20 6 6 11 -3 0 -2 0 -3 0 6 4 6 3 -2 0 12 17 -5 -3 0 3 21 ; output: 0 1 1 1 1 1 4 8 0 7 6 13 6 7 3 10 20 -9 -2 -3 4 3 4 6 10 6 13 14 1 6 3 10 1 3 6 4 11 9 -2 0 0 0 -2 3 4 0 3 6 14 0 3
+L 11 B 3 M 17: windows 567911, pos 567911, pass 2, quiet 0, new in pass 325890, runs 3241201, dead 319156, floor -9 | pass end
+L 11 B 3 M 17: windows 1353490, pos 1353490, pass 3, quiet 0, new in pass 785579, runs 8492471, dead 1047211, floor -9 | pass end
+L 11 B 3 M 17: windows 2965470, pos 2965470, pass 4, quiet 0, new in pass 1611980, runs 19207356, dead 3372097, floor -9 | pass end
+L 11 B 3 M 17: windows 5479789, pos 5479789, pass 5, quiet 0, new in pass 2514319, runs 36783010, dead 9623759, floor -9 | pass end
+L 11 B 3 M 17: windows 15000001, pos 3746976, pass 7, quiet 0, new in pass 1185650, runs 103587279, dead 56275516, floor -9 TOO MANY WINDOWS | END
+## L12-B3
+L 12 B 3 M 17: windows 0, pos 0, pass 0, quiet 0, new in pass 0, runs 2, dead 0, floor -3 | new floor; input: 1 2 0 2 1 4 2 0 0 24 2 1 1 0 0 1 6 0 0 0 1 2 2 0 0 6 2 2 1 1 2 2 1 2 ; output: 0 1 1 1 1 1 4 5 8 0 4 5 0 7 2 0 7 8 2 3 1 0 10 3 1 11 -3 4 3 7 2 5 3 13
+L 12 B 3 M 17: windows 27245, pos 0, pass 0, quiet 0, new in pass 27245, runs 20000, dead 0, floor -3 | after 20000 free starts
+L 12 B 3 M 17: windows 67894, pos 5402, pass 0, quiet 0, new in pass 67894, runs 39088, dead 3959, floor -6 | new floor; input: 1 1 1 1 7 2 6 4 3 3 0 -3 0 20 4 7 4 2 6 3 0 24 0 0 2 2 2 2 2 2 4 0 1 2 5 24 1 1 0 1 ; output: 0 1 1 1 1 1 4 0 7 0 7 0 7 5 6 10 14 -6 1 0 7 6 10 6 7 3 10 1 3 5 3 7 8 8 3 7 8 3 1 5
+L 12 B 3 M 17: windows 321059, pos 307710, pass 0, quiet 0, new in pass 321059, runs 1215009, dead 149930, floor -9 | new floor; input: 0 9 5 19 2 3 10 5 6 1 0 -3 -6 -3 0 4 20 4 17 4 23 4 5 17 -5 -1 24 3 1 23 5 4 11 3 3 1 0 1 -3 22 -2 24 8 1 21 22 ; output: 0 1 1 1 1 1 4 2 3 7 6 9 12 6 13 14 17 -9 -2 -3 4 3 4 6 7 8 6 10 6 7 0 7 6 13 12 16 12 19 15 10 12 4 3 9 -2 -3
+L 12 B 3 M 17: windows 386341, pos 386341, pass 1, quiet 0, new in pass 386341, runs 1524144, dead 184193, floor -9 | pass end
+L 12 B 3 M 17: windows 920034, pos 920034, pass 2, quiet 0, new in pass 533693, runs 5151731, dead 609343, floor -9 | pass end
+L 12 B 3 M 17: windows 1927280, pos 1927280, pass 3, quiet 0, new in pass 1007246, runs 12672779, dead 1646199, floor -9 | pass end
+L 12 B 3 M 17: windows 3517037, pos 3517037, pass 4, quiet 0, new in pass 1589757, runs 26024948, dead 3971922, floor -9 | pass end
+L 12 B 3 M 17: windows 5739846, pos 5739846, pass 5, quiet 0, new in pass 2222809, runs 46856242, dead 8610636, floor -9 | pass end
+L 12 B 3 M 17: windows 15000001, pos 10080146, pass 7, quiet 0, new in pass 2748627, runs 146047892, dead 45126932, floor -9 TOO MANY WINDOWS | END
+## L11-B5
+L 11 B 5 M 17: windows 0, pos 0, pass 0, quiet 0, new in pass 0, runs 2, dead 0, floor -3 | new floor; input: 3 0 0 0 2 2 2 2 19 2 1 0 0 1 3 0 22 1 0 0 1 2 0 2 1 3 0 0 0 3 2 2 0 ; output: 0 1 1 1 1 1 4 3 1 5 -3 4 3 7 3 4 8 5 8 0 4 0 4 0 13 0 1 3 4 2 0 10 3
+L 11 B 5 M 17: windows 50696, pos 0, pass 0, quiet 0, new in pass 50696, runs 20000, dead 0, floor -3 | after 20000 free starts
+L 11 B 5 M 17: windows 164161, pos 6705, pass 0, quiet 0, new in pass 164161, runs 45086, dead 4360, floor -6 | new floor; input: 4 2 3 1 3 1 0 7 2 0 -2 0 3 5 21 0 3 8 19 5 -3 4 3 1 0 9 6 0 4 0 4 1 0 1 2 0 2 2 1 1 2 3 3 1 0 ; output: 0 1 1 1 1 1 4 3 10 0 10 3 10 0 7 17 -6 1 0 7 6 7 1 3 6 7 -2 0 3 6 13 4 6 13 1 3 1 6 6 15 3 0 4 0 7
+L 11 B 5 M 17: windows 5174006, pos 4975911, pass 0, quiet 0, new in pass 5174006, runs 19806133, dead 1985025, floor -9 | new floor; input: 5 14 7 4 8 1 3 0 4 0 -2 0 3 6 10 4 3 0 -3 -6 -3 0 3 11 3 0 3 3 3 4 4 3 -3 0 3 3 3 3 3 17 -2 ; output: 0 1 1 1 1 1 4 3 10 8 9 13 3 7 1 6 3 4 2 0 7 6 16 17 -9 -2 -3 4 3 4 8 6 1 0 7 11 3 7 -2 3 5
+L 11 B 5 M 17: windows 6317591, pos 6317591, pass 1, quiet 0, new in pass 6317591, runs 25159397, dead 2515947, floor -9 | pass end
+L 11 B 5 M 17: windows 15000001, pos 13910200, pass 1, quiet 0, new in pass 8682410, runs 80672214, dead 7974711, floor -9 TOO MANY WINDOWS | END
+## fuzz 17 12 90 300 11 ; 17 12 90 300 12 ; 17 6 60 300 13 ; 17 2 45 300 14 (last progress line)
+t 241 runs 199834 pool 91 windows 143 lowest by gen: -6 -5 -3 -6 -5 -3 -3 -2 0 0 0 0
+t 241 runs 193617 pool 80 windows 124 lowest by gen: -3 -3 -6 -6 -5 -3 -2 0 0 0 0 0
+t 241 runs 629173 pool 153 windows 232 lowest by gen: -6 -5 -6 -6 -5 -3
+t 241 runs 2432411 pool 216 windows 365 lowest by gen: -6 -5
+## late
+M 17 (mod 3: 2) climbing generations 5-7, N 90, runs 460802, restarts 7, lowest by generation: -3 -3 -6 -6 -6 -5 -3
+M 17 (mod 3: 2) climbing generations 8-10, N 110, runs 252235, restarts 11, lowest by generation: -3 -3 -6 -6 -5 -3 -3 -2 -3 -2
+M 15 (mod 3: 0) climbing generations 6-9, N 100, runs 312802, restarts 4, lowest by generation: -4 -4 -4 -4 -4 -4 -4 -4 -4
+M 16 (mod 3: 1) climbing generations 6-9, N 100, runs 291442, restarts 5, lowest by generation: -5 -5 -5 -5 -5 -4 -2 -2 -2
+M 15 (mod 3: 0) climbing generations 9-12, N 120, runs 404608, restarts 74, lowest by generation: -4 -4 -4 -4 -4 -4 -4 -4 -3 -4 -3 -1
+M 18 (mod 3: 0) climbing generations 1-3, N 60, runs 5956737, restarts 65, lowest by generation: -4 -4 -4

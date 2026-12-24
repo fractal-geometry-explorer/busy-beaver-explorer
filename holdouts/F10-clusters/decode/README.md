@@ -200,7 +200,7 @@ below is trusted computation or random search.
   by F. Alternating inputs lose level: m − 13, m + 13 gives payoffs about 10 lower on average. All 859 periodic inputs
   of period up to 5 that stay within 2 of m gain at least 0.75. A potential has to punish large differences between
   neighbours; in the real run neighbours differ by 4.15 trips on average, by 43 at most (200,000 visits).
-* *The statement.* **Conjecture: there is a constant c such that if all of T is at or above m, then all of F(T),
+* *The statement (see the sixth pass: c is at least 12, and it is open whether any c works).* **Conjecture: there is a constant c such that if all of T is at or above m, then all of F(T),
   F(F(T)), … is at or above m − c.** F was defined from a flat clean
   queue here; for non-halting the same bound is needed from the tape of the real run at one visit where every block in
   the queue pays more than c + 1. In
@@ -216,6 +216,33 @@ below is trusted computation or random search.
 
 This corrects the hope in the third pass that the generation minimum could be handled alone, and the fourth pass's
 remark that no candidate for a drift argument is known: the conjecture above is one.
+
+**The drift conjecture, tested harder (24 December, sixth pass): the bound found above was wrong.** The fifth pass found
+nothing below m − 6. Better searches do, so read its bullets "The statement" and "A local rule?" with this correction.
+
+* *Genuine lows go to m − 12.* From an input with every trip count at or above m, one generation can hold a block at
+  m − 9 and one at m − 12 (`c4/forced/lows.txt`; both recomputed with the separate cell-level program
+  `c4/forced/check_low.py`). For m = 0 mod 3 a low of m − 7 was found, against m − 4 before. So the constant c of the
+  conjecture is at least 12.
+* *Whether any constant works is open.* The lowest value moved from m − 6 to m − 9 to m − 12 as the searches got better.
+  No m − 15 case was found (31 million sequences started from the m − 12 case). The first examples sat behind large
+  blocks (46 and 107 above m), which suggested a bound in terms of the largest block, but that is not needed: later
+  runs found m − 12 behind a block only about 24 above m, and m − 9 behind other low blocks.
+* *Later generations.* In the searches up to 12 generations ahead, later generations were not lower than the early
+  ones, but those searches reached only m − 6, so they say little about the deeper lows.
+* *No local rule was found.* `closure.cpp` grows a rule on L neighbouring payoffs from a work list, which covers cases
+  much faster than the sampling of the fifth pass. All four runs stopped at the limit of 15 million windows, still
+  growing (longrun jobs, notes in `c4/forced/closure_results.txt`):
+
+| L | payoffs lumped from | full passes | sequences | lowest payoff | end |
+|---|---|---|---|---|---|
+| 10 | m + 3 | 6 | 71 million | m − 12 | 15 million windows, not closed |
+| 11 | m + 3 | 7 | 104 million | m − 9 | 15 million windows, not closed |
+| 12 | m + 3 | 7 | 146 million | m − 9 | 15 million windows, not closed |
+| 11 | m + 5 | 1 | 81 million | m − 9 | 15 million windows, not closed |
+
+  Since genuine lows reach m − 12, a rule that lumps all large payoffs together could only close with a floor at
+  m − 12 or lower.
 
 Rebuild: `g++ -O2 -o qsim2 c4/qsim2.cpp; ./qsim2 4194304 0`; `./qsim2 7090 2` prints the step of
 every visit; `gcc -O2 -o direct c4/direct.c` is the plain simulator that prints the same hashes.
