@@ -2,7 +2,7 @@
    Every step of the round model (NearEnd.step) is a run of the machine, and so is every whole cycle (NearEnd.cycle). *)
 From BusyCoq Require Import Individual62 ES_v3 TCGenD ExhaustD RPXr RPX RPXE IncXr IncX IncX2 TC_Borrow BorXr
   OddX OddX2 Climb MarkX Bridge GapStep Middle LeadDesc Overflow OverSmall TailH.
-From BusyCoq Require NearEnd Fill.
+From BusyCoq Require NearEnd Fill Emerge.
 From Coq Require Import List Lia ZArith.
 Import ListNotations.
 Open Scope list_scope.
@@ -404,8 +404,25 @@ Proof.
     destruct (H out Hout) as [HC HR]. split; [exact HR|]. apply (cycles_sound _ _ _ HC). apply put_ok; auto.
     constructor; [cbn; lia | exact Ht].
 Qed.
+
+(** The law of [Emerge.level_emerges] for the machine: from any gaps behind k full levels, as long as the round model goes on,
+    the machine reaches the restart tape on which the next level has m exact odd marks. *)
+Theorem machine_level_emerges ls : NearEnd.start ls -> exists N w0 l, NearEnd.start (ls ++ [l]) /\ NearEnd.lN l = N /\
+  (N + 3 = 2 ^ (Z.of_nat (length ls) + 4))%Z /\
+  forall g t s m y, (11 <= g)%Z -> Forall gap_ok t ->
+    (s = 1%nat /\ (2 * w0 + 4 * N + 21 <= g)%Z) \/ (s = 2%nat /\ (g <= 2 * w0 - 2 * N)%Z) -> m <= S (NearEnd.lh l) ->
+    NearEnd.cycles ((2 * m + s) * 2 ^ S (length ls)) (NearEnd.tape_of ls (Fill.zeros ls) g t) y ->
+    exists R, y = Fill.put ls (Fill.zeros ls) (Emerge.odR N w0 m R) /\
+      forall r, RS (enc (NearEnd.tape_of ls (Fill.zeros ls) g t) r) -->* RS (enc y r).
+Proof.
+  intros Hl. destruct (Emerge.level_emerges ls Hl) as (N & w0 & l & Hs & Hn & HN & H).
+  exists N, w0, l. split; [exact Hs|]. split; [exact Hn|]. split; [exact HN|]. intros g t s m y Hg Ht Hs1 Hm Hy.
+  destruct (H g t s m y Hg Hs1 Hm Hy) as (R & E & _). exists R. split; [exact E|].
+  apply (cycles_sound _ _ _ Hy). apply start_ok; [exact Hl | lia | exact Ht].
+Qed.
 End HoldRound.
 Print Assumptions HoldRound.cycle_sound.
 Print Assumptions HoldRound.machine_adds_one.
 Print Assumptions HoldRound.machine_near_end_law.
 Print Assumptions HoldRound.machine_level_fills.
+Print Assumptions HoldRound.machine_level_emerges.

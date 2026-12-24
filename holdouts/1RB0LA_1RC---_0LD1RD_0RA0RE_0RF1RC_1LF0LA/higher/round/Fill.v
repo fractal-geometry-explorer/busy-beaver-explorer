@@ -266,6 +266,26 @@ Proof.
     pose proof (p4big N HN). lia.
 Qed.
 
+(** How a level begins: the walker that comes out of the full levels dies in the first gap behind them, if that gap is
+    long enough, and leaves the level odd with no marks: its lead gap and its staircase. *)
+Definition begins N w0 := 2 * w0 + Z2 N + 20.
+Theorem level_begins ls N T0 w0 g t : next ls N T0 w0 -> begins N w0 <= g ->
+  cycle (tape_of ls (ones ls) g t) (put ls (zeros ls) (od N w0 0 (G (g - begins N w0) :: t))).
+Proof.
+  intros (K & He & _ & [K0 HK] & _ & H) Hg. pose proof He as (HN & _ & Hw0 & _). unfold od, put, begins in *.
+  pose proof (Z2_eq N) as HZ. pose proof (p4big N HN). pose proof (p4s N).
+  destruct (H g t ltac:(lia)) as [(t0 & -> & Hs) _].
+  destruct (H (2 * w0 - N + 15) (odd_marks N 0 ++ G (g - (2 * w0 + Z2 N + 20)) :: t) ltac:(lia)) as [_ <-].
+  unfold At at 1 in Hs.
+  pose proof (cyc 1257 _ _ _ _ _ _ _ w0 (Z.to_nat N - 1) ltac:(lia) Hs ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia) ltac:(lia)) as HC.
+  rewrite HK in HC at 1. specialize (HC ltac:(cbn [app hd]; lia)).
+  match goal with |- cycle _ ?b => match type of HC with cycle _ ?c => replace b with c; [exact HC|] end end.
+  unfold odd_marks. rewrite HK.
+  replace (2 * w0 - N + 15 + (T0 - 3 * N - 14)) with (T0 + 2 * w0 - (4 * N - 1)) by lia.
+  replace (g - 11 - (2 * w0 + Z2 N + 9)) with (g - (2 * w0 + Z2 N + 20)) by lia.
+  cbn [gz]. unfold gaps. repeat (rewrite ?map_app, <- ?app_assoc; cbn [map app cut]). reflexivity.
+Qed.
+
 (** ** The whole filling of a level *)
 Lemma full_fits N k h : 4 <= k -> N + 3 = 2 ^ k -> full N h -> forall m, (m <= h)%nat -> fits N m.
 Proof.

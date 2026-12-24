@@ -588,10 +588,20 @@ digits and `e = 2N + 3`; its group of marks has the gaps `2^e + D(m)` with
   proof assumes one thing: that the walker which passes the odd level dies somewhere behind it. The gap it leaves there
   is always long enough for the next visit. `fill_check.py` finds no difference to the round model in 880 visits, and
   the pure run has level 0 in one of these forms on all of the cycles 8 to 1,000 and level 1 on all from 40 on.
-- **What this is not.** That the machine's own run has such a near end is checked (cycles 28 to 3,000), not proved. Nor
-  is it proved how a level begins, or that a walker behind a filling level comes to its end. And
-  the law covers only the near end. Where it stops, the walkers meet the outer, not yet full levels and the remains of
-  the old main counter; the absorptions happen there, and that part has no closed form yet. The machine stays open.
+- **The levels come out of any tape (`higher/round/Emerge.v`; for the machine: `machine_level_emerges`).** Put any gaps,
+  marks and staircases behind `k` full levels. As long as no walker meets a failed condition further out, the next level
+  fills up by itself: after `s + 2m` walkers that pass the full levels (one every `2^(k+1)` restarts, `s` = 1 or 2) it
+  has `m` exact odd marks, up to all marks of a full level. The reason: a walker's first block is exact when the gap is
+  long enough, and every gap it leaves behind that block is long enough for the next one. Left out are first gaps close
+  to the level's own lead gap. `emerge_check.py` on 1,200 random tapes behind 0 to 3 full
+  levels: 1,177 follow the law, on the other 23 a walker fails.
+- **The outer region alone (`outer.py`).** It follows only the walkers that pass all full levels and keeps a staircase as
+  one object, so the pure run gets to restart 2.8 million (levels 0 to 8 full) in 3 minutes, with no failed condition.
+  How a full level breaks up depends on `j mod 4`: levels 4 and 8 both show the form with the two kinds of group swapped.
+- **What this is not.** Not proved: that the walkers never meet a failed condition in the outer region (this is where the
+  machine could still halt), that a level with all its marks also gets its own staircase and so counts as full, and
+  anything about the absorptions of the old main counter, which stand behind the levels in the real run. The machine
+  stays open.
 - **Behind the level that is filling up (observed, levels 0 to 3, in front of an endless gap; `levels_far.py`).** While
   level `j` fills, the walkers that pass it have `2N + 2` digits instead of `2N + 3`. They build groups of their own
   behind it, at every doubling of `N`, and these follow the ruler pattern too: for level 1 the walkers have 29, 60,
@@ -625,7 +635,7 @@ python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/py/passrel.py 1000000
 g++ -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/sim2 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/sim2.cpp && (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 check.py)   # round model against the jump simulator, 30 restarts, 1 min
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 levels_check.py pure 2000 && python3 levels_grow.py 4 && python3 levels_formula.py)   # the near end as a binary counter, 1 min
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && coqc NearEnd.v && python3 near_end_check.py 4 1000)   # the near-end law in Coq (8.20.1), and its tapes against the round model, 20 s
-(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && coqc -Q . BusyCoq NearEnd.v && coqc -Q . BusyCoq Fill.v && python3 fill_check.py)   # how a level fills up, in Coq and against the round model, 40 s
+(cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && coqc -Q . BusyCoq NearEnd.v && coqc -Q . BusyCoq Fill.v && coqc -Q . BusyCoq Emerge.v && python3 fill_check.py && python3 emerge_check.py 4 && python3 outer.py 6)   # how a level fills up and comes out of any tape, in Coq and against the round model, 2 min
 sh holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/busycoq/round/check_round.sh /path/to/busycoq   # every cycle of the round model is a run of the machine; the near-end law for the machine (Coq 8.20.1, 4 min)
 (cd holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round && python3 margins.py 3000)   # margins by level on the pure run and their closed forms, 30 s
 gcc -O2 -o holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.c && python3 holdouts/1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/higher/round/chain_plain.py   # the merge shortcut rule by plain simulation, n = 3..11, 15 s
