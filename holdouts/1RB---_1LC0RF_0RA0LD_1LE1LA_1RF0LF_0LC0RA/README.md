@@ -304,6 +304,12 @@ What `StageChanges` asks is that the run keeps coming back to events. Evidence: 
 . /etc/profile.d/lean.sh && holdouts/1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA/lean/check.sh
 ```
 
+## Paired with a second machine (24 December 2026)
+
+This machine halts from blank tape if and only if `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---` does, provided that that machine never
+reads a 1 in state D with three 0s on its left (Lean kernel, `StagePair.halts_iff_of_not_exit`). That condition is
+open; it held in the first 3·10^9 steps. See [`../stage-pair`](../stage-pair/README.md).
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

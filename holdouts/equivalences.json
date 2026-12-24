@@ -585,6 +585,19 @@
    "rests": "Coq, merged in busycoq BB6 (Eqv_Long45.TM108.eqv in verify/Eqv_Long45.v, commit 1db1e73; maintainer's own)",
    "date": "2026-12-13",
    "src": "holdouts/EQUIVALENCES.md#the-long45--long63-pair-13-december-2026"
+  },
+  {
+   "kind": "conditional",
+   "machines": [
+    "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---",
+    "1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA"
+   ],
+   "label": "Stage pair",
+   "how": "A joint machine with 31 rules runs both on one tape with four symbols; a closed tape language (windows of 4 + 1 + 5 cells) shows that it stops only where both halt or at the one shape of the condition.",
+   "condition": "Not Exit: in the run of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- the head never reads a 1 in state D with three 0s on its left. Not seen in the first 3*10^9 steps; open.",
+   "rests": "Lean kernel (StagePair.halts_iff_of_not_exit)",
+   "date": "2026-12-24",
+   "src": "holdouts/stage-pair/README.md"
   }
  ]
 }

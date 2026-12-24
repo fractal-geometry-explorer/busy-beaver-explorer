@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. It belongs to a family of six holdouts with almost the same table (a relabelled relative (its F plays E's part)). Their tapes are made of the words 10 and 110, grouped in sections split by 000, and they grow slowly to the left. This page lists what has been established, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 9 December 2026.</p>
+    <p class="asof">Status as of 24 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -169,6 +169,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Never halts if every change of stage returns to the stage layout</h3>
         <p>If the run from blank tape reaches an event of the stage layout, and every event of the run at which the law is undefined (a change of stage: a carry leaves R or the end of the left words) is followed by another event, the machine never halts.</p>
         <p class="where"><code>not_halts_of_stage_changes</code>, <code>StageChanges</code>, <code>lean/StageReduction.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Halts together with a second machine, unless one tape shape turns up</h3>
+        <p>This machine halts from blank tape if and only if <code>1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---</code> does, provided that <code>1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---</code> never reads a 1 in state D with three 0s on its left. A joint machine with 31 rules runs both on one tape with four symbols, and a closed tape language with 1,160 windows shows that it stops only where both halt or at that shape. The shape did not occur in the first 3&middot;10<sup>9</sup> steps (a direct run); that it never occurs is open.</p>
+        <p class="where"><code>halts_iff_of_not_exit</code>, <code>holdouts/stage-pair/lean/Pair.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

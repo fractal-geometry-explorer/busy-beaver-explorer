@@ -672,6 +672,10 @@ machine's README.
 
 `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---` halts from blank tape exactly when `1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF` does. busycoq's maintainer proved it in [`verify/Eqv_Long45.v`](https://github.com/ccz181078/busycoq/blob/1db1e73/verify/Eqv_Long45.v) (BB6 1db1e73): both machines (the second mirrored) run one common stack machine whose frames are complementary, 0 followed by n+1 ones in one and 1 followed by n+1 zeros in the other, with the right side shared. Compiled here with Coq 8.20.1 (7 s, closed under the global context, coqchk OK). Neither machine is decided.
 
+## The stage pair (24 December 2026)
+
+`1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---` halts from blank tape exactly when `1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA` does, provided that the first never reads a 1 in state D with three 0s on its left. Lean kernel, [`stage-pair`](stage-pair/README.md) (`StagePair.halts_iff_of_not_exit`). The tables differ in most entries, but the runs keep meeting: a joint machine with 31 rules runs both on a tape with four symbols, and a closed tape language with 1,160 windows leaves it only two places to stop, the common halt and the shape in the condition. The shape did not occur in 3·10^9 steps. Excluding it is open, so this is a conditional tie, and neither machine is decided.
+
 ## Count
 
 Of the 552 holdouts then open, none are newly proved equivalent here. The one-way implication
