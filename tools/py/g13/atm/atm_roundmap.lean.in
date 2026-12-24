@@ -87,4 +87,32 @@ theorem round_odd3_3 (q m : Nat) :
   rw [show m + 1 + q = (m + q) + 1 by omega, show 3 * m + 8 + 1 + 3 * q = (3 * m + 3 * q + 8) + 1 by omega]
   rfl
 
+theorem iterA_one (a a' : AState) (h : next a = some a') : iterA 1 a = some a' := by
+  simp only [iterA, h]
+
+theorem iterA_chain : ∀ (j k : Nat) (a a' a'' : AState), iterA j a = some a' → iterA k a' = some a'' →
+    iterA (j + k) a = some a'' := by
+  intro j
+  induction j with
+  | zero => intro k a a' a'' h1 h2; cases h1; rw [Nat.zero_add]; exact h2
+  | succ j ih =>
+    intro k a a' a'' h1 h2
+    rw [show j + 1 + k = (j + k) + 1 by omega]
+    simp only [iterA] at h1 ⊢
+    cases e : next a with
+    | none => rw [e] at h1; cases h1
+    | some a₁ => rw [e] at h1; exact ih k a₁ a' a'' h1 h2
+
+/-- `j` plain gliders, as a segment. -/
+theorem pops0 (sp : Sep) (S : List (Nat × Sep)) (B : List Nat) (j r b c : Nat) :
+    iterA j ⟨(r + 2 * j, sp) :: S, true, (b + 1) :: (c + 1) :: B⟩ =
+      some ⟨(r, sp) :: S, true, (b + 1 + j) :: (c + 1 + 3 * j) :: B⟩ := by
+  have := pops sp S B j r b c 0
+  rw [Nat.add_zero] at this
+  rw [this]; rfl
+
+set_option linter.unusedSimpArgs false
+set_option linter.unusedVariables false
+
+GENERATED
 end NS

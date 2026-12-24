@@ -463,6 +463,43 @@ added to the first. At (b mod 4, c mod 16, d mod 16) there are 404 linear classe
 different sets of slopes. So the round map is a Collatz-like map on lists of blocks, with branches chosen by the
 base-4 digits of every block after the first.
 
+## The two-block map proved, and the halting route (24 December 2026, third part)
+
+**The two-block table is proved in Lean up to two classes.** `tools/py/g13/atm/roundproof.py` plays a round with
+symbolic block lengths b = 4q + r, c = M·m + s (q and m arbitrary) and writes the Lean proof: one lemma per move
+(`rfl` on the rule, or `sweepA` unfolded with the conditions it decided), `pops0` for the gliders of a run, and
+`iterA_chain` to join them. When a decision depends on q or m the class is not one branch and it is split by the
+next base-4 digit of c. `lean/RoundMap.lean` now has, besides the four theorems above, 52 generated ones
+(`round_odd1_c5_mod16` and so on): for odd b, all 28 one-branch classes of c mod 16, 12 of the 16 classes left at
+c mod 64, and 12 of the 16 left at c mod 256. Not proved: c = 5 or 6 mod 256 (for b = 1 and 3 mod 4). Each
+theorem holds from a smallest b and c of its class on (stated in its comment), and each was also compared with
+`atm.py` on 16 values.
+
+So for two-block round starts the round map is a theorem for every even b and, for odd b, for 254 of every 256
+values of c. The file checks in 40 seconds.
+
+**Which small round starts halt, and what leads to them.** `tools/py/g13/atm/preimages.py 1 42` takes all 974,939
+lists of 2 to 5 blocks (each at least 1) with total at most 42 and plays six rounds from each.
+
+- 137,036 halt; all but 16 of them already contain a later block of 1 or 2.
+- Only 16 of the halting ones have all later blocks at least 3. All halt in the second round, and all are of one
+  shape: a fully crossed prefix, a block of 4, and one of the seven bad tails of the seventh part, for example
+  [5, 4, 17, 6], [13, 4, 8, 7, 7], [3, 10, 4, 17, 6], [7, 6, 4, 17, 6].
+- The seven bad tails act as one: behind any prefix they leave the same blocks 1, 28, 6. The first round gives
+  [x, y, 1, 28, 6], and in the cases seen the machine halts when x is odd and y even ([5, 4, T] gives [1, 6, 1, 28, 6]); otherwise
+  the block of 1 is absorbed ([9, 4, T] gives [2, 9, 1, 28, 6], then [9, 7, 28, 6]).
+- **None of the 16 is the next round start of any of the 974,939 states.** In this range the halting round starts
+  with ordinary blocks have no predecessor at all: a round does not produce them.
+
+Why a round does not produce them: among the 255,595 round starts of this kind with total at most 40, the next
+round start has 4 as second block only when its first block is 1, 2 or 3 (a block of 4 is made by a split on a
+first block of 1, and the round then ends at once). A block of 4 further back, behind a crossed prefix, does occur
+in next round starts, but in the examples it was already in the list before the round, with the same blocks
+behind it.
+
+So the halting route found so far cannot be entered from small states. This is a search, not a proof, and it does
+not cover lists of six or more blocks or totals above 42.
+
 ## Later
 
 Items 2 and 3 of the 9 December list are done (section "The round as arithmetic": the moves are chained in Lean as
@@ -535,6 +572,7 @@ python3 tools/py/g13/atm/onemap.py 1 10 5                    # one round from ev
 python3 tools/py/g13/atm/tails.py 1 44 30                    # the tails behind a crossed block of 4 that go wrong in one round
 python3 tools/py/g13/atm/roundfit.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB   # the round map on two blocks as affine branches (about two minutes)
 python3 tools/py/g13/atm/roundfit3.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB  # the same for three blocks (about five minutes)
+python3 tools/py/g13/atm/preimages.py 1 42   # small halting round starts and their predecessors (two minutes)
 python3 tools/py/g13/atm/atmlean.py 1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB roundmap | diff - holdouts/1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB/lean/RoundMap.lean
 python3 tools/py/g13/atm/chains.py 1 64 320           # chains of quarter rounds from two-block starts; none leaves the rules
 python3 tools/py/g13/atm/census.py 1 40000 60 6       # what is still outside the rules

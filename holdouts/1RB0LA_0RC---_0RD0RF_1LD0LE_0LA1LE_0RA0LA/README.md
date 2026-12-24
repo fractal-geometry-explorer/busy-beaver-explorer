@@ -566,6 +566,21 @@ added to the first. At (b mod 4, c mod 16, d mod 16) there are 404 linear classe
 different sets of slopes. So the round map is a Collatz-like map on lists of blocks, with branches chosen by the
 base-4 digits of every block after the first.
 
+## The two-block map proved, and the halting route (24 December 2026, third part)
+
+**The two-block table is proved in Lean up to two classes.** `tools/py/g13/atm/roundproof.py` plays a round with
+symbolic block lengths b = 4q + r, c = M·m + s (q and m arbitrary) and writes the Lean proof: one lemma per move
+(`rfl` on the rule, or `sweepA` unfolded with the conditions it decided), `pops0` for the gliders of a run, and
+`iterA_chain` to join them. When a decision depends on q or m the class is not one branch and it is split by the
+next base-4 digit of c. `lean/RoundMap.lean` now has, besides the four theorems above, 52 generated ones
+(`round_odd1_c5_mod16` and so on): for odd b, all 28 one-branch classes of c mod 16, 12 of the 16 classes left at
+c mod 64, and 12 of the 16 left at c mod 256. Not proved: c = 120 or 157 mod 256 (for b = 1 and 3 mod 4). Each
+theorem holds from a smallest b and c of its class on (stated in its comment), and each was also compared with
+`atm.py` on 16 values.
+
+So for two-block round starts the round map is a theorem for every even b and, for odd b, for 254 of every 256
+values of c. The file checks in 40 seconds.
+
 ## Later
 
 Items 2 and 3 of the 9 December list are done (section "The round as arithmetic": the moves are chained in Lean as
