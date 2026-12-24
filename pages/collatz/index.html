@@ -112,7 +112,7 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 </section>
 
 <section class="band" id="machine" style="background:var(--pan)">
-<style>.slotsN{display:grid;gap:4px;margin:16px auto}.slotsN div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(18px,4vw,26px);border:2px solid var(--ln)}.slotsN .st{border:3px solid var(--tl)}.slotsN .en{background:var(--cl);color:#fff;border-color:var(--cl)}.word{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:.08em;min-height:30px}.big{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}.perms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.perms figure{margin:0;text-align:center}.perms figcaption{font-size:14px;color:var(--mut)}.wire{width:100%;height:auto;display:block}.wirebox{overflow-x:auto;margin:6px 0 14px}.drvbox{margin:4px 0 16px}.drvbox h4{margin:14px 0 6px;font-size:16px}.drvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}.drvg>div{border:1px solid var(--ln);border-radius:8px;padding:8px 10px;overflow-x:auto}.drvl{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.7;white-space:nowrap}.drvl .pt{color:var(--mut);margin-left:8px}.drvl .po{color:var(--cl);font-weight:700}.seedbr{margin-top:16px;border-top:1px solid var(--ln);padding-top:12px}.seedbr h3{margin:0 0 6px;font-size:18px}.seedbr table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.seedbr td,.seedbr th{padding:3px 8px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}.seedbr th{color:var(--mut);font-weight:600}.bitrows{font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;white-space:pre}.bitrows .z{opacity:.3}.bitrows .own{color:var(--tl);font-weight:800}.bitrows .sp{color:var(--mut)}.bitrows .sum{border-top:2px solid var(--ink);margin-top:3px;padding-top:3px;font-weight:800}</style>
+<style>.slotsN{display:grid;gap:4px;margin:16px auto}.slotsN div{aspect-ratio:1;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:clamp(18px,4vw,26px);border:2px solid var(--ln)}.slotsN .st{border:3px solid var(--tl)}.slotsN .en{background:var(--cl);color:#fff;border-color:var(--cl)}.word{font-family:ui-monospace,Menlo,monospace;font-size:20px;font-weight:800;letter-spacing:.08em;min-height:30px}.big{font-family:ui-monospace,Menlo,monospace;font-size:14px;overflow-wrap:anywhere}.perms{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:14px 0}.perms figure{margin:0;text-align:center}.perms figcaption{font-size:14px;color:var(--mut)}.wire{width:100%;height:auto;display:block}.wirebox{overflow-x:auto;margin:6px 0 14px}.drvbox{margin:4px 0 16px}.drvbox h4{margin:14px 0 6px;font-size:16px}.drvg{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}.drvg>div{border:1px solid var(--ln);border-radius:8px;padding:8px 10px;overflow-x:auto}.drvl{font-family:ui-monospace,Menlo,monospace;font-size:12.5px;line-height:1.7;white-space:nowrap}.drvl .pt{color:var(--mut);margin-left:8px}.drvl .po{color:var(--cl);font-weight:700}.rdh{margin:22px 0 6px;font-size:17px}.rdtl{display:flex;height:42px;border-radius:6px;overflow:hidden;margin:6px 0 4px;font-size:12px;font-weight:700}.rdtl>div{display:grid;place-items:center;color:#fff;min-width:18px;border-right:1px solid var(--bg);white-space:nowrap;overflow:hidden}.rdtll{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--mut)}.rdtll span:before{content:"";display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;background:var(--c)}.seedbr{margin-top:16px;border-top:1px solid var(--ln);padding-top:12px}.seedbr h3{margin:0 0 6px;font-size:18px}.seedbr table{border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}.seedbr td,.seedbr th{padding:3px 8px;text-align:right;border-bottom:1px solid var(--ln);white-space:nowrap}.seedbr th{color:var(--mut);font-weight:600}.bitrows{font-family:ui-monospace,Menlo,monospace;font-size:12px;line-height:1.5;white-space:pre}.bitrows .z{opacity:.3}.bitrows .own{color:var(--tl);font-weight:800}.bitrows .sp{color:var(--mut)}.bitrows .sum{border-top:2px solid var(--ink);margin-top:3px;padding-top:3px;font-weight:800}</style>
 <div class="w">
 <h2>It works: a real <span id="mnh">3</span>-slot machine</h2>
 <div class="row" style="margin-bottom:8px"><label for="mn">Number of slots</label><select id="mn"><option>2</option><option selected>3</option><option>4</option><option>5</option></select></div>
@@ -134,14 +134,26 @@ table{border-collapse:collapse;width:100%}td,th{padding:6px 8px;border-bottom:1p
 <div id="mderiv"></div>
 </div>
 <h3 id="readout" style="margin-top:28px">Reading out the answer</h3>
-<p>There's a catch at the end. The question F only asks whether the final number is odd or even. But every slot's record 1 + 3<sup>i</sup>·H has the same parity, because 3<sup>i</sup> is odd. Right when the moves finish, the number's parity says nothing about which slot it's in.</p>
-<p>A few extra steps fix this. Two records in slots i and j differ by 3<sup>i</sup>·H − 3<sup>j</sup>·H, a power of 3 times (3<sup>d</sup> − 1)·H with d = |i − j|. If H is odd, that difference has only a few factors of 2: exactly one when d is odd, and a few more when d is even. So the two numbers share only their last few binary digits, and they differ at the next one. By the last-digits rule they take identical steps while those shared digits last, and then their parities split. Pick two slots and an odd H to watch it happen.</p>
+<p>There's a catch at the end. The question F only asks whether the final number is odd or even. But every slot's record 1 + 3<sup>j</sup>·H′ has the same parity, because 3<sup>j</sup> is odd. Right when the moves finish, the number's parity says nothing about which slot it's in.</p>
+<div id="rdnow"></div>
+<h4 class="rdh">The slots' paths branch apart</h4>
+<p>A few extra steps fix this. Two records in slots i and j differ by 3<sup>i</sup>·H′ − 3<sup>j</sup>·H′, a power of 3 times (3<sup>d</sup> − 1)·H′ with d = |i − j|. The number 3<sup>d</sup> − 1 has exactly one factor of 2 when d is odd, and more when d is even: for d = 1 to 8 the counts are 1, 3, 1, 4, 1, 3, 1, 5. (For even d it is 2 plus the number of 2s in d.) If H′ is odd, that is all the 2s in the difference. So the two numbers share only their last few binary digits and differ at the next one. By the last-digits rule they take identical steps while those shared digits last, and then their parities split.</p>
+<p>The table runs every slot at once. The last column counts the groups of slots that have had identical parities so far. Each split breaks a group in two, so the paths branch apart like a tree until every slot has its own.</p>
 <div class="pan">
-<div class="row"><label for="rdi">Slot i</label><select id="rdi"></select><label for="rdj">slot j</label><select id="rdj"></select><label for="rdh">H =</label><input id="rdh" value="1" inputmode="numeric" style="width:6em"></div>
+<div class="row"><label for="rdh">H′ =</label><input id="rdh" value="1" inputmode="numeric" style="width:9em"><button id="rduse">Use the machine's H′</button></div>
 <div class="scroll"><table class="stack" id="rdtab" style="margin-top:10px"></table></div>
 <p id="rdmsg" class="small" aria-live="polite" style="margin:6px 0 0"></p>
 </div>
-<p>So the starting number gets one more short block at the bottom of the final H, the <b>read-out</b>. Its digits are chosen so that, that many steps after the moves end, the number is odd exactly when the token sits in the "yes" slot. The six-step prefix from the packing section then makes that the very last step F looks at, so F(x) is the program's answer. The draft shows that the read-out needs only about log(number of slots) extra digits, because the shared digits of two different records run out that fast.</p>
+<h4 class="rdh">Building the read-out block</h4>
+<p>The fix is one more short block of digits. H′ is still free above the digits the moves used, and adding 2<sup>K</sup>·Δ to H adds exactly 3<sup>S</sup>·Δ to H′, so the starting number can give H′ any ending we like. Choose its last ℓ digits, the <b>read-out</b>, so that ℓ − 1 steps after the moves end, the number is odd exactly when the token sits in a "yes" slot. Tick the yes slots, and the page searches for the shortest read-out that does it.</p>
+<div class="pan">
+<div class="row" id="rdyes"></div>
+<div id="rdblk" aria-live="polite"></div>
+</div>
+<h4 class="rdh">Where the read-out sits in the whole number</h4>
+<p>One last piece lines everything up with the question F. F looks at the parity after exactly as many steps as x has binary digits. The six-step prefix from the packing section pads x so that this count lands right after the read-out:</p>
+<div id="rdtl"></div>
+<p>So F(x) is the program's answer. For 2 to 5 slots, every choice of yes slots needs a read-out of at most 2, 4, 6 or 7 digits. The compiler in <a href="#compile">compile your own program</a> does exactly this for every program.</p>
 </div>
 </section>
 
@@ -517,19 +529,46 @@ function mdraw(){$('mbits').innerHTML=mx.map((b,j)=>`<label><input type="checkbo
 $('mstep').addEventListener('click',()=>{if(mt<MP.length){mt++;mdraw()}});$('mrun').addEventListener('click',()=>{mt=MP.length;mdraw()});$('mrst').addEventListener('click',()=>{mt=0;mdraw()});
 
 /* read-out: parities of two slots split */
-$('rdi').innerHTML=$('rdj').innerHTML=[0,1,2,3,4].map(i=>`<option>${i}</option>`).join('');$('rdj').value='1';
-function rddraw(){const i=+$('rdi').value,j=+$('rdj').value;let H;try{H=BigInt($('rdh').value.trim())}catch(e){$('rdmsg').textContent='Type a whole number.';return}
- if(H<1n||H%2n===0n){$('rdmsg').textContent='Use an odd H, 1 or more.';$('rdtab').innerHTML='';return}
- if(i===j){$('rdmsg').textContent='Pick two different slots.';$('rdtab').innerHTML='';return}
- const X=1n+p3(i)*H,Y=1n+p3(j)*H;let d=X>Y?X-Y:Y-X,v=0;while(d%2n===0n){d/=2n;v++}
- const n=v+1;let x=X,y=Y,h='<thead><tr><th>Step</th><th>Slot '+i+'</th><th>Slot '+j+'</th><th>Parities</th></tr></thead><tbody>';
- for(let t=0;t<=n;t++){const ox=(x&1n)===1n,oy=(y&1n)===1n,same=ox===oy;
-  const cel=(z,o)=>`<td class="mono">${esc(short(z))} <span class="${o?'o':'e'}" style="padding:0 5px;border-radius:3px;font-size:12px">${o?'odd':'even'}</span></td>`;
-  h+=`<tr${t===v?' style="outline:2px solid var(--cl)"':''}><td>${t}</td>${cel(x,ox)}${cel(y,oy)}<td>${same?'same':'<b style="color:var(--cl)">split</b>'}</td></tr>`;x=T(x);y=T(y)}
+let RO=null,RY=null;
+const pbadge=o=>`<span class="${o?'o':'e'}" style="padding:0 5px;border-radius:3px;font-size:12px">${o?'odd':'even'}</span>`;
+function rdAll(){
+ if(!RY||RY.length!==NS)RY=[...Array(NS).keys()].map(j=>j===NS-1);
+ if(!RO){$('rdnow').innerHTML='<p class="small mut">Build a sequence of moves above to see this with the machine\'s own numbers.</p>'}
+ else{let h='<thead><tr><th>slot j</th><th>1 + 3<sup>j</sup>·H′</th><th>last digits</th><th>parity</th></tr></thead><tbody>';
+  for(let j=0;j<NS;j++){const z=1n+p3(j)*RO.b,bs=z.toString(2);h+=`<tr${j===RO.land?' style="outline:2px solid var(--cl)"':''}><td>${j}${j===RO.land?' (token)':''}</td><td class="mono">${esc(short(z))}</td><td class="mono">…${bs.slice(-8)}</td><td>${pbadge((z&1n)===1n)}</td></tr>`}
+  $('rdnow').innerHTML=`<p>Take the moves you built above, <b>${RO.word.join(' ')}</b>. They end with H′ = ${esc(short(RO.b))} and the token in slot ${RO.land}. Right after the moves, the slots hold these numbers. Every one has the same parity, so the token's slot can't be read off yet.</p><div class="scroll"><table class="stack">${h}</tbody></table></div>`}
+ if(RO)$('rdh').value=RO.b.toString();
+ $('rdyes').innerHTML='<span class="small">Yes slots:</span>'+RY.map((y,j)=>`<label class="small" style="display:inline-flex;gap:4px;align-items:center"><input type="checkbox" data-j="${j}"${y?' checked':''}> ${j}</label>`).join('');
+ $('rdyes').querySelectorAll('input').forEach(c=>c.addEventListener('change',()=>{RY[+c.dataset.j]=c.checked;rdBlock()}));
+ rddraw();rdBlock()}
+function rddraw(){let H;try{H=BigInt($('rdh').value.trim())}catch(e){$('rdmsg').textContent='Type a whole number.';$('rdtab').innerHTML='';return}
+ if(H<1n){$('rdmsg').textContent='Use H′ of 1 or more.';$('rdtab').innerHTML='';return}
+ let xs=[...Array(NS).keys()].map(j=>1n+p3(j)*H),hist=xs.map(()=>''),h='<thead><tr><th>Step</th>'+xs.map((_,j)=>`<th>Slot ${j}</th>`).join('')+'<th>Groups</th></tr></thead><tbody>',t=0,G=1,prev=1;
+ for(;t<80;t++){const ps=xs.map(x=>(x&1n)===1n);hist=hist.map((q,j)=>q+(ps[j]?'1':'0'));G=new Set(hist).size;
+  h+=`<tr${G>prev?' style="outline:2px solid var(--cl)"':''}><td>${t}</td>${xs.map((x,j)=>`<td class="mono">${esc(short(x))} ${pbadge(ps[j])}</td>`).join('')}<td>${G}${G>prev?' (split)':''}</td></tr>`;prev=G;
+  if(G===NS)break;xs=xs.map(T)}
  $('rdtab').innerHTML=h+'</tbody>';
- const bx=X.toString(2),by=Y.toString(2);
- $('rdmsg').innerHTML=`The records are ${X} and ${Y} (binary …${bx.slice(-Math.min(bx.length,v+3))} and …${by.slice(-Math.min(by.length,v+3))}). Their difference has exactly ${v} factor${v===1?'':'s'} of 2, so they share ${v===1?'only their last binary digit':`their last ${v} binary digits`}. They take ${v===1?'the same first step':`the same ${v} steps`}, and at step ${v} one is odd and the other is even.`}
-['rdi','rdj','rdh'].forEach(id=>$(id).addEventListener('input',rddraw));
+ $('rdmsg').innerHTML=G===NS?`By step ${t} every slot has its own parity history, so a few steps after the moves the number's path already depends on its slot.`:`The slots haven't all separated within 80 steps. H′ probably has many factors of 2; try an odd H′.`}
+function rdBlock(){const want=RY.map(y=>y?1:0);let L=0,tb=-1n;
+ const parAt=(x,m)=>{for(let q=0;q<m;q++)x=T(x);return Number(x&1n)};
+ for(let l=1;l<=16&&tb<0n;l++)for(let t=0n;t<(1n<<BigInt(l));t++){if(want.every((w,j)=>parAt(1n+p3(j)*t,l-1)===w)){L=l;tb=t;break}}
+ if(tb<0n){$('rdblk').innerHTML='<p class="small">No read-out up to 16 digits.</p>';rdTimeline(0);return}
+ const tbits=tb.toString(2).padStart(L,'0');
+ let h=`<p style="margin:10px 0 6px">Shortest read-out: <b>ℓ = ${L}</b> digit${L>1?'s':''}, <span class="mono"><b>${tbits}</b></span>. The table puts each slot's record with an H′ ending in ${tbits} and runs it ${L-1} step${L-1===1?'':'s'}. Only those last ${L} digits matter for these steps.</p>`;
+ let xs=[...Array(NS).keys()].map(j=>1n+p3(j)*tb),tab='<thead><tr><th>Step</th>'+xs.map((_,j)=>`<th>Slot ${j}${RY[j]?' (yes)':''}</th>`).join('')+'</tr></thead><tbody>';
+ for(let t=0;t<L;t++){tab+=`<tr${t===L-1?' style="outline:2px solid var(--cl)"':''}><td>${t}</td>${xs.map(x=>`<td>${pbadge((x&1n)===1n)}</td>`).join('')}</tr>`;xs=xs.map(T)}
+ h+=`<div class="scroll"><table class="stack">${tab}</tbody></table></div>`;
+ if(RO){const MK=1n<<BigInt(RO.k),ML=1n<<BigInt(L);const D=(((inv3pow(RO.s,L)*(tb-RO.b))%ML)+ML)%ML;const Hn=RO.r+MK*D,Bn=RO.b+p3(RO.s)*D,xn=1n+p3(RO.i)*Hn;
+  let v=xn;for(let q=0;q<RO.k+L-1;q++)v=T(v);const odd=(v&1n)===1n,yes=RY[RO.land],ok=odd===yes&&Bn%ML===tb;
+  h+=`<p style="margin:10px 0 0">For the machine above, that means adding 2<sup>${RO.k}</sup> × ${D} to H, which makes H′ = ${esc(short(Bn))}, ending in ${tbits}. The new starting number is</p><div class="big">${esc(short(xn))}</div><p style="margin:6px 0 0">Running it for ${RO.k} + ${L-1} = ${RO.k+L-1} steps gives a${odd?'n odd':'n even'} number. The token ends in slot ${RO.land}, which is ${yes?'a yes slot':'not a yes slot'}${ok?'. They agree.':' (mismatch!)'}</p>`}
+ $('rdblk').innerHTML=h;rdTimeline(L)}
+function rdTimeline(L){if(!RO){$('rdtl').innerHTML='<p class="small mut">Build a sequence of moves above to see the layout.</p>';return}
+ const seg=[['prefix',6,'var(--mut)']];RO.word.forEach((c,q)=>seg.push([c,BL[c].k,q%2?'#1f7a6d':'var(--tl)']));if(L>1)seg.push(['read-out',L-1,'var(--cl)']);
+ const N=6+RO.k+Math.max(0,L-1);
+ $('rdtl').innerHTML=`<div class="rdtl">${seg.map(([n,w,c])=>`<div style="flex:${w} 0 0;background:${c}" title="${n}: ${w} steps">${w>=4?n:''}</div>`).join('')}<div style="flex:0 0 42px;background:var(--ink)" title="the parity F reads">F</div></div>
+ <div class="rdtll"><span style="--c:var(--mut)">six-step prefix: 6 steps</span><span style="--c:var(--tl)">moves ${RO.word.join(' ')}: ${RO.k} steps</span>${L>1?`<span style="--c:var(--cl)">read-out: ${L-1} step${L-1===1?'':'s'}</span>`:''}<span style="--c:var(--ink)">F reads the parity here</span></div>
+ <p class="small mut" style="margin:6px 0 0">With the prefix, x gets exactly 6 + ${RO.k}${L>1?' + '+(L-1):''} = ${N} binary digits, so F asks about the parity after ${N} steps, which is the end of the read-out.</p>`}
+$('rdh').addEventListener('input',rddraw);$('rduse').addEventListener('click',()=>{if(RO){$('rdh').value=RO.b.toString();rddraw()}});
 
 /* slot axis (static) */
 {const ax=$('slotaxis');let h='';[10,26,42,58,74,90].forEach((p,i)=>{h+=`<div class="dot${i===2?' tok':''}" style="left:${p}%">${i}</div>`});h+='<span class="axl" style="left:0">fewer odd steps</span><span class="axl" style="right:0">more odd steps</span>';ax.innerHTML=h}
@@ -627,12 +666,13 @@ function machine(){const i=+$('ms').value;$('mword').textContent=word.length?wor
  let k=0,s=0,C=0n,g=[...Array(NS).keys()],path=[i];
  for(const c of word){const B=BL[c];C=p3(B.s)*C+(1n<<BigInt(k))*B.C;k+=B.k;s+=B.s;g=g.map(x=>B.g[x]);path.push(g[i])}
  let sl='';
- if(!word.length){for(let j=0;j<NS;j++)sl+=`<div class="${j===i?'st':''}">${j}</div>`;$('mslots').innerHTML=sl;$('mout').innerHTML='<p class="small mut">Add a move to build a program.</p>';$('mseed').innerHTML='';return}
+ if(!word.length){for(let j=0;j<NS;j++)sl+=`<div class="${j===i?'st':''}">${j}</div>`;$('mslots').innerHTML=sl;$('mout').innerHTML='<p class="small mut">Add a move to build a program.</p>';$('mseed').innerHTML='';RO=null;rdAll();return}
  const M=1n<<BigInt(k);let r=(inv3pow(s,k)*(((C%M)+M)%M))%M;const b=(p3(s)*r-C)/M;
  const x=1n+p3(i)*r;let v=x;for(let t=0;t<k;t++)v=T(v);
  let land=-1;for(let j=0;j<NS;j++)if(v===1n+p3(j)*b){land=j;break}
  for(let j=0;j<NS;j++)sl+=`<div class="${j===land?'en':''} ${j===i?'st':''}">${j}</div>`;$('mslots').innerHTML=sl;
  seedParts(i,k,r,x,b);
+ RO={i,k,s,r,b,land,word:[...word]};rdAll();
  $('mout').innerHTML=`<p style="margin:0 0 6px">Starting number (slot ${i}'s record, a ${x.toString().length}-digit number):</p><div class="big">${esc(short(x))}</div>
  <p style="margin:10px 0 0">After <b>${k}</b> Collatz steps the number equals 1 + 3<sup>${land}</sup>·H′, where H′ is the new value of the higher digits, so it sits in <b style="color:var(--cl)">slot ${land}</b>. The moves predicted the path ${path.join(' → ')}, ending in slot <b>${g[i]}</b>${land===g[i]?'. They agree.':'.'}</p>`}
 $('mn').addEventListener('change',()=>setWidth(+$('mn').value));
@@ -823,7 +863,7 @@ $('cpnext').addEventListener('click',()=>{cpStop();const s=cpR.segs.find(s=>s.to
 $('cpfin').addEventListener('click',()=>{cpStop();cpT=cpR.N;cpDraw()});$('cprst').addEventListener('click',()=>{cpStop();cpT=0;cpDraw()});
 $('cpall').addEventListener('click',cpAll);
 
-hero();twins();rddraw();mdraw();lsdraw();fdraw();ddraw();dinv();dmap();newLine();setWidth(3);sw();stage();pack();cpLoad(0);drawChart($('schR'),[]);drawChart($('schS'),[]);
+hero();twins();mdraw();lsdraw();fdraw();ddraw();dinv();dmap();newLine();setWidth(3);sw();stage();pack();cpLoad(0);drawChart($('schR'),[]);drawChart($('schS'),[]);
 }
 </script>
 <script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('#hx,#tx,#tk').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
