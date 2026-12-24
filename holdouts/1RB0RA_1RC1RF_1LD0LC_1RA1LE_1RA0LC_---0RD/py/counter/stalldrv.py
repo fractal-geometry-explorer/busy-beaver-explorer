@@ -21,49 +21,44 @@ def exitB(tape,state,k):
     S=o[3][o[3].index('^')+1:]
     B=3*2**(k-1)
     return '110110'*k+'^'+predict(S,B),'D'
-def drive(tape,state,x0,log,maxw=40,room=10**9):
-    t0=time.time(); w=0
+def anyjump(tape,state,x0):
+    t2,st,info=jump(tape,state,x0,None)
+    if t2 is None:
+        t2,st,info2=jump2(tape,state,x0,None)
+        info=info2 if t2 is not None else (info,info2)
+    return t2,st,info
+def fmt(v): return str(v) if v<10**9 else '%.3e'%v
+def drive(tape,state,x0,log,maxw=40):
+    """jump to the overflow, pass it, repeat. After every jump the tape is written with the head just right of the entry
+    cell, so the entry cell is the one before the '^'."""
+    w=0
     while w<maxw:
-        t2,st,info=jump(tape,state,x0,log)
+        t2,st,info=anyjump(tape,state,x0)
         if t2 is None:
             R,end=entries(tape,state,x0,3000)
-            if end and end.startswith('EXT'):
-                p=end.split(); return 'EXT',p[3][:-1]+'^0',len(R)
-            def cz(x):
-                x=re.sub(r'(1001){5,}',lambda m:'[%d]'%(len(m.group(0))//4),x)
-                return re.sub(r'(1101){5,}',lambda m:'[R%d]'%(len(m.group(0))//4),x)
-            log('  entries after the failure: %d, end %s'%(len(R),str(end)[:60]))
-            for n in (0,1,2,3,200,201,202,203,len(R)-2,len(R)-1):
-                if 0<=n<len(R):
-                    sl=split_left(R[n][0]); log('   %d %s %s %s | %s'%(n,R[n][2],(sl[0],sl[1],sl[2]) if sl else None,cz(R[n][0])[-50:],cz(R[n][1])[-170:]))
-            return 'STOP '+str(info),tape,(state,x0)
-        sl=split_left(t2[:t2.index('^')] if '^' in t2 else t2)
-        L,k=info['L'],info['k']
-        log('  width %d%s: at the overflow the run in the right part has %d hits (%d digits); %d entries per period, count +%d, hits +%d'%(k,' with 10110' if L else '',info['i'],len(urun(info['i']))//4,info['P'],info['dC'],info['di']))
-        if L:
-            # direct through the cheap overflow
-            R,end=entries(t2,st,x0+0,6*info['P']+40)
-            if end and end.startswith('EXT'): p=end.split(); return 'EXT',p[3][:-1]+'^0',k
-            if not R: return 'STOP no entries after the overflow '+str(end)[:60],t2,st
-            left,right,st=R[-1]; sl=split_left(left)
-            if sl is None or sl[1]!=k+1: return 'STOP overflow with 10110 not passed: '+str(sl[:3] if sl else None),t2,st
-            x0+= len(left)-len(t2[:t2.index('^')])    # the counter grew on the left
-            tape,state=left+'^'+right,st; w+=1
-        else:
-            # replay entries up to the last one before the overflow, then the excursion
-            cur,cs=t2,st
-            R,end=entries(cur,cs,x0,4*info['P']+20)
+            if end and end.startswith('EXT'): return 'EXT',end.split()[3][:-1]+'^0',len(R)
+            return 'STOP '+str(info)[:200],tape,(state,x0)
+        L,k=info['L'],info['k']; x0=t2.index('^')-1
+        log('  width %d%s: form %d, number %s; period %d entries, count +%d, number +%d'%(k,' with 10110' if L else '',info.get('form',1),fmt(info['i']),info['P'],info['dC'],info['di']))
+        R,end=entries(t2,st,x0,3*info['P']+60 if L else 4*info['P']+20,20000000000 if L else 1000000000)
+        if L:                       # the cheap overflow, simulated
+            if end and end.startswith('EXT'): return 'EXT',end.split()[3][:-1]+'^0',k
+            if not R: return 'STOP no entries after the overflow '+str(end)[:60],t2,(st,x0)
+            left,right,s_=R[-1]; sl=split_left(left)
+            if sl is None or sl[1]!=k+1: return 'STOP overflow with 10110 not passed: '+str(sl[:3] if sl else None),t2,(st,x0)
+            tape,state,x0=left+'^'+right,s_,len(left)-1
+        else:                       # replay to the last entry before the overflow, then the excursion rule
             last=None
             for left,right,s_ in R:
                 sl=split_left(left)
                 if sl is None or sl[0] or sl[1]!=k: break
                 last=(left+'^'+right,s_)
-            if last is None: return 'STOP lost the counter near the overflow',t2,st
+            if last is None: return 'STOP lost the counter near the overflow',t2,(st,x0)
             tb,sb=exitB(last[0],last[1],k)
-            if tb is None: return 'STOP excursion entry: '+sb,last[0],last[1]
-            # after the excursion the counter is L-form width k with 6 more cells on the left... positions shift
-            tape,state=tb,sb; x0+=3; w+=1      # the excursion leaves the counter 3 cells further left
-    return 'MAXW',tape,state
+            if tb is None: return 'STOP excursion entry: '+sb,last[0],(last[1],x0)
+            tape,state,x0=tb,sb,last[0].index('^')-1+3
+        w+=1
+    return 'MAXW',tape,(state,x0)
 def first_L(tape,state,x0,k,Cmin,nev):
     R,end=entries(tape,state,x0,nev,60000000000)
     for left,right,st in R:
@@ -103,4 +98,5 @@ if __name__=='__main__':
     x0=x0_last_block(t)
     print('start k',s['k'],'L',bool(s['L']),comp(s['Y'])[-60:],'x0',x0,flush=True)
     r=drive(t,'C',x0,lambda x:print(x[:300],flush=True),maxw=int(sys.argv[3]) if len(sys.argv)>3 else 12)
-    print(r[0], comp(r[1])[-300:] if isinstance(r[1],str) else r[1])
+    print(r[0], comp(r[1])[-300:])
+    if len(sys.argv)>4: open(sys.argv[4],'w').write('%s\n%s\n%s\n'%r)

@@ -19,6 +19,6 @@ int main(int c,char**v){
     pos=np;
     if((exit&&(ex%every==0||ex>=NB))||(newr&&hi>hi0)){ printf("%lld%s ",ex,newr?"R":""); int e=hi; while(e>base&&t[e]==0)e--; for(int q=base;q<=e;q++){ if(q==pos&&!exit)putchar('^'); putchar('0'+t[q]); } printf("\n"); }
     if(ex>=NB) return 0;
-    if(hi>hi0+40){printf("ran far right\n");return 0;}
+    if(hi>hi0+(c>4?atoi(v[4]):40)){printf("ran far right\n");return 0;}
   }
 }

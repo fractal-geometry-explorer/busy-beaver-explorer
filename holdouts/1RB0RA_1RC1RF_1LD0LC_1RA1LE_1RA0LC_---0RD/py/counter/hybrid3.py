@@ -18,6 +18,7 @@ HEAD=r'(10110|)((?:1[01]0110)*)111011101110(1[01]0)'
 EXT=re.compile(HEAD+r'(.*?)((?:1101)*)110\^0')
 MARK=re.compile(HEAD+r'(.*?)((?:1101)*)00011\^0((?:1001)*)(.*)')
 NN=30
+PERIODS=(1,2,3,4,6,8,12,16,24,32,48,64,96,128,192,256,384,512,768,1024,2048,4096)
 def cval(cnt,flag):
     digs=''.join('1' if cnt[i+1]=='1' else '0' for i in range(0,len(cnt),6))
     return 2*(int(digs,2) if digs else 0)+(flag=='110')
@@ -120,7 +121,7 @@ def main(tape,state,maxk,log,offs=None):
         prog='n' if s['kind']=='ext' else 'p'
         hist.append((key,s['C'],s[prog]+offs[prog]))
         jumped=False
-        for per in (1,2,3,4,6,8,12,16,24,32):
+        for per in PERIODS:
             if len(hist)>2*per and hist[-1-per][0]==key and hist[-1-2*per][0]==key:
                 c=hist[-1][1]-hist[-1-per][1]
                 if c>0 and c==hist[-1-per][1]-hist[-1-2*per][1] and hist[-1][2]-hist[-1-per][2]==per==hist[-1-per][2]-hist[-1-2*per][2]:
