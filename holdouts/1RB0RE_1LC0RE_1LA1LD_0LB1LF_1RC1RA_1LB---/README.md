@@ -51,30 +51,53 @@ yet.
 
 ## The list is a binary counter with fuel (24 December 2026)
 
-Item 9 of the 24 December brainstorm. Seen at the visits of the right end (head in A) the tape is
-`(01)^n1 s1 (01)^n2 s2 ... (01)^nk` with separators of one cell, 0 or 1, as in the draft rule table: the last block
-gains 3 copies per trip, and one block loses a copy, the block next to the last on every second trip, the one
-before it on every fourth, and so on, while the separators in between flip. This is the same kind of list as
-[`1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC`](../1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/README.md), mirrored: the
-separators are the digits of a binary counter and each digit drains the block beside it. There the drain step is
-proved in Lean for any number of blocks (`lean/Drain.lean`), and the halting pattern is two neighbouring blocks
-running out together.
+Item 9 of the 24 December brainstorm. At a visit of the right end the tape ends in `0011` with the head in B on the
+blank cell after it, and in front of that are blocks `(01)^b` separated by single cells:
 
-The same holds here in one respect that matters: the drain law does not decide the machine. Small lists of this
-shape halt, for example `(01)^3 0 (01)^4 0 (01)^12 1` after 84 visits of the right end (3,293 steps), and 69 of 2,000
-random lists with blocks of 3 to 12 copies (`py/halting_lists.py 2 2000 9 3`). So a halt depends on the block
-sizes at the moments blocks run out, and the "irregular refills" are those moments. Not done here: the drain step
-in Lean for this machine, and the list of its refill events.
+```
+... (01)^b1 0 (01)^b2 0 ... 0 (01)^bk 0011 B>
+```
+
+The parities of the blocks are the digits of a binary counter, lowest digit last, and one trip of the head adds one
+to it. Going left the head takes two copies of `01` at a time. A block that is odd is crossed; the first block that
+is even stops the head, which takes one copy from the block on its left (the drain) and turns. Going right it
+rebuilds every block it crossed as it was, and the last block gains three copies. So the last block changes parity
+every trip, the one before it loses a copy every second trip, the one before that every fourth, and so on.
+
+**Proved in Lean** (`lean/Drain.lean`, written by `py/drain.py`), for any number of odd blocks and any tape `L`:
+
+| theorem | from | to |
+|---|---|---|
+| `drain_even` | `L (01)^(d+1) 0 (01)^(2n+2) 0011 B>` | `L (01)^d 0 (01)^(2n+5) 0011 B>` |
+| `drain_odd` | `L (01)^(d+1) 0 (01)^(2n+2) 0 (01)^(2c1+3) 0 ... 0 (01)^(2ck+3) 0 (01)^(2c+3) 0011 B>` | `L (01)^d 0 (01)^(2n+2) 0 (01)^(2c1+3) 0 ... 0 (01)^(2ck+3) 0 (01)^(2c+6) 0011 B>` |
+
+Eight local lemmas come from symbolic runs (`enter`, `zz`, `pass`, `stop`, `rpA`, `rpB`, `finA`, `finB`); the
+induction over the list of crossed blocks is `descend` (way left) and `ascend` (way right), with `turn` between
+them. Against the raw run from blank tape (`py/blocks.py 3e7`): 3,380 of the 3,493 trips in the first 3x10^7 steps
+are this step, with no mismatch. The other 113 are the events the step does not cover: a separator 1 in the part
+the head crosses (72), every block odd so the trip reaches the left prefix (23, the list grows by a block), and a
+block too small to take from (15, the refills).
+
+This is the same kind of list as
+[`1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC`](../1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/README.md), mirrored. There
+the counter digits are the separators; here they are the parities of the blocks.
+
+The drain law does not decide the machine. Small lists of this shape halt, for example
+`(01)^3 0 (01)^4 0 (01)^12 1` (head in A on the last cell) after 84 visits of the right end (3,293 steps), and 69 of
+2,000 random lists with blocks of 3 to 12 copies (`py/halting_lists.py 2 2000 9 3`). So a halt depends on the block
+sizes at the moments blocks run out. Not done: the 113 other events as rules.
 
 ## Status
 
-Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), and the three sweep rules
-(`lean/Rules.lean`). C: no halt in 4*10^9 steps. The binary-counter picture is a heuristic read off the run.
+Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), the three sweep rules
+(`lean/Rules.lean`), and the drain step of the list of blocks for any number of blocks (`lean/Drain.lean`). C: no
+halt in 4*10^9 steps. What is not proved is what happens when a block runs low.
 
 ## For later
 
-- Prove the zigzag at a block boundary, i.e. how much the left block loses for each unit the right block gains,
-  as a symtm rule. Then derive the list map, including the refill of a block that runs low.
+- The trips the drain step does not cover (113 of 3,493): a separator 1 in the crossed part, the trip that reaches
+  the left prefix, and a block with fewer than two copies. Each should be one more symbolic rule; together with
+  `drain_even` and `drain_odd` they would give the whole list map.
 - Compare it with `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA`, which looks like the same mechanism in base 4.
 
 ## Check
@@ -82,6 +105,8 @@ Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.le
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/lean/check.sh
 python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/lean/rules.py | diff - holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/lean/Rules.lean
+python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/drain.py      # rewrites lean/Drain.lean
+python3 holdouts/1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/py/blocks.py 3e7 # the drain step against the raw run, about two minutes
 ```
 
 ## Deep exact run

@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a list of blocks. On the way right the head rewrites them as copies of <code>10</code>, and on the way left it turns them back into ones. Each time the head reaches the left end, block i has lost about 2<sup>i+2</sup> ones: the list counts like the digits of a binary counter, refilling blocks that run low. Lean proves the three shift rules of the sweeps. The list map, with its refills, has not been worked out.</p>
+      <p><b>The question is open.</b> The tape is a list of blocks <code>(01)^b</code>. Their parities count in binary: each trip of the head crosses the odd blocks at the right end, takes one copy from the block left of the first even one, and adds three copies to the last block. Lean proves this step for any number of blocks, and it covers 3,380 of the first 3,493 trips. The rest are the moments a block runs low or the list grows, and small lists of the same shape halt, so the block sizes decide the machine.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -129,6 +129,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Shift rules of the sweeps</h3>
         <p><code>f_left</code>: going left, each <code>1010</code> becomes <code>1111</code> (8 steps a word). <code>e_right</code>: going right, each <code>1111</code> becomes <code>1010</code> again (4 steps a word). <code>a_right</code>: A turns a block of 2n ones into <code>(01)^n</code>. All three hold for every n and every surrounding tape.</p>
         <p class="where"><code>lean/Rules.lean</code> (from <code>lean/rules.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The drain step of the list of blocks, for any number of blocks</h3>
+        <p>At a visit of the right end the tape is <code>... (01)^b<sub>1</sub> 0 (01)^b<sub>2</sub> 0 ... (01)^b<sub>k</sub> 0011 B&gt;</code>. The parities of the blocks are the digits of a binary counter. One trip of the head crosses the odd blocks at the right end, stops in the first even block, takes one copy of <code>01</code> from the block on its left, and comes back with every crossed block as it was and three more copies in the last block. Lean proves this for any number of odd blocks, any block sizes and any tape on the left (<code>drain_even</code>, <code>drain_odd</code>). From blank tape 3,380 of the first 3,493 trips are this step (checked against the raw run, no mismatch); the other 113 are a separator 1 in the crossed part, a trip that reaches the left end, or a block too small to take from.</p>
+        <p class="where"><code>lean/Drain.lean</code>, written by <code>py/drain.py</code>; <code>py/blocks.py 3e7</code></p>
       </div>
       <div class="card">
         <h3>Halts together with 1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---, given one condition</h3>
