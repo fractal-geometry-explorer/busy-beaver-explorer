@@ -129,6 +129,12 @@
    "where": "<code>stage_wide</code>, <code>lean/StageWide.lean</code> (with <code>lean/Walk.lean</code>), written by <code>py/wide_port.py</code> and <code>py/change_walk.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
   },
   {
+   "level": "kernel",
+   "title": "A change of stage with short or empty words also reaches another event",
+   "text": "With Z empty, a change of stage also reaches another event when P of an item is a word of ones of any length, or in phase b = 3 with at least 3 digits, or empty at the end of the chain (an empty R) or before an item with a = 1. Q may have a single digit (two if b is 2 or 3); Q of the first item leaves at least two zero digits. No item after the first may have a phase 2, and the first not b = 2. Any number of items, any left words of digits and separators. Of the first 100 changes of stage in the real run after step 20,000,000, 38 have a covered shape; the wide theorems alone cover 2 (<code>py/stage_count.py</code>). In 1,500 random covered chains direct runs always reach an event. Open: an empty Q, an empty P before an item with a = 2 or 3, Z not empty, and chains with defects.",
+   "where": "<code>stage_narrow</code>, <code>lean/Narrow.lean</code>, written by <code>py/narrow_port.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---"
+  },
+  {
    "level": "trusted",
    "title": "458 stages, about 10^322 events, no halt",
    "text": "From step 10<sup>8</sup> on, the run followed with the ported stage law: 5,572 consecutive pairs of events run cell by cell follow the law and none fail; jumps by the law iterated, 22,318 spot-check events with 0 mismatches; every change of stage run cell by cell; stopped by a time limit.",

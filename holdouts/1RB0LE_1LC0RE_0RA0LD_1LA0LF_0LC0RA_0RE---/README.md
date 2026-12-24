@@ -169,6 +169,14 @@ one unit at a time. `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wide_port.py` 
 finds no mismatch in 3,000 random left words. Open: narrower first items, Z not empty, left words with a junction cell, chains with
 defects, and that the run only meets the covered shapes.
 
+**Short and empty words** (`stage_narrow`, `lean/Narrow.lean`, kernel only). A change of stage with Z empty also reaches
+another event when P is a word of ones of any length, or in phase b = 3 with at least 3 digits,
+or empty at the end of the chain (an empty R) or before an item with a = 1. Q may have a single digit (two if b is 2 or 3);
+Q of the first item leaves at least three zero digits. No item after the first may have a phase 2, and the first not b = 2. The proof only keeps what the rest of the
+change needs: the return leaves the chain in A, and the first Q then begins with zero digits. Of the first 200 changes of stage in the real run after step 20,000,000, 16 have a covered shape; the wide theorems alone cover 1 (`stage_count.py`).
+`1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/narrow_port.py` writes the file, and its `check` finds an event after all of 1,500 random
+covered chains. Open: an empty Q, an empty P before an item with a = 2 or 3, Z not empty, and chains with defects.
+
 The files are written by `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wave_port.py` from those of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`. Its
 `check` compares the law with direct runs: 1,500 random chains, no mismatch. Narrower
 words and the lemma `StageChanges` are still open.

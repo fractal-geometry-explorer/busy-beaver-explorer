@@ -168,6 +168,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At a change of stage the machine reaches another event of the layout, for any number of items, any phases and any left words made of digits and separators, with Z empty, Q of the first item at least 3 digits wide and P at least 3. The one case left out is a first item with b = 2 and no phase 2 after it: there the head is back on the event cell, but the item has a defect. After the return the head works only on the left words and on cells it wrote itself; that stretch is an automaton with 104 nodes that reads the left words one unit at a time. In 3,000 random left words direct runs reach the event the automaton gives. Open: narrower first items, Z not empty, left words with a junction cell, chains with defects, and that the run only meets the covered shapes.</p>
         <p class="where"><code>stage_wide</code>, <code>lean/StageWide.lean</code> (with <code>lean/Walk.lean</code>), written by <code>py/wide_port.py</code> and <code>py/change_walk.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---</p>
       </div>
+      <div class="card">
+        <h3>A change of stage with short or empty words also reaches another event</h3>
+        <p>With Z empty, a change of stage also reaches another event when P of an item is a word of ones of any length, or in phase b = 3 with at least 3 digits, or empty at the end of the chain (an empty R) or before an item with a = 1. Q may have a single digit (two if b is 2 or 3); Q of the first item leaves at least two zero digits. No item after the first may have a phase 2, and the first not b = 2. Any number of items, any left words of digits and separators. Of the first 100 changes of stage in the real run after step 20,000,000, 38 have a covered shape; the wide theorems alone cover 2 (<code>py/stage_count.py</code>). In 1,500 random covered chains direct runs always reach an event. Open: an empty Q, an empty P before an item with a = 2 or 3, Z not empty, and chains with defects.</p>
+        <p class="where"><code>stage_narrow</code>, <code>lean/Narrow.lean</code>, written by <code>py/narrow_port.py</code> in 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

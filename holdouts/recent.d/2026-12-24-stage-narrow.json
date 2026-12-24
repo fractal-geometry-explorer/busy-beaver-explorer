@@ -1,0 +1,15 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "Stage-layout sweepers: changes of stage with short and empty words",
+ "text": "In the real runs a carry nearly always leaves a chain with some short or empty word, which the earlier theorems did not cover. Now five machines are proved to reach the next event also with an empty last word, and with words P that are empty or all ones of any length (<code>stage_narrow</code>). For 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA--- this raises the share of real changes of stage with a covered shape from 2 to 38 of the first 100 counted, for 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- from 1 to 16 of the first 200. For 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE--- and 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB--- the first word Z still has to be empty, which the real runs do not show, and for 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- no count was made. No machine is decided.",
+ "rests": "Lean 4 kernel (standard axioms); the counts: direct runs",
+ "machines": [
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---"
+ ]
+}

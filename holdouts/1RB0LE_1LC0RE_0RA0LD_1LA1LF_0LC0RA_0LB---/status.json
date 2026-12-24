@@ -204,6 +204,12 @@
    "where": "<code>stage_wide</code>, <code>lean/StageWide.lean</code> (with <code>lean/Walk.lean</code>), written by <code>py/wide_port.py</code> and <code>py/change_walk.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "A change of stage with short or empty words also reaches another event",
+   "text": "With Z empty, a change of stage also reaches another event when P of an item is a word of ones of any length, or in phase b = 2 (at least 2 digits) or b = 3 (at least 3), or empty at the end of the chain (an empty R) or before an item with a = 1. Q may have a single digit (two if b is 2 or 3); Q of the first item leaves at least two zero digits. Any number of items, any left words of digits and separators. In the 400 changes of era followed so far Z always has a digit at the change, so the theorem does not reach the real run yet: Z not empty is the next case here. In 1,500 random covered chains direct runs always reach an event. Open: an empty Q, an empty P before an item with a = 2 or 3, Z not empty, and chains with defects.",
+   "where": "<code>stage_narrow</code>, <code>lean/Narrow.lean</code>, written by <code>py/narrow_port.py</code>"
+  },
+  {
    "level": "trusted",
    "title": "The run follows the X layer",
    "text": "All 4,349,409 consecutive pairs of full events in the X layout in the first 3·10<sup>8</sup> steps follow this law (207,143 with k = 1, 828,445 with k = 2, 3,313,821 with k = 3), with no mismatch.",
