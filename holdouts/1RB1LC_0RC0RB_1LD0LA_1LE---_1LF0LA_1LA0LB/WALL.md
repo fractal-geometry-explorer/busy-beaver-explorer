@@ -41,7 +41,7 @@ above it: rebuilds 94, 135, 200, 245, 602, 935, 2018, 2046, 2079 and 3085, with 
 
 ## A proof plan
 
-1. **Stop lemma (provable now, in Lean on `walkAux`).** If the pairs above the point where a walk enters contain a
+1. **Stop lemma (proved in Lean on 24 December, `lean/Wall.lean`; see the last section).** If the pairs above the point where a walk enters contain a
    gap of at least three zeros and then two lone ones in upper places before any block, the walk stops with a pair
    to spare. Pure list reasoning on the definition above.
 2. **Invariant (the open part).** At every state of the orbit from s4, the stretch of lone ones above the highest
@@ -124,3 +124,18 @@ chance that the orbit of `nextS` stops, which is weaker than a halt: a halt also
 have the same obstacle in a simpler form (their walks stop at the first lone one in an even position, and the
 parity of a new sentinel is again j mod 4 of a walk over the debris of earlier subtractions); their READMEs record
 it. A port of a wall proof needs the wall proof first.
+
+## The stop lemma in Lean (24 December 2026)
+
+`lean/Wall.lean` proves step 1 in a stronger form, kernel only. The stretch need not be lone ones: any run of digit
+pairs without a pair 11 will do. If the digit pairs (lower, upper) of the counter are some pairs, a pair 00, a stretch
+with no pair 11 holding at least two pairs 01 (a 1 in the upper place), and at least two more pairs, the walk stops in
+the stretch and `nextS` gives the next state (`nextS_ne_none_of_stretch`). With `halts_only_if_orbit_stops`:
+
+> `halts_only_if_some_top_open`: if the machine halts from blank tape, some state of the orbit from s4 has at most one
+> upper-place 1 in every top stretch of that form.
+
+So the wall is now a Lean statement about the counter's top digits alone. `py/top_stretch.py 4000` (2 min) counts
+the upper-place ones in the stretch above the last pair 11 (without the top two pairs): fewer than two only at states
+0 to 5 after s4 (which the kernel run of `lean/OrbitRun.lean` covers), at least 10 from state 30 on, 31 at state 100,
+and growing. What is still missing is step 2, the coin-flip question of the previous section.
