@@ -94,6 +94,10 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-else">
     <h2 id="h-else">Other proofs and outside reports</h2>
     <div class="else">
+      <div class="card proof">
+        <h3>A reduction in DeepMind's Lean, compiled here (halting stays open)</h3>
+        <p><a href="https://github.com/google-deepmind/cryptids/blob/30d3f61/BusyBeaver/BB6/M_1RB1RF_1LC1LB_1RD1LD_1RE0RA_HHH0LB_0LF0RC.lean">M_1RB1RF_1LC1LB_1RD1LD_1RE0RA_HHH0LB_0LF0RC.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/38">google-deepmind/cryptids pull request 38</a> (commit <code>30d3f61</code>, 26 November 2026; merged into their main branch on 26 November 2026, merge commit <code>30d3f61</code>) has a structural reduction of the run to a fixed-arity counter machine, proved in Lean (halting itself left open). We built it with Lean v4.35.0-rc4 on 2026-12-24 at their commit <code>b4d84c3</code>: the theorem <code>BusyBeaver.M_1RB1RF_1LC1LB_1RD1LD_1RE0RA_HHH0LB_0LF0RC.has_fixed_arity_reduction</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. DeepMind has edited the file since it was merged; the version built here is the one on their main branch at commit <code>b4d84c3</code>. </p>
+      </div>
       <div class="card label">
         <h3>Community label</h3>
         <p>In the community's BB(6) tracker the machine's class is <b>Chaotic Bell Class 2</b>. These are labels read off the run by others, not results.</p>

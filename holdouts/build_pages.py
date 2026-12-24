@@ -99,6 +99,10 @@ DM_HOW = {"reduction": "a structural reduction of the run to a {how} machine, pr
           "acceleration": "a proved acceleration of the run (a {how} model), with halting left as an open problem",
           "cryptid": "a Lean module that classes it as a hard cryptid (<code>{how}</code>)"}
 
+# DeepMind renamed its "cryptid" classes to reductions on 10 December 2026 (their pull request 93).
+HOW_NOW = {"IsSegmentedCryptid": "segmented", "IsStackCryptid": "stack", "IsOdometerCryptid": "odometer",
+           "Stacked": "stack", "Odometer": "odometer", "Transducer": "transducer"}
+
 
 def wiki_link(page):
     from urllib.parse import quote
@@ -111,6 +115,9 @@ def main_text(e):
     g = e.get("main")
     if not g:
         return ""
+    if g.get("later"):
+        return ("DeepMind has edited the file since it was merged; the version built here is the one on their main branch "
+                f"at commit <code>{g['commit']}</code>. ")
     if g.get("identical"):
         r = g.get("rechecked")
         return ("The file merged into their main branch is identical to the one built here"
@@ -177,6 +184,8 @@ def dm_more_entry(r, name, what):
     text = (f"{link} {what}. This turns the question into one about that system; it does not say whether the "
             "machine halts. " + (f"The file replaces their earlier <code>{r['upgraded']}</code> proof. " if r.get("upgraded") else ""))
     c = r.get("compiled")
+    if c and c["theorem"].endswith(".has_segmented_reduction"):      # renamed by DeepMind on 10 December 2026
+        text = text.replace("IsSegmentedCryptid target", "HasSegmentedReduction target")
     if not c:
         return {"kind": "report", "title": f"Reported: {name.lower()} in DeepMind's Lean (halting stays open)",
                 "text": text + (build_failed_text(r["build_failed"]) if r.get("build_failed")
@@ -231,6 +240,11 @@ def deepmind_entry(M, e, decision):
                 f"(commit <code>{e['commit']}</code>, {e['date']}; " +
                 (f"merged into their main branch on {e['main']['date']}, merge commit <code>{e['main']['merge']}</code>)"
                  if e.get("main") else "open, not merged into their main branch)"))
+    elif e.get("now"):
+        n = e["now"]          # the file's place on their main branch when it was last built here
+        link = (f"<a href=\"{dm['repo']}/blob/{n['commit']}/BusyBeaver/BB6/{n['path']}\">"
+                f"{html.escape(n['path'].rsplit('/', 1)[-1])}</a> in "
+                f"<a href=\"{dm['repo']}\">google-deepmind/cryptids</a> (commit <code>{n['commit']}</code>, {n['date']})")
     else:
         link = (f"<a href=\"{dm['base']}{e['path']}\">{html.escape(e['path'].rsplit('/', 1)[-1])}</a> in "
                 f"<a href=\"{dm['repo']}\">google-deepmind/cryptids</a> (commit <code>{dm['commit']}</code>, {dm['date']})")
@@ -292,6 +306,18 @@ def deepmind_entry(M, e, decision):
         return {"kind": "report", "title": "Reported: a halts-iff map in DeepMind's Lean",
                 "text": f"{link} proves that the machine halts from blank tape if and only if an explicit map reaches "
                         f"its halting case. {gap} It was not compiled here."}
+    c = e.get("compiled")
+    if c:
+        iff = "isHalt_iff_acceleration" in c.get("theorems", [])
+        what = ("proves <code>IsHalt target &harr; CollatzHalts next start</code>: the machine halts from blank tape if and "
+                "only if the orbit of an explicit map on stacks of numbers reaches a state with no next step" if iff else
+                "has " + DM_HOW["reduction"].format(how=html.escape(HOW_NOW.get(e["how"], e["how"]))))
+        return {"kind": "proof", "title": ("A halts-iff map" if iff else "A reduction") +
+                                          " in DeepMind's Lean, compiled here (halting stays open)",
+                "text": f"{link} {what}. We built it with Lean {c['lean']} on {c['date']} at their commit "
+                        f"<code>{c['commit']}</code>: the theorem <code>{html.escape(c['theorem'])}</code> rests only on the "
+                        f"axioms {', '.join(c['axioms'])}, and its transition table was checked against this machine. "
+                        + main_text(e)}
     return {"kind": "report", "title": "Also formalized in DeepMind cryptids",
             "text": f"{link} has {DM_HOW[k].format(how=html.escape(e['how']))}. It was not compiled here."}
 
@@ -561,8 +587,9 @@ def elsewhere(M, decision="open"):
                             "that is closed under the machine's steps up to halting. This turns the question into one "
                             "about a stack system; it does not say whether the machine halts. "
                             + (f"The file replaces an earlier <code>is_stack_cryptid</code> proof. " if sr.get("upgraded") else "")
-                            + f"We built it with Lean {c['lean']} on {c['date']} at the head of the stacked pull requests 55 to 58 "
-                            f"(commit <code>{c['at']}</code>): the theorem <code>{html.escape(c['theorem'])}</code> rests only "
+                            + f"We built it with Lean {c['lean']} on {c['date']} at the head of "
+                            + ("the stacked pull requests 55 to 58 " if sr["pr"] in (55, 56, 57, 58) else f"pull request {sr['pr']} ")
+                            + f"(commit <code>{c['at']}</code>): the theorem <code>{html.escape(c['theorem'])}</code> rests only "
                             f"on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this machine."
                             + (" The file merged into their main branch is identical to the one built here." if sr.get("main", {}).get("identical") else "")})
         out[-1] = dm_detail(out[-1], M, "dm_stack")
@@ -660,7 +687,7 @@ def standing_line(M, decision, level="lean", reduced=None):
     if kind == "outside":
         k = CLAIM[e["deepmind"]["kind"]]
         where = (f"An open pull request ({e['deepmind']['pr']}) to DeepMind's cryptids repository proves it in Lean"
-                 if e["deepmind"].get("pr") else "DeepMind's cryptids repository proves it in Lean")
+                 if e["deepmind"].get("pr") and not e["deepmind"].get("main") else "DeepMind's cryptids repository proves it in Lean")
         return {"kind": "merged", "label": f"Decided by an outside Lean proof: it {k}",
                 "text": where + ", and the proof was compiled here with only the "
                         "standard axioms. It is their proof, on their definitions, not one written in this repository; "
@@ -785,7 +812,7 @@ def outside_by(M, decision):
     proof in an open busycoq pull request, compiled here) or "" (none)."""
     e = external()["machines"].get(M, {})
     dm = e.get("deepmind", {})
-    if dm.get("compiled") and dm.get("kind") == decision:
+    if dm.get("compiled") and dm.get("kind") == decision and not dm.get("second"):   # second: the Rocq proof came first
         return "lean"
     if any(p.get("compiled") and p["claim"] == decision for p in e.get("prs", [])):
         return "rocq"
@@ -963,7 +990,8 @@ def reductions():
 def dm_url(dm):
     """Link to a machine's Lean file in google-deepmind/cryptids: main at the recorded commit, or an open PR's head."""
     ext = external()["deepmind"]
-    if dm.get("pr"):
+    dm = dm.get("now") or dm
+    if "commit" in dm:
         return f"{ext['repo']}/blob/{dm['commit']}/BusyBeaver/BB6/{dm['path']}"
     return ext["base"] + dm["path"]
 
@@ -1310,10 +1338,10 @@ const RF = [
   ["iff", "proved map", r => r.mt === 1, "Lean proves: halts from blank tape iff the orbit of an explicit map on a fixed list of numbers reaches its halting case"],
   ["cond", "map, with a condition", r => r.mt === 2, "a map is proved, but the iff needs an assumption Lean does not check, or only the no-halt direction is proved"],
   ["ht", "halts together with another holdout", r => r.ht.length > 0, "one halting question shared with another machine on the list"],
-  ["dma", "in DeepMind's Lean", r => !!r.dm, "google-deepmind/cryptids has a Lean file for the machine: a proof, a halts-iff map, a reduction or an acceleration; 46 of them compiled here"],
+  ["dma", "in DeepMind's Lean", r => !!r.dm, "google-deepmind/cryptids has a Lean file for the machine: a proof, a halts-iff map, a reduction or an acceleration; those built here are marked compiled"],
   ["dms", "solved in DeepMind's Lean", DMS, "google-deepmind/cryptids has a Lean proof that it halts or never halts; those built here are marked compiled"],
   ["both", "map formalized here and in DeepMind's Lean", r => r.dm && r.dm.k === "map" && r.dm.h === "iff", "both repositories prove a halts-iff map, written independently"],
-  ["dmm", "map only in DeepMind's Lean", r => r.dm && r.dm.k === "map" && r.dm.h !== "iff", "google-deepmind/cryptids proves a halts-iff map that this repository has only with a condition, or not at all; all 15 compiled here"],
+  ["dmm", "map only in DeepMind's Lean", r => r.dm && r.dm.k === "map" && r.dm.h !== "iff", "google-deepmind/cryptids proves a halts-iff map that this repository has only with a condition, or not at all; all of them compiled here"],
   ["ws", "solved on the wiki (reported)", r => !!r.ws, "the bbchallenge wiki lists the machine as solved; not compiled here"],
   ["big", "Lean no-halt bound past 10<sup>100</sup>", r => (r.bl ?? 0) >= 100, "Lean proves no halt for at least 10^100 steps from blank tape"],
   ["off", "off the 515 list", r => r.up.length > 0, "not on bbchallenge's newer list of 515 holdouts: resolved upstream, or dropped as a duplicate"],

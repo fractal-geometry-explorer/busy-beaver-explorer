@@ -29,6 +29,14 @@
 
 **15 machines have a halts-iff map that only DeepMind has. All 15 compile.** Each one has `isHalt_iff_acceleration : IsHalt target ↔ CollatzHalts next start`, and 10 of them also have a `highLevel` version. They are listed in `maps.txt`, and the times are in `compiled_maps.json`. These maps are proved without conditions. Ours for `1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA` used to assume the orbit never meets a `.small` case; it is now unconditional.
 
+**24 December 2026: 91 more files, at their main commit `b4d84c3`.** These are the 85 files the site still listed as not
+compiled here, and six added by their pull request 38 that the site had missed. All build; every theorem named in
+their `comparator/busy_beaver.json` for these machines rests only on `propext`, `Classical.choice` and `Quot.sound`;
+`target` equals `load_rle_machine%` of the machine's name by `rfl`; no file contains `native_decide` or `sorry`.
+Theorems and times are in `compiled_main_b4d84c3.json`. `main-check/check.py` repeats it on a fresh machine as a
+`longrun` job (33 minutes on 4 cores, setup included; it downloads Lean, the repository and the Mathlib cache).
+Pull request 108 (head `5eb4b21`) and pull request 121 (head `c38752d`) were built the same day.
+
 ## Using them in our Lean: cited axioms
 
 Our library cannot import these proofs: they are stated on Mathlib's Turing machines and our library is core Lean.

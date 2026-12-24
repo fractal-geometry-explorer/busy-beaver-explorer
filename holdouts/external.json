@@ -614,7 +614,25 @@
      "date": "12 December 2026",
      "identical": true
     },
-    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof (is_not_halt), with the same visit rules and word invariant as busycoq Long56.v; no sorry or native_decide in the file. Not compiled here (no Lean/Mathlib in this container)."
+    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof, with the same visit rules and word invariant as busycoq's Long56.v",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RBHHH_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE",
+     "theorem": "BusyBeaver.M_1RBHHH_0LC0RB_1RA1LD_0RD1LE_1LF0LA_1LB0LE.is_not_halt",
+     "theorems": [
+      "is_not_halt"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 93,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "second": true
    }
   },
   "1RB---_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA": {
@@ -695,7 +713,25 @@
      "date": "12 December 2026",
      "identical": true
     },
-    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof (is_not_halt), with the same visit rules and word invariant as busycoq Long56.v; no sorry or native_decide in the file. Not compiled here (no Lean/Mathlib in this container)."
+    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof, with the same visit rules and word invariant as busycoq's Long56.v",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RBHHH_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA",
+     "theorem": "BusyBeaver.M_1RBHHH_0LC0RB_1RA1LD_1LE1LF_1LB0LF_0RC0LA.is_not_halt",
+     "theorems": [
+      "is_not_halt"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 70,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "second": true
    }
   },
   "1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE": {
@@ -842,12 +878,52 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RBHHH_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RBHHH_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA",
+     "theorem": "BusyBeaver.M_1RBHHH_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA.isHalt_iff_acceleration",
+     "theorems": [
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 18,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RBHHH_0RC0LD_1LB1RC_0LE0LF_1RD1LE_1RF1RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC": {
    "tracker": {
     "class": "Monotone list"
+   },
+   "dm_segmented": {
+    "pr": 108,
+    "commit": "5eb4b21",
+    "date": "14 December 2026",
+    "path": "Accelerations/SegmentedReduction/M_1RBHHH_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "5eb4b21",
+     "theorem": "BusyBeaver.M_1RBHHH_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD": {
@@ -857,7 +933,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RBHHH_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RBHHH_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD",
+     "theorem": "BusyBeaver.M_1RBHHH_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 18,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RBHHH_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB---_0RC0RD_1LD0RF_0LE0LC_1RA0LC_1RC0RA": {
@@ -937,7 +1035,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RBHHH_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RBHHH_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA",
+     "theorem": "BusyBeaver.M_1RBHHH_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 4,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RBHHH_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -1081,7 +1201,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RBHHH_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RBHHH_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD",
+     "theorem": "BusyBeaver.M_1RBHHH_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 19,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RBHHH_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -1244,7 +1386,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RBHHH_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RBHHH_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE",
+     "theorem": "BusyBeaver.M_1RBHHH_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 18,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RBHHH_1LC0RB_0LD0LC_1RE1RB_1RD1LF_1LA0LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA": {
@@ -1255,6 +1419,23 @@
     "kind": "acceleration",
     "path": "Accelerations/M_1RBHHH_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA.lean",
     "how": "Transducer"
+   },
+   "dm_stack": {
+    "pr": 108,
+    "commit": "5eb4b21",
+    "date": "14 December 2026",
+    "path": "Accelerations/StackReduction/M_1RBHHH_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "5eb4b21",
+     "theorem": "BusyBeaver.M_1RBHHH_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE": {
@@ -1278,6 +1459,29 @@
      "date": "2026-11-28",
      "theorem": "Eqv_TailWord.TailWord.eqv",
      "axioms": []
+    }
+   },
+   "dm_segmented": {
+    "pr": 38,
+    "commit": "30d3f61",
+    "date": "26 November 2026",
+    "path": "Accelerations/M_1RBHHH_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE.lean",
+    "main": {
+     "commit": "b4d84c3",
+     "merge": "30d3f61",
+     "date": "26 November 2026",
+     "later": true
+    },
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "b4d84c3",
+     "theorem": "BusyBeaver.M_1RBHHH_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
     }
    }
   },
@@ -1416,7 +1620,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA.lean",
-    "how": "IsOdometerCryptid"
+    "how": "IsOdometerCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
+     "theorem": "BusyBeaver.M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA.has_odometer_reduction",
+     "theorems": [
+      "has_odometer_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 60,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RBHHH_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_odometer": {
     "pr": 60,
@@ -1596,7 +1822,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RBHHH_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RBHHH_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD",
+     "theorem": "BusyBeaver.M_1RBHHH_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 30,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RBHHH_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA": {
@@ -2002,7 +2256,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LAHHH.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LAHHH",
+     "theorem": "BusyBeaver.M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LAHHH.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 14,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LAHHH.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---": {
@@ -2012,7 +2288,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH",
+     "theorem": "BusyBeaver.M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 27,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LCHHH.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB": {
@@ -2493,6 +2791,29 @@
   "1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_segmented": {
+    "pr": 38,
+    "commit": "30d3f61",
+    "date": "26 November 2026",
+    "path": "Accelerations/M_1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_HHH0LC.lean",
+    "main": {
+     "commit": "b4d84c3",
+     "merge": "30d3f61",
+     "date": "26 November 2026",
+     "later": true
+    },
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "b4d84c3",
+     "theorem": "BusyBeaver.M_1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_HHH0LC.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE": {
@@ -3319,7 +3640,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0LC_0LC0RF_1RD1LC_0RA1LE_HHH0LD_1LF1LA.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0LC_0LC0RF_1RD1LC_0RA1LE_HHH0LD_1LF1LA",
+     "theorem": "BusyBeaver.M_1RB0LC_0LC0RF_1RD1LC_0RA1LE_HHH0LD_1LF1LA.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 16,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0LC_0LC0RF_1RD1LC_0RA1LE_HHH0LD_1LF1LA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA": {
@@ -4424,11 +4770,45 @@
   "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB": {
    "tracker": {
     "class": "Monotone list"
+   },
+   "dm_segmented": {
+    "pr": 108,
+    "commit": "5eb4b21",
+    "date": "14 December 2026",
+    "path": "Accelerations/SegmentedReduction/M_1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RCHHH_1LC0LB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "5eb4b21",
+     "theorem": "BusyBeaver.M_1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RCHHH_1LC0LB.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---": {
    "tracker": {
     "class": "Monotone list"
+   },
+   "dm_segmented": {
+    "pr": 108,
+    "commit": "5eb4b21",
+    "date": "14 December 2026",
+    "path": "Accelerations/SegmentedReduction/M_1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LDHHH.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "5eb4b21",
+     "theorem": "BusyBeaver.M_1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LDHHH.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LC_1LA0RD_1RA0LA_1RE1RD_1RA1RF_1LC---": {
@@ -4702,7 +5082,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_HHH0LE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_HHH0LE",
+     "theorem": "BusyBeaver.M_1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_HHH0LE.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 34,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_HHH0LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LC_1LC0RE_1LD1LB_1LA1LD_1RF0RA_---1RE": {
@@ -4755,7 +5163,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB0LC_1LC0RE_1LD1LC_1LA1RD_HHH0RF_0LB0RD.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LC_1LC0RE_1LD1LC_1LA1RD_HHH0RF_0LB0RD",
+     "theorem": "BusyBeaver.M_1RB0LC_1LC0RE_1LD1LC_1LA1RD_HHH0RF_0LB0RD.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 14,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LC_1LC0RE_1LD1LC_1LA1RD_HHH0RF_0LB0RD.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -5416,7 +5846,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RDHHH.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RDHHH",
+     "theorem": "BusyBeaver.M_1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RDHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 50,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RDHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -5575,7 +6027,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH.lean",
-    "how": "IsOdometerCryptid"
+    "how": "IsOdometerCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH",
+     "theorem": "BusyBeaver.M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH.has_odometer_reduction",
+     "theorems": [
+      "has_odometer_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 59,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RAHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_odometer": {
     "pr": 60,
@@ -5618,7 +6092,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH.lean",
-    "how": "IsStackCryptid"
+    "how": "IsStackCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH",
+     "theorem": "BusyBeaver.M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 19,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RBHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 56,
@@ -5734,7 +6230,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB0LD_0RCHHH_1LD0RF_0LE0RA_0RA1LF_0LA1LB.lean",
-    "how": "Odometer"
+    "how": "Odometer",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB0LD_0RCHHH_1LD0RF_0LE0RA_0RA1LF_0LA1LB",
+     "theorem": "BusyBeaver.M_1RB0LD_0RCHHH_1LD0RF_0LE0RA_0RA1LF_0LA1LB.has_odometer_reduction",
+     "theorems": [
+      "has_odometer_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 30,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB0LD_0RCHHH_1LD0RF_0LE0RA_0RA1LF_0LA1LB.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LD_0RC0LE_1RD1RA_0RE1RF_1LF0RC_0LA---": {
@@ -6335,7 +6853,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB0LD_1LC1RD_0LE1LA_0RB1RD_HHH0LF_1RA1LF.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LD_1LC1RD_0LE1LA_0RB1RD_HHH0LF_1RA1LF",
+     "theorem": "BusyBeaver.M_1RB0LD_1LC1RD_0LE1LA_0RB1RD_HHH0LF_1RA1LF.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 21,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LD_1LC1RD_0LE1LA_0RB1RD_HHH0LF_1RA1LF.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB": {
@@ -6635,7 +7179,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_HHH1RE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_HHH1RE",
+     "theorem": "BusyBeaver.M_1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_HHH1RE.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 22,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_HHH1RE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC": {
@@ -7064,6 +7633,23 @@
     "kind": "acceleration",
     "path": "Accelerations/M_1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LFHHH_1LD1LF.lean",
     "how": "Transducer"
+   },
+   "dm_stack": {
+    "pr": 108,
+    "commit": "5eb4b21",
+    "date": "14 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LFHHH_1LD1LF.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "5eb4b21",
+     "theorem": "BusyBeaver.M_1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LFHHH_1LD1LF.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---": {
@@ -7202,7 +7788,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_HHH0RB.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_HHH0RB",
+     "theorem": "BusyBeaver.M_1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_HHH0RB.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 15,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_HHH0RB.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LE_1LC0RA_1LD0RC_1LE1LF_1LA0LC_0LA---": {
@@ -7305,7 +7917,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0REHHH.lean",
-    "how": "IsStackCryptid"
+    "how": "IsStackCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0REHHH",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0REHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 21,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0REHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 56,
@@ -7339,7 +7973,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LBHHH.lean",
-    "how": "IsStackCryptid"
+    "how": "IsStackCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LBHHH",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LBHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 28,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LBHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 56,
@@ -7373,7 +8029,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LEHHH.lean",
-    "how": "IsStackCryptid"
+    "how": "IsStackCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LEHHH",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LEHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 27,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LEHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 56,
@@ -7407,7 +8085,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LAHHH.lean",
-    "how": "IsStackCryptid"
+    "how": "IsStackCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LAHHH",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LAHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 29,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LAHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 56,
@@ -7441,7 +8141,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LCHHH.lean",
-    "how": "IsStackCryptid"
+    "how": "IsStackCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LCHHH",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LCHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 20,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LCHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 56,
@@ -7475,7 +8197,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LAHHH.lean",
-    "how": "IsStackCryptid"
+    "how": "IsStackCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LAHHH",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LAHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 27,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LAHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 56,
@@ -7509,7 +8253,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LEHHH.lean",
-    "how": "IsStackCryptid"
+    "how": "IsStackCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LEHHH",
+     "theorem": "BusyBeaver.M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LEHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 25,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LEHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 56,
@@ -8941,7 +9707,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA",
+     "theorem": "BusyBeaver.M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 17,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0LF_1LC1RA_0RE0RD_HHH1LE_1LF1RC_1LC1LA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---": {
@@ -9401,7 +10195,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0RA_0LC0RE_1LE1LD_0LEHHH_1LF0LC_1RA1LE.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RA_0LC0RE_1LE1LD_0LEHHH_1LF0LC_1RA1LE",
+     "theorem": "BusyBeaver.M_1RB0RA_0LC0RE_1LE1LD_0LEHHH_1LF0LC_1RA1LE.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 15,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RB0RA_0LC0RE_1LE1LD_0LEHHH_1LF0LC_1RA1LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC": {
@@ -9431,6 +10247,29 @@
     "claim": null,
     "partner": "1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE",
     "basis": "dropped as a duplicate: busycoq pull request 77 (merged) proves it halts exactly when 1RB---_1LC0RF_1LD0LC_0RE0LF_0RD1LA_1RB0LE does, and that machine stays on the list"
+   },
+   "dm_segmented": {
+    "pr": 38,
+    "commit": "30d3f61",
+    "date": "26 November 2026",
+    "path": "Accelerations/M_1RB0RA_0LC0RF_0LB1RD_1LEHHH_1RA0LF_1LE0RC.lean",
+    "main": {
+     "commit": "b4d84c3",
+     "merge": "30d3f61",
+     "date": "26 November 2026",
+     "later": true
+    },
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "b4d84c3",
+     "theorem": "BusyBeaver.M_1RB0RA_0LC0RF_0LB1RD_1LEHHH_1RA0LF_1LE0RC.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---": {
@@ -10614,7 +11453,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_HHH1LB.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_HHH1LB",
+     "theorem": "BusyBeaver.M_1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_HHH1LB.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 12,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_HHH1LB.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD": {
@@ -10905,7 +11769,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_HHH1LC.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_HHH1LC",
+     "theorem": "BusyBeaver.M_1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_HHH1LC.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 22,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_HHH1LC.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA": {
@@ -10915,7 +11804,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA",
+     "theorem": "BusyBeaver.M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 17,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RB_1RC1RA_0LD1LC_0RA1LE_1LF0LC_---1LA": {
@@ -11894,7 +12809,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD",
+     "theorem": "BusyBeaver.M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 32,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_HHH0RD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA": {
@@ -12164,7 +13107,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_HHH0RA.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_HHH0RA",
+     "theorem": "BusyBeaver.M_1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_HHH0RA.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 18,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_HHH0RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RD_1LC0LE_0RA0LB_1RC1RF_1LB1RD_0RC---": {
@@ -12853,6 +13824,29 @@
   "1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_segmented": {
+    "pr": 38,
+    "commit": "30d3f61",
+    "date": "26 November 2026",
+    "path": "Accelerations/M_1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_HHH0LB.lean",
+    "main": {
+     "commit": "b4d84c3",
+     "merge": "30d3f61",
+     "date": "26 November 2026",
+     "later": true
+    },
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "b4d84c3",
+     "theorem": "BusyBeaver.M_1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_HHH0LB.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RE_0LC1LE_0RD1LD_1RA1LF_1LC0RA_0LB---": {
@@ -12899,7 +13893,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB0RE_0RCHHH_1LD1LE_1LE1LD_1RF0LC_1RA1RF.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0RE_0RCHHH_1LD1LE_1LE1LD_1RF0LC_1RA1RF",
+     "theorem": "BusyBeaver.M_1RB0RE_0RCHHH_1LD1LE_1LE1LD_1RF0LC_1RA1RF.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 18,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0RE_0RCHHH_1LD1LE_1LE1LD_1RF0LC_1RA1RF.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -12970,6 +13986,23 @@
     "kind": "acceleration",
     "path": "Accelerations/M_1RB0RE_0RC1RE_1RD1LE_0LEHHH_1RA1LF_1RF0LC.lean",
     "how": "Transducer"
+   },
+   "dm_segmented": {
+    "pr": 108,
+    "commit": "5eb4b21",
+    "date": "14 December 2026",
+    "path": "Accelerations/SegmentedReduction/M_1RB0RE_0RC1RE_1RD1LE_0LEHHH_1RA1LF_1RF0LC.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "5eb4b21",
+     "theorem": "BusyBeaver.M_1RB0RE_0RC1RE_1RD1LE_0LEHHH_1RA1LF_1RF0LC.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE": {
@@ -13227,7 +14260,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LEHHH.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LEHHH",
+     "theorem": "BusyBeaver.M_1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LEHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 50,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LEHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -13514,7 +14569,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_HHH1LB.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_HHH1LB",
+     "theorem": "BusyBeaver.M_1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_HHH1LB.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 28,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_HHH1LB.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RE_1LC1LF_1RA0LD_1LB1LA_1RB1RC_---0LA": {
@@ -13599,7 +14679,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RAHHH.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RAHHH",
+     "theorem": "BusyBeaver.M_1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RAHHH.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 13,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RAHHH.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---": {
@@ -13723,7 +14825,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0RE_1RCHHH_0RD0RC_1LE1LF_1LD1RA_1RC0LF.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RE_1RCHHH_0RD0RC_1LE1LF_1LD1RA_1RC0LF",
+     "theorem": "BusyBeaver.M_1RB0RE_1RCHHH_0RD0RC_1LE1LF_1LD1RA_1RC0LF.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 38,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RB0RE_1RCHHH_0RD0RC_1LE1LF_1LD1RA_1RC0LF.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RE_1RC0LE_0RD---_0RE0RA_1LF0LB_1LA1LF": {
@@ -13923,7 +15047,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_HHH1RA.lean",
-    "how": "Odometer"
+    "how": "Odometer",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_HHH1RA",
+     "theorem": "BusyBeaver.M_1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_HHH1RA.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 16,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_HHH1RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF": {
@@ -14072,7 +15222,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0RF_1LCHHH_1LF1LD_1RE0LD_0RC0RE_1LC1RA.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RF_1LCHHH_1LF1LD_1RE0LD_0RC0RE_1LC1RA",
+     "theorem": "BusyBeaver.M_1RB0RF_1LCHHH_1LF1LD_1RE0LD_0RC0RE_1LC1RA.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 29,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RB0RF_1LCHHH_1LF1LD_1RE0LD_0RC0RE_1LC1RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RF_1LC---_1RD0LC_0RE0RD_1LF1LC_1LE1RA": {
@@ -14082,7 +15254,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB0RF_1LCHHH_1RD0LC_0RE0RD_1LF1LC_1LE1RA.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB0RF_1LCHHH_1RD0LC_0RE0RD_1LF1LC_1LE1RA",
+     "theorem": "BusyBeaver.M_1RB0RF_1LCHHH_1RD0LC_0RE0RD_1LF1LC_1LE1RA.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 16,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RB0RF_1LCHHH_1RD0LC_0RE0RD_1LF1LC_1LE1RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---": {
@@ -14757,7 +15951,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB0RF_1RC1RF_1LD0LE_HHH1LC_1RA1LE_1LC1RB.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB0RF_1RC1RF_1LD0LE_HHH1LC_1RA1LE_1LC1RB",
+     "theorem": "BusyBeaver.M_1RB0RF_1RC1RF_1LD0LE_HHH1LC_1RA1LE_1LC1RB.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 18,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB0RF_1RC1RF_1LD0LE_HHH1LC_1RA1LE_1LC1RB.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE": {
@@ -14768,7 +15987,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_HHH1LE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_HHH1LE",
+     "theorem": "BusyBeaver.M_1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_HHH1LE.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 25,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_HHH1LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---": {
@@ -14806,7 +16050,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1LA_1LA0RC_1RD1RC_1LE0RC_HHH0LF_1LE0LA.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1LA_1LA0RC_1RD1RC_1LE0RC_HHH0LF_1LE0LA",
+     "theorem": "BusyBeaver.M_1RB1LA_1LA0RC_1RD1RC_1LE0RC_HHH0LF_1LE0LA.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 26,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1LA_1LA0RC_1RD1RC_1LE0RC_HHH0LF_1LE0LA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LA_1LA1RC_1RD0RB_1LE1LD_---1LF_1RA0LF": {
@@ -14951,7 +16221,30 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1LA_1LC0RE_HHH0LD_1RE0LF_1RA1RE_1LA0LB.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1LA_1LC0RE_HHH0LD_1RE0LF_1RA1RE_1LA0LB",
+     "theorem": "BusyBeaver.M_1RB1LA_1LC0RE_HHH0LD_1RE0LF_1RA1RE_1LA0LB.isHalt_iff_acceleration",
+     "theorems": [
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 15,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1LA_1LC0RE_HHH0LD_1RE0LF_1RA1RE_1LA0LB.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_---0LD": {
@@ -14962,7 +16255,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD",
+     "theorem": "BusyBeaver.M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 23,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1LA_1LC0RE_1LF1LD_0RB0LA_1RC1RE_HHH0LD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_---0LA": {
@@ -14973,7 +16294,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_HHH0LA.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_HHH0LA",
+     "theorem": "BusyBeaver.M_1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_HHH0LA.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 40,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1LA_1LC0RE_1LF1LD_1RE0LC_1LB1RA_HHH0LA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---": {
@@ -15165,7 +16514,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB1LA_1RC0RF_1RDHHH_0LE1RB_HHH0LA_1LD1RF.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1LA_1RC0RF_1RDHHH_0LE1RB_HHH0LA_1LD1RF",
+     "theorem": "BusyBeaver.M_1RB1LA_1RC0RF_1RDHHH_0LE1RB_HHH0LA_1LD1RF.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 19,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1LA_1RC0RF_1RDHHH_0LE1RB_HHH0LA_1LD1RF.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -15367,7 +16738,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_HHH1RD.lean",
-    "how": "Odometer"
+    "how": "Odometer",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_HHH1RD",
+     "theorem": "BusyBeaver.M_1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_HHH1RD.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 29,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB1LB_1LC1LA_1RD0LB_1RA1RE_1RF0RD_HHH1RD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LB_1RC0RD_0LA1RE_0RF1LC_1LA0RB_---1LC": {
@@ -16193,7 +17590,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_HHH0RE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_HHH0RE",
+     "theorem": "BusyBeaver.M_1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_HHH0RE.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 29,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_HHH0RE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LC_1RC0LF_0LD0RC_1RA1LE_---1LA_0LC1LF": {
@@ -16336,7 +17758,34 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH.lean",
-    "how": "Odometer"
+    "how": "Odometer",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH",
+     "theorem": "BusyBeaver.M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_odometer_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 28,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LDHHH.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF": {
@@ -16834,7 +18283,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB",
+     "theorem": "BusyBeaver.M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 13,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1LD_1RC0LE_1LA1RE_0LF1LA_1RB0RB_HHH0LB.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -16868,7 +18339,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_HHH1RD.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_HHH1RD",
+     "theorem": "BusyBeaver.M_1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_HHH1RD.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 22,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_HHH1RD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---": {
@@ -17018,7 +18517,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_HHH0RC.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_HHH0RC",
+     "theorem": "BusyBeaver.M_1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_HHH0RC.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 39,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1LD_1RC1RE_0LA1LB_0LD1LC_1RF0RA_HHH0RC.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LD_1RC1RE_1LA0RA_1RC0LB_0LA1RF_---1RB": {
@@ -17409,7 +18933,33 @@
      "date": "11 December 2026",
      "identical": false
     },
-    "note": "isHalt_iff_acceleration: the machine is a mixed-radix bi-stack (left stack of binary blocks and base-3 division gates, right stack of doubling gates and shifted balanced-ternary blocks); halts iff the head meets 010 at a zero-capacity boundary. Write-up: artifacts/bb6_mixed_radix_bistack/README.md. Not compiled here (no Lean/Mathlib in this container)."
+    "note": "isHalt_iff_acceleration: the machine is a mixed-radix bi-stack (left stack of binary blocks and base-3 division gates, right stack of doubling gates and shifted balanced-ternary blocks); halts iff the head meets 010 at a zero-capacity boundary. Write-up: artifacts/bb6_mixed_radix_bistack/README.md. Not compiled here (no Lean/Mathlib in this container).",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD",
+     "theorem": "BusyBeaver.M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.isHalt_iff_acceleration",
+     "theorems": [
+      "drain_mersenne_into_blank",
+      "halting_dbl_cone",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 22,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB1LE_0RC0RB_1RD1RF_1LA0LE_0LD0LB_HHH0RD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LE_0RC1RA_0LD0RB_1LA1LF_0LC1RF_---0LA": {
@@ -17951,7 +19501,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_HHH0RE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_HHH0RE",
+     "theorem": "BusyBeaver.M_1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_HHH0RE.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 50,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_HHH0RE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1LE_1RC1RF_0RD0LB_1LD0RA_0LA0LE_0RC---": {
@@ -18593,7 +20171,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1LF_1RC1RF_0LD1RE_HHH1LC_0RB1RE_1LA0LE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1LF_1RC1RF_0LD1RE_HHH1LC_0RB1RE_1LA0LE",
+     "theorem": "BusyBeaver.M_1RB1LF_1RC1RF_0LD1RE_HHH1LC_0RB1RE_1LA0LE.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 20,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1LF_1RC1RF_0LD1RE_HHH1LC_0RB1RE_1LA0LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---": {
@@ -18685,7 +20291,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_HHH1LC.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_HHH1LC",
+     "theorem": "BusyBeaver.M_1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_HHH1LC.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 33,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_HHH1LC.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD": {
@@ -18724,7 +20358,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA",
+     "theorem": "BusyBeaver.M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 20,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RA_0LC1LE_1LD1LC_1LA0LB_1LF1RE_HHH0RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE": {
@@ -18921,6 +20580,29 @@
   "1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE": {
    "tracker": {
     "class": "Bell-like"
+   },
+   "dm_segmented": {
+    "pr": 38,
+    "commit": "30d3f61",
+    "date": "26 November 2026",
+    "path": "Accelerations/M_1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_HHH0RE.lean",
+    "main": {
+     "commit": "b4d84c3",
+     "merge": "30d3f61",
+     "date": "26 November 2026",
+     "later": true
+    },
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "b4d84c3",
+     "theorem": "BusyBeaver.M_1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_HHH0RE.has_segmented_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RA_1LC0RC_---0LD_0LE0RF_1RE0RA_0LF1LB": {
@@ -18930,7 +20612,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB1RA_1LC0RC_HHH0LD_0LE0RF_1RE0RA_0LF1LB.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1RA_1LC0RC_HHH0LD_0LE0RF_1RE0RA_0LF1LB",
+     "theorem": "BusyBeaver.M_1RB1RA_1LC0RC_HHH0LD_0LE0RF_1RE0RA_0LF1LB.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 54,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1RA_1LC0RC_HHH0LD_0LE0RF_1RE0RA_0LF1LB.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -18963,7 +20667,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RAHHH_1RB1LF.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RAHHH_1RB1LF",
+     "theorem": "BusyBeaver.M_1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RAHHH_1RB1LF.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 14,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RAHHH_1RB1LF.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -19503,7 +21229,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1RA_1RC1LB_1LD0RA_HHH0LE_1LC0LF_1RE0LB.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1RA_1RC1LB_1LD0RA_HHH0LE_1LC0LF_1RE0LB",
+     "theorem": "BusyBeaver.M_1RB1RA_1RC1LB_1LD0RA_HHH0LE_1LC0LF_1RE0LB.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 30,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1RA_1RC1LB_1LD0RA_HHH0LE_1LC0LF_1RE0LB.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_---0LD": {
@@ -19587,7 +21339,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RB_1LC0RE_HHH1LD_0RA1LB_1RA1LF_0LE1LE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RB_1LC0RE_HHH1LD_0RA1LB_1RA1LF_0LE1LE",
+     "theorem": "BusyBeaver.M_1RB1RB_1LC0RE_HHH1LD_0RA1LB_1RA1LF_0LE1LE.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 29,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RB_1LC0RE_HHH1LD_0RA1LB_1RA1LF_0LE1LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RC_0LC1RE_1RA0LD_1LB0RD_0RF---_0RA0RF": {
@@ -19704,7 +21484,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF",
+     "theorem": "BusyBeaver.M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 19,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1RC_1LC0LE_1RD1RC_1LB0RA_HHH0LF_1RD1LF.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -19925,7 +21727,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RC_1LC1LC_1RE0LD_1LB1RF_HHH1RA_0RD1RD.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RC_1LC1LC_1RE0LD_1LB1RF_HHH1RA_0RD1RD",
+     "theorem": "BusyBeaver.M_1RB1RC_1LC1LC_1RE0LD_1LB1RF_HHH1RA_0RD1RD.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 48,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RC_1LC1LC_1RE0LD_1LB1RF_HHH1RA_0RD1RD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA": {
@@ -19936,7 +21766,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_HHH1RA.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_HHH1RA",
+     "theorem": "BusyBeaver.M_1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_HHH1RA.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 28,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_HHH1RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---": {
@@ -20048,7 +21903,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_HHH0RE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_HHH0RE",
+     "theorem": "BusyBeaver.M_1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_HHH0RE.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 43,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_HHH0RE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE": {
@@ -20059,7 +21942,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_HHH0RE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_HHH0RE",
+     "theorem": "BusyBeaver.M_1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_HHH0RE.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 19,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_HHH0RE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE": {
@@ -20070,7 +21981,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_HHH0RE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_HHH0RE",
+     "theorem": "BusyBeaver.M_1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_HHH0RE.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 40,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_HHH0RE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RD_0RC0RD_0LD1LE_1LC0RB_1LF---_1LA0LE": {
@@ -20295,7 +22234,29 @@
    "deepmind": {
     "kind": "reduction",
     "path": "Accelerations/M_1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1REHHH.lean",
-    "how": "Stacked"
+    "how": "Stacked",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.StackReduction.M_1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1REHHH",
+     "theorem": "BusyBeaver.M_1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1REHHH.has_stack_reduction",
+     "theorems": [
+      "has_stack_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 51,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/StackReduction/M_1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1REHHH.lean",
+     "date": "13 December 2026"
+    }
    },
    "dm_stack": {
     "pr": 58,
@@ -20987,6 +22948,23 @@
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB.lean",
     "how": "Transducer"
+   },
+   "dm_stack": {
+    "pr": 108,
+    "commit": "5eb4b21",
+    "date": "14 December 2026",
+    "path": "Accelerations/StackReduction/M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB.lean",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "date": "24 December 2026",
+     "at": "5eb4b21",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC0RA_HHH1LD_1LA0LF_0LB0LC_1RB0LB.has_stack_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ]
+    }
    }
   },
   "1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE": {
@@ -20997,7 +22975,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RE_1LC0RA_0RD1LB_HHH1RC_1LF1RE_0LB0LE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RE_1LC0RA_0RD1LB_HHH1RC_1LF1RE_0LB0LE",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC0RA_0RD1LB_HHH1RC_1LF1RE_0LB0LE.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 16,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RE_1LC0RA_0RD1LB_HHH1RC_1LF1RE_0LB0LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RE_1LC0RA_1LA0LD_1LB0LF_0RB0LE_0LA---": {
@@ -21131,7 +23134,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_HHH0LE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_HHH0LE",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_HHH0LE.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 31,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_HHH0LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_---1RD": {
@@ -21141,7 +23172,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_HHH1RD.lean",
-    "how": "Odometer"
+    "how": "Odometer",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_HHH1RD",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_HHH1RD.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 13,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB1RE_1LC0RC_1RA1LD_1RB0LA_0LC1RF_HHH1RD.lean",
+     "date": "13 December 2026"
+    }
    },
    "prs": [
     {
@@ -21237,7 +23294,30 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_HHH1RA.lean",
-    "how": "Odometer"
+    "how": "Odometer",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_HHH1RA",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_HHH1RA.isHalt_iff_acceleration",
+     "theorems": [
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 12,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_HHH1RA.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RE_1LC1LD_---1LA_1LB1LE_0RF0RA_1LD1RF": {
@@ -21248,7 +23328,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RE_1LC1LD_HHH1LA_1LB1LE_0RF0RA_1LD1RF.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RE_1LC1LD_HHH1LA_1LB1LE_0RF0RA_1LD1RF",
+     "theorem": "BusyBeaver.M_1RB1RE_1LC1LD_HHH1LA_1LB1LE_0RF0RA_1LD1RF.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 19,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RE_1LC1LD_HHH1LA_1LB1LE_0RF0RA_1LD1RF.lean",
+     "date": "13 December 2026"
+    }
    },
    "external_proof": {
     "claim": "halts",
@@ -21561,7 +23666,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RF_0LC0RF_1RD1LC_HHH0LE_0RC1LF_1RA0LE.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RF_0LC0RF_1RD1LC_HHH0LE_0RC1LF_1RA0LE",
+     "theorem": "BusyBeaver.M_1RB1RF_0LC0RF_1RD1LC_HHH0LE_0RC1LF_1RA0LE.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 20,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RF_0LC0RF_1RD1LC_HHH0LE_0RC1LF_1RA0LE.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RF_0RC0LB_1LD1RE_1LB1RF_---0RF_1RD0RA": {
@@ -21734,7 +23864,35 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RF_1LCHHH_1LE1RD_1RA0RC_0LF0LA_0LD0RB.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RF_1LCHHH_1LE1RD_1RA0RC_0LF0LA_0LD0RB",
+     "theorem": "BusyBeaver.M_1RB1RF_1LCHHH_1LE1RD_1RA0RC_0LF0LA_0LD0RB.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 35,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RF_1LCHHH_1LE1RD_1RA0RC_0LF0LA_0LD0RB.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE": {
@@ -21991,7 +24149,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RBHHH.lean",
-    "how": "Odometer"
+    "how": "Odometer",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RBHHH",
+     "theorem": "BusyBeaver.M_1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RBHHH.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 39,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RBHHH.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RF_1LC0RF_1LE0LD_1RC0LB_---1RA_1LB1RA": {
@@ -22079,6 +24263,33 @@
   "1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC": {
    "tracker": {
     "class": "Chaotic Bell Class 2"
+   },
+   "deepmind": {
+    "kind": "reduction",
+    "how": "fixed-arity counter",
+    "pr": 38,
+    "commit": "30d3f61",
+    "date": "26 November 2026",
+    "path": "M_1RB1RF_1LC1LB_1RD1LD_1RE0RA_HHH0LB_0LF0RC.lean",
+    "main": {
+     "commit": "b4d84c3",
+     "merge": "30d3f61",
+     "date": "26 November 2026",
+     "later": true
+    },
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "theorem": "BusyBeaver.M_1RB1RF_1LC1LB_1RD1LD_1RE0RA_HHH0LB_0LF0RC.has_fixed_arity_reduction",
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 389,
+     "date": "2026-12-24",
+     "table_checked": true
+    }
    }
   },
   "1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD": {
@@ -22088,7 +24299,33 @@
    "deepmind": {
     "kind": "acceleration",
     "path": "Accelerations/M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD.lean",
-    "how": "Odometer"
+    "how": "Odometer",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.OdometerReduction.M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD",
+     "theorem": "BusyBeaver.M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD.isHalt_iff_acceleration",
+     "theorems": [
+      "acceleration_iff_highLevel_acceleration",
+      "isHalt_iff_acceleration",
+      "isHalt_iff_highLevel_acceleration",
+      "is_valid_acceleration",
+      "is_valid_highLevel_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 26,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/OdometerReduction/M_1RB1RF_1LC1LF_HHH1LD_1LE0RA_1RE1LB_1RD0LD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD": {
@@ -22099,7 +24336,32 @@
    "deepmind": {
     "kind": "map",
     "path": "M_1RB1RF_1LC1LF_0RE1LD_0LB1LD_HHH1RC_1RA0RD.lean",
-    "here": "iff"
+    "here": "iff",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.FixedArityReduction.M_1RB1RF_1LC1LF_0RE1LD_0LB1LD_HHH1RC_1RA0RD",
+     "theorem": "BusyBeaver.M_1RB1RF_1LC1LF_0RE1LD_0LB1LD_HHH1RC_1RA0RD.isHalt_iff_acceleration",
+     "theorems": [
+      "has_fixed_arity_reduction",
+      "isHalt_iff_acceleration",
+      "is_valid_acceleration"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 42,
+     "date": "2026-12-24",
+     "table_checked": true,
+     "also_high_level": false
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/FixedArityReduction/M_1RB1RF_1LC1LF_0RE1LD_0LB1LD_HHH1RC_1RA0RD.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE": {
@@ -22320,7 +24582,29 @@
    "deepmind": {
     "kind": "cryptid",
     "path": "Accelerations/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RBHHH.lean",
-    "how": "IsSegmentedCryptid"
+    "how": "IsSegmentedCryptid",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.Accelerations.SegmentedReduction.M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RBHHH",
+     "theorem": "BusyBeaver.M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RBHHH.has_segmented_reduction",
+     "theorems": [
+      "has_segmented_reduction"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 14,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "now": {
+     "commit": "b4d84c3",
+     "path": "Accelerations/SegmentedReduction/M_1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RBHHH.lean",
+     "date": "13 December 2026"
+    }
    }
   },
   "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---": {
@@ -22494,7 +24778,25 @@
      "date": "12 December 2026",
      "identical": true
     },
-    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof (is_not_halt), with the same visit rules and word invariant as busycoq Long56.v; no sorry or native_decide in the file. Not compiled here (no Lean/Mathlib in this container)."
+    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof, with the same visit rules and word invariant as busycoq's Long56.v",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_0LD0RE",
+     "theorem": "BusyBeaver.M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_0LD0RE.is_not_halt",
+     "theorems": [
+      "is_not_halt"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 123,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "second": true
    }
   },
   "1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LC---_1RB0RE": {
@@ -22575,7 +24877,25 @@
      "date": "12 December 2026",
      "identical": true
     },
-    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof (is_not_halt), with the same visit rules and word invariant as busycoq Long56.v; no sorry or native_decide in the file. Not compiled here (no Lean/Mathlib in this container)."
+    "note": "Alex Gu: the earlier StackReduction file promoted to a full proof, with the same visit rules and word invariant as busycoq's Long56.v",
+    "compiled": {
+     "lean": "v4.35.0-rc4",
+     "commit": "b4d84c3",
+     "module": "BusyBeaver.BB6.NonHalt.M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_1RB0RE",
+     "theorem": "BusyBeaver.M_1RB1RF_1RC0RF_0RD0LC_1LE1RA_1LCHHH_1RB0RE.is_not_halt",
+     "theorems": [
+      "is_not_halt"
+     ],
+     "axioms": [
+      "propext",
+      "Classical.choice",
+      "Quot.sound"
+     ],
+     "seconds": 162,
+     "date": "2026-12-24",
+     "table_checked": true
+    },
+    "second": true
    }
   },
   "1RB1RF_1RC1LC_1LD0LE_---1LE_1RF0LB_0RA1RE": {
