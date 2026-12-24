@@ -153,3 +153,32 @@ from the left.
 
 The next step is therefore to prove the alternation of 3 and 21 at the left end, and then to bound the
 difference between x and the balance.
+
+### The machine as a chain of units, and what the alternation rests on (24 December 2026, night)
+
+A sweep reaches a boundary only by passing everything right of the stop first, so the sweep rule can be sorted by
+unit instead of by sweep. Each unit then reads a stream of letters P, Q, R, T from its right neighbour and sends one
+to its left neighbour (`py/unit_chain.py`):
+
+| unit u | P | Q | R | T |
+|---|---|---|---|---|
+| 0 mod 3 | send Q | send P | send P, u - 1 | - |
+| 2 mod 3 | send P R, u - 2 | send R, u + 1 | - | send P, u + w - 2 |
+
+A unit of size 2 that reads P sends P R T and vanishes, together with its right neighbour w, into its left neighbour.
+The long unit x loses 3 per round and sends R P. The left end reads P and Q and writes the units 3, 12 and 21.
+Checked: 375 of 375 single rounds, and a free run over 375 rounds that ends with all 932 units equal; 1,500 more
+rounds then run without a missing case (x = 2,136 at the end, never below 417).
+
+- **Alternation follows from pairing.** Suppose the letters that reach a settled boundary come in pairs PQ or QP. A
+  settled unit swaps P and Q, so all settled boundaries then have paired letters. Going through the states of the
+  left end with both kinds of pair, a 3 can only be followed (after 12s) by a 21, and a 21 by a 3.
+- **The pairing is measured, not proved.** It held at 73 of 74 boundaries, followed for up to about 3,000
+  letters; the exception had fewer than 200 letters and was not looked into. In the runs above the left end never
+  met a letter that breaks the alternation.
+- **Short letter words are not enough here either.** The words of up to 6 letters that units can produce close, but
+  the closed set contains nearly all P/Q words, because it lets a unit vanish at a moment its size does not allow. A
+  proof must tie the letters a unit reads to the units that the left end wrote from earlier letters.
+- **How x is used up.** An R travels left through the units. At each unit it takes 3 if the next letter is P and
+  nothing if it is Q, until a unit of size 3 vanishes and absorbs it. This is what a bound on x has to count; no
+  bound is proved.
