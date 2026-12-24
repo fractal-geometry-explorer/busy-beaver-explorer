@@ -100,7 +100,15 @@ The visits without a rule are the first few of each run and rare events where a 
 - But one tape made by changing the run lengths of a real snapshot does halt (among the changed lengths, a block split twice reads `x^18 0 x^21 y^8 010110110` where the run has `x^18 0 x^188 y^8 010110110`; it halts after 731,382 steps). So the shape of the tape alone does not exclude a halt: a proof has to carry some arithmetic of the split blocks.
 - A closed-set search over single steps with nested repeats (a word repeated at least T times, words may contain repeats) halts in the abstraction for T = 2, 3, 4, 5 and 8, and did not close for T = 10 and T = 14 within 1.4·10^8 configurations (scripts in the project notes, folder `bare-bouncers`).
 
-Next: prove the ten rules for every context (they are shift rules over x and M plus a bounded turn), tabulate the short-block events, and run the closed-set search on the rewriting system instead of on single steps. No decision.
+**Later the same day: what a closed set would have to look like.** Observed, nothing proved; scripts and logs are in the project notes, folder `bare-bouncers`.
+
+- *A pass is a one-way transducer.* Between two resets (the budget is empty, the tape starts `0 M`) the front only moves right: it reads the tape to its right through a bounded window and leaves x and M behind. A reset cuts the pass where the budget ends, and the next pass starts over from the left. Resets are rare: 13 in 4·10^10 steps (10 and 11 for the two other start states).
+- *The list at a reset is a stack of generations*, for example at step 10,945,017,302: `29691 | 14891 y^2064 T 1191 | 1191 ×3 | 736 | 241 ×52 | 116 y^24 T 51 | 51 ×319 | 11 | 21 | 13 ×430 | 1 y^4` (numbers are x blocks, T = `010110110`). Between two generations sits one block that the cut left half converted.
+- *Cuts look harmless.* Half-converted blocks of every small size, re-entered by the next pass, never halt (11,056 synthetic tapes of five shapes, 2·10^6 to 3·10^6 steps each). Runs from clean lists in which the budget is cut down to 1 to 3 words at random visits never halt either (1,617 runs, 2,425,500 visits, 13,593 cuts).
+- *The altered tape that halts is not reachable by cuts.* Its block `x^18 0 x^21 y^8 T` would need an x run of 29 before the pass entered it; by the rule table a cut leaves 21 + 5j words there. The halt comes several passes later. So the lengths of the written runs modulo 5 matter, and a regular invariant has to count modulo 5.
+- *No closed set yet.* Four heuristic searches at visit level (whole tapes with run lengths cut off; the front block exact and the rest a set of piece types; the same with pieces cut at every run; the same with "which piece may follow which") find no halt once runs of 12 or more are kept modulo 10, and the set of piece types stops growing at about 106 to 150, but the number of states keeps growing in each of them (more than 200,000). With runs cut off at 3 the searches do halt, through blocks shorter than any real one.
+
+Next: write the front as an explicit finite transducer on the windows that occur (short blocks included), prove it for every context (shift rules over x and M plus a bounded turn), and run a regular-set search (abstract regular model checking, lengths modulo 5) on "transduce and cut anywhere". No decision.
 
 ## Pages
 
