@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD: what a crossing marker does to each small counter, every case",
+ "text": "For 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD every state of a small counter of 0 to 4 digits was put in front of a crossing marker and run directly: 1,936 runs, no halt, and the outcome depends only on the counter state. A counter of 2 digits or fewer is never changed, which explains why both levels settled at 2 digits. Of the 27 states of a 3-digit counter one loses a digit; of the 81 states of a 4-digit counter 6 lose a digit and 3 give one damaged form, which a later crossing turns into the stalled form in 9 of its 27 states. The family of forms is closed under crossings. Still missing for an induction: when a marker escapes at the unwinding, the stalled form from start to end, and what the step to a new block leaves behind.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD"
+ ]
+}

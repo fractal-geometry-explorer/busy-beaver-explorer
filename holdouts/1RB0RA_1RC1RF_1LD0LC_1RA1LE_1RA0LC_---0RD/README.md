@@ -88,7 +88,7 @@ python3 probe.py 14        # one overflow with a runaway marker (depth 149)
 python3 probe.py 16 8 4 1  # a frozen block that is too short
 ```
 
-## The excursion rule, and the run to width 1,688 (24 December 2026, second to fourth pass)
+## The excursion rule, and the run to width 1,688 (24 December 2026, second to fifth pass)
 
 Measured on runs, not proved. Scripts in `py/counter/` (`fast.py`, `verify2.py`, `zonerec.py`, `hybrid3.py`, `gsimx.c`,
 `rs2.c`, `gsimk.c`, `cross.c`, `stall.py`); table in `py/counter/excursions.txt`.
@@ -183,6 +183,34 @@ the run stops if the answers differ in anything but those lengths. Starting from
   reaching the end of the second block. The right part then had about 10^245 to 10^273 copies. With H = 385 a
   crossing marker damaged the far counter one width before (width 846) and the run went into the damaged form.
 
+**Fifth pass: a marker against each small counter, every case** (`marker_cases.py`, 1 minute).
+
+During an excursion a counter digit is one of three four-cell tokens, and when the binary counter overflows in the
+middle of a sweep the counter beyond a block can be in any of its 3^j states (checked: going through the phases of the
+sweep gives 3, 9, 27, 81 different forms for 1 to 4 digits). The test puts each state beyond a real marker snapshot (the marker three
+copies before the end of the second block) and runs the machine directly.
+
+- All 1,936 runs (counters of 0 to 4 digits, every state, both values of the bit in front, two distances, two
+  counts and both forms of the binary counter) reach a new cell on the right again. **No halt.** The outcome depends
+  only on the counter state and the bit, not on the distance or the binary counter.
+- After at most 5 more sweeps the counter is in a steady form:
+
+  | digits | states | same digits | one digit fewer | damaged |
+  |---|---|---|---|---|
+  | 0, 1, 2 | 1, 3, 9 | all | none | none |
+  | 3 | 27 | 26 | 1 | none |
+  | 4 | 81 | 72 | 6 | 3 |
+
+  So a counter of 2 digits or fewer is never changed by a crossing marker. This is why the counters stayed at 2
+  digits from width 41 at the first level and from width 757 at the second.
+- The only damaged form is `1110 1110 1101 1110`: two digits, one stray copy of the block word, one digit. It sweeps
+  normally. Crossed again (27 states): 18 leave it as it is, 9 give `1110 1110 1101 0110`, the damaged form of the
+  third pass in which the sweeps stop. Nothing else appears: the family {1, 2, 3, 4 digits, the damaged form, the
+  stalled form} is closed under crossings.
+- A new level starts with 4 digits (seen at step 96,697 and at width 246). If the states met by markers were evenly
+  spread, a level would lose its fourth digit safely with chance 2/3 and be damaged with chance 1/3, and a damaged
+  counter is stalled by one crossing in three. The first two levels both got down to 2 digits.
+
 **The picture, and what a proof would need.** All of this is measured.
 
 - The tape is: binary counter, then frozen blocks each followed by a small counter, then the right part. Blocks so
@@ -193,12 +221,13 @@ the run stops if the answers differ in anything but those lengths. Starting from
   block. So the next block is expected near width 2.4·10^74.
 - The small counters lose digits when a marker crosses a block (4, then 3, then 2) and can be damaged; a damaged
   counter stops the sweeps until the run in the right part has used it up, which also ends in a new block.
-- For a proof one needs, as lemmas: the mirror count; the run law for a block and for a chain of blocks; the
-  unwinding after the last reflection, which is replayed here and decides whether a marker escapes; and what a
-  marker does to each kind of small counter. The first two are clean statements. The last two depend on the top
-  ternary digits of a number near 2^k/9, so the induction is over a family of forms (blocks with small counters of
-  0 to 4 digits, damaged or not), not over one form, and it has to show that none of these forms puts `0 1 0` in
-  front of A. No halt was seen in any replay, including all the damaged cases.
+- For a proof one needs, as lemmas: (1) the mirror count; (2) the run law for a block and for a chain of blocks;
+  (3) what a marker does to each small counter; (4) the unwinding after the last reflection, which decides whether a
+  marker escapes; (5) the stalled form from its start to the new block that ends it; (6) what the step to a new
+  block leaves between the blocks. (1) and (2) are clean statements checked against replay. (3) is now a finite
+  table, checked by direct runs of every case. (4) depends on the top ternary digits of a number near 2^k/9 and is
+  only replayed; (5) and (6) have been seen in a few runs each. So the induction is over a small family of forms,
+  not one form, and (4) to (6) are what is missing. No halt was seen in any run, including all the damaged cases.
 
 Reproduce (about 7 minutes to width 800; the miniature towers take a few minutes each):
 
@@ -212,6 +241,8 @@ python3 hybrid3.py "$T" 247 30 290      # cut to 30 copies: damaged counter, sto
 python3 hybrid3.py "$T" 800 375 840     # cut to 375 copies at width 801: third block at width 836
 python3 stall.py 30 001110011011001110 1500   # the damaged form: 2 hits per entry into a run in the right part
 python3 stall.py 40 001110111011010110 3000   # 2 hits per 9 entries
+python3 marker_cases.py enum 4                # a marker against every counter state: the table of the fifth pass
+python3 marker_cases.py closure 1110 11101110 111011101110 1110111011101110   # the closed family
 ```
 
 ## Status
