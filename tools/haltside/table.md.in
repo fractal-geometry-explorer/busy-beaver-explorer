@@ -1,0 +1,25 @@
+# Holdouts that can only halt on untouched tape
+
+Written by `tools/haltside/run.py`. For each of the @OPEN@ open holdouts, `tools/haltside/haltside.cpp` asks: if the run from
+blank tape halts, must it be on a cell the head has never visited? **@PASS@ machines pass.** For them the answer is proved by a finite
+closed set of local situations (computed, not checked in Lean here). A halt then needs the head to come to the named end of the visited
+tape in the halting state.
+
+The other machines are not settled either way: with 2 to 14 cells on each side the closure meets a halt on a visited cell,
+which may or may not really occur, or grows past 4,000,000 situations. Widths 15 to 24, with at most 12 seconds per machine, added no machine.
+
+The visits are measured in the first @STEPS@ steps. Machines are sorted by how rarely the head touches new tape on the halting
+side. A small number in "new cells" means few chances to halt; it is not by itself an estimate of the odds, because the state on arrival matters too.
+
+- **side**: where a halt is possible (L left, R right); two numbers in a column are for L and R
+- **n**, **situations**: cells kept on each side, and size of the closed set
+- **last new cell**: step at which the head last touched new tape on that side
+- **new cells**, **nearest**: new cells on that side, and the smallest distance of the head from that end, both in the second half of the run
+- **width**: cells visited in all
+- **odds**: the outlook recorded in the machine's `status.json`
+
+`tools/haltside/check.py` repeats the closures with a separate Python program and tests the method on random halting machines.
+
+| machine | side | n | situations | last new cell | new cells | nearest | width | odds |
+|---|---|---|---|---|---|---|---|---|
+@ROWS@
