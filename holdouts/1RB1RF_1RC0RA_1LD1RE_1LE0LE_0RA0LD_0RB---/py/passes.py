@@ -15,6 +15,9 @@ mirror image of 1RB0RB_0LC0RA_1LE1LD_0LE---_1LF0LC_1RA1LB, so every rule here ho
   passes.py inner [--start S] [N]    whenever a low digit of value 1 runs out: which leftmost-sea lengths would halt
   passes.py long [--start S] [N]     no halt in N steps (default 1e13), by the sea-jumping simulator ../c/fastcfg.cpp
   passes.py merge [N]                the reset tapes of the three starts in N steps (default 2e13): which runs have merged
+  passes.py bulkcheck [--start S] [N] the run with many ticks at once against the plain run: same reset tapes at the
+                                     same steps for the first N steps (default 1e13)
+  passes.py far [--start S] [SEC]    the run with many ticks at once for SEC seconds (default 60): how far, any halt
   passes.py cleaning [--start S] [N] the cleaning time Tc of every reset tape's tail (ticks, behind an endless sea, until
                                      the digits are all on one grid), against the real sea; and seas Tc..Tc+7 redrawn
   passes.py closure [--start S] [N]  from every fifth reset tape with the sea redrawn to Tc..1.3 Tc: are the next 12
@@ -395,7 +398,7 @@ def reset_hashes(start, nsteps):
     p = subprocess.Popen([binary("fastcfg"), "runh", start, str(nsteps)], stdout=subprocess.PIPE, text=True)
     for line in p.stdout:
         f = line.split()
-        if len(f) == 3 and f[0].isdigit():
+        if len(f) >= 3 and f[0].isdigit():
             out.setdefault(f[1], int(f[0]))
     p.wait()
     return out
@@ -504,6 +507,28 @@ def cmd_closure(start, nsteps, stride=5, gens=12):
           " cleaning time" % (start, starts, halted, gens, checked, below))
 
 
+def cmd_bulkcheck(start, nsteps):
+    def seq(extra):
+        out = subprocess.run([binary("fastcfg"), "runh", start, str(nsteps)] + extra, capture_output=True, text=True).stdout
+        return [tuple(l.split()[:2]) for l in out.split("\n") if len(l.split()) >= 3]
+    plain = seq([]); bulk = seq(["bulk"])
+    n = len(plain)
+    assert n > 10 and bulk[:n] == plain, "the two runs differ"
+    print("start %s: the %d reset tapes of the first %d steps are the same, at the same steps, with many ticks at once"
+          " (which goes on to step %s)" % (start, n, nsteps, bulk[-1][0]))
+
+
+def cmd_far(start, seconds):
+    try:
+        out = subprocess.run([binary("fastcfg"), "runq", start, "9000000000000000000", "bulk"], capture_output=True,
+                             text=True, timeout=seconds).stdout
+    except subprocess.TimeoutExpired as e:
+        out = e.stdout.decode() if isinstance(e.stdout, bytes) else (e.stdout or "")
+    lines = [l for l in out.strip().split("\n") if l]
+    halted = [l for l in lines if l.startswith("HALT")]
+    print("start %s after %d seconds: %s" % (start, seconds, halted[0] if halted else "no halt; last report: " + lines[-1]))
+
+
 if __name__ == "__main__":
     args = sys.argv[1:]
     start = "A"
@@ -522,6 +547,8 @@ if __name__ == "__main__":
     elif cmd == "inner": cmd_inner(start, num or 300000000)
     elif cmd == "long": cmd_long(start, num or 10 ** 13)
     elif cmd == "merge": cmd_merge(num or 2 * 10 ** 13)
+    elif cmd == "bulkcheck": cmd_bulkcheck(start, num or 10 ** 13)
+    elif cmd == "far": cmd_far(start, num or 60)
     elif cmd == "cleaning": cmd_cleaning(start, num or 10 ** 11)
     elif cmd == "closure": cmd_closure(start, num or 3 * 10 ** 9)
     elif cmd == "ceiling": cmd_ceiling(start, num or 10 ** 12)

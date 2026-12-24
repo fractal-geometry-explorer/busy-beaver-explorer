@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "computation",
+ "title": "The sweep-counter pair run to 3&times;10<sup>24</sup> steps by adding many ticks at once",
+ "text": "For 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- and 1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---, the stretches between special events are base-3 additions, so a simulator can apply thousands of marker turns as one addition with an exact step count. It reproduces the plain run's reset tapes and step numbers for the first 10<sup>14</sup> steps of all three starts of the table, then reaches 3.3&times;10<sup>24</sup> and 3.7&times;10<sup>24</sup> steps in seven minutes with no halt. The far numbers rest on the counter tick rule, which is checked on the run but not yet proved. A one-round safety criterion (the cleaning time of the tail) holds on all 14,166 reset tapes checked but does not carry itself. Both machines stay open.",
+ "rests": "computation",
+ "machines": [
+  "1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---",
+  "1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---"
+ ]
+}

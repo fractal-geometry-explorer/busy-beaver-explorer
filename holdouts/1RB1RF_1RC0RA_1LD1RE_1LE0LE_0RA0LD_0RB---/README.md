@@ -287,6 +287,36 @@ cluster is disarmed as soon as about 0.6·3^j ticks have carried into it. That i
 not proved here, and the clean rules above do not yet cover a digit that runs out when the next one also has width 0, nor the
 marker turns that are off the grid (6 to 8% of all marker turns).
 
+## The two grids, many ticks at once, and 3·10^24 steps (24 December 2026, sixth pass)
+
+**What the second grid is.** A tail is ordinary digits (`00 01`, `00 11`, `00 10`, and the half-done `00 00`) with
+seas between them, split in places by one extra cell `1`. Everything after such a cell is again digits and seas,
+read one cell later; the usual top `10 01` is the extra cell and the top digit `00 1`. A tick only touches the
+digits it carries through, so the tick rule holds unchanged for the digits before the first extra cell, and the
+only events that are not base-3 addition are: a carry that passes all digits before an extra cell (it reads the
+word that starts with that `1`: `101`, `1000`, `10010`, `10011`, or `11`, which is the halt), a low digit that
+runs out, and the half-done digit.
+
+**The simulator.** `c/fastcfg.cpp` with a last argument `bulk` uses this: at a marker turn whose right side is
+`1 (01)^w` and grid digits, it applies k ticks as one addition, with k below the first carry out of the digits it
+read and at most w, and it plays every other step as before. The step count of k ticks is exact: a tick with main
+sea w that passes j digits of value 2 and turns at a digit of value d costs 4·(w + the seas before the next j
+digits) + 8j + 6 (d = 0) or + 14 (d = 1).
+
+- `passes.py bulkcheck`: for each of the three starts the reset tapes of the first 10^14 steps (11,907, 11,966 and
+  11,902 tapes) are the same tapes at the same step numbers as in the plain run; for start B also the 24,841 up to
+  10^15.
+- `passes.py far`: in seven minutes, no halt in 3.3·10^24 steps for this machine (28,311,552 reset sweeps, sea
+  4.3·10^8 pairs) and none in 3.7·10^24 for `1RB0RE_1LC1RD_1LD0LD_0RE0LC_1RA1RF_0RA---` (29,360,128 sweeps). These
+  two numbers rest on the tick rule and its cost formula being true for every digit list; both are checked on the
+  run (above, and `passes.py counter`), neither is proved. A Lean proof of the tick rule by induction on the number
+  of digits passed, from the lemmas of `lean/PassRules.lean`, would make them as good as a plain run.
+- The run of start B still shares no reset tape with this one up to 3·10^21 steps (about 3 million tapes each).
+
+This is the round map in executable form: a round is a handful of additions and a handful of special events. It
+does not decide the machine. It makes the special events cheap to collect at any scale, which is what the search
+for a condition that carries itself needs next.
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html`](../../pages/holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/explainer.html)
@@ -300,7 +330,7 @@ marker turns that are off the grid (6 to 8% of all marker turns).
 . /etc/profile.d/lean.sh && holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/lean/check.sh
 gcc -O2 -o mrun holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/mrun.c && ./mrun 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- 2 1000000000000000
 gcc -O2 -I tools/c -o sstat holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/c/sstat.c && ./sstat 1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB--- 100000000
-python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py rules      # then: digits, lists, marker, resets, windows, samerun, counter, inner, long, merge, ceiling, cleaning, closure
+python3 holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py rules      # then: digits, lists, marker, resets, windows, samerun, counter, inner, long, merge, ceiling, cleaning, closure, bulkcheck, far
 ```
 
 ## Later

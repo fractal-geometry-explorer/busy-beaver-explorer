@@ -155,6 +155,12 @@
    "where": "<code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>cleaning</code>, <code>closure</code>; <code>c/fastcfg.cpp</code> <code>clean</code>"
   },
   {
+   "level": "heuristic",
+   "title": "No halt in 3.3&times;10<sup>24</sup> steps, by a run that adds many ticks at once",
+   "text": "Between special events the machine only adds one to a base-3 counter per marker turn, so k turns are one addition with an exactly known step count. A simulator that does this and plays every other step as before gives the same reset tapes at the same step numbers as the plain run for the first 10<sup>14</sup> steps of all three starts (35,775 tapes), and then runs to 3.3&times;10<sup>24</sup> steps in seven minutes without a halt. The far number rests on the tick rule and its cost formula holding for every digit list; both are checked on the run, neither is proved in Lean yet.",
+   "where": "<code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>bulkcheck</code>, <code>far</code>; <code>c/fastcfg.cpp</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known.",

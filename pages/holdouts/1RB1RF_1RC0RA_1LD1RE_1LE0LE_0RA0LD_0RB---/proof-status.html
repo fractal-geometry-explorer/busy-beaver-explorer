@@ -234,6 +234,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>For a tail, the cleaning time is the number of ticks, behind an endless sea, until all its digits are on one pair grid. Every reset tape has one (8,137 tapes of the three starts to 10<sup>12</sup> steps). A sea at least that long never halts: 102,142 redrawn seas at 1 to 2 times the cleaning time, no halt; below it there are halts, up to 0.65 of it. The real sea is at least 2.14 times the cleaning time at every reset tape after 10<sup>7</sup> steps (14,166 tapes of two starts to 2&times;10<sup>13</sup>). The condition does not carry itself to the next reset when the sea is redrawn tight (262 of 5,352 later tapes fall below it, none halts), so a proof still needs the property of the digit widths that keeps the real run inside.</p>
         <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>cleaning</code>, <code>closure</code>; <code>c/fastcfg.cpp</code> <code>clean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in 3.3&times;10<sup>24</sup> steps, by a run that adds many ticks at once</h3>
+        <p>Between special events the machine only adds one to a base-3 counter per marker turn, so k turns are one addition with an exactly known step count. A simulator that does this and plays every other step as before gives the same reset tapes at the same step numbers as the plain run for the first 10<sup>14</sup> steps of all three starts (35,775 tapes), and then runs to 3.3&times;10<sup>24</sup> steps in seven minutes without a halt. The far number rests on the tick rule and its cost formula holding for every digit list; both are checked on the run, neither is proved in Lean yet.</p>
+        <p class="where"><code>holdouts/1RB1RF_1RC0RA_1LD1RE_1LE0LE_0RA0LD_0RB---/py/passes.py</code> <code>bulkcheck</code>, <code>far</code>; <code>c/fastcfg.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
