@@ -182,3 +182,29 @@ bounce when a trip to the left comes back through an even number of single 1s, a
 the same four moves (bridge, D gap, pass, bounce) that carry a gap or a single 1 across many runs. A statement
 about how many single 1s such a chain can deliver to the block, by parity, is what is missing.
 
+## The cost of a visit is read off the run left of the single 1, unless the head travels (24 December 2026, evening)
+
+When a visit ends, B stands on the gap left of the block, a single 1 is on its left and a run of x ones left of
+that. Worked through with the move table:
+
+- B joins the single 1 to the run (x + 2 cells) and walks back over it. **If x is odd** it arrives at the far gap
+  as D, moves that gap one cell to the right and F returns at once: bounce, with an odd run of x + 2 behind it.
+  The zigzag leaves (x + 1) / 2 single 1s. If that number is odd F passes next time: the visit costs 2. If it is
+  even F hops over them and bounces, and two more moves (bridge, D gap) give a third bounce that leaves exactly
+  one single 1 and a run of 3: the visit costs 4, and **x = 3 reproduces itself**, which is why the block stands
+  still for long stretches. No trip to the left is involved.
+- **If x is even** B arrives as B, steps onto the next run and the head goes on a trip to the left, the same
+  step repeated run by run for as long as the parities allow: a carry chain. What comes back decides the cost.
+
+`py/budget.py 3e8` (8,508 visits) agrees: x = 1, 5, 9, ... costs 2 in all 2,503 visits; x = 3, 7, 11, ... costs 4
+in 4,646 of 4,654 (8 visits cost 2); x even costs 2, 3 or 4 (x = 4: 834 and 87 visits at cost 2 and 4).
+
+A correction to the section above. The random left parts that lose 5 to 8 cells are not evidence against a
+pattern description: every one of 21 such tapes has an ending (the runs before the gap) that the real run never
+has in 10^9 steps, 13 of them within four runs (`1 2 1 2`, `2 1 1 2`), all within eight. And 1,101 random tapes
+whose last eight runs are a real ending all lose 4 or less (a one-off comparison, script not kept). So the
+closure may well succeed if the cells written out before the block reach 20 to 25 cells and the left part is
+learned at 12 to 16 cells; that needs the checker of `py/closure_ngram.py` in a compiled language (the Python
+one stops at 4 million abstract tapes). That is the next step, with the carry-chain reading above as the thing
+to prove by hand if it fails.
+

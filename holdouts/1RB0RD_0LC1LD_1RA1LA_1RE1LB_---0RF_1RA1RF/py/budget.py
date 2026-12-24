@@ -5,7 +5,9 @@ move A 00 at the right end.  Between two visits the script follows the gap left 
 move that takes the first cell off the block (A 11 = bounce, A 101 = pass, D gap).  Prints
   - (change of N from one visit to the next, cells lost in between, tracking lost?) with counts,
   - the moves that took cells, and the last N,
-  - the order of those moves within one visit, with counts.
+  - the order of those moves within one visit, with counts,
+  - for each visit: (run before the gap when B leaves, the run x left of it as x if x <= 4 else x mod 4,
+    whether the run after that is a single 1, cells lost) with counts.
 
     python3 budget.py [STEPS]      (10^8 plain steps: 35 s)
 """
@@ -26,11 +28,18 @@ def tail():
         runs.append(e-k)
     return runs[::-1]
 g=None  # gap left of N
-ero=0; names=Counter(); lost=False; seq=[]; pats=Counter()
+ero=0; names=Counter(); lost=False; curx=None; XC=Counter(); seq=[]; pats=Counter()
 while done<STEPS:
-    op=p
+    op=p; oq=q
     r=macro(t,p,q)
     name,p,q,n=r; done+=n
+    if g is not None and oq=='B' and op==g and name=='B gap' and curx is None:
+        k=g-1; rr=[]
+        while len(rr)<3:
+            e=k
+            while t[k]: k-=1
+            rr.append(e-k); k-=1
+        curx=tuple(rr)
     if g is not None and (t[g]!=0 or t[g+1]!=1):
         if t[g]==1 and t[g+1]==0:
             ero+=1; names[name]+=1; g+=1; seq.append(name[2:])
@@ -44,7 +53,10 @@ while done<STEPS:
             N=runs[-3]
             if lastN is not None: cyc[(N-lastN,ero,lost)]+=1
             lost=False; pats[' '.join(seq)]+=1; seq=[]
+            if curx: XC[(curx[0], curx[1]%4 if curx[1]>4 else curx[1], 'y1' if curx[2]==1 else 'y+', ero)]+=1
+            curx=None
             lastN=N; ero=0
             g=hi-8-N
             assert t[g]==0 and t[g+1]==1, (runs,g)
 print(sorted(cyc.items())); print(names, lastN); print(pats.most_common())
+for k in sorted(XC): print(k, XC[k])
