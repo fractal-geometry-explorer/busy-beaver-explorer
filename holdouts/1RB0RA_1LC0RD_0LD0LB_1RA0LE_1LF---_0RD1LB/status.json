@@ -211,6 +211,12 @@
   },
   {
    "level": "trusted",
+   "title": "Behind any number of units, three or four units do not halt, unless one-shot units stand in front",
+   "text": "The units <code>111</code> and <code>000</code> vanish when met from the right and send the head back once or twice. A row of 54 of them spells out a rhythm that makes three units halt: a complete tape with all units far apart halts after 1,177,338 plain steps. Without them, the rhythms behind any number of units lie in a finite set (55 words of length 12) that no further unit can leave, and complete searches find no halt for three units (also with one or two one-shot units in front) or four. The units in front must stay apart from each other and from the group; collisions among them and the right end are not covered. Not a Lean proof.",
+   "where": "<code>units/haltrow.py</code>, <code>units/closedset.py</code>, <code>units/groups4.cpp</code>, <code>units/oneshot_out.txt</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The first two gaps between units always grow",
    "text": "The left edge with its first one, two or three units is a deterministic system, and all its cycles were listed, for every kind of unit and every gap class. With one unit the gap grows by 4 per cycle; with two, both gaps grow; with three, only the third gap can shrink. No start halts. The phase words that the sampled cycles send to units one to six are few (185 of length 16); over all choices of units they keep growing with depth.",
    "where": "<code>units/prefixorbits.py</code>, <code>units/cyclewords.py</code>, <code>units/prefixorbits_out.txt</code>"
@@ -218,7 +224,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Lean reduces it to one question: does the run ever reach the halting collision (a head moving left meeting <code>1100</code> in state C)? <b>Next step (24 December 2026).</b> One unit or two can never lead to a halt, whatever rhythm the head keeps, and three do not behind up to seven others. Find the rule that keeps three units from halting at every depth, then cover larger groups and the right end.",
+   "text": "Not known. Lean reduces it to one question: does the run ever reach the halting collision (a head moving left meeting <code>1100</code> in state C)? <b>Next step (24 December 2026).</b> One unit or two can never lead to a halt, whatever rhythm the head keeps, and three or four do not behind any number of ordinary units that stay apart. Only a row of units <code>111</code> or <code>000</code> could change that. Next: let the units in front collide too, bound how many <code>111</code> and <code>000</code> stand alone, and add the right end.",
    "where": ""
   }
  ],
@@ -323,7 +329,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (24 December 2026).</b> Seen at the left end, the tape is a list of units, each <code>111</code>, an even number of alternating cells and <code>00</code> or <code>0000</code>, with even gaps between them. What the head does when it meets a unit depends only on the unit and the head's state, and the whole run to 10<sup>12</sup> steps uses only 556 such meetings, all proved in Lean. From that table the first unit must step through a cycle of 7 kinds, the first two through a joint cycle of 14 visits, the first three of 28, and the period doubles every three units, like a train of gears. Every third gap between units slowly closes, and those collisions are where the list rearranges. One unit alone, or two units that collide, can never lead to a halt, whatever rhythm the head keeps. Three units could halt, but only in special rhythms, and none of these occurs behind up to seven other units. The rhythms get richer with every unit, so what is left is to find the rule that forbids the halting ones at every depth, and to follow larger groups and the right end.</p>"
+     "<p><b>Next step (24 December 2026).</b> Seen at the left end, the tape is a list of units, each <code>111</code>, an even number of alternating cells and <code>00</code> or <code>0000</code>, with even gaps between them. What the head does when it meets a unit depends only on the unit and the head's state, and the whole run to 10<sup>12</sup> steps uses only 556 such meetings, all proved in Lean. From that table the first unit must step through a cycle of 7 kinds, the first two through a joint cycle of 14 visits, the first three of 28, and the period doubles every three units, like a train of gears. Every third gap between units slowly closes, and those collisions are where the list rearranges. One unit alone, or two units that collide, can never lead to a halt, whatever rhythm the head keeps. Three units could halt, but only in special rhythms. A long row of the units <code>111</code> or <code>000</code>, which vanish after one or two visits, can make such a rhythm; any number of other units cannot, as long as they stay apart. In the real run <code>111</code> and <code>000</code> rarely stand alone. What is left is to let the units in front collide, and to add the right end.</p>"
     ]
    },
    {
