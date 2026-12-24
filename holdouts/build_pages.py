@@ -181,7 +181,17 @@ def dm_more_entry(r, name, what):
         return {"kind": "report", "title": f"Reported: {name.lower()} in DeepMind's Lean (halting stays open)",
                 "text": text + (build_failed_text(r["build_failed"]) if r.get("build_failed")
                                 else "It has not been compiled here.")}
-    return {"kind": "proof", "title": f"{name} in DeepMind's Lean, compiled here (halting stays open)",
+    h = r.get("halts_iff")
+    ht = ""
+    if h:
+        ht = ("We appended to their file, after DeepMind's own text, a halts-iff map: the theorem "
+                 f"<code>{html.escape(h['theorem'])}</code> states <code>{html.escape(h['statement'])}</code>, so the "
+                 "machine halts from blank tape if and only if the orbit of the system's start state under its macro step "
+                 "reaches a state with no next step. Its proof reuses the step and halt soundness proofs inside DeepMind's "
+                 f"goal proof (<code>{html.escape(h['tool'])}</code>); built with Lean {h['lean']} on {h['date']}, it rests "
+                 f"only on the axioms {', '.join(h['axioms'])}. ")
+    return {"kind": "proof", "title": f"{name} in DeepMind's Lean, compiled here" +
+                                      (", with a halts-iff map" if h else "") + " (halting stays open)",
             "text": text + (f"The version first submitted did not build here; DeepMind fixed it (commit "
                             f"<code>{r['fixed']['commit']}</code>, {r['fixed']['date']}) and merged the fix. "
                             if r.get("fixed") else "")
@@ -190,7 +200,7 @@ def dm_more_entry(r, name, what):
                     + f"We built it with Lean {c['lean']} on {c['date']} at their commit "
                     f"<code>{c['at']}</code>: the theorem <code>{html.escape(c['theorem'])}</code> rests only "
                     f"on the axioms {', '.join(c['axioms'])}, and its transition table was checked against this machine. "
-                    + main_text(r) + removed_text(r)}
+                    + main_text(r) + removed_text(r) + ht}
 
 
 def removed_text(r):

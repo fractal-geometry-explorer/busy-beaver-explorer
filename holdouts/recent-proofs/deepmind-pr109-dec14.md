@@ -65,3 +65,12 @@ the two members get different reductions (a 4-state guard and no guard).
    longrun job. Then run the `tools/osws` screens (orbit, basin, one-sided) on the 19 files. Expect the PR 68 outcome.
    Until the merge the files may still change.
 2. The watch thread records the 19 reductions in `external.json` and on the machine pages, as it did for PR 68.
+
+## Update, 21 December 2026: built here, with halts-iff maps
+
+Follow-up 1 was done without waiting for the merge: all 19 files build at the PR head `3392f63` (Mathlib from
+cache.mathlib.org, about 10 minutes), standard axioms only. Follow-up 2 is done too, and each file now also carries
+a halts-iff map, `IsHalt target ↔ ∃ j, iterGuardedStack stepStack j s₀ = none`, appended after DeepMind's text and
+proved from the soundness proofs inside their goal proof. See
+[`tools/deepmind/onesided-pr109`](../../tools/deepmind/onesided-pr109/README.md). The `tools/osws` screens were not
+rerun on these 19.
