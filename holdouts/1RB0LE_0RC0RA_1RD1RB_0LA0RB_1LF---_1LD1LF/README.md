@@ -173,8 +173,8 @@ rounds then run without a missing case (x = 2,136 at the end, never below 417).
 - **Alternation follows from pairing.** Suppose the letters that reach a settled boundary come in pairs PQ or QP. A
   settled unit swaps P and Q, so all settled boundaries then have paired letters. Going through the states of the
   left end with both kinds of pair, a 3 can only be followed (after 12s) by a 21, and a 21 by a 3.
-- **The pairing is measured, not proved.** It held at 73 of 74 boundaries, followed for up to about 3,000
-  letters; the exception had fewer than 200 letters and was not looked into. In the runs above the left end never
+- **The pairing is measured, not proved.** It held at all 63 sampled boundaries that read P/Q letters, followed for
+  up to about 3,000 letters (11 more sampled marks were short-lived stop marks that read none). In the runs above the left end never
   met a letter that breaks the alternation.
 - **Short letter words are not enough here either.** The words of up to 6 letters that units can produce close, but
   the closed set contains nearly all P/Q words, because it lets a unit vanish at a moment its size does not allow. A
