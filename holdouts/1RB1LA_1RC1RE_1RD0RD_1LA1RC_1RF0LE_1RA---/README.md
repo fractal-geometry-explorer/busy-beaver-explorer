@@ -159,6 +159,49 @@ To decide the machine one needs every link of this as a rule with parameters: th
 level, the waking of a dead counter, the end of the chain, the collapse, and a reason why none of them ever puts
 `0 1 0 1` under state A. The first two are exact here; the others are seen once or twice and depend on remainders.
 
+## Synthetic stocks: 140 more runs, no halt (24 December 2026)
+
+To get more than one example of each event, the first stock was varied. At step 38000 of the run from blank tape
+the stock is a run `(10)^66`; `py/synth/mk.py` writes the same configuration with `(10)^N` instead (N = 66 is the
+real run). All runs below are exact (`c/msimh.c`, 24-cell blocks) unless said otherwise.
+
+* **N = 2 to 76, about 10^17 steps each (40 to 60 seconds): no halt.** Every run with N up to 62 has exactly one
+  collapse in that time, when the counter has about N/7 + 1 blocks, and then a second counter on a chain of runs
+  of `w` (`py/synth/tab2.py`).
+* **The chain depends on N mod 7, and 7 more words add one run, four times the last.** For example, runs of w at
+  the end of each run (the last one is partly used):
+
+  | N | runs of w left by the collapse |
+  |---|---|
+  | 52 | 556, 81280, 393147 |
+  | 59 | 556, 81276, 393169, 1572797 |
+  | 66 (real) | 556, 81276, 393167, 1572810, 6291392 |
+  | 73 | 556, 81276, 393167, 1572808, 6291400 (a sixth not yet built) |
+  | 51 | 3, 16, 353, 1477, 5982, 24026, 96213, 384955 |
+  | 58 | 3, 16, 353, 1477, 5982, 24026, 96211, 384977, 1540027 |
+  | 65 | 3, 16, 353, 1477, 5982, 24026, 96211, 384975, 1540042, 6160320 |
+  | 46 | 149, 3418, 13756, 55127, 220627, 882619 |
+  | 53 | 149, 3418, 13756, 55127, 220625, 882638, 3530685 |
+  | 60 | 149, 3418, 13756, 55127, 220625, 882636, 3530696, 14122948 |
+
+  The marker `a^7` is the digit 0, so 7 more words of stock are one more digit of the first counter and one more
+  link of the chain. This is the collapse as a rule in N, read off 75 runs; it is not proved.
+* **The second counter with its stock cut to k = 0 to 40 words** (`py/synth/snap2cfg.py` on the run N = 3, 20
+  seconds each, about 10^16 steps): no halt, and no collapse either. When the run of w is gone the counter goes on
+  with the cells left of it.
+* **Second collapses.** They are out of reach of the exact simulator even for N = 2, so `py/synth/gen2.py`
+  continues each run N = 2 to 25 with the jump simulator: the counter rule for the parsed levels (now with any
+  digit set and any inert tail; 6,028 consecutive exact trips of the run N = 2 agree), and exact simulation of
+  every carry out of them and of every collapse. No halt in any of the 24 runs. Three of them reach their second
+  collapse: N = 2 at 16 blocks (about 10^11 trips), after which a third counter is built on the runs 3170, 10204,
+  40944; N = 4 at about 70 blocks (10^43 trips); N = 9 at about 50 blocks (10^30 trips). The others are still in
+  their second counter at 30 to 140 blocks (up to 10^87 trips).
+
+What this gives: the counter trip and the first collapse now have many examples and a clear dependence on the
+parameters; the waking of a dead counter and the second collapse have a few. What it does not give is a proof of
+any of them. The number of marker shapes keeps growing with each generation (three digit sets, inert strings
+before digits, tails after the top block), so a proof by rules would need a closed list of shapes first.
+
 ## Status
 
 Open. Lean: `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
@@ -169,9 +212,10 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
 
 * Done on 24 December 2026: the markers are base-4 digits (section "Exact growth" above).
 * Done on 24 December 2026: the rebuild is decoded as far as the second counter (section above).
-* Find the remaining rules with parameters: the waking of a dead counter when the stock runs out (seen on
-  shortened stocks, `py/g2/multi.py`), the end of the chain of dead counters, and the collapse itself (decode the
-  first one, steps 4.391*10^15 to 8*10^15, with the block sizes as parameters).
+* Find a closed list of marker shapes (digit sets, inert strings, tails) that the collapse and the rebuild never
+  leave; without it the rules of the sections above cannot be stated for all generations.
+* Then prove, with parameters: the first collapse as a function of the stock length N (period 7, section
+  "Synthetic stocks"), the waking of a dead counter, and the end of the chain.
 * Prove the counter rule (the four reflections of a packet at a marker and the pass through it) with symtm.
 
 ## Check
