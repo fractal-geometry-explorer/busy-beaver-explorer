@@ -45,6 +45,7 @@ See [decode/NOTES.md](decode/NOTES.md). Its first part (the growth law) is obser
 | native | no halt in 10⁷ steps | `lean/Blank.lean` |
 | kernel | 15 sweep rules, each for every n and every tape around (see below) | `lean/Rules.lean` (from `py/rules.py`) |
 | kernel | 7 round rules and 3 reset rules on blocks, for every block length | `lean/Rounds.lean` (from `py/rounds.py`) |
+| kernel | the right part of the tape as a nest of one-bit gates around a counter: every such nest answers the head's visit with another nest of the same depth (`nest_ticker`), and with such a right part a bar of b + 2j words is carried 2j words in j rounds (`bar_run`) | `lean/Nest.lean` (by hand), on the 11 rules of `lean/Tick.lean` (from `py/tick.py`) |
 | kernel | 22 turns (and 5 of the partner's run), each for every tape around | `lean/Turns.lean` (from `py/turns.py`, `c/turns.c`) |
 | trusted | the first 2·10¹¹ steps are copies of the 15 rules and these 22 turns, nothing else | `c/turns.c` |
 | kernel | this table is the table of 1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC in a mirror; this machine halts if and only if that table halts when started in its state B | `is_mirror`, `halts_iff`, `lean/Mirror.lean` (from `py/mirror.py`) |

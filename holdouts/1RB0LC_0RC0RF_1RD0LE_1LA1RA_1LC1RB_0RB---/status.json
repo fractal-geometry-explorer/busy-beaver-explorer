@@ -73,6 +73,12 @@
   },
   {
    "level": "kernel",
+   "title": "Gates around a counter answer the head forever",
+   "text": "In a round the head visits the right part of the tape once (in at B with a 1 behind it, out at C leaving two 1s). A frozen block is a one-bit gate: with its flag at 1 the visit clears the flag and touches nothing behind it; with the flag at 0 the visit is handed to the part behind and the flag is set on the way back. Any nest of such gates around the counter answers a visit with a nest of the same depth, and against such a right part a bar of b + 2j words is carried 2j words in j rounds, for any tape further left. This covers the run between two events where a bar is used up; those events are not proved.",
+   "where": "<code>nest_ticker</code>, <code>bar_run</code> in <code>lean/Nest.lean</code> (by hand), on the rules of <code>lean/Tick.lean</code> (from <code>py/tick.py</code>)"
+  },
+  {
+   "level": "kernel",
    "title": "The turns",
    "text": "Cut the run wherever a copy of a sweep rule starts at the head; the stretches in between are the turns. The 22 kinds seen in the run, and 5 more from the partner's run, are each proved as a rule for every tape around: a turn reads only the cells it visits. None contains the halting transition.",
    "where": "<code>lean/Turns.lean</code> (from <code>py/turns.py</code>)"
