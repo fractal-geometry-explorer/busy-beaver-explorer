@@ -215,7 +215,38 @@ G G ... F G G ... C. There is nothing else: the "drivers inside the nest" of the
 turning one block after another into a bar. Every part of the tape that the run has produced so far is read by
 these rules, except a few short forms at the very start.
 
-**What is still open.** A halt needs state B to read `1 1` (section "One picture"). Whether the rules above ever
-produce that is now a question about a finite list of rules on terms G, F, P, C, and not about the tape: the next
-step is to list every form that can stand in front of a bar or a gate and check the list is closed (the rules above
-have side conditions, blocks of at least 3 words, and the cases with shorter blocks are still walked step by step).
+**What is still open.** A halt needs state B to read `1 1` (section "One picture"). The rules above have side
+conditions, blocks of at least 3 words, and the next section shows that the run leaves them.
+
+# Gates run out (24 December 2026, night)
+
+Everything here is computation; the front-only runs use the fitted rules, the small tapes do not.
+
+**The first gates are a system of their own.** A visit carries things to the right only, and it comes back unless
+the machine halts. So the first K gates move the same way whatever is behind them, as long as the real run goes on.
+`py/cyclerun.py` takes one whole cycle at a time (equal to `nestsim.py` over 900 cycles, tape and step count);
+with `--front K` it replaces everything behind the K-th gate by one block that swallows what reaches it. The whole
+nest cannot be followed that far: it gains a gate about every five cycles (404 entries after 2,000 cycles).
+
+**Drift.** Gates 1 to 6 are 633, 40231, 8120, 92803, 5890878 and 1188874 words at the first start form. Per cycle the
+fourth gains 2/3 of a word and the sixth loses 1/6; the others only go back and forth by a word or two. The sixth is
+at 3 words at cycle 7,133,217 and at 2 one cycle later.
+
+**The sixth gate running out** (played by `nestsim.py`, with a long gate and a counter standing in for what is behind
+the seventh): 3, 2, 2 or 4, ..., 1 word over twelve cycles, and at cycle 7,133,230 the tape there reads
+`(0010)^5890877 000 111 00 (0010)^19851058`: a waiting frontier directly in front of the seventh gate, with one
+stray 0. No halt.
+
+**Halting nests.** The part behind a gate halts the machine when the head comes over `(0010)^n` and finds `11`, or
+`1011`, or for instance `111000100...` or `1001110...`. Such a word arises when used-up gates meet. Example (any B; tried 8 to 200):
+
+    F(G(1,0,P0(G(1,0,P2(G(1,0,G(B,1,C(B,0))))))))  halts at its 8th visit, on (0010)^5 111000100 (0010)^B ...
+
+Of 4,806 nests with up to three gates of 1 to 4 words in front of a tail of 40 words, 117 halt within 150 visits.
+Behind the machine's real front (`c/smallnests.c`): 4 of 255 tapes with 3 to 6 gates of 1 to 8 words halt (5e7 or
+3e8 steps each); 0 of 191 with one gate of 1 to 4 words between two of 30 to 69.
+
+**What this means for a proof.** The set of all nests is not closed. What might be: nests in which no two neighbouring
+gates are short at the same time. To show: (1) one gate running out between two long ones never halts, a finite case check on
+flags, phases and small lengths; (2) short neighbours never occur in this run, which is a statement about the lengths
+the counter leaves behind, and is open.

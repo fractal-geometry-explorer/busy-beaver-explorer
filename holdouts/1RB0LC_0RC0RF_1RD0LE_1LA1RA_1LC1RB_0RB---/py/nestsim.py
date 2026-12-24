@@ -49,11 +49,13 @@ class Stuck(Exception):
 
 USED = {"wait 0": 0, "wait 1": 0, "wait 2": 0, "marker over a gate": 0, "marker at the counter": 0}   # rule uses
 JOURNAL = []    # (object, attribute, old value) of every change made by ticks, so that a failed attempt can be undone
+KEEP = [True]   # cyclerun.py switches the journal off while it works on a copy it can throw away
 
 
 def sv(o, **kw):
     for k, v in kw.items():
-        JOURNAL.append((o, k, getattr(o, k, None)))
+        if KEEP[0]:
+            JOURNAL.append((o, k, getattr(o, k, None)))
         setattr(o, k, v)
 
 

@@ -115,6 +115,12 @@
   },
   {
    "level": "trusted",
+   "title": "Gates run out, and some small nests halt",
+   "text": "The gates drift: followed on its own, the front of the nest has its sixth gate (1,188,876 words) losing one word every six cycles, down to 2 words after 7,133,218 cycles. Played with a stand-in for the far part, it disappears without a halt. But the shape alone does not exclude a halt: in direct runs from the machine's real front with 3 to 6 random gates of 1 to 8 words behind it, 4 of 255 tapes halted, all with one-word gates close to others. With one short gate between two long ones, as in the real run, none of 191 halted. A proof of non-halting therefore needs control of the gate lengths.",
+   "where": "<code>c/smallnests.c</code>; <code>python3 py/cyclerun.py --front 9 CYCLES</code>; <code>decode/NOTES.md</code>, section \"Gates run out\""
+  },
+  {
+   "level": "trusted",
    "title": "No halt in the first 7.72&middot;10<sup>469</sup> steps (run by rounds with the frontier rules)",
    "text": "The parts behind the gates are a frontier that moves through the nest: as a marker <code>001010</code> in front of a gate it turns the gate's block into a bar, runs it against everything behind, and puts it back as a longer gate; at the counter it runs the 7/5 loop and, for two of five residues, leaves a new gate and a new counter. With these rules the run is one cycle repeated: 94 visits by the bar of 189 words at the left end, then a fixed stretch of 10,218 steps. 200,000 moves reach a step count of 470 digits without a halt. The rules were read off direct runs on small tapes and are not Lean theorems. Tests: 46,000 jumps on random small tapes equal direct runs; the real run equals the run without these rules at every jump up to 10<sup>72</sup> steps. The same table started in D (the partner's run) stands at 6.76&middot;10<sup>489</sup> after 200,000 moves, no halt.",
    "where": "<code>python3 py/nestsim.py 200000</code> (5 minutes; <code>py/nestsim_frontier_2e5.txt</code>), <code>--selftest</code>, <code>--check-frontier</code>; rules in <code>decode/NOTES.md</code>, section \"The frontier\""
@@ -280,7 +286,7 @@
    }
   ]
  },
- "summary": "A growing list of frozen blocks: the last block of the tape grows by a factor of about 1.4 per sweep while the earlier blocks stay fixed, and from time to time a new level with a new word starts; the map and halting condition are not yet known. Run by rounds with the frontier rules: no halt in 7.72e469 steps; the run is one fixed cycle on a nest of gates.",
+ "summary": "A growing list of frozen blocks: the last block of the tape grows by a factor of about 1.4 per sweep while the earlier blocks stay fixed, and from time to time a new level with a new word starts; the map and halting condition are not yet known. Run by rounds with the frontier rules: no halt in 7.72e469 steps; the run is one fixed cycle on a nest of gates; gates can run out, and some small nests of this shape halt.",
  "family": "List of frozen blocks with a last block growing by about 1.4 per sweep",
  "decision": "open"
 }

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "decode",
+ "title": "1RB0LC_0RC0RF: gates run out, and some small nests halt",
+ "text": "For 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---: the gates of the nest are not frozen. Followed on its own, the front of the nest has its sixth gate losing one word every six cycles, down to 2 words after 7,133,218 cycles; played with a stand-in for the far part it disappears without a halt. The shape of the tape alone does not rule out a halt: of 255 random tapes with short gates behind the machine's real front, 4 halted. With a single short gate between two long ones none of 191 did. This corrects the earlier note that showing the set of nests closed would prove non-halting: a proof needs control of the gate lengths. The machine is still open.",
+ "rests": "computation: direct runs (c/smallnests.c), and the fitted rules of py/nestsim.py for the front gates (py/cyclerun.py)",
+ "machines": [
+  "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+ ]
+}

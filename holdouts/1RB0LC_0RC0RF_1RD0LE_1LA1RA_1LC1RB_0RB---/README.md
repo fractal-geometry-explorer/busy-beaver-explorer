@@ -212,9 +212,29 @@ up to 10^72 steps, and the partner's run up to 10^57. Beyond 10^89 steps nothing
 for the figure.
 
 **Why this matters more than the figure.** The machine halts only if the nest, under these rules, ever shows the
-bar something the rules do not cover. So the open question has become: is the set of nests built from gates,
-counters and the frontier closed under the rules? That is a statement about a short list of rules on terms, and it
-is the next thing to prove (rules in Lean first, then the closed set).
+bar something the rules do not cover. An earlier version of this page called the next step "show that the set of
+nests is closed under the rules". It is not, as the next section shows: the rules need blocks of at least three
+words, and gates do run down to nothing.
+
+### Gates run out, and small nests can halt
+
+- **Gates drift.** Over the cycles a gate gains or loses words at a steady rate. The fourth gains 2 words every 3
+  cycles; the sixth (1,188,876 words) loses 1 word every 6 cycles. The first gates do not depend on what is behind
+  them, so they can be followed alone (`python3 py/cyclerun.py --front 9 CYCLES`): the sixth is down to 2 words
+  after 7,133,218 cycles.
+- **What happens there.** Played with a stand-in for everything behind the seventh gate, the sixth gate shrinks to
+  one word and is gone at cycle 7,133,230. There is no halt, and the cycle goes on with the gates in front of it.
+- **But small nests can halt.** Direct runs (`c/smallnests.c`, no fitted rule) put 3 to 6 random gates of 1 to 8
+  words behind the machine's real front. Of 255 such tapes 4 halted, each of them starting with one-word gates
+  close to others; in the rest gates ran out and merged without a halt. The end of the tape is not needed for
+  this: a used-up gate next to the wrong neighbour is enough, however long the rest is.
+- **One small gate alone did not halt.** With one gate of 1 to 4 words between two of 30 to 69 words, which is what
+  the real run looks like, none of 191 tapes halted.
+
+So a proof cannot say "every nest of this shape runs for ever". It needs a statement about lengths: that two
+neighbouring gates never run out at nearly the same time, or that when they do the flags are harmless. The first
+question is finite and can be settled by cases (one gate running out between two long ones never halts); the second
+depends on how the lengths of far gates come out, and nothing here controls that yet.
 
 ## Reproduce
 
