@@ -368,7 +368,7 @@ are compared with `one_pass`; nothing disagreed in any pattern below.
 | `a^x 0 a b^y a^z 0 a R`, x even | 15 | safe |
 | `a^x 0 a b^y a^z 0 a R`, x odd, z >= 1 | 258 | safe |
 | `a^x 0 a b^y 0 a R`, x odd, y + (x-1)/2 odd | 32 | safe |
-| `a^x 0 a b^y 0 a R`, x odd, y + (x-1)/2 even | 13 | 2 safe, 11 open |
+| `a^x 0 a b^y 0 a R`, x odd, y + (x-1)/2 even | 13 | 2 safe, 11 open (see below) |
 | `a^x 0 a b^c 1` | 79 | safe |
 | `0 a^2 b^m a^x 0 a R`, `a 0 a^2 b^m a^x 0 a R`, `0 a b^2 1 b^m a^x 0 a R`, `a 0 a b^2 1 b^m a^x 0 a R`, m >= 1 | 1 each | safe |
 | `a^2 b a b^m a^x 0 a R` | 3 | safe |
@@ -379,16 +379,29 @@ are compared with `one_pass`; nothing disagreed in any pattern below.
 the sweep runs on across the separator into the next block. With the tail behind it, `a^x 0 a b^y 0 a b^c 1`, the
 number of inner rounds has no bound: each inner round leaves a new block of 1s and of `01`s on the left and goes on
 with about 3/4 of the count, for as long as the parities allow. So the case tree is infinite, and this is where the
-dependence on c modulo 4, 16, ... comes from. A finite argument has to treat the blocks on the left as a stack.
+dependence on c modulo 4, 16, ... comes from.
 
-**The stack looks tractable.** `c/pass/sections.py` starts in the middle of the pass, with an unknown stack L on the
-left. After the sweep has run past the empty a-block (`L [F] 0 b 0 a ...`) every case either comes back into L or
-reads R: 176 cases for `0 b 0 a b^y a^z 0 a R` with z >= 1, 15 for `0 b 0 a b^y 0 a R`, 34 for the tail
-`0 b 0 a b^c 1`, no halt and no birth. The head comes back with `(01)^p 00 (101)^q` on its right or a few close
-variants. Started from that form behind a stack block `1^k (01)^m`, all of 2,250 cases go further down the stack or
-read R (32), again with no halt and no birth, and mostly with the same form on the right. A closed list of these right
-sides, together with the rows above, would prove the merge case. It is not established: the list of right sides was
-not closed, and the cases that read R were not followed.
+**The merge into the tail is safe.** `c/pass/cut_closure.py` cuts a pass into short pieces: a piece ends after its
+second inner loop, or when a counted block on the left is used up. The configuration at the cut becomes a shape, in
+which the counts are free again (below 4 they stay exact) and their relations are forgotten. Every new shape is run
+the same way. For `a^x 0 a b^y 0 a b^c 1`, all x, y, c >= 0, the list ends: 1,473 shapes, about 100 seconds on 4
+cores, and no piece halts or creates three 1s away from the left end. Every pass is a chain of such pieces, so this
+pattern is safe for one pass, whatever the counts. It rests on the program and on Z3 like the table. A plain simulator
+that shares no code with it started from random members of all the shapes: each reached the end of the pass or another
+shape of the list (7,860 members, none wrong). As a control, the pattern with a known unsafe birth is flagged.
+
+**One ordinary block in between is not settled.** For `a^x 0 a b^y 0 a b^w a^z 0 a b^c 1` the list did not end: with pieces of
+at most 120 steps 13,424 were done without a danger and 1,272 were waiting; with at most 500 steps 14,456 were done, 1,120 were
+waiting, and 90 dangers were reported. Those come after chains of about a dozen cuts, where the relations between the
+counts are lost. They are probably not real: 150,000 random tapes of exactly this form all end the pass safely. But they
+show that a proof here has to keep some of these relations.
+
+**What is still open for one pass** is a merge with any number of blocks behind it. Every merge leaves another layer on the
+left side, so with an unlimited rest of the tape the list of shapes keeps growing (824 shapes after 70 seconds, 702 of
+them waiting, no danger among them); it needs a description of the left side as a stack of repeated layers. A direct
+search found no danger: 480,000 random tapes with one to six blocks behind the merge all end the pass safely.
+`c/pass/sections.py`, an earlier attempt with an unknown stack on the left, points the same way: 2,250 cases, no halt
+and no birth, but no closed list.
 
 This covers one pass. For the machine one also needs that every left-end tape of the run is of one of these forms
 (statement (B) above).
@@ -398,6 +411,7 @@ cd holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/c/pass    # needs pip inst
 g++ -O2 -o one_pass one_pass.cpp
 python3 sympass.py check "a:x 0 a b:y a:z 0 a R" "x%2==1" "z>=1" 40     # about 10 seconds
 python3 sections.py sweep; python3 sections.py return                   # about a minute
+python3 cut_closure.py "a:x 0 a b:y 0 a b:c 1" -n 3                       # the merge into the tail, about two minutes on 4 cores
 ```
 
 ## Later
