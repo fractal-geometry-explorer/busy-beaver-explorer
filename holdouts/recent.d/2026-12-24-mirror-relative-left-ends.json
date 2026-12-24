@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---: a condition on the left end of the tape that always leads on",
+ "text": "This machine never halts if every event of its run is followed by another. Seven proved rules left 19 of the first 446,426,828 events open. Lean now proves that another event follows whenever the left tape contains none of 14 short words (<code>lean/MSweep.lean</code>, a certificate of 275 nodes), and this covers all 19. So no event is left open in the first 5·10<sup>9</sup> steps, nor at the changes of stage in the first 60 stages. What is missing for non-halting is a proof that the words never occur; it has to speak about both sides of the tape.",
+ "rests": "kernel (the condition and the reduction); that the run meets it is a trusted check of 5·10^9 steps; that it always does is open",
+ "machines": [
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---"
+ ]
+}

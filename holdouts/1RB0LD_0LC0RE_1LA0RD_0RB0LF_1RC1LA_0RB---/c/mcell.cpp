@@ -1,9 +1,12 @@
-// Which rule of lean/MCell.lean applies at every event of the run of the mirrored table
+// Which rule of lean/MCell.lean or lean/MSweep.lean applies at every event of the run of the mirrored table
 // 1RB0LE_1LC0RE_0RA0LD_1LA1RB_0LC0RF_0LC--- (started in B; 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- mirrored).
 //
 // An event (`Ev`): A on a 0, a 0 on its left, and to its right Z* 11 Q* 01, then any tape
 // (Z digits 0010, 1010; Q digits 0001, 0101).  This is every `Ev` of the run, not only those the stage follower lists.
-// The classes 1 to 7 are the constructors of `Rule`; "open" is where none applies (`OpenCells`), printed with its step.
+// The classes 1 to 7 are the constructors of `Rule`.  Where none applies the event is printed with its step, and the
+// left tape is tested for the words of lean/MSweep.lean: "8 clean" is where it has none (`GoodEnd`), "open" the rest
+// (`OpenEnds`).  At the end: how many left tapes were tested for the words (all at the rare events, 1 in 64 of the
+// others) and how many have one.
 // The hypotheses of the rules (`LeftOK`, `UD`) are tested by running the visits on the tape and undoing them.
 //
 //   g++ -O2 -o /tmp/mcell mcell.cpp && /tmp/mcell 100000000        (about 1 s; 5000000000: about 1 to 2 minutes)
@@ -85,12 +88,26 @@ bool leftOK(int j, int lo) {
   return e == 'E' || e == 'F';
 }
 
+// `words` and `startWords` of lean/MSweep.lean, read away from the event cell
+const char *WORDS[] = {"110110010111", "00100010111", "00100100111", "10100010111", "0001000100", "1011001000", "1100100111", "001110101", "101110101", "1100111", "000001", "111000", "111011", "1111"};
+const char *START[] = {"0010011100", "0011100"};
+bool matchesLeft(int j, const char *w) {
+  for (; *w; w++, j--) if (t[j] != *w - '0') return false;
+  return true;
+}
+// `Clean` of the left tape from cell j leftwards
+bool clean(int j, int lo) {
+  for (; j >= lo - 12; j--) for (auto w : WORDS) if (matchesLeft(j, w)) return false;
+  return true;
+}
+
 int main(int argc, char **argv) {
   ll N = argc > 1 ? atoll(argv[1]) : 100000000LL;
   // `stageEnd` (29 cells, in tape order) of `cell_q2`
   const char *END = "00101011010101010101010101010";
   int p = S / 2, q = 1, lo = p, hi = p, nend = strlen(END);
   map<string, pair<ll, ll>> count;
+  ll tested = 0, dirty = 0;
   for (ll n = 0; n < N; n++) {
     if (q == 0 && !t[p] && !t[p - 1] && layout(p + 1)) {
       int j = p + 1, z = zend(j);
@@ -122,7 +139,12 @@ int main(int argc, char **argv) {
           k = unit && leftOK(p - 1, lo) ? "4 unit" : "open " + s;
         }
       }
+      bool rare = k[0] == 'o' || k[0] >= '4';
+      if (rare || (n & 63) == 0) { tested++; dirty += !clean(p - 1, lo); }
       if (k[0] == 'o') {
+        bool good = clean(p - 1, lo) && (k == "open q1" || k == "open q2" || k == "open z0");
+        if (k == "open q2") for (auto w : START) if (matchesLeft(p - 1, w)) good = false;
+        if (good) k = "8 clean" + k.substr(4);
         printf("step %lld %s%s: ", n, k.c_str(), cut ? " (the left visit goes on for more than 10^9 steps)" : "");
         cut = false;
         int a = lo, b = hi;
@@ -142,5 +164,6 @@ int main(int argc, char **argv) {
     lo = min(lo, p); hi = max(hi, p);
     if (p < 64 || p > S - 200) { printf("tape too short at step %lld\n", n); return 1; }
   }
-  for (auto &c : count) printf("%-10s %12lld times, first at step %lld\n", c.first.c_str(), c.second.first, c.second.second);
+  printf("%lld left tapes tested for the words, %lld have one\n", tested, dirty);
+  for (auto &c : count) printf("%-12s %12lld times, first at step %lld\n", c.first.c_str(), c.second.first, c.second.second);
 }

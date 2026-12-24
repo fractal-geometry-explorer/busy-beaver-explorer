@@ -18,8 +18,8 @@ Open. Proved in Lean (kernel): the halting configurations and the first 10,000 s
 `lean/Stream.lean`, below), and (7 December 2026) the stage law of the two-word sweeper family for this table
 (`lean/MStage.lean`, `lean/MirrorStage.lean`) with the reduction **this machine never halts if every change of stage
 returns to the stage layout** (`not_halts_of_stage_changes`, `lean/StageReduction.lean`; 24 December: only the
-events where none of seven proved rules applies are left, 19 of the 446 million events of the first 5·10^9 steps,
-`not_halts_of_open_cells`, `lean/MCell.lean`). Trusted: the middle is the
+events where neither one of seven proved rules applies nor the left tape is free of 14 short words are left; none
+occurs in the first 5·10^9 steps, `not_halts_of_open_ends`, `lean/MSweep.lean`). Trusted: the middle is the
 stage layout of the family, as in its relative 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---, and the run was followed
 through 365 stages, about 10^280 events (so at least that many steps), with no halt; inside a stage every event is
 now a case of the proved law, and the changes of stage were run cell by cell (section "The middle is the stage
@@ -262,14 +262,40 @@ left ends found no short list), so what is missing is a statement about which le
 (`stagerun/mcell_stages_60.txt`, trusted): the rules cover 293 of the 297 changes in the first 60 stages, among them 56
 of the 60 changes to a new event cell. The other 4 have the same two shapes. Not proved: `OpenCells`, and that no other
 shape occurs later.
+
+**A condition on the left end that always leads on (24 December 2026).** Read the left tape away from the event cell,
+starting next to it. `lean/MSweep.lean` proves: if it contains none of the 14 words
+
+`110110010111`, `00100010111`, `00100100111`, `10100010111`, `0001000100`, `1011001000`, `1100100111`, `001110101`,
+`101110101`, `1100111`, `000001`, `111000`, `111011`, `1111`
+
+(`Clean`), another event follows, for the shapes Z starting with 0 (`next_z0`), Z empty with a unit (`next_unit`),
+Q = 1^w before `01 00` (`next_q1`), and Q = 0 1^k before `01 00` (`next_q2`; here the left tape must also not begin with
+`0010011100` or `0011100`). The left tape is otherwise arbitrary, with 0s beyond its end. The proof is a certificate of
+275 nodes that the kernel checks: the head sweeps left over cells it has not read, and each new cell leads to an event,
+to one of the words, or to another node. `py/msweep_gen.py` writes it. `not_halts_of_open_ends`: this machine never
+halts if every event of its run at which neither a rule nor this condition applies is followed by another event
+(`OpenEnds`).
+
+On the run (trusted): the condition covers all 19 events that the rules leave open in the first 5·10^9 steps, and the 4
+changes of stage left in the first 60 stages, so **no event is open there**. The words were not found in any of the
+9,305,291 left tapes tested: all those at the rare shapes, and 1 in 64 of the others.
+
+Not proved: that the words never occur, that is, that the moves of the machine keep the left tape free of them. The
+condition alone is not kept: `cell_z1`, `cell_110` and `cell_q3` pass cells of the right side to the left, and a clean
+tape can get one of the words that way. So an invariant has to speak about both sides of the tape. Searches for one of a
+simple kind (all words of up to 12 cells on both sides of the head, with or without the phase of the layout) failed:
+each closed set found contains a halting configuration.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 
 ## Scripts
 
 - `c/cross.c`, `c/longrun.c`, `c/d1ev.c`, `c/vislaws.c` (as in 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---).
-- `c/mcell.cpp`: which rule of `lean/MCell.lean` applies at every event of the run (5·10^9 steps: about 80 s);
+- `c/mcell.cpp`: which rule of `lean/MCell.lean` or `lean/MSweep.lean` applies at every event of the run (5·10^9 steps:
+  about 100 s);
   `py/mcell_stages.py`: the same at the changes of stage (`ST=60`: about a minute).
+- `py/msweep_gen.py` writes the word lists and the certificate of `lean/MSweep.lean`, or checks them (a second).
 - `py/make_lean.py py/lean_config.json lean/` (from this folder; the config holds the renaming) writes
   `lean/VisitL.lean`, `lean/VisitR.lean`, `lean/Counter.lean`, `lean/Stream.lean`; `py/rows.json` holds the rows.
 
