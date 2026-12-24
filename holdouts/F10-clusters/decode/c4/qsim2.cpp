@@ -4,7 +4,8 @@
 //   n odd, z == 1     -> stop: (n,1)(n',z') becomes (n,2)(1,1)(n'-1,z')   (n' = 1: (n,2)(1,1+z'))
 //   n odd, z == 2     -> pass
 //   n odd, z >= 3     -> stop: (n,z) becomes (n,2)(3,z-3)   (z = 3: (n,2)(3+n',z'))
-// usage: qsim2 MAXVISITS MODE [LOGEVERY]   MODE 0 stats at powers of two, 1 hash of every visit tape, 2 front block of every visit
+// usage: qsim2 MAXVISITS MODE [LOGEVERY]   MODE 0 stats at powers of two, 1 hash of every visit tape, 2 front block of every visit,
+//   4 one line per visit: visit, front block, clean blocks, pairs, reservoir pairs, stops even/101/z3 so far, end trips so far, ones
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -17,18 +18,18 @@ const ll INF=1LL<<50;
 int W[6][2],Mv[6][2],S[6][2];
 struct P{ll n,z;};
 vector<P> Ls,Rs; ll k; unsigned long long visits=0,trips=0; unsigned __int128 steps=0; unsigned long long ltok=0; long long ADJ=0; 
-unsigned long long cnt[4];
+unsigned long long cnt[4]; unsigned long long endt=0; // endt: trips that write on the blank end
 static inline void trip(){
   for(;;){
     if(Rs.empty()) Rs.push_back({0,INF});
     P&a=Rs.back();
-    if(!(a.n&1)){ steps+=8*(ltok+a.n/2)+2; a.n+=3; if(a.z<INF){a.z--; if(a.z==0){ P b=Rs[Rs.size()-2]; Rs.pop_back(); Rs.back().n=a.n+b.n; /* a invalid now */ Rs.back().n=Rs.back().n; }} cnt[0]++; break;}
+    if(!(a.n&1)){ steps+=8*(ltok+a.n/2)+2; a.n+=3; if(a.z>=INF)endt++; if(a.z<INF){a.z--; if(a.z==0){ P b=Rs[Rs.size()-2]; Rs.pop_back(); Rs.back().n=a.n+b.n; /* a invalid now */ Rs.back().n=Rs.back().n; }} cnt[0]++; break;}
     if(a.z==2){ltok+=(a.n-1)/2+1;Ls.push_back(a);Rs.pop_back();continue;}
     if(a.z==1){ steps+=8*(ltok+(a.n-1)/2)+8; P cur=a; Rs.pop_back(); P&nx=Rs.back();
       if(nx.n==1){ nx.z+=1; } else { nx.n-=1; Rs.push_back({1,1}); }
       Rs.push_back({cur.n,2}); cnt[1]++; break;}
     // z>=3
-    { steps+=8*(ltok+(a.n-1)/2+1)+2; P cur=a; Rs.pop_back();
+    { steps+=8*(ltok+(a.n-1)/2+1)+2; P cur=a; if(cur.z>=INF)endt++; Rs.pop_back();
       if(cur.z==3){ Rs.back().n+=3; } else Rs.push_back({3,cur.z>=INF?INF:cur.z-3});
       Rs.push_back({cur.n,2}); cnt[2]++; break;}
   }
@@ -85,6 +86,11 @@ int main(int c,char**v){
     while(!Ls.empty()){Rs.push_back(Ls.back());Ls.pop_back();} ltok=0;
     if(mode==1){printf("%llu %016llx\n",visits,(unsigned long long)hashR());}
     ll n1=Rs.back().n; if(n1<minfront)minfront=n1;
+    if(mode==4){ size_t N=Rs.size(); long Lc=0; // per-visit log for level_law.py: clean prefix, reservoir, stop counts, ones
+      while(2*Lc+1<(long)N){ P b=Rs[N-1-2*Lc], sp=Rs[N-2-2*Lc]; if((b.n&1)&&b.z==2&&sp.n==1&&sp.z==2)Lc++; else break; }
+      long res=0; while(res<(long)N && Rs[res].n==3 && (Rs[res].z==2||Rs[res].z>=INF))res++;
+      long ones=0; for(auto&a:Rs)ones+=a.n;
+      printf("%llu %lld %ld %zu %ld %llu %llu %llu %llu %ld\n",visits,n1,Lc,N,res,cnt[0],cnt[1],cnt[2],endt,ones);}
     if(mode==2) printf("%llu %lld %lld %zu %llu\n",visits,n1,Rs.back().z,Rs.size(),(unsigned long long)steps);
     if(mode==0&&visits==nextrep){ ll cells=0; for(auto&a:Rs)cells+=a.n+(a.z<INF?a.z:0);
        printf("steps %.6e visit %llu trips %llu cells %lld front %lld pairs %zu minfront %lld  stops even/101/z3 %llu %llu %llu\n",(double)steps,visits,trips,cells,n1,Rs.size(),minfront,cnt[0],cnt[1],cnt[2]);fflush(stdout);
