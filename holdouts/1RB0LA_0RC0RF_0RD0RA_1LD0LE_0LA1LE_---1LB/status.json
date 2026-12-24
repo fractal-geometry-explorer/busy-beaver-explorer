@@ -317,9 +317,27 @@
    "where": "<code>lean/Trap.lean</code>: <code>trap</code>, <code>cross_last6</code>, <code>no_halt_of_trap</code>"
   },
   {
+   "level": "kernel",
+   "title": "A small split needs a small crossing in the same round",
+   "text": "For every N at least 1: a round from a good round start that splits a first block of at most N cells has earlier crossed or entered a block of at most 16 N + 5 cells. So a halt needs a crossed block of at most 21 cells, then in the same round a split of a first block of exactly 1 cell, then a crossed inner block of exactly 4. In a trusted C++ run of 10^9 rounds the last crossing of at most 21 cells was in round 48.",
+   "where": "<code>lean/Scale.lean</code>: <code>big_next</code>, <code>split_needs_cross_round</code>, <code>halt_needs_cross21</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Blocks shrink by a factor of about 16 a sweep at most",
+   "text": "A sweep takes a state of size N to one of size at least N' whenever N is at least 16 N' + 2, and all other moves keep the size; the end of a round needs no extra step. So from a good state of size 1, 18, 290, 4642, ... (the d-th, counted from 0) a halt needs more than d further sweeps, through any number of rounds.",
+   "where": "<code>lean/Drop.lean</code>: <code>wide_frame</code>, <code>wide_sweep</code>, <code>wide_run</code>, <code>halt_needs_sweeps</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "The small split most likely never happens again",
+   "text": "In 2*10^9 simulated rounds the width grows in proportion to the rounds, and splits with a first block r times smaller than the width become rarer like r to the power -1.6. If that goes on, the expected number of splits of a first block of 1 after that point is about 10^-6. An estimate from the run, not a proof.",
+   "where": "<code>tools/py/g13/atm/atm.cpp</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. Every move of the run is proved, and non-halting is reduced to one statement about an arithmetic machine (<code>no_halt_of_atm</code>). That statement is Collatz-like: the rules leave their domain only on a run or block below 8, and whether one turns up depends on the residues of the runs at every level of the stack. <b>Next step (24 December 2026, sixth part).</b> The machine is decided as non-halting if no first block of exactly 1 cell is ever split, or as soon as a sweep crosses a last block of 6. Next: prove the step before it (a split of 1 needs a crossed inner block of about 20 cells or less, at first by hand only), then the general step from size c to about 4c; that would show how many coincidences at growing sizes a halt from the present state needs. A proof that the split never happens needs control of the base-4 digits of the blocks, which is not in sight. The sister machine is 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA.",
+   "text": "Not known. Every move of the run is proved, and non-halting is reduced to one statement about an arithmetic machine (<code>no_halt_of_atm</code>). That statement is Collatz-like: the rules leave their domain only on a run or block below 8, and whether one turns up depends on the residues of the runs at every level of the stack. <b>Next step (24 December 2026, eighth part).</b> The structure is settled: a halt needs three small events in order, blocks shrink by a factor of about 16 a sweep at most, and the run makes the first event ever rarer. What is missing is control of the base-4 digits of the block lengths, a Collatz-like question for which no method is known here. Smaller steps left: sharpen the factor 16 (the last block shrinks only by 3/4 a sweep), and say which residues of the blocks give the largest shrinkage. The sister machine is 1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA.",
    "where": ""
   }
  ],
@@ -466,7 +484,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (24 December 2026, sixth part).</b> It is now proved that this machine can only halt after one particular small event: a first block of exactly 1 cell has to be split. In ten billion rounds that never happened. It is also proved that another small event, a sweep running into a last block of exactly 6 cells, would send the machine into an endless cycle. The next step is to show which larger coincidence has to come before the small one.</p>"
+     "<p><b>Next step (24 December 2026, eighth part).</b> It is now proved that this machine cannot halt suddenly: its blocks have to shrink over several sweeps first, each time by a factor of about 16 at most. In two billion simulated rounds the blocks grow steadily and small ones become ever rarer, so the machine most likely never halts. Proving that needs control over the digits of the block lengths, as in the Collatz problem, and no method for that is known here.</p>"
     ]
    },
    {

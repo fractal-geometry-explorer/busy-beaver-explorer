@@ -575,7 +575,7 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 | [`1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA`](1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/README.md) | open | Bell-like | - | F04 | proof | orbit | DeepMind: acceleration |
 | [`1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA`](1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/README.md) | open | Bell-like | - | F04 | proof | orbit |  |
 | [`1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE`](1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/README.md) | cryptid | Cubic Mess | - | F12 | hunt | orbit | halts-iff map in Lean; DeepMind: map; thread: Hunt for the halt of 1RB1RF_0LC0RF |
-| [`1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC`](1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/README.md) | cryptid | Chaotic Bell Class 2 | - | F07 | neither | orbit |  |
+| [`1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC`](1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/README.md) | cryptid | Chaotic Bell Class 2 | - | F07 | neither | orbit | DeepMind: reduction |
 | [`1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE`](1RB1RF_1LC1RD_1LA1LC_1RA0RE_1RD1LA_---0LE/README.md) | open | Bell-like | - | F04 | proof | - |  |
 
 ## The rest, by their 13 November family

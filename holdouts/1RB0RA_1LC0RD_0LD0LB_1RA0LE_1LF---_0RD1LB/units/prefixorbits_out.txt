@@ -1,0 +1,39 @@
+$ python3 prefixorbits.py state.pkl 1
+m=1: 44 starts, 46 states; where they end:
+      36  cycle, bounces 12, edge visits 14, gaps +4
+       8  cycle, bounces 2, edge visits 2, gaps 
+$ python3 prefixorbits.py state.pkl 2
+m=2: 968 starts, 1037 states; where they end:
+     465  cycle, bounces 16, edge visits 28, gaps +8 +4
+     288  cycle, bounces 12, edge visits 14, gaps +4
+     183  cycle, bounces 16, edge visits 28, gaps +8 +12
+      32  cycle, bounces 2, edge visits 2, gaps 
+$ python3 prefixorbits.py state.pkl 3
+m=3: 21296 starts, 22694 states; where they end:
+    8370  cycle, bounces 24, edge visits 56, gaps +16 +8 +12
+    5604  cycle, bounces 16, edge visits 28, gaps +8 +4
+    3294  cycle, bounces 16, edge visits 28, gaps +8 +12 -16
+    2172  cycle, bounces 16, edge visits 28, gaps +8 +12
+    1728  cycle, bounces 12, edge visits 14, gaps +4
+     128  cycle, bounces 2, edge visits 2, gaps 
+
+$ python3 cyclewords.py state.pkl M 50 1 out.pkl     (M = 1..6)
+m 1 starts 44 drifts [((4,), 36), ('fewer', 8)]
+   words of length 16 at unit 1..m [14]
+m 2 starts 968 drifts [((8, 4), 415), ('fewer', 374), ((8, 12), 179)]
+   words of length 16 at unit 1..m [14, 50]
+m 3 starts 32862 drifts [('fewer', 22624), ((16, 8, 12), 5224), ((8, 12, -16), 3831), ((8, 4, 0), 1040), ((8, 12, 0), 143)]
+   words of length 16 at unit 1..m [14, 50, 37]
+m 4 starts 17625 drifts [('fewer', 7505), ((32, 16, 24, -4), 4813), ((16, 8, 0, 12), 2951), ((8, 12, -16, 0), 1719), ((8, 12, 0, -16), 449), ((16, 8, 12, 12), 188)]
+   words of length 16 at unit 1..m [14, 50, 37, 74]
+m 5 starts 10960 drifts [('fewer', 7206), ((32, 16, 24, -4, 12), 2159), ((8, 12, -16, 0, 0), 793), ((8, 12, 0, -16, 0), 290), ((32, 16, 24, -4, 0), 198), ((16, 8, 0, 12, 12), 117), ((16, 8, 12, 12, -16), 89), ((16, 8, 12, 12, 0), 73), ((16, 8, 0, 12, 0), 19), ((32, 16, 0, 24, -4), 16)]
+   words of length 16 at unit 1..m [14, 50, 37, 74, 43]
+m 6 starts 9323 drifts [('fewer', 6177), ((32, 16, 24, -4, 12, 12), 1631), ((8, 12, -16, 0, 0, 0), 588), ((8, 12, 0, -16, 0, 0), 301), ((32, 16, 24, -4, 0, 12), 241), ((32, 16, 24, -4, 12, 0), 152), ((16, 8, 12, 12, 0, -16), 136), ((16, 8, 12, 12, -16, 0), 57), ((16, 8, 0, 12, 12, -16), 37), ((16, 8, 0, 12, 0, 12), 3)]
+   words of length 16 at unit 1..m [14, 50, 37, 74, 43, 37]
+
+distinct words over all depths up to M: 14, 64, 94, 160, 180, 185; 127 of the 185 occur in the run to 10^12 steps, which has 422
+
+collisions.py, GMAX=25: (a) words of the run and the 185 cycle words, n=16; (b) cycle words and births only, n=16; (c) the same, n=12
+n=16 round 1: 798 words, 1648 lone units (20 without history); states 355319, open 0, halts 0, too far 0; new lone units 35740 (554 without history), longest 41, table 1526
+n=16 round 1: 503 words, 558 lone units (20 without history); states 155941, open 0, halts 0, too far 0; new lone units 15450 (473 without history), longest 41, table 1274
+n=12 round 1: 351 words, 445 lone units (20 without history); states 123994, open 0, halts 0, too far 0; new lone units 13428 (534 without history), longest 41, table 1440

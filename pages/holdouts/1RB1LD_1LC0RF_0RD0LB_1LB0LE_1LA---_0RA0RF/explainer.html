@@ -189,7 +189,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 6 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1LD_1LC0RF_0RD0LB_1LB0LE_1LA---_0RA0RF</p>
-  <p class="stand merged"><b>Decided by an outside Lean proof: it halts</b><span>An open pull request (42) to DeepMind's cryptids repository proves it in Lean, and the proof was compiled here with only the standard axioms. It is their proof, on their definitions, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
+  <p class="stand merged"><b>Decided by an outside Lean proof: it halts</b><span>DeepMind's cryptids repository proves it in Lean, and the proof was compiled here with only the standard axioms. It is their proof, on their definitions, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
   <div class="col"><p class="lede">It halts, after about 2.15&middot;10<sup>114</sup> steps. The machine keeps a counter at the left end of its tape, written as short runs of zeros, next to a long block of seven-cell words that the head crosses on every tick. The proof treats the low part of the counter, together with the block, as a wall that always sends the head back, builds a bigger such wall out of it 13 times, and in the 14th stage reaches E reading a 1, where the machine stops.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev k">Kernel</span><b>2 sweeps</b><span class="small">Across the block, for every length, proved in Lean.</span></div>

@@ -1,0 +1,13 @@
+start step 550096487 units 27
+m=1: preperiod 0 bounces, period 14 bounces (7 visits); gap drift per period [4]; entries used 22
+m=2: preperiod 0 bounces, period 28 bounces (14 visits); gap drift per period [8, 4]; entries used 34
+m=3: preperiod 0 bounces, period 56 bounces (28 visits); gap drift per period [16, 8, 12]; entries used 41
+m=4: preperiod 0 bounces, period 112 bounces (56 visits); gap drift per period [32, 16, 24, -4]; entries used 44
+m=5: preperiod 0 bounces, period 112 bounces (56 visits); gap drift per period [32, 16, 24, -4, 12]; entries used 44
+m=6: preperiod 0 bounces, period 112 bounces (56 visits); gap drift per period [32, 16, 24, -4, 12, 12]; entries used 44
+m=7: preperiod 0 bounces, period 224 bounces (112 visits); gap drift per period [64, 32, 48, -8, 24, 24, -4]; entries used 44
+m=8: preperiod 0 bounces, period 224 bounces (112 visits); gap drift per period [64, 32, 48, -8, 24, 24, -4, 12]; entries used 44
+m=9: preperiod 0 bounces, period 224 bounces (112 visits); gap drift per period [64, 32, 48, -8, 24, 24, -4, 12, 12]; entries used 44
+m=10: preperiod 0 bounces, period 448 bounces (224 visits); gap drift per period [128, 64, 96, -16, 48, 48, -8, 24, 24, -4]; entries used 44
+m=11: preperiod 0 bounces, period 448 bounces (224 visits); gap drift per period [128, 64, 96, -16, 48, 48, -8, 24, 24, -4, 12]; entries used 44
+m=12: preperiod 0 bounces, period 448 bounces (224 visits); gap drift per period [128, 64, 96, -16, 48, 48, -8, 24, 24, -4, 12, 12]; entries used 44

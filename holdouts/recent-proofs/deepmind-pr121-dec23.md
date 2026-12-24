@@ -1,8 +1,8 @@
 # What DeepMind's cryptids PR 121 teaches (23 December 2026)
 
 [cryptids PR 121](https://github.com/google-deepmind/cryptids/pull/121) (Bortlesboat, opened 23 December, open, base
-`b4d84c3`) adds 504 lines to DeepMind's stack reduction of `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA`. It is a reformulation, not a decision, and nothing
-was compiled here.
+`b4d84c3`) adds 504 lines to DeepMind's stack reduction of `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA`. It is a reformulation, not a decision. It
+compiles here (24 December, head `c38752d`, Lean 4.35.0-rc4, axioms `propext`, `Classical.choice`, `Quot.sound`).
 
 ## What it proves
 

@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "structure",
  "title": "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---: the condition left for non-halting is smaller, every return in 60 stages is a proved case",
- "text": "This machine never halts if every change of stage returns to the stage layout. Lean now proves this for every change in which the right side takes one ordinary unit, whatever lies behind the last word (<code>tail_event</code>, <code>ud_event</code>), and reduces the question to the remaining changes (<code>not_halts_of_crossings</code>, <code>lean/MTail.lean</code>). In the first 60 stages 239 of the 297 changes of stage are of the proved kind, among them all 236 returns from a carry out of the last word. Left are 57 changes to a new event cell and one carry off the left words.",
+ "text": "This machine never halts if every change of stage returns to the stage layout. Lean now proves this for every change in which the right side takes one ordinary unit, whatever lies behind the last word (<code>tail_event</code>, <code>ud_event</code>), and reduces the question to the remaining changes (<code>not_halts_of_crossings</code>, <code>lean/MTail.lean</code>). In the first 60 stages 239 of the 297 changes of stage are of the proved kind, among them all 236 returns from a carry out of the last word. The other 58 changes, and every further event of the run that the law does not cover, are left (see the entry on seven rules).",
  "rests": "kernel (the law and the reduction); the count of changes is a trusted run of 60 stages; the remaining changes are open",
  "machines": [
   "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---"

@@ -652,16 +652,74 @@ no proof):
 | 4 | 14 to 200 | 14 |
 | 5 | 14 to 400 | 5 |
 
-The listed examples with the largest least block all have a middle block of exactly 20. The likely reason (by hand,
-not proved): a split of 1 needs an earlier opening on a first block of 5, and that needs a crossed inner block of
-about 20 or less. The same step again would ask for a block of about 80 or less before that, and so on by factors of
-about 4.
+The listed examples with the largest least block all have a middle block of exactly 20. The reason is the
+theorem of the seventh part below.
 
 **The nested rounds always end (Lean, `lean/RoundDeep.lean`).** `totalP`, `totalQ`: the function `deepEnd` gives a
 value for every first block of at least 6 (kind P) or 4 (kind Q) when the runs of the stack have at least 2 pairs;
 two levels down the first block is (9a + 39)/16, which is smaller than a. So `round_ends1_c0`, `round_ends3_c0`,
 `round_ends1_c13`, `round_ends3_c13`: every round from [b, c] with b odd, b at least 5, and c = 0 mod 4 from 12 or
 c = 13 mod 16 from 29 ends at a round start.
+
+## What comes before the small split (24 December 2026, seventh part)
+
+**A small split needs a small crossing in the same round (Lean, `lean/Scale.lean`).** For every N at least 1
+(`split_needs_cross_round`): if a round from a good round start splits a first block of at most N cells, then
+earlier in that round a sweep goes on across a block, or into it, of at most 16 N + 5 cells. So a halt needs
+(`halt_needs_cross21`), in this order: a crossed block of at most 21 cells; in the same round a split of a first block
+of exactly 1; and then, in that round or later, a crossed inner block of exactly 4.
+
+The proof is an invariant `Big N`: with only larger crossings, a crossed block leaves a run of at least 8 N + 3
+pairs, using that run up makes the first block at least 4 N + 2 when the frame goes off, an opening on such a block
+leaves a run of at least 2 N + 1, and using that up makes the first block at least N + 1 when the run ends in a split.
+At a round start the stack is empty, so the invariant holds there for every N: each round starts afresh. The factor 16
+is two steps of 4. The bound is nearly attained for N = 1: the starts of the census use a block of 20.
+
+**In the long run** (10^9 rounds, trusted C++, `atm.cpp` with the counters of this statement):
+
+| crossed or entered block | times | last in round |
+|---|---|---|
+| at most 21 cells | 9 | 136 |
+| at most 64 cells | 33 | 4,356 |
+| at most 256 cells | 130 | 6,445,671 |
+| at most 1,023 cells | 506 | 22,317,557 |
+
+The smallest first blocks at a split were 2 (twice), 5 (5 times), 8 (4 times), 13, 14. After round 136 no round of this run met even the first
+of the three conditions. This is no proof that a later round will not: nothing proved keeps the blocks large.
+
+## How one round can leave a small block for the next (24 December 2026, eighth part)
+
+**Where small blocks come from.** Blocks behind the first arise in three ways: by a split (the first block b goes
+behind the new first block as b + 3 cells), at the right end (a sweep across the last block of L cells makes a new
+last block of 3 or 6, which then grows to about 3L/4 while the run left by L is used up), and at an opening
+that lands on the last block (an even first block of b cells leaves a new last block of about 3b/4). The first block at the end of a round comes
+from the run at the left end and is about a quarter of the first block at its start, or more. So a small block needs
+a smaller-than-usual block one step before.
+
+**The bound (Lean, `lean/Drop.lean`).** `Wide N` says that a state has size N: at a round start the first block has at
+least N + 1 cells and every other at least N + 4, and inside a round the runs of the stack are long in proportion.
+
+- `wide_frame`: moves with the frame on keep the size.
+- `wide_sweep`: a sweep takes size N to at least N' whenever N is at least 16 N' + 2.
+- The end of a round needs no extra step, so this runs through any number of rounds. With the sizes 1, 18, 290, 4642,
+  ... (`size d`, 16 times the one before plus 2): from a good state of size `size d` no first block of 1 is split and
+  no inner block of 4 is crossed before more than d further sweeps (`wide_run`), and if the machine halts, more than
+  d sweeps follow every such state (`halt_needs_sweeps`).
+
+So a halt cannot come suddenly: the blocks have to shrink over several sweeps, each by a factor of about 16 at most.
+The state after 2*10^9 rounds is [9168238780, 2115747414]; if the machine halts, at least 8 more sweeps come first. This is no bound on
+how long the machine runs without halting, since a round has at least one sweep and only a few on average.
+
+**What the run does** (2*10^9 rounds, trusted C++, new counters in `atm.cpp`). The width grows in proportion to the
+number of rounds (about 5.6 cells a round; 11,283,986,194 at the end). The least size of a round start in each decade of
+rounds (1 to 9, 10 to 99, and so on; the last is 10^9 to 2*10^9) was 1, 4, 10, 1, 52, 159, 69, 391, 738, 7,526. The largest shrinkage in one round was by a
+factor between 2^12 and 2^13, in a round with several sweeps. The number of splits with width / first block between
+2^k and 2^(k+1) was 110,112 for k = 10, 378 for k = 15, 3 for k = 20: it falls like the ratio to the power 1.5.
+
+**An estimate, not a proof.** If that power law goes on and the width keeps growing in proportion to the rounds, the
+expected number of splits of a first block of 1 after round 2*10^9 is about 10^-5. The sum over rounds converges because
+the power is above 1. So the machine most likely never halts, and the open part is a statement about the digits of the
+block lengths, of the same kind as in Collatz-like problems.
 
 ## Later
 

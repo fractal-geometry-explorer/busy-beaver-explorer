@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD: the second stalled form, and a family of 27 forms with nothing new appearing",
+ "text": "For 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD the second stalled form holds a plain base-3 number in the right part and can be jumped and passed through its overflows (5 of 5 and 32 of 32 against plain simulation). All stalled miniature towers now resume sweeping. Crossing markers on the sweeping counters close on 11 forms (plain simulation, every phase); sampled stall ends lead only to those 11 and to 16 stalled forms. Halts that the calculator reported after some stalls were artefacts of a rule used beyond its checks; a guard now refuses such cases, and plain simulation of the reported cases runs on. About half of the sampled stall ends are refused by the guard, so closure is not shown.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD"
+ ]
+}

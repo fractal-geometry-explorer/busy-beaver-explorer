@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: three units do not halt behind up to seven others",
+ "text": "The rhythm in which the head of 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB crosses a long gap behind k units was computed exactly for k up to 7. Three units can halt only in special rhythms, and none of those occurs there (complete searches, up to 65 million states). The rhythms do not settle: behind six units every rhythm of length 6 occurs, so a rule for all depths must look further. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

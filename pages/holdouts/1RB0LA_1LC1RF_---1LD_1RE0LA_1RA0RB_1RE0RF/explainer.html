@@ -195,7 +195,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
   <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 6 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LA_1LC1RF_---1LD_1RE0LA_1RA0RB_1RE0RF</p>
-  <p class="stand merged"><b>Decided by an outside Lean proof: it never halts</b><span>An open pull request (37) to DeepMind's cryptids repository proves it in Lean, and the proof was compiled here with only the standard axioms. It is their proof, on their definitions, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
+  <p class="stand merged"><b>Decided by an outside Lean proof: it never halts</b><span>DeepMind's cryptids repository proves it in Lean, and the proof was compiled here with only the standard axioms. It is their proof, on their definitions, not one written in this repository; the ledger below says what this repository checked on its own.</span></p>
   <div class="col"><p class="lede">It never halts: an outside Rocq proof settles it (see the ledger). What follows is what this repository found on its own. The machine is a counter: at every return to the left end the tape begins <code>(110)^p</code>, with p one more than last time. A round costs about 10·p² steps, so after t steps p is about (0.3·t)<sup>1/3</sup>, and the width (about 6 cells more per round) follows the same law. The right end is a short disordered stretch the machine never halts in, so far.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>670 / 670</b><span class="small">Returns to the left end, up to 10<sup>9</sup> steps, at which p went up by exactly 1.</span></div>

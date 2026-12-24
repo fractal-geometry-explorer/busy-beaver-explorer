@@ -18,7 +18,8 @@ Open. Proved in Lean (kernel): the halting configurations and the first 10,000 s
 `lean/Stream.lean`, below), and (7 December 2026) the stage law of the two-word sweeper family for this table
 (`lean/MStage.lean`, `lean/MirrorStage.lean`) with the reduction **this machine never halts if every change of stage
 returns to the stage layout** (`not_halts_of_stage_changes`, `lean/StageReduction.lean`; 24 December: only the
-changes that are not a unit into the right side are left, `not_halts_of_crossings`, `lean/MTail.lean`). Trusted: the middle is the
+events where none of seven proved rules applies are left, 19 of the 446 million events of the first 5·10^9 steps,
+`not_halts_of_open_cells`, `lean/MCell.lean`). Trusted: the middle is the
 stage layout of the family, as in its relative 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---, and the run was followed
 through 365 stages, about 10^280 events (so at least that many steps), with no halt; inside a stage every event is
 now a case of the proved law, and the changes of stage were run cell by cell (section "The middle is the stage
@@ -226,17 +227,49 @@ generally it is enough that the whole right side takes one unit (`UD`, `ud_event
 `py/mtail.py` tests this on the run (`stagerun/mtail_60.txt`, trusted): of the 297 changes of stage in the first 60
 stages, all 236 returns from a carry out of R are of this kind (217 with a tail behind one or more items, 19 with the
 whole right side), and the event predicted has the cells the machine reaches. So are 3 of the 60 changes to a new
-event cell. What is left there is **57 changes to a new event cell and one carry off the left words**, and
-`not_halts_of_crossings` proves that this machine never halts if every event of the run that is neither an ordinary
-event nor a unit into the right side is followed by another event (`Crossings`). Not proved: that the later changes
-of stage also split this way (nothing is assumed about that: a return of another kind would fall under `Crossings`),
-and `Crossings` itself.
+event cell. `not_halts_of_crossings` proves that this machine never halts if every event of the run that is neither an
+ordinary event nor a unit into the right side is followed by another event (`Crossings`).
+*Correction:* the first version of this paragraph said that 57 changes to a new event cell and one carry off the left
+words are what is left. That counts only the events the stage follower lists. `Ev` allows any tape on the far left and
+after R, so the run is at an event about every 11 steps, and `Crossings` speaks about all of them. The next paragraph
+counts them all.
+
+**The changes to a new event cell, by seven rules (24 December 2026).** `lean/MCell.lean` (proved; T is any tape):
+
+| at the event | next event |
+|---|---|
+| Z starts with 1 (`cell_z1`) | 8 steps, 4 cells right, that digit passes to the left |
+| `0 11 0`, and an event layout from the last 0 on (`cell_110`) | 5 steps, 3 cells right |
+| Z starts with 0 (`cell_z0`) | same cell, Z + 1 |
+| Z empty, the right side takes a unit (`cell_unit`) | same cell |
+| Z empty, Q = 1^w, then `01 00 T` (`cell_q1`) | 2 cells left: Z = 0, Q = 0^w, then `01 T` |
+| Z empty, Q = 1 0 1^k, then `01 00 T`, `1 T` in the layout (`cell_q3`) | 1 cell right: k + 3 digits 0 in front of the Z of `1 T` |
+| Z empty, Q = 0 1^k, then `01 00 T`, on one fixed left end of 29 cells (`cell_q2`) | 27 cells left: Z = 0, Q = 1 0 0 0 0 |
+
+The third, fourth and fifth ask that a visit in D of the left tape (in the fifth: of the tape behind `0 1 0`) ends in E
+or F, which every list of left words that can take an increment does (`leftOK_of_linc`). So a change of cell happens
+when Q is 1, 2 or 3 increments short of its wrap, P is empty and `00` follows, and the visit then turns back at that
+`01 00` and never reads T. `not_halts_of_open_cells`: this machine never halts if every event of its run at which none
+of the rules applies is followed by another event (`OpenCells`, which follows from `Crossings`,
+`open_cells_of_crossings`).
+
+`c/mcell.cpp` classifies every event of the run (`stagerun/mcell_5e9.txt`, trusted). In the first 5·10^9 steps there
+are 446,426,828 events, and **the rules cover all but 19**. All 19 have one of the two shapes above with another left end:
+Q = 0 1^k 12 times and Q = 1^w 7 times. In one of the 7 the left visit had not ended after 10^9 steps, so the rule may
+hold there and only the test gave up. For Q = 0 1^k the next event depends on the left end case by case (a search over
+left ends found no short list), so what is missing is a statement about which left ends occur.
+`py/mcell_stages.py` asks the same at the changes of stage, which reach much further
+(`stagerun/mcell_stages_60.txt`, trusted): the rules cover 293 of the 297 changes in the first 60 stages, among them 56
+of the 60 changes to a new event cell. The other 4 have the same two shapes. Not proved: `OpenCells`, and that no other
+shape occurs later.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 
 ## Scripts
 
 - `c/cross.c`, `c/longrun.c`, `c/d1ev.c`, `c/vislaws.c` (as in 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---).
+- `c/mcell.cpp`: which rule of `lean/MCell.lean` applies at every event of the run (5·10^9 steps: about 80 s);
+  `py/mcell_stages.py`: the same at the changes of stage (`ST=60`: about a minute).
 - `py/make_lean.py py/lean_config.json lean/` (from this folder; the config holds the renaming) writes
   `lean/VisitL.lean`, `lean/VisitR.lean`, `lean/Counter.lean`, `lean/Stream.lean`; `py/rows.json` holds the rows.
 

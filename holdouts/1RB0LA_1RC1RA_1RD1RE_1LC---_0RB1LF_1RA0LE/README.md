@@ -13,7 +13,7 @@ bbchallenge id 124869. One of the six-state holdouts whose halting from blank ta
 
 ## Status
 
-Open. Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `C> 0 1`, four contexts that lead to it and 7 shift rules (`lean/Rules.lean`, kernel); the converse, every configuration that halts 1, 2 or 3 steps later (`lean/HaltPred.lean`, kernel). On the token machine (`lean/Tokens.lean`, kernel): the parity law can break only through one shape, a defect followed by a lone 1 and a finite gap; the irregular lengths move as conserved charges (section "The charge life cycle"), so the law is one race between charges and rare lone 1s. Scars planted at real defect events reach that shape about 1% of the time and then halt on the real machine, so the race is not won by structure (section "Planted scars"). No potential in two counters (visits a scar has left, distance of the nearest charge) is kept by the token rules, and at step 1,876,022,816,647 the run had three charges in one place, one chain length away from that shape (section "The race as two counters"). C: no halt in 20,000,000,000 steps; the gap-parity law (below) holds in 3·10^9 steps.
+Open. Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `C> 0 1`, four contexts that lead to it and 7 shift rules (`lean/Rules.lean`, kernel); the converse, every configuration that halts 1, 2 or 3 steps later (`lean/HaltPred.lean`, kernel). On the token machine (`lean/Tokens.lean`, kernel): the parity law can break only through one shape, a defect followed by a lone 1 and a finite gap; the irregular lengths move as conserved charges (section "The charge life cycle"), so the law is one race between charges and rare lone 1s. Scars planted at real defect events reach that shape about 1% of the time and then halt on the real machine, so the race is not won by structure (section "Planted scars"). No potential in two counters (visits a scar has left, distance of the nearest charge) is kept by the token rules, and at step 1,876,022,816,647 the run had three charges in one place, one chain length away from that shape (section "The race as two counters"). The token machine has now run to 5.89·10^14 steps with no halt and never in that shape (section "The long run"). C: no halt in 20,000,000,000 steps; the gap-parity law (below) holds in 3·10^9 steps.
 
 ## What it does
 
@@ -61,6 +61,7 @@ Automata tried (none closes):
 - `lean/Tokens.lean`: the token machine, `good_step`, `good_no_halt` and the charge table (`ch_*`).
 - `c/plant.c`: the token machine in C with scar planting, `./plant 1.3e11 2e8 dump.txt` (about 25 minutes); `py/plant_tapes.py dump.txt` turns the planted configurations that reached Danger into tapes and `c/tmfrom.c` runs them on the machine, `./tmfrom 20000000000 < tapes.txt` (section "Planted scars").
 - `py/race_counters.py` and `c/race.c`: the two-counter record of scar lives, the search for a linear potential, and the scan of every real stop at a defect (section "The race as two counters"; commands in the file headers).
+- `c/hunt.c` and `py/hunt_verify.py`: the same scan with checkpoints, `LR_CKPT=dir ./hunt 1e15`, and the checkpoint check (section "The long run").
 - `py/parity_ctl.py`: the closed-language explorer of "The parity law", `python3 py/parity_ctl.py WL WR`.
 - `c/far.c`: the finite-automata-reduction search, `./far M 7` and `./far M 7 m` (shared by the batch).
 - The near-miss counts come from `c/ctxcount.c` and `c/forbid.c` in
@@ -259,7 +260,8 @@ recorded scar, not a law, and a proof would again need the position of every cha
 - The next chain has a finite gap at 1,046 of them, and at 649 of those it is a chain of 3.
 - The defect's own chain k is even (a second charge) at 18 events. Three of these meet a chain of 3 with a finite
   gap, and those three are exactly the three scar births: the defect turns the 3 into a 2, comes back, and the
-  second meeting leaves the lone 1. So a scar is born when a pair of charges crosses a chain of 3.
+  second meeting leaves the lone 1. So these three scars were born when a pair of charges crossed a chain of 3 (the
+  two charges need not arrive together: see the fourth scar in "The long run").
 - The open block is charged (c = 3 mod 4, a third charge) at 4 events. The five real visits to a scar all had
   c = 1 mod 4.
 - **Both at once happened once: step 1,876,022,816,647** (stop 121,034,401,127): c = 15, defect chain 10, and after
@@ -277,16 +279,46 @@ from the right end (or does a charge reach a longer-lived scar in time)? Each in
 Stops at a defect come at 130 to 330 per factor of 10 in steps, pairs at 1 to 4, and the one triple so far sat at the right end, where 9 of
 the 18 pairs were. This is a count, not a rate estimate: one event is too few for one.
 
+## The long run (24 December)
+
+`c/hunt.c` is the scan of `c/race.c` with checkpoints; `LR_CKPT=dir ./hunt 1e15` logs every stop at a defect, every
+visit to a scar, Danger and a halt, and `py/hunt_verify.py` checks a checkpoint (shape, block and gap parities).
+**No Danger and no halt up to step 589,326,968,282,840** (38,021,109,907,456 stops, 2 to 7·10^9 steps per second); the
+run goes on towards 10^15. This is a run of the token machine, so it rests on the token rules (checked against the
+tape to 3·10^8 steps). It answers three questions asked on 23 December.
+
+- **Do scars keep being born? Yes, five so far**, at steps 137,524, 72,148,456, 5,052,416,949, 4,136,645,775,715 (gap 6)
+  and 31,292,405,146,860 (gap 2). All closed with no charge beside them.
+- **Is a scar always born from a pair arriving together? No.** The fourth was not. At step 4,133,729,300,167 a single
+  charge met a chain of 3 with a gap of 14 and left a chain of 2. The head's visits took the gap to 10 and then 6, and
+  2,916,475,548 steps later a second charge arrived and left the lone 1. So the rule is: a scar is born when a charge
+  reaches a chain of 2, which is itself a charge at rest, and a long gap after the chain gives the second charge time.
+  In the other four births the two charges came at most 78,000 steps apart.
+- **Do three charges meet away from the right end? Yes, once**, at step 31,291,792,309,902: open block c = 15,
+  defect chain 2, next chain 5 with gap 2, three chains from the right end. The chain was 5 and not 3, and no Danger followed. The fifth
+  scar was born 612,836,958 steps later, again three chains from the right end, with no charge on its left.
+
+| | up to 2.01·10^12 | up to 5.89·10^14 |
+|---|---|---|
+| stops at a defect | 1,098 | 2,233 |
+| next chain has a finite gap | 1,046 | 2,164 |
+| ... and is a chain of 3 | 649 | 1,376 |
+| own chain even (pair) | 18 (9 at the right end) | 29 (14 at the right end) |
+| open block charged | 4 | 8 |
+| both (triple) | 1 | 2 |
+| scars born | 3 | 5 |
+
+Stops at a defect come in bursts: none between 1.16·10^14 and 2.88·10^14, then 402 up to 3.43·10^14, and none
+since.
+
 ## Next steps
 
-A potential in two counters is ruled out (above), and so are closed sets (earlier sections). What is left is to
-watch the run: `./race events` with the longrun tool to 10^14 steps and beyond (the token machine does about
-1.3·10^9 steps per second, so 10^14 steps is about a day), logging every stop at a defect. The questions are
-whether triples (charged open block, even defect chain) keep occurring, whether one occurs away from the right
-end, and whether a fourth scar is born. If a triple crosses an interior chain of 3 the machine halts about
-10^11 steps later, so this is also a halt hunt. A proof of non-halting would need a law for when the left end
-emits charges and where they go, which nothing here gives. Thread notes and tools: project folders `parity-law/`,
-`lifecycle/`, `planted-scars/` and `two-counter-race/`.
+A potential in two counters is ruled out and so are closed sets (earlier sections). What is left is to watch the run
+(`c/hunt.c` with the longrun tool). A halt needs a third charge to reach a scar while it is open; since a long gap keeps both a
+chain of 2 and a scar open for (z - 2)/4 visits, the cases to look for are a chain of 3 or a scar with a long gap, as well as
+a triple at a chain of 3. A proof of non-halting would need a law for when the left end emits charges and where they
+go, which nothing here gives. Thread notes and tools: project folders `parity-law/`, `lifecycle/`, `planted-scars/`
+and `two-counter-race/`.
 
 ## Pages
 

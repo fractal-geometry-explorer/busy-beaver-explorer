@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: the run is a composition of 556 kernel-checked meetings, and the gear train follows from them",
+ "text": "An exact simulator that works cluster by cluster shows that the first 10<sup>12</sup> steps of 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB use only 556 distinct meetings of the head with a cluster of walls (560 at 5&middot;10<sup>13</sup> steps); all 556 are Lean window rules proved by <code>rfl</code>, and none halts. From the table alone the first unit must cycle with period 7 visits, the first two with 14, the first three with 28, doubling every three units, and every third gap shrinks by 4 cells per period. The machine stays open: what is missing is a proof that no collision leaves the table.",
+ "rests": "lean",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

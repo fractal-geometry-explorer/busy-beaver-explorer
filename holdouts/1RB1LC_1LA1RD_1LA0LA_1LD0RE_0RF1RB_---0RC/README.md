@@ -356,6 +356,47 @@ reason it does not halt should be a property of words that holds for every count
 counts. That is the description still to be found: a set of words, closed under the rebuild for every string the
 left end may hold, in which the last run is 6 and the stream that reaches it is one of the five.
 
+## The clean part of the word is closed, and 52 epochs without a halt (24 December 2026, evening)
+
+**Further, in C++** (`c/epoch.cpp`, GMP). The same epoch map as `py/rebuild.py`, with the same word at epoch 42 as the
+Python calculator (571,299 runs; 5 seconds instead of 32 minutes). It went on to **epoch 52: 11,080,151 runs, 57,604,265 cells, no
+halt**, last run 6 after every rebuild from the fourth on.
+
+**A closed description of the clean part** (`py/clean_closure.py`). Take a set of windows of three consecutive runs,
+and all words of any length whose windows are all in it, ending in the last run and blank tape, entered on the left
+by any of the five streams. Starting from the windows of the real clean word (5,747 runs at 3.6·10^4095 steps) and
+adding every window a rebuild can produce, the set stops growing at **69 windows** (265 windows of five runs). So:
+
+* no word of this language halts before or at its rebuild, whatever its length;
+* its rebuilt word is again in the language, apart from the runs at its left end;
+* the last run is 6 and the stream that reaches it is one of the five, every time.
+
+All large counts are covered at once: how often a block has sent the head on is kept exactly up to 6 and beyond that
+only as a place in the period of its stream. Forgetting the small counts too makes words halt, so the first few
+arrivals at the top matter. This is an exact Python computation, not a kernel proof. Separate check: 2,000 random
+words of the language rebuilt by `py/rebuild.py` (which keeps every count) all stayed in it
+(`clean_closure.py check`).
+
+**What it does not cover: the raw material.** The length of the clean part is not a worry: a rebuild never removes
+cells, so if everything older than g rebuilds is clean, the clean part is at least as long as the whole word was g
+rebuilds ago. The missing statement is that material does become clean. Measured with five-run windows: of the
+12,380 runs of age 4 at epoch 38 none is outside the set, and at epoch 35 two of 5,002; nothing of age 5 or more was
+outside at epochs 35, 37 and 38. With random strings in the left counter at every rebuild (three-run windows, two
+samples of 2,574 and 1,143 epochs), the share outside is 95%, 24%, 3%, 0.2%, 0.01% at ages 0 to 4, and none of
+about 144,000 windows of age 5 to 8. The share falls by a growing factor with age, which does not show that a fixed number of rebuilds is always enough.
+
+**Larger closed sets.** The set need not start from perfectly clean words. Started from everything 3 or more rebuilds
+old in the real words of epochs 20 to 30, with windows of four runs, it closes at 167 windows, again without a halt
+(`clean_closure.py age 4 3 30`). At epoch 31 it leaves out 6 of 8,129 windows of age 3 or more, at epoch 32 one of
+10,928, and none of age 4 or more. Starts from ages 1 and 2 ran out of time or memory, so nothing
+is known there.
+
+**A simpler place to cut an epoch** (`py/new_cut.py`). Cut at the moment the head, coming back after the rebuild, first
+reaches the blank tape on the left (in state A, the tape is `0 V`), instead of at the later tape `0 1 0 W`. From there
+the left end sends the head on in state B every time, and its cells are the strings of the counter that end in 1
+(first 3,000 sendings simulated). The epoch map on V under the stream B B B .. gave the next V exactly for V1 to V8,
+and the first nine V are on the machine's own tape in a plain simulation.
+
 ## What is established
 
 **Proved in Lean, kernel only** (`lean/Blank.lean`): the halting configurations (`step_none_iff`); no halt in 10,000
@@ -456,6 +497,7 @@ change of W is known only by simulation, which costs as many steps as the overfl
 * The left counter is lazy Fibonacci and the right one binary (above); still open: the weights of the upper left counter and the rule of a restructure.
 * (older) Find the numeration of the slots of W (positions 2, 19, 22, 25, ... at the event of step 2,554,963) so that one
   overflow is W -> W + F(z) for a Fibonacci-type F; the re-runs with every z give the data for it.
+* Prove that the raw material always enters the closed set of `py/clean_closure.py`; with the closed set that would prove the machine never halts.
 * Decode one tick as shift rules and prove the counter laws in Lean (done for runs of 5, `lean/Conveyor.lean`; the
   three points at the end of *Why the conveyor works* are what is left).
 * Then the restructure, which decides the epochs.
@@ -470,6 +512,9 @@ change of W is known only by simulation, which costs as many steps as the overfl
 | `lean/Conveyor.lean` | runs of 5 as a binary counter, and one turn of the conveyor for a word of fives of any length |
 | `py/blocks.py` | the tape as a chain of blocks: the five streams and their table (`streams`), the digit (`digit`), the check on the real run (`protocol`) |
 | `py/rebuild.py` | one whole epoch computed exactly, right side alone (`check`, `iterate`, `closure`) or the whole machine with its left end (`real`, `deep`) |
+| `py/clean_closure.py` | the closed set of windows for the clean part of the word (`closed`, `age`, `check`) |
+| `py/new_cut.py` | the cut `0 V` of an epoch, checked against plain simulation |
+| `c/epoch.cpp` | the epoch map in C++ with GMP, resumable (the calculator behind the longest run) |
 | `py/overflows.py` | the overflow events as (z, W), the changes of W between them, the re-runs with other z |
 | `py/tmsim.py` | a plain simulator started from a given tape, run to the next event |
 | `py/rightend.py` | the sweep rule at the right end (which sweeps halt), checked by simulation; right sides fed alone |
@@ -493,6 +538,10 @@ python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py check
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py closure
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py real
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py deep 32
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/clean_closure.py closed 3
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/clean_closure.py check 2000
+python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/new_cut.py
+g++ -O2 -o epoch holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/c/epoch.cpp -lgmp && mkdir -p ck && ./epoch 42 ck
 python3 holdouts/1RB1LC_1LA1RD_1LA0LA_1LD0RE_0RF1RB_---0RC/py/rebuild.py randleft 100 10
 ```
 

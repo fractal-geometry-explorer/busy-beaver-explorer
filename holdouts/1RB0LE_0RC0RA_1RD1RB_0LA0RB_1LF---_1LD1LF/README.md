@@ -114,3 +114,42 @@ by a script. Not decoded: which pairs are hit in a given round (it looks like a 
 less often), and therefore what arrives at the end. Halting is not decided: the question is whether x can run
 out, and that depends on the supply of pairs.
 
+### One sweep as a finite rule, and where a halt would come from (24 December 2026, evening)
+
+Take the tape each time the head comes back to the left end, and write it as a list of marks: `|` for a boundary
+between two units, `S` and `T` for the places where the next right sweep would stop (A on a 1, D on a 0). The last
+mark is the `T` at the right end. The head goes right to the leftmost `S` or `T`, then back. On the way back each
+mark moves by 6, 4, 3 or 1 cells, chosen by a small finite automaton that reads only the distance to the next mark mod 6
+(tables `NEXT`, `MOVE`, `LEFT` in `py/sweep_rule.py`). Nothing right of the stop changes. This includes the hits
+further left: a pair is hit whenever a sweep stops or turns a boundary into an `S` there.
+
+- Run freely from step 20,520 to step 2*10^7, the rule and the machine agree on every mark at all 2,044 arrivals
+  (`python3 py/sweep_rule.py 20000000`). Alone it runs 40,000 sweeps and always has a rule; the last long unit is
+  then 2,833 long (`--far 40000`).
+- It also holds on tapes that are not in the run: 429 of 429 with one unit removed near the left end
+  (`py/edited_tapes.py`).
+- **The danger.** If a boundary sits 4 cells after an `S`, the next marks are `T S S` followed by a halt when the
+  boundary left of the `T` is 1 mod 6 away. Tapes edited to have such a boundary halt in 32 of 33 cases.
+- **What it takes.** `py/unit_closure.py` collects all triples of neighbouring marks that sweeps can produce
+  (distances above 10 only mod 6). If the last long unit never gets as short as 4, the set closes at 449 triples and
+  every case has a rule. Without that assumption it closes at 488 triples and the only case without a rule is the
+  boundary 4 cells after an `S`.
+
+So, granting the sweep rule (measured, not proved), the machine can halt only after the last long unit has shrunk to
+4 or less. That unit is the budget x of the section above: it loses 3 per round and is fed by the units arriving
+from the left.
+
+**Not found yet:** a proof that x stays large. What was tried and measured (`py/unit_balance.py`):
+
+- *Short patterns are not enough.* In 60 of 60 random tapes with x near 150 in which every four neighbouring marks
+  occur in the run, x is used up and the sweep reaches the dangerous case. With pieces of 11 or 21 marks it is still
+  11 of 60. So no argument that looks only at a few neighbouring units can work, and a linear program for
+  a weight on triples to quintuples of marks (unit sizes exact up to 9) indeed has no solution. With sizes exact up to
+  21 it did not finish.
+- *What keeps x up is a long-range order.* In the settled part 3 and 21 strictly alternate, with an even number of 12s
+  between them, so the units average 12 (1,142 units of 12, 169 of 3, 169 of 21).
+- *x follows a balance.* x plus the sum of (unit - 12) over the units to its left rises by about 1 per visit to the
+  right end (25 to 1,123 for x over 1,051 visits). The difference between x and this balance stayed between -33 and 179.
+
+The next step is therefore to prove the alternation of 3 and 21 at the left end, and then to bound the
+difference between x and the balance.
