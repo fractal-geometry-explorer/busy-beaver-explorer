@@ -32,10 +32,28 @@ The script is a port of `cycleList` and `cycleValue` and reproduces the two `exa
 3. **No residue obstruction.** The odd part of `1 + V(T)` is spread evenly modulo 3, 5, 7, 9, 15, 17 and 31, with
    the class of 1 included (20,000 cycles). So no small modulus rules out a power of two.
 4. **A weak race.** If `1 + V(T)` behaved like a random number of size `N ≈ 26·i` at cycle `i`, a cycle would hit
-   a power of two with chance about `log2(N)/N`. Between cycles 21 and 40,000 that adds up to about 3.5 expected
-   hits, and none occurs (probability about 3% under that model). The sum diverges like `(ln i)^2`, so the random
-   model alone does not predict non-halting. Either some structure keeps `1 + V(T)` off the powers of two, or a
-   halt comes very late. DeepMind's README calls the machine "probviously non-halting (weak race)".
+   a power of two with chance about `1/(N ln 2)`. Between cycles 21 and 40,000 that adds up to about 0.5 expected
+   hits, so seeing none is unremarkable. (The first version of this note said 3.5 hits and a 3% chance; that
+   estimate counted every power of two up to `N` instead of the one nearest it, and was corrected on 24 December.)
+   The sum grows like `ln i`, so the random model never predicts non-halting. DeepMind's README calls the machine
+   "probviously non-halting (weak race)".
+
+## Where a halt has to happen (24 December)
+
+The cascade starts at `B = 2` and runs through the leading ones unchanged (`1 + 2/2 = 2`), so only the tail matters
+here too. A halt needs two things in the same cycle:
+
+1. **A carry through the whole tail.** `B` must stay even through every tail entry. In 40,000 cycles the cascade
+   usually stops with 3 to 5 tail entries left, and it gets through the whole tail in 1,162 cycles (2.9%).
+2. **The right leftover.** After the tail the cascade continues `B -> B/2 − 1` while `B` is even, and it halts
+   exactly when it reaches 2, that is when the leftover `B` is `2^j − 2`. At those 1,162 cycles `B` grows about
+   linearly, to about 1.2 times the cycle number. It is spread evenly modulo 3, 4, 5, 7, 8, 16 and 32, so no small
+   modulus excludes `2^j − 2`.
+
+Above `B = 4000` the nearest misses are `B = 16386` at cycle 34,795, 4 above `2^14 − 2`, and `B = 4092` at cycle 10,895, 2 below
+`2^12 − 2`. The random model for this description gives about 0.86 expected hits up to cycle 40,000 (0.38 from cycle
+1,000 on), which agrees with the estimate above. A proof of non-halting has to explain why a full carry never
+leaves `2^j − 2`. This is the same kind of event as the "carry runs off the top" lemmas of the counter machines.
 
 ## Lessons
 
@@ -44,7 +62,8 @@ The script is a port of `cycleList` and `cycleValue` and reproduces the two `exa
    20 bits in all.
 2. **A residue argument is not available at small moduli.** A non-halting proof needs an invariant on the tail
    itself, such as a set of tails closed under the cycle map that avoids `1 + V(T) = 2^k`. Since the tail is a few
-   numbers that grow linearly, that is a counter-machine closure question.
+   numbers that grow linearly, that is a counter-machine closure question. The 24 December section narrows it down:
+   only cycles with a carry through the whole tail matter.
 
 ## Follow-ups
 

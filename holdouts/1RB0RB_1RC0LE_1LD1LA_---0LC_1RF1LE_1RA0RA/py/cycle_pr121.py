@@ -2,10 +2,12 @@
 
 Port of the Lean definitions in M_1RB0RB_1RC0LE_1LD1LA_HHH0LC_1RF1LE_1RA0RA.lean (PR 121 head): chain starts
 C(0, 2, L, 0, [0]) with every entry of L odd, first L = [5, 5, 1]; the machine halts during a cycle iff 1 + V(L) is a
-power of two, V(L) = sum c_i 2^i + 2^|L|. Trusted Python, checked against the two `example`s of the Lean file.
+power of two, V(L) = sum c_i 2^i + 2^|L|. A halt needs the cascade to carry through the whole tail (the stack after
+its leading ones) and leave B = 2^j - 2; the script counts those full carries and the nearest miss. Trusted Python, checked against the two `example`s of the Lean file.
 
 usage: python3 cycle_pr121.py CYCLES     (40,000 cycles take about a minute)
 """
+import math
 import sys
 
 
@@ -50,18 +52,29 @@ def value(L):
 
 def main(n):
     assert cycle_list([5, 5, 1]) == [3, 3, 7, 1] and cycle_list([1, 1, 19, 5]) == [1, 1, 9, 17, 1]
-    L, expected = [5, 5, 1], 0.0
+    L, expected, full, best = [5, 5, 1], 0.0, 0, (10 ** 9, 0, 0)
     for i in range(1, n + 1):
         k = 0
         while k < len(L) and L[k] == 1:
             k += 1
         T = L[k:]
         assert value(L) + 1 == 2 ** k * (1 + value(T))
-        b = (1 + value(T)).bit_length()
-        expected += b / 2 ** b
+        t = 1 + value(T)
+        b = t.bit_length()
+        if i > 20:
+            expected += 1 / (t * math.log(2))
+        B, j = 2, 0                      # the cascade on the tail: does it carry through every entry?
+        while j < len(T) and B % 2 == 0:
+            B, j = T[j] + B // 2, j + 1
+        if B % 2 == 0:
+            full += 1
+            near = min(abs(B + 2 - 2 ** e) for e in range(2, B.bit_length() + 2))
+            if near < best[0] and B > 100:
+                best = (near, i, B)
         if i % (n // 8) == 0:
             print(f"cycle {i}: |L| = {len(L)}, leading ones {k}, tail {len(T)} entries, 1 + V(tail) has {b} bits, "
-                  f"sum(L) = {sum(L)}, random-model expected hits so far {expected:.2f}", flush=True)
+                  f"sum(L) = {sum(L)}, full carries {full}, nearest miss |B + 2 - 2^j| = {best[0]} (cycle {best[1]}, B = {best[2]}), "
+                  f"random-model expected hits so far {expected:.2f}", flush=True)
         L = cycle_list(L)
         if L is None:
             print(f"HALT in cycle {i}")
