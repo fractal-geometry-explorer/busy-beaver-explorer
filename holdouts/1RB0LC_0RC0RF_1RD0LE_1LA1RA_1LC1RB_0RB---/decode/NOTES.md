@@ -145,3 +145,77 @@ walked move by move (a few hundred moves). The next jump to write is for that cy
 
 **Not done:** the driver inside a nest as rules (its four phases), the end cases of the 7/5 loop (which decide when
 a new gate is made, as at 634), and a proof that the forms after a used-up block never give B the cells `1 1`.
+
+# The frontier: what lies behind the gates (24 December 2026, afternoon)
+
+The parts that `py/nestsim.py` could not read ("opaque" above) are one object in four phases. Write G(n, f, X) for a
+gate of n words with flag f in front of X (`(0010)^n 0` then X for f = 0, `(0010)^n 01` then X without its first
+cell for f = 1), C(n, i) for the counter with n words and tail i, and
+
+    F(X)  = 001010 X        the marker
+    P0(X) = 00 X            the frontier waiting, three phases
+    P1(X) = 011010 X
+    P2(X) = 001110 X
+
+X- is X with one word less in its first block, X+ with one more, and X^t is X after t ticks.
+
+**The marker is a ticker** (it answers a visit for every tape on the left, like a gate):
+
+    F(G(n, f, Y))  ->  G(n + 1, 1, F((Y^t)-))     if n + f is even
+                       G(n + 2, 0, P0((Y^t)-))    if n + f is odd
+        with t = n/2 + 1 (f = 0, rounded down) or (n + 1)/2 (f = 1, rounded down)
+        steps: 8 n^2 + (65 n + c)/2 + the steps of the t ticks of Y,   c = 88, 87, 78, 79 for (f, n mod 2) =
+        (0,0), (0,1), (1,0), (1,1)
+
+What happens inside that one visit: the gate's block is turned into a bar on the left, the bar runs all its rounds
+against Y (that is the t ticks), and what is left of it is put back on the right as a gate one or two words longer.
+So the marker moves one gate to the right per visit, and each gate it passes gives half its length in ticks to
+everything behind it.
+
+**The waiting phases** are not tickers: the visit that reaches them comes back through the gate in front of them
+without setting its flag. Behind a gate of n words with flag 0:
+
+    G(n, 0, P0(X))  ->  G(n, 0, P1(X-))              16 n + 19 steps
+    G(n, 0, P1(X))  ->  G(n, 0, P2(X))               16 n + 15 steps
+    G(n, 0, P2(X))  ->  G(n, 1, F(((X+)^1)-))        16 n + 20 steps + one tick of X+
+
+(with flag 1 the visit only clears the flag, as for any gate). So after an odd case the frontier needs three more
+visits, costs the next block one word, and is a marker again.
+
+**At the counter** the marker runs the counter's own block as a bar against the end of the tape. That is the 7/5
+loop of the section "Rounds and resets", and the outcome depends on the block length mod 5. With s = 0, 1, 1, 2, 3,
+4, 5 for tails i = 0..6 and n + s = 5 q + r:
+
+    F(C(n, i))  ->  C(7q + 2 - i, 4)                 r = 0
+                    C(7q + 4 - i, 1)                 r = 1
+                    G(7q + 4 - i, 1, C(1, 0))        r = 2      a new gate, and a new counter behind it
+                    C(7q + 6 - i, 3)                 r = 3
+                    G(7q + 6 - i, 1, 0001111)        r = 4      a new gate; see below
+        steps: (56 n^2 + a_i n + c_i + d_r) / 5,  a = 268, 300, 220, 252, 284, 316, 348,
+        c = 355, 499, 239, 275, 283, 443, 555,  d = 0, 16, 20, -28, -188
+
+This is where new levels come from: two of the five residues leave the old counter block behind as a gate.
+The form `0001111` lives for three visits: G(n, 0, 0001111) -> G(n, 0, 0111111) -> `(0010)^(n+1) 10011` ->
+C(n + 2, 4) (16 (n - 1) + 35, 47 and 16 n + 71 steps). A block with nothing behind it, `(0010)^n` then blank, becomes
+C(n, 2) at its first tick (16 (n - 1) + 35 steps).
+
+**Directly in front of the bar** (no gate in between) the same things happen a little faster. The marker's rule is
+the same with 16 steps less. P0(X) goes to P2(X-) in one round (3 steps besides the bar's pass), P1(X) to F(X) with
+no tick (13 steps less than the pass alone), P2(X) to F(((X+)^1)-) (8 steps less, plus the tick).
+
+**Where these rules come from.** They were read off direct runs on small tapes (a term reader and exact fits of the
+step counts over all small cases), not proved. `python3 py/nestsim.py --selftest N` compares jumps on random small
+tapes that contain all of these forms with direct runs, tape and step count: 46,000 cases agreed, each rule used
+thousands of times. `--check-frontier SECONDS` runs the real tape with and without the frontier rules and compares
+at every jump. Proving them in Lean is the next step; the marker's rule is a composition of rules already in
+`lean/Nest.lean` and `lean/Tick.lean` (bar_run, used_up_in, used_up_out) with two or three new sweeps.
+
+**What this does to the picture of the run.** The whole run is one bar at the left end ticking a nest
+G G ... F G G ... C. There is nothing else: the "drivers inside the nest" of the section above are the marker
+turning one block after another into a bar. Every part of the tape that the run has produced so far is read by
+these rules, except a few short forms at the very start.
+
+**What is still open.** A halt needs state B to read `1 1` (section "One picture"). Whether the rules above ever
+produce that is now a question about a finite list of rules on terms G, F, P, C, and not about the tape: the next
+step is to list every form that can stand in front of a bar or a gate and check the list is closed (the rules above
+have side conditions, blocks of at least 3 words, and the cases with shorter blocks are still walked step by step).

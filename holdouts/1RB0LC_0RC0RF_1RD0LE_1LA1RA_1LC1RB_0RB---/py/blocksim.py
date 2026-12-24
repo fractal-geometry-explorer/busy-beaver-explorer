@@ -78,6 +78,7 @@ def verify(d, q, u, v, x):
 RULES = {}          # state -> list of (dir, v, u nearest the head first, x and y nearest first on their sides, steps)
 FOLD_WORDS = {"L": set(), "R": set()}
 RULE_TEXT = []
+RULE_ARGS = []      # the arguments of add_rule for every rule, so that a saved run can learn its sweeps again
 
 
 def add_rule(d, q, u, v, x):
@@ -98,6 +99,7 @@ def add_rule(d, q, u, v, x):
     if entry in RULES.get(q, []):
         return True
     RULES.setdefault(q, []).append(entry)
+    RULE_ARGS.append((d, q, u, v, x))
     RULE_TEXT.append(" ".join(text.split()) + f"   [{k} steps a copy]")
     return True
 

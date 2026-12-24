@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "decode",
+ "title": "1RB0LC_0RC0RF: the frontier behind the gates, and a run to 7.72e469 steps",
+ "text": "For 1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---: the parts of the tape behind the gates are a frontier that moves through the nest from left to right. As a marker <code>001010</code> in front of a gate, one visit turns the gate's block into a bar, runs it against everything behind the gate, and puts it back as a longer gate; at the counter it runs the 7/5 loop and, for two of the five residues of the block length mod 5, leaves a new gate and a new counter. With these rules the whole run is one cycle repeated (94 visits by the bar of 189 words at the left end, then a fixed stretch of 10,218 steps), and 200,000 moves of the simulator reach a step count of 470 digits without a halt (earlier today: 2.49&middot;10<sup>89</sup>). The machine is still open: the rules are not Lean theorems yet, and the set of nests has not been shown closed under them.",
+ "rests": "computation: rules read off direct runs on small tapes; 46,000 random small tapes and the real run up to 1e72 steps agree with runs that do not use them (py/nestsim.py --selftest, --check-frontier)",
+ "machines": [
+  "1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---"
+ ]
+}
