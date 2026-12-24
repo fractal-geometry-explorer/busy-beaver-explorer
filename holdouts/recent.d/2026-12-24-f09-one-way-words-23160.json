@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "measurement",
+ "title": "F09 doubling fronts: no word over the entries 1, 3, 4 halts up to length 14, and births follow an exact rule",
+ "text": "For 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC, none of the 35,872,265 words with up to 14 entries, all 1, 3 or 4, halts within 120 trips. The blank-tape run starts from such a word, so proving this for every length would decide the machine. For words of any length the exact automaton shows no halt in the first 23 trips, but it keeps growing, and no closed set was found with 16 settings of state merging. At the left end a new front is born exactly 4r + 5 trips after the last one when the first run has r copies and ends at a wall.",
+ "rests": "computation (decode/oneway/); not a proof",
+ "machines": [
+  "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"
+ ]
+}

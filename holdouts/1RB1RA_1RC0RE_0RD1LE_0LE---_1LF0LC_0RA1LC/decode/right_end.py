@@ -8,8 +8,8 @@
    [4, 1] and leaves it at 2, and T = [1] becomes [3]. So the output is [2+p, 1] [4, 1]^k [3], that is
    (2+p) (1 4)^k 1 3, for every k. Checked below against the rules for k <= 40 and all short pair prefixes.
 2. No halt in or past the tail: a halt needs BR to stop at 0 0 x with x >= 1, and the tail has no 0.
-   The halts that touch the tail are a stop at 0 0 right before it, or entering it off the pair grid
-   (a lone 1 right before the tail), which makes BR stop on its first 4.
+   The only halt that touches the tail is a stop at 0 0 right before it. A lone 1 right before the tail, on the
+   pair grid, makes BR stop on its first 4: that changes the tail but is not a halt.
 3. Census of the real run: how trips meet the tail.
 
 usage: python3 right_end.py [trips]   (default 20000; about 30 s)
