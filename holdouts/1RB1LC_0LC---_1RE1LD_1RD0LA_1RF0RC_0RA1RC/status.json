@@ -126,14 +126,14 @@
   },
   {
    "level": "trusted",
-   "title": "Four kinds of event in the first 10<sup>9</sup> trips",
-   "text": "A list simulator that applies the drain step on the numbers and runs every other visit on the raw machine follows 10<sup>9</sup> trips (about 10<sup>18</sup> steps): all but 535 are drain steps. The others are an overflow (no separator 1 left: the wall becomes a new first counter, a counter of size 1 appears at the far end; 153 of 153 fit the rule in 3&times;10<sup>7</sup> trips), a merge (an empty counter disappears and its neighbours join; 126 of 126) and a rebuild (the trip turns back at an empty counter, which is refilled; 124). The closest the run came to a halt was at trips 888 and 3,984, when a counter emptied while its left neighbour held 3 copies (1 would halt); between trips 2&times;10<sup>4</sup> and 2&times;10<sup>8</sup> the smallest such neighbour was 50, and after trip 4&times;10<sup>6</sup> it was 64,974.",
-   "where": "<code>c/list_acc.c</code>, <code>py/lists.py</code>"
+   "title": "The whole trip table: five rules, followed for 10<sup>11</sup> trips",
+   "text": "Beside the proved drain step four rules describe a trip: overflow (no separator 1 left), merge (an empty counter in front of a separator 1), rebuild (an empty counter in front of a separator 0), and merge-overflow (an empty counter with no separator 1 after it). They are written out in the README. A list simulator that runs every trip other than a drain step on the raw machine follows 10<sup>9</sup> trips (about 10<sup>18</sup> steps); the rules reproduce every one of its 403 such trips among the first 3&middot;10<sup>7</sup>, and a simulator that applies the rules alone ends with the identical list after 10<sup>9</sup> trips. On 60,000 random small lists every rule that applies agrees with one trip of the raw machine. The rules alone then run 10<sup>11</sup> trips without meeting a list they do not cover (809 trips are not drain steps; 33 counters at the end). After trip 20,000 a counter emptied beside a neighbour of at most 3 copies twice, both times at the far end of the list where the halting pattern cannot form.",
+   "where": "<code>c/list_acc.c</code>, <code>c/list_table.c 1e11 3</code>, <code>py/table_check.py</code>, <code>py/table_random.py 2 60000</code>"
   },
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The rate law is measured, not proved, and the rebuilding of the counters that cannot pay is not yet written as a map. A proof would need both, and an invariant of the counters that keeps a 1 away from the right of A when A reads 0. <b>Next step (5 December 2026).</b> Prove the rate law (the j-th counter from the right loses exactly 2<sup>j</sup> per new cell) on DeepMind's stack reduction (PR 58, compiled here), then write the rebuild as a map on the list of counters. 1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD has the same table and already has a binary decrement proved in Lean for every number of borrows, which is the same kind of rule and may transfer; 1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC is the third machine on that table. In the random-tape screen Markov resamples almost never halt (1 of 50), so a block order the counters never make is what keeps a 1 away from A.",
+   "text": "Not known. The machine is a map on lists of numbers with five rules: the drain step is proved in Lean, the other four are exact on every trip checked but not proved. It halts exactly if two neighbouring counters run out together, and nothing found rules that out or reaches it in 10<sup>11</sup> trips.",
    "where": ""
   },
   {

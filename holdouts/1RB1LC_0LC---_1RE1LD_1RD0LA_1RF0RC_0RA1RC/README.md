@@ -54,18 +54,37 @@ digits of a binary counter, lowest digit first, and one trip of the head subtrac
   behind the list (the induction over the list is written by hand on top of eleven sweep lemmas proved by symbolic
   runs). It covers 1,264 of the 1,305 visits in the first 2·10^6 steps (`py/lists.py check 2e6`), and all but 535
   of the first 10^9 trips (`c/list_acc.c`, about 10^18 steps).
-- **Overflow** (no separator 1 left, measured): the wall becomes a new first counter, the wall starts again at 2,
-  and a counter of size 1 is added at the far end: `a0; 0:b1, 0:b2, ..., 0:bk` becomes
-  `2; 1:(a0+1), 0:(b1-1), 1:b2, ..., 1:bk, 1:1` (153 of 153 overflows in 3·10^7 trips).
-- **Merge** (an empty counter behind a separator 0, then a separator 1, measured): the empty counter disappears and
-  its two neighbours join: `..., 0:q, 0:0, 1:b, ...` becomes `..., 1:(q+b), ...` (126 of 126).
-- **Rebuild** (an empty counter behind a separator 0, then another separator 0, measured): the trip turns back at
-  the empty counter, which is refilled with 1 or 2 copies, and the wall becomes a new first counter as in an
-  overflow (124 times). For example `1628212; 0:0, 0:4945705, 1:260859, ...` becomes
-  `2; 1:1628212, 0:1, 0:4945705, 0:260858, ...`.
+- **Overflow** (no separator 1 left, no empty counter): the wall becomes a new first counter, the wall starts
+  again at 2, and a counter of size 1 is added at the far end: `a0; 0:b1, 0:b2, ..., 0:bk` becomes
+  `2; 1:(a0+1), 0:(b1-1), 1:b2, ..., 1:bk, 1:1`.
+- **Merge** (an empty counter behind a separator 0, then a separator 1): the empty counter disappears and its two
+  neighbours join: `..., 0:q, 0:0, 1:b, ...` becomes `..., 1:(q+b), ...`; the separators 0 in front become 1 and
+  the wall gains two, as in a drain step.
+- **Rebuild** (an empty counter behind a separator 0, then another separator 0, and a separator 1 somewhere after
+  it). The part in front of the empty counter is rebuilt as in an overflow, and the empty counter is refilled from
+  its left neighbour: `a0; 0:b1, ..., 0:bm, 0:0, rest` becomes `2; 1:(a0+1), 0:(b1-1), 1:b2, ..., 1:(bm-1), 1:2, rest'`
+  (for m = 1: `2; 1:(a0+1), 0:(b1-2), 1:2, rest'`; for m = 0: `2; 1:a0, 0:1, rest'`). In `rest` the drain step
+  is done with its first separator left at 0: the later separators 0 become 1, the first separator 1 becomes 0 and
+  its counter loses one copy.
+- **Merge-overflow** (an empty counter behind a separator 0 and no separator 1 after it): the empty counter and its
+  two neighbours join, every separator becomes 1, a counter of size 1 is added at the far end, the wall gains two.
 
-These four events are all that happens in the first 10^9 trips. The list has 27 counters there, from 1 to
-4·10^8 copies.
+### The whole trip table
+
+These five rules are all that happens. Checks:
+
+- the 403 trips among the first 3·10^7 that are not drain steps were run on the raw machine (`c/list_acc.c`,
+  which does that at every such trip); the rules reproduce every one of them: 153 overflows, 126 merges, 123
+  rebuilds, 1 merge-overflow (at trip 3,354,788);
+- on 60,000 random small lists every rule that applies agrees with one trip of the raw machine
+  (`py/table_random.py 2 60000`; the rebuild rule needs bm at least 2 when m is at least 2);
+- `c/list_table.c` applies the rules alone. After 10^9 trips its list is identical to that of `c/list_acc.c`
+  (27 counters; 201 overflows, 168 merges, 165 rebuilds, 1 merge-overflow), in three seconds instead of ten
+  minutes. It then runs 10^11 trips without meeting a list no rule covers: 297 overflows, 257 merges, 254 rebuilds,
+  1 merge-overflow, and a list of 33 counters at the end, the largest with 2.3·10^10 copies. After trip 20,000 a
+  drain step emptied a counter whose left neighbour held at most 3 copies twice (`list_table 1e11 3`): at trips
+  10,253,873,236 (3 copies) and 10,698,939,354 (1 copy). Both times it was the last counter of the list, with
+  nothing behind it, so the halting pattern below could not form.
 
 **Where the list halts.** The machine halts exactly when C stands on `0 0 0 0 1` (read off the table: B is entered
 only from A on a 0, A moving right only from F on a 0, F only from E on a 0, E only from C on a 0; four steps later B
@@ -97,13 +116,14 @@ Everything else above is measured on runs (heuristic), not proved.
 ## Open
 
 Whether it halts. It halts exactly if two neighbouring counters ever run out together in the way described above;
-the drain step is proved, the overflow, merge and rebuild rules are measured, not proved.
+the drain step is proved; the overflow, merge, rebuild and merge-overflow rules are exact on every trip checked
+(the run and 60,000 random lists) but not proved.
 
 ## For later
 
 (1) Prove the overflow, merge and rebuild rules in Lean (the same sweep lemmas, plus the zigzag of A and B that
-carries the wall back to the left end). (2) With all four rules proved, the machine is a map on lists of numbers;
-write it as such and look for what keeps `a(j−1) = 1` away from the moment counter j empties, or for the event
+carries the wall back to the left end). (2) The machine is now a map on lists of numbers (`c/list_table.c`, five rules, 10^11 trips); with the rules
+proved it would be exact. Look for what keeps `a(j−1) = 1` away from the moment counter j empties, or for the event
 where it fails. (3) `1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---` is the same kind of binary list, mirrored, and
 `1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---` the base-4 version; one statement of the drain step should cover them.
 
@@ -115,6 +135,9 @@ python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/rules.py          
 python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/drain.py          # rewrites lean/Drain.lean
 python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/lists.py check 2e6   # the drain step against the run
 gcc -O2 -o list_acc holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/c/list_acc.c && ./list_acc 3e7 1   # the list after 3e7 trips, every other event printed
+./list_acc 3e7 1 | python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/table_check.py   # the rules against those raw trips
+python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/table_random.py 2 60000   # the rules on random small lists
+gcc -O2 -o list_table holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/c/list_table.c && ./list_table 1e11 3   # the rules alone, about ten minutes
 python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/observe.py 1e7 B 6  # the tape at the last moments each end grew
 ```
 
