@@ -13,7 +13,7 @@ bbchallenge id 133770. One of the six-state holdouts whose halting from blank ta
 
 ## Status
 
-Open. Trusted: the clock test (tick k = 2^k applications of a map on the word, see below). Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `F> 0 0 0`, the 21-step rule at the right end and 8 shift rules (`lean/Rules.lean`, kernel); that every halt passes through `F> 0 0 0` (`lean/HaltPred.lean`, kernel). C: no halt in 30,000,000,000 steps.
+Open. Trusted: the clock test (tick k = 2^k applications of a map on the word, see below). Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `F> 0 0 0`, the 21-step rule at the right end and 8 shift rules (`lean/Rules.lean`, kernel); that every halt passes through `F> 0 0 0` (`lean/HaltPred.lean`, kernel). C: no halt in 30,000,000,000 steps. Tested, not proved: an exact rule for the word (an odometer of binary counters) and an accelerated run through four phase changes, no halt up to a clock of 241 digits (section "The trip map").
 
 ## What it does
 
@@ -39,6 +39,8 @@ F on a 0 moving right: `F> 0 0 0` (Lean `halt_ctx`; the converse, that nothing e
 2,371,684,619 (the only ones up to that step; `forbid` with `FROM`), each just after a long block was written at the
 very left end: `1^54 F>0 0 1 0 1 0 1 ...` at the last one. The halt is the same picture with one more 0.
 
+An exact rule for the word was found later (next section); the paragraph below is the earlier state.
+
 No exact rule for a period was found. A finite-automata-reduction search
 (`../1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE/c/far.c`) finds no certificate with at most 6 DFA states on either
 side.
@@ -58,8 +60,68 @@ into the word, so the induction needs a different decomposition of the tick.
 
 `TMRUN=./tmrun python3 ../1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/py/clocktest2.py 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA R C 2400000000 16962494 0 110101 1111 16`
 
+## The trip map (exact rule, tested) and the phases
+
+Between two increments of the clock the tape is `W | 1010 g_0 ... g_(n-2) 111 01010`, head on the last cell of `W` in
+state A, moving left. `g_i` is `1110` if bit i of the trip index k is 1 and `1111` if not: the right part is a plain
+binary counter. Tick n is the 2^(n-1) trips k = 0 .. 2^(n-1)-1; after the last one the counter overflows, the head
+visits a new cell (`W 0 1^(4n+1) 0 1 0 1 1 C>0`) and tick n+1 starts. A trip runs inside `W` and comes back in state B.
+(Cut log of tick 22: 2^21 entries in A, 2^21 exits in B.)
+
+**One trip, on a word of blocks 4m+1.** Number the blocks of `W` from the right, starting at 0. A block at an odd
+position that is longer than one cell is a *separator*. Between separators the blocks form one binary counter of
+fixed width: the blocks at even positions are runs of one-bits (4e+1 cells are e ones) and the single 1s between them
+are zero-bits, most significant bit on the left. A trip adds one to the rightmost counter. A counter that is all
+ones (a single block) goes back to zero, and the separator on its left, of 4m+1 cells, makes the machine add one
+2^(m-1) times to the counter on its left; that counter passes its own carries on in the same way. So the word is an
+odometer of binary counters, and any number of trips is done by arithmetic (`py/tripmap.py`, `cap` and `adv`). The
+rule was read off the table (the leftward scan in states A/C/D turns back at the first single 1 at an odd position;
+on the way back each separator bounces the head 2^(m-1)-1 times) and then tested: 19,816 of 19,816 random words
+(184 more run off the left end), and all 2,097,141 trips of tick 22 that do not touch the first block. Separators of
+4m+2 cells pass 2^m (tested the same way, except directly before a final single 1); a block of any other length
+is treated as a wall and the trip that reaches it is run on the machine.
+
+**Phases.** When the leftmost counter is all ones and the carry reaches the first block, the trip can come back in
+state D instead of B. The head then enters the clock in the wrong state, and word and clock merge: the machine eats
+the low bits of the clock into the word and goes on with a longer word and a shorter clock (a new phase). This
+happened in ticks 8, 19 (steps 9,362 and 14,720,768 on, both inside the plain run) and next in tick 37, trip
+8,631,884,874: the word is `1^101 0 1^2 0 1^41`, the real machine started from that configuration is back in the
+form above after 512,986 steps, at tick 23, trip 526,848 (= the old trip index without its low 14 bits) with a word
+of 62 blocks. `tripmap.run` follows this: arithmetic for the trips, the real machine for a trip that reaches a wall
+and for the phase change, then it reads word and clock off the tape again.
+
+| phase ends in tick | at trip | word before the event | back in form after | new tick |
+|---|---|---|---|---|
+| 19 | 37,810 | `33, 2, 37` | 119,632 steps | 7 |
+| 37 | 8,631,884,874 | `101, 2, 41` | 512,986 steps | 23 |
+| 59 | 72,700,980,143,610,368 | `191, 2, 49` | 1,464,126 steps | 43 |
+| 90 | 5,526,497,599,054,645,704,015,945 | `353` | not within 2·10^10 steps | |
+
+No halt up to there (tick 89 alone is 3·10^26 trips, each some hundreds of steps). In tick 90 the form with a blank
+tape right of the clock does not come back within 2·10^10 steps, so `tripmap.run` stops there.
+
+What happens there was found afterwards (tools not in this folder yet; notes and scratch tools in the project files,
+`1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/NOTES.md`): the machine keeps the same protocol at a cut further right. A
+new clock `1010 g...` grows through the old one, one group per overflow, and its tail is the rest of the old clock
+instead of `111 01010`. A clock with any tail counts by plain binary increments (3,000 random clocks and tails run on
+the machine, 0 wrong); only the carry out of its last group depends on the tail. A second driver built on this (the
+right part alone is run on the machine at each carry into the tail) reproduces the same 27 visits and goes on: the
+phases end with one-block words `1^353`, `1^361` (clock of 90 and 91 groups) and `1^953`, `1^961` (239 and 241
+groups, about 10^72 trips), with no halt. After that the tape is a word, a clock of 90 groups and 484 alternating
+pairs `10`; the carry into those pairs takes about 2^242 steps of the machine (measured law on small cases) and
+builds a new clock at the far right, with the old clock left inside the word. Following that needs old clocks inside
+the word to be handled as counter stages; this is where the work stops now.
+A first attempt that stopped the trip at the word's right edge reported a halt in tick 37; that was an error of
+the harness (the head leaves in state D and the run was continued on blank cells), which is why `c/trip.c` reports
+the state in which the head leaves.
+
+Checks (`py/test_tripmap.py`, all against the machine): the rule on 3,000 random words; `cap`/`adv` against
+trip-by-trip runs on words with walls; the accelerated run against the machine at all 27 visits between steps 21,020
+and 2.6·10^8, which includes the phase change of tick 19; the phase change of tick 37 and the visit after it.
+
 ## Files
 
+- `py/tripmap.py` (the rule `trip_model`, the arithmetic `cap`/`adv`, the driver `run`), `py/test_tripmap.py`, and the tools they call: `c/trip.c` (one trip, or any run up to the next new cell on the right, from a given configuration), `c/resync.c` (run from a configuration until the tape is again word | clock), `c/visits.c` (tapes at the visits of the right end). `for f in trip resync visits; do gcc -O2 -o c/$f c/$f.c; done; cd py && python3 test_tripmap.py` prints `TRIPMAP_OK` (about a minute); `python3 tripmap.py 100` prints the phases up to tick 90.
 - `lean/HaltPred.lean` (every configuration that halts after exactly k more steps, k = 1, 2, 3, both directions) is written by
   the batch's generator: `python3 ../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/py/halt_pred.py 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA 1 2 3 > lean/HaltPred.lean`.
 - `lean/rules.py` writes `lean/Rules.lean` (the halting context, the right-end rule and the shift rules, proved by
