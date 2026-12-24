@@ -88,7 +88,7 @@ python3 probe.py 14        # one overflow with a runaway marker (depth 149)
 python3 probe.py 16 8 4 1  # a frozen block that is too short
 ```
 
-## The excursion rule, and the run to width 1,688 (24 December 2026, second to tenth pass)
+## The excursion rule, and the run to width 1,688 (24 December 2026, second to eleventh pass)
 
 Measured on runs, not proved. Scripts in `py/counter/` (`fast.py`, `verify2.py`, `zonerec.py`, `hybrid3.py`, `gsimx.c`,
 `rs2.c`, `gsimk.c`, `cross.c`, `stall.py`); table in `py/counter/excursions.txt`.
@@ -447,6 +447,41 @@ None of these is done. The family is now known to be infinite, but in a regular 
      interface with the zone still has to be cut out.
   3. *Stall ends* as a function of the numbers: not started.
 
+**Eleventh pass: stalls as finite systems.** A stall is the same mechanism as a crossing: the head keeps
+re-entering the right part, and each entry feeds a number there while the binary counter on the left counts. So a
+stall's law can be proved for every block length and width the way the run law was.
+
+- **Three counter steps** (`lemmas.py`, all checked against the machine). Each is a table of transitions inside
+  single tokens, and each gives, by induction on the number of carries, a counter of any length:
+  - *run law* (8 entries, as in the tenth pass);
+  - *plain base 3* in the other alignment (tokens `0110`, `0010`, `1110`; 5 entries): entering from the left in B
+    adds 1, and the head comes back in E if the lowest digit was 1, otherwise in C;
+  - *binary counter* (tokens `100110`, `110110`; 3 entries): entering from the right in C adds 1, and the head comes
+    back to the right in D.
+  They were found by recording, on sampled stalls, every way the head passes one token. For example, over 2,000
+  entries the binary counter's tokens are passed in exactly 3 ways, and those are its table.
+- **Segment proof** (`segproof.py`). The tape between the left end and the right end is cut into literal cells and
+  long parts: the binary counter, blocks that the head always passes whole (a translated cycle confined to one copy,
+  checked when used), runs (run law) and plain numbers. Each long part is replaced by its step; anything else stops
+  the proof. Then the stall is run entry by entry. If the literal cells repeat, the stall's law (the count and each
+  number grow by fixed amounts per period) holds for every length of every block and number, as long as nothing
+  fills. On the first sample this gives a period of 12 entries with the binary digits +27 (count +54) and 16 hits
+  into the long run. Plain simulation gives the same count gain.
+- **Coverage** (`stall_proof.py`, every stall stage of sampled stalls). On 24 samples (seed 2) there are 154
+  stages. Of the stages in the first stalled form (run law), 59 repeat and 2 are not covered. In the second form,
+  19 repeat, 14 stop where the head enters a number in state F or C, and 2 are not covered. In the general form
+  (`jump5`), 16 repeat and 18 show no period within 3,000 entries. The observed periods are 4, 12, 36, 324 and 2,916
+  entries. On 6 covered stages, the count gain per period agrees with plain simulation. The remaining stages, where
+  no form was found, are stall ends: 19 where the head enters a number in F or C, and 5 where it leaves the tape.
+- **Where a halt would have to happen.** A plain digit entered from the left in F halts at once (F reads a 0), and so
+  do some plain digits entered in D or E. In the run alignment F passes zeros and turns at the first nonzero digit.
+  So the end of a stall, when the head sweeps right in F through a number, is exactly where a proof of non-halting
+  has to look. No sample has halted.
+- **Still open.** (1) Stall ends: the sweep in F through a number, run with the number's low digits made literal
+  one at a time. The outcome then depends on finitely many low digits, which is the "finitely many cases" of the
+  ninth pass, but it has not been written. (2) The stages with long or no periods. (3) Gluing it together: every
+  stall form and every stall end of the family covered. That would close the family.
+
 Reproduce (about 7 minutes to width 800; the miniature towers take a few minutes each):
 
 ```sh
@@ -472,6 +507,8 @@ python3 stall_ends.py check 9 40      # driver against plain simulation on small
 python3 stall_family.py 12 4 1 9.3    # sweeping and stalled forms together, long stalls followed (about 1 minute)
 python3 stall_family.py 36 3 2 9.3    # more samples: 45 forms (2 minutes)
 python3 runlaw_proof.py               # the run law for runs of any length: carry step and left end (under a second)
+python3 lemmas.py                     # the three counter steps checked against the machine
+python3 stall_proof.py 12 1           # stall stages run as finite systems: which repeat (about 10 minutes)
 ```
 
 ## Status
