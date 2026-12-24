@@ -133,3 +133,53 @@ has it where runs were limited by number size:
 
 A generic version for `gmpmap` would speed up the deep runs of the 3/2, 4/3 and 8/3 maps by a constant factor. None
 of those runs is short of a decision by a constant factor (the table above), so it was not built.
+
+## Backwards it does work: `backsieve.py` (24 December 2026)
+
+Three of the six tripling maps are one map, as they should be: the three machines are one transition table
+started in three states (their "Related machines" sections). With h_k = 5·2^k − k − 6 and h_k < n < h_(k+1) ("level k"),
+
+    n  ->  3n − 10·2^k + 3k + 14,        halt exactly when the orbit lands on some h_t
+
+is the README closed form of `1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE` (start 4). The map of
+`1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE` is the same map with the same thresholds (its c_i is h_(i+1); its
+orbit of 1 enters at 7), and the map of `1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE` is its copy under N = 2n + 2
+(start 22, so n = 10). The three orbits (7, 18, 34, ...; 4, 9, 24, ...; 10, 27, 61, ...) share no value in their
+first 3,000 terms, so these stay three questions about one map. `backsieve.py check` confirms both identifications
+on the modules of `tools/sweep/maps` (2,000 orbit steps each).
+
+Forwards, each event reads 0.9 bits of leading digits. Backwards the map contracts: a value has at most one
+predecessor, (n + 10·2^k − 3k − 14)/3, which must be an integer inside its level, and that fails one time in three.
+Every node of the backward path from h_t is (a·2^t − b·t − c)/(3^d·2^e) with small a, b, c, so the test at step d
+needs only 2^t mod 3^(d+1): modular exponentiation on numbers of about a hundred bits, whatever t is. This is the
+residue walk the item asked for, run from the halting value instead of from the start.
+
+**Result.** For every t from 400 to 100,000,000 the backward path from h_t dies within 43 steps (deepest at
+t = 55,787,535). A halt on h_t needs a path of more than 131 steps back to the start, so **none of the three orbits
+lands on a threshold h_t with t < 10^8**; the levels below 400 are covered by the forward runs. A halt of any of the
+three machines therefore needs its number to pass 2^(10^8) first. Before this the forward runs had reached numbers
+of 5.3 million bits (`1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE`), 667,000 bits
+(`1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE`) and about 66,000 bits (`1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE`).
+The scan takes 5 minutes on 4 cores and is linear in the bound (`backsieve_20261224.json`).
+
+This does not decide the machines. The paths die like independent draws: of 99,999,600 thresholds, exactly one
+third die at once and two thirds of the rest at each further step, which is the statement that the base-3 digits
+of numbers built from 2^t look random. Showing that no path ever lives 1.5·t steps is a question of the Erdős type
+about the ternary digits of powers of two. What the sieve adds is that the bound no longer costs big-number
+arithmetic, and that it holds for every start below level t − 130, not only for the three real ones.
+
+What it rests on: the closed forms of the maps. For `1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE` the module is the
+Lean map with its doubling loop summed; for `1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE` the closed form is checked
+against the Lean map for n < 200,000 and 10,000 orbit states, not proved; for
+`1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE` it is checked for n ≤ 200,000, not proved. The residue walk equals exact
+integer arithmetic for every t from 400 to 2,000 (`backsieve.py check`).
+
+```sh
+python3 tools/sweep/residue/backsieve.py check              # 20 s
+python3 tools/sweep/residue/backsieve.py scanall 1e8        # 15 minutes on 4 cores
+```
+
+The other three tripling maps (`1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA`,
+`1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD`, `1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE`) and
+`1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE` act on two or three numbers and halt on an equality between them; a
+backward walk for them is the natural next step and has not been tried.

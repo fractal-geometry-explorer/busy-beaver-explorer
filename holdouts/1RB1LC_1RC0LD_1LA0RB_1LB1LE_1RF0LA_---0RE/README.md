@@ -123,6 +123,19 @@ orbit is needed. `#print axioms`: propext, Classical.choice, Quot.sound. Not cov
 along a residue class, such as ones that depend on the position of n inside its level (the "size" that the
 congruence section says a proof would need).
 
+## No halt before the number passes 2^(10^8): a backward residue walk (24 December 2026)
+
+In the coordinates n -> 3n − 10·2^k + 3k + 14 for h_k < n < h_(k+1), h_k = 5·2^k − k − 6 (halt on landing on some
+h_t), the three machines of this table run the same map from the starts 7, 4 and 10: this machine's N is 2n + 2, its halting values 10·2^j − 2j − 10 are 2·h_j + 2, and its start 22 is n = 10. Walked backwards from
+a threshold h_t the map has at most one predecessor per step, and whether it exists needs only 2^t mod 3^(d+1) at
+step d. For every t from 400 to 100,000,000 that backward path dies within 43 steps, while a halt on h_t needs more
+than 131 steps back to the start. So no orbit of this map from a small start lands on a threshold h_t with
+t < 10^8 (`tools/sweep/residue/backsieve.py`, 5 minutes on 4 cores; the residue walk is checked against exact
+integers for t up to 2,000). It rests on the closed form of the map, which is checked, not proved, for
+1RB1RE_1LC0RA_1RD0LB_1LB1RC_1LF0RD_---0LE and 1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE. It does not decide the
+machine: the paths die like independent draws, one in three per step, and ruling out a long one for every t is a
+question about the base-3 digits of powers of two (`tools/sweep/residue/README.md`).
+
 ## Pages
 
 - [`pages/holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/explainer.html`](../../pages/holdouts/1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/explainer.html)
