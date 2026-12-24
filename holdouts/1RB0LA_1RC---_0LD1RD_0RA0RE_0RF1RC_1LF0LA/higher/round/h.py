@@ -6,7 +6,7 @@ TM='1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA'
 L0='1^3 0^1 1^2 0^1 1^5 0^1 1^17 0^2 1^3 0^1 1^3 0^1 1^2 0^1 1^3 0^1 1^3 0^1 1^1'
 # Numbers beyond 64 bits travel to and from the simulator in compact form: "P<e>+<k>" / "P<e>-<k>" for 2^e +- k
 # (k < 2^31), otherwise hexadecimal. A chain block 2*4^j is then a dozen characters instead of 0.6 j decimal digits.
-from sp import SP, pack, mk
+from sp import SP, pack, mk, Shared, run
 def Pow(e):
     """the number 2^e as a run length, in compact form when large (the chain rule makes hundreds of thousands of them)"""
     return mk(1,e,0)
@@ -27,6 +27,9 @@ def pnum(t):
     return int(t)
 def fmt(runs): return ' '.join(f'{a}^{fnum(b)}' for a,b in runs if b)
 def parse(s): return [[int(x[0]),pnum(x[2:])] for x in s.split()]
+def parse_shared(s):
+    """parse with shared read-only objects for the runs with small lengths (see run)"""
+    return [run(int(x[0]),pnum(x[2:])) for x in s.split()]
 class LazyRuns:
     """runs of a simulator line, converted to numbers one at a time (a long row of huge gaps never sits in memory whole);
     add0 is added to the first run"""

@@ -116,3 +116,27 @@ def sum_shifted(pairs, W=1 << 16):
         mid = (lo + hi) // 2
         return f(lo, mid) + (f(mid, hi) << ((ks[mid] - ks[lo]) * W))
     return (f(0, len(ks)) << (ks[0] * W)) + sum(big)
+class Shared(list):
+    """a run [symbol, length] with a small length, one object for all its occurrences (a tape of a large merge has
+    tens of millions of them); equal to the plain list, and any change of it raises"""
+    __slots__=()
+    def _ro(self,*a,**k): raise TypeError('a shared run is read-only: copy it with list()')
+    def __reduce__(s): return (list,(tuple(s),))          # pickles as a plain list
+    __setitem__=__delitem__=__iadd__=__imul__=append=extend=insert=pop=remove=sort=reverse=clear=_ro
+_SH={}
+def run(a,b):
+    """the run [a,b]: one shared read-only object for a small length, and for a length below 2^256 that is among the
+    first million seen, compact numbers included (the staircases repeat the same gaps); a fresh list otherwise"""
+    if type(b) is int and 0<=b and (b<4096 or b.bit_length()<=256):
+        r=_SH.get((a,b))
+        if r is None:
+            if b>=4096 and len(_SH)>=1000000: return [a,b]
+            r=_SH[(a,b)]=Shared((a,b))
+        return r
+    if type(b) is SP and -4096<b.d<4096*4096:       # a staircase gap 2^e - small: the same ones come back in every staircase
+        k=(a,b.s,b.e,b.d); r=_SH.get(k)
+        if r is None:
+            if len(_SH)>=1000000: return [a,b]
+            r=_SH[k]=Shared((a,b))
+        return r
+    return [a,b]

@@ -3,7 +3,7 @@
 of the 6e9-macro-step dump (restart index 89). State and log live in $LR_CKPT (longrun contract)."""
 import sys, time, pickle, os, json, glob, zlib
 from h import *; import hyb, model
-from sp import SP, pack
+from sp import SP, pack, run
 CK=os.environ.get('LR_CKPT','ckpt'); os.makedirs(CK,exist_ok=True)
 SF=os.path.join(CK,'far_state.pkl'); LF=os.path.join(CK,'far_log.jsonl')
 DEAD=float(os.environ.get('LR_DEADLINE',time.time()+3600))-90
@@ -64,9 +64,10 @@ if any(not notable(e) for e in S['log']):
     old=S['log']; S['log']=[]
     for e in old: (S['log'].append(e) if notable(e) else fold(e))
     del old
-B=[[a,pack(b)] for a,b in reversed(S['r'])]; S['r']=None         # the tape far end first: model cycles change only its near end (model.cycle_rev)
+B=[run(a,pack(b)) for a,b in reversed(S['r'])]; S['r']=None         # the tape far end first: model cycles change only its near end (model.cycle_rev)
 def save_state():
     S['r']=B[::-1]; save(S); S['r']=None
+savesecs=0
 while time.time()<DEAD:
     model.LOG=[]; info={}; t1=time.time(); k=S['k']
     try:
@@ -85,8 +86,8 @@ while time.time()<DEAD:
         mins={a:[short(b[0]),b[1]] for a,b in ev.items()},merge={a:(short(b) if isinstance(b,(int,SP)) and not isinstance(b,bool) and b>10**15 else b) for a,b in info.items()},secs=round(time.time()-t1,1)))
     (S['log'].append(ent) if notable(ent) else fold(ent))
     S['k']=k+1
-    if how!='model' or time.time()-lastsave>120:
-        save_state(); lastsave=time.time()
+    if how!='model' or time.time()-lastsave>max(120,min(900,12*savesecs)):      # a save of a long tape takes a minute:
+        t2=time.time(); save_state(); lastsave=time.time(); savesecs=lastsave-t2  # keep saving under a tenth of the time
         print('restart',S['k'],how,'runs',len(B),{a:b for a,b in info.items() if a!='wall'},flush=True)
 save_state(); print('saved at restart',S['k'])
 while True: time.sleep(5)      # chunk over: wait for the wrapper to stop us (state is saved)
