@@ -230,6 +230,22 @@ the same order; the direct run stopped there with a tape 16,529 cells wide, befo
 do not count the same moves, since the Lean run also crosses some of these shapes by its general crossing rule,
 so the comparison goes by configuration.)
 
+**The cycle as a queue** (observed; `py/cycle_starts.py`, 45 cycle starts in the first 10^8 steps). At the start of each cycle the tape is
+a list of blocks `1110 (110)^k` on the left, the three cells `1 1 1`, and the counter `0 1 (001)^N`. Written as
+the sizes k from the head outwards, the list of one cycle and the next compare as follows in every one of the 43
+cycles that start with at least two blocks: the two blocks nearest the head, of sizes A and B, are gone; the new counter is N' = A + 4B + 13; every
+other block has grown by 2, in the same order; and only the far end is different, by a piece that takes a
+few forms (nothing added; `2 0 2 2 ... 2` added; a final `2 2` replaced by `14 0 2 0 2 2 2`; a final `0` replaced
+by `4 0 0 ... 0`; a final run of `0`s removed; three more seen once or twice). So the list is a queue: two blocks
+leave at the near end and feed the counter, the rest age by 2, and new small blocks enter at the far end. For
+example the cycle starting at step 26,373,565 has N = 193 and the list `38 38 40 40 32 ...` (92 blocks); the next
+has N = 203 = 38 + 4·38 + 13 and the list `42 42 34 ...` followed by nine new blocks `2 0 2 2 2 2 2 2 2`. The
+formula for N' agrees with the proved rules (`full_turn`, `transfer_end_gen`). Beyond the blocks the left end of the tape holds a run of the same period 4 (`1110` shifted), up to 239 cells
+long in these cycles; it shrinks by about 30 to 40 cells per cycle while it lasts, and runs of blocks of size 0
+are created and removed in bulk (up to 60 at once). Which form the far end takes is not
+worked out yet; it is where the remaining counter meets the end of the list, and it is the part a proof would
+have to control. Blocks of odd size appear there (sizes `1 2`, `1 0 2 ...`) and are even again one cycle later.
+
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/check.sh
 python3 holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/engine_check.py 20000000
