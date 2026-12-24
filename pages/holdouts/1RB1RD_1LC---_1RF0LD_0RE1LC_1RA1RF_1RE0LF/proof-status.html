@@ -143,6 +143,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The orbit of the token map does not stop in its first 156,314 steps, evaluated by the kernel (<code>rfl</code>); by the step counts of the rules these are the first 1,000,009 machine steps (summed in <code>py/frame.py</code>, not in Lean).</p>
         <p class="where"><code>orbit_runs</code>, <code>lean/Orbit.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The token map also decides 1RB0LF_1RC0LB_1RD1RB_1RE1RF_1LA---_0RC1LA</h3>
+        <p>That machine is this table started in state C; one step from blank tape in C is the token state <code>Fs 1 [] []</code>, so it halts from blank tape iff the orbit of this machine's token map from <code>Fs 1 [] []</code> stops (<code>H108051.halts_iff</code>). The two orbits share no token state in their first 2,000,000 steps.</p>
+        <p class="where"><code>H139327.halts_iff_fromC</code>, <code>H108051.halts_iff</code>, <code>lean/Sibling.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
