@@ -150,9 +150,15 @@
   },
   {
    "level": "heuristic",
-   "title": "Two markers move apart, and no more than three irregular blocks were seen at once",
-   "text": "The rule table now covers several markers by the same rules one level down (4,200 random walls, 6.3 million bounces, equal to the machine except for 1% without a rule). The wall between two markers changes by a few blocks per cycle and roughly doubles at each flip of both levels, while the inner marker stays within a few places of the left end. The exception is a wall of only 1s between them, which keeps its length for a while; 4 of 11,262 test walls with other values, all short, settled into it. In 7,246 small walls with two markers there were never more than three irregular blocks at once after bounce 200, and none halted; the known halting walls have at least four close together.",
+   "title": "Two markers usually move apart",
+   "text": "The rule table now covers several markers by the same rules one level down (4,200 random walls, 6.3 million bounces, equal to the machine except for 1% without a rule). The wall between two markers changes by a few blocks per cycle and roughly doubles at each flip of both levels, while the inner marker stays within a few places of the left end. The exception is a wall of only 1s between them, which keeps its length for a while; 4 of 11,262 test walls with other values, all short, settled into it. The number of irregular blocks is not bounded by three: a wider search found small walls with one marker at the start that have four at once later, without a halt.",
    "where": "<code>py/levels.py</code>; README, same section"
+  },
+  {
+   "level": "heuristic",
+   "title": "A halt needs three irregular blocks within four consecutive blocks",
+   "text": "One bounce of the machine from 19.9 million random walls and from every wall of 9 blocks of length 1 to 6 with no three irregular blocks within three consecutive blocks: all halts have three irregular blocks within four consecutive blocks, and none of the 6.2 million walls with three or more irregular blocks and a wider spacing halted. So the invariant to aim for is that three irregular blocks never come that close. On walls made like the real one they stayed at least 21 blocks apart. A search over 36,000 short walls with one marker that tries to bring them together stopped one block short of the halting distance, and none halted. Not proved.",
+   "where": "<code>c/tight.cpp</code>; README, section &ldquo;The rule table written by hand&rdquo;"
   },
   {
    "level": "heuristic",

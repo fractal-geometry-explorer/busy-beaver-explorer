@@ -447,9 +447,40 @@ lost a marker. In the real run the wall between the markers was 117,962 places l
 and far from all 1s.
 
 **No pile-up seen.** In 7,246 small walls that start with two markers (20,000 bounces each) there were never more
-than three irregular blocks at once after bounce 200, and none halted. The known halting walls need four, close together.
-This is evidence, not a proof. What a proof needs now: a fourth irregular block is never born while the other
-three are still near the left end.
+than three irregular blocks at once after bounce 200, and none halted. The known halting walls have at least four.
+This is evidence, not a proof, and a wider search did find four at once (next paragraph).
+
+**The number of irregular blocks is the wrong thing to bound (24 December 2026, later that night).** "A fourth
+irregular block never comes near three others" is false. Small walls that start with one marker reached four
+at once: for example `0 <2> 0 2 0 2 0 3 0 1 0 3 0 1` has, after 256 bounces, `[4]`, `<0>`, `<0>` and `<1>` at places 1, 3,
+13 and 35 from the left. It did not halt in 3,000 bounces, and neither did any other wall of that search.
+
+**What a halt needs is three irregular blocks packed together.** Let the *span* of a wall be the smallest distance, in
+blocks, from an irregular block to the second next one. `c/tight.cpp` runs one bounce of the machine:
+
+| span | random walls | halt | walls of 9 blocks, lengths 1 to 6 | halt |
+|---|---|---|---|---|
+| 2 | 4,231,808 | 163 | not run | |
+| 3 | 2,502,684 | 116 | 1,449,984 | 18 |
+| 4 | 1,527,389 | 0 | 397,312 | 0 |
+| 5 or more | 3,878,496 | 0 | 368,640 | 0 |
+| fewer than three irregular blocks | 7,749,972 | 0 | 83,456 | 0 |
+
+(The last two columns are every wall of that size with span at least 3.) Nearly all halting walls contain one
+pattern, an irregular block of at least 6 followed by `2 1 2 1`, in tokens `<S> <0> 0 <0> 0` with S at least 1 (or another irregular
+block in place of `<S>`): all but 2 of 9,331 random halting walls contain `2 1 2 1`, 9,263 of them the whole pattern. A bounce can create the pattern,
+but in these tests only from walls with span at most 5.
+
+So a wall with span at least 4 did not halt in its next bounce in any test, and **the invariant to aim for is "the span
+stays at least 4"**. It holds by itself while the irregular blocks stand only on value places, that is on every second
+block, because three of them then span at least 4. The cases to control are those where one stands on a separator place, as in `[4] <0>`.
+
+**It is not a consequence of having one marker, or at least the margin is thin.** Walls made like the real one kept a span of at
+least 21 (838 walls with one marker) or 10 (934 with two). But a hill climb over start walls with one marker, which tries to make the span
+as small as possible later on (`tight squeeze`, 36,000 walls, 30 million bounces), reached 4 several times, always at the
+left end, for example `[4] 0 <1> 0 <0> 0`. It never reached 3 and no wall halted. All these walls are short. In the
+real run the third irregular block is about 118,000 blocks away when the second one is born, so a proof for the real run
+can use that length, while a proof for all walls with one marker has to explain why 4 is the floor.
 
 **One cycle.** The run repeats one cycle (`rules.py show 345 376` prints one):
 
@@ -509,6 +540,10 @@ g++ -O2 -o runs holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/runs.cpp
 ./runs 1.5e9                     # the compressed table, under 2 minutes: the stretch runs out at bounce 1,417,690,346
 python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/levels.py ./runs check 1000   # random walls with several markers against the machine
 python3 holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/py/levels.py ./runs wall 1200    # the wall between two markers
+g++ -O2 -o tight holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/tight.cpp
+./tight random 5 40               # which walls halt, by how close three irregular blocks stand
+./tight all 6 9 0 2               # the same for every wall of 9 blocks (first half; 1 2 for the second), 40 s
+./tight squeeze 5 50              # tries to bring three irregular blocks together, from walls with one marker
 ./table 28384 1                  # rule table as a simulator, every bounce compared with the machine, 20 s
 gcc -O2 -o haltwalls holdouts/1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/c/haltwalls.c
 ./haltwalls 5000000 1 2 16       # random walls that halt, by number of irregular blocks
@@ -552,8 +587,10 @@ The order-based idea of lead 44 does not apply as stated: the separators move li
 6. A proof in the 4a+1 form. `py/rules.py` and `c/table.cpp` have a rule for every bounce of the real run after
    the 13th. Next: (a) each rule in Lean, one induction each; (b) an invariant under which a rule always applies.
    The plain stretch at the left end ran out at bounce 1,417,690,346 and a second marker followed, so (b) has to
-   allow several. The left end is the place to work on: markers are born and absorbed there, and at most
-   three irregular blocks have been seen at once.
+   allow several. The candidate is "three irregular blocks never stand within 4 consecutive blocks" (span at
+   least 4), which excluded a halt in the next bounce in every test. The left end is the place to work on: markers
+   are born and absorbed there. Two lemmas are needed: span at least 4 means no halt in one bounce, and the span
+   of the real run stays at least 4.
 
 <!-- related machines: written by holdouts/related.py -->
 
