@@ -4,8 +4,9 @@ bbchallenge id 114265, a six-state holdout of group G05 (growth class fixed/sqrt
 the square root of the step count; the left end stops at 204 cells left of the start after 4.4·10^6 steps).
 **Open.** The machine is a counter that sits still while a long block of `11010`s grows beside it, one word per
 visit. The two long passes over that block are proved in Lean for all lengths. The counter's digit rule is found
-(a carry table of 73 entries, section "The digit carry rule"); what is not known is what happens when the counter
-overflows, near 10^38 steps (section "What ends a counter"). The run is followed to 10^11 steps without a halt;
+(a carry table of 73 entries, section "The digit carry rule"); the next overflow of the counter is computed exactly from it
+(section "The next overflow, computed exactly": no halt before about 7·10^40 steps if the table is right; the
+counter then turns into a slower one). What that slower counter does at its own end is not known. The run is followed to 10^11 steps without a halt;
 the tape is then 202,789 cells wide.
 
 | state | read 0 | read 1 |
@@ -106,6 +107,7 @@ python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/gen_rules.py      
 | `py/gen_rules.py` | writes `lean/Rules.lean` |
 | `c/near.c` | counts the 1s right of the head each time A reads a 0 (the halting pattern needs four) |
 | `py/smallwalls.py`, `c/records.c` | made-up walls with 0 to 3 digits, run to their first overflow |
+| `py/overflow.py` | the next overflow of the counter: exact carry streams, and a replay with the machine of every sweep in which a carry reaches the end |
 
 ## Family screen (F09, 13 November 2026)
 
@@ -273,6 +275,68 @@ Reproduce:
     gcc -O2 -o near holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/c/near.c && ./near 2e10     # about 3 minutes
     python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/smallwalls.py                     # about 3 minutes; K = 3 to the new counter: 4e10
     python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/smallwalls.py hunt                # 400 made-up walls, about 15 minutes
+
+## The next overflow, computed exactly (24 December 2026)
+
+`py/overflow.py` follows the present counter to its end without running the 10^40 steps in between. It works in
+the sister frame (wall `H D_0 … D_45 E tail`, carry table of 73 entries).
+
+**The carry streams are periodic.** Digit 0 receives `(X Y X X X)^∞`, one carry per trip. A digit is a finite
+transducer, so what it passes on is eventually periodic. Computed from the real wall at step 20,966,593 of the
+sister run: digit 1 receives a stream of period 5, digit 2 of period 29, and **every digit from 3 to 45, and the
+end part `E`, receives the same stream of period 86**:
+
+    XYXYPXYXYPXYXYPXYXYPXYXQXYXYPXYXYPXYXYPXYXYPXYXYPXYXQXYXYPXYXYPXYXYPXYXYPXRYPXYXQXYXYP
+
+A digit comes back to its state after 8 periods and has then passed on 3 periods: that is the 3/8 of the carry
+depths. So the trip at which the k-th carry enters digit j, and the state of all 46 digits after n trips, are exact
+integer computations for any n (`python3 py/overflow.py check` compares them with the table run trip by trip on
+6, 9 and 11 digits).
+
+**Replay with the machine.** For every sweep in which a carry enters the last digit still in digit form, the
+script builds the exact wall at the start of that sweep and runs the machine itself for that sweep (with a block
+of 3 words; the passes over the block are proved for every length). Sweeps are counted from step 20,966,593 of
+the sister run, where the block has 753 words; the block grows by one word per sweep.
+
+| what | sweep |
+|---|---|
+| first carry into `E` (an X) | 2,451,333,747,878,070,949 |
+| carries 2 to 14: `E` counts, the digits stay digits | to 54,275,924,426,835,567,378 |
+| carry 15 (a P): `E` is rewritten, the tail gets two more words (the right end moves 8 cells), digit 45 leaves the digit form | 56,325,058,932,979,237,517 |
+| carries 16 to 37: each one that changes anything turns 1 to 15 more digits, from the far end, into the new form | to 57,868,270,494,902,622,714 |
+| the new form reaches the first 44 cells `H`, which change | 57,868,270,494,902,622,715 |
+
+At that sweep the block has 57,868,270,494,902,623,468 words, which is about 7·10^40 steps (22 n^2).
+
+**What follows is not a rebuild.** The block is kept. The wall, still 1,581 cells, is a counter of another kind:
+its first 24 cells take 16 values and step once per sweep, and the cells after them change once every 16 sweeps
+(the third counter looked like this, with 8 in place of 16). Run on with the machine for 8,253 sweeps
+(1.5·10^9 steps with a stand-in block): no halt, the right end does not move, and the changes reach cell 117 of
+the wall. The walls are the same for stand-in blocks of 3, 4, 5, 6, 7, 8, 53 and 58 words (300 sweeps each).
+
+**What this rests on.** The replayed sweeps are the machine itself. Between them the digits are taken from the
+carry table, which is checked against the machine on 29,299 sweeps but not proved, and the end part is assumed
+untouched in a sweep whose carries stop before the last digit in digit form (checked on each replayed sweep
+whose carries stop at that digit). On a made-up wall with 3 digits the replay gives the same wall as a direct run
+of the machine.
+
+**So: no halt before about 7·10^40 steps, if the table is right, and the present counter ends by turning into a
+slow counter, not by a rebuild.** The slow counter then needs its own table. Its cells are not all of one form
+(bits in groups of 5, 6, 4, …), so that table has to be found again; with it the same method gives the sweep at
+which the slow counter ends and the block (by then perhaps 10^27 words) is rebuilt into fresh digits.
+
+**Where it becomes hard.** After a rebuild from a block of n words the counter has about n/5 fresh digits. The
+state of the digits when that counter overflows is read off the numbers k_0 = 1, k_(i+1) = F(k_i), where F(k) is
+the number of carries a fresh digit must receive to pass on k of them: F(258q + r) = 688q + f(r) for a fixed
+table f. That is a map of the kind k ↦ 8k/3 with rounding, iterated once per digit. For 46 digits it is the table
+above. For 10^26 digits no way is known to say anything about k_i mod 688 short of doing the iteration, the same
+obstacle as for the powers of 3/2 mod 1. So an exact prediction stops at the counter after the next rebuild,
+unless the rebuild can be shown safe for every state of the digits.
+
+Reproduce:
+
+    python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/overflow.py           # the table above
+    python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/overflow.py check     # the stream arithmetic and the replay against brute force
 
 ## Pages
 
