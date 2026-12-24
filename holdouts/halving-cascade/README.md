@@ -52,7 +52,7 @@ right steps onto a run of three or more 0s **never** in X and Z, and twice in Y 
 states for a halt), in 10^10 steps (`py/cascade.py`, mode `walls` of `c/cascade.c`). Runs of exactly two 0s are
 entered from the left all the time (about 250,000 to 550,000 times), harmlessly.
 
-## 3. The driver (measured exactly on runs; not proved)
+## 3. The driver (measured exactly on runs; the first two blocks are proved in section 6)
 
 Write the tape at the end of each sweep (the second of the two left extensions it makes) as its list of defects: a
 defect is a doubled bit, `00` or `11`, and between defects the tape alternates. The long alternating stretches are the
@@ -164,6 +164,35 @@ safe fourth visit (V4) and a halt. On 24 December 2026, 21:30 UTC: no halt.
 | X | 6.4·10^16 | 60 | 18 | 0 |
 | Y | 2.6·10^17 | 35 | 9 | 3 (the third at step 895,574,799,011,560) |
 | Z | 4.9·10^16 | 16 | 1 | 0 |
+
+## 6. The driver of the first two blocks, proved for every tape beyond (24 December 2026)
+
+Section 3 measured the driver. For its first two blocks it is now a Lean theorem in all three machines, checked by the
+kernel: cut the tape a little way into the third block, with at least 11 pairs `10` there and **any** tape behind them;
+then the left part is the same again every 16 sweeps for ever, the blocks 16 and 4 cells longer each time, or at some
+arrival at the pairs the head never comes back over the last three of them (it halts further right, or stays there for
+ever). It holds for the runs from blank tape, so a halt can only follow after the head is lost beyond the second block.
+(`forever`, `run_from_blank`, `lost_of_haltsFromBlank` in each machine's `lean/Forever.lean` and `lean/FromBlank.lean`.)
+
+| | blank-tape run on the cycle from step | arrivals at the third block in 16 sweeps, by state | claims | entries |
+|---|---|---|---|---|
+| X | 94,777 (sweep 128) | `BBCCCCCBCCCCCBCCBBBC` | 1,067 | 650 |
+| Y | 354,197 (sweep 160) | `AABAABBBABBAAAAABAAA` | 1,073 | 727 |
+| Z | 175,739 (sweep 128) | `AABBBABBAAAAABAAAAAB` | 1,000 | 696 |
+
+The proof has three parts, the same as for [`1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC`](../1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC/README.md):
+
+1. `cycle16` (`lean/Cycle16.lean`, `lean/Cycle16Glue.lean`, written by `py/cycle16.py`): the 16 sweeps for all lengths of
+   the two blocks, in 36 pieces. The head goes over to the pairs 20 times, in the states listed (at a fixed cell). If each
+   time it comes back as the leftward sweep, 6 more pairs stand there at the end.
+2. A table of claims (`lean/ReturnData.lean`, written by `py/returns.py`): every way the head can come back from a tape of
+   which only the first cells are known. The table supports itself, so it is right for every tape (`sound`,
+   `lean/Return.lean`). Three pairs left of the arrival point the head always comes back as the leftward sweep, or not at
+   all; an arrival uses up at most 2 pairs.
+3. A second table (the entries) shows that these losses never add up to more than 8 pairs, since the cycle adds 6.
+
+Nothing of this is about the irregular end. It says that the end sees nothing of the rest of the machine but the state of
+the head at each arrival.
 
 ## Files
 

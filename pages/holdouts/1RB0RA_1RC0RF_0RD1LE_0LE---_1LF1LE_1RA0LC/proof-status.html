@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 24 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a cascade of blocks: <code>(10)^B</code> at the left end, then blocks of about B/4, B/4, B/8, B/16, …, then an irregular end. The first five blocks are an exact <em>driver</em>: their shape repeats every 64 sweeps and they grow by exactly 64, 16, 16, 8 and 4 cells per 64 sweeps, at every sweep through 10<sup>10</sup> steps; 3 of every 16 sweeps go on into the irregular end. The same driver runs in 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF and 1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE; the irregular ends differ. A halt needs a rightward sweep to enter a run of three or more 0s from its left end (proved rules plus the table); in 10<sup>10</sup> steps that never happens. See <code>holdouts/halving-cascade/README.md</code>.</p>
+      <p><b>The question is open.</b> The tape is a cascade of blocks: <code>(10)^B</code> at the left end, then blocks of about B/4, B/4, B/8, B/16, …, then an irregular end. The first five blocks are an exact <em>driver</em>: their shape repeats every 64 sweeps and they grow by exactly 64, 16, 16, 8 and 4 cells per 64 sweeps, at every sweep through 10<sup>10</sup> steps; 3 of every 16 sweeps go on into the irregular end. For the first two blocks this is now a Lean theorem: they go round for ever, for every tape beyond them, unless the head is lost out there. The same driver runs in 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF and 1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE; the irregular ends differ. A halt needs a rightward sweep to enter a run of three or more 0s from its left end (proved rules plus the table); in 10<sup>10</sup> steps that never happens. See <code>holdouts/halving-cascade/README.md</code>.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -139,6 +139,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>How a halt would start</h3>
         <p>D reads a 1 only after <code>B&gt; 0 0 1</code>, and B is entered only from A reading 0, so a halt needs the rightward sweep to enter a run of at least three 0s from its left end in state A. Lean: <code>A&gt; 0 0 0 1</code> reaches D on a 1.</p>
         <p class="where"><code>halt_A_wall3</code>, <code>lean/Rules.lean</code>; the rest is read off the table</p>
+      </div>
+      <div class="card">
+        <h3>The first two blocks never stop, unless the head is lost beyond them</h3>
+        <p>Cut the tape a little way into the third block. With at least 11 pairs <code>10</code> there and <em>any</em> tape behind them, either the left part is the same again every 16 sweeps for ever, its two blocks 16 and 4 cells longer each time, or at some arrival the head never comes back from the pairs: the machine halts further right or runs there for ever. Two generated tables are behind it, both checked by the kernel: 1,073 claims about how the head can come back from a tape of which only the first cells are known (three pairs left of the arrival it is always the same leftward sweep), and 727 entries showing that the 20 arrivals of a cycle never use up more than 8 pairs, since the cycle adds 6.</p>
+        <p class="where"><code>forever</code>, <code>lean/Forever.lean</code>; <code>cycle16</code>, <code>lean/Cycle16Glue.lean</code> (written by <code>py/cycle16.py</code>); <code>sound</code>, <code>lean/Return.lean</code>; <code>lean/ReturnData.lean</code> (written by <code>py/returns.py</code>)</p>
+      </div>
+      <div class="card">
+        <h3>The run from blank tape is on that cycle; a halt can only come after the head is lost beyond it</h3>
+        <p>After 354,197 steps from blank tape (sweep 160) the machine is at the start of the cycle with 24 pairs. So the first two blocks go round for ever or the head is lost beyond them, and if the machine halts, the head has first been lost there. These steps too are evaluated by the kernel.</p>
+        <p class="where"><code>run_from_blank</code>, <code>lost_of_haltsFromBlank</code>, <code>lean/FromBlank.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>

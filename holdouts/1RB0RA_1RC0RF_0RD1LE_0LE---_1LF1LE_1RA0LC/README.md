@@ -51,6 +51,23 @@ entered only from A on a 0, so a rightward sweep must enter a run of three or mo
 while walls are hit from the right about 113,000 times. Unlike the other two, a sixth block here is exact as well,
 growing by 1/16 per sweep like the fifth.
 
+## The first two blocks never stop, whatever stands beyond them (Lean, 24 December 2026)
+
+Cut the tape a little way into the third block. On the left stand the first two blocks, `(1010)^(a+4)` and
+`(1010)^(b+4)`, with the defects around them; on the right n pairs `10` and then **any** tape Y. `forever`
+(`lean/Forever.lean`, checked by Lean's kernel, no assumption on Y): if n is at least 11, then either
+
+- the left part is the same again every 16 sweeps for ever, the first block 16 cells and the second 4 cells longer each
+  time, or
+- at some arrival at the pairs the head never comes back over the last three of them: the machine halts further right, or
+  stays there for ever.
+
+The run from blank tape is at the start of this cycle after 354,197 steps (sweep 160, a = 55, b = 20, n = 24;
+`run_from_blank`, `lean/FromBlank.lean`, also in the kernel). So if the machine halts, the head has first been lost beyond
+the second block (`lost_of_haltsFromBlank`), and the driver of the decode above is a theorem as far as its first two blocks
+go. How the proof works, and the numbers for all three machines, is in section 6 of
+[`../halving-cascade/README.md`](../halving-cascade/README.md).
+
 ## Halt chain (24 December 2026)
 
 A halt needs a run of three 0s made with the head on its left, and the only way found to make one is a chain of four
@@ -75,6 +92,8 @@ transducer acting on a sequence of counts; (3) compare with 1RB0LF_1RC0RB_0RD0RA
 ## Reproduce
 
 ```sh
+python3 holdouts/1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC/py/cycle16.py    # rewrites lean/Cycle16.lean, Cycle16Glue.lean, FromBlank.lean
+python3 holdouts/1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC/py/returns.py    # rewrites lean/ReturnData.lean
 . /etc/profile.d/lean.sh && holdouts/1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC/lean/check.sh
 python3 holdouts/1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC/py/rules.py          # rewrites lean/Rules.lean
 python3 holdouts/1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC/py/observe.py 1e7 B 6  # the tape at the last moments each end grew

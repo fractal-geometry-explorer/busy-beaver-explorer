@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 24 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is a cascade of blocks: <code>(10)^B</code> at the left end, then blocks of about B/4, B/4, B/8, B/16, …, then an irregular end. The first five blocks are an exact <em>driver</em>: their shape repeats every 64 sweeps and they grow by exactly 64, 16, 16, 8 and 4 cells per 64 sweeps, at every sweep through 10<sup>10</sup> steps; 3 of every 16 sweeps go on into the irregular end. The same driver runs in 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF and 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC; the irregular ends differ. A halt needs a rightward sweep to enter a run of three or more 0s from its left end (proved rules plus the table); in 10<sup>10</sup> steps that never happens. See <code>holdouts/halving-cascade/README.md</code>."
+  "<b>The question is open.</b> The tape is a cascade of blocks: <code>(10)^B</code> at the left end, then blocks of about B/4, B/4, B/8, B/16, …, then an irregular end. The first five blocks are an exact <em>driver</em>: their shape repeats every 64 sweeps and they grow by exactly 64, 16, 16, 8 and 4 cells per 64 sweeps, at every sweep through 10<sup>10</sup> steps; 3 of every 16 sweeps go on into the irregular end. For the first two blocks this is now a Lean theorem: they go round for ever, for every tape beyond them, unless the head is lost out there. The same driver runs in 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF and 1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC; the irregular ends differ. A halt needs a rightward sweep to enter a run of three or more 0s from its left end (proved rules plus the table); in 10<sup>10</sup> steps that never happens. See <code>holdouts/halving-cascade/README.md</code>."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -101,6 +101,18 @@
    "where": "<code>halt_A_wall3</code>, <code>lean/Rules.lean</code>; the rest is read off the table"
   },
   {
+   "level": "kernel",
+   "title": "The first two blocks never stop, unless the head is lost beyond them",
+   "text": "Cut the tape a little way into the third block. With at least 11 pairs <code>10</code> there and <em>any</em> tape behind them, either the left part is the same again every 16 sweeps for ever, its two blocks 16 and 4 cells longer each time, or at some arrival the head never comes back from the pairs: the machine halts further right or runs there for ever. Two generated tables are behind it, both checked by the kernel: 1,000 claims about how the head can come back from a tape of which only the first cells are known (three pairs left of the arrival it is always the same leftward sweep), and 696 entries showing that the 20 arrivals of a cycle never use up more than 8 pairs, since the cycle adds 6.",
+   "where": "<code>forever</code>, <code>lean/Forever.lean</code>; <code>cycle16</code>, <code>lean/Cycle16Glue.lean</code> (written by <code>py/cycle16.py</code>); <code>sound</code>, <code>lean/Return.lean</code>; <code>lean/ReturnData.lean</code> (written by <code>py/returns.py</code>)"
+  },
+  {
+   "level": "kernel",
+   "title": "The run from blank tape is on that cycle; a halt can only come after the head is lost beyond it",
+   "text": "After 175,739 steps from blank tape (sweep 128) the machine is at the start of the cycle with 13 pairs. So the first two blocks go round for ever or the head is lost beyond them, and if the machine halts, the head has first been lost there. These steps too are evaluated by the kernel.",
+   "where": "<code>run_from_blank</code>, <code>lost_of_haltsFromBlank</code>, <code>lean/FromBlank.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "An exact driver (10<sup>10</sup> steps)",
    "text": "At the end of every sweep from step 2·10<sup>7</sup> to 10<sup>10</sup> (51,478 sweeps), the tape up to its fifth block (defects included, block sizes left out) repeats exactly every 64 sweeps, and the five sizes grow by exactly 64, 16, 16, 8, 4 cells per 64 sweeps: a binary counter whose digit j moves once every 2<sup>j</sup> sweeps, kept as a block length. At step ≈10<sup>10</sup>: 53,800 | 13,426 13,428 | 6,712 | 3,391. Also, seven blocks are exact from step 3·10<sup>9</sup> on (period 1,024), with the same growth as in 1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF. The number of defects left of each sweep's turning point follows the same 16-sweep pattern in all three machines of the trio; 3 of every 16 sweeps leave the driver.",
@@ -151,6 +163,11 @@
     "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4)."
    },
    {
+    "level": "kernel",
+    "value": "16 sweeps, for ever",
+    "text": "The first two blocks go round whatever stands beyond them, unless the head is lost there; proved for the run from blank tape from step 175,739 on."
+   },
+   {
     "level": "trusted",
     "value": "10<sup>9</sup> steps",
     "text": "No halt in the C simulator; 36,489 cells visited."
@@ -182,7 +199,8 @@
     "html": [
      "<p>Moving right, A and F cross copies of <code>01</code> and every copy swaps them (<code>A&gt; 0 1</code> → <code>1 0 F&gt;</code>, <code>F&gt; 0 1</code> → <code>1 0 A&gt;</code>). So a rightward sweep carries the parity of each block it crosses, and a block grows only when the parities before it let the sweep through: the sizes halve from one block to the next, like the place values of a binary number.</p>",
      "<p>Measured at every sweep through 10<sup>10</sup> steps: the first five blocks (now 53,800 | 13,426 13,428 | 6,712 | 3,391) repeat their shape every 64 sweeps and grow by exactly 64, 16, 16, 8 and 4 cells in that time. Of every 16 sweeps, 13 turn back inside these blocks and 3 go on, in the same pattern in <a href=\"../1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF/explainer.html\">1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF</a> and <a href=\"../1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC/explainer.html\">1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC</a>.</p>",
-     "<p>The 3 sweeps that go on enter an irregular heap of short blocks and walls (runs of 0s). D reads a 1 only after <code>C&gt; 0 1</code> with C entered from B on a 0 and B from A on a 0, so a halt needs the rightward sweep to enter a run of at least three 0s from its left end in state A. Lean: <code>A&gt; 0 0 0 1</code> reaches D on a 1. The walls are hit about 169,000 times in 10<sup>10</sup> steps, always from the right. The whole question is whether a deep sweep ever walks into one from the left: open. Write-up: <code>holdouts/halving-cascade/README.md</code>.</p>"
+     "<p>The 3 sweeps that go on enter an irregular heap of short blocks and walls (runs of 0s). D reads a 1 only after <code>C&gt; 0 1</code> with C entered from B on a 0 and B from A on a 0, so a halt needs the rightward sweep to enter a run of at least three 0s from its left end in state A. Lean: <code>A&gt; 0 0 0 1</code> reaches D on a 1. The walls are hit about 169,000 times in 10<sup>10</sup> steps, always from the right. The whole question is whether a deep sweep ever walks into one from the left: open. Write-up: <code>holdouts/halving-cascade/README.md</code>.</p>",
+     "<p><b>Proved for every tape beyond (24 December 2026).</b> Cut the tape a little way into the third block. Lean's kernel shows that whatever stands beyond the cut, the first two blocks and their defects come back every 16 sweeps for ever, or the head is lost out there at some arrival (it halts, or never comes back). The reason: three pairs <code>10</code> before the far tape, everything that comes back is the same leftward sweep, and the pairs it uses up never outrun the 6 pairs the cycle adds. The run from blank tape is on this cycle from step 175,739 on, so a halt can only come from further right.</p>"
     ]
    },
    {
@@ -243,7 +261,7 @@
    }
   ]
  },
- "summary": "A tape of hundreds of blocks of pairs 10 separated by short separators (0, 000, 110, 11 110). A few large blocks at the left roughly halve in size from one to the next (26719, 6670, 6669, 3334, 1683, 823, ...); hundreds of small ones fill the right. The width grows like the square root of the step count. Counter-like, not understood; halting open. Accelerated run: no halt in 1.73e13 steps. Driver: the first five blocks are exactly periodic (64 sweeps) through 1e10 steps; halting needs a rightward sweep to enter a run of three 0s, never seen.",
+ "summary": "A tape of hundreds of blocks of pairs 10 separated by short separators (0, 000, 110, 11 110). A few large blocks at the left roughly halve in size from one to the next (26719, 6670, 6669, 3334, 1683, 823, ...); hundreds of small ones fill the right. The width grows like the square root of the step count. Counter-like, not understood; halting open. Accelerated run: no halt in 1.73e13 steps. Lean: the first two blocks go round for ever, for every tape beyond, unless the head is lost there. Driver: the first five blocks are exactly periodic (64 sweeps) through 1e10 steps; halting needs a rightward sweep to enter a run of three 0s, never seen.",
  "family": "many-block counter (halving sizes)",
  "decision": "open"
 }
