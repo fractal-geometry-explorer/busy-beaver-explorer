@@ -125,6 +125,12 @@
    "where": "<code>g++ -O2 -o edgecps tools/defectgas/edgecps.cpp &amp;&amp; ./edgecps 1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA R 40 20 30000000 30000000</code>; <code>tools/defectgas/filt.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "It can only halt on untouched tape at the right end",
+   "text": "Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its right have never been visited. The proof is a certificate of 129 local situations, checked by the kernel against a general theorem.",
+   "where": "<code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The machine halts on F0, reached as <code>D&gt;0 0</code> (D reads 0, moves right onto a 0). The sweeps never produce it inside a domain or the comb; whether a defect or the tail ever does is open. <b>Next step (5 December 2026).</b> DeepMind's stack reduction (PR 58, compiled here) carries the one invariant with arithmetic content among those files: every run of 0s has length 1 mod 3 (<code>followup/deepmind-pairstack.md</code>). The halt is D reading 0 and moving right onto another 0, so it needs a 0-run of length 4 or more under the head; show that the runs D reads are always single 0s, and with the mod-3 invariant that would close it. The random-tape screen agrees (single 0 gaps in the 01 domains, Markov resamples never halting), and the partner 1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA, same table and same mod-3 invariant, would follow the same way. <b>Collision table (24 December 2026).</b> The run is now a finite table (18 shift rules, 10 collisions, stable to 10<sup>11</sup> steps), and the halting windows are known. A halt can only happen at the right edge, where the run always arrives in the same way; what is missing is a proof that the sweep can never arrive there in state B.",

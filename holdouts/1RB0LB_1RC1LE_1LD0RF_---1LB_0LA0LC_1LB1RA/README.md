@@ -55,3 +55,9 @@ of: E with 0 two left, 0 left, 1 under the head.
 python3 holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/py/rules.py     # rewrites lean/Rules.lean
 python3 holdouts/1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/py/turns.py 3e6 50
 ```
+
+## Where it can halt (24 December 2026)
+
+`lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
+head is then on a cell it has never visited, with untouched tape all the way to the left. How often the head reaches that end is in
+[HALT_SIDE.md](../HALT_SIDE.md).

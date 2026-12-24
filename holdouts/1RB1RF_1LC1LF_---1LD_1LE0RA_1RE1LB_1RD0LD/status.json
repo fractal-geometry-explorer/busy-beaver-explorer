@@ -127,6 +127,12 @@
    "where": "<code>holdouts/1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "kernel",
+   "title": "It can only halt on untouched tape at the left end",
+   "text": "Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its left have never been visited. The proof is a certificate of 880 local situations, checked by the kernel against a general theorem.",
+   "where": "<code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. A proof of non-halting needs the signal event as an exact map on (n, tail) and an invariant that keeps the run off the halting fits; no halt in 10<sup>300</sup> steps.",

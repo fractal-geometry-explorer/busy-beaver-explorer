@@ -93,3 +93,9 @@ Trusted computation: `tools/c/rleaccel.cpp` (compiled port of `tools/py/bbtools/
 `tools/tests/test_rleaccel_cpp.py`), blocks of 6, runs from blank tape without a halt to 1.12·10^18 machine steps (exact; tape:
 1,383,458,352 cells). It ran about 30 minutes, resumed from a checkpoint after interruptions, so its macro count
 (16,200,000,000) differs from an uninterrupted run's. Command: `g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA 6 1000000000000000 run.ck 300`.
+
+## Where it can halt (24 December 2026)
+
+`lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
+head is then on a cell it has never visited, with untouched tape all the way to the right. How often the head reaches that end is in
+[HALT_SIDE.md](../HALT_SIDE.md).

@@ -125,6 +125,12 @@
    "where": "<code>g++ -O2 -o edgecps tools/defectgas/edgecps.cpp &amp;&amp; ./edgecps 1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA L 40 20 30000000 30000000</code>; <code>tools/defectgas/filt.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "It can only halt on untouched tape at the left end",
+   "text": "Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its left have never been visited. The proof is a certificate of 116 local situations, checked by the kernel against a general theorem.",
+   "where": "<code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The machine halts on C0, reached as <code>0 B&gt;0</code> (B reads 0 with a 0 to its left, and moves onto it). Inside a domain of <code>10</code> the sweeps never do that; whether a defect ever does is open. <b>Next step (5 December 2026).</b> Every run of 0s has length 1 mod 3 on this machine and on one other holdout (DeepMind pair-stack notes), and the random-tape screen says ordered block resamples never halt. Use that: rewrite the tape in the words <code>10</code>, <code>111 0101</code> and <code>111 (01)<sup>4</sup></code>, and search for a closed language that excludes B reading 0 with a 0 to its left at a defect. DeepMind's stack reduction (PR 58, compiled here) is the place to state the domain evolution once it is found. <b>Collision table (24 December 2026).</b> The run is now a finite table (19 shift rules, 10 collisions, stable to 10<sup>11</sup> steps), and the halting windows are known. A halt can only happen at the left edge, where the run always arrives in the same way; what is missing is a proof that the sweep can never arrive there in state E.",

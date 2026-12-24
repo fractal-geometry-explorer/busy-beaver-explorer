@@ -7,7 +7,8 @@ closure names.
 usage: python3 tools/haltside/check.py [RANDOM_MACHINES]        (default 1500; about 10 seconds)
 """
 import os,random,re,sys
-def check(tm,n,cap=400000):
+def closure(tm,n,cap=400000):
+    """(sides, situations (left, state, head, right), words farther out as {first n-1 cells: last cells}), None or 'cap'."""
     ns=len(tm.split('_'));T={}
     for q,s in enumerate(tm.split('_')):
         for b in (0,1):
@@ -38,7 +39,14 @@ def check(tm,n,cap=400000):
         for c in out:
             if c not in S:S.add(c);front.append(c)
         if len(S)>cap:return 'cap'
-    return ''.join(sorted(sides)),len(S)
+    return ''.join(sorted(sides)),S,ext
+
+
+def check(tm, n, cap=400000):
+    r = closure(tm, n, cap)
+    return r if r in (None, 'cap') else (r[0], len(r[1]))
+
+
 def halt_side(tm,lim=2000):
     T=tm.split('_');t={};x=q=lo=hi=0;hi=-1;seen=set()
     for i in range(lim):

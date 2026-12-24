@@ -142,6 +142,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>0 B&gt;1</code> and <code>0 E&gt;1</code> halt after one step, <code>0 1 1 D&gt;0</code> after three.</p>
         <p class="where"><code>halt_B</code>, <code>halt_E</code>, <code>halt_D</code>, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>It can only halt on untouched tape at the left end</h3>
+        <p>Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its left have never been visited. The proof is a certificate of 1,270 local situations, checked by the kernel against a general theorem.</p>
+        <p class="where"><code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

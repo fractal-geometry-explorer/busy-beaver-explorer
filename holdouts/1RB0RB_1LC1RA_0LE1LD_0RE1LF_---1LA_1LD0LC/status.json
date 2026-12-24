@@ -125,6 +125,12 @@
    "where": "<code>holdouts/1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "kernel",
+   "title": "It can only halt on untouched tape at the left end",
+   "text": "Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its left have never been visited. The proof is a certificate of 688 local situations, checked by the kernel against a general theorem.",
+   "where": "<code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known: it halts iff a pass ends on the leftmost block while its length is a multiple of 3. The leftmost block is <code>1 1</code> now; with a counter of 6 to 10 pairs that is what happens when the front arrives. <b>Next step (5 December 2026).</b> Since short counters halt, an invariant has to use the size of the counter (333 pairs). Model the depth front exactly: predict when it reaches <code>Q</code> for m = 333 and the length of the leftmost block when it arrives.",

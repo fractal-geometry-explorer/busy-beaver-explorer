@@ -101,3 +101,9 @@ when that mode reaches the right end without meeting two 0 bits in a row). `lean
 all sizes (`regime2`: four laps, six more copies of `0111` in the block, twelve cells less in the middle) and
 `Rules.lean` one way from regime 1 into it (`enterR2a` to `enterR2c`). The end of regime 2 and a carry leaving
 the window during it are not proved. See `LAP_COUNTER.md` sections 7 and 8.
+
+## Where it can halt (24 December 2026)
+
+`lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
+head is then on a cell it has never visited, with untouched tape all the way to the right. How often the head reaches that end is in
+[HALT_SIDE.md](../HALT_SIDE.md).

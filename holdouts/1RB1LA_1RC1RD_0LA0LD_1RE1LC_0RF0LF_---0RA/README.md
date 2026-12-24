@@ -78,3 +78,9 @@ of: D with 0 under the head, 0 right, 0 two right.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/lean/check.sh
 ```
+
+## Where it can halt (24 December 2026)
+
+`lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
+head is then on a cell it has never visited, with untouched tape all the way to the right. How often the head reaches that end is in
+[HALT_SIDE.md](../HALT_SIDE.md).

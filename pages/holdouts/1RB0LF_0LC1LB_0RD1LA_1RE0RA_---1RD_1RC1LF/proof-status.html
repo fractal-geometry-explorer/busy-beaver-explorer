@@ -154,6 +154,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Regime 2 on the whole tape, for all sizes, and a way into it</h3>
         <p>Regime 2 is a cycle of four laps: the block gains six copies of <code>0111</code>, the middle loses twelve cells, and the window goes through four laps (<code>regime2</code> in <code>lean/Regime2.lean</code>, for every block size, middle length and window in which no carry leaves the window). Three more rules (<code>enterR2a</code> to <code>enterR2c</code>) lead from the first regime onto this cycle when the way back reaches the left end two cells early. Not proved: the end of regime 2 and a carry leaving the window during it.</p>
       </div>
+      <div class="card">
+        <h3>It can only halt on untouched tape at the right end</h3>
+        <p>Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its right have never been visited. The proof is a certificate of 176 local situations, checked by the kernel against a general theorem.</p>
+        <p class="where"><code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

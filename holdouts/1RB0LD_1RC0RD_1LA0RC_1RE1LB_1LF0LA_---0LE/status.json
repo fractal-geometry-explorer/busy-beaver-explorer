@@ -107,6 +107,12 @@
    "where": "<code>holdouts/1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "kernel",
+   "title": "It can only halt on untouched tape at the left end",
+   "text": "Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its left have never been visited. The proof is a certificate of 14,249 local situations, checked by the kernel against a general theorem.",
+   "where": "<code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. A halt needs the leftward E/F zigzag to meet two 0s in the wrong phase, which the proved crossings never do; the open part is which token words the zone at the right end can hold, and the excursions that decide where each lap turns.",

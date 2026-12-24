@@ -191,3 +191,9 @@ Trusted computation: `python3 tools/py/bbtools/rleaccel.py 1RB1RF_1LC1LF_---1LD_
 machine steps (tape: 12,705,084 cells). The simulator codes the tape in runs, crosses a run in one step and jumps cycles whose
 one-cycle rule it has first proved symbolically; it is tested cell for cell against direct runs
 (`tools/tests/test_rleaccel.py`).
+
+## Where it can halt (24 December 2026)
+
+`lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
+head is then on a cell it has never visited, with untouched tape all the way to the left. How often the head reaches that end is in
+[HALT_SIDE.md](../HALT_SIDE.md).

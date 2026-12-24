@@ -150,3 +150,9 @@ gcc -O2 -o runhist runhist.c && ./runhist 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---
 gcc -O2 -o trfreq trfreq.c && ./trfreq 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD 100000000
 gcc -O2 -o evt evt.c && ./evt 1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD 2000000000 A 0 0 6 | cut -d' ' -f4 | sort | uniq -c
 ```
+
+## Where it can halt (24 December 2026)
+
+`lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
+head is then on a cell it has never visited, with untouched tape all the way to the right. How often the head reaches that end is in
+[HALT_SIDE.md](../HALT_SIDE.md).

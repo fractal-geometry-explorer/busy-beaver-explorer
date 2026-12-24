@@ -126,6 +126,12 @@
    "where": "<code>holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "kernel",
+   "title": "It can only halt on untouched tape at the right end",
+   "text": "Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its right have never been visited. The proof is a certificate of 2,616 local situations, checked by the kernel against a general theorem.",
+   "where": "<code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. F reading 0 halts. The 5-cell closed language puts <code>01110</code> to the left of the head; the right side is unconstrained (it allows blank tape after the head). <b>Next step (5 December 2026).</b> The 5-cell closed language puts 01110 to the left of a halt and leaves the right side free, including blank tape. Constrain the right side with DeepMind's stack reduction (PR 56, compiled here), or with a window that keeps run lengths mod 2, 3 or 5: in the random-tape screen defects placed on lattices of those periods never halt, so the slow left side's runs of 1 to 6 ones likely keep such a phase.",

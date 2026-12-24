@@ -2,7 +2,8 @@
 
 Written by `tools/haltside/run.py`. For each of the 458 open holdouts, `tools/haltside/haltside.cpp` asks: if the run from
 blank tape halts, must it be on a cell the head has never visited? **75 machines pass.** For them the answer is proved by a finite
-closed set of local situations (computed, not checked in Lean here). A halt then needs the head to come to the named end of the visited
+closed set of local situations. `tools/lean/TM/Untouched.lean` proves the method for any machine;
+`tools/haltside/lean_cert.py` writes certificates, and `lean/Untouched.lean` is such a proof for 21 machines (the others are computed). A halt then needs the head to come to the named end of the visited
 tape in the halting state.
 
 The other machines are not settled either way: with 2 to 14 cells on each side the closure meets a halt on a visited cell,

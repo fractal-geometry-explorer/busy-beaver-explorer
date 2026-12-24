@@ -311,3 +311,8 @@ language of these sizes. What a costly visit would mean for halting is also open
 cells does not halt the machine; the block would have to be used up, and it is 18,737 after 10^9 steps and has
 never shrunk.
 
+## Where it can halt (24 December 2026)
+
+`lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
+head is then on a cell it has never visited, with untouched tape all the way to the right. How often the head reaches that end is in
+[HALT_SIDE.md](../HALT_SIDE.md).

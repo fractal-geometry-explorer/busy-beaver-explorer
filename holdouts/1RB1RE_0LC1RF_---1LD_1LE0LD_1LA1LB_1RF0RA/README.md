@@ -253,3 +253,9 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 - [`1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA`](../1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA/README.md): rename A→C, B→D, C→F, D→A, E→B, F→E and exchange left and right; it is this table started in state D, in a mirror
 
 <!-- end of related machines -->
+
+## Where it can halt (24 December 2026)
+
+`lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
+head is then on a cell it has never visited, with untouched tape all the way to the left. How often the head reaches that end is in
+[HALT_SIDE.md](../HALT_SIDE.md).
