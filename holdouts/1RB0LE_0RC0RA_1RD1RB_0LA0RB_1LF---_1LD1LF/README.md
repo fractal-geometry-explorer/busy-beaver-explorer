@@ -135,7 +135,7 @@ further left: a pair is hit whenever a sweep stops or turns a boundary into an `
   every case has a rule. Without that assumption it closes at 488 triples and the only case without a rule is the
   boundary 4 cells after an `S`.
 
-So, granting the sweep rule (measured, not proved), the machine can halt only after the last long unit has shrunk to
+So, taking this closed set as it is (but see the gap named in "The sweep rule proved in Lean" below), the machine can halt only after the last long unit has shrunk to
 4 or less. That unit is the budget x of the section above: it loses 3 per round and is fed by the units arriving
 from the left.
 
@@ -210,7 +210,7 @@ that the grouping itself survives:
 
 So, starting from a tape of this form, letters stay paired and **3 and 21 alternate for ever, as long as no r reaches
 the left end** and x does not run out. The start (step 20,520 and the snapshots after it) has this form. This is a proof about the chain,
-by hand plus a small closure; the chain itself rests on the measured sweep rule, and nothing here is in Lean.
+by hand plus a small closure; the chain itself rests on the sweep rule (since proved in Lean, see below); the step from sweeps to the chain is measured.
 
 **What is left.**
 
@@ -241,3 +241,33 @@ not kept.)
 **The start matters.** With 1,499 groups of d = 0 put on the tape (letters `abab...`), x loses 1 in every round and an r was
 held 1,270 groups deep. So neither open point holds for every tape of this form; a proof has to use what the machine
 itself writes. In the five starts tried, the newest groups at the left end had d of 0.41 to 0.53 on average.
+
+### The sweep rule proved in Lean (24 December 2026)
+
+`lean/SweepRule.lean` proves the sweep rule for the machine itself, for tapes with any number of units of any size
+(kernel-checked, standard axioms only). A tape is a list of units (m, u): the text `(10)^u` and an end mark, written
+as the next right sweep would leave it. `py/unit_rule.py` is the same rule in Python.
+
+- **The rule in one line.** On the way back every mark is in one of the states P, Q, R, F, and a unit u becomes
+  u + g(right mark) - g(left mark), with g = 3 for P and Q, 2 for R, 1 for a P that turns the boundary into an `S`,
+  and 0 for F.
+- `sweep_ok`: if the rule sends the list `its` to `its'`, the machine goes from a tape that reads `its` to one that
+  reads `its'` in finitely many steps, without halting.
+- `start_ok`: at step 18,219 the run from blank tape has such a tape (15 units).
+- `halt_needs_missing_case`: if the machine halts, then the rule, started there, reaches a list for which it has no
+  case. `not_halts_of_invariant`: a property of lists that holds at the start and that every sweep keeps would prove
+  that the machine never halts.
+
+How the proof goes: cut the tape two cells after every mark. There the way back always crosses with the same list
+of states, and the next right sweep always passes in the same state, so each unit is a tile, and tiles of size u and
+u + 3 differ by one turn of a loop.
+
+**Checked against the script.** The rule in Lean and `py/sweep_rule.py` agree after 3,000 sweeps from step 18,219, and the
+Python form agrees at each of 9,000 sweeps. On 60,000 random unit lists they never gave different answers; 184 were covered only
+by the Lean rule and 3,324 only by the script.
+
+**A gap in the older argument.** Those 3,324 are lists where an `S` would get the wrong cells behind it (the Lean
+rule insists on `0011`). The closed set of patterns above (`unit_closure.py`) can reach one such case: a unit of
+size 2 whose left neighbour is the first unit on the tape, of size 8 or more (2 mod 3), with P at its right mark. In the run it did not occur (9,000 sweeps). So "the
+machine halts only after the last long unit has shrunk to 4 or less" is not yet proved; this case has to be added
+to the rule, and the closure has to be done in Lean.
