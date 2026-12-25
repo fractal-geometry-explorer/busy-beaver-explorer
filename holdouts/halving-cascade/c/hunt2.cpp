@@ -1,4 +1,5 @@
-// Halt hunt for the halving-cascade machines X, Y, Z (holdouts/halving-cascade/README.md, section 5), second version.
+// Halt hunt for the nine machines of holdouts/halving-cascade/README.md (sections 5 and 7), second version.
+// Two of them are run as their mirror images, so that the core's sweeps go the same way in all nine.
 // Exact simulation on a tape of runs (w)^n of words w of any length up to MAXW cells: far from the left end the tape
 // is a few dozen long stretches of repeated words, which hunt.cpp (words of 2 cells only) crosses piece by piece.
 //
@@ -239,8 +240,17 @@ static volatile sig_atomic_t term = 0;
 int main(int argc, char **argv) {
   if (argc < 3) { fprintf(stderr, "usage: hunt2 MACHINE STEPS [ops]\n"); return 2; }
   const char *m = argv[1];
-  for (int s = 0; s < 6; s++) for (int r = 0; r < 2; r++) { const char *p = m + s * 7 + r * 3; if (p[2] == '-') { nx[s][r] = -1; continue; } wr[s][r] = p[0] - '0'; mv[s][r] = p[1] == 'R' ? 1 : -1; nx[s][r] = p[2] - 'A'; }
-  if (!strcmp(m, "1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF")) { SC = 3; SF = 0; }
+  // the core's states c and a (section 7), and whether the table is read in a mirror
+  static const struct { const char *m; char c, a; bool mir; } NINE[] = {
+    {"1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF", 'C', 'A', false}, {"1RB0RA_1RC0RF_0RD1LE_0LE---_1LF1LE_1RA0LC", 'B', 'F', false},
+    {"1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE", 'B', 'F', false}, {"1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC", 'F', 'C', false},
+    {"1RB0RD_1RC1LE_1LD---_1RF0LE_1LD1LE_1RA0RF", 'A', 'D', false}, {"1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD", 'F', 'D', false},
+    {"1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---", 'D', 'B', true}, {"1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA", 'E', 'C', true},
+    {"1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF", 'C', 'A', false}};
+  int k9 = -1; for (int i = 0; i < 9; i++) if (!strcmp(m, NINE[i].m)) k9 = i;
+  if (k9 < 0) { fprintf(stderr, "not one of the nine machines\n"); return 2; }
+  for (int s = 0; s < 6; s++) for (int r = 0; r < 2; r++) { const char *p = m + s * 7 + r * 3; if (p[2] == '-') { nx[s][r] = -1; continue; } wr[s][r] = p[0] - '0'; mv[s][r] = (p[1] == 'R') != NINE[k9].mir ? 1 : -1; nx[s][r] = p[2] - 'A'; }
+  SF = NINE[k9].a - 'A'; SC = nx[NINE[k9].c - 'A'][0];   // S1 is seen in the state after c, S2 and S3 in a
   for (const char *s : {"0", "1", "00", "01", "10", "11"}) intern(s);
   u128 maxsteps; if (argv[2][0] == '1' && argv[2][1] == 'e') { maxsteps = 1; for (int i = atoi(argv[2] + 2); i > 0; i--) maxsteps *= 10; } else maxsteps = undec(argv[2]);
   u64 maxops = argc > 3 ? (u64)atof(argv[3]) : ~0ULL;

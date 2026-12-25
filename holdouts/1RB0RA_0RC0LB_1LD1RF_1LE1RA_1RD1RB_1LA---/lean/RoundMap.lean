@@ -140,9 +140,21 @@ inductive HardNext : Nums → Nums → Prop
         ⟨m, v m + 2, (v (m+1) + 1 + (n+1)) :: r', N + v (m+1) + r.sum + v (m+1) + v m + 4⟩
   | mergeTop (m a n : Nat) (r r' : List Nat) (N : Nat) (h : a + 1 = v (m+3)) (h' : r3 a r N = (n+1) :: r') :
       HardNext ⟨m, v m + 1, a :: r, N⟩ ⟨m+1, 1, (a + 1 + (n+1)) :: r', N3 m a r N + a + 3⟩
+  | wlow (m n : Nat) (r : List Nat) (N : Nat) (h : n + 2 ≤ v (m+2)) :
+      HardNext ⟨m, v m + 1, (v (m+1) + 1) :: n :: r, N⟩
+        ⟨m, v m + 2, (v (m+1) + 1) :: (n+1) :: (r ++ [N+1] ++ [N + (v (m+1) + 1) + n + r.sum + 1]),
+          6*N + 6*r.sum + 4*n + 4*(v (m+1) + 1) + v m + 4⟩
+  | wnest (m n : Nat) (r : List Nat) (N : Nat) (h1 : v (m+2) + 2 ≤ n) (h2 : n + 3 ≤ v (m+4)) :
+      HardNext ⟨m, v m + 1, (v (m+1) + 1) :: n :: r, N⟩
+        ⟨m+1, 1, (v (m+1) + 1) :: (n+1) :: (r ++ [N+1] ++ [N + (v (m+1) + 1) + n + r.sum + 1] ++
+          [2*N + 2*n + 2*r.sum + (v (m+1) + 1) + 2]), 12*N + 10*n + 12*r.sum + 7*(v (m+1) + 1) + 9⟩
 
 /-- a first block that makes the machine halt -/
 def Fatal (s : Nums) : Prop := ∃ m a r N, s = ⟨m+1, v (m+1) + 1, a :: r, N⟩ ∧ 2 * v (m+4) ≤ a
+
+/-- two exact sizes of the first block that make the machine halt, depending on the second block -/
+def ExactHalt (s : Nums) : Prop := ∃ m a n r N, s = ⟨m+1, v (m+1) + 1, a :: n :: r, N⟩ ∧
+  (a = v (m+4) ∧ v (m+4) ≤ n ∨ a = v (m+2) + 1 ∧ v (m+5) ≤ n + 1)
 
 /-- what is not covered: three exact sizes, and a large block at level 0 -/
 def Exact (s : Nums) : Prop := ∃ m a r N, s = ⟨m, v m + 1, a :: r, N⟩ ∧
@@ -173,6 +185,14 @@ theorem Good.hardNext {s t : Nums} (g : Good s) (h : HardNext s t) : Good t := b
       intro x hx; simp [r3] at hx; rcases hx with hx | hx | hx; exact hr x (by simp [hx]); omega; omega
     refine ⟨by simp, ?_, by simp only [N3, N2] at hN ⊢; omega, .inr (by simp)⟩
     intro x hx; simp only [List.mem_cons] at hx; rcases hx with hx | hx; omega; exact hr2 x (by rw [h']; simp [hx])
+  | wlow m n r N h =>
+    refine ⟨by simp, ?_, by simp only at hN ⊢; omega, .inr (by simp)⟩
+    intro x hx; simp at hx; rcases hx with hx | hx | hx | hx | hx; omega; have := hr n (by simp); omega
+    exact hr x (by simp [hx]); omega; omega
+  | wnest m n r N h1 h2 =>
+    refine ⟨by simp, ?_, by simp only at hN ⊢; omega, .inr (by simp)⟩
+    intro x hx; simp at hx; rcases hx with hx | hx | hx | hx | hx | hx; omega; have := hr n (by simp); omega
+    exact hr x (by simp [hx]); omega; omega; omega
 
 /-- one round, ordinary or hard -/
 def Round (s t : Nums) : Prop := Next s t ∨ HardNext s t

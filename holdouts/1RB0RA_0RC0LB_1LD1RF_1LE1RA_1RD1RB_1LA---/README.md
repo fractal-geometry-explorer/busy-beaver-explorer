@@ -120,6 +120,26 @@ included. On 20,000 random hard rounds the table also agrees with `next_state` i
 `oversized.py`, the merging sizes, the three open sizes and the halt included. In its first 20,000,000 rounds this run has two hard rounds (after 1,423,529 and 9,074,627 rounds), both of the
 second kind.
 
+## Two of the exact sizes are proved, in part (25 December 2026)
+
+Lean, kernel (`lean/ExactRules.lean`, `lean/Exact.lean`). Same notation as above, with c = v(m+2), A = N + a + n2 + t and
+t = n3 + .. + nk (the blocks after the second one):
+
+| first block a | next block n2 | next level | next counter | next blocks |
+|---|---|---|---|---|
+| w + 1 | 1 to c - 2 | m | v(m) + 2 | a, n2 + 1, n3, .., nk, N + 1, A + 1, 6N + 6t + 4n2 + 4a + v(m) + 4 (`exact_low`) |
+| w + 1 | c + 2 to v(m+4) - 3 | m + 1 | 1 | a, n2 + 1, n3, .., nk, N + 1, A + 1, 2N + 2n2 + 2t + a + 2, 12N + 10n2 + 12t + 7a + 9 (`exact_nest`) |
+| w + 1, m >= 1 | v(m+4) - 1 and more | | | **the machine halts** (`exact_halts`) |
+| b, m >= 1 | b and more | | | **the machine halts** (`exact_b_halts`) |
+
+In these rounds the first block is converted and comes back unchanged, and the marker goes on into the second block. In the two
+halts the head finds the second block from the end used up while the marker is still in the next one, and reads a 1 in state F
+(new local move `g_nextT`). The two rounds are `HardNext.wlow` and `HardNext.wnest` in `lean/RoundMap.lean`, the two halts are
+`ExactHalt`, and `halts_of_rounds'` (`lean/AllRounds.lean`) proves a halt from rounds that come to a `Fatal` or an `ExactHalt`
+start. Still not covered: a = 2b - 1; a = w + 1 with n2 = c - 1, c, c + 1 or v(m+4) - 2, or with no next block; a = b with a
+smaller next block; and the two halts at level 0. The table agrees with direct simulation on 40 random rounds at levels 1 to 3
+(each of the four rows).
+
 ## It halts (25 December 2026)
 
 **Lean theorem `blank_halts0` (`lean/arith/halt/Halt0.lean`): this machine halts from blank tape.** `blank_halts1`

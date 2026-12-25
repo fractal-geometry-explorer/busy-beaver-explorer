@@ -18,13 +18,13 @@
   "asof": "25 December 2026",
   "log10_p_ever": null,
   "p_ever": "likely, if halting sizes stay at about one per doubling",
-  "p_hunt": "about 0.5 that the run halts at a single-tape size between 2^27 and 2^40 (hunt running)",
+  "p_hunt": "the hunt to 2^40 found no halt; beyond, about 0.06 per doubling under the model",
   "outlook": "may halt",
   "route": "hunt",
-  "target": "single-tape sizes up to 2^40, then beyond",
+  "target": "single-tape sizes beyond 2^40",
   "model": "The run returns to single tapes D> 0 0 1^n; the next size f(n) is n + 16.3 on average. Halting sizes come at about one per doubling (besides the odd powers of two, which are unreachable); nearby starts merge, and about 6.1 % of all sizes lie on the run from blank tape, so it meets a halting size about once in 17 doublings.",
   "proof": "Fast model built from the Lean-proved block map; the run from blank tape is followed exactly, in parts joined at merge points.",
-  "basis": "classes/ in this folder: no halt up to single-tape size 1.34*10^8; it misses all 30 halting sizes below 10^8 and every odd power of two up to 2^61.",
+  "basis": "classes/ in this folder: the run from blank tape has no halt up to single-tape size 2^40 (67 billion single tapes, 4 joined parts); it misses all 20 halting sizes below 2^31 other than odd powers of two, and every odd power of two up to 2^61.",
   "confidence": "low"
  },
  "claims": [

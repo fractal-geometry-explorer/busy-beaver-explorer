@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Writes lean/TripRules.lean, lean/HardRules.lean and lean/MergeRules.lean: the local moves from which lean/Rounds.lean,
-lean/Hard.lean and lean/Merge.lean put the rounds together, each proved for all values of its variables by a symbolic run (bbtools.symtm).
+"""Writes lean/TripRules.lean, lean/HardRules.lean, lean/MergeRules.lean and lean/ExactRules.lean: the local moves from which lean/Rounds.lean,
+lean/Hard.lean, lean/Merge.lean and lean/Exact.lean put the rounds together, each proved for all values of its variables by a symbolic run (bbtools.symtm).
 
 usage: python3 gen_trip_rules.py
 """
@@ -70,6 +70,10 @@ MERGE = [
     ("m_end2", "L 00011101 00 01110100010 (11010)^j+1 B> 100 X", f"L 00011101 B> 0000101 10100 1000 {P}^j+1 X"),
 ]
 
+EXACT = [
+    ("g_nextT", f"L 01 B> 01010 {P}^a+1 101 1 Y", "L 01 001 (10101)^a+2 F> 1 Y"),
+]
+
 def write(name, rules, doc):
     out = [symtm.prove(M, n, s, e, rotate=True, max_seg=40, max_moves=3000, count_first=True)[0] for n, s, e in rules]
     with open(os.path.join(HERE, '..', 'lean', name), 'w') as h:
@@ -79,4 +83,5 @@ def write(name, rules, doc):
 if __name__ == '__main__':
     write('TripRules.lean', RULES, 'Local moves of the rounds, for all counts')
     write('HardRules.lean', HARD, 'Local moves of the hard rounds, for all counts')
+    write('ExactRules.lean', EXACT, 'Local moves of the rounds with a first block of an exact size, for all counts')
     write('MergeRules.lean', MERGE, 'Local moves of the rounds where the first block merges with the next, for all counts')

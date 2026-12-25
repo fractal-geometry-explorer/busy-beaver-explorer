@@ -15,16 +15,16 @@
   "<b>Open.</b> Decoded on 9 December 2026. Renamed, the table is exactly that of 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC (decoded the same day), started in that table's state F, so its ray rules hold here: the head is a ray bouncing among walls (two equal neighbouring cells) in alternating tape, and each wall lets it through or turns it back according to the ray's phase (Lean, <code>lean/Rays.lean</code>). The walls form a counter whose first two blocks are S and S/4 cells (S the sweep count; the clusters after them repeat every 8 and 32 sweeps; 18 of 32 sweep classes proved in Lean for all block lengths) and whose high part is irregular. Since 24 December Lean proves that the low part goes round for ever, for every tape beyond it, unless the ray is lost out there; so a halt can only come from the high part. A halt needs a zero run 000 met in phase F, which only follows a turn on 1100; the random model expects about 0.03 halts per doubling of the sweeps, so a halt is plausible but far."
  ],
  "halting_odds": {
-  "asof": "9 December 2026",
-  "log10_p_ever": 0,
-  "p_ever": "about 1 in the model (about 0.03 per doubling of the sweep count; the sum diverges)",
-  "p_hunt": "about 0.1 for 100 times the compute of the 10^15-step run (c/raysim.cpp to about 10^17 steps)",
-  "outlook": "probably-halts-unreachable",
-  "route": "neither",
+  "asof": "25 December 2026",
+  "log10_p_ever": -1.5,
+  "p_ever": "a few percent if the halt chain's stages keep getting rarer at the measured pace; near 1 if their rate levels off",
+  "p_hunt": "about 0.01 for 100 times the compute",
+  "outlook": "unlikely",
+  "route": "proof",
   "target": "word",
-  "model": "A halt is a rightward ray reading 0001 with F on the first 0 (or 00001 with D). Such a run ahead of the ray only arises when the ray turns back on 1100; the returning ray reads that cell in F (halt) instead of D when the leftward ray between crossed 1-runs. Turns on 1100: 2 in 10^15 steps (about 0.08 per doubling of the sweep count); for ordinary turns the return is in F 35% of the time; so about 0.03 halts per doubling of the sweeps (a factor 4 in steps).",
-  "proof": "A non-halting proof would have to show that turns on 1100 always come back in the safe phase; local configurations with 1-runs in between halt, so it depends on the irregular high part.",
-  "basis": "Claims 'The ray rules' (Lean), 'Halting needs a 000 met in phase F' (Lean), 'Near misses' (c/raysim.cpp to 10^15 steps) and 'The random model' (heuristic).",
+  "model": "A halt needs four visits of rightward sweeps to one place with the arrival state alternating. Pooled over eight of the nine machines with the same core (runs to between 1.5*10^15 and 7*10^18 steps): stage 1 came 385 times, stage 2 88 times, stage 3 12 times, a halt never. Beyond 10^12 steps stage 2 follows stage 1 in 7% of the cases (48% before 10^9), and stage 3 came once in about 43 factors of 10.",
+  "proof": "Stage 2 never came when the head turned back before the place where the last head had turned (440 of 440), but on some tapes with 111 it can, so a proof needs a statement about the runs of 1s at the far end of the tape.",
+  "basis": "holdouts/halving-cascade/README.md, section 7; an extrapolation from few events",
   "confidence": "low"
  },
  "claims": [

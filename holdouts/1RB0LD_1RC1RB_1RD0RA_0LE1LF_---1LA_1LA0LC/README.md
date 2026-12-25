@@ -26,6 +26,47 @@ The machine halts only when E reads a 0; E is entered from D reading a 0, so `0 
 ## Decode (14 December 2026)
 
 See [decode/NOTES.md](decode/NOTES.md) (observed, not proved).
+
+## The round rule (25 December 2026)
+
+Measured by direct simulation, not proved. When A reaches a fresh cell at the left end the tape is a row of
+alternating stretches `1 0 1 0 ... 1`, and two neighbouring stretches meet in a double 1. Apart from rare defects the
+first stretch has 4j+1 cells and every other one 4u-1, so the tape is a list of whole numbers: x = 4j+1, then the u's.
+Every visit takes 4 cells off the first stretch. When x reaches 1 a new **round** starts; it lasts about a+2 visits
+for the list (1; a, b, c, d, ...).
+
+If d is at least 4, a round is
+
+    (1; a, b, c, d, e, ...)  ->  (1; b+1, c+6, d-2, e, ...)
+
+and the rest of the list near the left end stays as it was. If d is small the change goes on to the right. "Arrive at c, d, e, ..." means:
+
+| state | next entries | result |
+|---|---|---|
+| arrive | c, d with d at least 4 | c+6, d-2, stop |
+| arrive | c, 3, e | arrive again, with the one entry c+e+7 in place of the three |
+| arrive | c, 2 | c+5, 2, then "past a 2" on what follows |
+| past a 2 | e, f with f at least 4 | e, f-2, then arrive at what follows |
+| past a 2 | e, 3, g (g at least 3) | e+5, 2, then "past a 2" with g-1 in place of g |
+| past a 2 | e, 2, g (g at least 3) | arrive with the one entry e+g+1 in place of the three |
+
+- **Random lists**: 2,500 lists with entries of 2 and more in front of a long tail, one round each. The rule covers
+  2,467 and agrees with the simulation on all of them. The other 33 have g = 2 behind a 2, which the table leaves out.
+- **The run from blank tape** (3·10^9 steps, 901 round starts): the rule applies to 395 rounds and agrees in 376 (compared over at most 40
+  entries). In 17 of the other 19 an entry 1 is among those compared; in 2 the first entry is only 10 or 8, and the
+  round looks to have ended before the change had finished. In 432 rounds there is a defect among the first 12
+  entries or the list is short; the remaining 73 are cases the table leaves out.
+- **Not worked out**: entries equal to 1 (they go on changing by themselves), defects, and the right end of the list,
+  where new entries appear.
+
+**No list was found that halts.** 2,275 lists (all with 2 to 4 small entries from 1 to 5, and 1,500 random ones with
+many 1s and 2s, each in front of a long tail) were followed for one round. None halts. After the round 2,270 are lists
+without a defect again; the other 5 have defects near the right end. So lists without defects are not a closed set, and
+"no list ever halts" is a guess that a proof would have to replace by a larger set.
+
+An n-gram closure started from all lists at once (`c/ngram_lists.cpp`) does not prove it: 13 window sizes, up to 14 cells a side, give false
+halts, all at the blank left end, and 20 cells a side ran past 8 million configurations.
+
 ## What is proved, and where
 
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10⁴ steps (kernel) and 10⁷ (`native_decide`).
@@ -35,8 +76,8 @@ See [decode/NOTES.md](decode/NOTES.md) (observed, not proved).
 
 ## What is open, next steps
 
-The question itself. A description of how the list changes at its left end (which numbers merge, which split)
-would be the first step; it looks irregular.
+The question itself. The round rule above describes how the list changes near its left end. Missing are the entries equal
+to 1, the defects and the right end. A proof needs a set of tapes that contains the lists and the defects and has no halt in it.
 
 **Later**: set aside after the first pass.
 
@@ -74,4 +115,5 @@ Next step: A particle table: the kinds of walls between the two backgrounds, how
 . /etc/profile.d/lean.sh && holdouts/1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC/lean/check.sh
 python3 holdouts/1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC/py/rules.py     # rewrites lean/Rules.lean
 python3 holdouts/1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC/py/turns.py 3e6 50   # the list at the left end
+(cd holdouts/1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC/decode && g++ -O2 -o rounds rounds.cpp && python3 rounds.py rule 1 && python3 rounds.py real 3e9 && python3 rounds.py halt)   # the round rule, seeds 1 to 5 in the table; under a minute
 ```
