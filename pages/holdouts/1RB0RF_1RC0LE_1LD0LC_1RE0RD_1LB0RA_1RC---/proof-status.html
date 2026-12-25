@@ -326,6 +326,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/copy.cpp</code></p>
       </div>
       <div class="card">
+        <h3>Allowed pieces of up to 30 cells cannot exclude a halt</h3>
+        <p>Every set of tapes that is described only by its allowed pieces of up to 30 cells, contains the real tapes and is closed under the run also contains a tape that halts. This holds even if the last 60 cells of the tape are kept exactly.</p>
+        <p class="where"><code>c/grow.cpp</code> in the folder of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code>; computed, not in Lean</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>

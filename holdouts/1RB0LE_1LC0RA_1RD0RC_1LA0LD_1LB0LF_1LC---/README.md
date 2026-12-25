@@ -37,6 +37,7 @@ The machine halts only when F reads a 1; F is entered from E reading a 1, so `1 
 - `lean/Flip.lean` (kernel, hand-written): every move flips the cell it reads.
 - `lean/Copy.lean` (kernel, written by `py/fronts.py`): fronts copy text into the settled zone.
 - `lean/Meet.lean` (kernel, hand-written): fronts keep their distance; a front and a single `101` make two letters `v`.
+- `c/grow.cpp`: grows the set of allowed pieces of K cells and looks for a halting tape in it.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 111,044 times, always on a 0.
 
 ## The settled zone at the left end (25 December 2026)
@@ -311,6 +312,37 @@ Tapes put together at random (`pieces random`): from the pieces `u`, `v`, `0`, `
 Not known: the rule when letters `v` stand between the front and the `101` (several different things happen, and in some cases the head goes
 back into the zone), the other pieces such as `0101 v 100`, and what happens at the far end of the run of `u`. Whether the machine halts
 stays open.
+
+## Short pieces do not separate this machine from a halt (25 December 2026)
+
+The question: is there a set of tapes, described only by which pieces of K cells may occur, that contains the machine's own tapes, is closed
+under the run, and never halts? That would prove that the machine runs forever.
+
+For K up to 30 there is none. `c/grow.cpp` (in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`) looks at the tape at its visits: head at the left end, state C
+(in the letters of that machine), the end reading `11100100`. It collects the pieces of the first 3 * 10^7 steps, joins allowed pieces to random tapes,
+runs each for 10^5 steps, and adds every piece seen at its visits. Each added piece is forced: a closed set of this kind that contains the
+real tapes must contain it too. So one halting tape is enough. The last 60 cells of the tape are kept exactly, so the
+far end is not the cause.
+
+| Start | K | Seed, seconds | Random tapes | Tapes that halt | Contexts (last K-1 cells) at the end |
+|---|---|---|---|---|---|
+| `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---` | 30 | 7, 150 | 160,696 | 48 | 50,913 |
+| same | 30 | 1, 400 | 424,536 | 0 | 49,910 |
+| `1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---` | 30 | 7, 200 | 201,913 | 20 | 49,969 |
+| same | 30 | 1, 400 | 354,874 | 0 | 51,261 |
+| same | 27 | 8, 400 | 436,524 | 142 | 28,399 |
+| `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---` | 36 | 7, stopped early | 218,700 | 0 | 185,972 |
+
+
+A set for a smaller K is also a set for a larger K, so a halt at K rules out every smaller K as well. No halt in a row proves
+nothing: the tapes are samples and the sets were still growing. For K = 36 the question is undecided. The 21 halting tapes printed were replayed
+with a second simulator and halt after the same number of steps.
+
+What goes wrong: 8 of the 12 halting tapes looked at for K = 30 (second machine) and all 3 printed for the first contain the word `1000010101000`. The real
+tape showed it at none of the 4,334 visits in the first 10^8 steps (both machines together). So what keeps the real tape away from it
+reaches further than 30 cells. This fits the earlier result that the last 8 runs of gaps are not enough either.
+
+This is a computation, not a Lean proof. Longer pieces (undecided from 31 cells on), or a description that counts something along the whole tape, are not excluded.
 
 ## What is open, next steps
 
