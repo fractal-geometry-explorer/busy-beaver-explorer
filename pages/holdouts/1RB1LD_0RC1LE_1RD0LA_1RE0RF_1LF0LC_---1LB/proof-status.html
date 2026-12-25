@@ -224,6 +224,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The tape comes back to <code>1^11</code> followed by one <code>011111</code>, k copies of <code>0111111</code>, <code>000</code> with one long block of 1s, and one of three fixed ends. From 3,997 random starts of this shape with numbers between 10<sup>9</sup> and 5&middot;10<sup>11</sup>, 3,993 came back to it, 4 were cut off, and none halted. Not every tape with such blocks is safe: one with short blocks behind the same left end halts after 3,521 steps. Whether the run can ever get there is not known.</p>
         <p class="where"><code>py/narrow_shape.py</code></p>
       </div>
+      <div class="card">
+        <h3>The return follows rules by remainders</h3>
+        <p>Take the two numbers k and m of the narrow shape together as V = m + 10k. The remainder of V by 12 and the end fix the next step: V goes to (5V + b)/4, with 36 rules in all. Of the shapes in between, those that hold no further large number close up at 43, and none of 14,580 random starts from them halts. In the run from blank tape all 701 steps compared, up to a V of 137 digits, went as predicted. Other steps put a second large number away for later, and for these no finite list of shapes is known. The rules are tested, not proved.</p>
+        <p class="where"><code>py/arrivals.py</code>, README</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
