@@ -73,6 +73,15 @@ by one or two (a round trip can use four or five cells instead of three). Those 
 rare: in the first 10^8 steps of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC, 98.7% of the steps are covered by the map
 (36,664 round trips jumped, 1.34·10^6 plain steps).
 
+## The cycle at the left end (25 December 2026)
+
+The end where a halt must happen repeats: every 436 visits the machine adds 1,065 cells there and restores the same 499 cells. It is
+the cycle of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, whose table this is with the states renamed. Lean proves there, for all three machines
+(`1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/Cycle.lean` and `CycleTwins.lean`: `cycle_B`, `escape_B`), that the end word
+always runs through the whole cycle without a halt, and that some tapes with the same end word leave the cycle afterwards. So the cycle alone does
+not decide this machine. In its own run the cycle starts at step 4,442,730 and has not broken in 10^11 steps
+(312 returns, no halt). Details and programs: the README of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, same section.
+
 ## What is proved
 
 - Lean, kernel only (`lean/Blank.lean`, generated): the halting configurations (`step_none_iff`) and no halt in the first 10,000 steps; with `native_decide`, none in the first 10<sup>7</sup>.
