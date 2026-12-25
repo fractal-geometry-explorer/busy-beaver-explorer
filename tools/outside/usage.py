@@ -82,8 +82,8 @@ def main():
            "were run for the first time on 25 December 2026 (10 to 400 seconds each).",
            f"- {sum(r['own'] for r in R)} machines have a map we proved ourselves, which our analyses use instead.",
            f"- {len(ignored)} reductions are neither run, nor replaced by a map of ours, nor cited in our own notes; "
-           f"{len(read_only)} more are cited but not run. For most of them the file proves its rules without a step "
-           "function we could extract.",
+           f"{len(read_only)} more are cited but not run. For most of them the named "
+           f"rules leave out cases that are only inside the proofs, so they do not make a program.",
            f"- On {len(behind)} machines DeepMind's stated reach is more than ten times ours. They do not say how it "
            "was reached.",
            "- A gap in steps does not always mean that DeepMind got further. Some of our models run far past the step count "

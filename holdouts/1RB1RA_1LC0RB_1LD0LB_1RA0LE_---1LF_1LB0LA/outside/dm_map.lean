@@ -110,46 +110,8 @@ abbrev E : Fin 6 := 4
 abbrev F : Fin 6 := 5
 end SixState
 
-inductive SegRegionKind (Γ : Type) where
-  | reg (blk : List Γ) (val : ℕ)
-  | wordRun (frames : List (List Γ × ℕ))
-  | finWord (words : List (List Γ))
-  | gadget (w : List Γ)
-deriving Repr
-
-def evalSegRegion {Γ : Type} : SegRegionKind Γ → List Γ
-  | .reg blk v => blk ^ v
-  | .wordRun [] => []
-  | .wordRun ((w, m) :: rest) => (w ^ m) ++ evalSegRegion (.wordRun rest)
-  | .finWord [] => []
-  | .finWord (w :: ws) => w ++ evalSegRegion (.finWord ws)
-  | .gadget w => w
-
-def evalSegmentedHalf {Γ : Type} [Inhabited Γ] : List (SegRegionKind Γ) → ListBlank Γ
-  | [] => default
-  | reg :: rest => ListBlank.append (evalSegRegion reg) (evalSegmentedHalf rest)
-
 def cfgHubC0 (l : zB) : Cfg (Fin 2) (Fin 6) :=
   ⟨some 2, ⟨0, l, (1 : Fin 2) >> (1 : Fin 2) >> default⟩⟩
-
-inductive SegMode where
-  | even
-  | odd
-  deriving DecidableEq, Repr
-
-abbrev SegState := SegMode × ℕ × List (Fin 2)
-
-def bitsToFrames : List (Fin 2) → List (List (Fin 2) × ℕ)
-  | [] => []
-  | b :: bs => ([b], 1) :: bitsToFrames bs
-
-def segsL (s : SegState) : List (SegRegionKind (Fin 2)) :=
-  match s.1 with
-  | .even => [.reg [1, 1] s.2.1, .wordRun (bitsToFrames s.2.2)]
-  | .odd => [.gadget [1], .reg [1, 1] s.2.1, .wordRun (bitsToFrames s.2.2)]
-
-def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
-  cfgHubC0 (evalSegmentedHalf (segsL s))
 
 inductive InitTok : Type
   | b0 | b1
@@ -271,11 +233,17 @@ def stepInit (s : InitRaw) : Option InitRaw :=
 def mkCfgB (q : Fin 6) (h : Fin 2) (l r : zB) : Cfg (Fin 2) (Fin 6) :=
   ⟨some q, ⟨h, l, r⟩⟩
 
+def enterCfg (q : Fin 6) (L : List (Fin 2)) (R : zB) : Cfg (Fin 2) (Fin 6) :=
+  match L with
+  | [] => mkCfgB q 0 default R
+  | b :: rest => mkCfgB q b (rest +> default) R
+
 inductive DMSt where
   | cfgHubC0 (a0 : zB)
   | encInitRaw (a0 : InitRaw)
-  | evalCfg (a0 : SegState)
+  | enterCfg (a0 : Fin 6) (a1 : List (Fin 2)) (a2 : zB)
   | mkCfgB (a0 : Fin 6) (a1 : Fin 2) (a2 : zB) (a3 : zB)
+  | mkInitCfg (a0 : Fin 6) (a1 : Fin 2) (a2 : zB) (a3 : zB)
 deriving Repr
 
 -- R:stepInitCHub_sound
@@ -293,34 +261,51 @@ def dmR2 : DMSt → Option (Option DMSt)
   | .mkCfgB 0 1 L default => some (some (.cfgHubC0 L))
   | _ => none
 
--- R:segmented_step_sound_tm
-def dmR3 : DMSt → Option (Option DMSt)
-  | .evalCfg s => some none
-  | _ => none
-
--- R:segmented_step_sound
-def dmR4 : DMSt → Option (Option DMSt)
-  | .evalCfg s => some none
-  | _ => none
-
 def dmPad : DMSt → DMSt
   | .cfgHubC0 a0 => .cfgHubC0 (padZ a0)
   | .encInitRaw a0 => .encInitRaw a0
-  | .evalCfg a0 => .evalCfg a0
+  | .enterCfg a0 a1 a2 => .enterCfg a0 a1 (padZ a2)
   | .mkCfgB a0 a1 a2 a3 => .mkCfgB a0 a1 (padZ a2) (padZ a3)
+  | .mkInitCfg a0 a1 a2 a3 => .mkInitCfg a0 a1 (padZ a2) (padZ a3)
 
 def dmStep0 (s : DMSt) : Option (Option DMSt) :=
-  dmR0 s <|> dmR1 s <|> dmR2 s <|> dmR3 s <|> dmR4 s
+  dmR0 s <|> dmR1 s <|> dmR2 s
 
 def dmStart : DMSt := .encInitRaw (true, .nil, .cons .b1 0 .nil)
 
-def dmStep (s : DMSt) : Option DMSt := match dmStep0 (dmPad s) with | some r => r | none => none
+def dmDown : DMSt → Option DMSt
+  | .encInitRaw s => some (.mkInitCfg 2 (initBitOf s.1) (encInitSide s.2.1) (encInitSide s.2.2))
+  | .enterCfg q [] R => some (.mkCfgB q 0 default R)
+  | .enterCfg q (b :: rest) R => some (.mkCfgB q b (rest +> default) R)
+  | _ => none
+
+def dmUp : DMSt → Option DMSt
+  | .mkCfgB q 0 default R => some (.enterCfg q [] R)
+  | _ => none
+
+def dmForms (s : DMSt) : List DMSt :=
+  let d := dmDown s
+  [some s, d, d.bind dmDown, dmUp s, d.bind dmUp].filterMap id
+
+def dmNorm (s : DMSt) : List DMSt :=
+  ([] : List (Option (Option DMSt))).filterMap (·.bind id)
+
+def dmStep (s : DMSt) : Option DMSt :=
+  let s := dmPad s
+  match dmStep0 s with
+  | some r => r
+  | none =>
+    let l := dmForms s
+    match l.findSome? dmStep0 with
+    | some r => r
+    | none => ((l.flatMap fun x => (dmNorm x).flatMap dmForms).findSome? dmStep0).bind id
 
 def dmCfg : DMSt → Cfg (Fin 2) (Fin 6)
   | .cfgHubC0 a0 => cfgHubC0 a0
   | .encInitRaw a0 => encInitRaw a0
-  | .evalCfg a0 => evalCfg a0
+  | .enterCfg a0 a1 a2 => enterCfg a0 a1 a2
   | .mkCfgB a0 a1 a2 a3 => mkCfgB a0 a1 a2 a3
+  | .mkInitCfg a0 a1 a2 a3 => mkInitCfg a0 a1 a2 a3
 
 def dmStr (s : DMSt) : String := cfgStr (dmCfg s)
 def dmWid (s : DMSt) : Nat := cfgWid (dmCfg s)

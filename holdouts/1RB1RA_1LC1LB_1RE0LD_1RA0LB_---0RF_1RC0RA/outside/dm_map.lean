@@ -122,9 +122,19 @@ def cfg_BR (L R : List ℕ) : Cfg (Fin 2) (Fin 6) :=
 def cfg_C (L R : List ℕ) : Cfg (Fin 2) (Fin 6) :=
   ⟨some C, ⟨0, encLeft1 L, encRight1 R⟩⟩
 
+inductive StackMode
+  | BR
+  | C
+deriving Repr
+
+def evalStackCfg1 : StackMode → List ℕ → List ℕ → Cfg (Fin 2) (Fin 6)
+  | .BR, L, R => cfg_BR L R
+  | .C, L, R => cfg_C L R
+
 inductive DMSt where
   | cfg_BR (a0 : List ℕ) (a1 : List ℕ)
   | cfg_C (a0 : List ℕ) (a1 : List ℕ)
+  | evalStackCfg1 (a0 : StackMode) (a1 : List ℕ) (a2 : List ℕ)
 deriving Repr
 
 -- R:rule_BR_nil
@@ -175,17 +185,44 @@ def dmR8 : DMSt → Option (Option DMSt)
 def dmPad : DMSt → DMSt
   | .cfg_BR a0 a1 => .cfg_BR a0 a1
   | .cfg_C a0 a1 => .cfg_C a0 a1
+  | .evalStackCfg1 a0 a1 a2 => .evalStackCfg1 a0 a1 a2
 
 def dmStep0 (s : DMSt) : Option (Option DMSt) :=
   dmR0 s <|> dmR1 s <|> dmR2 s <|> dmR3 s <|> dmR4 s <|> dmR5 s <|> dmR6 s <|> dmR7 s <|> dmR8 s
 
 def dmStart : DMSt := .cfg_C [] [3]
 
-def dmStep (s : DMSt) : Option DMSt := match dmStep0 (dmPad s) with | some r => r | none => none
+def dmDown : DMSt → Option DMSt
+  | .evalStackCfg1 .BR L R => some (.cfg_BR L R)
+  | .evalStackCfg1 .C L R => some (.cfg_C L R)
+  | _ => none
+
+def dmUp : DMSt → Option DMSt
+  | .cfg_BR L R => some (.evalStackCfg1 .BR L R)
+  | .cfg_C L R => some (.evalStackCfg1 .C L R)
+  | _ => none
+
+def dmForms (s : DMSt) : List DMSt :=
+  let d := dmDown s
+  [some s, d, d.bind dmDown, dmUp s, d.bind dmUp].filterMap id
+
+def dmNorm (s : DMSt) : List DMSt :=
+  ([] : List (Option (Option DMSt))).filterMap (·.bind id)
+
+def dmStep (s : DMSt) : Option DMSt :=
+  let s := dmPad s
+  match dmStep0 s with
+  | some r => r
+  | none =>
+    let l := dmForms s
+    match l.findSome? dmStep0 with
+    | some r => r
+    | none => ((l.flatMap fun x => (dmNorm x).flatMap dmForms).findSome? dmStep0).bind id
 
 def dmCfg : DMSt → Cfg (Fin 2) (Fin 6)
   | .cfg_BR a0 a1 => cfg_BR a0 a1
   | .cfg_C a0 a1 => cfg_C a0 a1
+  | .evalStackCfg1 a0 a1 a2 => evalStackCfg1 a0 a1 a2
 
 def dmStr (s : DMSt) : String := cfgStr (dmCfg s)
 def dmWid (s : DMSt) : Nat := cfgWid (dmCfg s)

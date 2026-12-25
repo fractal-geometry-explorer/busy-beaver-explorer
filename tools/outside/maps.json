@@ -2675,6 +2675,724 @@
 "no_defs": [],
 "no_rules": [],
 "matched": 500
+},
+"1RB---_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB": {
+"fn": "stepSeg31",
+"code": "def dmStart : SegState31 := start247\ndef dmStep (s : SegState31) : Option (SegState31) := (stepSeg31 s).map (·.1)\ndef dmStr (s : SegState31) : String := cfgStr (enc247 s)\ndef dmWid (s : SegState31) : Nat := cfgWid (enc247 s)",
+"files": [
+"BusyBeaver/BB6/Accelerations/SegmentedReduction/M_1RBHHH_0RC0LA_1LD0RB_1LE0LF_1RC1LF_0LC0LB/SolutionPart0.lean"
+],
+"matched": 500
+},
+"1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RBHHH_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB---_1RC0RA_1LD0RB_0LE0LC_1RE1LF_0RD0RB": {
+"fn": "step290",
+"code": "def dmConj (σ : Fin 6 → Fin 6) (f : Bool) (c : Cfg (Fin 2) (Fin 6)) : Cfg (Fin 2) (Fin 6) := ⟨c.q.map σ, if f then ⟨c.tape.head, c.tape.right, c.tape.left⟩ else c.tape⟩\ndef dmStart : State290 := toState s₀\ndef dmStep (s : State290) : Option (State290) := (step290 s).map (·.1)\ndef dmStr (s : State290) : String := cfgStr (dmConj sigma290To513 true (enc290 s))\ndef dmWid (s : State290) : Nat := cfgWid (dmConj sigma290To513 true (enc290 s))",
+"matched": 500
+},
+"1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RB---": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LC_0RC0RF_1RD0LE_1LA1RA_1LC1RB_0RBHHH/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RAHHH/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---": {
+"fn": "stepMacro",
+"code": "instance : Inhabited MacroMode := ⟨.mAR⟩\ndef dmStart : MacroMode × List (ℕ × ℕ) × List (ℕ × Bool) := (((([.mAR,.mCR,.mBL] : List MacroMode).flatMap fun m => ([[],[(0,0)],[(1,0)],[(0,1)],[(2,0)],[(1,1)],[(0,2)],[(0,0),(0,0)],[(0,1),(0,0)],[(0,0),(1,0)],[(1,0),(0,0)],[(3,0)],[(0,3)]] : List (List (ℕ × ℕ))).flatMap fun l => ([[],[(0,false)],[(0,true)],[(1,false)],[(1,true)],[(0,false),(0,false)],[(0,true),(0,false)],[(0,false),(0,true)],[(2,false)],[(1,false),(0,false)]] : List (List (ℕ × Bool))).map fun r => ((m,l,r) : MacroMode × List (ℕ × ℕ) × List (ℕ × Bool))))[10]!)\ndef dmStep (s : MacroMode × List (ℕ × ℕ) × List (ℕ × Bool)) : Option (MacroMode × List (ℕ × ℕ) × List (ℕ × Bool)) := stepMacro s.1 s.2.1 s.2.2\ndef dmStr (s : MacroMode × List (ℕ × ℕ) × List (ℕ × Bool)) : String := cfgStr (evalMacroCfg s.1 s.2.1 s.2.2)\ndef dmWid (s : MacroMode × List (ℕ × ℕ) × List (ℕ × Bool)) : Nat := cfgWid (evalMacroCfg s.1 s.2.1 s.2.2)",
+"matched": 500
+},
+"1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD": {
+"fn": "stepSeg31",
+"code": "def dmStart : SegState31 := start31\ndef dmStep (s : SegState31) : Option (SegState31) := (stepSeg31 s).map (·.1)\ndef dmStr (s : SegState31) : String := cfgStr (enc31 s)\ndef dmWid (s : SegState31) : Nat := cfgWid (enc31 s)",
+"files": [
+"BusyBeaver/BB6/Accelerations/SegmentedReduction/M_1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LDHHH_0RA0RD/SolutionPart0.lean"
+],
+"matched": 500
+},
+"1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LD_1RC1RB_1RD0RA_0LE1LF_HHH1LA_1LA0LC/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB0LE_0RC0RA_1LC1RD_0LB0LE_1LA0LF_1LE---": {
+"fn": "step290",
+"code": "def dmConj (σ : Fin 6 → Fin 6) (f : Bool) (c : Cfg (Fin 2) (Fin 6)) : Cfg (Fin 2) (Fin 6) := ⟨c.q.map σ, if f then ⟨c.tape.head, c.tape.right, c.tape.left⟩ else c.tape⟩\ndef dmStart : State290 := toState s₀\ndef dmStep (s : State290) : Option (State290) := (step290 s).map (·.1)\ndef dmStr (s : State290) : String := cfgStr (enc290 s)\ndef dmWid (s : State290) : Nat := cfgWid (enc290 s)",
+"matched": 500
+},
+"1RB0LE_0RC0RA_1RD1RF_1LA0LD_1LD0RF_1RB---": {
+"fn": "stepBase",
+"code": "def dmConj (σ : Fin 6 → Fin 6) (f : Bool) (c : Cfg (Fin 2) (Fin 6)) : Cfg (Fin 2) (Fin 6) := ⟨c.q.map σ, if f then ⟨c.tape.head, c.tape.right, c.tape.left⟩ else c.tape⟩\ndef dmStart : BaseState := toBase s₀\ndef dmStep (s : BaseState) : Option (BaseState) := (stepBase s).map (·.1)\ndef dmStr (s : BaseState) : String := cfgStr (dmConj sigma207To491 false (encodeBase s))\ndef dmWid (s : BaseState) : Nat := cfgWid (dmConj sigma207To491 false (encodeBase s))",
+"matched": 500
+},
+"1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RAHHH/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LF_0RC0LC_1LA1LD_1RE1LC_HHH1RA_0LC0RD/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_HHH1LA/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_HHH0LD/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---": {
+"fn": "stepBase",
+"code": "def dmConj (σ : Fin 6 → Fin 6) (f : Bool) (c : Cfg (Fin 2) (Fin 6)) : Cfg (Fin 2) (Fin 6) := ⟨c.q.map σ, if f then ⟨c.tape.head, c.tape.right, c.tape.left⟩ else c.tape⟩\ndef dmStart : BaseState := toBase s₀\ndef dmStep (s : BaseState) : Option (BaseState) := (stepBase s).map (·.1)\ndef dmStr (s : BaseState) : String := cfgStr (dmConj sigma207To613 true (encodeBase s))\ndef dmWid (s : BaseState) : Nat := cfgWid (dmConj sigma207To613 true (encodeBase s))",
+"matched": 500
+},
+"1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RA1LB": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LFHHH_0RA1LB/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LFHHH_0RD1LB/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB0RA_1LC0RE_0LD0LB_1LA1LF_1RA0LF_1LC---": {
+"fn": "stepBase",
+"code": "def dmConj (σ : Fin 6 → Fin 6) (f : Bool) (c : Cfg (Fin 2) (Fin 6)) : Cfg (Fin 2) (Fin 6) := ⟨c.q.map σ, if f then ⟨c.tape.head, c.tape.right, c.tape.left⟩ else c.tape⟩\ndef dmStart : BaseState := toBase s₀\ndef dmStep (s : BaseState) : Option (BaseState) := (stepBase s).map (·.1)\ndef dmStr (s : BaseState) : String := cfgStr (dmConj sigma207To172 true (encodeBase s))\ndef dmWid (s : BaseState) : Nat := cfgWid (dmConj sigma207To172 true (encodeBase s))",
+"matched": 500
+},
+"1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0RC_1LC1RF_1RE0LD_1LC1LA_HHH1RD_0RB0RA/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB0RD_0LC0LF_1RD1LB_0RE---_1RA0LC_0LA1LF": {
+"fn": "stepMacro",
+"code": "instance : Inhabited MacroMode := ⟨.mAR⟩\ndef dmStart : MacroMode × List (ℕ × ℕ) × List (ℕ × Bool) := (((([.mAR,.mCR,.mBL] : List MacroMode).flatMap fun m => ([[],[(0,0)],[(1,0)],[(0,1)],[(2,0)],[(1,1)],[(0,2)],[(0,0),(0,0)],[(0,1),(0,0)],[(0,0),(1,0)],[(1,0),(0,0)],[(3,0)],[(0,3)]] : List (List (ℕ × ℕ))).flatMap fun l => ([[],[(0,false)],[(0,true)],[(1,false)],[(1,true)],[(0,false),(0,false)],[(0,true),(0,false)],[(0,false),(0,true)],[(2,false)],[(1,false),(0,false)]] : List (List (ℕ × Bool))).map fun r => ((m,l,r) : MacroMode × List (ℕ × ℕ) × List (ℕ × Bool))))[280]!)\ndef dmStep (s : MacroMode × List (ℕ × ℕ) × List (ℕ × Bool)) : Option (MacroMode × List (ℕ × ℕ) × List (ℕ × Bool)) := stepMacro s.1 s.2.1 s.2.2\ndef dmStr (s : MacroMode × List (ℕ × ℕ) × List (ℕ × Bool)) : String := cfgStr (evalMacroCfg s.1 s.2.1 s.2.2)\ndef dmWid (s : MacroMode × List (ℕ × ℕ) × List (ℕ × Bool)) : Nat := cfgWid (evalMacroCfg s.1 s.2.1 s.2.2)",
+"matched": 500
+},
+"1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB---": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LBHHH/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB0RF_1LC0RA_0LD0LB_1RD1LE_0RC0RA_1RA---": {
+"fn": "step290",
+"code": "def dmConj (σ : Fin 6 → Fin 6) (f : Bool) (c : Cfg (Fin 2) (Fin 6)) : Cfg (Fin 2) (Fin 6) := ⟨c.q.map σ, if f then ⟨c.tape.head, c.tape.right, c.tape.left⟩ else c.tape⟩\ndef dmStart : State290 := toState s₀\ndef dmStep (s : State290) : Option (State290) := (step290 s).map (·.1)\ndef dmStr (s : State290) : String := cfgStr (dmConj sigma290To550 true (enc290 s))\ndef dmWid (s : State290) : Nat := cfgWid (dmConj sigma290To550 true (enc290 s))",
+"matched": 500
+},
+"1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LD---_0RC0RD": {
+"fn": "stepSeg31",
+"code": "def dmStart : SegState31 := start287\ndef dmStep (s : SegState31) : Option (SegState31) := (stepSeg31 s).map (·.1)\ndef dmStr (s : SegState31) : String := cfgStr (enc287 s)\ndef dmWid (s : SegState31) : Nat := cfgWid (enc287 s)",
+"files": [
+"BusyBeaver/BB6/Accelerations/SegmentedReduction/M_1RB0RF_1LC1RF_1RA0LD_0LC0RE_1LDHHH_0RC0RD/SolutionPart0.lean"
+],
+"matched": 500
+},
+"1RB1LB_1LC0RE_0LE0LD_0LC---_1LA0RF_1RE1LC": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1LB_1LC0RE_0LE0LD_0LCHHH_1LA0RF_1RE1LC/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1LD_0LC1RC_1RA1RD_1LE0RB_HHH1LF_0LC0LA/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1RE---": {
+"fn": "stepSeg31",
+"code": "def dmStart : SegState31 := start143\ndef dmStep (s : SegState31) : Option (SegState31) := (stepSeg31 s).map (·.1)\ndef dmStr (s : SegState31) : String := cfgStr (enc143 s)\ndef dmWid (s : SegState31) : Nat := cfgWid (enc143 s)",
+"files": [
+"BusyBeaver/BB6/Accelerations/SegmentedReduction/M_1RB1LD_1LC0RE_1LA0LD_0LB0LE_0RB0LF_1REHHH/SolutionPart0.lean"
+],
+"matched": 500
+},
+"1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA": {
+"fn": "stepMacro",
+"code": "def dmStart : Sys := toSys s₀\ndef dmStep (s : Sys) : Option (Sys) := stepMacro s\ndef dmStr (s : Sys) : String := cfgStr (evalCfg s)\ndef dmWid (s : Sys) : Nat := cfgWid (evalCfg s)",
+"matched": 500
+},
+"1RB1LE_0RC---_1RD0LA_1RE0RB_0LA0LF_0LD1LF": {
+"fn": "stepMacro",
+"code": "instance : Inhabited MacroMode := ⟨.mAR⟩\ndef dmStart : MacroMode × List (ℕ × ℕ) × List (ℕ × Bool) := (((([.mAR,.mCR,.mBL] : List MacroMode).flatMap fun m => ([[],[(0,0)],[(1,0)],[(0,1)],[(2,0)],[(1,1)],[(0,2)],[(0,0),(0,0)],[(0,1),(0,0)],[(0,0),(1,0)],[(1,0),(0,0)],[(3,0)],[(0,3)]] : List (List (ℕ × ℕ))).flatMap fun l => ([[],[(0,false)],[(0,true)],[(1,false)],[(1,true)],[(0,false),(0,false)],[(0,true),(0,false)],[(0,false),(0,true)],[(2,false)],[(1,false),(0,false)]] : List (List (ℕ × Bool))).map fun r => ((m,l,r) : MacroMode × List (ℕ × ℕ) × List (ℕ × Bool))))[70]!)\ndef dmStep (s : MacroMode × List (ℕ × ℕ) × List (ℕ × Bool)) : Option (MacroMode × List (ℕ × ℕ) × List (ℕ × Bool)) := stepMacro s.1 s.2.1 s.2.2\ndef dmStr (s : MacroMode × List (ℕ × ℕ) × List (ℕ × Bool)) : String := cfgStr (evalMacroCfg s.1 s.2.1 s.2.2)\ndef dmWid (s : MacroMode × List (ℕ × ℕ) × List (ℕ × Bool)) : Nat := cfgWid (evalMacroCfg s.1 s.2.1 s.2.2)",
+"matched": 500
+},
+"1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1LF_1LC0RD_HHH1LD_1RB1RE_1LA0LB_0LA0LE/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1RA_1RCHHH_1RD0LD_1LE1RF_0RA1LD_0RC0LC/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1RD_1LC0RF_0LA0RA_1LE1RA_HHH1LB_0RA0LD/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1RD_1RC1LD_0LA1RA_1LE0RC_HHH1LF_0LA0LB/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB1RF_1LC0LB_1RE0LD_1LB0RF_0RA0RC_1RE---": {
+"fn": "stepBase",
+"code": "def dmConj (σ : Fin 6 → Fin 6) (f : Bool) (c : Cfg (Fin 2) (Fin 6)) : Cfg (Fin 2) (Fin 6) := ⟨c.q.map σ, if f then ⟨c.tape.head, c.tape.right, c.tape.left⟩ else c.tape⟩\ndef dmStart : BaseState := toBase s₀\ndef dmStep (s : BaseState) : Option (BaseState) := (stepBase s).map (·.1)\ndef dmStr (s : BaseState) : String := cfgStr (encodeBase s)\ndef dmWid (s : BaseState) : Nat := cfgWid (encodeBase s)",
+"matched": 500
+},
+"1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA": {
+"fn": "stepMacro",
+"files": [
+"BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RDHHH_0RC0LA/PriorGuarded.lean"
+],
+"matched": 500
+},
+"1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE": {
+"fn": null,
+"no_defs": [
+"encLeft",
+"encRight",
+"encStack1R",
+"encStack4L",
+"evalStackCfg",
+"main"
+],
+"no_rules": [
+"step_mCR_0"
+],
+"start": ".RetA [] default",
+"matched": 500
+},
+"1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE": {
+"fn": null,
+"no_defs": [
+"encLeft",
+"encRight",
+"encStack1R",
+"encStack4L",
+"evalStackCfg",
+"main"
+],
+"no_rules": [
+"step_mCR_0"
+],
+"start": ".RetA [] default",
+"matched": 500
+},
+"1RB---_0RC1RD_1LA0LA_1LE0RB_1LF1LE_1LC0LD": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"stepPlus_RetD_encStack_zero",
+"stepPlus_RetE0_tok0_encStack",
+"step_RetD_encStack_nil",
+"step_RetE_encStack_nil",
+"step_RetE_tok0_encStack"
+],
+"patterns": [
+"tok0"
+],
+"matched": 500
+},
+"1RB---_1LC0LC_1RD1LB_1LE1RD_0LA1LF_1LD0RF": {
+"fn": null,
+"matched": 500
+},
+"1RB---_1RC0LF_1RD1RD_1RE1RA_1LF0RC_1LC1LB": {
+"fn": null,
+"matched": 500
+},
+"1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA": {
+"fn": null,
+"matched": 500
+},
+"1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"step_mDR_0_0_0_fullW"
+],
+"matched": 500
+},
+"1RB0LA_1RC0RE_0LD0RF_1LA1LD_0RA1RE_---0LC": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"sweep_mAL_0true"
+],
+"matched": 500
+},
+"1RB0LB_1RC0LA_1RD---_0RE1LD_1LF0RF_1LA1RB": {
+"fn": null,
+"matched": 500
+},
+"1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD": {
+"fn": null,
+"matched": 500
+},
+"1RB0LC_1RC1RA_1RD0RF_0LE---_1LA1LE_0RA0RF": {
+"fn": null,
+"matched": 500
+},
+"1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"b1_one_zeros_halts",
+"bottom_odd_halve_B1",
+"even_turnaround_B1",
+"mode_B0_pos_right_nonhalting",
+"mode_B1_nonhalting",
+"mode_F_nonhalting",
+"odd_carry_B1",
+"odd_ge3_carry_B1"
+],
+"matched": 500
+},
+"1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---": {
+"fn": null,
+"no_defs": [
+"encLeft",
+"encRight",
+"encStack1L",
+"encStack4R",
+"evalStackCfg",
+"main"
+],
+"no_rules": [
+"step_mCR_0"
+],
+"matched": 500
+},
+"1RB0LF_1RC1RB_1RD0RA_1RE0RE_1LF---_0LD1LA": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"stepPlus_RetD_enc1_zero",
+"stepPlus_RetE0_tok0_enc1",
+"step_RetD_enc1_nil",
+"step_RetE_enc1_nil",
+"step_RetE_tok0_enc1"
+],
+"patterns": [
+"tok0"
+],
+"matched": 500
+},
+"1RB0RB_1LC---_0LA1LD_1RE0LC_1RF1RE_1RA0RD": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"stepPlus_RetD_enc1_zero",
+"stepPlus_RetE0_tok0_enc1",
+"step_RetD_enc1_nil",
+"step_RetE_enc1_nil",
+"step_RetE_tok0_enc1"
+],
+"patterns": [
+"tok0"
+],
+"matched": 500
+},
+"1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"full_round_718_preserves_validStack718",
+"mode_B_safe_avoids_CR_nil",
+"mode_F_safe_avoids_CR_nil",
+"round_A_even_ones_to_B_valid",
+"round_A_even_zeros_to_B_valid",
+"rule_F_zeros_mod1",
+"rule_F_zeros_mod1_valid",
+"rule_F_zeros_mod2",
+"rule_F_zeros_mod2_valid",
+"rule_F_zeros_nil",
+"validStack718_closed"
+],
+"matched": 500
+},
+"1RB0RB_1LC1RA_1LF0LD_0LE1LD_1RA1LC_---1LA": {
+"fn": null,
+"matched": 500
+},
+"1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"full_cycle_FL_singleton_even_sum",
+"full_cycle_FL_singleton_odd_sum",
+"mode_AR_cons_three_shield_closed",
+"mode_AR_cons_three_shield_step",
+"mode_AR_safe_valid_nonhalting",
+"mode_AR_zero_add_two_cons_three_shield_contract",
+"mode_BR_cons_three_shield_closed",
+"mode_BR_valid_nonhalting",
+"mode_FL_cons_three_shield_drain",
+"mode_FL_cons_two_three_shield_drain",
+"mode_FL_valid_nonhalting",
+"sweep_AR_any_one_three_shield_to_BR",
+"sweep_AR_any_one_three_to_BR",
+"sweep_AR_any_succ_three_shield_to_BR",
+"sweep_AR_any_zeros_one_even_zeros_one_three_shield_to_BR",
+"sweep_AR_any_zeros_one_even_zeros_succ_three_shield_to_BR",
+"sweep_AR_any_zeros_one_one_three_shield_to_BR",
+"sweep_AR_any_zeros_one_succ_three_shield_to_BR",
+"sweep_AR_any_zeros_succ_even_zeros_succ_three_shield_to_BR",
+"sweep_AR_any_zeros_succ_one_three_shield_to_BR",
+"sweep_AR_any_zeros_succ_succ_three_shield_to_BR",
+"sweep_AR_even_zeros_succ_three_shield_to_BR",
+"sweep_AR_odd_zeros_add_two_cons_three_shield_to_AR",
+"sweep_AR_odd_zeros_one_cons_three_shield_to_AR",
+"sweep_AR_odd_zeros_one_even_zeros_one_three_shield_to_BR",
+"sweep_AR_odd_zeros_one_even_zeros_succ_three_shield_to_BR",
+"sweep_AR_odd_zeros_one_one_three_shield_to_BR",
+"sweep_AR_odd_zeros_one_succ_three_shield_to_BR",
+"sweep_AR_odd_zeros_succ_cons_three_shield_to_AR",
+"sweep_AR_odd_zeros_succ_even_zeros_succ_three_shield_to_BR",
+"sweep_AR_odd_zeros_succ_one_three_shield_to_BR",
+"sweep_AR_odd_zeros_succ_succ_three_shield_to_BR",
+"sweep_AR_one_even_three_shield",
+"sweep_AR_one_odd_three_shield",
+"sweep_BR_any_cons_two_three_shield_closed",
+"sweep_BR_even_cons_three_shield_closed",
+"sweep_BR_odd_cons_two_three_shield_to_AR",
+"turnaround_AR_even_zeros_three",
+"turnaround_AR_odd_zeros_add_two_three_shield",
+"turnaround_AR_odd_zeros_one_three_shield",
+"turnaround_AR_odd_zeros_one_three_to_BR",
+"turnaround_AR_odd_zeros_three",
+"validStack41_closed",
+"validStack41_cons_three_shield_step"
+],
+"matched": 500
+},
+"1RB0RD_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---": {
+"fn": null,
+"no_defs": [
+"encLeft",
+"encRight",
+"encStack1L",
+"encStack4R",
+"evalStackCfg",
+"main"
+],
+"no_rules": [
+"step_mCR_0"
+],
+"start": ".RetD [] default",
+"matched": 500
+},
+"1RB0RE_0LC0RF_1LD1LC_1RA0LD_0RD1RE_---0LB": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"sweep_mDL_0true"
+],
+"matched": 500
+},
+"1RB0RE_0RC---_1LD1LE_1LE1LD_1RF0LC_1RA1RF": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"step_RetD_encStack_nil",
+"step_RetE_encStack_cons",
+"step_RetE_encStack_nil"
+],
+"matched": 500
+},
+"1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"stepPlus_RetD_enc1_zero",
+"stepPlus_RetE0_tok0_enc1",
+"step_RetD_enc1_nil",
+"step_RetE_enc1_nil",
+"step_RetE_tok0_enc1"
+],
+"patterns": [
+"tok0"
+],
+"matched": 500
+},
+"1RB0RF_0LC---_1LD1LC_1RE0LA_1RA1RD_0RD0RF": {
+"fn": null,
+"matched": 500
+},
+"1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"a_even_zeros_end",
+"a_mid_stack_bounce",
+"a_odd_zeros_sweep",
+"c_sweep_twos",
+"c_sweep_zero_twos_growth",
+"d_sweep_evenPosPrefix_all",
+"d_sweep_twos",
+"e_sweep_preserve_bottom_twos",
+"e_sweep_safe_of_bottom_twos",
+"mod4_two_succ_round_to_B",
+"mod4_zero_round_step",
+"quadratic_round_step",
+"round_DC_grow_twos_shield",
+"round_DC_self_heal_twos",
+"round_DC_stage1_zero_twos_to_six",
+"two_round_to_B"
+],
+"matched": 500
+},
+"1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB": {
+"fn": null,
+"matched": 500
+},
+"1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"c_even_zeros_end",
+"c_mid_stack_bounce",
+"c_odd_zeros_sweep",
+"c_sweep_twos",
+"c_sweep_zero_twos_growth",
+"d_sweep_evenPosPrefix_all",
+"d_sweep_twos",
+"e_sweep_preserve_bottom_twos",
+"e_sweep_safe_of_bottom_twos",
+"mod4_two_succ_round_to_D",
+"mod4_zero_round_step",
+"quadratic_round_step",
+"round_DC_grow_twos_shield",
+"round_DC_self_heal_twos",
+"round_DC_stage1_zero_twos_to_six",
+"two_round_to_D"
+],
+"matched": 500
+},
+"1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB": {
+"fn": null,
+"matched": 500
+},
+"1RB1LD_1RC0RC_1LD1RB_1LF0LE_0LA1LE_---1LB": {
+"fn": null,
+"matched": 500
+},
+"1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LB---": {
+"fn": null,
+"no_defs": [
+"encLeft",
+"encRight",
+"encStack1L",
+"encStack4R",
+"evalStackCfg",
+"main"
+],
+"no_rules": [
+"step_mCR_0"
+],
+"matched": 500
+},
+"1RB1LE_1RC1LF_0RD1RD_1LE0RE_0LA0LB_---1LE": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"d_countdown_step",
+"eb_ones_sweep",
+"turnaround_C_mod1_succ_safe"
+],
+"matched": 500
+},
+"1RB1LF_0RC1RC_1LD0RD_0LE0LA_1RA0LB_---1LD": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"c_countdown_step",
+"da_ones_sweep",
+"turnaround_B_mod1_succ_safe"
+],
+"matched": 500
+},
+"1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA": {
+"fn": null,
+"matched": 500
+},
+"1RB1RA_1LC0RB_1LE0LD_0LB1LD_0RA0LF_---0RE": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"sweep_mBR_0true"
+],
+"matched": 500
+},
+"1RB1RA_1LC0RD_1LD1LB_1LE0LF_0RA---_0LB0LF": {
+"fn": null,
+"matched": 500
+},
+"1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"step_RetD_enc1_nil",
+"step_RetE_enc1_cons",
+"step_RetE_enc1_nil"
+],
+"matched": 500
+},
+"1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---": {
+"fn": null,
+"no_defs": [
+"encLeft",
+"encRight",
+"encStack1L",
+"encStack4R",
+"evalStackCfg",
+"main"
+],
+"no_rules": [
+"step_mCR_0"
+],
+"start": ".RetD [] default",
+"matched": 500
+},
+"1RB1RA_1RC0RF_1RD0RD_1LE---_0LC1LF_1RA0LE": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"stepPlus_RetD_enc1_zero",
+"stepPlus_RetE0_tok0_enc1",
+"step_RetD_enc1_nil",
+"step_RetE_enc1_nil",
+"step_RetE_tok0_enc1"
+],
+"patterns": [
+"tok0"
+],
+"matched": 500
+},
+"1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB": {
+"fn": null,
+"start": ".cfgB [0] []",
+"matched": 500
+},
+"1RB1RC_1RC1RB_1LD0RA_1LE1LD_1LF0LC_0LA---": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"step_RetD_enc1_nil",
+"step_RetE_enc1_cons",
+"step_RetE_enc1_nil"
+],
+"matched": 500
+},
+"1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC": {
+"fn": null,
+"matched": 500
+},
+"1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE0RF": {
+"fn": null,
+"matched": 500
+},
+"1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC": {
+"fn": null,
+"no_defs": [
+"main"
+],
+"no_rules": [
+"step_mBR0_0_0_0_fullW"
+],
+"matched": 500
+},
+"1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---": {
+"fn": null,
+"matched": 500
 }
 }
 }

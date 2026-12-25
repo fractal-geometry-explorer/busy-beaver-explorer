@@ -225,16 +225,11 @@ def dmR15 : DMSt → Option (Option DMSt)
   | .evalSegCfg .mDL (0 :: Lt) R => some none
   | _ => none
 
--- R:segmented_step_sound
-def dmR16 : DMSt → Option (Option DMSt)
-  | .evalSegCfg m L R => some none
-  | _ => none
-
 def dmPad : DMSt → DMSt
   | .evalSegCfg a0 a1 a2 => .evalSegCfg a0 a1 a2
 
 def dmStep0 (s : DMSt) : Option (Option DMSt) :=
-  dmR0 s <|> dmR1 s <|> dmR2 s <|> dmR3 s <|> dmR4 s <|> dmR5 s <|> dmR6 s <|> dmR7 s <|> dmR8 s <|> dmR9 s <|> dmR10 s <|> dmR11 s <|> dmR12 s <|> dmR13 s <|> dmR14 s <|> dmR15 s <|> dmR16 s
+  dmR0 s <|> dmR1 s <|> dmR2 s <|> dmR3 s <|> dmR4 s <|> dmR5 s <|> dmR6 s <|> dmR7 s <|> dmR8 s <|> dmR9 s <|> dmR10 s <|> dmR11 s <|> dmR12 s <|> dmR13 s <|> dmR14 s <|> dmR15 s
 
 def dmStart : DMSt := .evalSegCfg .mCR [0, 0] []
 

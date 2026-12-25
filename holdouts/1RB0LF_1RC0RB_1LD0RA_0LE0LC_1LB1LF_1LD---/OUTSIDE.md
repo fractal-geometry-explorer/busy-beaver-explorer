@@ -9,7 +9,7 @@ Collected by `tools/outside/folders.py` on 25 December 2026. These are other peo
 - [SolutionPart0.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/SegmentedReduction/M_1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LDHHH/SolutionPart0.lean) (main at `b4d84c3`): reduction to a list of tape segments.
 - [SolutionPart2.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/SegmentedReduction/M_1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LDHHH/SolutionPart2.lean) (main at `b4d84c3`): reduction to a list of tape segments.
 - Their family name: Segmented Multi-Region Half-Tape. Their stated simulation reach: 10^28.5 steps (7 December snapshot, method not stated).
-- No runnable copy: the file proves its rules but has no step function we could extract. The rules are quoted below.
+- **Runnable copy:** [`outside/dm_map.lean`](outside/dm_map.lean), their proved rules, read as a rewriting system (rules we could not turn into code are left out). The first 500 tapes it gives were found, in order, in this machine's own run from blank tape.
 
 ### Their description
 
@@ -88,6 +88,6 @@ segmented_system_closed
 
 ## Used here
 
-- No runnable outside map, so no simulation here uses one.
+- DeepMind's map ran here for 838,860,799 macro steps (60 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
 - Deepest run in our ledger: 10^17.1 steps (trusted).
 - DeepMind states a deeper reach (10^28.5).

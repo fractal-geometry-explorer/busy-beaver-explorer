@@ -6,6 +6,7 @@ Every tape the program prints must occur in the direct run, in the same order; t
 At least MIN tapes must be found. --record writes the number found into maps.json. Needs Lean 4.34 ($LEAN).
 """
 import json
+import multiprocessing
 import os
 import subprocess
 import sys
@@ -67,7 +68,7 @@ def main(argv):
         maps = json.load(f)
     ms = argv or list(maps["machines"])
     bad = 0
-    with ThreadPoolExecutor(jobs) as lean, ProcessPoolExecutor(jobs) as direct:
+    with ThreadPoolExecutor(jobs) as lean, ProcessPoolExecutor(jobs, multiprocessing.get_context("spawn")) as direct:
         runs = [(m, lean.submit(tapes, m)) for m in ms]
         checks = []
         for m, r in runs:

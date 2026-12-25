@@ -136,7 +136,7 @@ a plain-Lean simulator for 75 of them: [`DEEPMIND_NEW_REDUCTIONS.md`](DEEPMIND_N
 ## Proofs and labels from outside
 
 **Before you simulate or analyse a machine, read its `OUTSIDE.md`.** It has the reductions and theorems other people
-published for that machine (DeepMind, busycoq, the wiki, the tracker, other repositories). For 213 machines
+published for that machine (DeepMind, busycoq, the wiki, the tracker, other repositories). For 290 machines
 `outside/dm_map.lean` is DeepMind's reduction as a program you can run. How to run it, and how to refresh these files:
 [`tools/outside/README.md`](../tools/outside/README.md). Which reductions nothing here uses yet:
 [`OUTSIDE_USAGE.md`](OUTSIDE_USAGE.md).
