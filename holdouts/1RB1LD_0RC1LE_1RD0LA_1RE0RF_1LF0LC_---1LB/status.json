@@ -137,6 +137,12 @@
    "where": "<code>py/list_map.py far 45</code>, <code>c/list_random.cpp</code>"
   },
   {
+   "level": "heuristic",
+   "title": "Any words behind the left end seem safe",
+   "text": "Tapes with one of three left ends, at least four words <code>1111110</code> or <code>111110</code> in any order, the head in state E, and any such words to the right: none of 91,440 short ones halts within 10<sup>5</sup> steps and none of 3,000 random longer ones within 10<sup>7</sup> steps. With fewer than four words on the left a few do halt. The real tape is never exactly of this form in the first 10<sup>9</sup> steps, because other blocks sit near the head, so this is not yet a rule for the real run. A search for a finite automaton of the left half (<code>tools/c/mergefar.cpp</code>) did not finish.",
+   "where": "<code>c/word_tapes.cpp</code>, README"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The halting transition is F0, and F is entered only from E reading a 0 (<code>1LF</code>), so a halt needs E to read a 0 with a 0 to its left. A round cannot do that, so a halt could only come during a conversion. In the map on block sizes a halt is one event: the last block at the left end runs out with one particular remainder mod 6. <b>Next step (25 December 2026).</b> Find a set of left parts that holds the run, is closed under the map and has no halting remainder.",

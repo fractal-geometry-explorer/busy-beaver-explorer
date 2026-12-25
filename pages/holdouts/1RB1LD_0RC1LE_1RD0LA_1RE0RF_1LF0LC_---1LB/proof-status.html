@@ -214,6 +214,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Whenever no block is left of the head, the run from blank tape is in one of 26 situations, none with a halting remainder (tape past 10<sup>160</sup> cells). About 550 lists of the usual form with random sizes up to 10<sup>14</sup> never left the 26 either, in about 96 million visits. Short random lists leave them in about 7% of 780,000 starts, and none halted within 6,000 list steps. This suggests, without proving it, that a finite description of the left part rules out a halt.</p>
         <p class="where"><code>py/list_map.py far 45</code>, <code>c/list_random.cpp</code></p>
       </div>
+      <div class="card">
+        <h3>Any words behind the left end seem safe</h3>
+        <p>Tapes with one of three left ends, at least four words <code>1111110</code> or <code>111110</code> in any order, the head in state E, and any such words to the right: none of 91,440 short ones halts within 10<sup>5</sup> steps and none of 3,000 random longer ones within 10<sup>7</sup> steps. With fewer than four words on the left a few do halt. The real tape is never exactly of this form in the first 10<sup>9</sup> steps, because other blocks sit near the head, so this is not yet a rule for the real run. A search for a finite automaton of the left half (<code>tools/c/mergefar.cpp</code>) did not finish.</p>
+        <p class="where"><code>c/word_tapes.cpp</code>, README</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
