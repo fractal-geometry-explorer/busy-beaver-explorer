@@ -132,10 +132,32 @@ lists (`resets.py moments`) the next list was regular in all 74,859 with a digit
   A(3) or B(1) for bit 0. (1,149 visits were cut off after 300,000 moves.) The real right end is 36 8 12 32 36 12 20 24 200 ...
   and does not change any more, and the whole list has 151,257 gaps, where these random ones have a few hundred.
 
-So the bits do not decide the question, as it seemed before: even if m falls to 1, the machine recovers when the right end is
-long enough. Everything rests on the length of the list. With fair bits the chance to fall from A(m) to A(1) is
-0.618^(m-1) (the root of r² + r = 1), about 6% from the last reset seen (B(5) with bit 1, which leads to A(7)), and a halt after it has a
-chance below 1 in 300,000 (none in 935,523 visits), so a halt has a chance below about 1 in a million.
+So the bits do not seem to decide the question: even if m falls to 1, the machine recovers in every trial with a right end this
+long. With fair bits the chance to fall from A(m) to A(1) is 0.618^(m-1) (the root of r² + r = 1), about 6% from the last reset
+seen (B(5) with bit 1, which leads to A(7)), and a halt after it has a chance below 1 in 300,000 (none in 935,523 visits),
+so a halt has a chance below about 1 in a million.
+
+**Is a long right end enough? No** (`lean/LongEnd.lean`, proved). Take the last eight runs of gaps 0 of the real run and put
+one more run 0^180 and a gap 175 to their left. `long_end_fails`: from its reset A(5) the machine reaches a reset with an
+irregular list. So the far part of the list matters too. What was measured on the way:
+
+- *A chain of smaller resets* (`resets.py chain 9,2,3,8 2`). Before the digits are used up the machine passes frames with an odd p,
+  a regular list and only digits on the right. When the gaps are 3 with at least 8 gaps 0 between them, each of these takes one
+  run 0^(4z) off the right end: p becomes 4z + 1, the digits get `1^2 0^(2z-4)` more, and the far end of the list gets a share of
+  z - 1 of the weight. The rest of the list comes back as it was.
+- *What a digit word is worth.* Let the capacity of a word be the sum of its digits with alternating signs plus half their number.
+  A trip does not change it (`d 0 e -> 0^(2d) (e+1)` and `d c s -> 0^(2d+1) c s'` both keep it), and a word allows about
+  2^capacity trips.
+- *When it fails* (`resets.py heavy`). Let z_1, z_2, ... be the runs in groups of four gaps 0, from the right end, and z the last run, with a
+  gap 4y - 1 behind it, y within 5 of z. With four and with eight runs of the real right end the next list was irregular only
+  for z ≥ sum (z_i - 1) + 2: 0 of 3,939 and 0 of 428 lists below that, 13% from there on at first and all of them 14 above. So it takes
+  a run and a gap that both weigh as much as everything to their right. The irregular lists that came up by themselves, about 1 in
+  4,500 runs with two or three runs of the real right end, have this shape: `3 0^8 3 0^36 3 0^8 3 0^16 7 0^8 7 11 3 0^88 87 ...`.
+- *It need not halt.* In 245,227 such lists, followed for up to four resets, there was no halt.
+- *The real run is far from it.* In its lists from 6,594 to 151,257 gaps one run weighs more than everything to its right, the
+  0^200 with 45 + m there, and the gap behind it is 3. Every other run beyond the first few is lighter by 28 or more.
+- *Gaps and zeros balance.* At every reset looked at the sum of (g + 1)/4 over the nonzero gaps is the number of groups of four
+  gaps 0 (without the last ones of a B(m)) plus m - 1 (m - 2 in some short lists): 30,913 = 30,909 + 4 at the last one.
 
 ## What it does
 
@@ -182,9 +204,11 @@ seconds; the same simulator checked in Lean:
     not on residues. A closed language cannot see it: from regular lists left of random digit words the next list is
     irregular in 5% of the trials with 3 digits and still in 2% with 11 (`resets.py words`).
   - The law stops at A(1), and nothing in sight keeps the bits from leading there.
-- So a proof has to show that a long right end also carries the machine over the irregular list after A(1). In numbers it does. The
-  two statements needed are of one kind: from a reset with a long right end, regular or as after A(1), a digit moment is
-  reached before two irregularities meet.
+- A long right end is not enough (`long_end_fails`). The statement to prove is: from a list in which no run of gaps 0 and gap
+  behind it both weigh about as much as everything to their right, a digit moment is reached, and the next list has the
+  same property. The first half looks within reach of an induction along the chain of smaller resets. For the second half there
+  is no idea yet: new runs and new gaps are made at the far end at every reset, and nothing known bounds them by the part that
+  is copied. The same has to be shown for the irregular list after A(1).
 - The overflow law and the epoch change as theorems; both should follow from the jump laws.
 
 ## Earlier approaches

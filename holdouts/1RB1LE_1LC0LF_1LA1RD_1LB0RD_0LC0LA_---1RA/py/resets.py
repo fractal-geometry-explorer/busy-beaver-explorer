@@ -23,6 +23,9 @@ usage: resets.py run SECONDS          the resets from blank tape against the law
        resets.py words SECONDS        random clean lists left of random digit words, not only gaps 0: the next list, by the
                                       number of digits
        resets.py split SECONDS [SEED] how the next list depends on m, on the kind and on the bit (see test_split)
+       resets.py heavy SECONDS [RUNS] lists with the last RUNS (4 to 8) runs of the real right end, then one more run of gaps 0 and
+                                      a gap, of any weight: when is the next list irregular?
+       resets.py chain Z1,Z2,... M    the smaller resets on the way: the word on the right holds only digits and p is odd
        resets.py frozen SECONDS       the run from A(6) at the real right end: how much of the right end stays from reset to
                                       reset
 
@@ -289,6 +292,59 @@ def test_split(seconds, seed=7):
     print("%d lists, %d of them change the bit; next resets as expected: %d, others: %d" % (lists, flips, right, wrong))
 
 
+def test_heavy(seconds, runs=4):
+    """the last run has 4z gaps 0, the gap behind it is 4y - 1; the runs on its right have 4 z_i gaps 0"""
+    random.seed(8)
+    deadline = time.time() + seconds
+    right_end = [9, 2, 3, 8, 9, 3, 5, 6][:runs]
+    total = sum(right_end)
+    table = {}
+    halts = 0
+    while time.time() < deadline:
+        z = max(1, total + random.randint(-12, 12))
+        y = max(1, z + random.randint(-5, 5))
+        L = [random.choice((3, 3, 7)) for _ in range(random.randint(0, 4))] + [4 * y - 1] + [0] * (4 * z) + [3]
+        for w in reversed(right_end):
+            L += [0] * (4 * w) + [3]
+        try:
+            p = next_reset(L, 4 * random.randint(2, 6) + 3, [], deadline + 20, 20000)
+        except Halt:
+            halts += 1
+            continue
+        if p is not None:
+            key = z - total + runs
+            row = table.setdefault(key, [0, 0])
+            row[0] += 1
+            row[1] += not clean(L)
+    print("z - (sum of z_i - 1)    irregular / tried        (%d halts)" % halts)
+    for key in sorted(table):
+        print("%19d    %9d / %d" % (key, table[key][1], table[key][0]))
+
+
+def capacity(R):
+    """log2, about, of the trips a digit word allows: the digits with alternating signs, and 1/2 for each"""
+    return sum((-1) ** i * (b // 4) + 0.5 for i, b in enumerate(reversed(R)))
+
+
+def chain(runs, m):
+    L, R = [3], []
+    for z in reversed(runs):
+        L += [0] * (4 * z) + [3]
+    p, first = 4 * m + 3, True
+    while True:
+        if not first:
+            up(L, p, R)
+            down(L, p, R)
+            walk(L, p, R)
+        if p % 2 and p > 3 and clean(L) and all(b % 4 == 1 for b in R[1:]):
+            gaps = " ".join("%d^%d" % (g, len(list(same))) for g, same in itertools.groupby(reversed(L)))
+            word = " ".join("%d^%d" % (b // 4, len(list(same))) for b, same in itertools.groupby(reversed(R[1:])))
+            print("p = %d  gaps %s  digits %s  capacity %.1f" % (p, gaps, word, capacity(R)))
+            if not R and not first:
+                return
+        p, first = step(L, p, R), False
+
+
 def test_words(seconds):
     random.seed(6)
     deadline = time.time() + seconds
@@ -325,8 +381,12 @@ def frozen(seconds):
 
 
 if __name__ == "__main__":
-    modes = {"tails": test_tails, "moments": test_moments, "split": test_split, "words": test_words, "frozen": frozen,
+    modes = {"tails": test_tails, "moments": test_moments, "split": test_split, "words": test_words, "heavy": test_heavy,
+             "frozen": frozen,
              "ends": test_ends, "run": run, "clean": test_clean, "law": test_law}
-    if len(sys.argv) < 3 or sys.argv[1] not in modes:
+    if len(sys.argv) < 3 or sys.argv[1] not in modes and sys.argv[1] != "chain":
         sys.exit(__doc__)
+    if sys.argv[1] == "chain":
+        chain([int(z) for z in sys.argv[2].split(",")], int(sys.argv[3]))
+        sys.exit()
     modes[sys.argv[1]](float(sys.argv[2]), *map(int, sys.argv[3:]))
