@@ -287,6 +287,18 @@ Still open: (1) either of these two; (2) the cases of `py/cycles.py` and `py/wal
 - `zig`: `L (10)^n 1 0 C> 1 R` reaches `L C> (10)^n 1 0 1 R` in 4n + 4 steps.
 - `run_right`: `L B> (10)^n R` reaches `L (01)^n B> R` in 2n steps.
 
+## A halt needs the regular stretch to run out, in Lean (25 December 2026)
+
+`lean/WallProof.lean` (`native_decide`): `halts_needs_short_end`, if the machine halts from blank tape, then at some time after step
+300,000 the head has at most 12 written cells to its right and the situation is not one of 41 listed turns. In each of these turns
+7 cells of the regular stretch (period 2) lie at most 4 cells to the left of the head (`turns_regular`, kernel). So the statement that a halt needs the tail of `10`s to be used up, argued by hand on the run-level model until now, is a theorem.
+The machine stays open: nothing here says that the stretch cannot run out.
+
+The certificate is two automata of 30 and 38 states, one reading each half of the tape from its far end; their closed set has 1,465
+situations, 49 of them exits. In the run all 41 turns occur, and no other situation that close to the end occurs from step
+9,643 to step 3·10^9 (`tools/c/short_end.cpp`, a direct count). Both Lean files are written by
+`python3 tools/py/dfapair_exit.py 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB R 2 5 5 5 4 3e5 1e6 holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/lean`.
+
 ## Status
 
 **Open.** Proved: the halting configurations, no halt in 10^7 steps (`lean/Blank.lean`), and the two sweeps. The

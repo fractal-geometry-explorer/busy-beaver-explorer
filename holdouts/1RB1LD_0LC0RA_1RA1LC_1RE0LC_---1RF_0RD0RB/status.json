@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> After step 43,506 the left end of the tape never moves again. The tape is an irregular region of ones-runs separated by single 0s, then a tail <code>(10)^n</code>. Each tick the head zigzags left across the tail and runs back, adding a cell. The two sweeps are proved in Lean. Unlike a counter, the irregular region grows in proportion to the number of ticks, and a tick can rewrite it at any depth. No structure that would decide halting has been found."
+  "<b>The question is open.</b> After step 43,506 the left end of the tape never moves again. The tape is an irregular region of ones-runs separated by single 0s, then a tail <code>(10)^n</code>. Each tick the head zigzags left across the tail and runs back, adding a cell. The two sweeps are proved in Lean. Unlike a counter, the irregular region grows in proportion to the number of ticks, and a tick can rewrite it at any depth. No structure that would decide halting has been found. Lean proves that it can halt only after the regular stretch at the right end of the tape has run out: the tail has to run out."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -115,7 +115,7 @@
   {
    "level": "heuristic",
    "title": "Draft rule table (batch decode pass, 2026-12-21): open-ended",
-   "text": "At 10^9 steps the 19999 visits to the tape ends show 9656 different kinds of change (4961 of them first seen in the second half); the 10 most common cover only 48%. Changes stay near the ends (only 20% of visits reach the far half; median 8 words changed). The accelerated run (rleaccel_rec, setting 6) reached about 10^7 steps. Commonest kinds: R-end visits A→A (4553 times): x0 at N3 → x0 + 2, rewriting 00 to 0 at N2 | R-end visits A→A (890 times): x0 at N3 → x0 − 1; z0 → 4, rewriting nothing to c^* at N2 | R-end visits A→A (786 times): x0 at M → x0 + 14, rewriting 00 c^* 0 c^* 0 c^* to nothing at M.",
+   "text": "At 10^9 steps the 19999 visits to the tape ends show 9656 different kinds of change (4961 of them first seen in the second half); the 10 most common cover only 48%. Changes stay near the ends (only 20% of visits reach the far half; median 8 words changed). The accelerated run (rleaccel_rec, setting 6) reached about 10^7 steps. Commonest kinds: R-end visits A\u2192A (4553 times): x0 at N3 \u2192 x0 + 2, rewriting 00 to 0 at N2 | R-end visits A\u2192A (890 times): x0 at N3 \u2192 x0 \u2212 1; z0 \u2192 4, rewriting nothing to c^* at N2 | R-end visits A\u2192A (786 times): x0 at M \u2192 x0 + 14, rewriting 00 c^* 0 c^* 0 c^* to nothing at M.",
    "where": "<code>holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
@@ -123,6 +123,12 @@
    "title": "It can only halt on untouched tape at the right end",
    "text": "Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its right have never been visited. The proof is a certificate of 146 local situations, checked by the kernel against a general theorem.",
    "where": "<code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "A halt needs the regular stretch at the right end to run out first",
+   "text": "If the machine halts from blank tape, then at some time after step 300,000 the head has at most 12 written cells to its right and the situation is not one of 41 listed turns, each of which has 7 cells of the regular stretch (period 2) next to the head. So the statement that a halt needs the tail of <code>10</code>s to be used up, argued by hand on the run-level model until now, is a theorem. The certificate is a closed set of 1,465 situations given by two small automata, checked by compiled code. In the run no other situation that close to the end occurs from step 9,643 to step 3&middot;10<sup>9</sup> (direct count).",
+   "where": "<code>halts_needs_short_end</code>, <code>lean/WallProof.lean</code> (written by <code>tools/py/dfapair_exit.py</code>)"
   },
   {
    "level": "open",
@@ -232,7 +238,7 @@
      "<p>Batch decode pass of 2026-12-21: the tape at each visit of the head to an end cell, read as words, and the change from one visit to the next at the same end, grouped into kinds. Observed on bounded runs, not proved (except the visit rules marked as Lean theorems). Full table: <code>holdouts/1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/DRAFT_RULES.md</code>.</p>",
      "<p>At 10<sup>9</sup> steps the 19999 visits to the tape ends show 9656 different kinds of change (4961 of them first seen in the second half); the 10 most common cover only 48%. Changes stay near the ends (only 20% of visits reach the far half; median 8 words changed). The accelerated run (rleaccel_rec, setting 6) reached about 10<sup>7</sup> steps.</p>",
      "<p>Words: <code>a = 1111110</code>, <code>b = 10</code>, <code>c = 1</code>, <code>d = 110</code>, <code>e = 11111101111</code>. Commonest kinds of change at 10<sup>9</sup> steps (<code>N</code><i>j</i>: the <i>j</i>-th word from the end the head is at, <code>F</code><i>j</i> from the other end, <code>M</code> inside):</p>",
-     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>4553</td><td>R A→A</td><td>N3 c</td><td>at N2: <code>00</code> &rarr; <code>0</code></td><td>x0 at N3 → x0 + 2</td></tr><tr><td>890</td><td>R A→A</td><td>N3 d</td><td>at N2: <code>∅</code> &rarr; <code>c^*</code></td><td>x0 at N3 → x0 − 1; z0 → 4</td></tr><tr><td>786</td><td>R A→A</td><td>M c</td><td>at M: <code>00 c^* 0 c^* 0 c^*</code> &rarr; <code>∅</code></td><td>x0 at M → x0 + 14</td></tr><tr><td>779</td><td>R A→A</td><td>N5 d, N3 c</td><td>at N4: <code>∅</code> &rarr; <code>c^* 0 c^*</code></td><td>x0 at N5 → x0 − 1; x1 at N3 → x1 − 5; z0 → 6; z1 → 2</td></tr><tr><td>779</td><td>R A→A</td><td>N3 a</td><td>at N2: <code>∅</code> &rarr; <code>c^*</code></td><td>x0 at N3 → x0 − 1; z0 → 8</td></tr><tr><td>775</td><td>R A→A</td><td>M a, N1 b</td><td>at N7: <code>c^* 00 c^* 0 c^*</code> &rarr; <code>∅</code></td><td>x0 at M → x0 + 2; x1 at N1 → x1 + 1</td></tr></tbody></table></div>"
+     "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>visits</th><th>end, states</th><th>exponents moved</th><th>words rewritten</th><th>laws</th></tr></thead><tbody><tr><td>4553</td><td>R A\u2192A</td><td>N3 c</td><td>at N2: <code>00</code> &rarr; <code>0</code></td><td>x0 at N3 \u2192 x0 + 2</td></tr><tr><td>890</td><td>R A\u2192A</td><td>N3 d</td><td>at N2: <code>\u2205</code> &rarr; <code>c^*</code></td><td>x0 at N3 \u2192 x0 \u2212 1; z0 \u2192 4</td></tr><tr><td>786</td><td>R A\u2192A</td><td>M c</td><td>at M: <code>00 c^* 0 c^* 0 c^*</code> &rarr; <code>\u2205</code></td><td>x0 at M \u2192 x0 + 14</td></tr><tr><td>779</td><td>R A\u2192A</td><td>N5 d, N3 c</td><td>at N4: <code>\u2205</code> &rarr; <code>c^* 0 c^*</code></td><td>x0 at N5 \u2192 x0 \u2212 1; x1 at N3 \u2192 x1 \u2212 5; z0 \u2192 6; z1 \u2192 2</td></tr><tr><td>779</td><td>R A\u2192A</td><td>N3 a</td><td>at N2: <code>\u2205</code> &rarr; <code>c^*</code></td><td>x0 at N3 \u2192 x0 \u2212 1; z0 \u2192 8</td></tr><tr><td>775</td><td>R A\u2192A</td><td>M a, N1 b</td><td>at N7: <code>c^* 00 c^* 0 c^*</code> &rarr; <code>\u2205</code></td><td>x0 at M \u2192 x0 + 2; x1 at N1 \u2192 x1 + 1</td></tr></tbody></table></div>"
     ]
    }
   ]

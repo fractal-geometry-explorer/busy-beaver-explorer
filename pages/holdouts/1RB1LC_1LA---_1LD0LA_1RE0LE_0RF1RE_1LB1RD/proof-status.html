@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, and it is now a question about one end of the tape.</b> Every move of the machine belongs to one of two <em>sweeps</em> that rewrite the tape a few cells at a time (Lean, for every tape): a left sweep in state C turns <code>b 1</code> into <code>1 &not;b</code> and <code>1010</code> into <code>1111</code> and turns back at <code>1 1 0</code>; a right sweep in state E turns <code>0 1^k 0</code> (k odd) into <code>0 (10)^((k-1)/2) 1 1</code> and turns back at an even run. Lean proves that the run from blank tape can halt only at the pattern <code>0 0 1 C&gt;0</code>. Since no rule writes two zeros side by side, that needs the left end of the tape, which is <code>(111110)^n</code>: its first word stops the one parity of left sweep that could halt there. In 3&middot;10<sup>10</sup> steps every left sweep that reached the end was of the safe parity, and none of the others came within 318 cells of it. At the right end the rounds (P, Q) &rarr; (P &minus; 2, Q + 2) are proved in Lean; a phase end is a walk of sweeps into the tape left of the block that stops at the first <em>stopper</em> (a word <code>1^k 0</code>, k &ge; 2, whose 0 has the sweep's parity): a near stopper gives P&prime; = 2P + c (the chain 37, 85, ..., 3,145,717 eats one word <code>1^7 0</code> per doubling), no stopper sends the sweeps across the whole tape and P&prime; restarts small.</p>
+      <p><b>The question is open, and it is now a question about one end of the tape.</b> Every move of the machine belongs to one of two <em>sweeps</em> that rewrite the tape a few cells at a time (Lean, for every tape): a left sweep in state C turns <code>b 1</code> into <code>1 &not;b</code> and <code>1010</code> into <code>1111</code> and turns back at <code>1 1 0</code>; a right sweep in state E turns <code>0 1^k 0</code> (k odd) into <code>0 (10)^((k-1)/2) 1 1</code> and turns back at an even run. Lean proves that the run from blank tape can halt only at the pattern <code>0 0 1 C&gt;0</code>. Since no rule writes two zeros side by side, that needs the left end of the tape, which is <code>(111110)^n</code>: its first word stops the one parity of left sweep that could halt there. In 3&middot;10<sup>10</sup> steps every left sweep that reached the end was of the safe parity, and none of the others came within 318 cells of it. At the right end the rounds (P, Q) &rarr; (P &minus; 2, Q + 2) are proved in Lean; a phase end is a walk of sweeps into the tape left of the block that stops at the first <em>stopper</em> (a word <code>1^k 0</code>, k &ge; 2, whose 0 has the sweep's parity): a near stopper gives P&prime; = 2P + c (the chain 37, 85, ..., 3,145,717 eats one word <code>1^7 0</code> per doubling), no stopper sends the sweeps across the whole tape and P&prime; restarts small. Lean proves that it can halt only after the regular stretch at the left end of the tape has run out: the region (111110)^n at the left end has to be broken first.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -147,6 +147,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs the regular stretch at the left end to run out first</h3>
+        <p>If the machine halts from blank tape, then at some time after step 300,000 the head has at most 16 written cells to its left and the situation is not one of 42 listed turns, each of which has 12 cells of the regular stretch (period 6) next to the head. So the left end cannot give a halt as long as its first words are intact, for whatever comes from the irregular tape: the argument about the parity of the left sweeps, made by hand until now, is covered by a theorem. The certificate is a closed set of 13,751 situations given by two small automata, checked by compiled code. In the run no other situation that close to the end occurs from step 6,452 to step 3&middot;10<sup>9</sup> (direct count).</p>
+        <p class="where"><code>halts_needs_short_end</code>, <code>lean/WallProof.lean</code> (written by <code>tools/py/dfapair_exit.py</code>)</p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

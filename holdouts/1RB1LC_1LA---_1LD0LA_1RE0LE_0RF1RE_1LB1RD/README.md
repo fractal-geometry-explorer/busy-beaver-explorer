@@ -104,6 +104,18 @@ parity fixed by the block, and everything depends on where its first stopper is:
 phase starts are found on the tape itself, so it also sees a few starts that `phases.py` skips (P = 23 and 7 after
 phases 15 and 19).
 
+## A halt needs the regular stretch to run out, in Lean (25 December 2026)
+
+`lean/WallProof.lean` (`native_decide`): `halts_needs_short_end`, if the machine halts from blank tape, then at some time after step
+300,000 the head has at most 16 written cells to its left and the situation is not one of 42 listed turns. In each of these turns
+12 cells of the regular stretch (period 6) lie at most 4 cells to the right of the head (`turns_regular`, kernel). So the left end cannot give a halt as long as its first words are intact, for whatever comes from the irregular tape: the argument about the parity of the left sweeps, made by hand until now, is covered by a theorem.
+The machine stays open: nothing here says that the stretch cannot run out.
+
+The certificate is two automata of 85 and 102 states, one reading each half of the tape from its far end; their closed set has 13,751
+situations, 62 of them exits. In the run all 42 turns occur, and no other situation that close to the end occurs from step
+6,452 to step 3·10^9 (`tools/c/short_end.cpp`, a direct count). Both Lean files are written by
+`python3 tools/py/dfapair_exit.py 1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD L 6 6 5 6 4 3e5 2e6 holdouts/1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/lean`.
+
 ## Status
 
 Open.
