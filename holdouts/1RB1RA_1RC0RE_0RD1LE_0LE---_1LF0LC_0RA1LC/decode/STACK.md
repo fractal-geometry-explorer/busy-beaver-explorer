@@ -446,11 +446,37 @@ In more than 2 million random words no even pair came later either.
 
 Touching walls do come up for a while: `4 1 4` appears in about 1 of 75,000 random words, through `1 0 3 4`, `3 6 1 4`, `3 4 1 4`, `3 2 1 4`, `3 0 1 4`. So "walls never touch" is not an invariant, and a proof has to allow for this.
 
+## At one fixed place: all trips at once
+
+**Every word of the separated form with at most 360 entries never halts, whatever the number of trips.** This is exact and exhaustive (`oneway/places.cpp`, 30 seconds). It holds for all trips but a bounded length; `separated.py` holds for all lengths but 60 trips.
+
+**The idea.** Cut the word at one place. A trip that stops to the left of the cut does nothing to its right. So everything to the right depends only on the list of states in which trips pass the cut. At the left end every trip is a plain pass (state W, `p = 2`).
+After any finite prefix the list is a few states and then plain passes for ever. One more entry turns one list into the next, and that computation ends, because the entry settles (after at most 141 trips here). Two prefixes with the same list are the same from there on, so a
+breadth-first search over lists covers all words.
+
+| words | up to | lists | result |
+|---|---|---|---|
+| separated walls | 360 entries | 2,219,031 | no halt |
+| only entries 1 and 3 | any length | | no halt, see below |
+| any entries 1, 3, 4 | 156 entries | | shortest halting word has 156 entries |
+
+The last row shows that the method finds halts: with touching walls the first one is `1 (1 4)^55 1 1 (1 4)^13 1 1 1 4 1 4 1 3 1 4 1 1 1 3 4 4 1`, 156 entries. A brute-force program without lists agrees on all 82,198 separated words of up to 11 entries, and its lists agree on 1,500 random longer words.
+Near-repeating random words with separated walls (1.4 billion entries, all trips) also gave no halt, and no even pair made from a single entry; with touching walls there is about one such pair per word.
+
+**Entries 1 and 3 only: safe for ever, any length.** A plain pass, or a pass that has just read a 1 or a 3, reads and writes only 1s and 3s and then stops or leaves in one of the same three states. The halt needs a 0.
+
+**What stops a proof for all lengths.** The number of lists grows about like the cube of the length, because the waits between unusual trips can be anything. A list holds at most 6 unusual trips for words of up to 360 entries. Tried without success:
+
+- One set of allowed states per place, without memory. This cannot work: it allows the same states before and after a wall, so it would also show that touching walls are safe, which is false. (Millions of random tests did not notice this.)
+- Places that remember how they were made and their last 1 to 4 kinds of passes: 54 variants reach a halt by mixing histories or do not close.
+- Treating every long wait as one symbol: no halt, but still growing at 800,000 lists.
+- A law that waits grow: false, a wait of any length can be followed by none.
+
 ## Next steps
 
 The remainders stay out of reach, but the section above says that they may not matter: a halt needs at least three fronts close together at the untouched end. In order:
 
-- Prove the claim about separated walls for all trips. Automatic searches for a closed set did not finish (see above), so the next try is by hand: follow one front between two walls with the front laws, and treat the short passage through `4 1 4` as its own case.
+- Prove the claim about separated walls for all trips and all lengths. The lists of the last section are the better object: at most a few unusual trips, with free waits between them. So describe them by formulas in the waits, and check one entry on each formula.
 - Go through all meetings of two fronts at the untouched end as a finite table, for a proof instead of a search.
 - Find a bound on how close the third front can be when two meet there. This is the hard part, since remainders decide which fronts survive.
 
