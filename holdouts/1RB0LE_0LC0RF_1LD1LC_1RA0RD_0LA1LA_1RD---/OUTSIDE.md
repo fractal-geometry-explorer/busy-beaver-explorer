@@ -94,4 +94,4 @@ Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
 ## Used here
 
 - DeepMind's map ran here for 40,894,463 macro steps (10 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
-- Deepest run in our ledger: 10^13.0 steps (trusted).
+- Deepest run in our ledger: 10^19.0 steps (trusted).
