@@ -8,26 +8,37 @@
  "home": "../index.html",
  "source": "holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 25 December 2026 it was settled here: it halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is a sequence of domains, each a periodic pattern (mostly built from <code>10</code>, <code>0111</code> and blocks of 1s), separated by walls that barely move. At the left end a block of 1s grows by about two cells per visit of the head until it is frozen into a domain of <code>10</code>s, and a new block starts. The right end grows by one cell at rare events (62 in 3&middot;10<sup>9</sup> steps). No macro map is known."
+  "<b>It halts</b> (Lean theorem, 25 December 2026: kernel-checked lemmas plus 114 statements evaluated by compiled Lean code). The halting step is number 47,162,564,222,853,064,997, about 4.72&middot;10<sup>19</sup> (exact count by a program, not part of the Lean proof). The head reads the fatal 1 more than 5.36 billion cells to the left of the start. The reason such a long run can be followed: whenever the head enters a cell from the right, it comes back to the right in a state fixed in advance. So the cells form a one-way line of small devices, each turning the word of head visits it receives into the word it passes on, and long stretches of blank tape can be treated as single devices."
  ],
- "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A list of periodic domains with frozen walls; no macro map and no halting mechanism beyond the local pattern (F reads 1).",
-  "proof": "No random model yet.",
-  "basis": "none (status: no macro map known; no halt in 6.38*10^10 steps)",
-  "confidence": "low"
- },
  "claims": [
+  {
+   "level": "native",
+   "title": "The machine halts from blank tape (Lean theorem, 25 December 2026)",
+   "text": "<code>theorem halts : HaltsFromBlank</code>. The part of the tape right of the start sends 2156 letters (visits of the head) to the left before the halt (<code>source</code>). They pass through 109 blank blocks of 2<sup>4</sup> to 2<sup>30</sup> cells, one theorem <code>check .ok S w g u = true</code> for each, and make F read a 1 in the next block, which starts 5,368,709,120 cells left of the start (<code>c109</code>, <code>check .hlt</code>). Three more blocks show that the 2,734,559,535 letters sent further left before the halt all come back. That the evaluator <code>check</code> says something true about the machine is proved in the kernel (<code>Stops.step</code>, <code>Stops.here</code>, <code>Takes.step</code>). The 113 blocks and the 387,408 steps of the right part are evaluated by compiled Lean code. Axioms: <code>propext</code>, <code>Classical.choice</code>, <code>Quot.sound</code> and the 114 <code>native_decide</code> axioms.",
+   "where": "<code>lean/Halts.lean</code>, <code>lean/blocks/</code>, <code>lean/Words.lean</code>; run <code>lean/check_halt.sh</code> (a few minutes)"
+  },
+  {
+   "level": "kernel",
+   "title": "The tape is a one-way cascade",
+   "text": "If the head enters a cell from the right in state A, C, D or F, and the cells further left always send it back, it returns to the right in state B, A, B or B. In state E it returns in state F if the cell holds 0 and in B if it holds 1. Meanwhile the cell passes a fixed word of visits on to its left neighbour: on 0, A gives nothing, C gives A, D gives CAC, E and F give nothing; on 1, A gives AC, C gives D, D gives E or EC (the left neighbour holds 0 or 1), E gives FC, and F halts.",
+   "where": "<code>r0A</code> &hellip; <code>r1F</code>, <code>Rel</code>, <code>HRel</code>, <code>lean/Cascade.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The fast evaluator is sound",
+   "text": "Blank blocks of 2<sup>S</sup> cells are kept as binary trees with a table of what each tree does with a letter repeated 2<sup>j</sup> times. Whatever the table and the guesses given to it, an answer &ldquo;ok&rdquo; or &ldquo;halts&rdquo; is true of the machine.",
+   "where": "<code>Takes.step</code>, <code>Stops.step</code>, <code>Stops.here</code>, <code>lean/Fast.lean</code>; <code>halts_of_src</code>, <code>lean/Source.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The halt is at step 47,162,564,222,853,064,997",
+   "text": "The steps are counted block by block, from the halting block back to the start, each block cut at the exact letter that is under way when the machine halts: 47,162,564,222,852,677,589 steps left of the start and 387,408 at the start and right of it, the halting step included. The counting was compared with a cell-by-cell run for 372 cuts in blocks of 8, 32 and 128 cells, and the whole count with the raw machine at three moments (steps 25,977, 1,564,989 and 4,333,513); all agree. With only the first 2155 letters there is no halt.",
+   "where": "<code>c/cascade.cpp</code>, <code>c/direct.cpp</code>, <code>py/steps.py</code>"
+  },
   {
    "level": "kernel",
    "title": "The halting configurations",
@@ -105,27 +116,41 @@
    "title": "Draft rule table (batch decode pass, 2026-12-21): scattered",
    "text": "At 10^9 steps the 9114 visits to the tape ends show 1843 different kinds of change (592 of them first seen in the second half); the 10 most common cover only 68%. A visit often changes the tape far from the end the head came from (49% of visits change a word in the far half; median 6 words changed, 90th percentile 640): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 6204 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps; between its phase starts there are 7 kinds of change in 7 phases. Commonest kinds: L-end visits C→C (3261 times): x0 at N0 → x0 + 4; z0 → 7, rewriting 0 a^* 0 a^* 0100 to 0100 a^* 0 at M | L-end visits C→C (687 times): x0 at N0 → x0 + 4; x1 at M → x1 + 1; z0 → 3; z1 → 2·y3 + 5, rewriting a^* 0 c^* a^* 0 c^* to 0 a^* 0 a^* at M | L-end visits C→C (653 times): x0 at N0 → x0 + 4; z0 → 3; z1 → 3; z2 → 7, rewriting 0 a^* 0 c^* a^* 0100 to 0100 a^* 0 a^* 0 a^* 0 at M.",
    "where": "<code>holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
-  },
-  {
-   "level": "open",
-   "title": "Does it halt from blank tape?",
-   "text": "Not known. Next step: Find what freezes the left block (a signal from the right end?), the sequence of block lengths, and the rewriting rules of the domains; then accelerate by domain events. <b>Next step (5 December 2026).</b> Find what freezes the left block, the sequence of block lengths, and the rewriting rules of the domains; then accelerate by domain events. The right end grows only at rare events (62 in 3&middot;10<sup>9</sup> steps); listing the tape at each of them is the cheapest way to see whether the domains are a counter.",
-   "where": "README.md, Further work"
   }
  ],
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/lean/check.sh",
+  "holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/lean/check_halt.sh      # the halt; a few minutes, 3 files at a time, about 4 GB",
+  "g++ -O2 -std=c++20 -o cascade holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/c/cascade.cpp && mkdir -p blocks && ./cascade word 2156 > w0.txt && ./cascade run w0.txt blocks 4 40 800 99999 50 > run.log   # about 2 minutes, 6 GB",
+  "./cascade exact blocks run.log && python3 holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/py/steps.py w0.txt      # the halting step",
+  "python3 holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/py/gen_blocks.py blocks run.log      # rewrites lean/Words.lean, lean/blocks/ and lean/Halts.lean",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB--- 1000000000",
-  "python3 holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/py/rules.py      # rewrites lean/Rules.lean",
-  "python3 holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/py/analyse.py image   # the defect picture",
   "python3 holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/py/rules.py      # rewrites lean/Rules.lean",
   "python3 holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/py/analyse.py image   # the defect picture",
   "python3 holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/py/route.py        # rewrites lean/Route.lean"
  ],
  "explainer": {
-  "lede": "Nobody knows. This machine builds its tape out of domains, stretches of different repeating patterns with walls that barely move. A block of ones grows at one end and is frozen into a new domain again and again.",
+  "lede": "It halts, at step 47,162,564,222,853,064,997 (about 4.72&middot;10<sup>19</sup>). The tape looks like a landscape of domains and walls, but underneath it is a one-way line of tiny devices: each cell turns the visits it receives into visits to its left neighbour. That makes the run short enough to follow exactly, down to its end more than five billion cells from the start.",
   "facts": [
+   {
+    "level": "native",
+    "value": "halts",
+    "text": "Lean theorem: kernel-checked lemmas and 114 statements evaluated by compiled Lean code.",
+    "added": true
+   },
+   {
+    "level": "trusted",
+    "value": "4.72&middot;10<sup>19</sup> steps",
+    "text": "The halting step is number 47,162,564,222,853,064,997.",
+    "added": true
+   },
+   {
+    "level": "native",
+    "value": "&gt; 5.36&middot;10<sup>9</sup> cells",
+    "text": "How far left of the start the machine reads the fatal 1.",
+    "added": true
+   },
    {
     "level": "trusted",
     "value": "6.38&middot;10<sup>10</sup> steps",
@@ -162,20 +187,29 @@
   },
   "sections": [
    {
+    "id": "cascade",
+    "eyebrow": "The key",
+    "heading": "A one-way line of cells",
+    "html": [
+     "<p>Follow the head each time it steps onto some cell from the right. Until it comes back, everything happens at that cell and further left. For this machine the state in which it comes back is fixed in advance: a visit in state A comes back in B, C in A, D in B, F in B, and E in F or B depending on whether the cell held 0 or 1. So the cells to the right never learn anything else about what happened on the left.</p><p>That turns the tape into a production line. A visit is a <b>letter</b>; each cell receives a word of letters, one after the other, changes its own bit, and passes a new word on to its left neighbour. The rules are few: on a 0, C passes on A, D passes on CAC, and A, E, F pass on nothing; on a 1, A passes on AC, C passes on D, D passes on E or EC, E passes on FC. F on a 1 is the halt.</p>",
+     "<div class=\"card\" style=\"padding:12px\">\n<p><b>Send a word through the cells.</b> The first row is the word that arrives from the right; each row below shows one\ncell of a tape that starts blank: what it holds afterwards, and the word it passes on to its left neighbour. The word below\nis the start of the machine's real one. If F meets a 1, the machine halts.</p>\n<p><label>word (A, C, D, E, F) <input id=\"dbw\" value=\"DCACDDCACEADACEDECFCDACACACDDDCACECACD\" size=\"44\"></label> <button id=\"dbgo\">send</button></p>\n<pre id=\"dbout\" style=\"max-height:360px;overflow:auto;font-size:12px\"></pre></div>\n<script>\n(function(){\n  function send(word){\n    var cells=[0], out=[], halt=-1;\n    function enter(i,x){\n      if(halt>=0) return;\n      while(cells.length<i+2) cells.push(0);\n      while(out.length<i+1) out.push(\"\");\n      var one=cells[i], q;\n      if(!one){ q={A:\"\",C:\"A\",D:\"CAC\",E:\"\",F:\"\"}[x]; if(x==\"A\"||x==\"D\"||x==\"E\") cells[i]=1; }\n      else if(x==\"F\"){ halt=i; return; }\n      else if(x==\"D\"){ if(cells[i+1]) q=\"EC\"; else { q=\"E\"; cells[i]=0; } }\n      else { q={A:\"AC\",C:\"D\",E:\"FC\"}[x]; if(x==\"C\") cells[i]=0; }\n      for(var k=0;k<q.length&&halt<0;k++){ out[i]+=q[k]; enter(i+1,q[k]); }\n    }\n    for(var k=0;k<word.length&&halt<0;k++) enter(0,word[k]);\n    return [cells,out,halt];\n  }\n  function cut(w){ return w.length>150 ? w.slice(0,150)+\" ... (\"+w.length+\" letters)\" : (w||\"(nothing)\"); }\n  function go(){\n    var w=document.getElementById(\"dbw\").value.toUpperCase().replace(/[^ACDEF]/g,\"\").slice(0,200);\n    var r=send(w), s=\"arrives:  \"+cut(w)+\"\\n\";\n    r[1].forEach(function(o,i){ s+=\"cell \"+String(i+1).padStart(4)+\" holds \"+r[0][i]+\", passes on \"+cut(o)+(r[2]==i?\"   <- F reads 1: halt\":\"\")+\"\\n\"; });\n    document.getElementById(\"dbout\").textContent=s;\n  }\n  document.getElementById(\"dbgo\").onclick=go; go();\n})();\n</script>"
+    ]
+   },
+   {
+    "id": "halt",
+    "eyebrow": "The end",
+    "heading": "How the halt was found",
+    "html": [
+     "<p>Since information moves only to the left, a whole block of blank cells is again one device, and a block of twice the size is two of them in a row. The words have long repeating stretches, so a table of what a block does with a letter repeated 2, 4, 8, &hellip; times covers billions of letters at once. The right part of the tape sends out 2156 letters before the halt; passing them through blocks of up to a billion cells takes about two minutes.</p><p>The walls between domains are places where the pattern of a word is broken. Most meetings of walls are harmless. In the block that starts 5,368,709,120 cells left of the start, an F is sent onto a 1. From the pattern this looks like a meeting of two walls, but that reading is not proved. The word on its way there is about 3 billion letters long.</p><p>Lean checks the same computation: the rules of the cells and the table method are proved, and the 113 blocks and the right part are evaluated by its compiled code. The halting step, 47,162,564,222,853,064,997, was counted by a separate program.</p>"
+    ]
+   },
+   {
     "id": "domains",
     "eyebrow": "Emergent behaviour",
     "heading": "Domains and walls",
     "html": [
      "<figure style=\"margin:1em 0\"><img src=\"defects.png\" alt=\"defect picture of 1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---\" style=\"width:100%;max-width:900px;image-rendering:pixelated;border:1px solid var(--line);background:#fff\"/><figcaption style=\"font-size:0.9em;color:var(--muted)\">One row every 2 visits of the head to the left end, in state E (time runs down), 6&middot;10<sup>7</sup> steps; grey where the tape repeats with period 4, dark where it does not. Vertical lines are walls between domains.</figcaption></figure>",
-     "<p>The tape is made of stretches of different repeating patterns (domains) separated by walls that stay in place. At the left end, a block of 1s grows by about two cells per visit of the head; at some moment the whole block is turned into a domain of <code>10</code>s (the grey wedges) and a new block starts. The domains are then rewritten by later sweeps into other patterns (dark), while their walls stay put. The right end grows by one cell at rare events.</p><p>A halt needs F reading 1; no candidate configuration has been seen. What triggers the freezing of the block, and what the domains encode, is the next thing to find.</p>"
-    ]
-   },
-   {
-    "id": "next",
-    "eyebrow": "Next",
-    "heading": "What to try next",
-    "html": [
-     "<p><b>Next step (5 December 2026).</b> Find what freezes the left block, the sequence of block lengths, and the rewriting rules of the domains; then accelerate by domain events. The right end grows only at rare events (62 in 3&middot;10<sup>9</sup> steps); listing the tape at each of them is the cheapest way to see whether the domains are a counter.</p>"
+     "<p>The tape is made of stretches of different repeating patterns (domains) separated by walls that stay in place. At the left end, a block of 1s grows by about two cells per visit of the head; at some moment the whole block is turned into a domain of <code>10</code>s (the grey wedges) and a new block starts. The domains are then rewritten by later sweeps into other patterns (dark), while their walls stay put. The right end grows by one cell at rare events.</p><p>A halt needs F reading 1. It happens far to the left of everything shown here, and looks like two of the walls meeting in the wrong way (an observation, not proved).</p>"
     ]
    },
    {
@@ -187,7 +221,7 @@
      "<svg viewBox=\"0 0 560 240\" role=\"img\" aria-label=\"cells visited on each side against steps, log scales\" style=\"width:100%;max-width:560px;height:auto;font:11px var(--mono);\"><line x1=\"40.0\" x2=\"40.0\" y1=\"20.0\" y2=\"200\" stroke=\"var(--line)\"/><text x=\"40.0\" y=\"216\" text-anchor=\"middle\" fill=\"var(--muted)\">2^4</text><line x1=\"116.8\" x2=\"116.8\" y1=\"20.0\" y2=\"200\" stroke=\"var(--line)\"/><text x=\"116.8\" y=\"216\" text-anchor=\"middle\" fill=\"var(--muted)\">2^8</text><line x1=\"193.6\" x2=\"193.6\" y1=\"20.0\" y2=\"200\" stroke=\"var(--line)\"/><text x=\"193.6\" y=\"216\" text-anchor=\"middle\" fill=\"var(--muted)\">2^12</text><line x1=\"270.4\" x2=\"270.4\" y1=\"20.0\" y2=\"200\" stroke=\"var(--line)\"/><text x=\"270.4\" y=\"216\" text-anchor=\"middle\" fill=\"var(--muted)\">2^16</text><line x1=\"347.2\" x2=\"347.2\" y1=\"20.0\" y2=\"200\" stroke=\"var(--line)\"/><text x=\"347.2\" y=\"216\" text-anchor=\"middle\" fill=\"var(--muted)\">2^20</text><line x1=\"424.0\" x2=\"424.0\" y1=\"20.0\" y2=\"200\" stroke=\"var(--line)\"/><text x=\"424.0\" y=\"216\" text-anchor=\"middle\" fill=\"var(--muted)\">2^24</text><line x1=\"500.8\" x2=\"500.8\" y1=\"20.0\" y2=\"200\" stroke=\"var(--line)\"/><text x=\"500.8\" y=\"216\" text-anchor=\"middle\" fill=\"var(--muted)\">2^28</text><line x1=\"40\" x2=\"520\" y1=\"200.0\" y2=\"200.0\" stroke=\"var(--line)\"/><text x=\"34\" y=\"204.0\" text-anchor=\"end\" fill=\"var(--muted)\">2^0</text><line x1=\"40\" x2=\"520\" y1=\"160.4\" y2=\"160.4\" stroke=\"var(--line)\"/><text x=\"34\" y=\"164.4\" text-anchor=\"end\" fill=\"var(--muted)\">2^4</text><line x1=\"40\" x2=\"520\" y1=\"120.8\" y2=\"120.8\" stroke=\"var(--line)\"/><text x=\"34\" y=\"124.8\" text-anchor=\"end\" fill=\"var(--muted)\">2^8</text><line x1=\"40\" x2=\"520\" y1=\"81.2\" y2=\"81.2\" stroke=\"var(--line)\"/><text x=\"34\" y=\"85.2\" text-anchor=\"end\" fill=\"var(--muted)\">2^12</text><line x1=\"40\" x2=\"520\" y1=\"41.6\" y2=\"41.6\" stroke=\"var(--line)\"/><text x=\"34\" y=\"45.6\" text-anchor=\"end\" fill=\"var(--muted)\">2^16</text><path d=\"M40.0,177.0 L59.2,168.6 L78.4,167.1 L97.6,161.3 L116.8,161.3 L136.0,154.0 L155.2,148.0 L174.4,142.8 L193.6,137.4 L212.8,132.9 L232.0,127.2 L251.2,122.6 L270.4,117.4 L289.6,112.2 L308.8,106.5 L328.0,100.3 L347.2,95.2 L366.4,90.3 L385.6,84.7 L404.8,80.1 L424.0,75.2 L443.2,70.1 L462.4,65.3 L481.6,60.1 L500.8,54.9 L520.0,49.9\" fill=\"none\" stroke=\"var(--accent)\" stroke-width=\"2\"/><path d=\"M40.0,190.1 L59.2,184.3 L78.4,184.3 L97.6,180.2 L116.8,174.4 L136.0,172.2 L155.2,170.3 L174.4,168.6 L193.6,165.8 L212.8,164.5 L232.0,162.3 L251.2,159.5 L270.4,157.2 L289.6,155.2 L308.8,152.9 L328.0,151.4 L347.2,149.6 L366.4,148.4 L385.6,147.3 L404.8,146.0 L424.0,144.7 L443.2,143.6 L462.4,142.8 L481.6,142.0 L500.8,141.1 L520.0,140.2\" fill=\"none\" stroke=\"var(--head)\" stroke-width=\"2\"/><text x=\"520\" y=\"24.0\" text-anchor=\"end\" fill=\"var(--fg2)\"><tspan fill=\"var(--accent)\">&#9632; left of start</tspan>  <tspan fill=\"var(--head)\">&#9632; right of start</tspan>  (steps across, cells up)</text></svg>",
      "<p>After 10<sup>9</sup> steps the tape spans 49,910 cells (36,650 left of the start, 65 right), with a density of 1s of 0.719.</p>",
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>left</td><td>955,741,458</td><td><code>D&gt;0 1^1907 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>left</td><td>971,487,092</td><td><code>D&gt;0 1^2367 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>left</td><td>987,131,016</td><td><code>D&gt;0 1^3139 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>right</td><td>699,154,672</td><td><code>1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0</code></td></tr><tr><td>right</td><td>832,367,993</td><td><code>1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0</code></td></tr><tr><td>right</td><td>920,769,226</td><td><code>1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0</code></td></tr></tbody></table></div>",
-     "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+     "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>.</p>"
     ]
    },
    {
@@ -203,7 +237,8 @@
    }
   ]
  },
- "family": "Domain builder: a block of ones at the fast end frozen into ever longer domains",
- "summary": "A block of ones grows at the left end and is periodically frozen into a new domain of 10s; the tape is a growing list of periodic domains with stationary walls, and the slow right end grows by one cell at rare events; halting needs F reading 1. Accelerated run: no halt in 6.38e10 steps.",
- "decision": "open"
+ "family": "Domain builder: a one-way cascade of cells",
+ "summary": "Each cell answers a visit of the head from the right in a way fixed in advance, so the tape is a one-way line of small devices; the domains and walls are the patterns of the words they pass on. Halts at step 47,162,564,222,853,064,997, more than 5.36 billion cells left of the start: a Lean theorem since 25 Dec 2026 (kernel-checked lemmas, 114 statements evaluated by compiled Lean code).",
+ "decision": "halts",
+ "decision_level": "native"
 }

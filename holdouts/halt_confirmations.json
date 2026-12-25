@@ -129,6 +129,15 @@
     "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/data/cert_final.log",
     "holdouts/1RB0LE_1RC1RB_1RD0RA_0RE---_1LF1LA_1LA1LF/data/cert_segments.txt"
    ]
+  },
+  "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---": {
+   "kind": "proof",
+   "text": "Lean theorem halts : HaltsFromBlank (25 December 2026). Kernel-checked lemmas (the tape is a one-way cascade of cells; the evaluator is sound) reduce the halt to 114 closed statements evaluated by compiled Lean code (native_decide): 113 blank blocks and the part of the run right of the start. The halting step, 47,162,564,222,853,064,997, is counted by c/cascade.cpp and is not part of the proof.",
+   "where": [
+    "holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/lean/Halts.lean",
+    "holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/lean/check_halt.sh",
+    "holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/c/cascade.cpp"
+   ]
   }
  },
  "odds": {}
