@@ -201,6 +201,32 @@ not there with `0110` either, whatever the next cell is.
 Not known: why. The question is now about the stored side alone: does the head, in these two positions, ever meet
 `11010010` or `10000010`? Longer lists of short forbidden words (up to 12 cells) did not settle it.
 
+## How the stored side is built up (25 December 2026)
+
+Between five modes of the head there are 62 moves, listed by `py/moves.py` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`. Three matter
+for the stored side:
+
+- **P** writes: it reads the other side as pieces `01`, `101`, `1101` and stores `10`, `100`, `1000` for them, until it meets `00`.
+- **k** (with the helpers D and E) takes stored words away again and writes them, respelled, to the other side.
+- **K** turns the head round.
+
+So the stored side is best read as a list of gaps: the number of `0`s after each `1`. Proved in `lean/Gaps.lean` (kernel, about
+75 seconds and 4.5 GB of memory), as long as no source turns up:
+
+- a gap is at most 3, except right at the top, where it can be 4 or 5 for a moment;
+- a gap of 3 is only found among the last few cells, never deeper; no two gaps in a row are 0 below the top, and a gap 0 is not followed by a gap of 2 or more (`Built`,
+  `Clean`; the exact places are in the list `marks`).
+
+This removes two of the four sources above, because `10000010` has a gap of 5. **A halt needs the stored word `11010010`**, the
+gaps 0, 1, 2, 1, right before the head (`halt_needs_word`, `never_halts_without_word`).
+
+Measured in 10^9 steps (`c/gaps.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 4; every 16th mark, the 40 gaps nearest to the head): at
+10,653,677 marks the word `11010010` is not stored anywhere at the marks k and K, neither at the top nor deeper.
+
+Not known: why. Followed further back in the same way, the word needs other words such as `11010110110`, these need others, and
+their number grows with every round (7, 6, 7, 8, 19, 39 in one search), so this chain does not end by itself. A closure over
+all words of up to 18 cells on both sides also still reaches a halt.
+
 ## Halting
 
 Proved (kernel, `lean/Halt.lean`): F1 is the halting transition and F is entered only by A1 (0RF), so one step before any
@@ -248,6 +274,7 @@ that each follow a few counters.
 | `lean/Fork.lean` | a halt needs an unsafe fork (kernel, hand-written) |
 | `lean/Both.lean` | both sides stay clean, and the five dangerous words (kernel, hand-written) |
 | `lean/Source.lean` | the four sources of a dangerous fork (kernel, hand-written) |
+| `lean/Gaps.lean` | the stored side as a list of gaps, and the one stored word a halt needs (kernel, hand-written) |
 | `lean/Halt.lean` | the halting pattern `A>1 1` (kernel, hand-written) |
 | `py/rules.py` | writes `lean/Rules.lean` with `tools/py/bbtools/symtm.py` |
 | `py/observe.py` | turn tapes, block lists, shifted comparisons, head path, pre-halt counts |
