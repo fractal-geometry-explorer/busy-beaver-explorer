@@ -10,6 +10,7 @@ Unlike in odometer.py, token 2 does not divide by 3. One visit to a 2 depends on
   1 2^m   ends with a 0 on top and the 2s moved below it; this is done rule by rule.
 So a stack is a row of binary counters and multipliers, and any number of visits is one pass over it with big numbers. A visit
 that runs off the left end (the stack is used up) is done rule by rule. Every step count is exact.
+The rules and the jump are proved in tools/lean/TM/Multiplier.lean.
 """
 
 W = ["0010", "1010", "110", "010"]          # the tokens on the tape, read from the head outwards

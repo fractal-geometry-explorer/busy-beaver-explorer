@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "Twin counters: the jump proved, and one event a halt needs",
+ "text": "For 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- and 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- the jump over many visits is now proved in Lean, and a program proved right follows both from blank tape for 10^100 steps without a halt. Lean also proves that a halt needs a visit that empties the whole stack while the word next to the head begins 011. In 10^100 steps about 17,000 visits empty the stack, none of them on such a word, but nothing yet rules it out.",
+ "rests": "Lean; the 10^100 steps use native_decide, 10^12 the kernel alone. The counts are computation.",
+ "machines": [
+  "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
+  "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---"
+ ]
+}

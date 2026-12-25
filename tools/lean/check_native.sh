@@ -42,6 +42,7 @@ cc() {  # cc SRC_DIR FILE NAME
 }
 for f in Basic Fin CTL ListFrame Sync Insert Shield Resync Rounds RLE MapOrbit RSim MacroRules Tame MacroRun PdsExit DfaPair; do cc "$HERE" "TM/$f.lean" "TM_$f"; done
 cc "$HERE" TM.lean TM_all
+if (cd "$DIR" && grep -q "^import TM.Multiplier" $MODS); then cc "$HERE" TM/Multiplier.lean TM_Multiplier; fi
 for f in $MODS; do m="${f%.lean}"; cc "$DIR" "$f" "M_${m//\//_}"; done
 "$LEANC" -shared -o "$NAT/lib.so" "$NAT"/*.o -Wl,--no-gc-sections
 for f in "$@"; do

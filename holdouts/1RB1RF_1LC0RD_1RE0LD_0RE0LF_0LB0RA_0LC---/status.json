@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> It halts only when F reads a 1, which has not happened in 10<sup>99</sup> steps (5&middot;10<sup>11</sup> of them by direct simulation). The tape holds a binary counter at the left end, a second binary counter in the middle whose overflow increments it, and a tail at the right that the middle counter reads at every count. Lean proves the increment of the left counter, the reset, carry and settle rules of the middle one, and what one read does to the tail: the tail is a base-3 counter written in 3-cell digits, and a read adds one to it. Lean also proves that every read of a tail of digits and markers <code>0101</code> ends, and that a carry reaching a row of k markers passes on as 2^(k-1) increments of the digits beyond. Not proved: that every count makes exactly one such read, and, for the overflows that meet a one, what the read they start does to the tail (Lean has what an overflow does at the left end). A halt could only come from these."
+  "<b>The question is open.</b> It halts only when F reads a 1, which has not happened in 10<sup>100</sup> steps (proved in Lean by compiled evaluation). The tape holds a binary counter at the left end, a second binary counter in the middle whose overflow increments it, and a tail at the right that the middle counter reads at every count. Lean proves the increment of the left counter, the reset, carry and settle rules of the middle one, and what one read does to the tail: the tail is a base-3 counter written in 3-cell digits, and a read adds one to it. Lean also proves that every read of a tail of digits and markers <code>0101</code> ends, and that a carry reaching a row of k markers passes on as 2^(k-1) increments of the digits beyond. Not proved: that every count makes exactly one such read, and, for the overflows that meet a one, what the read they start does to the tail (Lean has what an overflow does at the left end). A halt could only come from these."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -83,10 +83,28 @@
    "where": "<code>ov_one</code>, <code>ov_two</code>, <code>lean/Overflow.lean</code>, <code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/gen_overflow.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "The jump over many visits, and 10<sup>12</sup> steps",
+   "text": "DeepMind's step rules (a word that B reads and a stack of tokens that C visits) with exact step counts, and the jump over many visits to the stack: two tokens are a binary digit, and a row of m tokens <code>110</code> (read from the head) on top of a zero digit stays as it is and passes 2, 7, 24, 82, &hellip; visits on for each visit it gets (m = 1, 2, 3, 4), for every m. A program that uses the rules and the jump is proved right for any stack, and by it the machine makes 10<sup>12</sup> steps from blank tape without a halt.",
+   "where": "<code>block</code>, <code>vis_sound</code>, <code>follow_sound</code> in <code>tools/lean/TM/Multiplier.lean</code>; <code>runs_kernel</code>, <code>lean/Jump.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "What a halt needs",
+   "text": "The machine halts only after a visit that empties the whole stack while the word begins <code>011</code>. If every visit made on such a word comes back out of the stack, the machine never halts.",
+   "where": "<code>not_halts_of_visits</code>, <code>lean/Jump.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "native",
+   "title": "No halt in the first 10<sup>100</sup> steps",
+   "text": "The proved program above, evaluated by compiled code (<code>native_decide</code>), about a minute. 10<sup>50</sup> steps are part of the ordinary check.",
+   "where": "<code>runs_deep</code>, <code>lean/JumpDeep.lean</code>, <code>lean/check_deep.sh</code>; <code>runs_native</code>, <code>lean/Jump.lean</code>"
   },
   {
    "level": "trusted",
@@ -108,15 +126,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 10<sup>99</sup> steps",
-   "text": "DeepMind's proved step rules (a word that the head reads and a stack of tokens), with our own jump over many visits to the stack and exact step counts: 75,383 rules and jumps in 400 seconds. The jump: a block of m tokens 2 above a token 0 stays as it is and passes 2, 7, 24, 82, &hellip; visits on for each visit it gets (m = 1, 2, 3, 4), so the stack is a row of binary counters and multipliers. The jump is tested, not proved: 3,000 random configurations, and more than 690 whole tapes of the run up to 8.8&middot;10<sup>9</sup> steps, agree with the direct run in tape and step count.",
-   "where": "<code>tools/outside/counters/multiplier.py</code>, <code>tools/outside/counters/run.py run 400 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---</code>"
-  },
-  {
-   "level": "trusted",
-   "title": "What must happen before a halt",
-   "text": "A halt needs the word to begin <code>10111</code>. The word began <code>1011</code>, one cell from that, 878 times in the 10<sup>99</sup> steps, about 9 times for each factor of ten, the last time after 10<sup>99</sup> steps. The run could only get there after a visit that empties the whole stack while the word begins <code>011</code>: on every stack of up to 5 tokens and every word of up to 7 cells, no other step makes a <code>111</code> behind the front of the word (tested, not proved for longer ones). That has not happened so far as followed: in the first 10<sup>61</sup> steps, 122 visits ran the stack dry: 116 on a blank word, and 6 on a word that began 1101, 001, 0001 (three times) or 0100.",
-   "where": "<code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/dryvisits.py</code>"
+   "title": "How close the run comes to a halt",
+   "text": "In the first 10<sup>100</sup> steps 16,310 visits empty the stack (counting the visits inside a visit), 5,044 of them on a word that begins <code>010</code>, none on <code>011</code>. The word began <code>011</code> only 112 times, about once per factor of ten, and each time the stack had room for many more visits: after 10<sup>10</sup> steps for more than 2<sup>1.7 e</sup> at step 10<sup>e</sup>. That is not a proof: a row of tokens on top can use up a stack of any size in one visit, and among small stacks and words chosen freely some do lead to a halt.",
+   "where": "<code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/lean/Watch.lean</code>"
   },
   {
    "level": "trusted",
@@ -206,16 +218,16 @@
   "./tmrun 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 500000000000",
   "python3 tools/outside/counters/run.py check 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
   "python3 tools/outside/counters/run.py run 400 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
-  "python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/dryvisits.py",
+  "holdouts/1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/lean/check_deep.sh",
   "gcc -O2 -o tailwin holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/c/tailwin.c && ./tailwin 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 20000000000 250000000 150000 > win.txt && python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/tailcheck.py win.txt && python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/cyclecheck.py win.txt"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has been followed for 10<sup>99</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
+  "lede": "Nobody knows. Started on a blank tape, this Turing machine has been followed for 10<sup>100</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
    {
-    "level": "native",
-    "value": "10<sup>7</sup> steps",
-    "text": "No halt, proved in Lean; the first 10,000 by the kernel alone."
+    "level": "kernel",
+    "value": "<code>011</code>",
+    "text": "A halt needs a visit that empties the stack on a word that begins so."
    },
    {
     "level": "heuristic",
@@ -223,9 +235,9 @@
     "text": "The growth shape of the two sides of the tape (see below)."
    },
    {
-    "level": "trusted",
-    "value": "10<sup>99</sup> steps",
-    "text": "No halt, with jumps that are tested, not proved; 5&middot;10<sup>11</sup> steps by direct simulation."
+    "level": "native",
+    "value": "10<sup>100</sup> steps",
+    "text": "No halt, proved in Lean with compiled evaluation; 10<sup>12</sup> by the kernel alone."
    }
   ],
   "presets": [

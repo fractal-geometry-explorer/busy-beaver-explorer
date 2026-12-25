@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> It halts only when F reads a 1, which has not happened in 10<sup>100</sup> steps (5&middot;10<sup>11</sup> of them by direct simulation). The tape holds a binary counter at the left end, a second binary counter in the middle whose overflow increments it, and a tail at the right that the middle counter reads at every count. Lean proves the increment of the left counter, the reset, carry and settle rules of the middle one, and what one read does to the tail: the tail is a base-3 counter written in 3-cell digits, and a read adds one to it. Lean also proves that every read of a tail of digits and markers <code>0101</code> ends, and that a carry reaching a row of k markers passes on as 2^(k-1) increments of the digits beyond. Not proved: that every count makes exactly one such read, and, for the overflows that meet a one, what the read they start does to the tail (Lean has what an overflow does at the left end). A halt could only come from these.</p>
+      <p><b>The question is open.</b> It halts only when F reads a 1, which has not happened in 10<sup>100</sup> steps (proved in Lean by compiled evaluation). The tape holds a binary counter at the left end, a second binary counter in the middle whose overflow increments it, and a tail at the right that the middle counter reads at every count. Lean proves the increment of the left counter, the reset, carry and settle rules of the middle one, and what one read does to the tail: the tail is a base-3 counter written in 3-cell digits, and a read adds one to it. Lean also proves that every read of a tail of digits and markers <code>0101</code> ends, and that a carry reaching a row of k markers passes on as 2^(k-1) increments of the digits beyond. Not proved: that every count makes exactly one such read, and, for the overflows that meet a one, what the read they start does to the tail (Lean has what an overflow does at the left end). A halt could only come from these.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -161,6 +161,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>ov_one</code>, <code>ov_two</code>, <code>lean/Overflow.lean</code>, <code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/gen_overflow.py</code></p>
       </div>
       <div class="card">
+        <h3>The jump over many visits, and 10<sup>12</sup> steps</h3>
+        <p>DeepMind's step rules (a word that B reads and a stack of tokens that C visits) with exact step counts, and the jump over many visits to the stack: two tokens are a binary digit, and a row of m tokens <code>110</code> (read from the head) on top of a zero digit stays as it is and passes 2, 7, 24, 82, &hellip; visits on for each visit it gets (m = 1, 2, 3, 4), for every m. A program that uses the rules and the jump is proved right for any stack, and by it the machine makes 10<sup>12</sup> steps from blank tape without a halt.</p>
+        <p class="where"><code>block</code>, <code>vis_sound</code>, <code>follow_sound</code> in <code>tools/lean/TM/Multiplier.lean</code>; <code>runs_kernel</code>, <code>lean/Jump.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>What a halt needs</h3>
+        <p>The machine halts only after a visit that empties the whole stack while the word begins <code>011</code>. If every visit made on such a word comes back out of the stack, the machine never halts.</p>
+        <p class="where"><code>not_halts_of_visits</code>, <code>lean/Jump.lean</code></p>
+      </div>
+      <div class="card">
         <h3>One round of the run is one map on a word</h3>
         <p>Between rounds the tape is a word on the right of the head, the cells 0, 0, 1 in the direction away from it (the head on the second, in state B) and blank beyond. One round puts 10 in front of the word and visits it once: a visit starts in state A on the 0 next to the word and ends in state D when the head leaves that 0 on the other side. The run gets there at step 35 with the word 100101. If every round's visit ends, the machine never halts; if one halts, so does the machine. Every machine with the same six table entries (up to names and mirror) has this form, 13 open ones here.</p>
         <p class="where"><code>not_halts_of_rounds</code>, <code>halts_of_round</code>, <code>lean/Push.lean</code>; the general theorem is <code>tools/lean/TM/Push.lean</code></p>
@@ -172,6 +182,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>100</sup> steps</h3>
+        <p>The proved program above, evaluated by compiled code (<code>native_decide</code>), about a minute. 10<sup>50</sup> steps are part of the ordinary check.</p>
+        <p class="where"><code>runs_deep</code>, <code>lean/JumpDeep.lean</code>, <code>lean/check_deep.sh</code>; <code>runs_native</code>, <code>lean/Jump.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
@@ -192,14 +207,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tmrun 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 500000000000</code></p>
       </div>
       <div class="card">
-        <h3>No halt in the first 10<sup>100</sup> steps</h3>
-        <p>DeepMind's proved step rules (a word that the head reads and a stack of tokens), with our own jump over many visits to the stack and exact step counts: 76,384 rules and jumps in 400 seconds. The jump: a block of m tokens 2 above a token 0 stays as it is and passes 2, 7, 24, 82, &hellip; visits on for each visit it gets (m = 1, 2, 3, 4), so the stack is a row of binary counters and multipliers. The jump is tested, not proved: 3,000 random configurations, and more than 690 whole tapes of the run up to 8.8&middot;10<sup>9</sup> steps, agree with the direct run in tape and step count.</p>
-        <p class="where"><code>tools/outside/counters/multiplier.py</code>, <code>tools/outside/counters/run.py run 400 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---</code></p>
-      </div>
-      <div class="card">
-        <h3>What must happen before a halt</h3>
-        <p>A halt needs the word to begin <code>10111</code>, or <code>0111</code> in the second reading mode (state D). The word began <code>1011</code>, one cell from that, 846 times in the 10<sup>100</sup> steps, about 9 times for each factor of ten, the last time after 10<sup>99</sup> steps. The run could only get there after a visit that empties the whole stack while the word begins <code>011</code>: on every stack of up to 5 tokens and every word of up to 7 cells, no other step makes a <code>111</code> behind the front of the word (tested, not proved for longer ones). That has not happened so far as followed: in the first 10<sup>54</sup> steps, 109 visits ran the stack dry: 103 on a blank word, and 6 on a word that began 1101, 001, 0101 (three times) or 0000.</p>
-        <p class="where"><code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/dryvisits.py</code></p>
+        <h3>How close the run comes to a halt</h3>
+        <p>In the first 10<sup>100</sup> steps 17,124 visits empty the stack (counting the visits inside a visit), 5,075 of them on a word that begins <code>010</code>, none on <code>011</code>. The word began <code>011</code> only 101 times, about once per factor of ten, and each time the stack had room for many more visits: after 10<sup>10</sup> steps for more than 2<sup>1.7 e</sup> at step 10<sup>e</sup>. That is not a proof: a row of tokens on top can use up a stack of any size in one visit, and among small stacks and words chosen freely some do lead to a halt.</p>
+        <p class="where"><code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/lean/Watch.lean</code></p>
       </div>
       <div class="card">
         <h3>Where the twins differ</h3>
@@ -284,7 +294,7 @@ gcc -O2 -o zper holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/c/zper.c &amp
 ./tmrun 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 500000000000
 python3 tools/outside/counters/run.py check 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---
 python3 tools/outside/counters/run.py run 400 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---
-python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/dryvisits.py
+holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/lean/check_deep.sh
 gcc -O2 -o tailwin holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/c/tailwin.c &amp;&amp; ./tailwin 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 20000000000 250000000 150000 &gt; win.txt &amp;&amp; python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/tailcheck.py win.txt &amp;&amp; python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/cyclecheck.py win.txt</code></pre>
   </section>
   <footer>

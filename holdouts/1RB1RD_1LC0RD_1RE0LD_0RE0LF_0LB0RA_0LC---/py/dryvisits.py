@@ -5,6 +5,8 @@ at most at the very front, and, in twin 2a's second reading mode (state D), if i
   small   for every stack of at most 5 tokens and every clean word of at most 7 cells, one step: no halt, and the next word
           is clean, except after a dry visit on a word that begins 011
   run     follows the run from blank tape for SECONDS and lists the dry visits on a word that is not blank
+Only whole visits are counted here, not the visits inside one that runs dry (lean/Watch.lean counts those too). What the small
+cases show is proved in general in tools/lean/TM/Multiplier.lean (not_halts_of_visits).
 usage: python3 dryvisits.py [SECONDS]   (about 10 seconds, plus SECONDS for each twin; default 25)"""
 import itertools
 import os
