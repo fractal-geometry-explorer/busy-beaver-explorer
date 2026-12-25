@@ -54,3 +54,24 @@ At @SAME@ more ends the machine finds the same state and cells at every visit si
 
 **No end here is a proof.** In every row some trip of each period leaves the cells compared, so something further in could still change what comes back. A row
 with 0 trips at a halting end would be the place to start a proof that the machine never halts, and there is none.
+
+## Can the cycle be proved from the end alone?
+
+For the @SEALED@ ends above that are the only place where the machine can halt, the hoped-for proof is: whatever is further in, the head always comes back in a harmless
+way. `sealed.cpp` tests it. It keeps the last C cells of the real run and the state in which the head leaves them, replaces the rest of the tape by random cells, and
+runs on for up to 200,000 steps, 4,000 times for each C. The numbers are the runs that halt at that end.
+
+**For @UNSAFE@ of the @SEALED@ the hoped-for statement is false even with 256 cells kept**: there is a tape that halts. A proof for these has to know what
+is further in. For the other @SAFE@ no such tape turned up here, which proves nothing: with other
+random tapes `1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE` did halt once in 4,170 tries at 256 cells.
+
+| machine | end | 16 cells kept | 64 | 256 |
+|---|---|---|---|---|
+@SEALROWS@
+
+Three stay at 0 throughout. `1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA` and `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA` share a table, and their pages describe many failed attempts to use
+just this. `1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF` is not sealed: a longer search with 20 cells kept found 2 halting tapes in 639,000.
+
+A second attempt looked for a closed regular set of tapes. The automaton for one side was learned from which tapes halt (the idea of
+`tools/defectgas/farbeh.cpp`), for all 74 open holdouts that can halt at one end only, from both sides. It never closed, in 468 runs that finished (another 124 grew too
+large). As a control, the same programs closed on all 40 of 40 random machines that do not halt early. The scratch programs were not kept.

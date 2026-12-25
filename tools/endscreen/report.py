@@ -1,6 +1,8 @@
 """Write holdouts/END_SCREENS.md from the results of run.py.
 
-usage: python3 tools/endscreen/report.py REPEAT.jsonl SHADOW.jsonl > holdouts/END_SCREENS.md
+usage: python3 tools/endscreen/report.py REPEAT.jsonl SHADOW.jsonl SEALED.txt > holdouts/END_SCREENS.md
+
+SEALED.txt is the output of sealed.cpp for the machines of the two tables of halting ends.
 
 Repeating end: a stretch of visits up to the last one in which state and cells next to the end have period P, at least 3 periods and 32
 visits long, and at least a quarter of all logged visits. Trivial: the period is 1 (every visit sees the same cells);
@@ -66,6 +68,15 @@ def row(m, end, w, all_w, e, side):
     return (f"| `{m}` | {end} | {side} | {ladder} | {w['held']:,} of {e['visits']:,} | {w['distinct']} | {w['deep']} | {w['since']:.1e} |")
 
 
+def sealed(f):
+    """rows (machine, end, halts for each number of cells kept) and how many ends never halted at the largest"""
+    by = {}
+    for x in map(str.split, open(f)):
+        by.setdefault((x[0], x[1]), []).append(int(x[8]))
+    rows = [f"| `{m}` | {e} | " + " | ".join(f"{h:,}" for h in hs) + " |" for (m, e), hs in sorted(by.items(), key=lambda t: (t[1][::-1], t[0]))]
+    return rows, sum(hs[-1] == 0 for hs in by.values())
+
+
 def main():
     rep, sha, sides = load(sys.argv[1]), load(sys.argv[2]), halt_sides()
     trivial, same, rows = 0, [], []
@@ -79,6 +90,7 @@ def main():
             else:
                 rows.append((not here, -w["cells"], r["machine"], row(r["machine"], end, w, all_w, e, "**yes**" if here else "")))
     rows.sort()
+    seal, safe = sealed(sys.argv[3])
     hits, alike, npairs = [], 0, 0
     for r in sha:
         n = len(r["members"])
@@ -94,7 +106,7 @@ def main():
         "OPEN": len(rep), "REPSTEPS": power(min(r["steps"] for r in rep)), "REPEATS": len(rows), "REPMACH": len({r[2] for r in rows}),
         "TRIVIAL": trivial, "SAME": len(same), "SAMEROWS": "\n".join(x for _, x in sorted(same)), "HALTEND": sum(not r[0] for r in rows), "ROWS": "\n".join(r[3] for r in rows),
         "SETS": len(sha), "MEMBERS": sum(len(r["members"]) for r in sha), "SHASTEPS": power(sha[0]["steps"]), "PAIRS": npairs,
-        "HITS": len(hits), "ALIKE": alike, "HITROWS": "\n".join(hits),
+        "SEALED": len(seal), "SAFE": safe, "UNSAFE": len(seal) - safe, "SEALROWS": "\n".join(seal), "HITS": len(hits), "ALIKE": alike, "HITROWS": "\n".join(hits),
     }.items():
         text = text.replace(f"@{k}@", str(v))
     print(text, end="")

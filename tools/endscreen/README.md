@@ -26,7 +26,8 @@ cells they share are handed to the common part, the two machines halt together. 
 ```
 python3 tools/endscreen/run.py shadow 1e10 shadow.jsonl         # about 25 minutes on 4 cores
 python3 tools/endscreen/run.py repeat 1e11 repeat.jsonl         # about 3 hours; continues where it stopped
-python3 tools/endscreen/report.py repeat.jsonl shadow.jsonl > holdouts/END_SCREENS.md
+sealed MACHINE L >> sealed.txt                                 # sealed.cpp: is an end safe for every tape further in? about 15 s
+python3 tools/endscreen/report.py repeat.jsonl shadow.jsonl sealed.txt > holdouts/END_SCREENS.md
 python3 tools/tests/test_endscreen.py
 ```
 
