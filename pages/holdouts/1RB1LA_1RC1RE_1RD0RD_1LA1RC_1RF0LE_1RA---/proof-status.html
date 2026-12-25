@@ -152,7 +152,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>What a collapse does to the counters on its right</h3>
-        <p>When a left end is used up and all digits are 3, the head sweeps the whole row to the right, turns on the blank tape and erases the row on its way back. A block of k words leaves only a gap of 6k&minus;7 zeros, and each marker a fixed mark of 27 cells. Theorem <code>counter_collapse</code>: this holds for any number of markers and all block lengths, for every left end that lets the head out in state E. It is for rows of the first counter's form; two of the inert strings of the second counter (K and I5) turn the sweep round, so on the real tape the first of them stops it.</p>
+        <p>When a left end is used up and all digits are 3, the head sweeps the whole row to the right, turns on the blank tape and erases the row on its way back. A block of k words leaves only a gap of 6k&minus;7 zeros, and each marker a fixed mark of 27 cells. Theorem <code>counter_collapse</code>: this holds for any number of markers and all block lengths, for every left end that lets the head out in state E. Theorem <code>counter_collapse_K</code>: two of the inert strings of the second counter (K and I5) turn the sweep round; then only the part left of the string is erased. The levels are those of the first counter's form.</p>
         <p class="where"><code>lean/Collapse.lean</code>, <code>lean/collapse_rules.py</code>; README section 'What a collapse does'</p>
       </div>
     </div>
@@ -242,6 +242,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The left end of the real tape: no halt, then a second collapse</h3>
         <p>The left end meets the rest of the tape only through identical carries, so its future can be computed alone. The left end left by the first collapse (stock <code>a^762</code>) survives until that stock is used up, and then the row collapses again without a halt. The next claims say what the collapse does to the row.</p>
         <p class="where"><code>py/left_end.py</code> (compared with exact cell runs from 204 starting points); README section 'Left ends'</p>
+      </div>
+      <div class="card">
+        <h3>A collapse that is stopped by a string K repairs a long row</h3>
+        <p>After the sweep has turned at a string K or I5, the machine builds a new counter in the gaps left of it. In 3,240 random rows the head then came over the string in one of two ways, and never halted. With a last block of at least 400 words it was always an ordinary return (240 rows): the counters on the right go on, with a new left end. With shorter blocks it was mostly a second sweep, which erases them too. Eight of the new left ends were followed through more than 22,000 carries that leave the lowest level, without a halt or a collapse; the old one lasted 962. The real blocks are far longer than 400 words, but the real row was not followed.</p>
+        <p class="where"><code>py/collapse.py over</code>, <code>regular/exit.c</code>; README section 'What a collapse does'</p>
       </div>
       <div class="card">
         <h3>After a collapse: no halt from the real left end, but some other left ends halt</h3>

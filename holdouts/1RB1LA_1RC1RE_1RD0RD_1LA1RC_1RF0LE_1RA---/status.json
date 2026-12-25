@@ -163,8 +163,14 @@
   {
    "level": "kernel",
    "title": "What a collapse does to the counters on its right",
-   "text": "When a left end is used up and all digits are 3, the head sweeps the whole row to the right, turns on the blank tape and erases the row on its way back. A block of k words leaves only a gap of 6k&minus;7 zeros, and each marker a fixed mark of 27 cells. Theorem <code>counter_collapse</code>: this holds for any number of markers and all block lengths, for every left end that lets the head out in state E. It is for rows of the first counter's form; two of the inert strings of the second counter (K and I5) turn the sweep round, so on the real tape the first of them stops it.",
+   "text": "When a left end is used up and all digits are 3, the head sweeps the whole row to the right, turns on the blank tape and erases the row on its way back. A block of k words leaves only a gap of 6k&minus;7 zeros, and each marker a fixed mark of 27 cells. Theorem <code>counter_collapse</code>: this holds for any number of markers and all block lengths, for every left end that lets the head out in state E. Theorem <code>counter_collapse_K</code>: two of the inert strings of the second counter (K and I5) turn the sweep round; then only the part left of the string is erased. The levels are those of the first counter's form.",
    "where": "<code>lean/Collapse.lean</code>, <code>lean/collapse_rules.py</code>; README section 'What a collapse does'"
+  },
+  {
+   "level": "heuristic",
+   "title": "A collapse that is stopped by a string K repairs a long row",
+   "text": "After the sweep has turned at a string K or I5, the machine builds a new counter in the gaps left of it. In 3,240 random rows the head then came over the string in one of two ways, and never halted. With a last block of at least 400 words it was always an ordinary return (240 rows): the counters on the right go on, with a new left end. With shorter blocks it was mostly a second sweep, which erases them too. Eight of the new left ends were followed through more than 22,000 carries that leave the lowest level, without a halt or a collapse; the old one lasted 962. The real blocks are far longer than 400 words, but the real row was not followed.",
+   "where": "<code>py/collapse.py over</code>, <code>regular/exit.c</code>; README section 'What a collapse does'"
   },
   {
    "level": "heuristic",

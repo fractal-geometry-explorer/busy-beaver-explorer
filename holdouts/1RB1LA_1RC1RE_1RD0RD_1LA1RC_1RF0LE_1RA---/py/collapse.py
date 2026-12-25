@@ -4,8 +4,12 @@
   python3 collapse.py strings             which inert strings of the second counter the sweep passes, and which stop it
   python3 collapse.py tally SEED K STEPS  K random rows, the left end of the real tape, STEPS steps after the collapse
   python3 collapse.py ends SEED K STEPS WORDS   the same with K random used-up left ends of WORDS words
-The last two run ../regular/life.c (compiled into a temporary directory)."""
+  python3 collapse.py over STRING LO HI K [SEED]   K random rows left of a string that stops the sweep (K or I5), last
+                                          block LO to HI words: how the head comes over the string to the right
+  python3 collapse.py one STRING N N ...  the same for rows of one block of N words
+The last four run ../regular/life.c or exit.c (compiled into a temporary directory)."""
 import os,random,re,subprocess,sys,tempfile
+from collections import Counter
 HERE=os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0,HERE)
 from left_end import cells,words
 T={(0,'0'):('1',1,1),(0,'1'):('1',-1,0),(1,'0'):('1',1,2),(1,'1'):('1',1,4),(2,'0'):('1',1,3),(2,'1'):('0',1,3),
@@ -66,6 +70,26 @@ def row(rng):
     k=rng.randint(1,4); a=rng.randint(2,14); ns=[]
     for _ in range(k): ns.append(a); a=4*a+rng.randint(-3,8)
     return ns,a
+def swept(s,nb=12):
+    """what a packet leaves of string s and a block of nb words right of it"""
+    t=list('1'*48+cells('u u '+s+f' u^{nb-2}')+PK); i=len(t)-10; q=4
+    while not (q==4 and i<=54 and ''.join(t[i:i+10])==PK): a=T[q,t[i]]; t[i]=a[0]; i+=a[1]; q=a[2]
+    return ''.join(t[i+10:])
+def over(name,rows,steps='100000000000'):
+    """from the moment the head is let out of the real left end: levels at digit 3, the string, a swept block"""
+    X=answer(cells(REAL))[0]; E=swept(STRINGS[name]); inp=[]
+    for ns in rows:
+        Y=X+''.join('1'*14+'111110'*(k+1) for k in ns)+E; inp.append('%s %d 4 %d'%(Y+'1',len(X),len(Y)))
+    with tempfile.TemporaryDirectory() as d:
+        subprocess.run(['gcc','-O2','-o',d+'/exit',os.path.join(HERE,'../regular/exit.c')],check=True)
+        out=subprocess.run([d+'/exit',steps],input='\n'.join(inp),capture_output=True,text=True).stdout.split('\n')
+    C=Counter(); m=STRINGS[name]; B=cells(m[m.index('a 1^6 a 1^8 u^2'):]+' u^11')      # without its first 32 cells
+    for ns,o in zip(rows,out):
+        f,k,q,t=o.split(' ')
+        C['halt' if f=='HALT' else 'not yet over' if f=='long' else 'back in D' if q=='D' and t.endswith(B)
+          else 'second sweep' if q=='E' and t.endswith('10111') else 'other']+=1
+        if len(rows)<9: print(ns,f,k,q,words(t)[:150])
+    print(dict(C))
 if __name__=='__main__':
     a=sys.argv[1:]
     if a[0]=='check': check()
@@ -77,3 +101,11 @@ if __name__=='__main__':
             while len(Xs)<K: Xs|={used_up(rng,int(a[4]))}-{None}
             Xs=sorted(Xs)
         go([(X,*row(rng)) for X in Xs],a[3])
+    if a[0]=='one': over(a[1],[[int(n)] for n in a[2:]])
+    if a[0]=='over':
+        rng=random.Random(int(a[5]) if len(a)>5 else 1); R=[]
+        for _ in range(int(a[4])):
+            n=rng.randint(int(a[2]),int(a[3])); ns=[]
+            while n>1 and len(ns)<rng.randint(1,6): ns.insert(0,n); n=(n+rng.randint(-8,3))//4
+            R.append(ns)
+        over(a[1],R)

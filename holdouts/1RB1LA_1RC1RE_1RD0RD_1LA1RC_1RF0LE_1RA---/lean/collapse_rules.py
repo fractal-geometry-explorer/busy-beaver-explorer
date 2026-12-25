@@ -16,6 +16,8 @@ M="1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
 V="111110"
 def sp(*parts): return ' '.join(' '.join(p) for p in parts)
 O,Z='1','0'
+KP=O*13+Z+O*5+Z*7                       # what the swept forms of K and I5 begin with
+KM=O+Z*9+O*13+Z+O*7
 S7='01'*7; T7='01'*4+O*6+'01'*4
 R=[
  ("sweep_S",f"L {sp('0111')} E> {sp(O*14)} ({V})^m+1 R",f"L {sp(O*6,S7)} ({O*6})^m {sp('0111')} E> R",
@@ -25,6 +27,8 @@ R=[
  ("erase",f"L (1)^n E> 1 R",f"L E> 1 (0)^n R","Leftwards in E, ones are erased."),
  ("mark_S",f"L 1 {sp(O*6,S7[:-1])} E> {sp(O,Z*18)} R",f"L E> {sp(O,Z*9,O*5,Z*5,O*5,Z*5,O*7,Z*2)} R",
   "The way back over what the sweep made of a marker: 28 cells stay."),
+ ("turn_K",f"L {sp('10111')} E> {sp(KP)} R",f"L E> {sp(KM)} R",
+  "The sweep turns at the inert strings K and I5, 25 cells into their swept form; the ones it made are gone again."),
  ("mark_T",f"L 1 {sp(O*6,T7[:-1])} E> {sp(O,Z*18)} R",f"L E> {sp(O,Z*9,O*13,Z,O*13,Z*10)} R","The same for the top marker."),
 ]
 def main():

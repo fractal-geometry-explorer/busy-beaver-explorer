@@ -333,8 +333,34 @@ head out in this way. `py/collapse.py check` compares the rule with 200 cell run
 
 **Not every string lets the sweep through** (`py/collapse.py strings`). Of the inert strings of the second counter, I6,
 I7, I8 and I11 are passed. K and I5, which begin in the same way, turn the head round after 25 cells. The start tape
-of the second counter has 14 such places, so there a collapse at the left end erases the row only up to the first
-one, and the counters right of it stay. What the packets that come from there meet then is not followed yet.
+of the second counter has 14 such places. `counter_collapse_K` in `lean/Collapse.lean` proves what happens there: the row left
+of the string is erased up to its marks and gaps, as above, and everything from the 27th cell of the swept string on is as before.
+
+**What comes back over that string** (`py/collapse.py over` and `one`; the left end of the real tape, exact cell runs until
+the head first crosses the string to the right). The machine starts a new small counter at the left end and fills the
+gaps with it. The string is reached when the new last block has about 3/4 of the words of the old one. Then only two
+things were seen:
+
+* **A second sweep.** The head comes over the string in state E right of `1 0 1 1 1`. That is the start of a sweep again,
+  so the counters right of the string are erased too, up to the next K or I5.
+* **An ordinary return.** The head comes over the string in state D, with a word u. This is what the counters on the right
+  wait for, so they go on as if nothing had happened, now with a new left end. The string has a new beginning.
+
+| rows left of the string (1 to 6 blocks, about 1 : 4) | string | rows | second sweep | ordinary return | halt |
+|---|---|---|---|---|---|
+| last block 2 to 60 words | K | 1,000 | 1,000 | 0 | 0 |
+| last block 60 to 399 words | K | 1,000 | 787 | 213 | 0 |
+| last block 2 to 399 words | I5 | 1,000 | 840 | 160 | 0 |
+| last block 400 to 1,500 or 2,500 words | K | 240 | 0 | 240 | 0 |
+
+With a single block the change is sharp: 399 words give a second sweep, 400 an ordinary return, and so do all tested
+lengths up to 20,003 words. At 400 the new counter has its own first collapse before it fills the gap. The left end is
+then `1^9 a u a 1^6 a 1^6 a^3 u 1^4 a^3 u 1^4 ...` or `1^9 a u a 1^6 a 1^6 a^5 u 1^64 ...` for all lengths tried. Eight such new left ends
+were followed on (`left_end.follow`) for 22,000 to 29,000 jumps: no halt and no further collapse. The old one lasted 962.
+
+So a long row left of a string K repairs itself: the collapse stays inside it, and the left end that comes out lasts longer
+than the one that was used up. On the real tape the blocks are far longer than 400 words. If the row there has the form
+used here, its next collapse is of this kind. The ordinary return is seen in runs, not proved.
 
 **Is a collapse survived?** The rule gives the tape after a collapse at once, so many can be followed on.
 
@@ -347,7 +373,7 @@ one, and the counters right of it stay. What the packets that come from there me
 (`py/collapse.py tally` and `ends`; rows of 1 to 4 markers with blocks growing about 1 : 4.) So a collapse can lead to a halt,
 and a proof cannot say that every collapse is survived. It is mostly the left end that decides: of ten left ends
 that halted once, six halted with all of 60 other rows. The left end of the real tape has shown no halt. Its row was a
-random one of the first counter's form here, not the real one, which has the strings K in it.
+random one of the first counter's form here, without the strings K that the real one has.
 
 ## Synthetic stocks: 140 more runs, no halt (24 December 2026)
 
@@ -474,8 +500,8 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
 * The end of a stock: the conversion step is proved (section "One nested counter"). Next: the packet that meets the
   used-up stock, the last move with fewer than three words, and the bottom forms of the 300 carries after it.
 * The left end: which left ends halt, collapse or become regular (section "Left ends"). What a full collapse does is
-  proved (section "What a collapse does"). Next: the sweep that turns at a string K, with the packets that come from
-  the counters right of it, and what the machine builds from the marks and gaps.
+  proved (section "What a collapse does"), also where a string K stops it. Next: a proof that a long row left of K
+  always comes back with an ordinary return, which needs the growth of a new counter in a gap of any length.
 
 ## Check
 
