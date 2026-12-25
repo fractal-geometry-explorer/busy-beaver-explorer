@@ -476,6 +476,19 @@ Random rows off the grid, up to 2*10^5 steps each (`regular/gap_halts.cpp`):
 So halts do not become rarer behind long gaps as far as one can tell: nearly all of those runs are unfinished, also after 3*10^8 steps (257 of 260 rows with gaps of 48 to 88), and of the runs
 that end about one in ten to one in five halts. What the counter in a long gap does to a row off the grid when it collapses is open.
 
+**Rows made of the real strings do better.** The same test with rows of blocks u^n and the strings of real rows, off the grid and cut at a random pair (`regular/gap_real.cpp`, up to 10^6 steps):
+
+| gap (cells) | rows | halt | crossed for good | swept to the end of the row | not finished |
+|---|---|---|---|---|---|
+| 20 to 40 | 12,032 | 93 | 7,742 | 4,098 | 99 |
+| 50 and 60 | 4,425 | 7 | 1,482 | 2,852 | 84 |
+| 90 | 1,810 | 0 | 338 | 1,435 | 37 |
+| 120 | 1,453 | 0 | 3 | 1,380 | 70 |
+| 400 | 1,225 | 0 | 0 | 80 | 1,145 |
+
+Here nearly all runs with gaps up to 120 cells finish, and halts were seen behind gaps of 20 to 60 cells only. The gaps in the real run are far longer. That it can never halt this way is not proved, and
+longer gaps are mostly unfinished here too.
+
 *Correction.* An earlier version of this page said that the new left ends last longer than the old one, because they were followed for more than
 22,000 jumps and the old one for 962. The jumps are not comparable: those of the old one grow exponentially, those of the new
 ones had only passed some 10^5 packets. Which one lasts longer is not known.

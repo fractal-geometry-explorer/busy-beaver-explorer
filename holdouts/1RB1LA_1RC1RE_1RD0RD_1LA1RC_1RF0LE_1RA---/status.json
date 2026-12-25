@@ -205,8 +205,8 @@
   {
    "level": "heuristic",
    "title": "After a collapse, rows off the grid can halt when the new counter collapses",
-   "text": "In all halting runs traced, the counter in the gap eats part of a row off the grid and collapses; the rest of the row is then on the grid, and the new sweep meets its first pair 01 in state E. For random rows and gaps of 20 to 90 cells about one in ten to one in five of the runs that end halts. For gaps of 120 cells or more none of 4,260 runs ended in 10<sup>6</sup> steps, so nothing is known about long gaps. With the real left end, one block and then random strings, none of 15,292 rows halted (274 unfinished).",
-   "where": "<code>regular/gap_halts.cpp</code>, <code>regular/behind.cpp</code>; README section 'What a halt needs'"
+   "text": "In all halting runs traced, the counter in the gap eats part of a row off the grid and collapses; the rest of the row is then on the grid, and the new sweep meets its first pair 01 in state E. For random rows and gaps of 20 to 90 cells about one in ten to one in five of the runs that end halts. For gaps of 120 cells or more none of 4,260 runs ended in 10<sup>6</sup> steps, so nothing is known about long gaps. With rows made of the real blocks and strings nearly all runs finish: 100 of 16,457 halt for gaps of 20 to 60 cells, none of 3,263 for 90 and 120. With the real left end, one block and then random strings, none of 15,292 rows halted (274 unfinished).",
+   "where": "<code>regular/gap_halts.cpp</code>, <code>regular/gap_real.cpp</code>, <code>regular/behind.cpp</code>; README section 'What a halt needs'"
   },
   {
    "level": "trusted",

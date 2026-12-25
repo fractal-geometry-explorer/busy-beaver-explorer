@@ -14,6 +14,7 @@ See the section "One nested counter" of `../README.md` for the result.  Files:
 * `strings.c`: plain runs of rows with several strings K or I5 (for `py/strings.py`).
 * `inside.py`: the table of `lean/Inside.lean`.
 * `gap_halts.cpp`: what random rows behind a gap do after a collapse, on and off the grid.
+* `gap_real.cpp`: the same with rows made of the real strings.
 * `arrival.c`: in which state the run on blank tape first reaches each new cell.
 * `behind.cpp`: random strings behind the real left end and one block; do they halt?
 * `pairs.cpp`: all automata with up to N states that read the left side in pairs; is one of them a proof? `./pairs 8 0 4` is the first of four parts, a minute each.
