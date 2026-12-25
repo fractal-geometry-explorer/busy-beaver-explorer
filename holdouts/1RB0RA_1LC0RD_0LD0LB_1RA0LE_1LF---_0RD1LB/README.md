@@ -412,8 +412,7 @@ disturbances of a long row add up, as with the units `111`. So this method alone
 or four units, 225,700 returns
 of the head, 1.4·10^10 steps: no halt (`units/pairrows.c`).
 
-**What is left.** (1) Decide whether a row of colliding pairs can make the three breaks. (2) Follow what collisions leave
-behind: groups that meet later units of the row are not covered. (3) The right end.
+**What is left.** See the end of the eighth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -423,6 +422,48 @@ python3 closedset.py 12 0 /tmp/R12_
 /tmp/tworows /tmp/usual.txt 2 /tmp/usual.txt 3 /tmp/R12_0.txt 3e8       # 2 minutes, 8 GB
 /tmp/rhythmsets /tmp/usual.txt 12 1e6 1 /tmp/E12_ 1 2                   # at most one colliding pair, seconds
 /tmp/groups4 /tmp/usual.txt 3 6e7 1 /tmp/R12_0.txt 3                    # breaks, 20 seconds
+```
+
+## Can several collisions make the three breaks? (25 December 2026, eighth pass)
+
+The seventh pass left this question: three units halt only behind a rhythm with at least three breaks; can a row in which
+several pairs collide make such a rhythm? The short answer: not along any route searched so far, but the search does not cover
+all routes. Everything is trusted computation, with ordinary units only (no `111`, no `000`) and groups that stay apart from each
+other. Outputs: `units/routes_out.txt`.
+
+The method works backwards. Take all rhythms that make three units halt, ask which rhythms must come into a group for it to
+send one of those (`units/pullback.cpp`), take these as the new target, and repeat.
+
+**Halts with three breaks (complete).** One unit never sends such a rhythm on, even if three breaks come in. A colliding pair does,
+but only if at least three breaks already come in, so a pair cannot build up the count. Two colliding pairs in a row
+behind an ordinary row never lead to such a halt, whatever the rhythm between them (`units/twogroups.cpp`).
+
+**Halts with four breaks: a longer route exists, and it has no beginning so far.** Here a pair gains breaks: it can send
+the last three breaks of such a halt when only two come in, and another pair can send those two when only one comes in. From there on
+every further unit or pair needs at least one break coming in. Going back three more steps with one break each gives nothing
+new (by sampling 200 words a step, not a proof), and an ordinary row never makes that first break. A pair behind an ordinary row
+does make breaks, but not the right ones: it never sends a rhythm with at most two breaks from which this route starts, through a
+unit or through a pair (`units/feed.cpp`, complete; the same search finds 12 of 12 rhythms that a pair really sends). Nor does it
+send one that reaches the halt through one, two or three single units with at most four breaks. Two pairs in a row with any
+rhythm between them gave no such halt in 700 million states, but that search did not finish.
+
+**Counting breaks alone cannot settle it.** Some colliding pairs keep making breaks for as long as an ordinary rhythm comes in. So
+"at most so many breaks" is false for a row, and a proof has to use which breaks come, not how many.
+
+**What is left.** (1) Halts with five or more breaks, and routes on which more breaks come in than the least number (three or more
+before either of the last two pairs, or before any group further back). (2) Follow what collisions leave behind:
+groups that meet later units of the row are not covered. (3) The right end.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+for p in groups4 pullback twogroups feed shrink; do g++ -O3 -march=native -fopenmp -o /tmp/$p $p.cpp; done
+grep -v '^000 \|^111 ' closed_units.txt > /tmp/usual.txt; python3 closedset.py 12 0 /tmp/R12_; cd /tmp; R=R12_0.txt
+./groups4 usual.txt 3 1.9e8 1 $R 3 24 l3; ./shrink l3 L3 8                 # halts with three breaks, 1 minute
+./twogroups usual.txt 2 2 $R L3 3e8                                       # two pairs in a row, 2 minutes
+./groups4 usual.txt 3 1.9e8 1 $R 4 24 l4; ./shrink l4 L4 8                 # halts with four breaks
+./pullback usual.txt 2 $R L4 3.8e8 2 y1 24; ./shrink y1 Y1 8               # 6 minutes, 9 GB
+./pullback usual.txt 2 $R Y1 3e8 1 y2 24; ./shrink y2 Y2 8                 # 2 minutes; then the same with Y2 and so on
+./pullback usual.txt 1 $R Z3 3e8 2 t1 24 all; ./shrink t1 T1 6; ./feed usual.txt 2 $R 24 3e8 T1
 ```
 
 ## Evidence and how to reproduce
