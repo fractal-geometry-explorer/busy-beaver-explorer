@@ -810,6 +810,22 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 - *What is missing.* That each round is followed by another of this form. This needs two things for all rounds: the walls that come to the stretch are gears, and the stretch of B is never used up before W is done.
   The words W are not known in advance, and they get about five times as long from round to round.
 
+**From one word to the next** (`py/next_word.py`, computed). The next word depends only on W, so it can be computed from W and a stretch that is long enough (`c/far_walk.cpp`, `tape`).
+For rounds 2, 3 and 4 this gives exactly the next word of the run. A run is a longest piece of equal tokens. Is there a rule for the runs?
+
+- *Long runs: mostly.* With 2 tokens more in a run of 1s, one run of the next word gets 10 more and nothing else changes. With 100 tokens more it is 500, in each long run that passed.
+- *Short runs: no.* Mostly the next word then has other pieces, in rounds 2 and 3 often almost from its left end on. A likely reason, not checked: walls that start late in the round still cross that part.
+
+| round | tokens in W | runs | rule holds for runs of 1 | 2 to 5 | 6 to 19 | 20 and more | other pieces | from the first 5% on |
+|---|---|---|---|---|---|---|---|---|
+| 2 (all runs) | 974 | 299 | 33 of 86 | 13 of 29 | 11 of 13 | 9 of 11 | 72 | 33 |
+| 3 (sample) | 4,645 | 1,317 | 12 of 56 | 17 of 27 | 1 of 2 | 29 of 30 | 55 | 24 |
+| 4 (sample) | 21,718 | 1,668 | 0 of 4 | 1 of 5 | 4 of 5 | 10 of 10 | 7 | 0 |
+
+- *All long runs cut short at once,* by even numbers: the next word keeps its pieces in round 3 if runs of 60 are left, but not with 40; in round 4 with 200, but not with 140; in round 2 not even with 100.
+  So a word cannot be replaced by a short one with one bound for all rounds, as far as these bounds go.
+- *So* no finite list of pieces was found that is taken into itself from round to round. This is no proof that there is none. (The exact rule of `py/word_recursion.py` is for one family of words on test tapes.) What a proof needs may be less than the words: only that all walls that come to the stretch are gears.
+
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
 of consecutive pieces they share with either machine is 7, against 73 (left) and 57 (right) between the two machines.
