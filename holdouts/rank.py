@@ -160,7 +160,10 @@ ATTACKS = [
          route="nonhalt", work="search",
          what="The clock lemma is in Lean for every R02 machine on the six shared tables, and the exact accelerated simulator runs them all (no halt past 10^162 steps). Left is one finite-state question per machine: a regular "
               "language of words that the word map P keeps and that never triggers the halting rebuild. A SAT search on "
-              "the word alone is far smaller than the whole-tape search that failed.",
+              "the word alone is far smaller than the whole-tape search that failed. On 25 December two lemmas of this kind "
+              "for the four machines on the table of 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF turned out false (a word "
+              "of 47 cells makes one trip halt), so a language has to exclude such words; an exact two-list machine and "
+              "runs past 10^278 steps are there for a new search.",
          need="Solver time (many CPU-hours of SAT, easy to parallelise)."),
     dict(key="wallstack", title="Wall stack: rule out the 2-adic coincidence",
          pick=lambda r: r["m"] == "1RB1LF_1LC1RD_1RA1LA_0RA0RE_0RC---_1RF0LC",
