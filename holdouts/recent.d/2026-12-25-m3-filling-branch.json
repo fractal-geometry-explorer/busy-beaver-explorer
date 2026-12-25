@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "result",
+ "title": "No halt up to width 64,543,873,000, and a halting branch at the filling",
+ "text": "For 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, Lean now proves that the run reaches every width up to 64,543,873,000 without halting (before: 63,629,140,425), using the fraction 8,875,904/14,067,975 just above log_3 2. Exact leading digits show that the long block's number reaches the end counter from width 64,543,873,016, five widths before the first carry. Followed with the machine's own sends, one branch in 27 of the end's possible states halts at width 64,543,873,020; the independent simulator trio halts the same way on a scaled tape put on that branch. Which branch the real run takes depends on digits of numbers near 2^(6.45·10^10) that have not been computed, so the machine stays open.",
+ "rests": "Lean (kernel) for the bound; computation (two independent simulators) for the branch",
+ "machines": [
+  "1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC"
+ ]
+}

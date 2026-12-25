@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open, and the route to a proof has changed.</b> The machine is a binary counter that gains 39 or 42 every 8 sweeps. Lean proves that a halt can only come out of a <em>B-overflow</em> transient (once every second doubling), and that the machine never halts if every such transient ends in a normal sweep again. On 7 December the transients were tabulated with the counter cut out of the tape: the digits a transient leaves are a closed form, 8&middot;&lfloor;(2<sup>w+1</sup> &minus; 7)/81&rfloor;, and the clean-up that follows fails for the first time at width 36 (around 10<sup>22</sup> steps). There a travelling digit pattern crosses the whole block and turns its far end into a small base-3 counter, and the machine never makes a normal sweep again. So the one-lemma route is closed. A model of the whole tape follows the run through this new regime to width 2,359 (beyond 10<sup>700</sup> steps) without a halt. Lean now proves that no halt happens before the flip of width 63,629,140,425 (more than 2<sup>6&middot;10<sup>10</sup></sup> steps); past that width the number the machine writes meets the far end, and what happens there is not known."
+  "<b>The question is open, and the route to a proof has changed.</b> The machine is a binary counter that gains 39 or 42 every 8 sweeps. Lean proves that a halt can only come out of a <em>B-overflow</em> transient (once every second doubling), and that the machine never halts if every such transient ends in a normal sweep again. On 7 December the transients were tabulated with the counter cut out of the tape: the digits a transient leaves are a closed form, 8&middot;&lfloor;(2<sup>w+1</sup> &minus; 7)/81&rfloor;, and the clean-up that follows fails for the first time at width 36 (around 10<sup>22</sup> steps). There a travelling digit pattern crosses the whole block and turns its far end into a small base-3 counter, and the machine never makes a normal sweep again. So the one-lemma route is closed. A model of the whole tape follows the run through this new regime to width 2,359 (beyond 10<sup>700</sup> steps) without a halt. Lean now proves that no halt happens before the flip of width 64,543,873,000 (more than 2<sup>6&middot;10<sup>10</sup></sup> steps). From width 64,543,873,016 the number the machine writes meets the far end, and there one branch in 27 of the end's possible states halts four widths later; which branch the run takes depends on digits not computed yet."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -22,9 +22,9 @@
   "outlook": "unknown",
   "route": "model",
   "target": "unknown",
-  "model": "A halt can only come out of a B-overflow transient, and Lean rules it out up to the width-63,629,140,425 flip; beyond that the base-3 number meets the far end counter and the dynamics there is not known, so no halting set or rate can be stated (LEMMA_ODDS class F).",
+  "model": "A halt can only come out of a B-overflow transient, and Lean rules it out up to the width-64,543,873,000 flip; from width 64,543,873,016 the base-3 number meets the far end counter, where one branch in 27 halts at width 64,543,873,020 (the branch depends on uncomputed digits), so no halting set or rate for the whole run can be stated (LEMMA_ODDS class F).",
   "proof": "No random model yet.",
-  "basis": "status claims 'No halt before the width-63,629,140,425 flip' (native) and 'After the collision: no halt in simulations with the true row end'; holdouts/LEMMA_ODDS.md 'Every B-overflow transient recovers'",
+  "basis": "status claims 'No halt before the width-64,543,873,000 flip' (native) and 'After the collision: no halt in simulations with the true row end'; holdouts/LEMMA_ODDS.md 'Every B-overflow transient recovers'",
   "confidence": "low"
  },
  "claims": [
@@ -205,9 +205,9 @@
   {
    "level": "native",
    "added": true,
-   "title": "No halt before the width-63,629,140,425 flip",
-   "text": "Lean follows the run epoch by epoch: at each E&rarr;A flip the tape right of the window is a base-3 number, a run of zero words and the end (blank, or a 3-, 4- or 5-word counter and its row of <code>1001</code> words). One block step takes the epoch's sends in order (the A-mode's A-sends, the clean-up, the travel and arrival of a <code>2 1</code>, visits to the end counter, the E-mode's A-sends) and is proved sound against the whole-epoch theorem. The kernel checks the 305 steps from width 13 to width 318, where the 3-word counter has come to stay with 40,722,649,898 zero words in front of it, and one generic step covers every later width while the number (at most about 0.64&middot;w base-3 digits) leaves room for its clean-up. So the machine reaches the flip of every width up to 63,629,140,425 without halting; the epoch of width w alone is 6&middot;2<sup>w</sup> bounces. Only the start-up to width 13 uses <code>native_decide</code>. At about width 6.45&middot;10<sup>10</sup> the number meets the end counter, which no lemma covers yet.",
-   "where": "<code>no_halt_bound</code>, <code>lean/EpochG.lean</code> (with <code>blockStep_sound</code>, <code>lean/EpochB.lean</code>)"
+   "title": "No halt before the width-64,543,873,000 flip",
+   "text": "Lean follows the run epoch by epoch: at each E&rarr;A flip the tape right of the window is a base-3 number, a run of zero words and the end (blank, or a 3-, 4- or 5-word counter and its row of <code>1001</code> words). One block step takes the epoch's sends in order (the A-mode's A-sends, the clean-up, the travel and arrival of a <code>2 1</code>, visits to the end counter, the E-mode's A-sends) and is proved sound against the whole-epoch theorem. The kernel checks the 305 steps from width 13 to width 318, where the 3-word counter has come to stay with 40,722,649,898 zero words in front of it, and one generic step covers every later width while the number leaves room for its clean-up. With the digit bound taken from the fraction 8,875,904/14,067,975 just above log<sub>3</sub>2 (the kernel compares 2<sup>14,067,975</sup> with 3<sup>8,875,904</sup>), the machine reaches the flip of every width up to 64,543,873,000 without halting; the epoch of width w alone is 6&middot;2<sup>w</sup> bounces. Only the start-up to width 13 uses <code>native_decide</code>. From width 64,543,873,016 the number meets the end counter, which no lemma covers.",
+   "where": "<code>no_halt_filling</code>, <code>lean/Filling.lean</code> (earlier bound <code>no_halt_bound</code>, <code>lean/EpochG.lean</code>; <code>blockStep_sound</code>, <code>lean/EpochB.lean</code>)"
   },
   {
    "level": "heuristic",
@@ -251,9 +251,9 @@
   },
   {
    "level": "heuristic",
-   "title": "The next filling of the long block does not halt the machine, as tested on short blocks; later ones may",
-   "text": "The long block (40,722,649,898 words) fills up near width 6.45&middot;10<sup>10</sup>. On short blocks with nearly the same leading digits, none of 162 states of the small counters and none of 30 random variants halts: a new, far longer block forms behind the full one. This is no proof for the real tape. With other leading digits a filling can halt: 1 of 657 made-up fillings of 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD does, 0 of 201 and 0 of 150 for the other two machines with this table. So later fillings may halt.",
-   "where": "<code>tools/trio/fill.py</code>, <code>tools/trio/fills.txt</code>, <code>tools/trio/fill_halt.txt</code>"
+   "title": "The next filling can halt the machine: one branch in 27",
+   "text": "The long block (40,722,649,898 digits) fills up near width 6.45&middot;10<sup>10</sup>. Exact leading digits show that the clean-up of the number reaches the end counter from width 64,543,873,016, five widths before the first carry. Followed with the machine's own sends at the end, from every phase of the end counter and every number of visits, one branch in 27 makes the end <code>1101 0110 1101</code> during the clean-up of width 64,543,873,020, and the next visit halts (<code>front_halt</code>, <code>lean/Filling.lean</code>). The independent simulator <code>trio</code>, on a scaled tape with nearly the same leading digits, halts the same way when its end is put on that branch, and goes on in the other branches (no halt in 162 scaled fillings run earlier, which all fall into one phase). Which branch the real run takes depends on the clean-up counts of the last few dozen epochs, each needing all 4&middot;10<sup>10</sup> base-3 digits of a number near 2<sup>6.45&middot;10<sup>10</sup></sup>; that has not been computed.",
+   "where": "<code>collision/filling/</code> (<code>lead.py</code>, <code>pr2.py</code>, <code>n4.py</code>, <code>tc4.py</code>), <code>collision/README.md</code> &ldquo;The filling&rdquo;; earlier tests <code>tools/trio/fills.txt</code>"
   },
   {
    "level": "open",
