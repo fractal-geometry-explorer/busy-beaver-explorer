@@ -274,7 +274,7 @@ def main():
         print(f"steps: {str(again[2])[:4]}e{len(str(again[2])) - 4}, mod 2^61-1 {again[2] % (2 ** 61 - 1)}")
         print({k: v for k, v in kinds.items() if k != "drain"})
         near = sorted(set(near))
-        for e in (4, 6, 9, 20, 50):
+        for e in (4, 6, 9, 20, 50, 100, 150, 200, 250, 400, 600, 800):
             late = [x for x in near if x[1] >= 10 ** e]
             if late:
                 print(f"from trip 10^{e}: smallest left neighbour", late[0][0], " sum of 1/size %.2g" % sum(1 / x[0] for x in late))

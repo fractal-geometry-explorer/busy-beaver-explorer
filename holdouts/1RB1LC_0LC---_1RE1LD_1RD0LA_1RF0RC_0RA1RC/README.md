@@ -111,8 +111,9 @@ number that goes down by one per drain step, so the next event is known), with e
 machine on every one of 34,148 random lists it covers (`random 3 60000`), 0 differ; after 10^9 trips the list is the one of
 `c/list_acc.c`; jumps and single trips agree from 272 starts.
 
-- *The machine's own run*: 10^500 trips, 6.80·10^999 steps, no halt (`run 500`, about ten minutes; 15,551 overflows,
-  13,883 refills, 13,887 closed gaps, 1,658 counters at the end). No trip ever meets two empty counters.
+- *The machine's own run*: 10^1000 trips, no halt (`run 1000`, 14 minutes; 31,517 overflows, 28,190 refills, 28,195
+  closed gaps, 3,316 counters at the end). No trip ever meets two empty counters. The first
+  10^500 trips are 6.80·10^999 steps (`run 500`).
 - *Steps* (25 December 2026). `far.py` also counts the steps exactly. With wall a0 and P copies in the counters before the
   turn, a drain step takes 6(a0 + P) + 16 steps and an overflow 6(2·a0 + P) + 45; `cost` has the trips that close gaps.
   On the random lists the step counts agree too. From blank tape the machine reaches the start (wall 4, empty list) at
@@ -120,9 +121,10 @@ machine on every one of 34,148 random lists it covers (`random 3 60000`), 0 diff
   trip, were found on the plain machine at exactly the predicted steps, 623 of 623, up to step 2,314,690,751
   (`c/blank.c`).
 - *How close it came.* A halt needs a counter to run out while its left neighbour has exactly one copy left. The closest
-  were 3 copies, at trips 889 and 3,985. After trip 10^4 the smallest left neighbour is 50, after 10^9 it is 946. The
-  sum of 1/size over all counters that ran out, a rough count of the halts to expect, is 0.0012 from trip 10^9 to
-  10^500. This is an estimate, not a bound.
+  were 3 copies, at trips 889 and 3,985. After trip 10^4 the smallest left neighbour is 50, after 10^9 it is 946 (somewhere
+  between 10^200 and 10^250), after 10^250 it is 412,803 (between 10^500 and 10^600), and after 10^600 more than 10^150.
+  The sum of 1/size over all counters that ran out, a rough count of the halts to expect, is 0.0012 from trip 10^9 to
+  10^1000, and 2.4·10^-6 of it after 10^250. This is an estimate, not a bound.
 - *Other starts.* Of the 1,024 starts `4; s:a t:b` with a, b up to 16, followed for 10^12 trips, 100 halt (26 of them
   before trip 400, all reproduced on the machine), 47 reach neighbouring empty counters that `trip` does not
   cover, 863 are still running and 14 do not stop producing events. The last kind is a regular run: from `4; 0:4 0:2` the list
@@ -173,7 +175,7 @@ gcc -O2 -o list_acc holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/c/list_ac
 ./list_acc 3e7 1 | python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/table_check.py   # the rules against those raw trips
 python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/table_random.py 2 60000   # the rules on random small lists
 python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/far.py random 3 60000   # the trip rules against the machine
-python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/far.py run 500          # the own run to 10^500 trips, 6.80·10^999 steps, about ten minutes
+python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/far.py run 1000         # the own run to 10^1000 trips, 14 minutes
 gcc -O2 -o blank holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/c/blank.c
 python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/far.py tapes 60000 200 | ./blank 1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC C 3000000000   # its tapes and steps against the plain machine
 python3 holdouts/1RB1LC_0LC---_1RE1LD_1RD0LA_1RF0RC_0RA1RC/py/far.py starts 16 12     # other starts
