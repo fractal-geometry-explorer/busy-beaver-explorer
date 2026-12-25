@@ -140,6 +140,13 @@ start, 437 right), 245 ones.
 - right, step 547,946,068: `0 1^2 0 1^2 0 1^6 0 1^2 0 1^2 0 1^22 0 1^10 0 1^2 0 1^6 0 1^10 0 1^6 0 1^18 0 1^10 0 1^14 0 1^6 0 1^6 0 1^10 0 1^10 0 1^6 0 1^6 0 1^10 0 1^10 0 1^2 0 1^2 0 1^2 0 1^10 0 1^6 0 1^10 0 1^2 0 1^2 0 1^6 0 1^54 0 1^22 0 1^6 0 1^34 0 1^10 0 1^14 0 1^6 0 1^30 0 1^4 0 1^6 0 1^10 0 1^27 F>0`
 - right, step 588,948,032: `0 1^2 0 1^2 0 1^2 0 1^6 0 1^2 0 1^10 0 1^6 0 1^10 0 1^2 0 1^22 0 1^10 0 1^6 0 1^14 0 1^2 0 1^10 0 1^18 0 1^2 0 1^2 0 1^6 0 1^18 0 1^10 0 1^2 0 1^2 0 1^10 0 1^6 0 1^6 0 1^10 0 1^2 0 1^26 0 1^22 0 1^2 0 1^18 0 1^10 0 1^10 0 1^10 0 1^22 0 1^46 0 1^6 0 1^26 0 1^2 0 1^10 0 1^8 0 1^27 F>0`
 
+## One table, two starts (25 December 2026)
+
+Started in state F (not A), this machine's table follows the run of [`1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE`](../1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE/README.md), except for a few extra steps where the tables differ. This is an observation: no exception in 10^8 steps, no proof.
+
+So rules proved for one run can be reused for the other. The two starts differ, and the runs did not meet in 5·10^8 steps, so this does not
+tie the two halting questions. All pairs of this kind: [`two-starts`](../two-starts/README.md).
+
 ## Pages
 
 - [`pages/holdouts/1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF/explainer.html`](../../pages/holdouts/1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF/explainer.html)
