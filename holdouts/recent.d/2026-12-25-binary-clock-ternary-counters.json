@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A sweeping machine turns out to be a binary clock playing against base-3 counters",
+ "text": "The left end of 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE sends 256*2^j signals of one kind and then three times as many of another in round j, and the rest of the tape counts them in base 3. Played round by round, the machine does not halt in 8,900 rounds, beyond 10^2680 steps, and its form has not changed since round 240. With other starting numbers the same game sometimes halts, so the machine stays open; the next change is expected near round 2*10^15. The two holdouts with the same table had been decoded to games of this kind before.",
+ "rests": "computation: the reduced game agrees with the machine for 11 rounds (2.4*10^10 steps); the clock rule and the skipped periods are not proved",
+ "machines": [
+  "1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE"
+ ]
+}
