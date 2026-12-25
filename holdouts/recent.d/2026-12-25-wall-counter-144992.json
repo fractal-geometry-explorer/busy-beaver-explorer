@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "decode",
+ "title": "A drifting base-5 counter run to 10^300 steps",
+ "text": "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA--- is a base-5 counter of walls between gaps of blocks. Each sweep changes the gaps by fixed amounts, so every gap but the first loses 9 blocks per cycle of the wall to its right and the walls merge one by one. Running whole digit cycles at once, with mergers run exactly, gives no halt in 1.02*10^300 steps, and the mergers seen never came close together. Whether it halts is still open.",
+ "rests": "trusted",
+ "machines": [
+  "1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---"
+ ]
+}

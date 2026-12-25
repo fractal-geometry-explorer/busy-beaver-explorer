@@ -37,6 +37,39 @@ The family shares states A–D and differs in E and F (that is, in what a merger
 - **trusted**: n-gram CPS fails. The n-gram closed position set decider of the Coq-BB5 paper finds a (spurious) path to the halt for windows of 3 to 7 cells with or without history, and for the lead machine of the family up to 40 cells: windows cannot tell how the walls are spaced. (tools/c/ngramcps.c)
 - **open**: Does it halt from blank tape? Not known. It would halt only if some merger of walls (or edge event) put E on a 1 followed by a 1. A single merger never does when its neighbouring gaps are not small (the merger table above), but two mergers close together can, and ordinary wall tapes that halt exist; so no table of mergers closes, and a proof must show that mergers never come close together (the family's drift question).
 
+## The counter as rules on the gaps (25 December 2026)
+
+At a sample point the tape is `c^g0 W1 c^g1 W2 ... Wk c^gk 1001` (c = `1000`, W a wall). Read off the run and checked
+against exact runs (`py/wallrun.py`, trusted), one sweep does this:
+
+- g0 grows by 1, and the carry runs over the walls in shape `10011`, which become `10010`, to the first wall W_j in
+  another shape;
+- W_j moves on: `1001` to `1001100` takes one block from g_j; `1001100` to `100110` and `100110` to `10011` change no
+  gap; `10010` to `1001` moves one block from g_j to g_(j-1); the single `0` an overflow leaves becomes `1001` and
+  takes one block from g_(j-1);
+- it takes 12 g0 + 43 steps, plus 12 g_i + 30 for each gap g_i the carry crosses, minus 30 when W_j was a `0`.
+
+The first sweep rule and the one-wall carry are the kernel lemmas above; carries over several walls are checked
+only by the exact runs. So each wall is a base-5 digit whose cycle takes two blocks out of the gap to its right and
+gives one back to the gap on its left: **every gap except g0 loses 9 blocks per cycle of the wall to its right**, and
+the gaps run out one by one, lowest digits first. That is where the mergers come from. A gap is born at an overflow
+(the old g0, which grows by 1.2 blocks per sweep), so the gaps near the right end are small and nearly frozen (the
+last gap was 154 or 155 blocks at every point looked at between 10^20 and 10^60 steps).
+
+**Accelerated run (trusted).** `py/wallrun.py` runs whole digit cycles in one move: with the walls below W_m all at
+`10010`, the sweeps until W_m moves are one affine map on the gaps, built from the one-sweep rules, used only when no
+gap it touches can drop below 3 blocks. Every other sweep (mergers, overflows, a wall that is not one of the six
+reached by a carry) is run exactly by a run-length simulator whose shift rules come from simulating one copy of a
+word, so they are exact by construction. Checked: the run from blank tape by that simulator alone gives every sample
+point up to 3·10^8 steps; the accelerated run passes only through those samples, with the same step counts, and it
+also gives the tape of `walls.json` at step 9,999,665,187. Result: **no halt in 1.02·10^300 steps** (225 seconds, 215
+walls at the end, 11,819 sweeps run exactly). This passes the region-memo run (1.31·10^217).
+
+**Two mergers at once.** The open case is two mergers close together. At every sweep run exactly after 10^20 steps
+(11,347 of them), the adjacent pair of gaps whose larger member was smallest was, at worst, a gap of 1 to 3 blocks
+next to one of 8,481 (at about 10^39 steps): the mergers seen happen one at a time, never with a neighbouring gap
+anywhere near 0.
+
 ## Notes for later
 
 A non-halting proof looks within reach but is more than a day of work: describe the configurations at the sample points as walls and gaps (gaps as exact small values or a symbolic n + k), prove the sweep, carry, merger and edge rules for every combination that can occur (the merger runs of `py/collisions.py` are the start), and show the set is closed. A closed-tape-language search over macro tokens (blocks and walls instead of cells) is the other route; windows of cells (n-gram CPS up to 40) are not enough.
@@ -59,6 +92,8 @@ The family plan groups this machine with the nested block counter, 40 holdouts t
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/lean/check.sh
 python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD---/py/walls.py 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA--- 1000000000
+python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/py/wallrun.py check 3e8   # about 2 s
+python3 holdouts/1RB0RC_1LC0RD_0LD0LC_1RE0LA_0LE1RF_0RA---/py/wallrun.py run 300      # about 4 minutes
 ```
 
 <!-- related machines: written by holdouts/related.py -->
