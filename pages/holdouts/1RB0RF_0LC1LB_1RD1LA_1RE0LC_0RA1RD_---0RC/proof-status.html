@@ -177,6 +177,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>203</sup> steps</h3>
+        <p>The macro engine that Lean proves to follow this machine, compiled to a native program, makes 6,000,000 moves from the empty tape in state D without stopping. Its tape is then about 2<sup>676</sup> cells long, and a tape of N cells takes at least N steps. The engine's rules are kernel-checked; the run itself is a computation (25 December 2026).</p>
+        <p class="where"><code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/BigRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
