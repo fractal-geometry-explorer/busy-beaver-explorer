@@ -192,11 +192,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 25 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-  <div class="col"><p class="lede">Nobody knows. At its left end this machine keeps a list of numbers, written as stretches of 0 1 0 1 between single 1s, and the numbers near the end change from trip to trip. This page runs it in your browser.</p></div>
+  <div class="col"><p class="lede">Nobody knows. At its left end this machine keeps a list of numbers, written as stretches of 0 1 0 1 between single 1s, and the numbers near the end change by a short rule, with some cases still missing. This page runs it in your browser.</p></div>
   <div class="facts">
     <div class="fact"><span class="ev c">Computed</span><b>2.45&middot;10<sup>10</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol).</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>9</sup> steps</b><span class="small">No halt in the C simulator; 49,957 cells visited.</span></div>
@@ -217,7 +217,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#list">A list written in stretches of 01</a><a href="#halt">E must read a 0</a><a href="#screen">Which family it belongs to</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#list">A list written in stretches of 01</a><a href="#rounds">The list changes by a short rule</a><a href="#halt">E must read a 0</a><a href="#screen">Which family it belongs to</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -304,7 +304,17 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <pre>B&gt; 1 0 1 0 1 0 1 0      
 1 1 0 1 1 1 0 1 B&gt; 0    (8 steps later)</pre>
 <p>Going left, D (with a 1 ahead) turns each <code>1101</code> back into <code>0101</code>, six steps a copy (Lean: <code>right_B</code>, <code>left_D</code>).</p>
-<p>The far part of the list is carried along almost unchanged, but near the left end stretches merge and split from trip to trip. That part looks random.</p>
+<p>The far part of the list is carried along almost unchanged. Near the left end stretches merge and split; the next section gives the rule.</p>
+</section>
+<section id="rounds">
+  <span class="eyebrow">25 December 2026, measured</span>
+  <h2>The list changes by a short rule</h2>
+<p>Count cells instead of <code>01</code>s: at a fresh left cell every stretch but the first has 4u&minus;1 cells, so write it as the whole number u. Each visit takes 4 cells off the first stretch. When only a single 1 is left of it, a new round starts. In most rounds only the front of the list changes:</p>
+<pre>(a, b, c, d, e, &hellip;)  becomes  (b+1, c+6, d&minus;2, e, &hellip;)      if d is at least 4
+(17, 8, 18, 11, &hellip;)  becomes  (9, 24, 9, &hellip;)</pre>
+<p>If d is 3, the entries c, 3 and e merge into c+e+7 and the change starts again there. If d is 2, the change passes to entries further right. The full table is in the README.</p>
+<p>The table covers 2,467 of 2,500 random lists with entries of 2 and more, and agrees with direct simulation on all of those. Entries equal to 1, rare defects in the list, and the right end, where new entries appear, are not described yet.</p>
+<p>None of 2,275 lists with small entries halts within a round. That is a sample, not a proof.</p>
 </section>
 <section id="halt">
   <span class="eyebrow">The halting condition</span>
@@ -327,7 +337,7 @@ E&gt; 0 0      (E on a 0: halt)</pre>
 <section id="next">
   <span class="eyebrow">Next</span>
   <h2>What to try next</h2>
-<p><b>Next step (5 December 2026).</b> On 5 December DeepMind's one-sided word-stack reduction (PR 68) was compiled here for this machine; its stack is the list of numbers k. Describe how a trip changes the first few entries of that list (record the list at every left turn and look for a rewrite of bounded depth). The random-tape screen finds that defects on a lattice mod 3 and 4 never halt, while i.i.d. resamples do, so the halt seems to need a phase slip that the stretches <code>(01)<sup>k</sup></code> with k odd do not allow.</p>
+<p>The round rule describes the list near its left end, but not entries equal to 1, defects or the right end. No list was found that halts. <b>Next step (25 December 2026).</b> Find a set of tapes that contains the lists and the defects, is closed under the machine and has no halt in it, for example by two finite automata. The random-tape screen finds that defects on a lattice mod 3 and 4 never halt, while i.i.d. resamples do, so the halt seems to need a phase slip that the lists do not allow.</p>
 </section>
 <section id="shape">
   <span class="eyebrow">First look</span>
@@ -349,7 +359,7 @@ E&gt; 0 0      (E on a 0: halt)</pre>
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 25 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -371,7 +381,9 @@ E&gt; 0 0      (E on a 0: halt)</pre>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w">the README, section &ldquo;Family screen&rdquo;</div></div><div><b>Proposed family: F11, defect gases and irregular zones</b><p>The number of pieces is proportional to the length of the tape at every scale: 389, 787, 1,572 and 3,217 level-2 tokens at the left-end records at 2.6&middot;10<sup>8</sup>, 10<sup>9</sup>, 4.1&middot;10<sup>9</sup> and 1.6&middot;10<sup>10</sup> steps, for 25,212, 50,578, 100,222 and 201,727 cells (one token per 63 or 64 cells each time). No block holds more than 4% of the tape. Seen from the left end the tape is stretches <code>(10)^k</code> separated by single 1s, and stretches of a second word <code>(1101010)^k</code> between them: two periodic backgrounds with domain walls and point defects, in number proportional to the tape. That is a defect sea (F11), not a list of counters (the stretches have no bounded number and no visible order) and not a bounded description.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 2.0&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 3, 4 never halt (off the lattice 96% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a one-sided word-stack reduction (PR 68, 5 December).</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>holdouts/1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></div></div><div><b>Draft rule table (batch decode pass, 2026-12-21): open-ended</b><p>At 10^9 steps the 13522 visits to the tape ends show 3539 different kinds of change (1612 of them first seen in the second half); the 10 most common cover only 40%. A visit often changes the tape far from the end the head came from (58% of visits change a word in the far half; median 5 words changed, 90th percentile 6906): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1866 → 9747 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 4b) reached about 10^6 steps; between its phase starts there are 91 kinds of change in 115 phases, and 10 exponent laws of the common kinds are not affine in one or two old exponents (with residues up to 8). Commonest kinds: L-end visits F→F (1606 times): x0 at N1 → x0 − 2; x1 at F1 → x1 + 4 | R-end visits A→B (1059 times): x0 at N3 → x0 + 4; z0 → 2, rewriting 0 e^* h^* to a^* 10 at N2 | R-end visits B→A (859 times): x0 at N3 → x0 + 2, rewriting e^* a^* 10 to 0 at N2.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The list of numbers k changes at its left end in a way nobody has described; NGramCPS with n &le; 10 leaves it open. <b>Next step (5 December 2026).</b> On 5 December DeepMind's one-sided word-stack reduction (PR 68) was compiled here for this machine; its stack is the list of numbers k. Describe how a trip changes the first few entries of that list (record the list at every left turn and look for a rewrite of bounded depth). The random-tape screen finds that defects on a lattice mod 3 and 4 never halt, while i.i.d. resamples do, so the halt seems to need a phase slip that the stretches <code>(01)<sup>k</sup></code> with k odd do not allow.</p></div></div>
+    <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>decode/rounds.cpp</code>, <code>decode/rounds.py</code>, the README, section &ldquo;The round rule&rdquo;</div></div><div><b>A round rule for the list</b><p>At a fresh left cell the tape is a list of alternating stretches of 4u&minus;1 cells (the first has 4j+1), apart from rare defects. Each visit shortens the first stretch by 4 cells; when it is a single 1 a new round starts. In units u a round turns (a, b, c, d, &hellip;) into (b+1, c+6, d&minus;2, &hellip;) if d is at least 4, and a table of six cases covers d = 2 and 3. Of 2,500 random lists with entries of 2 and more the table covers 2,467 and agrees with direct simulation on all of them. In the first 3&middot;10<sup>9</sup> steps from blank tape it applies to 395 of the rounds and agrees in 376; 17 of the other 19 have an entry 1 near the change. Entries equal to 1, defects and the right end of the list are not described.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>python3 decode/rounds.py halt</code>, <code>c/ngram_lists.cpp</code></div></div><div><b>2,275 lists, none halts within a round</b><p>All lists with 2 to 4 small entries from 1 to 5, and 1,500 random ones with many 1s and 2s, each in front of a long tail, were run for one round. None halts, and 2,270 are lists without a defect afterwards. This is a sample, not a proof. An n-gram closure from all lists at once gives false halts for 13 window sizes and ran past 8 million configurations at 20 cells a side.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The round rule describes the list near its left end, but not entries equal to 1, defects or the right end. No list was found that halts. <b>Next step (25 December 2026).</b> Find a set of tapes that contains the lists and the defects, is closed under the machine and has no halt in it, for example by two finite automata. The random-tape screen finds that defects on a lattice mod 3 and 4 never halt, while i.i.d. resamples do, so the halt seems to need a phase slip that the lists do not allow.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>

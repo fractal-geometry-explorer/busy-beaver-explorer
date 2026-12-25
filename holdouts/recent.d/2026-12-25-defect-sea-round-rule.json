@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A defect sea with a short rule",
+ "text": "1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC keeps a list of whole numbers on its tape. Near the left end the list changes round by round: in most rounds (a, b, c, d, ...) becomes (b+1, c+6, d-2, ...), and a table of six cases covers small d. The table agrees with direct simulation on all 2,467 random lists it covers, of 2,500. Entries equal to 1, defects and the right end are not described yet. None of 2,275 lists with small entries halts within a round.",
+ "rests": "computation (C++), not a proof",
+ "machines": [
+  "1RB0LD_1RC1RB_1RD0RA_0LE1LF_---1LA_1LA0LC"
+ ]
+}
