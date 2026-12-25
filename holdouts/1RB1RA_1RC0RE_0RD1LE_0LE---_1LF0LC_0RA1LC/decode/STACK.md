@@ -304,8 +304,12 @@ no `0`. Going back from the halt:
 4. What stands right of a `0` cannot change while the `0` is there. So `0 2` was made by a stop on the first 2 of **`2 2`**.
 
 So **a word without `2 2` at any time never halts**. With p = 2 the last stages are `0 2`, then `6 0`, `4 0`, `2 0`, `0 0` in five trips in a row, and the
-halt in the next. All three words above do exactly this. This is an argument on paper, not yet a Lean proof. `oneway/stages.cpp` stops with an error if a
-stage appears without the one before it; it never did, in the runs below.
+halt in the next. All three words above do exactly this. `oneway/stages.cpp` stops with an error if a stage appears without the one before it; it never did, in the runs below.
+
+**Lean.** `lean/HaltNeeds22.lean` proves this from the transition table (`blank_not_halts_of_no22`; kernel only): if no word of the blank-tape run holds `2 2` after its
+first entry, the machine never halts from blank tape. The proof needs only one condition on neighbours: an entry before a `0` is odd, and no `0` stands before a
+`2`. Without `2 2`, every trip keeps that condition and does not halt (`trip_ok`). The file also proves that one trip of the machine is the word map (`trip_run`), so it
+no longer rests on the external stack reduction.
 
 | Words | Checked | `2 2` seen | Halts |
 |---|---|---|---|
@@ -318,6 +322,18 @@ stage appears without the one before it; it never did, in the runs below.
 Every word in the first four rows is followed until it halts or is used up; all of them were used up or halted. The blank-tape run starts with a pair word (`2`, `1 3`), so
 **if `2 2` never appears from a pair word, the machine never halts.** In the blank-tape run even two even neighbours of any kind appear only
 twice, the last time in trip 91. These are observations; why the pair words avoid `2 2` is open.
+
+**Do pair words avoid `2 2`, or is it only rare?** The counts above are weaker than they look, because the step before `2 2` is rare too. Pair words do make `6 2`
+(a trip crosses `1 0` and stops on a `4`), and a stop on that 6 would lead on to `2 2`. So we searched for exactly that:
+
+- In the looser family (each 4 directly after a 1) 25 of 50,706 sampled words went on to `2 2`, and 25 times `6 2` was written as `1 3 6 2`. The one we followed trip by trip shows that shape. It needs `1 1 1 0 4` before the trip. The 6
+  is then where a trip stops.
+- In 14,681 pair words with a `6 2` it was always written as `3 1 6 2`. There the 6 is the second entry of a pair, and the next trip that got there walked past it.
+- A search that keeps mutating the words with the rarest surroundings of `0 4` and `2 4` found `2 2` in 2,631 of 187,727 words of the looser family, and never a stop on
+  `6 2` in 1.66 million tries with pair words (up to 32 pairs). The surroundings seen in pair words (8 entries) levelled off at about 60, against 235 in the looser family.
+
+This points to a rule rather than luck, but the rule is not found: with longer surroundings (12 or 16 entries) new ones still turn up slowly. The question is now
+**why a pair word never makes `1 1 1 0 4`**, that is, why two more stops never follow so soon after the two that turn `4 4` into `0 4`. The search scripts are not included.
 
 **Reading it by letters.** Each entry can also be read as a small machine that takes in the arrivals from its left and passes some on. Over
 45,000 random words only 23 kinds of arrival occurred, but what a single entry turns into has no bound (over 2,000 entries seen). A rule on

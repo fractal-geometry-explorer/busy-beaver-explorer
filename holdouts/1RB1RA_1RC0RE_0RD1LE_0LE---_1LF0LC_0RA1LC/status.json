@@ -83,6 +83,12 @@
    "where": "<code>a_cross_p</code> ... <code>b_cross</code>, <code>lean/Rules.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "A halt needs two neighbouring 2s",
+   "text": "At the left end of every trip the tape is a word of run lengths, <code>2 1 3</code> after 29 steps. If no word of the run holds two neighbouring 2s (its first entry aside), the machine never halts from blank tape. None appeared in the first 320,767 trips (computation); that none ever appears is not proved.",
+   "where": "<code>blank_not_halts_of_no22</code>, <code>lean/HaltNeeds22.lean</code>; <code>decode/STACK.md</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Run lengths 2<sup>k</sup> &minus; 1",
    "text": "In the last 200 samples before step 2&middot;10<sup>9</sup> (state F at the left end, the tape read in the words <code>s = 111010</code> etc.), 259,121 of the 260,035 runs <code>1 s^n 1</code> have n = 2<sup>k</sup> &minus; 1.",

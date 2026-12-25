@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "1RB1RA_1RC0RE: Lean proof that the machine never halts if two 2s never stand side by side",
+ "text": "For 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC, the tape at the left end of every trip is a word of run lengths. Lean now proves from the transition table that if no word of the run from blank tape holds two neighbouring 2s (its first entry aside), the machine never halts. None appeared in 320,767 trips. A targeted search over words made of the pairs 1 3 and 1 4, the kind the run starts with, found none in 1.66 million tries, while the same search finds them easily in a slightly larger family. Why these words avoid them is still open.",
+ "rests": "Lean kernel for the implication; computation for the counts; whether the machine halts stays open",
+ "machines": [
+  "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"
+ ]
+}
