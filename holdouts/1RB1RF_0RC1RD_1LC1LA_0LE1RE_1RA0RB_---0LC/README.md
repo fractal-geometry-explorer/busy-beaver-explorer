@@ -100,6 +100,52 @@ g++ -O2 -o jumpsim3 jumpsim3.cpp && ./jumpsim3 run 2e7        # the full counter
 gcc -O2 -o after_three after_three.c && ./after_three 7 2 4 50; python3 ../py/same_run.py
 ```
 
+## A nearly identical tape does reach the pattern (25 December 2026)
+
+Can one show that E never stands on the 0 of `0 1 1 1 0` in the real run? Not from the shape of the tape: changing one
+number in it is enough to reach the pattern.
+
+**The tape in question.** At move 5,150 of `c/jumpsim3.cpp` the head stands in state E on blank tape, with nothing to
+its right. All that is left of the run are blocks of 1s, separated by single 0s (one gap has two): 12, 3, 2, 3, 2, 2, 2,
+7, a wall of 1916, and the full counter 2, 512, 2, 128, 2, 32, 2, 8, 2, 2, 2, 2. `jumpsim3 stack` starts from this tape
+with other numbers, one tape for each.
+
+| changed | tried | the pattern occurs for | halts |
+| --- | --- | --- | --- |
+| outermost block (12) | 3 to 402, 10^6 moves each | 25, 29, 33, 37, 41, 45, 49 | none |
+| wall (1916) | 1000 to 2999, 10^5 moves each | 2947 | none |
+
+A simulation without jumps (`c/stack_plain.c`) gives the pattern too, at step 50,341 for outermost block 25, 53,355 for
+33 and 58,129 for 49, at step 789,269 for the wall 2947, and never in 2*10^10 steps for the real numbers. The seven tapes were followed for 2*10^7 moves; the
+pattern does not come back and none halts. So a proof that the pattern never occurs has to use the actual lengths.
+
+**Why seven lengths, four apart.** A likely reason (not checked in detail): the third phase uses 4 cells per
+increment, so tapes that differ by 4 cells do the same thing one increment earlier or later. The made-up tape `1 1 1 0 1 D>0 0^g 1^6` shows the same picture: of all g
+from 2 to 1501 exactly 166, 170, 174, 178, 182, 186 and 190 lead to the pattern (60,000 moves each), and none of these
+halts in 10^7 moves. A longer first gap is not enough either: 311 of 4,560 made-up tapes whose first gap is at least 198
+show it (none halts), most of them with a run of seven 1s followed closely by runs of three.
+
+**Restarts of the real run.** In the first 6.5*10^6 moves the machine restarts 266 times with the same left side `1 1 1
+0 1 D>0` (`jumpsim3 restarts`). The first gaps are 0, 5, 29, 32 and 35, a few small ones at the start (1, 23, 24,
+153), and large ones: 646,751, then 1.2*10^22, then 516,174,114 and 516,174,177 in turn. None lies between 154 and 646,750.
+After that there is no restart up to 5.2*10^7 moves. The head uses up everything on the right, stands before
+blank tape at move 18,816,665 (as at 5,150 and 20,995 before), and 3,835 more times between moves 38 and 46.5 million. The longest run of 1s or 0s seen has
+about 2^192 cells (by the jumps, which are tested, not proved).
+
+**No map on one number.** The moments on blank tape are not a clean start with one size as parameter. The older counters stay
+on the left like a stack, are counted up in turn, and decide what comes next: this is why the outermost block matters.
+
+**What is left.** Either a rule for the whole stack of counters that gives these lengths, or a reason why the single 1
+that `0 1 1 1 0` leaves behind is always absorbed. The second looks more promising, since no tape here halts after the
+pattern; but short made-up tapes that halt exist (last section), so it needs a condition on the tape as well.
+
+```sh
+cd holdouts/1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/c
+g++ -O2 -o jumpsim3 jumpsim3.cpp && ./jumpsim3 stack 1e6 3 402 1916     # about 2 min; the seven lengths
+./jumpsim3 stack 1e5 12 12 2947; ./jumpsim3 restarts 2e6                # the wall 2947; the restarts
+gcc -O2 -o stack_plain stack_plain.c && ./stack_plain 25 1916 1000000   # the same without jumps
+```
+
 ## Status
 
 Open. Lean (`lean/Blank.lean`): the halting configurations, no halt in 10^4 steps (kernel) and 10^7 steps

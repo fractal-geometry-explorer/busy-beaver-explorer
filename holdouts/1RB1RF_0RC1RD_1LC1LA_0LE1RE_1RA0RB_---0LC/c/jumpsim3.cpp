@@ -11,6 +11,9 @@
 //        jumpsim3 check MOVES N       the same, replaying N jumps of the last two kinds and all short ones of the first until then
 //        jumpsim3 random MOVES T SEED KIND   T made-up tapes: right side = gaps and marks 1^6 (KIND 0) or gaps and runs of 2 to 13 (4)
 //        jumpsim3 tape MOVES g1 m1 g2 m2 ..   the tape 1 1 1 0 1 D>0 0^g1 1^m1 0^g2 1^m2 ... (this machine, state D)
+//        jumpsim3 restarts MOVES     the run from blank tape, printing the right side at each restart (1 1 1 0 1 D>0): zeros ^ones ...
+//        jumpsim3 stack MOVES O1 O2 W         the tape of move 5,150 of the run (E on blank tape) with its outermost block 12 replaced
+//                                    by each length O1..O2 and its last wall 1916 by W
 #include <cstdio>
 #include <cstdlib>
 #include <cstring>
@@ -440,6 +443,28 @@ int main(int argc, char **argv) {
     printf("%llu moves, longest run seen %s cells; jumps by phase %llu %llu %llu, replayed %llu %llu %llu, none wrong\n", (unsigned long long)macro, fm(wide).c_str(),
       (unsigned long long)njump[1], (unsigned long long)njump[2], (unsigned long long)njump[3], (unsigned long long)nrep[1], (unsigned long long)nrep[2], (unsigned long long)nrep[3]);
     events(ev); return 0;
+  }
+  if (mode == "restarts") {
+    st = 8;
+    for (macro = 0; macro < MAXM; macro++) {
+      if (st == 2 && h == 0 && Lt.size() == 3 && Lt[2].c == 1 && Lt[1].c == 1 && !Lt[0].big && Lt[0].sym == 1 && Lt[0].c == 3) {
+        printf("%llu:", (unsigned long long)macro); int n = Rt.size();
+        for (int i = n - 1; i >= 0 && i >= n - 24; i--) printf(" %s%s", Rt[i].sym ? "^" : "", tostr(cnt(Rt[i])).c_str());
+        printf(" (%d runs)\n", n); }
+      if (!advance(0)) { printf("HALT after %llu moves\n", (unsigned long long)macro); return 0; }
+    }
+    events(ev); return 0;
+  }
+  if (mode == "stack") {
+    int O1 = atoi(argv[3]), O2 = atoi(argv[4]), W = atoi(argv[5]), hits = 0, halts = 0;
+    for (int o = O1; o <= O2; o++) {
+      Lt.clear(); Rt.clear(); ev.clear(); st = 3; h = 0; pushn(Lt, 1, o); pushn(Lt, 0, 1);
+      for (int b : {3, 2, 3, 2, 2, 2, 7, W, 2, 512, 2, 128, 2, 32, 2, 8, 2, 2, 2, 2}) { pushn(Lt, 0, 1); pushn(Lt, 1, b); }
+      bool halt = false; for (macro = 0; macro < MAXM && !halt; macro++) halt = !advance(0);
+      long three = ev.count({0, 3}) ? ev[{0, 3}] : 0; hits += three > 0; halts += halt;
+      if (three || halt) printf("outermost block %d: E on 0 1 1 1 0 %ld times%s\n", o, three, halt ? ", HALT" : "");
+    }
+    printf("%d of %d lengths show E on 0 1 1 1 0, %d halt\n", hits, O2 - O1 + 1, halts); return 0;
   }
   if (mode == "tape") {
     st = 2; pushn(Lt, 1, 3); pushn(Lt, 0, 1); pushn(Lt, 1, 1); for (int k = argc - 1; k >= 3; k--) pushn(Rt, k % 2 == 0, atoi(argv[k]));

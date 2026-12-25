@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "evidence",
+ "title": "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC: a nearly identical tape does reach the pattern a halt needs",
+ "text": "A halt of this machine needs state E on a 0 in front of exactly three 1s. In an early tape of the real run, changing only the length of the outermost block from 12 to 25, 29, 33, 37, 41, 45 or 49 makes the run reach that pattern; no other length from 3 to 402 does, and none of the changed tapes halts. A simulation without shortcuts confirms three of the seven. So a proof that the real run avoids the pattern has to use its exact lengths, not only the shape of the tape. The machine stays open.",
+ "rests": "Simulation (c/jumpsim3.cpp, whose jumps are tested, not proved; c/stack_plain.c without jumps)",
+ "machines": [
+  "1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC"
+ ]
+}
