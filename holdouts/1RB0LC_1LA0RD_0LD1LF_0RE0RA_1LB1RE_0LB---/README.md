@@ -13,6 +13,8 @@ bbchallenge id 126204.
 
 ## Status
 
+**25 December 2026.** The table is 18 turn rules with one halting pattern (section "Turn rules"), and closed sets defined by short neighbouring pieces of tape are excluded for the settings tested there. The machine is still open.
+
 **24 December 2026.** The run is now an exact table of ten local rewrite rules at the visits to the left end (section "Visit rules"), checked against simulation and shared with the two other holdouts of this transition table. The machine is still open.
 
 **7 December 2026.** The layers are now a level map (`py/levels.py`, below), and its load step is a kernel-checked rule (`lean/Rules.lean`). The machine is still open.
@@ -133,7 +135,24 @@ Checked: 20,527 rule applications on random tapes agree with direct simulation i
 
 **A closed-set search at the visit level did not close.** It saturates one automaton under the visit rules and splits only the states that lead to a failure. After 26 to 43 rounds in four settings (up to 857 splits and 23,000 states) new failures still appeared at a steady rate. Most were visits with long inner bounces, which that search cannot represent; the halting ones could all be blamed on merged states, so none is known to be real.
 
-Next: repeat that search with the turn rules as the steps, keeping the word to the left of the head as well. No decision.
+**The same search with the turn rules as steps** keeps the tape on both sides of the head, starts coarse, and replays every false halt against the real run to find what to split. It refines without getting stuck, but with twelve settings for the block lengths (exact below K = 2 to 12, then modulo m = 1, 3, 5 or 10) none closed.
+
+**Why: short pieces of tape do not carry enough.** Take any closed set of tapes that contains the run and is defined by which pieces of d consecutive symbols may occur at a visit (symbols 0, 1 and x^k, with k exact below K and then modulo m). `py/local_closure.cpp` builds tapes that must lie in every such set, and some of them halt:
+
+| start | K, m | d | tapes | halt | pieces found |
+|---|---|---|---|---|---|
+| A | 4, 3 | 8 | 2,000 | 14 | 42,460 |
+| B | 4, 3 | 8 | 2,000 | 10 | 45,498 |
+| E | 4, 3 | 8 | 2,000 | 48 | 39,543 |
+| A | 4, 3 | 15 | 5,000 | 9 | 259,302 |
+| A | 4, 5 | 15 | 42,747 | 118 | 1,922,233 |
+| A | 4, 15 | 15 | 45,991 | 19 | 3,369,118 |
+| A | 14, 10 | 15 | 39,363 | 46 | 4,202,143 |
+| A | 8, 15 | 25 | 44,968 | 0 | 4,206,317 (still growing) |
+
+So for those settings no closed set of this kind exists with pieces of up to d symbols; one halting tape is enough to show it, and those of the first four rows were re-run with a separate simulator (trusted computation, not proved in Lean). This also covers the twelve searches: the row 14, 10 is finer than all their settings with m = 1, 5 or 10, the row 4, 3 finer than those with m = 3, and all but one of them (K = 2, m = 1) had split no deeper than 11 symbols. The last row shows no halt, but its set of pieces was still growing, so it is no evidence that one closes. The first four rows are repeated by `./local_closure K m d start tapes 1`; the others come from an earlier version with a time limit.
+
+What stays open is a set that remembers something about the whole list of blocks rather than about neighbours, for example the budget at the left end against the block that the front is converting. No decision.
 
 ## Pages
 

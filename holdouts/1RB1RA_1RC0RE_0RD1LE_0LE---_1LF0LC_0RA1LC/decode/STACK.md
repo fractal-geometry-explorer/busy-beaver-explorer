@@ -410,7 +410,7 @@ neighbouring even entries, an *even pair*. A trip over a word without an even pa
 it crosses `1 2`. This holds for all 3,815,163 words of 2 to 9 entries from 0 to 6 that have no even pair. In the blank-tape run an even pair is made in trips 1 and 90, and never again up to
 trip 400,000 (plain simulation).
 
-**Not between separated walls.** If every two neighbouring walls have at least one copy of `1 3` between them, no even pair ever appeared: 0 in 190,000 random clusters with up to five fronts in the
+**Rare between separated walls.** (Corrected: it can happen, see "The claim about separated walls is false".) If every two neighbouring walls have at least one copy of `1 3` between them, no even pair appeared in random tests: 0 in 190,000 random clusters with up to five fronts in the
 middle of the word, and 0 in 170,000 at the left end, whatever the gaps and phases. With touching walls (`14 14`) pairs are common. Walls do not move and fronts only add copies between
 them, so gaps between walls do not shrink. At every birth from trip 5,000 to trip 249,295,648 the smallest gap between two walls is at least 2, except in the untouched part at the right end.
 
@@ -425,14 +425,14 @@ untouched part keeps its length: 1,875 or 1,877 walls at every birth since trip 
 
 A lone front with the right parity (an even number of copies up to the untouched walls, seen from the last wall) makes no even pair at all. With the wrong parity it makes one, leaves the odd run behind and is right again.
 
-**So a halt needs at least three fronts close together at the untouched end**, as far as these searches go. In the blank-tape run that has not come close since the first 10,000 trips or so. At trip 249,295,648 the next
+**At the untouched end a halt needs at least three fronts close together**, as far as these searches go. (The middle of the word is not excluded, see the correction above.) In the blank-tape run that has not come close since the first 10,000 trips or so. At trip 249,295,648 the next
 fronts behind the leading one are 5,218, 60,751 and 186,937 copies away from the untouched part. The remainders of the last section decide which fronts survive on the way, but not whether a single
 meeting is safe. The words over `1 3` and `1 4` that reach `2 2` have many touching walls, so they do not contradict this.
 
 ## Separated walls: safe for 60 trips, not yet for ever
 
 **The claim, in its simplest form.** Take any word of entries 1, 3 and 4 in which each stretch between two consecutive 4s is not empty, not `1` and not `111`. The stretches before the first 4 and after the last are
-free. Let every trip arrive after a 1 (state W, `p = 2`), which is how a trip leaves two or more copies of `1 3`. Then no even pair ever appears. This contains fronts and separated walls in the middle of the word, for all gaps and phases.
+free. Let every trip arrive after a 1 (state W, `p = 2`), which is how a trip leaves two or more copies of `1 3`. The claim: then no even pair ever appears. (It is false in the long run, see "The claim about separated walls is false".) This contains fronts and separated walls in the middle of the word, for all gaps and phases.
 
 **Proved by an exact computation: it holds for 60 trips, for words of every length.** `oneway/separated.py` computes backwards the set `S(m)` of all words that have no even pair now and after each of the next `m` trips
 (entries limited to 0, 1, 2, 3, 4, 6, which only makes the set smaller). It is a finite automaton with 1,173 states for `m = 20`, 6,260 for 40 and 19,582 for 60, and it contains every word of the claim each time. The check takes 45 seconds.
@@ -446,11 +446,54 @@ In more than 2 million random words no even pair came later either.
 
 Touching walls do come up for a while: `4 1 4` appears in about 1 of 75,000 random words, through `1 0 3 4`, `3 6 1 4`, `3 4 1 4`, `3 2 1 4`, `3 0 1 4`. So "walls never touch" is not an invariant, and a proof has to allow for this.
 
+## At one fixed place: all trips at once
+
+**Every word of the separated form with at most 360 entries never halts, whatever the number of trips.** This is exact and exhaustive (`oneway/places.cpp`, 30 seconds). It holds for all trips but a bounded length; `separated.py` holds for all lengths but 60 trips.
+
+**The idea.** Cut the word at one place. A trip that stops to the left of the cut does nothing to its right. So everything to the right depends only on the list of states in which trips pass the cut. At the left end every trip is a plain pass (state W, `p = 2`).
+After any finite prefix the list is a few states and then plain passes for ever. One more entry turns one list into the next, and that computation ends, because the entry settles (after at most 141 trips here). Two prefixes with the same list are the same from there on, so a
+breadth-first search over lists covers all words.
+
+| words | up to | lists | result |
+|---|---|---|---|
+| separated walls | 360 entries | 2,219,031 | no halt |
+| only entries 1 and 3 | any length | | no halt, see below |
+| any entries 1, 3, 4 | 156 entries | | shortest halting word has 156 entries |
+
+The last row shows that the method finds halts: with touching walls the first one is `1 (1 4)^55 1 1 (1 4)^13 1 1 1 4 1 4 1 3 1 4 1 1 1 3 4 4 1`, 156 entries. A brute-force program without lists agrees on all 82,198 separated words of up to 11 entries, and its lists agree on 1,500 random longer words.
+Near-repeating random words with separated walls (1.4 billion entries, all trips) also gave no halt, and no even pair made from a single entry; with touching walls there is about one such pair per word.
+
+**Entries 1 and 3 only: safe for ever, any length.** A plain pass, or a pass that has just read a 1 or a 3, reads and writes only 1s and 3s and then stops or leaves in one of the same three states. The halt needs a 0.
+
+**What stops a proof for all lengths.** The number of lists grows about like the cube of the length, because the waits between unusual trips can be anything. A list holds at most 6 unusual trips for words of up to 360 entries. Tried without success:
+
+- One set of allowed states per place, without memory. This cannot work: it allows the same states before and after a wall, so it would also show that touching walls are safe, which is false. (Millions of random tests did not notice this.)
+- Places that remember how they were made and their last 1 to 4 kinds of passes: 54 variants reach a halt by mixing histories or do not close.
+- Treating every long wait as one symbol: no halt, but still growing at 800,000 lists.
+- A law that waits grow: false, a wait of any length can be followed by none.
+
+## The claim about separated walls is false
+
+**A word of 103 entries with separated walls makes an even pair.** It is 97 entries of 1 and 3 followed by `4 3 4 3 3 3`. After trip 145 it contains `4 4`, at entry 289. A second word (104 entries, walls `4 1 1 4 1 1 1 1 1 1 1`) makes `6 4` after trip 139.
+`oneway/even_pair_word.py` checks both by plain simulation, and an older separate simulator agrees. So the first version of the claim ("then no even pair ever appears") holds for 60 trips but not for ever. The millions of random words missed this.
+
+**Why.** Words over 1 and 3 choose what arrives at the wall behind them. They only ever send three kinds of passing trips: a plain pass `w`, a pass with a pending 1 (`a`) and one with a pending 3 (`b`). In what order they come is up to the word. All `3^n` orders of the first `n` trips do occur
+for `n` up to 6, and the longest word needed has 1, 5, 13, 37, 125 and 469 entries: about four times more for each trip. The order `a a w^3 a w^6 a w^30` pushes the walls of `4 3 4 3 3 3` together.
+
+**No distance protects a wall against every order.** A wall with 5 or 6 entries behind it sends on only `w`, `a`, `b` as long as its contents have at most 24 entries (all orders checked), but with about 29 entries in front of the wall it breaks. With 7 or 8 entries it holds up to 30 entries of contents, where the check stops.
+In a search that forgets the entries in front of the wall, walls 5 and 8 apart are also pushed together.
+
+**A halt behind separated walls: open.** None was found, and none exists up to 360 entries. An even pair costs at least 4 unusual trips here, and going on from `4 4` costs at least about 5 more (searches with a few entries kept in front of the wall). At a factor of four each, that means words of very roughly 100,000 entries.
+The words of the blank-tape run are longer than that, so the middle of the word cannot be ruled out as a place where a halt starts.
+
 ## Next steps
 
-The remainders stay out of reach, but the section above says that they may not matter: a halt needs at least three fronts close together at the untouched end. In order:
+Parked on 25 December 2026; the README says what would be needed to pick it up again.
 
-- Prove the claim about separated walls for all trips. Automatic searches for a closed set did not finish (see above), so the next try is by hand: follow one front between two walls with the front laws, and treat the short passage through `4 1 4` as its own case.
+The remainders decide what arrives at a wall, and with the right order of arrivals even separated walls meet. So they do matter after all, and a proof that ignores them cannot work. What is left:
+
+- Look for a halt behind separated walls by building the word for a chosen order of trips step by step, instead of searching for it.
+- Look for a law that limits which orders of trips the blank-tape run itself sends. Words in general can send any order.
 - Go through all meetings of two fronts at the untouched end as a finite table, for a proof instead of a search.
 - Find a bound on how close the third front can be when two meet there. This is the hard part, since remainders decide which fronts survive.
 

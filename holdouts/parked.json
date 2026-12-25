@@ -1,6 +1,6 @@
 {
  "_about": "Work that is parked: deliberately not being pursued for now. rank.py reads this file and keeps parked machines and attacks out of its top recommendations (they stay in the full ranking, marked parked). A parked item with no machines parks one line of attack only; its machines stay open to other routes. Edit this file when work is parked or picked up again.",
- "asof": "23 December 2026",
+ "asof": "25 December 2026",
  "source": "The 'left out because it's parked' list of the 14 December brainstorm of 50 new things to work on, and the one-lemma board's excluded list.",
  "items": [
   {"key": "vampire", "title": "Vampire family halts (orbits O1 to O4)", "since": "5 December 2026",
@@ -36,6 +36,7 @@
   {"key": "g10base3", "title": "Base-3 tricks of PR 144 for G10", "since": "14 December 2026"},
   {"key": "lean256", "title": "The 256 GB Lean checker", "since": "14 December 2026"},
   {"key": "busycoq108", "title": "busycoq PRs 108 and 109", "since": "14 December 2026"},
-  {"key": "r07wall", "title": "The wall step of the R07 up/down counters", "since": "23 December 2026", "why": "Whether every walk stops below the top of the counter is a coin-flip lottery decided in the dense low digits (WALL.md of the first machine), a Collatz-type question with no proof route; the Lean reduction to the closed map stays.", "machines": ["1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB", "1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---", "1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE"]}
+  {"key": "r07wall", "title": "The wall step of the R07 up/down counters", "since": "23 December 2026", "why": "Whether every walk stops below the top of the counter is a coin-flip lottery decided in the dense low digits (WALL.md of the first machine), a Collatz-type question with no proof route; the Lean reduction to the closed map stays.", "machines": ["1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB", "1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---", "1RB1LE_1RC0RB_1RD1LF_1LA0LC_1LD0LA_---0RE"]},
+  {"key": "f09walls", "title": "Fronts and walls of 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC", "since": "25 December 2026", "why": "Which fronts survive depends on remainders modulo 4 of growing distances, and separated walls can be pushed together by the right order of trips (decode/STACK.md, 'The claim about separated walls is false'). A proof needs a law for the order of trips in the blank-tape run, and none is known.", "machines": ["1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"]}
  ]
 }

@@ -22,6 +22,46 @@ eight cells at a time; those sweeps are the Lean rules). The large blocks change
 1.25·10^8; 2000, 5064, 646, 983 at 1.36·10^9. The width grows like sqrt(t) (19,664 at step 3.95·10^8, 69,788 at
 4.80·10^9).
 
+## The block rule: one trip at a time
+
+A *trip* runs from one moment "E on a new leftmost cell" to the next. At those moments the tape is `0`, then groups
+`a.b = 1^a (01)^b` separated by `00`. A block `(11110100)^n` is `n` groups `4.1`; a wall between two blocks is a few other
+groups. The run at trip start 14,000 and after, `python3 py/trip.py list`:
+
+    2.1 4.1 4.1 4.1 4.1 6.1 2.1 7.1 4.1 4.1 4.1 4.1 4.1 8.1 7.1 1.1 5.2 5.0
+    2.1 4.1 4.1 4.1 4.1 4.1 6.1 4.1 1.1 4.1 4.1 4.1 4.1 5.2 6.2 5.1 8.2 5.0
+    2.1 4.1 4.1 4.1 4.1 4.1 4.1 8.0 1.1 7.1 4.1 4.1 4.1 5.2 6.2 5.1 8.2 5.0
+
+- **Passing.** The head crosses any groups `a.1` with `a >= 2` and brings them back unchanged. Each trip puts one new `4.1`
+  behind the leading `2.1`. (Lean, any list.)
+- **Turning.** The list changes only where the trip turns. At `6.1 1.1 k.1` the last group `a.1` in front becomes
+  `(a+2).1`, the wall's 1.1 stays and `k` becomes `k+3`. (Lean.) What happens at the other turning groups:
+  `py/trip.py table`.
+- **Steady phase.** If the group in front is `4.1` (a block), the wall comes back as `6.1 1.1`. So a block of `m` words lasts for
+  `m` trips with the same number of steps and the same depth, its words move one by one to the left end, and a run of
+  `3 m` ones grows behind the wall. (Lean, `phase`.)
+- **Jump.** When the block is used up, the group in front belongs to the next wall, and the turning wall itself changes
+  (Lean, `block_ends`). The trips then work through the run of ones, which makes the new blocks and walls: these are the
+  splits and merges.
+
+So the long stretches of equal depth are blocks being used up. Up to step 6·10^9 the stretches of more than 800 trips
+are 1423, 917, 2473, 926, 2531, 944, 4156, 1557 trips long, and each is one steady phase (1389, 882, 2438, 891, 2496, 909, 4121 and
+1523 trips counted down to the last 24 words, plus the end of the block).
+
+**The slip at the right end.** Every 8th visit to the right end goes 15 cells deep. Among the first 89 such visits (3·10^9
+steps) the gap differs from 8 eight times, the last time (47) between steps 391,802,143 and 756,275,042. These are the
+times when the block nearest the right end is used up: after the start-up (first 5.3·10^5 steps) that happens only inside
+one of the eight windows or at most 13 trips before one. In the last window end blocks of 1424 and of 920 words are
+used up, and during 1,389 trips in a row no trip reaches the right end.
+
+**One trip is a finite transducer.** Only 125 different crossing sequences (the states at the successive crossings of a
+cell border, at most 20) were seen on the run and on 4,000 random tapes, joined by 181 edges. `c/trips.cpp` uses
+this to take very many trips in one step, exactly: no halt in 10^70 trips from blank tape, nor in 10^47 and
+10^61 trips of the same table started in E and in F (the two related machines below). All needed edges were in the table.
+
+**Not found: a set of tapes that is closed under trips and has no halt.** Windows of 5 to 26 cells, and windows of 1 to 3 groups with
+`a`, `b` cut off at 6 to 10 and their residues, all reach a halt. The list of groups keeps making new triples.
+
 ## What is proved
 
 - Lean, kernel (`lean/Rules.lean`, from `py/rules.py`): the sweep rules
@@ -35,22 +75,36 @@ eight cells at a time; those sweeps are the Lean rules). The large blocks change
     L (11101001)^n D> 10 R -> L D> 10 (10100111)^n R
     L 10 E> (00111101)^n R -> L (01110111)^n 10 E> R
 
+- Lean (`lean/Trip.lean`): the trip rule. Kernel, for every list, every tape on the right and every length:
+  `right_pass`, `left_pass` (crossing), `trip_wall` (one trip that turns at the wall), `phase` (`m` trips cost `m * tripCost`),
+  `block_ends` (the jump), `trip_merge` (the turn at `1^a 0101 00`). With `native_decide` for the first 244,337 steps from blank tape:
+  `reach₀`, and `phase₀`, a phase of 35 trips of the real run with 3,931 steps each.
 - Lean (`lean/Blank.lean`, generated): the halting configurations, no halt in 10^4 / 10^7 steps.
 
-Everything under "What it does" is observation from simulation, not proof.
+Everything under "What it does" is observation from simulation, not proof. So are the stretches, the slip and the
+deep runs under "The block rule".
 
 ## Open
 
-Halting. How a round trip changes the blocks and defects is not known.
+Halting. The change made by one trip is known (above). What is not known is which lists of groups can come up at the turning place in
+the long run: a halt needs a list there that makes F read 1, and no invariant that excludes it has been found.
 
 ## For later
 
-- Follow one round trip at the level of blocks and defects, and look for the defect that carries information.
+- Compose the trips of a whole jump: a run of `3 m + c` ones is turned into new blocks and walls. A rule from the
+  numbers (`m`, `c`) to the new list would replace the trips by jumps, and a halt question on lists by one on numbers.
+- Any invariant has to use more than three neighbouring groups.
 
 ## Reproduce
 
 ```sh
 tools/c/tokrun 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- 6000000000 w=10011110,u=1110 LR 100000
+cd holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---
+python3 py/trip.py list 30; python3 py/trip.py table
+g++ -O2 -std=c++17 -o /tmp/trips c/trips.cpp -lgmpxx -lgmp
+python3 py/trip.py edges /tmp/edges.txt; python3 py/trip.py start A /tmp/state.txt
+/tmp/trips /tmp/edges.txt /tmp/state.txt /tmp/log.txt 60
+cd ../..
 python3 holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/py/rules.py > holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/Rules.lean
 . /etc/profile.d/lean.sh && holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/check.sh
 ```

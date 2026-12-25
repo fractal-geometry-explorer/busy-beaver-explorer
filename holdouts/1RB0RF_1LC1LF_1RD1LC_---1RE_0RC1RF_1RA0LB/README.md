@@ -132,8 +132,19 @@ What the tests support is weaker:
   many turns come first. It holds for all 29,249,424 right sides of up to 29 cells (no inner wall, not starting with `0 0`); in 15,272,738
   of them the head turns again first, up to ten times.
 
-Neither is proved. Pushdown reachability with one side of the tape kept exact and the other cut to a finite automaton did not close:
-windows of up to 8 cells, some with a parity flag, and automata learned from the tests, all still allow a halt at the wall.
+Neither is proved. A second attempt at Conjecture 1 looked for a finite automaton for one side of the tape, with the other side kept
+exactly (pushdown reachability). If such an automaton closes without a halt, it is a proof. None was found:
+
+- *Small automata, all of them.* No automaton with at most 9 states on the right side (`c/wall_dfa_right.cpp`) and none with at most 8
+  on the left side (`c/wall_dfa_left.cpp`) closes. For r = 1 both programs find one at once. Runs of 5, 9, 13, ... 1s only, as seen in
+  the real run, do not help on the right side up to 9 states.
+- *Learned automata.* Take two left sides as equal if no right side tells them apart. On the right sides that really occur (up to 12 cells)
+  48 classes are enough. But the automaton with these classes also reaches right sides that never occur, and there the number keeps growing: 29,
+  56, 58 and at least 118 classes for right sides of up to 7, 9, 11 and 13 cells.
+- *Excluding right sides that never occur.* Right before the wall `0000` and `0010` were never seen, among others. Adding one of the patterns tried to the
+  condition either changes nothing or makes the number of classes grow with the length of the left side.
+
+This is evidence, not a proof, that a finite automaton on one side is the wrong tool. My guess is that the argument has to compare the two sides, by a count.
 
 **What a proof that it never halts would still need**, beyond Conjecture 1: walls made by F with a 1 on its left (seen only in visits that
 eat a left digit), and the blank right end, which is always there and has `0 1 0 1` before it, not `1 1`.
@@ -190,6 +201,8 @@ g++ -O3 -o /tmp/treememo tools/c/treememo.cpp && timeout 1200 /tmp/treememo 1RB0
 python3 holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/py/far_left_law.py /tmp/run.txt
 python3 holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/py/counter_check.py 2e9          # about 15 minutes, one core
 gcc -O2 -o /tmp/wall_test holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/c/wall_test.c && /tmp/wall_test left 32 && /tmp/wall_test turn 29   # about a minute
+g++ -O3 -march=native -o /tmp/wdr holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/c/wall_dfa_right.cpp && /tmp/wdr 8 3 300 && /tmp/wdr 9 3 900      # 15 s, 5 minutes
+g++ -O3 -march=native -o /tmp/wdl holdouts/1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB/c/wall_dfa_left.cpp && /tmp/wdl 7 3 300 && /tmp/wdl 8 3 900       # 15 s, 4 minutes
 gcc -O2 -o /tmp/tmrun tools/c/tmrun.c && /tmp/tmrun 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 10000000000
 cd tools/py && python3 -m bbtools.ctl 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB 5
 ```

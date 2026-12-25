@@ -91,6 +91,14 @@ simulator that comes back with no count smaller): **none**. Neither the Python s
 (`tools/lean/TM/RSimCycle.lean`, which would have produced a proof) finds such a period. Every repeating period here
 has a count that shrinks. Details: [`tools/shiftcycle/README.md`](../../tools/shiftcycle/README.md).
 
+## The reader, once for four machines (25 December 2026)
+
+This machine runs the table of [`1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---`](../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/README.md), started in state C there. [`lean/Twin.lean`](lean/Twin.lean) (kernel, `halts_iff`) proves that this machine halts from blank tape exactly when that table does from state C.
+So the theorems about that table hold here too, in particular `f_turn`, `f_turn_last` and `f_end_run` of its
+[`lean/Reader.lean`](../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/Reader.lean): what one excursion does to a list of the gap words P (2 2) and Q (4 2) of any
+length. A complete search found no automaton with at most 6 states that proves non-halting for the four starts at once.
+Which words can be written, and so whether the machine halts, stays open; the details are in that folder.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

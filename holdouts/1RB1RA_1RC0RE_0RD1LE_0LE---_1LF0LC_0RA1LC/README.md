@@ -52,9 +52,17 @@ touches another front. Later (24 December): no minimum gap seems to be needed. E
 set safe would decide the machine. See the last section of [decode/FRONTS-PUSHDOWN.md](decode/FRONTS-PUSHDOWN.md).
 The rule about the 4s is needed: without it some words halt (`5 4134314434444414` in trip 295; 25 December). A halt needs `2 2` in the word at some
 earlier time (proved in `lean/HaltNeeds22.lean`), which the run from blank tape has not shown in 300 million trips (`decode/oneway/jump.cpp`).
-Words made only of the pairs `1 3` and `1 4`, where the run starts, avoid it up to 16 pairs, but some with 25 pairs or more reach it. See "What a halt needs", "From birth to birth", "A second front", "Even pairs" and "Separated walls" in [decode/STACK.md](decode/STACK.md).
+Words made only of the pairs `1 3` and `1 4`, where the run starts, avoid it up to 16 pairs, but some with 25 pairs or more reach it. See "What a halt needs", "From birth to birth", "A second front", "Even pairs", "Separated walls", "At one fixed place" and "The claim about separated walls is false" in [decode/STACK.md](decode/STACK.md).
 
 ## For later
+
+**Parked on 25 December 2026** as Collatz-like (a judgement, not a theorem). What to know before picking it up again:
+
+- A proof must control the order in which trips reach a wall. Words in general can send any order, and the right one pushes separated walls together, so no argument that looks only at the gaps between walls can work.
+- Test any new claim about words with chosen orders of trips, not with random words. Random tests missed the 103-entry counterexample (`decode/oneway/even_pair_word.py`).
+- Pick it up again with a law for the orders that the blank-tape run itself sends, or with a way to build a word for a given order step by step. The second could give a halt behind separated walls. See "Next steps" in [decode/STACK.md](decode/STACK.md).
+
+Older ideas:
 
 1. Prove the turn-around moves at run boundaries (`1`, `1^3 0`, the reservoir) as symtm rules.
 2. Derive the map on run lists per sweep and check it against `tokrun`.

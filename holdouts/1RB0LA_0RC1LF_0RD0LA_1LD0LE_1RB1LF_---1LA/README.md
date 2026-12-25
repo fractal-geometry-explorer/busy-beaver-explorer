@@ -34,11 +34,33 @@ arrival at the blank right end the machine applies h to the list in front of the
 `Phi(L) 3^(2n+2) K`, where `Phi` applies `s s s h s h` in that order. The run has this form from step 16,063 on, with
 L = 3 5 6 6 4 3 3 6 6 6. Nothing comes back from the left, so iterating `Phi` on this list decides the machine.
 
-**The left list.** Its settled right part repeats every 32 rounds and grows; an unsettled part is left at the left end
-(2,318 of 23,310 blocks after 55,104 rounds). Deep in the list the moves are almost all s, with single h moves that
-travel left through the blocks 5, 6 and 2 3. At the leftmost block, a 3, a lone h adds a block 5. After round 2,048 the h
-moves arrive there about 74 moves apart, never with fewer than 5 between them. A halt seems to need several of them bunched
-together; this is an observation, not a proof.
+**The settled part and its signal.** At round 80 the left list begins, next to the lattice, with 41 blocks `P` that come
+back after every 32 rounds. Those rounds add a stretch of about 12 blocks left of `P` and hand one word of moves to the
+rest `L` of the list. Stretch and word depend only on the previous stretch and word, and from the 76th on they repeat with
+period 160. So every 5,120 rounds the settled part grows by the same 1,950 blocks and sends the same 10,072 moves: 9,932
+times s and 140 times a lone h, with 67 to 74 s between two h. What remains is the list `L1` of 59 blocks (round 80)
+under this signal.
+
+**The rest of the list: drifting h moves.** Outside of collisions a block is in one of three states, and an h followed by
+g ≥ 2 times s passes it and leaves g + δ:
+
+| block when h arrives | δ | block when the next h arrives |
+|---|---|---|
+| 5 | +1 | 6 if g is even, 2 3 if odd |
+| 6 | 0 | 2 3 if g is even, 6 if odd |
+| 2 3 | -1 | 5 |
+
+The changes at one block cancel up to one. From block to block the distances wander like random walks. When two h meet they
+mostly use each other up: of 280,628 h sent in 10,242,512 rounds, 86,874 reach the leftmost block, a number that grows
+about like the 2/3 power of the time. At the leftmost block, a 3, a lone h adds a block 5.
+
+**How the run could end.** Two h that reach the last blocks close together can halt the machine or take the last block
+away; then the head runs left for ever and the machine never halts. On random lists of 20 blocks or more, two h with 0 to 3
+s between them halt in about 2 of 100,000 tries and run left in about 3 (`c/pairs.cpp`). In the run, groups with at most
+three s between neighbours keep reaching the leftmost block: 2, 4, 10, 6, 4 and 13 groups in the last six full doublings of the
+arrivals. If that goes on, one of them ends the run sooner or later, but only after thousands of doublings. That is a
+model, not a proof. An earlier version of this page said that no word of fewer than 21 moves does harm; that holds only
+for a list that is the single block 3.
 
 The machine halts only when F reads a 0. F is entered from B or E reading a 1 and moving left, so `0 B> 1` and
 `0 E> 1` halt at once, and `0 1 1 D> 0` after three steps.
@@ -54,19 +76,28 @@ The machine halts only when F reads a 0. F is entered from B or E reading a 1 an
   the kernel (`rounds_ok`), 2,000 by `native_decide` (`rounds_ok_native`).
 - `c/leftlist.cpp` (trusted, our code): the left list alone, 65,536 rounds without a halt, exactly 453,825,411,361
   machine steps. The first 1,500 rounds agree with the machine, tape and step count.
+- `lean/Signal.lean` (kernel, but the two sizes by `native_decide`): the settled part runs by itself (`signal_step`), the
+  signal has period 160 words (`sig_periodic`), and the 59 blocks under the signal decide the machine
+  (`not_halts_of_signal`, `halts_of_signal_break`).
+- `c/signal.cpp` (trusted, our code): the 59 blocks under the signal, 1,280,080 rounds without a halt, exactly 172,196,097,477,637
+  machine steps. The step count at round 65,552 is that of `leftlist.cpp`.
+- `lean/Drift.lean` (kernel): the drift at one block for rows of any length (`drift`), the changes cancel up to one
+  (`total`), and two h in a row that halt the machine on a list of 49 usual blocks (`two_halt`).
+- `c/drift.cpp` (trusted, our code): 25,602,512 rounds without an end (about 6.9·10^16 steps by estimate). Lists equal to
+  those of `signal.cpp` after 77, 1,000 and 8,192 words of the signal.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 9,297,309 times, always on a 1.
 
 ## What is open, next steps
 
-Whether `s s s h s h` can be applied to 3 5 6 6 4 3 3 6 6 6 for ever. A third outcome besides "for ever" and "halt" is a
-turn that runs left for ever; it has not occurred and would also mean no halt.
+Whether the signal can be applied to `L1` for ever. A third outcome besides "for ever" and "halt" is a
+turn that runs left for ever; it would also mean no halt, and it is about as likely as a halt.
 
 Searches for a finite set of local situations without a halt all failed (25 December 2026): windows of 2 to 8 blocks,
 the last moves seen by a block (up to 42 letters, or up to 4 h moves with their gaps), and combinations. The words near
 the right end are crowded with h and those at the left end are not, so a proof needs something that tells the two apart.
 
-**Next step.** The settled part of the left list sends about one h to the left for every 32 rounds. Describe that signal, then
-show that two h moves never meet at the leftmost block. NGramCPS (n ≤ 10) and window CTL (K ≤ 7) leave the machine open.
+**Next step.** Work out which states of the last blocks are dangerous for a close pair of h, and whether the states that
+really occur there avoid them. NGramCPS (n ≤ 10) and window CTL (K ≤ 7) leave the machine open.
 
 ## Deciders tried (F11, 13 November 2026)
 
@@ -88,6 +119,8 @@ of: D with 0 two left, 1 left, 1 under the head.
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/lean/check.sh
 g++ -O2 -o leftlist holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/leftlist.cpp && ./leftlist 1500 check && ./leftlist 65536
+g++ -O2 -std=c++17 -o signal holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/signal.cpp && ./signal 8192
+g++ -O2 -std=c++17 -o drift holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/c/drift.cpp && ./drift 1000
 python3 holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/py/rules.py     # rewrites lean/Rules.lean
 python3 holdouts/1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/py/turns.py 3e6 50
 ```

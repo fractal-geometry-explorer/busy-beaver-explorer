@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 24 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The head sweeps the whole tape. Its background is <code>0111</code> (after a sweep to the right) or the period-8 word <code>01001111</code> (after a sweep to the left), and the sweeps over it in both directions are proved shift rules. A handful of short defects split the background into long domains, and how the defects move and grow has not been made into a rule. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and proves the shift rules of the sweeps (<code>lean/Rules.lean</code>); the C simulator finds no halt in the first 10<sup>9</sup> steps. The whole run to 2&middot;10<sup>10</sup> steps is a table of 25 shift rules and 18 collisions, and the windows that halt are listed (<code>lean/Collisions.lean</code>, <code>collisions.txt</code>).</p>
+      <p><b>The question is open.</b> The head sweeps the whole tape. Its background is <code>0111</code> (after a sweep to the right) or the period-8 word <code>01001111</code> (after a sweep to the left), and the sweeps over it in both directions are proved shift rules. A handful of short defects split the background into long domains. What one round trip does to them is proved for the shared table (<code>holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/Trip.lean</code>); which defects can arise in the long run is not known. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and proves the shift rules of the sweeps (<code>lean/Rules.lean</code>); the C simulator finds no halt in the first 10<sup>9</sup> steps. The whole run to 2&middot;10<sup>10</sup> steps is a table of 25 shift rules and 18 collisions, and the windows that halt are listed (<code>lean/Collisions.lean</code>, <code>collisions.txt</code>).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -145,6 +145,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The machine halts from blank tape exactly when its run reaches a configuration where state A reads 1 with a 1 on its left: one step later it has no transition, and every halt is reached that way.</p>
         <p class="where"><code>halts_iff_window</code>, <code>lean/Collisions.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The trip rule of the shared table</h3>
+        <p>This machine is the table of 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- started in state E. The trip rule proved there holds for any tape of that table, so it applies here too: a round trip changes the list of blocks only where it turns, and it turns at the same wall until the block in front of that wall is used up. The theorems are stated for 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---, not restated for this naming of the states.</p>
+        <p class="where"><code>holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/Trip.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -185,6 +190,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Every way the head can leave travel: 525 cases, 6 of them halt</h3>
         <p>Starting in each state that has a shift rule, with every cell unknown, the run is followed and split in two whenever an unknown cell is read (by the machine, or by the test whether a shift rule applies). Every case ends: 519 in a collision that hands the head back to a shift rule, 6 in a halt, none unresolved. So the machine halts if and only if, right after some shift step, the cells around the head match one of the halting windows <code>1[A]1</code>, <code>110[C]0</code>, <code>11[D]0</code>, <code>1100[E]0</code>, <code>1100[E]1</code>, <code>[F]1</code> (the bracket is the head and its state). The collisions of the census are 18 of the 519 possible ones. A Python enumeration, not a Lean proof.</p>
         <p class="where"><code>python3 tools/defectgas/coltree.py 1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>47</sup> round trips</h3>
+        <p>The trip simulator of 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---, started in state E, takes 10<sup>47</sup> round trips without a halt.</p>
+        <p class="where"><code>holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/c/trips.cpp</code>, <code>py/trip.py start E</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

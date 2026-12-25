@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>The question is open.</b> At a right turn the tape is a word over <code>100</code>, <code>10</code> and <code>10000</code> (at a left turn: blocks of 5 and 7 ones and the group <code>2 6 9</code>). All of it except a zone at the left end slides 9 cells to the right per round trip; the right end consumes the last run of <code>100</code>s, two per round trip. The left zone acts like a counter: usually a few hundred cells, it sometimes reaches thousands (carries). The sweep rules are proved in Lean.",
   "Lean proves no halt in the first 10<sup>7</sup> steps (10,000 by the kernel alone); the C simulator finds none in 10<sup>9</sup>."
@@ -113,6 +113,12 @@
    "where": "<code>holdouts/1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "kernel",
+   "title": "What one excursion does to a word list of any length",
+   "text": "In state F the head reads any list of the gap words P (gaps 2 2) and Q (gaps 4 2), turns at a gap 1 or at blank tape, and comes back onto the block it left. P stays P and Q becomes a gap 1 followed by P. If it turned at a gap 1, that gap and the gap <code>g</code> after it become one gap <code>g + 2</code>; if it turned at blank tape, a new P is written there. This is a theorem about the table shared by four holdouts, so it holds for all four.",
+   "where": "<code>f_turn</code>, <code>f_turn_last</code>, <code>f_end_run</code>, <code>holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/Reader.lean</code>, carried here by <code>halts_iff</code> and <code>steps_tw</code> of <code>lean/Twin.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The right-end reader looks like a simple finite process on the runs it eats; the left engine is a counter-like zone whose output is not understood. A proof would describe both and show that the reader never meets a word that halts. <b>Next step (5 December 2026).</b> Split the conveyor into its two halves. The right-end reader looks like a simple finite process on the runs of <code>100</code> it eats, so describe it first as a map on run lengths and check that it can only meet a halting word (<code>1 D&gt;1</code>) for a short list of inputs. Then the left engine only has to be shown never to write those inputs: log the words it emits per round trip and look for a carry rule in the zone at the left end, which sometimes reaches thousands of cells.",
@@ -169,6 +175,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
+     "<p><b>Shared work (25 December 2026).</b> Four open machines run one transition table from different start states, this one included. What one trip of the head does to the tape words is now proved once for all of them, for any length: see <a href=\"../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/explainer.html#reader\">What a trip leaves behind</a>. What is missing is a set of tapes the machine never leaves; one such set would settle all four.</p>",
      "<p><b>Next step (5 December 2026).</b> Split the conveyor into its two halves. The right-end reader looks like a simple finite process on the runs of <code>100</code> it eats, so describe it first as a map on run lengths and check that it can only meet a halting word (<code>1 D&gt;1</code>) for a short list of inputs. Then the left engine only has to be shown never to write those inputs: log the words it emits per round trip and look for a carry rule in the zone at the left end, which sometimes reaches thousands of cells.</p>"
     ]
    },

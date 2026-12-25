@@ -42,11 +42,11 @@ Each family now also shows three things read from today's files:
 | - | **[F08](#f08-counter-beside-a-chaotic-edge-or-wall-rest-27-machines)** Counter beside a chaotic edge or wall (rest) | 27 | hunt 1 · neither 6 · model 4 · proof 6 · decode 9 | lemma 5 · orbit 2 · nearly 3 | 3 on 6 | no shared technique found | |
 | - | **[F09](#f09-bouncers-over-lists-of-counters-rest-10-machines)** Bouncers over lists of counters (rest) | 10 | decode 10 | nearly 1 | 1 on 1 | no shared technique found | |
 | - | **[F10](#f10-block-splitting-mess-machines-rest-39-machines)** Block-splitting 'mess' machines (rest) | 39 | neither 8 · model 4 · proof 14 · decode 10 | orbit 19 | 5 on 11 | no shared technique found | |
-| - | **[F11](#f11-defect-gases-particle-seas-and-cellular-automaton-zones-rest-40-machines)** Defect gases, particle seas and cellular-automaton zones (rest) | 40 | hunt 1 · neither 3 · model 4 · proof 8 · decode 24 | lemma 2 · orbit 4 | 2 on 2 | no shared technique found | |
+| - | **[F11](#f11-defect-gases-particle-seas-and-cellular-automaton-zones-rest-40-machines)** Defect gases, particle seas and cellular-automaton zones (rest) | 40 | hunt 1 · neither 4 · model 4 · proof 7 · decode 24 | lemma 2 · orbit 4 | 2 on 2 | no shared technique found | |
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
-In all: routes hunt 10 · neither 44 · model 47 · proof 223 · decode 135 · none 5; on the board 192 (lemma 28 · pair 20 · orbit 128 · nearly 16); 90 machines have a thread.
+In all: routes hunt 10 · neither 45 · model 47 · proof 222 · decode 135 · none 5; on the board 192 (lemma 28 · pair 20 · orbit 128 · nearly 16); 90 machines have a thread.
 
 ## Recommended next attacks
 
@@ -813,7 +813,7 @@ No technique shared by several of these is in sight; they are listed so that eve
 
 ### F11 Defect gases, particle seas and cellular-automaton zones (rest) (40 machines)
 
-**Now (9 December 2026).** Routes: hunt 1 · neither 3 · model 4 · proof 8 · decode 24. Board: lemma 2 · orbit 4. Threads: Prove the zone never reaches the right end; Tie the 1010-sea mirror pair.
+**Now (9 December 2026).** Routes: hunt 1 · neither 4 · model 4 · proof 7 · decode 24. Board: lemma 2 · orbit 4. Threads: Prove the zone never reaches the right end; Tie the 1010-sea mirror pair.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -838,9 +838,9 @@ No technique shared by several of these is in sight; they are listed so that eve
 | [`1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC`](1RB0RF_1LC1RD_1LA1LC_1RA1RE_0RB0LD_---0LC/README.md) | open | Spaghetti | T115 (2) | F11 | decode | - |  |
 | [`1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA`](1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA/README.md) | open | Spaghetti | T115 (2) | F11 | neither | - |  |
 | [`1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC`](1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC/README.md) | open | Chaotic 1dCA-like in bouncer | - | F11 | decode | - |  |
-| [`1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA`](1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA/README.md) | open | Unknown | - | F11 | decode | - |  |
+| [`1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA`](1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA/README.md) | open | Unknown | - | F11 | neither | - |  |
 | [`1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---`](1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/README.md) | open | Unknown | - | F11 | decode | - |  |
-| [`1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA`](1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/README.md) | open | Spaghetti | - | F11 | proof | - |  |
+| [`1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA`](1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA/README.md) | open | Spaghetti | - | F11 | decode | - |  |
 | [`1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA`](1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA/README.md) | open | Spaghetti | - | F11 | decode | - |  |
 | [`1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD`](1RB0LC_1LC0RF_1LD1RC_1LA0RE_1LB1RD_---0RD/README.md) | open | Chaotic 1dCA-like in bouncer | - | F11 | model | - |  |
 | [`1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD`](1RB0LC_1RC1RA_0RD1LE_1RE1RF_1LC0RB_---1RD/README.md) | open | Unknown | - | F11 | decode | - |  |

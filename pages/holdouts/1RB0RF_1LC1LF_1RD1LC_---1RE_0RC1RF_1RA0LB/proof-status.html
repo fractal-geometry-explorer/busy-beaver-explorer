@@ -241,8 +241,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Three 0s behind a long run are filled</h3>
-        <p>Tests, not a proof. If three 0s are made behind a run of four or more 1s, the head reached them in a state that fills them for all 1,346,268 left sides of up to 32 cells, though in 98,931 cases it first turned at the left end. The same held after a turn with <code>1 1</code> directly before the three 0s, for all 29,249,424 right sides of up to 29 cells. Behind a run of two or three 1s some tapes do halt (5,410 of 2,178,309), but <code>wall_run</code> excludes those runs.</p>
-        <p class="where"><code>c/wall_test.c</code></p>
+        <p>Tests, not a proof. If three 0s are made behind a run of four or more 1s, the head reached them in a state that fills them for all 1,346,268 left sides of up to 32 cells, though in 98,931 cases it first turned at the left end. The same held after a turn with <code>1 1</code> directly before the three 0s, for all 29,249,424 right sides of up to 29 cells. Behind a run of two or three 1s some tapes do halt (5,410 of 2,178,309), but <code>wall_run</code> excludes those runs. No proof by a small automaton exists: with one side of the tape kept exactly, none with at most 9 states on the right or 8 on the left closes (exhaustive search).</p>
+        <p class="where"><code>c/wall_test.c</code>, <code>c/wall_dfa_right.cpp</code>, <code>c/wall_dfa_left.cpp</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

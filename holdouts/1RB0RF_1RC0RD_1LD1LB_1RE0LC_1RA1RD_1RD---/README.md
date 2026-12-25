@@ -89,6 +89,14 @@ start, 48,627 right), 27,035 ones.
 python3 holdouts/1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---/py/rules.py | diff - holdouts/1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---/lean/Rules.lean
 ```
 
+## The reader, once for four machines (25 December 2026)
+
+This machine runs the table of [`1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---`](../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/README.md), started in state E there. [`lean/Twin.lean`](lean/Twin.lean) (kernel, `halts_iff`) proves that this machine halts from blank tape exactly when that table does from state E.
+So the theorems about that table hold here too, in particular `f_turn`, `f_turn_last` and `f_end_run` of its
+[`lean/Reader.lean`](../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/Reader.lean): what one excursion does to a list of the gap words P (2 2) and Q (4 2) of any
+length. A complete search found no automaton with at most 6 states that proves non-halting for the four starts at once.
+Which words can be written, and so whether the machine halts, stays open; the details are in that folder.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

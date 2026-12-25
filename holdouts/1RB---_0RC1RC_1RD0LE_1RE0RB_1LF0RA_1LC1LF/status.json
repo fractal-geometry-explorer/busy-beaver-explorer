@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>Open.</b> The right side is a regular bouncer (3 new cells per sweep); the left side is a sequence of blocks (0111)<sup>n</sup> and 1<sup>k</sup> that the sweeps rewrite irregularly. No macro rule has been found."
+  "<b>Open.</b> The right side is a regular bouncer (3 new cells per sweep); the left side is a sequence of blocks (0111)<sup>n</sup> and 1<sup>k</sup> that the sweeps rewrite irregularly. What one round trip does to them is proved for the shared table (<code>holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/Trip.lean</code>); which blocks and junctions can arise in the long run is not known."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -94,6 +94,18 @@
    "title": "Draft rule table (batch decode pass, 2026-12-21): scattered",
    "text": "At 10^9 steps the 19998 visits to the tape ends show 890 different kinds of change (172 of them first seen in the second half); the 10 most common cover only 94%. A visit often changes the tape far from the end the head came from (26% of visits change a word in the far half; median 5 words changed, 90th percentile 5): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (18 → 60 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 5b) reached about 10^7 steps. Commonest kinds: R-end visits C→B (9839 times): x0 at N2 → x0 + 1, rewriting 0 d^* to 0010 at N1 | R-end visits B→C (8386 times): x0 at M → x0 + 3; x1 at M → x1 − 1; x2 at N2 → x2 + 1; x3 at N1 → x3 − 1; z0 → 2, rewriting 0010 to 0 d^* at N0 | R-end visits B→C (287 times): x0 at F3 → x0 + 3; x1 at M → x1 − 1; x2 at N2 → x2 + 1; x3 at N1 → x3 − 1; z0 → 2, rewriting 0010 to 0 d^* at N0.",
    "where": "<code>holdouts/1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The trip rule of the shared table",
+   "text": "This machine is the table of 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- started in state F, in a mirror. The trip rule proved there holds for any tape of that table, so it applies here too: a round trip changes the list of blocks only where it turns, and it turns at the same wall until the block in front of that wall is used up. The theorems are stated for 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---, not restated for this naming of the states.",
+   "where": "<code>holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/Trip.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>61</sup> round trips",
+   "text": "The trip simulator of 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---, started in state F, takes 10<sup>61</sup> round trips without a halt.",
+   "where": "<code>holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/c/trips.cpp</code>, <code>py/trip.py start F</code>"
   },
   {
    "level": "open",
@@ -206,7 +218,7 @@
    }
   ]
  },
- "summary": "Bouncer: the right end gains 3 cells per sweep; the tape is long runs of the word 0111 separated by short junctions and solid runs of 1s, which are rewritten each time the head reaches the slowly growing left end (no regular pattern found). Accelerated run: no halt in 5.91e14 steps.",
+ "summary": "Bouncer: the right end gains 3 cells per sweep; the tape is long runs of the word 0111 separated by short junctions and solid runs of 1s, which are rewritten each time the head reaches the slowly growing left end (no regular pattern found). Accelerated run: no halt in 5.91e14 steps. Trip simulator: no halt in 10^61 round trips.",
  "family": "bouncer over 0111 blocks with a slowly consumed left side (chaotic)",
  "decision": "open"
 }

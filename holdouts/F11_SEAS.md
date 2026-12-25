@@ -171,6 +171,12 @@ rewrites at phase transitions. A halt (`1 A>1`, entered only as D with `1 1 [0]`
 cells of the turning point, before and after, with the register values) and look for a finite list of transition
 kinds. If the list is finite, the run becomes a map on register vectors, and the machine moves to route `map`.
 
+**The round law proved, and what a transition does (25 December 2026,** folder of `1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---`**).**
+The steady phase is a theorem for every length (`lean/Trip.lean`): a round changes the list only where it turns, and the
+absorber `6.1 1.1 k.1` comes back as itself exactly while a block stands in front of it. One round is a finite transducer
+(125 crossing sequences, 181 edges), so the rounds inside a transition are exact as well. The list of walls does not
+close: windows of up to three neighbouring groups reach a halt. `c/trips.cpp` runs the three starts for 10^61 to 10^70 rounds, no halt.
+
 ### Group E: the T54 table (`1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC` and relatives)
 
 The bulk is already decoded and proved (README, 5 December 2026: the nested-carry sweep map `W`, `lean/Sweep.lean`

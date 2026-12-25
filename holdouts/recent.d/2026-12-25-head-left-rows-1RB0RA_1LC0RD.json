@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: long units in the row do not lead to a halt when the head starts at the left end",
+ "text": "For 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB, the rows of units now also hold the long units of the real run. With the head at the left end, as at the run's left-end visits, they add no new rhythm. Complete searches behind such a row find no halt for three units, for a colliding pair and then three units (303,203,831 states), and for the right end up to 140 cells. Most rows of the real run also hold groups of units that have come close, which are not covered, so the machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

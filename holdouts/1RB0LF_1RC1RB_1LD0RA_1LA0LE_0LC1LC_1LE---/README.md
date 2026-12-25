@@ -41,6 +41,13 @@ produces it is open.
 
 Everything else on this page is heuristic: read off runs of up to 2·10^9 steps (`tools/c/tokrun.c`), not proved.
 
+## The trip rule (25 December 2026)
+
+This is the table of [`1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---`](../1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/README.md) started in state E. The rule for one
+round trip is proved there for every tape (`lean/Trip.lean`): the list of blocks changes only where the trip turns, and
+the trip turns at the same wall until the block in front of it is used up. With it, this start takes 10^47 round trips without a halt
+(`c/trips.cpp`, trusted).
+
 ## For later
 
 - Write each defect type as a rule for a full sweep (in both directions), to see how far it moves and how it changes

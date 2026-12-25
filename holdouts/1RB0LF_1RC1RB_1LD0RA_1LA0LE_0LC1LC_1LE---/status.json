@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 24 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The head sweeps the whole tape. Its background is <code>0111</code> (after a sweep to the right) or the period-8 word <code>01001111</code> (after a sweep to the left), and the sweeps over it in both directions are proved shift rules. A handful of short defects split the background into long domains, and how the defects move and grow has not been made into a rule. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and proves the shift rules of the sweeps (<code>lean/Rules.lean</code>); the C simulator finds no halt in the first 10<sup>9</sup> steps. The whole run to 2&middot;10<sup>10</sup> steps is a table of 25 shift rules and 18 collisions, and the windows that halt are listed (<code>lean/Collisions.lean</code>, <code>collisions.txt</code>)."
+  "<b>The question is open.</b> The head sweeps the whole tape. Its background is <code>0111</code> (after a sweep to the right) or the period-8 word <code>01001111</code> (after a sweep to the left), and the sweeps over it in both directions are proved shift rules. A handful of short defects split the background into long domains. What one round trip does to them is proved for the shared table (<code>holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/Trip.lean</code>); which defects can arise in the long run is not known. Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>, and proves the shift rules of the sweeps (<code>lean/Rules.lean</code>); the C simulator finds no halt in the first 10<sup>9</sup> steps. The whole run to 2&middot;10<sup>10</sup> steps is a table of 25 shift rules and 18 collisions, and the windows that halt are listed (<code>lean/Collisions.lean</code>, <code>collisions.txt</code>)."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -123,6 +123,18 @@
    "title": "Halts if and only if the run reaches the one-step halting window",
    "text": "The machine halts from blank tape exactly when its run reaches a configuration where state A reads 1 with a 1 on its left: one step later it has no transition, and every halt is reached that way.",
    "where": "<code>halts_iff_window</code>, <code>lean/Collisions.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The trip rule of the shared table",
+   "text": "This machine is the table of 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- started in state E. The trip rule proved there holds for any tape of that table, so it applies here too: a round trip changes the list of blocks only where it turns, and it turns at the same wall until the block in front of that wall is used up. The theorems are stated for 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---, not restated for this naming of the states.",
+   "where": "<code>holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/Trip.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>47</sup> round trips",
+   "text": "The trip simulator of 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---, started in state E, takes 10<sup>47</sup> round trips without a halt.",
+   "where": "<code>holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/c/trips.cpp</code>, <code>py/trip.py start E</code>"
   },
   {
    "level": "open",
@@ -258,7 +270,7 @@
    }
   ]
  },
- "summary": "A bouncer over the background 0111, written (0111)^2 after a sweep to the right and 01001111 after a sweep to the left; the tape is a few long domains of it separated by short defects, which drift and change length from sweep to sweep with no known rule. Accelerated run: no halt in 9.26e14 steps.",
+ "summary": "A bouncer over the background 0111, written (0111)^2 after a sweep to the right and 01001111 after a sweep to the left; the tape is a few long domains of it separated by short defects, which drift and change length from sweep to sweep with no known rule. Accelerated run: no halt in 9.26e14 steps. Trip simulator: no halt in 10^47 round trips.",
  "family": "period-4/8 bouncer with a few drifting defects",
  "decision": "open"
 }

@@ -27,11 +27,12 @@ has no two adjacent 1s, so a halt needs a defect.
     75183174 E>0 0 (01)^4 0000 (10)^6 1 (10)^4 000 (10)^20 000 (10)^16 000 (10)^26 1 (10)^20 (01)^17 00000 (10)^17 ...
     85674864 E>0 0 (01)^3 (10)^32 1 (10)^16 (01)^5 (10)^20 000 (10)^14 000 (10)^14 000 10 (01)^18 0000 (10)^27 ...
 
-Domains of 3 to about 100 periods; defects `000`, `0000`, a lone extra `1`. No stable block or counter is visible.
+Domains of 3 to about 100 periods; defects `000`, `0000`, a lone extra `1`. The rules that move them are in "The run as
+one recursive map" below.
 
 ## What is proved (Lean)
 
-Only the generated `lean/Blank.lean`: the halting configurations, no halt in 10^4 steps (kernel) and 10^7
+The recursion of the next section (`lean/Recursion.lean`), and the generated `lean/Blank.lean`: the halting configurations, no halt in 10^4 steps (kernel) and 10^7
 (`native_decide`).
 
 ## Computed / observed
@@ -44,7 +45,61 @@ Only the generated `lean/Blank.lean`: the halting configurations, no halt in 10^
 - Classify the defects (how each one is changed when the head sweeps over it in each direction, and what two
   defects produce when they meet). If the set of defect types is finite and closed, a closed-language argument with
   the background as `(10)*` could prove non-halting.
-- This is the least structured of the machines in this batch; it was given only a first look.
+- The rules are now exact (next section). What is missing is a reason why the borders can never collide in the halting way, or a halt.
+
+## The run as one recursive map, and the base-3 ruler (25 December 2026)
+
+Cut the tape where two neighbouring cells are equal (a *border*, `00` or `11`). A *call* is C on a 1.
+`lean/Recursion.lean` proves seven rules `Ret L e L'`, for all lengths: a call with `L` on its left comes back to the
+cell on its right, in B or F, with `L'` on its left, and touches nothing further right (`Ret.sound`). From one visit to
+the right end to the next there is exactly one call (`end_step`), so the run is the iteration `Z -> 0 :: L'`,
+`Ret Z e L'`, from the blank tape. If every call comes back the machine never halts (`not_halts_of_orbit`).
+
+**Where the 3 comes from.** Seen from a fixed call cell, a border is 4n+4, then 4n+5, then 4n+7 cells away, then 4n+4
+again. The first two calls turn back at it and the third passes (`border_4`, `border_1`, `border_3`) and makes three calls
+of its own beyond it, two from one cell and one from two cells to the right.
+
+**The ruler (measured, `c/domains.cpp`).** Number the trips from the right end i = 9q + s and write 8q + 1 = 3^v u.
+Blocks passed: s = 2, 4, 5, 7 none; s = 0, 6 one; s = 1, 8 exactly v + 1 if u = 1 mod 3, else 7 or more; s = 3 exactly
+v + 2 if u = 2 mod 3, else 7 or more. 439,794 trips (8e11 steps): no exception for v <= 5 after trip 5,201. For v >= 6 about
+half the trips differ: deeper blocks have not settled. The "phase shifts" seen when trip depths are measured in cells
+come from the block lengths; counted in blocks there is none after trip 5,201.
+
+**Halting.** `halts_of_third`: a call passes a border right beyond its own cell, its third inner call comes back in F, and a
+1 is on its right. In a search over the first 1 to 3 blocks of length up to 7, with long blocks beyond, only triples of
+tiny blocks led there. In 7e11 steps three neighbouring lengths never sum to less than
+17 (two: 4). It is not impossible by the rules: random lists of 12 blocks of 6 to 16 cells, called from random cells, reach a
+halting third call 11 times in 6.4 million lists (`c/recursion.cpp rand 6 16 SEED 55`, seeds 1 to 3).
+
+**Odds of a halt (25 December 2026, heuristic).** The model says the machine halts, but only around 10^21 to 10^24 steps.
+It multiplies two measured rates.
+
+1. *Near misses.* `c/recursion.cpp near K0 K1 SEED SECONDS` takes the real tape at step K0, lengthens every block by a
+   random multiple of 4 and runs on to K1. No run halted. How often three neighbouring blocks have a given sum, per run:
+
+   | steps | runs | sum 13 | sum 15 | sum 17 | sum 21 | sum 25 |
+   |---|---:|---:|---:|---:|---:|---:|
+   | 10^8 to 10^9 | 2,795 | 0 | 0.0004 | 0.005 | 0.44 | 71 |
+   | 10^9 to 10^10 | 3,052 | 0.002 | 0.006 | 0.034 | 1.5 | 230 |
+   | 10^10 to 10^11 | 499 | 0.07 | 0.15 | 0.39 | 5.2 | 750 |
+   | 10^11 to 10^12 | 107 | 0.01 | 0.06 | 0.34 | 16 | 2,300 |
+
+   Sums 21 and 25 grow by a factor of 3 to 3.5 per tenfold of steps, like steps^0.5. Sum 13 is rare and comes in clusters
+   (one hit in the last row), so its rate is uncertain by about ten.
+2. *Near miss to halt.* Random lists (`rand 6 16`) halt about once per 50 triples of sum 7. In lists of 10 to 25 cells
+   sums 7 and 13 come as 2 to 411, which gives about 1.5·10^-4 halts per triple of sum 13. Those lists themselves never halted.
+
+Together: about 10^-6 to 10^-5 expected halts between 10^11 and 10^12 steps, growing like steps^0.5. The simulator makes
+about 5·10^7 calls per second and steps grow like calls^1.28, so a day of one core reaches about 2·10^17 steps with a
+chance of 0.1 to 1%. Brute force is not worth it. The model assumes that the real run meets tiny triples like a perturbed
+one; the real run agrees so far (one sum of 17 or less in 7·10^11 steps), but a hidden rule could forbid them.
+
+**Closed-set search that fails.** Windows of 2 to 4 blocks on the left stack, with the right side exact by the recursion,
+lengths exact below 8 to 25 and mod 4 above: each setting reached a halt in the abstraction or ran out of its 100 seconds.
+Any single block can shrink to length 1, and the windows lose which neighbours shrink together.
+
+Both programs were compared with direct simulation (state and number of 1s): `domains` at its first 300,000 events, an
+earlier copy at 3,000,000; `recursion` at four times up to 1e9 steps.
 
 ## Deciders tried (F11, 13 November 2026)
 

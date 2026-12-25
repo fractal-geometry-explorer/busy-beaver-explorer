@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1RA_1RC0RE: separated walls can meet after all",
+ "text": "For 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC, the hope that walls kept apart never make the pattern a halt starts from is false. A word of 103 entries makes two neighbouring even entries at trip 145. The part of the word in front of a wall can choose the order in which trips arrive, and four unusual trips at the right moments push two walls together. Random tests on millions of words had missed this. No such word with at most 360 entries halts, but longer ones are open, so the middle of the tape can no longer be ruled out as a place where a halt starts.",
+ "rests": "two explicit words checked by plain simulation (decode/oneway/even_pair_word.py); the size estimate for a halt is a heuristic; the machine stays open",
+ "machines": [
+  "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"
+ ]
+}
