@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "What comes of the place left open in two token queue machines",
+ "text": "In 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB the moves of one wall and of two walls leave one place open. Lean now has rules for the cases that come up most there, for tokens of every size: if the second token is even, and the third is not empty, the trouble is over after two visits, and in the commonest case the wall disappears. In the first 40,000 tokens of both runs the rules cover about four of five cases. Both machines stay open.",
+ "rests": "Lean kernel (OpenPlace.lean); measured in the runs (open_place.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

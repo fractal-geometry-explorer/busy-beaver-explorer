@@ -231,6 +231,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>Moves2.sound</code>, <code>only_trouble_two</code>, <code>two_walls_short</code>, <code>then_one_wall</code>, <code>lean/TwoWalls.lean</code></p>
       </div>
       <div class="card">
+        <h3>What comes of the place that the moves of one wall and of two leave open</h3>
+        <p>The wall N 0 stands in front of an empty token and one that is not empty. If that second token is even and the third is not empty, the wall is a good wall again after two visits, with as many walls more behind it as half the second token; this holds for tokens of every size. Lean also has the cases that come up most. In front of 0 1 0 and a token that is not empty, the wall is gone after three visits. In front of 0 1 0 0 it leaves four empty tokens in a row. In five other cases, for one wall or two, it goes on as one wall or two, and with these and all the moves before there are never more than five empty tokens in a row.</p>
+        <p class="where"><code>even_token</code>, <code>gone</code>, <code>four_empty</code>, <code>Past.sound</code>, <code>course_short</code>, <code>lean/OpenPlace.lean</code></p>
+      </div>
+      <div class="card">
         <h3>From blank tape into the steady regime; halting reduced to its exit</h3>
         <p>After 47,003 steps from blank tape the run is at X(21, M, 3) with M = t2<sup>3</sup> t8 t2<sup>3</sup> (list simulator, kernel). So the machine halts from blank tape if and only if it halts from X(0, M, 66), the configuration (step 215,402) where the left end has eaten all of the t<sub>5</sub> block and meets M.</p>
         <p class="where"><code>start_steady</code>, <code>halts_iff_steady_exit</code>, <code>lean/Entry.lean</code></p>
@@ -330,6 +335,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>In the runs two walls sent together keep to these moves for a long time</h3>
         <p>In the first 40,000 tokens taken from blank tape 265 pairs of walls are sent in one run and 272 in the other. All their visits, about 3.5 million in each run, are as the moves say. By then 73 and 98 of the pairs have met another group, 40 and 52 have become one wall, 21 and 23 have come to the one place that the moves do not cover, 7 and 9 have come to the right end, and the others are still on the way as two walls.</p>
         <p class="where"><code>py/pairs_of_walls.py</code></p>
+      </div>
+      <div class="card">
+        <h3>In the runs these rules cover four of five cases at the open place</h3>
+        <p>In the first 40,000 tokens taken from blank tape one wall stands at the open place 267 times in one run and 360 times in the other. In 214 and 289 of these cases one of the rules applies, in 28 and 38 there is no rule, and in the others the next walls or the end of the tape are too near. The commonest case is that the wall is gone, 115 and 152 times. Two walls stand there 37 and 47 times, and a rule applies to 33 and 42 of them.</p>
+        <p class="where"><code>py/open_place.py</code></p>
       </div>
       <div class="card">
         <h3>No round comes back to an earlier form</h3>
@@ -496,6 +506,7 @@ python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/wall_states.py   #
 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/check_wall.sh   # about 3 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/many_walls.py 40000   # about 2 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/pairs_of_walls.py 40000   # about 90 seconds
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/open_place.py 40000   # about 90 seconds
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family</code></pre>
   </section>
   <footer>
