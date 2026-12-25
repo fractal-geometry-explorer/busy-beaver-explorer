@@ -192,15 +192,16 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 16 November 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 25 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-  <div class="col"><p class="lede">Nobody knows. Started on a blank tape, this machine runs a binary counter: every overflow takes twice as long as the last. This page runs the real machine in your browser and lists what is known.</p></div>
+  <div class="col"><p class="lede">Nobody knows. Started on a blank tape, this machine runs a binary counter whose digits merge in powers of two. This page runs the real machine in your browser and lists what is known.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>4.31&middot;10<sup>10</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol).</span></div>
-    <div class="fact"><span class="ev c">Computed</span><b>10<sup>10</sup> steps</b><span class="small">No halt in the C simulator.</span></div>
-    <div class="fact"><span class="ev n">native_decide</span><b>10<sup>7</sup> steps</b><span class="small">No halt, proved in Lean; the first 10,000 by the kernel alone.</span></div>
+    <div class="fact"><span class="ev k">Kernel</span><b>if and only if</b><span class="small">The exact halting condition, proved: state E on a gap of one 0 with a gap behind it.</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>4.31&middot;10<sup>10</sup> steps</b><span class="small">No halt (accelerated run, blocks of 4 and a back symbol); the deepest run in the ledger below.</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>2<sup>4211</sup> steps</b><span class="small">No halt in the token simulator.</span></div>
+    <div class="fact"><span class="ev n">native_decide</span><b>2<sup>455</sup> steps</b><span class="small">No halt, proved in Lean; the first 2<sup>83</sup> by the kernel alone.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>&times;2</b><span class="small">Each overflow at the left end comes twice as many steps after the last.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>+4 cells</b><span class="small">The block at the left end grows by four cells per overflow.</span></div>
   </div>
@@ -218,7 +219,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#counter">A counter that doubles</a><a href="#laws">A counter of counters</a><a href="#halt">What a halt would need</a><a href="#shape">The shape of the run</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#counter">A counter that doubles</a><a href="#tokens">Gaps and digits</a><a href="#laws">A counter of counters</a><a href="#halt">What a halt would need</a><a href="#shape">The shape of the run</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -303,12 +304,19 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <p>Each time the head reaches the left end in state E with the tape reading <code>E&gt;0 1 0 1^k 1 1 0 &hellip;</code>, the block <code>1^k</code> has grown by four cells, and the time since the last such moment has doubled (to within a few hundred steps): overflows at steps 698,523,614, 883,072,970, 1,252,171,762, 1,990,369,658, 3,466,765,146 and 6,419,556,126, with k = 83, 87, 91, 95, 99, 103. So the tape grows like the logarithm of the time.</p>
 <p>The rest of the tape is a word of blocks of 1s of odd length separated by <code>110</code> and runs of <code>10</code>; it changes by a few cells per overflow, like the higher digits of a counter. When it has been worked through the run restarts on a larger scale. That happened between steps 3.78&middot;10<sup>8</sup> and 5.14&middot;10<sup>8</sup>, the jump from 238 to 419 cells in the width.</p>
 </section>
+<section id="tokens">
+  <span class="eyebrow">Proved</span>
+  <h2>Gaps and digits</h2>
+<p>Read the tape left of the head as gaps (some 0s, then a 1) and right of it as blocks of 1s. A block of 4d + 1 ones is a digit d. Each trip of the head over the digits changes them by one fixed map, whatever stands on the left: <code>d 0 e</code> becomes <code>0&hellip;0 (e+1)</code>, with 2d zeros. After 2<sup>d</sup> trips the three digits have merged into the single digit d + e + 1.</p>
+<p>So the head's work can be skipped in powers of two. A simulator that does this passes 2<sup>4211</sup> steps in three minutes, a number with more than 1,200 digits. The rules and the jumps are proved in Lean for every tape.</p>
+<p>The digits run out at about 2<sup>50</sup>, 2<sup>86</sup>, 2<sup>156</sup>, 2<sup>235</sup>, 2<sup>458</sup>, 2<sup>738</sup>, 2<sup>912</sup>, 2<sup>1932</sup>, 2<sup>3022</sup> and 2<sup>4211</sup> steps. Each time a block that is no digit appears at the right end, with 2, 6, 10, &hellip; ones. Those blocks are the only way to a halt, and so far each one has passed without harm.</p>
+</section>
 <section id="laws">
   <span class="eyebrow">Measured</span>
   <h2>A counter of counters</h2>
 <p>Watch the times when E is at the left end. The tape then reads <code>E&gt;0 1 0 1^(4n+1) 0 w</code>: a solid block that grows by four cells from one such time to the next, and each time comes twice as many steps after the last plus 20, exactly, except at a few times when the word w changes shape.</p>
 <p>w is itself a counter. Early in an epoch it starts with a second block as long as the first, followed by a run of <code>0 1</code> pairs; each overflow grows both blocks and eats one pair. When the pairs run out the second block freezes, and a block further right starts growing through the next run of pairs, one per overflow, and so on: a counter of counters.</p>
-<p>At steps 327,783, 378,432,855 and 513,974,658 the left block falls back to <code>1^5</code> and a new epoch starts with a longer word. None of this is proved yet; a proof would start from a token model like the one proved for 1RB0RC_1LC0RE.</p>
+<p>At steps 327,783, 378,432,855 and 513,974,658 the left block falls back to <code>1^5</code> and a new epoch starts with a longer word. These laws are measured. The rules underneath them, on gaps and digits, are proved (above).</p>
   <div class="panel stp" data-stepper="laws"></div>
 </section>
 <section id="halt">
@@ -336,7 +344,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 16 November 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 25 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -346,6 +354,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <button type="button" data-f="open" aria-pressed="false">Open</button>
   </div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>step_none_iff</code>, <code>lean/Blank.lean</code></div></div><div><b>The halting configurations</b><p>The machine stops exactly when it reads the symbol of a halting transition (F0); the generated statement covers every configuration.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halts_iff</code>, <code>mstep_none_iff</code>, <code>mstep_sound</code>, <code>lean/Tokens.lean</code></div></div><div><b>Exactly when it halts</b><p>The tape is always a list of gaps (0s and then a 1) left of the head and a list of blocks (a 0 and then 1s) right of it. Thirteen rules on these lists cover every case, each with its exact number of machine steps. The machine halts from blank tape if and only if this token run reaches a frame with state E on a first gap of exactly 1 whose second gap is not 0.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>lean/Jumps.lean</code></div></div><div><b>Exponential jumps</b><p>A block <code>1^(4d+1)</code> is a digit d. One trip of the head over the digits applies a map that does not depend on the left tape, and 2<sup>d</sup> trips merge the digit d with the digits behind it. With 2<sup>b</sup> trips the first gap falls by 4 and the first digit rises from b + 1 to b + 2, or a gap 3 is pushed and it falls from b + 2 to b + 1. Proved for all digit words.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>runs_kernel</code>, <code>lean/FastRun.lean</code></div></div><div><b>No halt in the first 2<sup>83</sup> steps</b><p>The accelerated token simulator, proved to be a run of the machine (<code>go_sound</code>), evaluated by Lean's kernel.</p></div></div>
+    <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>runs_native</code>, <code>lean/FastRun.lean</code></div></div><div><b>No halt in the first 2<sup>455</sup> steps</b><p>The same simulator, evaluated by compiled code.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/tokens.cpp</code>, <code>py/tokens.py</code></div></div><div><b>No halt in the first 2<sup>4211</sup> steps</b><p>The token simulator with the jumps, in C++, three minutes. Its rules agree with the raw machine on 6,000 random frames (178 of them halting) and its jumps with the rules on 3,437 random frames (<code>py/tokens.py test</code>). The step count is a lower bound.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10,000 steps</b><p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p></div></div>
     <div class="litem" data-level="native"><div><span class="ev n">native_decide</span><div class="w"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></div></div><div><b>No halt in the first 10<sup>7</sup> steps</b><p>The same run, evaluated by compiled code.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/triage.json</code></div></div><div><b>No halt in the first 10<sup>9</sup> steps</b><p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 420 cells have been visited and 244 of them hold a 1.</p></div></div>
@@ -360,7 +373,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/shapes.py</code></div></div><div><b>No finite frame map with scalar parameters</b><p>The frame-map method (stop at head turns, match the tape against finitely many templates with block-length parameters, fit affine cases) needs the tapes at head turns to fall into a bounded number of shapes. Here they do not: tokenizing the tape at every 7th head turn into maximal powers of words of length at most 4, the first 10<sup>7</sup> steps give 316,491 distinct shapes (exponents of 3 and more merged), 286,341 of them new in the last decade, and up to 52 tokens per tape; the number grows tenfold per decade of steps. For comparison the same count saturates at 32 shapes of at most 5 tokens for 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC and at 89 for 1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD, where frame maps were proved. The cause is the counter itself: its digits form an arbitrary word, and the word of higher digits on the right grows too, so a frame needs a list parameter; the run-length frames above are such frames.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/py/bbtools/triage.py</code></div></div><div><b>Growth shape: fixed/power</b><p>Left of the start, the visited part of the tape grows like a power of the step count other than 1/2 (fitted exponent 0.133). Right of the start it stopped growing in the second half of the run (bounded so far, or growing so slowly that no record fell in the last half).</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>holdouts/1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></div></div><div><b>Draft rule table (batch decode pass, 2026-12-21): scattered</b><p>At 10^9 steps the 163 visits to the tape ends show 69 different kinds of change (22 of them first seen in the second half); the 10 most common cover only 62%. A visit often changes the tape far from the end the head came from (27% of visits change a word in the far half; median 3 words changed, 90th percentile 11): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 51 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 2b, about 10^7 steps) gave too few end visits to compare. Commonest kinds: L-end visits A→E (47 times): x0 at N1 → x0 + 5, rewriting 10 to nothing at N0 | L-end visits E→A (20 times): x0 at N0 → x0 − 1; x1 at N2 → x1 + 4; x2 at N3 → x2 − 2, rewriting nothing to 10 at N0 | L-end visits E→E (9 times): x0 at N2 → x0 + 4; x1 at N4 → x1 + 4; x2 at N5 → x2 − 2.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. A token model (the digits as blocks <code>1^(4j+1)</code> and runs of <code>0 1</code>, rules proved for all digit words) is the next step; then the overflow law and the epoch change as theorems.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The machine halts exactly when E meets a gap 1 with a gap of at least 1 behind it. Away from the right end the residues of the tokens mod 4 rule that out, but each time the right end is used up a block that is 2 mod 4 is made, and nothing proved so far controls what happens when it comes to the front. In 2<sup>4211</sup> steps it has always been harmless.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>

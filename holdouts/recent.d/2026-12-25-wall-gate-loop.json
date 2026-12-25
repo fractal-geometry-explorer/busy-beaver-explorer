@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "Used walls leave gates, and gates make walls: a loop",
+ "text": "In the mirror pair 1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC--- and 1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC--- a wall that has sent the head back leaves a gate when the head next passes it (<code>used_wall_leaves_gate</code>), and the gate gives a new word of the stored text and later a new wall. Lean proves each move and one whole round of the loop (<code>cycle</code>). In 10<sup>8</sup> steps 98.3% and 98.7% of the gates were left by used walls. The order in which the pieces meet is not known, and neither machine is decided.",
+ "rests": "Lean 4 kernel (standard axioms); the counts: direct runs",
+ "machines": [
+  "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---",
+  "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---"
+ ]
+}

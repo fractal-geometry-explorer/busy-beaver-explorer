@@ -15,7 +15,8 @@ bbchallenge id 69718, group G08. Whether it halts from blank tape is **open**.
 
 A two-sided bouncer. At the left end the tape is a mix of runs of the word `001011` and short blocks like
 `000 10 11 0 11 0 11`; at the right end it is stretches of `1010…` separated by `00`. C erases blocks of 1s going
-right and D erases them going left; the rest of each sweep is irregular, and the mixture of words shows no order.
+right and D erases them going left; the left end carries a zone that
+is crossed but never changed (below), and between the two lies an irregular part.
 
 The machine halts only when F reads a 1; F is entered from E reading a 1, so `1 E> 1` halts, and `1 1 A> 1`,
 `1 1 1 D> 0`, `1 1 C> 0 0` lead there.
@@ -24,11 +25,102 @@ The machine halts only when F reads a 1; F is entered from E reading a 1, so `1 
 
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10⁴ steps (kernel) and 10⁷ (`native_decide`).
 - `lean/Rules.lean` (kernel, written by `py/rules.py`): `erase_C`, `erase_D` and the halting situations.
+- `lean/Zone.lean` (kernel, hand-written): the settled zone at the left end, below.
+- `lean/Opening.lean` (kernel, hand-written): how the stored text is opened, and the walls.
+- `lean/Walls.lean` (kernel, hand-written): how new letters and new walls are made.
+- `lean/Gates.lean` (kernel, hand-written): how gates are made, and the cycle of walls and gates.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 111,044 times, always on a 0.
+
+## The settled zone at the left end (25 December 2026)
+
+Read from the left end inward, the tape at a visit is the header `11100100`, then a word in two letters, `u = 101100` and
+`v = 0101101`, then the rest. The word is the settled zone. Proved in `lean/Zone.lean` (kernel), for every word `w`:
+
+- `leave`, `outward`: the head crosses the header and all of `w` to the end of the tape, turns, and crosses it again, in
+  `102 (|w| + 1)` steps in all. It never halts there.
+- `zone_visit`: the visit puts back the same header and the same word, 3 cells further out. So the word is carried along
+  and never changed by being crossed.
+- `zone_visits`, `zone_never_halts`, `zone_halts`: if every trip from the zone's inner edge into the rest comes back
+  without looking past the last 11 cells of the crossed zone (`Ret`), the word plays no part in whether the machine halts.
+
+That is why the depths repeat every two visits: a visit moves everything out by 3 cells, `u` has 6 cells, so if the inner
+edge is to stay at the same cell the zone must take in one `u` every two visits. The zone grows because the head keeps
+leaving new letters at its inner edge, not because the zone itself changes.
+
+Measured (`c/zone.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 0, 10^8 steps): the end moved by 3 cells at 2,161 of 2,194
+visits, the inner edge was back at the same cell after two visits 1,344 of 2,193 times, and `Ret` held at 2,186 of 2,195
+visits when the last two letters at most are counted to the rest. At the other 9 (steps 2,466, 47,725, 63,534, 194,254, 1,525,344, 4,299,916, 70,650,641, 70,858,257 and 70,912,248) the head goes deeper
+into the zone. The large ones start a new epoch: the old zone becomes the text that is being rewritten and a new
+zone starts from nothing. Epochs begin near steps 4.3·10^6, 7.07·10^7 and about 2.5·10^9. At 1.8·10^10 steps the zone had 7,869 letters.
+
+**Can it halt inside the zone?** No, by the theorem. A halt can only come from the rest, or from a trip that opens the
+zone. 202 tapes with random letters in the zone, each run for 3·10^7 steps through an opening, gave no halt. Searches for
+a closed tape language (automata learnt from which tapes halt, and windows of up to 24 cells) did not close, so whether
+the machine halts is still open.
+
+## How the stored text is opened (25 December 2026)
+
+On its way out to the left end the head carries the header `1110010` through a crossed text. What happens depends on the
+distance from the header to the next `00`, counted mod 6 (`lean/Opening.lean`, kernel, for every text):
+
+| cells before the next `00`, mod 6 | what happens | theorem |
+|---|---|---|
+| 0 | the text is put back, 3 cells further out | `outward` (`Zone.lean`) |
+| 4 | the text is opened: every letter stays in its place and gets a new spelling, `u = 001011`, `v = 0001001` | `opening` |
+| 2 | the head meets a wall and is sent back; the text it passed moves out 3 cells and the wall is used up | `wall_visit` |
+
+In Lean the opened letters are cut one place over (`010110`, `0010010`). A wall is `010010`, read outward, and becomes
+`101`; a second kind, `0010010`, becomes `0101` (`wall_visit₂`). Both take 148 steps, plus 102 for every letter passed.
+
+Measured. At the visit of step 70,650,641 the text is opened: 511 of the 580 letters, 155 of them `v`, are then on the tape in the new
+spelling at the same cells, and the outer letters are already being rewritten. From there the head eats the opened text
+from its outer end. In 10^8 steps the head turned back 15,601 of 22,447 times (70%) at the end of the tape or at one of the two
+walls (2,214, 10,487 and 2,900; `c/walls.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 0, trips of more than 30 cells).
+
+Not known: the other turning points, and what new text an opened text gives. No simple rule
+from old letters to new ones was seen: the part between the new zone and the opened text spreads until it covers all of it,
+and trips of very different lengths cross it.
+
+## How new walls are made (25 December 2026)
+
+Proved in `lean/Walls.lean` (kernel, for every text; words are read from the left end inward):
+
+| step | rule | theorem |
+|---|---|---|
+| 1 | on its way in the head meets the gate `0101100`, leaves `0101101` and an extra `101` there, and goes back out: the stored text has gained a letter `v` | `birth`, `text_grows` |
+| 2 | on the next way in, the extra `101` in front of a letter is written as a wall: `010010` before `u`, `0010010` before `v` | `extra_wall` |
+| 1 and 2 | a gate with a letter behind it gives a new letter on this visit and a new wall on the next way in | `wall_made` |
+
+So each `v` made at a gate brings an extra `101`, and that is what turns into a wall.
+
+Measured in 10^8 steps (`c/births.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 0): the gate was used 48,145 times, 33,220 of them with a
+letter behind it, and 33,220 of those gave a wall on the next way in. In all, 48,483 walls were written from an extra `101`,
+and the head met a wall 47,515 times (the two counts are close, but single walls were not traced).
+
+## How gates are made, and the cycle (25 December 2026)
+
+Proved in `lean/Gates.lean` (kernel). A wall that has sent the head back is a `101`. When the head next passes it on its
+way out, it leaves a gate `0101100` there, whatever lies beyond (`used_wall_leaves_gate`; two used walls and a `u` leave
+two gates, `two_gates`). So the pieces form a loop:
+
+    wall -> used wall 101 -> gate 0101100 -> letter v and an extra 101 -> wall
+
+`cycle` proves one whole round in a case where nothing else comes between: a used wall, any number of letters `u` (at
+least one) and a `v`. After 274 + 120 j steps (j + 1 letters `u`) the head is back at the wall it has just used.
+
+Extra `101`s come from three moves: the gate (`birth`), a gate met just after another `101` (`gate_behind_101`), and a
+letter `u` passed while a `1` follows the header (`extra_from_header`).
+
+Measured in 10^8 steps (`c/gates.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 0; a piece counts for the rule that wrote its
+last cell): 47,527 of 48,145 gates used (98.7%) were left by a used wall. 48,159 of 48,483 extra `101`s written as walls (99.3%) come
+from the three moves (33,220, 13,597 and 1,342).
+
+Not known: an order in which these moves follow each other, which is what a proof about halting would need. The loop is
+about single pieces; how many are on the tape at once, and where, is not described.
 
 ## What is open, next steps
 
-The question itself; no macro structure is known.
+The question itself. The settled zone is understood; the rules of the part between the zone and the right end are not.
 
 **Later**: set aside after the first pass.
 

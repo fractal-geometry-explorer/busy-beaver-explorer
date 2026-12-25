@@ -44,6 +44,93 @@ At a right turn the tape reads `1 0 1 0^3 1^2 0 1 0^3 … (1^2 0 1 0^2)^k …`.
 Between two left turns the left part of the tape is unchanged and the far right part is the old one moved 18 cells right
 (`py/observe.py shift 3000000 L`); the head reaches the left end only 1,241 times in 10^9 steps.
 
+## The settled zone at the right end (25 December 2026)
+
+Read from the right end inward, the tape at a visit is the header `11100100`, then a word in two letters, `u = 101100` and
+`v = 0101101`, then the rest. The word is the settled zone. Proved in `lean/Zone.lean` (kernel), for every word `w`:
+
+- `leave`, `outward`: the head crosses the header and all of `w` to the end of the tape, turns, and crosses it again, in
+  `102 (|w| + 1)` steps in all. It never halts there.
+- `zone_visit`: the visit puts back the same header and the same word, 3 cells further out. So the word is carried along
+  and never changed by being crossed.
+- `zone_visits`, `zone_never_halts`, `zone_halts`: if every trip from the zone's inner edge into the rest comes back
+  without looking past the last 11 cells of the crossed zone (`Ret`), the word plays no part in whether the machine halts.
+
+That is why the depths repeat every two visits: a visit moves everything out by 3 cells, `u` has 6 cells, so if the inner
+edge is to stay at the same cell the zone must take in one `u` every two visits. The zone grows because the head keeps
+leaving new letters at its inner edge, not because the zone itself changes.
+
+Measured (`c/zone.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 4, 10^8 steps): the end moved by 3 cells at 1,981 of 2,014
+visits, the inner edge was back at the same cell after two visits 1,087 of 2,013 times, and `Ret` held at 2,007 of 2,015
+visits when the last two letters at most are counted to the rest. At the other 8 (steps 10,739, 56,885, 90,355, 183,169, 853,212, 877,907, 4,019,532 and 4,093,392) the head goes deeper
+into the zone. The large ones start a new epoch: the old zone becomes the text that is being rewritten and a new
+zone starts from nothing. Epochs begin near steps 4.03·10^6, about 10^8 and about 4.8·10^9. At 1.7·10^10 steps the zone had 6,146 letters.
+
+**Can it halt inside the zone?** No, by the theorem. A halt can only come from the rest, or from a trip that opens the
+zone. 202 tapes with random letters in the zone, each run for 3·10^7 steps through an opening, gave no halt. Searches for
+a closed tape language (automata learnt from which tapes halt, and windows of up to 24 cells) did not close, so whether
+the machine halts is still open.
+
+## How the stored text is opened (25 December 2026)
+
+On its way out to the right end the head carries the header `1110010` through a crossed text. What happens depends on the
+distance from the header to the next `00`, counted mod 6 (`lean/Opening.lean`, kernel, for every text):
+
+| cells before the next `00`, mod 6 | what happens | theorem |
+|---|---|---|
+| 0 | the text is put back, 3 cells further out | `outward` (`Zone.lean`) |
+| 4 | the text is opened: every letter stays in its place and gets a new spelling, `u = 001011`, `v = 0001001` | `opening` |
+| 2 | the head meets a wall and is sent back; the text it passed moves out 3 cells and the wall is used up | `wall_visit` |
+
+In Lean the opened letters are cut one place over (`010110`, `0010010`). A wall is `010010`, read outward, and becomes
+`101`; a second kind, `0010010`, becomes `0101` (`wall_visit₂`). Both take 148 steps, plus 102 for every letter passed.
+
+Measured. At the visit of step 4,019,532 the text is opened: 71 of the 95 letters, 22 of them `v`, are then on the tape in the new
+spelling at the same cells, and the outer letters are already being rewritten. From there the head eats the opened text
+from its outer end. In 10^8 steps the head turned back 9,294 of 12,879 times (72%) at the end of the tape or at one of the two
+walls (2,031, 5,382 and 1,881; `c/walls.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 4, trips of more than 30 cells).
+
+Not known: the other turning points, and what new text an opened text gives. No simple rule
+from old letters to new ones was seen: the part between the new zone and the opened text spreads until it covers all of it,
+and trips of very different lengths cross it.
+
+## How new walls are made (25 December 2026)
+
+Proved in `lean/Walls.lean` (kernel, for every text; words are read from the right end inward):
+
+| step | rule | theorem |
+|---|---|---|
+| 1 | on its way in the head meets the gate `0101100`, leaves `0101101` and an extra `101` there, and goes back out: the stored text has gained a letter `v` | `birth`, `text_grows` |
+| 2 | on the next way in, the extra `101` in front of a letter is written as a wall: `010010` before `u`, `0010010` before `v` | `extra_wall` |
+| 1 and 2 | a gate with a letter behind it gives a new letter on this visit and a new wall on the next way in | `wall_made` |
+
+So each `v` made at a gate brings an extra `101`, and that is what turns into a wall.
+
+Measured in 10^8 steps (`c/births.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 4): the gate was used 28,467 times, 19,114 of them with a
+letter behind it, and 19,113 of those gave a wall on the next way in. In all, 28,279 walls were written from an extra `101`,
+and the head met a wall 31,449 times (so at least 3,170 come about in some other way).
+
+## How gates are made, and the cycle (25 December 2026)
+
+Proved in `lean/Gates.lean` (kernel). A wall that has sent the head back is a `101`. When the head next passes it on its
+way out, it leaves a gate `0101100` there, whatever lies beyond (`used_wall_leaves_gate`; two used walls and a `u` leave
+two gates, `two_gates`). So the pieces form a loop:
+
+    wall -> used wall 101 -> gate 0101100 -> letter v and an extra 101 -> wall
+
+`cycle` proves one whole round in a case where nothing else comes between: a used wall, any number of letters `u` (at
+least one) and a `v`. After 274 + 120 j steps (j + 1 letters `u`) the head is back at the wall it has just used.
+
+Extra `101`s come from three moves: the gate (`birth`), a gate met just after another `101` (`gate_behind_101`), and a
+letter `u` passed while a `1` follows the header (`extra_from_header`).
+
+Measured in 10^8 steps (`c/gates.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, start state 4; a piece counts for the rule that wrote its
+last cell): 27,972 of 28,467 gates used (98.3%) were left by a used wall. 27,960 of 28,279 extra `101`s written as walls (98.9%) come
+from the three moves (19,113, 7,758 and 1,089).
+
+Not known: an order in which these moves follow each other, which is what a proof about halting would need. The loop is
+about single pieces; how many are on the tape at once, and where, is not described.
+
 ## Halting
 
 Proved (kernel, `lean/Halt.lean`): F1 is the halting transition and F is entered only by A1 (0RF), so one step before any
@@ -84,6 +171,10 @@ that each follow a few counters.
 | path | what it is |
 |---|---|
 | `lean/Rules.lean` | the sweep rules, generated by `py/rules.py` (kernel-checked) |
+| `lean/Zone.lean` | the settled zone at the right end (kernel, hand-written) |
+| `lean/Opening.lean` | opening the stored text, and the walls (kernel, hand-written) |
+| `lean/Walls.lean` | how new letters and new walls are made (kernel, hand-written) |
+| `lean/Gates.lean` | how gates are made, and the cycle of walls and gates (kernel, hand-written) |
 | `lean/Halt.lean` | the halting pattern `A>1 1` (kernel, hand-written) |
 | `py/rules.py` | writes `lean/Rules.lean` with `tools/py/bbtools/symtm.py` |
 | `py/observe.py` | turn tapes, block lists, shifted comparisons, head path, pre-halt counts |

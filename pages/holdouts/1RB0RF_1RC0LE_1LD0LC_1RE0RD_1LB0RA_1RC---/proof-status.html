@@ -83,13 +83,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 13 November 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> When the head steps off the left end the tape is <code>1 000 (10)^3 010 (01)^5 (10)^N</code> followed by an irregular part made mostly of runs of <code>01</code> and <code>10</code> with single extra 0s or 1s between them. The sea <code>(10)^N</code> gains 3 copies per left turn (N = 3,696 after 1,241 left turns, 10<sup>9</sup> steps). The irregular part is not a bounded zone: it has 861 cells at 2.7&middot;10<sup>6</sup> steps, 4,092 at 6.4&middot;10<sup>7</sup> and 15,560 at 10<sup>9</sup>. So the closed-set method (a bounded engine between two periodic runs) does not apply as it stands.</p>
       <p>Lean proves (kernel) that a halt can only come from state A on a 1 with a 1 to its right, and that the machine never halts if that never appears. The C simulator sees no halt in 5&middot;10<sup>10</sup> steps. Unlike its group mate 1RB1RA_0LC0RA&hellip;, this machine is fragile: of 3,000 copies of its own tapes with a small change, 260 halt (83 of 600 with one cell flipped).</p>
+      <p><b>The right end carries a word it never changes.</b> Next to the right end there is a zone made of two short words, <code>101100</code> and <code>0101101</code>. Lean proves that a visit crosses the whole zone twice, moves it 3 cells outward and leaves its text as it was, for any text and any length, so no halt can happen inside it. The zone grows at its inner edge, by about 6 cells every two visits, until the head opens it and it becomes the text being rewritten.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -148,6 +149,31 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>One step before any halt the machine is in state A on a 1 with a 1 to its right. If the run from blank tape never shows <code>A&gt;1 1</code> the machine never halts; and from that pattern it does halt.</p>
         <p class="where"><code>prehalt</code>, <code>pre_of_halts</code>, <code>nonhalting_of_no_A11</code>, <code>halts_of_A11</code>, <code>lean/Halt.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The settled zone at the right end is crossed and put back unchanged</h3>
+        <p>From the right end inward the tape is the header <code>11100100</code>, a word <em>w</em> in the letters <code>101100</code> and <code>0101101</code>, and a rest. For every <em>w</em>, crossing it to the end of the tape and back takes 102 (|<em>w</em>| + 1) steps, never halts, and leaves the same header and the same word 3 cells further out. So if every trip into the rest comes back without looking past the last 11 cells of the zone, the word has no effect on whether the machine halts: it never halts if all trips come back, and it halts if one of them halts.</p>
+        <p class="where"><code>zone_visit</code>, <code>zone_visits</code>, <code>zone_never_halts</code>, <code>zone_halts</code>, <code>lean/Zone.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Opening the stored text changes its spelling, not its letters</h3>
+        <p>If the next <code>00</code> lies 4 cells (mod 6) beyond the header, the head runs out through the whole text without a halt and leaves each letter in its place in a new spelling: <code>101100</code> becomes <code>001011</code>, and <code>0101101</code> becomes <code>0001001</code> (up to where the letters are cut). This holds for every text.</p>
+        <p class="where"><code>opening</code>, <code>lean/Opening.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Walls send the head back once</h3>
+        <p>If the next <code>00</code> lies 2 cells (mod 6) beyond the header, the head is at a wall <code>010010</code>. It is sent back after 148 steps, plus 102 for each letter between; those letters move out 3 cells unchanged, and the wall becomes <code>101</code>. A second kind of wall, <code>0010010</code>, becomes <code>0101</code> in the same way.</p>
+        <p class="where"><code>wall_visit</code>, <code>wall_visit₂</code>, <code>lean/Opening.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>New letters and new walls come from a gate</h3>
+        <p>When the head meets the gate <code>0101100</code> on its way in, it leaves the letter <code>0101101</code> and an extra <code>101</code> there and goes back out, so the stored text gains one letter. On the next way in, an extra <code>101</code> in front of a letter is written as a wall: <code>010010</code> before <code>101100</code>, <code>0010010</code> before <code>0101101</code>. So a gate with a letter behind it always gives a new letter and then a new wall.</p>
+        <p class="where"><code>birth</code>, <code>text_grows</code>, <code>extra_wall</code>, <code>wall_made</code>, <code>lean/Walls.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Walls, gates and letters form a loop</h3>
+        <p>A wall that has sent the head back is a <code>101</code>. When the head next passes it on its way out, it leaves a gate <code>0101100</code>, whatever lies beyond. The gate gives a letter and an extra <code>101</code>, and that gives the next wall. One whole round is proved for a used wall followed by any number of letters <code>101100</code> (at least one) and a <code>0101101</code>. Two further moves that leave an extra <code>101</code> are proved too.</p>
+        <p class="where"><code>used_wall_leaves_gate</code>, <code>two_gates</code>, <code>gate_behind_101</code>, <code>extra_from_header</code>, <code>cycle</code>, <code>lean/Gates.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -200,6 +226,26 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where">sweeps of 13 November 2026 (family F11); the tagged and run-length deciders are not in the repository yet</p>
       </div>
       <div class="card">
+        <h3>How the settled zone grows, and when it is opened</h3>
+        <p>In the first 10<sup>8</sup> steps the condition of the theorem holds at 2,007 of 2,015 visits to the right end, if the last two letters at most are counted to the rest. The inner edge of the zone is back at the same cell after two visits 1,087 of 2,013 times: each visit moves the zone out by 3 cells, so it takes in one 6-cell letter every two visits. At the other 8 visits the head goes deeper. The large ones start a new epoch, near steps 4.03&middot;10<sup>6</sup>, about 10<sup>8</sup> and about 4.8&middot;10<sup>9</sup>: the old zone becomes the text being rewritten, and a new one starts from nothing. At 1.7&middot;10<sup>10</sup> steps the zone had 6,146 letters. No halt in 2&middot;10<sup>10</sup> steps.</p>
+        <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/zone.cpp</code> (start state 4); the later steps: direct runs</p>
+      </div>
+      <div class="card">
+        <h3>How much of the run the walls explain</h3>
+        <p>In the first 10<sup>8</sup> steps 9,294 of 12,879 outer turning points (72%, trips of more than 30 cells) are at the end of the tape or at one of the two walls. At step 4,019,532 the stored text is opened, and 71 of the 95 letters are then found in the new spelling at the same cells. The other turning points are not understood.</p>
+        <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/walls.cpp</code> (start state 4); the opened letters: direct run</p>
+      </div>
+      <div class="card">
+        <h3>How often the gate makes a wall</h3>
+        <p>In the first 10<sup>8</sup> steps the gate was used 28,467 times, 19,114 of them with a letter behind it, and 19,113 of those gave a wall on the next way in. In all 28,279 walls were written from an extra <code>101</code>, and the head met a wall 31,449 times (so at least 3,170 come about in some other way).</p>
+        <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/births.cpp</code> (start state 4)</p>
+      </div>
+      <div class="card">
+        <h3>The loop accounts for nearly all gates and walls of this kind</h3>
+        <p>In the first 10<sup>8</sup> steps 27,972 of 28,467 gates used (98.3%) were left by a used wall, and 27,960 of 28,279 extra <code>101</code>s written as walls (98.9%) come from the three proved moves. The order in which the moves follow each other is not known.</p>
+        <p class="where"><code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/gates.cpp</code> (start state 4)</p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -221,6 +267,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
         <p>At 10^9 steps the 12569 visits to the tape ends show 3302 different kinds of change (1669 of them first seen in the second half); the 10 most common cover only 73%. Changes stay near the ends (only 6% of visits reach the far half; median 3 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: R-end visits C→D (2995 times): x0 at N2 → x0 + 1; x1 at N1 → x1 + 2, rewriting 10111 to nothing at N0 | R-end visits C→C (2994 times): no exponent moves, rewriting 01 g^* 111 to 0110110 at N2 | R-end visits C→C (2992 times): z0 → 2; z1 → 2, rewriting d^* 0110110 to b^* g^* 10111 at N1.</p>
         <p class="where"><code>holdouts/1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+      <div class="card">
+        <h3>Any text in the zone seems harmless</h3>
+        <p>202 tapes whose zone was filled with random letters, each run for 3&middot;10<sup>7</sup> steps and through an opening of the zone, gave no halt. This suggests a closed set of tapes that contains no halt, but automata learnt from which tapes halt grew past 1,000 states without closing, and windows of up to 24 cells did not close either.</p>
+        <p class="where">direct runs, 25 December 2026</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

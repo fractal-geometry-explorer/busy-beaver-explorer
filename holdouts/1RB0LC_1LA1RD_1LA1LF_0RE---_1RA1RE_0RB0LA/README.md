@@ -170,7 +170,80 @@ G(662) halts, the twin if and only if G(37) halts. That is about 1.07&middot;10<
 - *Trust.* The simulator is proved in the kernel; its runs, about 1.5&middot;10<sup>9</sup> moves, use compiled code.
   `lean/check.sh` checks round 1 for b &ge; 133, 66 and 41; `lean/check_big.sh` (about 5 minutes) all the rest.
 - *Limits.* The regime of 1095 + 150j visits and all that follows lie after G and are still measured only. G is not of the
-  form X or F, so this is no induction yet: both machines stay open.
+  form X or F, and no later round returns to an earlier form (below), so this is no induction: both machines stay open.
+
+**No round comes back to an earlier form** (`c/returns.cpp`, measured). An induction needs a round that ends in an earlier
+form with a larger count. Two tapes at arrivals at the left end have the same form if they are the same list of runs of tokens
+once the lengths of the runs are ignored.
+
+- For b = 36 to 67 (2&middot;10<sup>9</sup> steps each) and b = 41, 50, 66 (1.2&middot;10<sup>12</sup> steps, 277,000 arrivals each) a form
+  comes back only while a regime lasts, at most 3 arrivals after its last visit, and never after the regime has ended.
+- The run does pass one simplest tape in each round, at about the same place for b = 41, 50 and 66:
+
+| round | arrival (b = 41 / 66) | runs of tokens | longest list of equal runs shared with the round before |
+|---|---|---|---|
+| 1 | 276 / 301 | 79 | |
+| 2 | 1,566 / 1,842 | 290 / 289 | 8 |
+| 3 | 7,125 / 8,650 | 758 | 13 |
+| 4 | 34,244 / 42,023 | 1,361 | 56 |
+| 5 | 161,444 / 200,469 | 2,236 | 75 |
+
+  So each round so far writes a new, longer fixed part, and an induction on the count alone has nothing to start from.
+- Each end by itself does come back: in 10<sup>10</sup> to 10<sup>11</sup> steps (b = 41) the last 240 runs at the right end, and the first
+  120 at the left, agree (run lengths ignored) with those of a tape at a quarter of the steps or earlier, but both ends
+  together only for 60 runs.
+- A later return is not excluded.
+
+**How one round's list makes the next** (`py/round_rule.py`, `c/wordmap.cpp`, measured). Time is counted in arrivals at the
+left end. With both ends at rest everything moves at a constant speed, in cells a visit:
+
+| left end | tokens | walls (groups of cuts `11`) | right end |
+|---|---|---|---|
+| &minus;7/3 | &minus;6 | +16 | +5, writing one t<sub>5</sub> a visit |
+
+- So a word written at visit t is eaten at about 3t. The left end turns it into walls, which reach the right end at about 5t
+  and write a new word there. This is where the factor 5 between rounds comes from: a long run t<sub>5</sub><sup>n</sup> between two
+  words becomes one of about 5n.
+- *One word alone.* On the tape S t<sub>5</sub><sup>N</sup> word t<sub>5</sub><sup>M</sup> R the new word does not depend on N and M (16 words, 2 rest
+  states at each end, 4 pairs N, M: no exception in 64 cases). While the left end stays in its usual rest state the new
+  word ends at visit 5t + c exactly, with c fixed by the word and the state of the right end. With a, b, c, d =
+  t<sub>2</sub>, t<sub>5</sub>, t<sub>8</sub>, t<sub>11</sub>: a &rarr; aaa c a c aaa, aa &rarr; nothing, ababa &rarr; aaa c a c a c aaa. Each end has only two rest
+  states in all these tests.
+- *With words behind it.* The walls cross all later words before they reach the right end, and this changes what they
+  write: a with one a behind it gives ababacabaa, with two, three or four of them ababacababa. So the rule is a map of a
+  word and all that lies behind it, not of the word alone.
+- *Not closed so far.* Cut at runs of 20 or more t<sub>5</sub>, the simplest tapes of rounds 3, 4 and 5 (b = 41) have 27, 48 and 98
+  different words, of which only 1, 7 and 10 were on such a tape before. The longest word has 114, 125 and 125 runs.
+
+**Walls and words** (`py/wall_table.py`, `c/crossing.cpp`, measured; tapes of b = 41 and 66 at 10 visits from 3,000 to 20,000).
+
+- *Kinds of walls.* Cut at runs b<sup>2</sup> or longer, 78% of the 887 wall groups are one of three: P2, P3 and D. P<sub>k</sub> is a
+  double wall `<4>' <2> b (a c)^k <4>' <2> a`: b before and behind it, k pairs a c inside. D is
+  `<4>' <2> b a c a c <4>' <2> <4>' <2> a^2 c a c a c <4>' <2> a`.
+- *One group through one word.* P0 to P4 and D were sent through 96 words of the tapes and 7 freshly written ones. The outcome
+  depends only on the parity of the run between them (one or two exceptions a kind):
+
+| group | nothing changes | only the word changes | the wall changes | no answer |
+|---|---|---|---|---|
+| P0 | 143 | 50 | 3 | 10 |
+| P1 | 143 | 50 | 6 | 7 |
+| P2 | 143 | 50 | 6 | 7 |
+| P3 | 143 | 50 | 6 | 7 |
+| P4 | 143 | 50 | 6 | 7 |
+| D | 100 | 91 | 11 | 4 |
+
+  Where the wall changes, P<sub>k</sub> can lose two pairs: P2 meets aaa c a c aaa at an odd distance and leaves as P0.
+- *Settled words.* 50 of the 96 words, 80% of all occurrences, are changed by none of these groups. A new word is changed
+  by the first walls that cross it: aaa c a c aaa can become aba b<sup>3</sup> ababa, the second commonest word in a longer sample.
+- *The table can be used twice.* Two groups through one word gave what the table says for one after the other in all 2,699
+  tests that had an answer (41 had none, 188 were left out because the first crossing was not simple). So the words behind a word matter
+  only because their walls cross the new word later.
+- *Parity.* The run between two groups on a tape is even in 247 of 260 cases.
+- *Not closed.* Take a word, its new word, let P2 cross at even distance until nothing changes, and repeat. From ababa
+  the longest word has 13, 49, 149 and 399 runs after rounds 1 to 4; in round 5 a wall changes and the count stops. This is a
+  simplified run (only P2, only even), but it shows no sign of a finite list of words.
+- *Next.* Each of these words starts with the one before it (the last with the first 133 of its 149 runs), so look for a
+  recursive description instead of a list.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

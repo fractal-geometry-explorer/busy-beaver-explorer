@@ -13,9 +13,29 @@ bbchallenge id 70273. One of the six-state holdouts whose halting from blank tap
 
 ## Status
 
-Open. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel,
-in 10,000,000 by `native_decide`; a run-length frame map with every case proved (below, "Earlier approaches").
-C (`tools/c/tmrun.c`): no halt in 20,000,000,000 steps. The macro laws below are measured, not proved.
+Open. Lean (`lean/`): a token model that covers every case (`Tokens.lean`): **the machine halts if and only if the token
+run reaches a frame in which the head, moving left, meets two gaps 1 in a row** (`halts_iff`, `mstep_none_iff`); the laws
+that let it jump exponentially far (`Jumps.lean`); a checked simulator built on them, with no halt in 2^99 steps by the
+kernel and in 2^1593 steps by `native_decide` (`FastRun.lean`). Python (`py/tokens.py`, exact step counts): no halt in
+2^2694 steps. The overflow and epoch laws below are measured, not proved.
+
+## Token model
+
+A frame is the tape when A reads a 0: gaps on the left (gap g = g cells 0, then a 1), n ones right of the head, then
+blocks (block b = a 0, then b ones). A block `1^(2d+1)` is a digit d. One trip of the head applies `d e r -> 0^d (e+1) r`
+to the word on the right, whatever is on the left, so 2^d trips merge `d e` into `d+e+1` (`trips_merge`). On the left
+only the number of trips counts:
+
+- `store`: n ≥ 1: a new gap n - 1, then n = 0;
+- `turn`: n = 0: the head walks left into the gaps, uses up the gaps 2 on its way (each adds 3 to n), and takes the first
+  other gap down by 3 (n + 3);
+- `count_up`: from n = 3N, 2^N trips take the first gap down by 3 and n up to 3N + 3;
+- `count_down`: from n = 3N + 3, 2^N trips push a gap 2 and take n down to 3N.
+
+**Where it could halt.** Gaps that are 2 mod 3 are used up exactly. A gap that ends at 1 with another gap 1 behind it is
+the halting pattern. Each time the digits are used up (99 times in 2^2160 steps) one gap that is 0 mod 3 is made at the
+near end; in the run it moves one gap further out at a time and has always disappeared long before the far end, where the last
+gap is 1 or 7 at those times. There is no proof that it always does: that depends on the word of gaps.
 
 ## What it does
 
@@ -46,16 +66,15 @@ scale the last one reached, and no overflow follows the one at step 7.84·10^9 i
 
 ## How far it was run
 
-C cell by cell (`tools/c/tmrun.c`): 2·10^10 steps (the overflows to n = 86 and the epoch change at 7.84·10^9). No
-accelerated simulator yet.
+Token simulator (`py/tokens.py run`): 2^2160 steps in 50 seconds, 2^2694 steps in the longest run; at step 4.48·10^258 its
+tape, head and state are those of the independent chain2x run below (`py/tokens.py chain2x`). The same method checked in
+Lean: 2^1593 steps. C cell by cell (`tools/c/tmrun.c`): 2·10^10 steps (the overflows to n = 86 and the epoch change at
+7.84·10^9).
 
 ## Open questions
 
-- A token model: the digits are the gap lengths `0^(3a+2)` left of the head and the blocks on the right; rules for
-  one increment proved for all digit words (as for 1RB0RC_1LC0RE), then the overflow law `n -> n + 6`,
-  `D -> 4D + 36` and the marker step as theorems.
-- The epoch change at the right end (`1^2`), and whether an epoch extrapolation (shorten the marker's run, fit,
-  extrapolate) shows the next epochs.
+- Whether the gap that is not 2 mod 3 always disappears before it reaches the far end (see "Where it could halt").
+- The overflow law `n -> n + 6`, `D -> 4D + 36` and the epoch change as theorems; both should follow from the jump laws.
 
 ## Earlier approaches
 

@@ -10,10 +10,11 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 13 November 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>The question is open.</b> When the head steps off the left end the tape is <code>1 000 (10)^3 010 (01)^5 (10)^N</code> followed by an irregular part made mostly of runs of <code>01</code> and <code>10</code> with single extra 0s or 1s between them. The sea <code>(10)^N</code> gains 3 copies per left turn (N = 3,696 after 1,241 left turns, 10<sup>9</sup> steps). The irregular part is not a bounded zone: it has 861 cells at 2.7&middot;10<sup>6</sup> steps, 4,092 at 6.4&middot;10<sup>7</sup> and 15,560 at 10<sup>9</sup>. So the closed-set method (a bounded engine between two periodic runs) does not apply as it stands.",
-  "Lean proves (kernel) that a halt can only come from state A on a 1 with a 1 to its right, and that the machine never halts if that never appears. The C simulator sees no halt in 5&middot;10<sup>10</sup> steps. Unlike its group mate 1RB1RA_0LC0RA&hellip;, this machine is fragile: of 3,000 copies of its own tapes with a small change, 260 halt (83 of 600 with one cell flipped)."
+  "Lean proves (kernel) that a halt can only come from state A on a 1 with a 1 to its right, and that the machine never halts if that never appears. The C simulator sees no halt in 5&middot;10<sup>10</sup> steps. Unlike its group mate 1RB1RA_0LC0RA&hellip;, this machine is fragile: of 3,000 copies of its own tapes with a small change, 260 halt (83 of 600 with one cell flipped).",
+  "<b>The right end carries a word it never changes.</b> Next to the right end there is a zone made of two short words, <code>101100</code> and <code>0101101</code>. Lean proves that a visit crosses the whole zone twice, moves it 3 cells outward and leaves its text as it was, for any text and any length, so no halt can happen inside it. The zone grows at its inner edge, by about 6 cells every two visits, until the head opens it and it becomes the text being rewritten."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -132,6 +133,66 @@
    "where": "<code>holdouts/1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "kernel",
+   "title": "The settled zone at the right end is crossed and put back unchanged",
+   "text": "From the right end inward the tape is the header <code>11100100</code>, a word <em>w</em> in the letters <code>101100</code> and <code>0101101</code>, and a rest. For every <em>w</em>, crossing it to the end of the tape and back takes 102 (|<em>w</em>| + 1) steps, never halts, and leaves the same header and the same word 3 cells further out. So if every trip into the rest comes back without looking past the last 11 cells of the zone, the word has no effect on whether the machine halts: it never halts if all trips come back, and it halts if one of them halts.",
+   "where": "<code>zone_visit</code>, <code>zone_visits</code>, <code>zone_never_halts</code>, <code>zone_halts</code>, <code>lean/Zone.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "How the settled zone grows, and when it is opened",
+   "text": "In the first 10<sup>8</sup> steps the condition of the theorem holds at 2,007 of 2,015 visits to the right end, if the last two letters at most are counted to the rest. The inner edge of the zone is back at the same cell after two visits 1,087 of 2,013 times: each visit moves the zone out by 3 cells, so it takes in one 6-cell letter every two visits. At the other 8 visits the head goes deeper. The large ones start a new epoch, near steps 4.03&middot;10<sup>6</sup>, about 10<sup>8</sup> and about 4.8&middot;10<sup>9</sup>: the old zone becomes the text being rewritten, and a new one starts from nothing. At 1.7&middot;10<sup>10</sup> steps the zone had 6,146 letters. No halt in 2&middot;10<sup>10</sup> steps.",
+   "where": "<code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/zone.cpp</code> (start state 4); the later steps: direct runs"
+  },
+  {
+   "level": "heuristic",
+   "title": "Any text in the zone seems harmless",
+   "text": "202 tapes whose zone was filled with random letters, each run for 3&middot;10<sup>7</sup> steps and through an opening of the zone, gave no halt. This suggests a closed set of tapes that contains no halt, but automata learnt from which tapes halt grew past 1,000 states without closing, and windows of up to 24 cells did not close either.",
+   "where": "direct runs, 25 December 2026"
+  },
+  {
+   "level": "kernel",
+   "title": "Opening the stored text changes its spelling, not its letters",
+   "text": "If the next <code>00</code> lies 4 cells (mod 6) beyond the header, the head runs out through the whole text without a halt and leaves each letter in its place in a new spelling: <code>101100</code> becomes <code>001011</code>, and <code>0101101</code> becomes <code>0001001</code> (up to where the letters are cut). This holds for every text.",
+   "where": "<code>opening</code>, <code>lean/Opening.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Walls send the head back once",
+   "text": "If the next <code>00</code> lies 2 cells (mod 6) beyond the header, the head is at a wall <code>010010</code>. It is sent back after 148 steps, plus 102 for each letter between; those letters move out 3 cells unchanged, and the wall becomes <code>101</code>. A second kind of wall, <code>0010010</code>, becomes <code>0101</code> in the same way.",
+   "where": "<code>wall_visit</code>, <code>wall_visit₂</code>, <code>lean/Opening.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "How much of the run the walls explain",
+   "text": "In the first 10<sup>8</sup> steps 9,294 of 12,879 outer turning points (72%, trips of more than 30 cells) are at the end of the tape or at one of the two walls. At step 4,019,532 the stored text is opened, and 71 of the 95 letters are then found in the new spelling at the same cells. The other turning points are not understood.",
+   "where": "<code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/walls.cpp</code> (start state 4); the opened letters: direct run"
+  },
+  {
+   "level": "kernel",
+   "title": "New letters and new walls come from a gate",
+   "text": "When the head meets the gate <code>0101100</code> on its way in, it leaves the letter <code>0101101</code> and an extra <code>101</code> there and goes back out, so the stored text gains one letter. On the next way in, an extra <code>101</code> in front of a letter is written as a wall: <code>010010</code> before <code>101100</code>, <code>0010010</code> before <code>0101101</code>. So a gate with a letter behind it always gives a new letter and then a new wall.",
+   "where": "<code>birth</code>, <code>text_grows</code>, <code>extra_wall</code>, <code>wall_made</code>, <code>lean/Walls.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "How often the gate makes a wall",
+   "text": "In the first 10<sup>8</sup> steps the gate was used 28,467 times, 19,114 of them with a letter behind it, and 19,113 of those gave a wall on the next way in. In all 28,279 walls were written from an extra <code>101</code>, and the head met a wall 31,449 times (so at least 3,170 come about in some other way).",
+   "where": "<code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/births.cpp</code> (start state 4)"
+  },
+  {
+   "level": "kernel",
+   "title": "Walls, gates and letters form a loop",
+   "text": "A wall that has sent the head back is a <code>101</code>. When the head next passes it on its way out, it leaves a gate <code>0101100</code>, whatever lies beyond. The gate gives a letter and an extra <code>101</code>, and that gives the next wall. One whole round is proved for a used wall followed by any number of letters <code>101100</code> (at least one) and a <code>0101101</code>. Two further moves that leave an extra <code>101</code> are proved too.",
+   "where": "<code>used_wall_leaves_gate</code>, <code>two_gates</code>, <code>gate_behind_101</code>, <code>extra_from_header</code>, <code>cycle</code>, <code>lean/Gates.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The loop accounts for nearly all gates and walls of this kind",
+   "text": "In the first 10<sup>8</sup> steps 27,972 of 28,467 gates used (98.3%) were left by a used wall, and 27,960 of 28,279 extra <code>101</code>s written as walls (98.9%) come from the three proved moves. The order in which the moves follow each other is not known.",
+   "where": "<code>holdouts/1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---/c/gates.cpp</code> (start state 4)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The irregular part is where the work and any halt happen; it grows without bound and its rules are not known beyond the four sweep rules. Since neighbouring tapes halt, the next step is to find what the real tapes have in common (for example the run lengths divisible by 3).",
@@ -191,6 +252,20 @@
      "<p>After 10<sup>9</sup> steps the tape spans 22,977 cells (1,730 left of the start, 15,244 right), with a density of 1s of 0.483.</p>",
      "<p>The tape (run-length coded, <code>1^5</code> is five 1s, <code>C&gt;0</code> the head in state C on a 0) at some of the last moments the head reached a new cell, cut to 400 characters:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>side</th><th>step</th><th>tape</th></tr></thead><tbody><tr><td>left</td><td>957,582,295</td><td><code>C&gt;0 0^3 1 0 1 0 1 0^2 1 0^2 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>left</td><td>975,035,185</td><td><code>C&gt;0 0^3 1 0 1 0 1 0^2 1 0^2 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>left</td><td>993,278,441</td><td><code>C&gt;0 0^3 1 0 1 0 1 0^2 1 0^2 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1</code></td></tr><tr><td>right</td><td>960,986,123</td><td><code>1 0 1 0^3 1^2 0 1 0 1 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0</code></td></tr><tr><td>right</td><td>976,755,848</td><td><code>1 0 1 0^3 1^2 0 1 0^3 1^2 0 1 0^3 1 0 1 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2</code></td></tr><tr><td>right</td><td>992,548,207</td><td><code>1 0 1 0^3 1^2 0 1 0 1 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0^2 1^2 0 1 0</code></td></tr></tbody></table></div>",
      "<p>These are measurements of one bounded run, sorted by <code>tools/py/bbtools/triage.py</code>; the macro structure behind them is the next thing to find.</p>"
+    ]
+   },
+   {
+    "id": "settled-zone",
+    "eyebrow": "Proved in Lean",
+    "heading": "A stored text at the right end",
+    "html": [
+     "<p>Next to the right end lies a zone written in two words, <code>101100</code> and <code>0101101</code>, behind a header <code>11100100</code> (all read from the right end inward). On each visit the head crosses the zone to the end of the tape, turns, and crosses it again. It rewrites every cell on the way in and restores it on the way out, 3 cells further along. Lean proves this for every text the zone can hold.</p>",
+     "<p>So the zone only stores its text. It cannot cause a halt, and the rest of the tape cannot tell what the text says. If the inner edge stays at the same cell while each visit moves the zone out by 3 cells, one more 6-cell word must join it every two visits, and that is how it grows.</p>",
+     "<p>Now and then the head goes past the inner edge and starts to rewrite the stored text. The large openings came near steps 4.03&middot;10<sup>6</sup>, about 10<sup>8</sup> and about 4.8&middot;10<sup>9</sup>. After each one a new zone starts from nothing.</p>",
+     "<p>What the head does on its way out depends on one number: how many cells lie before the next <code>00</code>, counted mod 6. With 0 the text is put back. With 4 it is opened: every word keeps its place but is spelled differently, <code>001011</code> and <code>0001001</code>. With 2 the head meets a wall that sends it back once and is then used up. Lean proves all three for texts of any length.</p>",
+     "<p>The end of the tape and the walls account for 72% of the head's outer turning points in the first 10<sup>8</sup> steps. The other turning points are not understood.</p>",
+     "<p>Walls are made at a gate, the seven cells <code>0101100</code>. When the head meets it on the way in, it leaves the stored word <code>0101101</code> and an extra <code>101</code>, and turns back. On its next way in, that extra <code>101</code> becomes a wall if a stored word follows it. Lean proves both steps.</p>",
+     "<p>The gates come from the walls. A wall that has sent the head back once is left as <code>101</code>, and when the head next passes it on the way out, it leaves a gate there. So the pieces go round in a loop: wall, used wall, gate, new word with an extra <code>101</code>, wall. In the first 10<sup>8</sup> steps 98.3% of the gates came about in this way. The order in which the pieces meet is not known, so whether the machine halts stays open.</p>"
     ]
    },
    {
