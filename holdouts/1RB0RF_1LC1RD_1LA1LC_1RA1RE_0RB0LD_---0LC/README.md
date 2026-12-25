@@ -137,6 +137,14 @@ the others end 3 + δ cells to the right instead of 3, with δ in {1, 2} dependi
 call leaves blocks and tails of the wrong residue mod 3, which the bulk map does not cover. Extending `W` to them is
 what remains.
 
+## The left end does not repeat (25 December 2026)
+
+1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, whose table differs only in row E, repeats the same 436 visits at its left end. This machine
+does not (`c/leftwords.cpp`). In the first 10^10 steps it reaches a new leftmost cell 25,092 times, and the 512 cells next to it are
+different each time; the relative shows only 2,769 different words in 36,133 such steps (10^9 steps). The run of the same table that belongs to
+1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA (start state C) does not repeat either: 26,388 different words in 26,388. Short words do
+run out: only 289 different words of 32 cells occur here. So the way the relative's cycle was proved does not carry over.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines
