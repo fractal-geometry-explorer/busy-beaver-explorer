@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "Mirror pair: a front copies text into the settled zone",
+ "text": "In the mirror pair 1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC--- and 1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC--- a short fixed word at the edge of the settled zone, a front, moves the letters of the text behind it into the zone one by one and unchanged. Lean proves it for texts of any length, as long as the part behind keeps sending the head back (<code>copies</code>, <code>carries</code>). In the largest zones 4,067 of 4,068 and 3,843 of 3,847 letters came in this way. Neither machine is decided.",
+ "rests": "Lean 4 kernel (standard axioms); the counts: direct runs",
+ "machines": [
+  "1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---",
+  "1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---"
+ ]
+}
