@@ -93,3 +93,9 @@ DeepMind's `HasStackReduction` file for this machine (cryptids PR 58, `StackRedu
   **2.400**. At the collapses n = 484,283, 1,162,624, 2,790,170, 6,696,526; the zones after collapses k and k+2 share
   their first 10-12 blocks and then differ, so this is not a translated cycle of the whole tape. Next step: the rule for
   one collapse-to-collapse round (H1 if it can feed D a 0; N1 if the round is affine in n).
+
+## Where it can halt (24 December 2026)
+
+`lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
+head is then on a cell it has never visited, with untouched tape all the way to the left. How often the head reaches that end is in
+[HALT_SIDE.md](../HALT_SIDE.md).

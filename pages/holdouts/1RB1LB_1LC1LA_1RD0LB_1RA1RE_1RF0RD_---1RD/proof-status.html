@@ -140,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>When the counter runs out, a sweep turns the 10(j+1)+5 ones back into 5(j+1)+c a's and rewrites the front digits: (2k+2, e+1) &rarr; (2k+3, e) with c = 0; (3, e+3) &rarr; (1,4)(1,e+1) with c = 5; (1,1)(1,e+3) &rarr; (2,2)(1,e+1) and (1,1)(3,e+3) &rarr; (2,7)(1,e+1) with c = 0; for all j, k, e and R.</p>
         <p class="where"><code>reset_even</code>, <code>reset_odd3</code>, <code>carry_one</code>, <code>carry_three</code>, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>It can only halt on untouched tape at the right end</h3>
+        <p>Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its right have never been visited. The proof is a certificate of 117 local situations, checked by the kernel against a general theorem.</p>
+        <p class="where"><code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

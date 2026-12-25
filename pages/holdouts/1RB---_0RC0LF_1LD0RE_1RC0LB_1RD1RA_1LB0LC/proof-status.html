@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a list of numbers: runs <code>(001)^(2j)</code> separated by single <code>0001</code>. The bouncer side writes the same list in the complemented words <code>110</code> / <code>1110</code>. The recoding sweeps are proved in Lean (six crossing rules). In the samples, a cycle adds 2 to every entry and pushes new small entries at the left end. How the cycle starts and ends is not proved, so halting (A reading a 1) is not ruled out.</p>
+      <p><b>The question is open.</b> The tape is a list of numbers: runs <code>(001)^(2j)</code> separated by single <code>0001</code>. The bouncer side writes the same list in the complemented words <code>110</code> / <code>1110</code>. The recoding sweeps are proved in Lean (six crossing rules). In the samples, a cycle adds 2 to every entry and pushes new small entries at the left end. One whole cycle is proved as a rule for a list of any length. What the end of the list can become is not known, so halting (A reading a 1) is not ruled out.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -124,6 +124,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The rule for a whole cycle, for a list of any length</h3>
+        <p>From one cycle start to the next the two front blocks, of sizes A and B, leave, the next counter is A + 4B + 13, every block in the middle grows by 2, and the end of the row changes in a way that depends only on the last blocks and on how much of the counter is left there. The rule does not decide halting: that happens at the end of the row.</p>
+        <p class="where"><code>cycle_rule</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Queue.lean</code></p>
       </div>
       <div class="card">
         <h3>Recoding sweeps</h3>
@@ -163,6 +168,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A run in Lean that jumps over whole counter units with the proved rule <code>round</code> and counts steps exactly, evaluated by compiled code.</p>
         <p class="where"><code>no_halt_A</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/RoundBlank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>25</sup> steps (whole cycles jumped)</h3>
+        <p>A run in Lean that does one whole cycle of the machine at a time with the proved rule for the next counter (<code>cycle_rule</code>) and counts steps from below: 1,000,000 cycles, evaluated by compiled code.</p>
+        <p class="where"><code>far_A</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/QueueBlank.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -190,6 +200,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A free counter can drive it into a halt</h3>
         <p>Run every cycle exactly and choose only the counter N before each one: from 50 blocks of size 2, a list of 21 counters leads to a halt. Each cycle that stops five units short of the list takes 1 off the last block, and with the end piece <code>1 (011)^E 0011</code> and a last block of exactly 2 the next cycle halts. So no proof can allow every counter, however exactly it describes the end of the tape: it must use that the next counter is A + 4B + 13, made from two earlier blocks. In the real run such short counters were never seen more than 10 times in a row up to 10<sup>15</sup> steps; the chain uses 17.</p>
         <p class="where"><code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/drain.py</code></p>
+      </div>
+      <div class="card">
+        <h3>An ordinary start on which the machine halts by itself</h3>
+        <p>With N = 419 and a certain list of 200 even blocks (in the README), the machine left alone halts after 338,117,287 steps, in the 21st cycle, run cell by cell. The front blocks are chosen so that the rule for the next counter, A + 4B + 13, gives the 21 counters of the entry above. So that rule alone does not forbid a halt; a proof also has to say which lists of blocks the machine can make. This start is not known to occur in the run from blank tape.</p>
+        <p class="where"><code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/queue_run.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in 30 million cycles, about 10<sup>31</sup> steps</h3>
+        <p>A C++ program that uses the rule for a whole cycle (proved in Lean, <code>cycle_rule</code>; the program itself is not proved). It agreed with the full run in all 7,637 cycles compared (up to 10<sup>15</sup> steps). A cycle takes 15 microseconds. No halt in 30 million cycles from each of the start states A, C and D. The end piece that can lead to a halt came 44,600 times; its last block got down to 2, never to 0.</p>
+        <p class="where"><code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/queue_run.cpp</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

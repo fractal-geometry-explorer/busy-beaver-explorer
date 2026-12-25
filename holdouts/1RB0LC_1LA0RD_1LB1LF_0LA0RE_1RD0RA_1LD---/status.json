@@ -53,6 +53,12 @@
    "where": "<code>no_halt_C</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/RoundBlank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>25</sup> steps (whole cycles jumped)",
+   "text": "A run in Lean that does one whole cycle of the machine at a time with the proved rule for the next counter (<code>cycle_rule</code>) and counts steps from below: 1,000,000 cycles, evaluated by compiled code. The statement is about the table of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC started in state C, which is this machine in a mirror.",
+   "where": "<code>far_C</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/QueueBlank.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 37,168 cells have been visited and 20,324 of them hold a 1.",

@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "structure",
+ "title": "75 open holdouts can only halt on tape the head has never touched",
+ "text": "A finite check on all 458 open holdouts proves for 75 of them (by computation, repeated by a second program) that a halt needs the head to come to one named end of the visited tape. For 20 of the 75 a search of theorem names finds no earlier Lean statement about where or when they halt. The table lists the end, and how often the head goes there in the first 10^9 steps: 17 machines touched no new tape there in the second half of that run. No machine is decided. See holdouts/HALT_SIDE.md.",
+ "rests": "computation",
+ "machines": []
+}

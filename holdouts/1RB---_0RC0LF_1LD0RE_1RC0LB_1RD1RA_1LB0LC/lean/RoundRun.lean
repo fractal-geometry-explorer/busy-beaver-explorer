@@ -1,7 +1,7 @@
 import Round
 import Blank
 import TM.RLE
-import TM.ClockPhase
+import TM.Sync
 
 /-! # A run of 1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC that jumps over whole rounds
 
@@ -514,7 +514,7 @@ theorem stops_halts : ∀ (f : Nat) (s : Rst), stops f s = true → Halts trans 
       exact ⟨k + n, c, steps_seq trans hk h1, h2⟩
     · next hn => exact ⟨0, s.cfg, rfl, moveR_none hn⟩
 
-theorem msteps_add (m k : Nat) (c : Config) : steps (m + k) c = (steps m c).bind (steps k) := CP.steps_add m k c
+theorem msteps_add (m k : Nat) (c : Config) : steps (m + k) c = (steps m c).bind (steps k) := Sync.steps_add trans m k c
 
 theorem halts_stops : ∀ (T : Nat) (s : Rst) (c : Config), steps T s.cfg = some c → step c = none →
     ∃ f, stops f s = true := by

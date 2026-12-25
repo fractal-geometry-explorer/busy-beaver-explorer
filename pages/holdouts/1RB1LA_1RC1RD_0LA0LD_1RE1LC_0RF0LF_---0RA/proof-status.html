@@ -141,6 +141,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>For every n and every tape around: A, C and D cross rotations of <code>11100</code> leftward, rewriting them (e.g. D: <code>11100</code> → <code>01010</code>). Each is a theorem <code>steps (s·n) … = some …</code> found and proved by <code>tools/py/bbtools/symtm.py</code>.</p>
         <p class="where"><code>lean/Sweeps.lean</code> (<code>sweep_lD_11100_1</code>, <code>sweep_lD_01110_1</code>, <code>sweep_lC_00111_0</code>, <code>sweep_lC_00111_1</code>, …)</p>
       </div>
+      <div class="card">
+        <h3>It can only halt on untouched tape at the right end</h3>
+        <p>Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its right have never been visited. The proof is a certificate of 2,616 local situations, checked by the kernel against a general theorem.</p>
+        <p class="where"><code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

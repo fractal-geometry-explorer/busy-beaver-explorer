@@ -89,3 +89,9 @@ DeepMind's `HasStackReduction` file for this machine (cryptids PR 58, `StackRedu
 - **Zone collapses (heuristic, new).** As for the twin: the zone collapses at left widths of about 4,000, 10,000, 30,000,
   82,000, 218,000, 586,000, 1,568,000, 4,188,000, 11,188,000, 29,886,000 and 79,828,000 blocks (steps 2.5·10^9 … 1.0·10^18),
   ratios settling at **2.671** (the twin: 2.400).
+
+## Where it can halt (24 December 2026)
+
+`lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
+head is then on a cell it has never visited, with untouched tape all the way to the left. How often the head reaches that end is in
+[HALT_SIDE.md](../HALT_SIDE.md).

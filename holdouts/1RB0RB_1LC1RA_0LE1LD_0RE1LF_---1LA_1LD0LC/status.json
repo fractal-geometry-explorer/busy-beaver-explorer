@@ -15,17 +15,17 @@
   "<b>The question is open.</b> Lean proves the left-going pass and its endings by block length mod 3, including the halting one (a leftmost block of length 3n+3), and the counter configuration at step 235,323. Started on the same tape with a short counter (6 to 10 pairs instead of 333) the machine <b>halts</b> (Lean, <code>native_decide</code>, for 6, 7, 8 and 10), so the route to a halt through the left end is live. The macro simulator finds no halt from blank tape in 10<sup>16</sup> steps."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "high if the depth front ever reaches the left end; when it does for 333 pairs is not known",
-  "p_hunt": "not estimated: for 11 to 20 pairs the front has not reached the left end within 10^14 steps",
-  "outlook": "unknown",
+  "asof": "24 December 2026",
+  "log10_p_ever": 0,
+  "p_ever": "about 1 (about 0.13 per stage; the present stage should end after roughly 10^49 steps, in a halt with chance about 1/8)",
+  "p_hunt": "negligible",
+  "outlook": "probably-halts-unreachable",
   "route": "model",
   "target": "coin",
-  "model": "A halt needs a pass to end on the leftmost block while its length is a multiple of 3 (Lean); with short counters of 6 to 10, 32 and 39 pairs the machine halts at the first or second arrival, so the residue at an arrival is close to a coin. The missing part is the arrival time of the depth front for 333 pairs.",
-  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any computation.",
-  "basis": "status claims 'Short counters halt' (native and simulation) and 'The pass and its endings' (kernel)",
-  "confidence": "low"
+  "model": "The run is a sequence of stages. A stage ends when the head reaches the left end: in state C it halts, in state D it writes a new stage as long as the whole tape. Of 293 finished short stages 41 halted. If long stages behave alike, a halt comes with probability 1, but each stage is exponentially longer than the last.",
+  "proof": "If the model is right the machine halts, so no non-halting proof exists, and the halt is far beyond any direct computation.",
+  "basis": "c/stage.cpp (320 short stages, 2,040 stages with the present Q after 20 to 69 D's), c/pairs.c (the pair model, 2.7*10^8 visits of the present stage)",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -109,7 +109,7 @@
   {
    "level": "trusted",
    "title": "Short counters halt (simulation)",
-   "text": "An exact C simulator also halts for m = 9 (650,522,774 steps, at the second arrival at the left end) and m = 32 (34,310,997,492 steps); the macro simulator halts for m = 39 (1.90&middot;10<sup>12</sup> steps). For m = 11 … 20 the front has not reached <code>Q</code> within 10<sup>14</sup> steps. An earlier note here said the arrivals for m = 6 … 10, 32 and 39 came without a halt; that was a misreading of the simulator, which stops one step before E reads 0.",
+   "text": "An exact C simulator also halts for m = 9 (650,522,774 steps, at the second arrival at the left end) and m = 32 (34,310,997,492 steps); the macro simulator halts for m = 39 (1.90&middot;10<sup>12</sup> steps). For m = 11 … 20 the head reaches the left end in state D, which starts a longer stage instead of a halt (corrected 24 December; earlier text said the front does not arrive). An earlier note here said the arrivals for m = 6 … 10, 32 and 39 came without a halt; that was a misreading of the simulator, which stops one step before E reads 0.",
    "where": "<code>/mnt/project-files/lead38-residue/</code> (thread notes), <code>c/mrun.c</code> mode 2"
   },
   {
@@ -123,6 +123,18 @@
    "title": "Draft rule table (batch decode pass, 2026-12-21): open-ended",
    "text": "At 10^9 steps the 19999 visits to the tape ends show 2560 different kinds of change (1021 of them first seen in the second half); the 10 most common cover only 57%. Changes stay near the ends (only 0% of visits reach the far half; median 4 words changed). The accelerated run (rleaccel_rec, setting 2b) reached about 10^8 steps. Commonest kinds: R-end visits B→B (3764 times): x0 at N3 → x0 + 2; x1 at N1 → x1 + 1, rewriting 010 to 0 at N4 | R-end visits B→B (2599 times): x0 at N4 → x0 − 1; x1 at N3 → x1 + 2; x2 at N1 → x2 + 1 | R-end visits B→B (1558 times): x0 at N3 → x0 + 2; x1 at N1 → x1 + 1, rewriting 0 a^* to 010 at N5.",
    "where": "<code>holdouts/1RB0RB_1LC1RA_0LE1LD_0RE1LF_---1LA_1LD0LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "It can only halt on untouched tape at the left end",
+   "text": "Mark the cells the head has never visited. If the run from blank tape halts, then at the halt the cell under the head and every cell to its left have never been visited. The proof is a certificate of 688 local situations, checked by the kernel against a general theorem.",
+   "where": "<code>halt_untouched</code>, <code>lean/Untouched.lean</code>, <code>tools/lean/TM/Untouched.lean</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Stages that end in a halt or in a much longer stage",
+   "text": "The left 748 cells are always entered in state F and left in state A (35,351 visits, up to step 10<sup>10</sup>), so they can be run alone. When the head reaches the left end it either halts or writes a new counter as long as the whole tape. Of 293 finished short stages 41 halted (14%). A pair model of the left part (same tape as direct simulation) shows that until the front of changed cells reaches the leftmost 84 cells only single D's get there; the front should arrive after about 10<sup>49</sup> steps, and the stage then ends in a halt with an estimated chance of 1 in 8.",
+   "where": "<code>c/stage.cpp</code>, <code>c/pairs.c</code>, <code>README.md</code>"
   },
   {
    "level": "open",

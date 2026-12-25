@@ -12,20 +12,20 @@
  ],
  "asof": "Status as of 13 November 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is a list of numbers: runs <code>(001)^(2j)</code> separated by single <code>0001</code>. The bouncer side writes the same list in the complemented words <code>110</code> / <code>1110</code>. The recoding sweeps are proved in Lean (six crossing rules). In the samples, a cycle adds 2 to every entry and pushes new small entries at the left end. How the cycle starts and ends is not proved, so halting (A reading a 1) is not ruled out."
+  "<b>The question is open.</b> The tape is a list of numbers: runs <code>(001)^(2j)</code> separated by single <code>0001</code>. The bouncer side writes the same list in the complemented words <code>110</code> / <code>1110</code>. The recoding sweeps are proved in Lean (six crossing rules). In the samples, a cycle adds 2 to every entry and pushes new small entries at the left end. One whole cycle is proved as a rule for a list of any length. What the end of the list can become is not known, so halting (A reading a 1) is not ruled out."
  ],
  "halting_odds": {
-  "asof": "24 December 2026",
+  "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
+  "p_ever": "about 1 in a rough model (extrapolated, not proved)",
+  "p_hunt": "negligible",
+  "outlook": "probably-halts-unreachable",
   "route": "decode",
   "target": "unknown",
-  "model": "A list of counters all incremented together each cycle; a halt (A reading a 1) is never seen in the run. Cycle starts with made-up last blocks can halt. With the last blocks as the machine makes them and the counter drawn like in the real run, 4.6 million cycles gave no halt, so the chance per cycle is below about 7*10^-7 in that model. It is not zero there: 21 chosen counters in a row lead to a halt. Whether the real rule for the counter, N' = A + 4B + 13, ever produces such a list is not known.",
-  "proof": "No random model yet.",
-  "basis": "digest verdict and 'Does it halt from blank tape?' (open); no halt in 1.00*10^15 steps with whole rounds jumped",
-  "confidence": "medium"
+  "model": "The tape is a queue of blocks; a halt needs about 17 hits on the last block in one row of short counters. The spread of the counters is the same at every tape size. In 90 million cycles one more hit had a chance of about 3%, measured twice; stretched to 17 hits this gives about 5*10^-30 per cycle, a halt after about 10^29 cycles or 10^118 steps.",
+  "proof": "A non-halting proof would have to show that the far end never makes the list of blocks needed; an ordinary-looking list that halts exists.",
+  "basis": "queue_run.cpp: no halt in 3*10^7 cycles (about 10^31 steps, by a rule proved in Lean) for each start state; no halt in 10^25 steps inside Lean; no halt in 1.00*10^15 steps with whole rounds jumped",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -53,6 +53,12 @@
    "where": "<code>no_halt_A</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/RoundBlank.lean</code>"
   },
   {
+   "level": "native",
+   "title": "No halt in the first 10<sup>25</sup> steps (whole cycles jumped)",
+   "text": "A run in Lean that does one whole cycle of the machine at a time with the proved rule for the next counter (<code>cycle_rule</code>) and counts steps from below: 1,000,000 cycles, evaluated by compiled code.",
+   "where": "<code>far_A</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/QueueBlank.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "No halt in the first 10<sup>9</sup> steps",
    "text": "The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 37,620 cells have been visited and 24,044 of them hold a 1.",
@@ -75,6 +81,12 @@
    "title": "Growth shape: power/sqrt",
    "text": "Left of the start, the visited part of the tape grows like a power of the step count other than 1/2 (fitted exponent 0.187). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.5).",
    "where": "<code>tools/py/bbtools/triage.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The rule for a whole cycle, for a list of any length",
+   "text": "From one cycle start to the next the two front blocks, of sizes A and B, leave, the next counter is A + 4B + 13, every block in the middle grows by 2, and the end of the row changes in a way that depends only on the last blocks and on how much of the counter is left there. The rule does not decide halting: that happens at the end of the row.",
+   "where": "<code>cycle_rule</code>, <code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/lean/Queue.lean</code>"
   },
   {
    "level": "kernel",
@@ -137,6 +149,18 @@
    "where": "<code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/py/drain.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "An ordinary start on which the machine halts by itself",
+   "text": "With N = 419 and a certain list of 200 even blocks (in the README), the machine left alone halts after 338,117,287 steps, in the 21st cycle, run cell by cell. The front blocks are chosen so that the rule for the next counter, A + 4B + 13, gives the 21 counters of the entry above. So that rule alone does not forbid a halt; a proof also has to say which lists of blocks the machine can make. This start is not known to occur in the run from blank tape.",
+   "where": "<code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/queue_run.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in 30 million cycles, about 10<sup>31</sup> steps",
+   "text": "A C++ program that uses the rule for a whole cycle (proved in Lean, <code>cycle_rule</code>; the program itself is not proved). It agreed with the full run in all 7,637 cycles compared (up to 10<sup>15</sup> steps). A cycle takes 15 microseconds. No halt in 30 million cycles from each of the start states A, C and D. The end piece that can lead to a halt came 44,600 times; its last block got down to 2, never to 0.",
+   "where": "<code>holdouts/1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC/c/queue_run.cpp</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The machine halts only when A reads a 1. A is entered from E on a 1 (writing 1, moving right), at a run boundary. The samples never show it, but the start and end of a cycle are not proved. CTL (windows of 2 to 5 cells) and NGramCPS (widths 2 to 8, history, LRU) fail.",
@@ -179,8 +203,8 @@
    },
    {
     "level": "native",
-    "value": "10<sup>9</sup> steps",
-    "text": "No halt, checked in Lean by compiled evaluation; the first 10,000 by the kernel alone."
+    "value": "10<sup>25</sup> steps",
+    "text": "No halt, checked in Lean by compiled evaluation, with whole cycles jumped by a proved rule; the first 10,000 by the kernel alone."
    },
    {
     "level": "heuristic",

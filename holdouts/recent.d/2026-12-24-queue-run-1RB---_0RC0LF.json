@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-24",
+ "prs": [],
+ "kind": "evidence",
+ "title": "Three machines with one table: no halt to about 10^31 steps, and an ordinary-looking start that does halt",
+ "text": "With the rule for the next counter taken as given (it agreed with the full run in all 7,637 cycles compared), a whole cycle costs 15 microseconds. No halt in 30 million cycles, about 10^31 steps, for any of the three machines. The same rule does not forbid a halt: from a made-up list of 200 even blocks the machine, left alone, halts after 338,117,287 steps. A rough model puts a halt near 10^118 steps, if there is one.",
+ "rests": "observed rule, not proved in Lean; the halting start is an exact run cell by cell",
+ "machines": [
+  "1RB---_0RC0LF_1LD0RE_1RC0LB_1RD1RA_1LB0LC",
+  "1RB0LC_1LA0RD_1LB1LF_0LA0RE_1RD0RA_1LD---",
+  "1RB0LC_1LA0RD_0RB0LF_1RA1RE_1RC---_1LC0LB"
+ ]
+}

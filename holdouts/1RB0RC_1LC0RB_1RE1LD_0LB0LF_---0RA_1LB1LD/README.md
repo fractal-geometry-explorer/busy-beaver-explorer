@@ -85,3 +85,9 @@ simulator it is the machine at block level. The exact run below uses the block m
 - **No halt in 3,231,719,254,873 steps** (3.23·10^12; trusted), stopped by hand; 283,661 runs at the end. The soup
   compresses poorly (one macro step per about 25 machine steps), so this simulator gains little here; a token-level
   simulator for the soup (the `(10)^k`, `010`, `110` pieces) would be needed to go much further.
+
+## Where it can halt (24 December 2026)
+
+`lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
+head is then on a cell it has never visited, with untouched tape all the way to the right. How often the head reaches that end is in
+[HALT_SIDE.md](../HALT_SIDE.md).
