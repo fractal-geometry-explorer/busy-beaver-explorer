@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "How many copies two token queue machines need to stay on the same tape",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB are one tape with 66 or 41 copies of a token, and after four rounds they differ in one gap only. That gap grows five times a round. By measurement over five rounds the same tape appears for every number of copies from 24 on, and not for 22 or 23, just where the gap would have length zero. A Lean proof gives the speed of the walls that cross the gap: two tokens in each trip of the head, for tokens of any size. A proof that the gap never closes is still missing, so both stay open.",
+ "rests": "Lean kernel (Walls.lean) for the speed of a wall; the rest measured (gap_length.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}
