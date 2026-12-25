@@ -432,8 +432,34 @@ of 8,000 tapes have one in the first pass, and 201 halt within 300,000 steps. Wi
 14,108,604 tapes with three to ten blocks and all combinations of small counts have none, but that is a matter of the
 counts: `a^5 0 a b^2 0 a b^5 0 a b 0 a b 0 a b^5 0 a b^18 0 a b^2 1` has one and halts after 26,377 steps.
 
-**What this leaves.** The useful statements are now narrower: (A') one pass is safe with at most two ordinary blocks
-in front of the tail (shown above for none and one), and (B') the run never has more, or never the counts above.
+**What this leaves.** One could still hope that (A') one pass is safe with at most two ordinary blocks in front of the
+tail (shown above for none and one) and (B') the run never has more. The next section shows that (B') is false.
+
+## The run does build a third block (25 December)
+
+**Blocks far out.** `c/pass/fast_run.py` runs the machine exactly with counts of any size and skips loops of rounds
+and the main loops. From blank tape it reaches a tape length of about 10^649 cells in 500 seconds (409,440 passes and
+1,330 skipped loops). The left-end tapes have at most two ordinary blocks until the tape is about 10^63 cells long.
+There, at pass 39,600 of this count, the tape is `0 a b^3 a^7 0 a b a^N 0 a b^N a^N 0 a b^N 1` (N: large, different
+numbers): **three ordinary blocks**. It happens in ten separate places up to 10^649, and never four.
+
+**The step that adds a block.** For odd j, z >= 4 and any REST that is a row of standard segments and a tail, `0 a 0 a
+b^(4j+1) a^z REST` becomes `0 a^10 0 a b a^((9j+1)/2) 0 a b^(j+1) a^(z-4) REST` after 9 passes, through the under-run
+forms and the 67-step episode. It was exact in 400 of 400 tapes with counts of up to 25 digits; it is not proved. REST
+is not touched, so the step works in front of any number of blocks. All ten places start from such a tape. Blocks
+disappear when an odd b-count is absorbed. Both depend on residues of large counts, and nothing seen here bounds their
+number.
+
+**No halt and no unsafe birth so far.** The run has no halt up to 10^649 cells, and three runs from random counts of
+30 digits have none up to about 10^640 either; all three also reach three blocks, not four. The run from blank tape
+was also watched for births up to 10^319 cells: 781, all of them the safe episode at the left end. The dangerous tapes
+above need five blocks with small counts such as `b^5` next to each other, while the counts in these three-block tapes
+are mostly huge, so this is no sign of a halt. But it rules out a proof by "never more than two blocks".
+
+**How far to trust it.** The rule for skipping loops is not proved. The program agrees with a plain simulator on 1,200
+random tapes, and on the run from blank tape up to 2·10^10 steps: 1,154 of its first 1,155 left-end tapes, four
+skipped loops included, occur in the plain list in the same order (the other one is the third, a tape of 6 cells,
+which the plain program does not list).
 
 ```sh
 cd holdouts/1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA/c/pass    # needs pip install z3-solver
@@ -445,6 +471,8 @@ python3 cut_closure.py "a:x 0 a b:y 0 a b:w a:z 0 a b:c 1" -s 500 -e 6 -f 2 -t 2
 g++ -O2 -o standard_tapes standard_tapes.cpp
 echo 'x5 0 5 1 2a1 0 c6' | ./standard_tapes run 1000000                     # the smallest halting tape found
 ./standard_tapes search 1 100 14                                         # random tapes, one pass each: a few unsafe births
+g++ -O2 -o one_step ../fourones/one_step.cpp && python3 fast_run.py plain   # the accelerated run against the plain one
+python3 fast_run.py run 60; python3 fast_run.py rule 400                 # the third block (pass 39,600); the step that adds a block
 ```
 
 ## Later
