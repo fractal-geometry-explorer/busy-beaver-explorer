@@ -107,6 +107,9 @@ build "$HERE" TM/Untouched.lean
 # TM.Multiplier (two odometers whose digits multiply, with jumps) is imported directly too.
 echo "== tools/lean/TM/Multiplier.lean"
 build "$HERE" TM/Multiplier.lean
+# TM.MultiplierUnits (what those odometers do to a word read in units of three cells) is imported directly too.
+echo "== tools/lean/TM/MultiplierUnits.lean"
+build "$HERE" TM/MultiplierUnits.lean
 # TM.MovingShield (two runs that differ in a finite part of a growing end halt together) is imported directly too.
 echo "== tools/lean/TM/MovingShield.lean"
 build "$HERE" TM/MovingShield.lean
