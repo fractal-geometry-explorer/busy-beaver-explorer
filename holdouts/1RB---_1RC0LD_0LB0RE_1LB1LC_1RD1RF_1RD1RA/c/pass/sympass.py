@@ -120,14 +120,6 @@ class Path:
             if not isint(e): return None
             out += (w * e)[:n - len(out)]; i -= 1
         return out if len(out) == n else None
-    def upto(s, side):
-        """the cells in front of the rest M, if they are all given by integer blocks"""
-        out = ''
-        for w, e in reversed(side):
-            if w[0] == 'M': return out
-            if not isint(e): return None
-            out += w * e
-        return None
     def drop(s, side, n):
         while n:
             w, e = side[-1]; k = len(w) * e
@@ -187,7 +179,7 @@ class Path:
             side.pop()
         if not side: return 0
         w, e = side[-1]
-        if w in 'RLQMN': raise Open(w)
+        if w in 'RLQ': raise Open(w)
         side[-1][1] = add(e, -1)
         if isint(side[-1][1]) and side[-1][1] == 0: side.pop()
         for c in reversed(w[1:]): s.push_raw(side, c)
@@ -200,7 +192,7 @@ class Path:
         if r is None: return False
         q, F, V, Wd, last, need = r
         near = s.lit(other, need) if need else ''
-        if need and (near is None or set(near) & set('RQLMN') or near == '1' * need): return False      # the first cells could complete a birth
+        if need and (near is None or 'R' in near or 'Q' in near or near == '1' * need): return False      # the first cells could complete a birth
         if not s.decide(e >= 4 + last): return False
         side.pop()
         if last: side.append([w, 1]); e = add(e, -1)                             # the last copy may see what follows the block
@@ -211,7 +203,7 @@ class Path:
         return True
     def blank(s, side):
         for w, e in side:
-            if ('1' in w or w in 'LM') and (isint(e) and e > 0 or (not isint(e) and s.decide(e >= 1))): return False
+            if ('1' in w or w == 'L') and (isint(e) and e > 0 or (not isint(e) and s.decide(e >= 1))): return False
         return True
     def cells(s, side, n):
         """the n nearest cells, forcing them to be literal (may fork)"""
@@ -230,9 +222,6 @@ class Path:
             a, b = s.cells(s.right, 2)
             if a == 1 and b == 1:
                 l = s.lit(s.left, len(EPISODE))
-                if s.left and s.left[0][0] == 'M' and l is None or l and 'M' in l:       # the recorded rest is too close to decide
-                    k = s.upto(s.left)
-                    if k is not None and EPISODE.startswith(k): raise Open('M')
                 rest_blank = False
                 if l is not None and l == EPISODE:
                     save = [list(i) for i in s.left]; s.drop(s.left, len(EPISODE)); rest_blank = s.blank(s.left); s.left = save
@@ -350,7 +339,7 @@ def run(right, cons, maxsteps=20000, maxpaths=20000, verbose=False, state=None, 
             if verbose: print(p.nsteps, 'ABCDEF'[p.state], show(p.right, p.left))
     return out
 
-AB = {'N': 'N', 'a': '10', 'b': '110', '0': '0', '1': '1', 'R': 'R'}
+AB = {'a': '10', 'b': '110', '0': '0', '1': '1', 'R': 'R'}
 def parse(text):
     """'a:x 0 a b:y a:3 0 a b:c 1' -> blocks and variables (a = 10, b = 110)"""
     blocks = []; vs = {}
