@@ -241,7 +241,36 @@ All of them end in `01`. Up to 7 cells the list is the same with left words of 1
 **Searches for one.** `c/rightclose.cpp` keeps what the trip wrote on the left exactly and knows the right side by its nearest gaps, 3 to 12 of them or as many as cover 8 to 24 cells. 25 of 26 settings reach a halt (a false one as far as is known;
 the program has not been checked by a second one), and the largest ran out of time.
 
-Next step: this looks like a counter-type rule, with lengths that have to match, and not a finite pattern. Compare the right side at two successive fresh cells as a list of gaps, and look for a quantity that the seven moves keep.
+The next section looks for a counter-type rule instead, with a quantity that the seven moves keep.
+
+## What the seven moves keep (25 December 2026)
+
+A quantity that never changes, or only goes one way, could exclude the dangerous right sides. None was found that does.
+
+**Single cells: only the number of 1s modulo 3** (by hand). Give cell `i` any weight `f(i)` in any commutative group, and give the head at boundary `p` (its right-hand cell is `p`) a weight `G(p)` in the row `goL` and `H(p)` in the row `goR`.
+Suppose every move keeps the sum over the 1s plus the head's weight.
+
+- R3 gives `G(p) - H(p) = f(p+1)`, and L1 gives `G(p) - H(p) = f(p-1)`. So `f(p+1) = f(p-1)`.
+- R4 gives `f(p) + f(p+2) + G(p) - H(p) = 0`, so `2f(p) + f(p+1) = 0`. Used twice: `f(p+2) = 4f(p)`, so `3f(p) = 0` and `f(p+1) = f(p)`.
+
+So the only such quantity is (number of 1s, plus 1 if the row is `goL`) modulo 3, up to a constant and a part that depends on the head's position alone (R1, R2 and L2 move it by 2, L3 by 3, so that part is constant too). It is 2 in the real run. All seven
+moves keep it. It does not help, because a halt can have any number of 1s on its left. It also excludes counters whose value is a sum of place values, such as binary ones, as kept quantities.
+
+**Blocks of cells: the same one** (computation, `py/kept.py kept`). A weight for each block of up to 7 neighbouring cells, for blocks of up to 4 cells also by position modulo 2, 3 or 4, and for the 2 to 6 cells around the head: the only kept quantity is again
+the one modulo 3. Nothing is kept modulo 2, modulo 5 or as a whole number.
+
+**One-way quantities: none** (computation, `py/kept.py oneway`). Same kind of weights, blocks of up to 6 cells: nothing always goes down or stays and sometimes goes down.
+
+**The right side alone: no relation** (computation, `c/freshright.c`, `py/kept.py fresh`). At a fresh left cell only the right side matters, so a useful rule would be a relation that its block counts always satisfy. Among 187,760 different right sides in the
+row `goL` and 141,298 in the row `goR`, from 100,000 random left tapes each, the counts of blocks of up to 8 cells (up to 6 by position modulo 2, up to 5 modulo 3) satisfy none, except that some blocks are never met. That the blocks are missing is a fact about
+these samples: `1111` is met in only about 1 of 10,000 right sides, so a rare block can look like a missing one.
+
+What is left: a rule that is not a sum over blocks, such as one that compares the lengths of two gaps far apart.
+
+```sh
+gcc -O2 -o /tmp/fr c/freshright.c && /tmp/fr h 100000 7 | sort -u > /tmp/fresh_h.txt
+python3 py/kept.py kept 4 2 2; python3 py/kept.py oneway 4 2 2; python3 py/kept.py fresh 6 1 /tmp/fresh_h.txt
+```
 
 ## Pages
 
