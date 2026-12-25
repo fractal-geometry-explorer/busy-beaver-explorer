@@ -182,6 +182,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/phases.cpp</code></p>
       </div>
       <div class="card">
+        <h3>Two rolled-up fives become one block of eleven, whatever follows</h3>
+        <p>With F = 0 1<sup>5</sup> 0 1<sup>11</sup> 0 1<sup>9</sup> 0 1<sup>5</sup> 0 1<sup>9</sup> 0 1<sup>5</sup> 0 1<sup>4</sup>, for every left tape X and right tape Y the machine goes in 346 steps from X 110111010110 [A&gt;1] F Y to X [A&gt;1] F 111011111111 Y. The run stays inside the cells shown, so one run proves it. That the head always reaches this pattern is only tested (1,500 random runs).</p>
+        <p class="where"><code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/py/eleven_rule.py</code></p>
+      </div>
+      <div class="card">
         <h3>A class of tapes that a round trip keeps, and no halt seen from inside it</h3>
         <p>At the visits to the left end (head in C on a 0, blanks to its left) the tape is a list of blocks of 1s separated by single 0s. In this run and in the run of the twin 1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB, from step 37 to step 10<sup>9</sup>, all blocks but the last have odd length and all inner ones are at least 5 long. All 81,224 small lists of this kind return to the class after a round trip (one trivial exception, a single block of 14) or halt during it; among 400,000 random ones followed for 30 round trips, every halt came in the first or second. If the lists that survive two round trips are closed under the round trip, neither machine halts. This is a conjecture supported by tests, not a proof.</p>
         <p class="where"><code>c/visit_class.cpp</code></p>
@@ -233,7 +238,8 @@ gcc -O2 -o tok holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/tok.c &amp;&
 holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/lean/check_big.sh
 g++ -O2 -o lists holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/lists.cpp &amp;&amp; ./lists 72
 g++ -O2 -march=native -o phases holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/phases.cpp &amp;&amp; ./phases 10000000
-g++ -O2 -o closed_set holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/closed_set.cpp &amp;&amp; ./closed_set 60 1</code></pre>
+g++ -O2 -o closed_set holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/closed_set.cpp &amp;&amp; ./closed_set 60 1
+python3 holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/py/eleven_rule.py</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/status.json</code>; edit that file and rebuild rather than editing this page.</p>
