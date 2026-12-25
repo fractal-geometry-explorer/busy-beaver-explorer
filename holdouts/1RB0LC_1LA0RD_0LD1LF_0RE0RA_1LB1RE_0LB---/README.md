@@ -98,7 +98,7 @@ The visits without a rule are the first few of each run and rare events where a 
 **What this means for a decision.**
 
 - A census of the tape at every visit of 2·10^10 steps, with run lengths cut off at 3 and equal neighbouring blocks merged, has 502 shapes in 124,703 visits and none new after step 4.2·10^9.
-- 16,240 random lists of whole blocks (sizes 1 to 60, 1 to 6 blocks, the right ends of the real run) never halt: 16,000 of them run for 3·10^6 steps and 240 for 5·10^8.
+- 16,240 random lists of whole blocks (sizes 1 to 60, 1 to 6 blocks, the right ends of the real run) did not halt: 16,000 of them ran for 3·10^6 steps and 240 for 5·10^8. An aimed search does find lists that halt, see "Lists of whole blocks that halt".
 - But one tape made by changing the run lengths of a real snapshot does halt (among the changed lengths, a block split twice reads `x^18 0 x^21 y^8 010110110` where the run has `x^18 0 x^188 y^8 010110110`; it halts after 731,382 steps). So the shape of the tape alone does not exclude a halt: a proof has to carry some arithmetic of the split blocks.
 - A closed-set search over single steps with nested repeats (a word repeated at least T times, words may contain repeats) halts in the abstraction for T = 2, 3, 4, 5 and 8, and did not close for T = 10 and T = 14 within 1.4·10^8 configurations (scripts in the project notes, folder `bare-bouncers`).
 
@@ -111,6 +111,35 @@ The visits without a rule are the first few of each run and rare events where a 
 - *No closed set yet.* Four heuristic searches at visit level (whole tapes with run lengths cut off; the front block exact and the rest a set of piece types; the same with pieces cut at every run; the same with "which piece may follow which") find no halt once runs of 12 or more are kept modulo 10, and the set of piece types stops growing at about 106 to 150, but the number of states keeps growing in each of them (more than 200,000). With runs cut off at 3 the searches do halt, through blocks shorter than any real one.
 
 Next: see "Turn rules" below.
+
+## Lists of whole blocks that halt (25 December 2026)
+
+Write `[n1 n2 .. nk]` for the visit tape `0 x^n1 M x^n2 M .. x^nk M` followed by a right end of the real run. A search
+that keeps every list whose run shows a new neighbourhood of the head (state and 15 cells), and changes those lists
+further, finds halts in about a minute:
+
+| list | right end | halts after |
+|---|---|---|
+| `[13 3 11 4]` | `010101101` | 72,321 steps |
+| `[18 9 21 9]` | `010101101` | 269,385 steps |
+| `[28 9 21 9]` | `M 1 y^4` | 285,059 steps |
+
+So a list being made of whole blocks does not exclude a halt, also when no block is short. The sizes matter:
+
+- *Of the 28,561 lists of four blocks of sizes 9 to 21 with the right end `010101101`, exactly 13 halt within 300,000 steps: `[n 9 21 9]` for every n
+  from 9 to 21* (`c/block_lists.c`, exhaustive).
+- With all sizes at least 10, no halt in 69,700 lists of the search (up to 14 blocks, 5·10^5 to 1.5·10^6 steps each).
+- With only sizes 11, 13, 20, 21, 44, 51, 86, 116, 206 and 241, no halt in 3,186 lists of 4·10^6 steps.
+- The real run makes no short blocks: in the first 1.3·10^9 steps the whole blocks below 400 that stand on the tape at a
+  visit have the sizes 13, 20, 44, 51, 86, 206, 241 (11, 13, 21, 31, 51, 53, 91, 116, 141, 241, 251 for start B; 13, 31,
+  44, 51, 138, 141, 241 for start E).
+
+So the claim that fits all data is now: a list of whole blocks of size at least 10 never halts. A size of 9 or less has to be excluded by
+the invariant, for example through the ways a block can be made. All of this is computation, nothing is proved.
+
+    gcc -O3 -o block_lists c/block_lists.c
+    ./block_lists 1000000 one 2 18 9 21 9
+    ./block_lists 300000 all 2 4 9 21 0 1      # the 28,561 lists, a few minutes
 
 ## Turn rules (25 December 2026)
 

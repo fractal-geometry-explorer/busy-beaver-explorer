@@ -172,6 +172,11 @@ not 2 or 3 (so the tape ends `1^x 0 1 0 1 1 C>0`), and anything before.
   each): no halt, and all 2,829,437 later visits are in V again. From 23,000 random members with up to 12 blocks of
   length up to 40: no halt, 659,853 later visits, all in V (`c/visitclass.c`).
 - The real run from blank tape: 97 visits in 3,000,000,000 steps, all in V except the very first (tape `1 1`).
+- An aimed test (25 December 2026): 394,683 starts from V, made of small blocks, of overflow words `o (t o)*` with blocks of up to 60 cells, or grown by
+  a search that keeps the number of pairs `11` in front of a walk of F as small as possible (20,245 runs came
+  down to a single pair). Up to 300,000 steps and 30 visits each: no halt, and all
+  10,107,980 later visits are in V. The same kind of search refuted similar hopes on other machines the same day, so
+  this is a stronger test than the random starts above.
 - The bound on x is exact: of the 5,600 visit tapes with at most 4 blocks of length at most 7 before `1 2` or
   `1 1 2`, exactly 72 halt, all with x = 2 or 3 (for example `1 0 1 1 0 1 0 1 1 C>0` after 42 steps). With x = 2 or 3
   the head's first run to the left leaves no two 1s behind, and if it reaches the left end the walk of F runs through
