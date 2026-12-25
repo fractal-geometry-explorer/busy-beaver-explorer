@@ -143,6 +143,18 @@
    "where": "<code>holdouts/1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/c/lists.c</code>"
   },
   {
+   "level": "trusted",
+   "title": "What one visit does to one number of the list",
+   "text": "A change travels through the list as a run of two ones that moves one number per visit to the right end: <code>g [m] h [2] k</code> becomes <code>g-3 [2] m-1 [M] k+1</code> with M = 2h+7 or 2h+5 for h = 0 or 1 mod 3. This rule keeps the remainders mod 6 away from the ends. It agrees with 732 of 732 visits on made-up lists; it is not proved, and the rules at the big block and at the short end are missing.",
+   "where": "<code>python3 holdouts/1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/py/step.py 0 160</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "No finite description found: small numbers matter exactly",
+   "text": "When all long numbers on the tape are redrawn again and again with the same remainders mod 6, 45 runs halt in 8.9*10<sup>10</sup> steps if numbers from about 6 up are redrawn, and none in 8.5*10<sup>10</sup> steps if only numbers from about 12 up are. About 130 closed-language searches reached a halting configuration or ran out of memory. Not evidence that the machine halts: the redrawn runs are not its run.",
+   "where": "<code>holdouts/1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/c/redraw.cpp</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt?",
    "text": "Not known. The exact cycle map (how the remainder mod 3 of X and the tail combine) is not written down yet; with it the question should become a Collatz-like question about that map.",

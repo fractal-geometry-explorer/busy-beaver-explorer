@@ -81,12 +81,28 @@ with N the long block. For example at step 547,364,700: `1^1 [19] 1^19 [13] 1^25
   400,000 did in an earlier version of the test. With all remainders right none of 560,000 halts, and none of
   600,000 with exceptions as seen next to the big block (10^5 to 10^6 steps each). So the remainders seem to be what keeps
   the machine from halting. This is evidence for non-halting, not a proof.
-- **Not a finite description so far.** About 230 closed-language searches that remember the nearest few numbers with their
-  remainders (mod 1, 2, 3, 6, 12) all ran into a halting configuration or 10 to 40 million configurations. They let
-  a long number end early, and so make lists the real run never has.
+- **What one visit does to one number (observed, 732 of 732 visits).** A change travels through the list as a mark, a run
+  of two ones, that moves one number to the left per visit to the left end. With `g [m] h [2] k` around the mark,
 
-What is left: the rule at the big block (what it leaves in the last gap and run), and a proof that a pass turns a list
-with these remainders into another one.
+      g [m] h [2] k   ->   g-3 [2] m-1 [M] k+1      M = 2h+7 if h is 0 mod 3, 2h+5 if h is 1 mod 3
+
+  The mark took 3 from the gap G when it came (h = G - 3), so M is 12a + 1 for G = 6a and for G = 6a + 1, and the run
+  `[6b+1]` becomes the gap 6b, or 6b + 1 once the mark has moved on. So this rule alone keeps the remainders away from the ends; a gap that
+  is 2 mod 3 has no such rule. Check: `py/step.py 0 160`, made-up lists with 6 to 8 gaps, visits in which the big block does not reach the
+  mark. Not proved.
+- **Small numbers matter exactly (heuristic).** `c/redraw.cpp` redraws all long stretches `1^n`, `(10)^n`, `(100)^n` on the
+  tape again and again during a run, keeping remainders (mod 6, 6 and 2). With numbers kept exactly only below 7, 6 and 3,
+  45 runs halt in 8.9·10^10 steps. Below 13, 12 and 6: none in 8.5·10^10 steps (one run in five or six was stopped
+  because the tape got longer than 6,000 cells).
+- **No finite description found.** About 230 closed-language searches that remember the nearest few numbers with their
+  remainders (mod 1, 2, 3, 6, 12) all ran into a halting configuration or 10 to 40 million configurations. About 130 more
+  (blocks of 6 cells; the stretches above as numbers, up to 12 of them to a side; with the last 1 to 3 visits of each cell; 44
+  runs of `tools/c/ngramcps.c`) did no better: every search that finished reached a halting configuration, and those that keep numbers up to 12
+  exactly, as the previous point asks for, outgrew 6 GB at 70 to 90 million configurations. Reason seen in traced cases: the
+  description lets a piece from the far end of the list turn up in the middle.
+
+What is left: the rule at the big block (what it leaves in the last gap and run), the rule at the left end, and a proof of
+the rule for one visit.
 
 ## For later
 

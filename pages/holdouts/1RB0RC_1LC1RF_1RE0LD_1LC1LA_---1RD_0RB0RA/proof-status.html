@@ -187,6 +187,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 holdouts/1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/py/lists.py E 420</code></p>
       </div>
       <div class="card">
+        <h3>What one visit does to one number of the list</h3>
+        <p>A change travels through the list as a run of two ones that moves one number per visit to the right end: <code>g [m] h [2] k</code> becomes <code>g-3 [2] m-1 [M] k+1</code> with M = 2h+7 or 2h+5 for h = 0 or 1 mod 3. This rule keeps the remainders mod 6 away from the ends. It agrees with 732 of 732 visits on made-up lists; it is not proved, and the rules at the big block and at the short end are missing.</p>
+        <p class="where"><code>python3 holdouts/1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/py/step.py 0 160</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -223,6 +228,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Lists with these remainders never halted, others sometimes do</h3>
         <p>Started on made-up lists, the table halts for 51 of 300,000 with free numbers and 3 of 300,000 with free gaps, but for none of 560,000 with all remainders right and none of 600,000 with the exceptions seen next to the big block (10<sup>5</sup> to 10<sup>6</sup> steps each). Evidence for non-halting, not a proof.</p>
         <p class="where"><code>holdouts/1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/c/lists.c</code></p>
+      </div>
+      <div class="card">
+        <h3>No finite description found: small numbers matter exactly</h3>
+        <p>When all long numbers on the tape are redrawn again and again with the same remainders mod 6, 45 runs halt in 8.9*10<sup>10</sup> steps if numbers from about 6 up are redrawn, and none in 8.5*10<sup>10</sup> steps if only numbers from about 12 up are. About 130 closed-language searches reached a halting configuration or ran out of memory. Not evidence that the machine halts: the redrawn runs are not its run.</p>
+        <p class="where"><code>holdouts/1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/c/redraw.cpp</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
