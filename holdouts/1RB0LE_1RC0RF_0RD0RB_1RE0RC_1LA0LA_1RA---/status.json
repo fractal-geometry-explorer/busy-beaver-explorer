@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run is a sequence of cycles. Cycle n starts at <code>P 1^3 0^K 1 E&gt;0</code> with a gap of K &asymp; 3&middot;2<sup>n</sup> zeros. Sweeps then fill the gap from the right, four 0s per sweep; one pass to the left end and one back rewrite the prefix P and open the next gap, K' = 2K &minus; c. Lean proves the fill sweep and any number of them at once (kernel), and that the run from blank tape follows them. A C simulator that jumps over the fill sweeps runs 28 cycles, 1.06&middot;10<sup>17</sup> steps, with no halt; it agrees exactly with direct simulation through cycle 12. The prefix holds smaller gaps that grow by factors near 1.36 to 1.5 per cycle, an irregular hierarchy with no visible closed form. The next prefix depends only on the prefix and K mod 4 (proved in Lean for every prefix and every long gap). In tests, large gaps inside the prefix act as walls, and the word before the first one takes only 209 values, none leading to a halt. This suggests that the machine never halts, but it is not proved."
+  "<b>The question is open.</b> The run is a sequence of cycles. Cycle n starts at <code>P 1^3 0^K 1 E&gt;0</code> with a gap of K &asymp; 3&middot;2<sup>n</sup> zeros. Sweeps then fill the gap from the right, four 0s per sweep; one pass to the left end and one back rewrite the prefix P and open the next gap, K' = 2K &minus; c. Lean proves the fill sweep and any number of them at once (kernel), and that the run from blank tape follows them. A C simulator that jumps over the fill sweeps runs 28 cycles, 1.06&middot;10<sup>17</sup> steps, with no halt; it agrees exactly with direct simulation through cycle 12. The prefix holds smaller gaps that grow by factors near 1.36 to 1.5 per cycle, an irregular hierarchy with no visible closed form. The next prefix depends only on the prefix and K mod 4 (proved in Lean for every prefix and every long gap). Large gaps inside the prefix act as walls: the part to the left of one goes through a cycle of its own (also proved, for islands <code>1^3</code> and gaps not too short for their left neighbours). In tests, the word before the first one takes only 209 values, none leading to a halt. This suggests that the machine never halts, but it is not proved."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -23,7 +23,7 @@
   "route": "proof",
   "target": "unknown",
   "model": "One cycle is a map on the prefix P that uses only K mod 4 (proved) and the remainders of the large gaps inside P. With those remainders taken at random, 5.9 million cycles gave no halt, and the word before the first large gap took only 209 values.",
-  "proof": "Prove that large gaps act as walls and that the stretches between them move through a finite table. The stretch at the left end has 209 values in tests; for the later ones finiteness is not known.",
+  "proof": "Show what happens when a gap is much shorter than the one to its left, and that the leftmost word moves through a finite table. That word has 209 values in tests; for later stretches finiteness is not known.",
   "basis": "claims 'One cycle as a map on the prefix', 'The left end takes 209 words' (computed) and 'Probably a finite table' (heuristic)",
   "confidence": "medium"
  },
@@ -57,6 +57,12 @@
    "title": "Blank tape to cycle 15 by the rule",
    "text": "Ten applications of the rule take the run from cycle 5 (step 3,194) to the start of cycle 15, K = 97,687 with a word of 270 cells, after more than 1.59&middot;10<sup>9</sup> steps (<code>reach15</code>). So there is no halt before that, by the kernel alone.",
    "where": "<code>lean/CycleMap.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Long gaps inside the word are walls",
+   "text": "Let the word be <code>A 0^g 1^3</code> with A any finite word, and K = 1 or 3 mod 4. If g and K are long enough (the bounds are explicit), the next word is <code>A' 0^(2p) 1^3</code>, where A' is what the mod 4 rule gives for A alone with a remainder set by g mod 4, 2p is about 3g/2, and K' is about 2K &minus; g/2 (<code>gap_law</code>). The rule can be applied to its own result, so it covers <code>A 0^g1 1^3 0^g2 1^3 &hellip;</code> with any number of gaps (<code>gap_trip</code>). For K even, nothing left of the last three zeros of the gap is touched (<code>stay0</code>, <code>stay2</code>).",
+   "where": "<code>lean/Walls.lean</code>"
   },
   {
    "level": "kernel",
@@ -133,8 +139,14 @@
   {
    "level": "trusted",
    "title": "One cycle as a map on the prefix",
-   "text": "With P the word left of the last gap K, the next P depends only on P and K mod 4, and K' = 2K + c: 2,400 of 2,400 cases tested (in one of them two cycles are counted and K' = 4K + c), and 16 cycles of the run from blank tape predicted with a short gap. For P = <code>A 0^g 1^3</code> with g large, the next word before that gap depends only on A, K mod 4 and g mod 8, and the gap becomes 3g/2 + c: 1,392 of 1,392 cases. The first law is now proved in Lean (claim 'The mod 4 rule for one cycle'); the one about gaps inside P rests on these tests.",
+   "text": "With P the word left of the last gap K, the next P depends only on P and K mod 4, and K' = 2K + c: 2,400 of 2,400 cases tested (in one of them two cycles are counted and K' = 4K + c), and 16 cycles of the run from blank tape predicted with a short gap. For P = <code>A 0^g 1^3</code> with g large, the next word before that gap depends only on A, K mod 4 and g mod 8, and the gap becomes 3g/2 + c: 1,392 of 1,392 cases. The first law is now proved in Lean (claim 'The mod 4 rule for one cycle'), and so is the one about gaps inside P, in a sharper form (claim 'Long gaps inside the word are walls').",
    "where": "<code>c/cyclemap.c</code>, <code>py/check_map.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The run is a short word and a list of gaps",
+   "text": "In cycles 10 to 24 every start of the run from blank tape has the form <code>A 0^g1 1^3 &hellip; 0^gj 1^3 0^K 1</code> with gaps of 19 or more and A of 46 to 84 cells. Running only A and computing the gaps by the proved rule gives the next start in all 15 cycles. So do 300 of 300 random words with one to three gaps.",
+   "where": "<code>py/check_walls.py</code>"
   },
   {
    "level": "trusted",
@@ -145,7 +157,7 @@
   {
    "level": "heuristic",
    "title": "Probably a finite table",
-   "text": "The two results above suggest that large gaps act as walls, that each stretch between two walls moves through a table that does not depend on the lengths, and that the machine never halts. Missing: a proof of the law for the gaps inside the prefix, and whether the stretches between later gaps are finite in number (806 were seen in 512,000 cycles and the count still grows slowly). A closure that keeps the right side exactly and cuts the left side at large gaps reached a halt for every cut tried (6 to 41 zeros), on paths the machine does not follow.",
+   "text": "Large gaps act as walls (proved for islands <code>1^3</code>). If each stretch between two walls moves through a finite table, the machine never halts. Missing: what happens when a gap is much shorter than the one to its left, other islands, and whether the stretches between later gaps are finite in number (806 were seen in 512,000 cycles and the count still grows slowly). A closure that keeps the right side exactly and cuts the left side at large gaps reached a halt for every cut tried (6 to 41 zeros), on paths the machine does not follow.",
    "where": "README"
   },
   {
@@ -187,6 +199,11 @@
     "level": "kernel",
     "value": "mod 4 rule",
     "text": "The next prefix depends only on the prefix and the gap mod 4, and the gap doubles up to a constant (Lean, for every prefix and every long gap)."
+   },
+   {
+    "level": "kernel",
+    "value": "gaps are walls",
+    "text": "What stands left of a long gap goes through a cycle of its own, and the gap grows by about 3/2 (Lean, any number of gaps)."
    },
    {
     "level": "kernel",
@@ -275,6 +292,7 @@
     "html": [
      "<p><b>Lean, kernel</b>: the fill sweep and k sweeps at once, with exact step counts, and the run from blank tape reaching them (<code>lean/Macro.lean</code>).</p>",
      "<p><b>Lean, kernel</b>: one cycle as a map. The next prefix depends only on the prefix and K mod 4, and K' = 2K + c (<code>mod_four</code>). Applied ten times, the rule follows the run from blank tape to cycle 15, past 1.59&middot;10<sup>9</sup> steps (<code>lean/CycleMap.lean</code>).</p>",
+     "<p><b>Lean, kernel</b>: long gaps inside the prefix are walls. The part left of such a gap changes exactly as if it stood alone, and the gap grows from g to about 3g/2 (<code>lean/Walls.lean</code>).</p>",
      "<p><b>Lean, native_decide</b>: no halt in the first 10<sup>7</sup> steps (<code>lean/Blank.lean</code>).</p>",
      "<p><b>Computed</b>: 28 cycles and 1.06&middot;10<sup>17</sup> steps without a halt (<code>c/cyc17.c</code>, which agrees with plain simulation through cycle 12).</p>",
      "<p><b>Open</b>: what the map on the prefix does when it is repeated, and so the question.</p>"

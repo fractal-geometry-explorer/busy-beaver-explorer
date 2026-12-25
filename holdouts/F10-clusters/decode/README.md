@@ -2,7 +2,7 @@
 
 The clustering of the 14 F10 machines (`../README.md`) left four clusters without a decode: C3, C4, C6 and C7.
 This folder holds one decode attempt for one machine of each. Two came out complete at the level of an exact,
-checked model (C4, C3); two are partial (C6, C7). Nothing here is a proof and nothing is in Lean: every statement
+checked model (C4, C3); C7 was completed on 25 December, C6 is partial. Nothing here is a proof and nothing is in Lean: every statement
 below **rests on trusted computation** (plain simulation, or a model compared with plain simulation), and each one
 says how far it was checked. No machine changes status.
 
@@ -11,7 +11,7 @@ says how far it was checked. No machine changes status.
 | C4 | `1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC` | complete trip rule, halting condition, model checked against 4·10^10 direct steps, run to 3.4·10^17 steps without a halt; the front block follows a square-root law with bounded error |
 | C3 | `1RB---_1RC0LD_0LB0RE_1LB1LC_1RD1RF_1RD1RA` | three-counter machine with a Collatz-like outer map; fitted rule tables reproduce 1,275 of 1,275 edge events; the set of shapes does not close |
 | C6 | `1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA` | partial: kink encoding and the three common regimes of a left-end turn; collisions not decoded |
-| C7 | `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE` | partial: block shape and the two inner laws that cover 93% of the turns |
+| C7 | `1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE` | exact tested phase map: [`phase/`](../../1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE/phase/README.md); the laws below were the first pass |
 
 ## C4: `1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC`
 
@@ -350,9 +350,8 @@ then `Q^n` (for example `S^322 101 | U^43 …` → `| U^323 …` → `| 0 P^5 Q^
 larger q. This is the growth by about 4/3 per phase noted in the machine's README. The halt is C reading 0, after
 B reads 0 and moves left.
 
-**Not decoded.** The 928 other turns: what happens to the tail T at each phase change (T gets one more group per
-phase and the exponent of U goes 9, 12, 15, 25, 41 … from phase to phase by a rule not yet fitted). The fitter in `gen/` should handle it,
-since the alphabet P, Q, S, U and the tail groups are explicit now; that is the next step for this cluster.
+**Since decoded (25 December).** The phase changes and the tail follow one rule on a list of numbers, see
+[`phase/README.md`](../../1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE/phase/README.md): nested counters, two modes chosen by the first number mod 3, and a carry that runs down the list.
 
 ## Tools (`gen/`)
 

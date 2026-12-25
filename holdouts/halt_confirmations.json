@@ -138,6 +138,15 @@
     "holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/lean/check_halt.sh",
     "holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---/c/cascade.cpp"
    ]
+  },
+  "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB": {
+   "kind": "proof",
+   "text": "Lean theorem halts : HaltsFromBlank (25 December 2026). Kernel-checked lemmas (the left side only counts, each pair of cells on the right passes on a running parity, the divide and conquer is sound) reduce the halt to one closed statement evaluated by compiled Lean code (native_decide); three identities on 64-bit words use bv_decide. The halting step, 29,551,751,003,255,464, is counted by c/steps.cpp and is not part of the proof.",
+   "where": [
+    "holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/lean/Halts.lean",
+    "holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/lean/check_halt.sh",
+    "holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/c/linear.cpp"
+   ]
   }
  },
  "odds": {}

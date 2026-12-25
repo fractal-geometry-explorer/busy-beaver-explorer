@@ -306,6 +306,14 @@ halt. The real run moves away from this: the room in the chain (its binary digit
 in 400 changes. This is evidence, not a proof: a run of zeros at the low end of N makes many empty words and uses room up, and
 nothing here bounds such runs.
 
+**The layout after a return, in one rule** (`py/era_rule.py` in `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---`; checked on runs, not in Lean). Write N with its lowest digit first as
+0^i d 2^j x and more digits, with d = 1 or 2 and x = 0 or 1. At the next full event these i + j + 2 digits are gone, the rest of N has gained 1,
+and i + j + 1 new words stand in front of the chain that `ret` gives. They hold k + 2 binary digits after a return in phase 1 and k + 1 after phase 2
+or 3 (Z = 1^k before), and most of them are empty. If i + j is odd, every word changes its role (Q or P). The rule gives N and all word widths right at
+all 263 returns among the first 400 changes of era. The other changes end as ordinary events. In 3,000 random small layouts it is right in 2,840; in
+the failures looked at, the chain is so short that it fills again before the next full event. So the chain gains a constant number of binary digits per
+change, and only runs of zeros or twos at the low end of N, which add one word per digit, can use up its room.
+
 The files are written by `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/wave_port.py` from those of `1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---`. Its
 `check` compares the law with direct runs: 1,500 random chains, no mismatch. Narrower
 words and the lemma `StageChanges` are still open.

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "The end where two token queue machines make their tokens, proved in Lean",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB are one tape with 66 or 41 copies of a token. New tokens are made at the right end, one a visit. A Lean proof now says what a wall does there, whatever word it has crossed: it is used up after a known number of visits, and the word it leaves is known exactly. For walls that come close together there is a table of 133 short endings, each proved. With it the rules for walls explain what happened at the right end in both runs up to arrival 171,000. Whether the table can be closed is not known, so both machines stay open.",
+ "rests": "Lean kernel (RightEnd.lean); the comparison with the runs is measured (right_end.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

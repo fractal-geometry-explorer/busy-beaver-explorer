@@ -113,6 +113,18 @@ run, up to its end), but with far larger Δ: the smallest that first appears aft
 10^74, and after sweep 10^100 every new one is above 10^98. So a halt looks unlikely, but that is an observation about this run and
 not a proof.
 
+## A second, independent decoding agrees, and no residue forbids the halt (25 December 2026)
+
+Another thread decoded the machine from its table alone, without the digit model above, with the lists [x0, ..., xr]
+of words `110` at the left end. On lists the condition reads: a block x (not the first) with x = 1 mod 4 whose right
+neighbour is 4x + 2 or 4x + 3 when x runs out. This was read off scans at positions 1 and 2, with x up to 21 and 11.
+Its simulator agrees with the raw machine on 400 random starting lists (30 of them halt, 1,843 left-end tapes).
+
+The difference d = (right neighbour) - 4x does not change until one of the two blocks is involved in an event, so it is
+the quantity to exclude. Over 1,028 pairs of the run from blank tape (431 left-end visits), 214 have x = 1 mod 4, and among
+those d takes every residue mod 3, 5, 7, 12 and 16, the residues 2 and 3 mod 16 included. So a congruence of this kind does not
+rule the halt out. The smallest |d| with x = 1 mod 4 is 498, at an early visit.
+
 ## Status
 
 Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), the two shift rules of a sweep

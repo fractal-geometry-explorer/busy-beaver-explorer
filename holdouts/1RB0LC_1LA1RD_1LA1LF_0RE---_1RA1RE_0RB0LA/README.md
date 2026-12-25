@@ -438,14 +438,56 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 | U^(m+1) `x` R | `x z+m+1` V, with `Fronts (m+1) Z V` | 1 | `trip_walls` |
 | `ahead 0` U^m `u+1` R | `0 0` U^(m+1) `u` R | 0 | `trip_ahead_zero` |
 
-- *Every order of tokens and walls* (not proved). Bad meetings make three more kinds: G<sub>w</sub> = `01011010 (10)^(3w)`, H = `010110110` and
+- *Every order of tokens and walls* (tested here, proved below in `lean/Trip.lean`). Bad meetings make three more kinds: G<sub>w</sub> = `01011010 (10)^(3w)`, H = `010110110` and
   J<sub>w</sub> = `010110 (01)^(3w) 0`. `trip` and `front` in `py/trip_rules.py` give one visit for any row of tokens and the five kinds of wall. Left out: a bad meeting
   right in front of G, H or J, and the right end.
 - *Tests* (b = 41 and 66, the first 171,000 arrivals of each). The rules were applied to the whole tape, except for the first cells and what is no piece at the right end, and the
   next tape was compared piece by piece, without the first 16 pieces and the last token: none of 337,363 was wrong. Not compared: 4,587 arrivals where the
   visit is mixed up with the right end, 42 with a bad meeting in front of G or H, and 8 for want of a next arrival or because the left end made too many visits. The left end makes the head go back once between most arrivals, and 0, 2 or 3 times between some.
   99.98 % of the rows of touching walls have one of the forms in the table.
-- *Next.* The right end, where the tokens are made; then `trip` as one theorem, and the loss of the gap over a round.
+
+**The right end** (`lean/RightEnd.lean`, proved in the kernel; `py/right_end.py`, `c/tails.cpp`, the comparison with the runs).
+
+- *Set-up.* E is the last token 0 with the blank tape behind it, and b = 1. One visit turns E into `1` E (`next_end`), so b<sup>k</sup> E is the sequence of rests
+  that `walk_visits` asks for (`next_ones`).
+- *One wall.* `arrive_some`: `wall x y` b<sup>k</sup> E becomes `x y+1 (0 2)`<sup>k+1</sup>` 0 0 0 1` E in k + 5 visits. `arrive_none`: `ahead w` b<sup>k</sup> E becomes
+  `0 w (0 2)`<sup>k</sup>` 0 0 0 1` E in k + 4 visits. `arrive` puts any word without a bad meeting in front: n pairs of tokens, one more token and b<sup>k</sup> E take
+  2n + k + 5 visits. This is the measured rule that each wall writes `a a a` (a = 0), with the charges c = 2 in front of it.
+- *The next wall.* `later`: an end with a wall in it is the start of a sequence of rests as well. `second`: so a wall with enough tokens in front of it finds
+  the finished word of the wall before, and the tokens b made since.
+- *Walls close together.* The rules for walls (section before) need the pieces behind a wall. Where the tape ends there is a table instead: 112 endings for one
+  visit (`visits`) and 21 for an ending right behind a wall that is ahead (`fronts`). `runEnd` runs the machine on the cells of an ending with blank tape behind;
+  `runEnd_sound` makes each row a `Next` or `Front`.
+- *Test* (b = 41 and 66, 171,000 arrivals each). The last 200 cells changed 21,538 times from one arrival to the next. Rules and table give the new last 120 cells
+  in all but 19 cases, and only the last 40 there; what changed further to the left is not followed in these. It took 0 to 7 visits, as the head can go back early at the left end.
+- *Not closed.* The runs up to arrival 20,000 need 79 endings, those up to 171,000 need 133. The longest has 159 cells: bad meetings pass on what they need from far behind.
+
+**A whole visit** (`lean/Trip.lean`, proved in the kernel; `py/trip_lean.py`).
+
+- *Four words.* When the head enters a row, the cells next to it on the left are `011`, `0111`, `0101` or `1101` (the last one next to the head): behind a token, behind U, behind
+  `ahead w` with w > 0, and behind `ahead 0`. Each piece leaves one of these for the row behind it.
+- *Two ways back.* `Reg R y Z`: a visit turns R into `0 y` Z, and what happens behind the other three words follows. `Turn R F`: the head comes back
+  early behind the last three words, and R has become F. F is what the wall in front needs.
+
+| row | what it is | name |
+|---|---|---|
+| `0` R, with `y` Z after a visit to R | `Reg` y Z | `reg_token` |
+| `ahead w+1` R, with `Front R V` | `Reg` w+1 V | `reg_ahead` |
+| `ahead 0` R, with `Turn R F` | `Reg` 0 F | `reg_ahead_zero` |
+| G<sub>w</sub> R | `Reg` 0 `ahead w` R | `reg_mirrored` |
+| H R | `Reg` 0 `0` R | `reg_H` |
+| J<sub>0</sub> R, R = `010` R' | `Reg` 0 `010110` R' | `reg_J` |
+| U R, with `Reg R y Z` and `Front Z V` | `Reg` y+1 V | `reg_wall` |
+| `x+1` R, or J<sub>w+1</sub> R | `Turn` to U `x` R, or U J<sub>w</sub> R | `turn_take` |
+| U R, with `Turn R F` | `Turn` to U F | `turn_wall` |
+| `ahead 0` R, with `Reg R b V` (a bad meeting) | `Turn` to G<sub>b</sub> V | `turn_crash` |
+
+- *A visit to a row that turns the head back*: `next_token`, `next_J`, `next_wall_crash`, and `next_crash` for the bad meeting itself. There b walls grow over the
+  token b and act on what stands behind, one after the other.
+- *One theorem.* `trip` computes a visit for a list of pieces, with a rest X 0, X 1, ... behind it; `trip_sound` says that the machine does the same.
+  `trip_lean.py` compares `trip` with the module `trip_rules.py` on 10,000 rows. So the test on the whole tapes above is a test of these rules, too.
+- *Left out:* a bad meeting right in front of G, H or J (42 times in 342,000 arrivals), and rows that end too early.
+- *Next.* Join `trip` with the table for the right end, so that one step of the whole tape is one theorem; then the loss of the gap over a round.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

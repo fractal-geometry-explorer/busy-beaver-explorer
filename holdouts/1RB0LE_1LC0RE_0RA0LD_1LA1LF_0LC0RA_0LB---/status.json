@@ -229,6 +229,12 @@
   },
   {
    "level": "trusted",
+   "title": "The layout after a return, in one rule",
+   "text": "Write N with its lowest digit first as 0^i d 2^j x and more digits, with d = 1 or 2 and x = 0 or 1. At the next full event these i + j + 2 digits are gone, the rest of N has gained 1, and i + j + 1 new words stand in front of the chain that <code>ret</code> gives. They hold k + 2 binary digits after a return in phase 1 and k + 1 after phase 2 or 3 (Z = 1^k before), and most of them are empty. If i + j is odd, every word changes its role (Q or P). The rule gives N and all word widths right at all 272 returns among the first 400 changes of era. The other changes end as ordinary events. In 3,000 random small layouts it is right in 2,840; in the failures looked at, the chain is so short that it fills again before the next full event. So the chain gains a constant number of binary digits per change, and only runs of zeros or twos at the low end of N, which add one word per digit, can use up its room.",
+   "where": "<code>py/era_rule.py</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The run follows the X layer",
    "text": "All 4,349,409 consecutive pairs of full events in the X layout in the first 3·10<sup>8</sup> steps follow this law (207,143 with k = 1, 828,445 with k = 2, 3,313,821 with k = 3), with no mismatch.",
    "where": "<code>c/cascade_events.c</code> piped into <code>py/xlayer_check.py</code>"
