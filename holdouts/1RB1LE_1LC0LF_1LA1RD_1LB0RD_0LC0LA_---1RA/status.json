@@ -15,7 +15,7 @@
  "verdict": [
   "<b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>83</sup> steps by the kernel alone, in the first 2<sup>455</sup> with <code>native_decide</code>, and in the first 2<sup>4211</sup> in C++.",
   "<b>Where a halt would come from.</b> State E meets a gap of exactly one 0 with another 0 behind the next 1. The digits of the counter forbid this. The odd block made each time the right end is used up does no harm by itself, which is now proved: a halt needs an irregular list of gaps at such a time, later than step 2<sup>83</sup>.",
-  "<b>What a proof needs.</b> A measured law says when the odd block disappears in time: always, unless a small number at the right end has counted down to 1. The law holds only for lists with a long right end, and it is not proved. The number 1 is not harmless in general: short lists exist that halt after it."
+  "<b>What a proof needs.</b> A measured law says when the odd block disappears in time: always, unless a small number at the right end has counted down to 1. The law holds only for lists with a long right end, and it is not proved. Half of it is: once the tape holds only digits right of the head and no nonzero gap left of it, the next list is regular. What is missing is that a long right end always leads to such a moment. The number 1 is not harmless in general: short lists exist that halt after it."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -26,7 +26,7 @@
   "route": "proof",
   "target": "walk",
   "model": "At each reset the right end is in a state A(m) or B(m), and a bit moves it: A(m) to B(m) or A(m - 1), B(m) to A(m + 2) or itself. The odd block of a reset disappears before the next one unless the state is A(1). With fair bits m drifts up and falls to 1 with chance about 6% from the last reset seen; about 4,900 random visits to A(1) with the real right end gave no halt, so a halt there has a chance below about 1 in 1,600 (rule of three; short random lists). With a shorter right end halts do occur: 1,055 of 3,922 visits with 4 gaps 0 at the right end, 1 of 3,856 with 32, none of 3,959 with 36 as in the real run.",
-  "proof": "The law of the resets as a theorem, and then either that the bits never lead to A(1) again or that A(1) is harmless with the right ends that occur.",
+  "proof": "The law of the resets as a theorem (what is missing: a digit moment is always reached from a long right end), and then either that the bits never lead to A(1) again or that A(1) is harmless with the right ends that occur.",
   "basis": "py/resets.py: the real run and random lists",
   "confidence": "low"
  },
@@ -71,7 +71,7 @@
    "level": "kernel",
    "title": "A regular list is safe until the next reset",
    "text": "A reset is a time when the word right of the head is used up and p ones are left, p odd and at least 7. The list of gaps is regular if its nonzero gaps are 3 mod 4 with multiples of 4 gaps 0 between them, before the first and after the last, but for one more gap 0 allowed at the far left (the bit). From a reset with any regular list the machine cannot halt before it passes another reset. The proof is a finite set of tape patterns (5,670 triples of a state and two automaton states), closed under every step, checked by the kernel. After the next reset it can halt: the single gap 7 with 7 ones is a regular list that does.",
-   "where": "<code>safe</code>, <code>regular_can_halt</code>, <code>checked</code>, <code>lean/Safety.lean</code>, <code>lean/SafetyCheck.lean</code>; <code>py/safety.py</code>"
+   "where": "<code>safe</code>, <code>regular_can_halt</code>, <code>certReset_check</code>, <code>lean/Safety.lean</code>, <code>lean/SafetyCheck.lean</code>; <code>py/safety.py</code>"
   },
   {
    "level": "kernel",
@@ -80,9 +80,15 @@
    "where": "<code>halt_needs_irregular</code>, <code>lean/Safety.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "After a digit moment the next list is regular",
+   "text": "A digit moment is a time between two resets with only gaps 0 left of the head, n of them with n = 0 or 1 mod 4, and only digits <code>1^(4d+1)</code>, at least one, before a last block that is a positive multiple of 4. From every such moment, whatever the digits, the machine cannot halt before the next reset, and the list of gaps there is regular. So a halt after a digit moment has to pass two more resets. The proof is a second set of tape patterns (920 triples), checked by the kernel. In 90,732 random runs between resets (not proved) the next list was regular in all 74,859 with a digit moment and in only 9 of the 15,873 without one.",
+   "where": "<code>digits_safe</code>, <code>digits_then_two</code>, <code>lean/Digits.lean</code>; <code>py/resets.py moments</code>"
+  },
+  {
    "level": "heuristic",
    "title": "The law of the resets",
-   "text": "Write A(m) for a reset with p = 4m + 3 ones and B(m) for one with p = 9 and 4m gaps 0 next to the head. For a regular list with m &ge; 2 the next list is regular again, and the bit 0 leads from A(m) to B(m) and from B(m) to A(m + 2), the bit 1 from A(m) to A(m &minus; 1) and from B(m) to itself. This holds at all 12 steps of the real run since 2<sup>13</sup> steps and at 6,342 of 6,342 random ones with the real right end. It is not true of every regular list: with 4z gaps 0 before the last gap it failed at 2,251 of 3,777 random steps for z = 1 and at 3 of 3,854 for z = 9, the value in the real run since about step 2<sup>22</sup>. After A(1) the list is irregular. About 4,900 random visits there with the real right end gave no halt, but with z = 1 the machine halted within two resets in 1,055 of 3,922.",
+   "text": "Write A(m) for a reset with p = 4m + 3 ones and B(m) for one with p = 9 and 4m gaps 0 next to the head. For a regular list with m &ge; 2 the next list is regular again, and the bit 0 leads from A(m) to B(m) and from B(m) to A(m + 2), the bit 1 from A(m) to A(m &minus; 1) and from B(m) to itself. This holds at all 12 steps of the real run since 2<sup>13</sup> steps and at 6,342 of 6,342 random ones with the real right end. It is not true of every regular list: with 4z gaps 0 before the last gap it failed at 1,831 of 3,088 random steps for z = 1 and at 1 of 3,159 for z = 9, the value in the real run since about step 2<sup>22</sup>. With two more gaps of the real right end it held for all 24,880 lists tried, each with a digit moment on the way. After A(1) the list is irregular. About 4,900 random visits there with the real right end gave no halt, but with z = 1 the machine halted within two resets in 1,055 of 3,922.",
    "where": "<code>py/resets.py</code>"
   },
   {
@@ -172,7 +178,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The machine halts exactly when E meets a gap 1 with a gap of at least 1 behind it, and before that it must pass a reset with an irregular list of gaps. The measured law of the resets gives a regular list each time, except after a reset A(1), which comes only after enough bits 1. Neither the law nor the way the bits behave is proved, and A(1) is dangerous when the right end is short.",
+   "text": "Not known. The machine halts exactly when E meets a gap 1 with a gap of at least 1 behind it, and before that it must pass a reset with an irregular list of gaps. The measured law of the resets gives a regular list each time, except after a reset A(1), which comes only after enough bits 1. For the regular list it is enough to reach a digit moment before the next reset, which every trial with a long right end did. Neither the law nor the way the bits behave is proved, and A(1) is dangerous when the right end is short.",
    "where": ""
   }
  ],
