@@ -68,6 +68,13 @@ needs a very large group or two groups with no lone h between them. This is an o
 grow into 19 h and more on its way, and searches for a finite closed set starting from the 5 do not close. An earlier version
 of this page said that no word of fewer than 21 moves does harm; that holds only for a list that is the single block 3.
 
+**What the 5 withstands.** `lean/LeftEnd.lean` proves that a row of h with wide distances always leaves a 5 next to the
+leftmost 3 (`row_keeps`), and that up to five h with any distances leave it there on the bare list 3 5 (`five_keep`). Six h
+can remove it (`six_lose`), and twelve can halt the machine (`twelve_halt`). `c/groups.cpp` tried all rows on short lists:
+the shortest one that ends the run has 12 h on 3 5, 11 on 3 5 5 and on 3 5 6, and more than 11 on 3 5 3 2.
+Longer lists with random usual blocks were met by long rows of h with two to five s after each: 3 of them ended the run,
+in 1.9 billion h (`row_halt` is one of them). So the 5 does not protect against dense rows for good.
+
 The machine halts only when F reads a 0. F is entered from B or E reading a 1 and moving left, so `0 B> 1` and
 `0 E> 1` halt at once, and `0 1 1 D> 0` after three steps.
 
@@ -89,6 +96,8 @@ The machine halts only when F reads a 0. F is entered from B or E reading a 1 an
   machine steps. The step count at round 65,552 is that of `leftlist.cpp`.
 - `lean/Drift.lean` (kernel): the drift at one block for rows of any length (`drift`), the changes cancel up to one
   (`total`), and two h in a row that halt the machine on a list of 49 usual blocks (`two_halt`).
+- `lean/LeftEnd.lean` (kernel): what a 5 next to the leftmost 3 withstands (`row_keeps`, `five_keep`, `six_lose`,
+  `twelve_halt`, `row_halt`).
 - `c/drift.cpp` (trusted, our code): 25,602,512 rounds without an end (about 6.9·10^16 steps by estimate). Lists equal to
   those of `signal.cpp` after 77, 1,000 and 8,192 words of the signal.
 - `c/visits.c` (trusted, our code): in the first 2·10⁸ steps the machine is in state F 9,297,309 times, always on a 1.
@@ -102,8 +111,8 @@ Searches for a finite set of local situations without a halt all failed (25 Dece
 the last moves seen by a block (up to 42 letters, or up to 4 h moves with their gaps), and combinations. The words near
 the right end are crowded with h and those at the left end are not, so a proof needs something that tells the two apart.
 
-**Next step.** Find what the words that grow out of a close pair have in common: 400,000 of them leave the list 3 5 alive,
-so they should share a property that every usual block keeps. NGramCPS (n ≤ 10) and window CTL (K ≤ 7) leave the machine open.
+**Next step.** Bound how many h can arrive close together at the left end. A property shared by all words that leave usual
+blocks is not enough, because dense rows of h end the run on lists with the 5 too. NGramCPS (n ≤ 10) and window CTL (K ≤ 7) leave the machine open.
 
 ## Deciders tried (F11, 13 November 2026)
 
