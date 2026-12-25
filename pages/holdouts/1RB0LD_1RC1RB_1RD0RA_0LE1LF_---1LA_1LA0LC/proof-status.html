@@ -175,7 +175,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>2,275 lists, none halts within a round</h3>
-        <p>All lists with 2 to 4 small entries from 1 to 5, and 1,500 random ones with many 1s and 2s, each in front of a long tail, were run for one round. None halts, and 2,270 are lists without a defect afterwards. This is a sample, not a proof. An n-gram closure from all lists at once gives false halts for 13 window sizes and ran past 8 million configurations at 20 cells a side.</p>
+        <p>All lists with 2 to 4 small entries from 1 to 5, and 1,500 random ones with many 1s and 2s, each in front of a long tail, were run for one round. None halts, and 2,270 are lists without a defect afterwards. This is a sample, not a proof. An n-gram closure from all lists at once gives false halts for 13 window sizes and ran past 8 million configurations at 20 cells a side. A counterexample-guided search for two finite automata did not close in about 45 minutes; the automata had reached about 1,100 by 12,000 states and every pass still found new false halts.</p>
         <p class="where"><code>python3 decode/rounds.py halt</code>, <code>c/ngram_lists.cpp</code></p>
       </div>
     </div>

@@ -1,6 +1,6 @@
 # 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---
 
-bbchallenge id 42011. One of the six-state holdouts whose halting from blank tape is open.
+bbchallenge id 42011. One of the six-state holdouts of bbchallenge, settled here on 25 December 2026: it halts from blank tape.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -86,15 +86,15 @@ most 3.71, and no coincidence. A later one has chance about 1/F_k at each meetin
     python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py large 4 90      # x = 0 under every y up to the halting range
     python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py far 12000       # the map alone, 4 s
 
-## Oversized entries: two of the three machines halt (25 December 2026)
+## Oversized entries: all three machines halt (25 December 2026)
 
-**The two halts are Lean theorems** (`blank_halts0`, `blank_halts1`; see "It halts" in
+**The halts are Lean theorems** (`blank_halts0`, `blank_halts1`, and `blank_halts2` for this machine, whose halt comes later than this table goes; see "It halts" in
 [the README of `1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---`](../1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/README.md)). The numbers in this table, and the row of this machine,
 come from a program on top of the epoch map (`py/oversized.py`; its docstring gives the method) and are not proved.
 
 | start | machine | oversized entries read | read near the bound | result |
 |---|---|---|---|---|
-| A | this one | 12, up to entry 5.2·10^249 | 5 | no halt; the next one is pushed after 10^8 entries are read |
+| A | this one | 12, up to entry 5.2·10^249 | 5 | no halt so far; **halts** at a later one, pushed after 272 million entries are read (see "Where it halts") |
 | C | `1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---` | 10 | 2 | **halts reading entry 2.87·10^250** (pushed while entry 561 was read), y = 1.138 times the bound |
 | E | `1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---` | 24 | 10 | **halts reading entry 1.42·10^3890** (pushed while entry 8,622 was read), y = 1.571 times the bound |
 
@@ -127,11 +127,18 @@ of entries taken as exact integers (700 and 2,500 for A, 700 to 2,300 for C, 9,0
     python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/section.py                # the finite check for T
     g++ -O2 -o far holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/c/far_map.cpp && ./far C 100000000 7000000 | grep '^[0-9]' > pts && python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py probe C pts
 
-## A halt far out (25 December 2026)
+## It halts (25 December 2026)
 
-**By computation this machine halts too**: at the oversized entry pushed while entry 272,334,777 is read, if not already at the one
+**Lean theorem `blank_halts2` in [`lean/arith/halt/Halt2.lean` of `1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---`](../1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/halt/Halt2.lean): this machine
+halts from blank tape.** It rests on the three standard axioms and `native_decide` for two closed computations: the run from blank tape to
+the first round start, and `check2 .. = true` (about 9 minutes on 4 cores and 10 GB of memory). See "The third machine" in
+[that folder's README](../1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/README.md) for how the proof goes. The next section is the computation that found the halt.
+
+## Where it halts
+
+**The machine halts** at the oversized entry pushed while entry 272,334,777 is read, if not already at the one
 pushed at 272,334,763. The number of that entry in the queue has 122,971,397 digits, and it is
-1.41 times the bound when it is read. Not a proof.
+1.41 times the bound when it is read. The block number is from this computation and not part of the Lean theorem.
 
 After the first 12 oversized entries (pushed while entries up to 558 are read) the next four come at entries 272,334,763, 769, 777 and
 783. A run of the map from the start to there is short (`c/far_phases.cpp`, 2 minutes), and what the counter does when it reads the
@@ -157,19 +164,10 @@ would be read far below the bound; for the first one the state was not computed.
 
 ## Does it halt?
 
-The halting transition is F1. F is entered only from E1 (`1LF`), so a halt needs E on a 1 with a 1 to its left. A
-round never does that, so a halt could only come at the end of an epoch. By the epoch
+Yes. The halting transition is F1. F is entered only from E1 (`1LF`), so a halt needs E on a 1 with a 1 to its left. A
+round never does that, so the halt comes at the end of an epoch. By the epoch
 map it needs an oversized entry read while the level is low (or a coincidence). This run passes its first 12 oversized
-entries. By computation a later one halts it (see above). Not proved, so open.
-
-## For later
-
-- The rules of the epoch map, the hard rounds and the halt for y >= 2F_(k+2) - 4 are proved (see below), except for three
-  exact sizes. The halts from states C and E are theorems.
-- This machine: the Lean program of the two others, with the entry numbers and the parity of "A halt far out". It has to follow
-  the counter over 272 million entries and needs log 2 / log phi to 410 million bits.
-- `bbtools.cycles` with block size 5 accelerates the run (3·10^9 steps in under 100 s). Its cycle rules are about
-  120 KB of Lean each, so none are kept here.
+entries, and a later one halts it (see above).
 
 ## Files
 
@@ -188,12 +186,12 @@ first round start). This run has no hard round in its first 20,000,000 rounds, b
 6.2 million digits (`py/roundmap.py far` there, Python).
 
 The hard rounds and the halt are proved too, except for three exact sizes of the first block: see "The hard rounds and the
-halt are proved" there. So a run of rounds from the start to a block that is too large would be a proof of a halt from
-blank tape (`halt2` in `Reach.lean`). No such run is proved.
+halt are proved" there. So a run of rounds from the start to a block that is too large proves a halt from
+blank tape (`halt2` in `Reach.lean`).
 
 ## Status
 
-Open. Lean: `step_none_iff`, no halt in 10,000 steps by the kernel and in 10^7 by `native_decide` (`lean/Blank.lean`),
+**Halts from blank tape** (Lean theorem, see above). Also in Lean: `step_none_iff`, no halt in 10,000 steps by the kernel and in 10^7 by `native_decide` (`lean/Blank.lean`),
 and `round` (`lean/Rules.lean`, kernel). C (`tools/c/triage.c`): no halt in 10^9 steps.
 
 ## Pages
@@ -205,6 +203,7 @@ and `round` (`lean/Rules.lean`, kernel). C (`tools/c/triage.c`): no halt in 10^9
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/lean/check.sh
+holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/check.sh halt/Halt2.lean     # the halt; fetches mathlib
 PYTHONPATH=tools/py python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/gen_rules.py
 gcc -O2 -o tok holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/c/tok.c && ./tok 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- 300000000 at D L p=10110,q=10000,S=1011,r=1000 10000000 | grep -E 'D> 0 q 0 (S p\^3|p) S q'
 ```

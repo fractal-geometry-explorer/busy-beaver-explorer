@@ -13,6 +13,8 @@ structure Prec where
   P : Nat
   E : Nat
   two : Int × Int
+  /-- may blocks between `v (l+3)` and `2 v (l+3)` be passed? -/
+  up : Bool
 
 section
 variable (K : Prec)
@@ -34,7 +36,7 @@ def ups (m p : Nat) (i : Int × Int) : Option (Nat × Nat) :=
 /-- the size is away from the exact ones and below the fatal ones -/
 def fine (l : Nat) (i : Int × Int) : Bool :=
   i.2 + K.e ≤ (l+1) * K.D ∨ ((l+1) * K.D + K.e ≤ i.1 ∧ i.2 + K.e ≤ (l+3) * K.D) ∨
-    ((l+3) * K.D + K.e ≤ i.1 ∧ i.2 + K.e ≤ (l+3) * K.D + K.two.1)
+    (K.up = true ∧ (l+3) * K.D + K.e ≤ i.1 ∧ i.2 + K.e ≤ (l+3) * K.D + K.two.1)
 
 /-- the block (parity `q`) is met at level `l` by a counter of parity `p`: level and parity after it -/
 def zeros : Nat → Nat → Nat → Nat → Int × Int → Option (Nat × Nat)
@@ -163,10 +165,11 @@ structure Con where
   three : Int × Int
   seven : Int × Int
   B : Int × Int
+  up : Bool
 
 variable (C : Con)
 
-def Con.K (E : Nat) : Prec := ⟨C.P, E, C.two⟩
+def Con.K (E : Nat) : Prec := ⟨C.P, E, C.two, C.up⟩
 def Con.D : Int := 2 ^ C.P
 
 /-- a block of size about `f * 2^e * B` -/
@@ -364,7 +367,7 @@ def rdExact : Nat → Nat → Nat → List Nat → Option (Nat × Nat)
       | m+1, a :: l =>
         if x = v0 then rdExact n (m+2) (a+1) l
         else if a = vf (m+2) ∨ a = vf (m+2) + 1 ∨ a + 1 = vf (m+4) ∨ a = vf (m+4) ∨ 2 * vf (m+4) ≤ a + 1 then none
-        else rdExact n (m+2) 1 ((a+1) :: l)
+        else rdExact n (m+2) (if vf (m+2) < a then 3 else 1) ((a+1) :: l)
 
 /-! ### All together -/
 
@@ -389,7 +392,7 @@ def mkCon (P lo hi : Nat) : Option Con :=
   match lgP P 2 0, lgP P 3 1, lgP P 7 2, lgP P 5 2, lgP P lo k, lgP P hi k with
   | some two, some s, some u, some w, some b0, some b1 =>
     some ⟨P, two, (s.1 + two.1, s.2 + two.2), (u.1 + 2*two.1, u.2 + 2*two.2),
-      (b0.1 + k*two.1 + (w.1 + 2*two.1) / 2 - 3*D, b1.2 + k*two.2 + (w.2 + 2*two.2) / 2 + 1 - 3*D)⟩
+      (b0.1 + k*two.1 + (w.1 + 2*two.1) / 2 - 3*D, b1.2 + k*two.2 + (w.2 + 2*two.2) / 2 + 1 - 3*D), true⟩
   | _, _, _, _, _, _ => none
 
 end H97509

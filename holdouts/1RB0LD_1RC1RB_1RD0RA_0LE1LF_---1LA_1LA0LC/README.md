@@ -67,6 +67,12 @@ without a defect again; the other 5 have defects near the right end. So lists wi
 An n-gram closure started from all lists at once (`c/ngram_lists.cpp`) does not prove it: 13 window sizes, up to 14 cells a side, give false
 halts, all at the blank left end, and 20 cells a side ran past 8 million configurations.
 
+A search for two finite automata (one reads the tape left of the head, one the tape right of it; each false halt adds a
+test that splits states) did not close either in about 45 minutes. After 1,126 tests the pair had 1,127 and 11,875 states, after
+1,691 tests (another setting) 1,267 and 14,326, with 4 to 6 million configurations, and every pass still found new false
+halts. In one-minute tries a start from blank tape alone, instead of from all lists, gave automata of a similar size. The
+state is kept in the project's long-run jobs `...-automata-A` and `-B`.
+
 ## What is proved, and where
 
 - `lean/Blank.lean` (generated): the halting configurations; no halt in 10⁴ steps (kernel) and 10⁷ (`native_decide`).

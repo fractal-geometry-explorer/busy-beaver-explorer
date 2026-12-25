@@ -12,9 +12,9 @@ attribute [local irreducible] cells
 
 theorem rdClimb_sound (hC : C.Ok lo hi) {E1 E2 : ℕ} (hE1 : 3 ≤ E1) (hP1 : E1 ≤ C.P) (hE2 : 3 ≤ E2) (hP2 : E2 ≤ C.P)
     (hT : tableOk C (cells C) E2 = true) (hR : rangeOk C (cells C) (cut0 C) = true) {cv : List (ℤ × ℤ)} (n : ℕ)
-    {q k e : ℕ} {l r : List ℕ} {s s' : RS} (h : RSt lo hi m0 x0 l s) (hm : 2*E1 + 40 ≤ s.m)
+    {q k e : ℕ} {l r : List ℕ} {s s' : RS} (h : RSt C.up lo hi m0 x0 l s) (hm : 2*E1 + 40 ≤ s.m)
     (hj : rdClimb C cv (cells C) E1 E2 n s e q k = some s') (hr : Cl lo hi q e k r) :
-    RSt lo hi m0 x0 (l ++ r) s' ∧ s.m ≤ s'.m := by
+    RSt C.up lo hi m0 x0 (l ++ r) s' ∧ s.m ≤ s'.m := by
   induction n generalizing k e l r s with
   | zero => cases hj
   | succ n ih =>
@@ -56,13 +56,13 @@ theorem rdClimb_sound (hC : C.Ok lo hi) {E1 E2 : ℕ} (hE1 : 3 ≤ E1) (hP1 : E1
       exact ⟨by simpa using h3, by omega⟩
 
 /-- the counter meets a fatal block after some blocks of `r` -/
-def Meets (m0 x0 : ℕ) (r : List ℕ) : Prop :=
-  ∃ r1 b r2 M, r = r1 ++ b :: r2 ∧ Go m0 x0 (r1 ++ [b]) (M+1) (v (M+1) + 1) [b] ∧ 2 * v (M+4) ≤ b
+def Meets (u : Bool) (m0 x0 : ℕ) (r : List ℕ) : Prop :=
+  ∃ r1 b r2 M, r = r1 ++ b :: r2 ∧ Go u m0 x0 (r1 ++ [b]) (M+1) (v (M+1) + 1) [b] ∧ 2 * v (M+4) ≤ b
 
 theorem isFatal_sound (hC : C.Ok lo hi) {E : ℕ} (hE : 3 ≤ E) (hP : E ≤ C.P) {l r : List ℕ} {s : RS} {f e b : ℕ}
     (hf' : f = 1 ∨ f = 3 ∨ f = 7)
-    (h : RSt lo hi m0 x0 l s) (hm : 2*E + 40 ≤ s.m) (hj : isFatal C E s f e = true) (hb : Bl lo hi f e b) :
-    Meets m0 x0 (l ++ b :: r) := by
+    (h : RSt C.up lo hi m0 x0 l s) (hm : 2*E + 40 ≤ s.m) (hj : isFatal C E s f e = true) (hb : Bl lo hi f e b) :
+    Meets C.up m0 x0 (l ++ b :: r) := by
   obtain ⟨a, c, g, h1, h3, hp, ha, hf⟩ := h
   unfold isFatal at hj
   split at hj
@@ -70,17 +70,17 @@ theorem isFatal_sound (hC : C.Ok lo hi) {E : ℕ} (hE : 3 ≤ E) (hP : E ≤ C.P
   rename_i m p h0
   obtain ⟨c1, c2⟩ := of_decide_eq_true hj
   have hK := hC.K hE hP
-  obtain ⟨x, g', r1, r2, r3, r4⟩ := ups_sound hK (iv_In hC E hf ha) hm h1 h3 hp h0 [b]
+  obtain ⟨x, g', r1, r2, r3, r4⟩ := ups_sound hK (iv_In hC E hf ha) hm h1 (by omega) hp h0 [b]
   obtain ⟨M, rfl⟩ : ∃ M, m = M + 2 := ⟨m - 2, by omega⟩
-  have g2 := Go.climb [b] r1 r2
+  have g2 := Go.climb (u := C.up) [b] r1 r2
   rw [ite_eq_right (by rw [r3, ← pv_eq]; exact c1)] at g2
   have big := above2 hK (iv_In hC E hf' hb) (l := M+2+3) (by show 2*E + 40 ≤ _; omega) (by rw [Con.KD]; push_cast at c2 ⊢; exact c2)
   exact ⟨l, b, r, M+1, rfl, ((g.app [b]).trans g').trans g2, by show 2 * v (M+2+3) ≤ b; omega⟩
 
 theorem rdSegs_sound (hC : C.Ok lo hi) {E1 E2 : ℕ} (hE1 : 3 ≤ E1) (hP1 : E1 ≤ C.P) (hE2 : 3 ≤ E2) (hP2 : E2 ≤ C.P)
     (hT : tableOk C (cells C) E2 = true) (hR : rangeOk C (cells C) (cut0 C) = true) {cv : List (ℤ × ℤ)} (n : ℕ)
-    (ss : List Seg) {l r : List ℕ} {s : RS} {o : ℕ} (h : RSt lo hi m0 x0 l s) (hm : 2*E1 + 40 ≤ s.m)
-    (hj : rdSegs C cv (cells C) E1 E2 n s ss = some o) (hr : Qs lo hi ss r) : Meets m0 x0 (l ++ r) := by
+    (ss : List Seg) {l r : List ℕ} {s : RS} {o : ℕ} (h : RSt C.up lo hi m0 x0 l s) (hm : 2*E1 + 40 ≤ s.m)
+    (hj : rdSegs C cv (cells C) E1 E2 n s ss = some o) (hr : Qs lo hi ss r) : Meets C.up m0 x0 (l ++ r) := by
   induction ss generalizing l r s with
   | nil => simp [rdSegs] at hj
   | cons g ss ih =>
@@ -106,7 +106,7 @@ theorem rdSegs_sound (hC : C.Ok lo hi) {E1 E2 : ℕ} (hE1 : 3 ≤ E1) (hP1 : E1 
       simpa using ih h3 (by omega) hj hr
 
 theorem rdExact_sound (n : ℕ) {m x m' x' : ℕ} {l : List ℕ} (h : rdExact n m x l = some (m', x')) :
-    Go m x l m' x' [] ∧ x' ≤ v m' := by
+    Go true m x l m' x' [] ∧ x' ≤ v m' := by
   induction n generalizing m x l with
   | zero => cases h
   | succ n ih =>
@@ -124,7 +124,7 @@ theorem rdExact_sound (n : ℕ) {m x m' x' : ℕ} {l : List ℕ} (h : rdExact n 
       · cases h
       rename_i c3
       split at h
-      · cases h; exact ⟨.refl _ _ _, c2.le⟩
+      · cases h; exact ⟨.refl _ _ _ _, c2.le⟩
       · obtain ⟨m, rfl⟩ : ∃ k, m = k + 2 := ⟨m - 2, by omega⟩
         obtain ⟨g, b⟩ := ih h
         exact ⟨(Go.turns l _ c3.1 (by omega)).trans g, b⟩
@@ -133,7 +133,7 @@ theorem rdExact_sound (n : ℕ) {m x m' x' : ℕ} {l : List ℕ} (h : rdExact n 
     | nil =>
       simp only at h
       split at h
-      · rename_i c3; cases h; exact ⟨.refl _ _ _, c3.le⟩
+      · rename_i c3; cases h; exact ⟨.refl _ _ _ _, c3.le⟩
       · cases h
     | cons a l' => cases m with
       | zero => cases h
@@ -150,7 +150,7 @@ theorem rdExact_sound (n : ℕ) {m x m' x' : ℕ} {l : List ℕ} (h : rdExact n 
           obtain ⟨g, b⟩ := ih h
           refine ⟨?_, b⟩
           rw [show x = v (m+1) + 1 by omega]
-          exact (Go.zero m a l' c4).trans g
+          exact (Go.zero m a l' c4 (by simp)).trans g
 
 theorem prun_sound (H : PstepSound) (n k : ℕ) {t t' : PS} {s : Nums} (h : prun n k t = some t') (hs : Match t s) :
     ∃ s', Rounds s s' ∧ Match t' s' := by
@@ -189,7 +189,7 @@ theorem check_sound (H : PstepSound) {P E1 E2 k0 left : ℕ} {s : Nums} (g : Goo
   rename_i hh
   rw [show s0.m = PS.m ⟨s0.m, s0.j, s0.r, [], 0, s0.r.sum, s0.r.sum, s0.r.sum % 2⟩ from rfl, prunU_eq] at ht
   obtain ⟨tied, p1, p2, e1, e2, e3, e4, hT, hR⟩ := hh
-  obtain ⟨hC, hCP⟩ := mkCon_ok p1 p2 hCon
+  obtain ⟨hC, hCP, hu⟩ := mkCon_ok p1 p2 hCon
   obtain ⟨s1, R1, M⟩ := prun_sound H _ _ ht (s := s0)
     ⟨rfl, rfl, tied, ⟨by simp, by simp⟩, rfl, [], by simp, by simp [Qs]⟩
   split at h
@@ -211,20 +211,16 @@ theorem check_sound (H : PstepSound) {P E1 E2 k0 left : ℕ} {s : Nums} (g : Goo
   obtain ⟨b, D', rfl, hb, hq, hD'⟩ := hD
   obtain ⟨g1, x2⟩ := rdExact_sound _ hx
   subst hCP
-  obtain ⟨c', g2, c1, c3, cp, cm⟩ := zeros_sound (hC.K e1 e2) (iv_In hC E1 hf hb) 3 m (x%2) q x 0 hm x1 x2 rfl
+  obtain ⟨c', g2, c1, c3, cp, cm, _⟩ := zeros_sound (hC.K e1 e2) (iv_In hC E1 hf hb) 3 m (x%2) q x 0 hm x1 x2 rfl
     (by simpa using hq) (by omega) hz []
-  have st : RSt t.lo t.hi t.m t.j (t.L ++ [b]) ⟨m', p, f, e⟩ :=
-    ⟨b, c', (g1.app [b]).trans (by simpa using g2), c1, c3, cp, hb, hf⟩
+  rw [← hu] at g1
+  have st : RSt C.up t.lo t.hi t.m t.j (t.L ++ [b]) ⟨m', p, f, e⟩ :=
+    ⟨b, c', (g1.app [b]).trans (by change Go C.up _ _ _ _ _ _ at g2; simpa using g2), c1, c3, cp, hb, hf⟩
   obtain ⟨r1, b', r2, M', er, g3, big⟩ := rdSegs_sound hC e1 e2 e3 e4 hT hR _ ss st (by simp only; omega) ho hD'
+  have er' : r1 ++ [b'] ++ r2 = s1.r := by rw [eD]; simpa using er.symm
   obtain ⟨u, R2, F⟩ := g3.fatal (l' := []) big r2 s1.N
   refine ⟨u, R0.trans (R1.trans ?_), F⟩
-  have : s1 = ⟨t.m, t.j, r1 ++ [b'] ++ r2, s1.N⟩ := by
-    obtain ⟨m1, j1, r, N⟩ := s1
-    have := M.m; have := M.j
-    simp only at *
-    subst_vars
-    congr 1
-    simpa using er
+  have : s1 = ⟨t.m, t.j, r1 ++ [b'] ++ r2, s1.N⟩ := by rw [er', ← M.m, ← M.j]
   rw [this]; exact R2
 
 end H97509

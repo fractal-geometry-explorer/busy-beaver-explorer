@@ -168,6 +168,28 @@ about 3 minutes and 5 GB of memory for the other machine). Everything general is
 - **Logarithms** (`Log`): log2 of phi, 3, 7 and of B by repeated squaring of integers, with proved error bounds.
 - **Put together** (`Whole`): `check_sound`: if `check P E1 E2 k0 left s = true` then rounds lead from s to a `Fatal` one.
 
+### The third machine
+
+`blank_halts2` (`lean/arith/halt/Halt2.lean`): **`1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---`, the same table started in state D, halts from blank tape.** Its
+halting block is written only after 272,334,777 blocks have been read, so the table for long stretches does not help before that, and its
+number in the queue has 122,971,397 digits. The proof (`check2_sound` in `Final.lean`):
+
+- **Exact run** (`Exact`): the queue as pieces (a number, or a climb given by its start), 272 million blocks in a few seconds.
+- **Laws** (`Reading`): reading a list of blocks from a tied state determines the number of blocks pushed and by how many powers of 2
+  the total grows. So the numbers of blocks are exact although the blocks are not looked at.
+- **The first 775 long blocks** (`First`, `Third`): the first 600 and the last 16 exactly, those between by their sizes. In between no
+  block of 7 times the total is pushed; the 14 pushed in the exact parts are listed.
+- **Eight exact moves** (`Moves`) with numbers of 408 million bits write the oversized block.
+- **Blocks nobody looks at** (`Middle`, `Bound`, `Chain`): for any blocks with the ratios that occur, the machine halts or uses them
+  up, one or two at a time, and the level is bounded by the sizes. The exact size 2v(m+3) - 1 is the only one without a rule. Only a block
+  of 7 times the total can have it, and `Events` checks the 14 of them.
+- **The end** (`Window`, `Last`, `Join`): at some block of the last climb the blocks have caught up with the level. From there the last
+  100 pairs are read from every possible state, modulo 6 levels. The parity of level + counter + v(level + 1) + sum of the queue is kept, and all
+  states with the right parity halt at the oversized block.
+- **log 2 / log phi to 408,503,000 bits** (`Atanh`, `LogTwo`): six atanh series by binary splitting, with proved error bounds.
+
+The check takes about 9 minutes on 4 cores and 10 GB of memory.
+
 ## Status
 
 **Halts from blank tape** (Lean theorem, `native_decide` for closed computations; see "It halts" above). F is entered after C
