@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "negative",
+ "title": "A slow counter: a long right end is not enough",
+ "text": "For 1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA a proof seemed to need one statement: a list of gaps with the long right end of the real run leads to a regular list again. Lean now shows that this is false: with one heavy run of gaps further left the machine reaches an irregular list. Measured, it takes a run and a gap that both weigh as much as everything to their right. None of 245,227 such lists halted, and the real run is far from that shape. The machine stays open.",
+ "rests": "Lean kernel (LongEnd.lean); the exact condition is measured on random lists",
+ "machines": [
+  "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA"
+ ]
+}

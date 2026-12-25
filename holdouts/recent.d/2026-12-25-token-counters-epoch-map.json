@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "reduction",
+ "title": "Two token counters reduced to one explicit map",
+ "text": "1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD and 1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA follow the same explicit map from epoch to epoch, proved in Lean with no fitted law: a count in closed form, then a sweep with six rules. If the map can be applied for ever, neither machine halts. It can be applied 40 times from blank tape, which proves no halt in the first 2^26037 steps (about 10^7838; 2^857 by the kernel alone). That it can always be applied is open.",
+ "rests": "native",
+ "machines": [
+  "1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD",
+  "1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA"
+ ]
+}

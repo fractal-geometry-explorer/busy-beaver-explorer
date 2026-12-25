@@ -91,7 +91,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="verdict">
       <p><b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>83</sup> steps by the kernel alone, in the first 2<sup>455</sup> with <code>native_decide</code>, and in the first 2<sup>25036</sup> in C++.</p>
       <p><b>Where a halt would come from.</b> State E meets a gap of exactly one 0 with another 0 behind the next 1. The digits of the counter forbid this. The odd block made each time the right end is used up does no harm by itself, which is now proved: a halt needs an irregular list of gaps at such a time, later than step 2<sup>83</sup>.</p>
-      <p><b>What a proof needs.</b> A measured law says when the odd block disappears in time: always, unless a small number m at the right end has counted down to 1. The law holds only for lists with a long right end, and it is not proved. Half of it is: once the tape holds only digits right of the head and no nonzero gap left of it, the next list is regular. What is missing is that a long right end always leads to such a moment. After m = 1 the list is irregular, and short lists exist that halt then, but with the right end of the real run none of 935,523 random visits halted. So everything rests on one statement: a long right end is enough.</p>
+      <p><b>What a proof needs.</b> A measured law says when the odd block disappears in time: always, unless a small number m at the right end has counted down to 1. The law holds only for lists with a long right end, and it is not proved. Half of it is: once the tape holds only digits right of the head and no nonzero gap left of it, the next list is regular. What is missing is that such a moment is always reached. After m = 1 the list is irregular, and short lists exist that halt then, but with the right end of the real run none of 935,523 random visits halted. A long right end alone is not enough, which is proved: a list with the right end of the real run and a heavy run of gaps further left leads to an irregular one. The real run has stayed far from that shape.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -152,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>After a digit moment the next list is regular</h3>
         <p>A digit moment is a time between two resets with only gaps 0 left of the head, n of them with n = 0 or 1 mod 4, and only digits <code>1^(4d+1)</code>, at least one, before a last block that is a positive multiple of 4. From every such moment, whatever the digits, the machine cannot halt before the next reset, and the list of gaps there is regular. So a halt after a digit moment has to pass two more resets. The proof is a second set of tape patterns (920 triples), checked by the kernel. In 90,732 random runs between resets (not proved) the next list was regular in all 74,859 with a digit moment and in only 9 of the 15,873 without one.</p>
         <p class="where"><code>digits_safe</code>, <code>digits_then_two</code>, <code>lean/Digits.lean</code>; <code>py/resets.py moments</code></p>
+      </div>
+      <div class="card">
+        <h3>A long right end is not enough</h3>
+        <p>There is a regular list with the last eight runs of gaps 0 of the real run, and one more run 0^180 and a gap 175 further left, from whose reset A(5) the machine reaches a reset with an irregular list. So a proof that the lists stay regular has to use the far part of the list.</p>
+        <p class="where"><code>long_end_fails</code>, <code>lean/LongEnd.lean</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10,000 steps</h3>
@@ -241,6 +246,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>A long right end recovers from A(1)</h3>
         <p>After A(1) the list is irregular and two irregularities can meet. With only 4 gaps 0 before the last gap the machine halted within two resets in 1,055 of 3,922 random visits. With the last run of gaps 0 of the real run it halted in 6 of 693,855 visits, and with the last two or three runs in none of 935,523: the list was regular again at the second reset after A(1) in all but 492 of them. 1,149 visits were cut off after 300,000 moves.</p>
         <p class="where"><code>c/tokens.cpp recover</code>, <code>py/resets.py ends</code></p>
+      </div>
+      <div class="card">
+        <h3>When the law of the resets fails</h3>
+        <p>Count the runs of gaps 0 in groups of four, z_1, z_2, ... from the right end. With four or eight runs of the real right end, one more run z and a gap 4y - 1 behind it with y within 5 of z, the next list was irregular only for z at least 2 more than the sum of the z_i - 1 (none of 4,367 lists below that). None of 245,227 such lists halted within four resets. In the real run only one run is that heavy, and the gap behind it is 3.</p>
+        <p class="where"><code>py/resets.py heavy</code>, <code>chain</code></p>
       </div>
       <div class="card">
         <h3>No finite frame map with scalar parameters</h3>

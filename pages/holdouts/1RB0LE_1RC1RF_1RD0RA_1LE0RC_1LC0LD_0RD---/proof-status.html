@@ -192,6 +192,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
       <div class="card">
+        <h3>No halt in more than 10<sup>3888</sup> rounds</h3>
+        <p>The same operations in C++ with exact big integers: 54,354 births of a cursor in 8 minutes, no halt, and never a <code>110</code> or <code>1110</code> directly before a separator, which every known halt needs. The program has the same tapes as the Python simulator at seven checkpoints up to 2,500 births. Every round takes at least one step, so the step count is larger.</p>
+        <p class="where"><code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/c/births.cpp</code>, <code>run 1LC D 480</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RD_1LC0RA_1LA0LB_1RE0LC_1RA1RF_0RB--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -203,6 +208,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Growth shape: exp/sqrt</h3>
         <p>Left of the start, the visited part of the tape grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.04). Right of the start it grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.553).</p>
         <p class="where"><code>tools/py/bbtools/triage.py</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs a coincidence of small numbers</h3>
+        <p>Random lists with a long tail | 1 | 1 | 1 ...: with numbers of 30 to 60 bits, 18 million births gave no <code>110</code> before a separator, although cursors stopped before one millions of times with harmless words. With front numbers up to about 16 it appeared about 50 times in a million births, with numbers up to 1,024 at most a few times, and no clean list halted in 13.6 million births with small numbers. The numbers in the real run grow without bound, so the chance of a halt gets smaller and smaller. An estimate, not a proof.</p>
+        <p class="where"><code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/c/births.cpp</code>, <code>random</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

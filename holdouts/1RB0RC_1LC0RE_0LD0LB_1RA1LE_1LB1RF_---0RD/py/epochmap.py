@@ -1,30 +1,29 @@
-"""Whole epochs at once: from the right word at the start of an epoch to the tape at its end (lean/Epoch.lean), then the reset.
+"""Whole epochs at once: from the right word at the start of an epoch to the one at the start of the next (lean/Epoch.lean,
+lean/Reset.lean; `epoch` here is `epoch` there).
 
-At the start of an epoch the frame is `V | 0 R`, V a small binary number (2 in the real run).  R splits into digits (form, k); the digits give the number of times the
-register is increased and the left word at the end of the epoch in closed form.  The reset is run cell by cell, with the jumps of
-linkprog.py where a carry runs back into the right word.
-
-It needs only the word, where linkprog.py makes many small jumps inside each epoch.
+At the start of an epoch the frame is `e | 0 r` (left word empty).  r is m ones and then a word that splits into digits (k, form).  The
+digits give the left word at the end of the epoch in closed form, and the reset rewrites it from right to left by six rules.
 
 usage (from the repository root):
   python3 holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/py/epochmap.py check
-      compare the left words at arrivals 8 to 22 with those of linkprog.py, which passes the epochs in many small jumps (seconds)
+      compare the left words at arrivals 1 to 22 with those of linkprog.py, which follows the cells with many small jumps (seconds)
   python3 .../epochmap.py run N
-      up to arrival N: length of the right word, its ordered end, the register (N = 30: seconds; N = 33: some minutes)
+      N epochs: length of the right word, its ordered end, the number of carries so far (N = 33: seconds; N = 38: a minute)
   python3 .../epochmap.py damage TRIALS SEED
-      random words in front of an ordered end: how many of its 1s are lost in one epoch, and how often an arrival is bad
+      random words in front of an ordered end: how many of its 1s are lost in one epoch, and how often the map is undefined
+  python3 .../epochmap.py zones N
+      epochs 10 to N: the prefix of the right word that the epoch leaves alone, the ordered end, and the active middle between them
+  python3 .../epochmap.py block D Z TRIALS
+      `0 0 1^D 0^Z 1` in front of a random ordered end: how many cells of the end are lost before the block has gone (worst trial)
 """
 import random
 import re
 import sys
 from collections import Counter
 
-from linkprog import P, power, program
+from linkprog import power, program
 
-# the right word after arrival 7 (register 2)
-START = ("001111111111111111111111111001011100110011100000000"
-         "000000010000000000000000000000000000000000000001000")
-STEP = [P.get((i // 2, i % 2)) for i in range(12)]
+FIRST = "000"           # T after 54 steps, U after 37
 
 
 def digits(s):
@@ -58,55 +57,39 @@ def end(ds):
     return t, "".join(reversed(left))
 
 
-def epoch(R, V=2, most=10 ** 7):
-    """(next right word or how the run ends, register at the end, left cells at the arrival, next register)."""
-    ds = digits(R)
-    if ds is None:
-        return "cut", 0, None, 0
-    t, left = end(ds)
-    V += t
-    l = [x for c in bin(V)[2:] + "0X" + left for x in ([0, 1, 0, 1] if c == "X" else [int(c)] * 2)]
-    r, q, seen = [1] * (2 * ds[-1][0] + 3) + [0, 0], 3, None
-    for _ in range(most):
-        if not r:
-            if q != 3 or l[-5:] != [1, 1, 0, 1, 0]:
-                return "bad", V, l, 0
-            if seen:
-                return "arrival inside a reset", V, l, 0
-            seen = l[:]
-            l[-5:] = [1, 0, 1, 0]
-            r, q = [1, 0, 1, 1], 2
-            continue
-        if q == 3 and seen and r[-4:] == [0, 1, 0, 0] and len(l) < 24 and l[::2] == l[1::2] and any(l[:-2]):
-            return "".join(map(str, r[-6:0:-2])), V, seen, int("".join(map(str, l[::2])), 2)
-        if q == 3 and seen and r[-4:] == [0, 1, 0, 0] and len(r) > 8 and l[-12:] == [0] * 12:
-            w, v, i = 0, 0, len(l)
-            while i >= 2 and l[i - 1] == l[i - 2]:
-                v, w, i = v | l[i - 1] << w, w + 1, i - 2
-            n, m = (1 << w) - 1 - v, 8 * w + 64
-            while i > 0 and n >= 6:                         # a prefix of the right word is enough if no digit meets its end
-                s = "".join(map(str, r[-6:0:-2][:m]))
-                kind, x = power(s, n)
-                if kind == "ok" or 2 * m >= len(r):
-                    break
-                m *= 2
-            if i > 0 and n >= 6 and kind == "end":
-                n = x - 1
-                x = power(s, n)[1]
-            if i > 0 and n >= 6:
-                l[i:] = [b for z in range(w - 1, -1, -1) for b in [(v + n) >> z & 1] * 2]
-                r[-4 - 2 * len(x):] = [c for b in reversed(x) for c in (int(b), 1)] + [0, 1, 0, 0]
-                continue
-        k = STEP[2 * q + r.pop()]
-        if k is None:
-            return "halt", V, seen, 0
-        a, right, q = k
-        if right:
-            l.append(a)
+def sigma(s):
+    kind, t = power(s, 1)
+    return t if kind == "ok" else None
+
+
+def reset(left):
+    """The sweep over the left word (`1`, `0`, `X`, far to near): state and word on the right go through `estep` of lean/Reset.lean."""
+    q, w = "B", "0000"
+    for e in reversed(left):
+        if q == "B":
+            if e == "X":
+                w = "101" + w[1:]
+            elif e == "0":
+                q, w = "D", "0" + w
+            else:
+                w = "01" + w[1:] if w[0] == "0" else "0000" + w[3:]
         else:
-            y = l.pop() if l else 0
-            r += [a, y]
-    return "open", V, seen, 0
+            t = sigma(w if e == "1" else "0" + w)
+            if t is None:
+                return None
+            q, w = ("B", "0" + t) if e == "1" else ("D", t)
+    return w[1:]
+
+
+def epoch(r):
+    """(next r or None, carries, left word at the arrival)."""
+    s = r.lstrip("1")
+    ds = digits(s)
+    if not ds or ds[-1][0]:
+        return None, 0, None
+    t, left = end(ds)
+    left = bin(2 ** (len(r) - len(s)) + t - 1)[2:] + "0X" + left
+    return reset(left), t, left
 
 
 def ordered(s):
@@ -115,45 +98,70 @@ def ordered(s):
     return m.group() if m else ""
 
 
-def cells(l):
-    return "".join(map(str, l)).lstrip("0")
+def cells(left):
+    """The left cells at the arrival, five steps after the end of the epoch."""
+    return "".join({"0": "00", "1": "11", "X": "0101"}[c] for c in left) + "11010"
 
 
 def main(a):
     if a == ["check"]:
-        seen, R, v = program(22)[2], START, 2
-        for i, _, l in seen[7:]:
-            R, _, m, v = epoch(R, v)
-            assert cells(l[::-1]) == cells(m), i
-        print(f"arrivals 8 to {i}: the left words agree ({len(l)} cells at the last)")
+        r = FIRST
+        for i, _, l in program(22)[2]:
+            r, _, left = epoch(r)
+            assert "".join(map(str, l[::-1])).lstrip("0") == cells(left).lstrip("0"), i
+        print(f"arrivals 1 to {i}: the left words agree ({len(l)} cells at the last)")
     elif a[:1] == ["run"] and len(a) == 2:
-        R, v = START, 2
-        for i in range(8, int(a[1]) + 1):
-            o = ordered(R)
-            S, V, _, v = epoch(R, v)
-            print(f"epoch to arrival {i}: right word {len(R)}, ordered end {len(o)} with {o.count('1')} ones "
-                  f"({sum(len(x) > 5 for x in o.split('1')[:-1])} after six or more 0s), register 2^{V.bit_length() - 1}", flush=True)
-            if S.strip("01"):
-                sys.exit(S)
-            R = S
+        r, n = FIRST, 0
+        for i in range(1, int(a[1]) + 1):
+            o = ordered(r)
+            print(f"epoch {i}: right word {len(r)}, ordered end {len(o)} with {o.count('1')} ones "
+                  f"({sum(len(x) > 5 for x in o.split('1')[:-1])} after six or more 0s)", end="", flush=True)
+            r, t, _ = epoch(r)
+            if r is None:
+                sys.exit(": undefined")
+            n += t
+            print(f", carries so far 2^{n.bit_length() - 1}", flush=True)
     elif a[:1] == ["damage"] and len(a) == 3:
         random.seed(int(a[2]))
-        lost, ends = Counter(), Counter()
+        lost, undefined = Counter(), 0
         for _ in range(int(a[1])):
-            R = ("0" + "".join(random.choice("0011") for _ in range(random.randint(0, 30))) + random.choice(["11", "1"])
+            r = ("0" + "".join(random.choice("0011") for _ in range(random.randint(0, 30))) + random.choice(["11", "1"])
                  + "".join("000" * random.choice([1, 1, 2, 3]) + "1" for _ in range(random.randint(3, 12))) + "000")
-            v = 2
             for _ in range(4):
-                S, _, _, v = epoch(R, v, most=60000)
-                if S.strip("01"):
-                    ends[S] += 1
+                s = epoch(r)[0]
+                if s is None:
+                    undefined += 1
                     break
-                x, y = ordered(R), ordered(S)
+                x, y = ordered(r), ordered(s)
                 n = next((n for n in range(min(len(x), len(y))) if x[-1 - n] != y[-1 - n]), min(len(x), len(y)))
                 lost[x[:len(x) - n].count("1")] += 1
-                R = S
+                r = s
         print("ones of the ordered end lost in one epoch:", dict(sorted(lost.items())))
-        print("runs cut short:", dict(ends))
+        print("words on which the map became undefined:", undefined)
+    elif a[:1] == ["zones"] and len(a) == 2:
+        r = FIRST
+        for i in range(1, int(a[1]) + 1):
+            s, _, _ = epoch(r)
+            if i >= 10:
+                p = next(n for n, (x, y) in enumerate(zip(r + "#", s)) if x != y)
+                o = len(ordered(s))
+                print(f"epoch {i}: right word {len(s)}, left alone {p}, active {len(s) - p - o}, ordered {o}", flush=True)
+            r = s
+    elif a[:1] == ["block"] and len(a) == 4:
+        d, z = int(a[1]), int(a[2])
+        random.seed(d * 1000 + z)
+        worst = 0
+        for _ in range(int(a[3])):
+            end = "".join("0" * (3 * random.choice([1, 2, 3])) + "1" for _ in range(150)) + "000"
+            r, kept = "00" + "1" * d + "0" * z + "1" + end, len(end)
+            for _ in range(d // 4 + 8):
+                r = epoch(r)[0]
+                if r is None:
+                    kept = 0
+                    break
+                kept = min(kept, next((n for n in range(min(len(end), len(r))) if end[-1 - n] != r[-1 - n]), len(end)))
+            worst = max(worst, len(end) - kept)
+        print(f"1^{d} 0^{z}: at most {worst} cells of the ordered end lost")
     else:
         sys.exit(__doc__)
 

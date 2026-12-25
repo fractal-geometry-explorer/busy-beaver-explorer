@@ -89,9 +89,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 2<sup>1527</sup> (about 10<sup>459</sup>) steps with <code>native_decide</code>, and in the first 2<sup>112</sup> steps by the kernel alone, by jumping over whole epochs.</p>
-      <p><b>Where a halt would come from.</b> The machine halts only in state F reading 0; F is entered only from E reading 1 and stepping right. In the first 10<sup>8</sup> steps F is entered 9,523,774 times and always reads a 1. Inside the token rules a halt is impossible (they are proved), so it could only come from a reset.</p>
-      <p><b>The twin.</b> Lean proves that this machine and <code>1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD</code> halt together unless the run ever reaches the right end of the tape in a bad way. None of the first 26 arrivals is bad. For some left words the next arrival would be bad and the two runs would part, so what is missing is a statement about the left words that occur.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 2<sup>26037</sup> (about 10<sup>7838</sup>) steps with <code>native_decide</code>, and in the first 2<sup>857</sup> steps by the kernel alone, by jumping over whole epochs.</p>
+      <p><b>Where a halt would come from.</b> The machine halts only in state F reading 0, and F is entered only from E reading 1 and moving right. Lean proves that this cannot happen as long as the epoch map, an explicit map from the right word at the start of an epoch to the next, can be applied.</p>
+      <p><b>The twin.</b> This machine and <code>1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD</code> follow the same epoch map from the same first word, so a proof that it can always be applied settles both. For other words it does become undefined and the two runs can part.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -150,8 +150,23 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The exact tape at the end of an epoch</h3>
-        <p>The right word at the start of an epoch splits into digits. For every such word, every register and every tape around it, Lean gives the tape at the moment the word is used up: how far the register has counted, and what each digit has become on the left. The reset that follows, which makes the next right word, is not covered.</p>
+        <p>The right word at the start of an epoch splits into digits. For every such word, every register and every tape around it, Lean gives the tape at the moment the word is used up: how far the register has counted, and what each digit has become on the left.</p>
         <p class="where"><code>epoch_end</code>, <code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/Epoch.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The law from epoch to epoch, for both machines</h3>
+        <p>The reset is a sweep over the left word that changes the state and the word on the right by one of six rules per element. Together with the exact tape at the end of an epoch this gives one explicit partial map from the right word at the start of an epoch to the next, which this machine and its twin both follow.</p>
+        <p class="where"><code>epoch_sound</code>, <code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/Reset.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>If the epoch map never becomes undefined, neither machine halts</h3>
+        <p>The map is undefined only where a word is too short: the last digit has the wrong form (a bad arrival), the word ends inside a digit, or a rule of the reset meets its end. The halting question of both machines is reduced to that. A halt can only come after the map has become undefined; whether it then comes is not claimed.</p>
+        <p class="where"><code>never_halts</code>, <code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/Reset.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt for 2<sup>857</sup> steps</h3>
+        <p>24 epochs of the map from blank tape, for both machines.</p>
+        <p class="where"><code>no_halt_epochs_kernel</code>, <code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/Epochs.lean</code></p>
       </div>
       <div class="card">
         <h3>Linked, and no halt, for 2<sup>112</sup> steps</h3>
@@ -175,6 +190,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt for 2<sup>26037</sup> steps</h3>
+        <p>40 epochs of the map from blank tape, for both machines: about 10<sup>7838</sup> steps.</p>
+        <p class="where"><code>no_halt_epochs_native</code>, <code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/Epochs.lean</code></p>
       </div>
       <div class="card">
         <h3>Linked, and no halt, for 2<sup>1527</sup> steps</h3>
@@ -244,7 +264,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The right end is damaged slowly and grows fast</h3>
-        <p>The ordered end of the right word (blocks 0<sup>3j</sup>1) is about a third of a word that grows by a quarter per epoch; at arrival 30 it holds 268 ones. In 11,927 epochs with random words in front of a short ordered end, all but 14 cost it at most two ones. A bad arrival needs all of them gone, but nothing proved here excludes a long unlucky streak. 33 arrivals were followed, all good.</p>
+        <p>The ordered end of the right word (blocks 0<sup>3j</sup>1) is about a third of a word that grows by a quarter per epoch; before epoch 33 it holds 493 ones. In 119,892 epochs with random words in front of a short ordered end, all but 89 cost it at most two ones. The map becomes undefined when the damage reaches the end of the word, and nothing proved here excludes a long unlucky streak.</p>
         <p class="where"><code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/py/epochmap.py</code></p>
       </div>
       <div class="card">
@@ -272,7 +292,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. What is missing: that no arrival at the right end is ever bad (this would also make the twin's question the same one), and the reset, the half of the epoch law that is still missing.</p>
+        <p>Not known. What is missing: that the epoch map can always be applied. That would settle both machines at once: neither would halt.</p>
       </div>
     </div>
   </section>

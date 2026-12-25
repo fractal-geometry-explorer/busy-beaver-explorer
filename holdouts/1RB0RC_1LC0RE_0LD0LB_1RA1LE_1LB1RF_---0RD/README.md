@@ -30,10 +30,14 @@ Open. Proved in Lean:
   `lean/Jump.lean`, kernel only); and with it no bad arrival, and no halt of either machine, in the first 2^112 steps
   (kernel only) and 2^1527 steps (`native_decide`), `lean/Linked.lean`;
 - the **end of an epoch** (`epoch_end`, `lean/Epoch.lean`, kernel only): the exact tape at the end of an epoch, for every right
-  word at its start.
+  word at its start;
+- the **reset** and with it the **law from epoch to epoch** (`epoch_sound`, `lean/Reset.lean`, kernel only): an explicit partial map
+  `epoch` on right words that both machines follow. If it can be applied for ever, neither machine halts (`never_halts`). It can be applied
+  at least 40 times from blank tape: no halt of either machine in the first 2^857 steps (24 epochs, kernel only) and 2^26037 steps
+  (40 epochs, `native_decide`), `lean/Epochs.lean`.
 
-Not proved: that no arrival is ever bad, and the reset, the other half of a law from epoch to epoch.
-Observed: no halt in 4.83·10^11 steps of the token model (`c/toksim.c`, exact step counts), and the epoch laws below.
+Not proved: that the epoch map can always be applied.
+Observed: no halt in 4.83·10^11 steps of the token model (`c/toksim.c`, exact step counts), and the overflow laws below.
 
 ## What it does
 
@@ -110,19 +114,40 @@ k = 0:      4 (t - 1) + 1 + form                   written  1 X
 k = e + 1:  2 floor((t - 1) / 2^e) + 1 + form      written  1 c 0 X    (c: the e low binary digits of t - 1)
 ```
 
-This holds for every right word, every register and every left word below it, and for the twin too. It is half of an epoch-to-epoch
-law; the other half, the reset that turns this left word into the next right word, is still run cell by cell. With both, an epoch
-needs one pass over the word: `epochmap.py check` finds the left words of `linkprog.py` at arrivals 8 to 22, and
-`epochmap.py run 33` passes 33 arrivals, all good.
+This holds for every right word, every register and every left word below it, and for the twin too.
 
-**Why "no bad arrival" is still open.** Call *ordered* the end of the right word made of blocks `0^(3j) 1` and a final `0 0 0`. Its digits have
-k = 0 and k = 1 only, and an epoch gives the same blocks back. In the run it is about a third of a word that grows by a quarter per epoch, and
-at arrival 30 it holds 268 ones. What stands left of it can damage it in two ways: a digit `0 1 0` just before it takes one of its 0s, and
-then the next 1 is lost and two blocks merge; or in the reset a carry runs back into it through blocks `0 0 0 1`. In random tests
-(`epochmap.py damage 3000 1`) most epochs cost no 1 or one, 1,074 of 11,927 cost two and 14 more than two (at most 7). So a long ordered end
-fails only after many unlucky epochs in a row, and in the run it grows far faster than it is damaged. But the damage depends on
-the middle of the word, which looks random, and no rule found here excludes such a streak. A proof needs a law for the middle, or
-a proof that the ordered end gains on average whatever the middle does.
+**The reset, exactly** (`lean/Reset.lean`, kernel only). If the last digit has k = 0, the end of the tape turns the head round (this is the good
+arrival) and it sweeps the left word from right to left. At its first visit to each element of the left word it is on the last cell of the
+element, in state B or D, and the cells from the next one on are a right word (its first letter without the 1 in front). Going past an element changes both by one of six rules, with the
+same σ as in the count:
+
+```
+X:  B, 0 u -> B, 1 0 1 u
+1:  B, 0 u -> B, 0 1 u        B, 1 0 1 u -> B, 0 0 0 0 u        D, w -> B, 0 σ(w)
+0:  B, w   -> D, 0 w          D, w -> D, σ(0 w)
+```
+
+The sweep starts at B, `0 0 0 0`; when it is past the left word in state B with the word `0 r`, the next epoch starts from `e | 0 r`. So one epoch is one
+pass over the right word and one over the left word (`epoch` in Lean and in `py/epochmap.py`), with no search and no fitted law. The left words it gives are those of
+`linkprog.py` at arrivals 1 to 22 (`epochmap.py check`). The map is undefined only where a word is too short: when the last digit has k > 0 (a bad
+arrival), when the word ends inside a digit, or when σ meets the end of the word during the reset. A halt of either machine can only come
+after that.
+
+**Why the question is still open.** Call *ordered* the end of the right word made of blocks `0^(3j) 1` and a final `0 0 0`. Its digits have
+k = 0 and k = 1 only, and an epoch gives the same blocks back. In the run it is about a third of a word that grows by a quarter per epoch;
+before epoch 33 it holds 493 ones. What stands left of it can damage it in two ways: a digit `0 1 0` just before it takes one of its 0s, and
+then the next 1 is lost and two blocks merge; or in the reset a carry runs back into it through blocks `0 0 0 1`. With random words in front of a short ordered end
+(`epochmap.py damage 30000 2`), 89 of 119,892 epochs cost more than two of its 1s (at most 7), and the map became undefined on 76 of 30,000
+words. So a long ordered end fails only after many unlucky epochs in a row, and in the run it grows far faster than it is damaged. But the damage depends on
+the middle of the word, which looks random, and no rule found here excludes such a streak.
+
+**The middle of the word** (observed, `epochmap.py zones 30`, `epochmap.py block D Z TRIALS`; no law found). An epoch leaves a prefix of the right
+word alone (about 13% of it), rewrites an active middle (about half of the word from epoch 16 on, 9,067 cells before epoch 31) and keeps
+the ordered end. The large blocks of 1s are made in the middle and then stay where they are for many epochs: `1^112` sits at position 2,629 from
+epoch 30 to epoch 35 at least. What damages the ordered end is a block of ones right before a long run of 0s: then each epoch takes
+4 ones off the block and moves the run of 0s about 24 cells into the ordered end, so a block of d ones costs it about 3d cells (`block 24 99 3`: 79 cells).
+Before epoch 31 the largest block has 112 ones and the ordered end 4,886 cells, more than ten times the cost. But the blocks come from the
+middle, whose content is not described by any rule found here, so their size is not bounded, and that bound is what a proof still needs.
 
 **The right word on its own.** Write the right word at a carry as `0 s`. While the top of the left word is a plain binary
 number, the machine adds 1 to it and replaces s by σ(s), whatever the left word is (d >= 2; u starts with 0):
@@ -151,10 +176,12 @@ frames are this machine's frames with the last tokens `1 0` of the right word re
 the next and 87 in the one after (its resets are 10 steps shorter).
 
 **Halting.** Only F0 halts; F is entered only from E1 (`1RF`). In 10^8 steps F is entered 9,523,781 times, always onto
-a 1. Inside the token rules this cannot happen (they are proved); a halt could only come from a reset.
+a 1. Inside the token rules this cannot happen (they are proved), nor inside a reset that the epoch map covers.
 
 ## How far it was run
 
+- Lean, whole epochs (`lean/Epochs.lean`): 2^857 steps (24 epochs, kernel only) and 2^26037, about 10^7838, steps (40 epochs, `native_decide`), both
+  machines. `lean --run` followed the map through 42 epochs.
 - Lean, joint run with jumps: at least 2^112 steps (kernel only) and 2^1527, about 10^459, steps (`native_decide`), 14 and 26
   arrivals at the right end (`lean/Linked.lean`). `py/linkprog.py show 30`: 30 arrivals, at least 2^3822 steps.
 - Lean: 10^7 steps (`native_decide`, list simulator), 2·10^9 (`no_halt_2e9`, the checked token simulator).
@@ -168,15 +195,10 @@ a 1. Inside the token rules this cannot happen (they are proved); a halt could o
 
 ## Open questions
 
-- Prove that no arrival at the right end is bad: this links the two machines for good (`halts_iff_of_never_bad`). It cannot be done from the end
-  of the tape alone (see "The link").
-- Prove the reset: for every left word L of the shape that occurs (now known exactly, `epoch_end`), the sweep from `L | 1 1 0` to the next frame. The
-  sweep is not a finite transducer on the cell pairs (a carry runs back into the part already written: a search
-  for a closed set of (state, buffer) pairs, buffers of 12 to 32 cells, did not close), so it needs a description of the left word at the end of an epoch (`(1 0)^i` and
-  `(1 X)^i` blocks of length about n).
+- Prove that the epoch map (`lean/Reset.lean`) can always be applied: then neither machine halts (`never_halts`). It cannot be done from the end
+  of the word alone (see "Why the question is still open"); it needs a law for the middle of the word.
 - Prove the overflow law (the gap recurrence and the marker walk) from the token rules, by induction on the counter
-  digits; with the reset this gives the epoch map, and the halting question becomes whether that map ever produces a
-  frame with no rule and no clean reset.
+  digits. The epoch map no longer needs it.
 - Why the epoch map is regular in the track length, and whether its regularity holds for all later epochs.
 
 ## Earlier approaches

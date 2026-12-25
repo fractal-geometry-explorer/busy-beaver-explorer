@@ -113,6 +113,12 @@
    "where": "<code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py run 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA--- 300</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in more than 10<sup>4136</sup> rounds",
+   "text": "The same operations in C++ with exact big integers: 36,134 births of a cursor in 8 minutes, no halt, and never a <code>110</code> or <code>1110</code> directly before a separator, which every known halt needs. The program has the same tapes as the Python simulator at seven checkpoints up to 2,500 births. Every round takes at least one step, so the step count is larger.",
+   "where": "<code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/c/births.cpp</code>, <code>run 1RB A 480</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt?",
    "text": "Unknown. A halt needs the pattern 1101 A&gt;1, which a single cursor among long runs never makes; it could only come from a collision of cursors with short runs, and which collisions happen depends on the exact run lengths and budgets.",

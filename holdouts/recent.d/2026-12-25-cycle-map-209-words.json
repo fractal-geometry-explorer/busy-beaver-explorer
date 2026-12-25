@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A cycle machine reduced to a map on a short word, with a left end of 209 words",
+ "text": "One cycle of 1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA--- turns the word left of its last gap into the next such word, and in every test only the gap's remainder mod 4 matters. Large gaps inside the word act as walls and grow by 3/2 per cycle. With random gap lengths, 5.9 million cycles gave no halt, and the word before the first large gap took only 209 values; the machine's own run stays inside them after five cycles. This suggests that it never halts. It is not a proof, and the machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---"
+ ]
+}

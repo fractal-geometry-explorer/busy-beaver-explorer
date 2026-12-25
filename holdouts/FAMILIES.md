@@ -33,7 +33,7 @@ Each family now also shows three things read from today's files:
 | 12 | **[R12](#r12-two-word-sweepers-base-3-and-binary-counters-side-by-side-11-machines)** Two-word sweepers: base-3 and binary counters side by side | 11 | proof 10 · decode 1 | lemma 10 | 2 on 8 | decode the middle first | low |
 | 13 | **[R13](#r13-shifted-run-quartet-f09-4-machines)** Shifted-run quartet (F09) | 4 | proof 2 · decode 1 | - | none | transfer theory for the shifted run | medium-low |
 | 14 | **[R14](#r14-block-lists-rewritten-like-a-cellular-automaton-blocks-of-4k3-ones-6-machines)** Block lists rewritten like a cellular automaton (blocks of 4k+3 ones) | 6 | proof 6 | nearly 6 | 1 on 6 | none yet | low |
-| parked | **[R15](#r15-collatz-like-maps-and-cryptids-parked-90-machines)** Collatz-like maps and cryptids (parked) | 90 | hunt 8 · neither 20 · model 12 · proof 42 · decode 8 | lemma 2 · orbit 60 | 5 on 8 | halt hunts on proved maps only | very low |
+| parked | **[R15](#r15-collatz-like-maps-and-cryptids-parked-90-machines)** Collatz-like maps and cryptids (parked) | 90 | hunt 8 · neither 20 · model 12 · proof 43 · decode 7 | lemma 2 · orbit 60 | 5 on 8 | halt hunts on proved maps only | very low |
 | - | **[F01](#f01-periodic-blocks-driven-by-a-bounded-engine-rest-36-machines)** Periodic blocks driven by a bounded engine (rest) | 36 | model 3 · proof 18 · decode 15 | lemma 4 · orbit 11 · nearly 2 | 1 on 1 | no shared technique found | |
 | - | **[F02](#f02-clock-and-word-and-two-counter-shift-overflow-counters-rest-13-machines)** Clock-and-word and two-counter shift-overflow counters (rest) | 13 | model 1 · proof 6 · decode 6 | lemma 2 · orbit 3 | 2 on 6 | no shared technique found | |
 | - | **[F03](#f03-binary-counters-with-markers-epochs-and-resets-rest-8-machines)** Binary counters with markers, epochs and resets (rest) | 8 | proof 5 · decode 3 | pair 2 · nearly 2 | 1 on 1 | no shared technique found | |
@@ -46,7 +46,7 @@ Each family now also shows three things read from today's files:
 
 R00, the outside proofs awaiting compilation, is empty: Compiled on 21 and 22 November 2026 (`tools/coq/busycoq/prs-43-68`): every machine proof in PRs 43 to 68 compiles, including PR 60's 836 native_compute jobs, and all 34 machines moved to decided.
 
-In all: routes hunt 11 · neither 46 · model 47 · proof 228 · decode 126 · none 5; on the board 211 (lemma 38 · pair 22 · orbit 132 · nearly 19); 90 machines have a thread.
+In all: routes hunt 11 · neither 46 · model 47 · proof 229 · decode 125 · none 5; on the board 211 (lemma 38 · pair 22 · orbit 132 · nearly 19); 90 machines have a thread.
 
 ## Recommended next attacks
 
@@ -56,7 +56,7 @@ Read from the columns above (9 December 2026); these point at gaps, they are not
 - **Cheap machines with no thread:** 47 machines are on the `lemma` or `pair` tier of the board or on route `verify` or `hunt` and have no thread (F01 4, F02 1, F03 2, F09 1, F10 1, F11 6, R01 20, R05 3, R12 3, R15 6); they are listed in the next section.
 - **Halt hunts:** 11 machines are on route `verify` or `hunt`; 5 of them have a thread.
 - **Structural lemmas:** 38 machines are on the `lemma` tier; 19 of them have a thread.
-- **Decode first:** 126 machines have no random model yet (route `decode`), 37 of them with a thread; the residual F families hold most of them.
+- **Decode first:** 125 machines have no random model yet (route `decode`), 37 of them with a thread; the residual F families hold most of them.
 
 ## Cheap machines with no thread
 
@@ -496,7 +496,7 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 
 **Odds.** very low for non-halting; occasional halts.
 
-**Now (9 December 2026).** Routes: hunt 8 · neither 20 · model 12 · proof 42 · decode 8. Board: lemma 2 · orbit 60. Threads: Prove every phase-orbit local run ends; Continue the 1RB0RC_1LC1RE halt hunt; Hunt for the halt of 1RB0LE_1LC1RA_1RA1LD; Hunt for the halt of 1RB1RF_0LC0RF; Hunt the BMO problem 8 machine further.
+**Now (9 December 2026).** Routes: hunt 8 · neither 20 · model 12 · proof 43 · decode 7. Board: lemma 2 · orbit 60. Threads: Prove every phase-orbit local run ends; Continue the 1RB0RC_1LC1RE halt hunt; Hunt for the halt of 1RB0LE_1LC1RA_1RA1LD; Hunt for the halt of 1RB1RF_0LC0RF; Hunt the BMO problem 8 machine further.
 
 | machine | standing | community class | table set | 13 Nov family | route | board | notes |
 |---|---|---|---|---|---|---|---|
@@ -555,7 +555,7 @@ On the `lemma` or `pair` tier of the board, or on route `verify` or `hunt`, and 
 | [`1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA`](1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA/README.md) | cryptid | Quadratic Mess | - | F12 | proof | - | DeepMind: map |
 | [`1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA`](1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA/README.md) | open | Bell-like | - | F04 | proof | - |  |
 | [`1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---`](1RB0LE_1LC1RA_1RA1LD_0LC0LA_0RE1RF_0RC---/README.md) | cryptid | Cubic Mess | - | F12 | hunt | orbit | DeepMind: map; thread: Hunt for the halt of 1RB0LE_1LC1RA_1RA1LD |
-| [`1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---`](1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/README.md) | open | Bell-like | - | F04 | decode | - |  |
+| [`1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---`](1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/README.md) | open | Bell-like | - | F04 | proof | - |  |
 | [`1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA`](1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA/README.md) | cryptid | Quadratic Mess | - | F01 | proof | orbit | halts-iff map in Lean; DeepMind: map |
 | [`1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB`](1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/README.md) | cryptid | Quadratic Mess | - | F12 | proof | orbit | halts-iff map in Lean; DeepMind: map |
 | [`1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD`](1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/README.md) | cryptid | Cubic Mess | - | F12 | hunt | orbit | halts-iff map in Lean; DeepMind: map; thread: Continue the 1RB0RC_1LC1RE halt hunt |

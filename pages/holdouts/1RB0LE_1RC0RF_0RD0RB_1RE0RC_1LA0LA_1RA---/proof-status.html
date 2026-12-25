@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The run is a sequence of cycles. Cycle n starts at <code>P 1^3 0^K 1 E&gt;0</code> with a gap of K &asymp; 3&middot;2<sup>n</sup> zeros. Sweeps then fill the gap from the right, four 0s per sweep; one pass to the left end and one back rewrite the prefix P and open the next gap, K' = 2K &minus; c. Lean proves the fill sweep and any number of them at once (kernel), and that the run from blank tape follows them. A C simulator that jumps over the fill sweeps runs 28 cycles, 1.06&middot;10<sup>17</sup> steps, with no halt; it agrees exactly with direct simulation through cycle 12. The prefix holds smaller gaps that grow by factors near 1.36 to 1.5 per cycle, an irregular hierarchy with no visible closed form.</p>
+      <p><b>The question is open.</b> The run is a sequence of cycles. Cycle n starts at <code>P 1^3 0^K 1 E&gt;0</code> with a gap of K &asymp; 3&middot;2<sup>n</sup> zeros. Sweeps then fill the gap from the right, four 0s per sweep; one pass to the left end and one back rewrite the prefix P and open the next gap, K' = 2K &minus; c. Lean proves the fill sweep and any number of them at once (kernel), and that the run from blank tape follows them. A C simulator that jumps over the fill sweeps runs 28 cycles, 1.06&middot;10<sup>17</sup> steps, with no halt; it agrees exactly with direct simulation through cycle 12. The prefix holds smaller gaps that grow by factors near 1.36 to 1.5 per cycle, an irregular hierarchy with no visible closed form. The next prefix depends only on the prefix and K mod 4 (proved in Lean for every prefix and every long gap). In tests, large gaps inside the prefix act as walls, and the word before the first one takes only 209 values, none leading to a halt. This suggests that the machine never halts, but it is not proved.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -129,6 +129,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The run follows it</h3>
         <p>From blank tape the machine is at the fill record with z = 95, m = 2 after 3,224 steps (<code>reach3224</code>, list simulator evaluated by the kernel), and 23 sweeps and 5,152 steps later at z = 3, m = 94 (<code>reach_fill_end</code>).</p>
         <p class="where"><code>lean/Macro.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The mod 4 rule for one cycle</h3>
+        <p>Write a cycle start as <code>P 0^K 1 E&gt;0</code>, with P any finite word. For every P and every remainder of K mod 4, one of three things holds: from some gap on, every gap of that remainder leads to the same next word P', with K' = 2K + c; or the machine halts for every such gap; or the cycle takes longer than any fixed number of steps once the gap is long enough (<code>mod_four</code>). One symbolic run that ends proves the rule for all longer gaps (<code>lift</code>). For the word of cycle 5 it holds for every K &ge; 4, with K' = 2K + 9, 2K &minus; 1, 2K + 1, 2K &minus; 1 (<code>map5</code>).</p>
+        <p class="where"><code>lean/CycleMap.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Blank tape to cycle 15 by the rule</h3>
+        <p>Ten applications of the rule take the run from cycle 5 (step 3,194) to the start of cycle 15, K = 97,687 with a word of 270 cells, after more than 1.59&middot;10<sup>9</sup> steps (<code>reach15</code>). So there is no halt before that, by the kernel alone.</p>
+        <p class="where"><code>lean/CycleMap.lean</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10,000 steps</h3>
@@ -181,6 +191,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The region-memo accelerator <code>tools/py/bbtools/regaccel.py</code> ran the mirrored table (so that the counter is at the left end), with blocks of 6 cells, from blank tape for 3600 seconds and reached step 4.45&times;10<sup>4173</sup> without a halt. It keeps the tape run-length coded and, for each stretch of tape from the left end, a macro (the run until the head first leaves that stretch) computed by a symbolic run of the machine with the long runs as variables; a macro is used only when the linear inequalities its symbolic run assumed hold, otherwise the stretch is run again by the same recursion. So the run is exact, step count included. Check: 4 configurations of this run (every time the head faced blank tape on the right, up to 2&times;10<sup>9</sup> steps) agree cell for cell with a direct run (<code>tools/py/regcheck.py</code>). This is a bounded run and says nothing about later steps.</p>
         <p class="where"><code>python3 tools/py/bbtools/regaccel.py 1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA--- 6 3600 mirror</code>; <code>holdouts/regaccel.json</code></p>
       </div>
+      <div class="card">
+        <h3>One cycle as a map on the prefix</h3>
+        <p>With P the word left of the last gap K, the next P depends only on P and K mod 4, and K' = 2K + c: 2,400 of 2,400 cases tested (in one of them two cycles are counted and K' = 4K + c), and 16 cycles of the run from blank tape predicted with a short gap. For P = <code>A 0^g 1^3</code> with g large, the next word before that gap depends only on A, K mod 4 and g mod 8, and the gap becomes 3g/2 + c: 1,392 of 1,392 cases. The first law is now proved in Lean (claim 'The mod 4 rule for one cycle'); the one about gaps inside P rests on these tests.</p>
+        <p class="where"><code>c/cyclemap.c</code>, <code>py/check_map.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The left end takes 209 words</h3>
+        <p>In 5.9 million cycles in which every gap of 33 or more zeros got a new random odd length, there was no halt, and the word before the first such gap took 209 values. In the machine's own run (accelerated, 2,042 cycles, 10<sup>1,233</sup> steps) every cycle after the fifth has one of these words there.</p>
+        <p class="where"><code>c/freegaps.c</code>, <code>py/check_map.py far 60</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -199,12 +219,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At 10^9 steps the visits to the tape ends follow 14 kinds of change, and the 10 most common cover 100% of them, so the run inside a phase is a short rule table (below). Changes stay near the ends (only 0% of visits reach the far half; median 2 words changed). The accelerated run (rleaccel_rec, setting 4b) reached about 10^791 steps. Commonest kinds: R-end visits C→C (19976 times): x0 at N5 → x0 − 4; x1 at N1 → x1 + 4 | R-end visits D→C (4 times): x0 at N1 → x0 − 2; z0 → 3; z1 → 2, rewriting 1 to 10 c^* 0 c^* at N0 | R-end visits C→C (4 times): x0 at N4 → x0 − 4; z0 → 4, rewriting nothing to a^* at N0.</p>
         <p class="where"><code>holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
+      <div class="card">
+        <h3>Probably a finite table</h3>
+        <p>The two results above suggest that large gaps act as walls, that each stretch between two walls moves through a table that does not depend on the lengths, and that the machine never halts. Missing: a proof of the law for the gaps inside the prefix, and whether the stretches between later gaps are finite in number (806 were seen in 512,000 cycles and the count still grows slowly). A closure that keeps the right side exactly and cuts the left side at large gaps reached a halt for every cut tried (6 to 41 zeros), on paths the machine does not follow.</p>
+        <p class="where">README</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The fill phase is understood and proved. The passes that rewrite the prefix are not: they act like a hierarchy of counters whose gaps grow at incommensurate rates, and no invariant is known that keeps <code>B&gt;1 1</code> away.</p>
+        <p>Not known. One cycle is proved to be a map on the prefix that uses only K mod 4. How that map behaves when it is repeated is not understood: the prefix gaps act like a hierarchy of counters whose gaps grow at incommensurate rates, and no invariant is known that keeps <code>B&gt;1 1</code> away. The closest route is the finite table described above.</p>
       </div>
     </div>
   </section>

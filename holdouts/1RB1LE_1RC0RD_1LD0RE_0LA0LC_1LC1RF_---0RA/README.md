@@ -28,9 +28,12 @@ Open. Proved in Lean (the same development as for the twin `1RB0RC_1LC0RE_0LD0LB
   `../1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/`; explanation in the twin's README, "The link".
 
 - the exact tape at the end of an epoch for every right word at its start (`epoch_end` in the twin's `lean/Epoch.lean`, stated for
-  the common table).
+  the common table);
+- the law from epoch to epoch (`epoch_sound` in the twin's `lean/Reset.lean`): both machines follow one explicit partial map on right words, and
+  if it can be applied for ever neither halts (`never_halts`). It can be applied 40 times: no halt in the first 2^857 steps (kernel only)
+  and 2^26037 steps (`native_decide`), the twin's `lean/Epochs.lean`.
 
-Not proved: that no arrival is ever bad, and the reset, the other half of a law from epoch to epoch. Until then a proof for the twin does not
+Not proved: that the epoch map can always be applied. Until then a proof for the twin does not
 transfer by itself.
 
 ## What it does

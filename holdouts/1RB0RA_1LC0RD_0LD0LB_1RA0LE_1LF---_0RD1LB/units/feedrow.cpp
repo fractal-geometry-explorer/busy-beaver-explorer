@@ -34,6 +34,7 @@ static string text(const vector<U>&u){ vector<string> w; for(size_t i=0;i<u.size
 static string regular(const vector<U>&u,int&front){ auto same=[&](size_t i,size_t P){ return u[i].gap==u[i-P].gap&&u[i].kind==u[i-P].kind&&u[i].mid==u[i-P].mid; }; int best=1<<30; string r; size_t n=u.size();
   for(size_t P=1;P<=2&&n>4;P++){ size_t i=n; while(i-->P+1&&same(i,P)); int f=(int)i-(int)P+1; if(f<best-(int)P+1){ best=f; r=""; vector<U> x(u.begin()+f,u.begin()+f+P); if(P==2&&(x[0].gap>x[1].gap)) swap(x[0],x[1]); for(auto&y:x) r+=(r.empty()?"":" ")+to_string(y.gap)+(y.kind==2?"u":y.kind==4?"v":"?")+to_string(y.mid); } }
   front=best; return r; }
+#ifndef FEEDROW_LIB
 int main(int c,char**v){ if(c<5) return 1; string mode=v[1]; vector<U> u0=parse(v[2]),u; string a=tocells(u0); ll k=0;
   if(mode=="show"){ Feed f(a,atoi(v[3])); string w=expand(v[4]); ll every=c>5?atoll(v[5]):w.size();
     for(char x:w){ if(!f.feed(x-'0')){ puts(f.halt?"HALT":f.fits?"nothing left":"the phase does not fit"); break; } if(++k%every==0||k==(ll)w.size()){ f.row(u); printf("%lld trips, first cell %lld: %s\n",k,f.at,text(u).c_str()); } }
@@ -44,3 +45,4 @@ int main(int c,char**v){ if(c<5) return 1; string mode=v[1]; vector<U> u0=parse(
   else { ll trips=atoll(v[3]),tries=atoll(v[4]); mt19937 g(atoi(v[5])); ifstream r(v[6]); int n; r>>n; vector<array<int,4>> R(n); for(auto&x:R) for(int&y:x) r>>y;
     for(ll t=0;t<tries;t++){ Feed f(a,g()%2*2); int j=g()%n; bool ok=true; for(k=0;k<trips&&ok;k++){ int l; do l=g()%4; while(R[j][l]<0); j=R[j][l]; ok=f.feed(l); } finish(f,ok,"-"); } }
   printf("%lld runs, halts %lld, given up %lld; smallest gap in a regular part %d\n",runs,halts,lost,low); for(auto&x:res){ ll n=0; for(auto&y:x.second) n+=y.second; printf("  %-40s %8lld runs, units in front: %d to %d   e.g. %.60s\n",x.first.c_str(),n,x.second.begin()->first,x.second.rbegin()->first,ex[x.first].c_str()); } }
+#endif

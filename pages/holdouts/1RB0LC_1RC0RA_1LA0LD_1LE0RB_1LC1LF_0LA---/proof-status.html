@@ -187,6 +187,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/py/births.py run 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA--- 300</code></p>
       </div>
       <div class="card">
+        <h3>No halt in more than 10<sup>3745</sup> rounds</h3>
+        <p>The same operations in C++ with exact big integers: 52,397 births of a cursor in 8 minutes, no halt, and never a <code>110</code> or <code>1110</code> directly before a separator, which every known halt needs. The program has the same tapes as the Python simulator at seven checkpoints up to 2,500 births. Every round takes at least one step, so the step count is larger.</p>
+        <p class="where"><code>holdouts/1RB0LE_1RC1RF_1RD0RA_1LE0RC_1LC0LD_0RD---/c/births.cpp</code>, <code>run 1LC A 480</code></p>
+      </div>
+      <div class="card">
         <h3>Cursor core: exact block-list hunt</h3>
         <p>The token simulator of the core runs 2.6·10<sup>13</sup> steps from blank tape without a halt. The tape held <code>1111</code> at two round starts only, rounds 76 and 807 (<code>| 1 &quot;1110&quot; 3</code> and <code>| 1 &quot;1110&quot; 9</code>, a 1110 that walked on, not followed by a separator); the only cell words seen directly before a separator are <code>&quot;1&quot;</code> and <code>&quot;0&quot;</code>. At step 3,765,234,912 the simulator's tape equals a plain C simulation cell for cell.</p>
         <p class="where"><code>README.md</code> (The cursor core)</p>
