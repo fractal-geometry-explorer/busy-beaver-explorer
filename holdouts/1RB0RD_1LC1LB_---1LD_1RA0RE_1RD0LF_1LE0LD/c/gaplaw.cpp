@@ -2,7 +2,7 @@
  *   gaplaw steer K SECONDS SEED   truly reachable right sides: random left tapes, steered toward right sides with a K-cell piece not seen before.  Checks the rules at every
  *                                 fresh visit and stops at a break or a halt (printing the left tape).
  *   gaplaw step SECONDS SEED      random right sides that obey the rules, head at a fresh cell in either row, random left tape, run to the next fresh visit: counts the
- *                                 rules broken there and the halts.  A halt here is not a halt of the machine: the right side need not be reachable. */
+ *                                 starts whose whole new right side breaks a rule, and the halts.  A halt here is not a halt of the machine: the right side need not be reachable. */
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
@@ -19,10 +19,11 @@ enum { O = 700, N = 2200 };
 static char t[N + 9];
 static long judged; /* 0001s met after a 11 */
 
-/* cells [s,b): 0 = the rules hold, 1 = front, 2 = 0001, 3 = 00001, 4 = 0001 after a 1111, 5 = 11100.  left = row goL (s is the first cell on the right); else goR, with s-1 the unread cell */
+/* cells [s,b): 0 = the rules hold, 1 = front, 2 = 0001, 3 = 00001, 4 = 0001 after a 1111, 5 = 11100, 6 = 00111.  left = row goL (s is the first cell on the right); else goR, with s-1 the unread cell */
 static int rules(int s, int b, bool left) {
   vector<int> g; /* gaps since the last 11, or since the front */
-  bool have = false;
+  vector<int> before; /* the 00-gaps between the last two 11s */
+  bool had = false, have = false;
   int w1 = 0, w2 = 0, w3 = 0; /* the last three walls, by their second cells */
   int run = 1, last = s; /* last: second cell of the last 11 */
   for (int i = s + 1; i < b; i++) {
@@ -45,6 +46,7 @@ static int rules(int s, int b, bool left) {
       if (!t[w3] || d % 4 != 1 || d < 5) return 5;
     }
     w3 = w2; w2 = w1; w1 = i;
+    if (t[i] && w2 && i - w2 == 1 && w3 && !t[w3] && w2 - w3 == 2 && !(had && before.size() == 1 && before[0] % 4 == 0)) return 6; /* 00111 */
     if (t[i]) {
       if (!have) {
         size_t n = g.size();
@@ -52,6 +54,7 @@ static int rules(int s, int b, bool left) {
                        : t[s] == 0 && n >= 1 && g[0] == 1 && ((n == 1 && run >= 4) || (n >= 2 && g[1] >= 5));
         if (!ok) return 1;
       }
+      had = have; before = g;
       have = true;
       last = i;
       g.clear();
@@ -132,7 +135,7 @@ static int steer(int K, double T) {
 
 static int step(double T) {
   enum { LEN = 64 };
-  long runs = 0, visits = 0, halts = 0, broken[6] = {0};
+  long runs = 0, visits = 0, halts = 0, broken[7] = {0};
   while (now() < T) {
     memset(t, 0, sizeof t);
     int q = 60 + rnd() % 140, wall = 60 + rnd() % 80, e = O;
@@ -161,10 +164,10 @@ static int step(double T) {
       if (!r) { halts++; printf("halt from right side %s%s\n", start.c_str(), R.substr(0, far - O).c_str()); break; }
       if (read >= low) continue;
       low = read;
-      if (r == 2 || (left && p == low)) { visits++; broken[rules(r == 2 ? p + 1 : p, far, left)]++; break; }
+      if (r == 2 || (left && p == low)) { visits++; broken[rules(r == 2 ? p + 1 : p, far > e ? far : e, left)]++; break; }
     }
   }
-  printf("step: right sides %ld, reached a fresh cell %ld, halts %ld, rules broken: front %ld, 0001 %ld, 00001 %ld, 1111 %ld, 11100 %ld\n", runs, visits, halts, broken[1], broken[2], broken[3], broken[4], broken[5]);
+  printf("step: right sides %ld, reached a fresh cell %ld, halts %ld, rules broken: front %ld, 0001 %ld, 00001 %ld, 1111 %ld, 11100 %ld, 00111 %ld\n", runs, visits, halts, broken[1], broken[2], broken[3], broken[4], broken[5], broken[6]);
   return 0;
 }
 int main(int c, char **v) {

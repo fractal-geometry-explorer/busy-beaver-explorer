@@ -240,7 +240,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Length rules that speak against a halt</h3>
-        <p>Whenever the head meets a left cell for the first time, the tape to its right seems to obey five rules about distances. The main one: from the last 11 to a 0001 there is one gap divisible by 4, or a gap of 10, 14, 18, &hellip; and then a gap of 3. The halting pattern has a gap of 2 there. The rules held at every one of 99,667,772 such moments. They are not proved, and they are not yet enough: of 13,381,082 random right sides that obey them, none broke a rule at the next new cell, but one halted on the way.</p>
+        <p>Whenever the head meets a left cell for the first time, the tape to its right seems to obey six rules about distances. The main one: from the last 11 to a 0001 there is one gap divisible by 4, or a gap of 10, 14, 18, &hellip; and then a gap of 3. The halting pattern has a gap of 2 there. The first five rules held at 99,667,772 such moments, and all six at 58,321,857 more. They are not proved, and they do not keep themselves true: of 8,886,230 random right sides that obey them, none halted before the next new cell, but 742,243 broke a rule there. An earlier version of this page wrongly said that none did.</p>
         <p class="where">README, <code>c/gaplaw.cpp</code></p>
       </div>
     </div>
