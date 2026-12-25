@@ -192,6 +192,26 @@ can be checked against directly, and a Lean-checked lower bound on how far the r
 The generic part (`OrbitCore.lean`) works for any replay certificate in the format of `Pieces.lean`; the mirror
 machine 1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA uses the same file with its namespace changed.
 
+## The node map with exact step counts: no halt in 10^25,144 steps (25 December 2026)
+
+`c/deep.cpp` runs the node map of `classes_mod2.json.gz` with GMP integers and counts the steps exactly. 25 minutes took it
+through 38,253,568 nodes to more than **10^25,144 steps**, with counts of about 12,572 digits, and no halt. DeepMind states 10^14,556
+for this machine, without saying how it was reached. The earlier 10^6 nodes of `nodemap.py` already stood for 10^4,062
+steps, but nothing counted them: the 10^382 in our lists came from the run-length simulator.
+
+- **Steps per piece.** `py/closure/stepcost.py` runs every piece on a plain simulator (`c/leg.c`) at all x with |x| <= 3
+  and at 4 random x, and fits the number of steps. It is a polynomial of degree at most 2 on all 3,768 pieces, and all
+  9,429 runs end on the predicted tape.
+- **Against the run from blank tape** (`c/blank.c`): the first 10 nodes, to step 2,309,287,360, are the same tapes at the
+  same steps. The nodes thin out fast: the 11th is already past 2·10^10 steps.
+- **Against the older accelerated simulator** (`py/closure/crosscheck.py`): all 1,590 nodes it shows up to 10^149 steps
+  are the same tapes at the same steps. After 10^5 nodes the counts equal those of `pqmap.py`.
+- **Distance to the lines.** A and B with P and Q odd were visited 8,077 times. The closest approach relative to the size
+  of the counts was a factor 10^-4.3, about what random numbers would give. The digits of the counts grow like the
+  square root of the number of nodes, so a run ten times longer gets about three times as many digits.
+
+State at the end (after 38,253,568 nodes), to compare another run: class 16, step mod 2^61-1 = 74121786227644349, counts mod 2^61-1 = 1894707946456968031 888938032113831641.
+
 ## Open, and next steps
 
 - The machine is a two-register process on (P, Q) with one halting shape. Halting from blank tape is the question
@@ -223,6 +243,12 @@ python3 $D/hline.py plain
 python3 $D/hline.py run 120 $D/classes_mod2.json.gz
 python3 $D/nodemap.py $D/classes_mod2.json.gz 1000000          # the node map, exact, about 8 minutes
 python3 $D/pqmap.py table $D/classes_mod2.json.gz               # the closed (P, Q) map; more in py/closure/PQMAP.md
+python3 $D/stepcost.py $D/classes_mod2.json.gz /tmp/m1.txt      # steps of every piece, 5 seconds
+g++ -O2 -march=native -o /tmp/deep $D/../../c/deep.cpp -lgmpxx -lgmp      # needs libgmp-dev
+/tmp/deep /tmp/m1.txt 20791 35 300 1e10 -w 87:-3,1,16 -w 164:-3,1,24      # 5 minutes: 10^15,600 steps
+/tmp/deep /tmp/m1.txt 20791 35 60 3500 -t /tmp/t1 3500 && python3 $D/crosscheck.py $D/classes_mod2.json.gz /tmp/t1 45 0
+python3 $D/nodetapes.py $D/classes_mod2.json.gz /tmp/t1 1e10 > /tmp/x1    # the tapes, for the direct run (10 seconds)
+gcc -O2 -o /tmp/blank $D/../../c/blank.c && /tmp/blank 1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD F 2e10 < /tmp/x1
 ```
 
 <!-- related machines: written by holdouts/related.py -->
