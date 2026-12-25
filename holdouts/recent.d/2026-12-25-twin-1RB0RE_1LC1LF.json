@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two open wall counters are one table with two starts",
+ "text": "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA is 1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC--- started in another state. Their tables differ in one move, but Lean proves that it only costs two extra steps. The 17 sweep rules, for carries of any length, are now proved for this machine too. An exact run passed 10^503 steps without a halt; the closest approach to one came early, at sweep 10,389. The two runs have not met so far, so an answer for one does not yet answer the other. Both machines stay open.",
+ "rests": "Lean kernel (Twin.lean, Sweeps.lean); the long run is computation",
+ "machines": [
+  "1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA",
+  "1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---"
+ ]
+}

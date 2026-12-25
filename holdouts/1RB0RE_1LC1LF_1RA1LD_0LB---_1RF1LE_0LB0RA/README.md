@@ -70,28 +70,72 @@ Lists at visits to the left end, to step 1.86*10^10 (`edges`, then `tok.py a=110
   not yet decoded.
 
 Taken together, the tape is a base-4 counter that counts down. Position i has weight 4^i: one visit to the left
-end removes one unit from every digit. Halting would need one of the borrow events to produce D reading a 1. An
-exact borrow rule, and its Lean proof (as for `halts_iff` in `1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB`), is the
-remaining work.
+end removes one unit from every digit. Halting would need one of the borrow events to produce D reading a 1. The
+exact rule is in the next section.
+
+## The same machine as `1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---`, started in another state (25 December 2026)
+
+Rename the states A B C D E F to E C D F A B. The table then differs from that of
+[`1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---`](../1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/README.md) in one place: D on a 0 moves left here (`0LB`) and right there
+(`0RB` in our names). This does not matter. D is entered only from C on a 1, so the cell to its right is a 1. After the
+move to the right the other machine needs two more steps (`1LF`, `0LB`) and then has exactly our tape and state.
+
+So this machine halts from blank tape if and only if the other table, started in its state E, halts from blank tape
+(Lean, kernel: `halts_iff` and `halts_iff_blank`, `lean/Twin.lean`). The other holdout is that table started in A. The
+two runs are therefore two orbits of one system. This does not show that they halt together: in the first 450,000 sweeps
+of each run (to about 10^11 steps) they have no sample tape in common.
+
+What is known about the other machine now holds here:
+
+- **The digits.** When B reads a 0 at the right end, the tape is a sea of the word `100` with walls `S0` = `1000`,
+  `S1` = `110`, `S2` = `10000`, `S3` = `1010` (and `S` = `10` at the left end). A wall and the run of `100` on its left
+  are a digit of a base-4 counter with its lowest digit at the right. Each sweep adds one. `py/digits.py check 1e7`
+  compares this model with the direct run: 3,410 sweeps, no mismatch.
+- **The rules.** `lean/Sweeps.lean` (written by `py/sweeps.py`, Lean kernel) proves the 17 sweep rules for this machine,
+  with its own step counts, for a carry over any number of digits. They cover the usual sweep, the overflow, the merger
+  of two walls and the left end, and no rule passes through a halt. This is the exact borrow rule that the sections above
+  were missing.
+- **Where it can halt.** Only when a digit runs out next to a wall. `py/hunt.py mergers` runs all 15,960 cases of the
+  other machine's merger table on both tables: the same outcome every time, 15,409 back to digits and 551 halts. The
+  halts need a digit that dies next to a wall in phase S1 (K = 1), with a drift Δ of exactly 2, 6 or 10 to the digit on
+  its right.
+
+## No halt in more than 10^503 steps, and the closest approach came early (25 December 2026)
+
+`py/hunt.py run 45 1e5` follows this machine with the event engine of the other one: stretches of plain sweeps in closed
+form, every other sweep run symbolically on this machine's table. At 60 landing points (72,033 sweeps) it agrees with
+the sweep-by-sweep model. In 45 seconds it passed 10^503 sweeps, and a sweep takes at least one step, so there is no halt
+in the first 10^503 steps. The tape then has more than 800 digits.
+
+At the landing points it lists every digit with K = 1 that will die before its left and right neighbours. The smallest Δ
+on that list is **482**, at sweep 10,389; a halt needs 2, 6 or 10. New pairs keep appearing (252 different Δ in the
+run, up to its end), but with far larger Δ: the smallest that first appears after sweep 10^10 is about 5.5·10^11, at sweep
+10^74, and after sweep 10^100 every new one is above 10^98. So a halt looks unlikely, but that is an observation about this run and
+not a proof.
 
 ## Status
 
-Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), and the two shift rules of a
-sweep (`lean/Rules.lean`). C: no halt in 10^9 steps. The base-4 picture is a heuristic read off the run.
+Open. Lean: the halting configurations and no halt in 10^7 steps (`lean/Blank.lean`), the two shift rules of a sweep
+(`lean/Rules.lean`), the 17 sweep rules (`lean/Sweeps.lean`) and the tie to `1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---`
+(`lean/Twin.lean`). Exact digit model: no halt in 10^503 steps.
 
 ## For later
 
-- Find the exact zigzag rule at a block boundary, i.e. how many words the left block loses per word added to the
-  right block, and prove it with symtm. This needs the digit gadget of about four shapes (`c^3`, `c^2 b 1`,
-  `a c^2`, `c^2 0`, ...), seen between steps 944 and 2,569.
-- From that rule, derive the map on lists, including refills, and check it against the rows above.
-- Then ask whether a refill can ever produce D reading a 1 (the halting transition).
+- Any closed set of digit configurations found for `1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---` that also contains a sample tape of this
+  run settles this machine as well, by the tie above. A proof should therefore be tried for both starts at once.
+- What is missing is a reason why Δ = 2, 6, 10 never meets K = 1. The rules that set K and Δ at each birth and merger are
+  in the other folder (`lean/Events.lean` there).
 
 ## Check
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/lean/check.sh
 python3 holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/lean/rules.py | diff - holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/lean/Rules.lean
+python3 holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/py/sweeps.py | diff - holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/lean/Sweeps.lean
+python3 holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/py/digits.py check 1e7
+python3 holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/py/hunt.py test 60
+python3 holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/py/hunt.py mergers       # about 1 min
+python3 holdouts/1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/py/hunt.py run 45 1e5
 ```
 
 ## Deep exact run

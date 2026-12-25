@@ -714,3 +714,11 @@ than 200 steps, a tape up to two extra 1s at the right end. They halt together u
 (`halts_iff_of_never_bad`, kernel only, in the first machine's `lean/Link.lean`). The first 26 arrivals are good (`native_decide`; 14 by
 the kernel). For other left words bad arrivals exist and the runs part, so this is not yet an equivalence; see the first
 machine's README, "The link".
+
+## One wall counter, two starts (25 December 2026)
+
+`1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA` is, up to renaming states, the table of
+`1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---` started in state E instead of A. The tables differ in one move, which
+costs the second machine two extra steps before both have the same tape and state (Lean, kernel: `halts_iff_blank`,
+`1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/lean/Twin.lean`). The two runs have no sample tape in common in their first
+450,000 sweeps, so this is a shared set of rules and not a tie: the count of open questions stays the same.

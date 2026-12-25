@@ -127,8 +127,10 @@ Searches for a finite set of local situations without a halt all failed (25 Dece
 the last moves seen by a block (up to 42 letters, or up to 4 h moves with their gaps), and combinations. The words near
 the right end are crowded with h and those at the left end are not, so a proof needs something that tells the two apart.
 
-**Next step.** A proof needs something special about the list of this run, and none is known. One lead is left: the signal
-repeats, so the row after each block repeats too, with a period that can grow at each block.
+**Next step.** A proof needs something special about the list of this run, and none is known. The last lead is
+closed too: the row of moves behind each block repeats with 140 h up to the 104th block of the list, but from the
+105th block on the period triples at every block (420, 1,260, ... up to 102,060 h at the 110th, the last one measured). So no single
+repeating pattern describes the whole run.
 
 **Parked on 25 December 2026.** Tried without success, so that nobody has to repeat it:
 - A finite closed set of short situations (the last 4 to 10 moves in front of a block, lists cut into pieces of 4 to 6
