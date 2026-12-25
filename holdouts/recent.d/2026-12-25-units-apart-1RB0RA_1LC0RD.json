@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: a row of units that stay apart never halts",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB a row of any number of units, of any lengths, cannot halt while the units stay far enough apart, and in one visit a place behind k of them is crossed to the right at most 6k+1 times. Both are Lean theorems. Collisions in front of the long regular stretches were sampled on a large scale and none halted. The machine stays open.",
+ "rests": "Lean kernel for the theorem; trusted computation (samples) for the collisions",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}
