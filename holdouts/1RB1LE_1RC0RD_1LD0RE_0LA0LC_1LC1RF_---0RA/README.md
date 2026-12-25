@@ -22,9 +22,13 @@ Open. Proved in Lean (the same development as for the twin `1RB0RC_1LC0RE_0LD0LB
 - the checked accelerated simulator `stepH` with `halts_iff` (`lean/Sim.lean`) and `no_halt_2e9`, no halt in 2·10^9
   steps (`lean/Run.lean`, `native_decide`).
 
-Not proved: the resets, the epochs, and the relation to the twin (observed, below). A proof for the twin does not
-transfer by itself: the two runs are different runs of one table, and they differ at the right end of the tape,
-which is exactly where the resets happen.
+- the link to the twin (25 December 2026): the two machines halt together, unless the run ever reaches the right end of the
+  tape in a *bad* way (`halts_iff_of_never_bad`, kernel only), and no arrival is bad, so neither machine halts, in the first
+  2^112 steps (kernel only) and 2^1527 steps (`native_decide`). Files `Link.lean`, `Jump.lean`, `Linked.lean` in
+  `../1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/`; explanation in the twin's README, "The link".
+
+Not proved: that no arrival is ever bad, and any law from epoch to epoch. Until then a proof for the twin does not
+transfer by itself.
 
 ## What it does
 
@@ -48,6 +52,7 @@ Halting: only F0; F is entered only from E1 (`1RF`), 9,523,774 times in 10^8 ste
 
 ## How far it was run
 
+- Lean, joint run with the twin: at least 2^112 steps (kernel only) and 2^1527 steps (`native_decide`).
 - Lean: 10^7 steps (`native_decide`), 2·10^9 (`no_halt_2e9`, checked token simulator).
 - C, cell by cell: 10^9 steps; C token model (`../1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/c/toksim.c twin`): 10^11 steps without a halt, every overflow gap of the epoch from 81,579,887 following the twin's law.
 - Epoch extrapolation (heuristic): to step 3.2·10^12, the end of the second long epoch, in step with the twin.
@@ -55,9 +60,9 @@ Halting: only F0; F is entered only from E1 (`1RF`), 9,523,774 times in 10^8 ste
 ## Open questions
 
 - Everything open for the twin (the reset and the overflow law as theorems).
-- The transfer: prove that phi commutes with the token rules (they read only the start of the right word, so this
-  is local) and with the resets (`L | 1 1 0` against `L | 1 0` for every left word that occurs); then this machine
-  halts iff the twin does.
+- The transfer: phi commutes with the token rules, and with a reset exactly when the next arrival at the right end is good. For some
+  left words it is not (`bad_possible`, `can_part` in the twin's `lean/Linked.lean`: the two tapes then part, and one halts long before the other), so what is left
+  is to show that the left words that do occur always give good arrivals.
 
 ## Earlier approaches
 
