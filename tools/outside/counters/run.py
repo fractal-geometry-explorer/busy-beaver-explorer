@@ -87,11 +87,21 @@ class Needle:
 class Odo:
     def __init__(self, m):
         self.m, self.start = odometer.start(m)
-        self.step, self.tape, self.small = self.m.step, self.m.tape, lambda s: True
+        self.tape, self.small = self.m.tape, lambda s: True
+
+    def step(self, s):
+        """on to the next state whose mode has a tape"""
+        n = self.m.step(s)
+        while n and s[0] not in self.m.sides:
+            k = self.m.step(s)
+            n = k and n + k
+        return n
 
     def random(self, rnd):
-        mode = rnd.choice(list(self.m.rules) + ["L"])
+        mode = rnd.choice([q for q in self.m.sides if q != "right"])
         st = [rnd.randrange(len(self.m.words) if rnd.random() < .3 else 3) for _ in range(rnd.randint(mode == "A", 9))]
+        while st and st[-1] == self.m.never_top:
+            st.pop()
         return [mode, st, [rnd.randrange(2) for _ in range(rnd.randint(0, 8))]]
 
 
@@ -118,7 +128,10 @@ def check(ms):
             while len(lines) < (400 if m in NEEDLES else 3000):
                 s = M.random(rnd)
                 a, t = M.tape(s), copy.deepcopy(s)
-                n = M.step(t)
+                try:
+                    n = M.step(t)
+                except ValueError:                  # a word that the map leaves out
+                    continue
                 halts += n == 0
                 lines.append(a + ";" + (M.tape(t) if n else "halt"))
                 bound.append(n)
@@ -144,7 +157,7 @@ def rules_text(m):
 
     def line(a, b, v):
         out.append(f"{a} {b} H . -" if v is None else "%s %s %s %s %s" % (
-            a, b, v[0], "." if v[1] is None else v[1], "".join(map(str, v[2][::-1])) or "-"))
+            a, b, v[0], "".join(map(str, v[1])) or ".", "".join(map(str, v[2][::-1])) or "-"))
     for q, r in M.rules.items():
         for k, v in r.items():
             line(q, "".join(map(str, k[::-1])), v)

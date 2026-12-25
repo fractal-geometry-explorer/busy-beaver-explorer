@@ -3,3 +3,12 @@
 set -e
 cd "$(dirname "$0")"
 ../../../tools/lean/check.sh . Machine.lean Blank.lean Rules.lean Events.lean
+# Tokens.lean and Total.lean (the words L, O, I and what "at most one defect" means) live in another machine's folder.
+S=../../1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/lean
+LEAN=${LEAN:-lean}
+if [ -z "$LEANLIB" ]; then LEANLIB="$(dirname "$(command -v "$LEAN")")/../lib/lean"; fi
+export LEAN_PATH="$LEANLIB:$(cd ../../../tools/lean && pwd)/out:$(pwd)/out"
+O="$(pwd)/out"
+for f in Tokens Total; do echo "== $S/$f.lean"; (cd $S && $LEAN $f.lean -o "$O/$f.olean"); done
+echo "== Defect.lean"; $LEAN Defect.lean -o out/Defect.olean
+echo "ALL CHECKED"

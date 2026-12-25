@@ -34,6 +34,27 @@
   "map": "odometer.py",
   "seconds": 280
  },
+ "1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF": {
+  "end": "ran",
+  "log10": 1142,
+  "macro": 28049408,
+  "map": "odometer.py",
+  "seconds": 280
+ },
+ "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF": {
+  "end": "ran",
+  "log10": 897,
+  "macro": 105381888,
+  "map": "odometer.py",
+  "seconds": 280
+ },
+ "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---": {
+  "end": "ran",
+  "log10": 893,
+  "macro": 103424000,
+  "map": "odometer.py",
+  "seconds": 280
+ },
  "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---": {
   "end": "ran",
   "log10": 7491100,

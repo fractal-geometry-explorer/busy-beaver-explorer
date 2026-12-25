@@ -6,7 +6,7 @@ Collected by `tools/outside/folders.py` on 25 December 2026. These are other peo
 
 - [M_1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RFHHH_0LC0LF.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/OdometerReduction/M_1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RFHHH_0LC0LF.lean) (main at `b4d84c3`): reduction to an odometer (carry through a list of digits).
 - Their family name: Mixed-Radix & Base-2 Odometer-Word. Their stated simulation reach: 10^343.7 steps (7 December snapshot, method not stated).
-- No runnable copy: the file proves its rules but has no step function we could extract. The rules are quoted below.
+- **Program:** [`tools/outside/counters/odometer.py`](../../tools/outside/counters/odometer.py), written by hand from the rules inside their proof. Every rule was compared with direct runs from random states (`tools/outside/counters/run.py check`).
 
 ### Their proved rules
 
@@ -61,6 +61,5 @@ step_R_closed
 
 ## Used here
 
-- No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^10.4 steps (trusted).
-- DeepMind states a deeper reach (10^343.7).
+- DeepMind's map ran here for 28,049,408 macro steps (280 seconds, 25 December 2026), no halt. That is more than 10^1,142 machine steps (`tools/outside/counters/runs.json`).
+- Deepest run in our ledger: 10^91,869 steps (trusted).

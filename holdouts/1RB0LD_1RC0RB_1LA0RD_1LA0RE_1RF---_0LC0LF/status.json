@@ -9,23 +9,24 @@
  "source": "holdouts/1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/status.json",
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
-  "<p>Both ends of the tape grow logarithmically. The left end is a long run of <code>10</code> (<code>A&gt;0 1 0 1 &hellip;</code>, 45 copies at step 1,036,573,954, 47 at step 1,865,455,620). The right end is a run of <code>110</code>. In between lies a word of short digits (<code>110</code>, <code>1100</code>, <code>1110</code>) in no fixed order that changes at each pass, like the digits of a counter, and decides when the head next reaches the left end. It is the same kind of machine as <a href=\"../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/explainer.html\">1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA</a>. No exact rule for the middle has been found.</p>"
+  "<p>Both ends of the tape grow logarithmically. The left end is a long run of <code>10</code> (<code>A&gt;0 1 0 1 &hellip;</code>, 45 copies at step 1,036,573,954, 47 at step 1,865,455,620). The right end is a run of <code>110</code>. In between lies a word of short digits (<code>110</code>, <code>1100</code>, <code>1110</code>) in no fixed order that changes at each pass, like the digits of a counter, and decides when the head next reaches the left end. It is the same kind of machine as <a href=\"../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/explainer.html\">1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA</a>. The middle is a binary counter that one defect per round travels through (25 December 2026).</p>"
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> At every visit to cell 22 (state A) the binary counter on its left gets 1; the head then crosses a fixed word <code>1100 1010 (1001010)^a</code> and changes a counter of 3-cell digits further right, by a deeper change the more digits the left carry ran over. 31 event rules are proved in Lean for every size (44.7% of the 13.8 million events in 3&middot;10<sup>9</sup> steps). Every halt passes through <code>D&gt; 1 1</code> (from the table; Lean proves the halt from there), which never occurs in 3&middot;10<sup>9</sup> steps."
+  "<b>The question is open, but the whole run is decoded (25 December 2026).</b> The tape is a binary counter with doublers, the same as in <a href=\"../1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/explainer.html\"><code>1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF</code></a>, and each round sends one defect through it. Lean proves that a tape with one defect cannot halt, so the machine never halts if every defect is gone by the end of its round. It was, in all 200,000 rounds that were run (more than 10<sup>91,869</sup> steps).",
+  "<b>Earlier.</b> At every visit to cell 22 (state A) the binary counter on its left gets 1; the head then crosses a fixed word <code>1100 1010 (1001010)^a</code> and changes a counter of 3-cell digits further right, by a deeper change the more digits the left carry ran over. 31 event rules are proved in Lean for every size (44.7% of the 13.8 million events in 3&middot;10<sup>9</sup> steps). Every halt passes through <code>D&gt; 1 1</code> (from the table; Lean proves the halt from there), which never occurs in 3&middot;10<sup>9</sup> steps."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "not estimated (no model)",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A binary counter on the left feeds a hierarchical counter of 3-cell digits on the right; a halt needs D on 1 1, and the tape words (110, 1100, 1110) always put a 0 after the 1 that D reads; only 44.7% of events are covered by proved rules.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'D never meets 1 1' (3*10^9 steps) and '31 event rules for every size' (kernel); random-tape screen: defects on a lattice mod 3 and 4 never halt",
+  "asof": "25 December 2026",
+  "log10_p_ever": -27000,
+  "p_ever": "about 10^-27,000",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "walk",
+  "model": "Lean proves that a tape with at most one defect cannot halt, so a halt needs a defect that survives its round. For that it has to cross all digits at the far end of the tape, about 1.5 k of them in round k.",
+  "proof": "The counter's digits would have to be controlled in every round, as for 1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF, which has the same counter.",
+  "basis": "measured from round 100 to 200,000: the chance that a defect in the digits goes on for one more word is about 0.81; 0.81^(1.5 k) at k = 200,000. This treats the digits as random, although the far part of them is regular (my calculation)",
   "confidence": "medium"
  },
  "claims": [
@@ -64,6 +65,36 @@
    "title": "The halt from the halting context",
    "text": "From <code>D&gt; 1 1</code> the machine reaches its halting transition (proved step by step, then <code>step_none_iff</code>). The halting transition is E reading a 1. E is entered only from D reading a 1 (D writes 0 and moves right). Lean (<code>halt_ctx</code>) proves only that from this context the machine halts; that every halt passes through it is read off the table above, not proved in Lean.",
    "where": "<code>halt_ctx</code>, <code>lean/Rules.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The run is a counter with one travelling defect",
+   "text": "In the words L = 1010, O = 000, I = 100 every visit adds 1 to a binary counter in which each L doubles a carry, and every round puts one defect <code>10</code> in front. All rules, also those for the defect, are runs of this machine's own table. DeepMind's published rules stop at the word <code>11</code>, which is where the defect turns.",
+   "where": "<code>sound</code>, <code>round</code>, <code>lean/Defect.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A tape with at most one defect cannot halt",
+   "text": "Any number of visits return and leave at most one defect again. A halt needs two defects.",
+   "where": "<code>total</code>, <code>lean/Defect.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "It never halts if every defect dies in its round",
+   "text": "Round 13 starts at step 133,679 with one defect. If every round from there on ends without a defect, the machine never halts. It is enough that a number read off the round's starting tape, <code>nx W</code>, is at most 1.",
+   "where": "<code>nonhalt_of_clean</code>, <code>nonhalt_of_need</code>, <code>lean/Defect.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in more than 10<sup>91,869</sup> steps: 200,000 rounds, every defect followed",
+   "text": "The token engine keeps each carry as a run-length coded number. No two defects met, and from round 22 on every defect died inside the tape. The largest carry of the last round has 305,186 bits. The engine agrees with <code>py/defect.py</code> after rounds 60 and 300, and that agrees with the shared odometer map in rounds 13 to 300.",
+   "where": "<code>holdouts/1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/c/toksim.cpp</code> with <code>-DTHIRD</code>; <code>py/defect.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Every rule checked on random tapes",
+   "text": "3,000 random tapes with at most one defect: the machine makes of them what the rules say, and none halts. Separately 3,000 random states of the shared odometer map, 223 of them halting, all agree with the machine.",
+   "where": "<code>python3 py/defect.py random 3000</code>; <code>python3 tools/outside/counters/run.py check</code>"
   },
   {
    "level": "kernel",
@@ -128,43 +159,40 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. D reads a 1 only at the second 1 of a word like <code>110</code> or at a lone 1, so far always followed by a 0; whether that always holds depends on the counter in the middle, whose rule is not found. <b>Next step (5 December 2026).</b> Raise the coverage of the proved event rules (31 rules, 44.7% of events) by generalising over the hierarchical right counter: prove the crossing of the fixed word <code>1100 1010 (1001010)<sup>a</sup></code> for every a, then the change of the right counter as a carry over any number of 3-cell digits. The random-tape screen finds that defects on a lattice mod 3 and 4 never halt, consistent with the digit widths 3 and 4, so a closed language over these digits is the natural certificate that D never meets 11.",
+   "text": "Open. What is left is one statement: the defect of every round from 13 on is gone when its round ends (the hypothesis of <code>nonhalt_of_clean</code>). It is about the digits of a doubling counter.",
    "where": ""
   }
  ],
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/lean/check.sh",
+  "python3 holdouts/1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/py/defect.py random 3000",
+  "g++ -O2 -DTHIRD -o toksim holdouts/1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/c/toksim.cpp && ./toksim 30000 10000   # 28 s",
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF 20000000000",
   "gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF 1e9 D 2"
  ],
  "explainer": {
-  "lede": "Nobody knows. A binary counter next to a fixed cell gets 1 at each visit of the head, and each visit also travels far to the right to update a second, nested counter. The one way to stop needs state D to read two 1s in a row, which has never happened.",
+  "lede": "Nobody knows. The machine runs a binary counter, and each round it drops one flaw into it, which the counter pushes along the tape until it disappears. The machine can only stop if two flaws meet, and so far every flaw has disappeared in its own round.",
   "facts": [
    {
     "level": "trusted",
-    "value": "2.37&middot;10<sup>10</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol)."
+    "value": "10<sup>91,869</sup> steps",
+    "text": "No halt in 200,000 rounds; every flaw died in its round."
    },
    {
     "level": "kernel",
-    "value": "31 rules",
-    "text": "Event rules proved in Lean for every size."
+    "value": "2 flaws",
+    "text": "are needed for a halt. A tape with one cannot halt."
    },
    {
-    "level": "trusted",
-    "value": "44.7%",
-    "text": "Of the 13.8 million events of 3&middot;10<sup>9</sup> steps follow them."
+    "level": "kernel",
+    "value": "1 statement",
+    "text": "is left: if every flaw dies in its round, the machine never halts."
    },
    {
     "level": "kernel",
     "value": "D&gt; 1 1",
     "text": "From it the machine halts (Lean <code>halt_ctx</code>); every halt passes through it (from the table)."
-   },
-   {
-    "level": "trusted",
-    "value": "0",
-    "text": "Times D had <code>1 1</code> ahead in 3&middot;10<sup>9</sup> steps."
    }
   ],
   "presets": [
@@ -176,6 +204,18 @@
    "steps": 20000
   },
   "sections": [
+   {
+    "id": "defect",
+    "eyebrow": "New, 25 December 2026",
+    "heading": "One flaw per round",
+    "html": [
+     "<p>Right of the head the tape can be cut into three words: <code>O = 000</code> and <code>I = 100</code> are the digits 0 and 1 of a binary number, and <code>L = 1010</code> doubles every carry that crosses it. A round adds 1 at the left. It also leaves a <code>10</code> there that fits none of the words. That is the flaw, or defect.</p>",
+     "<p>The next carry pushes the defect to the right. It passes some words and rewrites others. When it is a single <code>1</code> in front of <code>I O</code>, the cells fit again (<code>1 100 000</code> becomes <code>000 1010</code> with two carries going on), and it is gone.</p>",
+     "<p>Try it. Each press of <b>Next round</b> plays one whole round of the machine. <code>L</code> doubles a carry, <code>O</code> and <code>I</code> are binary digits, and the framed letter is the defect that the last round put in. The words that the round changed are underlined.</p>\n<div id=\"defdemo\" style=\"border:1px solid var(--line);border-radius:8px;padding:12px;\">\n<div style=\"display:flex;flex-wrap:wrap;gap:8px;align-items:center;\"><button type=\"button\" id=\"defnext\">Next round</button><button type=\"button\" id=\"deften\">10 rounds</button><button type=\"button\" id=\"defreset\">Back to round 13</button><span id=\"definfo\" style=\"color:var(--muted);\" aria-live=\"polite\"></span></div>\n<div id=\"deftape\" style=\"font-family:var(--mono);font-size:14px;line-height:1.9;overflow-wrap:anywhere;margin-top:10px;\"></div>\n</div>\n<script>\n(function(){\n  // one visit of A, the rules of py/defect.py; n is a BigInt\n  function visits(w,n){\n    var out=[],i=0;w=w.slice();\n    while(n>0n){\n      if(i===w.length)w.push(\"O\");\n      if(i===w.length-1&&\"x1z\".indexOf(w[i])>=0)w[i]=w[i]===\"z\"?\"O\":\"I\";\n      var t=w[i];\n      if(t===\"L\"){out.push(t);n*=2n;i++;continue;}\n      if(t===\"O\"||t===\"I\"){var v=n+(t===\"I\"?1n:0n);out.push(v&1n?\"I\":\"O\");n=v>>1n;i++;continue;}\n      var u=i+1<w.length?w[i+1]:\"O\",rest=w.slice(i+2),head=w.slice(0,i);\n      if(t===\"z\")w[i]=\"1\";\n      else if(u===\"O\")w=head.concat([\"O\",t],rest);\n      else if(t===\"x\")w=head.concat([\"L\"],visits([u===\"I\"?\"1\":\"x\"].concat(rest),u===\"I\"?1n:2n));\n      else if(u===\"L\")w=head.concat([\"x\",\"O\"],rest);\n      else{var c=rest.length?rest[0]:\"O\",r=rest.slice(1);\n        w=head.concat([\"O\",c===\"O\"?\"L\":\"I\"],c===\"O\"?visits(r,2n):c===\"I\"?visits([\"1\"].concat(r),1n):visits([\"x\"].concat(r),2n));}\n      n-=1n;\n    }\n    return out.concat(w.slice(i));\n  }\n  var start=\"LLLLLLLLLLxOIILIIOIILLOOOIOL\".split(\"\"),w,k,old=null,el=document.getElementById(\"deftape\"),info=document.getElementById(\"definfo\");\n  function next(){\n    old=w;var a=visits(w,1n);\n    while(a[a.length-1]===\"O\")a.pop();\n    if(a.slice(-2).join(\"\")===\"xI\")a.splice(-2,2,\"L\");\n    var m=0;while(a[m]===\"L\")m++;\n    w=a.slice(0,m).concat([\"x\"],a.slice(m));k++;\n  }\n  function show(){\n    el.textContent=\"\";\n    w.forEach(function(t,i){var s=document.createElement(\"span\");s.textContent=t;\n      if(t===\"x\"){s.style.cssText=\"border:1px solid var(--accent);border-radius:4px;padding:0 3px;margin:0 2px;font-weight:700;\";}\n      else if(t===\"L\")s.style.color=\"var(--muted)\";\n      if(old&&t!==\"x\"&&old[i]!==t)s.style.textDecoration=\"underline\";\n      el.appendChild(s);});\n    info.textContent=\"Round \"+k+\": \"+(w.length-1)+\" words, the defect gets 2^\"+w.indexOf(\"x\")+\" visits.\";\n  }\n  function reset(){w=start.slice();k=13;old=null;show();}\n  document.getElementById(\"defnext\").onclick=function(){if(k<400)next();show();};\n  document.getElementById(\"deften\").onclick=function(){for(var j=0;j<10&&k<400;j++)next();show();};\n  document.getElementById(\"defreset\").onclick=reset;\n  window.defDemo=function(){return k+\" \"+w.join(\"\");};\n  reset();\n})();\n</script>",
+     "<p>Lean proves that one defect alone can never stop the machine. It would take a defect that survives its round and meets the next one. From round 40 or so the defect usually needs 6 visits, and it gets 2<sup>m</sup>, where m is the number of <code>L</code> in front of it.</p>",
+     "<p>A fast program followed 200,000 rounds. Nobody can yet prove that it goes on like this, because where a defect dies depends on digits that look random.</p>"
+    ]
+   },
    {
     "id": "shape",
     "eyebrow": "First look",
@@ -191,7 +231,7 @@
    {
     "id": "engine",
     "eyebrow": "The machine",
-    "heading": "A counter and a long errand",
+    "heading": "An earlier view: a counter and a long errand",
     "html": [
      "<p>Watch the head on cell 22 in state A (an <em>event</em>). Left of it the tape is a binary counter, 4-cell digits <code>1100</code> = 0 and <code>1110</code> = 1, lowest digit next to a fixed <code>1110</code>; each event adds 1 (a carry over n ones costs 22n steps). Then the head runs right across the fixed word <code>1100 1010 (1001010)^a</code> (a = 5 at step 10<sup>9</sup>) and changes a counter of 3-cell digits beyond it: one digit after a plain increment, more after a long carry, so that the right part mirrors the left count in its own nested code. A plain event costs 40a + 86 steps.</p>",
      "<p>Example from the run (steps 1,000,000,220 to 1,000,012,872, events 1,490,258 to 1,490,287): the low left digits count 0110, 0111, 1000, &hellip;, and the events cost 286, 794, 286, 320, 286, 960, &hellip; steps: long when the carry was long.</p>"
@@ -222,15 +262,7 @@
     "eyebrow": "Next",
     "heading": "What remains open",
     "html": [
-     "<p>Decode the nested right counter (which digit changes after a carry of length n) and the left-end visits; a proof that D never reads <code>1 1</code> needs that structure, since the closed-language search at windows 3 to 5 finds halting contexts it cannot exclude.</p>"
-    ]
-   },
-   {
-    "id": "next",
-    "eyebrow": "Next",
-    "heading": "What to try next",
-    "html": [
-     "<p><b>Next step (5 December 2026).</b> Raise the coverage of the proved event rules (31 rules, 44.7% of events) by generalising over the hierarchical right counter: prove the crossing of the fixed word <code>1100 1010 (1001010)<sup>a</sup></code> for every a, then the change of the right counter as a carry over any number of 3-cell digits. The random-tape screen finds that defects on a lattice mod 3 and 4 never halt, consistent with the digit widths 3 and 4, so a closed language over these digits is the natural certificate that D never meets 11.</p>"
+     "<p>One statement: the defect of every round is gone when the round ends. The same statement, with slightly different rules for the defect, is what is open for <a href=\"../1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/explainer.html\"><code>1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF</code></a>.</p>"
     ]
    },
    {
@@ -246,7 +278,7 @@
    }
   ]
  },
- "summary": "A binary counter (digits 1100/1110) left of a fixed cell (A on cell 22) gets 1 at every visit, while each visit crosses a fixed word to a hierarchical counter on the right; 31 rules proved cover 44.7% of the events; D never meets 11 (every halt passes through it, from the table) in 3·10^9 steps. Accelerated run: no halt in 2.37e10 steps.",
+ "summary": "The whole run is decoded: a binary counter with doublers through which each round sends one defect. Lean proves that one defect alone cannot halt, so the machine never halts if every defect dies in its round. It did in 200,000 rounds, more than 10^91,869 steps.",
  "family": "two-ended counter, (10)^n left / 110 digits right",
  "decision": "open"
 }

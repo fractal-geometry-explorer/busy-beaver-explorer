@@ -16,6 +16,13 @@ bbchallenge id 36869. One of the six-state holdouts whose halting from blank tap
 
 busycoq's maintainer proved in [`verify/Eqv_Long45.v`](https://github.com/ccz181078/busycoq/blob/1db1e73/verify/Eqv_Long45.v) (BB6 commit 1db1e73) that 1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC--- halts from blank tape exactly when the mirror image of 1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF does, so these two holdouts halt together. Both run one common stack machine whose frames are complementary (0 followed by n+1 ones, resp. 1 followed by n+1 zeros), with the right side shared. It decides neither machine. Compiled here (Coq 8.20.1, 7 s, closed under the global context; coqchk OK).
 
+## In the shared counter program (25 December 2026)
+
+`tools/outside/counters/odometer.py` now runs DeepMind's odometer for this machine. Their rules have none for the word
+`11`; it opens a second mode in which the head pushes single frames, and with it the rules cover every tape. They agree with direct runs on 3,000
+random tapes. The program is slower than `c/toksim.cpp`, which has gone past 10^284,283 steps.
+`1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF` has the same counter with other rules for the defect; `toksim.cpp` runs it with `-DTHIRD`.
+
 ## What it does
 
 **Visits to the left end.** At the visits of E to the left end on blank (`tmrun M 1000000000 at E L`) the tape is

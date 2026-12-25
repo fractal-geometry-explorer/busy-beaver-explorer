@@ -1,7 +1,7 @@
 /* odometer: the same map as odometer.py, for long runs. gcc -O2 -o odometer odometer.c
    usage: odometer SECONDS K < rules     (run.py writes the rules)
    A line "R 1010 R 0 -": in mode R, reading 1010, go to mode R, push token 0, write nothing ("-" for none, "." for no
-   token, new mode H for a halt). "X 3 L . 0010": token 3 met from the right. "S 020 0101": the stack (top last) and the
+   token, "43" for two with 3 on top, new mode H for a halt). "X 3 L . 0010": token 3 met from the right. "S 020 0101": the stack (top last) and the
    word (next cell first) at the start.
    Prints: rules used, decimal digits of the largest number of visits one subtraction stands for, tokens, word cells. */
 #include <stdio.h>
@@ -13,12 +13,12 @@ typedef unsigned __int128 u128;
 enum { MAXT = 1 << 26, LIMBS = 4096 };
 static unsigned char *st, *w;               /* stack, top last; word, next cell last */
 static long nst, nw;
-static struct rule { int len, set, mode, tok; char out[12]; } R[2][5000], X[10];
-static int K, mode;                         /* modes: 0 R, 1 A, 2 L, 3 halt */
+static struct rule { int len, set, mode; char tok[8], out[12]; } R[6][5000], X[10];
+static int K, mode;                         /* modes: 0 R, 1 A, 2 L, 3 halt, 4 F, 5 P */
 static u64 big[LIMBS];
 static long bestbits = 0, *chi, nch;
 
-static int md(char c) { return c == 'R' ? 0 : c == 'A' ? 1 : c == 'L' ? 2 : 3; }
+static int md(char c) { return strchr("RALHFP", c) - "RALHFP"; }
 static int key(const char *s) { int k = 1; while (*s) k = 2 * k + *s++ - '0'; return k; }
 static void out(const char *s) { for (int i = strlen(s) - 1; i >= 0; i--) if (s[i] != '-') w[nw++] = s[i] - '0'; }
 
@@ -99,7 +99,7 @@ int main(int argc, char **argv) {
             out(e);
         } else if (sscanf(ln, "%15s %60s %7s %7s %60s", a, b, c, d, e) == 5) {
             struct rule *r = *a == 'X' ? &X[atoi(b)] : &R[md(*a)][key(b)];
-            r->set = 1; r->len = strlen(b); r->mode = md(*c); r->tok = *d == '.' ? -1 : *d - '0';
+            r->set = 1; r->len = strlen(b); r->mode = md(*c); strcpy(r->tok, *d == '.' ? "" : d);
             strcpy(r->out, e);
             if (*a != 'X' && r->len > maxlen) maxlen = r->len;
         }
@@ -127,13 +127,13 @@ int main(int argc, char **argv) {
             nw -= l;
         }
         if (r->mode == 3) { printf("HALT after %llu\n", n); return 0; }
-        if (r->tok >= 0) st[nst++] = r->tok;
+        for (const char *p = r->tok; *p; p++) st[nst++] = *p - '0';
         out(r->out);
         mode = r->mode;
     }
     printf("RAN %llu %ld %ld %ld\n", n, (long)((bestbits - 1) * 0.30102999566) + 1, nst, nw);
     if (argc > 3) {                         /* the state, to compare with odometer.py */
-        printf("%c ", "RAL"[mode]);
+        printf("%c ", "RALHFP"[mode]);
         for (long i = 0; i < nst; i++) putchar('0' + st[i]);
         putchar(' ');
         while (nw && 1) putchar('0' + w[--nw]);
