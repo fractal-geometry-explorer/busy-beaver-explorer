@@ -116,11 +116,15 @@ A met `1100` 23,036 times after the first steps. The next cell was a 1 every tim
   Of the other 58,151 changes only 2 did. So the word is hard to reach, but a tape that does not contain it can still make it.
 - n-gram closures (left and right halves known by their words of n cells) reach a halt for n = 4, 6, 8, 10, 12 and 14; n = 16 ran out of room.
 
-A proof of non-halting needs a property of the run's own tape that a single changed cell can break. If there is none, the active zone looks
-statistically steady, and a halt would be a matter of time: no meeting in 4·10^11 steps means a rate below about 10^-11 per step.
+**No halt in 10^13 steps** (computation, `c/blockhunt.c`: a table run over 12-cell blocks, compared with a cell-by-cell run up to 4·10^8 steps).
+The run from blank tape reached step 10^13 with its right end about 4.06·10^9 cells out; the head never went back more than 75,108 cells after the
+last visit to the left end. Three comparison runs of the same length, each with one cell changed at step 10^8, did not halt either. If a halt has a steady
+rate in the active zone, 4·10^13 steps without one put it below about 7.5·10^-14 per step (95%). That is a heuristic, not a bound on this run.
 
-Next step: a long run of `c/hunt.c` (10^13 steps take about 5 hours on one core), or an exact map of how the single extra cells between runs of `10` move and
-merge, since `110001` needs two of them within five cells.
+A proof of non-halting needs a property of the run's own tape that a single changed cell can break. If there is none, a halt is a matter of time.
+
+Next step: an exact map of how the single extra cells between runs of `10` move and merge, since `110001` needs two of them within five cells.
+That would show whether the word is forbidden or only rare. A longer hunt runs at about 2.5·10^9 steps a second on one free core.
 
 ## Pages
 

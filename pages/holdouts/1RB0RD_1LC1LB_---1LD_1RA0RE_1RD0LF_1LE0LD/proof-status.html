@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 10<sup>9</sup>. The macro structure described below is observed in the simulation, not proved.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, a C run none in 10<sup>13</sup>. The macro structure described below is observed in the simulation, not proved.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -175,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 8.3&middot;10<sup>7</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>13</sup> steps</h3>
+        <p>A table-driven run over blocks of 12 cells, compared with a cell-by-cell run up to 4&middot;10<sup>8</sup> steps, reaches step 10<sup>13</sup> without a halt. The right end is then about 4.06&middot;10<sup>9</sup> cells out. Three comparison runs of the same length with one cell changed did not halt either.</p>
+        <p class="where"><code>c/blockhunt.c</code></p>
       </div>
       <div class="card">
         <h3>How close the run comes to a halt</h3>

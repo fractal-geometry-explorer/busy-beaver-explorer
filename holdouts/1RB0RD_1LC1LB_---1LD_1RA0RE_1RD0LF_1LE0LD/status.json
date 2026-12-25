@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, the C simulator none in 10<sup>9</sup>. The macro structure described below is observed in the simulation, not proved."
+  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps, a C run none in 10<sup>13</sup>. The macro structure described below is observed in the simulation, not proved."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -128,6 +128,12 @@
    "title": "The machine halts exactly when A meets 110001",
    "text": "The machine halts from blank tape if and only if at some step the head is in state A on the first cell of 1 1 0 0 0 1; the halt comes 10 steps later. Until then, whenever A reads a 0 with a 1 after it, the tape to its left ends in 101 or 1011.",
    "where": "<code>halts_iff</code>, <code>turn_context</code>, <code>lean/HaltWord.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>13</sup> steps",
+   "text": "A table-driven run over blocks of 12 cells, compared with a cell-by-cell run up to 4&middot;10<sup>8</sup> steps, reaches step 10<sup>13</sup> without a halt. The right end is then about 4.06&middot;10<sup>9</sup> cells out. Three comparison runs of the same length with one cell changed did not halt either.",
+   "where": "<code>c/blockhunt.c</code>"
   },
   {
    "level": "trusted",
