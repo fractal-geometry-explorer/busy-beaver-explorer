@@ -66,10 +66,22 @@ machine halts (`h_halt`). For that the word to the right must have need 1. In 10
 after step 10^9 the need was never below t^0.6 (t = step count). The other halting doors of the stack reduction (outer
 modes) were not approached: mode DL was never entered up to 10^131 steps. No invariant is known; for arbitrary digit words this halt is not excluded.
 
-**The machine with the same turns.** `py/twin_rules.py` tests `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` on small tapes:
-same digit rule (300 of 300 random words), same exchange moves and same halt, except one move. From `0111` this machine goes back
-left and leaves `1010`; the other sends its head right once more and leaves a passed base-2 digit. Tested, not proved;
-the moves at the left end were not compared.
+**The machine with the same turns.** `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` has the same digit rule, exchange moves and
+halt, proved from its own table in its `lean/Digits.lean`. One move differs: from `0111` this machine goes back left and leaves
+`1010`; the other sends its head right once more and leaves a passed base-2 digit. `py/twin_rules.py` tests the same on small
+tapes. The moves at the left end are not compared in Lean.
+
+**The turn law (measured, 25 December 2026).** With b base-2 and T base-3 digits on the tape, let W = (1201/2240) · 2^b / 3^T. The
+tape next grows on the right if W < W*, on the left if W > W*, with 0.6177732 < W* < 0.6178002. A left move adds one T (W / 3); a
+right move turns two T into two base-2 digits (W · 36). `twin_turns.py` checks this at 3,168 right turns (all after turn 40),
+and both machines agree at 6,376 turns. The constant was read off the digits. Give the tape the value x at the blank right end = 1,
+b0: 2x-1, b1: 2x, T: x/3, a passed b: 2x-1, a passed T in state k: (x+k-1)/3; then add 1/2. This value times 3^T/2^b does
+not change at left moves, and in both machines it approaches 1201/2240, to 60 decimals at 680 base-2 digits.
+
+**What is missing for a link.** The one different move changes the value by an amount that shrinks exponentially along the run, so the turns
+can part only where 36^k/3^n comes extremely close to a fixed number. A proof needs a lower bound for that distance (of the kind
+known for linear forms in logarithms) and a proof that the digits stay close to W. Agreeing turns alone would not show that the
+machines halt together: a halt depends on the digits in the middle as well.
 
 **Jump simulator.** `py/digit_jump.py` does each clean stretch in one jump, step count included. Checked against the
 plain machine at 1,656 configurations up to step 2,878,177 (`check`); an earlier version, equal to it over 20,000 outer moves, was
@@ -147,8 +159,7 @@ the words `10`, `110`, `1000`, `11000` above; the token loop is the base-2/base-
 
 * Bound from below the need of the word right of a defect, along the run. It is smallest near the left end, where the base-3
   digits are dense; the invariant has to say how they are spread.
-* Prove the rules for `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` too, and that its one different move never changes where the
-  head turns. That would make the two machines one question.
+* Prove the turn law, and that the two machines with the same turns halt together or not at all.
 
 ## Layout
 
@@ -157,6 +168,7 @@ the words `10`, `110`, `1000`, `11000` above; the token loop is the base-2/base-
 | `lean/Machine.lean`, `lean/Blank.lean` | the machine, the halting configurations and bounded runs (generated) |
 | `lean/Digits.lean` | the digit rule, the exchange rule and one way to halt |
 | `py/digit_jump.py` | the jump simulator and its check |
+| `py/twin_turns.py` | jump simulator on plain tapes for both machines; compares their turns and checks the turn law |
 | `py/twin_rules.py` | the same rules tested on the machine with the same turns |
 | `py/visits.py`, `py/visits_2.3e8.txt` | crossings of every word between two steps, and their ratios |
 | `py/check_stack_reduction.js`, `py/stack_reduction_1e11.json` | checks of the transcribed stack reduction, and its counts to 10^11 steps |
@@ -170,6 +182,8 @@ python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/visits.py 23034060
 node holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/check_stack_reduction.js check 500000
 python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py check
 python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py run 60
+python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py check
+python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py compare 50
 ```
 
 ## Pages

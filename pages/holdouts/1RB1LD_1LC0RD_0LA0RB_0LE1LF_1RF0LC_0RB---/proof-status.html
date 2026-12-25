@@ -143,6 +143,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>When z meets a T that has sent the head on twice, the cells <code>0111</code> stand next to the head for one visit. If the head comes back from that visit with a new defect h, the machine halts within 5 steps.</p>
         <p class="where"><code>z_T2</code>, <code>h_halt</code>, <code>lean/Digits.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The machine with the same turns differs in one digit move</h3>
+        <p><code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code> has the same digit rule, with the same need, and every exchange move above (proved for each machine from its own table). One move differs: from the cells <code>0111</code> this machine goes back left and leaves <code>1010</code>, while the other sends its head right once more and leaves a passed base-2 digit. The moves at the left end are not compared in Lean.</p>
+        <p class="where"><code>lean/Digits.lean</code> here and in <code>holdouts/1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -179,6 +184,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The cells <code>0111</code> were made 155 times in 10<sup>283</sup> steps. A halt there takes need = 1 to the right. After step 10<sup>9</sup> the need was never below t<sup>0.6</sup>, with t the step count.</p>
         <p class="where"><code>python3 py/digit_jump.py run SECONDS</code></p>
       </div>
+      <div class="card">
+        <h3>One number decides every turn, in this machine and in the one with the same turns</h3>
+        <p>With b base-2 and T base-3 digits on the tape, let W = (1201/2240) &middot; 2<sup>b</sup> / 3<sup>T</sup>. The tape next grows on the right when W is below a constant W*, on the left when it is above; W* lies between 0.6177732 and 0.6178002. A move of the left end divides W by 3, a move of the right end multiplies it by 36. This holds at all 3,168 right turns after the first 40 turns, and the turns of <a href="../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/explainer.html"><code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></a> agree at all 6,376 turns run (after the first two). The constant 1201/2240 was read off the digits: their value approaches it in both machines, to 60 decimals at 680 base-2 digits. Computed, not proved.</p>
+        <p class="where"><code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -199,7 +209,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Same turns as 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB, different middle</h3>
-        <p>Every record turn of this machine from the third on has the same side and the same width as the corresponding turn of <a href="../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/explainer.html"><code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></a>, shifted one cell to the right (58 of 58 shared turns; turns 53 to 60 of <code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code> were predicted from the other machine and then found, the last at 2.87&middot;10<sup>12</sup> steps, width 300). Renaming this machine's states E, F, B, C, A, D to A, B, C, D, E, F makes the tables equal except in two transitions (this machine's C1 and A0); both halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code> in the first machine's names. The tapes at the turns agree on the right 65&ndash;88 cells and on the left 8&ndash;54 cells, but differ in the middle by up to 80 cells, and the step counts are in ratio 0.82 to 3.5 with no trend, so this is not a cell-level simulation. On 400 perturbed turn tapes the two halt differently in 5 (all off the reachable set), so nothing local ties their halting. Both are counters of the same Collatz-like kind: base-3 digits (<code>110</code> words) linked by sections of binary words that pass carries on at the rate 3/2<sup>k</sup> (k = 2, 3, 4, 6 measured), with the same rate per section in both machines but different words inside. If the turn relation were proved, one question would decide both; a proof would have to show that each section type gives the same carries in both machines. Observed, not proved.</p>
+        <p>Every record turn of this machine from the third on has the same side and the same width as the corresponding turn of <a href="../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/explainer.html"><code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></a>, shifted one cell to the right (6,376 turns with <code>py/twin_turns.py</code>; in the plain runs 58 of 58 shared turns; turns 53 to 60 of <code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code> were predicted from the other machine and then found, the last at 2.87&middot;10<sup>12</sup> steps, width 300). Renaming this machine's states E, F, B, C, A, D to A, B, C, D, E, F makes the tables equal except in two transitions (this machine's C1 and A0); both halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code> in the first machine's names. The tapes at the turns agree on the right 65&ndash;88 cells and on the left 8&ndash;54 cells, but differ in the middle by up to 80 cells, and the step counts are in ratio 0.82 to 3.5 with no trend, so this is not a cell-level simulation. On 400 perturbed turn tapes the two halt differently in 5 (all off the reachable set), so nothing local ties their halting. Both are counters of the same Collatz-like kind: base-3 digits (<code>110</code> words) linked by sections of binary words that pass carries on at the rate 3/2<sup>k</sup> (k = 2, 3, 4, 6 measured), with the same rate per section in both machines but different words inside. If the turn relation were proved, one question would decide both; a proof would have to show that each section type gives the same carries in both machines. Observed, not proved.</p>
         <p class="where"><code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code>, section on the F02/F03 pair</p>
       </div>
       <div class="card">
@@ -207,17 +217,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At 10^9 steps the 92 visits to the tape ends show 91 different kinds of change (46 of them first seen in the second half); the 10 most common cover only 12%. A visit often changes the tape far from the end the head came from (90% of visits change a word in the far half; median 17 words changed, 90th percentile 33): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 48 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 5b, about 10^6 steps) gave too few end visits to compare. Commonest kinds: L-end visits A→E (2 times): z0 → 4, rewriting d^* 1011 to a^* 1 at N1 | R-end visits B→B (1 times): z0 → 2, rewriting 10 to 1 a^* at N0 | L-end visits C→A (1 times): z0 → 3, rewriting 11 to 1 d^* 101 at N0.</p>
         <p class="where"><code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
-      <div class="card">
-        <h3>The machine with the same turns differs in one digit move</h3>
-        <p>Tested on 300 random words, <code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code> follows the same digit rule, with the same need, and every exchange move above. One move differs: from the cells <code>0111</code> this machine goes back left and leaves <code>1010</code>, while the other sends its head right once more and leaves a passed base-2 digit. This would explain why the two runs turn at the same places with different digits in the middle. Not proved, and the moves at the left end were not compared.</p>
-        <p class="where"><code>py/twin_rules.py</code></p>
-      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Whether it halts</h3>
-        <p>Not known. The digit rule and the exchange rule are proved one move at a time; what is missing is a bound, along the whole run, on how soon the head can reach the right end again after a defect has been made. The rules at the left end, and that a halt outside the token loop does not occur, are observed only.</p>
+        <p>Not known. The digit rule and the exchange rule are proved one move at a time; what is missing is a bound, along the whole run, on how soon the head can reach the right end again after a defect has been made. The rules at the left end, and that a halt outside the token loop does not occur, are observed only. The link between the two machines is not proved either. The one move that differs changes the digits' value by an amount that shrinks exponentially in the run, so the turns could part only where W comes extremely close to W*. Ruling that out needs a bound on how close 36<sup>k</sup>/3<sup>n</sup> can come to a fixed number, and a proof that the digits stay close to W.</p>
       </div>
     </div>
   </section>
@@ -228,7 +233,8 @@ holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/lean/check.sh
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- 100000000000 records 100000
 python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/visits.py 230340600 249136500
 node holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/check_stack_reduction.js check 500000
-python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py check &amp;&amp; python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py run 60</code></pre>
+python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py check &amp;&amp; python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py run 60
+python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py check &amp;&amp; python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py compare 50</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

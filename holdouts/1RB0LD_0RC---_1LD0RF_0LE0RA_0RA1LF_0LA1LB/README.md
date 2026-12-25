@@ -59,6 +59,12 @@ changes with every pass. Same section, same rate, different middle words, which 
 tapes do not. Measured with `py/visits.py` of `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---` (machine as third argument)
 and `tools/py/eqvscreen/sections.py`; output `py/visits_5.28e8.txt`.
 
+**Digits and the turn law (25 December 2026).** `lean/Digits.lean` (kernel) proves for this machine the digit rule and the exchange
+rule of `1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---`: base-2 digits `1010`, `1000`, base-3 digits `101`, head in state C going
+right and F coming back. Only one move differs (`z_T2'`). In a jump simulation both machines agree at 6,376 turns, and one
+number decides each turn; see "The turn law" in the [other README](../1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/README.md)
+(`py/twin_turns.py` there). Measured, not proved, so the two questions stay separate.
+
 ## The odometer law and the six D1 variants (5 December 2026)
 
 DeepMind's odometer reduction (cryptids, `Accelerations/OdometerReduction/`) reads the tape as a stack of tokens

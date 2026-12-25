@@ -88,7 +88,7 @@
   {
    "level": "heuristic",
    "title": "Same turns as 1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB, different middle",
-   "text": "Every record turn of this machine from the third on has the same side and the same width as the corresponding turn of <a href=\"../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/explainer.html\"><code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></a>, shifted one cell to the right (58 of 58 shared turns; turns 53 to 60 of <code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code> were predicted from the other machine and then found, the last at 2.87&middot;10<sup>12</sup> steps, width 300). Renaming this machine's states E, F, B, C, A, D to A, B, C, D, E, F makes the tables equal except in two transitions (this machine's C1 and A0); both halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code> in the first machine's names. The tapes at the turns agree on the right 65&ndash;88 cells and on the left 8&ndash;54 cells, but differ in the middle by up to 80 cells, and the step counts are in ratio 0.82 to 3.5 with no trend, so this is not a cell-level simulation. On 400 perturbed turn tapes the two halt differently in 5 (all off the reachable set), so nothing local ties their halting. Both are counters of the same Collatz-like kind: base-3 digits (<code>110</code> words) linked by sections of binary words that pass carries on at the rate 3/2<sup>k</sup> (k = 2, 3, 4, 6 measured), with the same rate per section in both machines but different words inside. If the turn relation were proved, one question would decide both; a proof would have to show that each section type gives the same carries in both machines. Observed, not proved.",
+   "text": "Every record turn of this machine from the third on has the same side and the same width as the corresponding turn of <a href=\"../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/explainer.html\"><code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></a>, shifted one cell to the right (6,376 turns with <code>py/twin_turns.py</code>; in the plain runs 58 of 58 shared turns; turns 53 to 60 of <code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code> were predicted from the other machine and then found, the last at 2.87&middot;10<sup>12</sup> steps, width 300). Renaming this machine's states E, F, B, C, A, D to A, B, C, D, E, F makes the tables equal except in two transitions (this machine's C1 and A0); both halt only from <code>A&gt; 0 1</code> or <code>1 F&gt; 1</code> in the first machine's names. The tapes at the turns agree on the right 65&ndash;88 cells and on the left 8&ndash;54 cells, but differ in the middle by up to 80 cells, and the step counts are in ratio 0.82 to 3.5 with no trend, so this is not a cell-level simulation. On 400 perturbed turn tapes the two halt differently in 5 (all off the reachable set), so nothing local ties their halting. Both are counters of the same Collatz-like kind: base-3 digits (<code>110</code> words) linked by sections of binary words that pass carries on at the rate 3/2<sup>k</sup> (k = 2, 3, 4, 6 measured), with the same rate per section in both machines but different words inside. If the turn relation were proved, one question would decide both; a proof would have to show that each section type gives the same carries in both machines. Observed, not proved.",
    "where": "<code>holdouts/REDUCED_EQUIVALENCE_SCREEN.md</code>, section on the F02/F03 pair"
   },
   {
@@ -128,15 +128,21 @@
    "where": "<code>python3 py/digit_jump.py run SECONDS</code>"
   },
   {
-   "level": "heuristic",
+   "level": "kernel",
    "title": "The machine with the same turns differs in one digit move",
-   "text": "Tested on 300 random words, <code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code> follows the same digit rule, with the same need, and every exchange move above. One move differs: from the cells <code>0111</code> this machine goes back left and leaves <code>1010</code>, while the other sends its head right once more and leaves a passed base-2 digit. This would explain why the two runs turn at the same places with different digits in the middle. Not proved, and the moves at the left end were not compared.",
-   "where": "<code>py/twin_rules.py</code>"
+   "text": "<code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code> has the same digit rule, with the same need, and every exchange move above (proved for each machine from its own table). One move differs: from the cells <code>0111</code> this machine goes back left and leaves <code>1010</code>, while the other sends its head right once more and leaves a passed base-2 digit. The moves at the left end are not compared in Lean.",
+   "where": "<code>lean/Digits.lean</code> here and in <code>holdouts/1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "One number decides every turn, in this machine and in the one with the same turns",
+   "text": "With b base-2 and T base-3 digits on the tape, let W = (1201/2240) &middot; 2<sup>b</sup> / 3<sup>T</sup>. The tape next grows on the right when W is below a constant W*, on the left when it is above; W* lies between 0.6177732 and 0.6178002. A move of the left end divides W by 3, a move of the right end multiplies it by 36. This holds at all 3,168 right turns after the first 40 turns, and the turns of <a href=\"../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/explainer.html\"><code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></a> agree at all 6,376 turns run (after the first two). The constant 1201/2240 was read off the digits: their value approaches it in both machines, to 60 decimals at 680 base-2 digits. Computed, not proved.",
+   "where": "<code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py</code>"
   },
   {
    "level": "open",
    "title": "Whether it halts",
-   "text": "Not known. The digit rule and the exchange rule are proved one move at a time; what is missing is a bound, along the whole run, on how soon the head can reach the right end again after a defect has been made. The rules at the left end, and that a halt outside the token loop does not occur, are observed only.",
+   "text": "Not known. The digit rule and the exchange rule are proved one move at a time; what is missing is a bound, along the whole run, on how soon the head can reach the right end again after a defect has been made. The rules at the left end, and that a halt outside the token loop does not occur, are observed only. The link between the two machines is not proved either. The one move that differs changes the digits' value by an amount that shrinks exponentially in the run, so the turns could part only where W comes extremely close to W*. Ruling that out needs a bound on how close 36<sup>k</sup>/3<sup>n</sup> can come to a fixed number, and a proof that the digits stay close to W.",
    "where": ""
   }
  ],
@@ -146,7 +152,8 @@
   "gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB--- 100000000000 records 100000",
   "python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/visits.py 230340600 249136500",
   "node holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/check_stack_reduction.js check 500000",
-  "python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py check && python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py run 60"
+  "python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py check && python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py run 60",
+  "python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py check && python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py compare 50"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has been followed for 10<sup>283</sup> steps without stopping. Its tape is a number whose digits are partly in base 3 and partly in base 2. How a digit of one base becomes digits of the other is now known and proved in Lean; whether the machine ever stops is not. This page runs the real machine in your browser and lists what is known.",
@@ -204,7 +211,8 @@
      "<p>So nothing changes base while the machine is counting. It happens after the head has gone all the way to the right end. There the tape gains two cells, and the head comes back with a two-cell defect h on its left. The defect slides over base-2 digits (b) and over base-3 digits (T) that have sent the head on once in their round. At any other T this happens, cell for cell:</p>",
      "<div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>meeting</th><th>becomes</th><th>cells</th></tr></thead><tbody><tr><td><code>T h</code></td><td><code>z b</code></td><td>3 + 2 = 1 + 4</td></tr><tr><td><code>b z</code></td><td><code>h T</code></td><td>4 + 1 = 2 + 3</td></tr><tr><td><code>T z</code></td><td><code>b</code>, or <code>z T</code> if T has sent the head on three times</td><td>3 + 1 = 4</td></tr></tbody></table></div>",
      "<p>Two T next to each other can therefore swallow the defect and become two base-2 digits. The left end makes the supply: each time the count runs out there, the tape gains three cells, one new T.</p>",
-     "<p>The same moves show a way to halt. When z meets a T that has sent the head on twice, the cells <code>0111</code> stand on the tape for one visit. If a new defect came back on that very visit, the machine would halt. That takes a need of 1 to the right. It happened 155 times that <code>0111</code> was made in 10<sup>283</sup> steps, and after step 10<sup>9</sup> the need was never smaller than t<sup>0.6</sup>, where t is the number of steps so far.</p>"
+     "<p>The same moves show a way to halt. When z meets a T that has sent the head on twice, the cells <code>0111</code> stand on the tape for one visit. If a new defect came back on that very visit, the machine would halt. That takes a need of 1 to the right. It happened 155 times that <code>0111</code> was made in 10<sup>283</sup> steps, and after step 10<sup>9</sup> the need was never smaller than t<sup>0.6</sup>, where t is the number of steps so far.</p>",
+     "<p>The turns follow one number. Take W = (1201/2240) &middot; 2<sup>b</sup> / 3<sup>T</sup>, with b base-2 and T base-3 digits on the tape. If W is below about 0.6178 the tape next grows on the right, and W is multiplied by 36; if not, it grows on the left, and W is divided by 3. This fits all 6,376 turns that were run. A second machine, <a href=\"../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/explainer.html\"><code>1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB</code></a>, has the same digits and the same number, and turns at the same places every time. Its digits differ in the middle of the tape, because one of its moves is different, but that changes the number by almost nothing. This is measured; it is not a proof that the two machines halt together.</p>"
     ]
    },
    {
