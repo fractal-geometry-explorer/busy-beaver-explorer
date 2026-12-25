@@ -552,6 +552,15 @@ program that keeps the whole tape and the exact number of steps. **No halt up to
 It meets the same changes of form as `py/counter/hybrid3.py`, at the same widths (14, 41, 246, 325, 756), and none after 756.
 Its tapes and step counts were compared with the machine itself, on this run and on 6,200 random tapes, 2,485 of which halt.
 
+### When the long block fills up (25 December 2026)
+
+The long block (about 1.5·10^74 words) fills up near counter width 2.4·10^74, far beyond any run. A Lean proof shows that a full block of
+any length acts on the tape behind it like a short one ([`FullBlock.lean`](../../tools/trio/lean/FullBlock.lean)), so the
+filling was computed on short blocks whose power of 3 compares with a power of 2 in nearly the same way: all 81 states of the
+small counters with a block of 84 words, and 88 random variants. **None halts.** The full block stays, and a new, far longer
+block starts behind it with a new small counter, which is the old form one level up. Not a proof for the real tape, and it
+says nothing about the fillings that follow. Details: [`tools/trio/`](../../tools/trio/README.md#when-the-long-block-fills-up).
+
 ## Pages
 
 - [`pages/holdouts/1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD/explainer.html`](../../pages/holdouts/1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD/explainer.html)

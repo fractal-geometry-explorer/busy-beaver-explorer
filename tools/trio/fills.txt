@@ -1,0 +1,42 @@
+# What stands behind the full block after the filling. One line per form: cases, the old block (L words or one less), the
+# joint, the length of the next block as a power of 2 (rounded down). No case halts. Made with fill.py (see README.md).
+
+1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE, L = 93, every state of the small counters: 729 cases, 0 halts
+  648 L-1 11011011011011  2^208
+   81 L   11              2^194
+
+1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD, L = 84, every state of the small counters: 81 cases, 0 halts
+   81 L-1 11011011011011  2^379
+
+1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, L = 99, every state of the small counters: 162 cases, 0 halts
+  162 L   1100110001      2^158
+
+1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE, L = 705, nine states of the last counter: 9 cases, 0 halts
+    9 L-1 11011011011011  2^1173
+
+1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD, L = 749, nine states of the last counter: 9 cases, 0 halts
+    5 L   1100010011      2^1438
+    2 L-1 11011011011011  2^1433
+    1 L-1 11011011011011  2^1428
+    1 L   110001          2^1425
+
+1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE, sample (seed 1), L in 93, 146, 199, 240, 293, 346, 399: 66 cases, 0 halts
+   36 L-1 11011011011011  long
+   14 L   110111          long
+   10 L   1101110111      long
+    3 L   1101110011      long
+    3 L   11              long
+
+1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD, sample (seed 1), L in 84, 137, 190, 243, 284, 337, 390: 88 cases, 0 halts
+   48 L-1 11011011011011  long
+   27 L   1100010001      long
+    9 L   110001          long
+    2 L-1 11011011011011  (0110)^50
+    2 L   11              long
+
+1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC, sample (seed 1), L in 99, 152, 205, 258, 299, 352, 405: 30 cases, 0 halts
+   20 L-1 11011011011011  long
+    4 L   1101110001      long
+    3 L   1100110011      long
+    2 L   1101110011      long
+    1 L   1100010011      long
