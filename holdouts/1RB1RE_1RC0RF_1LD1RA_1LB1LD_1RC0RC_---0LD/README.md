@@ -82,6 +82,10 @@ always runs through the whole cycle without a halt, and that some tapes with the
 not decide this machine. In its own run the cycle starts at step 4,442,730 and has not broken in 10^11 steps
 (312 returns, no halt). Details and programs: the README of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC, same section.
 
+Coming back to the cycle after leaving it does not rule out a halt either. `form_can_halt_B` (`1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC/lean/CycleHalt.lean`,
+kernel) is a tape of the form the cycle starts from, with another gap and other frames, that halts after 231,116 steps. Of 93,863 sampled
+ways out of the cycle none halted (the README of 1RB0RF_1LC1RD_1LA1LC_1RA1RE_1RB0RB_---0LC has the details).
+
 ## What is proved
 
 - Lean, kernel only (`lean/Blank.lean`, generated): the halting configurations (`step_none_iff`) and no halt in the first 10,000 steps; with `native_decide`, none in the first 10<sup>7</sup>.
