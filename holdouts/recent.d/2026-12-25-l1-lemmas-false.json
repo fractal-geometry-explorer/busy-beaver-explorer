@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "refutation",
+ "title": "Two lemmas that would have settled four holdouts are false",
+ "text": "The four open holdouts on the table of 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF would have been proved non-halting by two lemmas about one language of words, checked before up to 40 cells. Both are false: a word of 47 cells makes a single trip halt, and it is the shortest. No word met on the real runs so far halts, but nothing known keeps it that way. All four stay open, and a very late halt is possible.",
+ "rests": "computation",
+ "machines": [
+  "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF",
+  "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD",
+  "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---",
+  "1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---"
+ ]
+}

@@ -75,7 +75,7 @@ One step of the map does all the ticks the zeros and the trips allow, then runs 
 The table is that of `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF` in a mirror, with the states renamed, started in its state B.
 The same map, from other start states, decides the other machines with this table: `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`, `1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD`, `1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---`.
 
-The words of the clock lie in the small language L1 (runs of 1s of length 1 or 2 mod 4, single 0s between them, the last run 2 mod 4) on all four machines with this table: 25,558 words seen on this run, none outside. So the two lemmas that would finish the table (a trip into a word of L1 never halts and leaves a word of L1; the run after a failed tick ends with a word of L1) would settle all four. In the first 6 failed ticks, 180 redrawn stacks gave no halt (33 trials reached the step limit).
+The words of the clock lie in the small language L1 (runs of 1s of length 1 or 2 mod 4, single 0s between them, the last run 2 mod 4) on all four machines with this table: 25,558 words seen on this run, none outside. The two lemmas for L1 that would have settled all four are false (last section). In the first 6 failed ticks, 180 redrawn stacks gave no halt (33 trials reached the step limit).
 
 Check: the map's tick starts, computed by `R02-clock-word/py/cwmodel.py`, all occur in order in the plain run: 48 map steps in the first 6·10^6 steps (`R02-clock-word/py/orbitcheck.py`). The map runs past 10^142 steps (1,304 map steps, 15 failed ticks) without a halt.
 Whether the orbit reaches `halt` is open.
@@ -98,5 +98,12 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 
 The whole run, halt included, is an exact machine on a stack of blocks and a list of runs of 1s, the same for the
 four holdouts of this table. From its tidy states it cannot halt until the list runs out (300,000 random states
-checked, not proved), and no halt was found after that. The largest
-search for a finite automaton that covers all reachable states ran out of memory, so the machine stays open. See `../R02-clock-word/automata/README.md`.
+checked, not proved), and no halt was found after that. No finite automaton
+that covers all reachable states was found, so the machine stays open. See `../R02-clock-word/automata/README.md`.
+
+## The two lemmas for L1 are false (25 December 2026)
+
+A trip into the word with runs 1, 22, 1, 1, 2, 5, 2, 1, 1, 2 of L1 (47 cells) halts, and so does a run after a failed
+tick on a word of L1. No word met so far on this run halts, but nothing known keeps it
+that way. A proof needs a smaller language, and a very late halt is possible. See "Halting words in L1" in
+`../R02-clock-word/automata/README.md`.
