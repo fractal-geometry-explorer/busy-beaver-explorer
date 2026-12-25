@@ -1,5 +1,6 @@
 // walk.cpp : the number at the left end each time it takes a token (lean/Settled.lean), in a plain run from blank tape.
 //   g++ -O2 -o walk walk.cpp && ./walk A 3e9      (state A or B, steps)
+//   ./walk A 3e9 all                              only the numbers, one after the other, for py/groups.py
 // Every step of the walk is the first `1 (011111)^j 011 | row` after a `11 011 | row`, with the head in state A at the start of the row.
 // Printed: how often each number j comes up, and every stretch of at least 40 steps on which it does not change.
 #include <cstdio>
@@ -35,6 +36,7 @@ static int number(long h) {
 int main(int argc, char **argv) {
     int state = argv[1][0] - 'A';
     const long steps = (long)atof(argv[2]);
+    const bool all = argc > 3;
     long h = tape.size() / 2;
     low = h;
     std::map<int, long> count;
@@ -48,8 +50,9 @@ int main(int argc, char **argv) {
             else if (j >= 0 && special) {
                 special = false;
                 count[j]++;
+                if (all) printf("%d\n", j);
                 if (j != last) {
-                    if (eaten - since >= 40) printf("steps of the walk %ld to %ld: the number stays %d\n", since, eaten - 1, last);
+                    if (eaten - since >= 40 && !all) printf("steps of the walk %ld to %ld: the number stays %d\n", since, eaten - 1, last);
                     last = j, since = eaten;
                 }
                 eaten++;
@@ -63,6 +66,7 @@ int main(int argc, char **argv) {
         if (h < low) low = h;
         if (h < 10 || h > (long)tape.size() - 10) return puts("tape too short"), 1;
     }
+    if (all) return 0;
     printf("%ld steps of the walk:", eaten);
     for (auto &c : count) printf("  %d: %ld", c.first, c.second);
     puts("");

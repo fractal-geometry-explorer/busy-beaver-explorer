@@ -547,7 +547,30 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 - *Rows that go on* (measured). 874 of 9,837 starts with up to 7 tokens 0, 1, 2 have no bad meeting in 2,000 steps, the smallest with walls is 1; 1 0. The word 2 1 0 gives words of 25,
   103, 413 and 1,723 tokens, built from fixed blocks with stretches 1<sup>m</sup> and (02 ...) of m = 15, 65, 315 places in between, each 5m - 10 after the one before.
 - *Not the two machines.* From blank tape the walk stops after 9 steps (state A, row 0 1 0) and 7 (state B, row 0 0).
-- *Next.* Bad meetings as further steps of the program: `BadMeetings.lean` has their effect on the tape, and the walk needs to know by how much a wall falls back.
+
+**With bad meetings** (`py/groups.py`, `c/walk.cpp`, measured; `lean/Groups.lean`, proved in the kernel).
+
+- *A group by itself* (`group_alone`): a row with some walls and the tokens behind them is followed for m visits (`alone`); of the rest of the tape only the number k of visits that
+  come through is kept. The result holds for every rest. `group_sent`: the same for walls that are sent in. In a bad meeting k falls behind m.
+- *The program* (`groups.py`) keeps the tape as groups of walls with settled tokens between them. Each group owes the tape behind it the visits that came through. They are done only when
+  the tokens behind the group run out. If the next group is right there, the two go on as one, and at the end of the tape the group goes on together with the end. The rules are those of
+  `right_end.py`, so nothing is approximated; the program itself is not proved.
+- *One group at a time is not enough.* A program that finishes each group before the next one is sent is right while groups stay apart, but from blank tape two groups touch after 13 (state A)
+  and 11 (state B) tokens.
+- *Test.* The first 400 tokens agree with the map. The numbers at the left end agree with the plain run for 3&middot;10<sup>9</sup> steps: 4,721 and 4,748 numbers. The
+  very first one of state A comes before the row 0 1 0 and is left out.
+- *What happens to the groups*, first 6,000 tokens taken from blank tape. A group that has met another one goes on as one with it, so the lines below do not add up to the number sent:
+
+| | state A | state B |
+|---|---|---|
+| groups sent: one wall, two, three or more | 436, 102, 54 | 625, 123, 45 |
+| at the right end alone, no bad meeting before | 115 | 134 |
+| at the right end alone, after a bad meeting | 52 | 66 |
+| meets another group on the way | 128 | 144 |
+| meets the right end while a group is still there | 82 | 96 |
+| all its walls gone on the way | 69 | 68 |
+
+- *Next.* Which groups meet: a table of pairs of groups by their distance, as for single walls, and whether the distances at which they meet stay bounded.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
