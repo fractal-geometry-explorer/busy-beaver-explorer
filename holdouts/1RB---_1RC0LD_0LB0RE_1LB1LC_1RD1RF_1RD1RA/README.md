@@ -401,12 +401,24 @@ finished pieces). Checks: every cut of the 65,958 finished pieces leads to a fin
 the shapes, a part of them with counts above 100, all end the pass safely in a plain simulator; so do 1,200,000 random
 tapes of the form itself, with counts up to 1,000.
 
-**What is still open for one pass** is a merge with two or more ordinary blocks behind it. Every merge leaves another layer on the
-left side, so with an unlimited rest of the tape the list of shapes keeps growing (824 shapes after 70 seconds, 702 of
-them waiting, no danger among them); it needs a description of the left side as a stack of repeated layers. A direct
-search found no danger: 480,000 random tapes with one to six blocks behind the merge all end the pass safely.
-`c/pass/sections.py`, an earlier attempt with an unknown stack on the left, points the same way: 2,250 cases, no halt
-and no birth, but no closed list.
+**What is still open for one pass** is a merge with two or more ordinary blocks behind it. Every merge leaves another
+layer on the left side, so the shapes need stacks. `c/pass/stack_closure.py` does this for all standard tapes at once:
+a shape holds only the blocks nearest to the head, and the rest is recorded as segments with "which segment can lie
+below which". It does not close. With less memory it reports a danger after 5,000 to 30,000 shapes; with more memory
+(left and right rests as pairs, two segments remembered) it had 33,204 shapes, 17,677 of them not run yet, and no
+danger when it was stopped (that version kept the exact small counts in what a segment remembers; the script now blurs
+them, which is faster and flags a danger after 25,000 shapes).
+
+**What is lost.** Most of the dangers traced back start from a left end with one or two copies of `10` and further layers
+on top. Such left ends do occur in real passes, though rarely: in 60,000 random tapes the count went down to 1 once,
+to 2 three times. What keeps them safe must be a relation between this count at the bottom of the stack and the counts
+near the head, and a recorded rest forgets exactly that. A proof for any number of blocks has to carry such a relation
+through the stack.
+
+**No real danger was found.** All of these end the pass safely: 1,000,000 random merge tapes with 2 to 7 further
+blocks and counts up to 600; 365,040 tapes with x odd up to 15 and three blocks, all small counts; 500,000 random
+tapes with x up to 13, where the small left ends come from; and the 480,000 tapes of the first search.
+`c/pass/sections.py`, an earlier attempt with an unknown stack on the left, saw 2,250 cases without a halt or a birth.
 
 This covers one pass. For the machine one also needs that every left-end tape of the run is of one of these forms
 (statement (B) above).
@@ -418,6 +430,7 @@ python3 sympass.py check "a:x 0 a b:y a:z 0 a R" "x%2==1" "z>=1" 40     # about 
 python3 sections.py sweep; python3 sections.py return                   # about a minute
 python3 cut_closure.py "a:x 0 a b:y 0 a b:c 1" -n 3                       # the merge into the tail, about two minutes on 4 cores
 python3 cut_closure.py "a:x 0 a b:y 0 a b:w a:z 0 a b:c 1" -s 500 -e 6 -f 2 -t 20000 -c pieces.pkl     # one ordinary block: hours
+python3 stack_closure.py all -t 600                                     # any number of blocks: does not close
 ```
 
 ## Later
