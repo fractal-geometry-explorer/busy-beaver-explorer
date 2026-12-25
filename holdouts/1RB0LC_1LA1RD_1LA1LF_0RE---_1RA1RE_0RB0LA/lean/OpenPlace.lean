@@ -10,6 +10,7 @@ import TwoWalls
   with `k+1` more walls made from the rest: the bad meeting is over after two visits.
 * `Past`, `Past.sound`: the cases that come up most, for one wall and for `N 0 U`; all go on as one wall or two.
 * `gone`: in front of `0 1 0 u+1` the wall is gone after three visits.
+* **`odd_token`**: in front of `0 2k+1 0 u+k+1` there are `k` walls in step after three visits.
 * `four_empty`: in front of `0 1 0 0` it leaves four empty tokens.
 * **`course_short`**: one wall or two, with any of these moves: at most five empty tokens in a row.  So more can only come from `four_empty`,
   from a wall that is gone, or from places without a move here.
@@ -158,6 +159,38 @@ theorem four_empty (v : Nat) {X X' X'' : Tape} (h : Next X X') (h' : Next X' X''
   rw [tokens_cons 0, tokens_cons v]
   exact h2
 
+/-- Walls in step in front of a token that is not empty: the head turns back at the token, and there is one wall more. -/
+theorem turn_walls (u : Nat) (R : Tape) : ∀ m, Turn (rep m wall (app (tk (u + 1)) R)) (rep (m + 1) wall (app (tk u) R))
+  | 0 => turn_token u R
+  | m + 1 => turn_wall (turn_walls u R m)
+
+theorem fronts_zero (u : Nat) (R : Tape) : ∀ (k m : Nat),
+    Fronts (2 * k) (mirrored 0 (rep m wall (app (tk (u + k)) R))) (mirrored 0 (rep (m + k) wall (app (tk u) R)))
+  | 0, _ => .zero _
+  | k + 1, m => by
+    have h := fronts_zero u R k (m + 1)
+    rw [show m + 1 + k = m + (k + 1) by omega] at h
+    exact .succ (front_mirrored _ _) (.succ (turn_crash (reg_ahead_zero (turn_walls (u + k) R m))).front h)
+
+/-- **An odd second token and an empty third one**, `N 0` in front of `0 2k+1 0 u+k+1`: after three visits `k` walls in step are left, for `k = 0` none (`gone`). -/
+theorem odd_token (k u : Nat) {X X' : Tape} (h : Next X X') :
+    Nexts 3 (ahead 0 (app (tT [0, 2 * k + 1, 0, u + k + 1]) X)) (app (tT [2 * k + 2, 1, 0, 0, 0]) (rep k wall (app (tk u) X'))) := by
+  have f : ∀ {j : Nat} {A B C : Tape}, Fronts j A B → Front B C → Fronts (j + 1) A C := by
+    intro j A B C h h'
+    induction h with
+    | zero => exact .succ h' (.zero _)
+    | succ g _ ih => exact .succ g (ih h')
+  have f1 := f (fronts_zero (u + 1) X' k 0) (front_mirrored _ _)
+  rw [Nat.zero_add] at f1
+  have g := next_cons (u + k + 1) h
+  rw [show u + k + 1 = u + 1 + k by omega] at g
+  have h1 := crash_any (2 * k) 0 g f1
+  have h2 := next_tokens [2 * k + 2] (next_crash (Z := app [true, true, false] (rep k wall (app (tk u) X'))) (reg_ahead_zero (turn_walls u X' k)) (.zero _))
+  have h3 := next_tokens [2 * k + 2, 1] (next_reg (reg_H (rep k wall (app (tk u) X'))))
+  rw [show u + k + 1 = u + 1 + k by omega]
+  simp only [tokens_cons] at h1 h2 h3 ⊢
+  exact .succ h1 (.succ h2 (.succ h3 (.zero _)))
+
 /-! ## Empty tokens in a row, with all these moves -/
 
 /-- A move of one wall, of two walls, or at the open place. -/
@@ -235,6 +268,7 @@ theorem course_short {p p' : Pair} {l out l' : List Nat} (h : Course p l out p' 
 
 #print axioms even_token
 #print axioms gone
+#print axioms odd_token
 #print axioms four_empty
 #print axioms Course.sound
 #print axioms course_short

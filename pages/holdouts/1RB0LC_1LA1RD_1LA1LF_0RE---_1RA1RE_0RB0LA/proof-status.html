@@ -232,8 +232,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>What comes of the place that the moves of one wall and of two leave open</h3>
-        <p>The wall N 0 stands in front of an empty token and one that is not empty. If that second token is even and the third is not empty, the wall is a good wall again after two visits, with as many walls more behind it as half the second token; this holds for tokens of every size. Lean also has the cases that come up most. In front of 0 1 0 and a token that is not empty, the wall is gone after three visits. In front of 0 1 0 0 it leaves four empty tokens in a row. In five other cases, for one wall or two, it goes on as one wall or two, and with these and all the moves before there are never more than five empty tokens in a row.</p>
-        <p class="where"><code>even_token</code>, <code>gone</code>, <code>four_empty</code>, <code>Past.sound</code>, <code>course_short</code>, <code>lean/OpenPlace.lean</code></p>
+        <p>The wall N 0 stands in front of an empty token and one that is not empty. If that second token is even and the third is not empty, the wall is a good wall again after two visits, with as many walls more behind it as half the second token; this holds for tokens of every size. If the second token is odd, 2k + 1, the third is empty and the fourth is larger than k, there are k walls after three visits. Lean also has the cases that come up most. In front of 0 1 0 and a token that is not empty, the wall is gone after three visits. In front of 0 1 0 0 it leaves four empty tokens in a row. In five other cases, for one wall or two, it goes on as one wall or two, and with these and all the moves before there are never more than five empty tokens in a row.</p>
+        <p class="where"><code>even_token</code>, <code>odd_token</code>, <code>gone</code>, <code>four_empty</code>, <code>Past.sound</code>, <code>course_short</code>, <code>lean/OpenPlace.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>One wall in front of 24 small tokens can halt the machine</h3>
+        <p>Lean has a row of 24 tokens, none larger than 3, with this property: one wall in front of it makes the machine halt at the 16th visit, whatever stands to the left and whatever follows on the right. So a proof that the machines never halt has to say which rows of tokens come up; rules for walls and tokens alone can not do it.</p>
+        <p class="where"><code>halting_row</code>, <code>lean/HaltingRow.lean</code></p>
       </div>
       <div class="card">
         <h3>From blank tape into the steady regime; halting reduced to its exit</h3>
@@ -338,8 +343,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>In the runs these rules cover four of five cases at the open place</h3>
-        <p>In the first 40,000 tokens taken from blank tape one wall stands at the open place 267 times in one run and 360 times in the other. In 214 and 289 of these cases one of the rules applies, in 28 and 38 there is no rule, and in the others the next walls or the end of the tape are too near. The commonest case is that the wall is gone, 115 and 152 times. Two walls stand there 37 and 47 times, and a rule applies to 33 and 42 of them.</p>
+        <p>In the first 40,000 tokens taken from blank tape one wall stands at the open place 267 times in one run and 360 times in the other. In 219 and 295 of these cases one of the rules applies, in 23 and 32 there is no rule, and in the others the next walls or the end of the tape are too near. The commonest case is that the wall is gone, 115 and 152 times. Two walls stand there 37 and 47 times, and a rule applies to 33 and 42 of them.</p>
         <p class="where"><code>py/open_place.py</code></p>
+      </div>
+      <div class="card">
+        <h3>The way to a halt is narrow: odd pieces, and how rare they are</h3>
+        <p>Away from the right end, the proved rules for a visit have an answer in every case but one: a bad meeting right in front of what an earlier bad meeting has left. Only there or later can a visit halt. What comes of it is often an odd piece, cells that are neither tokens nor walls. In the first 40,000 tokens taken from blank tape this came up 10 times in one run and 13 times in the other, and each time the odd piece was gone after at most 6 visits. In random rows made of many empty tokens and tokens of size 3, 14,504 odd pieces led to one halt; 21,710 more led to none.</p>
+        <p class="where"><code>py/odd_pieces.py</code>, <code>c/odd_pieces.cpp</code></p>
       </div>
       <div class="card">
         <h3>No round comes back to an earlier form</h3>
@@ -507,6 +517,7 @@ holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/check_wall.sh   # about 
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/many_walls.py 40000   # about 2 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/pairs_of_walls.py 40000   # about 90 seconds
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/open_place.py 40000   # about 90 seconds
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/odd_pieces.py 40000   # about 2 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family</code></pre>
   </section>
   <footer>

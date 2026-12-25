@@ -253,14 +253,26 @@
   {
    "level": "kernel",
    "title": "What comes of the place that the moves of one wall and of two leave open",
-   "text": "The wall N 0 stands in front of an empty token and one that is not empty. If that second token is even and the third is not empty, the wall is a good wall again after two visits, with as many walls more behind it as half the second token; this holds for tokens of every size. Lean also has the cases that come up most. In front of 0 1 0 and a token that is not empty, the wall is gone after three visits. In front of 0 1 0 0 it leaves four empty tokens in a row. In five other cases, for one wall or two, it goes on as one wall or two, and with these and all the moves before there are never more than five empty tokens in a row.",
-   "where": "<code>even_token</code>, <code>gone</code>, <code>four_empty</code>, <code>Past.sound</code>, <code>course_short</code>, <code>lean/OpenPlace.lean</code>"
+   "text": "The wall N 0 stands in front of an empty token and one that is not empty. If that second token is even and the third is not empty, the wall is a good wall again after two visits, with as many walls more behind it as half the second token; this holds for tokens of every size. If the second token is odd, 2k + 1, the third is empty and the fourth is larger than k, there are k walls after three visits. Lean also has the cases that come up most. In front of 0 1 0 and a token that is not empty, the wall is gone after three visits. In front of 0 1 0 0 it leaves four empty tokens in a row. In five other cases, for one wall or two, it goes on as one wall or two, and with these and all the moves before there are never more than five empty tokens in a row.",
+   "where": "<code>even_token</code>, <code>odd_token</code>, <code>gone</code>, <code>four_empty</code>, <code>Past.sound</code>, <code>course_short</code>, <code>lean/OpenPlace.lean</code>"
   },
   {
    "level": "trusted",
    "title": "In the runs these rules cover four of five cases at the open place",
-   "text": "In the first 40,000 tokens taken from blank tape one wall stands at the open place 267 times in one run and 360 times in the other. In 214 and 289 of these cases one of the rules applies, in 28 and 38 there is no rule, and in the others the next walls or the end of the tape are too near. The commonest case is that the wall is gone, 115 and 152 times. Two walls stand there 37 and 47 times, and a rule applies to 33 and 42 of them.",
+   "text": "In the first 40,000 tokens taken from blank tape one wall stands at the open place 267 times in one run and 360 times in the other. In 219 and 295 of these cases one of the rules applies, in 23 and 32 there is no rule, and in the others the next walls or the end of the tape are too near. The commonest case is that the wall is gone, 115 and 152 times. Two walls stand there 37 and 47 times, and a rule applies to 33 and 42 of them.",
    "where": "<code>py/open_place.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "One wall in front of 24 small tokens can halt the machine",
+   "text": "Lean has a row of 24 tokens, none larger than 3, with this property: one wall in front of it makes the machine halt at the 16th visit, whatever stands to the left and whatever follows on the right. So a proof that the machines never halt has to say which rows of tokens come up; rules for walls and tokens alone can not do it.",
+   "where": "<code>halting_row</code>, <code>lean/HaltingRow.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The way to a halt is narrow: odd pieces, and how rare they are",
+   "text": "Away from the right end, the proved rules for a visit have an answer in every case but one: a bad meeting right in front of what an earlier bad meeting has left. Only there or later can a visit halt. What comes of it is often an odd piece, cells that are neither tokens nor walls. In the first 40,000 tokens taken from blank tape this came up 10 times in one run and 13 times in the other, and each time the odd piece was gone after at most 6 visits. In random rows made of many empty tokens and tokens of size 3, 14,504 odd pieces led to one halt; 21,710 more led to none.",
+   "where": "<code>py/odd_pieces.py</code>, <code>c/odd_pieces.cpp</code>"
   },
   {
    "level": "kernel",
@@ -474,6 +486,7 @@
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/many_walls.py 40000   # about 2 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/pairs_of_walls.py 40000   # about 90 seconds",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/open_place.py 40000   # about 90 seconds",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/odd_pieces.py 40000   # about 2 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family"
  ],
  "explainer": {
@@ -627,7 +640,8 @@
      "<p><b>One wall is a small machine.</b> On a row of tokens 0, 1 and 2 a wall behaves like a machine with 388 states that reads the row token by token. Lean has checked its whole table. So a single wall never leaves more than nine empty tokens in a row, unless it dissolves in front of a longer stretch, and then it adds four at most. With larger tokens a wall can become many walls, and no such list is known.</p>",
      "<p><b>When one wall becomes several.</b> There is only one place where this can happen: a certain form of the wall comes to an empty token with a token behind it that is not empty. Everywhere else a wall stays one wall, for tokens of every size, and then it leaves at most five empty tokens in a row. This is proved. In both runs about one in seven of the walls sent alone comes to such a place, and most of them soon become one wall again. The large groups come from walls that were sent together or that met.</p>",
      "<p><b>Two walls together.</b> Walls are often sent two at a time. Such a pair also has a short list of moves, for tokens of every size, and again there is only one place that the list does not cover. As long as the pair keeps to its moves it leaves at most three empty tokens in a row. This is proved. In both runs most pairs keep to the list until they meet another group, or for as long as we have looked. Some lose a wall and go on as one.</p>",
-     "<p><b>The place left open.</b> For one wall and for two, the list of moves has the same gap: a certain wall in front of an empty token and one that is not empty. If the second token there is even, and the third is not empty, the trouble is over after two visits, and some more walls have been made. In the commonest case in the runs the wall simply disappears. Rules for tokens of every size are proved for these cases and some more. They cover about four of five times that a wall comes to this place in the runs; the others are still open.</p>"
+     "<p><b>The place left open.</b> For one wall and for two, the list of moves has the same gap: a certain wall in front of an empty token and one that is not empty. If the second token there is even, and the third is not empty, the trouble is over after two visits, and some more walls have been made. In the commonest case in the runs the wall simply disappears. Rules for tokens of every size are proved for these cases and some more. They cover about four of five times that a wall comes to this place in the runs; the others are still open.</p>",
+     "<p><b>The only way to a halt.</b> Away from the right end, a visit can halt only after two accidents in the same spot: a bad meeting right in front of what an earlier one has left. This can break the rhythm of the tape and leave an odd piece, which is neither token nor wall. In the first 40,000 tokens it came up 10 times in one run and 13 times in the other, and each time the odd piece disappeared within six visits. But it can end in a halt: there is a row of 24 small tokens on which a single wall halts the machine, and this is proved. In random rows chosen to provoke it, one odd piece in tens of thousands did. So whether the two machines halt depends on which rows of tokens they make.</p>"
     ]
    },
    {
