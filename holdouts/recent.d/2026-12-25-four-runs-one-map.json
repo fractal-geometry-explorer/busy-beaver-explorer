@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "reduction",
+ "title": "Four holdouts reduced to one map on lists of counters",
+ "text": "1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---, listed as undecoded, runs the counter-list rule of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---, the holdout with the same table in a mirror. The missing part of that rule, the rebuilds and the exact halting pattern, is now proved in Lean for every list. So all four holdouts with this table halt exactly when one map does, each from its own short first list. A halt needs a counter of exactly 1 in one particular place, which did not come up in 10^368 sweeps, and the accelerated run passes 10^1240 sweeps without a halt. All four stay open.",
+ "rests": "lean",
+ "machines": [
+  "1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---",
+  "1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---",
+  "1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---",
+  "1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---"
+ ]
+}

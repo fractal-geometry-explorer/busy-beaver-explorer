@@ -265,11 +265,45 @@ the one modulo 3. Nothing is kept modulo 2, modulo 5 or as a whole number.
 row `goL` and 141,298 in the row `goR`, from 100,000 random left tapes each, the counts of blocks of up to 8 cells (up to 6 by position modulo 2, up to 5 modulo 3) satisfy none, except that some blocks are never met. That the blocks are missing is a fact about
 these samples: `1111` is met in only about 1 of 10,000 right sides, so a rare block can look like a missing one.
 
-What is left: a rule that is not a sum over blocks, such as one that compares the lengths of two gaps far apart.
+What is left: a rule that is not a sum over blocks, such as one about the lengths of the gaps. The next section finds such rules.
 
 ```sh
 gcc -O2 -o /tmp/fr c/freshright.c && /tmp/fr h 100000 7 | sort -u > /tmp/fresh_h.txt
 python3 py/kept.py kept 4 2 2; python3 py/kept.py oneway 4 2 2; python3 py/kept.py fresh 6 1 /tmp/fresh_h.txt
+```
+
+## Length rules for the right side (25 December 2026)
+
+Observed, not proved. Write the right side at a fresh left cell as walls (`00` or `11`) and the gaps between them (distance between neighbouring walls, so `0001` holds a gap of 1 between two `00`). Right sides that the machine can really reach obey these rules:
+
+1. **Front.** In the row `goL` the right side starts with `1 0`, and it has either an odd gap of at least 3 up to a first wall `11`, or an even gap of at least 6 up to a first wall `00`. In the row `goR` (after the unread cell) it starts with `0 0 1 0`, and then has either
+   an even gap of at least 4 up to a `11` or an odd one of at least 5 up to a `00`. In both rows a `11` comes before the first `0001` that follows.
+2. **`0001`.** Between two neighbouring `11`s there is at most one `0001`. From the last `11` to it there is either one gap divisible by 4, or a gap of 10, 14, 18, … and then a gap of 3.
+3. **`00001`** never occurs.
+4. The last `11` before a `0001` is not the end of `1111`.
+5. **`11100`**: if there is a wall before the `111`, it is a `11` and the gap from it is 5, 9, 13, …
+
+**Why they matter.** The halt needs `0110001` under the head: a `11`, a gap of 2, then `0001`. Rule 2 forbids that gap. The rules speak about the moments when the head meets a new left cell, not about the moment of the halt, so they do not exclude it by themselves.
+
+**Test on reachable right sides** (`c/gaplaw.cpp steer`): random left tapes, steered toward right sides with pieces not seen before. All five rules held at 99,667,772 fresh cells, with 7,466,066 `0001`s judged, and no halt came. Rules 1 to 3 also held at 152,795,422 others.
+
+**Do the rules keep themselves true?** (`c/gaplaw.cpp step`): start from a random right side that obeys the rules, reachable or not, and run to the next fresh cell. No rule was ever broken there, but a few starts halt on the way:
+
+| rules used | starts that got to the next fresh cell | rules broken | halts |
+|---|---|---|---|
+| 1 to 3 (row `goL` only) | 8,978,659 | 0 | 27 |
+| 1 to 4 | 12,986,465 | 0 | 5 |
+| 1 to 5 | 13,381,082 | 0 | 1 |
+
+The rules were found from the starts that halt: most of them share a pattern that no reachable right side showed. The one left ends in `1110101010111 00 111 010001`, a longer pattern than rules 1 to 5 describe. So more rules are needed, and it is open whether
+finitely many are enough.
+
+**Why earlier searches missed this.** Rules on pieces of fixed length cannot say "divisible by 4". Sets built by the computer from pieces of 8 to 23 cells, or from 3 to 5 neighbouring gaps known modulo 4, all grew until they contained a false halt. Two larger kinds (26 cells; whole stretches between changes of wall type) were still growing when stopped.
+
+Next step: find the rules for what stands before `11100`, and look for one rule that covers the whole chain. If the list closes, prove it with the list moves in `lean/Moves.lean`.
+
+```sh
+g++ -O2 -o /tmp/gaplaw c/gaplaw.cpp && /tmp/gaplaw steer 22 85 301 && /tmp/gaplaw step 85 5
 ```
 
 ## Pages

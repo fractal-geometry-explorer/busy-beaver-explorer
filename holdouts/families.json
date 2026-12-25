@@ -1,7 +1,7 @@
 {
  "_source": "holdouts/regroup.py, 9 December 2026. Families of the undecided holdouts (standing open, cryptid or pr on the index) that one proof technique could settle together; ranked R01 first. 'set' is the table set (single-linkage at table distance <= 1 up to renaming and mirror; T1 is the largest, and table_sets names each by its smallest member); 'old' is the 13 November family; 'pending' are the machines whose only proof is an uncompiled outside pull request.",
  "asof": "9 December 2026",
- "undecided": 464,
+ "undecided": 463,
  "families": [
   {
    "id": "R01",
@@ -3590,7 +3590,7 @@
      "map": false,
      "dm": "",
      "route": "model",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -3654,7 +3654,7 @@
      "map": false,
      "dm": "",
      "route": "model",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -4330,7 +4330,7 @@
      "map": false,
      "dm": "",
      "route": "model",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     }
    ]
@@ -4509,7 +4509,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -4557,7 +4557,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -4671,7 +4671,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -4879,7 +4879,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -5017,7 +5017,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -5033,7 +5033,7 @@
      "map": false,
      "dm": "reduction",
      "route": "model",
-     "tier": "",
+     "tier": "orbit",
      "threads": []
     },
     {
@@ -5118,7 +5118,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "lemma",
      "threads": [
       "Decode deep tapes of G11 and G12 machines"
      ]
@@ -5176,7 +5176,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "pair",
      "threads": []
     },
     {
@@ -5226,7 +5226,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "nearly",
      "threads": []
     },
     {
@@ -5242,7 +5242,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "nearly",
      "threads": []
     },
     {
@@ -5258,7 +5258,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "pair",
      "threads": []
     },
     {
@@ -5569,7 +5569,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     }
@@ -6498,7 +6498,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -6973,7 +6973,7 @@
      "pr": [],
      "map": false,
      "dm": "reduction",
-     "route": "decode",
+     "route": "hunt",
      "tier": "orbit",
      "threads": []
     },
@@ -7274,22 +7274,6 @@
      "threads": []
     },
     {
-     "m": "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---",
-     "id": 69753,
-     "st": "open",
-     "tc": "Unknown",
-     "old": "F11",
-     "set": "T142",
-     "set_size": 1,
-     "folder": "holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---",
-     "pr": [],
-     "map": false,
-     "dm": "",
-     "route": "decode",
-     "tier": "",
-     "threads": []
-    },
-    {
      "m": "1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_---1LA",
      "id": 45336,
      "st": "open",
@@ -7398,7 +7382,7 @@
      "map": false,
      "dm": "acceleration",
      "route": "proof",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -7414,7 +7398,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -7576,7 +7560,7 @@
      "map": false,
      "dm": "",
      "route": "proof",
-     "tier": "",
+     "tier": "nearly",
      "threads": []
     },
     {
@@ -7642,7 +7626,7 @@
      "map": false,
      "dm": "",
      "route": "decode",
-     "tier": "",
+     "tier": "lemma",
      "threads": []
     },
     {
@@ -7876,6 +7860,12 @@
    "family": "F08",
    "st": "outside",
    "folder": "holdouts/1RB---_0RC0LA_1LD0RB_1LE0RF_1LF1LC_1LB0LD"
+  },
+  {
+   "m": "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---",
+   "family": "F11",
+   "st": "here",
+   "folder": "holdouts/1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---"
   },
   {
    "m": "1RB0LA_0LC0RD_0RE1LA_0RC1LB_1LE0LF_1RD---",
@@ -8229,7 +8219,6 @@
   "1RB---_1RC1RE_1LD0LE_1RF0LC_0RD0RA_0RB1RD": "F01",
   "1RB---_1RC1RF_1LD1RA_1LB0LE_1LF1LF_0RB0LD": "R04",
   "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF": "R02",
-  "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---": "F11",
   "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA": "F10",
   "1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE": "F10",
   "1RB0LA_0RC---_1RD0LE_0LC0RE_1RF0RB_1LA1RD": "F02",

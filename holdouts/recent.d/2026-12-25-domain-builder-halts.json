@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "halts",
+ "title": "The domain builder halts, after 4.72&middot;10<sup>19</sup> steps",
+ "text": "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB--- halts when started on a blank tape. Each cell answers a visit of the head from the right in a way fixed in advance, so the tape is a one-way line of small devices and blank stretches of a billion cells can be handled at once. The machine reads the fatal 1 more than 5.36 billion cells left of the start. The halt is a Lean theorem (<code>halts</code>); the halting step, 47,162,564,222,853,064,997, was counted by a separate program.",
+ "rests": "Lean 4: kernel-checked lemmas and 114 statements evaluated by compiled code (<code>native_decide</code>); the step number: an exact program",
+ "machines": [
+  "1RB0LA_0LC0RA_1LA1LD_1LC0LE_1RF0LF_0RB---"
+ ]
+}

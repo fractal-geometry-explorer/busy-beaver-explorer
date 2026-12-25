@@ -19,7 +19,7 @@ that let it jump exponentially far (`Jumps.lean`); a checked simulator built on 
 kernel and in 2^455 steps by `native_decide` (`FastRun.lean`). A regular list of gaps is safe until the word on the
 right is used up again, so **a halt needs an irregular list at such a time, later than step 2^83** (`Safety.lean`), and with only digits
 right of the head and no nonzero gap left of it, the next such list is regular (`Digits.lean`). C++
-(`c/tokens.cpp`): no halt in 2^4211 steps. The overflow and epoch laws below are measured, not proved.
+(`c/tokens.cpp`): no halt in 2^25036 steps. The overflow and epoch laws below are measured, not proved.
 
 ## Token model
 
@@ -45,7 +45,7 @@ after 2^c trips. So 2^d trips merge `d 0 e` into `d+e+1`, and 2^d trips over `d 
 from b + 1 to b + 2 (`count_up`), or push a gap 3 and take the digit from b + 2 to b + 1 (`count_down`).
 
 **What the deep run shows.** The word right of the head is used up at about 2^50, 2^86, 2^156, 2^235, 2^458, 2^738,
-2^912, 2^1932, 2^3022 and 2^4211 steps. Each time the last block of the tape leaves a block that is 2 mod 4 behind it (2,
+2^912, 2^1932, 2^3022, 2^4211, 2^9638, 2^15828 and 2^25036 steps. Each time the last block of the tape leaves a block that is 2 mod 4 behind it (2,
 then 6, 10, ...), the only blocks that are not digits. When such a block comes to the front an odd number of gaps 0
 is pushed and the residues mod 4 of the gaps no longer protect the machine from the halting pattern.
 
@@ -86,7 +86,8 @@ lists (`resets.py moments`) the next list was regular in all 74,859 with a digit
   | 0 | B(m) | A(m + 2) |
   | 1 | A(m - 1) | B(m) |
 
-  This held at all 12 steps of the real run since 2^13 steps (the resets are A2 B2 B2 A4 B4 B4 B4 A6 A5 A4 B4 A6 A5), and
+  This held at all 15 steps of the real run since 2^13 steps (the resets are A2 B2 B2 A4 B4 B4 B4 A6 A5 A4 B4 A6 A5 B5 B5
+  B5), and
   6,342 times out of 6,342 from random lists that end like the real ones (`... 3 0^36 3 0^32 3 0^12 3 0^8 3 0^36 3`).
 - *It needs a long right end.* From random regular lists that end in `3 0^(4z) 3`, m = 2 to 6 (`resets.py ends`), the
   law fails always for z = 0, in 59% of the trials for z = 1, 13% for z = 3, 2% for z = 5 and 1 of 3,159 for z = 9. The
@@ -98,22 +99,43 @@ lists (`resets.py moments`) the next list was regular in all 74,859 with a digit
 - *The right end freezes.* From A(6) at the real right end, more and more of it is the same at the next reset (`resets.py
   frozen`): the last 72, 89, 102, 310, 355, 858 and 1,737 gaps at seven resets in a row, with 37 to 1,134 digit
   moments between two resets.
-- *The weak point is A(1)*, after enough bits 1 in a row: the list after it is irregular, so two irregularities can meet.
-  Whether that halts depends on the right end too. Halts within two resets of A(1), from the same random lists:
+- *The counter and the list separate.* Fix the list without its bit b (and without the last 4m gaps 0 of a B(m)), with a
+  right end as long as above. `resets.py split` varies b, the kind and m = 1 to 6 for 13,606 random lists: all 244,908 next
+  resets are the ones of the table with
+  - the next bit b or 1 - b, the same choice for every b, kind and m: the list alone decides whether the bit changes;
+  - the next list the same word W_b for every kind and m, after the prefix `3^(e-3) 7` at the far left end, e = m' + b with m' the
+    next m (no prefix for e = 2).
+
+  So the long list never feels the counter, only the bit, and the counter feels only whether the bit changes. (m sits in
+  the last block of the tape, which the head carries along unread until the digits are used up.) The table holds for B(1) too.
+- *The bit is as good as random.* In 3,735 random runs of four resets (`./tokens bits`) the 16 patterns of changes came 198 to
+  298 times each, 233 on average. So no rule in sight keeps the machine away from A(1).
+- *A(1) is where the law stops.* The list after it, always B(1), is irregular: in the lists looked at it ends in
+  `3 0^37 3 0^4`, with one gap 0 too many. Two irregularities can meet then. Whether that halts depends on the right end. Halts within two
+  resets of A(1), from random lists that end in `3 0^(4z) 3`:
 
   | z | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 |
   |---|---|---|---|---|---|---|---|---|---|---|
   | halts | 0 | 1,055 | 165 | 109 | 39 | 6 | 3 | 1 | 1 | 0 |
   | visits | 3,907 | 3,922 | 3,839 | 3,900 | 3,896 | 3,961 | 3,874 | 3,949 | 3,856 | 3,959 |
 
-  With the real right end there was no halt in about 4,900 visits (3,934 of them with a shorter part of it), and in
-  about 450 of them, looked at reset by reset, the list was regular again two resets after A(1). The real run passed A(1)
-  once, at its start.
+- *With the real right end the machine recovers from A(1).* `./tokens recover` starts at A(1) with random lists whose right end is
+  that of the real run for some runs of gaps 0, and stops at the next regular list with m ≥ 2:
 
-So the irregularities are not harmless for a structural reason that holds for ever: it depends on the bits. If they
-were fair coins (3,104 of 6,342 were 1), m would drift upwards by 1 per round, the chance to fall from A(m) to A(1) would
-be 0.618^(m-1) (the root of r² + r = 1), about 6% from the last reset seen (A(5) with bit 0, which leads to A(7)), and a
-halt would still need a rare event after that.
+  | runs of the real right end | visits | halts |
+  |---|---|---|
+  | 1 (`3 0^36 3`) | 693,855 | 6 |
+  | 2 (`3 0^8 3 0^36 3`) | 540,177 | 0 |
+  | 3 (`3 0^12 3 0^8 3 0^36 3`) | 395,346 | 0 |
+
+  In the last two rows the next list but one after A(1) was regular in all but 492 visits: A(2) or B(m) with m ≥ 6 for bit 1,
+  A(3) or B(1) for bit 0. (1,149 visits were cut off after 300,000 moves.) The real right end is 36 8 12 32 36 12 20 24 200 ...
+  and does not change any more, and the whole list has 151,257 gaps, where these random ones have a few hundred.
+
+So the bits do not decide the question, as it seemed before: even if m falls to 1, the machine recovers when the right end is
+long enough. Everything rests on the length of the list. With fair bits the chance to fall from A(m) to A(1) is
+0.618^(m-1) (the root of r² + r = 1), about 6% from the last reset seen (B(5) with bit 1, which leads to A(7)), and a halt after it has a
+chance below 1 in 300,000 (none in 935,523 visits), so a halt has a chance below about 1 in a million.
 
 ## What it does
 
@@ -146,7 +168,8 @@ steps to 419 at 10^9.
 
 ## How far it was run
 
-Token simulator (`c/tokens.cpp`, `py/tokens.py`): 2^4211 steps in three minutes; the same simulator checked in Lean:
+Token simulator (`c/tokens.cpp`, `py/tokens.py`): 2^25036 steps in 16 minutes, 2^4211 in 16
+seconds; the same simulator checked in Lean:
 2^455 steps. C cell by cell (`tools/c/tmrun.c`): 10^10 steps (n = 105 at step 6,419,556,126).
 
 ## Open questions
@@ -158,10 +181,10 @@ Token simulator (`c/tokens.cpp`, `py/tokens.py`): 2^4211 steps in three minutes;
     used up in time. That depends on how many trips the word on the right allows, which is exponential in its digits, and
     not on residues. A closed language cannot see it: from regular lists left of random digit words the next list is
     irregular in 5% of the trials with 3 digits and still in 2% with 11 (`resets.py words`).
-  - A proved law would not settle the machine. Enough bits 1 in a row lead to A(1), where the law says nothing, and what the
-    bit does (it is the far left end of the tape at a reset) is open.
-- By `halt_needs_irregular` it would be enough that every later reset is regular, or that the irregular lists after A(1) are
-  harmless with the right ends that occur. A(1) is not harmless for all lists.
+  - The law stops at A(1), and nothing in sight keeps the bits from leading there.
+- So a proof has to show that a long right end also carries the machine over the irregular list after A(1). In numbers it does. The
+  two statements needed are of one kind: from a reset with a long right end, regular or as after A(1), a digit moment is
+  reached before two irregularities meet.
 - The overflow law and the epoch change as theorems; both should follow from the jump laws.
 
 ## Earlier approaches

@@ -88,7 +88,19 @@ def test_tailpair():
     assert find(TWINS) == []           # not provable this way: the right end needs more memory
 
 
+def test_endgame():
+    exe = os.path.join(os.path.dirname(EXE), "endgame")
+    subprocess.run(["g++", "-O2", "-std=c++17", "-o", exe, os.path.join(TOOL, "endgame.cpp")], check=True)
+
+    def verdict(*a):
+        return subprocess.run([exe, *a], check=True, capture_output=True, text=True).stdout.split(": ")[1].split()[:2]
+    assert verdict("1RB0LC_1LC1RD_1RF1LA_1LB0RD_1LC---_0RD0LD", "R", "16", "5", "20") == ["SAFE", "n=0"]
+    assert verdict("1RB1LC_1RC1RB_1RD0LE_1LA1LD_---0LA_------", "L", "24", "6", "20")[0] == "loses"   # it halts after 47,176,870 steps
+    sibling = "1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB"
+    assert verdict(sibling, "L", "40", "9", "20", "below") == ["loses", "n=6"]
+
+
 if __name__ == "__main__":
-    for f in (test_simulator, test_halt, test_repeat, test_shadow, test_tailpair):
+    for f in (test_simulator, test_halt, test_repeat, test_shadow, test_tailpair, test_endgame):
         f()
         print(f.__name__, "ok")

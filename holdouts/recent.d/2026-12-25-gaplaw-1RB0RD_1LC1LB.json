@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "evidence",
+ "title": "Length rules that speak against a halt",
+ "text": "For 1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD, the tape to the right seems to obey five rules about distances whenever the head meets a new left cell. The main one asks for a gap divisible by 4 (or 10, 14, 18, … and then 3) where the halting pattern has a gap of 2. They held at all 99,667,772 moments checked. They are not proved and not yet a complete set, so the machine stays open.",
+ "rests": "C++ runs from random left tapes (c/gaplaw.cpp)",
+ "machines": [
+  "1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD"
+ ]
+}

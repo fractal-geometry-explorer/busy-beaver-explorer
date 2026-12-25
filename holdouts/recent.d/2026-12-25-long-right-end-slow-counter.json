@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A slow counter: the steering counter separates from the list, and its weak point looks harmless",
+ "text": "For 1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA the run now reaches 2^25036 steps without a halt (before: 2^4211). Between resets a small counter and a long list evolve separately: the list only decides whether one bit changes, and that looks like a coin toss (244,908 of 244,908 random resets fit). So the counter may fall to its weak point A(1), but with the right end of the real run none of 935,523 random visits there halted. What a proof needs is one statement: a long right end is enough. The machine stays open.",
+ "rests": "computation: the token simulator in C++ and random lists; the law is measured, not proved",
+ "machines": [
+  "1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA"
+ ]
+}

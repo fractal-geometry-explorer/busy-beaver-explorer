@@ -307,3 +307,94 @@ At 16 more ends the machine finds the same state and cells at every visit since 
 
 **No end here is a proof.** In every row some trip of each period leaves the cells compared, so something further in could still change what comes back. A row
 with 0 trips at a halting end would be the place to start a proof that the machine never halts, and there is none.
+
+## Can the cycle be proved from the end alone?
+
+For the 39 ends above that are the only place where the machine can halt, the hoped-for proof is: whatever is further in, the head always comes back in a harmless
+way. `sealed.cpp` tests it. It keeps the last C cells of the real run and the state in which the head leaves them, replaces the rest of the tape by random cells, and
+runs on for up to 200,000 steps, 4,000 times for each C. The numbers are the runs that halt at that end.
+
+**For 24 of the 39 the hoped-for statement is false even with 256 cells kept**: there is a tape that halts. A proof for these has to know what
+is further in. For the other 15 no such tape turned up here, which proves nothing: with other
+random tapes `1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE` did halt once in 4,170 tries at 256 cells.
+
+| machine | end | 16 cells kept | 64 | 256 |
+|---|---|---|---|---|
+| `1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA` | R | 0 | 0 | 0 |
+| `1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF` | R | 0 | 0 | 0 |
+| `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA` | L | 0 | 0 | 0 |
+| `1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA` | R | 2 | 0 | 0 |
+| `1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC` | R | 11 | 0 | 0 |
+| `1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB` | R | 11 | 0 | 0 |
+| `1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD` | R | 13 | 0 | 0 |
+| `1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB` | L | 13 | 0 | 0 |
+| `1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE` | L | 20 | 0 | 0 |
+| `1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA` | L | 1,048 | 0 | 0 |
+| `1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC` | R | 1,153 | 14 | 0 |
+| `1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE` | R | 186 | 16 | 0 |
+| `1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB` | L | 582 | 16 | 0 |
+| `1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA` | R | 1,062 | 21 | 0 |
+| `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD` | R | 3,585 | 299 | 0 |
+| `1RB1LE_1RC1RA_0LD1RB_1LE1LD_1RF0LA_---0RE` | R | 499 | 20 | 1 |
+| `1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC` | L | 485 | 172 | 4 |
+| `1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF` | L | 102 | 22 | 8 |
+| `1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE` | R | 497 | 161 | 14 |
+| `1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE` | L | 760 | 195 | 16 |
+| `1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB` | L | 631 | 113 | 19 |
+| `1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC` | L | 711 | 129 | 19 |
+| `1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF` | L | 186 | 59 | 35 |
+| `1RB1LA_1LC0RE_---0LD_1RE0LF_1RA1RE_1LA0LB` | L | 322 | 195 | 36 |
+| `1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB` | L | 374 | 192 | 37 |
+| `1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD` | R | 482 | 212 | 67 |
+| `1RB0RF_0LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA` | L | 1,675 | 826 | 69 |
+| `1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD` | R | 1,586 | 477 | 70 |
+| `1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA` | R | 982 | 553 | 73 |
+| `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF` | L | 532 | 240 | 74 |
+| `1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA` | R | 856 | 349 | 79 |
+| `1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD` | R | 462 | 194 | 83 |
+| `1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF` | L | 761 | 318 | 85 |
+| `1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA` | L | 1,155 | 554 | 93 |
+| `1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA` | L | 2,394 | 1,017 | 135 |
+| `1RB0LF_0LC1LB_0RD1LA_1RE0RA_---1RD_1RC1LF` | R | 1,549 | 805 | 649 |
+| `1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA` | R | 1,313 | 1,032 | 891 |
+| `1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE` | R | 2,042 | 1,983 | 1,910 |
+| `1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA` | L | 3,520 | 3,237 | 2,322 |
+
+Three stay at 0 throughout. `1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA` and `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA` share a table, and their pages describe many failed attempts to use
+just this. `1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF` is not sealed: a longer search with 20 cells kept found 2 halting tapes in 639,000.
+
+A second attempt looked for a closed regular set of tapes. The automaton for one side was learned from which tapes halt (the idea of
+`tools/defectgas/farbeh.cpp`), for all 74 open holdouts that can halt at one end only, from both sides. It never closed, in 468 runs that finished (another 124 grew too
+large). As a control, the same programs closed on all 40 of 40 random machines that do not halt early. The scratch programs were not kept.
+
+### A deeper attempt on 14 of them (25 December 2026)
+
+The 15 ends with a 0 in the last column, without the one that halted in another try. **None of the 14 machines is decided.**
+
+- **More made-up tapes** (random, repeated blocks, pieces of the real tape; about 160,000 per width with 128 real cells kept, 320,000 with 64). Five more
+  machines halt on such a tape: `1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB`, `1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA` and `1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA` behind 128 real cells,
+  `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD` and `1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC` behind 64.
+- **n-gram sets with unequal sides**, up to 24 cells at the halting end, started from the real tape at step 10^6: reach a halt for all 14.
+- **Exact search over all contents further in** (`endgame.cpp`): the end cells are exact, the rest is known by all sequences of answers it can give, with n of
+  its cells exact and anything behind them. A run that prints SAFE proves that the machine never halts. No run does, for these 14 or for the other
+  60 open holdouts that can halt at one end only (5 of those 60 do not reach the end late enough to be tested). As a control it prints SAFE at 114 of the 120 ends of 60
+  random machines that sweep between two growing ends, and it does not for the five-state champion, which does halt.
+- **The same search from below**, with 40 real cells kept and the rest exchanged each time the head reaches a new cell, finds a true halting play for 9 of the 14.
+  So no proof that remembers only 40 end cells at those moments can work for them:
+
+  | machine | exact cells needed in the rest |
+  |---|---|
+  | `1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA` | 3 |
+  | `1RB0LB_1RC1LE_1LD0RF_---1LB_0LA0LC_1LB1RA` | 5 |
+  | `1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB` | 6 |
+  | `1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD` | 6 |
+  | `1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB` | 6 |
+  | `1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA` | 7 |
+  | `1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC` | 8 |
+  | `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD` | 11 |
+  | `1RB0LF_1LC1RF_---1LD_0LE0LB_0RA0LA_0RA1RB` | 23 |
+
+  A second program that tries every tape one by one agrees for the first eight, including that one cell less is not enough. The last is too large for it.
+- **The last five**: `1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE`, `1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF`, `1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC` and the pair
+  `1RB0RA_1RC1RD_1LD1LB_0RF1LE_1LE0LC_---1RA` / `1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA`. Here the search was repeated with a rest made only of pieces of 8, 12 or 16 cells that can occur beside the
+  head (`pieces.cpp`; for the pair on the first machine only). It still finds losing plays, up to n = 11, 15, 21 and 60, where time or memory ran out. These plays may be false: from below no true one was found, up to n = 13, 20, 21 and 36.

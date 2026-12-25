@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The visit-to-visit rule of the counter list is known in every case met by the run (ordinary carries and four kinds of rebuild) and checked against the machine; Lean now proves every ordinary visit for every list. An exact accelerated run that computes the binary odometer in closed form reaches 10<sup>1757</sup> visits without a halt. A halt needs a rebuild that finds a counter equal to 1 next to an emptied counter, and even then happens only sometimes; the counters met there are in the thousands or much larger, so a halt looks very unlikely, but nothing rules the coincidence out.</p>
+      <p><b>The question is open.</b> The visit-to-visit rule of the counter list is known in every case met by the run (ordinary carries and four kinds of rebuild) and checked against the machine; Lean now proves every visit for every list, and that the machine halts exactly when this map reaches its halting pattern. An exact accelerated run that computes the binary odometer in closed form reaches 10<sup>1757</sup> visits without a halt. A halt needs a rebuild that finds a counter equal to 1 next to an emptied counter, and even then happens only sometimes; the counters met there are in the thousands or much larger, so a halt looks very unlikely, but nothing rules the coincidence out.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -124,6 +124,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Halts exactly when a map on counter lists does</h3>
+        <p>The complete visit map, rebuilds included, holds for every counter list, and the machine halts from blank tape if and only if the map, started from the list 2, 2, reaches its halting pattern: the carry with an odd counter behind it at a separator 1, then an empty counter, then another separator 1. One map serves the four holdouts with this table.</p>
+        <p class="where"><code>twin_halts_iff</code>, <code>holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/FourRuns.lean</code>; <code>visit_ok</code>, <code>halts_iff</code>, <code>holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/Rebuild.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>What must happen before a halt</h3>
+        <p>Before a halt some visited list must have an empty counter whose neighbour (away from the last counter) is exactly 1 and has a separator 1 behind it. If that never shows, the machine never halts. The converse is false: such a list need not lead to a halt.</p>
+        <p class="where"><code>no_halt_of_no_trigger</code>, <code>holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/Trigger.lean</code></p>
       </div>
       <div class="card">
         <h3>One visit of the last two counters, every case</h3>
@@ -209,7 +219,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Missing: the rebuilds in Lean (they are not local on the tape: the head may scan on to the front and come back in a second phase that sets every separator to 1), which would reduce the machine to its counter list as for 1RB1RA_0LC1RF_0LD1LD_1LE1LC_0RB0RA_---1RE, and an invariant showing that a counter left of an emptied counter is never 1 when the carry arrives; since x is set by the exact values the counters had at the last rebuilds, such an invariant looks as hard as a Collatz-type question.</p>
+        <p>Not known. The machine is now reduced to its counter list in Lean: it halts exactly when the visit map reaches its halting pattern. Missing: a proof that the trigger (an empty counter next to a counter of exactly 1 with a separator 1 behind it) never shows, or a run that reaches it.</p>
         <p class="where">README, next steps</p>
       </div>
     </div>

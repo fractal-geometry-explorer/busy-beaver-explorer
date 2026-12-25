@@ -1,8 +1,8 @@
 {
  "generated": false,
  "group": "G07",
- "family": "two-representation block list (1^n blocks <-> (10)^k blocks) with an inner bouncer",
- "summary": "Keeps a list of blocks in two spellings, solid 1^n and sparse (10)^k with k = floor(n/2)+1, flipping between them on each pass, while an inner bouncer (a 00 marker moving through the 10-runs) reshuffles the block lengths; open.",
+ "family": "list of counters (10)^c with a binary carry on their parities, rebuilt when the carry meets an empty counter",
+ "summary": "Keeps a list of counters (10)^c and runs a binary carry on their parities; proved in Lean to halt exactly when one explicit map on such lists reaches its halting pattern, the same map as for the three other holdouts with this table; open.",
  "decision": "open",
  "title": "What is known about 1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---",
  "description": "Proof status of the six-state BB(6) holdout 1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---.",
@@ -13,21 +13,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is a list of blocks that the machine rewrites between a solid spelling (blocks of 1s) and a sparse one (runs of 10); the flip is understood, the reshuffling of the lengths in between is not."
+  "<b>The question is open.</b> The machine keeps a list of counters and is proved to halt exactly when one explicit map on such lists reaches a halting pattern. The map ran 10<sup>1240</sup> sweeps without a halt. A halt needs a counter of exactly 1 in one particular place, which looks very unlikely but is not excluded."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "not estimated (no model)",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "Blocks flip between a solid spelling 1^n and a sparse one (10)^k while an inner bouncer reshuffles their lengths; the reshuffle is not decoded, and a halt needs F to read a 1.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'Shift rules' (kernel) and the open note; region-memo run to 4.79*10^177 steps",
+  "asof": "25 December 2026",
+  "log10_p_ever": -6,
+  "p_ever": "about 10^-6 or less",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "exact",
+  "model": "A halt needs a rebuild at an empty counter whose neighbour is exactly 1 with a separator 1 behind it. Treating the neighbour x as random, the chance is at most the sum of 1/x over future rebuilds.",
+  "proof": "Show that the separator behind the neighbour is always 0 at such a rebuild, a property of the explicit map proved in Lean.",
+  "basis": "Same map as 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD--- (sum of 1/x about 2*10^-5 late in its run). Here the sum is 1.2*10^-5 over the rebuilds with at least 800 counters in the list (up to 10^368 sweeps); the run is now past 10^1240, and all 3,199 rebuilds looked at had separator 0, so the estimate is on the high side.",
   "confidence": "medium"
  },
  "claims": [
@@ -44,10 +44,28 @@
    "where": "<code>blank_runs_kernel</code>, <code>lean/Blank.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Halts exactly when a map on counter lists does",
+   "text": "The complete visit map, rebuilds included, holds for every counter list, and the machine halts from blank tape if and only if the map, started from the single counter 1, reaches its halting pattern: the carry with an odd counter behind it at a separator 1, then an empty counter, then another separator 1. One map serves the four holdouts with this table.",
+   "where": "<code>solid_halts_iff</code>, <code>holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/FourRuns.lean</code>; <code>visit_ok</code>, <code>halts_iff</code>, <code>holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/Rebuild.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "What must happen before a halt",
+   "text": "Before a halt some visited list must have an empty counter whose neighbour (away from the last counter) is exactly 1 and has a separator 1 behind it. If that never shows, the machine never halts. The converse is false: such a list need not lead to a halt.",
+   "where": "<code>solid_no_halt</code>, <code>holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/FourRuns.lean</code>; <code>no_halt_of_no_trigger</code>, <code>holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/Trigger.lean</code>"
+  },
+  {
    "level": "native",
    "title": "No halt in the first 10<sup>7</sup> steps",
    "text": "The same run, evaluated by compiled code.",
    "where": "<code>blank_runs_native</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in 10<sup>1240</sup> sweeps",
+   "text": "The map run exactly, with the stretches between rebuilds in closed form, from this machine's state at step 3&middot;10<sup>6</sup>. All 1,193 sweeps of the direct run to that step follow the map. Over the first 10<sup>368</sup> sweeps, the 3,199 rebuilds at an empty counter found a neighbour of at least 103, always with a separator 0 behind it.",
+   "where": "<code>py/via_twin.py check 3e6</code>, <code>py/via_twin.py far 1240 1200</code>"
   },
   {
    "level": "trusted",
@@ -80,18 +98,6 @@
    "where": "<code>lean/Shifts.lean</code> (written by <code>bbtools.symtm.prove</code>)"
   },
   {
-   "level": "kernel",
-   "title": "Shift rules",
-   "text": "For every length n of the run and any tape around it: <code>L (110)^n D&gt; 1 R</code> reaches <code>L D&gt; 1 (011)^n R</code>; <code>L (011)^n B&gt; 0 R</code> reaches <code>L B&gt; 0 (101)^n R</code>. These are the moves the head makes across the long uniform stretches of the tape.",
-   "where": "<code>lean/Shifts.lean</code> (written by <code>bbtools.symtm.prove</code>)"
-  },
-  {
-   "level": "kernel",
-   "title": "Shift rules",
-   "text": "For every length n of the run and any tape around it: <code>L (110)^n D&gt; 1 R</code> reaches <code>L D&gt; 1 (011)^n R</code>; <code>L (011)^n B&gt; 0 R</code> reaches <code>L B&gt; 0 (101)^n R</code>. These are the moves the head makes across the long uniform stretches of the tape.",
-   "where": "<code>lean/Shifts.lean</code> (written by <code>bbtools.symtm.prove</code>)"
-  },
-  {
    "level": "trusted",
    "title": "What the December screens found",
    "text": "The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 4.3&middot;10<sup>12</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen passes: the run's history at a tape end compresses like a counter with levels (K = 2, deepest level 21, compression 42.3; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: Markov resamples of its blocks never halt, i.i.d. ones do (76%), so the order of the blocks matters (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof). Reduced systems: DeepMind's Lean files, compiled here, give a stack reduction (PR 58).",
@@ -106,7 +112,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. It halts exactly when state F reads a 1; whether the reshuffled lists ever produce that is the open question. <b>Next step (5 December 2026).</b> Fit the reshuffle: the flip between the solid and sparse spellings is understood, so log the list of block lengths before and after each inner-bouncer pass and fit how the <code>00</code> marker changes them. The region-memo run reaches 4.79&times;10<sup>177</sup> steps, so plenty of passes are available. DeepMind's stack reduction (PR 58, compiled here) is a reduced system proved in Lean where the pass could be stated; its three same-table partners are worth screening for a shared map.",
+   "text": "Not known. It halts exactly when the counter-list map reaches its halting pattern. <b>Next step.</b> Show that at every rebuild at an empty counter the neighbour has a separator 0 behind it; then the machine never halts.",
    "where": ""
   },
   {
@@ -119,25 +125,27 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---/lean/check.sh",
+  "holdouts/1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/lean/check.sh",
+  "python3 holdouts/1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---/py/via_twin.py check 3e6",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC--- 1000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. This machine stores a list of numbers on its tape and keeps switching between two ways of writing it: as solid blocks of 1s, and as runs of 10 about half as many. In between, a smaller bouncer travels through the list and changes the numbers.",
+  "lede": "Nobody knows. This machine stores a list of numbers on its tape as runs of 10 and counts in binary with their parities. It is proved to halt exactly when a short rule on such lists reaches one particular pattern.",
   "facts": [
    {
-    "level": "trusted",
-    "value": "10<sup>9</sup> steps",
-    "text": "No halt in the C simulator."
+    "level": "kernel",
+    "value": "halts &hArr; map halts",
+    "text": "One explicit map on lists of counters decides the machine."
    },
    {
     "level": "trusted",
-    "value": "1^n &harr; (10)^k",
-    "text": "Each leftward pass halves every block: k = &lfloor;n/2&rfloor; + 1."
+    "value": "10<sup>1240</sup> sweeps",
+    "text": "No halt in the exact accelerated run of the map."
    },
    {
     "level": "kernel",
-    "value": "shift rules",
-    "text": "Two shift rules proved for every length."
+    "value": "4 machines",
+    "text": "The same map, from four different short lists, runs every holdout with this table."
    }
   ],
   "presets": [
@@ -158,16 +166,19 @@
      "<p class=\"config\">1^3061 0 1^125 0 1^1013 0 1^1173 0 1^337 0 1^645 0 1^865 0 1^385 0 1^73 0 &nbsp;(step 7,302,364)</p>",
      "<p>On the way back to the left end the head rewrites every block <code>1^n 0</code> as <code>(10)^k 1</code>, with k = &lfloor;n/2&rfloor; + 1, so the same list is now spelled with runs of <code>10</code>:</p>",
      "<p class=\"config\">0 (10)^1531 1 (10)^63 1 (10)^507 1 (10)^587 1 (10)^169 1 (10)^323 1 (10)^433 1 (10)^193 1 (10)^37 1 10 1 &nbsp;(step 7,310,065)</p>",
-     "<p>That holds at all 12 such pairs of records in the first 3&middot;10<sup>7</sup> steps (for every block but the last, still being written). What happens next is a bouncer inside the bouncer: the head returns to the left end again and again while a marker <code>00</code> walks right through the runs of <code>10</code>, a few cells further each time; when it is done the list is spelled solid again, with new lengths. How the marker changes the lengths is the part not worked out yet.</p>",
+     "<p>That holds at all 12 such pairs of records in the first 3&middot;10<sup>7</sup> steps (for every block but the last, still being written). In between, the head returns to the left end again and again, and each return is one step of the rule below.</p>",
      "<p>The left end of the tape grows like the square root of the steps; the right end barely moves (cell 25 after 10<sup>5</sup> steps, cell 36 after 3&middot;10<sup>6</sup>).</p>"
     ]
    },
    {
-    "id": "next",
-    "eyebrow": "Next",
-    "heading": "What to try next",
+    "id": "rule",
+    "eyebrow": "The rule",
+    "heading": "A binary counter made of parities",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> Fit the reshuffle: the flip between the solid and sparse spellings is understood, so log the list of block lengths before and after each inner-bouncer pass and fit how the <code>00</code> marker changes them. The region-memo run reaches 4.79&times;10<sup>177</sup> steps, so plenty of passes are available. DeepMind's stack reduction (PR 58, compiled here) is a reduced system proved in Lean where the pass could be stated; its three same-table partners are worth screening for a shared map.</p>"
+     "<p>Each time the head is in D on the leftmost cell, the tape is a list of counters <code>(10)^c</code> with one separator cell, 0 or 1, behind each. In one sweep the counter next to the head gains 3 and a carry goes out: it passes odd counters and stops at the first even one, and the counter behind that one loses 1. At a separator 1 it stops at once and turns it into 0. So the parities count in binary.</p>",
+     "<p>When the carry meets an empty counter, or the far end of the list, the list is rebuilt: the separators it passed become 1 and a new counter 2 appears at the head. Lean proves the whole rule for every list, and that the machine halts exactly when the carry, just behind an odd counter, meets a separator 1, an empty counter and another separator 1.</p>",
+     "<p>That needs a rebuild at an empty counter whose neighbour is exactly 1, with a separator 1 behind it. In the 3,199 such rebuilds of the first 10<sup>368</sup> sweeps the neighbour was at least 103 and the separator was always 0. The rule was first found for <a href=\"../1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/explainer.html\">1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---</a>, which has the same table in a mirror.</p>",
+     "<p><b>What to try next.</b> Prove that the separator behind the neighbour is always 0 at such a rebuild. Then the machine never halts.</p>"
     ]
    },
    {

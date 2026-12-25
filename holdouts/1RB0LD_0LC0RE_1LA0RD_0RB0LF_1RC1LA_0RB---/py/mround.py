@@ -1,7 +1,8 @@
 """One round of the outermost rare events of 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---, as a map on the left side alone.
 
 Mirrored table and notation as in mtop.py: V is one visit to the left side, HEAD = s s s s s 1 s 0 1 are the 33 cells
-next to every type A event.  If the left side at a type A event is HEAD y, then (tested, not proved)
+next to every type A event.  If the left side at a type A event is HEAD y, then (proved in lean/MRound.lean, for
+every y at which the visits come back)
 
     at the type B event of that round   V^3(y)
     at the next type A event            HEAD V^3(10 V^3(y))

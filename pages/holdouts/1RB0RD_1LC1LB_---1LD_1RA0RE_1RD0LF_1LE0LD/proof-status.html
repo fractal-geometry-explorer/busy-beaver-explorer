@@ -238,6 +238,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Start the head in D at the right end, with blank cells to the right and any tape at all to the left. No halt was found: not for any left tape before 25 of its cells are read (33,554,431 branches), and not for about 368,000 random ones run for 10<sup>5</sup> to 10<sup>7</sup> steps, nor in 6.4&middot;10<sup>10</sup> more steps from random left tapes. The real run is in this position at each new right-end cell it reaches in D, so if no left tape leads to a halt, the machine never halts. Not proved: closed sets that allow any left tape reach a false halt in all 21 settings tried. In other words, the tape to the right must never have a dangerous beginning when the head reaches a left cell for the first time. The shortest ones are 001, 1101, 10001 and 11001; no finite rule for the whole list was found. Sums over blocks of neighbouring cells do not give one either: the only such quantity that every move keeps is the number of 1s modulo 3, and none only goes one way (blocks of up to 6 cells).</p>
         <p class="where"><code>c/anyleft.cpp</code>, <code>c/randleft.cpp</code>, <code>c/anyleft_close.cpp</code>, README, <code>c/badright.cpp</code>, <code>c/rightclose.cpp</code>, <code>py/kept.py</code></p>
       </div>
+      <div class="card">
+        <h3>Length rules that speak against a halt</h3>
+        <p>Whenever the head meets a left cell for the first time, the tape to its right seems to obey five rules about distances. The main one: from the last 11 to a 0001 there is one gap divisible by 4, or a gap of 10, 14, 18, &hellip; and then a gap of 3. The halting pattern has a gap of 2 there. The rules held at every one of 99,667,772 such moments. They are not proved, and they are not yet enough: of 13,381,082 random right sides that obey them, none broke a rule at the next new cell, but one halted on the way.</p>
+        <p class="where">README, <code>c/gaplaw.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
