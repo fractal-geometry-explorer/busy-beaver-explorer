@@ -5,9 +5,13 @@
 //   ./left_parts random LEN N TRIALS V SEED      random w
 //   ./left_parts all LEN N V                     every w of LEN cells
 //   ./left_parts pump MAXU MAXY                  w = u^m y for all short u, y, with 48 and 96 cells of u
+//   ./left_parts climb LEN SECONDS SEED          search for the w of LEN cells with the largest fall (simulated annealing)
+//   ./left_parts like LEN ORDER TRIALS SEED      random w with the ORDER-cell statistics of the run's own left part (visit 12,000)
 #include <algorithm>
 #include <cstdio>
+#include <cmath>
 #include <cstdlib>
+#include <ctime>
 #include <map>
 #include <random>
 #include <string>
@@ -38,6 +42,53 @@ static int fall(const string &w, int copies, int visits, bool &halt) {
   }
   fill(t + lo - 2, t + hi + 3, 0);
   return start - least;
+}
+
+static void climb(int len, double seconds, int seed) {
+  mt19937 rng(seed);
+  string best;
+  int top = -1;
+  bool h;
+  auto now = [] { return double(clock()) / CLOCKS_PER_SEC; };
+  double begin = now(), piece = seconds / 6;
+  for (int round = 0; round < 6; round++) {
+    string w, u;
+    for (int i = 1 + rng() % 12; i > 0; i--) u += char('0' + (rng() & 1));
+    while ((int)w.size() < len) w += round % 2 ? u : string(1, char('0' + (rng() & 1)));
+    w.resize(len);
+    int f = fall(w, len / 2 + 30, 3 * len, h);
+    for (double done; (done = (now() - begin) / piece - round) < 1;) {
+      string x = w;
+      int a = rng() % len, b = rng() % len, l = 1 + rng() % min(len / 2, 20), q = 1 + rng() % 8;
+      switch (rng() % 4) {
+        case 0: x[a] ^= 1; break;                                              // flip a cell
+        case 1: for (int i = 0; i < l && a + i < len; i++) x[a + i] = w[(b + i) % len]; break;  // copy a piece
+        case 2: for (int i = max(a, q); i < min(len, a + l); i++) x[i] = x[i - q]; break;       // make a piece periodic
+        default: x.erase(a, 1); x.insert(x.begin() + b, char('0' + (rng() & 1)));               // shift a piece
+      }
+      int g = fall(x, len / 2 + 30, 3 * len, h);
+      if (h) printf("HALT %s\n", x.c_str());
+      if (g >= f || exp((g - f) / (1.5 * (1 - done) + 0.05)) > rng() / 4294967296.0) w = x, f = g;
+      if (f > top) top = f, best = w;
+    }
+  }
+  printf("%d cells: largest fall found %d, %s\n", len, top, best.c_str());
+}
+
+static string run_left(int visits) {
+  static vector<char> u(3000000);
+  int p = 1500000, hi = p, lo = p, s = 0;
+  while (visits) {
+    int k = 2 * s + u[p];
+    u[p] = W[k]; p += D[k]; s = X[k];
+    lo = min(lo, p);
+    if (p > hi) hi = p, visits--;
+  }
+  int j = hi - 3;
+  while (u[j] == u[j - 5]) j--;
+  string w;
+  for (int i = lo; i <= j; i++) w += char('0' + u[i]);
+  return w;
 }
 
 static string bits(int m, int l) {
@@ -73,6 +124,34 @@ int main(int argc, char **argv) {
     printf("%zu words; largest falls with 96 and 48 cells:\n", out.size());
     for (size_t i = 0; i < out.size() && i < 10; i++)
       printf("%4d %4d  %s\n", out[i].first.first, out[i].first.second, out[i].second.c_str());
+    return 0;
+  }
+  if (mode == "climb") {
+    climb(arg(2), atof(argv[3]), arg(4));
+    return 0;
+  }
+  if (mode == "like") {
+    int len = arg(2), order = arg(3), trials = arg(4), mask = (1 << order) - 1;
+    string left = run_left(12000);
+    vector<int> seen(2 << order);  // seen[order cells, next cell]
+    for (size_t i = order; i < left.size(); i++) seen[stoi(left.substr(i - order, order + 1), nullptr, 2)]++;
+    mt19937 rng(arg(5));
+    map<int, int> hist;
+    for (int i = 0; i < trials; i++) {
+      string w = left.substr(rng() % (left.size() - order - 1), order);
+      int st = stoi(w, nullptr, 2);
+      while ((int)w.size() < len) {
+        unsigned zero = seen[2 * st], one = seen[2 * st + 1];
+        int b = zero + one ? rng() % (zero + one) >= zero : rng() & 1;
+        w += char('0' + b);
+        st = (2 * st + b) & mask;
+      }
+      hist[fall(w, 140, 400, h)]++;
+      if (h) printf("HALT %s\n", w.c_str());
+    }
+    printf("run's left part: %zu cells; %d samples of %d cells; fall: how often at least that\n", left.size(), trials, len);
+    int rest = trials;
+    for (auto &x : hist) printf("%d: %.6f\n", x.first, double(rest) / trials), rest -= x.second;
     return 0;
   }
   int len = arg(2), copies = arg(3), halts = 0;

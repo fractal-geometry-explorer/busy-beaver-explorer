@@ -202,6 +202,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The n-gram closure of the wall model with 5 cells on each side of the head, started from visit 200 of the run and ignoring D, closes at 4,657 local situations without a halt. So as long as the regular part has at least three copies of its word, the machine does not halt. Our Python code; a similar closed set is checked in Lean, see the next entry.</p>
         <p class="where"><code>py/wall.py closure 5</code></p>
       </div>
+      <div class="card">
+        <h3>Weights on groups of neighbouring cells cannot bound the loss</h3>
+        <p>A linear program looks for non-negative weights of all groups of k+1 neighbouring cells that pay for every loss of the regular part. For every k from 5 to 8 the best weights leave a loss of 2.5 cells per entry into the wall unpaid, which is the full speed of the worst left part (without weights: 3). So this kind of proof fails for groups of up to 9 cells; a proof has to follow whole excursions of the head.</p>
+        <p class="where"><code>py/weights.py</code> (needs scipy)</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -230,12 +235,17 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>In 3&middot;10<sup>9</sup> steps (36,578 visits to a fresh right cell) the length never falls more than 2 cells below its record and reaches about 35,000 cells. None of 240,000 random left parts halts with four or more copies of <code>11100</code> to its right. The largest fall found is 127 cells for a left part of 98 cells. A proof that a left part of n cells can destroy at most about 1.3 n cells would settle the machine. Weights on groups of 6 to 10 neighbouring cells that would prove it do not exist (linear programs, infeasible).</p>
         <p class="where"><code>c/right_end.cpp</code>, <code>c/left_parts.cpp</code>, the README</p>
       </div>
+      <div class="card">
+        <h3>The worst left part is 1010...10, and it destroys 1.25 cells per cell</h3>
+        <p>A search over left parts of 20, 40, 80 and 160 cells ends at <code>1010...10</code> each time, with losses of 29, 54, 104 and 204 cells of the regular part. Of the 127 repeating words of up to 9 cells only six lose an amount that grows with the length. Left parts with the short-range statistics of the run's own left part lose 12 cells or more in 5% of 122,531 samples and 37 or more in 10 of them.</p>
+        <p class="where"><code>c/left_parts.cpp</code> (<code>climb</code>, <code>like</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. <b>Next step (25 December 2026).</b> The machine can halt only if its regular right part runs down to about 20 cells. Prove that a left part of n cells can destroy at most a fixed multiple of n cells of it, with a description of the left part finer than groups of 10 cells.</p>
+        <p>Not known. <b>Next step (25 December 2026).</b> The machine can halt only if its regular right part runs down to about 20 cells. Prove that a left part of n cells can destroy at most a fixed multiple of n cells of it. Weights on groups of up to 10 neighbouring cells cannot do it, so follow what one whole excursion of the head does to a stretch of the left part, starting with the worst one, <code>1010...10</code>.</p>
       </div>
     </div>
   </section>

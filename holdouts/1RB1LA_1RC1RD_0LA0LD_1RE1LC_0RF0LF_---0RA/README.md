@@ -33,7 +33,7 @@ the last cell. Let D be the length of the regular stretch as the head finds it w
   3 and 4 are too coarse). So the machine can halt only if the regular stretch first falls below three copies, that is below
   about 20 cells.
 - **In the run the stretch grows.** By visit 36,578 (3·10^9 steps) it has about 35,000 cells and has never been more than 2 cells
-  below its record. It gains 5 cells in 6 visits. The edge of the stretch moves in six ways only in that time
+  below its record. It gains 0.96 cells per visit on average. The edge of the stretch moves in six ways only in that time
   (`c/right_end.cpp`); up to 2.6·10^10 steps three more moves occur, once each, at visits 63,103 to 63,105. The left part grows
   much more slowly: 5,956 cells at visit 32,768.
 - **A halt needs a short stretch, in Lean.** `lean/WallProof.lean` (`native_decide`, written by `py/exits.py`):
@@ -46,10 +46,25 @@ the last cell. Let D be the length of the regular stretch as the head finds it w
   tried halts; with two copies 219 of 100,000 do, with three 19 (`c/left_parts.cpp`). The largest fall found is 127 cells for a
   left part of 98 cells, `(10)^48 10`, about 1.3 cells per cell of the left part.
 
+- **The worst left part is `1010...10`.** A search by simulated annealing over all left parts of 20, 40, 80 and 160 cells
+  (`c/left_parts.cpp climb`) ends at `(10)^m` each time, with falls of 29, 54, 104 and 204: 1.25 n + 4 for n cells. There the front
+  moves 4 cells to the left per visit, turns `(10)^2` into regular-looking cells, and D loses 5. Of the 127 primitive repeating
+  words of up to 9 cells (up to rotation) only six lose an amount that grows with the length: `01`, `011`, `0111` (1.25 per cell),
+  `001101011` (0.56), `0011011` (0.36), `00111111` (0.28). All others lose at most 19 cells in total.
+- **Large losses are rare for left parts like those of the run.** Random left parts of 200 cells with the 6-cell statistics of
+  the run's own left part (`c/left_parts.cpp like`; 122,531 samples) lose at least 12 cells in 5.2% of the cases, at least 22 in
+  0.7%, at least 32 in 0.03%, 37 or more in 10 cases, at most 59. That is about a factor 10 per 9 cells.
+- **Window weights cannot give the bound** (`py/weights.py`). A non-negative weight for each group of k+1 neighbouring cells, and a
+  number for each local situation, should pay for every loss of D. The linear program for the least loss e per entry of the head into
+  the wall that stays unpaid gives e = 3 with all weights 0 and e = 2.5 with the best weights, for every k from 5 to 8, and also when
+  blank tape on the left is left out. 2.5 is the full speed of the `(10)^m` left part (5 cells in 2 entries): the weights do not
+  see that part being used up. The reason is in the solutions of the dual program: they join pieces of excursions that never meet
+  in a run, one that uses up `1010` next to the wall and others that make `1010` far away from it. Larger windows gave no gain.
+
 **Conclusion, a guess with a clear shape:** the machine never halts, because the left part would have to destroy a stretch several
-times its own length. **What is missing** is a proof that a left part of n cells can never destroy more than about 1.3 n + c cells.
-The simplest kind of proof was tried: a non-negative weight for each group of neighbouring cells that pays for every loss of D (a
-linear program over the closed set). It has no solution for groups of 6 to 10 cells, so it needs a finer description of the left part.
+times its own length. **What is missing** is a proof that a left part of n cells can never destroy more than 1.25 n + c cells.
+It has to follow whole excursions of the head (for example what one crossing of a stretch of the left part does to it); counting
+groups of neighbouring cells, however weighted, does not work up to 9 cells.
 
 ## Halting
 
@@ -115,7 +130,8 @@ of: D with 0 under the head, 0 right, 0 two right.
 python3 holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/py/wall.py uniform       # also: run 1200, closure 5; seconds
 python3 holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/py/exits.py              # writes lean/Wall.lean and lean/WallProof.lean
 g++ -O2 -o right_end holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/c/right_end.cpp && ./right_end 3e9
-g++ -O2 -o left_parts holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/c/left_parts.cpp && ./left_parts random 24 4 100000 30 4 && ./left_parts pump 7 3
+g++ -O2 -o left_parts holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/c/left_parts.cpp && ./left_parts random 24 4 100000 30 4 && ./left_parts pump 7 3 && ./left_parts climb 80 50 2 && ./left_parts like 200 6 3000 5
+python3 holdouts/1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/py/weights.py 6                 # needs scipy; also 5, 7, 8 (4 minutes), and `6 inner`
 ```
 
 ## Where it can halt (24 December 2026)

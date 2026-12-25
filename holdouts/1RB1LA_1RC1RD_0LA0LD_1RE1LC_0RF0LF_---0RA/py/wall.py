@@ -245,6 +245,7 @@ def closure(k):
         todo.extend(redo)
         redo.clear()
     print("K =", k, ":", "a halt is reached, " + str(halts[0]) if halts else "closed, no halt,", len(seen), "situations")
+    return seen, far_l, far_r
 
 
 if __name__ == "__main__":
