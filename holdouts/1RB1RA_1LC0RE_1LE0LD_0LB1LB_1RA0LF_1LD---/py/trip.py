@@ -10,6 +10,7 @@ crossings, first one rightwards).
     trip.py list [n]          n trips of the real run, as pair lists
     trip.py halts             short walls on which a trip halts (about a minute)
     trip.py edges FILE        collect the transducer and write it for c/trips.cpp
+    trip.py lean FILE         the same transducer as the Lean table lean/Table.lean
     trip.py start A|E|F FILE  the run from blank tape in that state after 10^4 steps,
                               as an input of c/trips.cpp
 
@@ -169,6 +170,55 @@ def write_edges(path):
     print(f"{len(ids)} crossing sequences, {len(edges)} edges")
 
 
+def write_lean(path):
+    edges = sorted(collect())
+    ids = {(): 0}
+    for before, _, after, _ in edges:
+        ids.setdefault(before, len(ids))
+        ids.setdefault(after, len(ids))
+    by = {}
+    for before, read, after, write in edges:
+        by.setdefault((ids[before], read), []).append((ids[after], write))
+    for bit in (0, 1):
+        by[0, bit] = [(0, bit)]
+
+    def row(k):
+        cells = ("[" + ", ".join(f"({q}, {str(bool(w)).lower()})" for q, w in by.get((k, b), [])) + "]"
+                 for b in (0, 1))
+        return "  (" + ", ".join(cells) + ")"
+
+    seqs = ["  [" + ", ".join("." + "ABCDEF"[s] for s in c) + "]" for c in ids]
+    ends = ", ".join(f"({ids[c]}, [{', '.join('true' if x == '1' else 'false' for x in p)}])"
+                     for c, (p, _) in LEFT_END.items() if c in ids)
+    with open(path, "w") as f:
+        f.write(f"""import Machine
+
+/-!
+The trips of 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- as a finite transducer: the table.  Written by `py/trip.py lean`.
+
+State `k` stands for the crossing sequence `seqs[k]`: the machine states at the successive crossings of a cell border,
+starting with a crossing to the right.  `edges[k]` lists, for a cell that reads 0 and for a cell that reads 1, the states
+possible at its right border, each with the symbol the cell holds after the trip.  State 0 is the empty sequence: the trip
+turned before this border.  `ends` are the sequences possible at the left end, with the new cells a trip adds there.
+Nothing is claimed here; `General.lean` checks every edge.
+-/
+
+namespace H152108
+namespace General
+
+def seqs : Array (List St) := #[
+{("," + chr(10)).join(seqs)}]
+
+def edges : Array (List (Nat × Bool) × List (Nat × Bool)) := #[
+{("," + chr(10)).join(row(k) for k in range(len(ids)))}]
+
+def ends : List (Nat × List Bool) := [{ends}]
+
+end General
+end H152108
+""")
+
+
 def main():
     what = sys.argv[1] if len(sys.argv) > 1 else ""
     if what == "table":
@@ -182,6 +232,8 @@ def main():
             cells = trip(cells)[0]
     elif what == "edges":
         write_edges(sys.argv[2])
+    elif what == "lean":
+        write_lean(sys.argv[2])
     elif what == "start":
         steps, cells = start("ABCDEF".index(sys.argv[2]), 10_000)
         with open(sys.argv[3], "w") as f:
