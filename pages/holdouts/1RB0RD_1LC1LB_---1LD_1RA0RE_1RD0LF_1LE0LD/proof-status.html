@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state machine halts from blank tape. This page describes what its run looks like at the level of words and counters, what a halt would need, and what is still missing. The description comes from simulation (first look, about an hour of study); nothing beyond the bounded runs is proved.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -130,6 +130,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>D crosses <code>(10)^n</code> to the right and leaves <code>(01)^n</code>; E crosses <code>(01)^n</code> and leaves <code>(10)^n</code>; A crosses <code>(10)^n</code> and leaves <code>(01)^n</code>.</p>
         <p class="where"><code>shiftD</code>, <code>shiftE</code>, <code>shiftA</code>, <code>lean/Rules.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No stretch of tape is a wall</h3>
+        <p>For every finite word w, some finite list of visits from the right (entries in state D, E or F that leave again on the right) rewrites w into any other word of the same length, and some finite list of visits followed by one more entry carries the head across w to the left. The entry states are chosen freely; which right-hand tapes produce them is not covered. So the abandoned left end cannot be proved sealed from the frozen tape alone.</p>
+        <p class="where"><code>rewrite_any</code>, <code>no_wall</code>, <code>lean/NoSeal.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -166,6 +171,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 8.3&middot;10<sup>7</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close.</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
       </div>
+      <div class="card">
+        <h3>How close the run comes to a halt</h3>
+        <p>A halt needs A on a 0 with a 1 after it and 0 0 1<sup>k</sup> before it. In 3&middot;10<sup>9</sup> steps A stood on a 0 followed by a 1 55,976,146 times, always with 101 or 1011 before it.</p>
+        <p class="where"><code>c/near.c</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
@@ -187,6 +197,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Draft rule table (batch decode pass, 2026-12-21): open-ended</h3>
         <p>At 10^9 steps the 1015 visits to the tape ends show 729 different kinds of change (367 of them first seen in the second half); the 10 most common cover only 29%. Changes stay near the ends (only 0% of visits reach the far half; median 120 words changed). The accelerated run (rleaccel_rec, setting 6b) reached about 10^6 steps. Commonest kinds: R-end visits D→D (172 times): z0 → 2, rewriting a^* 0 a^* to d^* 010 at N3 | R-end visits D→D (75 times): x0 at N3 → x0 − 1; x1 at N1 → x1 + 2; z0 → 2, rewriting nothing to j^* at N2 | R-end visits D→D (28 times): z0 → 2, rewriting a^* to f^* at N3.</p>
         <p class="where"><code>holdouts/1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
+      </div>
+      <div class="card">
+        <h3>Long trips back get exponentially rarer</h3>
+        <p>Between steps 10<sup>8</sup> and 2.4&middot;10<sup>10</sup> the right end gained 9,778,046 cells. 28,213 trips back went at least 10,000 cells deep, 1,753 at least 20,000, 114 at least 30,000 and one at least 50,000: a factor 10 about every 8,000 cells, with the same counts in two successive windows. If this goes on, the head never sees the left end again (chance below 10<sup>-1000</sup>).</p>
+        <p class="where"><code>c/tail.c</code>, README</p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
