@@ -10,6 +10,9 @@
 //   ./jump run T            blank-tape run up to trip T; prints the special trips: crossing 1 0, making 6 2 or 2 2
 //   ./jump from T c DIGITS   the same from another start word (blank to its right), with its special trips
 //   ./jump births T N       every birth (a trip that starts with c = 5), with the first N tokens of the word
+//   ./jump lists T N       the same from given words, one per line on stdin, written like 5[20]14[7]11[30]14
+//   ./jump arrive         lines `n word` on stdin: n arrivals after a 1 into a word that starts inside a run, 3[499]11[300]141; prints word and departures
+//   ./jump meet T           lists fronts in phase 3 that are three copies behind the next one, up to trip T (meetings of fronts)
 //   ./jump word T           prints the word after T trips (run-length form)
 //   ./jump check T          compares with a plain simulation at many trips up to T
 #include <algorithm>
@@ -209,6 +212,16 @@ static bool jump(Word &w, St q, ll &n, Out *out, int depth) {
   return false;
 }
 
+static bool mt = false;
+// logs "phase 3, gap 3, next front": token lists near the left end of w
+static void meetlog(const Word &w, int depth) {
+  size_t n = w.size();
+  auto at = [&](size_t i) -> Tok { return i < n ? w[n - 1 - i] : Tok{-2, 0}; };
+  for (size_t i = 0; i < 40 && i + 1 < n; i++) if (at(i).v == 3 && at(i + 1).v == -1 && at(i + 1).m == 3 && i > 0 && at(i - 1).v == -1) {
+    size_t j = i + 2; std::string f; while (at(j).v >= 0) f += char('0' + at(j++).v);
+    if (f != "14" && at(j).v == -1) printf("M %lld %d 3[3]%s right %lld\n", now_trip, depth, f.c_str(), at(j).m);
+  }
+}
 static void feed(Word &w, St q, ll n, Out *out, int depth) {
   while (n > 0 && !halted) {
     if (w.empty()) { put(out, q, n); return; }
@@ -220,6 +233,7 @@ static void feed(Word &w, St q, ll n, Out *out, int depth) {
     St s = one(w, q, true); if (halted) { printf("HALTS in about trip %lld\n", now_trip + 1); return; }
     if (s.k != 'K') put(out, s, 1);
     n--;
+    if (mt) meetlog(w, depth);
     if (births && depth == 0 && !w.empty() && w.back().v == 5) printf("B %lld %s\n", base - n, show(w, births).c_str());
   }
 }
@@ -239,6 +253,25 @@ int main(int ac, char **av) {
   if (m == "from" && ac > 4) {   // from T c digits: any start word, blank to its right
     w.clear(); w.push_back({-2, 1}); Word o; lit(o, atoi(av[3])); for (char *q = av[4]; *q; q++) lit(o, *q - '0'); prepend(w, o);
     go(w, T); for (auto &e : events) printf("  trip %lld %s\n", e.first + 1, e.second.c_str()); if (!halted) printf("%s\n", show(w).c_str()); return 0;
+  }
+  if (m == "lists") {            // lists T N: reads words like 5[20]14[7]11[30]14 from stdin, prints the births of each up to trip T (at most the first N tokens)
+    char buf[1 << 16];
+    while (scanf("%65535s", buf) == 1) {
+      w.clear(); w.push_back({-2, 1}); Word o;
+      for (char *q = buf; *q; q++) if (*q == '[') { add(o, {-1, strtoll(q + 1, &q, 10)}); } else lit(o, *q - '0');
+      prepend(w, o); base = 0; halted = false; births = ac > 3 ? atoi(av[3]) : 24; printf("> %s\n", buf); go(w, T);
+    }
+    return 0;
+  }
+  if (m == "arrive") {   // n arrivals into each word on stdin, prints word and departures
+    char buf[1 << 16];
+    while (scanf("%lld %65535s", &T, buf) == 2) {
+      w.clear(); Word o;
+      for (char *q = buf; *q; q++) if (*q == '[') { add(o, {-1, strtoll(q + 1, &q, 10)}); } else lit(o, *q - '0');
+      prepend(w, o); base = T; halted = false; Out out; feed(w, {'W', 2, 0}, T, &out, 0);
+      printf("%s ->", show(w).c_str()); for (auto &d : out) printf(" %c%d,%d x%lld", d.first.k, d.first.p, d.first.x, d.second); puts(halted ? " HALT" : "");
+    }
+    return 0;
   }
   if (m == "word") { go(w, T); printf("%s\n", show(w).c_str()); return 0; }
   if (m == "check") {   // plain simulation of the same map on single entries
@@ -261,6 +294,7 @@ int main(int ac, char **av) {
     }
     printf("same word as the plain simulation at %d trips up to %lld\n", good, t); return 0;
   }
+  if (m == "meet") { mt = true; go(w, T); return 0; }
   if (m == "births") { births = ac > 3 ? atoi(av[3]) : 24; go(w, T); return 0; }
   if (m == "run") {
     go(w, T);

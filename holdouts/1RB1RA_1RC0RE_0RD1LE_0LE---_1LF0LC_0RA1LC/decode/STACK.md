@@ -365,20 +365,45 @@ checks these rules on every birth:
   - If a + 1 + e is at most `left`, the front crosses the run and its wall. The run becomes **2a + 1 + e** and `left` drops by a + 1 + e.
   - Otherwise it stops inside. It leaves `[2 left + 1 - e] 11 [a - left - 1 + e]`, and everything further right is untouched by it.
 
-  The old first run is used up. From trip 300 on, this is right for all 53 runs crossed and all 20 stops, to the last copy. It is not stated yet for lists where another front or a loose
-  `1` or `3` comes first (34 births).
+  The old first run is used up. From trip 300 on, this is right for all 53 runs crossed and all 20 stops, to the last copy. It does not cover lists where the first front meets
+  another front (34 births, next section).
 
 **What the rules say.** The new run at each place is even exactly when the old run at that place was, so parity is carried along and never mixes with the sizes. The map only compares,
-subtracts and doubles. That is unlike a Collatz map, where the remainder of a number decides what happens to it next. So this machine is not Collatz-like at this level. The open part is what
-happens to a second front in the list. It moves four times more slowly, so its base-4 phase matters, and remainders could still enter there.
+subtracts and doubles as long as only one front moves. With a second front this changes, see the next section.
 
 **Near-ties keep coming.** Whether a trip crosses `1 0` depends on fronts and walls meeting almost at the same time. The run lengths do not spread out evenly: many are a power of two
 minus a small number, fed in from the right end (at trip 249,295,648 the list starts 2^24 - 3,177,934, 2^23 - 4, 2^23 - 3). So near-ties do not
 simply get rarer as the numbers grow, and "it becomes ever less likely" is not a safe argument. An exact map of the list is needed.
 
+## A second front
+
+The births that the rules above do not cover all have a second front in the list: a separator `3`, `1`, `31` or `11` is a front in phase 0, 1, 2 or 3, and `1114` and `1411` are a front next to a wall. Two laws describe it
+(`oneway/front_laws.py`; computation, not a proof). An *arrival* is a trip that reaches the front.
+
+**One front is an exact counter.** After n arrivals a front that started in phase p has sent on floor((n + p) / 4) trips, also while it crosses walls. With R copies of `1 3` between it and the next wall, it has
+u = 2R + (2, 1, 2, 1)[p] arrivals left in its run, and each arrival adds one copy on its left and takes one from u. It then stands in phase 0 behind the wall after u + 4 arrivals if
+u + p is divisible by 4, and after u + 2 otherwise. Right in 3,843 of 3,843 random cases (up to four runs of up to 3,000 copies; 157 more ended on a wall and were not compared).
+Between two births the second front gets r + 2 arrivals. That is right in all 9 real births that can be compared this way, where the first front stays clear of it.
+
+**A front that catches the next one.** Take a front in phase p, g copies behind a front in phase q. Let e = 1 if p is 2 or 3, else 0.
+
+- If **g + q + e is divisible by 4, both fronts vanish**, and the runs around them become one run.
+- Otherwise one front is left, which goes on through the right-hand run.
+
+Right in 4,000 of 4,000 random cases with g up to 20,000; both vanished in 991. Both outcomes happen in the blank-tape run: `jump meet 30000000` lists 23 meetings of plain fronts after
+trip 4,000, and both fronts vanish in 7 of them.
+
+**Remainders decide.** The gap g is itself the result of such counts. The second front moves about r/2 copies between two births and the third about r/8, always
+rounded down, so the remainder of g modulo 4 depends on r modulo 8, or on r modulo 32 one front further on, and so on. Changing r by one changes the phases and gaps of the later fronts,
+and later decides whether two long runs with thousands of copies join. The list of runs is a map that branches on remainders of numbers it has divided and doubled before. In that sense
+the machine **is Collatz-like**. That is a judgement on the shape of the map, not a theorem.
+
+It does not mean that the question is out of reach for certain. A proof only needs "never `2 2`", and an invariant could ignore the remainders. But local invariants are ruled out
+so far: words made only of `1 3` and `1 4` can reach `2 2` ("What a halt needs"). An invariant would have to say something about the list that holds for every remainder.
+
 ## Next steps
 
-0. Complete the birth rules: what a second front, a loose `1` or a loose `3` in the list does. Then the run is a map on lists of numbers, and "never `2 2`" becomes a statement about near-ties in it.
+This machine is parked as Collatz-like (25 December 2026). If someone takes it up again, the useful question is whether some property of the run list survives every outcome of a meeting and excludes `2 2`. The older steps:
 
 1. Lean: port the eleven rules (or cite the DeepMind file) and prove facts 1 and 2 on the list model; both are short
    inductions.

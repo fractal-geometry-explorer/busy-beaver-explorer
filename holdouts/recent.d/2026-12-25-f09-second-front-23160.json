@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB1RA_1RC0RE: remainders modulo 4 decide what two fronts do",
+ "text": "For 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC, the behaviour of a second front is now known. A front is an exact counter that passes on every fourth trip. When one front catches the next, the gap between them modulo 4 decides: in one case out of four both vanish and two long runs join, otherwise one front is left. Both happen in the run from blank tape. The gaps come from earlier divisions by 2 and 8, so the list of run lengths branches on remainders, like a Collatz map. The machine is parked. This corrects the entry from earlier today, which saw no such remainders because it covered only one moving front.",
+ "rests": "computation (decode/oneway/jump.cpp, front_laws.py), 4,000 random cases for each law; not a proof",
+ "machines": [
+  "1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC"
+ ]
+}
