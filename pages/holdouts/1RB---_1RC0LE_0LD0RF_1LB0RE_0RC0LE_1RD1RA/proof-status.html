@@ -150,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Rules mined from the unmatched events (<code>py/mined.txt</code>, by the batch's <code>py/miner.py</code>), mostly of the layout from step 1.5&middot;10<sup>8</sup> to 6.2&middot;10<sup>8</sup>, in which the junk word <code>0110 1101</code> separates the head from the left counter.</p>
         <p class="where"><code>lean/Events.lean</code></p>
       </div>
+      <div class="card">
+        <h3>One round of the run is one map on a word</h3>
+        <p>Between rounds the tape is a word on the right of the head, the cells 0, 0, 1 in the direction away from it (the head on the second, in state D) and blank beyond. One round puts 10 in front of the word and visits it once: a visit starts in state F on the 0 next to the word and ends in state E when the head leaves that 0 on the other side. The run gets there at step 27 with the word 1101. If every round's visit ends, the machine never halts; if one halts, so does the machine. Every machine with the same six table entries (up to names and mirror) has this form, 13 open ones here.</p>
+        <p class="where"><code>not_halts_of_rounds</code>, <code>halts_of_round</code>, <code>lean/Push.lean</code>; the general theorem is <code>tools/lean/TM/Push.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -200,6 +205,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>What the December screens found</h3>
         <p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 6.5&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Reduced systems: DeepMind's Lean files, compiled here, give an odometer reduction (PR 60).</p>
         <p class="where"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</p>
+      </div>
+      <div class="card">
+        <h3>8,000 rounds, more than 10<sup>4758</sup> steps, no halt</h3>
+        <p>The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run.</p>
+        <p class="where"><code>cd tools/py &amp;&amp; python3 -m bbtools.push run 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA 8000</code> (minutes), <code>python3 -m bbtools.push check</code> (seconds)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

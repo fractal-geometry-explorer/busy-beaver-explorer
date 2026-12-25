@@ -102,6 +102,22 @@ arithmetic, and the changes of stage (run cell by cell; their law is only partly
 - (Done: the middle is the stage layout.) The changes of stage in closed form, and whether a carry can reach the halting 1 at one.
 - Write the rare D1 events as rules on the counters; can D ever read 1 with a 1 to its left?
 
+## One round is one map on a word (25 December 2026)
+
+`lean/Push.lean` proves a short form of the whole run (an instance of `tools/lean/TM/Push.lean`, which covers the 13 open
+machines with the same six table entries up to names and mirror; kernel only). Between rounds the tape is a word y on
+the left of the head, then the cells 0, 0, 1 going away from y with the head on the second in state A, and blank beyond. One round is
+
+    y  ->  V(10 y)
+
+where y is read away from the head and V is one visit: the head starts in state D on the 0 next to the word and comes
+back out over that 0 in state E. The run gets there at step 8 with y = `1`. **The machine never halts if every
+round's visit ends (`not_halts_of_rounds`), and halts if one of them halts (`halts_of_round`).** This replaces no open
+question: whether the visits always end depends on what comes up from deep in the word.
+
+`tools/py/bbtools/push.py` follows the rounds with many visits at once: 8,000 rounds, more than 10^4798 steps, no halt
+(trusted; `python3 -m bbtools.push check` compares it with the plain machine).
+
 ## Scripts
 
 - `c/cross.c`, `c/longrun.c`, `c/d1ev.c`, `c/vislaws.c` (as in 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---).

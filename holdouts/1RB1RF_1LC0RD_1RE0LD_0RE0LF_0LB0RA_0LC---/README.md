@@ -78,6 +78,22 @@ For 2a the steps per left increment are constant over long stretches (exactly 53
 
 - **Does it halt from blank tape?.** Not known. The machine halts only when F reads a 1. The two counters and a single read of the tail are proved, and a read never makes F read a 1. Missing for a proof either way: that each count of the middle counter makes exactly one read of the tail (seen at every count sampled, not proved), and how the overflows of the two counters rebuild the tape between the middle counter and the tail.
 
+## One round is one map on a word (25 December 2026)
+
+`lean/Push.lean` proves a short form of the whole run (an instance of `tools/lean/TM/Push.lean`, which covers the 13 open
+machines with the same six table entries up to names and mirror; kernel only). Between rounds the tape is a word y on
+the right of the head, then the cells 0, 0, 1 going away from y with the head on the second in state B, and blank beyond. One round is
+
+    y  ->  V(10 y)
+
+where y is read away from the head and V is one visit: the head starts in state A on the 0 next to the word and comes
+back out over that 0 in state D. The run gets there at step 35 with y = `100101`. **The machine never halts if every
+round's visit ends (`not_halts_of_rounds`), and halts if one of them halts (`halts_of_round`).** This replaces no open
+question: whether the visits always end depends on what comes up from deep in the word.
+
+In this table a visit can also end in another state inside the word, so the fast follower (`tools/py/bbtools/push.py`),
+which needs every inner visit to end in the same state, is not used here.
+
 ## For later
 
 Prove that one count of the middle counter, from F at its right end back to F there, is the middle counter's carry or settle step plus

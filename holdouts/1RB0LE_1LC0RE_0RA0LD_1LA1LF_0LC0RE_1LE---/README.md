@@ -326,6 +326,22 @@ What `StageChanges` asks is that the run keeps coming back to events. Evidence: 
 - Open: the new first item in the other 68 changes (narrow item 0, a separator next to the event cell, empty words) and the junction 1 before a digit 2 or a separator in the left words; the C-wave at narrower words; the changes of stage the rule does not cover; the other half-digit shifts; halting.
 - Lean (kernel): `StageReduction.lean`, `not_halts_of_stage_changes`: never halts if every change of stage returns to the stage layout (`StageChanges`).
 
+## One round is one map on a word (25 December 2026)
+
+`lean/Push.lean` proves a short form of the whole run (an instance of `tools/lean/TM/Push.lean`, which covers the 13 open
+machines with the same six table entries up to names and mirror; kernel only). Between rounds the tape is a word y on
+the left of the head, then the cells 0, 0, 1 going away from y with the head on the second in state A, and blank beyond. One round is
+
+    y  ->  V(10 y)
+
+where y is read away from the head and V is one visit: the head starts in state D on the 0 next to the word and comes
+back out over that 0 in state E. The run gets there at step 8 with y = `1`. **The machine never halts if every
+round's visit ends (`not_halts_of_rounds`), and halts if one of them halts (`halts_of_round`).** This replaces no open
+question: whether the visits always end depends on what comes up from deep in the word.
+
+`tools/py/bbtools/push.py` follows the rounds with many visits at once: 8,000 rounds, more than 10^4751 steps, no halt
+(trusted; `python3 -m bbtools.push check` compares it with the plain machine).
+
 ## Scripts
 
 - `holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/events.py MACHINE NAMESPACE > lean/Events.lean`: the event rules (shared by the family).

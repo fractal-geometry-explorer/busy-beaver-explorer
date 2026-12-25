@@ -107,6 +107,9 @@ build "$HERE" TM/Untouched.lean
 # TM.MovingShield (two runs that differ in a finite part of a growing end halt together) is imported directly too.
 echo "== tools/lean/TM/MovingShield.lean"
 build "$HERE" TM/MovingShield.lean
+# TM.Push (the two-word sweepers as one map on one side of the tape) is imported directly too.
+echo "== tools/lean/TM/Push.lean"
+build "$HERE" TM/Push.lean
 if [ $# -eq 0 ]; then
   mkdir -p "$HERE/out/Test"
   for f in BB2 BB4 Loop2 Loop2Cert Examples ListFrame Sync Cycle PdsBB4 Cover; do

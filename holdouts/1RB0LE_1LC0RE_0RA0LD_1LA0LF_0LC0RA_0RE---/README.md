@@ -114,6 +114,22 @@ moving into the chain and leaving N's low digits behind as left words.
 - Write the rare D1 events (the right-end series and the cascades into N) as rules on the counters.
 - Then: can D ever read 1 with a 1 to its left?
 
+## One round is one map on a word (25 December 2026)
+
+`lean/Push.lean` proves a short form of the whole run (an instance of `tools/lean/TM/Push.lean`, which covers the 13 open
+machines with the same six table entries up to names and mirror; kernel only). Between rounds the tape is a word y on
+the left of the head, then the cells 0, 0, 1 going away from y with the head on the second in state A, and blank beyond. One round is
+
+    y  ->  V(10 y)
+
+where y is read away from the head and V is one visit: the head starts in state D on the 0 next to the word and comes
+back out over that 0 in state E. The run gets there at step 8 with y = `1`. **The machine never halts if every
+round's visit ends (`not_halts_of_rounds`), and halts if one of them halts (`halts_of_round`).** This replaces no open
+question: whether the visits always end depends on what comes up from deep in the word.
+
+In this table a visit can also end in another state inside the word, so the fast follower (`tools/py/bbtools/push.py`),
+which needs every inner visit to end in the same state, is not used here.
+
 ## Scripts
 
 - `c/cross.c` (crossing profile), `c/longrun.c` (long run with the halting-state count), `c/d1ev.c` (the tape at

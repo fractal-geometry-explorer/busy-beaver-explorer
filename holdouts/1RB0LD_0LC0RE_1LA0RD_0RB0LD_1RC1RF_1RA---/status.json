@@ -239,6 +239,18 @@
    "where": "README, Next steps"
   },
   {
+   "level": "kernel",
+   "title": "One round of the run is one map on a word",
+   "text": "Between rounds the tape is a word on the right of the head, the cells 0, 0, 1 in the direction away from it (the head on the second, in state C) and blank beyond. One round puts 10 in front of the word and visits it once: a visit starts in state E on the 0 next to the word and ends in state D when the head leaves that 0 on the other side. The run gets there at step 13 with the word 1. If every round's visit ends, the machine never halts; if one halts, so does the machine. Every machine with the same six table entries (up to names and mirror) has this form, 13 open ones here.",
+   "where": "<code>not_halts_of_rounds</code>, <code>halts_of_round</code>, <code>lean/Push.lean</code>; the general theorem is <code>tools/lean/TM/Push.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "8,000 rounds, more than 10<sup>4769</sup> steps, no halt",
+   "text": "The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run.",
+   "where": "<code>cd tools/py &amp;&amp; python3 -m bbtools.push run 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- 8000</code> (minutes), <code>python3 -m bbtools.push check</code> (seconds)"
+  },
+  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",

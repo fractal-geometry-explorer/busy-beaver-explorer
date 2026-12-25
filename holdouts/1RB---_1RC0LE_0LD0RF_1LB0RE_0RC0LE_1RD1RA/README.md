@@ -49,6 +49,22 @@ junk word `0110 1101` sits between the head and `left`.
 the left-end visit at event 71,014). Never inside a proved rule. It follows (not as a theorem) that halting is a question about the sweeps of the
 left-end visits.
 
+## One round is one map on a word (25 December 2026)
+
+`lean/Push.lean` proves a short form of the whole run (an instance of `tools/lean/TM/Push.lean`, which covers the 13 open
+machines with the same six table entries up to names and mirror; kernel only). Between rounds the tape is a word y on
+the right of the head, then the cells 0, 0, 1 going away from y with the head on the second in state D, and blank beyond. One round is
+
+    y  ->  V(10 y)
+
+where y is read away from the head and V is one visit: the head starts in state F on the 0 next to the word and comes
+back out over that 0 in state E. The run gets there at step 27 with y = `1101`. **The machine never halts if every
+round's visit ends (`not_halts_of_rounds`), and halts if one of them halts (`halts_of_round`).** This replaces no open
+question: whether the visits always end depends on what comes up from deep in the word.
+
+`tools/py/bbtools/push.py` follows the rounds with many visits at once: 8,000 rounds, more than 10^4758 steps, no halt
+(trusted; `python3 -m bbtools.push check` compares it with the plain machine).
+
 ## Files
 
 - `py/events.py` writes `lean/Events.lean` and `c/rules.txt` (`python3 py/events.py lean|cov`); `py/mined.txt`.
