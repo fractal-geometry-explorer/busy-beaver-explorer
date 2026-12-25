@@ -10,18 +10,18 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 |---|---:|
 | certify the halt found (`verify`) | 1 |
 | a halt hunt pays (`hunt`) | 2 |
-| probably halts, out of reach (`neither`) | 26 |
+| probably halts, out of reach (`neither`) | 27 |
 | a proof is the only route (`proof`) | 131 |
 | work out the model (`model`) | 44 |
-| decode first (`decode`) | 170 |
+| decode first (`decode`) | 169 |
 
 | target | machines |
 |---|---:|
-| `unknown` | 181 |
+| `unknown` | 180 |
 | `regular` | 59 |
 | `exact` | 32 |
 | `word` | 30 |
-| `coin` | 21 |
+| `coin` | 22 |
 | `power` | 20 |
 | `blocked` | 17 |
 | `receding` | 8 |
@@ -66,6 +66,7 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | probably halts, out of reach | [`1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA`](1RB1RA_1LC0LF_1RA1LD_1LB1LE_0LC0RD_---0RA/README.md) | about 1 (about 0.4% per right-end visit) | about 2%: 100 times the compute is about 10 times the visits (cost grows like visits squared), 3.3 doublings, about 5 right-end visits | word | low |
 | probably halts, out of reach | [`1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC`](1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC/README.md) | about 1 (about 2^-303 per sweep, a halt near 10^200 steps) | about 10^-85 for 100 times the compute spent | word | medium |
 | probably halts, out of reach | [`1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---`](1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---/README.md) | about 1 (hazard about 10^-38 per phase) | about 10^-38 | word | medium |
+| probably halts, out of reach | [`1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB`](1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB/README.md) | about 1 in the model (about 1/4 per event) | none: the next event is about 2^2600 sweeps away | coin | low |
 | a proof is the only route | [`1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---`](1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/README.md) | about 10^-6 or less | negligible | exact | medium |
 | a proof is the only route | [`1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF`](1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/README.md) | about 4*10^-9 | about 10^-9: 100 times the 10^11 sweeps adds only a few left-end visits, each with v above 10^10 | power | medium |
 | a proof is the only route | [`1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA`](1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA/README.md) | about 10^-15 | negligible | power | low |
@@ -394,7 +395,6 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | a proof is the only route | [`1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC`](1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/README.md) | below about 10^-200 | negligible | exact | low |
 | decode first | [`1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC`](1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC/README.md) | no model yet | unknown | unknown | medium |
 | decode first | [`1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF`](1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF/README.md) | no model yet | unknown | unknown | medium |
-| decode first | [`1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB`](1RB1RD_1LC0LC_1RD1LB_1RF0RE_0RA1RE_---1RB/README.md) | no model yet | none: the next event is about 2^2400 sweeps away | unknown | medium |
 | decode first | [`1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD`](1RB1RD_1LC0RF_0LA0RA_1LE1RA_---1LB_0RA0LD/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB`](1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB/README.md) | no model yet | unknown | unknown | low |
 | a proof is the only route | [`1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE`](1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/README.md) | below 10^-800 (heuristic) | negligible | exact | medium |
