@@ -150,6 +150,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>There is a left end that answers every carry and never runs out: one of five tips on blank tape and any number of copies of a fixed string of 48 cells. Theorem <code>regular_never_halts</code>: every tape of the first counter's form with this left end runs forever, for all digits, block lengths and numbers of markers. About 3 of 100 small random tapes end like this. Whether the run from blank tape ever does is not known.</p>
         <p class="where"><code>lean/Regular.lean</code>, <code>lean/regular_rules.py</code>; README section 'Left ends'</p>
       </div>
+      <div class="card">
+        <h3>What a collapse does to the counters on its right</h3>
+        <p>When a left end is used up and all digits are 3, the head sweeps the whole row to the right, turns on the blank tape and erases the row on its way back. A block of k words leaves only a gap of 6k&minus;7 zeros, and each marker a fixed mark of 27 cells. Theorem <code>counter_collapse</code>: this holds for any number of markers and all block lengths, for every left end that lets the head out in state E. Theorem <code>counter_collapse_K</code>: two of the inert strings of the second counter (K and I5) turn the sweep round; then only the part left of the string is erased. The levels are those of the first counter's form.</p>
+        <p class="where"><code>lean/Collapse.lean</code>, <code>lean/collapse_rules.py</code>; README section 'What a collapse does'</p>
+      </div>
+      <div class="card">
+        <h3>The way back over the string: even or odd distance decides</h3>
+        <p>The new counter in the gap moves its right end by four cells with every packet that is answered. Theorems <code>normal_return</code> and <code>second_sweep</code>: when it meets the string K or I5, an even distance gives an ordinary return and an odd one a second sweep, for every distance and every tape on the left that answers the packets needed. Over a regular left end no condition is left (<code>normal_return_regular</code>). Whether the left part of the real tape answers that many packets is open. A later collapse could change even to odd, so an ordinary return for every long block is not proved and may be false.</p>
+        <p class="where"><code>lean/Gap.lean</code>, <code>lean/gap_rules.py</code>; README section 'The way back over the string'</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -235,8 +245,18 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The left end of the real tape: no halt, then a second collapse</h3>
-        <p>The left end meets the rest of the tape only through identical carries, so its future can be computed alone. The left end left by the first collapse (stock <code>a^762</code>) survives until that stock is used up, and then the row collapses again without a halt. What this collapse does to the counters that stand to the right of it was not followed.</p>
+        <p>The left end meets the rest of the tape only through identical carries, so its future can be computed alone. The left end left by the first collapse (stock <code>a^762</code>) survives until that stock is used up, and then the row collapses again without a halt. The next claims say what the collapse does to the row.</p>
         <p class="where"><code>py/left_end.py</code> (compared with exact cell runs from 204 starting points); README section 'Left ends'</p>
+      </div>
+      <div class="card">
+        <h3>A collapse that is stopped by a string K repairs a long row</h3>
+        <p>After the sweep has turned at a string K or I5, the machine builds a new counter in the gaps left of it. In 3,240 random rows the head then came over the string in one of two ways, and never halted. With a last block of at least 400 words it was always an ordinary return (240 rows): the counters on the right go on, with a new left end. With shorter blocks it was mostly a second sweep, which erases them too. For single blocks this was checked for every length from 2 to 20,000 words: a second sweep up to 399, an ordinary return from 400 on. A run by jumps extends it to about 2&middot;10<sup>10</sup> words. The real blocks are far longer than that, and the real row was not followed.</p>
+        <p class="where"><code>py/collapse.py over</code>, <code>py/gap.py</code>, <code>regular/gap.c</code>; README sections 'What a collapse does' and 'The way back over the string'</p>
+      </div>
+      <div class="card">
+        <h3>After a collapse: no halt from the real left end, but some other left ends halt</h3>
+        <p>The tape after a collapse was written down with the rule and followed on. With the left end that the real tape has when its stock is used up: no halt on 3,000 random rows in 10<sup>7</sup> steps, and none on 48 in 10<sup>9</sup>. With 3,000 other random used-up left ends, 71 halt within 10<sup>7</sup> steps. So collapses are not always survived. The rows are random ones of the first counter's form, not the real row.</p>
+        <p class="where"><code>py/collapse.py</code>, <code>regular/life.c</code>; README section 'What a collapse does'</p>
       </div>
       <div class="card">
         <h3>140 synthetic runs: no halt, and the collapse has period 7 in the stock length</h3>

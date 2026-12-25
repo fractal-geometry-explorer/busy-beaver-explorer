@@ -418,6 +418,22 @@ What `StageChanges` asks is that the run keeps coming back to events. Evidence: 
 - (Earlier note) Open: the composed law after a visit of the a/z stream that comes out in C (the former "overflow of R"), the left side in the same form; halting.
 - Lean (kernel): `StageReduction.lean`, `not_halts_of_stage_changes`: never halts if every change of stage returns to the stage layout (`StageChanges`); the stage law `chain_event` in `Stage.lean`.
 
+## One round is one map on a word (25 December 2026)
+
+`lean/Push.lean` proves a short form of the whole run (an instance of `tools/lean/TM/Push.lean`, which covers the 13 open
+machines with the same six table entries up to names and mirror; kernel only). Between rounds the tape is a word y on
+the left of the head, then the cells 0, 0, 1 going away from y with the head on the second in state A, and blank beyond. One round is
+
+    y  ->  V(10 y)
+
+where y is read away from the head and V is one visit: the head starts in state D on the 0 next to the word and comes
+back out over that 0 in state E. The run gets there at step 8 with y = `1`. **The machine never halts if every
+round's visit ends (`not_halts_of_rounds`), and halts if one of them halts (`halts_of_round`).** This replaces no open
+question: whether the visits always end depends on what comes up from deep in the word.
+
+In this table a visit can also end in another state inside the word, so the fast follower (`tools/py/bbtools/push.py`),
+which needs every inner visit to end in the same state, is not used here.
+
 ## Scripts
 
 - `holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/py/events.py MACHINE NAMESPACE > lean/Events.lean`: the event rules (shared by the family).

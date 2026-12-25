@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: a stopped collapse repairs a long row",
+ "text": "Certain strings on this machine's tape stop a collapse. Lean now proves that only the part left of the first one is erased. Exact runs of 3,240 random rows show what follows: a new counter grows there, and if the last block had at least 400 words the head always returned as if nothing had happened. No run halted. The real row was not followed, and the machine stays open.",
+ "rests": "Lean kernel for the stop (lean/Collapse.lean, counter_collapse_K); direct simulation for what follows (py/collapse.py over)",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

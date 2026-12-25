@@ -310,9 +310,101 @@ out of reach, so this is a reason to expect that it never halts, not a proof.
 counter on this stock at 7 words per level, as at the start of the run. When the stock is used up, the whole row
 collapses again, after 962 jumps, without a halt. With shorter stocks of the same remainder modulo 7 (6 and 13 words)
 the same happens. For the other remainders: a collapse for 7, 9 and 10 words, and no collapse for 8, 11 and 12 words
-in 5,000 to 10,000 jumps. The collapse reaches the short counter that was put on the right. What it does to the
-levels and stocks that really stand there was not followed. So the next collapse of the machine starts at the
+in 5,000 to 10,000 jumps. The collapse reaches the short counter that was put on the right; what it does there is
+in the next section. So the next collapse of the machine starts at the
 left end, but only after more than 4^100 packets have arrived there.
+
+### What a collapse does (25 December 2026)
+
+A collapse starts when a left end is used up: a packet arrives, and the head comes back out in state E, just right of
+`1 0 1 1 1`, instead of in D with a word u. That packet has passed the whole row, so all digits are 3. Then:
+
+1. **The sweep.** The head goes once through the whole row to the right. Every block becomes solid ones.
+2. **The erasing.** It turns on the blank tape at the right end and goes back in E, which writes 0 over every 1.
+3. **What is left.** The cells `11111 00000 11111 00000 1111111` for each marker, `1^13 0 1^13` for the top marker,
+   and between them only zeros: 6k - 7 of them after the mark in front of a block of k words, 6n + 7 after the top
+   mark for a top block of n words, then seven ones. The left end keeps what the last packet made of it.
+
+So the counters to the right are not changed or moved on, they are gone, and only their lengths remain, as gaps. This
+is where the wide zeros after the first collapse come from. `lean/Collapse.lean` proves it for every number of
+markers of set S, a top marker of set T and all block lengths (at least 2 words, 3 at the top): `collapse` from
+the moment the head leaves the left end, **`counter_collapse`** from the arriving packet, for every left end that lets the
+head out in this way. `py/collapse.py check` compares the rule with 200 cell runs: all agree.
+
+**Not every string lets the sweep through** (`py/collapse.py strings`). Of the inert strings of the second counter, I6,
+I7, I8 and I11 are passed. K and I5, which begin in the same way, turn the head round after 25 cells. The start tape
+of the second counter has 14 such places. `counter_collapse_K` in `lean/Collapse.lean` proves what happens there: the row left
+of the string is erased up to its marks and gaps, as above, and everything from the 27th cell of the swept string on is as before.
+
+**What comes back over that string** (`py/collapse.py over` and `one`; the left end of the real tape, exact cell runs until
+the head first crosses the string to the right). The machine starts a new small counter at the left end and fills the
+gaps with it. The string is reached when the new last block has about 3/4 of the words of the old one. Then only two
+things were seen:
+
+* **A second sweep.** The head comes over the string in state E right of `1 0 1 1 1`. That is the start of a sweep again,
+  so the counters right of the string are erased too, up to the next K or I5.
+* **An ordinary return.** The head comes over the string in state D, with a word u. This is what the counters on the right
+  wait for, so they go on as if nothing had happened, now with a new left end. The string has a new beginning.
+
+| rows left of the string (1 to 6 blocks, about 1 : 4) | string | rows | second sweep | ordinary return | halt |
+|---|---|---|---|---|---|
+| last block 2 to 60 words | K | 1,000 | 1,000 | 0 | 0 |
+| last block 60 to 399 words | K | 1,000 | 787 | 213 | 0 |
+| last block 2 to 399 words | I5 | 1,000 | 840 | 160 | 0 |
+| last block 400 to 1,500 or 2,500 words | K | 240 | 0 | 240 | 0 |
+
+With a single block the change is sharp: 399 words give a second sweep, 400 an ordinary return, and so do all tested
+lengths up to 20,003 words. At 400 the new counter has its own first collapse before it fills the gap. The left end is
+then `1^9 a u a 1^6 a 1^6 a^3 u 1^4 a^3 u 1^4 ...` or `1^9 a u a 1^6 a 1^6 a^5 u 1^64 ...` for all lengths tried.
+
+So a long row left of a string K repairs itself in all runs made: the collapse stays inside it, and the counters on the
+right go on with a new left end. The next section says why, and how far that is proved.
+
+### The way back over the string (25 December 2026)
+
+**One run for all lengths.** In the gap the machine does the same as on blank tape, until the head first touches what is left
+of the string. So all gap lengths can be read off one run. After the contact it takes exactly 263 steps to come back in
+D over K (233 for I5), or 395 (357) in E, whatever the length. `py/gap.py exact` (`regular/gap.c`) does this for every single block of 2 to 20,000
+words, for K and for I5: a second sweep for 2 to 399, an ordinary return for 400 to 20,000, no exception.
+
+**The right end.** Each time a packet leaves the last block of the new counter, the same 53 cells
+`Y = 1^11 0^7 1^13 000 11111 0 11111 0 1111111` stand right of it, then blank tape. When the answer has come back, the next packet
+leaves four cells further right. So the distance to the string keeps its remainder modulo 4, and only that remainder matters:
+
+* **even distance: an ordinary return**, always (`normal_return` in `lean/Gap.lean`);
+* **odd distance: a second sweep**, always (`second_sweep`).
+
+Both are proved for every distance and for K and I5, for every tape left of the packet that gives an ordinary answer to each
+of the packets needed (distance / 4, rounded down, plus one). Over a regular left end this holds without any condition,
+for any row of markers and blocks (`normal_return_regular`). `blank_never_halts`: on blank tape a tape of this form runs
+for ever if its left part always answers.
+
+**Why "for every long block" is not proved, and may be false.** The condition cannot be dropped: if the head came back
+over the string for every length, then the one run on blank tape above would never halt, and that is a question of
+the same kind as the one about this machine. Also, a collapse can change even to odd. The first collapse of that run does so,
+when its right end is 2,395 cells out, and this is the step from 399 to 400 words. After its next collapse
+the distance may be odd again, and then the longer blocks would get a second sweep.
+
+`py/gap.py jump` follows the run by jumps and keeps track of the parity. The first 692 checkpoints were compared
+with plain cell steps, and all agree. After trip 596 the parity does not change up to trip 3.2*10^10, and there is no halt. That covers single blocks of 400 to about
+2*10^10 words. The blocks of the real tape at its next collapse have about 4^100 words or more, which is far beyond this.
+
+*Correction.* An earlier version of this page said that the new left ends last longer than the old one, because they were followed for more than
+22,000 jumps and the old one for 962. The jumps are not comparable: those of the old one grow exponentially, those of the new
+ones had only passed some 10^5 packets. Which one lasts longer is not known.
+
+**Is a collapse survived?** The rule gives the tape after a collapse at once, so many can be followed on.
+
+| left end | rows | steps after the collapse | halts |
+|---|---|---|---|
+| the one of the real tape when `a^762` is used up | 3,000 random (two seeds, 1,239 and 1,256 different) | 10^7 | 0 |
+| the same | 48 random | 10^9 | 0 |
+| 3,000 different random used-up left ends | one random row each | 10^7 | 71 (67 of them before step 10^5) |
+
+(`py/collapse.py tally` and `ends`; rows of 1 to 4 markers with blocks growing about 1 : 4.) So a collapse can lead to a halt,
+and a proof cannot say that every collapse is survived. It is mostly the left end that decides: of ten left ends
+that halted once, six halted with all of 60 other rows. The left end of the real tape has shown no halt. Its row was a
+random one of the first counter's form here, without the strings K that the real one has.
 
 ## Synthetic stocks: 140 more runs, no halt (24 December 2026)
 
@@ -420,7 +512,7 @@ string) and the feeding on the run of w.
 
 ## Status
 
-Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
+Open. Lean: `lean/Counter.lean`, `lean/Induct.lean`, `lean/Second.lean`, `lean/Zone.lean`, `lean/Nested.lean` (the counter rule, the bottom moves and the nested counter, see above), `lean/Regular.lean` (the left end that never runs out), `lean/Collapse.lean` (what a collapse does), `lean/Gap.lean` (the way back over a string that stopped it), `lean/Blank.lean` (halting configurations, no halt in 10^4 steps by the kernel, 10^7 by
 `native_decide`), `lean/Rules.lean`. No halt in 3.07*10^19 steps (exact simulation, see above). The only halting
 transition is F reading 1: the machine halts exactly when A reads a 0 that is followed by `1 0 1`.
 
@@ -438,8 +530,10 @@ transition is F reading 1: the machine halts exactly when A reads a 0 that is fo
   They are joined in one model (`lean/Nested.lean`). Next: the top marker and the levels that are not items yet.
 * The end of a stock: the conversion step is proved (section "One nested counter"). Next: the packet that meets the
   used-up stock, the last move with fewer than three words, and the bottom forms of the 300 carries after it.
-* The left end: which left ends halt, collapse or become regular (section "Left ends"). A proof that the machine never
-  halts has to show either that a collapse is always survived, or that the regular left end is reached.
+* The left end: which left ends halt, collapse or become regular (section "Left ends"). What a full collapse does is
+  proved (section "What a collapse does"), also where a string K stops it. The way back over that
+  string is proved for all lengths as long as the left part answers (section "The way back over the string"). Next: how
+  many packets the new left part answers, up to its own next collapse, compared with the blocks of the real tape.
 
 ## Check
 

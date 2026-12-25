@@ -172,6 +172,11 @@ not 2 or 3 (so the tape ends `1^x 0 1 0 1 1 C>0`), and anything before.
   each): no halt, and all 2,829,437 later visits are in V again. From 23,000 random members with up to 12 blocks of
   length up to 40: no halt, 659,853 later visits, all in V (`c/visitclass.c`).
 - The real run from blank tape: 97 visits in 3,000,000,000 steps, all in V except the very first (tape `1 1`).
+- An aimed test (25 December 2026): 394,683 starts from V, made of small blocks, of overflow words `o (t o)*` with blocks of up to 60 cells, or grown by
+  a search that keeps the number of pairs `11` in front of a walk of F as small as possible (20,245 runs came
+  down to a single pair). Up to 300,000 steps and 30 visits each: no halt, and all
+  10,107,980 later visits are in V. The same kind of search refuted similar hopes on other machines the same day, so
+  this is a stronger test than the random starts above.
 - The bound on x is exact: of the 5,600 visit tapes with at most 4 blocks of length at most 7 before `1 2` or
   `1 1 2`, exactly 72 halt, all with x = 2 or 3 (for example `1 0 1 1 0 1 0 1 1 C>0` after 42 steps). With x = 2 or 3
   the head's first run to the left leaves no two 1s behind, and if it reaches the left end the walk of F runs through
@@ -273,6 +278,20 @@ that answers the head each time it comes back out of P.
 11. **An automaton from this grammar** (`c/level_dfa.h`, `c/level_closure.cpp`) remembers the first obstacle beyond the
    current level, the forbidden pattern, long zero gaps and the right end. It does not close yet. Its false halts come from
    merging lists such as 3 3 4 1 0 0 and 0 3 1 0 0, which occur in the middle of a step.
+
+12. **The word as a black box, by induction on steps (25 December 2026).** Treat the word left of the head as a box
+   that, entered in A on its last cell, answers only in one of the four ways of step 1 (B or C over a block word, D or E
+   over an even word). Then follow the head exactly to the right of the box, and split one block off the box whenever
+   the head enters it in another state. With blocks of at most 9 cells inside the word this closes: the trip lemma
+   needs no other answers, so it holds for all words whose blocks have at most 9 cells (`clo.py` in the project
+   notes, folder `closed-family-1RB0LC_1RC0RA`; 158 configurations). With longer blocks the plain closure grows
+   without end, because a crossed block of step 2 is itself a box. The statement for a crossed block inside the word
+   holds on real tapes: `c/inner_device.c 14 3 200000`, every block word of up to 14 cells followed by every crossed
+   block `1010 g_1..g_q 1^r 0 (10)^j` with q up to 3: 177,660 entries, all answered as in step 1, no halt. But using
+   it as a second induction hypothesis loses too much, and the closure then finds false halts. A proof has to keep
+   the crossed block's counter value, as `clk_step` does. Folding long runs of `10` and of 1s into residues (mod 2
+   and mod 4) makes the whole tick close for every x from 10 to 18, even or odd, where step 4 failed; the folding is
+   not justified yet, so this is evidence, not a proof.
 
 So the invariant, and with it "the machine never halts", is reduced to two statements that are tested but not proved:
 the rest of the trip lemma in 5 (that the head otherwise comes back in B or C over a block word; the part about

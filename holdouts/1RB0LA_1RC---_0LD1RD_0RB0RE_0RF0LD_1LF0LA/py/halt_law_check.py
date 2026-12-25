@@ -6,6 +6,7 @@
 2. Jump simulation (sim2.cpp of the sibling folder) from a restart: a first gap within 20 cells of the walker's death distance, or just past its
    maximum (J = 0..8), then 1 to 4 random even gaps.  Even first gaps never halt.  Odd ones: 2 c + Z2 + d halts for
    d = 3 at once and for d = -5, 13 in a later round, J = 2 also later, and so does a first gap of 5.
+   Even gaps can still lead to a halt later: the stack 0^6782 1^6 writes the odd gap 21351, which is d = 3 for the next walker.
 3. The rounds of the real run (model of round_check.py): the odd gaps in which a walker reaches its maximum, their least
    |d - 3| / 4^n, and their remainders modulo 3 (d = -5 and 13 would need remainder 1).
 usage: halt_law_check.py [rounds=1500]"""
@@ -35,6 +36,16 @@ def plain(job):
         if r is None: return job, 'HALT'
         if s == 2 and q < 160 and t[q - k:q] == seed and not any(t[:q - k]): return job, 'RESTART'
         t[q] = r[0]; q += r[1]; s = r[2]
+def steps(tape, head, limit):
+    """plain run in state C from the cell head: steps until the halt, None if there is none within limit"""
+    t = bytearray(60) + bytearray(int(x) for x in tape) + bytearray(60000); q = 60 + head; s = 2
+    for n in range(limit):
+        r = T[s][t[q]]
+        if r is None: return n
+        t[q] = r[0]; q += r[1]; s = r[2]
+def steps_from_restart(gs):
+    seed = ''.join(a * int(b) for a, b in (x.split('^') for x in SEED.split()))
+    return steps(RESTART + seed + ''.join('0' * g + '111111' for g in gs), len(RESTART), 10**7)
 def jump(exe, gs):
     r = SEED + ''.join(' 0^%d 1^6' % g for g in gs if g) if gs[0] else SEED + ' 1^6' + ''.join(' 0^%d 1^6' % g for g in gs[1:])
     L = ' '.join('%s^%d' % (a, len(list(b))) for a, b in itertools.groupby(RESTART))
@@ -58,7 +69,10 @@ def main():
     for (k, x, g), o in out: H[g % 2, k, x][o] += 1
     print('2. first gap even:', sum((v for k, v in H.items() if k[0] == 0), Counter()), '; odd, halting at', [(k[1], k[2], dict(v)) for k, v in H.items() if k[0] and v['HALT']])
     ok &= not any(v['HALT'] for k, v in H.items() if k[0] == 0)
-    W = []; D = []; rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 1500; P = rc.norm([list(x) for x in rc.first_restart().R[::-1]])[6:]
+    st = steps_from_restart((6782,)); ok &= st == 8082669
+    tail = left(2, 20) + '0' * 84 + '1' * 6 + '0' * 6 + '1' * 9 + '0' + '1' * 13; h = steps(tail, len(left(2, 20)), 10**5); ok &= h == 4748
+    print('   even gaps only: the stack 0^6782 1^6 halts', st, 'steps after the restart; a second walker into the tail 1^9 0 1^13:', h, 'steps')
+    D = []; rounds = int(sys.argv[1]) if len(sys.argv) > 1 else 1500; P = rc.norm([list(x) for x in rc.first_restart().R[::-1]])[6:]
     for k in range(1, rounds + 1):
         MODEL['GAPS'] = G = []; P = rc.predict(P)[0]
         D += [(n, zz - 2 * c - Z2(n), k) for n, I, c, zz in G if zz % 2 and I > c]

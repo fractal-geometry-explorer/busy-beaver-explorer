@@ -171,6 +171,12 @@
    "title": "Does it halt from blank tape?",
    "text": "Not known. The machine halts only when F reads a 1. The two counters and any single read of a tail of digits and markers are proved (it always ends), and a read never makes F read a 1. Missing for a proof either way: that each count of the middle counter makes exactly one read of the tail (seen at every count sampled, not proved), and how the overflows of the two counters rebuild the tape between the middle counter and the tail.",
    "where": ""
+  },
+  {
+   "level": "kernel",
+   "title": "One round of the run is one map on a word",
+   "text": "Between rounds the tape is a word on the right of the head, the cells 0, 0, 1 in the direction away from it (the head on the second, in state B) and blank beyond. One round puts 10 in front of the word and visits it once: a visit starts in state A on the 0 next to the word and ends in state D when the head leaves that 0 on the other side. The run gets there at step 35 with the word 100101. If every round's visit ends, the machine never halts; if one halts, so does the machine. Every machine with the same six table entries (up to names and mirror) has this form, 13 open ones here.",
+   "where": "<code>not_halts_of_rounds</code>, <code>halts_of_round</code>, <code>lean/Push.lean</code>; the general theorem is <code>tools/lean/TM/Push.lean</code>"
   }
  ],
  "check": [

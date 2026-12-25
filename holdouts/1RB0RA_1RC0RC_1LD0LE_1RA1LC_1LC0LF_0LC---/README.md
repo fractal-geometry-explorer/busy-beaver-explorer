@@ -393,7 +393,8 @@ not show it. The two measurements below say where the sets that the map keeps ca
 So the open point can now be stated as: **W_K(u_r) + P(u_r) < 1 for every round r.** In the run, the Ks and the
 peaks weigh 2.0157·2^(−a) in every round from 10 to 30.
 
-**Deaths happen only in the first two rounds (14 December 2026).** busycoq #156 proves non-halting in reverse: a
+**Deaths after an arbitrary start word (14 December 2026; the conjecture below was refuted on 25 December, see "A
+word that dies after three rounds").** busycoq #156 proves non-halting in reverse: a
 halt would give a finite certificate, and the certificate is ruled out by descent. Here the certificate of a halt is
 a finite orbit u_0, ..., u_r of the round map whose last word dies (has no next round). So the reverse question is how
 far back a death can reach: from an arbitrary start word w, at which round d can next^d(w) die?
@@ -408,7 +409,7 @@ far back a death can reach: from an arbitrary start word w, at which round d can
   deaths after 2 rounds are found easily, but after 3 rounds the largest δ_end found is 0.742 (560 restarts),
   and after 4 or 5 rounds it is exactly 1/2 (240 restarts each). A word dies when δ_end ≥ 1.
 
-**Conjecture (three-round descent).** For every word w that never goes below height 0 (a Dyck prefix, the words tested above), if
+**Conjecture (three-round descent), false.** For every word w that never goes below height 0 (a Dyck prefix, the words tested above), if
 next^3(w) is defined then next^4(w) is defined. Every round word from round 1 on is such a word (round 0, `VKQ`, is not).
 Equivalently, no word that is the image of an image of an image dies. With `nonhalt_of_rounds` and the computed
 rounds 0 to 61 this would prove that the machine never halts, and the same for its three siblings, which reach a
@@ -434,6 +435,33 @@ the blank tape come back as the final descent.
   The worst depth-3 word, `VVVKQVVQVKVKVQQVVQ`, has an inner part of exactly 1/2, from four losses of 1/8 at height 2.
   So no split bound closes. The count of gains does not separate the depths either: depth-3 words with no gain
   reach 0.625.
+
+**A word that dies after three rounds (25 December 2026).** The conjecture is false. The word
+
+    VQVQVVQVQVKVKVKVKQVVKVQVVQVQV
+
+(29 tokens, never below height 0) has three more round words, of 38, 46 and 58 tokens, and the last one dies. The
+token rules of `py/roundmap.py` and its engine, which runs the transition table, agree. `c/late_death.cpp` finds
+such words by simulated annealing on the start word: 62 of 553 runs with at most 40 tokens end in one, and 85 of
+359 with at most 60. The earlier tests stopped too early: no word of 18, 19 or 20
+tokens dies after three rounds either (`all L`, exhaustive), and no run of the search with at most 28 tokens found one.
+
+- *It is not a halt.* The machine itself, started on this word, reaches the three round words and does not halt in
+  2·10^10 steps. After the round that dies the tape no longer has the form of a round word. A death is
+  necessary for a halt, not enough for one.
+- *One round deeper the search stops.* The largest δ_end found is 45/64 = 0.703125 after four rounds. Many
+  separate runs, with start words of at most 40 to 100 tokens, end at exactly this value and none goes above it.
+  After five rounds the largest value found is 1/2, after six 0.29 (one setting, 104 runs). So the statement that still fits all data is
+  the **four-round** one: *if next^4(w) is defined, then next^5(w) is defined.* It would settle the machine in the same
+  way, since rounds 0 to 61 are computed. It rests on a search, as the three-round one did, but this time on one that
+  was seen to find the deaths one round earlier.
+
+    g++ -O3 -o late_death c/late_death.cpp
+    ./late_death follow VQVQVVQVQVKVKVKVKQVVKVQVVQVQV
+    ./late_death search 3 60 1 40 20000        # breakdowns after three rounds, within a minute
+    ./late_death search 4 60 5 50 200000       # stops at 0.703125
+
+Read "three-round" as "four-round", and Im³ as Im⁴, in what follows and in the attempt above.
 
 What a proof needs is still the tree-automaton description proposed above: Im³ described by the subtree registers
 g and γ mod 2^k with bounded attributes, together with a bound of the form inner + descent < 1 on that description.
@@ -487,7 +515,8 @@ Open.
 - Trusted computation: `py/potential.py`, the potential σ ≥ 2 − Λ at every token of rounds 0 to 47, Λ < 2 on each
   round word, and the round defined on 3,000 random balanced words with Λ < 2.
 - Trusted computation: `py/descent.py`, deaths of the round map only at rounds 0, 1 and 2 after any start word of at most
-  17 tokens (exhaustive, 7 rounds each); the three-round descent conjecture.
+  17 tokens (exhaustive, 7 rounds each). `c/late_death.cpp`: a word of 29 tokens dies at round 3, so the three-round
+  conjecture is false; no death found after four or more rounds.
 - Trusted computation: `py/qweight.py`, the Q-weight law W_Q(next(u)) = 1 − G(u) (exact, rounds 0 to 29 and 100,000
   random words), the bound δ_end ≤ (W_Q + W_K + P)/2, and so the survival test W_K + P < 1 on round words.
 - ngramcps (widths 2–6), `bbtools.ctl` and `bbtools.invariants` (earlier batch runs): nothing.
@@ -504,6 +533,7 @@ Open.
 - `py/qweight.py law N` / `random N` / `images L` / `orbits N R`: the Q-weight law, the survival test W_K + P < 1, and which round words die.
 - `py/descent_weights.py L` / `py/descent_gmax.py L`: Ψ, P and δ_end by depth; the largest subtree register g on images and on the run.
 - `py/descent_stats.py L` / `py/descent_factors.py L k SEED N`: δ_end by depth and by number of gains; the factor-language test.
+- `c/late_death.cpp`: `follow WORD`, `all L`, `search D SECONDS SEED MAXLEN ITER`: aimed search for words that die late.
 - `py/descent.py exhaustive L D` / `random N LMAX R SEED` / `hill D RESTARTS SEED`: at which round after an arbitrary start word a death can happen (0, 1 or 2 so far).
 - `py/potential.py rounds N` / `random N` / `laws N` / `margin N` / `structure N` / `psi N`: the potential σ and the sum Λ on the round words, the claim
   "Λ < 2 gives a next round" on random words, the token and height laws of the map, the survival margin, the subtree laws of the two registers, and the monotonicity of the inner weight Ψ.
@@ -517,7 +547,7 @@ The round is proved in Lean for every word (`round_step`), so non-halting is now
 (`nonhalt_of_rounds`). By the potential above, it is enough that every round word is balanced, starts with V and
 has Λ(u) < 2. Left:
 
-0. (14 December) Prove the three-round descent above: find the defect a dying word must have, and show that it
+0. (14 December, corrected 25 December) Prove the four-round descent above (three rounds are not enough): find the defect a dying word must have, and show that it
    cannot survive three preimages. That alone closes this machine and its three siblings.
 1. A set of words that the round map keeps, inside {balanced, starts with V, Λ < 2}. The run suggests a frozen head
    `V^a s V^8 s V^9 s V^15 ...` (s alternating K and Q, a growing by one every two rounds), with the rest of the

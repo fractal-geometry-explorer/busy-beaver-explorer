@@ -1,0 +1,23 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "reduction",
+ "title": "13 two-word sweepers come down to one short map, proved in Lean",
+ "text": "For 13 open machines that share six table entries, one round of the run is always the same: put the two cells 10 in front of the word beside the head and visit it once. Proved in Lean once for all of them. So each never halts if the visits always end, and halts if one does not come back because the machine stops. For seven of them 8,000 rounds were followed, more than 10<sup>4751</sup> steps, with no halt. No verdict changes.",
+ "rests": "Lean kernel for the reduction; the 8,000 rounds are a trusted computation",
+ "machines": [
+  "1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA",
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---",
+  "1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
+  "1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
+  "1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LA---",
+  "1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_0LC---",
+  "1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---"
+ ]
+}

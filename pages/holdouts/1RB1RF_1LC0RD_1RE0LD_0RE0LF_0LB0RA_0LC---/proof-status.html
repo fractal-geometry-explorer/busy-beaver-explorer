@@ -160,6 +160,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>For every n and any tape to the right: the overflowing increment starts with C on the <code>11</code> after the prefix <code>10</code> and n one-digits <code>1010</code>, with a 0 after the <code>11</code>. If the tail then starts with a one (<code>101</code>), the left end grows by two cells, the ones become n+1 zero-digits, and D starts a read of <code>0 1</code> followed by the rest of the tail (<code>ov_one</code>; this read ends like a read of a tail that starts with a marker, but what it does to the tail is not yet described in general). If the tail starts with a two and a marker (<code>001 0101</code>), the left end changes the same way and <code>001 0101</code> becomes <code>101 01</code>, with C back on the <code>11</code> where the next increment starts (<code>ov_two</code>). The overflows of the run alternate between the two cases.</p>
         <p class="where"><code>ov_one</code>, <code>ov_two</code>, <code>lean/Overflow.lean</code>, <code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/gen_overflow.py</code></p>
       </div>
+      <div class="card">
+        <h3>One round of the run is one map on a word</h3>
+        <p>Between rounds the tape is a word on the right of the head, the cells 0, 0, 1 in the direction away from it (the head on the second, in state B) and blank beyond. One round puts 10 in front of the word and visits it once: a visit starts in state A on the 0 next to the word and ends in state D when the head leaves that 0 on the other side. The run gets there at step 35 with the word 100101. If every round's visit ends, the machine never halts; if one halts, so does the machine. Every machine with the same six table entries (up to names and mirror) has this form, 13 open ones here.</p>
+        <p class="where"><code>not_halts_of_rounds</code>, <code>halts_of_round</code>, <code>lean/Push.lean</code>; the general theorem is <code>tools/lean/TM/Push.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

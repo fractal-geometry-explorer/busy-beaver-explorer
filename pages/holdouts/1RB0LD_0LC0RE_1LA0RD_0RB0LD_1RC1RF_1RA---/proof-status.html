@@ -189,6 +189,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>After an overflow, counting fills the re-typed table chain back up. Read from the far end with four pending states (nothing, <code>1</code>, <code>10</code>, <code>101</code>), the filled chain is the same tape as a chain of Q0 digits and <code>110</code> blocks (<code>rr_cells</code>), and when the overflow was absorbed, an overflow followed by the refill takes the chain from the overflow shape with top run k to the overflow shape with top run k<sub>2</sub>, two cells further out (<code>cycle_abs</code>). In the run (computed, 459 pairs of consecutive overflows) the far end moves by exactly 2 cells every time and the refilled, re-read chain matches the next overflow's chain except for a short front at the engine (median 6 cells), which the transient writes. Still open: that front, the breaks that reach the engine, and a top-run bound that survives every overflow.</p>
         <p class="where"><code>rr_cells</code>, <code>refill</code>, <code>cycle_abs</code>, <code>lean/Reread.lean</code>, <code>py/transient/refill.py</code>, <code>py/transient/results/refill_5.4e279.txt</code></p>
       </div>
+      <div class="card">
+        <h3>One round of the run is one map on a word</h3>
+        <p>Between rounds the tape is a word on the right of the head, the cells 0, 0, 1 in the direction away from it (the head on the second, in state C) and blank beyond. One round puts 10 in front of the word and visits it once: a visit starts in state E on the 0 next to the word and ends in state D when the head leaves that 0 on the other side. The run gets there at step 13 with the word 1. If every round's visit ends, the machine never halts; if one halts, so does the machine. Every machine with the same six table entries (up to names and mirror) has this form, 13 open ones here.</p>
+        <p class="where"><code>not_halts_of_rounds</code>, <code>halts_of_round</code>, <code>lean/Push.lean</code>; the general theorem is <code>tools/lean/TM/Push.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -279,6 +284,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>704 close calls, all 1 1 0</h3>
         <p>E1 fires 704 times in that run, never inside a jump: always in the direct stretch after a left-end visit. Each of the 701 with a logged context has B on a 1, E on the next 1 and then a 0. Per visit their number grows slowly (302 in the first 100 visits, 412 in the last 100).</p>
         <p class="where"><code>py/blockjump/results/nearmiss.txt</code>, <code>py/blockjump/nearmiss.py</code></p>
+      </div>
+      <div class="card">
+        <h3>8,000 rounds, more than 10<sup>4769</sup> steps, no halt</h3>
+        <p>The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run.</p>
+        <p class="where"><code>cd tools/py &amp;&amp; python3 -m bbtools.push run 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- 8000</code> (minutes), <code>python3 -m bbtools.push check</code> (seconds)</p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

@@ -201,6 +201,18 @@
    "title": "The layered shapes of the later run",
    "text": "In the first 3·10<sup>8</sup> steps the full events have the plain layout only at steps 690 to 950 with C of 2 digits and R of 3 (8 events); steps 1,576 to 15,910 with C of 3 digits and R of 3 (484 events), and 488 consecutive pairs of them follow the cascade rule with no mismatch. The other full events carry more words between Z and R; their commonest shapes: <code>Z4 d C3 a X1 d C8 a X3 d C2</code> (steps 315,605 to 822,889, 14,588 events); <code>Z5 d C4 a d C9 a X3 d C2</code> (steps 823,381 to 2,636,069, 58,364 events); <code>Z7 d C4 a d C9 a X3 d C2</code> (steps 2,636,473 to 9,352,093, 233,468 events); <code>Z7 d C15 a X3 d C2</code> (steps 9,352,535 to 247,867,119, 8,387,328 events); <code>Z9 d C15 a X3 d C2</code> (steps 247,867,545 to 299,999,961, 1,854,634 events).",
    "where": "<code>holdouts/1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---/c/cascade_events.c</code> piped into <code>py/cascade_check.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "One round of the run is one map on a word",
+   "text": "Between rounds the tape is a word on the left of the head, the cells 0, 0, 1 in the direction away from it (the head on the second, in state A) and blank beyond. One round puts 10 in front of the word and visits it once: a visit starts in state D on the 0 next to the word and ends in state E when the head leaves that 0 on the other side. The run gets there at step 8 with the word 1. If every round's visit ends, the machine never halts; if one halts, so does the machine. Every machine with the same six table entries (up to names and mirror) has this form, 13 open ones here.",
+   "where": "<code>not_halts_of_rounds</code>, <code>halts_of_round</code>, <code>lean/Push.lean</code>; the general theorem is <code>tools/lean/TM/Push.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "8,000 rounds, more than 10<sup>4798</sup> steps, no halt",
+   "text": "The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run.",
+   "where": "<code>cd tools/py &amp;&amp; python3 -m bbtools.push run 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LA--- 8000</code> (minutes), <code>python3 -m bbtools.push check</code> (seconds)"
   }
  ],
  "check": [

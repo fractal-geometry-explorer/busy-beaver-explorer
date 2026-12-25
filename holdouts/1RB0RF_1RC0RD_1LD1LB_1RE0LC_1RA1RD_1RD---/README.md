@@ -106,7 +106,7 @@ stop (about 6.3·10^10 machine steps). No closed set of tapes that would prove i
 
 One event must come before any stop of that game: state C with an empty open block meets the gaps `1 2 1`
 ([`lean/OneStop.lean`](../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/OneStop.lean), kernel). If it never comes, this machine never halts. It has not been
-seen in 10^10 rules, and it is not known whether it can happen.
+seen in 10^12 rules, and it is not known whether it can happen.
 
 <!-- related machines: written by holdouts/related.py -->
 

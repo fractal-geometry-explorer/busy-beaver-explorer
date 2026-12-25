@@ -195,26 +195,45 @@ python3 py/trips_check.py /tmp/trips
 
 The event does not by itself stop the game.
 
-**Observed** (`c/onestop.cpp`). In 10^10 rules from each start the event never came. The way towards it seems to be a chain
-of rare growths. Call a block 4 bare if it stands on something other than a 6 (or the end).
+**Observed.** In 10^12 rules from each start (`c/chain.cpp`) the event never came. The way towards it seems to be a chain of
+rare growths. Call a block 4 bare if it stands on something other than a 6 (or the end).
 
-| step | real runs, 4 x 10^10 rules | put by hand into real positions |
-|---|---|---|
-| a block 2 on a bare 4 grows to 6 | 42 times | |
-| that 6 grows to 10 before it is read | never | a block 4 on a block 4 followed in 76,029 and the event in 167 of 1.5 million positions; no stop within 60,000 rules |
-| a block 4 on a block 4 | never | 99 of 3,000 positions stopped within 300,000 rules |
+| step | real runs, 4 x 10^12 rules | 2 x 10^7 random tapes, 5,000 rules each | put by hand into real positions, 60,000 rules each |
+|---|---|---|---|
+| a block 2 on a bare 4 grows to 6 | 263 times | 550,272 times | |
+| that 6 grows to 10 before it is read | never | 104 times | the next two rows |
+| a block 4 on a block 4 | never | on 40 of those 104 tapes | in 76,876 of 1.5 million, after `4 10` |
+| the event | never | never | in 263 of 1.5 million, after `4 10` |
+| a stop | never | never | in 0 of 1.5 million, after `4 10`; in 27 of 57,561, after `4 4` |
 
-Positions made by hand need not be reachable, so this shows neither that the machines halt nor that they do not. It does
-show that a proof has to say why the chain breaks, or that it does not break and the halt is extremely late.
+The random tapes are gap lists of up to 60 words `1`, `2 2`, `4 2` (a `2 2` behind every 1) in front of one block 4, all
+allowed by the invariant. So **no rule about single steps forbids the second growth**; it is only rare, about once in
+5,000 first growths. In the real runs first growths come about 110 times (all four starts together) for each factor 10 in
+time, so if the same odds hold there, the second growth is not to be expected for something like 10^50 to 10^200 rules.
+This is a guess, not an estimate with an error bar.
+
+Why it is rare: when the block 2 grew to 6 in a real run, the gap list was a clean list of these words in every case looked at (42 of 42 in the
+first 4 x 10^10 rules). On such a list state F turns at the first gap 1 and comes straight back, so the 6 is read before
+it can grow. One way to a dirty list there (worked out by hand) needs two gaps 4 with only two or four gaps 2 between them. Such
+spacings were never seen in state F; the smallest even one is 8, in 3 x 10^9 rules from each start and on the random tapes.
+
+The shortest example found: the words (nearest gap first) `22 42 22 1 22 42 1 22 22 1 22 42 22 22 1 22 1 22 1 22 22 42 42` reach the
+second growth after 1,166 rules (checked with two programs).
+
+Positions made by hand need not be reachable, and the runs show no stop from a random tape either. So the question stays open in
+both directions.
 
 An automaton on the block list, with the gap list exact, was tried as well: none with 3 states or fewer and blocks up to 26 (complete search);
 4 states undecided.
 
 ```sh
 g++ -O3 -fopenmp -std=c++17 -o /tmp/onestop c/onestop.cpp
-/tmp/onestop run 1e10                     # about 50 seconds on 4 cores
 /tmp/onestop force 1500000 60000 4 10     # blocks 4 10 put under the head
-/tmp/onestop force 3000 300000 4 4
+/tmp/onestop force 60000 60000 4 4
+g++ -O3 -march=native -fopenmp -std=c++17 -o /tmp/chain c/chain.cpp
+/tmp/chain check                          # against the rule-by-rule game
+/tmp/chain run 1e12                       # about 20 minutes on 4 cores; 1e10 takes 15 seconds
+/tmp/chain random 20000000 5000 60 21     # about 2 minutes
 ```
 
 <!-- related machines: written by holdouts/related.py -->
