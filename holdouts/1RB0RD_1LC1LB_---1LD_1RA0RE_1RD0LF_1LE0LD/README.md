@@ -136,7 +136,7 @@ So the head sees nothing but strays when it goes right, and every wall when it g
 **The halt in these terms.** `110001` is `11`, gap 2, `00`, gap 1, `00`.
 
 **The even-gap rule** (observed, `c/gaps.c`). In four runs of 1.5·10^11 steps (the real one, and three with one cell changed) A met `1100` 34,650 times after step 1,000.
-The gap from that `00` to the next wall was even every time: 2, 4, 6, … up to 78. A halt needs gap 1. **If the rule always holds, the machine never halts.**
+The gap from that `00` to the next wall was even in all 34,644 cases where that wall is less than 78 cells away; in the other 6 it is further and was not measured. A halt needs gap 1. **If the rule always holds, the machine never halts.**
 
 **Where it comes from** (observed). About half of the near misses could be traced back. In the common shapes the `1100` is written when the head goes left into a tape ending `1001001 10`, and
 the next wall on the right is then a `11`. Such a link, between the word on the left and the type of the first wall on the right however far away, is usual in this
