@@ -32,6 +32,8 @@ def walk(program, tokens, rest):
     if out.returncode:
         raise RuntimeError(out.stdout)
     tape = [int(x) for x in out.stdout.split()]
+    if set(tape) <= {1}:
+        return []
     first = next(i for i, x in enumerate(tape) if x != 1)
     last = next(i for i, x in enumerate(reversed(tape)) if x != 1)
     return tape[first:len(tape) - last]

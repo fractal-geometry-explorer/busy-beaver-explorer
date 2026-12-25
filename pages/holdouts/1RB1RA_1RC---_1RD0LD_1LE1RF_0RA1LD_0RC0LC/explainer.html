@@ -192,15 +192,16 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 25 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-  <div class="col"><p class="lede">Nobody knows yet. This machine's tape is a queue. Blocks of ones wait in line; at each visit of the left end the first one is taken apart, every other block grows by six, and new small blocks join at the back. It looks like a tag system, a kind of process that can be very hard to predict.</p></div>
+  <div class="col"><p class="lede">Nobody knows yet. This machine's tape is a queue. Blocks of ones wait in line; at each visit of the left end the first one is taken apart, every other block grows by six, and new small blocks join at the back. It looks like a tag system, a kind of process that can be very hard to predict. The whole machine is now a short map, proved in Lean, but whether that map ever stops is still open.</p></div>
   <div class="facts">
+    <div class="fact"><span class="ev k">Kernel</span><b>halts iff the map stops</b><span class="small">The machine equals a short map on a number and a word (lean/TripMap.lean).</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>3.38&middot;10<sup>17</sup> steps</b><span class="small">No halt, by the run-length model with exact step counts.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>69,068</b><span class="small">Checks of the queue law, no exception.</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>~51 blocks</b><span class="small">Queue length at 3&middot;10<sup>9</sup> steps.</span></div>
-    <div class="fact"><span class="ev c">Computed</span><b>10<sup>13</sup> steps</b><span class="small">No halt (memoised chunks); the deepest run in the ledger below.</span></div>
     <div class="fact"><span class="ev c">Computed</span><b>10<sup>9</sup> steps</b><span class="small">No halt in the C simulator; 4,947 cells visited.</span></div>
     <div class="fact"><span class="ev n">native_decide</span><b>10<sup>7</sup> steps</b><span class="small">No halt, proved in Lean; the first 10,000 by the kernel alone.</span></div>
     <div class="fact"><span class="ev h">Heuristic</span><b>sqrt/sqrt</b><span class="small">The growth shape of the two sides of the tape (see below).</span></div>
@@ -219,7 +220,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#queue">A queue of blocks</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#next">What to try next</a><a href="#shape">The shape of the run</a><a href="#queue">A queue of blocks</a><a href="#map">The machine as a short map</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -301,7 +302,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="next">
   <span class="eyebrow">Next</span>
   <h2>What to try next</h2>
-<p><b>Next step (5 December 2026).</b> Work out how the removed front block becomes the new blocks at the back: for each visit of the left end, record the front block's length and the new small blocks made at the right end, and fit the production as a function of the length (a tag-system rule would make it depend on the length mod some small number). DeepMind's one-sided word-stack reduction (PR 68) for this machine fails to build at the PR head; finding why, and drafting a short note the user can post upstream, would give a reduced system in Lean to state the queue law in.</p>
+<p><b>Next step (25 December 2026).</b> The machine is decoded. What is missing is a lower bound for the size of new blocks against the length of the queue. The measurements suggest two statements that would be enough together: the number of ones on the tape grows at least linearly in the number of visits, and the lightest block in the queue stays within a constant of the average. Neither is proved.</p>
 </section>
 <section id="shape">
   <span class="eyebrow">First look</span>
@@ -321,6 +322,15 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <p>So every block keeps its place in line and grows by 6 per visit until it reaches the front: a block made with a few ones leaves the queue with about 6 &times; (queue length) ones. The ones of the removed block pay for the growth of all the others, and the leftover goes into the new blocks at the back; the tape grows by about one cell per visit, and the queue slowly gets longer (16 blocks at 8&middot;10<sup>6</sup> steps, 51 at 2.9&middot;10<sup>9</sup>).</p>
 <p>Patterns like <code>43 43 43</code> or <code>37 37 37</code> travel through the queue unchanged, since all blocks grow alike: the queue remembers what was appended, as in a tag system. Whether the machine halts depends on what the back of the queue is fed, which is decided by the size of the block taken apart at the front. The only halting transition is B on a 1, and B is entered only from A on a 0.</p>
 </section>
+<section id="map">
+  <span class="eyebrow">Decoded 25 December 2026</span>
+  <h2>The machine as a short map</h2>
+<p>Look at the tape as <i>k</i> ones followed by a finite word, with the head between them. From there the machine makes <b>trips</b>. On a trip the head passes every <code>11</code> and every <code>100</code>. At the first place where neither fits it makes a change: <code>0</code> becomes <code>111</code>, and <code>101</code> becomes <code>10010</code>. Then it goes back, and <i>k</i> is 2 smaller.</p>
+<p>When the <i>k</i> ones are used up, the head visits the left end and reads the first run of ones, say <i>n</i> of them:</p>
+<ul><li>if <code>000</code> follows, <i>k</i> becomes <i>n</i> + 3;</li><li>if <code>001</code> follows, <i>k</i> becomes <i>n</i> + 1;</li><li>if <code>01</code> follows, the machine halts.</li></ul>
+<p>Lean proves every move for all words, and that the machine halts from blank tape exactly when the map stops. The queue is the effect of many trips: the place of the change walks through the queue and leaves 6 ones in each block, and the trips that are left over when it gets past the last block write the new blocks at the back.</p>
+<p>In a normal queue the blocks are separated by <code>00100</code>, so a halt needs a front block of a single 1. After 3.38&middot;10<sup>17</sup> steps the front block has 12,197 ones, and it grows like the square root of the number of visits. But other tapes do halt: of 768 small starts, 317 halt. So a proof has to show that new blocks are never too small.</p>
+</section>
 <section id="draft-rules">
   <span class="eyebrow">Batch decode pass</span>
   <h2>Draft rule table</h2>
@@ -332,7 +342,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 25 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -353,7 +363,10 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>py/queue.py</code></div></div><div><b>Queue length</b><p>16 blocks at step 8&middot;10<sup>6</sup>, 25 at 1.4&middot;10<sup>8</sup>, 38 at 8&middot;10<sup>8</sup>, 51 at 2.9&middot;10<sup>9</sup>; the first block has about 6 ones per block in the queue (289 at 2.9&middot;10<sup>9</sup>).</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.3&middot;10<sup>9</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: tapes resampled from its own blocks never halt, while uniform random tapes halt 36% of the time (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></div></div><div><b>Draft rule table (batch decode pass, 2026-12-21): open-ended</b><p>At 10^9 steps the 2841 visits to the tape ends show 1446 different kinds of change (608 of them first seen in the second half); the 10 most common cover only 30%. A visit often changes the tape far from the end the head came from (98% of visits change a word in the far half; median 27 words changed, 90th percentile 108): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 94 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps. Commonest kinds: R-end visits D→D (299 times): x0 at F1 → x0 − 2; z0 → 2, rewriting nothing to 010 b^* at N0 | R-end visits D→D (285 times): x0 at F1 → x0 − 2; z0 → 2, rewriting 010 to 0 f^* 0 at N1 | L-end visits D→D (50 times): no exponent moves, rewriting e^* b^* to nothing at M.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The queue law is measured; the rule that turns the removed front block into new blocks at the back, which is what a proof (or a halt) would hinge on, is not known yet. <b>Next step (5 December 2026).</b> Work out how the removed front block becomes the new blocks at the back: for each visit of the left end, record the front block's length and the new small blocks made at the right end, and fit the production as a function of the length (a tag-system rule would make it depend on the length mod some small number). DeepMind's one-sided word-stack reduction (PR 68) for this machine fails to build at the PR head; finding why, and drafting a short note the user can post upstream, would give a reduced system in Lean to state the queue law in.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>lean/TripMap.lean</code></div></div><div><b>The exact map</b><p>The tape is <i>k</i> ones and a finite word R with the head between them. Every move of the map on (<i>k</i>, R) is proved for all <i>k</i> and R, and the machine halts from blank tape if and only if the map stops (<code>halts_iff</code>). The map stops only at a visit of the left end where the first run of ones is followed by exactly one 0 (<code>next_none_iff</code>).</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>lean/TripMap.lean</code></div></div><div><b>Another tape halts</b><p>From two ones and the word 00001 the machine halts, after 31 moves of the map (<code>some_tape_halts</code>). Nothing here says that blank tape reaches such a tape.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/F10-clusters/decode/c4/qsim2.cpp</code>, <code>run_4M.txt</code></div></div><div><b>No halt in the first 3.38·10<sup>17</sup> steps (run-length model)</b><p>The run-length form of the map, with exact step counts, run for 4,194,304 visits of the left end (17,045,235,573 trips): no halt; at the end the tape has 12,403,081 cells and the front block 12,197 ones. The model agrees with a direct run, tape and step count, at all 7,083 visits compared up to step 39,987,820,256.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. The machine is decoded: it is a proved map on a number and a word, and in the queue of the real run a halt needs a front block of a single 1. <b>Next step (25 December 2026).</b> Prove a lower bound for the size of new blocks against the length of the queue. Two measured statements would do: the number of ones on the tape grows at least linearly in the visits, and the lightest block in the queue stays within a constant of the average. Section C4 of <code>holdouts/F10-clusters/decode/README.md</code> has the measurements and the attempts so far.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>
@@ -363,7 +376,8 @@ holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC 1000000000
 . /etc/profile.d/lean.sh &amp;&amp; holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/lean/check.sh   # Rules.lean
 python3 holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/py/queue.py 1e9   # the queue law
-g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC 2 1000000000000000 run.ck 300    # 30 minutes</code></pre>
+g++ -O2 -o rleaccel tools/c/rleaccel.cpp &amp;&amp; timeout 1800 ./rleaccel 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC 2 1000000000000000 run.ck 300    # 30 minutes
+python3 holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/py/trip_map.py random 3000 &amp;&amp; python3 holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/py/trip_map.py run 2e7</code></pre>
 </section>
 <footer class="foot">
   <p>Built by <code>tools/pages/build_explainer.py</code> from <code>holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/status.json</code>; edit that file and rebuild rather than editing this page.</p>

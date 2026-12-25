@@ -335,6 +335,24 @@
    "where": "<code>py/next_word.py</code>"
   },
   {
+   "level": "trusted",
+   "title": "In front of a long stretch almost every word settles, but not every one",
+   "text": "The proof about longer stretches needs only that walls come to the stretch in one of four ways, and that the left end then comes to rest. This does not depend much on the word in front: it was so for 1,494 of 1,500 random words and pieces of a real word, once 800 tokens of the stretch were seen. The words of rounds 2 and 3 need no more than 500 and 700 tokens. But there are exceptions. Of 3,709 rounds that began with random words, one ended in a halt, 117 let the left end go through the stretch in another way, all with words under 30 tokens, and 34 gave another right end. So a proof has to use something about the real words.",
+   "where": "<code>py/walls_to_stretch.py</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "A right end that halts the machine at the fifth visit",
+   "text": "Lean proves: if the tape ends in the cells 01000101001010101010100100010110001, then four visits later the next one halts the machine, whatever tokens stand in front. It does not say that the runs come to this end.",
+   "where": "<code>fatal_end</code>, <code>lean/EndHalts.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Similar tapes halt now and then at the right end, and the real run takes the first steps on that way",
+   "text": "In 13,763 rounds on other tapes that rounds have made, there were 29 halts, 28 of them at the right end, and 13 of these through the end above. The way there has four places. The real run came to the first one 18 times in rounds 2 to 5, and once to the second, in round 5; then it left the way. In the test rounds the first place came up 11,801 times and the last one 20 times. So nothing was found that keeps the real run from this halt; it may only have had few chances so far.",
+   "where": "<code>py/end_halts.py</code>"
+  },
+  {
    "level": "kernel",
    "title": "A token that is one pair too long is taken in by the wall behind it",
    "text": "Most odd pieces in the runs are a token with one pair 01 too many. Lean proves what becomes of it, for tokens of every size. Each visit makes it a good token and the next one long, so the odd place moves on by one token. A wall in step moves on by two, so it comes nearer with each visit, and when one token is left between them it takes the long one in and nothing odd remains. This holds for any number of tokens between the two, if none of them from the third on is empty. A wall doubled by a second bad meeting turns into a long token in one visit.",
@@ -512,6 +530,8 @@
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/far_walk.py   # about 1 minute; much further out: see its first lines",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/longer_gap.py   # about 15 seconds; with 4 also round 4, about 2 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/next_word.py   # about 1 minute; with 4 also a sample of round 4, about 3 minutes",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/walls_to_stretch.py   # about 3 minutes",
+  "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_halts.py   # about 1 minute; with 12000 5 the numbers of the README, about 7 minutes",
   "python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family"
  ],
  "explainer": {
@@ -604,7 +624,9 @@
      "<p><b>Why the odd pieces disappear.</b> Most of them are a token that is one pair 01 too long. With each visit the odd place moves on by one token, while the wall behind it moves on by two. So the wall catches up, takes the long token in, and all is regular again. This is proved for tokens of every size. A halt needs something else, for example the piece 010 110 110 110 110: a wall that comes to one token before it halts the machine at once. In the runs there has been one with 110 three times, but none with four.</p>",
      "<p><b>Much further out.</b> Until 3,000,000 tokens are taken, the two runs go through the same steps, round after round. Only one long rest in each round is longer in one run than in the other. So they meet the same odd pieces in the same order: 78 in one run, and these and 23 more in the other. One of them, a token that is too long, had no wall near it. It moved on alone for 403 visits until a wall came from behind and took it in. Nothing so far has come close to a halt. This is measured, not proved.</p>",
      "<p><b>Why the length of the rest does not matter.</b> A wall crosses a long stretch of equal tokens in a fixed way, two tokens at each visit. So a longer stretch only delays everything behind it. This is now proved for whole rounds: with d tokens more in the stretch the next round starts with the same word, and with 5d tokens more in its stretch. The condition is that walls come to the stretch in one of four ways. In rounds 2, 3 and 4 they all do. If all rounds go on in this way, neither machine ever halts.</p>",
-     "<p><b>Is there a rule from round to round?</b> The tape at the start of a round decides the tape at the start of the next one, so one can look for a rule that writes it down. Half of it was found. Long stretches of equal tokens come back five times as long, and mostly nothing else depends on their length. But between them stand short pieces, and there the rule breaks down: change one of them a little, and the next tape is often different almost from its left end on. No short list of pieces was found that is enough for all rounds.</p>"
+     "<p><b>Is there a rule from round to round?</b> The tape at the start of a round decides the tape at the start of the next one, so one can look for a rule that writes it down. Half of it was found. Long stretches of equal tokens come back five times as long, and mostly nothing else depends on their length. But between them stand short pieces, and there the rule breaks down: change one of them a little, and the next tape is often different almost from its left end on. No short list of pieces was found that is enough for all rounds.</p>",
+     "<p><b>What if only the walls matter?</b> The proof about longer stretches does not need the whole tape, only the walls that arrive at the stretch. These turn out to be nearly the same for any tape in front: a few hundred tokens into the stretch, almost all of them move in one of the four known ways. But a few tapes behave differently, and in one of about 3,700 test rounds the machine even halted. So the real tapes must have some property that keeps them safe, or the machines halt one day. Which of the two is true is open.</p>",
+     "<p><b>How close is a halt?</b> When similar tapes are tried, about one round in 500 ends in a halt, nearly always at the right end of the tape. Nearly half of these halts go the same way: the end of the tape runs through four fixed patterns, and after the last one the halt is certain if no wall comes in between. The real run has shown the first pattern 18 times in rounds 2 to 5 and the second one once. Each time it got away. No rule is known that must save it the next time.</p>"
     ]
    },
    {

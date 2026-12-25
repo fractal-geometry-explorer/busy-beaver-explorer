@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "A window machine's stream is decoded",
+ "text": "<code>1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC</code>: the stream that each trip carries two cells right is a word of runs of one to four 1s, crossed by 17 rules proved in Lean. In simulation the stream brings every trip to the right end in the same way, and that end is the only place where the machine can halt. The window that writes the stream is not decoded, so the machine stays open.",
+ "rests": "Lean 4 kernel (standard axioms); the rest: programs",
+ "machines": [
+  "1RB1LD_1RC0RC_1LD0RE_0LB0LA_0RF1LA_---1RC"
+ ]
+}

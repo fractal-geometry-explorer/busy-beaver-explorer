@@ -202,15 +202,17 @@ struct Builder {                                           // the tree with the 
 // how often each border was crossed in this round: the records at each place of the tree, with how often they were used
 typedef long double real;                                  // the rates of two borders may differ by a factor 10^4000
 typedef vector<std::pair<u32, real>> Used;
+struct Seen { u32 stamp, at; }; static Seen* seen; static u32 stamps = 1;   // place of a record in the list being made
 static void crossings(u32 n, u64 at, Used& S, std::unordered_map<u64, real>& G) {
   if (n < BLOCKS || S.empty() || (nodes[n].count > 1 && nodes[n].len > OPEN)) return;
-  std::sort(S.begin(), S.end()); size_t m = 0;
-  for (size_t i = 1; i < S.size(); i++) if (S[i].first == S[m].first) S[m].second += S[i].second; else S[++m] = S[i];
-  S.resize(m + 1);
+  u32 t = stamps; stamps += 2;
   Used a[2]; real c = 0; u64 mid = at + nodes[nodes[n].l].len; bool deep[2] = {nodes[n].l >= BLOCKS, nodes[n].r >= BLOCKS};
   for (auto& x : S) {
     const Rec& e = recs[x.first]; c += x.second * e.crossings;
-    for (u32 i = 0; i < e.kids; i++) { int s = (e.start + i) & 1; u32 k = log_[u64(e.first) + i]; if (deep[s] && k) a[s].push_back({k, x.second}); }
+    for (u32 i = 0; i < e.kids; i++) {
+      int s = (e.start + i) & 1; u32 k = log_[u64(e.first) + i]; if (!deep[s] || !k) continue;
+      Seen& q = seen[k]; if (q.stamp == t + s) a[s][q.at].second += x.second; else { q = {t + s, u32(a[s].size())}; a[s].push_back({k, x.second}); }
+    }
   }
   G[mid] += c; Used().swap(S);
   crossings(nodes[n].l, at, a[0], G); crossings(nodes[n].r, mid, a[1], G);
@@ -244,6 +246,7 @@ int main(int argc, char** argv) {
   nodemask = recmask = 1; while (nodemask < nodecap) nodemask = nodemask * 2 + 1; while (recmask < reccap) recmask = recmask * 2 + 1;
   nodemask >>= 1; recmask >>= 1;
   nodes = reserve<Node>(u64(nodecap) + (1 << 24)); recs = reserve<Rec>(u64(reccap) + (1 << 24)); log_ = reserve<u32>(logcap + (1 << 26)); limbs = reserve<u64>(limbcap + (u64(1) << 30));
+  seen = reserve<Seen>(u64(reccap) + (1 << 24));
   nodetab = reserve<u32>(u64(nodemask) + 1); rectab = reserve<u32>(u64(recmask) + 1);
   for (u32 i = 0; i < BLOCKS; i++) nodes[i] = {0, 0, 0, i, 1, 1};
   clear();
@@ -285,6 +288,7 @@ int main(int argc, char** argv) {
       budget = std::min<u64>(bud, std::min<u64>(reccap - nrecs, std::min<u64>((nodecap - nnodes) / 2, (logcap - nlog) / 2))); work = 0;
       Res q = inside(root, pos, s, steps); total += work; rounds++;
       s = q.state; bool outside = q.exit <= RIGHT; u64 full = nodes[root].len * CELLS;
+      if (stamps > 4000000000u) { memset(seen, 0, sizeof(Seen) * u64(reccap)); stamps = 1; }
       std::unordered_map<u64, real> g; Used S{{q.rec, 1.0L}}; if (q.rec) crossings(root, origin, S, g);
       real mx = 0, mG = 0; for (auto& x : g) mx = std::max(mx, x.second); for (auto& x : G) mG = std::max(mG, x.second);
       if (mx > 0) { for (auto& x : g) x.second /= mx; for (auto& x : G) { real v = 0.2L * x.second / mG; if (v > 1e-4890L) g[x.first] += v; } G.swap(g); }

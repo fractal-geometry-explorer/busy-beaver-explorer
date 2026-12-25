@@ -33,7 +33,70 @@ conversions between phases are described from simulation.
 The halting transition is F0. F is entered only from E0 (`1LF`), so a halt needs E to read a 0 with a 0 to its left.
 A round never does that, so a halt could only come during a conversion. Open.
 
+## Far runs, and what a halt would need (25 December 2026)
+
+[`tools/runjump`](../../tools/runjump/README.md) keeps the tape as a list of runs of words with numbers of any size and jumps over whole
+rounds. It was compared with a plain run on more than 60,000 tapes; it is tested, not proved.
+
+- **No halt in more than 10^5,804 steps** (15 minutes). The deepest run known before was DeepMind's 10^1,242.
+- **The tape stays short**: at most 40 runs, while the numbers grow to 5,800 digits. Typical tapes are a small gadget at the
+  left end, then b^k, then a block of 1s, then one of three right ends.
+- **The long numbers do not seem to matter.** With all of them multiplied at random by up to 100, or replaced by numbers from
+  1 to 100, none of 400 tapes halted within 40 jumps over rounds.
+- **The left end does.** With one short run made a little shorter or longer, 25 of 600 tapes halted. In all 25 the change was in
+  the left part: 8 at the last run, 16 at a run of 0s, one at another run of 1s. None of the changes right of the head led to a
+  halt. This fits `halt_untouched` below: a halt can only come at the left end.
+- **No proof from this.** A search for a closed set of patterns (`tools/runjump/closure.cpp`) meets no halt at fine settings but
+  does not close within memory (25 million patterns), and at coarse settings it lets in tapes that halt.
+
+These are finite tests (`py/changed_tapes.py`). They suggest that the machine never halts, for a reason that sits in the left part of the tape.
+
+## The run as a map on block sizes (25 December 2026)
+
+`py/list_map.py` writes the tape as a list of numbers. Left of the head, a number a stands for `0 1^(a+1)`. Right of the head, a
+pair (z, c) stands for `0 0^z 1^(c+3)`. Between them are the block `1^b` at the head and the pair the head is reading. The rules are
+DeepMind's (see [OUTSIDE.md](OUTSIDE.md)). Here they run as a program: its first 20,000 list states occur in order, cell by cell, in the
+machine's own run (`tape 20000`).
+
+- **One way to halt.** The map halts in one rule only: no block is left of the head, and the head moves left through a last block
+  `1^b` that runs out. For such a block the remainder of b mod 6 decides, tested for b < 400 (`halt`). It halts exactly when b mod 6 is 2 in
+  state F, 5 in state C with one 0 after the block, and 4 in state C with two or more 0s after it.
+- **The left end repeats itself.** Whenever no block is left of the head, the real run is in one of only 26 situations (rule, b, number of
+  0s up to 3), and none has a halting remainder (`far 45`: tape past 10^160 cells). While two or more blocks are left of the head,
+  the leftmost number is 0, 10 or 11 (first 2 million list steps).
+- **The large numbers look free.** Lists of the usual form, (0,2) (0,3)^k (2,m) and one of the three right ends, with k and m
+  random up to 10^14, never left the 26 situations: about 550 starts, each run until a number passed 10^33, about 96 million visits
+  (`c/list_random.cpp`, `phases`, seeds 1 and 2).
+- **Short random lists do leave them**, in about 7% of 780,000 starts (`words`, seeds 1 and 2). None halted in the next steps, up to 6,000 list
+  steps in all. So a halt there takes more than one rare event.
+
+All of this is computed, not proved. A proof needs the set of left parts that can occur, closed under the map. A rule about which pairs may
+be next to each other is not enough.
+
+## What the left part keeps (25 December 2026)
+
+- **Only the first three runs matter, tested on real tapes.** On 36 tapes from the run, every short run left of the head was set to every small value
+  (1 to 9 for 1s, 1 to 4 for 0s and words), 40 jumps over rounds each. All changes that led to a halt were in the first three runs of the tape. For the first
+  run the remainder mod 6 decides: 3 halts when the tape starts with `1` or `1^6`, 2 halts when it starts with `1^11 0`.
+- **The left end takes few shapes.** At every arrival at the leftmost 1 in the first 3·10^9 steps, the first three runs have
+  one of only 17 shapes, all of them seen in the first 1,029 steps.
+- **Behind the left end, the order of the words seems free.** Take a left end (`101`, `1^6` or `1^11 01`), any words b and c after it, the
+  head in state E on the last cell, and any words b and c to the right (`c/word_tapes.cpp`). With 4 to 7 words on the left and up to 6 on the right,
+  none of 91,440 tapes halts within 10^5 steps. With 4 to 40 on the left and up to 40 on the right, none of 3,000 random tapes halts within
+  10^7 steps. With fewer than 4 words on the left a few do halt (for example `101 bcc`, head, `cbc`).
+- **This is not yet a statement about the real run.** In its first 10^9 steps the real tape is never exactly of this form. There
+  are always other blocks near the head.
+- **No automaton found.** `tools/c/mergefar.cpp` grows a finite automaton for the left half by merging left halves that behave
+  alike, and undoes the merges that let in a halt. Of 600 tested left halves, seven kinds cover about nine tenths, but the rest are rare one-off cases
+  and the search does not settle: after 9 minutes it has 300 to 1,500 states and 34 to 173 open transitions (four settings).
+
+So the machine looks safe for a broad reason, not because of one lucky sequence. A proof has to describe the blocks that a sweep
+leaves near the head, not only the words behind them.
+
 ## For later
+
+- Describe the blocks near the head during a sweep over any words b and c, and show that every sweep ends in words b and c again. With
+  "four or more words behind the left end" this could be the rule that is kept.
 
 - List the gadgets at the left end and prove each conversion (1^M into c's, c's into b's and 1s) with symtm, for all
   sizes. This gives a map on the counts and the gadget, which can then be iterated with exact integers to look for
@@ -48,6 +111,10 @@ A round never does that, so a halt could only come during a conversion. Open.
 
 ## Files
 
+- `py/list_map.py`: the map on block sizes, its check against the machine, the halting remainders and the situations at the left end.
+- `c/list_random.cpp`: the same map with cycle jumps from random lists.
+- `c/word_tapes.cpp`: tapes made of the words b and c behind a left end, all of them or at random, and how many halt.
+- `py/changed_tapes.py`: changes the numbers on real tapes at random and counts halts (needs `tools/runjump`).
 - `lean/Rules.lean`: `round`, `zig`, `cR1`, `cR2`, `dL`, generated by `py/gen_rules.py` (`bbtools.symtm`).
 - `c/tok.c`: prints the tape at events (here: state A at the left end), tokenized into the words b and c.
 

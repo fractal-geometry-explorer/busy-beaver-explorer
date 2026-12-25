@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "lean",
+ "title": "The queue machine is a short map, proved in Lean",
+ "text": "<code>1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC</code>: the tape is a number of ones and a finite word, and the machine is a short map on the two. Lean proves every move for all words, and that the machine halts from blank tape if and only if the map stops (<code>halts_iff</code>), which happens only when the first run of ones is followed by exactly one 0. Lean also proves that one other tape halts. The machine is not decided.",
+ "rests": "Lean 4 kernel (standard axioms)",
+ "machines": [
+  "1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC"
+ ]
+}

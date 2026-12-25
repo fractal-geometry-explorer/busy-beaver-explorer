@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A nested counter as a map on block sizes, with one way to halt",
+ "text": "The tape of this machine is a list of block sizes, and its rules are now a short program checked against the machine cell by cell. It can halt in one way only: the last block at the left end must run out with one particular remainder mod 6. In every run so far the left end stays in 26 situations without that remainder, also from about 550 random large tapes. This is not a proof, and the machine stays open.",
+ "rests": "trusted computation",
+ "machines": [
+  "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB"
+ ]
+}

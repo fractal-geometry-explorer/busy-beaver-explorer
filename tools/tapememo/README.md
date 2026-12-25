@@ -39,6 +39,7 @@ stops gaining near 10^39 because it treats all rates below 10^-30 as equal.
 - `check.py`, on the 159 machines of `low_gain.txt` (25 December 2026): 53,023 tapes after small rounds, up to 10^9 steps, are the
   same as in a plain simulation from blank tape; and 118 tapes at given steps between 10^12 and 10^100 are the same with blocks
   of 5 and of 8 cells, whose trees have no node in common.
+  Repeated on the 48 machines it helps after a change to how crossings are counted: 2,107 and 188 tapes, all the same.
 - Three tapes printed by the older `treememo.cpp`, at steps between 4·10^19 and 2.6·10^37, are the same here at the same step.
 - The program is tested, not proved.
 
@@ -46,3 +47,10 @@ stops gaining near 10^39 because it treats all rates below 10^-30 as equal.
 
 It helps when the tape stays short, so that few different stretches exist: counters, nested or side by side. When the tape grows
 like the square root of the time and is irregular, almost every stretch is new.
+
+## What limits the deepest runs
+
+A run that reaches 10^200 steps in the first second often needs minutes for the next 10^20. The tape then holds an irregular
+word, and every carry of the slowest counter starts a new climb through all smaller time scales on contents not seen before.
+A climb costs about 50 rounds. Other round sizes, more memory, finer or coarser crossing rates and growing rounds were tried
+and changed little.
