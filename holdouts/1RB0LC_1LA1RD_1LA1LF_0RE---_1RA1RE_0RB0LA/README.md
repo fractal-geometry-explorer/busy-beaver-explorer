@@ -327,8 +327,27 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
   meeting exactly when there is an `a b a`; the 14 others are right to the last piece.
 - *A bad meeting can halt the machine.* From S b<sup>60</sup> wall b<sup>11</sup> w b<sup>300</sup> R with w = `a^3 d^3 b a^3 d c a^3 d b a` the machine halts after 316,588 steps (plain step by step
   run). With words of charges -1, 0, 1 only, the automaton has no halt. Whether such a word ever stands in front of a wall in the runs of the two machines
-  is not known.
-- *Next.* Describe the bad meetings for charges of 2 and more, and find out which of them occur in the two runs.
+  is not known; the next section looks at what they have met so far.
+
+**Bad meetings in the runs** (`py/bad_meetings.py`, `c/meetings.cpp`, measured; X(0, M, b) up to arrival 171,000).
+
+- *The search* looks at every wall at every arrival at the left end. On 3,000 random test words it found 627 of 629 bad meetings, with no
+  false alarm.
+- *How many:*
+
+| arrivals | 0 to 1,250 | to 2,500 | to 5,000 | to 10,000 | to 20,000 | to 40,000 | to 80,000 | to 160,000 | to 171,000 |
+|---|---|---|---|---|---|---|---|---|---|
+| b = 41 | 28 | 29 | 5 | 37 | 64 | 76 | 103 | 219 | 8 |
+| b = 66 | 26 | 31 | 3 | 33 | 11 | 135 | 7 | 199 | 67 |
+
+  They do not die out, but there are fewer per arrival. The largest charge in the first 40 places in front is 4.
+- *The same in both runs.* Of the first 512 bad meetings, 500 are the same words in the same order for b = 41 and 66, at other
+  times. Every word met for b = 66 is also met for b = 41. With other numbers of copies, compared with b = 41: 538 of 569 for b = 30, 539 of 551
+  for b = 53, 338 of 346 for b = 90, but 247 of 569 for b = 22. So b seems to change only the distances, once it is large enough, and the two
+  machines should halt together or not at all.
+- *Far from halting.* No word shares more than the first 4 of 18 places with the word that halts. Of 9,000 random words of 40 places that start with
+  `a a a`, none halts either. This does not exclude a later halt.
+- *Next.* Prove that the order of events does not depend on b (for b large enough), so that one argument settles both machines.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
