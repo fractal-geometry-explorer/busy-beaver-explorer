@@ -48,12 +48,23 @@ Cut the tape at a fixed cell. A *signal* is a pair (state in which the head leav
 * **This language alone cannot protect the zone.** A beam search with full memory right of the cut finds allowed sequences that lead to a wrong arrival:
   50 signals for a clean zone of 50 cells, 266 for 60, 2,629 for 80, 4,899 for 100. So a proof that treats the left part as "any allowed signals" is impossible at least up to 100 clean cells,
   and longer zones only took longer. This replaces the edge argument above: it does not fail for lack of memory alone.
-* **Those sequences are expensive to send.** Pushing the sequence for 60 (or 80) cells one cell further left, with the fewest visits for that cell, multiplies the number
-  of signals needed by 1.43 to 1.54 at each of 12 cells. The greedy layer-by-layer construction of a real tape therefore ran away (from 50 signals to 4.7 million after 29 cells).
-  No real left tape that sends one was found.
+* **No real tape sending one was found.** A layer-by-layer construction (fewest visits for each next cell) multiplies the number of signals by about 1.5 per cell and runs away. This says nothing about the
+  sequences: the same construction runs away for the single signal `BA`, which real tapes do send. (An earlier version of this page read it as a cost.)
 * **Real left tapes did little harm in the searches.** With the left cells chosen when first read and nothing free, beam searches took at most 37 cells from a zone of 60 and 28 from a zone of 90.
   A zone of 40 was broken, by a left part with many 0s in a row, which X's run never has. These searches are not exhaustive and often got stuck early.
-* **A linear weight does not capture the cost.** A linear program over the 75 letters (signal and automaton state) looked for weights whose sum grows by a factor of 1.0 to 1.5 per cell to the left,
-  up to a bounded potential. It gives the sequence for 80 cells no positive weight beyond its first letters.
 
-What is left: a proof has to use that the left part is a finite tape that must pay for its signals. Longer letters (several signals at once) in the linear program are the natural next try.
+## Weights on several signals at once (trusted computation)
+
+The hope was a weight on signals whose sum grows by a factor above 1 for each cell further left, up to a bounded potential. That would bound what a finite tape can send.
+
+* **No useful weight.** With weights on 1 or 2 consecutive signals (75 and 352 weights) the program gives the zone-breaking sequence for 80 cells and the normal signals of the clean zone no positive weight, for every factor tried from
+  0.7 to 1.3; for 3 consecutive signals (4,915 weights) the same at factor 1.02. What is left (0.0008 per signal) is a boundary effect of a sequence of 2,609 signals.
+* **The threshold is about 0.6823** for 1 and for 2 signals (measured on a random allowed sequence, weights on 3 signals not measured). This is 1/1.4656. It matches a count: with nothing further left, the longest signal sequence d cells can send is
+  1, 3, 6, 11, 19, 30, 46, ..., 10,786, 15,810 for d = 1..22 (`realtape.cpp`), and the last ratio is 1.4658. So visits may shrink by a third per cell to the left, and a bound on the number of signals is
+  exponential in the number of cells.
+* **Short rules do not help.** The smallest set of rules on m consecutive signals that contains a silent left part and is closed under adding a cell is, for m = 1 to 4, every word the 5-state automaton allows. m = 5 and 6 were not finished.
+* **Deeper tapes send more.** Of the allowed words of n = 1, 2, 3, 4 signals, tapes of 10 cells send 80%, 33%, 9%, 2% and tapes of 21 cells 95%, 61%, 25%, 9%, still rising. This suggests, without proving it, that deep enough tapes send every allowed word,
+  zone-breaking ones included. The zone-breaking sequence for 50 cells fails after 4 of its 50 signals on every tape of up to 30 cells.
+* **The rule that no 0 0 occurs left of the head changes nothing**: with it, the automaton again has 5 states and 75 edges and still accepts all three zone-breaking sequences tested.
+
+If deep tapes do send every allowed word, no argument that holds for all left parts can prove `GoodArrivals`: it would have to use the actual tape of the run.
