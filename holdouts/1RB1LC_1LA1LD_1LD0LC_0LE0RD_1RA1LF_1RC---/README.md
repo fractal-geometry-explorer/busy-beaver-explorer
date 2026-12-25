@@ -86,11 +86,11 @@ most 3.71, and no coincidence. A later one has chance about 1/F_k at each meetin
     python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py large 4 90      # x = 0 under every y up to the halting range
     python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py far 12000       # the map alone, 4 s
 
-## Oversized entries: by computation, two of the three machines halt (25 December 2026)
+## Oversized entries: two of the three machines halt (25 December 2026)
 
-This is a computation on top of the epoch map (`py/oversized.py`; its docstring gives the method). The rounds of the map
-are proved in Lean, except for three exact sizes, but how the counter moves over so many of them is not. So nothing here is
-a proof.
+**The two halts are Lean theorems** (`blank_halts0`, `blank_halts1`; see "It halts" in
+[the README of `1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---`](../1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/README.md)). The numbers in this table, and the row of this machine,
+come from a program on top of the epoch map (`py/oversized.py`; its docstring gives the method) and are not proved.
 
 | start | machine | oversized entries read | read near the bound | result |
 |---|---|---|---|---|
@@ -107,11 +107,11 @@ entry read, reading is periodic and can be jumped over. In a long stretch of eve
 with k, **the state of the counter before each pair of entries is a function T(s), constant on 16 intervals of
 log_phi(s) mod 6, or the same function shifted by 3 levels**. `py/section.py` proves this by a finite check in Q(sqrt 5).
 
-What it rests on:
+What the program rests on:
 
-- the epoch map, whose rounds are proved in Lean except at the five exact sizes e = G(j), G(j)+1, G(j+2)-1, G(j+2),
-  2G(j+2)-1 at x = 0;
-- that no comparison is close enough for the lower-order terms or the rounding to matter, and that none of the five exact
+- the epoch map, whose rounds are proved in Lean except at three exact sizes of the first block (v(m+1) + 1, v(m+3) and
+  2v(m+3) - 1, see below);
+- that no comparison is close enough for the lower-order terms or the rounding to matter, and that none of the exact
   sizes occurs. The script asserts this. Single comparisons are off by at least 3·10^-6 (relative). For the long stretches
   it bounds the distance from below by a continued-fraction argument (Baker-Davenport): at least 2^-67 where 2^-(10^18)
   would be enough, and similar in all other stretches;
@@ -137,8 +137,8 @@ entries; later ones are not known. Open.
 ## For later
 
 - The rules of the epoch map, the hard rounds and the halt for y >= 2F_(k+2) - 4 are proved (see below), except for three
-  exact sizes. The halts from states C and E now need only arithmetic in Lean: the function T, and the distances to the
-  three exact sizes.
+  exact sizes. The halts from states C and E are theorems.
+- This machine: read further oversized entries. The next one after the first 12 is pushed after 10^8 entries.
 - `bbtools.cycles` with block size 5 accelerates the run (3·10^9 steps in under 100 s). Its cycle rules are about
   120 KB of Lean each, so none are kept here.
 

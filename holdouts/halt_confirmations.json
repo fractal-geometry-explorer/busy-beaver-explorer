@@ -147,6 +147,24 @@
     "holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/lean/check_halt.sh",
     "holdouts/1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/c/linear.cpp"
    ]
+  },
+  "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---": {
+   "kind": "proof",
+   "text": "Lean theorem blank_halts0 (25 December 2026). Kernel-checked lemmas (the round map of the machine, interval arithmetic for the blocks, a table for long stretches with a Baker-Davenport bound) reduce the halt to closed statements evaluated by compiled Lean code (native_decide). The block number of the halt, about 2.87*10^250, comes from py/oversized.py and is not part of the proof.",
+   "where": [
+    "holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/halt/Halt0.lean",
+    "holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/check.sh",
+    "holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py"
+   ]
+  },
+  "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---": {
+   "kind": "proof",
+   "text": "Lean theorem blank_halts1 (25 December 2026). Kernel-checked lemmas (the round map of the machine, interval arithmetic for the blocks, a table for long stretches with a Baker-Davenport bound) reduce the halt to closed statements evaluated by compiled Lean code (native_decide). The block number of the halt, about 1.42*10^3890, comes from py/oversized.py and is not part of the proof.",
+   "where": [
+    "holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/halt/Halt1.lean",
+    "holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/check.sh",
+    "holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py"
+   ]
   }
  },
  "odds": {}

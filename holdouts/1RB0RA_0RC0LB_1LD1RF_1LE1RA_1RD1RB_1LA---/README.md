@@ -1,6 +1,6 @@
 # 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---
 
-bbchallenge id 97509. One of the six-state holdouts whose halting from blank tape is open; analyzed by hand (group G02). The pages are built from [`status.json`](status.json).
+bbchallenge id 97509. One of the six-state holdouts of bbchallenge, settled here on 25 December 2026: it halts from blank tape. Analyzed by hand (group G02). The pages are built from [`status.json`](status.json).
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -40,8 +40,8 @@ from one epoch to the next is now known for that table (observed, exact on every
 Fibonacci levels, fed by the oldest stack entries. See "The epoch map" in
 [that folder's README](../1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/README.md) and `py/stackmap.py` there.
 The machine halts if an oversized stack entry (7 times the sum of all earlier ones) is read while the counter is low.
-This run then **halts when it reads block number 2.87·10^250**, after about 10^(2.6·10^250) steps. The rules of the map are now
-proved (below), but the count of the rounds is a computation, not a proof. See "Oversized entries" in that folder's README and `py/oversized.py`.
+This run then **halts when it reads block number 2.87·10^250**, after about 10^(2.6·10^250) steps. Both the rules of the map
+and the halt are proved (below); the block number is from a program. See "Oversized entries" in that folder's README and `py/oversized.py`.
 
 ## The ordinary rounds are proved (25 December 2026)
 
@@ -118,26 +118,47 @@ head comes back to it in state F and reads a 1.
 Checks and numbers (Python): `py/roundmap.py hard` compares the table with direct simulation on 60 random hard rounds, halts
 included. On 20,000 random hard rounds the table also agrees with `next_state` in `epoch_map.py`, the form of the map used by
 `oversized.py`, the merging sizes, the three open sizes and the halt included. In its first 20,000,000 rounds this run has two hard rounds (after 1,423,529 and 9,074,627 rounds), both of the
-second kind. That it later comes to a halting block is computed (`oversized.py`, see "The epoch map" above), not proved.
+second kind.
+
+## It halts (25 December 2026)
+
+**Lean theorem `blank_halts0` (`lean/arith/halt/Halt0.lean`): this machine halts from blank tape.** `blank_halts1`
+(`lean/arith/halt/Halt1.lean`) is the same for `1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---`, the same table started in another state. It stops
+at about block 2.87·10^250 (the other one at about block 1.42·10^3890); these numbers come from `py/oversized.py` in the folder of
+`1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---` and are not part of the theorems. The block that stops the machine has 251 digits
+(3,891 digits for the other one).
+
+What the theorems rest on: the three standard axioms and `native_decide` (Lean's compiler) for closed computations: the run
+from blank tape to the first round start (`Reach.lean`), and `check .. = true`, the follow-up of the rounds (3 seconds here,
+about 3 minutes and 5 GB of memory for the other machine). Everything general is checked by the kernel.
+
+`lean/arith` is a Lake project (Lean and mathlib v4.37.0). `lean/arith/check.sh` checks all of it. The proof in short:
+
+- **What has to be shown** (`halts_of_rounds` in `lean/`): a run of rounds from the start to a first block a >= 2v(m+3).
+- **Blocks to come** (`Defs`, `Fast`, `Pstep`, `Size`). The first rounds are run with exact integers. Then the rounds are followed
+  only by the oldest blocks: each round consumes at one end of the queue and pushes at the other. Between two critical events the
+  pushed blocks are alternately 3 and 1 times the sum so far, so a segment of up to 10^3890 blocks is stored as f·2^e·B with a
+  bounded relative error.
+- **Reading a block** (`Read`, `Reader`). A block is an interval. The reader compares it with v(m), as an interval of
+  logarithms, and stops if the comparison is not clear-cut, so it also refuses the three exact sizes the round map leaves out.
+- **Long stretches** (`Stretch`, `Jump`, `Even`). While the blocks are far below the level, six pairs of blocks bring the counter back
+  to the same state. When the blocks have caught up with the level, the state depends on log_phi(block) mod 6: a table of 34 cells
+  (`rows`, checked by `tableOk`). That no block of the stretch falls on a border of a cell is a Baker-Davenport argument with a
+  convergent of the ratio of logarithms (`bdOk`).
+- **Logarithms** (`Log`): log2 of phi, 3, 7 and of B by repeated squaring of integers, with proved error bounds.
+- **Put together** (`Whole`): `check_sound`: if `check P E1 E2 k0 left s = true` then rounds lead from s to a `Fatal` one.
 
 ## Status
 
-Open. The only halt is F reading a 1. F is entered after C reads a 1, about once per 50 steps; in the first 2·10^8
-steps (4,004,892 visits) it always had `0101` to its left and a 0 under the head. The block cycle never puts F on
-a 1; a halt could only come from the irregular moments (the turn at the left end, merging blocks), which the
-epoch map above describes. By that map this machine halts (computed, not proved).
+**Halts from blank tape** (Lean theorem, `native_decide` for closed computations; see "It halts" above). F is entered after C
+reads a 1, about once per 50 steps; in the first 2·10^8 steps (4,004,892 visits) it always had `0101` to its left and a 0 under
+the head. The 1 comes when an oversized block meets a low counter.
 
 - Lean, kernel: the halting configurations, 10^4 steps from blank (`lean/Blank.lean`); the block cycle for all
   counts (`lean/Rules.lean`). `native_decide`: 10^7 steps.
 - Computed: no halt in 10^9 steps (`tools/c/triage.c`), in 10^12 steps with the cycle accelerator (each jump a
   symbolically proved one-cycle rule); `bbtools.ctl` closes for K = 2..6 but allows F to read 1, no closed set at
   K = 7; n-gram CPS (widths 3..7, -H, -U) fails.
-
-## Notes for later
-
-- The exact round map is proved, except for three sizes of the first block (`Exact`).
-- Next: prove `Rounds start0 t` with `Fatal t`. That is arithmetic only: the counter has to be followed over about 10^250
-  blocks, so it needs a statement about whole phases, and a proof that none of the three sizes comes up on the way.
 
 ## Round map for the whole block list (observed)
 
@@ -177,6 +198,7 @@ word per five or so steps, not in long sweeps. Extrapolated (trusted computation
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/check.sh
+holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/check.sh     # the halt; fetches mathlib
 ```
 
 <!-- related machines: written by holdouts/related.py -->
