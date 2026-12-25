@@ -153,6 +153,18 @@ gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcoun
 
 Tools and the four machines together: [`../R02-clock-word/README.md`](../R02-clock-word/README.md).
 
+## The same map for the other machines with this table (25 December 2026)
+
+`lean/Starts.lean` (kernel) proves that the phase map of `lean/PhaseMap.lean`, started in another state, decides the other holdouts with this table:
+
+| machine | start state | theorem |
+|---|---|---|
+| `1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD` | F | `startF_halts_iff` |
+| `1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---` | D | `startD_halts_iff` |
+| `1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---` | B | `startB_halts_iff` |
+
+All four runs keep their words in L1 (`../R02-clock-word/automata/README.md`) as far as they were followed, so the two lemmas named there would settle all four.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

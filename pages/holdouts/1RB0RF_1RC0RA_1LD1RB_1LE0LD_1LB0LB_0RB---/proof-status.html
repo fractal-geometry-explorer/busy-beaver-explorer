@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 4 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Same table as 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.91·10<sup>162</sup> steps, no halt. A halt can only come at a phase end.</p>
+      <p><b>The question is open.</b> Same table as 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.91·10<sup>162</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by four holdouts, reaches a halt from state E.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -135,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The table is the table of 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- renamed (A→D, B→E, C→B, D→C, E→A, F→F, mirrored). At the right end a block grows by 2 per tick, and tick k applies one word map P (one trip of the head into the word) 2<sup>k</sup> times, for every k and every word, whenever the 2<sup>k</sup> trips all return; with the exact step count.</p>
         <p class="where"><code>tick</code>, <code>tick_right_end</code>, <code>lean/MirrorBridge.lean</code> (<code>MirrorClock.lean</code>, written by <code>holdouts/R02-clock-word/py/gen_clockx.py</code>)</p>
       </div>
+      <div class="card">
+        <h3>One phase map for the four machines with this table</h3>
+        <p>The machine halts from blank tape if and only if the orbit of the phase map, started in state E, reaches a halt. No hypothesis. The table is that of 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC--- in a mirror with the states renamed. The same map from other start states decides the other machines with the table.</p>
+        <p class="where"><code>startE_halts_iff</code>, <code>holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/lean/Starts.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -170,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>24,484</sup> steps (round map, 62 rounds)</h3>
         <p>The round map follows the run for 62 rounds; the word of round 62 has 275,750 tokens. Every assumption of the map is asserted at every token.</p>
         <p class="where"><code>holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 63 --start E</code></p>
+      </div>
+      <div class="card">
+        <h3>The phase map on this run</h3>
+        <p>The round map of <code>1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---</code> describes the same run in larger steps; it needs each round to be defined, while this statement has no hypothesis. All 14 map steps in the first 6&middot;10<sup>6</sup> steps match the plain run.</p>
+        <p class="where"><code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>orbitcheck.py</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

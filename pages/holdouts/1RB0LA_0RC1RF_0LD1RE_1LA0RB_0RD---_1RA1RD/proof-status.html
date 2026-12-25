@@ -84,12 +84,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p><p>The tape is a list of numbers written in two ways. When the head is at the right end, they are runs of 1s separated by single 0s (<code>1^4 0 1^8 0 1^5 0 1^23 0 &hellip;</code>); when it is at the left end, the same numbers are gaps of 0s between single 1s (<code>1 0^4 1 0^8 1 0^5 1 0^23 &hellip;</code>). State A, running left over a run of 1s, erases it (Lean: <code>(1)^n A&gt; 1</code> becomes <code>A&gt; 1 (0)^n</code>), and the sweep right writes the runs back. The left end is a run <code>A&gt;0 0 (10)^n</code> lengthened by one at each visit (45 to 48 between steps 7.4·10<sup>8</sup> and 1.5·10<sup>9</sup>); the right end is one run of 1s lengthened by one at each new cell on the right (34 to 38 in the same stretch). In between, the list changes slowly and irregularly.</p></p>
-    <p class="asof">Status as of 12 November 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine can halt only from <code>B&gt; 0 1 1</code> (proved in Lean); in 20,000,000,000 steps that never happens. In the first 10<sup>9</sup> steps B had <code>1 0 1</code> ahead 25 times and <code>1 1 0</code> 10 times (the last at step 740,088,686, just after a visit to the left end), and never <code>0 1 1</code>.</p>
+      <p><b>The question is open.</b> The machine can halt only from <code>B&gt; 0 1 1</code> (proved in Lean); in 20,000,000,000 steps that never happens. In the first 10<sup>9</sup> steps B had <code>1 0 1</code> ahead 25 times and <code>1 1 0</code> 10 times (the last at step 740,088,686, just after a visit to the left end), and never <code>0 1 1</code>. Lean (kernel): it halts exactly when the phase map of this table, shared by two holdouts, reaches a halt from state B.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -141,6 +141,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From an event (A on the start cell) to the next: the 4-step <code>A&gt; 0 0 0 0</code> &rarr; <code>A&gt; 1 1 0 0</code>, the 18-step <code>0 0 A&gt; 1 1 0^7</code> &rarr; <code>0 1 A&gt; 0^6 1 0 0</code>, and 38 longer ones with up to two repeat counts, each proved for every value of its counts.</p>
         <p class="where"><code>lean/Events.lean</code>, <code>py/mined.txt</code></p>
       </div>
+      <div class="card">
+        <h3>One phase map for the two machines with this table</h3>
+        <p>The machine halts from blank tape if and only if the orbit of the phase map, started in state B, reaches a halt. No hypothesis. The table is that of 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA--- in a mirror with the states renamed. The same map from other start states decides the other machines with the table.</p>
+        <p class="where"><code>startB_halts_iff</code>, <code>holdouts/1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/lean/Starts.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -181,6 +186,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>B&gt; 0 1 1 never occurs</h3>
         <p>In 3&middot;10<sup>9</sup> steps B never has <code>0 1 1</code> ahead.</p>
         <p class="where"><code>evcov ... B:011</code></p>
+      </div>
+      <div class="card">
+        <h3>The phase map on this run</h3>
+        <p>The list of numbers of this page is the word of the clock, and the counter at the start cell is the clock itself. The map has no uncovered events. In the first 20 failed ticks, 600 redrawn stacks gave no halt (9 trials reached the step limit). At the later failed ticks the front of the word is either 1 0 1 0 ..., 3 cells from a halting front, or 1 1 1 1 ..., for which no 8-cell front halts. All 154 map steps in the first 6&middot;10<sup>6</sup> steps match the plain run.</p>
+        <p class="where"><code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>orbitcheck.py</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>
