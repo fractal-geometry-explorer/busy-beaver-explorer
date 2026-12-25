@@ -169,7 +169,7 @@ G(662) halts, the twin if and only if G(37) halts. That is about 1.07&middot;10<
 - *Small b.* Below b = 133 (round 1) and 142 (round 2) every b is run by itself. Round 1 fails for b = 34 and 35.
 - *Trust.* The simulator is proved in the kernel; its runs, about 1.5&middot;10<sup>9</sup> moves, use compiled code.
   `lean/check.sh` checks round 1 for b &ge; 133, 66 and 41; `lean/check_big.sh` (about 5 minutes) all the rest.
-- *Limits.* The regime of 1095 + 150j visits and all that follows lie after G and are still measured only. G is not of the
+- *Limits.* The regime of 1095 + 150j visits and all that follows lie after G; rounds 3 and 4 are proved further down (`lean/RoundsFour.lean`), the rest is measured. G is not of the
   form X or F, and no later round returns to an earlier form (below), so this is no induction: both machines stay open.
 
 **No round comes back to an earlier form** (`c/returns.cpp`, measured). An induction needs a round that ends in an earlier
@@ -347,7 +347,30 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
   machines should halt together or not at all.
 - *Far from halting.* No word shares more than the first 4 of 18 places with the word that halts. Of 9,000 random words of 40 places that start with
   `a a a`, none halts either. This does not exclude a later halt.
-- *Next.* Prove that the order of events does not depend on b (for b large enough), so that one argument settles both machines.
+
+**The same tape up to one gap** (`lean/RoundsFour.lean`, `native_decide`; `py/same_tape.py`, measured).
+
+- *Proved.* K(n) is one fixed tape with a single gap of n pieces. X(0, M, 66) reaches K(17733), X(0, M, 41) reaches K(2108), and X(0, M, b)
+  reaches K(625b &minus; 23517) for every b &ge; 240. So this machine halts from blank tape if and only if K(17733) does, the twin if and only if
+  K(2108) does (`halts_iff_K_A`, `H107251.halts_iff_K`). Other numbers below 240 are not covered: some loops of the symbolic
+  run need b &ge; 238.
+- *Measured.* The gap at the places compared (arrivals at the left end since X):
+
+| round | arrival | runs of pieces | gap | the same tape for b = |
+|---|---|---|---|---|
+| 2 | 36b + 1275 | 717 | 25b &minus; 1010 | 41, 53, 66, 90, 120 |
+| 3 | 186b + 4569 | 1532 | 125b &minus; 5113 | 41, 42, 53, 66, 90 |
+| 4 | 936b &minus; 1776 | 2020 | 625b &minus; 23515 | 38, 39, 40, 41, 53, 66 |
+| 5 | 4686b + 10722 | 6424 | 3125b &minus; 88914 | 38, 39, 40, 41, 53, 66 |
+
+- *Why.* While the left end eats a long gap, the rest of the tape comes to rest, in a form that does not depend on the length of the gap.
+  The two runs part only if the gap is used up before the rest has settled.
+- *What is missing for "they halt together".* The same in every later round. The tapes of those rounds are not known, so this needs a bound on
+  the time an arbitrary tape of this kind takes to settle, against the length of its gap. If the rounds went on like this for ever, neither
+  machine would halt; if one round of the common tape ends in a halt before its gap matters, both halt. For b = 41 the gap is about a tenth of the tape
+  at the end of round 4, so a crude bound will not do.
+- *Trust.* As for the first two rounds; about 6&middot;10<sup>9</sup> moves, `lean/check_four.sh` (about 5 minutes on 4 cores).
+- *Next.* Such a bound for the settling time, from the constant speeds of walls and tokens.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
