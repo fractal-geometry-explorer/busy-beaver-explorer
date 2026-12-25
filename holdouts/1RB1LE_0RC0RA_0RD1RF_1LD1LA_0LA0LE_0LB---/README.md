@@ -1,6 +1,6 @@
 # 1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---
 
-bbchallenge id 103399. Every sweep rewrites the tape between two codes: at the left end the numbers are long runs of 0s between short groups of 1s, at the right end they are long runs of 1s between short groups of 0s; the numbers look irregular.
+bbchallenge id 103399. The tape is a stack of number pairs (a, m) = 00 (10)^a 1^m left of the head and a word right of it. On the regular part of the tape three rules and a parity law, proved in Lean, keep the machine from halting; irregular blocks born at the left end can cause a halt, and random starting tapes keep halting at a steady rate. No halt in 2.19e12 steps.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -13,23 +13,40 @@ bbchallenge id 103399. Every sweep rewrites the tape between two codes: at the l
 
 ## What it does
 
-The right side grows like √t, the left like t^0.15. Every sweep rewrites the tape between two forms. With the
-head at the left end, long runs of 0s (up to 52) sit between short groups of 1s (runs of 1s at most 7):
+Left of the head the tape is a stack of blocks `(a, m) = 0 0 (1 0)^a 1^m`; state B reads the tape to its right.
+Away from the left end that tape is a word in `G = 1 0 1 0 1 0 1 1` and `Z = 0 0 0 0`, and the machine is a counter `k`
+on top of a run of `q` ones, over a stack of stored counters:
 
-    step 832,384,202:  A>0 0 1 0 1^3 (01)^4 1^6 0^9 (10)^3 1^3 (01)^3 (11010101)^2 1 0^8 1010 1^3 0^8 (10)^3 11 0^4 …
+| letter | effect |
+|---|---|
+| `G` | `k + 1`, `q + 2` |
+| `Z`, `k > 0` | the run becomes `q + 1` and a new block `(3(k-1) + 2, 3)` goes on top, storing `k - 1`; then `k = 0`, `q = 3` |
+| `Z`, `k = 0` | carry: write `Z^((q+1)/4) G` to the right, take the stored counter `y` back, the 1-run below grows by 1 |
 
-With the head at the right end it is the other way round: long runs of 1s (up to 46) between `00` or `0 (01)^k`
-(runs of 0s at most 2):
+`q + 1 + 2k` stays a multiple of 4, so the carry is always exact. Blank tape on the right is `Z Z Z ...`, which gives the
+right end its exact periods 4, 8, 16, ... in the number of visits.
 
-    step 996,208,311:  1^12 00 1^23 00 1^8 0 (01)^6 1^14 0 (01)^8 1^11 0 (01)^12 1^9 0 (01)^9 1^9 …
+The left end breaks the pattern: when the stack runs out the machine writes blocks with other `a` and `m`, and the words
+`1010111` and `1^5`. The rules in `lean/Counter.lean` cover every tape that occurs there too.
 
-So the tape is a list of numbers that each sweep translates between the two codes; the shift rules proved in
-`lean/Rules.lean` show the sweeps flipping the phase of the `10`/`01` blocks as they cross them. The numbers show
-no order that has been found.
+## Can it halt?
+
+The halt is B on `0 1 1`. Only `1^5` starts with two 1s. It is written when an open block `(a, m)` reads `0 0 0`, behind a
+gap of `m - 2` zeros (`m - 1` if `a = 0`), and gaps are used up four zeros at a time, so a halt needs a gap of 1 mod 4.
+From blank tape to step 2,195,720,613,379 the gaps mod 4 were 0, 1, 2, 3 in 99, 0, 180,548, 599 cases.
+
+This is no law. Of 1,000 random short words around the head, 441 were still running at 10^4 steps, 291 at 10^6, 183 at 10^8 and 141 at 10^9: about one in five of the survivors halts per tenfold of steps. (`rulesim --survive 2 1000 1e9`.)
+Starting tapes shuffled from this run's own blocks halt as well, even when the order of neighbouring blocks is kept four
+deep (282 of 3,000 halted within 10^6 rule steps; scratch test, script not kept). So a closed set of local patterns is not to be expected, which fits the failed deciders below. The blank-tape run has
+fewer irregular blocks than the random ones, so its own rate is probably lower.
+
+A memoised simulation (hash-consed tape tiles) does not help: the number of distinct tiles grows about like the step count.
 
 ## What is proved
 
 - Lean, kernel only (`lean/Blank.lean`, generated): the halting configurations (`step_none_iff`) and no halt in the first 10,000 steps; with `native_decide`, none in the first 10<sup>7</sup>.
+- Lean, kernel only (`lean/Counter.lean`): all the rules above for every count and every surrounding tape, with step counts; the parity law; and that each regular rule leaves the halting question unchanged (`regular`).
+- C++ (`c/rulesim.cpp`, trusted): no halt in the first 2.19·10<sup>12</sup> steps. Its tape equals a direct run cell for cell at step 1,000,051,193.
 - Lean, kernel only (`lean/Rules.lean`, written by `py/rules.py`): the shift rules by which the sweeps cross `(10)^n` and `(01)^n` blocks (states A, B, E), each one flipping the phase of the block (`shift_l_A_10`, `shift_r_B_10`, `shift_l_E_01`).
 - C (`tools/c/triage.c`, trusted): no halt in the first 10<sup>9</sup> steps.
 
@@ -37,14 +54,8 @@ Everything else above is measured on runs (heuristic), not proved.
 
 ## Open
 
-Whether it halts. The two forms are measured; the sweep map is not known. Halting needs C reading 1 with a 1
-to its right.
-
-## For later
-
-More than a day. Next: (1) write both forms as lists of numbers (lengths of the long runs and the short groups
-between them) and look for the transducer between them; (2) check whether the groups `(10)^3 1 1`,
-`(10)^3 1^3 (01)^3 1` are a finite alphabet, which would make the sweep a rewriting of words.
+Whether it halts. The direct way is to run on (about 7·10<sup>14</sup> steps a day). Not done: a proof in Lean that gaps
+before `1^5` keep their length mod 4, and an estimate of the halting rate for this run rather than for random tapes.
 
 ## Reproduce
 
@@ -52,6 +63,11 @@ between them) and look for the transducer between them; (2) check whether the gr
 . /etc/profile.d/lean.sh && holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/lean/check.sh
 python3 holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/py/rules.py          # rewrites lean/Rules.lean
 python3 holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/py/observe.py 1e7 B 6  # the tape at the last moments each end grew
+```
+
+```sh
+g++ -O3 -march=native -o rulesim holdouts/1RB1LE_0RC0RA_0RD1RF_1LD1LA_0LA0LE_0LB---/c/rulesim.cpp
+./rulesim 1e9 state && ./rulesim --tape state   # steps, cells left of the head, tape
 ```
 
 ## Deciders tried (F11, 13 November 2026)
