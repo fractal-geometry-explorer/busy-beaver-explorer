@@ -424,7 +424,28 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 - *In the runs* (measured, b = 41 and 66, up to arrival 171,000). 463 of 1,081 bad meetings begin with 38 of these words. The rest falls back by 1, 2, 3 or 4 visits
   in 360, 70, 31 and 2 of them. In 522 of the others the next wall or the right end is too close, and 96 end with more than one wall, or in no simple form.
 - *What it means for the gap.* What a wall leaves behind in these words does not depend on when the rest gets its visits.
-- *Next.* Two walls that touch (`ahead 0 ahead w` and `wall` right behind `ahead w`), and the right end; the rows for them can be found in the same way.
+
+**Walls that touch** (`lean/Touching.lean`, proved in the kernel; `py/trip_rules.py` and `c/trip.cpp`, rules that are tested only).
+
+- *Set-up.* U^m stands for m plain walls `010110` in a row. `Front R V`: R stands right behind a wall that is ahead and turns into V in one visit.
+  This is all that a wall in front has to know (`trip_ahead`, `front_ahead`). `Fronts m Z V`: `Front` done m times.
+- *Proved*, for one visit, any m, any number of walls A = `ahead (w_1+1)` ... behind the first one, and any tape R; `z Z` is what one visit makes of R:
+
+| before | after | visits to R | name |
+|---|---|---|---|
+| `ahead w+1` A U^m `u+1` R | `0 w+1` A U^(m+1) `u` R | 0 | `row_take` |
+| `ahead w+1` A U^m `0` R | `0 w+1` A `ahead z+m` V, with `Fronts m Z V` | 1 | `row_empty` |
+| U^(m+1) `x` R | `x z+m+1` V, with `Fronts (m+1) Z V` | 1 | `trip_walls` |
+| `ahead 0` U^m `u+1` R | `0 0` U^(m+1) `u` R | 0 | `trip_ahead_zero` |
+
+- *Every order of tokens and walls* (not proved). Bad meetings make three more kinds: G<sub>w</sub> = `01011010 (10)^(3w)`, H = `010110110` and
+  J<sub>w</sub> = `010110 (01)^(3w) 0`. `trip` and `front` in `py/trip_rules.py` give one visit for any row of tokens and the five kinds of wall. Left out: a bad meeting
+  right in front of G, H or J, and the right end.
+- *Tests* (b = 41 and 66, the first 171,000 arrivals of each). The rules were applied to the whole tape, except for the first cells and what is no piece at the right end, and the
+  next tape was compared piece by piece, without the first 16 pieces and the last token: none of 337,363 was wrong. Not compared: 4,587 arrivals where the
+  visit is mixed up with the right end, 42 with a bad meeting in front of G or H, and 8 for want of a next arrival or because the left end made too many visits. The left end makes the head go back once between most arrivals, and 0, 2 or 3 times between some.
+  99.98 % of the rows of touching walls have one of the forms in the table.
+- *Next.* The right end, where the tokens are made; then `trip` as one theorem, and the loss of the gap over a round.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
