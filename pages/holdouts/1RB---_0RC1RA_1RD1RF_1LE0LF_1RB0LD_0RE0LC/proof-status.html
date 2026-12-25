@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>Open.</b> Between rare rebuilds the machine is a binary counter written with four-valued digits on a background of the word <code>01011111</code>; this is checked against the simulator over 10<sup>8</sup> steps. The rebuilds (ten so far, the last at step 29,787,121; none up to 2·10<sup>10</sup>) are overflows of the counter: the carry runs off the top, the tape is converted into another period and the counter runs again over it. One pass is a single group rule proved in Lean for this table; the overflow pass and the moves after it are not yet proved, so there is no decision.</p>
+      <p><b>Open.</b> Between rare rebuilds the machine is a binary counter written with four-valued digits on a background of the word <code>01011111</code>; this is checked against the simulator over 10<sup>8</sup> steps. The rebuilds (ten so far, the last at step 29,787,121; none up to 2·10<sup>10</sup>) are overflows of the counter: the carry runs off the top, the tape is converted into another period and the counter runs again over it. One pass is a single group rule proved in Lean for this table; the overflow pass and every move seen after it are proved too, but not that no other move ever comes up, so there is no decision.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -129,6 +129,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The sweep transducers are exact</h3>
         <p>Lean checks each of the 13 rightward and 26 leftward transitions learned from the first 3&middot;10<sup>8</sup> steps against the table (<code>sweepR_ok</code>, <code>sweepL_ok</code>) and proves that every path of either transducer is the machine's run across the word it reads, in every tape around it: the head crosses the two ends of the word in the states the path's first and last crossing sequences list, and the word ends as the path's output (<code>sweepR_run</code>, <code>sweepL_run</code>). 9 cycles are stated as block rewrites <code>u<sup>k</sup></code> &rarr; <code>v<sup>k</sup></code> for every k, for example <code>01</code> &rarr; <code>11</code> (rightward, <code>rewriteR_1</code>); <code>11101011</code> &rarr; <code>01001001</code> (leftward, <code>cycleL_1</code>). The turns are exact as well: 3 turn tiles for sweeps arriving rightwards and 2 for sweeps arriving leftwards cover all 16,598 turns between two long sweeps in that run (<code>turnR_ok</code>, <code>turnL_ok</code>), and a sweep, a turn tile and the sweep back are proved to be one run of the machine that never passes the turning cell (<code>excursionR_run</code>, <code>excursionL_run</code>). Not proved: that the run from blank tape only makes sweeps and turns of these tables. A proof of that would show the machine never halts, because no table entry contains the halting instruction.</p>
         <p class="where"><code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>One table for four holdouts, and what is left to prove</h3>
+        <p>The counter rules proved for this family use a table of seven states that stops in two places. Four holdouts follow it step for step until it stops: this one and 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- when it starts in E, 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA and 1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB--- when it starts in A. Where the table stops, exactly one machine of a pair halts and the other goes on. So neither machine of the pair halts exactly when the table never stops. The run from blank tape reaches a counter frame after 507 steps of the table; if the counter pass can then be repeated for ever, neither machine of the pair halts. Whether it can is open.</p>
+        <p class="where"><code>neither_halts_E</code>, <code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/Link.lean</code>; <code>reach_startE</code>, <code>never_halt_E</code>, <code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/Start.lean</code></p>
       </div>
       <div class="card">
         <h3>The twin tie is the same question as the two machines</h3>
@@ -172,6 +177,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
       </div>
       <div class="card">
+        <h3>600 million counter passes without an unknown move</h3>
+        <p>A compiled copy of the proved pass runs 600,000,000 passes from that frame, about 2.2&middot;10<sup>18</sup> steps, and every move is one of the proved ones. The carry runs off the top 9, 35, 2,210 and 13,988,797 passes in. The copy agrees with the Python form of the Lean definition on the first 5,000 passes. Other accelerators ran this pair further; the point here is that no further kind of move turned up.</p>
+        <p class="where"><code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass_fast.cpp</code>, <code>xpass_fast_check.py</code></p>
+      </div>
+      <div class="card">
         <h3>The passes and the rebuilds are one group rule</h3>
         <p>Read at D-at-the-right moments in groups (01)<sup>p</sup>(11)<sup>q</sup>, every pass up to 2&middot;10<sup>9</sup> steps except the start and five overflows (18,306 of 18,312) follows the group pass that Lean proves for this table (<code>pass_sound</code>, on the page of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA, whose state B is this machine's D). The rebuilds are overflows: the carry runs off the top (steps 194, 527, 2,150, 6,217 and 37,772,736), the tape is converted into another period and the counter runs again over it. The other visits to the left end are ordinary turns at the blank.</p>
         <p class="where"><code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/group_pass.py 2e9 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC D</code></p>
@@ -212,7 +222,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC/lean/check.sh
-gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC 1000000000</code></pre>
+gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC 1000000000
+holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/check.sh
+g++ -O2 -o /tmp/xpass_fast holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass_fast.cpp &amp;&amp; /tmp/xpass_fast E 6e8      # 1 minute</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC/status.json</code>; edit that file and rebuild rather than editing this page.</p>

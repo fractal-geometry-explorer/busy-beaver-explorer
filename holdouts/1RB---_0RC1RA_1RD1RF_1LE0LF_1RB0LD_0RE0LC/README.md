@@ -24,7 +24,7 @@ of the 18,312 passes up to 2·10^9 steps follow it (`group_pass.py 2e9 1RB---_0R
 that folder, trusted); the 6 others are the start and the overflows at steps 194, 527, 2,150, 6,217 and 37,772,736.
 At an overflow the carry runs off the top digit, the whole tape is converted into another period, and the counter
 runs again over the converted tape (a counter of counters); the visits to the left end in between are ordinary
-turns at the blank. Left to prove: the overflow pass and the moves at the front of the excursion.
+turns at the blank. The overflow pass and the moves after it are proved too (25 December 2026, below).
 The excursions are studied on the other machine's page: there the tape right of the groups is a stack of layers
 (front word, converted counter, frozen front words) with few words and never `11` or `0000` in a screen
 (`py/old_tape_screen.py` there, trusted); a closed set for nested excursions is not found yet.
@@ -58,6 +58,16 @@ end happens before step 2·10^10.
 
 The machine halts only if state B reads `1 1` (possibly after some `1 0` pairs), which would have to happen in one
 of the irregular parts; in the counter passes it does not.
+
+## The counter rules of a relative hold here (25 December 2026)
+
+This machine follows the seven-state table of [`1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA`](../1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/README.md) (`lean/Union.lean` there), started in state E, step for step until that table stops. So the counter rules proved there (one pass, every move of an overflow excursion, no stop between overflows) hold for this machine too. Lean (`lean/Link.lean` and `lean/Start.lean` there, kernel) proves:
+
+- where the table stops, exactly one of this machine and `1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---` halts, and the other goes on;
+- neither of the two halts exactly when the table never stops (`neither_halts_E`);
+- from blank tape the table reaches a counter frame after 507 steps, and if the counter pass can be repeated for ever from there, neither of the two halts (`never_halt_E`).
+
+Whether the pass can be repeated for ever is open. A compiled copy of it ran 600,000,000 passes, about 2.2·10^18 steps, and met no move outside the proved list. The table there gives the names of the states and the four machines.
 
 ## Results
 

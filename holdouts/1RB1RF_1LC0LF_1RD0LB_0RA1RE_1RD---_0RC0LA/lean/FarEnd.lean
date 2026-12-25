@@ -15,7 +15,7 @@ overflow from it has slot 2.5 or 2.6.
 
 set_option linter.unusedSimpArgs false
 
-namespace H89727
+namespace U89727
 
 def RF : List (List Grp) :=
   [[(2, 4), (2, 1), (3, 5), (2, 6), (1, 4)],
@@ -304,4 +304,4 @@ theorem inv_iter (f : Frame) (hf : Inv f) (j : Nat) :
       · exact Or.inl ⟨f', by simp [passIter, hp, h'], hf'⟩
       · exact Or.inr ⟨i + 1, by omega, f', by simp [passIter, hp, h'], rest⟩
 
-end H89727
+end U89727

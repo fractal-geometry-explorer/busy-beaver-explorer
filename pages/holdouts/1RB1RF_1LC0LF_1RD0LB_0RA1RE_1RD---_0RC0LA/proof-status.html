@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 8 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a binary counter written with four-valued digits on a periodic background (the reading of its same-table sister 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC), with a short irregular part at the left end; when a carry runs off the top, the whole tape is re-encoded and the counter runs again over it, each old digit becoming a new one (a counter of counters). Tapes of the counter shape did not halt in a screen of 4,400 scrambled and random tapes, so the open part seems to be the left end alone; no closed set has been found. The machine can only stop when the head in state D reads two 1s. One pass of the counter, from one B-at-the-right moment to the next, is now a single rule on groups (01)<sup>p</sup>(11)<sup>q</sup>, proved in Lean for every tape; what is left unproved is the overflow pass and the moves at the front of the excursion that follows it.  No halt in 10<sup>11</sup> steps (plain run) or 2.17&middot;10<sup>13</sup> (accelerated).</p>
+      <p><b>The question is open.</b> The tape is a binary counter written with four-valued digits on a periodic background (the reading of its same-table sister 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC), with a short irregular part at the left end; when a carry runs off the top, the whole tape is re-encoded and the counter runs again over it, each old digit becoming a new one (a counter of counters). Tapes of the counter shape did not halt in a screen of 4,400 scrambled and random tapes, so the open part seems to be the left end alone; no closed set has been found. The machine can only stop when the head in state D reads two 1s. One pass of the counter, from one B-at-the-right moment to the next, is now a single rule on groups (01)<sup>p</sup>(11)<sup>q</sup>, proved in Lean for every tape; the overflow pass and every move seen in the excursion after it are proved as well. What is left is to show that no other move ever comes up. No halt in 10<sup>11</sup> steps (plain run) or 2.17&middot;10<sup>13</sup> (accelerated).</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -149,6 +149,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt between overflows</h3>
         <p>Call a group tape good if every group has p &ge; 1 and q &ge; 1 and every group but the leftmost has p &ge; 2 (true of every tape seen). On a good tape the pass is defined unless the carry reaches a leftmost 1.q with q mod 3 = 1 (an overflow), and its result is good again. So from a good tape the machine runs pass after pass without halting until an overflow; a halt can only come from an overflow or from the excursion after it.</p>
         <p class="where"><code>pass_total</code>, <code>no_halt_until_overflow</code>, <code>lean/Counter.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>One table for four holdouts, and what is left to prove</h3>
+        <p>The counter rules proved for this family use a table of seven states that stops in two places. Four holdouts follow it step for step until it stops: this one and 1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB--- when it starts in A, 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC and 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- when it starts in E. Where the table stops, exactly one machine of a pair halts and the other goes on. So neither machine of the pair halts exactly when the table never stops. The run from blank tape reaches a counter frame after 2,158 steps of the table; if the counter pass can then be repeated for ever, neither machine of the pair halts. Whether it can is open.</p>
+        <p class="where"><code>neither_halts_A</code>, <code>lean/Link.lean</code>; <code>reach_startA</code>, <code>never_halt_A</code>, <code>lean/Start.lean</code></p>
       </div>
       <div class="card">
         <h3>Every move of an overflow excursion is a Lean theorem</h3>
@@ -212,6 +217,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/group_macro.py</code></p>
       </div>
       <div class="card">
+        <h3>600 million counter passes without an unknown move</h3>
+        <p>A compiled copy of the proved pass runs 600,000,000 passes from that frame, about 1.8&middot;10<sup>18</sup> steps, and every move is one of the proved ones. The carry runs off the top 113 passes in, 11,853 passes in and 94,887,320 passes in. The copy agrees with the Python form of the Lean definition on the first 5,000 passes. Other accelerators ran this pair further; the point here is that no further kind of move turned up.</p>
+        <p class="where"><code>py/xpass_fast.cpp</code>, <code>xpass_fast_check.py</code></p>
+      </div>
+      <div class="card">
         <h3>The old tape is a stack of layers with few front words</h3>
         <p>During overflow excursions the tape right of the groups splits, at every one of 119,676 B-at-the-right moments in a screen of 60 random group tapes (324 overflows, macro model), as a front word, the rest of the newest converted counter, then frozen front words each followed by an older converted counter. Only 7 front words and 5 frozen words occur, a frozen word is never followed by another, and the old tape never contains <code>11</code> or <code>0000</code>; since a halt needs state D on <code>11</code>, no halt can happen inside it while this holds. A symbolic explorer of the front moves closes for excursions without a nested overflow, but not yet with them.</p>
         <p class="where"><code>py/old_tape_screen.py</code></p>
@@ -265,7 +275,8 @@ holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/check.sh
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA 100000000000
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA 1000000000
 gcc -O2 -o /tmp/batchrun tools/c/batchrun.c &amp;&amp; gcc -O2 -o /tmp/tmrun tools/c/tmrun.c &amp;&amp; python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/shape_screen.py random 1 300 2e7 20 abcdwx 0 3 a,ub
-python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/pass_rules.py 3e9</code></pre>
+python3 holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/pass_rules.py 3e9
+g++ -O2 -o /tmp/xpass_fast holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass_fast.cpp &amp;&amp; /tmp/xpass_fast A 6e8      # 1 minute</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

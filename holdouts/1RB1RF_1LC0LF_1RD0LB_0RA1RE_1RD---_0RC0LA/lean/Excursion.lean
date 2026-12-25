@@ -12,7 +12,7 @@ specification, and the list form of a converted tape (`cvList`).
 
 set_option linter.unusedSimpArgs false
 
-namespace H89727
+namespace U89727
 
 open TM
 
@@ -142,4 +142,4 @@ def SoundE (f : Nat → List Grp → List Bool → Option (List Grp × List Bool
     ∃ n, steps n ⟨app [true, true, true] (rep P [true, false] (GL r blank)), app y blank, .E⟩ =
       some ⟨GL gs' blank, app U1 (app y' blank), .B⟩
 
-end H89727
+end U89727

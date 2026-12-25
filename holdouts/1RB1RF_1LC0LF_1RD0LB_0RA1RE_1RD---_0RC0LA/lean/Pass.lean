@@ -13,7 +13,7 @@ machine does exactly what `pass` computes, for every list of groups.  `pass` ret
 not cover: the carry reaching a group `1.q` with `q ≡ 1 (mod 3)` (the overflow), and groups with `p = 0` or `q = 0`.
 -/
 
-namespace H89727
+namespace U89727
 
 open TM
 
@@ -319,4 +319,4 @@ theorem pass_sound (f f' : Frame) (h : pass f = some f') : ∃ n, 0 < n ∧ step
       rw [CvL_snoc]
       exact ⟨_, steps_seq trans hm1 (steps_seq trans hm2 (steps_seq trans hm3 hm4))⟩
 
-end H89727
+end U89727

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps and proves the sweeps and the turn at the right end for every length (<code>lean/Sweep.lean</code>). The plain C simulator finds no halt in the first 10<sup>11</sup> steps. The counter at the left, which decides where each sweep turns back, is described only from observation.</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps and proves the sweeps and the turn at the right end for every length (<code>lean/Sweep.lean</code>). The plain C simulator finds no halt in the first 10<sup>11</sup> steps. The counter at the left, which decides where each sweep turns back, is described only from observation. The counter is decoded: this machine follows, step for step, the table for which the counter rules of 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA are proved, so those rules hold here. What is left is to show that they can be applied for ever.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -136,6 +136,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code></p>
       </div>
       <div class="card">
+        <h3>One table for four holdouts, and what is left to prove</h3>
+        <p>The counter rules proved for this family use a table of seven states that stops in two places. Four holdouts follow it step for step until it stops: this one and 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC when it starts in E, 1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA and 1RB0RE_1LC0RA_0LD1LB_1LA1LF_0LB0RD_0LB--- when it starts in A. Where the table stops, exactly one machine of a pair halts and the other goes on. So neither machine of the pair halts exactly when the table never stops. The run from blank tape reaches a counter frame after 507 steps of the table; if the counter pass can then be repeated for ever, neither machine of the pair halts. Whether it can is open.</p>
+        <p class="where"><code>neither_halts_E</code>, <code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/Link.lean</code>; <code>reach_startE</code>, <code>never_halt_E</code>, <code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/Start.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The twin tie is the same question as the two machines</h3>
         <p>The step-for-step tie with 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC holds under the condition NoBreak (no break of the locked runs). Lean proves that NoBreak holds exactly when neither machine halts (<code>noBreak_iff_not_halts_both</code>): both breaks of this pair are halting reads (A reading 1 for 1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC, F reading 1 after C read 1 for 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---). So the tie is not a reduction: proving NoBreak means proving both machines never halt, and a halt of one does not carry over to the other. Lean also proves NoBreak holds exactly when the 7-state machine 1RB---_0RC1RA_1RD1RG_1LE0LF_1RB0LD_0RE0LC_0RE--- (this table with F split: G is F entered from C reading 1) never halts (<code>noBreak_iff_det</code>).</p>
         <p class="where"><code>holdouts/1RB---_0RC1RA_1RD1RF_1LE0LF_1RB0LD_0RE0LC/lean/Detector.lean</code></p>
@@ -170,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Every sweep is a small transducer, and most turns are local walls</h3>
         <p>Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 10 states for rightward sweeps, 20 for leftward ones. All 38 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>01</code> &rarr; <code>11</code>, leftward <code>01111101</code> &rarr; <code>00101001</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs no new state. Where a sweep stops: rightward turns are decided by the arriving state and 16 cells on each side (16 walls); leftward turns are decided by the arriving state and 4 cells on each side (4 walls) (3&middot;10<sup>7</sup> steps).</p>
         <p class="where"><code>holdouts/1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
+      </div>
+      <div class="card">
+        <h3>600 million counter passes without an unknown move</h3>
+        <p>A compiled copy of the proved pass runs 600,000,000 passes from that frame, about 2.2&middot;10<sup>18</sup> steps, and every move is one of the proved ones. The carry runs off the top 9, 35, 2,210 and 13,988,797 passes in. The copy agrees with the Python form of the Lean definition on the first 5,000 passes. Other accelerators ran this pair further; the point here is that no further kind of move turned up.</p>
+        <p class="where"><code>holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass_fast.cpp</code>, <code>xpass_fast_check.py</code></p>
       </div>
       <div class="card">
         <h3>No break of the twin tie in the first 10<sup>54</sup> steps</h3>
@@ -208,7 +218,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/lean/check.sh
 python3 holdouts/1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/py/gen_sweep.py &gt; holdouts/1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/lean/Sweep.lean   # regenerate the sweeps
-gcc -O2 -o snap holdouts/1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/c/snap.c &amp;&amp; ./snap 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- 0 100000000000</code></pre>
+gcc -O2 -o snap holdouts/1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/c/snap.c &amp;&amp; ./snap 1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA--- 0 100000000000
+holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/lean/check.sh
+g++ -O2 -o /tmp/xpass_fast holdouts/1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/py/xpass_fast.cpp &amp;&amp; /tmp/xpass_fast E 6e8      # 1 minute</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LD_0RC1RA_1RD1RF_1LA0LE_0RA0LC_0RA---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

@@ -1,0 +1,133 @@
+// Fast run of `tpass` (lean/Start.lean) from `startA` or `startE`: the group pass of the table U89727 (lean/Union.lean)
+// with excursions and overflows, for the four machines of lean/Link.lean at once.
+//   g++ -O2 -o xpass_fast xpass_fast.cpp && ./xpass_fast A|E PASSES [-dump K]
+// Prints the overflows, the step count (estimate: 4.74 steps per cell of the carried groups, good to 1%), the last frame
+// and how often each end move was used; exit code 1 and the word UNDEFINED at a move that is not in the list.
+// py/xpass_fast_check.py compares it with py/xpass.py pass by pass.
+// Groups p.q in runs of equal groups; the old tape as a stack of converted groups, opened from the front only.
+#include <cstdio>
+#include <cstdlib>
+#include <cstring>
+#include <map>
+#include <string>
+#include <vector>
+using namespace std;
+typedef long long ll;
+struct Run { int p; ll q; ll n; };
+static vector<Run> gs;                                  // back = nearest the head
+struct Old { bool lit; string s; Run g; };
+static vector<Old> old_;                                // back = front of the old tape
+static string buf; static size_t at = 0;                // the opened front: buf[at..]
+static double est = 0; static ll npass = 0, novf = 0;
+static const string Z6 = "010010";
+static string cvw(int p, ll q) { string s; for (int i = 0; i < p; i++) s += "01"; if (q % 3) s += "0"; for (ll i = 0; i < q / 3; i++) s += Z6; if (q % 3) s += "010"; return s; }
+static bool open_(size_t n) {                           // at least n cells opened, if there are that many
+  while (buf.size() - at < n && !old_.empty()) {
+    Old &o = old_.back();
+    if (o.lit) { buf += o.s; old_.pop_back(); }
+    else { buf += cvw(o.g.p, o.g.q); if (--o.g.n == 0) old_.pop_back(); }
+  }
+  return buf.size() - at >= n;
+}
+static void addrun(vector<Run> &v, int p, ll q, ll n) { if (!n) return; if (!v.empty() && v.back().p == p && v.back().q == q) v.back().n += n; else v.push_back({p, q, n}); }
+static void push(int p, ll q, ll n = 1) { addrun(gs, p, q, n); }
+static bool lit(const char *w) { size_t n = strlen(w); if (!open_(n) || buf.compare(at, n, w)) return false; at += n; return true; }
+static bool fam(const char *pre, const char *post, ll &k) {
+  size_t a = at; if (!lit(pre)) return false;
+  k = 0; size_t c = at;
+  while (open_(c - at + 6) && !buf.compare(c, 6, Z6)) { c += 6; k++; }
+  at = c; if (lit(post)) return true;
+  at = a; return false;
+}
+static bool restblank() { if (!old_.empty()) return false; for (size_t i = at; i < buf.size(); i++) if (buf[i] == '1') return false; return true; }
+static void trim() { if (old_.empty()) while (buf.size() > at && buf.back() == '0') buf.pop_back(); }
+static int alt() { trim(); if (!old_.empty()) return -1; size_t n = buf.size() - at; if (n % 2) return -1; for (size_t i = 0; i < n; i += 2) if (buf[at + i] != '0' || buf[at + i + 1] != '1') return -1; return n / 2; }
+static void front(const string &w) { if (w.size() <= at) { at -= w.size(); buf.replace(at, w.size(), w); } else { buf = w + buf.substr(at); at = 0; } }
+static void sety(const string &w) { buf = w; at = 0; old_.clear(); }
+static map<string, ll> used;
+static bool endC() {                                    // `gs` already holds the core's result
+  int j = alt(); ll k;
+  if (j >= 0) { int e = j + 1; if (e == 1) sety("0101"); else { push(2, e - 1); sety(""); } used["nC"]++; return true; }
+  { // f12: the three cells next to the head are 1
+    const Run &g = gs.back(); bool o3 = g.q >= 2; if (gs.empty()) o3 = false;
+    if (o3) { size_t a = at; if (lit("000100101")) { front("010101010"); used["f12"]++; return true; } at = a; } }
+#define C_LIT(name, w, P, Q, y) if (lit(w)) { push(P, Q); front(y); used[name]++; return true; }
+#define C_FAM(name, pre, body) if (fam(pre, "1", k)) { body; push(2, 1, k); front("0"); used[name]++; return true; }
+#define BL(name, cond, body, y) { size_t a = at; if ((cond) && restblank()) { body; sety(y); used[name]++; return true; } at = a; }
+  C_LIT("f01", "010101000100101", 2, 2, "0101010")
+  C_FAM("f04", "0010010010", push(4, 1))
+  C_FAM("f05", "0101010010", push(2, 3))
+  C_FAM("f08", "01010100010010010010", (push(2, 2), push(5, 1)))
+  BL("f10", lit("0101010001"), push(2, 2), "010101")
+  C_FAM("f13", "010101010010", push(2, 4))
+  C_FAM("f14", "00010010010010", push(6, 1))
+  C_LIT("f16", "01010101000100101", 2, 3, "0101010")
+  C_FAM("f17", "0101010100010010010010", (push(2, 3), push(5, 1)))
+  BL("f22", fam("0101010010", "01", k), (push(2, 3), push(2, 1), push(2, 1, k)), "")
+  BL("f23", fam("01010100010010", "01", k), (push(2, 2), push(5, 1), push(2, 1, k)), "")
+  BL("f24", lit("001001"), push(4, 1), "")
+  return false;
+}
+static bool endE(int P) {
+  int j = alt(); ll k;
+  if (j >= 0) { int e = j + 1; push(P, e == 1 ? 2 : e + 1); sety(""); used["nE"]++; return true; }
+#define E_LIT(name, w, PP, Q, y) if (lit(w)) { push(PP, Q); front(y); used[name]++; return true; }
+  E_LIT("f02", "000100101", P, 1, "0101010")
+  E_LIT("f03", "010101000100101", P, 4, "0101010")
+  C_FAM("f06", "0010010010", (push(P, 2), push(2, 1)))
+  E_LIT("f07", "00101", P, 2, "0")
+  C_FAM("f09", "00010010010010", (push(P, 1), push(5, 1)))
+  C_FAM("f11", "0101010010", push(P, 5))
+  C_FAM("f15", "01010100010010010010", (push(P, 4), push(5, 1)))
+  BL("f18", lit("0001"), push(P, 1), "010101")
+  BL("f19", lit("001001"), (push(P, 2), push(2, 1)), "")
+  BL("f20", fam("00010010", "01", k), (push(P, 1), push(5, 1), push(2, 1, k)), "")
+  BL("f21", lit("0101010001"), push(P, 4), "010101")
+  BL("f25", fam("0010", "01", k), (push(P, 2), push(2, 1), push(2, 1, k)), "")
+  BL("f26", fam("0101010010", "01", k), (push(P, 5), push(2, 1), push(2, 1, k)), "")
+  return false;
+}
+static bool isPass(const Run &g) { return g.p >= 1 && g.q >= 2 && g.q % 3 != 1; }
+static void show(FILE *f, bool y) {
+  fprintf(f, "pass %lld est %.3g ovf %lld | ", npass, est, novf);
+  for (auto &g : gs) if (g.p == 2 && g.q == 2) fprintf(f, "W%lld ", g.n); else for (ll i = 0; i < g.n && i < 5; i++) fprintf(f, "%d.%lld ", g.p, g.q);
+  fprintf(f, "| %s", buf.substr(at, 60).c_str()); if (y) { fprintf(f, " + "); for (int i = (int)old_.size() - 1; i >= 0; i--) { auto &o = old_[i]; if (o.lit) fprintf(f, "'%s' ", o.s.c_str()); else fprintf(f, "%d.%lld^%lld ", o.g.p, o.g.q, o.g.n); } }
+  fprintf(f, "\n");
+}
+static vector<Run> pre;
+// 1 = done, 0 = undefined
+static int pass() {
+  if (at > 4096) { buf.erase(0, at); at = 0; }                // only here: endC and endE keep positions in buf
+  pre.clear(); double len = 0;
+  while (!gs.empty() && isPass(gs.back())) { pre.push_back(gs.back()); len += 2.0 * gs.back().n * (gs.back().p + gs.back().q); gs.pop_back(); }
+  est += 4.74 * len + 30;
+  if (!gs.empty() && gs.back().p < 2) {
+    Run g = gs.back();
+    if (gs.size() != 1 || g.n != 1 || g.p != 1 || g.q % 3 != 1) { for (int i = pre.size() - 1; i >= 0; i--) gs.push_back(pre[i]); return 0; }
+    novf++; printf("OVERFLOW "); { vector<Run> sv = gs; for (int i = pre.size() - 1; i >= 0; i--) gs.push_back(pre[i]); show(stdout, novf < 6); gs = sv; } fflush(stdout);
+    if (at < buf.size()) old_.push_back({true, buf.substr(at), {}});
+    buf.clear(); at = 0; for (auto &r : pre) old_.push_back({false, "", r});
+    gs.clear();
+    if (g.q == 1) buf = "00101"; else { gs.push_back({1, 1, 1}); for (ll i = 0; i < (g.q - 4) / 3 + 1; i++) buf += Z6; }
+    npass++; return 1;
+  }
+  int P = 1; bool E = true;
+  if (!gs.empty()) {
+    Run &g = gs.back(); int p = g.p; ll q = g.q; if (--g.n == 0) gs.pop_back();
+    if (q == 1) P = p + 1; else { E = false; push(p + 1, 3); push(2, 1, (q - 4) / 3); }
+  }
+  if (E && pre.empty()) { npass++; return endE(P); }
+  int i = pre.size() - 1;
+  if (E) { Run &g = pre[i]; if (g.q % 3 == 0) { push(P, g.p + 3); push(2, 1, g.q / 3 - 1); } else { push(P, g.p + 2); push(2, 1, g.q / 3); } if (--g.n == 0) i--; }
+  for (; i >= 0; i--) { Run &g = pre[i];
+    ll r = g.q % 3 == 0 ? g.q / 3 - 1 : g.q / 3; ll x = g.q % 3 == 0 ? g.p + 1 : g.p;
+    if (!r) push(2, x, g.n); else for (ll t = 0; t < g.n; t++) { push(2, x); push(2, 1, r); } }
+  npass++; return endC();
+}
+int main(int argc, char **argv) {
+  ll N = atof(argv[2]), dump = argc > 4 ? atoll(argv[4]) : 0;
+  if (argv[1][0] == 'A') { gs = {{1, 3, 1}, {6, 8, 1}, {2, 3, 1}, {5, 1, 1}, {6, 1, 1}}; buf = "010101"; } else { gs = {{1, 3, 1}, {5, 1, 2}}; buf = ""; }
+  while (npass < N) { if (dump && npass < dump) { string s; printf("D "); for (int i = (int)gs.size() - 1; i >= 0; i--) for (ll k = 0; k < gs[i].n; k++) printf("%d.%lld ", gs[i].p, gs[i].q); open_(200); printf("| %s\n", buf.substr(at, 200).c_str()); }
+    if (!pass()) { printf("UNDEFINED "); show(stdout, true); return 1; } }
+  show(stdout, false); for (auto &u : used) printf("%s:%lld ", u.first.c_str(), u.second); puts("");
+}

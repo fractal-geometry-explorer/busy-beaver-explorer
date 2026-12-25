@@ -21,7 +21,7 @@ right of them, a finite word `y`, then blank tape.  In normal running `y = (01)^
 
 set_option linter.unusedSimpArgs false
 
-namespace H89727
+namespace U89727
 
 open TM
 
@@ -257,4 +257,4 @@ theorem toX_reach (e : Nat) (gs : List Grp) (he : 1 ≤ e) :
   rw [this] at h
   exact h
 
-end H89727
+end U89727
