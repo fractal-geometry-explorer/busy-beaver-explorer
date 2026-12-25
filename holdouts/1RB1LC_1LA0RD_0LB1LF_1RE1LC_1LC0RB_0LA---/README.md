@@ -235,13 +235,56 @@ new run of blocks at the left end, and every trip then turns two of these 1s int
 **Computed:** the condition holds at 30,000 stages of each of the three runs, by the map (`stage32.py safe`; the length needed by
 words above 5 is an estimate with a margin). The closest are the first stages, with 4 to 17.5 times the blocks needed.
 
-**What is still open.** The two hypotheses: that the graph goes on forever without a halting visit, and that the main block stays
-long enough, which is a question about runs of odd values under a 3/2 map. This is a reduction, not a decision.
+**What this leaves open.** The two hypotheses: that the graph goes on forever without a halting visit (no longer needed, see the next section), and
+that the main block stays long enough, which is a question about runs of odd values under a 3/2 map. This is a reduction, not a decision.
 
-**A lead: the ladder obeys the same map** (computed on rungs 4 to 689, fitted, not proved). Write A(k) for the rung `T^k 1` and B(k) for `1 0 T^k 1 0`.
-Then A(k) goes to A(3k/2 + 1) for even k and to B((3k + 1)/2) for odd k (209 cases), and climbing from B(k) leads to A(3k/2 + 2) for even k (44 cases)
-and, three rungs later, to A((9k + 21)/4) for k = 3 mod 4 (32 cases), without an exception. For k = 1 mod 4 (26 cases) the climb takes 5 to 25 rungs
-through longer words. Proving these rules would replace the first hypothesis by arithmetic, except for that last case, which nests again.
+**The ladder obeys the same map.** This was fitted on rungs 4 to 689; it is now proved, see the next section.
+
+## The whole table is a stack of 3/2 counters (25 December 2026)
+
+`lean/Nest.lean` and `lean/Rungs.lean` (kernel only, axioms propext and Quot.sound); `py/nest32.py` runs the rules and tests them against the table.
+
+**The model.** Right of the head stands `0 1^M w(L)` for a list L of numbers, where `w([])` is blank and `w(N :: L) = 1 0 1^N w(L)`. Every word of
+the ladder has this form: 1 is `1^1 w([])`, 1011 is `w([2])`, `10 (111)^k 11` is `w([3k + 2])` and `10 (111)^k 11011` is `w([3k + 1, 2])`. When the head
+goes into such a word it builds blocks `001` there exactly as it does in the main block. So left of the head stands a stack of
+levels: n blocks in front of a junction (`0 1`, `0` or `0 1 1`, read leftwards), then the next level, and at last the main block with the left end.
+
+**Proved in Lean for all lengths** (`rule_ok`). The head in D on the 0 of `0 1^M w(L)`:
+
+| in front of the head | what happens |
+|---|---|
+| `0 1^M`, M ≥ 2 | the level gets a block, M goes down by 2, the junction changes its form |
+| `0 1 w(N :: L)` | the level gets a block, then M = N |
+| `0 w(N :: L)` | a new level with no blocks, M = N |
+| `0` or `0 1`, then blank | the n blocks of the level become 1s: `1^(3n + 1)`, or `1^(3n)` in front of `w([2])` |
+
+What a level turned into 1s does next depends on the form of its junction. It is given back to the level behind as a longer word, or
+the level behind becomes 1s as well, or the level starts again with 3n + 3 + q ones. The junction goes round its three forms, one per trip, and one of the three
+steps takes a block from the level behind. The main block does the same with its left end, which has two forms.
+
+- `not_halts_blank_rules`, `not_halts_sister1_rules`, `not_halts_sister2_rules`: if the rules always have an answer, the machine never halts (from
+  the word 1 with 23, 5 and 6 blocks, for the three holdouts). The rules have no answer only when a level has no block left
+  where one is needed, or when the main block has fewer than 3 blocks. Compared with `not_halts_blank` above, no graph of words has to be assumed: the
+  first of the two open hypotheses is gone, and no visit can halt while there are blocks.
+- **The pattern of the ladder**, with A(k) = `10 (111)^k 11` and B(k) = `10 (111)^k 11011`, for every k:
+
+| word | becomes | theorem |
+|---|---|---|
+| A(k), k even | A(3k/2 + 1) | `A_even` |
+| A(k), k odd | B((3k + 1)/2), a knee | `A_odd` |
+| B(k), k even | A(3k/2 + 2) | `B_even` |
+| B(k), k = 3 mod 4 | A((9k + 21)/4), in two visits | `B_three` |
+| B(k), k = 1 mod 4, k ≥ 5 | `w([3k' + 1, 25, 2])` with k' = (9k - 17)/4, in two visits | `B_one` |
+
+In the last case the word is a number with a longer tail, and what it becomes depends on the next binary digits of k. So there is no closed
+list of cases for the ladder: the case k = 1 mod 4 asks the question of the main block again, one level down.
+
+**Computed.** 20,000 random words agree with the table (`nest32.py check`). The three runs follow the rules for 30,000 stages each without a level
+running out of blocks, now with the exact condition and no estimate (`nest32.py run`, one second); the first 1,500 stages of each agree with the map
+of `stage32.py`. The main block had at least 15 times the blocks taken from it, and there were never more than three levels.
+
+**What is still open.** That no level ever runs out of blocks, which is a question about parities under a 3/2 map. What the machine does after a level
+runs out is not worked out; it need not halt.
 
 <!-- related machines: written by holdouts/related.py -->
 

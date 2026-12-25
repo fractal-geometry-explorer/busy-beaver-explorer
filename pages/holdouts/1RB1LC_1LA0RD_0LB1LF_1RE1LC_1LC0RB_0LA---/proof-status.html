@@ -145,6 +145,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Take a graph of words in which every stage from one word ends at another one. If at every stage of the resulting map on (word, main block), started at the word 1 with 23 blocks (3,825 steps from blank tape), the main block is as long as the visits need, the machine never halts. That the graph goes on forever and that the condition holds at every stage are open; the condition holds at the 30,000 stages computed.</p>
         <p class="where"><code>not_halts_blank</code>, <code>not_halts_of_safe</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/Ladder.lean</code> and <code>Stage.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A stack of 3/2 counters: it never halts unless a level runs out of blocks</h3>
+        <p>The word right of the head is a list of numbers, and the head builds blocks inside it by the same rules as in the main block, so the tape is a stack of counters. Each of the rules is proved for all lengths. Started at the word 1 with 23 blocks (3,825 steps from blank tape), the machine never halts if the rules always have an answer, that is, if no level needs a block when it has none and the main block keeps at least 3. That this holds at every stage is open; it holds at the 30,000 stages computed.</p>
+        <p class="where"><code>rule_ok</code>, <code>not_halts_blank_rules</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/Nest.lean</code> and <code>Rungs.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The pattern of the ladder</h3>
+        <p>With A(k) = 10 (111)<sup>k</sup> 11 and B(k) = 10 (111)<sup>k</sup> 11011, for every k: A(k) becomes A(3k/2 + 1) for even k and B((3k + 1)/2) for odd k; B(k) becomes A(3k/2 + 2) for even k and A((9k + 21)/4) for k = 3 mod 4. For k = 1 mod 4 (k at least 5) it becomes a number with a longer tail, whose next step depends on the next binary digits of k.</p>
+        <p class="where"><code>A_even</code>, <code>A_odd</code>, <code>B_even</code>, <code>B_three</code>, <code>B_one</code>, <code>holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/lean/Nest.lean</code> and <code>Rungs.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

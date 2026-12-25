@@ -17,7 +17,8 @@ six words: the words 1, 1011, and 10 (111)^k 11011 for k = 2, 8, 119, 410, an od
 one of the first three.
 
 What is not proved, and is an open question of the Mahler (3/2) type: that such a graph exists (no visit of any word halts)
-and that the orbit is `Safe` (a run of odd `m` may be too long).  Both hold as far as `py/ladder32.py` has computed.
+and that the orbit is `Safe` (a run of odd `m` may be too long).  Both hold as far as `py/ladder32.py` has computed.  (`Rungs.lean` does without
+the first one.)
 
 Kernel only, except where `native_decide` is written. -/
 
