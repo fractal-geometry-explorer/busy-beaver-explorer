@@ -929,11 +929,9 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
+     "threads": []
     },
     {
      "m": "1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---",
@@ -3281,7 +3279,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -3669,7 +3667,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -3925,7 +3923,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -4998,11 +4996,9 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
-     "threads": [
-      "Decode deep tapes of G11 and G12 machines"
-     ]
+     "threads": []
     },
     {
      "m": "1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA",
@@ -5521,7 +5517,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "model",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -5623,7 +5619,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
@@ -5767,7 +5763,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": [
       "Tie the 1010-sea mirror pair"
@@ -6785,7 +6781,7 @@
      "pr": [],
      "map": false,
      "dm": "",
-     "route": "decode",
+     "route": "proof",
      "tier": "",
      "threads": []
     },
