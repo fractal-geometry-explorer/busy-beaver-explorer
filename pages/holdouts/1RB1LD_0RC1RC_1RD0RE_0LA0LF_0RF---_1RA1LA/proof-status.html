@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -196,6 +196,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Every sweep is a small transducer, and most turns are local walls</h3>
         <p>Cut into sweeps (turn = the head moves back more than 8 cells), every sweep in the first 3&middot;10<sup>7</sup> steps is a run of a one-way transducer whose states are crossing sequences: 14 states for rightward sweeps, 11 for leftward ones. All 36 transitions pass an exact cell-by-cell check against the table, so the transducers describe a sweep exactly on every tape they accept. Busiest rewrites that change the tape: rightward <code>011</code> &rarr; <code>111</code>, leftward <code>111</code> &rarr; <code>101</code> (tape order). A run of 3&middot;10<sup>8</sup> steps needs no new state. Where a sweep stops: rightward turns are decided by the arriving state and 2 cells on each side (2 walls); leftward turns are decided by the arriving state and 24 cells on each side (87 walls) (3&middot;10<sup>7</sup> steps).</p>
         <p class="where"><code>holdouts/1RB1LD_0RC1RC_1RD0RE_0LA0LF_0RF---_1RA1LA/TRANSDUCERS.md</code>, <code>tools/sweep-transducer/</code></p>
+      </div>
+      <div class="card">
+        <h3>A rule modulo 3 at the right end holds, but does not exclude a halt</h3>
+        <p>Whenever the head arrives at the blank right end, the tape is a word w followed by <code>01</code> or <code>11</code>, where the first run of ones in w (and every run after <code>00</code>) has a length divisible by 3 and every other run has length 0 or 2 mod 3. This holds at every arrival from step 100 to step 10<sup>8</sup>. From all 25,223,775 tapes built on such words of up to 46 cells, no halt comes before the next arrival. But 63 of 12,000,000 random longer words with the property halt within six trips (the shortest found has 90 cells), so this property alone cannot prove that the machine never halts.</p>
+        <p class="where"><code>c/good_words.cpp</code></p>
       </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
