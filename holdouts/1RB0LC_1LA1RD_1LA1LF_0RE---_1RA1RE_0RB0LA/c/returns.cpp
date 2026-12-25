@@ -13,6 +13,8 @@
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <istream>
+#include <string>
 #include <unordered_map>
 #include <vector>
 using namespace std;
@@ -145,6 +147,35 @@ vector<Run> pieces() {
     if (x.n > spelled) add(6 * x.j + 5, 0, x.n - spelled);
   }
   add(len, 2, 1);
+  return out;
+}
+
+// put the tape "length:cut:pieces ..." read from `in` under the head, which turns left over the first cells `left`
+vector<Run> load(istream &in, const string &left) {
+  vector<int> cells;
+  vector<Run> t;
+  int c = left[0] - '0', len, cut;
+  ll n;
+  char colon;
+  while (in >> len >> colon >> cut >> colon >> n) {
+    t.push_back({len, cut, n});
+    for (ll k = 0; k < n; k++) {
+      for (int i = 0; i < len; i++) { cells.push_back(c); c ^= 1; }
+      c ^= 1;
+    }
+  }
+  l.clear(); r.clear();
+  for (size_t i = 0; i < left.size(); i++) cell(l, cells[i]);
+  for (size_t i = cells.size(); i-- > left.size();) cell(r, cells[i]);
+  steps = 0;
+  facing_left = true;
+  return t;
+}
+
+// the runs from..to of a tape as load() reads them
+string text(const vector<Run> &t, size_t from, size_t to) {
+  string out;
+  for (size_t i = from; i < to; i++) out += to_string(t[i].len) + ':' + to_string(t[i].cut) + ':' + to_string(t[i].n) + ' ';
   return out;
 }
 
