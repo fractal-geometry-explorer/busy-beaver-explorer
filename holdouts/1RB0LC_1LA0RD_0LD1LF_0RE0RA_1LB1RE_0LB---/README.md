@@ -108,7 +108,32 @@ The visits without a rule are the first few of each run and rare events where a 
 - *The altered tape that halts is not reachable by cuts.* Its block `x^18 0 x^21 y^8 T` would need an x run of 29 before the pass entered it; by the rule table a cut leaves 21 + 5j words there. The halt comes several passes later. So the lengths of the written runs modulo 5 matter, and a regular invariant has to count modulo 5.
 - *No closed set yet.* Four heuristic searches at visit level (whole tapes with run lengths cut off; the front block exact and the rest a set of piece types; the same with pieces cut at every run; the same with "which piece may follow which") find no halt once runs of 12 or more are kept modulo 10, and the set of piece types stops growing at about 106 to 150, but the number of states keeps growing in each of them (more than 200,000). With runs cut off at 3 the searches do halt, through blocks shorter than any real one.
 
-Next: write the front as an explicit finite transducer on the windows that occur (short blocks included), prove it for every context (shift rules over x and M plus a bounded turn), and run a regular-set search (abstract regular model checking, lengths modulo 5) on "transduce and cut anywhere". No decision.
+Next: see "Turn rules" below.
+
+## Turn rules (25 December 2026)
+
+Inside one visit the head may turn around several times, so the table above is itself made of smaller steps. Write `C<` for the head moving left in state C (the cell it reads is the last cell of the word on its left) and `A>`, `B>`, `E>` for the head moving right. Then the whole transition table is 18 rewrite rules, found by trying every word (`py/bounce_rules.py`):
+
+| moving left | moving right |
+|---|---|
+| `100 C<` → `C< 011` | `A> 0` → `1 B>` |
+| `1001 C<` → `C< 0101` | `A> 1` → `C< 0` |
+| `10 C<` → `01 B>` | `B> 10` → `00 E>`, `B> 11` → `00 A>` |
+| `000 C<` → `100 A>` | `1 B> 0` → `C< 01` |
+| `101 C<` → `001 E>` | `0 B> 00` → `100 E>`, `0 B> 01` → `100 A>` |
+| `0001 C<` → `1001 E>` | `E> 1` → `1 E>`, `1 E> 0` → `00 A>` |
+| `11 C<` → **halt** | `00 E> 0` → `100 A>`, `10 E> 0` → `C< 011` |
+
+- **Crossing a block.** `A> 011` → `100 A>` and `100 C<` → `C< 011`: going right the head turns every x into `100`, coming back it restores it. Everything else is a turn.
+- **The only way to halt** is `11 C<`: the left-moving head meets two ones.
+- **How close the real runs come.** In 5·10^9 steps from each of the three start states, `E>` after a 0 reads at most two ones before the next 0, and after a 1 it reads none (observed, not proved).
+- **Inner bounces.** Behind a short block (`x^c 010101101 x^j` with j < 7) the head turns several times at a barrier inside the tape before the visit ends (seen in three examples). So a visit is not a step with a bounded window. The front `x^c 010101101 x^j 0 y^k` (j = 0 to 6, k = 0 to 16, three continuations) never halts and settles into a regular pattern in k.
+
+Checked: 20,527 rule applications on random tapes agree with direct simulation in head, tape and step count, and all 18 rules occur (trusted computation, not proved in Lean).
+
+**A closed-set search at the visit level did not close.** It saturates one automaton under the visit rules and splits only the states that lead to a failure. After 26 to 43 rounds in four settings (up to 857 splits and 23,000 states) new failures still appeared at a steady rate. Most were visits with long inner bounces, which that search cannot represent; the halting ones could all be blamed on merged states, so none is known to be real.
+
+Next: repeat that search with the turn rules as the steps, keeping the word to the left of the head as well. No decision.
 
 ## Pages
 

@@ -385,8 +385,35 @@ more others (type x). In 480 rounds (`stagerun/mtop.txt`, trusted):
   the gap was 10^34.
 
 The extra cell lasts long only if many digits 2 follow it directly, and in late rounds the words between long runs of s
-are mostly single digits. So a failure looks less and less likely, but this is no proof: it needs a law for the cycle,
-from the left side at one type A event to the left side at the next.
+are mostly single digits. So a failure looks less and less likely, but this is no proof.
+
+**The law of one round (24 December 2026, tested, not proved).** Let V be one visit to the left side (the table above) and
+let HEAD y be the left side at a type A event, HEAD = s^5 1 s 0 1. Then
+
+- the left side at the type B event of that round is V³(y): exactly three visits;
+- the left side at the next type A event is HEAD V³(`10` V³(y)): `10` in front, and three visits.
+
+So with z = V³(y) one round is just **z → V⁶(`10` z)**, and everything else in the cycle is fixed. The follower `py/mtop.py`
+does this in every round from 5 to 480 (475 times each half, `stagerun/mround.txt`, trusted). The run of s in front of z doubles
+the visits at each s, which is where the huge gaps come from.
+
+What it says about halting:
+
+- In every test a visit halts only when an extra cell from one round is still there as a later `10` comes in. If all extra cells are gone after the
+  six visits, the next round starts clean again.
+- The `10` runs over s, 0 and 1 until it meets a 2, and then over the 2s that follow. The number of visits it needs is at
+  most reach(z) = the largest 3^(digits) / 2^(number of s) over the cells it runs over (at least 1; no exception among
+  all plain z up to 28 cells). **So, if that bound holds in
+  general, reach(z) ≤ 6 is enough for a round.**
+- Following the law alone up to round 2,500, reach(z) is above 6 only in round 11, where the extra cells were gone in time all the
+  same. From round 501 on it is at most about 2^-333, from round 2,001 on about 2^-2,915: trouble needs a word of digits about
+  0.6 times as long as the run of s in front of it, and the words there are a few digits long.
+- The law without its timing is not enough. If the numbers of visits between two `10`s may be chosen freely, a plain
+  side of 46 cells halts (`py/mround.py free`; also run cell by cell; visits 613, 531, 74, 3 and then the halt). So no closed set of left sides can do
+  without the count of visits.
+
+What is left is a proof of the law itself, and of reach(z) ≤ 6 for ever. The second needs a bound for the digits that come
+up from deep in the left side when a run of s is used up. They look random, as in a Collatz-like problem.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 
@@ -406,6 +433,8 @@ from the left side at one type A event to the left side at the next.
 - `py/mtop.py`: the outermost rare events, their gaps and the life of the extra cell (`run 480`: under two minutes;
   `check 100000000`: half a minute; the log holds the first and last lines of the
   one, rounds 44 and 75, and the other).
+- `py/mround.py`: the law of one round, against the follower, alone, and what the extra cells need (the log: `check 480`,
+  `far 2500`, `life 28`, `free`; two minutes at most each).
 - `py/msweep_gen.py` writes the word lists and the certificate of `lean/MSweep.lean`, or checks them (a second).
 - `py/make_lean.py py/lean_config.json lean/` (from this folder; the config holds the renaming) writes
   `lean/VisitL.lean`, `lean/VisitR.lean`, `lean/Counter.lean`, `lean/Stream.lean`; `py/rows.json` holds the rows.

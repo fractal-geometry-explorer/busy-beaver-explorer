@@ -142,6 +142,12 @@
   },
   {
    "level": "trusted",
+   "title": "One round of the cycle is a simple map of the left side",
+   "text": "Write V for one visit to the left side and z for the left side in the middle of a round. Then the next one is V applied six times to z with the two cells 10 put in front. The follower of the run does this in every round from 5 to 480, both halves of the round. Following the map alone to round 2,500, the extra cells were gone in time in every round. From round 501 on, the number of visits they need by a bound tested on all 164,323 clean sides up to 28 cells is below the number they get by a factor of more than 2<sup>300</sup>. Timing matters: with the numbers of visits chosen freely, a clean side of 46 cells halts. Neither the map nor the bound is proved, and the digits that come up from deep in the left side look random.",
+   "where": "<code>py/mround.py</code>, <code>stagerun/mround.txt</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The rules cover all but 19 of the first 446,426,828 events",
    "text": "Every event of the first 5·10<sup>9</sup> steps was classified. The 19 not covered have Q = 0 1<sup>k</sup> (12) or Q = 1<sup>w</sup> (7) and a left end that the rules do not handle. In the first 60 stages the rules cover 293 of the 297 changes of stage.",
    "where": "<code>c/mcell.cpp</code>, <code>py/mcell_stages.py</code>, <code>stagerun/mcell_5e9.txt</code>, <code>stagerun/mcell_stages_60.txt</code>"

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC: 50 rounds of the countdown, no end in sight",
+ "text": "The countdown of the next rebuild is now followed exactly through 50 rounds, the longest adding about 4.4&middot;10<sup>114</sup> to the binary count on the block side; no halt. The countdown ends when a run of short rounds has eaten that whole count. So far it has grown from 97 to 358 words and never lost words more than 7 rounds in a row. A formula for the next round's wall is what is missing. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC"
+ ]
+}

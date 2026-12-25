@@ -236,11 +236,12 @@ only through the state in which they arrive. That is a property of the map, not 
 entry almost all arrivals are the same (a `1` just read, pending value 2). The others come at irregular distances: in
 20,000 random words there are about 20 other kinds, with every spacing seen for the common ones, so no simple rule for them was found.
 
-**A start set.** No word `c M` with c = 1 to 5 and entries only 1, 3, 4 halts, for all 35,872,265 words of up to 14
-entries (`trips words 134 14 120`, 120 trips each). The first trip of the blank-tape run starts with such a word (c = 2, `1 3`), so if this holds for
-every length the machine never halts. FRONTS-PUSHDOWN.md reached nearly the same set independently (with each 4
-directly after a 1). Short words that halt do so early: over 0 to 4, up to 8 entries, between long runs of `13`, always within 23 trips
-(400 to 600 trips tried each).
+**A start set (corrected 25 December 2026: false).** No word `c M` with c = 1 to 5 and entries only 1, 3, 4 halts for all 35,872,265 words of
+up to 14 entries (`trips words 134 14 120`, 120 trips each). We asked whether this holds for every length. **It does not.** For example
+`5 4134314434444414` halts in trip 295 and `2 411131143144344441141333113` in trip 290, whatever stands to their right. `5 3141444341434343114444141`
+halts in trip 404, and the raw machine started on that tape halts after 185,735 steps. Such words are rare (about one in 200,000 to 1,700,000 random
+words of 10 to 40 entries). This says nothing against the machine itself: its own run is not known to pass through such a word. The set where each 4 stands directly after a 1
+(FRONTS-PUSHDOWN.md) contains none of these words, but "What a halt needs" below shows words of that set reaching the first stage of a halt.
 
 **Looking for a closed set around it.** None found:
 
@@ -275,6 +276,74 @@ accepts no word that halts. Finding one would prove the machine never halts.
 - Control: started from three words that halt, the learner reports a contradiction each time.
 
 The scripts are in the project notes (`/mnt/project-files/notes/f09-oneway/`).
+
+**A faster learner, two long runs (24 and 25 December 2026).** `oneway/learn.cpp` does the same search several times faster, with four settings side by
+side (patterns of 3, 4 and 5 entries, `oneway/grams.txt`, written by `patterns.cpp`). Every failure it uses is checked again by a
+direct trip, start words that halt are refused, and `verify_found.py` is a separate check for any closed set. None was found:
+
+- Only `2 1 3` required (100 minutes): one setting stayed at 58 to 84 states for half an hour, with as few as 5 failures in a
+  round. That was misleading. The two guesses checked reject the real run at trips 35 and 36: they were nearly closed only because they left the real words out.
+- The first 300 words of the real run and every 60th up to trip 2,400 required (56 minutes, three settings starting from the facts of the
+  first run): every reading showed the full 400 failures per round, and the automata reached 151 to 530 states, still growing. Stopped there,
+  since each round had come to take up to two minutes.
+
+So a closed automaton, if there is one, is probably larger than a few hundred states or needs another way of reading the word. This is evidence, not a
+proof that none exists. A set described with run lengths as numbers, instead of a finite automaton, looks like the more natural next attempt.
+
+## What a halt needs
+
+Let a trip carry p (the pending value) and x (the run entry just built), as in `pass_map`. Start from any word with entries 1, 3, 4 only, so with
+no `0`. Going back from the halt:
+
+1. The halt reads `0 0` followed by an entry of at least 1.
+2. A `0` is only made by a trip that stops on a `2`. It leaves `1 + p` just before the new `0`, or `4 + p` if x = 1. Any trip that gets past a `0`
+   removes it. So until then only stops on the entry before the `0` change that entry, by 2 each time. For `0 0` the entry must start even.
+3. p is 2 after a run entry x of at least 2, so then the entry is 3, which is odd and stays odd. So x = 1 and p is even. For p at least 2, x = 1 means that the trip has just
+   crossed `1 0`, and the next entry is the `2` it stops on. So the word held **`0 2`**. (p = 0 happens only for c = 1, and then the even entry becomes
+   the new c, on which no trip can stop.)
+4. What stands right of a `0` cannot change while the `0` is there. So `0 2` was made by a stop on the first 2 of **`2 2`**.
+
+So **a word without `2 2` at any time never halts**. With p = 2 the last stages are `0 2`, then `6 0`, `4 0`, `2 0`, `0 0` in five trips in a row, and the
+halt in the next. All three words above do exactly this. `oneway/stages.cpp` stops with an error if a stage appears without the one before it; it never did, in the runs below.
+
+**Lean.** `lean/HaltNeeds22.lean` proves this from the transition table (`blank_not_halts_of_no22`; kernel only): if no word of the blank-tape run holds `2 2` after its
+first entry, the machine never halts from blank tape. The proof needs only one condition on neighbours: an entry before a `0` is odd, and no `0` stands before a
+`2`. Without `2 2`, every trip keeps that condition and does not halt (`trip_ok`). The file also proves that one trip of the machine is the word map (`trip_run`), so it
+no longer rests on the external stack reduction.
+
+| Words | Checked | `2 2` seen | Halts |
+|---|---|---|---|
+| Entries 1, 3, 4 (10 to 34 entries) | 214,155 random words, 97.7 million trips | 7,152 times | 1 |
+| The same, each 4 directly after a 1 | 1,491,916 random words, 213.4 million trips | 18 times | 0 |
+| Pairs `1 3` and `1 4` only | 52,144 random words of 6 to 30 pairs, 36.5 million trips | never | 0 |
+| Pairs `1 3` and `1 4` only | all 655,350 words of 1 to 16 pairs, 153.2 million trips | never | 0 |
+| The blank-tape run | 320,767 trips | never | 0 |
+
+Every word in the first four rows is followed until it halts or is used up; all of them were used up or halted. The blank-tape run starts with a pair word (`2`, `1 3`), so
+`2 2` never appearing from a pair word would have been enough. **It does appear** (next paragraph), only not in words as short as those checked here. In the blank-tape
+run even two even neighbours of any kind appear only twice, the last time in trip 91.
+
+**Longer pair words do reach `2 2` (25 December 2026).** `3 1313131413131313141313141413141414131313131413141413` (26 pairs) has its first `2 2` in trip 569, checked with
+`oneway/stages.cpp` and with both maps of `py/stack.py`; the shortest one found has 25 pairs. How it was found:
+
+- Call an arrival irregular if it is not the usual one (a `1` just read, pending value 2). In 6,415 words with each 4 directly after a 1 that get to a stop on `6 2`, every one has a trip that has just
+  crossed `1 0`, with another irregular arrival at the same place **on the very next trip**.
+- Random pair words up to 16 pairs never showed that. Of 108,530 words with up to 40 pairs (800 trips each), two did, with 25 and 28 pairs. Continuing these two by every choice of
+  up to 9 more pairs gives 2,046 words, and 2,044 of them reach `2 2`.
+- An earlier targeted search (1.66 million tries, up to 32 pairs) had missed them. It started from random words, and the coincidence needs about 25 pairs.
+
+So the avoidance was rarity, not a rule. None of the pair words found goes further than `0 2`, and no pair word is known to halt. In the family with each 4 directly after a 1, the first stage of a halt
+(`6 0`) is reached, for example by `2 3131141111414141141413` in trip 215. No halt was found there either, in 715,000 tries around that word, but nothing
+now suggests that either family is safe. The Lean theorem is about the blank-tape run itself and is not affected.
+
+**What this means for a proof.** A set of words chosen only by which entries may stand next to each other is probably too large. A proof has to use how the
+blank-tape run spaces its fronts. Trips that cross `1 0`, the start of every route to `2 2` seen, happen only 4 times in its first 432,896 trips, the last in trip
+24,037, while its runs keep growing. That suggests such coincidences get rarer with time, but does not exclude them. The search scripts are not included.
+
+**Reading it by letters.** Each entry can also be read as a small machine that takes in the arrivals from its left and passes some on. Over
+45,000 random words only 23 kinds of arrival occurred, but what a single entry turns into has no bound (over 2,000 entries seen). A rule on
+neighbouring arrivals and the gap between them is not preserved: mixtures of allowed neighbours give new ones at a steady rate, for every window
+size tried, and for the loosest rules those lead to a halt. The scripts for this are not included.
 
 ## Next steps
 
