@@ -41,6 +41,15 @@ RULES = [
      'single 1s and the word on the left gets one more cell.'),
     ('over_r2_end', 'L 1 B> 1 0 1 0 (1110)^m 1 1 0 R', 'L 1 0 1 (1111)^m 1 1 1 1 1 C> R',
      'The same with nothing after it: the head leaves in C and the block is one cell longer.'),
+    ('visit_r1', 'L 1 0 (1111)^m 1 1 1 0 1 0 1 1 C> 0^inf', 'L A> 1 1 0 1 0 (1111)^m 1 0 1 0 1 0 0^inf',
+     'A visit of the right end after a block of 4m+3 cells: the head crosses the block, which becomes the clock '
+     '`1 0 1 0 (1111)^m 1 0 (10)^2`, and goes on into the word on the left.'),
+    ('visit_r2', 'L 1 0 (1111)^m 1 1 1 1 0 1 0 1 1 C> 0^inf', 'L A> 1 1 0 1 0 1 (1111)^m 1 0 1 0 1 0 0^inf',
+     'The same after a block of 4m+4 cells: the clock `1 0 1 0 1 (1111)^m 1 0 (10)^2`.'),
+    ('visit_r3', 'L 1 0 (1111)^m 1 1 1 1 1 0 1 0 1 1 C> 0^inf', 'L A> 1 1 0 1 0 1 (1111)^m 1 1 0 1 0 1 0 0^inf',
+     'The same after a block of 4m+5 cells: the clock `1 0 1 0 1 (1111)^m 1 1 0 (10)^2`.'),
+    ('visit_r0', 'L 1 0 (1111)^m 1 1 1 1 1 1 0 1 0 1 1 C> 0^inf', 'L A> 1 1 0 1 0 1 (1111)^m 1 1 1 0 1 0 1 0 0^inf',
+     'The same after a block of 4m+6 cells: the clock `1 0 1 0 1 (1111)^m 1 1 1 0 (10)^2`.'),
 ]
 
 

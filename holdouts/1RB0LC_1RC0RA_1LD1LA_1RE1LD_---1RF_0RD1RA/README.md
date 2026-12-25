@@ -325,6 +325,14 @@ answer C as well as B. All of it is checked by the kernel (`lean/check.sh`).
   cell more), `trip_u4_end` (4m+4 and a last block of 1: the head leaves in C, the block is 4m+5), `trip_u6` (4m+6:
   restored), `trip_u6_end` (4m+6 and a last block of 1: C, the block is 4m+5), `trip_u2`, `trip_u2_end` (u = 2).
 
+`lean/Tick.lean` puts these together into a whole tick, from one visit of the right end to the next. `visit W x` is
+the tape `W 0 1^x 0 1 0 1 1 C>0` with blank tape on the right. From a visit with x >= 4 the head crosses the block,
+which becomes a clock (`visit_r1`, `visit_r2`, `visit_r3`, `visit_r0`); if the word on the left answers B each time
+(after any number of answers C), the clock counts, lets the head out, and the next visit but one (`visit_one`) has
+x = 5 (`tick_r1`, x = 4m+3; `tick_r2`, x = 4m+4), x = 4m+9 (`tick_r3`, x = 4m+5) or x = 4m+10 (`tick_r0`, x = 4m+6).
+All of them are again in V. So the class V is closed for every tick in which the word never answers D or E; what is
+left is that the word answers B, C, D or E in the ways of step 1 (the trip lemma) and the ticks with an answer D or E.
+
 So every trip that does not reach the blank left end is now proved for every block list, given the trips of the word
 on the left: with `trip_even'` and `trip_turn'` (last block even, or the block before it a single 1) these are all
 cases. The left end is the next step: there the word on the left is one block with blank tape before it, it answers D
@@ -343,7 +351,8 @@ for an odd length, and an answer D starts the walk of F through the clocks (`wal
   [`../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c`](../1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c).
 - `lean/TripRules.lean` (written by `lean/trip_rules.py`) and `lean/Chain.lean`: the carry through a separator, kernel
   checked by `lean/check.sh`.
-- `lean/DeviceRules.lean` (written by `lean/device_rules.py`) and `lean/Device.lean`: a trip past a block of any length.
+- `lean/DeviceRules.lean` (written by `lean/device_rules.py`) and `lean/Device.lean`: a trip past a block of any length;
+  `lean/Tick.lean`: a whole tick from a visit, given the answers of the word.
 - `c/visitclass.c`: the closure test for the class V of right-end visits.
 - `c/entries.c`, `py/tick_blackbox.py`, `py/solid_word.py`, `py/tick_two_phase.py`, `c/tick_finish.c`: the tested
   steps of the proof plan for x >= 4.
