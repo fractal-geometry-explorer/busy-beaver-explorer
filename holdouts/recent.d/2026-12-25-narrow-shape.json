@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "run",
+ "title": "A nested counter returns to one narrow shape",
+ "text": "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB keeps coming back to a tape with two free numbers and one of three ends: 3,993 of 3,997 random starts returned, the other 4 were cut off, and none halted. A tape with short blocks behind the same left end does halt, after 3,521 steps, so two simple rules that looked like a proof are ruled out. The machine stays open.",
+ "rests": "finite tests",
+ "machines": [
+  "1RB1LD_0RC1LE_1RD0LA_1RE0RF_1LF0LC_---1LB"
+ ]
+}
