@@ -62,9 +62,9 @@ with a defect h = `01` on its left (`h_born`). h passes b (`h_b`) and T in state
 So `T T h` can become `b b` (`TTh`). Each move of the left end adds three cells, one new T (observed in the run).
 
 **A halt.** `T z` in state 2 leaves the cells `0111` next to the head for one visit. If that visit brings back a new h, the
-machine halts (`h_halt`). For that the word to the right must have need 1. In 10^283 steps `0111` was made 155 times, and
+machine halts (`h_halt`). For that the word to the right must have need 1. In 10^1,271 steps `0111` was made 659 times, and
 after step 10^9 the need was never below t^0.6 (t = step count). The other halting doors of the stack reduction (outer
-modes) were not approached: mode DL was never entered up to 10^131 steps. No invariant is known; for arbitrary digit words this halt is not excluded.
+modes) were not approached: mode DL was never entered up to 10^1,271 steps. No invariant is known; for arbitrary digit words this halt is not excluded.
 
 **The machine with the same turns.** `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` has the same digit rule, exchange moves and
 halt, proved from its own table in its `lean/Digits.lean`. One move differs: from `0111` this machine goes back left and leaves
@@ -101,6 +101,10 @@ plain machine at 1,656 configurations up to step 2,878,177 (`check`); an earlier
 compared with the 42 rules at 3,079 configurations up to 3.3·10^9 steps, and gives the known left-end moves and the 27 near
 misses up to 10^11 steps. No halt in 10^283 steps.
 
+`c/digit_jump.cpp` is the same program in C++. After each of the first 400,000 outer moves, up to 10^101.9 steps, it agrees with
+`py/digit_jump.py` in step count, mode and both stacks (`py/digit_compare.py`). In 28 minutes it made 64,128,000 outer moves:
+no halt in 10^1,271 steps, 25,134 cells on the tape at the end.
+
 ## Same turns as `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB`
 
 Renaming this machine's states E, F, B, C, A, D to A, B, C, D, E, F gives `1RB0LD_0RC---_1LD0RF_0LE0RC_1RC1LF_0LA1LB`, which is `1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB` except in D1 and E0. Every record turn from the third on has the same side and width as the other machine's, shifted by one cell
@@ -127,7 +131,7 @@ The digit rule, the exchange rule and one way to halt (`lean/Digits.lean`), for 
 **Computed** (trusted C): no halt in 10^11 steps (`tools/c/tmrun.c`; 262 cells, 203 left and 59 right of the start,
 115 ones). All 61 left extensions have the shape above.
 
-No halt in 10^283 steps with the jump simulator (`py/digit_jump.py`).
+No halt in 10^1,271 steps with the jump simulator (`c/digit_jump.cpp`).
 
 **Heuristic**: the width grows like the logarithm of the step count, at irregular times.
 
@@ -139,12 +143,12 @@ the halt is not confined to an edge.
 ## Status
 
 Open. Kernel: halting configurations, no halt in 10,000 steps, digit and exchange rules; native: no halt in 10^7 steps;
-trusted: no halt in 10^11 steps (plain) and 10^283 steps (jump simulator).
+trusted: no halt in 10^11 steps (plain) and 10^1,271 steps (jump simulator).
 
 ## How far it was run
 
-Direct simulation to 10^11 steps (`tools/c/tmrun.c`, earlier pass), and to 10^283 steps with
-`py/digit_jump.py`. `bbtools.listframe` was tried as a first decider of structure: its case table of
+Direct simulation to 10^11 steps (`tools/c/tmrun.c`, earlier pass), and to 10^1,271 steps with
+`c/digit_jump.cpp`. `bbtools.listframe` was tried as a first decider of structure: its case table of
 head-turn frames keeps growing (115, 124, 137 cases after 10^5, 10^6, 4·10^6 steps), so the run is not a finite
 frame map at that resolution.
 
@@ -181,6 +185,7 @@ the words `10`, `110`, `1000`, `11000` above; the token loop is the base-2/base-
 | `lean/Machine.lean`, `lean/Blank.lean` | the machine, the halting configurations and bounded runs (generated) |
 | `lean/Digits.lean` | the digit rule, the exchange rule and one way to halt |
 | `py/digit_jump.py` | the jump simulator and its check |
+| `c/digit_jump.cpp`, `py/digit_compare.py` | the same in C++ for long runs, and the comparison of the two |
 | `py/twin_turns.py` | jump simulator on plain tapes for both machines; compares their turns and checks the turn law |
 | `py/twin_rules.py` | the same rules tested on the machine with the same turns |
 | `py/visits.py`, `py/visits_2.3e8.txt` | crossings of every word between two steps, and their ratios |
@@ -195,6 +200,9 @@ python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/visits.py 23034060
 node holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/check_stack_reduction.js check 500000
 python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py check
 python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py run 60
+g++ -O2 -o digit_jump holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/c/digit_jump.cpp -lgmpxx -lgmp
+./digit_jump 60 0 -t trace.txt 400000 && python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_compare.py trace.txt      # C++ against Python
+./digit_jump 1700 0                                                             # the run to 10^1,271 steps
 python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py check
 python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py compare 50
 ```
