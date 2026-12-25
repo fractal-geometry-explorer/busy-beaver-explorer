@@ -333,6 +333,12 @@ x = 5 (`tick_r1`, x = 4m+3; `tick_r2`, x = 4m+4), x = 4m+9 (`tick_r3`, x = 4m+5)
 All of them are again in V. So the class V is closed for every tick in which the word never answers D or E; what is
 left is that the word answers B, C, D or E in the ways of step 1 (the trip lemma) and the ticks with an answer D or E.
 
+`lean/LeftEnd.lean` has the answers from the blank left end: a single block there answers B if it is even and D if
+it is odd (`left_even`, `left_odd`), and every overflow word `o (t o)*` (o odd, t = 2 or 3) answers D or E over an even
+word (`ow_ans`): the crossed blocks of 2 and 3 cells have no digit and the walk of F passes through them (`d_two`,
+`e_two`, `d_three`, `e_three`, `e_alt`). This is the D/E half of step 5 below for the words that do it; that no other
+word does it is still open.
+
 So every trip that does not reach the blank left end is now proved for every block list, given the trips of the word
 on the left: with `trip_even'` and `trip_turn'` (last block even, or the block before it a single 1) these are all
 cases. The left end is the next step: there the word on the left is one block with blank tape before it, it answers D
@@ -352,7 +358,8 @@ for an odd length, and an answer D starts the walk of F through the clocks (`wal
 - `lean/TripRules.lean` (written by `lean/trip_rules.py`) and `lean/Chain.lean`: the carry through a separator, kernel
   checked by `lean/check.sh`.
 - `lean/DeviceRules.lean` (written by `lean/device_rules.py`) and `lean/Device.lean`: a trip past a block of any length;
-  `lean/Tick.lean`: a whole tick from a visit, given the answers of the word.
+  `lean/Tick.lean`: a whole tick from a visit, given the answers of the word; `lean/LeftEnd.lean`: the overflow words
+  answer D or E.
 - `c/visitclass.c`: the closure test for the class V of right-end visits.
 - `c/entries.c`, `py/tick_blackbox.py`, `py/solid_word.py`, `py/tick_two_phase.py`, `c/tick_finish.c`: the tested
   steps of the proof plan for x >= 4.

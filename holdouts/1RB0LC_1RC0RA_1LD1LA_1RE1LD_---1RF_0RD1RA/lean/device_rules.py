@@ -50,6 +50,18 @@ RULES = [
      'The same after a block of 4m+5 cells: the clock `1 0 1 0 1 (1111)^m 1 1 0 (10)^2`.'),
     ('visit_r0', 'L 1 0 (1111)^m 1 1 1 1 1 1 0 1 0 1 1 C> 0^inf', 'L A> 1 1 0 1 0 1 (1111)^m 1 1 1 0 1 0 1 0 0^inf',
      'The same after a block of 4m+6 cells: the clock `1 0 1 0 1 (1111)^m 1 1 1 0 (10)^2`.'),
+    ('left_even', '0^inf (11)^j 1 A> 1 R', '0^inf 1 0 (10)^j 1 B> R',
+     'A single block of 2j+2 cells at the blank left end answers B; it falls apart into single 1s.'),
+    ('left_odd', '0^inf (11)^j A> 1 R', '0^inf 1 1 (11)^j 0 D> R',
+     'A single block of 2j+1 cells at the blank left end answers D: one cell longer, and a 0 on the last cell.'),
+    ('d_two', 'L 0 D> 1 0 1 0 0 R', 'L 1 1 1 1 0 1 E> R',
+     'An answer D on a crossed block of two cells (`descend_two`, no digit): F walks through it.'),
+    ('e_two', 'L 0 1 E> 1 0 1 0 0 R', 'L 0 1 1 1 1 0 1 E> R', 'The same for an answer E.'),
+    ('d_three', 'L 0 D> 1 0 1 0 1 0 (10)^j R', 'L 1 1 1 1 1 1 (11)^j 0 D> R',
+     'An answer D on a crossed block of three cells (no digit, remainder 1): F walks through it and the last block.'),
+    ('e_three', 'L 0 1 E> 1 0 1 0 1 0 (10)^j R', 'L 0 1 1 1 1 1 1 (11)^j 0 D> R', 'The same for an answer E.'),
+    ('e_alt', 'L 1 E> 1 0 (10)^j R', 'L 1 1 (11)^j 0 D> R',
+     'E over `1 0 (10)^j`: F fills the pairs and the head leaves in D.'),
 ]
 
 
