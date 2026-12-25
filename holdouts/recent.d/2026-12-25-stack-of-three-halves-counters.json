@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three holdouts are a stack of 3/2 counters, proved in Lean",
+ "text": "The three holdouts that share one 3/2 table do the same thing at every depth: when the head goes into the word next to the main block, it builds blocks there by the same rules, so the tape is a stack of counters that each grow by about 3/2. Every rule is a theorem for all lengths. Each of the three machines never halts if no level ever runs out of blocks, and the pattern of the ladder of words, found by fitting before, follows for every length. The condition holds at the 30,000 stages computed for each run; proving it for all stages is an open question about a 3/2 map.",
+ "rests": "Lean kernel; the 30,000 stages are trusted computation",
+ "machines": [
+  "1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---",
+  "1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA",
+  "1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---"
+ ]
+}

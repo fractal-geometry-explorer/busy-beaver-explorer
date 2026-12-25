@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A cycle machine followed for 125,000 cycles, with a closed table at its left end",
+ "text": "When a gap on the tape of 1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA--- is much shorter than the one to its left, it disappears: three blocks join into one (Lean). With that rule a program follows the run exactly for 125,000 cycles, more than 10^75,000 steps, with no halt. Lean also proves that the word before the first long gap moves inside a table of 83 words, none of which halts, as long as that gap stays odd and long enough. A similar table for the rest of the tape would settle the machine; a first search met no halt but did not close.",
+ "rests": "Lean kernel (propext, Classical.choice, Quot.sound) for the rule and the table; C++ run (trusted) for the 125,000 cycles",
+ "machines": [
+  "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---"
+ ]
+}

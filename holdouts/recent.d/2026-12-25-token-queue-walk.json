@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "When two walls leave together, for two token queue machines",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB are one map on a number and a row of tokens and walls. Where no wall is left in the row, Lean now proves that the number simply walks: it adds the next token, less 1, and sends as many walls as it says. So walls leave side by side exactly when the number is 2 or more. Two walls that arrive together at the other end write a token 3 there, which can bring walls together again a round later. Bad meetings are left out, and both machines stay open.",
+ "rests": "Lean kernel (Settled.lean); compared with the machine (walk_rule.py, walk.cpp)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

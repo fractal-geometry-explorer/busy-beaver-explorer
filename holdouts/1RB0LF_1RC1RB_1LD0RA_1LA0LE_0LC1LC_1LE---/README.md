@@ -147,6 +147,29 @@ the halt: state A reads 1 with a 1 on its left).
 **Not decided.** With never-visited cells kept apart (`tools/defectgas/cpsmark.py`), halting configurations stay reachable in
 the middle of the tape, so the edge argument that works for 1RB1RE_0LC1RF_---1LD_1LE0LD_1LA1LB_1RF0RA does not apply here.
 
+## A learned list of forbidden patterns does not settle (25 December 2026)
+
+A search in this machine's own naming, done without knowing of the trip rule above, came to the same picture. An accelerated run on
+blocks of 8 cells (3.5·10^35 steps, no halt, checked against a cell-by-cell run up to 1.3·10^10 steps) meets 56 crossing
+sequences in its first 10^26 steps. 89,180 configurations with one or two long blocks changed in length did not halt within
+200,000 block moves.
+
+The new part is a forward search for a finite list of forbidden patterns that every trip preserves. A word of 8 cells
+repeated more than `c` times counts as `c` copies. Each tape without the patterns that leads to a tape with one gives a new pattern. No list
+became complete:
+
+| rule for a new pattern | c | patterns when stopped |
+|---|---|---|
+| the shortest part that no tape of the run has | 2 | 19,451 |
+| only from tapes that really halt (nearly always within 13 trips) | 3 | 1,409 |
+| the same | 4 | 1,314 |
+| also parts of at most 24 cells that no tape of the run has | 3 | 2,648 |
+| the same, 32 cells | 3 | 3,400 |
+| the same, 40 cells | 3 | 12,171 |
+
+The longest runs took about half an hour, so this shows no convergence, not that no list exists. `c = 2` is too coarse in any case:
+a tape with two copies of a word can halt where three or more do not. The program is not in the repository.
+
 ## Pages
 
 - [`pages/holdouts/1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---/explainer.html`](../../pages/holdouts/1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---/explainer.html)

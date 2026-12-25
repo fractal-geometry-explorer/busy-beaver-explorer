@@ -133,6 +133,11 @@ within 20,000 stages. Not decided.
 [`holdouts/1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/`](../1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/README.md)), and with it that this machine never halts if the main block is at every stage as long
 as the visits to the prefix need: `not_halts_sister2`, from the word 1 with 6 blocks, reached after 186 steps. The condition itself, and that the ladder goes on forever, are open.
 
+**A stack of 3/2 counters** (25 December 2026, `lean/Nest.lean` and `lean/Rungs.lean` in the same folder). The head builds blocks inside the word right
+of it by the same rules as in the main block, so the tape is a stack of counters, and each rule is proved for all lengths. By `not_halts_sister2_rules` this
+machine never halts if the rules always have an answer, that is, if no level runs out of blocks. That the ladder goes on forever no longer
+has to be assumed. The condition holds at the 30,000 stages computed (`py/nest32.py run`) and is open for all stages.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

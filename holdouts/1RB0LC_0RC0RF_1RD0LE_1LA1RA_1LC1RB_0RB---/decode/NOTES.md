@@ -311,3 +311,109 @@ shows the size of the danger.
 
 **What is left** is therefore one statement about lengths: no two neighbouring gates of the real run are ever below 15 words
 together (or, if they are, the arrivals miss the bad moments).
+
+# The chain of used-up gates (25 December 2026)
+
+All computation (`py/chain.py`, on the fitted rules of `nestsim.py`); nothing here is proved.
+
+**Exact repetition.** Let w_j be the share of cycles in which the marker, crossing gate j, leaves a waiting frontier behind it
+(it does so when words + flag is odd). Such a crossing gives gate j one word and takes one from gate j + 1. So the drift
+of gate j is w_j - w_(j-1), in words per cycle. While all front gates are long the lengths repeat exactly up to a
+constant change per period. From the first start forms on (change / period, gates 2 to 19):
+
+    0/1 0/1 2/3 0/6 -1/6 0/12 0/24 0/48 0/96 ... 0/49152       (0 from gate 7 on, period doubling each time)
+
+**An event.** When a gate runs out, its two neighbours become one gate (words added, up to a few), so an event costs
+two gates. The flags and parities behind it are new, and so are the drifts. After the first event:
+
+    0/1 0/1 2/3 -2/6 0/6 4/12 -4/24 4/48 -8/96 -8/192 32/384 -48/768 ...
+
+**The first five events of the real run** (cycle of the last visit to the short gate; words of the gates 2, 3, 4, ... soon after):
+
+    7,133,237          40231 8120 4.85e6 2.57e7 4.80e7 1.18e7 4.48e9 2.16e9 ...
+    84,359,044         40231 8120 1.04e8 3.75e7 4.46e9 2.16e9 4.33e10 ...
+    196,970,858        40231 8120 4679136755 2.13e9 4.33e10 3.52e12 7.08e11 ...
+    130,111,058,235    40231 8120 4679136755 3.65e12 7.08e11 1.17e12 ...
+    2,254,345,572,614  40231 8120 4679136755 6.23e12 ...
+
+No halt in any of them, and no other followed gate below 8,120 words. The gates in front of the growing one stand
+still, and that still part has grown: gates 1 to 3 at first, gates 1 to 4 after the third event.
+
+**How far to trust it.** The skipping was tested on the first event, which the cycle-by-cycle run reaches at the same cycle. The
+short copies (words equal mod MOD) agree on all five events for K = 14 (MOD 8192, 32768), K = 16 (16384) and K = 18 (32768); K = 16 with
+65536 agrees on the first four, where it was still running. They do not agree on the last gate followed, which is
+wrong after an event, nor on deep gates when MOD is below about 2^(K-1). The K = 18 run shows a sixth event at 2.04e15, but
+there the short gate is the last one followed, so it is not claimed.
+
+**What it means.** (1) A gate can run out only by drifting for a time of about its length, and the lengths grow quickly with depth, so
+the events come from the front outwards, ever more rarely. (2) Danger needs a neighbour below 15 words in the same few cycles.
+If the lengths then are like unrelated numbers, that chance is about 15 over the neighbour's length, at an event with
+neighbours of 10^7 words or more. That is an estimate, not a proof. (3) The doubling itself is proved now
+(next section). It explains why the skipping works in every pattern, but not which gates shrink: that is open, together
+with the gates newly made at the far end.
+
+# The period doubling, proved (25 December 2026)
+
+`lean/Doubling.lean`. While no gate is short, the marker crosses each gate once per cycle. For gate j and crossing i let
+n(i) be its words just before, f(i) its flag, a(i) = (n(i) + f(i)) mod 2 (1: the marker leaves a waiting frontier behind),
+and t(i) the visits it gets until crossing i + 1. The gate behind it has m, b, u in the same way. Then
+
+    2 u(i) = t(i) + n(i+1) + a(i+1) - 3 a(i) - 1            visits handed on
+    m(i+1) = m(i) + b(i) - a(i+1)                            words
+    b(i+1) = m(i+1) + 1 + b(i) + u(i)   mod 2                parity
+
+The first line is where the halves in the rules (every second visit is handed on; a crossing gives about n/2 visits) add up:
+the flag f cancels (`visits_next`). So the only thing that is not linear is taking the last bit.
+
+**Why the period doubles.** Let the gate in front repeat with period P: a the same, n and t up to a constant. Then u changes by
+a constant s over P as well. Let d(i) be b(i+P) - b(i) mod 2. The two lines for m and b give d(i+2) = d(i+1) + d(i) mod 2: the
+Fibonacci numbers mod 2, that is 0 0 0 ... or 1 1 0 1 1 0 ... So d repeats with period 3, whatever s is. If 3 divides P,
+then d(i+P) = d(i), so b(i+2P) = b(i): the gate behind repeats with period 2P (`doubling`), and with P itself exactly
+when d = 0. If 3 does not divide P, three terms add up to 0 and the period is 3P (`tripling`). Behind a gate of period 1 the
+j-th gate therefore repeats with period 3 * 2^j (`all_gates`), and its length after k periods is n + k c
+(`after_periods`), which is what the skipping in `py/chain.py` uses. It holds from any starting lengths and flags, so in
+every pattern, also after an event.
+
+**What is proved and what is not.** From the recurrence on, everything is a Lean theorem. `visits_next` derives the first line
+from the counts in the rules of `FrontierGate.lean`, written there as plain arithmetic. That the blocks of visits of
+neighbouring gates interleave as described (a waiting phase is over before the next crossing, which needs long gates) is not
+derived in Lean from the tape; `py/doubling_check.py` compares all three lines with the simulator's rules on gates 2 to 23 of the
+real front, 6,000 cycles: no mismatch.
+
+**What it does not say.** Over a doubled period two of every three bits are flipped, not all of them, so the drift need not
+be 0, and after an event it often is not. A gate loses at most one word per cycle, so one of L words lasts at least about L
+cycles. Two neighbours running out together is not excluded by this.
+
+# Which gates shrink, and how fast (25 December 2026)
+
+`c/drifts.cpp` runs the recurrence alone: on the real front (`real py/front_values.txt K`) and from random starts (`random`).
+Only the first point is proved; the rest is counting.
+
+**Speed.** Over a period the length of gate j changes by the ones among its own bits b minus the ones among the bits a of the gate
+in front (`words_sum`). So its speed is w_j - w_(j-1), w the share of ones. When the period doubles, exactly two of any three
+crossings in a row flip over the old period, so among each such six there are 2 to 4 ones (`two_of_three`) and w lies between
+1/3 and 2/3. Such a gate behind another such gate therefore changes by at most 1/3 word per cycle.
+
+**Two kinds of pattern.** From the first gate of period 12 on, look at the one crossing in three that does not flip over half a
+period. Shifted by a quarter of the period, either all of these flip or none does.
+
+- *Still*: all flip. Then w = 1/2, and all later gates are of the same kind, so their speed is exactly 0.
+- *Drifting*: none flips. All later gates are of this kind too, and their speeds look random, with root mean square
+  1 / sqrt(period): gate by gate smaller by a factor 1.4. Depending on the gate 34 to 50% shrink, 4 to 32% have speed 0.
+
+Which kind it is, is fixed in front: still when the visits of the last gate of period at most 6 change by an odd number over its period,
+drifting when by an even number. 8,400 random starts, about half of each kind; more than 60,000 pairs of neighbours; no exception. In the
+real run the first pattern is of the still kind (speed 0 from gate 7 to gate 29, as far as it was run), and the
+four after it are of the drifting kind (after the fifth event too few gates are known to tell).
+
+**Some gate always shrinks.** All 6,400 random starts tested for it have a shrinking gate, mostly within the first few. A reason: the
+first gate that is not constant has w = 1/3 or 2/3. With 1/3 the constant part in front has w = 1 and that gate shrinks at once; with
+2/3 the shares behind it cannot go higher and go down towards 1/2 somewhere, and there a gate shrinks. So the front never comes to
+rest: events go on for ever, unless the machine halts. A proof of non-halting by a last, stable pattern is ruled out as far as
+this goes.
+
+**How rare are two short neighbours?** (estimate) A shrinking gate of L words and period p lasts about L sqrt(p) cycles, so with lengths that grow
+about fivefold per gate the events come from the front outwards. After the fifth event the moving gates have 6e12 words or
+more. If a neighbour's length at an event is like a random number below its size, it is under 15 with chance about
+15 / 6e12 = 2.5e-12, and the chances of the later events fall about as fast as the lengths grow. The sum is of the order of
+1e-11. This takes for granted that the gates newly made at the far end keep growing as they have so far.

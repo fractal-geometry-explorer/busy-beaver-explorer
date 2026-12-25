@@ -242,7 +242,29 @@ gate: never a waiting frontier on both sides of a gate of one or two words, and 
 The first is settled by a finite graph, by computation (`c/shortgraph.cpp`; notes, "Short gates as a finite
 graph"): a gate running down from three or more words between two long ones is used up without a halt, whenever the
 markers arrive. With two short neighbours the same graph does reach the halt, from nearly every start, if the markers
-arrive at the worst moments; with random arrival times 38 of 13,800 trials halted. The second depends on how the lengths of far gates come out, and nothing here controls that yet.
+arrive at the worst moments; with random arrival times 38 of 13,800 trials halted. The second depends on how the lengths of far gates come out.
+
+**The chain of used-up gates** (`py/chain.py`; notes, section of that name; computation). As long as no front gate is
+short, each one repeats exactly: gate 4 every 3 cycles, gates 5 and 6 every 6, and from there the period doubles from gate to
+gate. So whole stretches can be skipped, and the front followed from one used-up gate to the next. A used-up gate
+is not just gone: its two neighbours join into one long gate, and a new repeating pattern starts. The first five
+end at cycles 7,133,237, then 84,359,044, then 196,970,858, then 130,111,058,235, and 2,254,345,572,614. None halts, and
+in each the other gates followed have at least 8,120 words (the third gate, which does not change), so no two short
+gates met. This covers only the front gates that were followed, not those far behind, and it is not yet a reason for all time.
+
+**The doubling is proved** (`lean/Doubling.lean`; notes, last section). As long as no gate is short, the numbers of one gate follow
+from those of the gate in front by a short recurrence. For that recurrence it is a theorem that a gate repeats with at most
+twice the period of the gate in front (three times, at the first step), so the j-th with period 3·2ʲ, its length up
+to a constant change. This is true from any starting lengths, so in every new pattern too. That the machine follows the recurrence is
+checked against the simulator's rules (`py/doubling_check.py`, 22 gates, 6,000 cycles) and not yet derived from the tape in
+Lean.
+
+**Which gates shrink** (`c/drifts.cpp`; notes, last section; counted, not proved, except the limits on the speed). There are two kinds
+of pattern, and the first few gates decide which one it is. In the *still* kind all far gates have speed exactly 0. In the
+*drifting* kind they keep drifting, with typical speed 1/√period, so 1.4 times slower from gate to gate, and 34 to 50% of them
+shrink. The first pattern of the real run is still, the next four are drifting. In all 6,400 random starts tested some
+gate shrinks, so the front never comes to rest and gates keep running out. Two neighbours short together would then be a
+coincidence: roughly one chance in 10¹¹ for the whole future, if the lengths behave like unrelated numbers. That is an estimate, not a proof.
 
 ### In Lean: the frontier rules and the cycle
 

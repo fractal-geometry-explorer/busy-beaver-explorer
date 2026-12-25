@@ -511,7 +511,66 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
   1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB, with the row 0 0 (step 95).
 - *Not proved:* that `move` can always go on. `runs_forever` (one for each machine) says that this would settle the machines: neither would halt.
 - *Test.* 1,000 moves from both rows and from the two rows after the steady regime (b = 41 and 66), 15 to 19 million steps each: after every move the machine has the same whole tape.
-- *Next.* State the loss of the gap for this map: which rows bring two walls together, and what the row looks like one round later.
+
+**Rows that bring two walls together** (`lean/Settled.lean`, proved in the kernel; `py/walk_rule.py`, `c/walk.cpp`, tests and counts).
+
+- *What a tape shows.* `Shows n S R`: the head finds the tokens S 0, S 1, ... in R one after the other, whatever visits come between, with the walls already in R taken
+  into account; n bounds how far this is claimed. `Shows.cons` and `Shows.wall` build it up from tokens and walls, `Shows.front` sends a wall in.
+- *One wall* changes S to `pass S`: in each pair (a, b) with a > 0 it becomes (a - 1, b + 1), and (0, b) stays. This needs `Clear S`: no pair 0 0 followed by a 0 (a bad meeting).
+- *The left end is a walk* (`left_step`): with the number j and the next token z it goes to j + z - 1 and sends j walls together, which run over what is behind z. With j = z = 0
+  it skips a token (`left_skip`). So two walls leave together iff j > 1. A gap of tokens 1 keeps the number 0, and no wall leaves.
+- *One round later* (`two_walls`): two walls together in front of x y 1<sup>k+1</sup> E become x y+2 (0 2)<sup>k+2</sup> 3 1 0 0 0 1 E in k + 8 visits. One wall leaves
+  x y+1 (0 2)<sup>k+1</sup> 0 0 0 1 E (`arrive_some`). The token 3 raises the number by 2 when it is eaten.
+- *Three walls that stay* (`three_stay_long`): the number 3 in front of 1 0 0 0 0 1<sup>m</sup> eats all m tokens and is 3 in front of 1 0 0 0 0 again. The walls have a bad
+  meeting there and none leaves.
+- *Test.* 400 random rows, 92 rows of the runs from blank tape (up to the first wall): 11,160 steps, 2,098 of them with two walls or more, none wrong.
+- *In the runs from blank tape* (3&middot;10<sup>9</sup> steps, `walk.cpp`):
+
+| number | 0 | 1 | 2 | 3 | 4 | 5 | 6 | 7 |
+|---|---|---|---|---|---|---|---|---|
+| state A, 4,721 steps of the walk | 4,176 | 398 | 95 | 41 | 5 | 4 | 1 | 1 |
+| state B, 4,748 steps | 4,092 | 504 | 108 | 33 | 5 | 4 | 1 | 1 |
+
+  Each stretch of 40 steps or more with the same number has the number 0: there the left end eats a gap and sends nothing.
+- *Not covered:* bad meetings (`Clear` is assumed), three or more walls together at the right end, and two walls that come close on the way because one of them is held up.
+
+**A whole round** (`lean/Round.lean`, proved in the kernel; `py/round_walk.py`, tests and counts).
+
+- *The right end included.* `Ends n L S R` is `Shows` for a real tape: R shows the tokens S, L of them are there, and the end E makes one more at each visit. A wall sent into it
+  changes S to `passEnd L S`: `pass` on the first 2L places, then 0 0 0, then 1 for ever; and L grows by 1. `ends_row`: every row of tokens in front of E is such a tape.
+- *The walk as a program* (`Walk.step`): number j, count L, tokens. It takes z; if j = z = 0 the token behind it becomes the number and L stays; otherwise j walls are sent, the
+  number becomes j + z - 1 and L grows by j + 2. It stops when a wall has a bad meeting (`ClearEnd`: a pair 0 0 followed by 0, or a 0 in the last place before the end).
+- *Theorem.* `walk_sound`: the machine follows the walk, at least one step of the machine for each of the walk. `walk_forever`: if the walk from a row never stops, the machine never halts there.
+- *Where a wall writes.* A step moves the place where the next wall writes by 5 places and 2 more for each wall it sends, and a skipped pair by 2. So two walls sent one after the other write 7 places apart.
+- *Two walls together* (`two_meet`): the second meets the 0 0 0 of the first, always. So a walk that goes on has only the numbers 0 and 1.
+- *Test.* 1,503 rows, 12,695 tokens taken, the same as in the map in all rows.
+- *Rows that go on* (measured). 874 of 9,837 starts with up to 7 tokens 0, 1, 2 have no bad meeting in 2,000 steps, the smallest with walls is 1; 1 0. The word 2 1 0 gives words of 25,
+  103, 413 and 1,723 tokens, built from fixed blocks with stretches 1<sup>m</sup> and (02 ...) of m = 15, 65, 315 places in between, each 5m - 10 after the one before.
+- *Not the two machines.* From blank tape the walk stops after 9 steps (state A, row 0 1 0) and 7 (state B, row 0 0).
+
+**With bad meetings** (`py/groups.py`, `c/walk.cpp`, measured; `lean/Groups.lean`, proved in the kernel).
+
+- *A group by itself* (`group_alone`): a row with some walls and the tokens behind them is followed for m visits (`alone`); of the rest of the tape only the number k of visits that
+  come through is kept. The result holds for every rest. `group_sent`: the same for walls that are sent in. In a bad meeting k falls behind m.
+- *The program* (`groups.py`) keeps the tape as groups of walls with settled tokens between them. Each group owes the tape behind it the visits that came through. They are done only when
+  the tokens behind the group run out. If the next group is right there, the two go on as one, and at the end of the tape the group goes on together with the end. The rules are those of
+  `right_end.py`, so nothing is approximated; the program itself is not proved.
+- *One group at a time is not enough.* A program that finishes each group before the next one is sent is right while groups stay apart, but from blank tape two groups touch after 13 (state A)
+  and 11 (state B) tokens.
+- *Test.* The first 400 tokens agree with the map. The numbers at the left end agree with the plain run for 3&middot;10<sup>9</sup> steps: 4,721 and 4,748 numbers. The
+  very first one of state A comes before the row 0 1 0 and is left out.
+- *What happens to the groups*, first 6,000 tokens taken from blank tape. A group that has met another one goes on as one with it, so the lines below do not add up to the number sent:
+
+| | state A | state B |
+|---|---|---|
+| groups sent: one wall, two, three or more | 436, 102, 54 | 625, 123, 45 |
+| at the right end alone, no bad meeting before | 115 | 134 |
+| at the right end alone, after a bad meeting | 52 | 66 |
+| meets another group on the way | 128 | 144 |
+| meets the right end while a group is still there | 82 | 96 |
+| all its walls gone on the way | 69 | 68 |
+
+- *Next.* Which groups meet: a table of pairs of groups by their distance, as for single walls, and whether the distances at which they meet stay bounded.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

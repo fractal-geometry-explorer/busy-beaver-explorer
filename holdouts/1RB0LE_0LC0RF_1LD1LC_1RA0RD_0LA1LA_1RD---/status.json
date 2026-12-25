@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 5 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves the exact way a halt would happen (<code>D&gt;0 0 1 1</code>, D moving right) and that the other way in is harmless; the C simulator finds no halt in the first 10<sup>11</sup> steps, and the halting pattern never comes close to appearing. No invariant that excludes it is known."
+  "<b>The question is open.</b> Lean proves the exact way a halt would happen (<code>D&gt;0 0 1 1</code>, D moving right) and that the other way in is harmless; the C simulator finds no halt in the first 10<sup>11</sup> steps, and a calculation modulo 2 finds none in the first 6&middot;10<sup>17</sup>. No invariant that excludes it is known."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -24,7 +24,7 @@
   "target": "unknown",
   "model": "A halt needs D, moving right, to read 0 0 1 1; the tape is irregular, and tapes resampled from its own blocks never halt while uniform random tapes do, which points to a block-level invariant rather than a random target.",
   "proof": "No random model yet.",
-  "basis": "digest VERDICT and next step (random-tape screen); no halt in 10^11 steps",
+  "basis": "digest VERDICT and next step (random-tape screen); no halt in 10^11 steps; parity calculation to 200 million levels, no halt (25 December 2026)",
   "confidence": "medium"
  },
  "claims": [
@@ -84,6 +84,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 200 million levels, beyond 6&middot;10<sup>17</sup> steps",
+   "text": "The left side of the tape is linear modulo 2: every four cells (a level) pass on a running parity of the signal they receive, the structure that decided 1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB. So 2<sup>k</sup> levels are one division by 1 + x<sup>2<sup>k</sup></sup>, and only the last few hundred cells at the left end have to be simulated. Followed this way, the machine does not halt in the first 200,000,000 levels, which is more than 6&middot;10<sup>17</sup> steps. The calculation agrees with the raw machine on 1,500 of 1,500 levels. Whether the front can halt at all is not known: three random signals did not halt in 100 million levels each either (25 December 2026).",
+   "where": "<code>c/parity_front.cpp</code>, README"
+  },
+  {
+   "level": "trusted",
    "title": "What D sees when it reads 0",
    "text": "In the first 2&middot;10<sup>9</sup> steps D reads 0 about 243 million times. The next three cells are <code>0 1 0</code> (79%), <code>1 1 1</code>, <code>0 0 0</code> (10% each), rarely <code>1 1 0</code>, <code>1 0 0</code>, <code>0 0 1</code> or <code>1 0 1</code>, and never the halting <code>0 1 1</code>. A reads 0 in front of <code>1 1</code> never.",
    "where": "<code>c/ctx.c</code>"
@@ -126,12 +132,12 @@
   "python3 holdouts/1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---/py/route.py        # rewrites lean/Route.lean"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this machine has run 10<sup>11</sup> steps without stopping. Its head sweeps across a tape of short, irregular runs of 1s. This page runs the real machine in your browser and shows the one pattern that would make it stop.",
+  "lede": "Nobody knows. Started on a blank tape, this machine does not stop in its first 6&middot;10<sup>17</sup> steps, by a calculation that follows its left end. Its head sweeps across a tape of short, irregular runs of 1s. This page runs the real machine in your browser and shows the one pattern that would make it stop.",
   "facts": [
    {
     "level": "trusted",
-    "value": "10<sup>11</sup> steps",
-    "text": "No halt in the C simulator."
+    "value": "6&middot;10<sup>17</sup> steps",
+    "text": "No halt, by a calculation modulo 2 checked against the raw machine."
    },
    {
     "level": "kernel",

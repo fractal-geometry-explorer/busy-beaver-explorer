@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The run is a sequence of cycles. Cycle n starts at <code>P 1^3 0^K 1 E&gt;0</code> with a gap of K &asymp; 3&middot;2<sup>n</sup> zeros. Sweeps then fill the gap from the right, four 0s per sweep; one pass to the left end and one back rewrite the prefix P and open the next gap, K' = 2K &minus; c. Lean proves the fill sweep and any number of them at once (kernel), and that the run from blank tape follows them. A C simulator that jumps over the fill sweeps runs 28 cycles, 1.06&middot;10<sup>17</sup> steps, with no halt; it agrees exactly with direct simulation through cycle 12. The prefix holds smaller gaps that grow by factors near 1.36 to 1.5 per cycle, an irregular hierarchy with no visible closed form. The next prefix depends only on the prefix and K mod 4 (proved in Lean for every prefix and every long gap). Large gaps inside the prefix act as walls: the part to the left of one goes through a cycle of its own (also proved, for islands <code>1^3</code> and gaps not too short for their left neighbours). In tests, the word before the first one takes only 209 values, none leading to a halt. This suggests that the machine never halts, but it is not proved.</p>
+      <p><b>The question is open.</b> The run is a sequence of cycles. Cycle n starts at <code>P 1^3 0^K 1 E&gt;0</code> with a gap of K &asymp; 3&middot;2<sup>n</sup> zeros. Sweeps then fill the gap from the right, four 0s per sweep; one pass to the left end and one back rewrite the prefix P and open the next gap, K' = 2K &minus; c. Lean proves the fill sweep and any number of them at once (kernel), and that the run from blank tape follows them. A C simulator that jumps over the fill sweeps runs 28 cycles, 1.06&middot;10<sup>17</sup> steps, with no halt; it agrees exactly with direct simulation through cycle 12. A newer one that keeps the gaps as big numbers runs 125,000 cycles, more than 10<sup>75,000</sup> steps, with no halt. The prefix holds smaller gaps that grow by factors near 1.36 to 1.5 per cycle, an irregular hierarchy with no visible closed form. The next prefix depends only on the prefix and K mod 4 (proved in Lean for every prefix and every long gap). Large gaps inside the prefix act as walls: the part to the left of one goes through a cycle of its own (also proved, for islands <code>1^3</code> and gaps not too short for their left neighbours). In tests, the word before the first one takes only 209 values, none leading to a halt. This suggests that the machine never halts, but it is not proved.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -144,6 +144,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Long gaps inside the word are walls</h3>
         <p>Let the word be <code>A 0^g 1^3</code> with A any finite word, and K = 1 or 3 mod 4. If g and K are long enough (the bounds are explicit), the next word is <code>A' 0^(2p) 1^3</code>, where A' is what the mod 4 rule gives for A alone with a remainder set by g mod 4, 2p is about 3g/2, and K' is about 2K &minus; g/2 (<code>gap_law</code>). The rule can be applied to its own result, so it covers <code>A 0^g1 1^3 0^g2 1^3 &hellip;</code> with any number of gaps (<code>gap_trip</code>). For K even, nothing left of the last three zeros of the gap is touched (<code>stay0</code>, <code>stay2</code>).</p>
         <p class="where"><code>lean/Walls.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A gap too short for its left neighbour</h3>
+        <p>When the block of pairs behind the front block is used up, the next sweep joins the front block (n pairs), the empty one and the one after it (m pairs) into one block of n + 4 + m pairs, and the sweeps go on (<code>sweep_join</code>, <code>sweeps_join</code>). So a gap less than about a third as long as the one to its left disappears.</p>
+        <p class="where"><code>lean/Short.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The leftmost word has a closed table of 83 words</h3>
+        <p>From each of 83 words, with 1 or 3 zeros left and at least 6 pairs, the head's trip into the word ends without a halt and leaves one of the 83 words again, followed by zeros only or by at least 13 zeros and a rest (<code>left_table</code>). This covers the word before the first long gap, not the words further right.</p>
+        <p class="where"><code>lean/LeftTable.lean</code> (<code>lean/check_table.sh</code>, 3 minutes)</p>
       </div>
       <div class="card">
         <h3>No halt in the first 10,000 steps</h3>
@@ -207,8 +217,13 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/check_walls.py</code></p>
       </div>
       <div class="card">
+        <h3>No halt in 125,000 cycles, more than 10<sup>75,000</sup> steps</h3>
+        <p><code>c/exactcycles.cpp</code> follows the run from cycle 5 on, with every long gap as one big number and the moves proved in Lean (sweeps, joins, blocks turned into zeros); everything else is run cell by cell. It agrees with <code>c/cyc17.c</code> in K and the whole word at the 23 starts from cycle 5 to 27, and reached cycle 125,000 (K above 2<sup>125,001</sup>) with no halt. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>c/exactcycles.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>The left end takes 209 words</h3>
-        <p>In 5.9 million cycles in which every gap of 33 or more zeros got a new random odd length, there was no halt, and the word before the first such gap took 209 values. In the machine's own run (accelerated, 2,042 cycles, 10<sup>1,233</sup> steps) every cycle after the fifth has one of these words there.</p>
+        <p>In 5.9 million cycles in which every gap of 33 or more zeros got a new random odd length, there was no halt, and the word before the first such gap took 209 values. In the machine's own run (accelerated, 2,042 cycles, 10<sup>1,233</sup> steps) every cycle after the fifth has one of these words there. The claim 'The leftmost word has a closed table of 83 words' has since proved a sharper statement.</p>
         <p class="where"><code>c/freegaps.c</code>, <code>py/check_map.py far 60</code></p>
       </div>
     </div>
@@ -231,7 +246,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>Probably a finite table</h3>
-        <p>Large gaps act as walls (proved for islands <code>1^3</code>). If each stretch between two walls moves through a finite table, the machine never halts. Missing: what happens when a gap is much shorter than the one to its left, other islands, and whether the stretches between later gaps are finite in number (806 were seen in 512,000 cycles and the count still grows slowly). A closure that keeps the right side exactly and cuts the left side at large gaps reached a halt for every cut tried (6 to 41 zeros), on paths the machine does not follow.</p>
+        <p>Large gaps act as walls (proved for islands <code>1^3</code>). If each stretch between two walls moves through a finite table, the machine never halts. The leftmost word has such a table (proved, 83 words). With random remainders the left part of the tape showed 32 islands between gaps of 16 or more and no halt in 10 million cycles, and forced coincidences gave more islands but no halt (<code>c/randomgaps.cpp</code>). Missing: a closed table for the islands further right; whether the stretches between later gaps are finite in number (806 were seen in 512,000 cycles and the count still grows slowly). A closure that keeps the right side exactly and cuts the left side at large gaps reached a halt for every cut tried (6 to 41 zeros), on paths the machine does not follow.</p>
         <p class="where">README</p>
       </div>
     </div>
@@ -247,6 +262,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-check">Check it yourself</h2>
     <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check.sh
+holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check_table.sh      # the closed table of the leftmost word, 3 minutes
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/gen_gadgets.py      # rewrites lean/Gadgets.lean
 gcc -O2 -o cyc17 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/cyc17.c &amp;&amp; ./cyc17 2000000 12 nojump &amp;&amp; ./cyc17 2000000 12
 ./cyc17 1500000000 60      # 28 cycles, about 2 minutes, 1.5 GB
