@@ -10,23 +10,23 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 20 November 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The left end runs a binary decrement over bits separated by blocks of <code>10</code> (proved in Lean for every number of borrows, and many decrements at once); a halt needs the head in A on four 0s in a row (proved in Lean), which the counter makes only when two neighbouring blocks are empty at once. Perturbing the block lengths of a real configuration makes the machine halt, so non-halting depends on the arithmetic of the lengths; the rewriting rule for an empty block is not yet decoded.",
+  "<b>The question is open.</b> The left end runs a binary decrement over bits separated by blocks of <code>10</code> (proved in Lean for every number of borrows, and many decrements at once); a halt needs the head in A on four 0s in a row (proved in Lean), which the counter makes only when two neighbouring blocks are empty at once. Perturbing the block lengths of a real configuration makes the machine halt, so non-halting depends on the arithmetic of the lengths; the rewriting rule for an empty block is now known from simulation, and by it a halt still to come has a chance of about 10<sup>-5</sup> (heuristic).",
   "<b>Proved bound.</b> Lean shows no halt in the first 10<sup>1000</sup> steps: a run-length simulator, proved correct, that makes every run of regular decrements in one jump (<code>native_decide</code>)."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "not computed",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "model",
+  "asof": "25 December 2026",
+  "log10_p_ever": -5,
+  "p_ever": "about 10^-5 (heuristic)",
+  "p_hunt": "negligible: the model run already covers 10^300 visits, and the Lean bound 10^1000 steps",
+  "outlook": "unlikely",
+  "route": "proof",
   "target": "exact",
-  "model": "A halt needs two neighbouring blocks of the binary counter to run out together; block j pays 2^j copies per right-end event, so each block is a clock and a halt needs two clocks to expire at once. Random block lengths make it halt (3 of 300 runs with the real parity within 5*10^7 steps), but the rewrite at an empty block is not decoded, so the coincidence rate on the real run is not known.",
-  "proof": "Two growing numbers must coincide exactly; no congruence can exclude that, so a proof needs control of sizes along a chaotic orbit (Collatz-hard).",
-  "basis": "Status claims 'A halt needs four 0s in a row', 'Non-halting depends on the block lengths' (c/pert.c), README 'For later' item 3.",
-  "confidence": "low"
+  "model": "Binary counter whose digits are one-cell walls; the gap behind a digit loses one copy each time the digit goes from 0 to 1. A halt needs two walls 0 to touch when the gap in front of them is exactly 1. Sum of 1/gap over the touches after 10^10 visits (to 10^300): 3.2*10^-5, nearly all from one touch with gap 31,177; later ones add about 10^-7.",
+  "proof": "The gaps at the touches are frozen numbers from the early run or of the size of the visit count; nothing found excludes the value 1.",
+  "basis": "new: py/walls.py (observed rules, exact on 60,000 random words and on 17,902 visits of the run)",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -129,9 +129,21 @@
    "where": "<code>python3 tools/py/bbtools/regaccel.py 1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD 4 1200</code>; <code>holdouts/regaccel.json</code>"
   },
   {
+   "level": "heuristic",
+   "title": "The rewriting rule when a block is empty",
+   "text": "In the form <code>F&gt; 0 1 (10)^a0 s1 (10)^a1 &hellip;</code> the one-cell walls s are the digits of a binary counter. Walls 0 and 1 that touch vanish; walls 0 and 0 that touch are opened to a gap of 2, or removed, depending on the mode of the way back; an overflow adds a digit at the right end and one at the left. Taken from the model of 1RB0RE_0RC1RE_1RD1LE_0LE---_1RA1LF_1RF0LC (same table, another start) and completed for short gaps. Observed, not proved: equal to the machine on 60,000 random words and at all 17,902 visits of this run up to 3&middot;10<sup>8</sup> steps.",
+   "where": "<code>py/walls.py</code> (<code>random</code>, <code>run</code>), <code>c/visit.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "No halt in 10<sup>300</sup> visits of the model",
+   "text": "Jumping over plain counting, the model runs 10<sup>300</sup> left-end visits (5.95&middot;10<sup>599</sup> steps) without a halt. A halt needs the gap in front of two touching walls 0 to be 1; the smallest was 11 (visit 17), and 31,177 after 10<sup>10</sup> visits. The sum of 1/gap over those later touches is 3.2&middot;10<sup>-5</sup>.",
+   "where": "<code>py/walls.py far 300 500</code> (some minutes)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. It halts exactly if two neighbouring blocks are ever empty together with zero bits around them; the rule that rewrites the list when the borrow meets an empty block is not decoded, so this is not yet a question about a map.",
+   "text": "Not known. It halts exactly if the head meets four 0s in a row in state A, which in the walls model, as long as the other gaps nearby are not short, needs two walls 0 to touch when the gap in front of them is exactly 1. Nothing found excludes that.",
    "where": ""
   },
   {
@@ -146,10 +158,13 @@
   "holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/lean/check.sh",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD 1000000000",
   "holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/lean/check_big.sh          # 10^300 steps, about 110 s",
-  "holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/lean/check_far.sh          # 10^1000 steps, about 30 minutes"
+  "holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/lean/check_far.sh          # 10^1000 steps, about 30 minutes",
+  "python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py random 1",
+  "python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py run",
+  "python3 holdouts/1RB1LF_1RC0RA_0RD1RA_1RE1LA_0LA---_1RF0LD/py/walls.py far 150 60"
  ],
  "explainer": {
-  "lede": "Nobody knows. The left end of the tape is a binary counter: one-cell bits between blocks of 10s, and every time a bit is cleared the block after it pays one copy. It can only halt if two neighbouring blocks run out at the same time.",
+  "lede": "Nobody knows, but it probably runs forever. The left end of the tape is a binary counter: one-cell bits between blocks of 10s, and every time a bit is cleared the block after it pays one copy. It can only halt if two neighbouring blocks run out at the same time, and we estimate the chance of that at about one in 100,000.",
   "facts": [
    {
     "level": "native",
@@ -210,6 +225,16 @@
     ]
    },
    {
+    "id": "empty-blocks",
+    "eyebrow": "The rare moments",
+    "heading": "What happens when a block runs out",
+    "html": [
+     "<p>Look at the tape one moment later, when the head stands in F at the left end. The bits are then one-cell walls between stretches of <code>10</code>, and each visit adds one to the binary number they spell. Every time a wall goes from digit 0 to digit 1, the stretch behind it loses one copy, so neighbouring walls drift together.</p>",
+     "<p>When two walls touch, there are two cases. A wall 0 next to a wall 1: both disappear. Two walls 0: the way back opens a gap of 2 between them again and shortens the stretch in front by one, and a new lowest digit appears at the left end. The machine halts only if that stretch in front has length exactly 1.</p>",
+     "<p>These rules come from simulation and match the machine at every visit we compared. Following them for 10<sup>300</sup> visits gives thousands of such touches. The stretch in front was never shorter than 11, and never shorter than 31,177 after the first 10<sup>10</sup> visits. So a halt still to come has a chance of about one in 100,000. That is an estimate, not a proof.</p>"
+    ]
+   },
+   {
     "id": "shape",
     "eyebrow": "First look",
     "heading": "The shape of the run",
@@ -232,6 +257,6 @@
    }
   ]
  },
- "summary": "A binary counter whose bits sit between blocks of 10s, each block paying one copy when its bit is cleared; a halt needs two neighbouring blocks to run out together, which depends on the block lengths themselves.",
+ "summary": "A binary counter whose bits sit between blocks of 10s, each block paying one copy when its bit is cleared; a halt needs two neighbouring blocks to run out together. The rule for an empty block is known from simulation; followed for 10<sup>300</sup> visits without a halt, chance of a later one about 10<sup>-5</sup>.",
  "decision": "open"
 }

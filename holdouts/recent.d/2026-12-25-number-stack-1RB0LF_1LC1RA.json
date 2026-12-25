@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "decode",
+ "title": "A stack of numbers: halting needs one rare coincidence",
+ "text": "The tape of 1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD is a list of numbers, and the full map on that list is found: count down, store a number, or take one back and write a run half as long. It agrees with the machine on 17,246 random steps. The remainders mod 3 keep a fixed pattern in which nothing halts, except when a single run of length exactly 1 or 2 is left at one moment. Followed to a tape of about 10<sup>448</sup> cells this never happened, and 120,000 tapes started at that moment did not halt either. The machine is not decided.",
+ "rests": "programs (map checked on cases, not proved for all lengths)",
+ "machines": [
+  "1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD"
+ ]
+}

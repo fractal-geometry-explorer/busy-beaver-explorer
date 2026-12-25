@@ -227,6 +227,15 @@ at the letter boundaries during a phase end), `events.py T1 T2` (every call into
 `evc.c STEPS` (call events of every phase) and `sigc.c STEPS [WORD 1]` with `sigan.py` (cleanup values at every
 boundary; with a word, one phase from that word), `trans.py` / `fit.py` / `chain.py` (the cleanup engine).
 
+## The same map for the other machines with this table (25 December 2026)
+
+`lean/Starts.lean` (kernel) proves that the phase map of `lean/PhaseMap.lean`, started in another state, decides the other holdouts with this table:
+
+| machine | start state | theorem |
+|---|---|---|
+| `1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---` | E | `startE_halts_iff` |
+| `1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---` | C | `startC_halts_iff` |
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

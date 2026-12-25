@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 21 November 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.64·10<sup>202</sup> steps, no halt. A halt can only come at a phase end.</p>
+      <p><b>The question is open.</b> Same table as 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE (renamed, mirrored): a clock at the right end, block +2 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 3.64·10<sup>202</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by three holdouts, reaches a halt from state C.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -140,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The table is the table of 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE renamed (A→D, B→E, C→A, D→F, E→B, F→C, mirrored). At the right end a block grows by 2 per tick, and tick k applies one word map P (one trip of the head into the word) 2<sup>k</sup> times, for every k and every word, whenever the 2<sup>k</sup> trips all return; with the exact step count.</p>
         <p class="where"><code>tick</code>, <code>tick_right_end</code>, <code>lean/MirrorBridge.lean</code> (<code>MirrorClock.lean</code>, written by <code>holdouts/R02-clock-word/py/gen_clockx.py</code>)</p>
       </div>
+      <div class="card">
+        <h3>One phase map for the three machines with this table</h3>
+        <p>The machine halts from blank tape if and only if the orbit of the phase map, started in state C, reaches a halt. No hypothesis. The table is that of 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE in a mirror with the states renamed. The same map from other start states decides the other machines with the table.</p>
+        <p class="where"><code>startC_halts_iff</code>, <code>holdouts/1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/Starts.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -170,6 +175,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Clock run: no halt to 3.64·10<sup>202</sup> steps</h3>
         <p>The exact accelerated clock simulator agrees with tools/c/tmrun.c at all 132 visits of the clock end in the first 2&middot;10<sup>9</sup> steps and follows the run past 3.64·10<sup>202</sup> steps (30 phases) without a halt. A halt can only come at a phase end, when a trip does not return.</p>
         <p class="where"><code>holdouts/R02-clock-word/py/runx.py</code>, <code>out/run_1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---.txt</code></p>
+      </div>
+      <div class="card">
+        <h3>The phase map on this run</h3>
+        <p>In the first 12 failed ticks, 360 redrawn stacks gave no halt, so only the word matters. The word comes close: at each of the 12 events, 33 to 150 of the 256 possible first 8 cells would halt, and the real ones are 1 or 2 cells away from one of those. Five of the seven fronts seen would halt at one of the other events. All 28 map steps in the first 6&middot;10<sup>6</sup> steps match the plain run.</p>
+        <p class="where"><code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>orbitcheck.py</code></p>
       </div>
       <div class="card">
         <h3>Related holdouts</h3>

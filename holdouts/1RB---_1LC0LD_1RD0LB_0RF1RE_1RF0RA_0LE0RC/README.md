@@ -13,6 +13,14 @@ bbchallenge id 99408.
 
 ## Status
 
+**25 December 2026.** The exact map is proved in Lean, together with that of the same-table holdout
+[`1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB`](../1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/README.md#the-exact-map-25-december-2026): this machine is
+that table started in state E. Read as a word of `s = 10`, `T = 1110` and three markers, every trip of the head from the right
+end is one step of an explicit map, and the machine never halts if the map stays defined (`not_halts_E` in that folder's
+`lean/Trains.lean`; the run enters the map at step 21,931). It stays defined for more than 400,000 reloads, a number of trips
+with about 30,600 digits (`py/train_map.py` there). Some words of the same shape do halt, so the question stays open; the chance of
+a halt is below 10^-1000 in a simple model. This replaces the observed map further down.
+
 **7 December 2026.** One round trip of the steady phase is now a kernel-checked rule (`lean/Rules.lean`), and the walk-back phase is described below as an observed map (`py/runs.py`). The machine is still open.
 
 **Open.** Long runs of 4-cell and 2-cell words, converted run by run; at the end one 1011 becomes three 10 every five visits, and the runs left behind have nearly doubling lengths (991, 1981, 3966, 7939): a binary-like hierarchy, not decoded.

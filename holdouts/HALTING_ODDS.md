@@ -299,7 +299,7 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | decode first | [`1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD`](1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF`](1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB`](1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/README.md) | no model yet | not estimated (no model) | unknown | medium |
-| decode first | [`1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD`](1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/README.md) | no model yet | unknown | unknown | medium |
+| a proof is the only route | [`1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD`](1RB0LF_1LC1RA_0RD1LB_0LA0RE_1RC1RB_---0LD/README.md) | below 10^-400 | negligible | exact | medium |
 | decode first | [`1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF`](1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF`](1RB0LF_1RC0RB_0RD0RA_1RE1LE_1RF---_1LA1LF/README.md) | no model yet | unknown | unknown | medium |
 | decode first | [`1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---`](1RB0LF_1RC0RB_1LD0RA_0LE0LC_1LB1LF_1LD---/README.md) | no model yet | unknown | unknown | low |

@@ -156,6 +156,18 @@ gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1
 - [`pages/holdouts/1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/explainer.html`](../../pages/holdouts/1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/explainer.html)
 - [`pages/holdouts/1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/proof-status.html`](../../pages/holdouts/1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/proof-status.html)
 
+## The phase map: one map for the four machines with this table (25 December 2026)
+
+Lean (kernel) proves, with no hypothesis, that this machine halts from blank tape exactly when the orbit of the phase map from state D reaches `halt`: `startD_halts_iff` in `../1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/Starts.lean`.
+One step of the map does all the ticks the zeros and the trips allow, then runs cell by cell to the next tick start (`tools/lean/TM/ClockPhase.lean`).
+The table is that of `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`, with the states renamed, started in its state D.
+The same map, from other start states, decides the other machines with this table: `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`, `1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD`, `1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---`.
+
+The two counters of this page are the clock seen from outside: the left counter L is the growing block with its stack of zeros, and each restructure after an overflow of W is a failed tick (the seven known ones all appear among them, and the next comes at about 10^38 steps). The map covers the restructures too, with no gap. The words of the clock lie in the small language L1 (runs of 1s of length 1 or 2 mod 4, single 0s between them, the last run 2 mod 4) on all four machines with this table: 8,109 words seen on this run, none outside. So the two lemmas that would finish the table (a trip into a word of L1 never halts and leaves a word of L1; the run after a failed tick ends with a word of L1) would settle all four. In the first 7 failed ticks, 140 redrawn stacks gave no halt (9 trials reached the step limit), and none of the 256 possible first 8 cells of the word halts at the first 6.
+
+Check: the map's tick starts, computed by `R02-clock-word/py/cwmodel.py`, all occur in order in the plain run: 65 map steps in the first 6·10^6 steps (`R02-clock-word/py/orbitcheck.py`). The accelerated simulator agrees with `tools/c/tmrun.c` at all 66 visits of the clock end in 2·10^9 steps, and the map runs past 10^38 steps (522 map steps, 11 failed ticks) without a halt.
+Whether the orbit reaches `halt` is open.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

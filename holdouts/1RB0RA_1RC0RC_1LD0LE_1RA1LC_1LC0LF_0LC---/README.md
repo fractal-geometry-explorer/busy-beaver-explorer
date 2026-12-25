@@ -583,6 +583,17 @@ python3 holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py/roundmap.py run 62
 cd holdouts/1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/py && python3 potential.py rounds 48 && python3 potential.py random 3000 && python3 potential.py laws 30 && python3 potential.py structure 26 && python3 potential.py psi 40 && python3 qweight.py law 30 && python3 qweight.py random 100000 && python3 qweight.py images 14
 ```
 
+## The phase map: one map for the four machines with this table (25 December 2026)
+
+Lean (kernel) proves, with no hypothesis, that this machine halts from blank tape exactly when the orbit of the phase map from state A reaches `halt`: `halts_iff` in `lean/PhaseMap.lean`.
+One step of the map does all the ticks the zeros and the trips allow, then runs cell by cell to the next tick start (`tools/lean/TM/ClockPhase.lean`).
+The same map, from other start states, decides the other machines with this table: `1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---`, `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---`, `1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---`.
+
+The round map (`lean/Round.lean`) describes the same run in larger steps; it needs each round to be defined, while this statement has no hypothesis.
+
+Check: the map's tick starts, computed by `R02-clock-word/py/cwmodel.py`, all occur in order in the plain run: 9 map steps in the first 6·10^6 steps (`R02-clock-word/py/orbitcheck.py`).
+Whether the orbit reaches `halt` is open.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

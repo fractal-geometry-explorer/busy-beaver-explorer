@@ -88,6 +88,18 @@ This table is the table of `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE` with the 
 - Trusted computation: the exact accelerated simulator (`clock.py` with `R02-clock-word/py/clockx.py`) agrees with `tools/c/tmrun.c` at all 124 visits of the clock end in the first 2·10^9 steps, and follows the run past 1.43·10^199 steps (27 phases) without a halt (`R02-clock-word/out/run_1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---.txt`).
 - A halt can only come at a phase end, when a trip does not return.
 
+## The phase map: one map for the three machines with this table (25 December 2026)
+
+Lean (kernel) proves, with no hypothesis, that this machine halts from blank tape exactly when the orbit of the phase map from state E reaches `halt`: `startE_halts_iff` in `../1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/lean/Starts.lean`.
+One step of the map does all the ticks the zeros and the trips allow, then runs cell by cell to the next tick start (`tools/lean/TM/ClockPhase.lean`).
+The table is that of `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE` in a mirror, with the states renamed, started in its state E.
+The same map, from other start states, decides the other machines with this table: `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE`, `1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---`.
+
+In the first 12 failed ticks, 360 redrawn stacks gave no halt, so only the word matters. The word comes close: at each of the 12 events, 45 to 132 of the 256 possible first 8 cells would halt, and the real ones are 1 or 2 cells away from one of those. Five of the eight fronts seen would halt at one of the other events.
+
+Check: the map's tick starts, computed by `R02-clock-word/py/cwmodel.py`, all occur in order in the plain run: 24 map steps in the first 6·10^6 steps (`R02-clock-word/py/orbitcheck.py`).
+Whether the orbit reaches `halt` is open.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

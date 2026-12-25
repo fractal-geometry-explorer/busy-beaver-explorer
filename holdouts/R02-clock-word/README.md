@@ -194,6 +194,40 @@ of the clock batch whose odds were "not estimated"), the whole run is now one ma
   - So the open question is a word question: which fronts can P leave at a failed tick. The fronts are far from
     random, since they repeat exactly. The halting chance is small for this reason, not because it was measured.
 
+## One map per table: 13 machines (25 December 2026)
+
+`CP.halts_iff` holds for every start state, so one instance decides every machine with the table, in any state and in
+a mirror. `tools/lean/TM/SameTable.lean` has the two transfers (`halts_rename`, `halts_mirror`), and `lean/Starts.lean`
+in the folder of the table's first machine states the result for each of the others. All 13 open machines on these
+four tables now have a halts-iff with no hypothesis (4 had one before).
+
+| table | machine | start state | theorem |
+|---|---|---|---|
+| T45 | `1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE` | A | `halts_iff` |
+| T45 | `1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---` | E | `startE_halts_iff` |
+| T45 | `1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---` | C | `startC_halts_iff` |
+| T65 | `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` | A | `halts_iff` |
+| T65 | `1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD` | B | `startB_halts_iff` |
+| T14 | `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF` | A | `halts_iff` |
+| T14 | `1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD` | F | `startF_halts_iff` |
+| T14 | `1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---` | B | `startB_halts_iff` |
+| T14 | `1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---` | D | `startD_halts_iff` |
+| T20 | `1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---` | A | `halts_iff` |
+| T20 | `1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---` | B | `startB_halts_iff` |
+| T20 | `1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---` | C | `startC_halts_iff` |
+| T20 | `1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---` | E | `startE_halts_iff` |
+
+- **Two machines are new to the family.** `1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---` was described as two binary counters on one tick, and
+  `1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD` as a two-way list of numbers. Both run the clock. `clockx.py` registers them, and the
+  accelerated simulator agrees with `tools/c/tmrun.c` at all visits of the clock end in 2·10^9 steps (66 and 40).
+- **The map against the plain run.** `py/orbitcheck.py MACHINE STEPS` checks that every tick start of the map occurs, in
+  order, in the plain run. All nine machines without an earlier proof pass for 6·10^6 steps.
+- **T14: one language for all four.** The words of the P-steps on the runs of `1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---`
+  (25,558) and `1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---` (8,109) all lie in L1 of `automata/README.md`, like those of the pair.
+- **T45: close words.** For `1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---` and
+  `1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---`, 360 redrawn stacks each gave no halt, but 33 to 150 of the 256 first
+  8 cells of the word would halt at each of the first 12 failed ticks, and the real ones are 1 or 2 cells away.
+
 ## Automaton search on the maps (21 December 2026)
 
 `automata/README.md`. Finite-automata reduction from blank tape (`far/farcheck.cpp`, new `BLANK=1`) with window,
@@ -207,7 +241,7 @@ the trips contain whole inner clocks.
 ## Files
 
 - `py/clockx.py`, `py/runx.py`, `py/runall.sh`, `py/gen_clockx.py`: the six new clock registrations, checks, runs, Lean.
-- `py/cwmodel.py` (phase map; `orbit`, `check`, `deep`), `py/cwreach.py` (cells a plain run reads),
+- `py/orbitcheck.py` (the map against the plain run), `py/cwmodel.py` (phase map; `orbit`, `check`, `deep`), `py/cwreach.py` (cells a plain run reads),
   `py/cwfronts.py` (word fronts at failed ticks), `py/cwodds.py` (perturbed stack events), `py/gen_stdrules.py`.
 - `py/phase_words.py`: the words at the start and end of every phase of a run.
 - `py/phase_probe.py`, `py/halt_words.py`, `py/rand_probe.py`: one phase from given or random words.

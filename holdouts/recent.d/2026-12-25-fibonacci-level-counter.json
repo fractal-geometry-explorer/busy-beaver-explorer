@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three holdouts on one table are a counter with Fibonacci levels",
+ "text": "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---, 1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD--- and 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- are one table started in three states. The map from epoch to epoch is now known from simulation: a queue of growing blocks feeds a small counter whose digits are Fibonacci numbers. It is exact on every tape tried, and it is not proved. On this map a halt needs a block to equal a Fibonacci number minus 1 or 2 at one exact moment. None of the first 12,000 blocks of the three runs does, and the chance of a later one is below 10^-5000. All three stay open.",
+ "rests": "computation (observed map); the odds are heuristic",
+ "machines": [
+  "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---",
+  "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---",
+  "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---"
+ ]
+}

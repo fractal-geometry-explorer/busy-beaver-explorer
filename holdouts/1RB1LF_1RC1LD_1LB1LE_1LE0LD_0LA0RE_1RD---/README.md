@@ -40,8 +40,25 @@ a stack of blocks of `d`s separated by single `c`s, followed by a short tail suc
 **Halting.** The machine stops on F reading 1. F is entered only from A on a 1 (`1LF`, moving left), so a halt needs
 `1 A> 1`: the head in A on a 1 with a 1 on its left.
 
-The exact rule for the new top (it depends on the tail as well as on the old top) is not known, so the halting
-question has not been reduced to a map.
+The exact rule for the new top and the tail is the epoch map below.
+
+## The epoch map (25 December 2026)
+
+This is the table of `1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---` started in its state E. The map
+from one epoch to the next is now known for that table (observed, exact on every tape tried): the tail is a counter with
+Fibonacci levels, fed by the oldest stack entries. See "The epoch map" in
+[that folder's README](../1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/README.md) and `py/stackmap.py` there.
+The machine halts if an oversized stack entry (7 times the sum of all earlier ones) is read while the counter is low.
+This run then **halts when it reads block number 1.42·10^3890**, after about 10^(1.3·10^3890) steps. This is computed from the map, whose rounds with
+large entries are not proved, so it is not a proof. See "Oversized entries" in that folder's README and `py/oversized.py`.
+
+## The ordinary rounds are proved (25 December 2026)
+
+The five ordinary kinds of round are proved in Lean for every level, counter and list of blocks: see "The ordinary rounds
+are proved" in [`lean/` of `1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---`](../1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/README.md), whose table is this one in a mirror. From blank tape this machine can halt only after a hard round, a
+used-up counter in front of a first block that is too large (`main1`, with `native_decide` for the 9,636,175 steps to the
+first round start). This run has no hard round in its first 20,000,000 rounds, by which time the last block has about
+6.2 million digits (`py/roundmap.py far` there, Python). What a hard round does is observed, not proved.
 
 ## Status
 
@@ -58,10 +75,7 @@ Computed: C run to 5·10^9 steps (no halt; the right-end events above are from i
 ## For later
 
 Where this stopped: the words `d` and `c`, the stack that gains one block per round, and the right-end events
-above. Next: find the exact rule taking (top block, tail) to (new top, new tail), which seems to be a Collatz-like map
-multiplying by about 6 or 4/3 according to the tail's parity; check it against the 17 events, prove the sweeps of one
-round with `symtm` for all block lengths, and iterate the map: the halting question is then whether the tail ever
-reaches a shape that puts `1 A> 1` on the tape.
+above. The exact rule was found later (the epoch map above). Next: prove its four rules for all sizes.
 
 ## Pages
 

@@ -11,22 +11,22 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "<p>The tape is a list of numbers written in two ways. When the head is at the right end, they are runs of 1s separated by single 0s (<code>1^4 0 1^8 0 1^5 0 1^23 0 &hellip;</code>); when it is at the left end, the same numbers are gaps of 0s between single 1s (<code>1 0^4 1 0^8 1 0^5 1 0^23 &hellip;</code>). State A, running left over a run of 1s, erases it (Lean: <code>(1)^n A&gt; 1</code> becomes <code>A&gt; 1 (0)^n</code>), and the sweep right writes the runs back. The left end is a run <code>A&gt;0 0 (10)^n</code> lengthened by one at each visit (45 to 48 between steps 7.4·10<sup>8</sup> and 1.5·10<sup>9</sup>); the right end is one run of 1s lengthened by one at each new cell on the right (34 to 38 in the same stretch). In between, the list changes slowly and irregularly.</p>"
  ],
- "asof": "Status as of 12 November 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The machine can halt only from <code>B&gt; 0 1 1</code> (proved in Lean); in 20,000,000,000 steps that never happens. In the first 10<sup>9</sup> steps B had <code>1 0 1</code> ahead 25 times and <code>1 1 0</code> 10 times (the last at step 740,088,686, just after a visit to the left end), and never <code>0 1 1</code>."
+  "<b>The question is open.</b> The machine can halt only from <code>B&gt; 0 1 1</code> (proved in Lean); in 20,000,000,000 steps that never happens. In the first 10<sup>9</sup> steps B had <code>1 0 1</code> ahead 25 times and <code>1 1 0</code> 10 times (the last at step 740,088,686, just after a visit to the left end), and never <code>0 1 1</code>. Lean (kernel): it halts exactly when the phase map of this table, shared by two holdouts, reaches a halt from state B."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
+  "p_ever": "small (structural): no redrawn stack halts at a failed tick, and the word fronts there come in two classes, one 3 cells from a halting front and one with none",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
   "target": "unknown",
-  "model": "A two-way list of numbers with a counter engine; a halt needs B> 0 1 1, never seen (near misses 1 0 1 25 times, 1 1 0 10 times in 10^9 steps); 40 event rules cover 99.98% of events but the list rule is not closed, so no halting route or random element is named.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'Near misses', 'Coverage: 99.98% of the events' and 'B> 0 1 1 never occurs' (3*10^9 steps)",
-  "confidence": "low"
+  "model": "The whole run is one map (Lean, no hypothesis), the same as for 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA--- from another start. A halt can only come after a failed tick; 0 of 600 redrawn stacks halt.",
+  "proof": "A rule for the word fronts at failed ticks would decide it.",
+  "basis": "status claims 'One phase map for the two machines with this table' (kernel) and 'The phase map on this run' (computed, first 20 failed ticks)",
+  "confidence": "medium"
  },
  "claims": [
   {
@@ -118,6 +118,18 @@
    "title": "Draft rule table (batch decode pass, 2026-12-21): open-ended",
    "text": "At 10^9 steps the 88 visits to the tape ends show 82 different kinds of change (42 of them first seen in the second half); the 10 most common cover only 18%. A visit often changes the tape far from the end the head came from (88% of visits change a word in the far half; median 4 words changed, 90th percentile 14): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 38 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 3b, about 10^7 steps) gave too few end visits to compare. Commonest kinds: L-end visits A→A (3 times): x0 at N0 → x0 + 1; x1 at F1 → x1 + 1 | L-end visits A→A (2 times): x0 at N0 → x0 + 1; x1 at N3 → x1 − 2; z0 → 2, rewriting 10 to a^* at N4 | R-end visits F→F (2 times): x0 at F5 → x0 − 1; x1 at N1 → x1 + 3; z0 → 3, rewriting 1 c^* 1 to a^* at F2.",
    "where": "<code>holdouts/1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "One phase map for the two machines with this table",
+   "text": "The machine halts from blank tape if and only if the orbit of the phase map, started in state B, reaches a halt. No hypothesis. The table is that of 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA--- in a mirror with the states renamed. The same map from other start states decides the other machines with the table.",
+   "where": "<code>startB_halts_iff</code>, <code>holdouts/1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/lean/Starts.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The phase map on this run",
+   "text": "The list of numbers of this page is the word of the clock, and the counter at the start cell is the clock itself. The map has no uncovered events. In the first 20 failed ticks, 600 redrawn stacks gave no halt (9 trials reached the step limit). At the later failed ticks the front of the word is either 1 0 1 0 ..., 3 cells from a halting front, or 1 1 1 1 ..., for which no 8-cell front halts. All 154 map steps in the first 6&middot;10<sup>6</sup> steps match the plain run.",
+   "where": "<code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>orbitcheck.py</code>"
   },
   {
    "level": "open",
@@ -236,7 +248,7 @@
    }
   ]
  },
- "summary": "A two-way list of numbers (runs of 1s going right, gaps of 0s going left) with a binary-counter-like engine at the start cell; 40 event rules (A on cell 0) proved for all sizes cover 99.98% of 1.0·10^8 events in 3·10^9 steps; B> 0 1 1 (from it the machine halts) never occurs.",
- "family": "ones-runs and zero-gaps, two-way list",
+ "summary": "A two-way list of numbers (runs of 1s going right, gaps of 0s going left) with a binary-counter-like engine at the start cell; 40 event rules (A on cell 0) proved for all sizes cover 99.98% of 1.0·10^8 events in 3·10^9 steps; B> 0 1 1 (from it the machine halts) never occurs. Lean (kernel): it halts exactly when the phase map of this table, shared by two holdouts, reaches a halt from state B.",
+ "family": "ones-runs and zero-gaps, two-way list; the clock and word map of R02",
  "decision": "open"
 }

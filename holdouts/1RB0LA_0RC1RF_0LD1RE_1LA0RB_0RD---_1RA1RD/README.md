@@ -57,6 +57,18 @@ gcc -O2 -o tmrun tools/c/tmrun.c && ./tmrun 1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c && ./ctxcount 1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD 1e9 B 3
 ```
 
+## The phase map: one map for the two machines with this table (25 December 2026)
+
+Lean (kernel) proves, with no hypothesis, that this machine halts from blank tape exactly when the orbit of the phase map from state B reaches `halt`: `startB_halts_iff` in `../1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/lean/Starts.lean`.
+One step of the map does all the ticks the zeros and the trips allow, then runs cell by cell to the next tick start (`tools/lean/TM/ClockPhase.lean`).
+The table is that of `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---` in a mirror, with the states renamed, started in its state B.
+The same map, from other start states, decides the other machines with this table: `1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---`.
+
+The list of numbers of this page is the word of the clock, and the counter at the start cell is the clock itself. The map has no uncovered events. In the first 20 failed ticks, 600 redrawn stacks gave no halt (9 trials reached the step limit). At the later failed ticks the front of the word is either 1 0 1 0 ..., 3 cells from a halting front, or 1 1 1 1 ..., for which no 8-cell front halts.
+
+Check: the map's tick starts, computed by `R02-clock-word/py/cwmodel.py`, all occur in order in the plain run: 154 map steps in the first 6·10^6 steps (`R02-clock-word/py/orbitcheck.py`). The accelerated simulator agrees with `tools/c/tmrun.c` at all 40 visits of the clock end in 2·10^9 steps.
+Whether the orbit reaches `halt` is open.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

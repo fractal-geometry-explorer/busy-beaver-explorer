@@ -49,24 +49,56 @@ the run A meets `0 1 1 0` (the same with an ordinary junction) about 8,500 times
 and the trains' edges, but never `0 1 1 1` (`c/a011.c`). Whether a reload or a carry can ever bring A to the front
 of a train in that phase is the open question.
 
+## The exact map (25 December 2026)
+
+Read the tape, left to right, as a word in five tokens: `s = 10`, `T = 1110` (one car of a train) and the markers
+`m = 110110`, `a = 11011110`, `b = 110100`. A segment is `marker T^t s^j`. One trip of the head, from a new cell at the right
+end to the next one, does this:
+
+1. **Eat.** The head runs left over plain segments (only `s`) to the nearest `T` or `a`. It turns `T` into `s s`, or `a` into
+   `m s`. The last segment gets one more `s`.
+2. **Reload.** If it meets a `b` first, `b` becomes `a`, and the plain rows right of it are rewritten in one pass to the right.
+   The first row loses one `s`. A row of `2t` becomes `T^t` with `m` behind it, and the next row is taken whole. A row of
+   `2t + 1` becomes `T^(t+1)`; then the head eats three times, writes a `b`, and the next row loses one `s`. At the right end a
+   row of `2t` ends as `T^t s s`, and a row of `2t + 1` as `T^t`, one more eating, and `m s`.
+
+So a row of `2t` turns into a train of `t` cars and is eaten back into a row of `2t`, slightly changed: rows are kept, new rows
+appear only at the right end, and the markers count like the digits of an odometer. This is why the lengths left behind nearly
+double, and why trips to the far left are rare.
+
+- **Kernel** (`lean/Trains.lean`), for every word and whatever stands left of it: `next_run` (if the map `next` is defined, the
+  machine makes that trip); `start_A` (this machine reaches the word `gA` at step 14,025); `start_E` (the same table started in
+  state E, which is the holdout `1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC`, reaches `gE` at step 21,931); `not_halts_A`,
+  `not_halts_E`: **if the map stays defined from that word, the machine never halts**. It is undefined only when the three extra
+  eatings, or an odd end, run into another `b` or the end of the word, or a row has length 0: that needs rows of a few cells.
+- **Kernel**: `bad_halts`: a word that ends in `b s^6 b m s^n` halts, for every `n >= 1` and whatever stands on the left. So
+  halting tapes of the normal shape exist, and a proof must use the lengths of the rows.
+- **Trusted** (`py/train_map.py`): the map and the machine agree cell by cell for 700 trips from both starting words. Run with
+  big numbers it stays defined for more than 400,000 reloads from each start. The number of trips then has about 30,500 digits,
+  and the last trains have about 2^100000 cars.
+- **Heuristic**: a new row is about half the length of the last one or longer. To shrink to a few cells a row has to be halved
+  about 100,000 times in a row, each time with the right parity, so the chance of ever leaving the map is below 10^-1000. This
+  is a model, not a proof, and leaving the map need not mean a halt.
+
 ## Status and evidence
 
 **Lean, kernel** (`lean/Halt.lean`): `halt_needs_A0111`. **Lean, kernel** (`lean/Rules.lean`, written by
 `py/gen_rules.py` with `bbtools.symtm.prove`): `sweep_train`. **Lean** (`lean/Blank.lean`, generated):
 `step_none_iff`, no halt in 10^4 steps (kernel), 10^7 (`native_decide`).
 
+**Lean, kernel** (`lean/Trains.lean`): the exact map, see above.
+
 **Computed (trusted)**: no halt in the first 10^11 steps (`c/deepR.c`, direct simulation, which also gives the
 leftmost cell reached per doubling of the step count); `c/a011.c` counts the near misses `A>0 1 1`.
 
-**Heuristic**: the counter picture (`py/trains.py`): read off samples, not proved.
-
-**Open**: whether A ever steps onto the front of a train.
+**Open**: whether the rows ever get short enough for the map to fail.
 
 ## Reproduce
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/lean/check.sh
 cd holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB
+python3 py/train_map.py 20                                                       # the exact map, both starts, a minute
 python3 py/gen_rules.py > /tmp/Rules.lean                                        # regenerates lean/Rules.lean
 gcc -O2 -o snapR c/snapR.c && ./snapR 1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB 3000000 1 C > s.txt && python3 py/trains.py s.txt
 gcc -O2 -o deepR c/deepR.c && ./deepR 1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB 1000000000
@@ -103,10 +135,8 @@ python3 holdouts/1RB0LC_1RC1RA_1LD0RE_1LA1LD_0RA1RF_0LC---/py/rsim_screen.py 1RB
 
 ## For later
 
-An exact macro machine: the list of markers and trains with the seas between them, the rule for a sweep that finds
-the nearest train empty (where it turns, what it changes), and the reload rule (which stretch becomes how long a
-train). With that the halting question becomes a question about the counter, as for the machines finished in this
-group.
+Show that no row near the right end ever shrinks to a few cells. A row can be halved again and again if its length is divisible
+by a high power of 2, so this is a question about divisibility, as for other Collatz-like counters.
 
 <!-- related machines: written by holdouts/related.py -->
 

@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 21 November 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 1.27·10<sup>139</sup> steps, no halt. A halt can only come at a phase end."
+  "<b>The question is open.</b> Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 1.27·10<sup>139</sup> steps, no halt. A halt can only come at a phase end. Lean (kernel): it halts exactly when the phase map of this table, shared by four holdouts, reaches a halt from state B."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "not estimated (no model)",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A clock at the right end applies one word map P 2^k times per tick (Lean, every k); a halt can only come at a phase end, when a trip does not return, and what P does to the word over a phase is not decoded.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'Clock: 2^k trips per tick' (kernel) and 'Clock run: no halt to 1.27*10^139 steps'; same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF, renamed",
+  "p_ever": "small: no redrawn stack halts at a failed tick, and all words seen lie in a language on which no trip halts up to 40 cells",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "regular",
+  "model": "The whole run is one map (Lean, no hypothesis). All 25,558 words seen on this run lie in L1 (runs of 1 or 2 mod 4), the language found for its two siblings, where no word of up to 40 cells makes a trip halt.",
+  "proof": "The trip lemma for L1 and the same statement after a failed tick would decide all four machines with this table.",
+  "basis": "status claims 'One phase map for the four machines with this table' (kernel) and 'The phase map on this run'; R02-clock-word/automata/README.md",
   "confidence": "medium"
  },
  "claims": [
@@ -87,6 +87,18 @@
    "title": "Clock run: no halt to 1.27·10<sup>139</sup> steps",
    "text": "The exact accelerated clock simulator agrees with tools/c/tmrun.c at all 84 visits of the clock end in the first 2&middot;10<sup>9</sup> steps and follows the run past 1.27·10<sup>139</sup> steps without a halt. A halt can only come at a phase end, when a trip does not return.",
    "where": "<code>holdouts/R02-clock-word/py/runx.py</code>, <code>out/run_1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---.txt</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "One phase map for the four machines with this table",
+   "text": "The machine halts from blank tape if and only if the orbit of the phase map, started in state B, reaches a halt. No hypothesis. The table is that of 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF in a mirror with the states renamed. The same map from other start states decides the other machines with the table.",
+   "where": "<code>startB_halts_iff</code>, <code>holdouts/1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/lean/Starts.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The phase map on this run",
+   "text": "The words of the clock lie in the small language L1 (runs of 1s of length 1 or 2 mod 4, single 0s between them, the last run 2 mod 4) on all four machines with this table: 25,558 words seen on this run, none outside. So the two lemmas that would finish the table (a trip into a word of L1 never halts and leaves a word of L1; the run after a failed tick ends with a word of L1) would settle all four. In the first 6 failed ticks, 180 redrawn stacks gave no halt (33 trials reached the step limit). All 48 map steps in the first 6&middot;10<sup>6</sup> steps match the plain run.",
+   "where": "<code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>orbitcheck.py</code>"
   },
   {
    "level": "open",
@@ -182,6 +194,6 @@
   ]
  },
  "family": "two-level block counter (fast tail, walkers in a list of 1-mod-4 blocks, rebuilds)",
- "summary": "Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 1.27·10<sup>139</sup> steps, no halt. A halt can only come at a phase end. Accelerated run: no halt in 1.70e10 steps.",
+ "summary": "Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick (Lean, every k); exact accelerated run past 1.27·10<sup>139</sup> steps, no halt. A halt can only come at a phase end. Accelerated run: no halt in 1.70e10 steps. Lean (kernel): it halts exactly when the phase map of this table, shared by four holdouts, reaches a halt from state B.",
  "decision": "open"
 }

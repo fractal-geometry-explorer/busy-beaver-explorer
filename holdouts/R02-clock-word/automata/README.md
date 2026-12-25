@@ -83,6 +83,10 @@ every return leaves a word of L1. Three formulations, none closed yet:
 - `py/satctl_trip2.py`: SAT with labelled cells. Unvisited word cells are tracked exactly by L1, visited cells on
   each side by an unknown DFA. UNSAT for 3×3 and 5×5; 8×8 gave no answer in 15 minutes (`out/sat_trip.txt`).
 
+**All four T14 machines (25 December 2026).** `py/collect.py` on `1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---` (25,558 words) and
+`1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---` (8,109 words): every word lies in L1 too. The phase map of `Starts.lean` is the
+same for all four, so the two lemmas below would settle all four.
+
 **What would finish T14.** Two lemmas, each a finite-state question once L1 is fixed: (a) the trip lemma above;
 (b) after a failed tick, the plain run from any stack and any word of L1 on which P fails reaches the next tick start
 with its word again in L1 and never halts. (The machines' READMEs already report that no stack and no random front

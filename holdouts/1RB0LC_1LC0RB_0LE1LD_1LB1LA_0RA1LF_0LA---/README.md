@@ -126,6 +126,14 @@ in closed form.
 
 Tools and the four machines together: [`../R02-clock-word/README.md`](../R02-clock-word/README.md).
 
+## The same map for the other machines with this table (25 December 2026)
+
+`lean/Starts.lean` (kernel) proves that the phase map of `lean/PhaseMap.lean`, started in another state, decides the other holdouts with this table:
+
+| machine | start state | theorem |
+|---|---|---|
+| `1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD` | B | `startB_halts_iff` |
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

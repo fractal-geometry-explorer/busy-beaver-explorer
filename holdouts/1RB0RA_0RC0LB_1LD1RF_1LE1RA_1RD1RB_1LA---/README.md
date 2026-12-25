@@ -33,12 +33,57 @@ step 10,278,686,777:
 
 `py/rounds.py` prints the rounds from the shared cycle accelerator (`bbtools.cycles`, blocks of 5 cells).
 
+## The epoch map (25 December 2026)
+
+This is the table of `1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---` started in its state C (in a mirror). The map
+from one epoch to the next is now known for that table (observed, exact on every tape tried): the tail is a counter with
+Fibonacci levels, fed by the oldest stack entries. See "The epoch map" in
+[that folder's README](../1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/README.md) and `py/stackmap.py` there.
+The machine halts if an oversized stack entry (7 times the sum of all earlier ones) is read while the counter is low.
+This run then **halts when it reads block number 2.87·10^250**, after about 10^(2.6·10^250) steps. This is computed from the map, whose rounds with
+large entries are not proved, so it is not a proof. See "Oversized entries" in that folder's README and `py/oversized.py`.
+
+## The ordinary rounds are proved (25 December 2026)
+
+Lean, kernel (`lean/TripRules.lean`, `lean/Rounds.lean`, `lean/SameTable.lean`): v = 0, 1, 3, 6, 11, 19, .. (v(m+2) = v(m+1) +
+v(m) + 2). A round starts at X(m, j, [n1, .., nk, N]) =
+
+    chain(m) (00010)^v(m) 00011101 B> 0000101 (10100)^j 1000 (10100)^n1 1000 .. 1000 (10100)^N 1
+
+with chain(0) = 1101, chain(1) = 11011101, chain(m+2) = chain(m) (00010)^v(m) 00011101. With s = n1 + .. + nk, the
+machine goes from X to the next X as follows, for all m and k, j and all blocks at least 1, N at least 3 (`Next`,
+`Good.run`):
+
+| counter | next level | next counter | next blocks |
+|---|---|---|---|
+| j = v(m) + e + 2 | m + 1 | e + 1 | n1, .., nk, N + 1, N + s + e + 1 |
+| j = v(m) - q - 2 | m - 2 | v(m) + j + 2 | n1, .., nk, 2N + s + q + 1 |
+| j = v(m) - 1 | m - 1 | 2v(m) - v(m-2) | n1, .., nk, 2N + s + 1, 2N + 2s + 2v(m) - v(m-2) |
+| j = v(m) | m - 1 | v(m+1) + 1 + n1 | n2, .., nk, N + v(m+1) + 2 |
+| j = v(m) + 1, n1 <= v(m+1) - 2 | m - 1 | v(m+1) + 1 | n1 + 1, n2, .., nk, N + 1, 3N + 3s - 2 n1 + v(m+1) |
+
+The third line is the second and the first in one. The one round start left out is the hard one, j = v(m) + 1 with
+n1 > v(m+1) - 2. So the machine halts only after a hard round (`halts_hard`), and the same holds for the other two
+machines on this table (`SameTable.lean`). `Reach.lean` (`native_decide`, in `check_big.sh`) proves that the three runs
+from blank tape reach their round starts: X(1, 11, [4,12,26,49,287,387,779]) at step 40,585,669 for this machine,
+X(1, 9, [4,12,26,49,96,565]) at step 9,636,175 for `1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---` and
+X(1, 7, [4,6,12,28,53,309,417,832,4977]) at step 735,198,450 for `1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---`.
+
+How the proof goes: everything is put together from trips of the head over the right tape and back (`Trip W W'`: the
+trip turns W into W', whatever is on the left). One left word costs one trip; the pass over the finished levels is an
+induction over the level (`pass`), the conversions of the stack are inductions over the list of blocks (`conv`,
+`trip_V`).
+
+Following the rule on numbers (`py/roundmap.py far`, Python): the first hard round of this machine's run comes after
+1,423,529 rounds. The other two runs have none in 20,000,000 rounds, by which time the last block has about 6.2 million
+digits. Not proved: what happens in a hard round. That is where the halt would happen.
+
 ## Status
 
 Open. The only halt is F reading a 1. F is entered after C reads a 1, about once per 50 steps; in the first 2·10^8
 steps (4,004,892 visits) it always had `0101` to its left and a 0 under the head. The block cycle never puts F on
-a 1; a halt could only come from the irregular moments (the turn at the left end, merging blocks), which are not
-understood. No probabilistic argument either way.
+a 1; a halt could only come from the irregular moments (the turn at the left end, merging blocks), which the
+epoch map above describes (observed). By that map this machine halts (computed, not proved).
 
 - Lean, kernel: the halting configurations, 10^4 steps from blank (`lean/Blank.lean`); the block cycle for all
   counts (`lean/Rules.lean`). `native_decide`: 10^7 steps.
@@ -48,10 +93,8 @@ understood. No probabilistic argument either way.
 
 ## Notes for later
 
-- Find the exact round map, including the left-end gadget (it alternates between two shapes, `a 00 1 a 00 b^3 1 a
-  00 b^x` and `1 c 1 a 00 b 1 a 00 b^6 1 a 00 b^y`) and the rule for when the new block merges with the largest.
-- Then prove the round as a Lean rule (it is a composition of `sweep` and a few transitions) and look for an
-  invariant that keeps F off a 1.
+- The exact round map, including the left-end gadget (the levels E(k)) and the merging of blocks, is the epoch map above.
+- Next: prove its four rules for all sizes in Lean, from `sweep` and a few transitions, by induction on the level k.
 
 ## Round map for the whole block list (observed)
 
