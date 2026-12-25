@@ -450,9 +450,7 @@ rhythm between them gave no such halt in 700 million states, but that search did
 **Counting breaks alone cannot settle it.** Some colliding pairs keep making breaks for as long as an ordinary rhythm comes in. So
 "at most so many breaks" is false for a row, and a proof has to use which breaks come, not how many.
 
-**What is left.** (1) Halts with five or more breaks, and routes on which more breaks come in than the least number (three or more
-before either of the last two pairs, or before any group further back). (2) Follow what collisions leave behind:
-groups that meet later units of the row are not covered. (3) The right end.
+**What is left.** See the end of the ninth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -464,6 +462,46 @@ grep -v '^000 \|^111 ' closed_units.txt > /tmp/usual.txt; python3 closedset.py 1
 ./pullback usual.txt 2 $R L4 3.8e8 2 y1 24; ./shrink y1 Y1 8               # 6 minutes, 9 GB
 ./pullback usual.txt 2 $R Y1 3e8 1 y2 24; ./shrink y2 Y2 8                 # 2 minutes; then the same with Y2 and so on
 ./pullback usual.txt 1 $R Z3 3e8 2 t1 24 all; ./shrink t1 T1 6; ./feed usual.txt 2 $R 24 3e8 T1
+```
+
+## The right end behind an ordinary row (25 December 2026, ninth pass)
+
+So far the right end was only sampled. Here it is searched: the head always comes from the left, in a rhythm that a row of
+ordinary units can make (sixth pass), and beyond the last 1 the tape is blank. A *shape* is everything from the first wall after the
+last long gap to that last 1. All of this is trusted computation. Outputs: `units/rightend_out.txt`.
+
+**The rhythm matters here too.** If the head may come in any phase, the right end halts easily, after about ten visits. Behind an
+ordinary row no halt has been found in any search below, nor in 11 million random visits.
+
+**Every shape up to 140 cells: no halt (complete).** Start from 7 right ends of the real run and follow everything that can happen
+behind an ordinary row, for any number of visits, as long as the shape is at most 140 cells long: 32 million states, 7 million shapes, no
+halt (`units/rightend.cpp`). An ordinary unit that ends up 28 cells or more ahead joins the row and is dropped; this assumes that it
+does not come back. Dropping a unit also forgets which rhythm it lets through, and that alone produced 7 false halts, all after two
+shapes; with the unit kept in those two cases (`units/keep_shapes.txt`) none remains.
+
+**Without a length limit it does not close.** The shapes keep multiplying, by about 7% a visit. With nothing dropped and no limit on the
+length, all shapes of the first 130 visits were followed: no halt (20 million states). The short words that shapes are made of do settle
+(about 340 of length 12, 2,500 of length 20), which gives some hope for a finite description, but a first closed-set search on such words
+met false halts with words of 24 cells and was still growing at 130 million states with 32 and 40.
+
+**How this compares with the real run.** At the 61,738 left-end visits between steps 10^6 and 10^10 the right end shows 334 different
+shapes of up to 258 cells (`units/rightrun.py`). Of the 191 that are at most 140 cells long, 177 are in the searched set, so the picture of an ordinary row
+in front fits the run well. But a third of the visits show a longer one, and only 390 visits have a row that is ordinary
+throughout: 80% of the units in the rows are ordinary, 12% are `111` and `00` or `0000` with 10 to 14 alternating cells between them, the
+rest are longer groups. So the search says nothing final about the run itself.
+
+**What is left.** (1) Right ends longer than 140 cells: a finite description of all shapes. (2) Rows that are not ordinary: units that are
+still long, units that collide, the one-shot units; for collisions, the routes left open by the eighth pass (halts with five or more
+breaks, and three or more breaks coming in before a pair). (3) Units that leave the right end and meet it again.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+g++ -O3 -march=native -fopenmp -o /tmp/rightend rightend.cpp
+grep -v '^000 \|^111 ' closed_units.txt > /tmp/usual.txt; python3 closedset.py 12 0 /tmp/R12_
+/tmp/rightend right_ends.txt /tmp/usual.txt /tmp/R12_0.txt 28 120 4e7                    # up to 120 cells, seconds
+gcc -O2 -o /tmp/snap snap.c && /tmp/snap 1e10 > /tmp/snap.txt && python3 rightrun.py /tmp/snap.txt /tmp/usual.txt /tmp/shapes.txt     # the real run, 2 minutes
+/tmp/rightend right_ends.txt /tmp/usual.txt /tmp/R12_0.txt 28 140 4e7 keep_shapes.txt /tmp/shapes.txt     # up to 140 cells, 5 minutes
+/tmp/rightend right_ends.txt /tmp/usual.txt /tmp/R12_0.txt 1000 400 2e7                  # nothing dropped, 2 minutes
 ```
 
 ## Evidence and how to reproduce
