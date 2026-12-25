@@ -170,7 +170,29 @@ G(662) halts, the twin if and only if G(37) halts. That is about 1.07&middot;10<
 - *Trust.* The simulator is proved in the kernel; its runs, about 1.5&middot;10<sup>9</sup> moves, use compiled code.
   `lean/check.sh` checks round 1 for b &ge; 133, 66 and 41; `lean/check_big.sh` (about 5 minutes) all the rest.
 - *Limits.* The regime of 1095 + 150j visits and all that follows lie after G and are still measured only. G is not of the
-  form X or F, so this is no induction yet: both machines stay open.
+  form X or F, and no later round returns to an earlier form (below), so this is no induction: both machines stay open.
+
+**No round comes back to an earlier form** (`c/returns.cpp`, measured). An induction needs a round that ends in an earlier
+form with a larger count. Two tapes at arrivals at the left end have the same form if they are the same list of runs of tokens
+once the lengths of the runs are ignored.
+
+- For b = 36 to 67 (2&middot;10<sup>9</sup> steps each) and b = 41, 50, 66 (1.2&middot;10<sup>12</sup> steps, 277,000 arrivals each) a form
+  comes back only while a regime lasts, at most 3 arrivals after its last visit, and never after the regime has ended.
+- The run does pass one simplest tape in each round, at about the same place for b = 41, 50 and 66:
+
+| round | arrival (b = 41 / 66) | runs of tokens | longest list of equal runs shared with the round before |
+|---|---|---|---|
+| 1 | 276 / 301 | 79 | |
+| 2 | 1,566 / 1,842 | 290 / 289 | 8 |
+| 3 | 7,125 / 8,650 | 758 | 13 |
+| 4 | 34,244 / 42,023 | 1,361 | 56 |
+| 5 | 161,444 / 200,469 | 2,236 | 75 |
+
+  So each round so far writes a new, longer fixed part, and an induction on the count alone has nothing to start from.
+- Each end by itself does come back: in 10<sup>10</sup> to 10<sup>11</sup> steps (b = 41) the last 240 runs at the right end, and the first
+  120 at the left, agree (run lengths ignored) with those of a tape at a quarter of the steps or earlier, but both ends
+  together only for 60 runs.
+- A later return is not excluded. The next question is how the right end writes the fixed part of a round from the one before.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
