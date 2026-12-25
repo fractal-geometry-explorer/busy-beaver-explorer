@@ -6,7 +6,7 @@ Collected by `tools/outside/folders.py` on 25 December 2026. These are other peo
 
 - [M_1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RDHHH.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/StackReduction/M_1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RDHHH.lean) (main at `b4d84c3`): reduction to a pair of stacks of numbers.
 - Their family name: Interleaved Multi-Separator Pair-Stack. Their stated simulation reach: 10^29.8 steps (7 December snapshot, method not stated).
-- No runnable copy: the file proves its rules but has no step function we could extract. The rules are quoted below.
+- **Runnable copy:** [`outside/dm_map.lean`](outside/dm_map.lean), their proved rules, read as a rewriting system (rules we could not turn into code are left out). The first 500 tapes it gives were found, in order, in this machine's own run from blank tape.
 
 ### Their description
 
@@ -153,6 +153,6 @@ mode_A_closed
 
 ## Used here
 
-- No runnable outside map, so no simulation here uses one.
+- DeepMind's map ran here for 620,756,991 macro steps (60 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
 - Deepest run in our ledger: 10^11.2 steps (trusted).
 - DeepMind states a deeper reach (10^29.8).

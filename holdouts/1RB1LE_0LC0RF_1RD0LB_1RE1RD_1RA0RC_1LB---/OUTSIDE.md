@@ -6,7 +6,7 @@ Collected by `tools/outside/folders.py` on 25 December 2026. These are other peo
 
 - [M_1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LBHHH.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/StackReduction/M_1RB1LE_0LC0RF_1RD0LB_1RE1RD_1RA0RC_1LBHHH.lean) (main at `b4d84c3`): reduction to a pair of stacks of numbers.
 - Their family name: Segmented Multi-Region Half-Tape. Their stated simulation reach: 10^2.2 steps (7 December snapshot, method not stated).
-- No runnable copy: the file proves its rules but has no step function we could extract. The rules are quoted below.
+- **Runnable copy:** [`outside/dm_map.lean`](outside/dm_map.lean), their proved rules, read as a rewriting system (rules we could not turn into code are left out). The first 500 tapes it gives were found, in order, in this machine's own run from blank tape.
 
 ### Their description
 
@@ -95,5 +95,5 @@ stack_system_closed
 
 ## Used here
 
-- No runnable outside map, so no simulation here uses one.
+- DeepMind's map ran here for 234,881,023 macro steps (60 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
 - Deepest run in our ledger: 10^13.0 steps (trusted).

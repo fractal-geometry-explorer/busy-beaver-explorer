@@ -287,17 +287,12 @@ def dmR25 : DMSt → Option (Option DMSt)
   | .evalSegCfg .mB L b (0 :: R) => some none
   | _ => none
 
--- R:segmented_step_sound
-def dmR26 : DMSt → Option (Option DMSt)
-  | .evalSegCfg m L b R => some none
-  | _ => none
-
 def dmPad : DMSt → DMSt
   | .cfgC a0 a1 a2 => .cfgC a0 a1 a2
   | .evalSegCfg a0 a1 a2 a3 => .evalSegCfg a0 a1 a2 a3
 
 def dmStep0 (s : DMSt) : Option (Option DMSt) :=
-  dmR0 s <|> dmR1 s <|> dmR2 s <|> dmR3 s <|> dmR4 s <|> dmR5 s <|> dmR6 s <|> dmR7 s <|> dmR8 s <|> dmR9 s <|> dmR10 s <|> dmR11 s <|> dmR12 s <|> dmR13 s <|> dmR14 s <|> dmR15 s <|> dmR16 s <|> dmR17 s <|> dmR18 s <|> dmR19 s <|> dmR20 s <|> dmR21 s <|> dmR22 s <|> dmR23 s <|> dmR24 s <|> dmR25 s <|> dmR26 s
+  dmR0 s <|> dmR1 s <|> dmR2 s <|> dmR3 s <|> dmR4 s <|> dmR5 s <|> dmR6 s <|> dmR7 s <|> dmR8 s <|> dmR9 s <|> dmR10 s <|> dmR11 s <|> dmR12 s <|> dmR13 s <|> dmR14 s <|> dmR15 s <|> dmR16 s <|> dmR17 s <|> dmR18 s <|> dmR19 s <|> dmR20 s <|> dmR21 s <|> dmR22 s <|> dmR23 s <|> dmR24 s <|> dmR25 s
 
 def dmStart : DMSt := .evalSegCfg .mB [] 1 []
 

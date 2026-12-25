@@ -22,9 +22,9 @@ LEAN = os.environ.get("LEAN", "/opt/lean-4.34.0/bin/lean")
 # checkout folder under SRC: what it is
 SOURCES = {"dm": "main", "dm108": "pull request 108", "dm109": "pull request 109", "dm121": "pull request 121"}
 # files of the main checkout that define things other files use, in order of preference
-SHARED = ["BB6/Accelerations/Stack", "Defs/Segmented", "Defs/Transducer", "WordRunStack", "Defs/WordRun", "Defs/Odometer",
-          "BB6/Accelerations/WordRunReduction/Common", "WordRLE", "Defs/GuardedStack", "Defs/OneSidedWordStack",
-          "Calculi/PairStackA", "Calculi/PairStackB"]
+SHARED = ["BB6/Accelerations/Stack", "Stack", "Defs/Segmented", "Defs/Transducer", "WordRunStack", "Defs/WordRun", "Defs/Odometer",
+          "BB6/Accelerations/WordRunReduction/Common", "WordRLE", "Defs/GuardedStack", "Defs/OneSidedWordStack", "Defs/GuardedListCounter",
+          "Calculi/PairStackA", "Calculi/PairStackB", "Calculi/Counter", "Calculi/ProofKit"]
 HL_STEPS = 20        # a contracted map's numbers can grow by a constant factor a step, so its tapes soon do not fit
 # names that suggest a rule covers many steps at once; these are tried first
 FAST = re.compile(r"drain|loop|block|walk|sweep|run|jump|iter|peel|pow|many|star|full|aux", re.I)
@@ -187,7 +187,7 @@ def read(files, drop=()):
                     nm = re.match(r"\w+\s+([^\s:({\[]+)", c)
                     nm = nm.group(1) if nm else ""
                     head = c.split(":=")[0] if k != "inductive" else ""
-                    if nm in ("machine", "target", "target_tm") or (nm and nm in seen) or nm in drop or \
+                    if nm in ("machine", "target", "target_tm", "zB", "LB", "ZTape") or (nm and nm in seen) or nm in drop or \
                             re.search(r"\bProp\b", head) or "Machine (" in head or "load_rle" in c:
                         continue
                     seen.add(nm)
@@ -354,15 +354,130 @@ def start_rules(thms, cfgs):
     return out
 
 
+MULT = re.compile(r"(?<![\w.)])(\d+) \* (\w+|\((\d+) \* (\w+)\))((?: \+ \d+)*)(?![\w' ]*[*^])")
+SUM = re.compile(r"\(?(?:(\w+)(?: \+ (\d+))?)\)?")
+
+
+POWER = """/-- f^[n] x -/
+def dmIter {α : Type} (f : α → α) : Nat → α → α | 0, x => x | n + 1, x => dmIter f n (f x)
+notation:max f "^[" n "]" => dmIter f n"""
+
+
+WORD = re.compile(r"\((\w+) : (?:zB|LB|ListBlank \(Fin 2\))\)\s*:\s*(?:zB|LB|ListBlank \(Fin 2\))\s*:=\s*"
+                  r"((?:\(?[01](?: : Fin 2\))?\s*>>\s*)+)\1\s*$")
+COMPOSED = re.compile(r"\((\w+) : \w+(?: \(Fin 2\))?\)[^=]*:=\s*(\w+) \((\w+) (\w+)\)\s*$")
+HAS_WORD = """/-- does a half tape start with these cells -/
+def dmHas (w : List Nat) (v : ListBlank (Fin 2)) : Bool :=
+  (List.range w.length).all fun i => (v.nth i).val == w[i]!
+def dmCut : Nat → ListBlank (Fin 2) → ListBlank (Fin 2) | 0, v => v | n + 1, v => dmCut n v.tail"""
+
+
+def matchable(lhs, rhs, words={}):
+    """rewrite what Lean cannot match on, 2 * m + 1, List.replicate k x ++ L and a function that puts a fixed word of
+    cells before a half tape (words: its name and cells), as a variable with a condition"""
+    new = [0]
+
+    def fresh():
+        new[0] += 1
+        return f"dmv{new[0]}"
+    wrap = []                                        # (condition, definitions)
+    while words:
+        m = re.search(r"\((%s) (\w+)\)" % "|".join(map(re.escape, words)), lhs)
+        if not m:
+            break
+        w, v = words[m.group(1)], fresh()
+        wrap.insert(0, (f"dmHas {w} {v}", f"let {m.group(2)} := dmCut {len(w)} {v}; "))
+        lhs = lhs[:m.start()] + v + lhs[m.end():]
+    while True:                                      # runs of equal list elements; the longest run is taken
+        i = lhs.find("List.replicate ")
+        if i < 0:
+            break
+        a = atoms(lhs[i + len("List.replicate "):])[:2]
+        j = lhs.index(a[1], i + len("List.replicate ") + len(a[0])) + len(a[1])
+        m = SUM.fullmatch(a[0])
+        if not m or m.group(1).isdigit() or idents(a[1]):
+            return lhs, rhs
+        n, low, v = m.group(1), int(m.group(2) or 0), fresh()
+        t = re.match(r"\s*\+\+\s*", lhs[j:])
+        run = f"({v}.takeWhile (· == {a[1]})).length"
+        if t:
+            k, d = j + t.end(), 0
+            e = k
+            while e < len(lhs) and not (d == 0 and lhs[e] in ")],"):
+                d += (lhs[e] in "([") - (lhs[e] in ")]")
+                e += 1
+            rest = lhs[k:e]
+            if not re.fullmatch(r"\w+'?", rest.strip()):
+                return lhs, rhs
+            wrap.append((f"{run} ≥ {max(low, 1)}", f"let {n} := {run} - {low}; let {rest.strip()} := {v}.drop {run}; "))
+            lhs = lhs[:i] + v + lhs[e:]
+        else:
+            wrap.append((f"{run} = {v}.length ∧ {v}.length ≥ {max(low, 1)}", f"let {n} := {v}.length - {low}; "))
+            lhs = lhs[:i] + v + lhs[j:]
+    while True:
+        m = MULT.search(lhs)
+        if not m or (m.group(3) is None and m.group(2).isdigit()):
+            break
+        c, n = int(m.group(1)) * int(m.group(3) or 1), m.group(4) or m.group(2)
+        add, v = sum(int(x) for x in re.findall(r"\d+", m.group(5))), fresh()
+        wrap.append((f"{v} ≥ {add} ∧ ({v} - {add}) % {c} = 0", f"let {n} := ({v} - {add}) / {c}; "))
+        lhs = lhs[:m.start()] + v + lhs[m.end():]
+    for cond, lets in reversed(wrap):
+        rhs = f"if {cond} then ({lets}{rhs}) else none"
+    return lhs, rhs
+
+
+def decoded_by(c, cfgs):
+    """[(patterns, function, arguments)]: the cases in which a decoding function is another one applied to arguments"""
+    bs, rest = split_binders(re.sub(r"^\w+\s+\S+?(?=[\s:({\[]|$)", "", c, count=1))
+    names = [n for b in bs if b[0] == "(" for n in b[1:top(b[1:-1], ":") + 1].split()]
+    out = []
+
+    def add(pats, rhs):
+        a = atoms(rhs)
+        if a and a[0] in cfgs and len(a) - 1 == len(cfgs[a[0]]) and all(x[0] not in "=<>" for x in a):
+            out.append((pats, a[0], a[1:]))
+    k = top(rest, ":=")
+    body = rest[k + 2:].strip() if k >= 0 else rest
+    m = re.match(r"match\s+(\w+)\s+with\b", body)
+    if k >= 0 and not m:
+        add(names, body)
+    for case in re.split(r"\n\s*\|(?!\|)", "\n" + body)[1:]:
+        i = top(case, "=>")
+        if i < 0:
+            continue
+        pats = split_top(case[:i], ",")
+        if m and m.group(1) in names and len(pats) == 1:
+            pats = [pats[0] if n == m.group(1) else n for n in names]
+        elif names and not m:
+            pats = names + pats
+        pats = [x if len(atoms(x)) == 1 else f"({x})" for x in pats]
+        add(pats, case[i + 2:].strip())
+    return out
+
+
 # ---- writing the program ----
 
 class Extractor:
     def __init__(self, src):
         self.src = src
-        files = [os.path.join(src, "dm", "BusyBeaver", f + ".lean") for f in SHARED]
-        self.shared = [(n, self.concrete(n, d)) for n, d in read(files)[0]]
+        self.modules = {f: [(n, self.concrete(n, d)) for n, d in read(
+            [os.path.join(src, "dm", "BusyBeaver", f + ".lean")])[0]] for f in SHARED}
+        self.order_shared([])
         with open(os.path.join(HERE, "prelude.lean")) as f:
             self.prelude = f.read()
+
+    def order_shared(self, files):
+        """several library files define the same name (bumpHead on ℕ or on ℕ × ℕ): the ones a file imports come first"""
+        text = ""
+        for f in files:
+            with open(f) as h:
+                text += h.read()
+        named = {x.replace(".", "/") for x in re.findall(r"^(?:public )?import BusyBeaver\.(\S+)", text, re.M)}
+        self.shared, seen = [], set()
+        for f in [x for x in SHARED if x in named] + [x for x in SHARED if x not in named]:
+            self.shared += [(n, d) for n, d in self.modules[f] if not n or n not in seen]
+            seen |= {n for n, _ in self.modules[f]}
 
     @staticmethod
     def concrete(name, d):
@@ -373,9 +488,9 @@ class Extractor:
             d = d.replace("[Inhabited Γ] [OfNat Γ 0]", "").replace("Γ", "(Fin 2)").replace("Λ", "(Fin 6)")
         return d
 
-    def used_shared(self, defs):
+    def used_shared(self, defs, parts):
         have = {n for n, _ in defs if n} | {"init", "step", "Cfg", "applyView", "HalfTapeView", ""}
-        need = idents("\n".join(d for _, d in defs))
+        need = idents("\n".join([d for _, d in defs] + parts))
         sel, more = set(), True
         while more:
             more = False
@@ -387,16 +502,22 @@ class Extractor:
                     more = True
         return [(n, d) for n, d in self.shared if n in sel]
 
-    def program(self, files, fn, choice=0, no_defs=(), no_rules=()):
+    def program(self, files, fn, choice=0, no_defs=(), no_rules=(), code=None, patterns=()):
         """the Lean text up to dmStart, dmStep, dmStr, dmWid. fn: name of DeepMind's step function, or None to use the
-        rules. choice: which of several start theorems. no_defs, no_rules: names left out because Lean refused them."""
+        rules. choice: which of several start theorems. no_defs, no_rules: names left out because Lean refused them.
+        code: these four definitions written by hand, for files where the names or the start do not follow a pattern."""
         defs, cfgs, thms = read(files, no_defs)
-        parts = self.from_map(defs, cfgs, thms, fn, choice) if fn else self.from_rules(defs, cfgs, thms, no_rules)
+        self.order_shared(files)
+        defs = [(n, "@[match_pattern] " + d if n in patterns else d) for n, d in defs]
+        parts = [code] if code else self.from_map(defs, cfgs, thms, fn, choice) if fn else self.from_rules(defs, cfgs, thms, no_rules)
         names = {n for n, _ in defs}
         states = "\n".join(f"abbrev {c} : Fin 6 := {i}" for i, c in enumerate("ABCDEF") if c not in names)
         states += "\nnamespace SixState\n" + "\n".join(
             f"abbrev {c} : Fin 6 := {i}" for i, c in enumerate("ABCDEF")) + "\nend SixState"
-        return "\n\n".join([self.prelude, states, prune(self.used_shared(defs) + defs, "\n".join(parts))] + parts)
+        body = prune(self.used_shared(defs, parts) + defs, "\n".join(parts))
+        power = [POWER] if '^[' in body + "".join(parts) else []
+        power += [HAS_WORD] if "dmHas " in "".join(parts) else []
+        return "\n\n".join([self.prelude] + power + [states, body] + parts)
 
     @staticmethod
     def from_map(defs, cfgs, thms, fn, choice):
@@ -405,7 +526,7 @@ class Extractor:
         first = lambda xs, ys: next((x for x in xs if x in ys), None)  # noqa: E731
         start = first((["highLevelStart"] if high else []) + ["s₀", "s0", "startState", "start"], names)
         enc = first((["highLevelEncode"] if high else []) +
-                    ["evalCfg", "encode", "evalStackCfg", "evalTransducerCfg", "evalWordRunCfg"], cfgs)
+                    ["evalCfg", "encode", "evalStackCfg", "evalTransducerCfg", "evalWordRunCfg", "evalListCounterCfg"], cfgs)
         if fn not in ("highLevelNext", "next") or not start:
             st = [s for s in start_rules(thms, cfgs) if s[1] and s[0] != "highLevelEncode" and not s[3]]
             st.sort(key=lambda s: not s[2])
@@ -432,12 +553,11 @@ class Extractor:
     @staticmethod
     def from_rules(defs, cfgs, thms, no_rules):
         names = {n for n, _ in defs}
+        cfgs = {f: ts for f, ts in cfgs.items() if not any("→" in t or "Cfg" in t for t in ts)}
         ini = start_rules(thms, cfgs)
         if not ini:
             ini = [(q, ["s₀"], True, False) for q in ("evalCfg", "encode", "evalStackCfg")
                    if "s₀" in names and len(cfgs.get(q, ())) == 1]
-        if not ini:
-            raise ValueError("no start rule")
         good = []
         for t in thms:
             r = parse_rule(t)
@@ -447,7 +567,7 @@ class Extractor:
             if not a or a[0] not in cfgs or len(a) - 1 != len(cfgs[a[0]]):
                 continue
             if r["halts"] or not b or b[0] not in cfgs:
-                if r["halts"] and not re.search("closed|valid|Valid|orbit", r["name"]):
+                if r["halts"] and not re.search("closed|valid|Valid|orbit|_sound|terminates", r["name"]):
                     good.append((r, a, None))
             elif len(b) - 1 == len(cfgs[b[0]]) and r["kind"] == "⁺":
                 good.append((r, a, b))
@@ -455,7 +575,23 @@ class Extractor:
         good = [g for g in good if not re.search("[∃∀]", " ".join(g[0]["hyp"]))]
         if not good:
             raise ValueError("no usable rules")
-        used = sorted({g[1][0] for g in good} | {g[2][0] for g in good if g[2]} | {ini[0][0]})
+        if not ini:                                  # none stated; the entry's "start" replaces this one
+            f = good[0][1][0]
+            ini = [(f, ["default"] * len(cfgs[f]))]
+        words = {}
+        for n, d in defs:
+            w = WORD.search(d) or COMPOSED.search(d)
+            if w and len(w.groups()) == 2:
+                words[n] = [int(c) for c in re.findall(r"(?<!\w)[01]\b", w.group(2))]
+            elif w and w.group(1) == w.group(4) and w.group(2) in words and w.group(3) in words:
+                words[n] = words[w.group(2)] + words[w.group(3)]
+        used = {g[1][0] for g in good} | {g[2][0] for g in good if g[2]} | {ini[0][0]}
+        views = {u: decoded_by(d, cfgs) for u, d in defs if u in cfgs}
+        for _ in range(3):
+            used |= {f for u in used for _, f, _ in views.get(u, ())}
+            used |= {u for u in views if any(f in used and all(re.fullmatch(r"[\w']+", x) for x in x_s)
+                                             for _, f, x_s in views[u])}
+        used = sorted(used)
         con = {u: "." + re.sub(r"[^A-Za-z0-9_]", "_", u) for u in used}
         var = {u: " ".join(f"a{i}" for i in range(len(cfgs[u]))) for u in used}
         out = ["inductive DMSt where\n" + "\n".join(
@@ -470,16 +606,58 @@ class Extractor:
                     rhs = f"match {m.group(1)} with | some {m.group(2)} => ({rhs}) | none => none"
                 elif not re.match(r"\s*\(?\s*(\w*[Vv]alid\w*|Norm\w*|\w*Inv\w*|\w*WF\w*|WellFormed\w*)\b", h):
                     rhs = f"if {h} then ({rhs}) else none"     # invariants of the run are not tested
+            lhs, rhs = matchable(" ".join(a[1:]), rhs, words)
             out.append(f"-- R:{r['name']}\ndef dmR{k} : DMSt → Option (Option DMSt)\n"
-                       f"  | {con[a[0]]} {' '.join(a[1:])} => {rhs}\n  | _ => none")
+                       f"  | {con[a[0]]} {lhs} => {rhs}\n  | _ => none")
         tape = re.compile(r"\(?\s*(?:Turing\.)?(?:ListBlank \(Fin 2\)|zB|LB|ZTape|ListBlank Γ)\s*\)?")
         out.append("def dmPad : DMSt → DMSt\n" + "\n".join(
             f"  | {con[u]} {var[u]} => {con[u]} " + " ".join(
                 f"(padZ a{i})" if tape.fullmatch(t.strip()) else f"a{i}" for i, t in enumerate(cfgs[u])) for u in used))
         out.append("def dmStep0 (s : DMSt) : Option (Option DMSt) :=\n  " + " <|> ".join(
             f"dmR{k} s" for k in range(len(good))))
+        # the same configuration written with another decoding function: first downwards, then upwards
+        down, up = [], []
+        for u in used:
+            for pats, f, args in views.get(u, ()):
+                if f in used and len(pats) == len(cfgs[u]) and len(args) == len(cfgs[f]):
+                    down.append(f"  | {con[u]} {' '.join(pats)} => some ({con[f]} {' '.join(args)})")
+                    if all(re.fullmatch(r"[\w']+", x) for x in args) and len(set(args)) == len(args) and \
+                            idents(" ".join(x for x in pats if "." not in x and x != "_")) <= set(args) and "_" not in pats:
+                        up.append(f"  | {con[f]} {' '.join(args)} => some ({con[u]} {' '.join(pats)})")
         out.append(f"def dmStart : DMSt := {con[ini[0][0]]} " + " ".join(ini[0][1]))
-        out.append("def dmStep (s : DMSt) : Option DMSt := match dmStep0 (dmPad s) with | some r => r | none => none")
+        for nm, ls in (("dmDown", down), ("dmUp", up)):
+            out.append(f"def {nm} : DMSt → Option DMSt\n" + "\n".join(ls + ["  | _ => none"]))
+        # proved equations f x = f (norm x): the same configuration in the form that the rules expect
+        norm = []
+        for t in thms:
+            m = re.match(r"(?:theorem|lemma)\s+([^\s:({\[]+)", t)
+            rest = split_binders(t[m.end():])[1] if m and m.group(1) not in no_rules else ""
+            e = top(rest[1:], ":=")
+            st = (rest[1:1 + e] if e >= 0 else rest[1:]).strip()
+            if not rest.startswith(":") or re.search("[⊢∃∀→∨∧≠]", st) or st.count("=") != 1:
+                continue
+            a, b = (atoms(x) for x in st.split("="))
+            if not a or not b or a[0] != b[0] or a[0] not in used or len(a) - 1 != len(cfgs[a[0]]) or len(a) != len(b):
+                continue
+            if "%" in "".join(a) or re.search(r"\(\w*norm", " ".join(a)):
+                a, b = b, a
+            f = a[0]
+            norm.append(f"-- R:{m.group(1)}\ndef dmR{len(good) + len(norm)} : DMSt → Option (Option DMSt)\n"
+                        f"  | {con[f]} {' '.join(a[1:])} => some (some ({con[f]} {' '.join(b[1:])}))\n  | _ => none")
+        out += norm
+        if down or up or norm:
+            out.append("def dmForms (s : DMSt) : List DMSt :=\n  let d := dmDown s\n"
+                       "  [some s, d, d.bind dmDown, dmUp s, d.bind dmUp].filterMap id")
+            out.append("def dmNorm (s : DMSt) : List DMSt :=\n  ([" + ", ".join(
+                f"dmR{len(good) + k} s" for k in range(len(norm))) + "] : List (Option (Option DMSt))).filterMap (·.bind id)")
+            out.append("def dmStep (s : DMSt) : Option DMSt :=\n  let s := dmPad s\n"
+                       "  match dmStep0 s with\n  | some r => r\n  | none =>\n    let l := dmForms s\n"
+                       "    match l.findSome? dmStep0 with\n    | some r => r\n"
+                       "    | none => ((l.flatMap fun x => (dmNorm x).flatMap dmForms).findSome? dmStep0).bind id")
+        else:
+            del out[-2:]
+            out.append("def dmStep (s : DMSt) : Option DMSt := "
+                       "match dmStep0 (dmPad s) with | some r => r | none => none")
         out.append("def dmCfg : DMSt → Cfg (Fin 2) (Fin 6)\n" + "\n".join(
             f"  | {con[u]} {var[u]} => {u} {var[u]}" for u in used))
         out.append("def dmStr (s : DMSt) : String := cfgStr (dmCfg s)\ndef dmWid (s : DMSt) : Nat := cfgWid (dmCfg s)")
@@ -539,7 +717,10 @@ theorems read as a rewriting rule; the first that applies is used. Rules that co
 
 def write(ex, m, entry, files):
     text = ex.program([os.path.join(ex.src, f["dir"], f["path"]) for f in files], entry["fn"], entry.get("choice", 0),
-                      set(entry.get("no_defs", [])), set(entry.get("no_rules", [])))
+                      set(entry.get("no_defs", [])), set(entry.get("no_rules", [])), entry.get("code"),
+                      entry.get("patterns", []))
+    if entry.get("start"):                           # a start state other than the one of their start theorem
+        text = re.sub(r"^(def dmStart : \S+ := ).*", lambda x: x.group(1) + entry["start"], text, count=1, flags=re.M)
     head = HEAD.format(m=m, files="\n".join(f"  {f['path']}\n    ({f['ref']}, commit {f['commit']})" for f in files),
                        what=WHAT_MAP.format(fn=entry["fn"]) if entry["fn"] else WHAT_RULES)
     with open(os.path.join(HERE, "main.lean")) as f:
@@ -555,8 +736,10 @@ def folder(m):
 
 def attempt(ex, m, files, fn, choice):
     """find by trial which definitions and rules Lean refuses; returns (entry, text) or None"""
-    entry = {"fn": fn, "choice": choice, "no_defs": [], "no_rules": []}
-    for _ in range(8):
+    entry = {"fn": fn, "choice": choice, "no_defs": [], "no_rules": [], "patterns": []}
+    cells = {n for n, d in read([os.path.join(ex.src, f["dir"], f["path"]) for f in files])[0]   # tok10 W := 1 >> 0 >> W
+             if re.search(r":=\s*(\(?\d( : Fin 2\))?\s*(>>|::)\s*)+\w+\s*$", d)}
+    for _ in range(10):
         try:
             text = write(ex, m, entry, files)
         except (ValueError, KeyError):
@@ -568,12 +751,15 @@ def attempt(ex, m, files, fn, choice):
         lines, before = text.split("\n"), json.dumps(entry)
         for ln in bad:
             i = ln - 1
-            while i > 0 and not re.match(r"(def|abbrev|inductive|structure|instance|-- R:|notation)", lines[i]):
+            while i > 0 and not re.match(r"(@\[match_pattern\] )?(def|abbrev|inductive|structure|instance|-- R:|notation)", lines[i]):
                 i -= 1
-            if lines[i].startswith("def dmR"):
+            words = idents(lines[i + 1].split("=>")[0]) & cells if lines[i].startswith("def dmR") else set()
+            if words - set(entry["patterns"]):
+                entry["patterns"] = sorted(words | set(entry["patterns"]))
+            elif lines[i].startswith("def dmR"):
                 entry["no_rules"] = sorted({*entry["no_rules"], lines[i - 1][5:]})
             else:
-                nm = re.match(r"\w+\s+([^\s:({\[]+)", lines[i])
+                nm = re.match(r"(?:@\[match_pattern\] )?\w+\s+([^\s:({\[]+)", lines[i])
                 if nm and not nm.group(1).startswith(("dm", "DMSt")):
                     entry["no_defs"] = sorted({*entry["no_defs"], nm.group(1)})
         if json.dumps(entry) == before:
@@ -600,6 +786,8 @@ def main(argv):
             print(m, "add to maps.json after check_maps.py:", json.dumps(got[0], ensure_ascii=False))
             text = got[1]
         else:
+            if maps[m].get("files"):                 # these files only, in this order
+                files = [dict(files[0], path=p) for p in maps[m]["files"]]
             text = write(ex, m, maps[m], files)
         d = os.path.join(folder(m), "outside")
         os.makedirs(d, exist_ok=True)

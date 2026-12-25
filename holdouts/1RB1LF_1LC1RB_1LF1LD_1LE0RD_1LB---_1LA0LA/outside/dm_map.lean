@@ -101,6 +101,8 @@ abbrev E : Fin 6 := 4
 abbrev F : Fin 6 := 5
 end SixState
 
+def rd0 : List (Fin 2) := [0, 0, 0, 0]
+
 structure GuardedStackSpec (Γ : Type) (Tok : Type) where
   word : Tok → List Γ
   stride : Tok → ℕ

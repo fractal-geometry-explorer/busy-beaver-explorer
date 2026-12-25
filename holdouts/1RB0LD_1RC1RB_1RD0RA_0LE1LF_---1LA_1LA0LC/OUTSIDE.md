@@ -7,7 +7,7 @@ Collected by `tools/outside/folders.py` on 25 December 2026. These are other peo
 - [M_1RB0LD_1RC1RB_1RD0RA_0LE1LF_HHH1LA_1LA0LC.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LD_1RC1RB_1RD0RA_0LE1LF_HHH1LA_1LA0LC.lean) (main at `b4d84c3`): reduction to two stacks of (word, repeat count) pairs.
 - [PriorGuarded.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/OneSidedWordStackReduction/M_1RB0LD_1RC1RB_1RD0RA_0LE1LF_HHH1LA_1LA0LC/PriorGuarded.lean) (main at `b4d84c3`): reduction to two stacks of (word, repeat count) pairs.
 - Their family name: Bidirectional Multi-Bit Word-Stack Transducer. Their stated simulation reach: 10^2.3 steps (7 December snapshot, method not stated).
-- No runnable copy: the file proves its rules but has no step function we could extract. The rules are quoted below.
+- **Runnable copy:** [`outside/dm_map.lean`](outside/dm_map.lean), their step function `stepMacro`. The first 500 tapes it gives were found, in order, in this machine's own run from blank tape.
 
 ### Their proved rules
 
@@ -144,5 +144,5 @@ raw_SEP_001
 
 ## Used here
 
-- No runnable outside map, so no simulation here uses one.
+- DeepMind's map ran here for 503,316,479 macro steps (60 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
 - Deepest run in our ledger: 10^10.4 steps (trusted).

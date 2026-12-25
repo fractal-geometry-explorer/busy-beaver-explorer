@@ -130,6 +130,17 @@ def cfg_B3 (L R : List ℕ) : Cfg (Fin 2) (Fin 6) :=
 def cfg_C_step (L : List ℕ) (r : ℕ) (R : List ℕ) : Cfg (Fin 2) (Fin 6) :=
   (encLeft1 L) <{{C}} (encRight1 (r :: R))
 
+inductive StackMode
+  | A
+  | B0
+  | B3
+deriving Repr
+
+def evalStackCfg1 : StackMode → List ℕ → List ℕ → Cfg (Fin 2) (Fin 6)
+  | .A, L, R => cfg_A L R
+  | .B0, L, R => cfg_B0 L R
+  | .B3, L, R => cfg_B3 L R
+
 def drainRight (a : ℕ) (L : List ℕ) : List ℕ → ℕ × List ℕ
   | [] => (a, L)
   | r :: R => drainRight r ((a + 1) :: bumpHead L) R
@@ -139,6 +150,7 @@ inductive DMSt where
   | cfg_B0 (a0 : List ℕ) (a1 : List ℕ)
   | cfg_B3 (a0 : List ℕ) (a1 : List ℕ)
   | cfg_C_step (a0 : List ℕ) (a1 : ℕ) (a2 : List ℕ)
+  | evalStackCfg1 (a0 : StackMode) (a1 : List ℕ) (a2 : List ℕ)
 deriving Repr
 
 -- R:b0_ge3_drain_right_plus
@@ -276,19 +288,48 @@ def dmPad : DMSt → DMSt
   | .cfg_B0 a0 a1 => .cfg_B0 a0 a1
   | .cfg_B3 a0 a1 => .cfg_B3 a0 a1
   | .cfg_C_step a0 a1 a2 => .cfg_C_step a0 a1 a2
+  | .evalStackCfg1 a0 a1 a2 => .evalStackCfg1 a0 a1 a2
 
 def dmStep0 (s : DMSt) : Option (Option DMSt) :=
   dmR0 s <|> dmR1 s <|> dmR2 s <|> dmR3 s <|> dmR4 s <|> dmR5 s <|> dmR6 s <|> dmR7 s <|> dmR8 s <|> dmR9 s <|> dmR10 s <|> dmR11 s <|> dmR12 s <|> dmR13 s <|> dmR14 s <|> dmR15 s <|> dmR16 s <|> dmR17 s <|> dmR18 s <|> dmR19 s <|> dmR20 s <|> dmR21 s <|> dmR22 s <|> dmR23 s <|> dmR24 s <|> dmR25 s
 
 def dmStart : DMSt := .cfg_B0 [0] []
 
-def dmStep (s : DMSt) : Option DMSt := match dmStep0 (dmPad s) with | some r => r | none => none
+def dmDown : DMSt → Option DMSt
+  | .evalStackCfg1 .A L R => some (.cfg_A L R)
+  | .evalStackCfg1 .B0 L R => some (.cfg_B0 L R)
+  | .evalStackCfg1 .B3 L R => some (.cfg_B3 L R)
+  | _ => none
+
+def dmUp : DMSt → Option DMSt
+  | .cfg_A L R => some (.evalStackCfg1 .A L R)
+  | .cfg_B0 L R => some (.evalStackCfg1 .B0 L R)
+  | .cfg_B3 L R => some (.evalStackCfg1 .B3 L R)
+  | _ => none
+
+def dmForms (s : DMSt) : List DMSt :=
+  let d := dmDown s
+  [some s, d, d.bind dmDown, dmUp s, d.bind dmUp].filterMap id
+
+def dmNorm (s : DMSt) : List DMSt :=
+  ([] : List (Option (Option DMSt))).filterMap (·.bind id)
+
+def dmStep (s : DMSt) : Option DMSt :=
+  let s := dmPad s
+  match dmStep0 s with
+  | some r => r
+  | none =>
+    let l := dmForms s
+    match l.findSome? dmStep0 with
+    | some r => r
+    | none => ((l.flatMap fun x => (dmNorm x).flatMap dmForms).findSome? dmStep0).bind id
 
 def dmCfg : DMSt → Cfg (Fin 2) (Fin 6)
   | .cfg_A a0 a1 => cfg_A a0 a1
   | .cfg_B0 a0 a1 => cfg_B0 a0 a1
   | .cfg_B3 a0 a1 => cfg_B3 a0 a1
   | .cfg_C_step a0 a1 a2 => cfg_C_step a0 a1 a2
+  | .evalStackCfg1 a0 a1 a2 => evalStackCfg1 a0 a1 a2
 
 def dmStr (s : DMSt) : String := cfgStr (dmCfg s)
 def dmWid (s : DMSt) : Nat := cfgWid (dmCfg s)

@@ -6,7 +6,7 @@ Collected by `tools/outside/folders.py` on 25 December 2026. These are other peo
 
 - [M_1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_HHH1LA.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/SegmentedReduction/M_1RB0LA_0RC1LF_0RD0LA_1LD0LE_1RB1LF_HHH1LA.lean) (main at `b4d84c3`): reduction to a list of tape segments.
 - Their family name: Segmented Multi-Region Half-Tape.
-- No runnable copy: the file proves its rules but has no step function we could extract. The rules are quoted below.
+- **Runnable copy:** [`outside/dm_map.lean`](outside/dm_map.lean), their proved rules, read as a rewriting system (rules we could not turn into code are left out). The first 500 tapes it gives were found, in order, in this machine's own run from blank tape.
 
 ### Their proved rules
 
@@ -80,5 +80,5 @@ segmented_system_closed
 
 ## Used here
 
-- No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^10.6 steps (trusted).
+- DeepMind's map ran here for 301,989,887 macro steps (60 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
+- Deepest run in our ledger: 10^14.2 steps (trusted).

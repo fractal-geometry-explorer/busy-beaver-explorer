@@ -5,7 +5,7 @@ Everything other people have published about a holdout, next to the machine it i
 | In each machine's folder | What it is |
 |---|---|
 | `OUTSIDE.md` | DeepMind's reduction (their description and proved rules), busycoq theorems, other repositories, wiki, tracker, and what was used here. All 608 machines. |
-| `outside/dm_map.lean` | DeepMind's reduction as a plain Lean 4 program, without Mathlib. 213 machines. |
+| `outside/dm_map.lean` | DeepMind's reduction as a plain Lean 4 program, without Mathlib. 290 machines. |
 | `counters/` (here) | 11 more reductions whose step rules are only inside the proofs, written out by hand as programs: two maps on pairs of binary counters (5 machines) and one odometer (6 machines). |
 
 Which reductions are still not run or used: [`holdouts/OUTSIDE_USAGE.md`](../../holdouts/OUTSIDE_USAGE.md).
@@ -27,13 +27,16 @@ python3 tools/outside/counters/run.py check             # every rule against dir
 python3 tools/outside/counters/run.py run 60 MACHINE    # uses gmpy2 if it is installed (much faster for the counters)
 ```
 
-## Not written yet
+## What does not run yet, and why
 
-Three more odometers (`1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF`, `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---`,
-`1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF`) reach the word 11 after three macro steps, and their files have no separate
-rule for it. The other files read so far, segmented and stack reductions, have rules for single runs of equal cells,
-without a rule for many rounds at once. A program made from them alone should be about as fast as our run-length
-simulators, not as deep as DeepMind says it got.
+- Most of the segmented and stack reductions that have no program prove that some next state exists, case by case. Their
+  named rules leave out cases, so a program made from the rules stops after 1 to 40 tapes.
+- Eight files (`stepInt`) have a step function for one sweep over the tape only, not for the turn at its end.
+- Three odometers (`1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF`, `1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---`,
+  `1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF`) reach the word 11 after three macro steps, and have no rule for it.
+
+These programs would not be deep. A segmented or stack reduction that was converted makes 10^8 to 10^9 macro steps a minute,
+and each one is a single run of equal cells, or less. That is as fast as our run-length simulators, no faster.
 
 ## Files
 
@@ -42,7 +45,9 @@ simulators, not as deep as DeepMind says it got.
 - `run_maps.py`, `runs.json`: native runs.
 - `folders.py`, `sources.json`: write `OUTSIDE.md`. `sources.json` holds the commits read and what was found in each.
 - `usage.py`: writes `holdouts/OUTSIDE_USAGE.md`.
-- `maps.json`: which function or rules each program uses, and how many of its tapes were matched.
+- `maps.json`: which function or rules each program uses, and how many of its tapes were matched. `files`: only these files
+  were read; `code`: start and step written by hand around their function; `start`: a start state found by search, used
+  when their start theorem names none or when their rules do not cover it.
 - `LICENSE-APACHE`: the licence of DeepMind's files, from which `dm_map.lean` is adapted.
 
 ## After DeepMind or busycoq publish more

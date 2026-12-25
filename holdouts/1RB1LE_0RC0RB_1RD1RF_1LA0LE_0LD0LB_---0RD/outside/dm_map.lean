@@ -101,6 +101,18 @@ abbrev E : Fin 6 := 4
 abbrev F : Fin 6 := 5
 end SixState
 
+inductive LTok where
+  | L0
+  | L1
+  | L2
+  deriving DecidableEq, Repr
+
+def cap : List LTok → Nat
+  | [] => 0
+  | .L0 :: l => 2 * cap l + 1
+  | .L1 :: l => 2 * cap l
+  | .L2 :: l => cap l / 2
+
 def ceilLog3 (n : ℕ) : ℕ × ℕ :=
   if n ≤ 1 then
     (0, 1)

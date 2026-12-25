@@ -197,29 +197,12 @@ def isInterior (s : HState192) : Bool :=
     | _ => false
   | .mE, true => !s.r.isEmpty
 
-def mkML (r : List Bool) : HState192 := ⟨.mD, false, [false, true], r⟩
-
 def mkMR (l : List Bool) : HState192 := ⟨.mB, false, l, []⟩
 
 def s0_192 : HState192 := mkMR [true, false, false, true, false, false, true]
 
-inductive SegMode where
-  | mL
-  | mR
-  deriving DecidableEq, Repr
-
-abbrev SegState := SegMode × List Bool
-
-def toHState : SegState → HState192
-  | (.mL, r) => mkML r
-  | (.mR, l) => mkMR l
-
-def evalCfg (s : SegState) : Cfg (Fin 2) (Fin 6) :=
-  enc192 (toHState s)
-
 inductive DMSt where
   | enc192 (a0 : HState192)
-  | evalCfg (a0 : SegState)
 deriving Repr
 
 -- R:stepAtomic_reachesPlus
@@ -232,17 +215,11 @@ def dmR1 : DMSt → Option (Option DMSt)
   | .enc192 s => if isInterior s = false then (some none) else none
   | _ => none
 
--- R:segmented_step_sound
-def dmR2 : DMSt → Option (Option DMSt)
-  | .evalCfg s => some none
-  | _ => none
-
 def dmPad : DMSt → DMSt
   | .enc192 a0 => .enc192 a0
-  | .evalCfg a0 => .evalCfg a0
 
 def dmStep0 (s : DMSt) : Option (Option DMSt) :=
-  dmR0 s <|> dmR1 s <|> dmR2 s
+  dmR0 s <|> dmR1 s
 
 def dmStart : DMSt := .enc192 s0_192
 
@@ -250,7 +227,6 @@ def dmStep (s : DMSt) : Option DMSt := match dmStep0 (dmPad s) with | some r => 
 
 def dmCfg : DMSt → Cfg (Fin 2) (Fin 6)
   | .enc192 a0 => enc192 a0
-  | .evalCfg a0 => evalCfg a0
 
 def dmStr (s : DMSt) : String := cfgStr (dmCfg s)
 def dmWid (s : DMSt) : Nat := cfgWid (dmCfg s)

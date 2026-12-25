@@ -109,6 +109,15 @@ def bumpHead : List ℕ → List ℕ
   | [] => [0]
   | a :: s => (a + 1) :: s
 
+structure CCfg (Γ Λ : Type) where
+  q : Λ
+  cur : Γ
+  l : List Γ
+  r : List Γ
+  deriving DecidableEq, Repr
+
+abbrev CCfg.left {Γ Λ : Type} (c : CCfg Γ Λ) : List Γ := c.l
+
 inductive State where
   
   | D (a b : ℕ) (L R : List ℕ)
