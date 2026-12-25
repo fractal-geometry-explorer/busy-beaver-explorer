@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "negative",
+ "title": "No law yet for the middle of two token counters' tape",
+ "text": "For 1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD and 1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA, whether the proved epoch map can always be applied depends on the middle of the right word. Measured: each epoch leaves its first 13% alone and rewrites about half of it; a block of d ones in front of a long run of 0s costs the protective ordered end about 3d cells, and the largest block so far (112 ones) is more than ten times smaller than that end can absorb. No rule bounds the size of the blocks the middle makes, so the question stays open.",
+ "rests": "heuristic",
+ "machines": [
+  "1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD",
+  "1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA"
+ ]
+}

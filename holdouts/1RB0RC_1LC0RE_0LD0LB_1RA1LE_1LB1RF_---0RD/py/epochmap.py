@@ -11,6 +11,10 @@ usage (from the repository root):
       N epochs: length of the right word, its ordered end, the number of carries so far (N = 33: seconds; N = 38: a minute)
   python3 .../epochmap.py damage TRIALS SEED
       random words in front of an ordered end: how many of its 1s are lost in one epoch, and how often the map is undefined
+  python3 .../epochmap.py zones N
+      epochs 10 to N: the prefix of the right word that the epoch leaves alone, the ordered end, and the active middle between them
+  python3 .../epochmap.py block D Z TRIALS
+      `0 0 1^D 0^Z 1` in front of a random ordered end: how many cells of the end are lost before the block has gone (worst trial)
 """
 import random
 import re
@@ -134,6 +138,30 @@ def main(a):
                 r = s
         print("ones of the ordered end lost in one epoch:", dict(sorted(lost.items())))
         print("words on which the map became undefined:", undefined)
+    elif a[:1] == ["zones"] and len(a) == 2:
+        r = FIRST
+        for i in range(1, int(a[1]) + 1):
+            s, _, _ = epoch(r)
+            if i >= 10:
+                p = next(n for n, (x, y) in enumerate(zip(r + "#", s)) if x != y)
+                o = len(ordered(s))
+                print(f"epoch {i}: right word {len(s)}, left alone {p}, active {len(s) - p - o}, ordered {o}", flush=True)
+            r = s
+    elif a[:1] == ["block"] and len(a) == 4:
+        d, z = int(a[1]), int(a[2])
+        random.seed(d * 1000 + z)
+        worst = 0
+        for _ in range(int(a[3])):
+            end = "".join("0" * (3 * random.choice([1, 2, 3])) + "1" for _ in range(150)) + "000"
+            r, kept = "00" + "1" * d + "0" * z + "1" + end, len(end)
+            for _ in range(d // 4 + 8):
+                r = epoch(r)[0]
+                if r is None:
+                    kept = 0
+                    break
+                kept = min(kept, next((n for n in range(min(len(end), len(r))) if end[-1 - n] != r[-1 - n]), len(end)))
+            worst = max(worst, len(end) - kept)
+        print(f"1^{d} 0^{z}: at most {worst} cells of the ordered end lost")
     else:
         sys.exit(__doc__)
 

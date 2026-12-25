@@ -141,6 +141,14 @@ then the next 1 is lost and two blocks merge; or in the reset a carry runs back 
 words. So a long ordered end fails only after many unlucky epochs in a row, and in the run it grows far faster than it is damaged. But the damage depends on
 the middle of the word, which looks random, and no rule found here excludes such a streak.
 
+**The middle of the word** (observed, `epochmap.py zones 30`, `epochmap.py block D Z TRIALS`; no law found). An epoch leaves a prefix of the right
+word alone (about 13% of it), rewrites an active middle (about half of the word from epoch 16 on, 9,067 cells before epoch 31) and keeps
+the ordered end. The large blocks of 1s are made in the middle and then stay where they are for many epochs: `1^112` sits at position 2,629 from
+epoch 30 to epoch 35 at least. What damages the ordered end is a block of ones right before a long run of 0s: then each epoch takes
+4 ones off the block and moves the run of 0s about 24 cells into the ordered end, so a block of d ones costs it about 3d cells (`block 24 99 3`: 79 cells).
+Before epoch 31 the largest block has 112 ones and the ordered end 4,886 cells, more than ten times the cost. But the blocks come from the
+middle, whose content is not described by any rule found here, so their size is not bounded, and that bound is what a proof still needs.
+
 **The right word on its own.** Write the right word at a carry as `0 s`. While the top of the left word is a plain binary
 number, the machine adds 1 to it and replaces s by σ(s), whatever the left word is (d >= 2; u starts with 0):
 
