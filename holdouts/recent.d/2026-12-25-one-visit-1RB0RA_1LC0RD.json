@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "analysis",
+ "title": "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: a row of whole units can halt in one visit",
+ "text": "In 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB an exact search over rows of units of every length found a row of 32 whole units that halts in one visit of the head, so whole units alone do not exclude a halt. With the larger gaps that the real run keeps up to 10^10 steps, no such row exists as long as no place is crossed more than 34 times in the visit. A list says from which places a lone pair of equal cells can lead to a halt; the real run has none there. The machine stays open.",
+ "rests": "computation",
+ "machines": [
+  "1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB"
+ ]
+}

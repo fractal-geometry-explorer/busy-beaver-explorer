@@ -1,0 +1,228 @@
+kinds of cells 81, boundaries 146; no place crossed more than 14 times: 17212 states, HALTS 0, histories cut at the limit 303
+kinds of cells 81, boundaries 146; no place crossed more than 18 times: 56666 states, HALTS 0, histories cut at the limit 996
+kinds of cells 81, boundaries 146; no place crossed more than 22 times: 203762 states, HALTS 0, histories cut at the limit 3842
+kinds of cells 81, boundaries 146; no place crossed more than 28 times: 1528432 states, HALTS 0, histories cut at the limit 31343
+kinds of cells 81, boundaries 146; no place crossed more than 30 times: 3037999 states, HALTS 1, histories cut at the limit 63734
+a row that halts (a cell in brackets where it halts): 11101010101001110000101010101010111010010101010101110100101010101011101001010101010101110101001010101010111010010101010101011101010011101010010101010101110100101010101011101001010101010101110101001110101010101001011100111010101010010111001110101010100101110011101010101001011100111010101010010111001110101010100101110011101010101001011100001010101010111010100111010010111010011101010101010011(1)010010111001010101010101
+
+# halting_row.py on that row
+404 cells: 111 (8) 00 gap 0 111 (0) 0000 gap 12 111 (2) 00 gap 10 111 (2) 00 gap 10 111 (2) 00 gap 12 111 (4) 00 gap 10 111 (2) 00 gap 12 111 (4) 00 gap 0 111 (4) 00 gap 10 111 (2) 00 gap 10 111 (2) 00 gap 12 111 (4) 00 gap 0 111 (10) 00 gap 2 111 (0) 00 gap 0 111 (8) 00 gap 2 111 (0) 00 gap 0 111 (8) 00 gap 2 111 (0) 00 gap 0 111 (8) 00 gap 2 111 (0) 00 gap 0 111 (8) 00 gap 2 111 (0) 00 gap 0 111 (8) 00 gap 2 111 (0) 00 gap 0 111 (8) 00 gap 2 111 (0) 0000 gap 10 111 (4) 00 gap 0 111 (2) 00 gap 2 111 (2) 00 gap 0 111 (10) 00 gap 0 111 (2) 00 gap 2 111 (0) 00
+  head arrives in state A: HALTS after 7882 steps, 392 cells from the left end of the row; no place was crossed more than 29 times
+  head arrives in state B: leaves on the left after 398 steps
+
+# onevisit check 40
+rows of at most 40 cells: automaton 36756, direct list 36756, the same
+
+# smallest gaps of the real run (realunits.py snap.txt --gaps)
+-1 10 -1 10 4 -1 -1 6 176 -1 0 -1 -1 10 4 10 4 66 0 6 4 -1 0 -1 12 -1 4 18 -1 2 8 10 -1 30 -1 2
+# onevisit 34 with them
+kinds of cells 143, boundaries 250; no place crossed more than 34 times: 1637260 states, HALTS 0, histories cut at the limit 13830
+
+# pieces.py ./onevisit 22
+limit 22 : places 378 , from which a visit can halt 144
+    00 behind 11100    1 -> 0 2 4 6 8+ 10+ end; 3 -> 0; 5 -> 0; 7 -> 0; 9+ -> 0; 11+ -> 0
+    00 behind 111..100 1 -> 0 2 4 6 8+ 10+ end; 3 -> 0; 7 -> 0; 11+ -> 0
+    00 behind ..0000   1 -> 0 2 4 6 8+ 10+ end; 3 -> 0 2 4 6 8+ 10+ end; 7 -> 0 2; 11+ -> 0 2
+  0000 behind 11100    1 -> 0 2 4 6 8+ 10+ end; 3 -> 0 2; 5 -> 0; 7 -> 0 2; 9+ -> 0; 11+ -> 0 2
+  0000 behind 111..100 1 -> 0 2 4 6 8+ 10+ end; 3 -> 0 2; 5 -> 0; 7 -> 0 2; 9+ -> 0; 11+ -> 0 2
+  0000 behind ..0000   1 -> 0 2 4 6 8+ 10+ end; 3 -> 0 2 4 6 8+ 10+ end; 5 -> 0; 9+ -> 0
+    11 behind 11100    0 -> 1 3 5 7 9+ 11+ end; 2 -> 1 3 5 7 9+ 11+ end; 4 -> 1 3 5 7 9+ 11+ end
+    11 behind 111..100 0 -> 1 3 5 7 9+ 11+ end; 2 -> 1 3 5 7 9+ 11+ end; 4 -> 1 3 5 7 9+ 11+ end
+    11 behind ..0000   0 -> 1; 2 -> 1 3 5 7 9+ 11+ end; 4 -> 1 3 5 7 9+ 11+ end; 8+ -> 1
+
+# WHERE=1 unitrows rule 8 14 20 700000 5: lone pieces that one visit leaves (only the places seen at least 500 times)
+rule, 3 to 8 units, middles up to 14, gaps up to 20: 700000 rows (random)
+  -2 units, all whole              16482   first: (long)
+  -2 units, some lone               1725   first: (long)
+  -4 units, all whole                424   first: 111010100111010011101010101010100101110010101010111010101010000, phase 0
+  -4 units, some lone                 15   first: (long)
+  -6 units, all whole                  6   first: (long)
+  0 units, all whole             1274897   first: (long)
+  0 units, some lone              106443   first: (long)
+  nothing left                         8   first: 11101010011101000010111010100111010000, phase 0
+places of lone pieces: 619
+  111..100 11+ [  00]   - end          1123
+  111..100 11+ [  00]   0 ..0000       1310
+  111..100 11+ [  00]   0 111..100      960
+  111..100 11+ [  00]   4 ..0000       1396
+  111..100 11+ [  00]   4 111..100     1026
+  111..100 11+ [  00]  8+ ..0000       1289
+  111..100 11+ [  00]  8+ 111..100      964
+  111..100 11+ [0000]   - end          1041
+  111..100 11+ [0000] 10+ ..0000       1167
+  111..100 11+ [0000] 10+ 111..100      918
+  111..100 11+ [0000]   2 ..0000       1200
+  111..100 11+ [0000]   2 111..100     1175
+  111..100 11+ [0000]   6 ..0000       1205
+  111..100 11+ [0000]   6 111..100      896
+  111..100   3 [0000]   - end          1140
+  111..100   3 [0000] 10+ ..0000       1118
+  111..100   3 [0000] 10+ 111..100      892
+  111..100   3 [0000]   2 ..0000        993
+  111..100   3 [0000]   2 111..100      989
+  111..100   3 [0000]   6 ..0000        936
+  111..100   3 [0000]   6 111..100      734
+  111..100   3 [0000]  8+ 111..100      507
+  111..100   3 [0000]  8+ 11100         501
+  111..100   5 [  00]   - end          1036
+  111..100   5 [  00]   0 ..0000       1108
+  111..100   5 [  00]   0 111..100      895
+  111..100   5 [  00]   4 ..0000       1130
+  111..100   5 [  00]   4 111..100      848
+  111..100   5 [  00]  8+ ..0000       1088
+  111..100   5 [  00]  8+ 111..100      862
+  111..100   5 [0000]   - end          1273
+  111..100   5 [0000] 10+ ..0000       1088
+  111..100   5 [0000] 10+ 111..100      836
+  111..100   5 [0000]   2 ..0000       1096
+  111..100   5 [0000]   2 111..100     1069
+  111..100   5 [0000]   6 ..0000        962
+  111..100   5 [0000]   6 111..100      819
+  111..100   6 [  11]   - end           605
+  111..100   7 [  00]   - end          1547
+  111..100   7 [  00]   0 ..0000        910
+  111..100   7 [  00]   0 111..100      685
+  111..100   7 [  00]   4 ..0000        916
+  111..100   7 [  00]   4 111..100      805
+  111..100   7 [  00]  8+ ..0000       1068
+  111..100   7 [  00]  8+ 111..100      847
+  111..100   7 [0000]   - end          1006
+  111..100   7 [0000] 10+ ..0000       1217
+  111..100   7 [0000] 10+ 111..100      917
+  111..100   7 [0000]   2 ..0000       1182
+  111..100   7 [0000]   2 111..100     1194
+  111..100   7 [0000]   6 ..0000       1269
+  111..100   7 [0000]   6 111..100      907
+  111..100  9+ [  00]   - end          1386
+  111..100  9+ [  00]   0 ..0000       1661
+  111..100  9+ [  00]   0 111..100     1293
+  111..100  9+ [  00]   4 ..0000       1689
+  111..100  9+ [  00]   4 111..100     1434
+  111..100  9+ [  00]  8+ ..0000       1850
+  111..100  9+ [  00]  8+ 111..100     1471
+  111..100  9+ [0000]   - end          1367
+  111..100  9+ [0000]   0 ..0000        534
+  111..100  9+ [0000] 10+ ..0000       1554
+  111..100  9+ [0000] 10+ 111..100     1255
+  111..100  9+ [0000]   2 ..0000       1681
+  111..100  9+ [0000]   2 111..100     1634
+  111..100  9+ [0000]   4 ..0000        559
+  111..100  9+ [0000]   4 111..100      589
+  111..100  9+ [0000]   4 11100         577
+  111..100  9+ [0000]   6 ..0000       1670
+  111..100  9+ [0000]   6 111..100     1248
+  111..100  9+ [0000]  8+ ..0000        566
+  111..100  9+ [0000]  8+ 111..100      557
+  111..100  9+ [0000]  8+ 11100         561
+
+# WHERE=1 unitrows lone 4 8 14 1000000 1
+lone, 3 to 4 units, middles up to 8, gaps up to 14: 1000000 
+  0 lone pieces left              386804   first: 1110101001
+  1 lone pieces left             1550245   first: 1110010101
+  2 lone pieces left               43421   first: 1110101010
+  4 lone pieces left                 228   first: 1110101010
+  HALT                             18737   first: 1110101010
+  nothing left                       565   first: 1110101010
+places of lone pieces: 1026
+# WHERE=1 unitrows lone 5 8 14 1000000 2
+lone, 3 to 5 units, middles up to 8, gaps up to 14: 1000000 
+  0 lone pieces left              347564   first: 1110100001
+  1 lone pieces left             1582497   first: 1110101010
+  2 lone pieces left               52330   first: 1110100111
+  3 lone pieces left                  27   first: 1110101010
+  4 lone pieces left                 314   first: 1110100101
+  5 lone pieces left                   3   first: 1110101010
+  HALT                             16940   first: 1110100001
+  nothing left                       325   first: 1110101001
+places of lone pieces: 1026
+# WHERE=1 unitrows lone 6 8 14 1000000 3
+lone, 3 to 6 units, middles up to 8, gaps up to 14: 1000000 
+  0 lone pieces left              315607   first: 1110100001
+  1 lone pieces left             1607928   first: 1110101000
+  2 lone pieces left               59967   first: (long)
+  3 lone pieces left                  99   first: 1110100101
+  4 lone pieces left                 403   first: 1110100101
+  5 lone pieces left                   4   first: 1110101010
+  HALT                             15695   first: 1110000101
+  nothing left                       297   first: 1110101010
+places of lone pieces: 1026
+# WHERE=1 unitrows lone 7 8 14 1000000 4
+lone, 3 to 7 units, middles up to 8, gaps up to 14: 1000000 
+  0 lone pieces left              290893   first: 1110000101
+  1 lone pieces left             1627085   first: 1110000101
+  2 lone pieces left               66353   first: 1110101010
+  3 lone pieces left                 223   first: 1110101010
+  4 lone pieces left                 437   first: 1110100001
+  5 lone pieces left                  11   first: 1110101010
+  6 lone pieces left                   1   first: (long)
+  HALT                             14768   first: 1110101000
+  nothing left                       229   first: 1110101010
+places of lone pieces: 1026
+
+# halts in these four runs, by piece, unit before it, gap in front, gap behind
+00 ..0000 1 - 2
+00 ..0000 3 0 1
+00 111..100 1 - 7868
+00 111..100 1 0 73
+00 111..100 1 10+ 3341
+00 111..100 1 2 5110
+00 111..100 1 4 4936
+00 111..100 1 6 5017
+00 111..100 1 8+ 3331
+00 11100 1 - 171
+00 11100 1 0 3
+00 11100 1 10+ 17
+00 11100 1 2 19
+00 11100 1 4 23
+00 11100 1 6 16
+00 11100 1 8+ 17
+0000 ..0000 1 - 1
+0000 111..100 1 - 7759
+0000 111..100 1 0 5066
+0000 111..100 1 10+ 3370
+0000 111..100 1 2 4998
+0000 111..100 1 4 4897
+0000 111..100 1 6 5024
+0000 111..100 1 8+ 3355
+0000 111..100 3 0 1
+0000 11100 1 - 174
+0000 11100 1 0 20
+0000 11100 1 10+ 18
+0000 11100 1 2 27
+0000 11100 1 4 24
+0000 11100 1 6 26
+0000 11100 1 8+ 16
+11 111..100 0 - 378
+11 111..100 0 1 3
+11 111..100 0 11+ 23
+11 111..100 0 3 80
+11 111..100 0 5 100
+11 111..100 0 7 58
+11 111..100 0 9+ 52
+11 111..100 2 - 411
+11 111..100 2 11+ 45
+11 111..100 2 3 90
+11 111..100 2 5 71
+11 111..100 2 7 56
+11 111..100 2 9+ 51
+11 11100 2 - 1
+
+# crossings 1e10
+steps 10000000000, visits 123476; most crossings of one place in a visit: visits
+  1: 61738
+  4: 26459
+  10: 13233
+  12: 14330
+  16: 2196
+  18: 1094
+  20: 4
+  22: 4350
+  24: 57
+  26: 7
+  28: 1
+  30: 5
+  32: 2
+
+# realunits.py snap.txt: places of the lone pieces
+lone walls in the others (I = ones, O = zeros): {'O4': 4019, 'O4 O4': 147, 'O2': 79}
+their places: {'gap in front 9+, O4, gap behind 8+': 451, 'gap in front 9+, O4, gap behind 10+': 1283, 'gap in front 3, O4, gap behind 10+': 1604, 'gap in front 11+, O4, gap behind 8+': 975, 'gap in front 11+, O2, gap behind 8+': 79}

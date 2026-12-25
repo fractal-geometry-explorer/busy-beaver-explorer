@@ -303,6 +303,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>units/realunits.py</code>, <code>units/unitrows_out.txt</code></p>
       </div>
       <div class="card">
+        <h3>A row of whole units can halt in one visit, but not with the gaps of the real run</h3>
+        <p>An exact search treats all rows at once, of any length. With the gaps that two colliding units can leave, no row of whole units halts while the head crosses each place at most 28 times in the visit, but a row of 32 units halts after 7,882 steps, with 29 crossings. A separate simulator confirms it. With the smallest gaps seen in the real run up to 10<sup>10</sup> steps, which are larger, no row halts with up to 34 crossings; the real run never makes more than 32. That these gaps last is observed, not proved.</p>
+        <p class="where"><code>units/onevisit.cpp</code>, <code>units/halting_row.py</code>, <code>units/crossings.c</code>, <code>units/onevisit_out.txt</code></p>
+      </div>
+      <div class="card">
+        <h3>From where a lone piece can lead to a halt</h3>
+        <p>For one lone <code>00</code>, <code>0000</code> or <code>11</code> in a row of whole units, 144 of the 378 possible places allow a halt in the next visit (visits with up to 22 crossings of a place). A piece at least 5 cells behind its unit and at least 4 cells in front of the next one is harmless. The 4,392 lone pieces of the real run up to 10<sup>10</sup> steps are all at harmless places, with at least 8 free cells behind them.</p>
+        <p class="where"><code>units/pieces.py</code>, <code>units/realunits.py</code>, <code>units/onevisit_out.txt</code></p>
+      </div>
+      <div class="card">
         <h3>The first two gaps between units always grow</h3>
         <p>The left edge with its first one, two or three units is a deterministic system, and all its cycles were listed, for every kind of unit and every gap class. With one unit the gap grows by 4 per cycle; with two, both gaps grow; with three, only the third gap can shrink. No start halts. The phase words that the sampled cycles send to units one to six are few (185 of length 16); over all choices of units they keep growing with depth.</p>
         <p class="where"><code>units/prefixorbits.py</code>, <code>units/cyclewords.py</code>, <code>units/prefixorbits_out.txt</code></p>
@@ -331,9 +341,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>units/perturb.py</code>, <code>units/pairclosure.py</code>, <code>units/rlcps.cpp</code>, with their saved outputs</p>
       </div>
       <div class="card">
-        <h3>A halt seems to need a lone pair of equal cells first</h3>
-        <p>Rows of 3 to 30 whole units with gaps as two colliding units leave them did not halt during the next visit of the head: 3,310,450 visits, no halt. In random rows built from the neighbours of the real run, all 1,476 halts came from rows that already held a lone pair. This is testing, not a proof for every row.</p>
-        <p class="where"><code>units/unitrows.cpp</code>, <code>units/unitmc.cpp</code>, <code>units/unitrows_out.txt</code></p>
+        <h3>Rows built from the neighbours of the real run halted only from a lone pair</h3>
+        <p>In random rows built from the neighbours of the real run, all 1,476 halts came from rows that already held a lone pair of equal cells. This is testing only. Long special rows of whole units can halt too, see the next claim.</p>
+        <p class="where"><code>units/unitmc.cpp</code>, <code>units/unitrows_out.txt</code></p>
       </div>
       <div class="card">
         <h3>Rows made only of neighbours that occur did not halt in samples</h3>
@@ -345,7 +355,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. Lean reduces it to one question: does the run ever reach the halting collision (a head moving left meeting <code>1100</code> in state C)? <b>Next step (25 December 2026).</b> One unit or two can never lead to a halt, whatever rhythm the head keeps, and three or four do not behind any number of ordinary units that stay apart. Only a row of units <code>111</code> or <code>000</code> could change that. One colliding pair just in front of three units does not change this. Searching backwards from the halts, several collisions in front have not produced the three disturbances of the rhythm that a halt needs, but not every route is covered. The right end behind an ordinary row does not halt as long as it is at most 140 cells long. The long units of the real run change none of this. One group of units that have come close, anywhere in the row, does not halt either. The gap between two neighbouring units, mod 4, follows from the two units (a Lean theorem, for units of every length). When units collide, the tape is again a row of such units, and in all tests a halt needed a lone pair of equal cells first. Next: prove that a row of whole units cannot halt in one visit, and find where a lone pair can stand.</p>
+        <p>Not known. Lean reduces it to one question: does the run ever reach the halting collision (a head moving left meeting <code>1100</code> in state C)? <b>Next step (25 December 2026).</b> One unit or two can never lead to a halt, whatever rhythm the head keeps, and three or four do not behind any number of ordinary units that stay apart. Only a row of units <code>111</code> or <code>000</code> could change that. One colliding pair just in front of three units does not change this. Searching backwards from the halts, several collisions in front have not produced the three disturbances of the rhythm that a halt needs, but not every route is covered. The right end behind an ordinary row does not halt as long as it is at most 140 cells long. The long units of the real run change none of this. One group of units that have come close, anywhere in the row, does not halt either. The gap between two neighbouring units, mod 4, follows from the two units (a Lean theorem, for units of every length). When units collide, the tape is again a row of such units, and an exact search found a long row of them that halts in one visit. With the larger gaps of the real run no such row was found. Next: find why the real run keeps those larger gaps, and why the cells behind a lone piece stay free.</p>
       </div>
     </div>
   </section>
