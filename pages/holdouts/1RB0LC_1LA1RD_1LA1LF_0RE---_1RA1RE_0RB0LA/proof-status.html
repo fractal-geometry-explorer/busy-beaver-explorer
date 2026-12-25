@@ -221,6 +221,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>one_wall</code>, <code>lean/WallStates.lean</code>, <code>lean/check_wall.sh</code>, <code>py/wall_states.py</code></p>
       </div>
       <div class="card">
+        <h3>What a wall does as long as it stays one wall, for tokens of every size</h3>
+        <p>A single wall has five kinds of moves, and Lean proves each of them for tokens of every size and every rest of the tape. With four tokens in front of it a wall can always make one of them, but for one case: the wall N 0 in front of an empty token and one that is not empty. Only there one wall can become several. As long as it does not come to such a place, a wall leaves at most five empty tokens in a row, whatever the row.</p>
+        <p class="where"><code>Moves.sound</code>, <code>only_trouble</code>, <code>one_wall_short</code>, <code>lean/OneWall.lean</code></p>
+      </div>
+      <div class="card">
         <h3>From blank tape into the steady regime; halting reduced to its exit</h3>
         <p>After 47,003 steps from blank tape the run is at X(21, M, 3) with M = t2<sup>3</sup> t8 t2<sup>3</sup> (list simulator, kernel). So the machine halts from blank tape if and only if it halts from X(0, M, 66), the configuration (step 215,402) where the left end has eaten all of the t<sub>5</sub> block and meets M.</p>
         <p class="where"><code>start_steady</code>, <code>halts_iff_steady_exit</code>, <code>lean/Entry.lean</code></p>
@@ -310,6 +315,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>With tokens 3 one wall has no such short list of states</h3>
         <p>For tokens 0 to 3 the list of states had not ended after 600,000 of them, since one wall can become ten walls there. A row with at most two empty tokens in a row is known in which one wall, of the form N 0, leaves nine. No row was found in which it leaves many more, but no bound is proved.</p>
         <p class="where"><code>py/wall_states.py</code></p>
+      </div>
+      <div class="card">
+        <h3>In the runs a wall sent alone is one wall nearly all the time</h3>
+        <p>In the first 40,000 tokens taken from blank tape 176 of 1,349 walls sent alone in one run, and 241 of 1,393 in the other, become two or three walls at some time. This lasts for about 900 and 2,100 of their 19 million visits, and most often they are one wall again afterwards. Each time the tokens could be seen, it was the one case that the theorem leaves open. Groups of many walls, up to 27, come from walls that are sent together and from groups that meet: in the largest group all 27 walls had been sent.</p>
+        <p class="where"><code>py/many_walls.py</code></p>
       </div>
       <div class="card">
         <h3>No round comes back to an earlier form</h3>
@@ -474,6 +484,7 @@ python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/empty_stretches.py
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/stretch_ends.py 40000   # about 90 seconds
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/wall_states.py   # about 5 seconds
 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/check_wall.sh   # about 3 minutes
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/many_walls.py 40000   # about 2 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family</code></pre>
   </section>
   <footer>
