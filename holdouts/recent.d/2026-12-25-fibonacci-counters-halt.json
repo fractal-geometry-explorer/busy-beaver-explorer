@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "halts",
+ "title": "Two Fibonacci counters halt, at block 2.87&middot;10<sup>250</sup> and at block 1.42&middot;10<sup>3890</sup>",
+ "text": "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- and 1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD--- halt when started on a blank tape. They have the same table, started in different states: a queue of growing blocks feeds a counter whose levels are Fibonacci numbers, and the machine stops when a rare oversized block meets a low counter. No simulation can get there (about 10<sup>2.6&middot;10<sup>250</sup></sup> and 10<sup>1.3&middot;10<sup>3890</sup></sup> steps). The Lean proof jumps over the long regular stretches with a table of 34 cases and shows by a continued-fraction argument that no block falls on a border of the table. The third machine with this table, 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---, stays open.",
+ "rests": "Lean 4: kernel-checked lemmas and a few closed statements evaluated by compiled code (<code>native_decide</code>); the block and step numbers: a separate program",
+ "machines": [
+  "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---",
+  "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---",
+  "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---"
+ ]
+}

@@ -745,12 +745,21 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 
 - *Where.* Away from the right end, the rules of `Trip.lean` have an answer for every row of tokens and walls that is long enough, but for a bad meeting right in front
   of G, H or J, that is, of what an earlier bad meeting has left. A visit can halt only there or later. What comes of it is often an *odd piece*: cells that are neither tokens nor walls.
-- *In the runs*, first 40,000 tokens taken: 10 odd pieces for state A and 13 for state B away from the right end. All were gone after at most 6 visits.
+- *In the runs*, first 100,000 tokens taken: 19 odd pieces for state A and 19 for state B away from the right end, the same pieces in the same order. All were gone after at most 6 visits. Of the 80 rows with an odd piece in each run, 52 have a long token, 22 are `twice`, 1 is 010 (110)^3, and 5 are of other kinds (see below).
 - *A halt* (`halting_row`): one wall in front of 0 0 0 0 0 3 3 3 1 0 0 0 3 2 0 0 0 3 1 0 1 1 1 1 halts the machine at the 16th visit, whatever is on the left and follows
   on the right. So "tokens and walls" alone can not be the invariant of a proof that the machines never halt: it has to say which rows come up.
 - *How rare.* One wall in front of random tokens (half of them empty, a quarter of size 3), 60 visits: 240,000 rows gave 14,504 odd pieces and 1 halt; 360,000 more
   (seeds 11 to 13) gave 21,710 and none. This says little about the runs, whose rows are not random.
-- *Next.* Which rows stand in front of a wall when an odd piece comes up, and whether the left end can make the row that halts.
+
+**Why odd pieces disappear** (`lean/LongToken.lean`, proved in the kernel for tokens of every size).
+
+- *Long token* = (01)^(3w+3) 0, one pair more than the token w. `next_long`: a visit turns long z, w into z+1, long w, and does not go further.
+- *Taken in.* U in front of long w is the wall J w+1 (`wall_long`). U in front of x, long z, w leaves x z+2 and goes on as J w (`heals`).
+- *Catching up* (`catches`): with n + 2 tokens between U and the long one, all from the third on not empty, U has taken it in after n + 2 visits.
+- *Where they come from.* `twice` = 010 110 110 10 (10)^(3w) is what a bad meeting right in front of G w leaves; a visit makes 0 0, long w of it (`next_twice`).
+- *Not harmless:* a token (01)^(3w+1) 0, one pair too short, is not taken in like this (computed for small tokens).
+- *A halt at once* (`four_halt`): U and any token in front of 010 (110)^4. The bad meeting puts one more 110 into the wall behind; the runs have come to (110)^3 once.
+- *Next.* Whether a bad meeting can come right in front of 010 (110)^3, and what makes a token that is too short; the 5 other rows with an odd piece in each run have no name yet.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

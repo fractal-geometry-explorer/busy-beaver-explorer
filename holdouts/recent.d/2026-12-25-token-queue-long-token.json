@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Why the odd pieces of two token queue machines disappear",
+ "text": "In 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB an accident on the tape can leave a token that is one pair 01 too long. Lean now proves, for tokens of every size, that the wall behind such a token comes one place nearer with each visit and takes it in. In the first 100,000 tokens both runs had 19 odd pieces, the same ones in the same order. Lean also has a small place where the machine halts at once: a wall and one token in front of 010 110 110 110 110. The runs have come to three times 110. Both stay open.",
+ "rests": "Lean kernel (LongToken.lean); measured (odd_pieces.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

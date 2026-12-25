@@ -143,6 +143,12 @@
    "where": "<code>spot_tidy</code>, <code>gate_from_spot</code>, <code>holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/Crossing.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "Any stop needs a second growth first",
+   "text": "An earlier and simpler condition than the gate. A block 4 that does not stand on a 6 is made with a 2 on top. Any stop of the game needs that 2 to grow twice, to 6 and then to 10. If this second growth never comes from the four starting positions, none of the four machines with this table halts. A first growth is harmless when the gaps ahead are made of the words 2 2, 4 2 and 1 2 2 only.",
+   "where": "<code>safe_next</code>, <code>fair_growth</code>, <code>four_of_no_second</code>, <code>holdouts/1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/lean/Growth.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "The game ran 10<sup>10</sup> rules without a stop",
    "text": "From each of the four starting positions, 10<sup>10</sup> rules, about 6.3&middot;10<sup>10</sup> machine steps. The lists agree with the machine's own tape in 1,612 places.",
@@ -205,7 +211,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Shared work (25 December 2026).</b> Four open machines run one transition table from different start states, this one included. Lean now reduces all four to one short game on two lists of numbers: if the game never stops, none of them halts. See <a href=\"../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/explainer.html#trip-game\">The whole machine as a game on two lists</a>. Any stop needs one particular event first (Lean): two blocks of four 1s in a row, crossed with a gap 1 beside them. It has not been seen in the real runs. Some ordinary-looking positions do lead to it, but it is not known whether the machine reaches one of them.</p>",
+     "<p><b>Shared work (25 December 2026).</b> Four open machines run one transition table from different start states, this one included. Lean now reduces all four to one short game on two lists of numbers: if the game never stops, none of them halts. See <a href=\"../1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/explainer.html#trip-game\">The whole machine as a game on two lists</a>. Any stop needs one particular event first (Lean): a block of two 1s next to a block of four 1s has to grow twice, to 6 and then to 10. In 10<sup>12</sup> moves of the game it grew once now and then, but never twice, and nobody has shown that it cannot.</p>",
      "<p><b>Next step (5 December 2026).</b> Split the conveyor into its two halves. The right-end reader looks like a simple finite process on the runs of <code>100</code> it eats, so describe it first as a map on run lengths and check that it can only meet a halting word (<code>1 D&gt;1</code>) for a short list of inputs. Then the left engine only has to be shown never to write those inputs: log the words it emits per round trip and look for a carry rule in the zone at the left end, which sometimes reaches thousands of cells.</p>"
     ]
    },

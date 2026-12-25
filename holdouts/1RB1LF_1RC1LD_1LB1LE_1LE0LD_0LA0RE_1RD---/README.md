@@ -1,6 +1,6 @@
 # 1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---
 
-bbchallenge id 39511. One of the six-state holdouts whose halting from blank tape is open.
+bbchallenge id 39511. One of the six-state holdouts of bbchallenge, settled here on 25 December 2026: it halts from blank tape.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -49,8 +49,8 @@ from one epoch to the next is now known for that table (observed, exact on every
 Fibonacci levels, fed by the oldest stack entries. See "The epoch map" in
 [that folder's README](../1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/README.md) and `py/stackmap.py` there.
 The machine halts if an oversized stack entry (7 times the sum of all earlier ones) is read while the counter is low.
-This run then **halts when it reads block number 1.42·10^3890**, after about 10^(1.3·10^3890) steps. This is computed from the map, whose rounds with
-large entries are not proved, so it is not a proof. See "Oversized entries" in that folder's README and `py/oversized.py`.
+This run then **halts when it reads block number 1.42·10^3890**, after about 10^(1.3·10^3890) steps. The halt is now proved
+(below); the block number is from a program. See "Oversized entries" in that folder's README and `py/oversized.py`.
 
 ## The ordinary rounds are proved (25 December 2026)
 
@@ -61,12 +61,18 @@ first round start). This run has no hard round in its first 20,000,000 rounds, b
 6.2 million digits (`py/roundmap.py far` there, Python).
 
 The hard rounds and the halt are proved too, except for three exact sizes of the first block: see "The hard rounds and the
-halt are proved" there. So a run of rounds from the start to a block that is too large would be a proof of a halt from
-blank tape (`halt1` in `Reach.lean`). No such run is proved.
+halt are proved" there. So a run of rounds from the start to a block that is too large proves a halt from
+blank tape (`halt1` in `Reach.lean`).
+
+## It halts (25 December 2026)
+
+**Lean theorem `blank_halts1` in [`lean/arith/halt/Halt1.lean` of `1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---`](../1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/halt/Halt1.lean): this machine halts from blank
+tape.** See "It halts" in [that folder's README](../1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/README.md) for how it goes and what it rests on (`native_decide` for closed computations, about
+3 minutes and 5 GB of memory). The block that stops it is a number with about 6.4·10^3889 digits.
 
 ## Status
 
-Open. Lean, all by the kernel:
+**Halts from blank tape** (Lean theorem, see above). Also in Lean, by the kernel:
 
 * `lean/Blank.lean` (generated): the halting configurations (`step_none_iff`); no halt in 10,000 steps by the
   kernel, in 10,000,000 by `native_decide`.
@@ -75,11 +81,6 @@ Open. Lean, all by the kernel:
   leaving `(01000)^n`), for all `n` and any tapes around.
 
 Computed: C run to 5·10^9 steps (no halt; the right-end events above are from it). C (`tools/c/triage.c`): no halt in 10^9 steps.
-
-## For later
-
-Where this stopped: the words `d` and `c`, the stack that gains one block per round, and the right-end events
-above. The exact rule was found later (the epoch map above). Next: prove its four rules for all sizes.
 
 ## Pages
 
@@ -90,6 +91,7 @@ above. The exact rule was found later (the epoch map above). Next: prove its fou
 
 ```sh
 . /etc/profile.d/lean.sh && holdouts/1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---/lean/check.sh
+holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/check.sh     # the halt; fetches mathlib
 
 ```
 

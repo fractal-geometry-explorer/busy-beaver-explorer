@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run is understood at the level of passes: between two visits of the head to the wall the list of blocks changes by a short recursive rule, and every one of the 1,901,400 wall visits in the first 10<sup>9</sup> steps follows it (C simulator plus <code>py/passmap.py</code>, not a proof). The rule itself never halts; what is not understood is the rare pass in which the list reaches the wall, where in the sibling machine <code>1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA</code> the whole structure collapses and restarts. Lean proves the bounded runs and that the machine halts if and only if the run reaches <code>E&gt;0 1 0</code>, and that this needs <code>E&gt;0 1 1 1 0</code> first. An accelerated run past 10<sup>22</sup> cells (jumps tested, not proved) finds no halt; the counter restarts again and again and leaves marks behind."
+  "<b>The question is open.</b> The run is understood at the level of passes: between two visits of the head to the wall the list of blocks changes by a short recursive rule, and every one of the 1,901,400 wall visits in the first 10<sup>9</sup> steps follows it (C simulator plus <code>py/passmap.py</code>, not a proof). The rule itself never halts; what is not understood is the rare pass in which the list reaches the wall, where in the sibling machine <code>1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA</code> the whole structure collapses and restarts. Lean proves the bounded runs and that the machine halts if and only if the run reaches <code>E&gt;0 1 0</code>, and that this needs <code>E&gt;0 1 1 1 0</code> first. An accelerated run past 10<sup>22</sup> cells (jumps tested, not proved) finds no halt; the counter restarts again and again and leaves marks behind. The pattern cannot be excluded by the shape of the tape: changing one block length in the real tape of move 5,150 (12 to 25, 29, ... or 49) makes it occur, though none of those tapes halts."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -106,6 +106,12 @@
    "where": "<code>c/crit.c</code>",
    "hand": true,
    "addon": true
+  },
+  {
+   "level": "trusted",
+   "title": "Nearly identical tapes reach <code>E&gt;0 1 1 1 0</code>",
+   "text": "In the tape at move 5,150 of the accelerated run, the outermost block has 12 cells. With 25, 29, 33, 37, 41, 45 or 49 cells instead, and no other length from 3 to 402, the run reaches <code>E&gt;0 1 1 1 0</code> within 10<sup>6</sup> moves; none of these tapes halts in 2&middot;10<sup>7</sup> moves. A simulation without jumps confirms 25, 33 and 49, and finds no such moment in 2&middot;10<sup>10</sup> steps for 12. So a proof that the real run avoids this configuration has to use its actual lengths.",
+   "where": "<code>c/jumpsim3.cpp</code> (<code>stack</code>), <code>c/stack_plain.c</code>"
   },
   {
    "level": "heuristic",

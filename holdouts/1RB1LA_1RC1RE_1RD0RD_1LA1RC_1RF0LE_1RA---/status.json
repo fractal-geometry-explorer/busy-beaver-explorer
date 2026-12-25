@@ -198,6 +198,24 @@
   },
   {
    "level": "kernel",
+   "title": "No halt before the next visit to the left edge",
+   "text": "After step 35,837 the run from blank tape does not halt before the head goes left of its left edge again (<code>blank_edge</code>). That next visit comes with the collapse at step 4.39&middot;10<sup>15</sup> (seen in the exact simulation). So the first counter cannot halt, however long it lasts.",
+   "where": "<code>lean/Edge.lean</code>; README section 'What a halt needs'"
+  },
+  {
+   "level": "kernel",
+   "title": "Only a collapse can halt",
+   "text": "From every step of the run at which the tape from the head to the right is blank, there is no halt before the head goes left of all cells visited so far (<code>safe_return</code>). So no counter, first, second or later, can halt while its left end lasts. A halt can only come after a visit to the left edge and before the next return to the blank right end.",
+   "where": "<code>lean/Return.lean</code>; README section 'What a halt needs'"
+  },
+  {
+   "level": "kernel",
+   "title": "The long first sweep of a collapse does not halt",
+   "text": "After a return to the blank right end, no halt comes before the second visit to the left edge, for every row (<code>first_visit_safe</code>). If the head stands in E at the edge in front of ten zeros and a tape without 01 at even heights, the long sweep that follows does not halt (<code>long_sweep_safe</code>). All 75 collapses seen in 160 rows with the real left end reach this position at their third visit. Open is what happens after a stopped sweep has come back to the edge.",
+   "where": "<code>lean/Collapses.lean</code>; README section 'What a halt needs'"
+  },
+  {
+   "level": "kernel",
    "title": "Any row on the grid is crossed after a collapse",
    "text": "The counter that is rebuilt in a gap meets any untouched row whose zeros lie at even distances from the left edge in state C, and the head runs over all of it (<code>cross_any</code>). This holds for every length of the gap and every such row, as long as the left part answers the packets needed. With zeros at odd distances there is no halt before the next visit to the left edge (<code>halt_needs_01</code>). Open is what happens when the left part stops answering.",
    "where": "<code>lean/AnyRow.lean</code>, <code>lean/Front.lean</code>; README section 'What a halt needs'"

@@ -8,26 +8,20 @@
  "home": "../index.html",
  "source": "holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
+  "This six-state, two-symbol Turing machine was one of the holdouts left open by the bbchallenge project. On 25 December 2026 it was settled here: it halts when started on a blank tape. This page lists what has been established about it, sorted by what each result rests on."
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open, but a halt is computed.</b> A queue of growing blocks feeds a counter with Fibonacci levels. Its rounds are proved in Lean for all sizes but three, and so is the halt when an oversized block meets a low counter. This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. That the run gets there is a computation, not a proof."
+  "<b>It halts</b> (Lean theorem, 25 December 2026: <code>blank_halts0</code>, resting on Lean's compiler for a few closed computations). A queue of growing blocks feeds a counter with Fibonacci levels, and the machine stops when an oversized block meets a low counter. Here that happens at block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps, far beyond any simulation. The Lean proof jumps over the long regular stretches with exact interval arithmetic."
  ],
- "halting_odds": {
-  "asof": "25 December 2026",
-  "p_ever": "near 1 if the epoch map is right (a halt is computed)",
-  "p_hunt": "none: the halt is at block 2.87*10^250",
-  "outlook": "probably-halts-unreachable",
-  "route": "proof",
-  "target": "exact",
-  "model": "On the epoch map a halt needs an oversized entry (28 times the sum of the queue, 7 times the sum of all earlier entries) to be read while the counter is low. py/oversized.py computes that this happens. Exact coincidences with Fibonacci numbers are the other way to halt, with negligible chance.",
-  "proof": "The state of the counter when an oversized entry is read, as arithmetic about the proved rounds.",
-  "basis": "py/oversized.py and py/epoch_map.py in the folder of 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- (computed from the map, proved except for three sizes; direct run of the map to 1.3*10^9 entries agrees)",
-  "confidence": "medium",
-  "log10_p_ever": null
- },
+ "halting_odds": null,
  "claims": [
+  {
+   "level": "native",
+   "title": "The machine halts from blank tape (Lean theorem, 25 December 2026)",
+   "text": "The rounds of the counter lead from the blank tape to a block that is too large, and there the machine halts. Only the last blocks before each critical place are followed one by one. A block is known to Lean as an interval with a bounded relative error, and the pushed blocks of a long stretch are given by a formula. Over a stretch of up to 10<sup>250</sup> rounds the counter is followed by a table of 34 cases, checked once in exact arithmetic with the golden ratio; a continued-fraction bound (Baker-Davenport) shows that no block in the stretch falls on one of the exact sizes where the rule is not known. The general statements are checked by the kernel. The closed computations (the start of the run from blank tape, and the follow-up of the rounds, 3 seconds) are evaluated by compiled Lean code (<code>native_decide</code>).",
+   "where": "<code>blank_halts0</code>, <code>holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/halt/Halt0.lean</code>; <code>check_sound</code>, <code>holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/Arith/Whole.lean</code>; script <code>holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/check.sh</code>"
+  },
   {
    "level": "kernel",
    "title": "The halting configurations",
@@ -139,7 +133,7 @@
   {
    "level": "kernel",
    "title": "The hard rounds and the halt, except for three sizes",
-   "text": "In a hard round a used-up counter at level m meets a first block a &gt; v<sub>m+1</sub> - 2. For a = v<sub>m+1</sub> - 1 and a = v<sub>m+1</sub>, for v<sub>m+1</sub> + 2 &le; a &le; v<sub>m+3</sub> - 1 and for v<sub>m+3</sub> + 1 &le; a &le; 2v<sub>m+3</sub> - 2 the next round start is proved, for every level and every list of blocks. For a &ge; 2v<sub>m+3</sub> (and m &ge; 1) the table halts. Not covered: a = v<sub>m+1</sub> + 1, v<sub>m+3</sub> and 2v<sub>m+3</sub> - 1, where the outcome depends on the next block. So a run of rounds from the start to such a large block would prove a halt.",
+   "text": "In a hard round a used-up counter at level m meets a first block a &gt; v<sub>m+1</sub> - 2. For a = v<sub>m+1</sub> - 1 and a = v<sub>m+1</sub>, for v<sub>m+1</sub> + 2 &le; a &le; v<sub>m+3</sub> - 1 and for v<sub>m+3</sub> + 1 &le; a &le; 2v<sub>m+3</sub> - 2 the next round start is proved, for every level and every list of blocks. For a &ge; 2v<sub>m+3</sub> (and m &ge; 1) the table halts. Not covered: a = v<sub>m+1</sub> + 1, v<sub>m+3</sub> and 2v<sub>m+3</sub> - 1, where the outcome depends on the next block. So a run of rounds from the start to such a large block proves a halt; the first claim on this page is such a run.",
    "where": "<code>HardNext</code>, <code>Fatal</code>, <code>Exact</code>, <code>halts_of_rounds</code>, <code>lean/AllRounds.lean</code>; <code>hard_halts</code>, <code>lean/Hard.lean</code>, <code>hard_merge</code> and <code>hard_merge_top</code> in <code>lean/Merge.lean</code>"
   },
   {
@@ -168,15 +162,9 @@
   },
   {
    "level": "heuristic",
-   "title": "The map leads to a halt",
-   "text": "This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. Computed from the epoch map, whose rounds are proved in Lean except for three exact sizes, by a program that jumps over long stretches; the regularity it uses there is an exact finite check (<code>py/section.py</code>), and it bounds the distance from the three exact sizes the map leaves out. The computation agrees with a direct run of the map at 23 points up to block 790,000,000. Not a proof.",
+   "title": "Where it halts",
+   "text": "The run halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. The Lean program meets a too large block with about 1.3&middot;10<sup>250</sup> digits (the number of digits has itself 251 digits), and this block number comes from a separate program, <code>py/oversized.py</code>, that agrees with it. Computed from the epoch map, whose rounds are proved in Lean except for three exact sizes, by a program that jumps over long stretches; the regularity it uses there is an exact finite check (<code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/section.py</code>), and it bounds the distance from the exact sizes the map leaves out. It also agrees with a direct run of the map at 23 points up to block 790,000,000. The block number and the step number are not part of the Lean theorem.",
    "where": "<code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py</code> (<code>run C 700</code>, <code>probe</code>), <code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/c/far_map.cpp</code>"
-  },
-  {
-   "level": "open",
-   "title": "Does it halt?",
-   "text": "Not proved either way. By the computation above, yes. A proof still needs the state of the counter at that far block, and that none of the three uncovered sizes comes up before it.",
-   "where": ""
   },
   {
    "level": "trusted",
@@ -188,6 +176,7 @@
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/check.sh",
+  "holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/arith/check.sh      # the halt; needs mathlib and about 5 GB of memory",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- 1000000000",
   "python3 holdouts/1RB0LD_0RC1RD_1LA1RA_1LE0LE_1RF0LA_0RA---/py/ctxmulti.py 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- L B 0 check 3e9",
   "holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/check_big.sh",
@@ -200,7 +189,7 @@
   "python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py run C 700"
  ],
  "explainer": {
-  "lede": "Probably yes, but not within any run that could ever be made. This machine keeps a queue of ever larger blocks on its tape and feeds the oldest ones, one at a time, to a small counter whose digits are Fibonacci numbers. It halts if a rare oversized block reaches the counter while the counter is low. A computation says that this happens; it is not proved.",
+  "lede": "It halts, but not within any run that could ever be made. This machine keeps a queue of ever larger blocks on its tape and feeds the oldest ones, one at a time, to a small counter whose digits are Fibonacci numbers. It stops when a rare oversized block reaches the counter while the counter is low. That this happens is a theorem, proved in Lean.",
   "facts": [
    {
     "level": "trusted",
@@ -281,7 +270,7 @@
     "html": [
      "<p>A direct run needs about four times as many steps for each new round, so it stops near round 13. To go further, the tape at the left-end turn is cut into runs of repeated words, and the next turn is computed from small instances: every long run is made short, then lengthened one at a time, and the new counts are fitted as affine functions of the old ones, with two more instances as a check.</p>",
      "<p>This map predicts all 17 of the left-end turns of the direct run to 3&middot;10<sup>9</sup> steps exactly. Iterated beyond it, 40 more turns pass without a halt; by then the list has about 50 blocks and the largest count has 69 bits. The computation was stopped by a time limit, not by anything the machine did.</p>",
-     "<p>This is an observed law, not a proved one. The next section describes the irregular moments (the gadget at the left end, blocks merging) by an exact rule on numbers, which reaches much further. The question stays open.</p>"
+     "<p>This is an observed law, not a proved one. The next section describes the irregular moments (the gadget at the left end, blocks merging) by an exact rule on numbers, which reaches much further.</p>"
     ]
    },
    {
@@ -290,8 +279,8 @@
     "heading": "A counter with Fibonacci levels",
     "html": [
      "<p>Write F = 2, 3, 5, 8, 13, 21, ... (k = 1, 2, 3, ...). At the start of an epoch the tape is a top block N, a queue of older blocks, and a small tail with two numbers, x and a level k. Let y be the oldest block. The next epoch is given by one of four rules (it is the table of 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- started in state C, in a mirror):</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>when</th><th>tail</th></tr></thead><tbody><tr><td>x &ge; F_k - 1</td><td>x loses F_k - 1, the level goes up by 1</td></tr><tr><td>x = F_k - 2</td><td>block y is used up, x becomes y + F_k</td></tr><tr><td>0 &lt; x &lt; F_k - 2</td><td>x gains F_(k-1) + 1, the level goes down by 1</td></tr><tr><td>x = 0</td><td>y gains 1, x becomes F_(k-1), the level goes down by 1</td></tr></tbody></table></div><p>Every step also pushes a new block at the other end of the queue, about as large as the sum of all the others or three times that. So the queue never runs out. Using up one block takes about F_k epochs, and each epoch about doubles the tape.</p>",
-     "<p>The last rule needs y to be smaller than F_k - 2. If y is larger, the outcome depends on its size. Very large ones, from 2F_(k+2) - 4 on, halt. Ordinary blocks are at most 3 times the sum of all earlier ones, and that keeps them just below this bound. But now and then the machine writes an oversized block, 7 times that sum. It is read much later. If the counter is then high above the blocks, nothing happens. If the blocks have caught up with the counter, the machine can halt.</p><p>This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. The number comes from a computation with logarithms of the blocks, checked against direct runs of the rules. It is not a proof.</p>",
-     "<p>The rules were read off simulations. They are now proved in Lean for every size, except for three exact sizes of the large block. That the run really gets to the halting block is not proved.</p>"
+     "<p>The last rule needs y to be smaller than F_k - 2. If y is larger, the outcome depends on its size. Very large ones, from 2F_(k+2) - 4 on, halt. Ordinary blocks are at most 3 times the sum of all earlier ones, and that keeps them just below this bound. But now and then the machine writes an oversized block, 7 times that sum. It is read much later. If the counter is then high above the blocks, nothing happens. If the blocks have caught up with the counter, the machine can halt.</p><p>This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. The halt is proved; these two numbers come from a separate computation with logarithms of the blocks, checked against direct runs of the rules.</p>",
+     "<p>The rules were read off simulations and then proved in Lean for every size, except for three exact sizes of the large block.</p><p>How can one follow that many blocks? Most of the time nothing depends on the exact numbers. In a long stretch each new block is alternately 3 times and 1 times the sum of all earlier ones, so its size is known by a formula. How the counter stands when it meets a block depends only on the size of the block compared with the powers of the golden ratio, and it repeats every six levels. So a whole stretch comes down to a table with 34 cases. The one danger is a block that falls exactly on a border of the table. The borders and the blocks are both of the form (constant) &middot; 2<sup>a</sup> &middot; &phi;<sup>b</sup>, and a classical argument with continued fractions shows that they stay apart. Lean checks all of this and arrives at the block, a number with about 1.3&middot;10<sup>250</sup> digits, that stops the machine.</p>"
     ]
    },
    {
@@ -329,7 +318,7 @@
    }
   ]
  },
- "summary": "A queue of growing blocks feeds a small counter with Fibonacci levels (its rounds and the halt at a very large block are proved in Lean, except for three exact sizes). By computation the machine halts, at block 2.87&middot;10<sup>250</sup> (not proved). Deepest run so far: no halt in 10<sup>86</sup> steps (proved in Lean, checked accelerated simulator).",
+ "summary": "Halts from blank tape (Lean theorem, compiled evaluation for closed computations). A queue of growing blocks feeds a small counter with Fibonacci levels; the machine stops at about block 2.87&middot;10<sup>250</sup>, where an oversized block meets a low counter.",
  "family": "block-doubling counter + bouncer",
- "decision": "open"
+ "decision": "halts"
 }

@@ -1,5 +1,6 @@
 """Does an oversized block ever halt the machine?  Follows the epoch map (epoch_map.py, README) to queue entries
-number 10^50, 10^250 and further.  Everything here is conditional on that map, which is checked but not proved.
+number 10^50, 10^250 and further.  That map is proved in Lean except at three exact sizes (below).  The halts found here
+for the starts C and E are Lean theorems (lean/arith in the folder of 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---).
 
     python3 oversized.py run C 700          # start state A, C or E; first 700 entries as exact integers; stops at a halt
     python3 oversized.py probe C FILE       # compare with a direct run: FILE has lines "entry level parity" (far_map.cpp probe)
