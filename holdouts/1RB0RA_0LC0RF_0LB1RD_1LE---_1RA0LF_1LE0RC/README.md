@@ -548,6 +548,25 @@ without a refill, which at 5 words a round is about 70 rounds in a row. So nothi
 and the chance looks smaller the longer the wall gets. That is a trend seen in 50 rounds, not a law: no formula is
 known for the next round's wall in terms of this one's, and that formula is what is missing.
 
+**Looking for a formula for the next round** (25 December 2026, on the exact tapes after rounds 1 to 24 and 50,
+replayed and compared with the long run: all round ends agree). What was found:
+
+- The wall is a counting part and a passive tail of the words `00110 110`. The counting part grows slowly (1,327 cells
+  after round 1, 1,565 after round 24, 1,942 after round 50). The tail takes the rest of the growth (254, 1,414 and
+  2,398 cells). Long rounds rewrite the whole counting part; short ones only its near end.
+- The length of a round is, to within 6 bits, the time the first carry needs to cross the counting part: the sum over
+  its words of log2 of how many carries a word takes in per carry it passes on (checked on 13 rounds).
+- That amount is not a property of a word, or of a group of words ending in `00110` or `10110`: the same group of four
+  words gives 0.18 to 1.0 bits in different rounds. It depends on the pattern of carries that reaches the group, so
+  it is a composition of hundreds of transducers. That is the same kind of obstacle as the 8/3 map of the counter
+  (section "The next overflow"). No short formula for the next round was found.
+- Empirically, the longest round so far has about 0.2 bits per cell of the counting part (0.17 after round 9, 0.19
+  after round 22, 0.20 after round 50). The words of the binary number in use follow the longest round. So the countdown's
+  binary number grows with the counting part, which is why short rounds have not eaten it.
+- Changing one word of the wall before round 1: a word near the boundary changes only the state in which the head
+  leaves; a word 180 places out makes the round four times longer. The wall right of the changed word comes out
+  the same.
+
 **Where a halt can come from.** In the first 2·10^7 steps of the real run the 75 near misses (three 1s next to the
 head where four halt) fall into the stretches where the wall is rewritten as a whole and grows at its right end.
 The growth step of round 2 (104 cells, about 10^5 steps), run from the exact tape, has 85 near misses, no halt, and
