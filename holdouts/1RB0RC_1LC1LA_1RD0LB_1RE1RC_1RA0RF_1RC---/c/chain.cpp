@@ -3,6 +3,7 @@
 //   /tmp/chain check                     same lists as the rule-by-rule game, 3e7 rules from each start
 //   /tmp/chain run 1e12                  from the four starts; about 20 minutes on 4 cores
 //   /tmp/chain random 20000000 5000 60 21   random starting gap lists: tapes, rules, longest list in words, seed
+//   /tmp/chain list 100000 4 5 5 / 4 1 2 2  one position: state F, blocks farthest first, gaps nearest first
 //   /tmp/chain force 200000 60000 4 4 5 6   real positions with blocks put under the head
 // Counted: a block 2 on a bare 4 (a 4 on something other than a 6 or the end) growing to 6, a larger block there growing
 // (6 to 10), a block 4 directly on a block 4 that is not the farthest one, the event of lean/OneStop.lean, the gate of lean/Gate.lean, a stop.
@@ -130,5 +131,18 @@ int main(int argc, char** argv) {
     }
     printf("%lld positions with the blocks", used); for (int b : end) printf(" %d", b);
     printf(" added: gate in %lld, stop in %lld, stop without the gate in %lld (%lld rules each)\n", tga, tst, alone, T);
-  } else return puts("check | run RULES | random TAPES RULES WORDS SEED | force TRIALS RULES BLOCK..."), 1;
+  } else if (cmd == "list" && argc > 4) {
+    ll T = atof(argv[2]); Game g; vector<int> gaps; int i = 3;
+    for (; i < argc && string(argv[i]) != "/"; i++) push(g.L, atoi(argv[i]));
+    for (i++; i < argc; i++) gaps.push_back(atoi(argv[i]));
+    for (size_t k = gaps.size(); k-- > 0;) push(g.G, gaps[k]);
+    Count c, d;
+    while (g.t < T && !c.stop) {
+      d = c; c.look(g);
+      if (c.pair44 > d.pair44 && !d.pair44) printf("rule %lld: 4 on 4\n", g.t);
+      if (c.gate > d.gate) printf("rule %lld: gate\n", g.t);
+      c.stop = !g.step();
+    }
+    printf(c.stop ? "stop at rule %lld\n" : "no stop in %lld rules\n", g.t);
+  } else return puts("check | run RULES | random TAPES RULES WORDS SEED | force TRIALS RULES BLOCK... | list RULES BLOCK... / GAP..."), 1;
 }

@@ -150,6 +150,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>A sharper condition than the event above. Any stop of the game needs the head, on its way back, to read two blocks 4 in a row with a gap 1 beside them. The other form of the event, over a block 6, is proved harmless. If this gate never comes from the four starting positions, none of the four machines with this table halts. Whether it can come is open.</p>
         <p class="where"><code>tidy_next</code>, <code>gate_before</code>, <code>four_of_no_gate</code>, <code>lean/Gate.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The gate comes from some ordinary positions</h3>
+        <p>The invariant used above does not exclude the gate: from one position that satisfies it, the gate comes after 6,020 rules of the game. So a proof that the gate never comes must use which positions a run from blank tape reaches. It is not known whether such a run reaches this one.</p>
+        <p class="where"><code>spot_tidy</code>, <code>gate_from_spot</code>, <code>lean/Crossing.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -202,7 +207,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/chain.cpp</code>, <code>c/onestop.cpp</code></p>
       </div>
       <div class="card">
-        <h3>The gate has not been seen</h3>
+        <h3>The gate has not been seen in the four runs</h3>
         <p>In 10^12 rules from each of the four starts the gate never came. It did not come either in about 210 million starting lists, most of them bred from the ones that got furthest. Where two blocks 4 are put into real positions by hand, the gate comes and some of those games stop (231 of 104,799); no stop came without it.</p>
         <p class="where"><code>c/chain.cpp</code></p>
       </div>

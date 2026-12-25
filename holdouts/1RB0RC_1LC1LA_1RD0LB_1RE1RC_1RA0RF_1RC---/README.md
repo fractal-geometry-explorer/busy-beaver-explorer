@@ -276,6 +276,32 @@ question left is whether a second wall can stand right above the grown block on 
 /tmp/chain force 200000 60000 4 4 5 6     # c/chain.cpp; a few seconds
 ```
 
+## The gate cannot be ruled out position by position (25 December 2026)
+
+An attempt to prove that the gate never comes. It fails, and `lean/Crossing.lean` (kernel) shows why.
+
+**Proved.** There is an ordinary position (`spot_tidy`: it satisfies the invariant of `lean/Gate.lean`) from which the gate comes
+after 6,020 rules (`gate_from_spot`). A pair of blocks 4 forms after 3 rules, the block above it grows from 5 to 9 to 13, and
+the head then crosses the pair with a gap 1 beside it. So the invariant alone does not exclude the gate, and neither does any
+other property that this position has and every rule keeps. A proof has to use which lists a run from blank tape reaches.
+Whether such a run reaches this position is not known.
+
+**How the second growth happens.** The block above the pair becomes a wall 9 when a first wall has walked down to it. A second wall
+must then arrive before the head comes back. In 1.5 million lists of gaps with 4 or 8 faults (runs of 2s of the wrong
+parity) where a first wall arrived over five blocks 5, the second never did, because the list left behind nearly always begins
+without a fault. In 129 million lists with 3 or 6 faults, watched at every height, it came in time 22 times at a height of three
+blocks or more; two of these were five or more blocks up, and in games from ordinary
+lists a pair was only seen with ten or more gaps 2 ahead, which become five or more blocks.
+
+**Also tried.** Counting faults does not give a proof: up to 10 at once were seen in real runs, and no bound is known. In 1.7 million pairs
+bred from ordinary lists, 99.9 percent had no fault left in the gaps ahead, and none of the pairs led to a growth.
+Two positions with the gate were varied far from the head: 727,000 of 1.1 million variants had the gate and none stopped within
+100,000 rules after it.
+
+```sh
+/tmp/chain list 100000 4 5 5 / 4 1 2 2 ...    # c/chain.cpp; the gaps are those of spot in lean/Crossing.lean
+```
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

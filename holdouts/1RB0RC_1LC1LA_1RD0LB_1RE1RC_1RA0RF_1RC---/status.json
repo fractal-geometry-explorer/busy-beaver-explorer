@@ -155,9 +155,15 @@
   },
   {
    "level": "trusted",
-   "title": "The gate has not been seen",
+   "title": "The gate has not been seen in the four runs",
    "text": "In 10^12 rules from each of the four starts the gate never came. It did not come either in about 210 million starting lists, most of them bred from the ones that got furthest. Where two blocks 4 are put into real positions by hand, the gate comes and some of those games stop (231 of 104,799); no stop came without it.",
    "where": "<code>c/chain.cpp</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The gate comes from some ordinary positions",
+   "text": "The invariant used above does not exclude the gate: from one position that satisfies it, the gate comes after 6,020 rules of the game. So a proof that the gate never comes must use which positions a run from blank tape reaches. It is not known whether such a run reaches this one.",
+   "where": "<code>spot_tidy</code>, <code>gate_from_spot</code>, <code>lean/Crossing.lean</code>"
   },
   {
    "level": "trusted",
@@ -276,6 +282,7 @@
      "<p><b>One event decides.</b> Look at how a gap 1 is made: only by a block 4, 7, 10, ..., and it always comes with at least one gap 2 right behind it. So F never meets <code>1 3</code> or <code>1 4</code>. Following the gaps 4 in the same way leaves one event that must come before any stop: state C, just after closing a block, meets the gaps <code>1 2 1</code>. Lean proves that if this never happens, none of the four machines halts (<code>lean/OneStop.lean</code>).</p>",
      "<p>It has not happened in 10<sup>12</sup> moves from any start. But nothing found so far forbids it. A chain of rare growths of blocks leads towards it. The first of them came 263 times in those four runs, the second never. On 20 million random starting lists the first came 550,272 times and the second 104 times: so the second is possible, about once in 5,000 tries, and a real run would have to go on enormously longer to see one. From none of those lists did the game stop. So the machine may never halt, or halt after an enormous time; this does not say which.</p>",
      "<p><b>A narrower gate.</b> The event turns out to come in two forms, and Lean proves one of them harmless. The other needs something earlier: on its way back the head must cross two blocks 4 in a row with a gap 1 beside them (<code>lean/Gate.lean</code>). It did not come in 10<sup>12</sup> moves from any of the four starts, nor in about 210 million starting lists bred to get as close as possible. If we put two blocks 4 in place by hand, some games do stop. So the open question is now small: can this machine ever build that pair with a gap 1 next to it?</p>",
+     "<p><b>Can the crossing be ruled out?</b> Not by looking at one position at a time. Lean checks a position that looks perfectly ordinary and still leads to the crossing after 6,020 moves (<code>lean/Crossing.lean</code>). For that, two walls have to come down the row of blocks one right behind the other, which is very rare. We do not know if the machine, started on blank tape, ever gets to such a position.</p>",
      "<p>A proof needs a description of all the lists that can occur. A complete search found no description by an automaton on the gaps with 6 states or fewer, and what may come next in a list seems to depend on numbers arbitrarily far away.</p>"
     ]
    },
@@ -284,7 +291,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (25 December 2026).</b> Decide the gate: can the head ever cross two blocks 4 in a row with a gap 1 beside them? The block standing on such a pair would have to grow twice, for example from 5 to 9 to 13. The first growth has been seen, the second not. Show that a second wall never stands right above that block, or find a starting list where it does. The answer would serve all four machines with this table.</p>",
+     "<p><b>Next step (25 December 2026).</b> Decide the gate: can the head ever cross two blocks 4 in a row with a gap 1 beside them? Some ordinary-looking positions do lead to it, so the question is which positions the machine can reach from blank tape. Find a property of the real runs that those positions lack, for example in the gaps near a new pair of blocks 4. The answer would serve all four machines with this table.</p>",
      "<p><b>Next step (5 December 2026).</b> Make a list of its defect kinds and speeds from the run, then work out by symbolic runs what each pair of defects does when they meet and what each does at either end; with the proved sweeps over the background that is a finite collision table, and the halting check (F entered on a rightward sweep at the bad phase) can be run on it. 1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---, also open here, has the same table (<code>holdouts/related.json</code>) and the same lap-carry result (carries do not grow from both ends), so one collision table may serve both.</p>"
     ]
    },
