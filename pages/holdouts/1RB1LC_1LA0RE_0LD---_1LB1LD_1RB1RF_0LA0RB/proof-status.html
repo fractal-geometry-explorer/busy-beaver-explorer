@@ -372,6 +372,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/odd_pieces.py</code>, <code>c/odd_pieces.cpp</code></p>
       </div>
       <div class="card">
+        <h3>3,000,000 tokens in both runs: the same steps in both, and odd pieces stay rare</h3>
+        <p>A faster program follows both runs from blank tape until 3,000,000 tokens are taken, thirty times as far as before, with no halt. The two runs take the same steps through six rounds. Only one long rest in each round has another length, about five times that of the round before. The two starts differ in one number b, which is 66 and 41. The rests would vanish for b near 23.8, and that value has hardly moved in the last two rounds. Away from the right end 78 odd pieces come up in one run and 101 in the other. The first 78 are the same, and there are only 19 different ones. All but one are gone after at most 6 visits. The other one is a long token that moves on alone for 403 visits, until a wall comes from behind and takes it in, as the proved rule says.</p>
+        <p class="where"><code>py/far_walk.py</code>, <code>c/far_walk.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>No round comes back to an earlier form</h3>
         <p>Call two tapes, seen when the head arrives at the left end, of the same form if they list the same tokens in the same order once the lengths of the runs are ignored. From X(0, M, b) a form does come back, but only while a regime lasts: always at most 3 arrivals after its last visit, and never once the regime has ended. Checked for every b from 36 to 67 over 2&middot;10<sup>9</sup> steps, and over 1.2&middot;10<sup>12</sup> steps for b = 41, 50 and 66 (277,000 arrivals each). The simplest tape of each round has 79, about 290, 758, 1,361 and 2,236 runs in rounds 1 to 5, about the same for these three counts b, and the longest list of equal runs shared by two consecutive rounds is 8, 13, 56 and 75 runs. So up to there every round writes a new and longer fixed part, and an induction on the count alone has nothing to start from. Measured, not proved; a later return is not excluded.</p>
         <p class="where"><code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/c/returns.cpp</code> (<code>./returns 66 1.2e12</code>, about 10 minutes)</p>
@@ -516,6 +521,7 @@ python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/many_walls.py 4000
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/pairs_of_walls.py 40000   # about 90 seconds
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/open_place.py 40000   # about 90 seconds
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/odd_pieces.py 100000   # about 8 minutes
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/far_walk.py   # about 1 minute; much further out: see its first lines
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family</code></pre>
   </section>
   <footer>
