@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open, but a halt is computed.</b> A queue of growing blocks feeds a counter with Fibonacci levels. Its rounds are proved in Lean for all sizes but five, and so is the halt when an oversized block meets a low counter. This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. That the run gets there is a computation, not a proof.</p>
+      <p><b>The question is open, but a halt is computed.</b> A queue of growing blocks feeds a counter with Fibonacci levels. Its rounds are proved in Lean for all sizes but three, and so is the halt when an oversized block meets a low counter. This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. That the run gets there is a computation, not a proof.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -141,9 +141,9 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>Good.run</code>, <code>halts_hard</code>, <code>lean/Rounds.lean</code>; <code>halts0</code>, <code>lean/SameTable.lean</code></p>
       </div>
       <div class="card">
-        <h3>The hard rounds and the halt, except for five sizes</h3>
-        <p>In a hard round a used-up counter at level m meets a first block a &gt; v<sub>m+1</sub> - 2. For a = v<sub>m+1</sub> - 1, for v<sub>m+1</sub> + 2 &le; a &le; v<sub>m+3</sub> - 2 and for v<sub>m+3</sub> + 1 &le; a &le; 2v<sub>m+3</sub> - 2 the next round start is proved, for every level and every list of blocks. For a &ge; 2v<sub>m+3</sub> (and m &ge; 1) the table halts. Not covered: a = v<sub>m+1</sub>, v<sub>m+1</sub> + 1, v<sub>m+3</sub> - 1, v<sub>m+3</sub> and 2v<sub>m+3</sub> - 1. So a run of rounds from the start to such a large block would prove a halt.</p>
-        <p class="where"><code>HardNext</code>, <code>Fatal</code>, <code>Exact</code>, <code>halts_of_rounds</code>, <code>lean/AllRounds.lean</code>; <code>hard_halts</code>, <code>lean/Hard.lean</code></p>
+        <h3>The hard rounds and the halt, except for three sizes</h3>
+        <p>In a hard round a used-up counter at level m meets a first block a &gt; v<sub>m+1</sub> - 2. For a = v<sub>m+1</sub> - 1 and a = v<sub>m+1</sub>, for v<sub>m+1</sub> + 2 &le; a &le; v<sub>m+3</sub> - 1 and for v<sub>m+3</sub> + 1 &le; a &le; 2v<sub>m+3</sub> - 2 the next round start is proved, for every level and every list of blocks. For a &ge; 2v<sub>m+3</sub> (and m &ge; 1) the table halts. Not covered: a = v<sub>m+1</sub> + 1, v<sub>m+3</sub> and 2v<sub>m+3</sub> - 1, where the outcome depends on the next block. So a run of rounds from the start to such a large block would prove a halt.</p>
+        <p class="where"><code>HardNext</code>, <code>Fatal</code>, <code>Exact</code>, <code>halts_of_rounds</code>, <code>lean/AllRounds.lean</code>; <code>hard_halts</code>, <code>lean/Hard.lean</code>, <code>hard_merge</code> and <code>hard_merge_top</code> in <code>lean/Merge.lean</code></p>
       </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
@@ -246,7 +246,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The map leads to a halt</h3>
-        <p>This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. Computed from the epoch map, whose rounds are proved in Lean except for five exact sizes, by a program that jumps over long stretches; the regularity it uses there is an exact finite check (<code>py/section.py</code>), and it bounds the distance from the five exact sizes the map leaves out. The computation agrees with a direct run of the map at 23 points up to block 790,000,000. Not a proof.</p>
+        <p>This run then halts when it reads block number 2.87&middot;10<sup>250</sup>, after about 10<sup>2.6&middot;10<sup>250</sup></sup> steps. Computed from the epoch map, whose rounds are proved in Lean except for three exact sizes, by a program that jumps over long stretches; the regularity it uses there is an exact finite check (<code>py/section.py</code>), and it bounds the distance from the three exact sizes the map leaves out. The computation agrees with a direct run of the map at 23 points up to block 790,000,000. Not a proof.</p>
         <p class="where"><code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py</code> (<code>run C 700</code>, <code>probe</code>), <code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/c/far_map.cpp</code></p>
       </div>
     </div>
@@ -254,7 +254,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt?</h3>
-        <p>Not proved either way. By the computation above, yes. A proof still needs the state of the counter at that far block, and that none of the five uncovered sizes comes up before it.</p>
+        <p>Not proved either way. By the computation above, yes. A proof still needs the state of the counter at that far block, and that none of the three uncovered sizes comes up before it.</p>
       </div>
     </div>
   </section>

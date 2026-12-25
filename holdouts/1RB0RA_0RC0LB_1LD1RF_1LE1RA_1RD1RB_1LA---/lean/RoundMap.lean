@@ -135,13 +135,18 @@ inductive HardNext : Nums → Nums → Prop
       HardNext ⟨m, v m + 1, (v (m+3) + 1 + z) :: r, N⟩
         ⟨m+1, 1, (v (m+3) + 1 + z + 1) :: (r3 (v (m+3) + 1 + z) r N ++ [N3 m (v (m+3) + 1 + z) r N + 1]),
           2 * N4 m z r N + 1 + (r3 (v (m+3) + 1 + z) r N ++ [N3 m (v (m+3) + 1 + z) r N + 1]).sum + (v (m+3) - z - 3)⟩
+  | merge (m n : Nat) (r r' : List Nat) (N : Nat) (h : r ++ [N+1] = (n+1) :: r') :
+      HardNext ⟨m, v m + 1, v (m+1) :: r, N⟩
+        ⟨m, v m + 2, (v (m+1) + 1 + (n+1)) :: r', N + v (m+1) + r.sum + v (m+1) + v m + 4⟩
+  | mergeTop (m a n : Nat) (r r' : List Nat) (N : Nat) (h : a + 1 = v (m+3)) (h' : r3 a r N = (n+1) :: r') :
+      HardNext ⟨m, v m + 1, a :: r, N⟩ ⟨m+1, 1, (a + 1 + (n+1)) :: r', N3 m a r N + a + 3⟩
 
 /-- a first block that makes the machine halt -/
 def Fatal (s : Nums) : Prop := ∃ m a r N, s = ⟨m+1, v (m+1) + 1, a :: r, N⟩ ∧ 2 * v (m+4) ≤ a
 
-/-- what is not covered: five exact sizes, and a large block at level 0 -/
+/-- what is not covered: three exact sizes, and a large block at level 0 -/
 def Exact (s : Nums) : Prop := ∃ m a r N, s = ⟨m, v m + 1, a :: r, N⟩ ∧
-  (a = v (m+1) ∨ a = v (m+1) + 1 ∨ a + 1 = v (m+3) ∨ a = v (m+3) ∨ a + 1 = 2 * v (m+3) ∨ m = 0 ∧ 2 * v 3 ≤ a)
+  (a = v (m+1) + 1 ∨ a = v (m+3) ∨ a + 1 = 2 * v (m+3) ∨ m = 0 ∧ 2 * v 3 ≤ a)
 
 theorem Good.hardNext {s t : Nums} (g : Good s) (h : HardNext s t) : Good t := by
   obtain ⟨hj, hr, hN, hf⟩ := g
@@ -158,6 +163,16 @@ theorem Good.hardNext {s t : Nums} (g : Good s) (h : HardNext s t) : Good t := b
   | upper m z r N h =>
     refine ⟨by simp, ?_, by simp only [N2, N3, N4] at hN ⊢; omega, .inr (by simp)⟩
     intro x hx; simp at hx; rcases hx with hx | hx | hx | hx | hx; omega; exact hr x (by simp [hx]); omega; omega; omega
+  | merge m n r r' N h =>
+    have hr2 : ∀ x ∈ r ++ [N+1], 1 ≤ x := by
+      intro x hx; simp at hx; rcases hx with hx | hx; exact hr x (by simp [hx]); omega
+    refine ⟨by simp, ?_, by simp only at hN ⊢; omega, .inr (by simp)⟩
+    intro x hx; simp only [List.mem_cons] at hx; rcases hx with hx | hx; omega; exact hr2 x (by rw [h]; simp [hx])
+  | mergeTop m a n r r' N h h' =>
+    have hr2 : ∀ x ∈ r3 a r N, 1 ≤ x := by
+      intro x hx; simp [r3] at hx; rcases hx with hx | hx | hx; exact hr x (by simp [hx]); omega; omega
+    refine ⟨by simp, ?_, by simp only [N3, N2] at hN ⊢; omega, .inr (by simp)⟩
+    intro x hx; simp only [List.mem_cons] at hx; rcases hx with hx | hx; omega; exact hr2 x (by rw [h']; simp [hx])
 
 /-- one round, ordinary or hard -/
 def Round (s t : Nums) : Prop := Next s t ∨ HardNext s t
@@ -171,8 +186,23 @@ theorem Good.cases {s : Nums} (g : Good s) : (∃ t, Round s t) ∨ Fatal s ∨ 
   · exact .inl ⟨t, .inl h⟩
   have e1 : v (m+2) = v (m+1) + v m + 2 := rfl
   have e2 : v (m+3) = v (m+2) + v (m+1) + 2 := rfl
-  by_cases c : (a = v (m+1) ∨ a = v (m+1) + 1 ∨ a + 1 = v (m+3) ∨ a = v (m+3) ∨ a + 1 = 2 * v (m+3) ∨ m = 0 ∧ 2 * v 3 ≤ a)
+  by_cases c : (a = v (m+1) + 1 ∨ a = v (m+3) ∨ a + 1 = 2 * v (m+3) ∨ m = 0 ∧ 2 * v 3 ≤ a)
   · exact .inr (.inr ⟨m, a, r, N, rfl, c⟩)
+  have split : ∀ K : List Nat, (∀ x ∈ K, 1 ≤ x) → ∀ y, 1 ≤ y → ∃ n r', K ++ [y] = (n+1) :: r' := by
+    intro K hK y hy
+    cases K with
+    | nil => exact ⟨y - 1, [], by simp; omega⟩
+    | cons x K => exact ⟨x - 1, K ++ [y], by have := hK x (by simp); simp; omega⟩
+  have hr : ∀ x ∈ r, 1 ≤ x := fun x hx => g.r x (by simp [hx])
+  by_cases c0 : a = v (m+1)
+  · subst c0
+    obtain ⟨n, r', h2⟩ := split r hr (N+1) (by omega)
+    exact .inl ⟨_, .inr (.merge m n r r' N h2)⟩
+  by_cases c0' : a + 1 = v (m+3)
+  · have hr2 : ∀ x ∈ r ++ [N+1], 1 ≤ x := by
+      intro x hx; simp at hx; rcases hx with hx | hx; exact hr x hx; omega
+    obtain ⟨n, r', h3⟩ := split (r ++ [N+1]) hr2 (N2 a r N + 1) (by omega)
+    exact .inl ⟨_, .inr (.mergeTop m a n r r' N c0' h3)⟩
   by_cases c1 : a + 1 = v (m+1)
   · exact .inl ⟨_, .inr (.low m a r N c1)⟩
   by_cases c2 : a + 3 ≤ v (m+3)
@@ -182,10 +212,10 @@ theorem Good.cases {s : Nums} (g : Good s) : (∃ t, Round s t) ∨ Fatal s ∨ 
   by_cases c4 : a + 2 ≤ 2 * v (m+3)
   · obtain ⟨z, rfl⟩ : ∃ z, a = v (m+3) + 1 + z := ⟨a - v (m+3) - 1, by omega⟩
     exact .inl ⟨_, .inr (.upper m z r N (by omega))⟩
-  · have c5 : a + 1 ≠ 2 * v (m+3) := fun h => c (.inr (.inr (.inr (.inr (.inl h)))))
+  · have c5 : a + 1 ≠ 2 * v (m+3) := fun h => c (.inr (.inr (.inl h)))
     have c6 : 2 * v (m+3) ≤ a := by omega
     cases m with
-    | zero => exact absurd (.inr (.inr (.inr (.inr (.inr ⟨rfl, c6⟩))))) c
+    | zero => exact absurd (.inr (.inr (.inr ⟨rfl, c6⟩))) c
     | succ m => exact .inr (.inl ⟨m, a, r, N, rfl, c6⟩)
 
 /-- any number of rounds -/
@@ -231,6 +261,14 @@ def nstep (s : Nums) : Option Nums :=
         let n3 := N2 a r' N + (a - w - 1) + (r' ++ [N+1]).sum
         let r4 := r3 a r' N ++ [n3 + 1]
         some ⟨m+1, 1, (a+1) :: r4, 2 * (n3 + (z+1) + (r3 a r' N).sum) + 1 + r4.sum + (b - z - 3)⟩
+      else if a = w then
+        match r' ++ [N+1] with
+        | x :: rr => some ⟨m, vf m + 2, (w + 1 + x) :: rr, N + w + r'.sum + w + vf m + 4⟩
+        | [] => none
+      else if a + 1 = b then
+        match r3 a r' N with
+        | x :: rr => some ⟨m+1, 1, (a + 1 + x) :: rr, N2 a r' N + (a - w - 1) + (r' ++ [N+1]).sum + a + 3⟩
+        | [] => none
       else none
     else if j = vf m then
       match m with
@@ -244,6 +282,18 @@ def nstep (s : Nums) : Option Nums :=
           some ⟨m+1, e+1, r ++ [2*N+1+r.sum], 2*N + 1 + r.sum + e + r.sum⟩
         else some ⟨m, vf (m+2) + j + 2, r, 2*N + r.sum + (vf (m+2) - j - 2) + 1⟩
       | _ => none
+
+theorem hr2' (r : List Nat) (hr : ∀ x ∈ r, 1 ≤ x) (N : Nat) {x : Nat} {rr : List Nat} (h : r ++ [N+1] = x :: rr) :
+    x - 1 + 1 = x := by
+  cases r with
+  | nil => simp at h; omega
+  | cons y r => simp at h; have := hr y (by simp); omega
+
+theorem hr3' (a : Nat) (r : List Nat) (N : Nat) (hr : ∀ x ∈ r, 1 ≤ x) {x : Nat} {rr : List Nat} (h : r3 a r N = x :: rr) :
+    x - 1 + 1 = x := by
+  cases r with
+  | nil => simp [r3] at h; omega
+  | cons y r => simp [r3] at h; have := hr y (by simp); omega
 
 theorem step_round {s t : Nums} (g : Good s) (h : nstep s = some t) : Round s t := by
   obtain ⟨m, j, r, N⟩ := s
@@ -297,6 +347,25 @@ theorem step_round {s t : Nums} (g : Good s) (h : nstep s = some t) : Round s t 
       have := HardNext.upper m z r' N (by omega)
       rw [show v (m+3) + 1 + z - v (m+3) - 1 = z by omega]
       exact .inr this
+    have hr' : ∀ x ∈ r', 1 ≤ x := fun x hx => hr x (by simp [hx])
+    split at h
+    · rename_i h8
+      subst h8
+      split at h
+      · rename_i x rr hx
+        cases h
+        have h1 := hr2' r' hr' N hx
+        obtain ⟨n, rfl⟩ : ∃ n, x = n + 1 := ⟨x - 1, h1.symm⟩
+        exact .inr (.merge m n r' rr N hx)
+      · cases h
+    split at h
+    · rename_i h9
+      split at h
+      · rename_i x rr hx
+        cases h
+        obtain ⟨n, rfl⟩ : ∃ n, x = n + 1 := ⟨x - 1, (hr3' a r' N hr' hx).symm⟩
+        exact .inr (.mergeTop m a n r' rr N h9 hx)
+      · cases h
     · cases h
   rename_i h2
   split at h

@@ -1,11 +1,11 @@
-import Hard
+import Merge
 import SameTable
 
 /-!
 # All rounds together, and what decides a halt
 
 `HardNext`: the hard rounds of `Hard.lean`.  A round start goes on to the next one (`Round`: ordinary or hard), or its
-first block is so large that the machine halts (`Fatal`), or that block has one of five exact sizes that are not covered
+first block is so large that the machine halts (`Fatal`), or that block has one of three exact sizes that are not covered
 (`Exact`).  So a run of rounds to a `Fatal` start proves a halt, for each of the three machines, and a halt needs a
 `Fatal` or an `Exact` start.
 -/
@@ -22,6 +22,8 @@ theorem Good.hardRun {s t : Nums} (g : Good s) (h : HardNext s t) : RP s.cfg t.c
   | mid m a r N h1 h2 => exact hard_mid m a r N (fun x hx => hr x (by simp [hx])) hN h1 h2
   | top m a r N h => exact hard_b2 m a r N (fun x hx => hr x (by simp [hx])) hN h
   | upper m z r N h => exact hard_upper m z r N (fun x hx => hr x (by simp [hx])) hN h
+  | merge m n r r' N h => exact hard_merge m r N (fun x hx => hr x (by simp [hx])) hN n r' h
+  | mergeTop m a n r r' N h h' => exact hard_merge_top m a r N (fun x hx => hr x (by simp [hx])) hN h n r' h'
 
 theorem Good.round {s t : Nums} (g : Good s) (h : Round s t) : Good t ∧ RP s.cfg t.cfg :=
   h.elim (fun h => ⟨g.next h, g.run h⟩) (fun h => ⟨g.hardNext h, g.hardRun h⟩)

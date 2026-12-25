@@ -78,7 +78,7 @@ Following the rule on numbers (`py/roundmap.py far`, Python): the first hard rou
 1,423,529 rounds. The other two runs have none in 20,000,000 rounds, by which time the last block has about 6.2 million
 digits.
 
-## The hard rounds and the halt are proved, except for five sizes (25 December 2026)
+## The hard rounds and the halt are proved, except for three sizes (25 December 2026)
 
 Lean, kernel (`lean/HardRules.lean`, `lean/Hard.lean`, `lean/AllRounds.lean`). A hard round starts at
 X(m, v(m) + 1, [a, n2, .., nk, N]) with a > v(m+1) - 2. Write w = v(m+1), b = v(m+3), s = n2 + .. + nk, A = N + a + s and let
@@ -87,14 +87,19 @@ D be the sum of all blocks written between a + 1 and the last two. For all m and
 | first block a | next level | next counter | next blocks |
 |---|---|---|---|
 | w - 1 | m | v(m) + 2 | a + 1, n2, .., nk, N + 1, L, L + D + a + v(m) + 2 with L = 2A + 1 + D |
+| w | m | v(m) + 2 | a + 1 + n2, n3, .., nk, N + 1, A + w + v(m) + 4 (the first block merges with the next) |
 | w + 2 to b - 3 | m | v(m) + 2 | a + 1, n2, .., nk, N + 1, A + 1, 6N + 6s + 4a + v(m) + 4 |
 | b - 2 | m + 1 | 1 | a + 1, n2, .., nk, N + 1, A + 1, L, L + D + a + 1 |
+| b - 1 | m + 1 | 1 | a + 1 + n2, n3, .., nk, N + 1, A + 1, B + a + 3 (merged again) |
 | b + 1 to 2b - 2 | m + 1 | 1 | a + 1, n2, .., nk, N + 1, A + 1, B + 1, last (about 28 times the sum) |
 | 2b and more, m >= 1 | | | **the machine halts** (`hard_halts`) |
 
-The exact values of L, B and the last block are in `HardNext` (`AllRounds.lean`) and in `hard` of `py/roundmap.py`. Not
-covered: a = w, w + 1, b - 1, b and 2b - 1 (`Exact`), where the first block merges with the next one or the outcome depends
-on it, and a >= 2b at level 0.
+The exact values of L, B and the last block are in `HardNext` (`AllRounds.lean`) and in `hard` of `py/roundmap.py`. For the
+two merging rows, n2 is the next block (N + 1 if there is none) and B is the B of the fourth row. Not covered:
+a = w + 1, b and 2b - 1 (`Exact`), where the outcome depends on the size of the next block (for a = w + 1 and b a large
+next block halts the machine, a small one leads to another kind of round), and a >= 2b at level 0. The merging rows are
+`hard_merge` and `hard_merge_top` in `lean/Merge.lean`: the words of the first block move over one at a time, each with one
+trip of the head over the stack.
 
 So a halting proof is now a matter of numbers alone (`halts_of_rounds`): if rounds, ordinary or hard, lead from the start
 to a block a >= 2b (`Fatal`), the machine halts. `Reach.lean` states this from blank tape for each of the three machines
@@ -112,7 +117,7 @@ head comes back to it in state F and reads a 1.
 
 Checks and numbers (Python): `py/roundmap.py hard` compares the table with direct simulation on 60 random hard rounds, halts
 included. On 20,000 random hard rounds the table also agrees with `next_state` in `epoch_map.py`, the form of the map used by
-`oversized.py`, the five sizes and the halt included. In its first 20,000,000 rounds this run has two hard rounds (after 1,423,529 and 9,074,627 rounds), both of the
+`oversized.py`, the merging sizes, the three open sizes and the halt included. In its first 20,000,000 rounds this run has two hard rounds (after 1,423,529 and 9,074,627 rounds), both of the
 second kind. That it later comes to a halting block is computed (`oversized.py`, see "The epoch map" above), not proved.
 
 ## Status
@@ -130,9 +135,9 @@ epoch map above describes. By that map this machine halts (computed, not proved)
 
 ## Notes for later
 
-- The exact round map is proved, except for five sizes of the first block (`Exact`).
+- The exact round map is proved, except for three sizes of the first block (`Exact`).
 - Next: prove `Rounds start0 t` with `Fatal t`. That is arithmetic only: the counter has to be followed over about 10^250
-  blocks, so it needs a statement about whole phases, and a proof that none of the five sizes comes up on the way.
+  blocks, so it needs a statement about whole phases, and a proof that none of the three sizes comes up on the way.
 
 ## Round map for the whole block list (observed)
 

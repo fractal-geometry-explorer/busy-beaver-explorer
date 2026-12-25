@@ -60,7 +60,7 @@ used-up counter in front of a first block that is too large (`main1`, with `nati
 first round start). This run has no hard round in its first 20,000,000 rounds, by which time the last block has about
 6.2 million digits (`py/roundmap.py far` there, Python).
 
-The hard rounds and the halt are proved too, except for five exact sizes of the first block: see "The hard rounds and the
+The hard rounds and the halt are proved too, except for three exact sizes of the first block: see "The hard rounds and the
 halt are proved" there. So a run of rounds from the start to a block that is too large would be a proof of a halt from
 blank tape (`halt1` in `Reach.lean`). No such run is proved.
 
