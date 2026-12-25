@@ -23,6 +23,7 @@
 //                                             EVENTS, PROGRESS, COMMIT, RESULT, on a failure fail.bin.000 ...
 //   START=X ./jump ckload 0 [out.bin [name]]  check a longrun checkpoint, and write it as one file
 //   ./jump tm H state.bin                     rebuild the tape of a saved list state and run the Pascal table
+//   LBI=n                                     block size exponent of the inner blocks (default 12, 0 = none)
 //   HINT=file with `run`: also write one bit per list step done, the parity of the far list (w, or O in an even
 //                                             crossing bounce) swept in that step, 0 if none: the hints c/pv.cpp checks
 //   Checked (21 Dec 2026): state for state against startlist.cpp for 10^6 list steps from A, D and E; identical
@@ -44,6 +45,9 @@
 //   with the old build (LB=14) and with both new ones.
 //   Checkpoints of `lr` in parts: 4*10^6 plain steps at list step 5,656,931,256 of that run give the same state as
 //   `run`, also with a stop, a resume and another part size in between; a truncated part is refused.
+//   25 Dec 2026: inner blocks (LBI), the same jump once more inside the window; about 3 times the pace at a zone of
+//   9*10^9 letters (LB2=18 LBI=10).  Checked: `test` 4*10^5 steps from A, D, E with LBI 8 and 9; the 2*10^8-step run
+//   again (LB=17 LB2=16 LBI=11), and 3*10^6 steps from list step 13,914,306,040 with LBI 11, 12 and off: identical.
 #define main startlist_main   // reuse the bit-parallel list machine of startlist.cpp as is
 #include "startlist.cpp"
 #undef main
@@ -70,30 +74,31 @@ static size_t MARGIN=1024;
 // below a are whatever they were: they are U.  sync() writes them back (before a save or a comparison), drop() also
 // forgets the packed form (before anything else touches the list).  The passes over U use all OpenMP threads.
 struct Bulk { size_t a=0,m=0,Q=0,mw=0,qw=0; int LB=0, k=-1; bool valid=false; W64 U; vector<uint8_t> F; vector<size_t> subs; vector<uint8_t> b;
+  bool big()const{ return U.size()>16384; }   // small lists (the inner windows) are not worth a thread team
   inline u64 X(size_t i)const{ return _pdep_u64((U[i>>1]>>(32*(i&1)))&0xFFFFFFFFULL,OD); }
   // letters [lo, hi) of Z from U (lo, hi multiples of 64)
   void put(BV&Z,size_t lo,size_t hi)const{ if(hi<=lo) return; size_t i0=lo/64, cnt=(hi-lo)/64, g=Z.base+lo, w0=g>>6; int o=g&63; u64*za=Z.a.data();
     if(!o){
-      #pragma omp parallel for schedule(static)
+      #pragma omp parallel for schedule(static) if(big())
       for(size_t j=0;j<cnt;j++) za[w0+j]=X(i0+j);
     } else { za[w0]=(za[w0]&msk(o))|(X(i0)<<o);
-      #pragma omp parallel for schedule(static)
+      #pragma omp parallel for schedule(static) if(big())
       for(size_t j=1;j<cnt;j++) za[w0+j]=(X(i0+j-1)>>(64-o))|(X(i0+j)<<o);
       za[w0+cnt]=(za[w0+cnt]&~msk(o))|(X(i0+cnt-1)>>(64-o)); } }
   bool open(BV&Z,int k_,size_t a_,int LB_){ size_t Q_=(size_t)1<<LB_, m_=a_/2; if(m_<2*Q_) return false;
     if(valid&&k!=k_){ fprintf(stderr,"packed form of the other list still open\n"); abort(); }
     if(valid&&a_<=a){ put(Z,a_,a); }
     else { size_t i0=valid?a/64:0, i1=a_/64; long bad=0;
-      #pragma omp parallel for schedule(static) reduction(+:bad)
+      #pragma omp parallel for schedule(static) reduction(+:bad) if(big())
       for(size_t i=i0;i<i1;i++) if(Z.get64(i*64)&EV) bad++;
       if(bad){ badclass++; return false; }
       size_t w0=i0/2; U.resize((m_+63)/64); if(i0&1){ U[w0]|=_pext_u64(Z.get64(i0*64),OD)<<32; w0++; }
-      #pragma omp parallel for schedule(static)
+      #pragma omp parallel for schedule(static) if(big())
       for(size_t w=w0;w<(i1+1)/2;w++){ u64 u=_pext_u64(Z.get64(2*w*64),OD); if(2*w+1<i1) u|=_pext_u64(Z.get64((2*w+1)*64),OD)<<32; U[w]=u; } }
     a=a_; m=m_; mw=(m+63)/64; U.resize(mw); if(m&63) U[mw-1]&=msk(m&63); valid=true; k=k_; LB=LB_; Q=Q_; qw=Q/64;
     // V[e] = XOR_t U[m-Q+e-tQ]: fold U with period Q (whole words, Q is a multiple of 64), then turn by m mod Q
     W64 V(qw,0); size_t nb=(mw+qw-1)/qw;
-    #pragma omp parallel
+    #pragma omp parallel if(big())
     { W64 Vl(qw,0);
       #pragma omp for schedule(static) nowait
       for(size_t bq=0;bq<nb;bq++){ size_t w0=bq*qw, len=min(qw,mw-w0); const u64*up=&U[w0]; u64*vp=Vl.data(); for(size_t x=0;x<len;x++) vp[x]^=up[x]; }
@@ -110,7 +115,7 @@ struct Bulk { size_t a=0,m=0,Q=0,mw=0,qw=0; int LB=0, k=-1; bool valid=false; W6
       const size_t CH=16384, H=2*qw+2, nch=(mw+CH-1)/CH; W64 HL(nch*H,0);
       for(size_t c=1;c<nch;c++){ size_t s0=c*CH; for(size_t h=0;h<H;h++){ if(s0+h>=H) HL[c*H+h]=U[s0+h-H]; } }
       size_t jw=J>>6; int jb=J&63;
-      #pragma omp parallel
+      #pragma omp parallel if(big())
       { W64 buf(H+CH);
         #pragma omp for schedule(dynamic,4)
         for(size_t c=0;c<nch;c++){ size_t s0=c*CH, len=min(CH,mw-s0), tot=H+len; memcpy(&buf[0],&HL[c*H],H*8); memcpy(&buf[H],&U[s0],len*8);
@@ -133,24 +138,39 @@ struct Bulk { size_t a=0,m=0,Q=0,mw=0,qw=0; int LB=0, k=-1; bool valid=false; W6
   void sync(BS&st)const{ if(valid) put(k==1?st.O:st.w,0,a); }
   void drop(BS&st){ sync(st); valid=false; }
 };
-static Bulk CB;
-// the cut is a multiple of 4096 for the larger blocks, so that S() has few terms (m mod Q has its low 11 bits clear)
-static inline size_t cutMask(int LB){ return LB>=13?(size_t)4095:(size_t)63; }
+static Bulk CB, CI;
+// the cut is a multiple of 4096 for the larger blocks, so that S() has few terms (m mod Q is a multiple of Q/16 for LB >= 15)
+static inline size_t cutMask(int LB){ size_t q=((size_t)1<<LB)/8; return max<size_t>(q?q-1:0,LB>=13?4095:63); }
 static void bvFromBytes(BV&o,const vector<uint8_t>&v){ o.clear(); for(uint8_t x:v) o.push_back(x); }
 // Block of plain bounces (T -> T).  The window (positions >= a) runs the exact bit-parallel sweep: inside it
 // t[k] = 1 ^ P ^ pre_k = 1 ^ parity(window) ^ (prefix inside the window), so S only enters P.
-static BV WIN, WO, WN;
+static BV WIN, WO, WN, W2;
+// The same trick once more, inside the window (25 Dec 2026).  The window of a block is itself a zone: its next value
+// depends on the window alone (S only enters P), so it can be split at an inner even cut, with an inner bulk CI of block
+// size 2^LBI and an inner window W2 that the scans run over.  Per bounce the inner block gives the parity of the whole
+// window; the outer block then does with it what it does after a plain scan.  A bounce that the inner block cannot do
+// is left to the plain scan of the whole window.  LBI=0 turns this off.
+static int LBI=getenv("LBI")?atoi(getenv("LBI")):12;
+static void ciClose(BV&W){ if(CI.valid){ CI.put(W,0,CI.a); CI.valid=false; } }
+static bool ciOpen(BV&W,int k,size_t margin){ size_t n=W.n; if(n<margin+((size_t)4<<LBI)+cutMask(LBI)+64) return false;
+  if(!CI.open(W,k,(n-margin)&~cutMask(LBI),LBI)) return false; W2.clear(); W2.appendRange(W,CI.a,n); return true; }
 static long long blockT(BS&st,int LB,long long Jmax,Ctr&c){
   if(st.k!=0) return 0; size_t n=st.w.n; if(n<MARGIN+256) return 0;
   Bulk&B=CB; if(!B.open(st.w,0,(n-MARGIN)&~cutMask(LB),LB)) return 0; size_t a=B.a;
   WIN.clear(); WIN.appendRange(st.w,a,n);
   int p=st.p; long long J=0; size_t zmax=c.zmax;
+  CI.valid=false; long long retry=0;
   while(J<Jmax&&!B.full()){
+    if(LBI&&LB>LBI&&J>=retry&&ciOpen(WIN,0,MARGIN)){ long long J2=0;
+      while(J<Jmax&&!B.full()&&!CI.full()){ startOut(NW,true); size_t where=0; int pw,e=0; int cls=scanW(W2,1,NW,true,st.s,where,pw,e); if(!cls) break;
+        applyRest(st,cls,where,true); swap(W2,NW); int pin=CI.S()^pw; CI.b.push_back(1^pin); int P=B.S()^pin; p^=1^P; B.b.push_back(1^P); J++; J2++; emit(P); zmax=max(zmax,a+CI.a+W2.n); }
+      if(J2){ CI.advance(); CI.top(WIN,W2); continue; } retry=J+256; }
+    ciClose(WIN);
     int S=B.S(); startOut(NW,true); size_t where=0; int pw,e=0; int cls=scanW(WIN,1,NW,true,st.s,where,pw,e);
     if(!cls){ aborts++; break; }
     applyRest(st,cls,where,true); swap(WIN,NW); int P=S^pw; p^=1^P; B.b.push_back(1^P); J++; emit(P); zmax=max(zmax,a+WIN.n);
   }
-  if(J==0) return 0;
+  ciClose(WIN); if(J==0) return 0;
   B.advance(); B.top(st.w,WIN); st.p=p; c.kinds[0]+=J; c.zmax=zmax; jumps++; jumped+=J; return J;
 }
 // Block of crossing bounces (T2 -> T2, near end 1 or blank): the far part O is the bulk, its near end (positions >= a) and the
@@ -164,7 +184,18 @@ static long long blockT2(BS&st,int LB,long long Jmax,Ctr&c){
   Bulk&B=CB; if(!B.open(st.O,1,(n-M2)&~cutMask(LB),LB)) return 0; size_t a=B.a;
   WO.clear(); WO.appendRange(st.O,a,n); WN.clear(); WN.appendRange(st.w,0,st.w.n);
   int p=st.p; long long J=0; size_t zmax=c.zmax; bool emptied=false;
+  CI.valid=false; long long retry=0;
   while(J<Jmax&&!B.full()){
+    if(LBI&&LB>LBI&&st.r&&J>=retry&&ciOpen(WO,1,(size_t)6<<LBI)){ long long J2=0;
+      while(J<Jmax&&!B.full()&&!CI.full()&&W2.n>=128){ int q=1^WN.parity(), po=0;
+        if(q){ if(!W2.back()) break; } else { startOut(NO,true); size_t wh; int e1=0; int c1=scanW(W2,0,NO,false,st.s,wh,po,e1); if(c1||e1) break; }
+        startOut(NW,false); size_t where=0; int pw,e=0; int cls=scanW(WN,1,NW,true,st.s,where,pw,e); if(!cls) break;
+        if(q){ W2.set(W2.n-1,0); emit(0); } else { swap(W2,NO); int pin=CI.S()^po; CI.b.push_back(pin); int P=B.S()^pin; p^=P; B.b.push_back(P); emit(P); }
+        applyRest(st,cls,where,true); swap(WN,NW); J++; J2++; c.kinds[1]++;
+        size_t z=tz_back(W2); for(size_t j=0;j<z;j++) WN.push_front(0); W2.pop_back(z); zmax=max(zmax,a+CI.a+W2.n+WN.n); }
+      if(J2){ CI.advance(); CI.top(WO,W2); if(W2.n==0){ ciClose(WO);   // the zeros at the near end may go on below the inner cut
+          size_t z=tz_back(WO); for(size_t j=0;j<z;j++) WN.push_front(0); WO.pop_back(z); if(WO.n==0){ emptied=true; break; } } continue; } retry=J+256; }
+    ciClose(WO);
     int q=1^WN.parity(); int S=0, po=0;
     if(q){ if(WO.n==0||!WO.back()){ aborts++; break; } }
     else { S=B.S(); startOut(NO,true); size_t wh; int e1=0; int c1=scanW(WO,0,NO,false,st.s,wh,po,e1); if(c1||e1){ aborts++; break; } }
@@ -177,7 +208,7 @@ static long long blockT2(BS&st,int LB,long long Jmax,Ctr&c){
     if(WO.n==0){ emptied=true; break; }
     if(!st.r){ if(c.k>=0) c.k++; c.tot++; if(!witnessTop(st.s)){ c.nw++; NWEV.push_back({J-1,c.k,(long long)st.s.n}); } }
   }
-  if(J==0){ c=c0; NWEV.clear(); return 0; }
+  ciClose(WO); if(J==0){ c=c0; NWEV.clear(); return 0; }
   B.advance(); B.top(st.O,WO); swap(st.w,WN); st.p=p; if(emptied||WO.n<64) B.drop(st); canon(st);
   if(emptied&&st.k==1&&!st.r){ if(c.k>=0) c.k++; c.tot++; if(!witnessTop(st.s)){ c.nw++; NWEV.push_back({J-1,c.k,(long long)st.s.n}); } }
   c.zmax=zmax; jumps2++; jumped2+=J; return J;
