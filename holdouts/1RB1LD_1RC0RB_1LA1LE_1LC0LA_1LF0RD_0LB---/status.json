@@ -15,19 +15,19 @@
  "verdict": [
   "<b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>99</sup> steps by the kernel alone, in the first 2<sup>1593</sup> with <code>native_decide</code>, and in the first 2<sup>2694</sup> in Python.",
   "<b>Where a halt would come from.</b> The head, moving left, meets a single 0, a 1, another single 0 and a 1. The gaps of the counter are 2 mod 3 and forbid this; only the one odd gap made each time the digits run out could bring it about, by surviving to the far end of a list of more than a thousand gaps.",
-  "<b>What a proof needs.</b> Control over the word of gaps, which decides how far out the odd gap gets."
+  "<b>What a proof needs.</b> The far part of the list of gaps decides whether the odd gap can halt. Since 2<sup>216</sup> steps every list has contained a stretch that rules it out (measured); that this stays so is not proved."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
+  "p_ever": "small (not quantified)",
+  "p_hunt": "negligible: every list from 2^216 to 2^2371 steps is safe",
+  "outlook": "unlikely",
+  "route": "proof",
   "target": "unknown",
-  "model": "A complete token model: the halting pattern is two gaps 1 in a row met from the right. One gap that is 0 mod 3 is made each time the digits run out; to halt it would have to survive to the far end of a list of more than a thousand gaps, and in the run it disappears early. No measured probability yet.",
-  "proof": "No random model yet.",
-  "basis": "none: no map or random element in the repo yet",
+  "model": "The odd gap halts or not depending on an automaton with 9 states that reads the far part of the list; one state is safe. Every list since the 27th time the digits were used up reaches it, and most of a list is carried over to the next, so a halt needs the odd gap to eat through all the safe stretches first. It got through 151 gaps once and otherwise at most 59, of lists that now have over 1,000.",
+  "proof": "The law by which a list of gaps follows from the last one, and from it a safe stretch that always stays.",
+  "basis": "py/oddgap.py: the real run and random lists",
   "confidence": "low"
  },
  "claims": [
@@ -66,6 +66,12 @@
    "title": "No halt in the first 2<sup>2694</sup> steps",
    "text": "The token simulator with the jumps, with exact step counts. Its rules agree with the raw machine for 40,000 rules (1,120,111 steps), its jumps with the rules on 1,500 random frames (<code>py/tokens.py test</code>), and at step 4.48&middot;10<sup>258</sup> its tape, head and state are those of the independent chain2x run (<code>py/tokens.py chain2x</code>).",
    "where": "<code>py/tokens.py run</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A safe state for the odd gap",
+   "text": "The odd gap's way through the list, followed without the digits, halts on the same 371 of 3,000 random lists as the token rules. Whether it can halt depends on the far part of the list only through an automaton with 9 states. In one of them no ending of up to four gaps halts, nor did 3,000 longer random ones. Every real list from the 27th to the 103rd time the digits were used up (2<sup>216</sup> to 2<sup>2371</sup> steps) passes through that state.",
+   "where": "<code>py/oddgap.py</code>"
   },
   {
    "level": "kernel",
@@ -160,7 +166,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The machine halts exactly when the head, moving left, meets two gaps 1 in a row. Gaps that are 2 mod 3 never lead there. Each time the digits are used up one gap that is 0 mod 3 is made; it moves outwards gap by gap and in the run has always disappeared long before the far end, where the last gap is 1 or 7 at those times. Nothing proved so far shows that it always does.",
+   "text": "Not known. The machine halts exactly when the head, moving left, meets two gaps 1 in a row. Gaps that are 2 mod 3 never lead there. Each time the digits are used up one odd gap, 0 mod 3, is made. Whether it can halt depends on the far part of the list, and since 2<sup>216</sup> steps every list has been safe. Nothing proved so far shows that every later one is.",
    "where": ""
   }
  ],

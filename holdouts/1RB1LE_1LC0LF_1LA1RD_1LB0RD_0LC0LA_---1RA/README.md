@@ -45,9 +45,33 @@ from b + 1 to b + 2 (`count_up`), or push a gap 3 and take the digit from b + 2 
 **What the deep run shows.** The word right of the head is used up at about 2^50, 2^86, 2^156, 2^235, 2^458, 2^738,
 2^912, 2^1932, 2^3022 and 2^4211 steps. Each time the last block of the tape leaves a block that is 2 mod 4 behind it (2,
 then 6, 10, ...), the only blocks that are not digits. When such a block comes to the front an odd number of gaps 0
-is pushed and the residues mod 4 of the gaps no longer protect the machine from the halting pattern. In the run every such
-event has been harmless. No proof that it stays so is known: a finite set of residues and orders (gaps mod 4 with the last
-few tokens on each side) reaches the halting pattern in the over-approximation, and no linear invariant mod 2 exists.
+is pushed and the residues mod 4 of the gaps no longer protect the machine from the halting pattern.
+
+**The law of the resets** (`py/resets.py`, measured, not proved). Call such a time a reset. Only gaps and p ones are
+left then. Call the list of gaps clean if its nonzero gaps are 3 mod 4 with multiples of 4 gaps 0 between them, where one
+more gap 0 at the far left end is allowed; the bit says whether that one is there.
+
+- *One irregularity alone does no harm.* From 246,612 random clean lists the machine never halted before the next reset
+  (3,496 of these runs were stopped after 8,000 rules). In the halts found from other random lists, a second
+  irregularity was left in the list from before (seen in the dozen looked at).
+- *It almost always disappears in time.* Write A(m) for a reset with p = 4m + 3 and B(m) for one with p = 9 and 4m gaps 0
+  next to the head. For m ≥ 2 the next list is clean again, and the next reset is
+
+  | bit | A(m) | B(m) |
+  |---|---|---|
+  | 0 | B(m) | A(m + 2) |
+  | 1 | A(m - 1) | B(m) |
+
+  This held at all 12 steps of the real run since 2^13 steps (the resets are A2 B2 B2 A4 B4 B4 B4 A6 A5 A4 B4 A6 A5), and
+  6,342 times out of 6,342 from random lists that end like the real ones (`... 3 0^36 3 0^32 3 0^12 3 0^8 3 0^36 3`).
+- *The weak point is A(1)*, after enough bits 1 in a row: the list after it is not clean, so two irregularities can meet.
+  The real run passed A(1) once, at its start. About 4,900 random visits to A(1) (3,934 of them with a shorter right
+  end), each followed for up to three more resets, gave no halt.
+
+So the irregularities are not harmless for a structural reason that holds for ever: it depends on the bits. If they
+were fair coins (3,104 of 6,342 were 1), m would drift upwards by 1 per round, the chance to fall from A(m) to A(1) would
+be 0.618^(m-1) (the root of r² + r = 1), about 6% from the last reset seen (A(5) with bit 0, which leads to A(7)), and a
+halt would still need a rare event after that.
 
 ## What it does
 
@@ -85,8 +109,8 @@ Token simulator (`c/tokens.cpp`, `py/tokens.py`): 2^4211 steps in three minutes;
 
 ## Open questions
 
-- Whether a block that is 2 mod 4 can come to the front while the gap under it allows the halting pattern (see "What the
-  deep run shows"). An invariant would have to describe the word that is left when the right end is used up.
+- The law of the resets as a theorem, and what the bit does: it is the far left end of the tape at a reset. A proof that the
+  machine never halts needs either that A(1) is never reached again, or that A(1) is harmless too.
 - The overflow law and the epoch change as theorems; both should follow from the jump laws.
 
 ## Earlier approaches

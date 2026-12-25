@@ -184,7 +184,8 @@ int main(int argc, char **argv) {
       n += 4 * down();
       n += walk();
       if (R.empty() && moves > 50) {
-        printf("word used up at move %ld, more than 2^%ld steps, %zu gaps, p = %ld\n", moves, bits(n) - 1, L.size(), p);
+        printf("word used up at move %ld, more than 2^%ld steps, %zu gaps, p = %ld, leftmost gap %ld\n", moves, bits(n) - 1, L.size(), p,
+               L.empty() ? -1L : L[0]);
         fflush(stdout);
       }
       step();

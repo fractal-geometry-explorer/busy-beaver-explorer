@@ -35,7 +35,23 @@ only the number of trips counts:
 **Where it could halt.** Gaps that are 2 mod 3 are used up exactly. A gap that ends at 1 with another gap 1 behind it is
 the halting pattern. Each time the digits are used up (99 times in 2^2160 steps) one gap that is 0 mod 3 is made at the
 near end; in the run it moves one gap further out at a time and has always disappeared long before the far end, where the last
-gap is 1 or 7 at those times. There is no proof that it always does: that depends on the word of gaps.
+gap is 1 or 7 at those times.
+
+**The odd gap as an automaton** (`py/oddgap.py`, measured, not proved). The way of the odd gap through the list can be
+followed without the digits (`walk`; it halts on the same 371 of 3,000 random lists as the token rules). Whether it can halt
+depends on the part of the list it has not reached only through the state of an automaton with 9 states, which reads the
+gaps from the far end mod 6. One state is safe: whatever gaps follow, up to four of them tested exhaustively, there is no
+halt, and none of 3,000 longer random lists through it halted. In the real run
+
+- every list since the 27th time the digits were used up (2^216 steps; checked to the 103rd, 2^2371 steps) passes through
+  the safe state, so its odd gap cannot halt;
+- the odd gap got through 151 gaps once (of 237, at the 43rd time) and otherwise through at most 59, of lists of up to
+  1,177 gaps;
+- most of a list is still there the next time: a run of gaps 5 and two other gaps are added at the far end, and only the near
+  end is rewritten. A stretch that leads from every state to the safe one protects all later lists for as long as it stays in.
+
+So a halt would need the odd gap to eat through all these stretches first. That is not excluded: the runs of gaps 5 alone do
+not stop it, and how many stretches there are goes up and down (between 1 and 6 from the 37th to the 89th time).
 
 ## What it does
 
@@ -73,7 +89,8 @@ Lean: 2^1593 steps. C cell by cell (`tools/c/tmrun.c`): 2·10^10 steps (the over
 
 ## Open questions
 
-- Whether the gap that is not 2 mod 3 always disappears before it reaches the far end (see "Where it could halt").
+- Whether the lists of gaps always pass through the safe state (see "The odd gap as an automaton"). That needs the law by
+  which a list follows from the last one.
 - The overflow law `n -> n + 6`, `D -> 4D + 36` and the epoch change as theorems; both should follow from the jump laws.
 
 ## Earlier approaches

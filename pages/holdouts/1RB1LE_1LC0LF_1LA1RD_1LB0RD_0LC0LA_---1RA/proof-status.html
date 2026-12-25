@@ -90,8 +90,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h2 id="h-short">In short</h2>
     <div class="verdict">
       <p><b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>83</sup> steps by the kernel alone, in the first 2<sup>455</sup> with <code>native_decide</code>, and in the first 2<sup>4211</sup> in C++.</p>
-      <p><b>Where a halt would come from.</b> State E meets a gap of exactly one 0 with another 0 behind the next 1. The digits of the counter forbid this; only the odd blocks made at the right end of the tape could bring it about.</p>
-      <p><b>What a proof needs.</b> An invariant for the word that is left when the right end is used up. A finite set of residues mod 4 with the last few tokens on each side is not enough.</p>
+      <p><b>Where a halt would come from.</b> State E meets a gap of exactly one 0 with another 0 behind the next 1. The digits of the counter forbid this. The odd block made each time the right end is used up does no harm by itself; two of them would have to meet.</p>
+      <p><b>What a proof needs.</b> A measured law says when the odd block disappears in time: always, unless a small number at the right end has counted down to 1. The law, and the bit at the left end that steers it, are not proved.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -213,6 +213,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
+        <h3>The law of the resets</h3>
+        <p>At a reset the word right of the head is used up. If the list of gaps is clean then (gaps 3 mod 4 and gaps 0 in fours, but for one gap 0 at the far left, the bit), 246,612 random runs reached no halt before the next reset (3,496 of them stopped after 8,000 rules). Write A(m) for p = 4m + 3 ones and B(m) for p = 9 with 4m gaps 0 next to the head. For m &ge; 2 the next list is clean again, and the bit 0 leads from A(m) to B(m) and from B(m) to A(m + 2), the bit 1 from A(m) to A(m &minus; 1) and from B(m) to itself. This holds at all 12 steps of the real run since 2<sup>13</sup> steps and at 6,342 of 6,342 random ones. After A(1) the list is not clean; about 4,900 random visits there gave no halt.</p>
+        <p class="where"><code>py/resets.py</code></p>
+      </div>
+      <div class="card">
         <h3>No finite frame map with scalar parameters</h3>
         <p>The frame-map method (stop at head turns, match the tape against finitely many templates with block-length parameters, fit affine cases) needs the tapes at head turns to fall into a bounded number of shapes. Here they do not: tokenizing the tape at every 7th head turn into maximal powers of words of length at most 4, the first 10<sup>7</sup> steps give 316,491 distinct shapes (exponents of 3 and more merged), 286,341 of them new in the last decade, and up to 52 tokens per tape; the number grows tenfold per decade of steps. For comparison the same count saturates at 32 shapes of at most 5 tokens for 1RB1LC_1LC1RD_1LA0LB_0RB1RE_1RF0RA_---0RC and at 89 for 1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD, where frame maps were proved. The cause is the counter itself: its digits form an arbitrary word, and the word of higher digits on the right grows too, so a frame needs a list parameter; the run-length frames above are such frames.</p>
         <p class="where"><code>py/shapes.py</code></p>
@@ -232,7 +237,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The machine halts exactly when E meets a gap 1 with a gap of at least 1 behind it. Away from the right end the residues of the tokens mod 4 rule that out, but each time the right end is used up a block that is 2 mod 4 is made, and nothing proved so far controls what happens when it comes to the front. In 2<sup>4211</sup> steps it has always been harmless.</p>
+        <p>Not known. The machine halts exactly when E meets a gap 1 with a gap of at least 1 behind it. Digits rule that out, and the odd block made at each reset seems to do no harm alone. The law of the resets says it is gone before the next one, except after a reset A(1), which comes only after enough bits 1. Neither the law nor the way the bits behave is proved.</p>
       </div>
     </div>
   </section>
