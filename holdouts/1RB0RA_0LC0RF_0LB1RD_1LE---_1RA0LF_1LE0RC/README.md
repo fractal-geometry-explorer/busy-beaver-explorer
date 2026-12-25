@@ -468,7 +468,7 @@ like this:
 The streams get long periods (over 10^12 carries), so they are stored compressed (`c/streams.cpp`, `py/streams.py`):
 a word is cut up in a way that depends only on its content, and equal pieces are stored once.
 
-Thirty-two rounds were followed this way from the start of the rebuild. No halt.
+Fifty rounds were followed this way from the start of the rebuild. No halt.
 
 | round | added to the binary number | wall cells after it | block words in use |
 | --- | --- | --- | --- |
@@ -504,6 +504,24 @@ Thirty-two rounds were followed this way from the start of the rebuild. No halt.
 | 30 | 1.33·10^86 | 3,187 | 306 |
 | 31 | 3.11·10^92 | 3,176 | 333 |
 | 32 | 9.19·10^94 | 3,350 | 320 |
+| 33 | 3.08·10^102 | 3,611 | 341 |
+| 34 | 2.42·10^99 | 3,658 | 338 |
+| 35 | 5.74·10^101 | 3,664 | 349 |
+| 36 | 8.95·10^99 | 3,657 | 359 |
+| 37 | 1.14·10^24 | 3,682 | 354 |
+| 38 | 2.37·10^104 | 3,737 | 354 |
+| 39 | 1.73·10^108 | 3,796 | 360 |
+| 40 | 1.29·10^90 | 3,811 | 357 |
+| 41 | 4.46·10^114 | 3,859 | 385 |
+| 42 | 1.50·10^114 | 3,886 | 383 |
+| 43 | 7.52·10^108 | 4,111 | 374 |
+| 44 | 5.96·10^7 | 4,134 | 370 |
+| 45 | 7.41·10^29 | 4,141 | 368 |
+| 46 | 1.45·10^109 | 4,084 | 395 |
+| 47 | 1.57·10^17 | 4,113 | 389 |
+| 48 | 4.41·10^19 | 4,250 | 361 |
+| 49 | 2.30·10^108 | 4,303 | 365 |
+| 50 | 2.15·10^13 | 4,340 | 358 |
 
 (The number of ticks in a round depends on where the boundary is put. The amount added to the binary number does
 not, so it is used as the length of a round.)
@@ -511,7 +529,7 @@ not, so it is used as the length of a round.)
 Checks: rounds 1 and 2 agree with `countdown.py` as first written, up to the few ten thousand ticks that the set-up
 runs skip. Rounds 1 to 6 came out identical with a differently built learner (all flips of all words tabulated, no
 self-repair). The slower counter of the section above was learned again with carries compared on the whole rest of the
-wall: the same tables and the same end. Rounds 7 to 32 rest on the present learner alone.
+wall: the same tables and the same end. Rounds 7 to 50 rest on the present learner alone.
 
 **What ends a countdown.** A short round takes a few words from the right end of the binary number, or none (6 words
 in round 6, none in round 8). The number is refilled from the block only when a round is longer than about all the
@@ -520,11 +538,15 @@ second rebuild (steps 50,000 to 66,000 of the mirror machine) and the third (ste
 number had 6 and 13 words after the last long round; short rounds then ate it (13, 10, 7, 2 words in the third),
 and from there on the block words themselves are taken, about five per digit, which is stage 3 of the section "What
 ends a counter". So stages 2 and 3 are one process, and the countdown ends when a run of short rounds has eaten the
-whole number. In the present rebuild this gets less likely, not more: between refills the number loses about 6 words
-a round, but after 32 rounds it has 320 words in use, up from 97, because the wall has grown from 1,550 to 3,350 cells
-and the longest rounds get longer with it. It would now take some 50 rounds in a row without a long one. So the
-countdown may well go on for a very long time. That is a trend seen in 32 rounds, not a law: no formula is known for
-the next round's wall in terms of this one's.
+whole number.
+
+**The trend in the present rebuild.** In 17 of the 49 rounds after the first the number got longer, in 32 it lost
+words or stayed (5 words on average, at most 28, in round 48). At most 7 such rounds came in a row. The words in use
+after rounds 10, 20, 30, 40 and 50 are 238, 254, 306, 357 and 358, while the wall grew from 1,976 to 4,340 cells and
+the longest round so far from 233 to 381 bits. To end the countdown the number would have to lose some 350 words
+without a refill, which at 5 words a round is about 70 rounds in a row. So nothing points to an end of the countdown,
+and the chance looks smaller the longer the wall gets. That is a trend seen in 50 rounds, not a law: no formula is
+known for the next round's wall in terms of this one's, and that formula is what is missing.
 
 **Where a halt can come from.** In the first 2·10^7 steps of the real run the 75 near misses (three 1s next to the
 head where four halt) fall into the stretches where the wall is rewritten as a whole and grows at its right end.
@@ -537,7 +559,7 @@ for any time that can be followed. All this is observed, not proved. Later round
 
 Reproduce:
 
-    python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/rounds.py 32       # about 40 minutes, needs numpy; state is kept, so it can be stopped and continued
+    python3 holdouts/1RB0RA_0LC0RF_0LB1RD_1LE---_1RA0LF_1LE0RC/py/rounds.py 50       # about an hour and a half, needs numpy; state is kept, so it can be stopped and continued
 
 ## Pages
 
