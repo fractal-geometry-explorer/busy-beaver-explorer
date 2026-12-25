@@ -12,19 +12,19 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Sweeps back and forth over a period-7 background (0101101 and its rightward form 1010100); a clean zone of it at the left end grows steadily, the rest is a soup of (10)^k, 010, 1 1 0 pieces; a halt needs E to read 1100. Lean proves the sweep rules over the background words and the only local pattern that leads to a halt; no halt in 10<sup>9</sup> steps (direct simulator) and in 3.23&middot;10<sup>12</sup> steps (exact block macro run)."
+  "<b>The question is open.</b> Sweeps back and forth over a period-7 background (0101101 and its rightward form 1010100); a clean zone of it at the left end grows steadily, the rest is a soup of (10)^k, 010, 1 1 0 pieces. It can only halt at the right end. There the tape is a second clean zone <code>(101)<sup>n</sup></code> and a fixed end word, and Lean proves that a visit of the head crosses the zone, adds five cells and one copy, and comes back without halting, for every n. Lean (compiled evaluation) proves that a halt needs this stretch to run out, and every visit in 3&middot;10<sup>10</sup> steps was such a trip, so a halt needs the soup to eat the whole zone. The soup front stays at about 0.83 of the way to the end, from 21,000 cells out to 3 million. Lean proves the sweep rules and the only local pattern that leads to a halt; no halt in 10<sup>13</sup> steps."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "not estimated (no model)",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "Sweeps over a period-7 background whose clean zone grows steadily, the rest a soup of (10)^k, 010 and 1 1 0 pieces; a halt needs E to read 1100, and nothing is known about how close the soup comes.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'The only way to a halt' (kernel) and 'What the tape looks like'; no halt in 3.23*10^12 steps of the exact block macro run",
+  "p_ever": "below 10^-140 (heuristic: random-walk model of the clean zone at the right end)",
+  "p_hunt": "negligible",
+  "outlook": "unlikely",
+  "route": "proof",
+  "target": "receding",
+  "model": "A halt needs the soup to eat the clean zone (101)^n at the right end. Each visit of the end adds one copy (Lean); between visits the soup eats up to 8 copies; the net drift is +0.276 copies a visit with long-run variance about 2, so the zone grows in proportion to the tape (about a sixth of the right side). A random walk with that drift reaches 0 from n with probability about e^(-0.28n); n was 1,212 at step 4.5*10^8 and 172,597 at step 9.6*10^12.",
+  "proof": "Show that the soup eats less than one copy of the zone per visit of the end, on average over long stretches (a bound on the soup's right edge). The end itself is done: lean/EndTrip.lean.",
+  "basis": "lean/EndTrip.lean (trip, kernel); c/endtrips.c (34,364 trips in 3*10^10 steps); py/endtrip.py ckpt on the 10^13 checkpoint",
   "confidence": "medium"
  },
  "claims": [
@@ -119,9 +119,27 @@
    "where": "<code>halts_needs_short_end</code>, <code>lean/ShieldProof.lean</code>, <code>tools/py/shield_exit.py</code>"
   },
   {
+   "level": "kernel",
+   "title": "The trip to the right end",
+   "text": "Right of the soup the tape is a clean zone <code>(101)<sup>n</sup></code>, the end word <code>T = 01101010101101</code> and blank tape. For every n, every cell x and every tape L: <code>L x A&gt; (101)<sup>n</sup> T</code> becomes <code>L B&gt; x 01 (101)<sup>n+1</sup> T</code> in 6n+151 steps, and no step of it halts. The zone gains one copy and the tape grows by five cells.",
+   "where": "<code>trip</code>, <code>trip_no_halt</code>, <code>lean/EndTrip.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Every visit to the end is a trip",
+   "text": "From step 10<sup>6</sup> to 3&middot;10<sup>10</sup>, the head stepped to 40 cells from the right end 34,364 times. Each time the state was A, and the tape from there on was the zone followed by T. So in this stretch the end is only reached by trips, and a halt would need the soup to eat the whole zone first. This agrees with the native-checked closed set above (<code>halts_needs_short_end</code>), which proves that a halt needs the regular stretch at the right end to run out.",
+   "where": "<code>c/endtrips.c</code> (<code>./endtrips 3e10 4000</code>, 3 minutes)"
+  },
+  {
+   "level": "heuristic",
+   "title": "The soup stays behind",
+   "text": "Per trip the zone length changes by +3 or +1, or by &minus;1 to &minus;8 when the soup eats (never less). The mean is +0.276 copies, about 5/18, so the zone holds about a sixth of the right side: 3n/(right end) is 0.173 at 21,036 cells, 0.166 at 161,036, and 0.168 at 3,085,261 on the tape of the 10<sup>13</sup> run. After the first 100 trips it was never below 0.155. As a random walk with drift 0.28 and long-run variance about 2 per trip, the chance of reaching 0 from n is about e<sup>&minus;0.28n</sup>, below 10<sup>&minus;140</sup> at n = 1,212 (step 4.5&middot;10<sup>8</sup>).",
+   "where": "<code>c/endtrips.c</code>; <code>py/endtrip.py ckpt</code> on the checkpoint in <code>jobs/_archive/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD-chunkrun-1e13.tar.gz</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. No invariant forbidding <code>1 1 0 0</code> under E is known.",
+   "text": "Not known. A halt needs the soup to eat the whole clean zone at the right end; no bound on how fast the soup eats it is known.",
    "where": ""
   }
  ],
@@ -130,10 +148,12 @@
   "holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/lean/check.sh",
   "python3 holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/py/rules.py       # regenerates lean/Rules.lean and lean/Halt.lean",
   "python3 holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/py/passes.py blocks 2   # how each state handles two cells",
-  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD 1000000000"
+  "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD 1000000000",
+  "python3 holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/py/endtrip.py check 40   # the trip rule against simulation",
+  "gcc -O2 -o endtrips holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/c/endtrips.c && ./endtrips 3e10 4000   # every visit to the end, 3 minutes"
  ],
  "explainer": {
-  "lede": "Nobody knows yet. Sweeps back and forth over a period-7 background (0101101 and its rightward form 1010100); a clean zone of it at the left end grows steadily, the rest is a soup of (10)^k, 010, 1 1 0 pieces; a halt needs E to read 1100. This page runs the real machine, explains its sweeps and the words they rewrite, and lists what is proved.",
+  "lede": "Nobody knows yet. Sweeps back and forth over a period-7 background (0101101 and its rightward form 1010100); the middle of the tape is a soup of (10)^k, 010, 1 1 0 pieces. A halt can only happen at the right end, behind a clean zone that the soup would have to eat completely, and the soup stays well behind. This page runs the real machine, explains its sweeps and the words they rewrite, and lists what is proved.",
   "facts": [
    {
     "level": "trusted",
@@ -227,7 +247,7 @@
    }
   ]
  },
- "summary": "Sweeps back and forth over a period-7 background (0101101 and its rightward form 1010100); a clean zone of it at the left end grows steadily, the rest is a soup of (10)^k, 010, 1 1 0 pieces; a halt needs E to read 1100.",
+ "summary": "Sweeps over a period-7 background with a soup in the middle; it can only halt at the right end, behind a clean zone (101)^n that every visit of the end lengthens by one copy (Lean) and the soup eats from the left, keeping about 0.83 of the way to the end.",
  "family": "sweeping transducer: period-7 background with a growing clean zone",
  "decision": "open"
 }

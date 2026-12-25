@@ -52,14 +52,59 @@ No invariant forbidding `1 1 0 0` under E is known.
 
 Open. Proved in Lean, kernel only: the halting configurations (`step_none_iff`, `lean/Blank.lean`), no halt in 10,000 steps, the 16 sweep rules (`lean/Rules.lean`), and that every halt from blank tape passes through the pattern above (`halt_needs_pattern`, `lean/Halt.lean`). With `native_decide`: no halt in 10,000,000 steps. C: no halt in 1,000,000,000 steps.
 
+## The right end: a clean zone and a race (25 December 2026)
+
+The machine can only halt on untouched tape at the right end (`lean/Untouched.lean`). The right end is simple: right
+of the soup the tape is a **clean zone** `(101)^n`, then the end word `T = 01101010101101`, then blank tape.
+
+**The trip** (Lean, kernel, `lean/EndTrip.lean`, `trip`). For every `n`, every cell `x` and every tape `L` left of it:
+
+    L x A> (101)^n T 0^inf   ->   L B> x 01 (101)^(n+1) T 0^inf        in 6n + 151 steps, no halt on the way
+
+A crosses the zone (`101 -> 010`), the end word adds five cells, and B comes back (`010 -> 011`). The zone gains one
+copy, and `01` is left in front of it. `py/endtrip.py check 40` compares the rule with plain simulation for n = 0..40.
+
+**Every visit to the end is a trip** (computed). From step 10^6 to 3·10^10, the head stepped to 40 cells from the end
+34,364 times. Every time, the state was A, and the tape was a zone with `T` behind it
+(`c/endtrips.c`, no other entries). Between two trips the soup eats some of the zone from the left. So a halt needs
+the soup to eat the whole zone and reach `T`. The closed set of `lean/ShieldProof.lean` (`halts_needs_short_end`,
+native) proves the same need for every run: a halt needs the regular stretch at the right end to run out first. The
+trip lemma says what each visit does to that stretch.
+
+**The race** (computed). The end moves 5 cells per trip. The zone length `n` changes by +3 or +1 (the trip's copy, and
+sometimes two more copies rebuilt from the soup's edge), or by −1 to −8 when the soup eats. It never changed by less
+than −8. Over the 34,364 trips the mean change is +0.276 copies a trip, about 5/18. So the zone holds about a sixth
+of the right side, and the soup front stays at about 0.83 of the way to the end:
+
+| steps | right end (cells) | zone n | 3n / right end |
+|---|---|---|---|
+| 4.5·10^8 | 21,036 | 1,212 | 0.173 |
+| 3.8·10^9 | 61,036 | 3,560 | 0.175 |
+| 1.0·10^10 | 101,036 | 5,801 | 0.172 |
+| 2.6·10^10 | 161,036 | 8,916 | 0.166 |
+| 9.58·10^12 | 3,085,261 | 172,597 | 0.168 |
+
+The last row is the tape of the archived 10^13 run (`py/endtrip.py ckpt` on its checkpoint). After the first 100
+trips the smallest ratio was 0.155. The changes are strongly anticorrelated: the variance of a sum over 1,000 trips is
+about 1.4 per trip, against 10 for single trips. If the zone length were a random walk with drift 0.28 and variance 2
+per trip, the chance of ever reaching 0 from n would be about e^(−0.28 n). That is below 10^−140 at n = 1,212, already
+passed at step 4.5·10^8, so the heuristic odds of a halt are negligible. This is a model, not a proof. A proof needs a
+bound on how fast the soup can eat the zone, which is a statement about the soup.
+
+    python3 holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/py/endtrip.py check 40
+    gcc -O2 -o endtrips holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/c/endtrips.c && ./endtrips 3e10 4000     # 3 minutes
+
 ## For later
 
-Find the block structure of the soup and the round-trip map on it.
+Find the block structure of the soup and the round-trip map on it. At the right end the question is only how fast the soup eats
+the clean zone (see above): a bound below one copy per trip, on average over long stretches, would settle it.
 
 ## Scripts
 
 - `py/passes.py blocks K | cross | back D | tape STEPS N`: two-cell behaviour of every state, the words crossed whole, the way back from a halt, run-length tapes.
 - `py/rules.py`: writes `lean/Rules.lean` and `lean/Halt.lean`.
+- `py/endtrip.py check | ckpt`: the trip rule against simulation; the zone on a chunkrun checkpoint.
+- `c/endtrips.c`: every entry into the zone, the zone length at each trip and its changes.
 
 ## Pages
 
