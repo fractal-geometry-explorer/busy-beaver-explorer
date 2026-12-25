@@ -290,6 +290,21 @@ markers. So the machine has a way to run forever that can be proved, and a tape 
 (`regular/fate.c`. Larger tapes get fewer visits to the left end in the same time.) That the run from blank tape
 ever enters this mode is not known; it has not in 3.07*10^19 steps.
 
+**When do random tapes halt?** `regular/fate.c` on tapes of 14 and 20 random words (nearly all different), 7,000 of each
+to 3*10^6 steps and 700 of each to 3*10^7 steps. The regular mode is only counted once it has shown eight arrivals.
+
+| step | halts in 14,000 tapes to 3*10^6 | regular | halts in 1,400 tapes to 3*10^7 | regular |
+|---|---|---|---|---|
+| below 10^4 | 453 | 0 | 56 | 0 |
+| 10^4 to 10^5 | 79 | 33 | 9 | 2 |
+| 10^5 to 10^6 | 16 | 82 | 4 | 7 |
+| 10^6 to the limit | 3 | 52 | 0 | 13 |
+
+The halts die out by a factor of about 5 per power of ten; after about 10^5 steps more tapes become regular than halt.
+About 95 of 100 tapes had done neither at the limit. So on random tapes the machine's old age is safe,
+and the provable mode keeps collecting tapes. The real run is one tape, and its next visit to the left end is far
+out of reach, so this is a reason to expect that it never halts, not a proof.
+
 **The left end of the real tape.** The start tape of the second counter begins with
 `1^3 a 1^6 a^3 u 1^4 ...` and a stock `a^762`, a remainder of the first generation. Fed with carries, it builds a base-4
 counter on this stock at 7 words per level, as at the start of the run. When the stock is used up, the whole row
