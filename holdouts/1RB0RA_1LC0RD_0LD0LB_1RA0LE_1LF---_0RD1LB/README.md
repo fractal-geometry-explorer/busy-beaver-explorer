@@ -490,9 +490,7 @@ in front fits the run well. But a third of the visits show a longer one, and onl
 throughout: 80% of the units in the rows are ordinary, 12% are `111` and `00` or `0000` with 10 to 14 alternating cells between them, the
 rest are longer groups. So the search says nothing final about the run itself.
 
-**What is left.** (1) Right ends longer than 140 cells: a finite description of all shapes. (2) Rows that are not ordinary: units that are
-still long, units that collide, the one-shot units; for collisions, the routes left open by the eighth pass (halts with five or more
-breaks, and three or more breaks coming in before a pair). (3) Units that leave the right end and meet it again.
+**What is left.** See the end of the tenth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -502,6 +500,57 @@ grep -v '^000 \|^111 ' closed_units.txt > /tmp/usual.txt; python3 closedset.py 1
 gcc -O2 -o /tmp/snap snap.c && /tmp/snap 1e10 > /tmp/snap.txt && python3 rightrun.py /tmp/snap.txt /tmp/usual.txt /tmp/shapes.txt     # the real run, 2 minutes
 /tmp/rightend right_ends.txt /tmp/usual.txt /tmp/R12_0.txt 28 140 4e7 keep_shapes.txt /tmp/shapes.txt     # up to 140 cells, 5 minutes
 /tmp/rightend right_ends.txt /tmp/usual.txt /tmp/R12_0.txt 1000 400 2e7                  # nothing dropped, 2 minutes
+```
+
+## Long units in the row, and the head at the left end (25 December 2026, tenth pass)
+
+The rows of the real run also hold *long units*: `111`, then 10, 12 or 14 alternating cells, then `00` or `0000`. This pass lets them into
+the row. All of it is trusted computation. Outputs: `units/longrow_out.txt`.
+
+**It matters on which side of the row the head starts.** The sixth to ninth passes start with the head on the right of every unit in front. In
+the real run the row is read off at a left-end visit, with the head on the left of every unit. `units/rowrhythms.py` finds the closed set of
+rhythms for both cases, for any number of units that stay apart:
+
+| head starts | units in the row | words of length 12 | smallest automaton |
+|---|---|---|---|
+| right | ordinary | 55 | 45 states |
+| right | ordinary and long | 2,622 | 87 states; sharper set: 17 |
+| left | ordinary | 42 | 29 states |
+| left | ordinary and long | 42 | 29 states |
+
+With the head on the left the long units add nothing: the two sets are equal. Counted from the start of the rhythm only 32 words of length 12
+remain (301 states). Check: plain simulation of random rows of 2 to 10 such units read 1,002,323 letters, all allowed
+(`units/rhythmcheck.c`, last argument `l`).
+
+**Behind such a row nothing halts, long units included (complete).** Head at the left end: two or three units, ordinary or long, that may collide in every
+way (2,125,830 states for three), and four ordinary units (35,497,035 states). With the head on the right, some rhythms of the 17-state set do make three units halt. Whether a row
+of long units ever makes one of them is not known; the rows of up to 11 units do not (they share at most the first 7 letters with the halting rhythms found).
+
+**The right end behind such a row (complete up to 140 cells).** Ordinary and long units that end up 28 cells ahead join the row and are assumed not to
+come back. 5,744,680 states, 2,312,868 shapes, no halt, and no shape has to be kept whole as in the ninth pass. 177 of the 191 shapes of the real run of
+at most 140 cells are in the set. Up to 160 cells the search also closes (54 million states), but it shows 7 to 11 halts, all right after a unit was split off.
+Keeping the shapes concerned whole (`KEEP`) removes those halts and shows one new such shape each time; after five rounds one was still left.
+So 160 cells is undecided. In the ninth pass halts of this kind came from forgetting the unit that was split off.
+
+**One colliding pair.** Any such row, then two ordinary units that may collide, then three that may collide: complete, 303,203,831 states, no halt
+(`units/tworows.cpp`, head at the left end). With one pair anywhere in the row the rhythms close (2,638 words of length 12), but this set is large enough to
+make three units halt, so it proves nothing. With any number of pairs they had not closed after 60 million states, when the search was stopped (3,377 words so far).
+
+**How much of the real run this covers.** Of the units in its rows (left-end visits from step 10^6 to 10^10) 92% are now covered, 80% before. A row made only of such
+units shows at 13,242 of 61,738 visits, against 390 before. The rest of the units are longer groups, two or more units that have come close.
+
+**What is left.** (1) Rows with colliding groups: they are what most visits still show. (2) Right ends longer than 140 cells. (3) Units that
+leave the right end and meet it again, and the one-shot units `111` and `000`: with any number of these in the row every rhythm is possible.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+for p in groups4 rightend tworows; do g++ -O3 -march=native -fopenmp -o /tmp/$p $p.cpp; done; gcc -O3 -march=native -o /tmp/rhythmcheck rhythmcheck.c
+python3 rowrhythms.py 12 L long /tmp/L_                                                      # the rhythms, 1 second
+/tmp/rhythmcheck /tmp/L_sharp.txt left_units.txt 5 1500 150 11 l                             # plain simulation
+/tmp/groups4 left_units.txt 3 1.9e7 0 /tmp/L_sharp.txt                                       # three units, seconds
+head -13 left_units.txt > /tmp/usual_left.txt; /tmp/groups4 /tmp/usual_left.txt 4 8e7 0 /tmp/L_sharp.txt     # four ordinary units, 1 minute
+/tmp/rightend right_ends.txt left_units.txt /tmp/L_words.txt 28 140 4e7                      # the right end, 2 minutes
+/tmp/tworows /tmp/usual_left.txt 2 /tmp/usual_left.txt 3 /tmp/L_words.txt 6e8 - 0             # a pair, then three units
 ```
 
 ## Evidence and how to reproduce

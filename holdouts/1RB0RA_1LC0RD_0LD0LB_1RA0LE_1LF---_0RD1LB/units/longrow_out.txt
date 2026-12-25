@@ -1,0 +1,40 @@
+# rowrhythms.py 12, the four cases
+head L, usual units: closed, 42 words of length 12, 29 states
+limit set 69 states; with the first 4 rows: closed, 301 states, 32 words of length 12 from the start
+head L, long units: closed, 42 words of length 12, 29 states
+limit set 69 states; with the first 4 rows: closed, 301 states, 32 words of length 12 from the start
+head R, usual units: closed, 55 words of length 12, 45 states
+limit set 104 states; with the first 4 rows: closed, 319 states, 55 words of length 12 from the start
+head R, long units: closed, 2622 words of length 12, 87 states
+limit set 9 states; with the first 1 rows: closed, 17 states, 2622 words of length 12 from the start
+# rhythmcheck, random rows, sharp set for head left, ordinary and long units (last argument l)
+2 1500 150 11 l: M=2: 1500 tapes, 188783 phase differences read, outside the automaton 0, halts 0, not travelling at the marker 0, stopped because units met 233
+5 1500 150 11 l: M=5: 1500 tapes, 165539 phase differences read, outside the automaton 0, halts 0, not travelling at the marker 0, stopped because units met 389
+10 1500 150 11 l: M=10: 1500 tapes, 153768 phase differences read, outside the automaton 0, halts 0, not travelling at the marker 0, stopped because units met 468
+5 1500 150 12 l: M=5: 1500 tapes, 162261 phase differences read, outside the automaton 0, halts 0, not travelling at the marker 0, stopped because units met 411
+2 1000 150 21 l: M=2: 1000 tapes, 126501 phase differences read, outside the automaton 0, halts 0, not travelling at the marker 0, stopped because units met 151
+5 1000 150 21 l: M=5: 1000 tapes, 106684 phase differences read, outside the automaton 0, halts 0, not travelling at the marker 0, stopped because units met 284
+10 1000 150 21 l: M=10: 1000 tapes, 98787 phase differences read, outside the automaton 0, halts 0, not travelling at the marker 0, stopped because units met 337
+# groups4, head left, rhythms of the sharp set
+M=2 head starts left, 19 units, rhythms L_sharp.txt: starts 722, configurations 7693, product states 66914 (complete), trouble 0, longest 116, halts 0
+M=3 head starts left, 19 units, rhythms L_sharp.txt: starts 27436, configurations 328314, product states 2125830 (complete), trouble 0, longest 181, halts 0
+M=4 head starts left, 13 units, rhythms NL_sharp.txt: starts 228488, configurations 5728691, product states 35497035 (complete), trouble 0, longest 217, halts 0
+# tworows, head left, rhythms of the word set: a pair, then three ordinary units
+starts 2970344
+groups 2 then 3: configurations 5223 and 386451, states 303203831 (complete), halts in the first 0, in the second 0 (151 s)
+# rightend, ordinary and long units join the row, rhythms of the word set, head left, up to 140 cells, no KEEP
+cut 28, length up to 140: closed after 843 visits, states 5744680, shapes 2312868, longest 140, halts 0, trouble 0, too long to follow 298553
+shapes to look up, within the length: 191, found 177
+units that joined the row: 11100(5559) 1110000(73395) 1110100(29494) 111010000(52) 111010100(505) 11101010000(26) 11101010100(152) 1110101010000(223) 1110101010100(26) 111010101010100(17) 11101010101010000(1) 11101010101010100(2) 1110101010101010100(3)
+# the same up to 160 cells: undecided.  Each round keeps the shapes named by the rounds before; first line and shapes left
+cut 28, length up to 160: closed after 999 visits, states 54049767, shapes 22295347, longest 160, halts 11, trouble 0, too long to follow 2670860
+halt after splitting off, shape 1110101001001011100001011101010010101010
+halt after splitting off, shape 1110101001010101000010101010101010101110010101110101010100101010
+cut 28, length up to 160: closed after 1000 visits, states 54098721, shapes 22315642, longest 160, halts 7, trouble 0, too long to follow 2673218
+halt after splitting off, shape 11101001011100101010101010101010111010010101110101010100101010
+cut 28, length up to 160: closed after 995 visits, states 54102829, shapes 22317090, longest 160, halts 7, trouble 0, too long to follow 2673350
+halt after splitting off, shape 11100101110010101010101011101010101010010101110101010100101010
+cut 28, length up to 160: closed after 995 visits, states 54097945, shapes 22314811, longest 160, halts 7, trouble 0, too long to follow 2673071
+halt after splitting off, shape 1110100111010010101010101011101010101010010101110101010100101010
+cut 28, length up to 160: closed after 1000 visits, states 54098158, shapes 22314881, longest 160, halts 7, trouble 0, too long to follow 2673071
+halt after splitting off, shape 111010100111010010101010101011101010101010010101110101010100101010

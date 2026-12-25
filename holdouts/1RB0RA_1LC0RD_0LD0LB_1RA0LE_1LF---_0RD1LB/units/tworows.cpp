@@ -1,6 +1,7 @@
 // A row of units with the rhythms R, then a group of MA units, then a group of MB units.  Inside each group the units may
 // collide in every way; the two groups stay apart from each other and from the row.  Complete search for a halt.
-// usage: tworows unitsA.txt MA unitsB.txt MB R.txt CAP [path.txt]     (path.txt: the way to the halt, if there is one)
+// usage: tworows unitsA.txt MA unitsB.txt MB R.txt CAP [path.txt [HEAD]]     (path.txt: the way to the halt, if there is one, - for none;
+// HEAD: side of the head at the start, 0 left, 1 right (default))
 // build: g++ -O3 -march=native -fopenmp -o tworows tworows.cpp
 #include <bits/stdc++.h>
 using namespace std;
@@ -58,7 +59,7 @@ struct Group{ int M,only; vector<uint32_t> starts; Store S; vector<E2> e; vector
 // ordinary row (rhythms R) -> group of MA units (may collide) -> group of MB units (may collide).  Head right of all at the start.
 int main(int c,char**v){ if(c<7) return 1;
   auto rd=[&](const char*f){ ifstream g(f); vector<pair<string,int>> U; string s; int sd; while(g>>s>>sd){ for(char&x:s) x-='0'; U.push_back({s,sd}); } return U; };
-  Group A,B; A.M=atoi(v[2]); B.M=atoi(v[4]); A.only=B.only=1; A.init(rd(v[1])); B.init(rd(v[3])); ifstream r(v[5]); int n; r>>n; vector<array<int,4>> R(n); for(auto&a:R) for(int&x:a) r>>x; size_t cap=atof(v[6]);
+  Group A,B; A.M=atoi(v[2]); B.M=atoi(v[4]); A.only=B.only=c>8?atoi(v[8]):1; A.init(rd(v[1])); B.init(rd(v[3])); ifstream r(v[5]); int n; r>>n; vector<array<int,4>> R(n); for(auto&a:R) for(int&x:a) r>>x; size_t cap=atof(v[6]);
   uint32_t em[2]={A.get("",0),A.get("",1)}, bm[2]={B.get("",0),B.get("",1)};
   typedef uint64_t u; auto enc=[](u a,u b,u j,u q,u o,u p){ return a<<43|b<<18|j<<9|q<<6|o<<3|p; }; // a 21, b 25, j 9
   vector<u> Q; vector<uint32_t> from,tab(1<<26,0); size_t mask=tab.size()-1; Q.reserve(cap+1000); from.reserve(cap+1000); auto hs=[&](u k){ k*=0x9E3779B97F4A7C15ULL; return (k^k>>29)&mask; };
@@ -80,4 +81,4 @@ int main(int c,char**v){ if(c<7) return 1;
         if(A.S.side(t)==1){ int ph=x.ph[z],l=o<4?((ph-o)%4+4)%4:-1; give(t,j2,q2,0,(ph+dx)%4,l); } else ins(enc(t,g,j2,q2,o<4?(o+dx)%4:4,p),a); } }
     if(a>say){ fprintf(stderr,"%zu of %zu, configurations %zu and %zu, %ld s\n",a,Q.size(),A.S.size(),B.S.size(),(long)(time(0)-t0)); say+=40000000; } }
   printf("groups %d then %d: configurations %zu and %zu, states %zu%s, halts in the first %zu, in the second %zu (%ld s)\n",A.M,B.M,A.S.size(),B.S.size(),Q.size(),a==Q.size()&&!hh?" (complete)":" (NOT complete)",hA,hh,(long)(time(0)-t0));
-  if(hh){ vector<uint32_t> p; for(uint32_t y=first;y!=UINT32_MAX;y=from[y]) p.push_back(y); u k=Q[p.back()]; string x=A.S.cells(k>>43),y=B.S.cells(k>>18&0x1ffffff); for(char&z:x) z+=48; for(char&z:y) z+=48; printf("path %zu, start %s  |  %s\n",p.size(),x.c_str(),y.c_str()); if(c<8) return 0; FILE*f=fopen(v[7],"w"); for(size_t z=p.size();z-->0;){ k=Q[p[z]]; string x=A.S.cells(k>>43),y=B.S.cells(k>>18&0x1ffffff); for(char&z:x) z+=48; for(char&z:y) z+=48; fprintf(f,"%s %d | %s %d j%d q%d o%d p%d\n",x.c_str(),A.S.side(k>>43),y.c_str(),B.S.side(k>>18&0x1ffffff),(int)(k>>9&511),(int)(k>>6&7),(int)(k>>3&7),(int)(k&7)); } } }
+  if(hh){ vector<uint32_t> p; for(uint32_t y=first;y!=UINT32_MAX;y=from[y]) p.push_back(y); u k=Q[p.back()]; string x=A.S.cells(k>>43),y=B.S.cells(k>>18&0x1ffffff); for(char&z:x) z+=48; for(char&z:y) z+=48; printf("path %zu, start %s  |  %s\n",p.size(),x.c_str(),y.c_str()); if(c<8||!strcmp(v[7],"-")) return 0; FILE*f=fopen(v[7],"w"); for(size_t z=p.size();z-->0;){ k=Q[p[z]]; string x=A.S.cells(k>>43),y=B.S.cells(k>>18&0x1ffffff); for(char&z:x) z+=48; for(char&z:y) z+=48; fprintf(f,"%s %d | %s %d j%d q%d o%d p%d\n",x.c_str(),A.S.side(k>>43),y.c_str(),B.S.side(k>>18&0x1ffffff),(int)(k>>9&511),(int)(k>>6&7),(int)(k>>3&7),(int)(k&7)); } } }

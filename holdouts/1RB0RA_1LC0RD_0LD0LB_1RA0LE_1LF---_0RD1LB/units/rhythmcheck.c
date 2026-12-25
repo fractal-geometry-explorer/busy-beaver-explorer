@@ -3,18 +3,19 @@
 // the right, its phase is noted (index in A1 A0 B1 D0) and the head is sent back.  The differences of the phases mod 4
 // must be a word of the automaton.  After TURNS passes or when two units come closer than 60 cells the tape is done.
 // With a seventh argument it goes on when units vanish (111 and 000 do).
-// usage: rhythmcheck LEVEL_M.txt units.txt M TAPES TURNS SEED [v]      build: gcc -O3 -march=native -o rhythmcheck rhythmcheck.c
+// l instead of v: the same, but the head starts at the left end, and the units with side 0 are used (rowrhythms.py N L).
+// usage: rhythmcheck LEVEL_M.txt units.txt M TAPES TURNS SEED [v|l]      build: gcc -O3 -march=native -o rhythmcheck rhythmcheck.c
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>
 static const int W[6][2]={{1,0},{1,0},{0,0},{1,0},{1,0},{0,1}},M[6][2]={{1,1},{-1,1},{-1,-1},{1,-1},{-1,0},{1,-1}},N[6][2]={{1,0},{2,3},{3,1},{0,4},{5,-1},{3,1}};
 static unsigned long long x=88172645463325252ULL; static unsigned rnd(void){ x^=x<<13; x^=x>>7; x^=x<<17; return x>>33; }
-int main(int c,char**v){ static int R[20000][4]; int nr,n=0,sd; FILE*f=fopen(v[1],"r"); if(fscanf(f,"%d",&nr)!=1) return 1; for(int i=0;i<nr;i++) for(int a=0;a<4;a++) if(fscanf(f,"%d",&R[i][a])!=1) return 1;
-  char u[64][64],b[64]; f=fopen(v[2],"r"); while(fscanf(f,"%63s %d",b,&sd)==2) if(sd==1) strcpy(u[n++],b);
+int main(int c,char**v){ static int R[60000][4]; int left=c>7&&v[7][0]=='l'; int nr,n=0,sd; FILE*f=fopen(v[1],"r"); if(fscanf(f,"%d",&nr)!=1) return 1; for(int i=0;i<nr;i++) for(int a=0;a<4;a++) if(fscanf(f,"%d",&R[i][a])!=1) return 1;
+  char u[64][64],b[64]; f=fopen(v[2],"r"); while(fscanf(f,"%63s %d",b,&sd)==2) if(sd==!left) strcpy(u[n++],b);
   int m=atoi(v[3]),K=atoi(v[4]),TN=atoi(v[5]); x^=atoll(v[6])*0x9E3779B97F4A7C15ULL; for(int i=0;i<20;i++) rnd(); int S=1<<14; unsigned char*t=malloc(2*S); long words=0,bad=0,halt=0,odd=0,met=0;
   for(int k=0;k<K;k++){ memset(t,0,2*S); int p=S; t[p++]=1; for(int i=0;i<m;i++){ char*w=u[rnd()%n]; int g=300+rnd()%200; if((t[p-1]==(w[0]-'0'))!=(g&1)) g++; for(int q=0;q<g;q++){ t[p]=1-t[p-1]; p++; } for(char*z=w;*z;z++) t[p++]=*z-'0'; }
     int X=p+60; for(;p<2*S;p++) t[p]=1-t[p-1];
-    int q=X-1; for(int y=X;y<2*S;y++) t[y]^=1; int s=t[q]?2:1, st=0, last=-1, done=0; long lim=200000000;
+    int q=X-1; if(left){ q=S+20; for(int y=S+1;y<=q;y++) t[y]^=1; } else for(int y=X;y<2*S;y++) t[y]^=1; int s=t[q]?2:1, st=0, last=-1, done=0; long lim=200000000;
     while(done<TN&&lim--){ if(q>=X){ int a=t[q],ix=s==0?(a?0:1):s==1&&a?2:s==3&&!a?3:-1; if(ix<0){ odd++; break; }
           if(last>=0){ int d=((ix-last)%4+4)%4; st=R[st][d]; if(st<0){ bad++; break; } words++; } last=ix; done++;
           // units closer than 60 cells?  walls between S and X
