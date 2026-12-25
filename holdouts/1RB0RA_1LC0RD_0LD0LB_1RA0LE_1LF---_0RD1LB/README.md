@@ -583,9 +583,7 @@ So 76% of the 61,738 visits show a row that is covered, against 21% before. This
 190 million states, and it is not known whether a real row can make that rhythm. Any two of the 384 groups in one row, and the right end behind a row with
 one group, did not finish.
 
-**What is left.** (1) Parts that drift apart and meet again: this is how the run makes new groups. (2) The longer rows with several groups. (3) The right end behind rows with close
-groups, and right ends longer than 140 cells. A set of allowed rhythms alone will hardly do for (1) and (3): one group already makes
-most short rhythms. The description would have to say which units can stand next to which.
+**What is left.** See the end of the twelfth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -595,6 +593,57 @@ g++ -O3 -march=native -fopenmp -o /tmp/rowgroups rowgroups.cpp; gcc -O3 -march=n
 gcc -O2 -o /tmp/snap snap.c; /tmp/snap 10000000000 > /tmp/snap.txt                            # the left-end visits
 python3 realrows.py /tmp/snap.txt left_units.txt 28 /tmp/groups.txt /tmp/rows.txt                  # the groups and rows of the run
 head -1 /tmp/rows.txt > /tmp/row.txt; /tmp/rowgroups left_units.txt /tmp/row.txt 2 5e6 28 /tmp/x /tmp/G_0.txt     # one real row
+```
+
+## Which units can stand next to each other (25 December 2026, twelfth pass)
+
+The first look at the unit list found that no set of allowed triples (unit, gap, next unit) is closed: sampling reached a halt in the fifth round
+(`units/pairclosure.py`). There, units that touch were chained like any others. Here units closer than 28 cells form one group, as in the
+eleventh pass, and only groups are neighbours. Outputs: `units/neighbours_out.txt`.
+
+**The gap mod 4 follows from the two units (trusted computation, complete).** Take two units of the list (ordinary or long) far apart, in any of the 722
+combinations with an even gap, and let the head arrive in any phase, for ever. The gap counts mod 4 only and the units stay apart. Once the head has
+travelled right between them at most 5 times, the pair is in a set of 286 combinations and never leaves it (`units/neighbours.py`).
+Two independent programs find the same 286. The set says:
+
+| left unit | right unit | gap mod 4 |
+|---|---|---|
+| ends in `100` | `11100` | 2 |
+| ends in `100` | `1110000` or `1110100` | 0 or 2, but always 2 after `11100` |
+| ends in `100` | any other | 0 |
+| ends in `0000` | `11100` | 0 |
+| ends in `0000` | `1110000` or `1110100` | 0 or 2 |
+| ends in `0000` | any other | 2 |
+
+The units `00`, `11` and `0000` are never one of the two, when the head is on the left. So a unit remembers in which phase the head last passed it, and its neighbour
+remembers the same visit. Check: the rows of the real run (step 10^6 to 10^10) hold 979,867 neighbours of this kind, and every one obeys the table. The run uses 105 of the 286 pairs.
+
+**Neighbouring groups, by random sampling (heuristic).** `units/neighbourmc.cpp` starts from all stretches of M neighbouring groups in the rows of the
+real run, draws rows made only of allowed stretches, runs them plainly and adds what is new.
+
+| groups in a stretch | tapes | halts | stretches of listed units only | different groups | new stretches a round, first and last |
+|---|---|---|---|---|---|
+| 2 | 1,540,000 | 0 | 198 after the first round, 210 at the end | 53,625 | 28,422 and 6,902 |
+| 3 | 1,500,000 | 0 | 772 after the first round, 1,055 at the end | 13,069 | 21,812 and 3,201 |
+| 4 | 400,000 | 0 | 768 after the first round, 2,336 at the end | 4,364 | 13,360 and 3,296 |
+| 6 | 400,000 | 0 | 944 after the first round, 1,416 at the end | 2,541 | 19,577 and 1,553 |
+
+No sampled row halted, unlike in the first look. The pairs of listed units almost stop growing. In runs of 400,000 tapes for each size, all of
+them obey the table, also after collisions. The close groups and
+the right ends keep growing, more slowly each round, so the set is not known to close.
+
+**What this does not give.** Settled pairs alone do not exclude a halt. Two units that collide from settled positions, any number of times and with any rhythm, do not halt
+(41,475 configurations, complete), but that was known for all positions. Three units still halt in the same 2,786 ways if the head may keep any rhythm.
+
+**What is left.** (1) A finite description of the close groups that settled neighbours make when they collide: this is what keeps growing. (2) The same for the right end.
+(3) The table above as a Lean theorem: it is a finite check.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+gcc -O2 -o /tmp/snap snap.c; /tmp/snap 10000000000 > /tmp/snap.txt; python3 rowtokens.py /tmp/snap.txt /tmp/rows.txt
+python3 neighbours.py left_units.txt /tmp/rows.txt                                            # the table, a few seconds
+g++ -std=c++17 -O3 -march=native -fopenmp -o /tmp/neighbourmc neighbourmc.cpp
+/tmp/neighbourmc /tmp/rows.txt 2 40 10000 12 4 30 left_units.txt                               # sampling, 3 minutes
 ```
 
 ## Evidence and how to reproduce
