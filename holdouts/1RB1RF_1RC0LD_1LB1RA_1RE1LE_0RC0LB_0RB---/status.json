@@ -131,6 +131,12 @@
    "where": "<code>rung0</code> to <code>rung7</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/Ladder.lean</code> and <code>Stage.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "A stack of 4/3 counters: it never halts unless a level runs out of triples",
+   "text": "The prefix is a list of blocks, and the head treats a block it goes into by the same rules as the main block, so the tape is a stack of counters. Each of the rules is proved for all lengths. From the stage with prefix 1 and main block 27 (387 steps from blank tape) on, the machine never halts if the rules always have an answer, that is, if no level needs a triple when it has none and the main block keeps at least 12 cells. That this holds at every stage is open; it holds at the 30,000 stages computed.",
+   "where": "<code>rule_ok</code>, <code>not_halts_blank_rules</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/Nest.lean</code> and <code>Rungs.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Not known. The run is a Collatz-like process: each pass multiplies the width by about 4/3, and the prefix at the left end, which decides where the next marker starts, changes with the width mod 3 (the leftward sweep converts the tape in triples counted from the right end). The halting transition F1 needs A to read 1 followed by another 1, which happens only if a rightward sweep meets triples that are not in the phase it expects; nobody has shown that the residues never produce that.",
