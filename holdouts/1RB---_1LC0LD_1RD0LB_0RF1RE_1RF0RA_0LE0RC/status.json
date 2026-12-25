@@ -12,7 +12,7 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves the exact effect of every trip of the head on the tape, read as rows of <code>10</code> and trains of <code>1110</code> with three kinds of markers: if this map stays defined, the machine never halts. It stays defined for more than 400,000 reloads, and by then the rows near the head have about 2<sup>100000</sup> cells. It could fail only if a row shrank to a few cells, or if the head found no marker <code>110100</code> at all on its way left. Some tapes of the same shape do halt, so a proof has to use the lengths. The proof is in the folder of the holdout with the same table, 1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB, of which this machine is the start in state E."
+  "<b>The question is open.</b> The tape is a stack of rows with markers between them, and Lean proves an exact rule for it. Lean also proves that only the last row, the one at the right end, can lead to a halt: the machine never halts unless that row has length 0, 2 or 4 when the head reads it, or the last marker <code>110100</code> is used up there. All other rows follow a fixed pattern. In 10 million reloads, more than 10<sup>756976</sup> steps, neither came close. How the last row behaves is a calculation of the Collatz kind, and nobody knows how to rule out these cases."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
@@ -22,9 +22,9 @@
   "outlook": "negligible",
   "route": "proof",
   "target": "walk",
-  "model": "The exact map fails only if a row near the head shrinks to a few cells, or if no marker b is left (a third of more than 220,000 markers are b). A new row is about half the last one or longer, so a row of about 2^100000 cells must be halved about 100,000 times in a row, each time with the right parity.",
-  "proof": "Show that no row near the right end shrinks to a few cells: a question about divisibility by powers of 2. Some words of the same shape halt (bad_halts).",
-  "basis": "exact map (Trains.lean, next_run), train_map.py for 400,000 reloads from each start",
+  "model": "Only the last row can stop the map (Lean). Either it is 0, 2 or 4 cells long when read, or the last marker b is used up. The last row at most halves per reload and has 2,514,706 binary digits after 10^7 reloads, so the first needs about that many halvings in a row; the second needs more than 3^2499000 odd last rows in a row.",
+  "proof": "Show that the last row is never 2^i - 4 or 3*2^i - 4 at the start of a series of halvings, and that it is even often enough. Both are questions about a 3/2 map with changing constants. A last row of 2 or 4 need not halt, but some such tapes do.",
+  "basis": "Rows.lean (not_halts_of_last, turn_new_b), c/rows.cpp for 10^7 reloads from each start",
   "confidence": "medium"
  },
  "claims": [
@@ -71,22 +71,40 @@
    "where": "<code>bad_halts</code>, <code>holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/lean/Trains.lean</code>"
   },
   {
-   "level": "trusted",
-   "title": "The map stays defined for more than 400,000 reloads",
-   "text": "The map and the machine agree cell by cell for 700 trips from step 21,931. With big numbers the map stays defined for more than 400,000 reloads. The number of trips then has about 30,600 digits, and every trip takes at least two steps, so there is no halt in that many steps.",
-   "where": "<code>holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/py/train_map.py</code>"
+   "level": "kernel",
+   "title": "Only the last row can lead to a halt",
+   "text": "The machine never halts unless one of two things happens: a reload reads 0, 2 or 4 in the last row, or the head turns just before the last row at the only marker <code>110100</code> left. Every other row has length at least 5 whenever it is read (<code>rule_good</code>), and a turn before any other row makes a new marker <code>110100</code> right behind that row (<code>turn_new_b</code>).",
+   "where": "<code>not_halts_of_last</code>, <code>holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/lean/Rows.lean</code>"
   },
   {
    "level": "trusted",
-   "title": "There is always a marker that calls for a reload",
-   "text": "Followed by the rules for whole trains, the run always has an answer in the first 442,712 reloads. The stack then has 221,205 trains, and a third of the markers are <code>110100</code>. From reload 100 on the head never passed more than 24 trains before it met one. The two sets of rules agree on the first 64 stages with the head at the right end, trip by trip.",
-   "where": "<code>python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/stack.py run 45</code>, <code>trains 64</code>"
+   "title": "All rows except the last follow a fixed pattern",
+   "text": "Whether an inner row is odd or even after a reload depends only on the old marker left of it and on whether the row before it is odd. Its length changes by at most 3. So the lowest marker <code>110100</code> can be used up only after a series of odd last rows whose length grows like 3<sup>d/2</sup>, where d is the number of rows between that marker and the last row. The argument is in the README; it is not in Lean. A program checked it on 3,000 reloads of each machine and on every choice of old markers up to 15 rows.",
+   "where": "<code>python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/rows.py check 3000</code>, <code>pattern 15</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>756976</sup> steps",
+   "text": "The row rules were followed for 10,000,000 reloads. There are then 4,998,278 rows, and the last one has 2,514,706 binary digits. The program and the rules proved in Lean give the same stack after 30,000 reloads.",
+   "where": "<code>holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/c/rows.cpp</code>, <code>py/rows.py program 30000</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The closest calls",
+   "text": "The last row was last below 2<sup>8</sup> at reload 15, below 2<sup>64</sup> at reload 262 and below 2<sup>256</sup> at reload 1,063. After reload 100, the nearest it came to a series of halvings down to 2 or 4 was at reload 109: the last row plus 4 was divisible by 2<sup>6</sup> and had 31 binary digits. The longest series of odd last rows was 25, ending at reload 750,791; the lowest marker <code>110100</code> was then 375,329 rows from the end. From start to finish the head passed at most 30 rows before it met such a marker.",
+   "where": "<code>holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/c/rows.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "A last row of 4 can lead to a halt",
+   "text": "With arbitrary rows on the left, 2 of 600 random stacks that reached a last row of 4 halted within 2&middot;10<sup>7</sup> steps, and none of 600 with a last row of 2. One of them is kept as an example and halts after 8,280,485 steps. So this case cannot be dropped from the condition.",
+   "where": "<code>python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/rows.py halts</code>"
   },
   {
    "level": "heuristic",
    "title": "A halt is very unlikely",
-   "text": "The map can fail only if a row near the head shrinks to a few cells, or if the head finds no marker <code>110100</code> on its way left; a third of the more than 220,000 markers are of that kind. New rows are about half the last one or longer, so rows of about 2<sup>100000</sup> cells would have to be halved about 100,000 times in a row, each time with the right parity. In this model the chance is below 10<sup>-1000</sup>.",
-   "where": "README, Status"
+   "text": "The last row at most halves per reload, so a row of 2,514,706 binary digits would have to be halved about that many times in a row to reach 2 or 4. Using up the last marker <code>110100</code> would need more than 3<sup>2,499,000</sup> odd last rows in a row. If odd and even behave like coin tosses, the chance is far below 10<sup>-1000</sup>.",
+   "where": "README, One row decides"
   },
   {
    "level": "trusted",
@@ -133,7 +151,7 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. What is left is to show that no row near the right end ever shrinks to a few cells, and that a marker <code>110100</code> is always left: questions about divisibility by powers of 2.",
+   "text": "Not known. What is left concerns the last row only: show that it is never 0, 2 or 4 when it is read, and that it is even often enough for a marker <code>110100</code> to be left.",
    "where": ""
   },
   {
@@ -149,10 +167,12 @@
   "holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/lean/check.sh   # the exact map, for both machines",
   "python3 holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/py/train_map.py 20      # the exact map, both starting states",
   "python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/view.py   # the views of the run quoted in the README",
-  "python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/stack.py trains 64   # the two sets of rules against each other; also: check 3000, start, none 300, run 45"
+  "python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/stack.py trains 64   # the two sets of rules against each other; also: check 3000, start, none 300, run 45",
+  "python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/rows.py check 3000   # one row decides; also: program 30000, pattern 15, halts",
+  "g++ -O3 -march=native -o rows holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/c/rows.cpp && ./rows 99408 10000000   # about 12 minutes"
  ],
  "explainer": {
-  "lede": "Nobody knows. The tape is made of plain rows <code>10 10 10</code> and <em>trains</em> <code>1110 1110 1110</code> with markers between them. The head eats the nearest train one car per trip, and when a marker says so, one long pass turns the plain rows back into trains, like an odometer that rolls over. Lean proves this rule exactly. The machine could stop only if a row near the head shrank to a few cells or the markers that call for a reload ran out, and the run shows no sign of either.",
+  "lede": "Nobody knows. The tape is made of plain rows <code>10 10 10</code> and <em>trains</em> <code>1110 1110 1110</code> with markers between them. The head eats the trains and then turns the rows back into trains, like an odometer that rolls over. Lean proves this rule exactly, and it proves that only the last row can ever lead to a halt. That row grows to hundreds of thousands of digits, and nothing in the run comes near a halt.",
   "facts": [
    {
     "level": "kernel",
@@ -160,9 +180,14 @@
     "text": "What each trip of the head does to any tape of this shape, proved in Lean."
    },
    {
+    "level": "kernel",
+    "value": "1 row decides",
+    "text": "Only the last row can lead to a halt; all the others are always long enough."
+   },
+   {
     "level": "trusted",
-    "value": "400,000 reloads",
-    "text": "The map stays defined; the number of trips then has about 30,600 digits."
+    "value": "10<sup>756,976</sup> steps",
+    "text": "No halt in 10 million reloads by the row rules."
    },
    {
     "level": "trusted",
@@ -208,8 +233,21 @@
      "<p><b>Eating.</b> On each trip the head runs left over plain rows to the nearest car or <code>a</code>. A car <code>1110</code> becomes <code>10 10</code>; an <code>a</code> becomes <code>m</code> and one more <code>10</code>. The right end grows by one <code>10</code>.</p>",
      "<p><b>Reloading.</b> If the head meets a <code>b</code> first, everything to its right is plain. The <code>b</code> becomes an <code>a</code>, and one pass to the right turns every row back into a train, two <code>10</code> to a car. Where a row ends out of step, the head eats three cars again and leaves a new <code>b</code>. So a row of 2<i>t</i> becomes a train of <i>t</i> cars, which is later eaten back to a row of about 2<i>t</i>. Markers flip from <code>b</code> to <code>a</code> to <code>m</code> like the digits of an odometer.</p>",
      "<p>Lean proves this rule for every tape of this shape (in the folder of the machine with the same table, <code>1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB</code>), and that <b>the machine never halts as long as the rule applies</b>. The rule can fail in two ways: a row near the head is a few cells long, so that eating three cars runs into the next marker, or no <code>b</code> is left anywhere on the tape.</p>",
-     "<p>In the run this does not happen. After 400,000 reloads the rows near the head have about 2<sup>100000</sup> cells. To become short, such a row would have to be halved about 100,000 times in a row, each time with the right parity; in this simple model the chance is below 10<sup>-1000</sup>. It is not a proof. A tape that ends in <code>b</code>, six <code>s</code>, <code>b</code>, <code>m</code> and any number of <code>s</code> does halt, and Lean proves that too.</p>",
-     "<p>A second set of rules in Lean takes a whole train per step. It shows that the number of trains never goes down. After about 440,000 reloads there are more than 220,000 trains, a third of the markers are <code>b</code>, and the head has never passed more than 24 trains (from reload 100 on) before it met one.</p>"
+     "<p>A second set of rules in Lean takes a whole train per step. It shows that the number of trains never goes down. After about 440,000 reloads there are more than 220,000 trains, a third of the markers are <code>b</code>, and the head has never passed more than 24 trains (from reload 100 on) before it met one.</p>",
+     "<p>A tape that ends in <code>b</code>, six <code>s</code>, <code>b</code>, <code>m</code> and any number of <code>s</code> does halt, and Lean proves that too.</p>"
+    ]
+   },
+   {
+    "id": "last-row",
+    "eyebrow": "Where a halt could come from",
+    "heading": "Only the last row matters",
+    "html": [
+     "<p>Think of the tape as a list of rows, from the left end to the right end, with a marker before each one. A <em>reload</em> goes like this: the head comes from the right, passes the markers <code>a</code> and <code>c</code> (written <code>110110</code>, called <code>m</code> above), and turns at the first <code>b</code>. Then it reads every row from there to the right end and sets new markers.</p>",
+     "<p><b>The inner rows are harmless.</b> The length of an inner row changes by at most 3 per reload, and Lean proves that it never drops below 5. Which inner rows are odd follows a fixed pattern that does not depend on their lengths.</p>",
+     "<p><b>The last row is the open part.</b> If it is odd, it grows by half or more. If it is even, it is halved, what the head ate is added, and one new row appears. The machine can halt only after one of two events:</p>",
+     "<ul><li>The last row is 0, 2 or 4 when it is read. It at most halves per reload, so from its present size this needs hundreds of thousands of halvings or more, one after another.</li><li>The markers <code>b</code> run out. The head turns only at a <code>b</code>, and each turn before an inner row makes a new one. To use up the lowest <code>b</code>, the last row would have to be odd in every reload of a series whose length grows exponentially with the number of rows.</li></ul>",
+     "<div id=\"rowdemo\" class=\"panel\">\n <div class=\"controls\">\n  <button type=\"button\" class=\"primary\" data-n=\"1\">One reload</button><button type=\"button\" data-n=\"10\">10</button><button type=\"button\" data-n=\"100\">100</button><button type=\"button\" data-n=\"1000\">1,000</button>\n  <button type=\"button\" data-n=\"0\">Start again</button>\n </div>\n <div class=\"readout\" id=\"rd-out\"></div>\n <div class=\"tw\"><table><thead><tr><th>row</th><th>marker left of it</th><th>length</th><th>even or odd</th><th></th></tr></thead><tbody id=\"rd-body\"></tbody></table></div>\n <p class=\"cap\" id=\"rd-cap\"></p>\n</div>\n<script>\n(function () {\n  var START = {\"e\": [23, 8, 7, 24, 26], \"m\": [\"-\", \"b\", \"c\", \"b\", \"c\"]}, NAME = {a: \"11011110\", b: \"110100\", c: \"110110\", \"-\": \"left end\"};\n  var e, m, t, last, turn, run, best;\n  function reset() { e = START.e.map(BigInt); m = START.m.slice(); t = 0; last = null; turn = -1; run = 0; best = 0; }\n  function step() {\n    var n = e.length - 1, j = m.lastIndexOf(\"b\"), z = e[n], odd = z & 1n, i;\n    if (j < 0 || (!odd && z < 6n)) return false;\n    var A = function (k) { return m[k] === \"a\" ? 1n : 0n; };\n    var s = odd ? (3n * z + 7n) / 2n + 2n * A(n) : z / 2n + A(n);\n    for (i = j; i < n; i++) s += (e[i] & 1n ? (e[i] - 5n) / 2n : e[i] / 2n) + A(i);\n    if (!odd) { e.push(0n); m.push(\"c\"); }\n    var prev = -1;\n    for (i = j; i < e.length; i++) {\n      var take = prev === 0 ? 1n : 2n;\n      if (i === e.length - 1) e[i] = s - take;\n      else e[i] += 1n + (e[i] & 1n) + A(i) - take;\n      m[i] = prev < 0 ? \"a\" : prev ? \"b\" : \"c\";\n      prev = Number(e[i] & 1n);\n    }\n    turn = j; t++; run = prev ? run + 1 : 0; best = Math.max(best, run);\n    return true;\n  }\n  function num(x) { var s = x.toString(); return s.length < 16 ? s.replace(/\\B(?=(\\d{3})+$)/g, \",\") : s.slice(0, 6) + \"… (\" + s.length.toLocaleString(\"en\") + \" digits)\"; }\n  function draw() {\n    var out = document.getElementById(\"rd-out\"), body = document.getElementById(\"rd-body\"), n = e.length;\n    out.innerHTML = \"<span>reloads <b>\" + t.toLocaleString(\"en\") + \"</b></span><span>rows <b>\" + n.toLocaleString(\"en\") + \"</b></span><span>markers b <b>\" +\n      m.filter(function (x) { return x === \"b\"; }).length.toLocaleString(\"en\") + \"</b></span><span>rows from the lowest b to the end <b>\" + (n - m.indexOf(\"b\")).toLocaleString(\"en\") +\n      \"</b></span><span>odd last rows in a row <b>\" + run + \"</b> (most so far \" + best + \")</span>\";\n    body.innerHTML = \"\";\n    for (var i = n - 1; i >= Math.max(0, n - 12); i--) {\n      var tr = document.createElement(\"tr\"), lastrow = i === n - 1, changed = turn >= 0 && i >= turn;\n      tr.innerHTML = \"<td>\" + (i + 1).toLocaleString(\"en\") + (lastrow ? \" (last)\" : \"\") + \"</td><td>\" + (m[i] === \"-\" ? \"left end\" : \"<b>\" + m[i] + \"</b> <code>\" + NAME[m[i]] + \"</code>\") +\n        \"</td><td class='mono'>\" + num(e[i]) + \"</td><td>\" + (e[i] & 1n ? \"odd\" : \"even\") + \"</td><td>\" + (i === turn ? \"the head turned here\" : changed ? \"read again\" : \"\") + \"</td>\";\n      if (lastrow) tr.style.background = \"var(--accent-soft)\";\n      body.appendChild(tr);\n    }\n    document.getElementById(\"rd-cap\").textContent = \"The right end is at the top; at most 12 rows are shown. Watch the inner rows: their lengths change by at most 3 per reload, and which ones are odd follows a fixed pattern. Only the last row is unpredictable.\";\n  }\n  document.querySelectorAll(\"#rowdemo button\").forEach(function (b) {\n    b.addEventListener(\"click\", function () { var k = +b.dataset.n; if (!k) reset(); while (k-- > 0 && step()); draw(); });\n  });\n  reset(); draw();\n  window.rowdemo = function () { return [t, e.map(String), m.join(\"\")]; };\n})();\n</script>\n",
+     "<p>In 10 million reloads the longest series of odd last rows was 25. The last row was last below 2<sup>64</sup> at reload 262, and at the end of the run it has 2,514,706 binary digits. This is not a proof that the machine runs forever: nobody knows how to predict the last row.</p>"
     ]
    },
    {
@@ -255,6 +293,6 @@
    }
   ]
  },
- "summary": "Rows of 10 and trains of 1110 between three markers that count like an odometer. Lean proves the exact map of one trip of the head; the machine never halts if the map stays defined, and it can fail only when a row near the head is a few cells long or no marker b is left. Rows there grow to 2^100000 cells and more in the run.",
+ "summary": "Rows of 10 and trains of 1110 between three markers that count like an odometer. Lean proves the exact map, and that only the last row can lead to a halt: it would have to be 0, 2 or 4 long when it is read, or use up the last marker b. After 10 million reloads it has more than two million binary digits.",
  "decision": "open"
 }

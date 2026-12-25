@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves the exact effect of every trip of the head on the tape, read as rows of <code>10</code> and trains of <code>1110</code> with three kinds of markers: if this map stays defined, the machine never halts. It stays defined for more than 400,000 reloads, and by then the rows near the head have about 2<sup>100000</sup> cells. It could fail only if a row shrank to a few cells, or if the head found no marker <code>110100</code> at all on its way left. Some tapes of the same shape do halt, so a proof has to use the lengths. The proof is in the folder of the holdout with the same table, 1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB, of which this machine is the start in state E.</p>
+      <p><b>The question is open.</b> The tape is a stack of rows with markers between them, and Lean proves an exact rule for it. Lean also proves that only the last row, the one at the right end, can lead to a halt: the machine never halts unless that row has length 0, 2 or 4 when the head reads it, or the last marker <code>110100</code> is used up there. All other rows follow a fixed pattern. In 10 million reloads, more than 10<sup>756976</sup> steps, neither came close. How the last row behaves is a calculation of the Collatz kind, and nobody knows how to rule out these cases.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -146,6 +146,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>bad_halts</code>, <code>holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/lean/Trains.lean</code></p>
       </div>
       <div class="card">
+        <h3>Only the last row can lead to a halt</h3>
+        <p>The machine never halts unless one of two things happens: a reload reads 0, 2 or 4 in the last row, or the head turns just before the last row at the only marker <code>110100</code> left. Every other row has length at least 5 whenever it is read (<code>rule_good</code>), and a turn before any other row makes a new marker <code>110100</code> right behind that row (<code>turn_new_b</code>).</p>
+        <p class="where"><code>not_halts_of_last</code>, <code>holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/lean/Rows.lean</code></p>
+      </div>
+      <div class="card">
         <h3>One round trip of the steady phase, for every length</h3>
         <p>From <code>L (0111)^x+1 (01)^y+1 101 (1010)^a+1 1101 (1010)^b+1 1101 (1010)^c+1 1101 (10)^d+1 11 F&gt; 0^inf</code> the machine reaches the same tape with one 0111 fewer, two more 01 and one more 10 at the right end, in 16a+16b+16c+8d+8y+174 steps, for every x, y, a, b, c, d and every tape L. Proved by symbolic simulation and checked by Lean's kernel.</p>
         <p class="where"><code>round_trip</code>, <code>lean/Rules.lean</code> (written by <code>py/rules.py</code>)</p>
@@ -162,14 +167,24 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
       <div class="card">
-        <h3>The map stays defined for more than 400,000 reloads</h3>
-        <p>The map and the machine agree cell by cell for 700 trips from step 21,931. With big numbers the map stays defined for more than 400,000 reloads. The number of trips then has about 30,600 digits, and every trip takes at least two steps, so there is no halt in that many steps.</p>
-        <p class="where"><code>holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/py/train_map.py</code></p>
+        <h3>All rows except the last follow a fixed pattern</h3>
+        <p>Whether an inner row is odd or even after a reload depends only on the old marker left of it and on whether the row before it is odd. Its length changes by at most 3. So the lowest marker <code>110100</code> can be used up only after a series of odd last rows whose length grows like 3<sup>d/2</sup>, where d is the number of rows between that marker and the last row. The argument is in the README; it is not in Lean. A program checked it on 3,000 reloads of each machine and on every choice of old markers up to 15 rows.</p>
+        <p class="where"><code>python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/rows.py check 3000</code>, <code>pattern 15</code></p>
       </div>
       <div class="card">
-        <h3>There is always a marker that calls for a reload</h3>
-        <p>Followed by the rules for whole trains, the run always has an answer in the first 442,712 reloads. The stack then has 221,205 trains, and a third of the markers are <code>110100</code>. From reload 100 on the head never passed more than 24 trains before it met one. The two sets of rules agree on the first 64 stages with the head at the right end, trip by trip.</p>
-        <p class="where"><code>python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/stack.py run 45</code>, <code>trains 64</code></p>
+        <h3>No halt in the first 10<sup>756976</sup> steps</h3>
+        <p>The row rules were followed for 10,000,000 reloads. There are then 4,998,278 rows, and the last one has 2,514,706 binary digits. The program and the rules proved in Lean give the same stack after 30,000 reloads.</p>
+        <p class="where"><code>holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/c/rows.cpp</code>, <code>py/rows.py program 30000</code></p>
+      </div>
+      <div class="card">
+        <h3>The closest calls</h3>
+        <p>The last row was last below 2<sup>8</sup> at reload 15, below 2<sup>64</sup> at reload 262 and below 2<sup>256</sup> at reload 1,063. After reload 100, the nearest it came to a series of halvings down to 2 or 4 was at reload 109: the last row plus 4 was divisible by 2<sup>6</sup> and had 31 binary digits. The longest series of odd last rows was 25, ending at reload 750,791; the lowest marker <code>110100</code> was then 375,329 rows from the end. From start to finish the head passed at most 30 rows before it met such a marker.</p>
+        <p class="where"><code>holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/c/rows.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>A last row of 4 can lead to a halt</h3>
+        <p>With arbitrary rows on the left, 2 of 600 random stacks that reached a last row of 4 halted within 2&middot;10<sup>7</sup> steps, and none of 600 with a last row of 2. One of them is kept as an example and halts after 8,280,485 steps. So this case cannot be dropped from the condition.</p>
+        <p class="where"><code>python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/rows.py halts</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
@@ -196,8 +211,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card">
         <h3>A halt is very unlikely</h3>
-        <p>The map can fail only if a row near the head shrinks to a few cells, or if the head finds no marker <code>110100</code> on its way left; a third of the more than 220,000 markers are of that kind. New rows are about half the last one or longer, so rows of about 2<sup>100000</sup> cells would have to be halved about 100,000 times in a row, each time with the right parity. In this model the chance is below 10<sup>-1000</sup>.</p>
-        <p class="where">README, Status</p>
+        <p>The last row at most halves per reload, so a row of 2,514,706 binary digits would have to be halved about that many times in a row to reach 2 or 4. Using up the last marker <code>110100</code> would need more than 3<sup>2,499,000</sup> odd last rows in a row. If odd and even behave like coin tosses, the chance is far below 10<sup>-1000</sup>.</p>
+        <p class="where">README, One row decides</p>
       </div>
       <div class="card">
         <h3>Growth shape: fixed/sqrt</h3>
@@ -219,7 +234,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. What is left is to show that no row near the right end ever shrinks to a few cells, and that a marker <code>110100</code> is always left: questions about divisibility by powers of 2.</p>
+        <p>Not known. What is left concerns the last row only: show that it is never 0, 2 or 4 when it is read, and that it is even often enough for a marker <code>110100</code> to be left.</p>
       </div>
     </div>
   </section>
@@ -230,7 +245,9 @@ holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/lean/check.sh
 holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/lean/check.sh   # the exact map, for both machines
 python3 holdouts/1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/py/train_map.py 20      # the exact map, both starting states
 python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/view.py   # the views of the run quoted in the README
-python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/stack.py trains 64   # the two sets of rules against each other; also: check 3000, start, none 300, run 45</code></pre>
+python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/stack.py trains 64   # the two sets of rules against each other; also: check 3000, start, none 300, run 45
+python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/rows.py check 3000   # one row decides; also: program 30000, pattern 15, halts
+g++ -O3 -march=native -o rows holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/c/rows.cpp &amp;&amp; ./rows 99408 10000000   # about 12 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/status.json</code>; edit that file and rebuild rather than editing this page.</p>

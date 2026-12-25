@@ -17,9 +17,63 @@ bbchallenge id 99408.
 [`1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB`](../1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/README.md#the-exact-map-25-december-2026): this machine is
 that table started in state E. Read as a word of `s = 10`, `T = 1110` and three markers, every trip of the head from the right
 end is one step of an explicit map, and the machine never halts if the map stays defined (`not_halts_E` in that folder's
-`lean/Trains.lean`; the run enters the map at step 21,931). It stays defined for more than 400,000 reloads, a number of trips
-with about 30,600 digits (`py/train_map.py` there). Some words of the same shape do halt, so the question stays open; the chance of
-a halt is below 10^-1000 in a simple model. This replaces the observed map further down.
+`lean/Trains.lean`; the run enters the map at step 21,931). Some words of the same shape do halt, so the question stays open. Lean also proves that only the last row can lead to a halt, and the
+run has been followed for 10,000,000 reloads, more than 10^756976 steps ([One row decides](#one-row-decides-25-december-2026)). This replaces the observed map further down.
+
+## One row decides (25 December 2026)
+
+The rules of the next section, read row by row. Row i has the length `e_i` that the last reload read there, and the marker `m_i` left of it (a, b
+or c). The head comes from the right, turns at the last marker b, and then reads every row from there to the right end (one reload, called a way back
+below). `A(i)` is 1 if `m_i` is a, and 0 otherwise. All formulas use the old values on the right.
+
+- **Inner row**: `e_i` becomes `e_i + 1 + (1 if e_i is odd) + A(i) - t`. Here t = 1 if the new length of the row before it is even, and t = 2 if that length is
+  odd or if row i is the first one read.
+- **Last row**, length z: with `S` = the sum over the other rows read of `e_i/2` (even) or `(e_i - 5)/2` (odd), plus `A(i)`:
+  if z is odd it becomes `(3z + 7)/2 + 2A + S - t`; if z is even it becomes an inner row, and a new last row `z/2 + A + S - t` appears behind it.
+- **New markers**: a before the first row read, then b after an odd row and c after an even one.
+
+**Two ways to fail, both at the last row** (`lean/Rows.lean`, kernel). `not_halts_of_last` and, for the sister, `not_halts_sister_of_last`: the machine never halts
+unless (1) a reload reads 0, 2 or 4 in the last row, or (2) the head turns just before the last row at the only marker b left.
+`rule_good`: every inner row is at least 5 whenever it is read. `turn_new_b`: a turn before an inner row puts a new b right behind that row, so the lowest b
+moves by one row at a time.
+
+This corrects the estimate given earlier today, that every row near the head is exposed to repeated halving. An inner row keeps its length up to small changes.
+Only the last row can be halved, and it at most halves per reload. A series of halvings at markers b takes z to `z/2 - 2`, so it ends at 2 or 4 exactly when z + 4 is
+a power of 2 or 3 times a power of 2.
+
+**The inner rows follow a fixed pattern** (argument here, checked by `py/rows.py`, not in Lean). Write O and E for odd and even. The new parity of an inner row depends on the
+old marker and on the row before it only:
+
+| old marker | row before is E | row before is O | first row read |
+|---|---|---|---|
+| a | O | E | - |
+| b | - | - | O |
+| c | E | O | - |
+
+So let `w` be the parities read in a row while the head does not turn left of it. In the next row an E gives one letter, and an O gives two, because the marker b behind an odd
+row makes the head turn there once more. Start with a turn at the lowest b, when no other b is left: `w = O`. By induction every word ends in O and never has two E in a row,
+and two rows further on a word of length V has become one of length at least 3V - 1. So d rows further on it has at least `(3^ceil(d/2) + 1)/2` letters (`rows.py pattern 15`: the
+fewest are 2, 3, 5, 8, 14, 23, 41, 68, 122, ...). New rows appear whenever the last row is even. So the lowest b gets closer to the last row only if the last row is odd in all of these reloads. In particular
+the markers b can run out only after a series of at least `(3^ceil(d/2) + 1)/2` odd last rows, where d is the distance from now.
+
+**Deep run and closest calls** (trusted, `c/rows.cpp`, 10,000,000 reloads each; the program gives the same stack as the rules of `stack.py` after 30,000 reloads):
+
+| | this machine (`1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC`) | sister (`1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB`) |
+|---|---|---|
+| steps, more than | 10^756976 | 10^756304 |
+| rows | 4,998,278 | 5,002,008 |
+| binary digits of the last row | 2,514,706 | 2,512,473 |
+| last reload with a last row below 2^8, 2^64, 2^256 | 15, 262, 1,063 | 16, 218, 1,048 |
+| nearest to a full series of halvings after reload 100 | z + 4 divisible by 2^6, 31 binary digits (reload 109) | 2^9, 31 binary digits (reload 108) |
+| longest series of odd last rows | 25 (ends at reload 750,791) | 23 (ends at reload 8,619,087) |
+| rows between the lowest b and the last row then | 375,329 | 4,311,852 |
+| most rows passed before a marker b | 30 | 34 |
+
+DeepMind states 10^3,358 and 10^3,303 steps for the two.
+
+**What is left.** Show that the last row never starts a series of halvings down to 2 or 4, and that it is even often enough. Both are questions about a 3/2 map with changing
+constants, and no method is known. Reaching 2 or 4 need not mean a halt: with arbitrary rows on the left, 2 of 600 random stacks with a last row of 4 halted within
+2·10^7 steps, and none of 600 with a last row of 2 (`rows.py halts` repeats one that halts).
 
 ## Whole runs at a time (25 December 2026)
 
@@ -67,9 +121,7 @@ the levels are used up and rebuilt together, by halving.
 - **Computed** (`py/stack.py`; `run 45` follows each run for 45 seconds): 2,888 random states agree with the machine cell by cell. Followed by the rules alone, the run from blank tape goes
   through 442,712 ways back and that of the sister through 440,581, always with an answer. The stacks then have 221,205 and 220,693 levels and
   the last runs have more than 110,000 binary digits, so both go beyond 10^33,000 steps. No new run was below 7 after way back 16 (sister: 19).
-- **Why it probably never halts** (heuristic): the stack grows by about one level every two ways back, a third of the markers are b, and
-  from way back 100 on no way left passed more than 24 levels before it met one. Running out would need a way left past more than
-  220,000 levels.
+- **Why it probably never halts**: see [One row decides](#one-row-decides-25-december-2026).
 
 DeepMind's file for this table (see `OUTSIDE.md`) proves the machine equivalent to a pair of stacks of small tokens, one local move at a time. The
 rules here are the sums of those moves over whole runs; they were found and proved separately.
@@ -138,7 +190,7 @@ Observed up to 2.9·10^11 steps (61,627 is still in place there); only the round
 . /etc/profile.d/lean.sh && holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/lean/check.sh
 ```
 
-`lean/Stack.lean` and `lean/Runs.lean` are written by hand; `python3 py/stack.py check 3000`, `start`, `trains 64`, `none 300` and `run 45` in this folder repeat the computations. The rules in `lean/Rules.lean` are written by `python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/rules.py`.
+`lean/Stack.lean`, `lean/Runs.lean` and `lean/Rows.lean` are written by hand; `python3 py/rows.py check 3000`, `program 30000`, `pattern 15` and `halts` check the row rules; `python3 py/stack.py check 3000`, `start`, `trains 64`, `none 300` and `run 45` in this folder repeat the computations. The rules in `lean/Rules.lean` are written by `python3 holdouts/1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/py/rules.py`.
 
 <!-- related machines: written by holdouts/related.py -->
 
