@@ -94,6 +94,7 @@ gcc -O2 -o cyc17 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/cyc17.c
 ./cyc17 1500000000 60                            # 28 cycles, ~2 min, 1.5 GB
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_map.py far 60   # the laws of the cycle map and the 209 words, 3 minutes
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/check_walls.py   # the rule for gaps inside the word, 10 seconds
+python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/no_cut_works.py 65 67 5 3 5 1 5 3 3 1 7 1 7 7 3 5 3 1 5   # no table with cut 65, 15 seconds
 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check_table.sh          # the 83 words, 3 minutes
 g++ -O2 -o exactcycles holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/exactcycles.cpp -lgmpxx -lgmp && ./exactcycles 125000 5000   # 10 minutes
 ```
@@ -112,6 +113,9 @@ g++ -O2 -o exactcycles holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/exac
 | `py/left_words.py` | finds the 83 words |
 | `c/exactcycles.cpp` | the run cycle by cycle, exact, gaps as big numbers |
 | `c/randomgaps.cpp` | the same with random remainders, and forced coincidences |
+| `c/capclosure.cpp` | search for a closed table of whole tapes, long gaps and blocks known only by parity |
+| `c/chains.cpp` | one cycle on random chains of islands behind a long gap; counts halts |
+| `py/no_cut_works.py` | builds the tape that shows why such a table must contain a halt |
 | `py/check_walls.py` | compares that rule with cell-by-cell runs and with the machine's own run |
 | `py/gen_gadgets.py` | writes `lean/Gadgets.lean` |
 | `c/cyc17.c` | simulator with the fill jump; prints every cycle start |
@@ -213,12 +217,31 @@ Each gap pays for the sweeps in the gap to its left, one pair per four zeros. If
   rare coincidences (a block left with 0 to 8 pairs, 154,000 times in 2 million cycles), new islands keep coming (260), but there is still no halt.
 * **Tried, not finished.** A search for a finite table of everything right of the first long gap, with gaps of 5 or 7 and more zeros treated as unknown odd numbers, met no halt
   in up to 8 million cases, but it did not close. The words left of the head took only about 145 patterns. What grew was the part right of the head: after a block of
-  exactly 0 pairs the pairs behind it are shifted by one cell, and the search has no block for that.
+  exactly 0 pairs the pairs behind it are shifted by one cell, and the search has no block for that. (The next section shows that a cut this short cannot work.)
+
+## Long gaps are not interchangeable (25 December 2026)
+
+The plan was a finite table of tapes in which every gap of at least T zeros is only known by its parity. **For T up to 65 every such table that covers
+the machine's own words contains a tape that halts**, so it cannot prove that the machine never halts. All of this is computed, not proved in Lean.
+
+* **The example** (`py/no_cut_works.py`). Cycle 3,084 of the machine's own run starts with a word A of 54 cells and then
+  18 islands `111` (and more) with odd gaps of at least 65 zeros. Keep A and these islands, and only change the gaps to
+  7,912,364,543, 2,637,454,851, 879,151,619, ..., 555, 187 and 65 zeros, each about three times the next. One cycle later all gaps but the first are used up almost exactly. What is left is one gap of
+  11,868,546,813 zeros and behind it a chain of islands with gaps of 1 to 7. A table that only knows "odd, at least 65" cannot tell this gap from one of
+  67 zeros. With 67 zeros the machine halts in the next cycle, for both odd remainders of K. That halt was also run cell by cell.
+* **Why the machine itself avoids this.** To leave many short gaps in a row, each gap must be about three times its right neighbour. So the first gap is huge
+  compared with the whole chain, and it swallows the chain in the next cycle. A proof has to keep this relation between sizes; parities are not enough.
+* **The search** (`c/capclosure.cpp`). It keeps the numbers of zeros between the ones left of the head and the lengths of the alternating stretches right of it, so shifted blocks
+  are covered. In about 30 settings (3 to 7 numbers on the left, 2 to 5 on the right, cuts 7 to 17 and 6 to 12) none closed. Most met a halt; the larger ones ran out of time or memory
+  after up to 24 million cases without one.
+* **What seems safe** (`c/chains.cpp`, random words with a first gap of 61 to 459 zeros and up to 40 islands). Only islands `111` with odd gaps of 3 or more: no halt in 1.2 million words.
+  With gaps of 1 allowed: 40 halts in 600,000. With islands `1110111` or `10111110111` as well: 37 to 543 halts in 600,000. All need a chain that the first gap cannot swallow.
 
 ## For later
 
-- **Shifted blocks**: add blocks `(10)^n` shifted by one cell to the search for a closed table. If it closes without a halt, and the first and the last gap are shown to stay long
-  enough, the machine never halts.
+- **Sizes instead of parities**: look for an invariant that says that a stretch of short gaps is always short compared with the gap to its left (or belongs to the first word), so that it is
+  swallowed whole in the next cycle. Together with the table of 83 words this could prove that the machine never halts. Good to know: for two neighbouring gaps the ratio right/left drops by
+  about 1/3 per cycle (from g' = 3g/2 - left/2), until the right one is swallowed.
 - **The last gap**: show that K always pays for the sweeps of a cycle. K' is about 2K minus half of the gap before it, and that gap only grows by 3/2, so this
   should follow by induction on the length of the word.
 
