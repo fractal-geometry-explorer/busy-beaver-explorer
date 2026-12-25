@@ -84,14 +84,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
     <p>It is a binary counter in disguise. At the left end a solid block of 1s grows by four cells per overflow, and each overflow comes about twice as many steps after the previous one. The rest of the tape is a word of blocks <code>1^k</code> separated by <code>110</code> and runs of <code>10</code>, which changes slowly. Around step 3.8&middot;10<sup>8</sup> the word was used up and the run restarted with a longer one.</p>
-    <p class="asof">Status as of 16 November 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10,000 steps by the kernel alone and in the first 10<sup>7</sup> with <code>native_decide</code>; the C simulator finds no halt in the first 10<sup>10</sup> steps.</p>
-      <p><b>Where a halt would come from.</b> The machine halts only in state F reading 0, and F is entered only from B reading 1 and stepping left (<code>0LF</code>). In the first 10<sup>8</sup> steps that happens 11,363,688 times and F always reads a 1.</p>
-      <p><b>What a proof needs.</b> A token model of the counter with rules proved for all digit words (as for 1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD), then the overflow law (measured exactly: gap 2D + 20) and the epoch change.</p>
+      <p><b>The question is open.</b> The exact halting condition is proved in Lean, with a token model that covers every case. No halt in the first 2<sup>83</sup> steps by the kernel alone, in the first 2<sup>455</sup> with <code>native_decide</code>, and in the first 2<sup>4211</sup> in C++.</p>
+      <p><b>Where a halt would come from.</b> State E meets a gap of exactly one 0 with another 0 behind the next 1. The digits of the counter forbid this; only the odd blocks made at the right end of the tape could bring it about.</p>
+      <p><b>What a proof needs.</b> An invariant for the word that is left when the right end is used up. A finite set of residues mod 4 with the last few tokens on each side is not enough.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -124,6 +124,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>step_none_iff</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>Exactly when it halts</h3>
+        <p>The tape is always a list of gaps (0s and then a 1) left of the head and a list of blocks (a 0 and then 1s) right of it. Thirteen rules on these lists cover every case, each with its exact number of machine steps. The machine halts from blank tape if and only if this token run reaches a frame with state E on a first gap of exactly 1 whose second gap is not 0.</p>
+        <p class="where"><code>halts_iff</code>, <code>mstep_none_iff</code>, <code>mstep_sound</code>, <code>lean/Tokens.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>Exponential jumps</h3>
+        <p>A block <code>1^(4d+1)</code> is a digit d. One trip of the head over the digits applies a map that does not depend on the left tape, and 2<sup>d</sup> trips merge the digit d with the digits behind it. With 2<sup>b</sup> trips the first gap falls by 4 and the first digit rises from b + 1 to b + 2, or a gap 3 is pushed and it falls from b + 2 to b + 1. Proved for all digit words.</p>
+        <p class="where"><code>lean/Jumps.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>83</sup> steps</h3>
+        <p>The accelerated token simulator, proved to be a run of the machine (<code>go_sound</code>), evaluated by Lean's kernel.</p>
+        <p class="where"><code>runs_kernel</code>, <code>lean/FastRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10,000 steps</h3>
         <p>The list simulator of the shared library, proved to agree with the machine's semantics, runs 10,000 steps from blank tape without a halt, evaluated by Lean's kernel.</p>
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
@@ -137,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
       <div class="card">
+        <h3>No halt in the first 2<sup>455</sup> steps</h3>
+        <p>The same simulator, evaluated by compiled code.</p>
+        <p class="where"><code>runs_native</code>, <code>lean/FastRun.lean</code></p>
+      </div>
+      <div class="card">
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
@@ -149,6 +169,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
+      <div class="card">
+        <h3>No halt in the first 2<sup>4211</sup> steps</h3>
+        <p>The token simulator with the jumps, in C++, three minutes. Its rules agree with the raw machine on 6,000 random frames (178 of them halting) and its jumps with the rules on 3,437 random frames (<code>py/tokens.py test</code>). The step count is a lower bound.</p>
+        <p class="where"><code>c/tokens.cpp</code>, <code>py/tokens.py</code></p>
+      </div>
       <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 420 cells have been visited and 244 of them hold a 1.</p>
@@ -207,7 +232,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. A token model (the digits as blocks <code>1^(4j+1)</code> and runs of <code>0 1</code>, rules proved for all digit words) is the next step; then the overflow law and the epoch change as theorems.</p>
+        <p>Not known. The machine halts exactly when E meets a gap 1 with a gap of at least 1 behind it. Away from the right end the residues of the tokens mod 4 rule that out, but each time the right end is used up a block that is 2 mod 4 is made, and nothing proved so far controls what happens when it comes to the front. In 2<sup>4211</sup> steps it has always been harmless.</p>
       </div>
     </div>
   </section>

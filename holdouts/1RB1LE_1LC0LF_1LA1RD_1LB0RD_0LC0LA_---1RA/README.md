@@ -13,9 +13,41 @@ bbchallenge id 5088. One of the six-state holdouts whose halting from blank tape
 
 ## Status
 
-Open. Lean (`lean/Blank.lean`): the halting configurations (`step_none_iff`), no halt in 10,000 steps by the kernel,
-in 10,000,000 by `native_decide`; a run-length frame map with every case proved (below, "Earlier approaches").
-C (`tools/c/tmrun.c`): no halt in 10,000,000,000 steps. The macro laws below are measured, not proved.
+Open. Lean (`lean/`): a token model that covers every case (`Tokens.lean`): **the machine halts if and only if the token
+run reaches an E frame whose first gap is 1 and whose second gap is not 0** (`halts_iff`, `mstep_none_iff`); the laws
+that let it jump exponentially far (`Jumps.lean`); a checked simulator built on them, with no halt in 2^83 steps by the
+kernel and in 2^455 steps by `native_decide` (`FastRun.lean`). C++ (`c/tokens.cpp`): no halt in 2^4211 steps. The
+overflow and epoch laws below are measured, not proved.
+
+## Token model
+
+A frame is the tape when A reads a 0: gaps on the left (gap g = g cells 0, then a 1), p ones right of the head, then
+blocks (block b = a 0, then b ones). The rules (nearest token first, a missing block counts as 1, then 0):
+
+| frame | next frame |
+|---|---|
+| p ≥ 1 | the p ones become p gaps 0 |
+| p = 0, blocks b ≥ 2, x | new gap b - 2, p = 3 + x |
+| p = 0, blocks 1, x | E walks back with 4 + x ones behind it |
+| E, gaps 0 0 | one block is written, E goes on with 1 one |
+| E, gaps 0, g ≥ 1 | the gap falls by 1, p = 0 |
+| E, gap 2 | used up, E goes on with 2 ones |
+| E, gap g ≥ 3 | the gap falls by 3, p = 1 |
+| E, gaps 1, 0 | the 1 is used up, p = k + 1 for k ones behind E |
+| E, gap 1, next gap ≥ 1 or none | **halt** |
+
+A block `1^(4d+1)` is a digit d. One trip of the head over the word right of it applies a map that does not depend on
+the left (`trip_zero`, `trip_succ`): `d 0 e r -> 0^(2d) (e+1) r` and `d (c+1) s -> 0^(2d+1) (c+1) s'`, where s' is s
+after 2^c trips. So 2^d trips merge `d 0 e` into `d+e+1`, and 2^d trips over `d (c+1) s` are 2^c trips over s
+(`trips_merge`, `trips_pass`). The left tape counts with them: 2^b trips take the first gap down by 4 and the first digit
+from b + 1 to b + 2 (`count_up`), or push a gap 3 and take the digit from b + 2 to b + 1 (`count_down`).
+
+**What the deep run shows.** The word right of the head is used up at about 2^50, 2^86, 2^156, 2^235, 2^458, 2^738,
+2^912, 2^1932, 2^3022 and 2^4211 steps. Each time the last block of the tape leaves a block that is 2 mod 4 behind it (2,
+then 6, 10, ...), the only blocks that are not digits. When such a block comes to the front an odd number of gaps 0
+is pushed and the residues mod 4 of the gaps no longer protect the machine from the halting pattern. In the run every such
+event has been harmless. No proof that it stays so is known: a finite set of residues and orders (gaps mod 4 with the last
+few tokens on each side) reaches the halting pattern in the over-approximation, and no linear invariant mod 2 exists.
 
 ## What it does
 
@@ -48,18 +80,14 @@ steps to 419 at 10^9.
 
 ## How far it was run
 
-C cell by cell (`tools/c/tmrun.c`): 10^10 steps (n = 105 at step 6,419,556,126). No accelerated simulator yet:
-the token model of `1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD` (same family) is the model to imitate; here the digits
-are the blocks `1^(4j+1)` and the runs of `0 1`.
+Token simulator (`c/tokens.cpp`, `py/tokens.py`): 2^4211 steps in three minutes; the same simulator checked in Lean:
+2^455 steps. C cell by cell (`tools/c/tmrun.c`): 10^10 steps (n = 105 at step 6,419,556,126).
 
 ## Open questions
 
-- The digit word at the times between overflows: during a count the tape left of the head is `1^2 0^(4a+3) 1
-  0^(4b+3) 1 ...` (gaps of 0s, lengths 3 mod 4) and right of the head blocks `1^(4c+1)` between single 0s; a token
-  model on these (as for 1RB0RC_1LC0RE) with rules proved in Lean is the next step, then the overflow law and the
-  epoch change as theorems.
-- An epoch extrapolation like the one of 1RB0RC_1LC0RE (shorten the run of `0 1`s that the walking block uses up,
-  fit the laws, extrapolate) would show the next epochs; it needs that token model or a fast raw-tape version.
+- Whether a block that is 2 mod 4 can come to the front while the gap under it allows the halting pattern (see "What the
+  deep run shows"). An invariant would have to describe the word that is left when the right end is used up.
+- The overflow law and the epoch change as theorems; both should follow from the jump laws.
 
 ## Earlier approaches
 
