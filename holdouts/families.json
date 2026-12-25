@@ -3573,7 +3573,7 @@
      "pr": [],
      "map": false,
      "dm": "reduction",
-     "route": "decode",
+     "route": "hunt",
      "tier": "",
      "threads": []
     },
