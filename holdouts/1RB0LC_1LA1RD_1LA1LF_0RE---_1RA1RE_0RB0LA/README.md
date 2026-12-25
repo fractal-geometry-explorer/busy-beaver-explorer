@@ -564,13 +564,33 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 | | state A | state B |
 |---|---|---|
 | groups sent: one wall, two, three or more | 436, 102, 54 | 625, 123, 45 |
-| at the right end alone, no bad meeting before | 115 | 134 |
-| at the right end alone, after a bad meeting | 52 | 66 |
-| meets another group on the way | 128 | 144 |
-| meets the right end while a group is still there | 82 | 96 |
+| at the right end alone, no bad meeting before | 116 | 135 |
+| at the right end alone, after a bad meeting | 56 | 70 |
+| meets another group on the way | 134 | 151 |
+| meets the right end while a group is still there | 71 | 84 |
 | all its walls gone on the way | 69 | 68 |
 
-- *Next.* Which groups meet: a table of pairs of groups by their distance, as for single walls, and whether the distances at which they meet stay bounded.
+- *Correction.* The first version of `groups.py` took the whole row behind an odd piece of tape for part of the walls, and so joined some groups too early. Its numbers at the left end were right,
+  since joined groups are worked out exactly too, but the counts were slightly off. The table above has the corrected ones; the test against the plain runs was repeated.
+
+**Which groups meet** (`py/group_meetings.py`, measured; `lean/GroupMeetings.lean`, proved in the kernel).
+
+- *Distance.* Two groups meet when a visit to the one behind needs the walls of the one in front. First 40,000 tokens from blank tape:
+
+| tokens taken | state A: meetings, new kinds, most visits apart | state B |
+|---|---|---|
+| 0 to 1,000 | 71, 67, 10 | 71, 67, 10 |
+| 1,000 to 2,000 | 13, 7, 8 | 15, 8, 8 |
+| 2,000 to 4,000 | 45, 36, 8 | 48, 36, 8 |
+| 4,000 to 8,000 | 5, 1, 6 | 36, 19, 6 |
+| 8,000 to 16,000 | 36, 19, 6 | 52, 37, 7 |
+| 16,000 to 32,000 | 53, 38, 7 | 77, 51, 7 |
+| 32,000 to 40,000 | 7, 5, 6 | 6, 2, 5 |
+
+  "Visits apart" counts the visits of the head between the sending of the two groups. At most 7 tokens are between the groups when they meet.
+- *Kinds.* A kind is the walls behind, the tokens between and the walls in front. There are 220 kinds in 535 meetings, and new ones keep coming, so a finite table of whole groups is not in sight.
+- *Table* (`group_meetings`): 19 of the commonest kinds, 144 meetings, with the row after one visit for every rest of the tape. Two single walls often go on as one: U 1 1 H becomes 1 2 N0 0.
+- *Next.* Why the distance stays small: how much a group can fall behind before it is free of bad meetings again.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
