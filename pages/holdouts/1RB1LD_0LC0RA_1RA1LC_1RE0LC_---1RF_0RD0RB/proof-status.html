@@ -196,6 +196,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Far passes from the left may shorten the tail. If every run of ones has fewer than 12 ones, no sequence of passes takes more than 4 copies of <code>10</code> from the tail; with fewer than 15 ones, not more than 7. This holds for every irregular region with such runs, by an exhaustive search over 1,013 and 57,303 cases. It does not settle the machine: its own tape has longer runs (up to 20 near the tail in 10<sup>10</sup> steps), and with runs of up to 17 a tail can already lose 22 copies.</p>
         <p class="where"><code>c/adaptive_memory.cpp</code>, checked against <code>c/drain.cpp</code>; README, section on short runs</p>
       </div>
+      <div class="card">
+        <h3>No run of 22 or more ones is ever written while the tail lasts</h3>
+        <p>From tick 3,000 on. A list of 347 patterns of 2 to 4 neighbouring runs is closed: a tape without them, and without a run of 22 or more ones, stays so under every pass. The tape at tick 3,000 has none of them. The check is exhaustive and independent of the search that found the list. A run of 21 can be written, so 22 is the best limit for this method. It does not bound what the tail can lose.</p>
+        <p class="where"><code>run_limit_22.txt</code>, <code>c/run_limit_check.cpp</code>, <code>py/run_rule.py</code>; README, section "The runs stay below 22"</p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">

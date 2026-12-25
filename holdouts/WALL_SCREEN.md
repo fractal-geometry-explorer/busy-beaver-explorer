@@ -45,5 +45,5 @@ model does not apply as it stands: its answers depend on the parity of the lengt
 
 **Following whole passes (25 December 2026, one machine).** For `1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB` a search that remembers more of the irregular
 part only where a loss can go on does give a bound: at most 4 copies of the tail are lost while every run of ones is shorter than 12, at most 7 while
-every run is shorter than 15. The machine's own tape has runs of up to 20, where the search does not close, so the machine stays open. See
+every run is shorter than 15. The machine's own tape has runs of up to 20, where the search does not close, so the machine stays open. A second result: no run of 22 or more is ever written while the tail lasts. See
 [its README](1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/README.md).
