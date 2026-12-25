@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. The head sweeps across the whole tape, which holds runs of one to three 1s with short gaps and no visible repeating word. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "25 December 2026",
  "verdict": [
   "<b>The question is open.</b> Lean proves the exact way a halt would happen (<code>D&gt;0 0 1 1</code>, D moving right) and that the other way in is harmless; the C simulator finds no halt in the first 10<sup>11</sup> steps, and a calculation modulo 2 finds none in the first 6&middot;10<sup>17</sup>. No invariant that excludes it is known."
  ],
@@ -33,6 +33,18 @@
    "title": "The halting configurations",
    "text": "The machine stops exactly when it reads the symbol of a halting transition (F1); the generated statement covers every configuration.",
    "where": "<code>step_none_iff</code>, <code>lean/Blank.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "The right half is a counter",
+   "text": "Right of the start cell the tape is always <code>0 0 0 1 0^7 (1 0 0 0)^n 1 0 1 1</code>. Lean (<code>trip</code>) shows that a visit in state F adds one block in 16n+84 steps, whatever lies to the left. Computation shows that the number of blocks never changes the left half, so the counter only marks time and the question is about the left half alone.",
+   "where": "lean/Rules.lean"
+  },
+  {
+   "level": "kernel",
+   "title": "Settled levels pass on a running parity",
+   "text": "Lean (<code>Level.lean</code>, 18 theorems) proves the block rule of the left half: a settled block <code>0001</code>, <code>1011</code> or <code>1001</code> that receives a bit, and whose deeper side answers like a settled level, answers as expected and passes on 1 + p + c (mod 2). With the counter trip, only the unsettled front at the left end is not covered by a theorem.",
+   "where": "lean/Level.lean"
   },
   {
    "level": "kernel",

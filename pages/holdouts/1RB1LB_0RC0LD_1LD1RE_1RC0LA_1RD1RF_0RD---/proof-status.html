@@ -144,6 +144,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The map on (rung of a ladder of prefixes, main block) is proved in Lean for every prefix. This machine reaches rung 1 with main block 167 after 20,026 steps (compiled evaluation; the rest is checked by the kernel); if from there on the main block is at every stage at least as long as the climb needs, it never halts. The same condition also settles 1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---. That the ladder goes on forever and that the condition holds at every stage are open; it holds at the 30,000 stages computed.</p>
         <p class="where"><code>not_halts_sister2</code>, <code>not_halts_two</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/Ladder.lean</code> and <code>Stage.lean</code></p>
       </div>
+      <div class="card">
+        <h3>A stack of 4/3 counters: it never halts unless a level runs out of triples</h3>
+        <p>The prefix is a list of blocks, and the head treats a block it goes into by the same rules as the main block, so the tape is a stack of counters. Each of the rules is proved for all lengths. From the stage with prefix 1 and main block 167 (20,026 steps from blank tape) on, the machine never halts if the rules always have an answer, that is, if no level needs a triple when it has none and the main block keeps at least 12 cells. That this holds at every stage is open; it holds at the 30,000 stages computed. The rules are checked by the kernel, the first stage by compiled evaluation.</p>
+        <p class="where"><code>rule_ok</code>, <code>not_halts_sister2_rules</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/Nest.lean</code> and <code>Rungs.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">

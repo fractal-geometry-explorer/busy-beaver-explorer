@@ -107,6 +107,12 @@
    "where": "<code>not_halts_sister1</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/Ladder.lean</code> and <code>Stage.lean</code>"
   },
   {
+   "level": "native",
+   "title": "A stack of 4/3 counters: it never halts unless a level runs out of triples",
+   "text": "The prefix is a list of blocks, and the head treats a block it goes into by the same rules as the main block, so the tape is a stack of counters. Each of the rules is proved for all lengths. From the stage with no prefix and main block 1034 (718,109 steps from blank tape) on, the machine never halts if the rules always have an answer, that is, if no level needs a triple when it has none and the main block keeps at least 12 cells. That this holds at every stage is open; it holds at the 30,000 stages computed. The rules are checked by the kernel, the first stage by compiled evaluation.",
+   "where": "<code>rule_ok</code>, <code>not_halts_sister1_rules</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/Nest.lean</code> and <code>Rungs.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Open: the end-of-regime rule is not extracted, so the halting transition (F reading 1) is not reduced to a condition on the map. <b>Next step (5 December 2026).</b> Extract the end-of-regime rule from the region-memo run, which went much deeper than the 4 December sweep: log each regime boundary (the two block lengths and the small tail blocks) and fit what the tail becomes when one block runs out. Its regime lengths follow the same 4/3 pattern as 1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---, so the rule found on one should be tried on the other. The random-tape screen says resampled blocks never halt, so the halt has to come from the tail, not the big blocks.",

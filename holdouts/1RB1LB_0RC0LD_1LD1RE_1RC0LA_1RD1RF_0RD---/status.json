@@ -107,6 +107,12 @@
    "where": "<code>not_halts_sister2</code>, <code>not_halts_two</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/Ladder.lean</code> and <code>Stage.lean</code>"
   },
   {
+   "level": "native",
+   "title": "A stack of 4/3 counters: it never halts unless a level runs out of triples",
+   "text": "The prefix is a list of blocks, and the head treats a block it goes into by the same rules as the main block, so the tape is a stack of counters. Each of the rules is proved for all lengths. From the stage with prefix 1 and main block 167 (20,026 steps from blank tape) on, the machine never halts if the rules always have an answer, that is, if no level needs a triple when it has none and the main block keeps at least 12 cells. That this holds at every stage is open; it holds at the 30,000 stages computed. The rules are checked by the kernel, the first stage by compiled evaluation.",
+   "where": "<code>rule_ok</code>, <code>not_halts_sister2_rules</code>, <code>holdouts/1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/lean/Nest.lean</code> and <code>Rungs.lean</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "text": "Open. The end-of-regime rule (what the remainder mod 3 does to the left-end word) is not worked out, so the halting condition (F reading 1) is not yet reduced to a statement about the map. <b>Next step (5 December 2026).</b> The missing piece is the end-of-regime rule: what the remainder mod 3 does to the short left-end word when a block runs out. The Collatz rules found by the December sweep cover the inside of a regime, so sample the tape at each regime end, tabulate (n mod 3, left-end word) against the next regime's start, and write that table as the map; with it the halt (F reading 1) becomes a statement about the map. Single and triple flips never halt in the random-tape screen, which fits a halt that can only come from the left-end word.",

@@ -588,7 +588,7 @@ So 76% of the 61,738 visits show a row that is covered, against 21% before. This
 190 million states, and it is not known whether a real row can make that rhythm. Any two of the 384 groups in one row, and the right end behind a row with
 one group, did not finish.
 
-**What is left.** See the end of the twenty-first pass.
+**What is left.** See the end of the twenty-second pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -687,7 +687,7 @@ through the gap. Rank 0 with the head outside on the left is the table. 313 of t
 
 **What this does not give.** The rule stops when two units come closer than 4 cells. It says nothing about what they make then, and that is where a halt could come from.
 
-**What is left.** See the end of the twenty-first pass.
+**What is left.** See the end of the twenty-second pass.
 
 ```sh
 python3 holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units/pairlean.py --check   # the generated Lean is up to date
@@ -740,7 +740,7 @@ runs them for 8 left-end visits and adds what is new. Gaps from 16 cells and mid
 Every halting row had a lone pair at the last left-end visit, often a lone `00` one cell behind a unit (`00100`). Pairs of neighbours nearly stop growing,
 but they are too coarse: rows made of them halt. Stretches of 4 did not halt, but their number still grows.
 
-**What is left.** See the end of the twenty-first pass.
+**What is left.** See the end of the twenty-second pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -799,7 +799,7 @@ and none is at a dangerous place: the unit before always ends in `100` and has a
 
 **What this does not give.** Whole units with gaps from the table do not exclude a halt, and the larger gaps of the real run are only observed.
 
-**What is left.** See the end of the twenty-first pass.
+**What is left.** See the end of the twenty-second pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -853,7 +853,7 @@ While such a stretch grows, visit after visit adds the same piece. Both growths 
 **What this does not give.** The search assumes that the units in front stay apart, and in the real run they collide too. After a collision in front the rhythm can leave the closed set for a moment.
 Two kinds of gaps show that this happens.
 
-**What is left.** See the end of the twenty-first pass.
+**What is left.** See the end of the twenty-second pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -898,7 +898,7 @@ come again, each of them finite.
 **What this does not give.** The two searches let the units in front stay apart until the collision. After a collision the rhythm is not controlled. A growth kept alive for ever by an endless series of collisions in front is not excluded,
 but nothing like it was seen.
 
-**What is left.** See the end of the twenty-first pass.
+**What is left.** See the end of the twenty-second pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -939,7 +939,7 @@ between 4·10^12 and 5·10^13 steps.
 
 **What this does not give.** The words before the rhythm have at most 12 letters, and the random runs are samples. That the result holds for every length of the stretch is seen from 20 and 40 units, not proved.
 
-**What is left.** See the end of the twenty-first pass. The nineteenth pass proves the rule for every length.
+**What is left.** See the end of the twenty-second pass. The nineteenth pass proves the rule for every length.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -988,7 +988,7 @@ In all three cases no gap in the regular part is smaller at the end than before.
 
 **What this does not give.** The first few units, where the signals form, are not covered by the theorems, and longer or repeated disturbances were not listed. It does not decide the machine.
 
-**What is left.** See the end of the twenty-first pass.
+**What is left.** See the end of the twenty-second pass.
 
 ```sh
 . /etc/profile.d/lean.sh; holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/lean/check.sh
@@ -1026,7 +1026,7 @@ So the halting rows of the fifteenth pass need units that start close together i
 
 **What this does not give.** The theorem stops where two units come close. The collisions are samples. It does not decide the machine.
 
-**What is left.** See the end of the twenty-first pass, which settles close groups of two.
+**What is left.** See the end of the twenty-second pass. The twenty-first settles close groups of two.
 
 ```sh
 . /etc/profile.d/lean.sh; holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/lean/check.sh
@@ -1086,7 +1086,7 @@ A list of allowed words does not settle it: if the output of pairs is only remem
 
 **What this does not give.** The Lean theorem stops where three pieces come close. The real run has more than two units close at times, and its gaps are much smaller than the room that the theorem asks for. It does not decide the machine.
 
-**What is left.** (1) Show that the rhythms sent by colliding groups never make three close units halt, or find a row that does. (2) Show that two lone pieces do not meet. (3) The right end, when a long stretch wakes completely.
+**What is left.** The twenty-second pass answers this question: a row of colliding pairs can send such a rhythm.
 
 ```sh
 . /etc/profile.d/lean.sh; holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/lean/check.sh        # 3 minutes more than before
@@ -1094,6 +1094,40 @@ cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units; python3 grouplean.p
 g++ -O2 -std=c++17 -o /tmp/threes threes.cpp; python3 closedset.py 8 0 /tmp/RL8_ L
 /tmp/threes 3 12 0 any /tmp/dist.txt; /tmp/threes 4 16 0 /tmp/RL8_0.txt                                      # see threes_out.txt
 g++ -O2 -std=c++17 -fopenmp -o /tmp/tworhythms tworhythms.cpp; /tmp/tworhythms /tmp/dist.txt 32 6 34 5 200000 110        # see tworhythms_out.txt
+```
+
+## Dangerous rhythms do arise (25 December 2026, twenty-second pass)
+
+The twenty-first pass left one question for the row: can groups of one or two units, one behind the other, send a rhythm that makes three close units halt? **Yes, but it takes four groups in front.** So no proof can work with rows of units alone, not even with the rule for neighbours.
+
+**All rhythms behind n groups (trusted computation, complete).** `units/levels.cpp` computes the set of all rhythms that at most n groups can send, as a finite automaton. Each group is one or two ordinary units of any lengths, with any gap from 10 free cells on, and the groups are far apart. Then it lets every rhythm of the set run into every group of three units.
+
+| groups in front, at most | states of the automaton | words of 12 letters (of 4,096) | three units behind them | with the rule for neighbours |
+|---|---|---|---|---|
+| 1 | 211 | 56 | none halts | none halts |
+| 2 | 2,713 | 288 | none halts | none halts |
+| 3 | 32,158 | 684 | none halts | none halts |
+| 4 | 446,870 | 1059 | a halt after 50 trips | a halt after 51 trips |
+
+In the last column every gap obeys the rule for neighbours of the twelfth pass at the start, also the gaps between the groups. That changes almost nothing.
+
+**A row that halts.** The search gives the row itself. With u = `111` (01)^m `00`, v = `111` (01)^m `0000` and m written in front, one row that obeys the rule in all nine gaps is
+
+`1u` G+2 `0u` 60 `3v` G+2 `0v` 10 `2v` G+2 `0v` 10 `2u` G `1u` 12 `0v` 10 `0v`
+
+The numbers are free cells, and G is a multiple of 4. `units/tenunits.py` writes it on a blank tape and runs the plain machine. It halts for G = 20, 40, 60, 100 and 200, always just behind the first of the last three units. For G = 40 the row has 390 cells, and the halt comes after 86,364 steps.
+
+**Why the searches before found nothing.** Random rows and rows improved step by step (2.3 million) did not halt, and a sample of 390 million states of rows with free gaps came no closer than 12 trips. The halt needs 51 trips with exactly the right rhythm. A complete computation finds it because the automata put together all rows that send the same rhythm.
+The first version of this search was wrong in an instructive way: it remembered a wide gap only mod 4, as in `threes.cpp`, and gave halts that no real row has. The gap must remember how much it has grown. The result now rests on the plain machine, not on the search.
+
+**What this means.** A row of units may look ordinary everywhere and still halt. This is no hint that the real run halts: nothing shows that the run ever makes such a row. But units and gaps alone are not enough for a proof. It has to use where each unit is in its cycle when the next one meets it, as the real run brings them there.
+
+**What is left.** (1) Find what ties the units of the real run together in time, beyond the rule for neighbours, and test it on the row above. (2) Show that two lone pieces do not meet. (3) The right end, when a long stretch wakes completely.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units; python3 tenunits.py                  # the row that halts, a second
+g++ -O2 -std=c++17 -o /tmp/levels levels.cpp; /tmp/levels 0 3                                     # up to three groups, 1 minute
+/tmp/levels 1 4; /tmp/levels 0 4                                                                 # four groups, 8 minutes each; levels_out.txt
 ```
 
 ## Evidence and how to reproduce

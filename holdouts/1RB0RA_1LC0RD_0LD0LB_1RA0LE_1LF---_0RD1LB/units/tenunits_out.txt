@@ -1,0 +1,6 @@
+all nine gaps obey the rule for neighbours
+G = 20, row of 290 cells: halts after 67344 steps at cell 255
+G = 40, row of 390 cells: halts after 86364 steps at cell 355
+G = 60, row of 490 cells: halts after 105384 steps at cell 455
+G = 100, row of 690 cells: halts after 143424 steps at cell 655
+G = 200, row of 1190 cells: halts after 238524 steps at cell 1155

@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0LE_0LC0RF_1LD1LC_1RA0RD_0LA1LA_1RD---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. The head sweeps across the whole tape, which holds runs of one to three 1s with short gaps and no visible repeating word. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 5 December 2026.</p>
+    <p class="asof">25 December 2026</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -119,6 +119,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The halting configurations</h3>
         <p>The machine stops exactly when it reads the symbol of a halting transition (F1); the generated statement covers every configuration.</p>
         <p class="where"><code>step_none_iff</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The right half is a counter</h3>
+        <p>Right of the start cell the tape is always <code>0 0 0 1 0^7 (1 0 0 0)^n 1 0 1 1</code>. Lean (<code>trip</code>) shows that a visit in state F adds one block in 16n+84 steps, whatever lies to the left. Computation shows that the number of blocks never changes the left half, so the counter only marks time and the question is about the left half alone.</p>
+        <p class="where">lean/Rules.lean</p>
+      </div>
+      <div class="card">
+        <h3>Settled levels pass on a running parity</h3>
+        <p>Lean (<code>Level.lean</code>, 18 theorems) proves the block rule of the left half: a settled block <code>0001</code>, <code>1011</code> or <code>1001</code> that receives a bit, and whose deeper side answers like a settled level, answers as expected and passes on 1 + p + c (mod 2). With the counter trip, only the unsettled front at the left end is not covered by a theorem.</p>
+        <p class="where">lean/Level.lean</p>
       </div>
       <div class="card">
         <h3>Where a halt can come from</h3>

@@ -230,6 +230,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/pieces.cpp</code>, <code>py/trip.py edges20</code></p>
       </div>
       <div class="card">
+        <h3>When two walls meet, the result is a list of plain numbers</h3>
+        <p>Groups <code>1<sup>a</sup> 01</code> with <i>a</i> at least 2 are inert, so a tape is a list of numbers in which only the leftmost other group moves; it uses up the numbers to its left and at the end becomes a number itself. In 756,896 different walls every pair of neighbouring numbers occurs. Lists that halt contain 2, 2 followed by small numbers, or a longer row of 2, 3 and 5. The walls avoid them: 19 million trips aimed at the walls closest to a halt gave none, and 2, 2, 6 was never followed by 3, 4 or 5. But every rule tried that remembers only a few neighbours reaches a halt after some rounds, also with a longer memory after 2, 2. So it is open whether a halt is impossible or only very rare.</p>
+        <p class="where"><code>c/groups.cpp</code>; README, &ldquo;When two walls meet&rdquo;</p>
+      </div>
+      <div class="card">
         <h3>The first half of a halting wall is rare, and no simple rule excludes the rest</h3>
         <p>In 1.05 million trips outside steady phases (three starts of the table) two small groups stood side by side once, with a harmless group behind them. The run obeys a rule for which groups may be neighbours, but that rule does not exclude a halt: of 1.5 million made-up tapes that obey it, three halt in the next trip, all with two small groups followed by one with <i>a</i> = 5.</p>
         <p class="where">measured on 25 December 2026; the scripts are not in the repository</p>

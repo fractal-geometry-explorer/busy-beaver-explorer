@@ -59,12 +59,40 @@ one. If the machine halts, the Lean proof of the solved machine is the template.
 
 - **Kernel** (`lean/Halt.lean`): `halt_F`, `halt_B`, `halt_A`, `halt_D`, `enter_F`, `enter_B`, `enter_A`, `enter_E`,
   `via_E0_safe`, `via_E1_safe`.
-- **Kernel** (`lean/Rules.lean`): `cleft`, `derase`, `aleft11`, `aleft10`, `eleft`.
+- **Kernel** (`lean/Rules.lean`): `cleft`, `derase`, `aleft11`, `aleft10`, `eleft`, and the counter `trip`.
 - **Kernel / native** (`lean/Blank.lean`): the halting configurations; no halt in 10^4 / 10^7 steps.
 - **Trusted** (C): no halt in 10^11 steps (`c/longrun.c`); the contexts of D0 (`c/ctx.c`).
 - **Heuristic**: no regular words.
 - **Failed**: window CTL (K <= 7), n-gram CPS (`tools/c/ngramcps.c`): plain at widths 4, 6, 8, and with LRU history (`-U`) or fixed history 2 and 4
   (`-H`) at widths 3 to 9, all UNKNOWN or over the configuration limit; also `-U` and `-H 2` at width 10: over the limit of 3*10^7 configurations.
+
+## The right half is a clock (25 December 2026)
+
+The tape splits at the start cell. Everything to its right is always the word
+`0 0 0 1 0^7 (1 0 0 0)^n 1 0 1 1` followed by blank tape; only the left half is irregular. Both halves grow like
+the square root of the step count, the right one about 2.2 times as fast (at 8.4*10^9 steps: 45,069 cells left,
+100,571 right). The machine enters the right half in state F at the start cell, walks to the far end, adds one
+block and walks back in state C:
+
+- **Kernel** (`lean/Rules.lean`, `trip`): `L F> 0 0 0 1 0^7 (1000)^n 1011 0^inf` reaches
+  `L C> 1 1 1 0^8 (1000)^(n+1) 1011 0^inf` in `16 n + 84` steps, for every n and every left tape `L`.
+- **Computation** (`c/autonomy.c`): at the 50th trip, a copy of the tape with 1 or 37 extra blocks gives a left
+  half identical to the original's at every one of the next 3,000 trips. The block count never feeds back: the
+  counter only marks time, and the halt, if any, has to come from the left half alone.
+- **Computation**: a run that resets n to 0 at each trip start (so only the left half costs time) reached
+  1.7*10^10 steps and 14,135 trips without a halt; the left half was then 100,683 cells wide. It is no deeper in
+  real time than `c/longrun.c`.
+
+So the open question is about the left half with a wall on its right that sends back `1 1 1 0 ...` after each
+visit.
+- **Kernel** (`lean/Level.lean`, written by `py/gen_level.py`): the settled block rule of the left half, letter by
+  letter. For Z = `0001`, S = `1011` and P = `1001` and each letter of an incoming bit (`eF eA` for 0,
+  `cD dA eF eA` for 1), assuming the deeper tape answers every letter the block sends as a settled level does
+  (`Ans`), the block gives the expected answer and the stated new content: Z and P pass on the bit flipped, S passes
+  it on unchanged, and a bit 1 swaps Z and S. That is c'_k = 1 + p + c_0 + ... + c_k (mod 2), 18 theorems.
+
+Together: the right half (`trip`) and every settled level (`Level.lean`) are now theorems. What is left for a proof
+is the unsettled front of 60 to 300 cells at the left end: a set of fronts closed under both tokens with no halt.
 
 ## Open, and next steps
 
@@ -85,6 +113,8 @@ chaotic. (Since 25 December: it is linear behind the front, see above. Next: sho
 | `c/longrun.c` | the run from blank tape, with the tape's extent at powers of ten |
 | `c/runhist.c` | the run lengths of the tape at every moment the head reaches a new cell |
 | `c/trfreq.c` | how often each transition is used |
+| `lean/Level.lean`, `py/gen_level.py` | the settled block rule of the left half (kernel) and its generator |
+| `c/autonomy.c` | adds blocks to the counter at one trip and compares the left half at later trips |
 | `c/ctx.c` | counts the tape windows around the head each time a given state reads a given symbol |
 
 ## Deciders tried (F11, 13 November 2026)

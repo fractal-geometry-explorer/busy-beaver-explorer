@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Why only close groups of walls meet in two token queue machines",
+ "text": "In 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB a group of walls keeps its distance to its neighbours except when it stumbles. An exact balance of the distance is right in all 535 meetings that were looked at. About six groups in seven never stumble. Lean proves what single walls lose in the known bad meetings, and that a long stretch of empty tokens could close any distance, so there is no simple bound. Both machines stay open.",
+ "rests": "Measured (group_gaps.py); Lean kernel for single walls (GroupGaps.lean)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

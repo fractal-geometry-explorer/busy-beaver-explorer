@@ -23,8 +23,8 @@
   "route": "proof",
   "target": "unknown",
   "model": "One cycle is a map on the prefix P that uses only K mod 4 (proved) and the remainders of the large gaps inside P. With those remainders taken at random, 5.9 million cycles gave no halt, and the word before the first large gap took only 209 values.",
-  "proof": "Find a closed table for the islands to the right of the first long gap. The leftmost word already has one (83 words, Lean). The first search did not close: it needs blocks of pairs shifted by one cell.",
-  "basis": "claims 'The leftmost word has a closed table of 83 words' (kernel), 'No halt in 125,000 cycles' (computed) and 'Probably a finite table' (heuristic)",
+  "proof": "Show that the head visits the first word only once per cycle. This is checked for all left parts with gaps below 10,000 zeros (5,146,772 words, computed). For longer gaps a proof must exclude that several neighbouring gaps, each about three times the next, are used up almost exactly in the same cycle.",
+  "basis": "claims 'The leftmost word has a closed table of 83 words' (kernel), 'No halt in 125,000 cycles' (computed) and 'The run looks regular, but not by parities alone' (heuristic), 'Complete lists of left parts up to a gap of 10,000 zeros, no halt' (computed)",
   "confidence": "medium"
  },
  "claims": [
@@ -168,20 +168,32 @@
   },
   {
    "level": "trusted",
+   "title": "Long gaps are not interchangeable: no halt-free table with a cut of 65 or less",
+   "text": "A table of tapes in which every gap of at least T zeros is only known by its parity contains a halting tape for every T up to 65, if it covers the machine's own words. Example: the first word and the first 18 islands of cycle 3,084 of the machine's own run, with only the gaps changed, to values from 7,912,364,543 down to 65 zeros lead in one cycle to a gap of 11,868,546,813 zeros with a chain of short gaps behind it; with 67 zeros in place of that long gap the next cycle halts (checked cell by cell). The machine's own run does not do this. It rules out one kind of proof and does not make a halt more likely.",
+   "where": "<code>py/no_cut_works.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "Complete lists of left parts up to a gap of 10,000 zeros, no halt",
+   "text": "Take the part of the tape left of the first gap of at least B zeros, at cycle starts, from cycle 13 of the machine's own run, with both odd remainders of that gap allowed in every cycle. For B = 13, 100, 1,000, 3,000 and 10,000 the list of these parts is finite (83, 979, 117,687, 693,470 and 5,146,772 words). None halts, and the head never crosses a gap on its way back to the right. So a halt needs the head to come back over a gap of at least 10,000 zeros within one cycle. That is not excluded.",
+   "where": "<code>c/leftparts.cpp</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The left end takes 209 words",
    "text": "In 5.9 million cycles in which every gap of 33 or more zeros got a new random odd length, there was no halt, and the word before the first such gap took 209 values. In the machine's own run (accelerated, 2,042 cycles, 10<sup>1,233</sup> steps) every cycle after the fifth has one of these words there. The claim 'The leftmost word has a closed table of 83 words' has since proved a sharper statement.",
    "where": "<code>c/freegaps.c</code>, <code>py/check_map.py far 60</code>"
   },
   {
    "level": "heuristic",
-   "title": "Probably a finite table",
-   "text": "Large gaps act as walls (proved for islands <code>1^3</code>). If each stretch between two walls moves through a finite table, the machine never halts. The leftmost word has such a table (proved, 83 words). With random remainders the left part of the tape showed 32 islands between gaps of 16 or more and no halt in 10 million cycles, and forced coincidences gave more islands but no halt (<code>c/randomgaps.cpp</code>). Missing: a closed table for the islands further right; whether the stretches between later gaps are finite in number (806 were seen in 512,000 cycles and the count still grows slowly). A closure that keeps the right side exactly and cuts the left side at large gaps reached a halt for every cut tried (6 to 41 zeros), on paths the machine does not follow.",
+   "title": "The run looks regular, but not by parities alone",
+   "text": "Large gaps act as walls (proved for islands <code>1^3</code>). A finite table that only knows the parities of the long gaps cannot work for cuts up to 65 (see 'Long gaps are not interchangeable'), so a proof has to use their sizes: a long gap swallows a short chain to its right whole. The leftmost word has such a table (proved, 83 words). With random remainders the left part of the tape showed 32 islands between gaps of 16 or more and no halt in 10 million cycles, and forced coincidences gave more islands but no halt (<code>c/randomgaps.cpp</code>). Missing: a closed table for the islands further right; whether the stretches between later gaps are finite in number (806 were seen in 512,000 cycles and the count still grows slowly). A closure that keeps the right side exactly and cuts the left side at large gaps reached a halt for every cut tried (6 to 41 zeros), on paths the machine does not follow.",
    "where": "README"
   },
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. One cycle is proved to be a map on the prefix that uses only K mod 4. How that map behaves when it is repeated is not understood: the prefix gaps act like a hierarchy of counters whose gaps grow at incommensurate rates, and no invariant is known that keeps <code>B&gt;1 1</code> away. The closest route is the finite table described above.",
+   "text": "Not known. One cycle is proved to be a map on the prefix that uses only K mod 4. How that map behaves when it is repeated is not understood: the prefix gaps act like a hierarchy of counters whose gaps grow at incommensurate rates, and no invariant is known that keeps <code>B&gt;1 1</code> away. The closest route is a finite table for the short words together with a rule on the sizes of the gaps.",
    "where": ""
   }
  ],
@@ -189,6 +201,8 @@
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check.sh",
   "holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check_table.sh      # the closed table of the leftmost word, 3 minutes",
+  "python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/no_cut_works.py 65 67 5 3 5 1 5 3 3 1 7 1 7 7 3 5 3 1 5      # why parities are not enough, 15 seconds",
+  "g++ -O2 -pthread -o leftparts holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/leftparts.cpp && ./leftparts test && ./leftparts 3000      # complete list of left parts, 10 seconds",
   "python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/gen_gadgets.py      # rewrites lean/Gadgets.lean",
   "gcc -O2 -o cyc17 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/cyc17.c && ./cyc17 2000000 12 nojump && ./cyc17 2000000 12",
   "./cyc17 1500000000 60      # 28 cycles, about 2 minutes, 1.5 GB",
@@ -233,6 +247,16 @@
     "level": "kernel",
     "value": "83 words",
     "text": "All that can stand before the first long gap while that gap stays odd and long enough; none of them halts (Lean)."
+   },
+   {
+    "level": "trusted",
+    "value": "sizes matter",
+    "text": "A table that only knows the parities of the gaps of 65 or more zeros always contains a tape that halts, so a proof must use the sizes of the gaps."
+   },
+   {
+    "level": "trusted",
+    "value": "5,146,772 left parts",
+    "text": "All that can stand left of the first gap of 10,000 or more zeros. None halts, whatever the remainders are."
    },
    {
     "level": "kernel",

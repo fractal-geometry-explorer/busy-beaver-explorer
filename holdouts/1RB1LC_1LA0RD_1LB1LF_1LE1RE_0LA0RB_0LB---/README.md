@@ -69,6 +69,11 @@ main block. This answers the first note for later above. Its run is not one of t
 that this machine never halts if the main block stays at least as long as each climb needs. For this machine: `not_halts_sister1`: from rung 0 with M = 1034, reached after 718,109 steps
 (the start by `native_decide`, the rest kernel only). The condition itself, and that the ladder goes on forever, are open.
 
+**A stack of 4/3 counters** (25 December 2026, `lean/Nest.lean` and `lean/Rungs.lean` in the same folder). The head treats each block of the prefix by
+the same rules as the main block, so the tape is a stack of counters, and each rule is proved for all lengths. By `not_halts_sister1_rules` this machine never
+halts if no level ever runs out of triples `010`. That the ladder goes on forever no longer has to be assumed. The condition holds at the
+30,000 stages computed (`py/nest43.py run`) and is open for all stages.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

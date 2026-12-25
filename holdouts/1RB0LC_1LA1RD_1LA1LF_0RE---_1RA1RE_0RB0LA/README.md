@@ -564,13 +564,68 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 | | state A | state B |
 |---|---|---|
 | groups sent: one wall, two, three or more | 436, 102, 54 | 625, 123, 45 |
-| at the right end alone, no bad meeting before | 115 | 134 |
-| at the right end alone, after a bad meeting | 52 | 66 |
-| meets another group on the way | 128 | 144 |
-| meets the right end while a group is still there | 82 | 96 |
+| at the right end alone, no bad meeting before | 116 | 135 |
+| at the right end alone, after a bad meeting | 56 | 70 |
+| meets another group on the way | 134 | 151 |
+| meets the right end while a group is still there | 71 | 84 |
 | all its walls gone on the way | 69 | 68 |
 
-- *Next.* Which groups meet: a table of pairs of groups by their distance, as for single walls, and whether the distances at which they meet stay bounded.
+- *Correction.* The first version of `groups.py` took the whole row behind an odd piece of tape for part of the walls, and so joined some groups too early. Its numbers at the left end were right,
+  since joined groups are worked out exactly too, but the counts were slightly off. The table above has the corrected ones; the test against the plain runs was repeated.
+
+**Which groups meet** (`py/group_meetings.py`, measured; `lean/GroupMeetings.lean`, proved in the kernel).
+
+- *Distance.* Two groups meet when a visit to the one behind needs the walls of the one in front. First 40,000 tokens from blank tape:
+
+| tokens taken | state A: meetings, new kinds, most visits apart | state B |
+|---|---|---|
+| 0 to 1,000 | 71, 67, 10 | 71, 67, 10 |
+| 1,000 to 2,000 | 13, 7, 8 | 15, 8, 8 |
+| 2,000 to 4,000 | 45, 36, 8 | 48, 36, 8 |
+| 4,000 to 8,000 | 5, 1, 6 | 36, 19, 6 |
+| 8,000 to 16,000 | 36, 19, 6 | 52, 37, 7 |
+| 16,000 to 32,000 | 53, 38, 7 | 77, 51, 7 |
+| 32,000 to 40,000 | 7, 5, 6 | 6, 2, 5 |
+
+  "Visits apart" counts the visits of the head between the sending of the two groups. At most 7 tokens are between the groups when they meet.
+- *Kinds.* A kind is the walls behind, the tokens between and the walls in front. There are 220 kinds in 535 meetings, and new ones keep coming, so a finite table of whole groups is not in sight.
+- *Table* (`group_meetings`): 19 of the commonest kinds, 144 meetings, with the row after one visit for every rest of the tape. Two single walls often go on as one: U 1 1 H becomes 1 2 N0 0.
+
+**Why the distance stays small** (`py/group_gaps.py`, measured; `lean/GroupGaps.lean`, proved in the kernel).
+
+- *Closing a distance.* At a visit without a bad meeting a group takes two tokens, leaves two and lets the visit through; both distances stay. At any other visit it closes the
+  distance in front by (tokens taken) - 2 (visits let through) and the one behind by 2 - (tokens left).
+- *Balance.* When two groups meet, the tokens left at the left end between the sending of the two (two for each visit, less those taken there) = tokens still between them
+  + tokens closed by the group behind + tokens closed by the one in front + 2 (walls sent together in the front one). If a third group between them is gone, what it closed counts for the one in front.
+  Right in all 230 and 305 meetings of the first 40,000 tokens taken.
+- *How much.* In a meeting the group behind had closed -1 to 5 tokens, mostly 0, and the one in front 0 to 6. A stumble is a run of visits that change a distance:
+
+| groups by the number of stumbles | 0 | 1 | 2 | 3 | 4 |
+|---|---|---|---|---|---|
+| state A | 1,472 | 173 | 26 | 6 | 1 |
+| state B | 1,453 | 215 | 36 | 14 | 1 |
+
+  The commonest stumble closes one token in front and one behind (139 of 247 and 179 of 333).
+- *A single wall* (`table_cost`): in the 40 bad meetings of `BadMeetings.lean` it leaves as many tokens as it takes and holds back 1 to 4 visits, which closes 2 tokens for each, both sides together.
+- *No bound for every row* (`empty_stretch`): in front of 3n + 2 empty tokens a wall holds back n + 1 visits, for every n and every rest. In the runs there are up to 10 empty tokens in a row, see below.
+- So the distance is small because groups stumble rarely, not because of a law that brings it back.
+
+**Stretches of empty tokens** (`py/empty_stretches.py`, measured; `lean/Stretch.lean`, proved in the kernel).
+
+- *Correction.* The first version of the section above said that there were never more than 5 in a row. That looked only between the groups and only every 20 tokens taken.
+- *Clean walls* (`clean_short`, `clean_short_end`) leave at most 3 in a row, on the way and at the right end. A wall that comes to 4 or more has a bad meeting (`long_bad`).
+- *A wall can dissolve* (`dissolves`): in front of 0 1 0 1 it leaves 2 1 0 0 0 0 after three visits, one of which comes through. In front of n more empty tokens that makes n + 4 in a row, for every n and
+  every rest. So no fixed bound holds for every row.
+- *In the runs*, looked at after every visit, the longest stretch for every 5,000 tokens taken (3 stands for three or fewer):
+
+| tokens taken / 5,000 | 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10 | 11 | 12 |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| state A | 10 | 7 | 7 | 7 | 3 | 6 | 3 | 7 | 7 | 7 | 3 | 3 |
+| state B | 10 | 7 | 7 | 6 | 7 | 7 | 7 | 3 | 10 | 3 | 3 | 3 |
+
+- *One or two walls* over 57,120 regular rows leave at most 9 in a row, and never more when the row gets longer.
+- *Open.* Whether many walls, one after the other, can make a stretch grow again and again.
+- *Next.* How a stretch goes away again: what the next wall leaves of a stretch of 4 to 10 empty tokens.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

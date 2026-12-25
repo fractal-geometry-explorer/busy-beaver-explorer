@@ -204,6 +204,42 @@ is an estimate with a margin, -3 C_i/4 + 200). The closest it comes is M = 2.25 
 halts, and a rung without its last block is a rung; 53,529 rungs computed), and that M stays above K. The second is about how
 long the remainders of a 4/3 map can avoid 0 mod 3, and no method for that is known. This is a reduction, not a decision.
 
+## The whole table is a stack of 4/3 counters (25 December 2026)
+
+`lean/Nest.lean` (with the generated pieces `lean/NestPieces.lean`) and `lean/Rungs.lean`; `py/nest43.py` writes the pieces, tests the rules
+against the table and runs them.
+
+**The model.** A prefix is a list of blocks: `w([])` is blank and `w(a :: L) = 1^a 0 w(L)`, read leftwards. When the head goes into the first block, it
+treats this block as it treats the main block, with the triples `010` just left of the main block on the other side. So right of
+the head stands a stack of levels: a junction (`1 1 0`, `1 0` or `0`), a number of triples, then the next level, and at last the right end of the tape.
+
+**Proved in Lean for all lengths** (`rule_ok`; kernel, axioms propext and Quot.sound). In a level, with `1^n 0 1^a 0 w(L)` left of the head, every trip
+moves the junction on by one form, and one of the three steps uses a triple:
+
+| n | what happens |
+|---|---|
+| n = 1 mod 3 | n + 1 |
+| n = 2 mod 3 | the head goes into the block a: a new level with (n + 1)/3 triples |
+| n = 0 mod 3, n > 0 | n - 3, and a + 4: this is the 4/3 |
+| n = 0 | by the junction: the level ends with the blocks a + 1, or 2 and a + 1, in the prefix, or the head stays in the block with n = a + 4 |
+
+When a level ends, its triples become 1s of the level behind. The main block follows `idle_run`, `to_door` and `last_run`.
+
+- `not_halts_blank_rules`, `not_halts_sister1_rules`, `not_halts_sister2_rules`: if the rules always have an answer, the machine never halts, for the
+  three holdouts with this table. The rules have no answer only when a level has no triple left where one is needed, or when the main block is
+  shorter than 12. The first of the two open hypotheses above, that the ladder goes on forever, is no longer needed: inside the rules
+  no visit halts.
+- `loop`: nine 1s of a block become twelve of the next one, for one triple. `block_nine`, `block_three`, `block_six`: what a first block divisible by 3
+  becomes, for all lengths.
+
+**Computed.** 5,000 random prefixes agree with the table (`nest43.py check`). In 4,164 more a level ran out of triples; there the rules say nothing, and the
+table halts on 249 of them. So a halt during a visit was seen only after a level had run out. The three runs follow the rules for 30,000 stages each
+without that happening (`nest43.py run`, two seconds), with at least 5.3 times the triples used in every visit; the first 1,500 stages of each agree
+with `ladder.py`.
+
+**What is still open.** That no level ever runs out, which is a question about remainders under a 4/3 map. The same structure holds for the 3/2 table of
+`1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---`.
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

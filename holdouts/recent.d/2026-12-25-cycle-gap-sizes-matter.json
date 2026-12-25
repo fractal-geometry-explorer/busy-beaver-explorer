@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "dead-end",
+ "title": "Parities of the long gaps are not enough for a cycle machine",
+ "text": "For 1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA--- the plan was a finite table of tapes in which long gaps are only known by their parity. An explicit tape shows that for every cut up to 65 zeros such a table contains a halting tape: 18 gaps, each about three times the next, are used up almost exactly in one cycle, and replacing the one long gap that is left by 67 zeros makes the next cycle halt. The machine's own run avoids this because a long gap swallows a short chain behind it whole, so a proof has to use the sizes of the gaps.",
+ "rests": "C++ and Python runs (trusted); the halt was also run cell by cell",
+ "machines": [
+  "1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---"
+ ]
+}

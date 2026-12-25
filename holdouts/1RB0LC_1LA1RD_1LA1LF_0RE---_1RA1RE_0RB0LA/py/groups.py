@@ -1,8 +1,8 @@
 """groups.py : the walk of the left end with bad meetings, for the whole run from blank tape.
 
-    python3 groups.py               about 90 seconds
+    python3 groups.py               about 6 seconds
     python3 groups.py 20000         that many tokens taken in each run
-    ./walk A 3e9 all > numbers; python3 groups.py A numbers     compare with the numbers of a plain run (c/walk.cpp), about 90 seconds
+    ./walk A 3e9 all > numbers; python3 groups.py A numbers     compare with the numbers of a plain run (c/walk.cpp), a few seconds
 
 The program of round_walk.py stops at the first bad meeting.  This one goes on.  The tape is a list of groups of walls with settled tokens
 between them.  A visit of the head reaches a group only through the tokens in front of it, so each group can be worked out by itself:
@@ -15,6 +15,7 @@ it is the end of the tape, the group goes on together with the end.  Nothing is 
 import sys
 from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
+from functools import lru_cache
 
 from queue_map import STARTS
 from right_end import front, pieces, text, trip
@@ -22,7 +23,34 @@ from trip_rules import Unknown, token
 from walk_rule import SKIP, on_the_map
 
 MARK = 9                            # a token that does not occur; behind it one more token shows that a visit came through
-FEW, MANY = 3, 30                   # tokens behind a group: too few to go on alone, as many as it is shown
+FEW, SHOWN = 3, (8, 30)             # tokens behind a group: too few to go on alone, as many as it is shown
+ODD = 100                           # cells of an odd piece
+
+
+def cut(cells):
+    """the pieces of a row; an odd piece ends where the rest can be read as pieces again"""
+    row = pieces(cells)
+    if row and not token(row[-1]) and row[-1][0] == '?':
+        odd = row[-1][1]
+        for i in range(1, min(len(odd), ODD)):
+            rest = pieces(odd[i:])
+            if token(rest[-1]) or rest[-1][0] != '?':
+                return row[:-1] + [('?', odd[:i])] + rest
+    return row
+
+
+@lru_cache(1 << 18)
+def shown(rule, row):
+    """the row by this rule with a marked token behind it: the new row and the visits that came through, None if the mark is reached"""
+    try:
+        new = cut(text(rule(pieces(text(list(row) + [MARK, 0])))))
+    except Unknown:
+        return None
+    if MARK not in new[:-1]:
+        return None
+    at = new.index(MARK)
+    through = len(new) - at - 2
+    return (new[:at], through) if new[at + 1:] == [1] * through + [0] else None
 
 
 class Group:
@@ -31,6 +59,11 @@ class Group:
     def __init__(self, walls, tokens, owed=0, end=False):
         self.walls, self.tokens, self.owed, self.end = walls, tokens, owed, end
         self.bad = False                # it has had a bad meeting
+        self.ahead = self.behind = 0    # by how many tokens it has closed the distance to the group in front and to the one behind (group_gaps.py)
+        self.closed = 0, 0              # the same, at the last visit
+        self.shown = self.sent = 0      # tokens it was shown at the last visit; how many walls were sent together
+        self.first = self.last = 0      # when its first and its last walls were sent, in visits of the head at the left end
+        self.made_first = self.made_last = 0    # the same, in tokens left there: two for each visit, less those that were taken
 
 
 def split(row):
@@ -47,7 +80,10 @@ def split(row):
 class Tape:
     def __init__(self, tokens):
         self.groups = [Group([], list(tokens))]     # the first one is only the tokens at the left end
-        self.count = Counter()
+        self.count, self.visits = Counter(), 0
+        self.made = 0
+        self.meetings = []              # visits between the two groups, the walls behind, the tokens between, the walls in front, tokens in front of these;
+                                        # tokens left at the left end between the two, tokens closed by the group behind and by the one in front, walls sent together in the one in front
 
     def more(self, i):
         """more tokens behind group i, or one group less; False if the group stands with the end already"""
@@ -73,6 +109,10 @@ class Tape:
             return False
         h = self.groups.pop(i + 1)
         self.count['meets the end while a group is still there' if h.end else 'meets another group on the way'] += 1
+        if not h.end:
+            self.meetings.append((g.first - h.last, tuple(g.walls), tuple(g.tokens), tuple(h.walls), tuple(h.tokens),
+                                  g.made_first - h.made_last, g.ahead, h.behind, h.sent))
+        g.first, g.made_first, g.ahead = h.first, h.made_first, h.ahead
         g.walls += g.tokens + h.walls
         g.tokens, g.owed, g.end, g.bad = h.tokens, h.owed, h.end, g.bad or h.bad
         return True
@@ -82,25 +122,20 @@ class Tape:
         g = self.groups[i]
         while not g.end:
             if len(g.tokens) >= FEW:
-                shown = g.tokens[:MANY]
-                try:
-                    row = rule(g.walls + shown + [MARK, 0])
-                    if MARK in row[:-1]:
-                        at = row.index(MARK)
-                        if row[at + 1:] != [1] * (len(row) - at - 2) + [0]:
-                            raise Unknown('mark')
-                        g.tokens = g.tokens[MANY:]
-                        return row[:at], len(row) - at - 2
-                except Unknown:
-                    pass
+                for many in SHOWN:
+                    got = shown(rule, tuple(g.walls + g.tokens[:many]))
+                    if got:
+                        g.shown = min(many, len(g.tokens))
+                        g.tokens = g.tokens[many:]
+                        return got
             self.more(i)
-        return rule(g.walls), 0
+        return pieces(text(rule(pieces(text(g.walls))))), 0
 
     def visit(self, i, times):
         """so many visits to group i and all behind it; the tokens it leaves in front go to group i - 1"""
         g, before = self.groups[i], self.groups[i - 1]
         while times:
-            row, through = self.seen(i, lambda r: pieces(text(trip(r))))
+            row, through = self.seen(i, trip)
             times -= 1
             if g.end:
                 if all(token(x) for x in row) and row[-1] == 0:
@@ -116,17 +151,24 @@ class Tape:
             left, g.walls, behind = split(row)
             before.tokens += left
             g.tokens = behind + g.tokens
+            g.closed = g.shown - len(behind) - 2 * through, 2 - len(left)
+            g.ahead += g.closed[0]
+            g.behind += g.closed[1]
             g.bad = g.bad or any(not token(x) and x[0] in 'GHJ?' for x in g.walls)
             if not g.walls:
                 before.tokens += g.tokens
                 before.owed = g.owed + times
                 self.groups.pop(i)
+                if i < len(self.groups):        # the group in front takes over its part of the distance
+                    self.groups[i].behind += g.ahead + g.behind + 2 * g.sent + g.made_last - g.made_first
                 self.count['gone on the way'] += 1
                 return
 
     def take(self):
         """the first token, by a visit"""
         first = self.groups[0]
+        self.visits += 1
+        self.made += 1                  # two are left, one is taken
         first.owed += 1
         while not first.tokens:
             self.more(0)
@@ -138,9 +180,14 @@ class Tape:
         g = Group([], first.tokens, first.owed)
         self.groups[0] = Group([], [])
         self.groups.insert(1, g)
+        g.first = g.last = self.visits
+        g.made_first = g.made_last = self.made
+        g.sent = j
+        self.visits += j
+        self.made += 2 * j
         self.count['one wall' if j == 1 else 'two walls' if j == 2 else 'three or more'] += 1
         for _ in range(j):
-            row, through = self.seen(1, lambda r: pieces(text(front(r))))
+            row, through = self.seen(1, front)
             if g.end:
                 g.walls = row
                 continue
@@ -161,6 +208,8 @@ class Tape:
         if j:
             self.send(j)
         if j or z:
+            self.visits += 2
+            self.made += 4
             self.groups[0].owed += 2
             return j + z - 1, z
         return self.take(), z
@@ -177,7 +226,7 @@ def run(job):
         if skip == z == 0:
             steps.append((SKIP, new))
         j = new
-    return name, steps, tape.count
+    return name, steps, tape
 
 
 def check(job):
@@ -208,11 +257,11 @@ def main():
     with ProcessPoolExecutor() as pool:
         runs = pool.map(run, [(name, n) for name in STARTS])
         maps = pool.map(check, [(name, 400) for name in STARTS])
-        for (name, steps, count), other in zip(runs, maps):
+        for (name, steps, tape), other in zip(runs, maps):
             good = steps[:len(other)] == other
             ok = ok and good
             print(f'{name}: {len(steps)} tokens taken; the first {len(other)} compared with the map: {"right" if good else "WRONG"}')
-            for what, times in count.most_common():
+            for what, times in tape.count.most_common():
                 print(f'  {what}: {times}')
     sys.exit(not ok)
 

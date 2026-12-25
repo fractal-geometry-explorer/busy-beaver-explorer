@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Stretches of empty tokens in two token queue machines",
+ "text": "In 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB a wall without a bad meeting leaves at most three empty tokens in a row, and four or more always cause a bad meeting. Lean proves both, and also that a wall can dissolve and make a stretch of any length four tokens longer. In the first 60,000 tokens of both runs the longest stretch has ten; an earlier count of five was too low. Both machines stay open.",
+ "rests": "Lean kernel (Stretch.lean); measured in the runs (empty_stretches.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}
