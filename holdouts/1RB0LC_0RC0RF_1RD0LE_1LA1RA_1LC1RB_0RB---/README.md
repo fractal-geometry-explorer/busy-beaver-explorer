@@ -252,6 +252,13 @@ end at cycles 7,133,237, then 84,359,044, then 196,970,858, then 130,111,058,235
 in each the other gates followed have at least 8,120 words (the third gate, which does not change), so no two short
 gates met. This covers only the front gates that were followed, not those far behind, and it is not yet a reason for all time.
 
+**The doubling is proved** (`lean/Doubling.lean`; notes, last section). As long as no gate is short, the numbers of one gate follow
+from those of the gate in front by a short recurrence. For that recurrence it is a theorem that a gate repeats with at most
+twice the period of the gate in front (three times, at the first step), so the j-th with period 3·2ʲ, its length up
+to a constant change. This is true from any starting lengths, so in every new pattern too. That the machine follows the recurrence is
+checked against the simulator's rules (`py/doubling_check.py`, 22 gates, 6,000 cycles) and not yet derived from the tape in
+Lean. The theorem does not say which gates shrink.
+
 ### In Lean: the frontier rules and the cycle
 
 The rules of the frontier are now theorems, for every length and every tape around them (no `sorry`, no

@@ -96,6 +96,12 @@
    "where": "<code>lean/Turns.lean</code> (from <code>py/turns.py</code>)"
   },
   {
+   "level": "kernel",
+   "title": "The periods of the gates double (theorem about the gate recurrence)",
+   "text": "While no gate is short, the words, parity and visits of a gate at successive crossings by the marker follow from those of the gate in front by a recurrence of three lines. Proved for this recurrence, from any starting values: if a gate repeats with period P (its length up to a constant), the next one repeats with period 2P, or 3P when 3 does not divide P. So the j-th gate behind one with period 1 repeats with period 3&middot;2<sup>j</sup>. That the machine follows the recurrence is not derived from the tape in Lean; it is compared with the simulator's rules on 22 gates over 6,000 cycles, without a mismatch. The theorem does not say which gates shrink, so it does not decide the machine.",
+   "where": "<code>lean/Doubling.lean</code>, <code>py/doubling_check.py</code>; <code>decode/NOTES.md</code>, last section"
+  },
+  {
    "level": "trusted",
    "title": "To 2&middot;10<sup>11</sup> steps the run is 15 sweep rules and 22 turns",
    "text": "In the first 2&middot;10<sup>11</sup> steps from blank tape, 99.9939% of the steps are copies of the 15 sweep rules and the rest are the 22 turns; no new kind of turn appears after step 751,293. It is not proved that the list stays complete. A halt needs a configuration that no rule and no listed turn fits.",

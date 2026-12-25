@@ -161,6 +161,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Cut the run wherever a copy of a sweep rule starts at the head; the stretches in between are the turns. The 22 kinds seen in the run, and 5 more from the partner's run, are each proved as a rule for every tape around: a turn reads only the cells it visits. None contains the halting transition.</p>
         <p class="where"><code>lean/Turns.lean</code> (from <code>py/turns.py</code>)</p>
       </div>
+      <div class="card">
+        <h3>The periods of the gates double (theorem about the gate recurrence)</h3>
+        <p>While no gate is short, the words, parity and visits of a gate at successive crossings by the marker follow from those of the gate in front by a recurrence of three lines. Proved for this recurrence, from any starting values: if a gate repeats with period P (its length up to a constant), the next one repeats with period 2P, or 3P when 3 does not divide P. So the j-th gate behind one with period 1 repeats with period 3&middot;2<sup>j</sup>. That the machine follows the recurrence is not derived from the tape in Lean; it is compared with the simulator's rules on 22 gates over 6,000 cycles, without a mismatch. The theorem does not say which gates shrink, so it does not decide the machine.</p>
+        <p class="where"><code>lean/Doubling.lean</code>, <code>py/doubling_check.py</code>; <code>decode/NOTES.md</code>, last section</p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">

@@ -348,7 +348,38 @@ there the short gate is the last one followed, so it is not claimed.
 **What it means.** (1) A gate can run out only by drifting for a time of about its length, and the lengths grow quickly with depth, so
 the events come from the front outwards, ever more rarely. (2) Danger needs a neighbour below 15 words in the same few cycles.
 If the lengths then are like unrelated numbers, that chance is about 15 over the neighbour's length, at an event with
-neighbours of 10^7 words or more. That is an estimate, not a proof. (3) A proof could try the doubling: if gate j comes back
-after its period with words + flag changed by an odd number, the next period is the mirror image, w_j is exactly 1/2, and gate
-j + 1 has twice the period. That gives drift 0 for all far gates in the first pattern. After an event it does not hold for every
-gate (see the second row), and that is the open part, together with the gates newly made at the far end.
+neighbours of 10^7 words or more. That is an estimate, not a proof. (3) The doubling itself is proved now
+(next section). It explains why the skipping works in every pattern, but not which gates shrink: that is open, together
+with the gates newly made at the far end.
+
+# The period doubling, proved (25 December 2026)
+
+`lean/Doubling.lean`. While no gate is short, the marker crosses each gate once per cycle. For gate j and crossing i let
+n(i) be its words just before, f(i) its flag, a(i) = (n(i) + f(i)) mod 2 (1: the marker leaves a waiting frontier behind),
+and t(i) the visits it gets until crossing i + 1. The gate behind it has m, b, u in the same way. Then
+
+    2 u(i) = t(i) + n(i+1) + a(i+1) - 3 a(i) - 1            visits handed on
+    m(i+1) = m(i) + b(i) - a(i+1)                            words
+    b(i+1) = m(i+1) + 1 + b(i) + u(i)   mod 2                parity
+
+The first line is where the halves in the rules (every second visit is handed on; a crossing gives about n/2 visits) add up:
+the flag f cancels (`visits_next`). So the only thing that is not linear is taking the last bit.
+
+**Why the period doubles.** Let the gate in front repeat with period P: a the same, n and t up to a constant. Then u changes by
+a constant s over P as well. Let d(i) be b(i+P) - b(i) mod 2. The two lines for m and b give d(i+2) = d(i+1) + d(i) mod 2: the
+Fibonacci numbers mod 2, that is 0 0 0 ... or 1 1 0 1 1 0 ... So d repeats with period 3, whatever s is. If 3 divides P,
+then d(i+P) = d(i), so b(i+2P) = b(i): the gate behind repeats with period 2P (`doubling`), and with P itself exactly
+when d = 0. If 3 does not divide P, three terms add up to 0 and the period is 3P (`tripling`). Behind a gate of period 1 the
+j-th gate therefore repeats with period 3 * 2^j (`all_gates`), and its length after k periods is n + k c
+(`after_periods`), which is what the skipping in `py/chain.py` uses. It holds from any starting lengths and flags, so in
+every pattern, also after an event.
+
+**What is proved and what is not.** From the recurrence on, everything is a Lean theorem. `visits_next` derives the first line
+from the counts in the rules of `FrontierGate.lean`, written there as plain arithmetic. That the blocks of visits of
+neighbouring gates interleave as described (a waiting phase is over before the next crossing, which needs long gates) is not
+derived in Lean from the tape; `py/doubling_check.py` compares all three lines with the simulator's rules on gates 2 to 23 of the
+real front, 6,000 cycles: no mismatch.
+
+**What it does not say.** Over a doubled period two of every three bits are flipped, not all of them, so the drift need not
+be 0, and after an event it often is not. A gate loses at most one word per cycle, so one of L words lasts at least about L
+cycles. Two neighbours running out together is not excluded by this.
