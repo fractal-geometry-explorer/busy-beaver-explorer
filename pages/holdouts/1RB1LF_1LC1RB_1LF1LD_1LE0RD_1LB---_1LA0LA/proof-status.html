@@ -126,6 +126,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>Only a right-end event can halt</h3>
+        <p>From every wall visit, that is, whenever the head stands on blank tape at the growing end, there is no halt before the next right-end event (<code>safe_return</code>, <code>sister_halts_iff</code>). So a halt can only come between a right-end event and the next wall visit.</p>
+        <p class="where"><code>holdouts/1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/lean/Return.lean</code>, <code>lean/Edge.lean</code>; README section 'What it does'</p>
+      </div>
+      <div class="card">
         <h3>The pair moves</h3>
         <p>With X = 10, Y = 11, O = 00: F moving left swaps X and Y and turns round on a blank pair (<code>reflect</code>, <code>flipX0/1</code>, <code>flipY0/1</code>); <code>Y B&gt; X X</code> becomes <code>&lt;F Y Y Y</code> (<code>turn0/1</code>); <code>Y B&gt; X Y<sup>d</sup> X</code> becomes <code>X O<sup>d-1</sup> Y Y Y B&gt;</code> (<code>digit1</code>, <code>digit</code>). For every count and every surrounding tape.</p>
         <p class="where"><code>lean/Rules.lean</code> (from <code>py/rules.py</code>)</p>

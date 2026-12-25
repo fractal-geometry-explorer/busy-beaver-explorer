@@ -76,6 +76,9 @@ So this machine **does not halt before its next right-end event** (`sister_edge`
 find no such event before wall visit 10^(8.73*10^146); that part is trusted, not proved. If the event never comes, the machine never halts. At a later event the same test
 decides at once whether a halt is possible before the one after it.
 
+`safe_return` in `lean/Return.lean` there makes this general, by the kernel alone: from **every** moment at which the head stands on blank tape at the growing end (every wall visit), there is no halt before
+the next right-end event. So a halt can only come between a right-end event and the next wall visit. The question for this machine is only whether every right-end event is survived.
+
 Near-twin: [`1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA`](../1RB1LF_1LC1RB_1LE1LD_1LB0RD_1LF---_1LA0LA/README.md): the same table with C, D, E wired differently. The recursion G, the four
 phases and their step counts are the same for both; the right-end events differ.
 

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA--- and its mirror: only a collapse can halt",
+ "text": "Proved in Lean for 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA--- and for 1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA, the same table in the mirror with another start: once the head stands on blank tape at the growing end, there is no halt before it next runs past the opposite end. So none of their counters can halt by itself. A halt can only come in a collapse (in the second machine, a right-end event) or on the way back from it. Whether every collapse is survived is open.",
+ "rests": "Lean (lean/Return.lean of 1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---), kernel only",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---",
+  "1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA"
+ ]
+}

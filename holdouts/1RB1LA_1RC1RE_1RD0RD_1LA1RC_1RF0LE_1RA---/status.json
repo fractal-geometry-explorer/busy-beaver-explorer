@@ -204,6 +204,12 @@
   },
   {
    "level": "kernel",
+   "title": "Only a collapse can halt",
+   "text": "From every step of the run at which the tape from the head to the right is blank, there is no halt before the head goes left of all cells visited so far (<code>safe_return</code>). So no counter, first, second or later, can halt while its left end lasts. A halt can only come after a visit to the left edge and before the next return to the blank right end.",
+   "where": "<code>lean/Return.lean</code>; README section 'What a halt needs'"
+  },
+  {
+   "level": "kernel",
    "title": "Any row on the grid is crossed after a collapse",
    "text": "The counter that is rebuilt in a gap meets any untouched row whose zeros lie at even distances from the left edge in state C, and the head runs over all of it (<code>cross_any</code>). This holds for every length of the gap and every such row, as long as the left part answers the packets needed. With zeros at odd distances there is no halt before the next visit to the left edge (<code>halt_needs_01</code>). Open is what happens when the left part stops answering.",
    "where": "<code>lean/AnyRow.lean</code>, <code>lean/Front.lean</code>; README section 'What a halt needs'"
