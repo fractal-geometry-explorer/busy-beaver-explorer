@@ -713,7 +713,8 @@ python3 holdouts/1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE/py/partner.py check 1
 than 200 steps, a tape up to two extra 1s at the right end. They halt together unless some arrival at the right end is bad
 (`halts_iff_of_never_bad`, kernel only, in the first machine's `lean/Link.lean`). The first 26 arrivals are good (`native_decide`; 14 by
 the kernel). For other left words bad arrivals exist and the runs part, so this is not yet an equivalence; see the first
-machine's README, "The link".
+machine's README, "The link". Later the same day: both follow one explicit map
+from epoch to epoch, and neither halts if it can always be applied (`epoch_sound`, `never_halts`, `lean/Reset.lean`; 40 epochs checked).
 
 ## One wall counter, two starts (25 December 2026)
 
