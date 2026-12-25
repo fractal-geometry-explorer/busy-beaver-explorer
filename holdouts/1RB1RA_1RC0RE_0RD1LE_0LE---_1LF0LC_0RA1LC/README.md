@@ -47,9 +47,10 @@ pattern, so **the machine halts if and only if B meets `0 0 1`** (two adjacent z
 left-to-right finite-state map on the word right of the head (`py/stack.py`, `pass_map`, checked against the rules on
 200,000 random words and against the raw machine cell for cell). In sampled real trips every 0 inside the word sits in `3 0 1` (rarely `1 0 1`).
 Window languages (4 to 8 entries) are not closed under the map; fronts placed at random never halt unless a `0` front
-touches another front. Later (24 December): no minimum gap seems to be needed. Every tested word made of the entries
-1, 3, 4, each 4 directly after a 1, is safe, and the run from blank tape is in this set at its first trip; proving the
-set safe would decide the machine. See the last section of [decode/FRONTS-PUSHDOWN.md](decode/FRONTS-PUSHDOWN.md).
+touches another front. **Words of the right form can halt (25 December).** For a while it seemed that every word made of
+1, 3, 4, each 4 directly after a 1, is safe, which would have decided the machine. It is false: six fronts at distances 3938, 984, 245, 61, 15 and 6 before two touching walls halt,
+after 18,315,244,834 steps of the machine itself (`decode/oneway/halting_tape.c`). The distances are in ratio 4, so all fronts arrive at once, and changing one of them by a single copy removes the halt.
+The run from blank tape has never been near such a train. See "A train of fronts that halts" in [decode/STACK.md](decode/STACK.md).
 The rule about the 4s is needed: without it some words halt (`5 4134314434444414` in trip 295; 25 December). A halt needs `2 2` in the word at some
 earlier time (proved in `lean/HaltNeeds22.lean`), which the run from blank tape has not shown in 300 million trips (`decode/oneway/jump.cpp`).
 Words made only of the pairs `1 3` and `1 4`, where the run starts, avoid it up to 16 pairs, but some with 25 pairs or more reach it. See "What a halt needs", "From birth to birth", "A second front", "Even pairs", "Separated walls", "At one fixed place" and "The claim about separated walls is false" in [decode/STACK.md](decode/STACK.md).
@@ -60,7 +61,7 @@ Words made only of the pairs `1 3` and `1 4`, where the run starts, avoid it up 
 
 - A proof must control the order in which trips reach a wall. Words in general can send any order, and the right one pushes separated walls together, so no argument that looks only at the gaps between walls can work.
 - Test any new claim about words with chosen orders of trips, not with random words. Random tests missed the 103-entry counterexample (`decode/oneway/even_pair_word.py`).
-- Pick it up again with a law for the orders that the blank-tape run itself sends, or with a way to build a word for a given order step by step. The second could give a halt behind separated walls. See "Next steps" in [decode/STACK.md](decode/STACK.md).
+- Words of the right form do halt when the distances between fronts are tuned (see above). Pick it up again only with a law for the distances in the blank-tape run itself. See "Next steps" in [decode/STACK.md](decode/STACK.md).
 
 Older ideas:
 

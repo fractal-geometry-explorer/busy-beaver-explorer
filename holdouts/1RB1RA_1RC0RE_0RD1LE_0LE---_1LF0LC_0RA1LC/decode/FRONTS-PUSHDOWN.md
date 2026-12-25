@@ -135,3 +135,6 @@ A first version of the sideways program closed without a halt and was wrong: it 
 
 **Update (25 December 2026).** Some words of L0 do reach the first stage of a halt, for example `2 3131141111414141141413` in trip 215. No word of L0 is known
 to halt, but the tests above no longer make it likely that all are safe. See "What a halt needs" in [STACK.md](STACK.md).
+
+**Settled (25 December 2026): some words of L0 halt**, for example `5[17000] 1[3938] 3[984] 11[245] 3[61] 1[15] 1[6] 14 14 [4] 14`, checked on the machine itself. The spacing of the fronts does matter.
+See "A train of fronts that halts" in [STACK.md](STACK.md).
