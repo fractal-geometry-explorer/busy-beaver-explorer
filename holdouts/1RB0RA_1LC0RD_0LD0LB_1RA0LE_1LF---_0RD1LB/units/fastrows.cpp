@@ -1,6 +1,8 @@
 // A simulator that crosses a whole alternating stretch in one move.  At each new cell on the left the tape is read as a row of units.
 // usage: fastrows STEPS print [EVERY]          the run from blank tape, the rows in the format of snap.c, one of EVERY
 //        fastrows STEPS                        for each decade of steps: how often each small gap occurs, by the kinds of the two units
+//        fastrows STEPS groups                 the same, and at the end the groups of whole units with fewer than 14 free cells
+//                                              between neighbours: how often each size occurs, and each group of 3 or more
 //        fastrows test left_units.txt ROWS SEED VISITS
 //                 random rows: left edge, 0 to 8 units far apart, then two units settled as in the table of neighbours.  The gaps of the two,
 //                 as long as the units in front stay 28 cells or more apart from each other and from the two; on the right the head just turns.
@@ -29,7 +31,7 @@ struct Sim{ int W[6][2],D[6][2],S[6][2]; Stack L,R; ll n=0,p=0,lo=0,moves=0; int
       if(w[i][2]&&w[i][1]==3&&i+1<w.size()&&!w[i+1][2]&&(w[i+1][1]==2||w[i+1][1]==4)){ i++; u.push_back({g,(int)w[i][1],w[i][0]-e}); e=w[i][0]+w[i][1]; }
       else u.push_back({g,w[i][2]?(w[i][1]==2?1:9):w[i][1]==2?0:w[i][1]==4?3:9,0}); } }
   void print(){ read(); ll e=0; printf("%lld",n-1); for(auto&x:w){ if(x[0]>e) printf(" %lld",x[0]-e); printf(" %c%lld",x[2]?'I':'O',x[1]); e=x[0]+x[1]; } if(cells>e) printf(" %lld",cells-e); puts(""); } };
-static map<array<int,6>,ll> H; static map<string,ll> lone; static int cl(ll g){ return g<20?g:20+g%4; } static bool whole(const U&x){ return x.kind==2||x.kind==4; }
+static map<array<int,6>,ll> H; static map<string,ll> lone; static map<int,ll> G; static map<string,ll> Tr; static int cl(ll g){ return g<20?g:20+g%4; } static bool whole(const U&x){ return x.kind==2||x.kind==4; }
 static void note(const U&x,const U&y){ if(whole(x)&&whole(y)) H[{x.kind,(int)min(x.mid,2ll),y.kind,(int)min(y.mid,4ll),(int)(y.gap%4),cl(y.gap)}]++; }
 static void table(){ for(auto&h:H){ for(int x:h.first) printf("%d ",x); printf("%lld\n",h.second); } for(auto&l:lone) printf("lone %s %lld\n",l.first.c_str(),l.second); H.clear(); lone.clear(); fflush(stdout); }
 static bool settled(const string&a,const string&b,int g){ bool f=a.substr(a.size()-4)=="0000"; if(b=="11100") return g==(f?0:2); if(b=="1110100"||b=="1110000") return a=="11100"?g==2:g%2==0; return g==(f?2:0); }  // the table
@@ -43,8 +45,13 @@ int main(int c,char**v){ if(c<2) return 1; vector<U> u;
       Sim z; z.s=2; z.turn=-2; for(size_t i=a.size();i-->0;) z.R.push(((a[i]-'0')+i)&1,1); z.turn=z.R.a[0].v;
       for(int q=0;q<V;q++){ if(!z.next(LLONG_MAX)){ halts++; break; } z.units(u); if((int)u.size()<2) break; bool ok=true; size_t m=u.size(); if((int)m!=k+2){ close++; break; } for(size_t i=1;i+1<m;i++) ok&=u[i].gap>=28; if(!ok){ close++; break; } looks++; note(u[m-2],u[m-1]); } }
     printf("random rows %lld, left-end visits %lld, halts %lld; rows given up because units in front came close or vanished %lld\n",rows,looks,halts,close); table(); return 0; }
-  ll N=(ll)atof(v[1]),every=c>3?atoll(v[3]):1,seq=0,dec=10000000,visits=0; bool pr=c>2; Sim z;
+  ll N=(ll)atof(v[1]),every=c>3?atoll(v[3]):1,seq=0,dec=10000000,visits=0; bool groups=c>2&&!strcmp(v[2],"groups"),pr=c>2&&!groups; Sim z;
   while(z.next(N)){ if(pr){ if(seq++%every==0) z.print(); continue; } auto rep=[&](){ printf("## to step %.0e: visits %lld, moves %lld\n",(double)dec,visits,z.moves); table(); visits=0; };
     while(z.n-1>=dec){ rep(); dec*=10; } if(z.n-1<1000000) continue; visits++; z.units(u); for(size_t i=1;i<u.size();i++) note(u[i-1],u[i]);
+    if(groups){ auto nm=[&](const U&x){ return to_string(x.mid/2)+(x.kind==2?"u":"v"); }; size_t i=0;
+      while(i<u.size()){ if(!whole(u[i])){ i++; continue; } size_t j=i; while(j+1<u.size()&&whole(u[j+1])&&u[j+1].gap<14) j++; G[j-i+1]++;
+        if(j>=i+2){ string q=nm(u[i]); for(size_t t=i+1;t<=j;t++) q+=" "+to_string(u[t].gap)+" "+nm(u[t]); Tr[q]++; } i=j+1; } }
     for(size_t i=0;i<u.size();i++) if(!whole(u[i])){ char q[120]; sprintf(q,"behind %d middle %d: gap %d, kind %d, gap %d",i?u[i-1].kind:-1,i?(int)min(u[i-1].mid,2ll):0,cl(u[i].gap),u[i].kind,i+1<u.size()?cl(u[i+1].gap):-1); lone[q]++; } }
-  if(!pr){ printf("## to step %.0e: visits %lld, moves %lld\n",(double)N,visits,z.moves); table(); } if(z.halt) printf("HALT after %lld steps\n",z.n); }
+  if(!pr){ printf("## to step %.0e: visits %lld, moves %lld\n",(double)N,visits,z.moves); table(); } if(z.halt) printf("HALT after %lld steps\n",z.n);
+  if(groups){ printf("groups of whole units with fewer than 14 free cells between neighbours, by size:"); for(auto&g:G) printf(" %d:%lld",g.first,g.second); puts("");
+    vector<pair<ll,string>> t; for(auto&x:Tr) t.push_back({x.second,x.first}); sort(t.rbegin(),t.rend()); printf("%zu kinds of groups of 3 or more (m and u or v, free cells):\n",t.size()); for(auto&x:t) printf("%lld %s\n",x.first,x.second.c_str()); } }

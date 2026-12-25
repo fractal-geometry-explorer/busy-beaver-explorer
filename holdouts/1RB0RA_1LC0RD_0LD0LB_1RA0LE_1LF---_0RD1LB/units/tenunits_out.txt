@@ -1,6 +1,12 @@
-all nine gaps obey the rule for neighbours
-G = 20, row of 290 cells: halts after 67344 steps at cell 255
-G = 40, row of 390 cells: halts after 86364 steps at cell 355
-G = 60, row of 490 cells: halts after 105384 steps at cell 455
-G = 100, row of 690 cells: halts after 143424 steps at cell 655
-G = 200, row of 1190 cells: halts after 238524 steps at cell 1155
+first row: 9 of 9 gaps obey the rule for neighbours, 7 of 9 are of a kind and size the real run has
+  G = 20, row of 290 cells: halts after 67344 steps at cell 255
+  G = 40, row of 390 cells: halts after 86364 steps at cell 355
+  G = 60, row of 490 cells: halts after 105384 steps at cell 455
+  G = 100, row of 690 cells: halts after 143424 steps at cell 655
+  G = 200, row of 1190 cells: halts after 238524 steps at cell 1155
+second row: 9 of 9 gaps obey the rule for neighbours, 9 of 9 are of a kind and size the real run has
+  G = 20, row of 286 cells: halts after 66750 steps at cell 251
+  G = 40, row of 386 cells: halts after 85810 steps at cell 351
+  G = 60, row of 486 cells: halts after 104870 steps at cell 451
+  G = 100, row of 686 cells: halts after 142990 steps at cell 651
+  G = 200, row of 1186 cells: halts after 238290 steps at cell 1151

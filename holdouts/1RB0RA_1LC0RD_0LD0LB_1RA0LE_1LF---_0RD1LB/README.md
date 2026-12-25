@@ -1104,10 +1104,10 @@ The twenty-first pass left one question for the row: can groups of one or two un
 
 | groups in front, at most | states of the automaton | words of 12 letters (of 4,096) | three units behind them | with the rule for neighbours |
 |---|---|---|---|---|
-| 1 | 211 | 56 | none halts | none halts |
-| 2 | 2,713 | 288 | none halts | none halts |
-| 3 | 32,158 | 684 | none halts | none halts |
-| 4 | 446,870 | 1059 | a halt after 50 trips | a halt after 51 trips |
+| 1 | 206 | 56 | none halts | none halts |
+| 2 | 2,691 | 288 | none halts | none halts |
+| 3 | 31,846 | 684 | none halts | none halts |
+| 4 | 446,211 | 1059 | a halt after 50 trips | a halt after 51 trips |
 
 In the last column every gap obeys the rule for neighbours of the twelfth pass at the start, also the gaps between the groups. That changes almost nothing.
 
@@ -1122,12 +1122,45 @@ The first version of this search was wrong in an instructive way: it remembered 
 
 **What this means.** A row of units may look ordinary everywhere and still halt. This is no hint that the real run halts: nothing shows that the run ever makes such a row. But units and gaps alone are not enough for a proof. It has to use where each unit is in its cycle when the next one meets it, as the real run brings them there.
 
-**What is left.** (1) Find what ties the units of the real run together in time, beyond the rule for neighbours, and test it on the row above. (2) Show that two lone pieces do not meet. (3) The right end, when a long stretch wakes completely.
+**What is left.** See the end of the twenty-third pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units; python3 tenunits.py                  # the row that halts, a second
 g++ -O2 -std=c++17 -o /tmp/levels levels.cpp; /tmp/levels 0 3                                     # up to three groups, 1 minute
 /tmp/levels 1 4; /tmp/levels 0 4                                                                 # four groups, 8 minutes each; levels_out.txt
+```
+
+## The halting row with the gaps of the real run (25 December 2026, twenty-third pass)
+
+Two of the nine pairs of neighbours in the row of the twenty-second pass are of a kind that the real run never has: a longer unit that ends in `0000`, then `1110000`, with a gap of 2 mod 4. So the search is repeated with the gaps that the real run keeps.
+
+**The same search with the gaps of the real run (trusted computation, complete).** `units/levels.cpp` with RULE 2: every pair of neighbours in a group is of a kind that the real run has up to 10^14 steps, with at least its smallest gap there (`units/realgaps_out.txt`), and obeys the rule for neighbours. Between groups the kind must occur too.
+
+| groups in front, at most | states of the automaton | words of 12 letters | three units behind them |
+|---|---|---|---|
+| 1 | 228 | 56 | none halts |
+| 2 | 2,568 | 274 | none halts |
+| 3 | 29,140 | 631 | none halts |
+| 4 | 358,667 | 976 | a halt after 51 trips |
+
+**A second row.** The search gives
+
+`1u` G+2 `0u` 60 `3u` G+2 `1u` 12 `0v` G+2 `0v` 10 `2u` G `1u` 12 `0v` 10 `0v`
+
+with the same notation as before. The present `levels.cpp` gives this row also with RULE 1; the row of the twenty-second pass came from its first version, which sorted the letters of the first trip differently. All nine pairs of neighbours are of a kind that the real run has, and none is closer than the real run ever brings that kind. `units/tenunits.py` runs it on the plain machine: it halts for G = 20, 40, 60, 100 and 200. For G = 40 the row has 386 cells, and the halt comes after 85,810 steps.
+
+**Close groups in the real run (observation).** `fastrows 1e14 groups` reads the row at every visit of the left end after 10^6 steps, and counts groups of whole units with fewer than 14 free cells between neighbours: 8,047,005 times two, 136,369 times three, 4,293 times four; 81 kinds of groups of three or more.
+`units/realtriples.py` looks each group of three up in the table of `threes.cpp`. **All 68 kinds could halt if the right rhythm came**, the soonest (3v 10 7u 4 1v, seen 14 times) after 18 trips from the left.
+
+**What this means.** Counting units and gaps cannot rule out a halt, not even with the smallest gap of every kind. The real run forms close groups of three all the time, and each of them could halt. What saves it is the rhythm that reaches them. A proof has to follow those rhythms, not only the rows.
+
+**What is left.** (1) The rhythms that actually reach the close groups of the real run: a closed set of them that leaves out the halting ones. The sets of the sixth and twentieth passes hold only while the units stay apart. (2) Show that two lone pieces do not meet. (3) The right end, when a long stretch wakes completely.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units; python3 tenunits.py                  # both rows, a second
+g++ -O2 -std=c++17 -o /tmp/levels levels.cpp; /tmp/levels 2 4                                     # 6 minutes; levels_out.txt
+g++ -O3 -march=native -std=c++17 -o /tmp/fastrows fastrows.cpp; /tmp/fastrows 1e14 groups > /tmp/groups.txt
+g++ -O2 -std=c++17 -o /tmp/threes threes.cpp; /tmp/threes 3 12 0 any /tmp/dist.txt; python3 realtriples.py /tmp/dist.txt /tmp/groups.txt
 ```
 
 ## Evidence and how to reproduce

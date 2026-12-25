@@ -10,6 +10,8 @@
 //
 // g++ -O2 -std=c++17 -o /tmp/levels levels.cpp;  /tmp/levels RULE LEVELS
 //   RULE = 1: every gap obeys the rule for neighbours (twelfth pass) at the start, also between two groups.
+//   RULE = 2: besides, every gap inside a group is at least the smallest gap of its kind in the real run up to 10^14
+//   steps, and kinds of neighbours that the real run never has are left out (table REAL, from realgaps_out.txt).
 //   LEVELS = 3 takes 1 minute, 4 takes 8 minutes and 7 GB.
 #include <algorithm>
 #include <array>
@@ -28,7 +30,7 @@ typedef unsigned long long u64;
 
 const char *TM[6] = {"1RB0RA", "1LC0RD", "0LD0LB", "1RA0LE", "1LF---", "0RD1LB"};
 const int WIN = 12, CAP = 24, OPEN = 128;           // OPEN: the flag of a length that is still open
-bool RULE = false;
+int RULE = 0;
 
 struct Run { int c; bool big; };
 struct Side { int b; vector<Run> l; };              // b: the cell next to the head; the last run is next to the head
@@ -93,8 +95,8 @@ bool step(Conf &k) {                                // false: the machine halts
 
 // What goes from one group to the next: '0' and '2' (difference to the phase of the trip before), and for the first
 // trip a letter from 'A' on: its phase, and the kind of the last unit of the group (for the rule).
-const char EDGE = 'G';                              // first trip from the left end: no rule
-enum Kind { SHORT, ENDS2, ENDS4 };                  // 11100, longer unit ending in 100, unit ending in 0000
+const char EDGE = 'I';                              // first trip from the left end: no rule
+enum Kind { SHORT, ENDS2, SHORT4, ENDS4 };          // 11100, longer unit ending in 100, 1110000, longer ending in 0000
 
 struct Edge { int to; string out; bool halts; };
 struct Form { int bit, last, sent; string d; };     // sent: last phase sent on, or 8 + shift + 4 * kind before the first
@@ -115,14 +117,33 @@ string cuts(const vector<Unit> &u, const vector<int> &gap) {
     return d;
 }
 // the rule for neighbours: free cells mod 4 between a unit of kind a and the unit b
+// The smallest gap in the real run, by kind (realgaps_out.txt, column real): zeros and min(cells of the middle, 2) of the
+// left unit, the same with min(.., 4) of the right unit, free cells mod 4, smallest number of free cells; -1: never.
+const int REAL[][6] = {
+    {2, 0, 2, 0, 2, 10}, {2, 0, 2, 2, 0, -1}, {2, 0, 2, 2, 2, 10}, {2, 0, 2, 4, 0, 4}, {2, 0, 2, 4, 2, -1},
+    {2, 0, 4, 0, 2, 6}, {2, 0, 4, 2, 0, 20}, {2, 0, 4, 4, 0, 0}, {2, 2, 2, 0, 0, -1}, {2, 2, 2, 0, 2, 10},
+    {2, 2, 2, 2, 0, 4}, {2, 2, 2, 2, 2, 10}, {2, 2, 2, 4, 0, 4}, {2, 2, 2, 4, 2, 20}, {2, 2, 4, 0, 0, 0},
+    {2, 2, 4, 0, 2, 6}, {2, 2, 4, 2, 0, 4}, {2, 2, 4, 4, 0, 0}, {4, 0, 2, 0, 0, 12}, {4, 0, 2, 0, 2, -1},
+    {4, 0, 2, 2, 0, 4}, {4, 0, 2, 2, 2, 18}, {4, 0, 2, 4, 0, 20}, {4, 0, 2, 4, 2, 2}, {4, 0, 4, 0, 0, 8},
+    {4, 0, 4, 0, 2, 10}, {4, 0, 4, 2, 2, 20}, {4, 0, 4, 4, 2, 2}, {4, 2, 2, 0, 0, 12}, {4, 2, 2, 0, 2, -1},
+    {4, 2, 2, 2, 0, 4}, {4, 2, 2, 2, 2, -1}, {4, 2, 2, 4, 0, -1}, {4, 2, 2, 4, 2, 2}, {4, 2, 4, 0, 0, 8},
+    {4, 2, 4, 0, 2, -1}, {4, 2, 4, 2, 2, -1}, {4, 2, 4, 4, 2, 2}};
+int smallest(Kind a, Unit b, int f) {               // -1: never
+    int lz = a >= SHORT4 ? 4 : 2, lm = a == ENDS2 || a == ENDS4 ? 2 : 0, rz = b.v ? 4 : 2, rm = min(2 * b.m, 4);
+    for (auto &r : REAL)
+        if (r[0] == lz && r[1] == lm && r[2] == rz && r[3] == rm && r[4] == (f & 3)) return r[5];
+    return -1;
+}
 bool rule(Kind a, Unit b, int freeCells) {
     if (!RULE) return true;
+    if (RULE == 2 && smallest(a, b, freeCells) < 0) return false;
     int f = freeCells & 3;
-    if (b.m == 0 && !b.v) return f == (a == ENDS4 ? 0 : 2);
+    bool four = a >= SHORT4;
+    if (b.m == 0 && !b.v) return f == (four ? 0 : 2);
     if ((b.m == 0 && b.v) || (b.m == 1 && !b.v)) return a != SHORT || f == 2;
-    return f == (a == ENDS4 ? 2 : 0);
+    return f == (four ? 2 : 0);
 }
-Kind kind(Unit a) { return a.v ? ENDS4 : a.m ? ENDS2 : SHORT; }
+Kind kind(Unit a) { return a.v ? (a.m ? ENDS4 : SHORT4) : a.m ? ENDS2 : SHORT; }
 
 struct Groups {
     bool sends;                                     // false: what the group sends does not matter (the last group)
@@ -156,12 +177,15 @@ struct Groups {
                         firstUnit.push_back(r.first[0]);
                     }
                 for (auto b : all)
-                    for (int g = 12; g < 16; g += 2)
-                        if (rule(kind(r.first.back()), b, g - 2)) {
-                            more.push_back(r);
-                            more.back().first.push_back(b);
-                            more.back().second.push_back(g);
-                        }
+                    for (int g = 12; g < 16; g += 2) {
+                        Kind a = kind(r.first.back());
+                        if (!rule(a, b, g - 2)) continue;
+                        int h = g;                  // with RULE 2 the least gap of its class that the real run has
+                        while (RULE == 2 && h - 2 < smallest(a, b, g - 2)) h += 4;
+                        more.push_back(r);
+                        more.back().first.push_back(b);
+                        more.back().second.push_back(h);
+                    }
             }
             rows.swap(more);
         }
@@ -251,7 +275,7 @@ struct Groups {
 
 // ---- automata -----------------------------------------------------------------------------------------------------
 
-const int SYM = 9;                                  // '0', '2', 'A' ... 'G'
+const int SYM = 11;                                 // '0', '2', 'A' ... 'I'
 int sym(char c) { return c >= 'A' ? 2 + c - 'A' : c == '2'; }
 char letter(int x) { return x >= 2 ? char('A' + x - 2) : x ? '2' : '0'; }
 struct Dfa { vector<array<int, SYM>> t; };          // state 0: before the first trip; all states accept
