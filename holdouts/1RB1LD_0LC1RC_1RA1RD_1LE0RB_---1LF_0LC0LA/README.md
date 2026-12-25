@@ -39,8 +39,38 @@ The halting transition is E0. E is entered only from D0 (`1LE`), so a halt needs
 Inside a phase the 12 shapes repeat (by the computed period rule), so a halt could only come at a phase change.
 Whether one ever produces that pattern is open.
 
+## A class of tapes the machine stays in (25 December 2026)
+
+Computed, not proved (`c/visit_class.cpp`). Look at the tape when the head is in state C on a 0 with only blanks to its
+left (a *visit* to the left end). Write it as the list of block lengths r1, r2, ..., rk of
+`0 0 1^r1 0 1^r2 0 ... 0 1^rk` (the head is on the first 0). Class **V**: at least two blocks, r1 odd and at least 3, every inner block odd and
+at least 5, the last block of any length.
+
+- **Both machines of this table are in V.** This run from step 37 on and the run of
+  `1RB1RD_1RC1LD_0LA1RA_1LE0RC_---1LF_0LA0LB` (the same table started in state C) from step 14 on: all later visits of
+  the first 10^9 steps (21,079 and 20,245 visits). The first block is 5 in all but about 20 visits of each run, else 3, 7 or 9.
+- **A round trip keeps V.** All 81,224 lists of V with r1 at most 17, the other blocks at most 13 and at most 6 blocks: the next visit is
+  in V again, or the machine halts before it (47 lists, all with r1 = 3). One exception: `3 2` and `5 2` give the single block `14`.
+- **A halt comes within two round trips or not at all.** 400,000 random lists (up to 9 blocks, lengths up to 25), each followed for
+  30 round trips: 3,663 halt, all in the first round trip (r1 = 3 or 7) or the second (r1 = 13 or 15). None halts later.
+
+So the conjecture to prove is: *the lists of V that do not halt within two round trips are closed under the round trip.*
+It would show that neither machine halts. It does not depend on the phases, on the ratio 4/3 or on the tail: any list will do.
+The conditions "inner blocks at least 5" and "odd" are needed: some lists that start with `5 4 4` halt.
+
+What did not prove it (all with one side of the tape exact, as a regular language found by saturation, and the other side
+summarised by a finite automaton; none closes): the nearest n cells (n up to 40); all automata with up to 4 states and samples of those with 5,
+together with the nearest 1 to 12 cells; the first p and last n cells of the left side (p up to 16, n up to 20); automata learned from
+which left halves make a right half halt (16,801 states and still growing). In a round trip the head sometimes turns back
+after any distance, and the number of different crossing sequences keeps growing with the sample (9,754 after 81,000 lists), so a round trip is not visibly
+a finite transducer. With inner blocks 5 and 7 only and a last block of at most 9 the count levels off at about 1,055.
+
+    g++ -O2 -o visit_class holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/visit_class.cpp
+    ./visit_class run 1e9; ./visit_class all 13 6; ./visit_class sample 3e5 15 8 1 15; ./visit_class sample 1e5 25 5 2 60
+
 ## For later
 
+- Prove the closed class above (one round trip from any list of V).
 - Work out the phase change exactly: how the tail and the residue of b mod 3 give the next tail and the next b. Prove
   it with symtm, at least for the tails seen so far, and iterate the map.
 - Prove the 12-visit period in Lean in a compact form, as a composition of the shift rules, instead of one

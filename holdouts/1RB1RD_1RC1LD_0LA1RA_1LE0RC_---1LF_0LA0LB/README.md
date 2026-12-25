@@ -81,6 +81,14 @@ What this says: the remainder M mod 6 is not where the difficulty is; the tail c
 information from round to round. A proof needs a description of all tails (a regular language closed under the
 round map) rather than a finite list.
 
+## A closed class, shared with the twin (25 December 2026)
+
+Computed, not proved. In the state names of `1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA` (A→C, B→A, C→B), every visit of this run to the left end from step 14 to
+step 10^9 has blocks of odd length only, all inner ones at least 5 long (the last block is free). Tested tapes of this class return to it after a round trip, and
+the ones that halt do so within two round trips. If that holds for all of them, neither this machine nor its twin halts.
+The tail then does not matter, which is why the search over tails above found no halting class. Numbers and program:
+[the twin's README](../1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/README.md), "A class of tapes the machine stays in".
+
 ## For later
 
 Done since: the counter cycle (above). Still missing: the rebuild when the c's run out as a rule on run lists (the
