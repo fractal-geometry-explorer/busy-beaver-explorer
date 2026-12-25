@@ -104,6 +104,9 @@ build "$HERE" TM/Tiling.lean
 # TM.Untouched (machines that can only halt on untouched tape) is imported directly too.
 echo "== tools/lean/TM/Untouched.lean"
 build "$HERE" TM/Untouched.lean
+# TM.Multiplier (two odometers whose digits multiply, with jumps) is imported directly too.
+echo "== tools/lean/TM/Multiplier.lean"
+build "$HERE" TM/Multiplier.lean
 # TM.MovingShield (two runs that differ in a finite part of a growing end halt together) is imported directly too.
 echo "== tools/lean/TM/MovingShield.lean"
 build "$HERE" TM/MovingShield.lean

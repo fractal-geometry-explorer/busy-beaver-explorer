@@ -178,3 +178,10 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 - [`1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD`](../1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD/README.md): rename A→B, B→C, C→D, D→E, E→F, F→A; it is this table started in state F
 
 <!-- end of related machines -->
+
+## The two-list machine (25 December 2026)
+
+The whole run, halt included, is an exact machine on a stack of blocks and a list of runs of 1s, the same for the
+four holdouts of this table. From its tidy states it cannot halt until the list runs out (300,000 random states
+checked, not proved), and no halt was found after that. The largest
+search for a finite automaton that covers all reachable states ran out of memory, so the machine stays open. See `../R02-clock-word/automata/README.md`.

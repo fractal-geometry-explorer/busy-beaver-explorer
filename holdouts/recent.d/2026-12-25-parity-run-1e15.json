@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE: no halt in 10^15 token-machine steps",
+ "text": "The checkpointed run of the token machine is finished at 10^15 steps: no halt and no break of the parity law. It logged 2,267 stops at a defect, 29 pairs of charges, two meetings of three charges and five scars, the last at step 31,292,405,146,860. Random starts suggest a chance of about 2 to 3% for the next factor of 10. Still open.",
+ "rests": "trusted computation (token machine in C; the token rules were checked against the tape to 3*10^8 steps)",
+ "machines": [
+  "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE"
+ ]
+}

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "bound",
+ "title": "Two counters past 10^185 and 10^203 steps, and a corrected depth list",
+ "text": "The macro engine that Lean proves to follow 1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE and 1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC, compiled to a native program, passes 10<sup>185</sup> and 10<sup>203</sup> steps without a halt; the counted depth was 10<sup>9</sup>. The comparison with DeepMind's stated depths had missed 47 deeper runs of our own that are counted in rounds, cells or events, or marked heuristic. They are now listed, each checked against the page that states it.",
+ "rests": "kernel-checked engine, trusted run",
+ "machines": [
+  "1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE",
+  "1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC"
+ ]
+}

@@ -51,6 +51,13 @@ and its `lean/Siblings.lean` proves `H42170Sib.halts_iff`: this machine halts fr
 started on the empty tape in state D, stops. Kernel only, no hypothesis. `lean --run EngineRun.lean 300000 D` in
 that folder makes 300,000 engine moves without stopping, to a tape of about 4.6Â·10^54 cells (2^181). The machine is still open.
 
+## Past 10^203 steps with the proved engine (25 December 2026)
+
+The engine of the section above, compiled to a native program (`lean/bigrun.sh`, `lean/BigRun.lean` in that folder), makes
+6,000,000 moves from the empty tape in state D without stopping. Its tape is then 2^676 cells long, more than 10^203, so
+**this machine does not halt in its first 10^203 steps** (a tape of N cells takes at least N steps). That the engine follows the
+machine is a kernel theorem (`halts_iff_node`); that this run did not stop is a computation.
+
 ## Pages
 
 - [`pages/holdouts/1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC/explainer.html`](../../pages/holdouts/1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC/explainer.html)
@@ -59,6 +66,7 @@ that folder makes 300,000 engine moves without stopping, to a tape of about 4.6Â
 ## Check
 
 ```sh
+holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/check.sh && holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/bigrun.sh /tmp/bigrun && /tmp/bigrun 6000000 100000 D   # minutes
 . /etc/profile.d/lean.sh && holdouts/1RB0RF_0LC1LB_1RD1LA_1RE0LC_0RA1RD_---0RC/lean/check.sh
 ```
 

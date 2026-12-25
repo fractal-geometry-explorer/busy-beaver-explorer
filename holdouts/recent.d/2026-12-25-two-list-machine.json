@@ -1,0 +1,14 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "reduction",
+ "title": "Four holdouts become one machine on two lists",
+ "text": "The four open holdouts on the table of 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF run one exact machine on two lists of numbers, with a single way to halt. In tests, its tidy states never halt before one list runs out, and no halt was found after that in 26 million random starts and 51 million cases listed systematically. A finite automaton that would turn this into a proof was searched for: small ones fail, and the largest search ran out of memory after 450 million configurations without a halt. All four stay open.",
+ "rests": "computation",
+ "machines": [
+  "1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF",
+  "1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD",
+  "1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---",
+  "1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---"
+ ]
+}

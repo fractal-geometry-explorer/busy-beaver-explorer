@@ -89,7 +89,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); a simulator that jumps with the digit rule finds no halt in the first 10<sup>283</sup> steps (trusted code).</p>
+      <p><b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); a simulator that jumps with the digit rule finds no halt in the first 10<sup>1,271</sup> steps (trusted code).</p>
       <p><b>What it does.</b> Counts in a mixed base. Each time the count runs out at the left end the tape gains a base-3 digit (3 cells); each time the head reaches the right end it gains 2 cells, which travel left as a defect and turn base-3 digits into base-2 digits.</p>
       <p><b>Why it is hard.</b> A halt needs a second defect to arrive during one particular visit. In the run that is always a huge number of visits away, and the distance grows, but no invariant is known that keeps it away for ever.</p>
     </div>
@@ -185,9 +185,14 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/digit_jump.py</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>1,271</sup> steps</h3>
+        <p>The jump simulator written again in C++. After each of the first 400,000 outer moves, up to 10<sup>101.9</sup> steps, it agrees with the Python program of the claim above in step count, mode and both stacks; that program was checked against the plain machine. It then made 64,128,000 outer moves without a halt; the tape has 25,134 cells at the end. This is a bounded run and says nothing about later steps.</p>
+        <p class="where"><code>c/digit_jump.cpp</code> (<code>digit_jump 1700 0</code>, 28 minutes), <code>py/digit_compare.py</code></p>
+      </div>
+      <div class="card">
         <h3>The dangerous moment stays far from a halt</h3>
-        <p>The cells <code>0111</code> were made 155 times in 10<sup>283</sup> steps. A halt there takes need = 1 to the right. After step 10<sup>9</sup> the need was never below t<sup>0.6</sup>, with t the step count.</p>
-        <p class="where"><code>python3 py/digit_jump.py run SECONDS</code></p>
+        <p>The cells <code>0111</code> were made 659 times in 10<sup>1,271</sup> steps. A halt there takes need = 1 to the right. After step 10<sup>9</sup> the need was never below t<sup>0.6</sup>, with t the step count.</p>
+        <p class="where"><code>c/digit_jump.cpp</code></p>
       </div>
       <div class="card">
         <h3>One number decides every turn, in this machine and in the one with the same turns</h3>
@@ -244,7 +249,8 @@ gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB1LD_1LC0RD_0LA0RB_0LE1LF_
 python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/visits.py 230340600 249136500
 node holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/check_stack_reduction.js check 500000
 python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py check &amp;&amp; python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py run 60
-python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py check &amp;&amp; python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py compare 50</code></pre>
+python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py check &amp;&amp; python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py compare 50
+g++ -O2 -o digit_jump holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/c/digit_jump.cpp -lgmpxx -lgmp &amp;&amp; ./digit_jump 60 0      # the same in C++; 1700 seconds give 10^1,271 steps</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

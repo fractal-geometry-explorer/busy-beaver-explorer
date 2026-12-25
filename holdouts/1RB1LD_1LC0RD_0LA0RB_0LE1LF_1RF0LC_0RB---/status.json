@@ -13,7 +13,7 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); a simulator that jumps with the digit rule finds no halt in the first 10<sup>283</sup> steps (trusted code).",
+  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); a simulator that jumps with the digit rule finds no halt in the first 10<sup>1,271</sup> steps (trusted code).",
   "<b>What it does.</b> Counts in a mixed base. Each time the count runs out at the left end the tape gains a base-3 digit (3 cells); each time the head reaches the right end it gains 2 cells, which travel left as a defect and turn base-3 digits into base-2 digits.",
   "<b>Why it is hard.</b> A halt needs a second defect to arrive during one particular visit. In the run that is always a huge number of visits away, and the distance grows, but no invariant is known that keeps it away for ever."
  ],
@@ -123,9 +123,15 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 10<sup>1,271</sup> steps",
+   "text": "The jump simulator written again in C++. After each of the first 400,000 outer moves, up to 10<sup>101.9</sup> steps, it agrees with the Python program of the claim above in step count, mode and both stacks; that program was checked against the plain machine. It then made 64,128,000 outer moves without a halt; the tape has 25,134 cells at the end. This is a bounded run and says nothing about later steps.",
+   "where": "<code>c/digit_jump.cpp</code> (<code>digit_jump 1700 0</code>, 28 minutes), <code>py/digit_compare.py</code>"
+  },
+  {
+   "level": "trusted",
    "title": "The dangerous moment stays far from a halt",
-   "text": "The cells <code>0111</code> were made 155 times in 10<sup>283</sup> steps. A halt there takes need = 1 to the right. After step 10<sup>9</sup> the need was never below t<sup>0.6</sup>, with t the step count.",
-   "where": "<code>python3 py/digit_jump.py run SECONDS</code>"
+   "text": "The cells <code>0111</code> were made 659 times in 10<sup>1,271</sup> steps. A halt there takes need = 1 to the right. After step 10<sup>9</sup> the need was never below t<sup>0.6</sup>, with t the step count.",
+   "where": "<code>c/digit_jump.cpp</code>"
   },
   {
    "level": "kernel",
@@ -165,14 +171,15 @@
   "python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/visits.py 230340600 249136500",
   "node holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/check_stack_reduction.js check 500000",
   "python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py check && python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/digit_jump.py run 60",
-  "python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py check && python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py compare 50"
+  "python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py check && python3 holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/py/twin_turns.py compare 50",
+  "g++ -O2 -o digit_jump holdouts/1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/c/digit_jump.cpp -lgmpxx -lgmp && ./digit_jump 60 0      # the same in C++; 1700 seconds give 10^1,271 steps"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has been followed for 10<sup>283</sup> steps without stopping. Its tape is a number whose digits are partly in base 3 and partly in base 2. How a digit of one base becomes digits of the other is now known and proved in Lean; whether the machine ever stops is not. This page runs the real machine in your browser and lists what is known.",
+  "lede": "Nobody knows. Started on a blank tape, this Turing machine has been followed for 10<sup>1,271</sup> steps without stopping. Its tape is a number whose digits are partly in base 3 and partly in base 2. How a digit of one base becomes digits of the other is now known and proved in Lean; whether the machine ever stops is not. This page runs the real machine in your browser and lists what is known.",
   "facts": [
    {
     "level": "trusted",
-    "value": "10<sup>283</sup> steps",
+    "value": "10<sup>1,271</sup> steps",
     "text": "No halt, with a simulator that jumps by the digit rule."
    },
    {
@@ -270,6 +277,6 @@
   ]
  },
  "family": "mixed-radix counter: base-3 digits 101, base-2 digits 1010 / 1000; digit rule and exchange rule proved in Lean",
- "summary": "Open. No halt in 10^283 steps (accelerated). The tape is a mixed base-3 / base-2 counter. Lean proves the digit rule (each visit lowers the word's need by 1) and the exchange rule (a defect from the right end turns base-3 digits into base-2 digits). A halt needs a second defect within one visit; the need there grows with the run. No invariant yet.",
+ "summary": "Open. No halt in 10^1,271 steps (accelerated). The tape is a mixed base-3 / base-2 counter. Lean proves the digit rule (each visit lowers the word's need by 1) and the exchange rule (a defect from the right end turns base-3 digits into base-2 digits). A halt needs a second defect within one visit; the need there grows with the run. No invariant yet.",
  "decision": "open"
 }

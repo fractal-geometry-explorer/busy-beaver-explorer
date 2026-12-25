@@ -731,14 +731,26 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 | N0 | 0 1 0 0 v | 2 0 0 0 0 | N v (`four_empty`) | 9 | 10 |
 | N0 | 0 2 w+1 0 v | 3 0 0 | N w+1 N v | 6 | 9 |
 | N0 | 0 1 2 u+1 | 2 3 0 0 | N u | 5 | 8 |
-| N0 | no rule | | | 28 | 38 |
+| N0 | 0 3 0 u+2 | 4 1 0 0 0 | U in front of u (`odd_token`, k = 1) | 5 | 6 |
+| N0 | no rule | | | 23 | 32 |
 | N0 | another group or the end is too near | | | 25 | 33 |
 | N0 U | 0 1 u+1 | 3 0 0 | N u | 33 | 42 |
 | N0 U | no rule | | | 4 | 5 |
 
   All groups are counted here, however they began.
 - *Bound* (`course_short`): one wall or two, with their moves and these but for `gone` and `four_empty`, leave at most 5 empty tokens in a row.  So 6 or more take one of those two, or a place without a rule.
-- *Next.* The commonest places without a rule have an odd second token, 3 or more, or a third token 0 behind an even one.
+- *Odd second token* (`odd_token`), for all k and u: N0 in front of 0 2k+1 0 u+k+1 leaves 2k+2 1 0 0 0 and goes on as k walls U in front of u.
+
+**The only way to a halt** (`lean/HaltingRow.lean`, proved in the kernel; `py/odd_pieces.py`, `c/odd_pieces.cpp`, measured).
+
+- *Where.* Away from the right end, the rules of `Trip.lean` have an answer for every row of tokens and walls that is long enough, but for a bad meeting right in front
+  of G, H or J, that is, of what an earlier bad meeting has left. A visit can halt only there or later. What comes of it is often an *odd piece*: cells that are neither tokens nor walls.
+- *In the runs*, first 40,000 tokens taken: 10 odd pieces for state A and 13 for state B away from the right end. All were gone after at most 6 visits.
+- *A halt* (`halting_row`): one wall in front of 0 0 0 0 0 3 3 3 1 0 0 0 3 2 0 0 0 3 1 0 1 1 1 1 halts the machine at the 16th visit, whatever is on the left and follows
+  on the right. So "tokens and walls" alone can not be the invariant of a proof that the machines never halt: it has to say which rows come up.
+- *How rare.* One wall in front of random tokens (half of them empty, a quarter of size 3), 60 visits: 240,000 rows gave 14,504 odd pieces and 1 halt; 360,000 more
+  (seeds 11 to 13) gave 21,710 and none. This says little about the runs, whose rows are not random.
+- *Next.* Which rows stand in front of a wall when an odd piece comes up, and whether the left end can make the row that halts.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

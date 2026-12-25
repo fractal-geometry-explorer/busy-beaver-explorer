@@ -197,6 +197,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/counter.py tmcheck 1e9</code></p>
       </div>
       <div class="card">
+        <h3>An exact machine on two lists, and no halt found from its tidy states (25 December 2026)</h3>
+        <p>Seen at one kind of moment (up to renaming states and mirroring: state D on a 0 with a 1 on its left), the whole run is an exact machine on two lists of numbers: a stack of blocks (zeros, ones) on one side and a list of runs of 1s on the other. It covers the halt too, and is the same for the four holdouts of this table. Its <em>tidy</em> states (block and run lengths in fixed classes mod 4) led to tidy states again until the list of runs was used up, in all 300,000 random ones tried (not proved). After that no halt was found: 26,000,000 random starts and 51,000,000 cases listed systematically. A search for a finite automaton that covers every state reachable from the tidy ones ran out of memory after 450,000,000 configurations without a halt, so this is evidence and not a proof.</p>
+        <p class="where"><code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;The two-list machine&rdquo;), <code>two-list/twolist.py</code>, <code>randstart.cpp</code>, <code>lazyleft.cpp</code>, <code>closure.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>Clock run: no halt to 6.30·10<sup>79</sup> steps</h3>
         <p>The exact accelerated clock simulator agrees with tools/c/tmrun.c at all 56 visits of the clock end in the first 2&middot;10<sup>9</sup> steps and follows the run past 6.30·10<sup>79</sup> steps without a halt. A halt can only come at a phase end, when a trip does not return.</p>
         <p class="where"><code>holdouts/R02-clock-word/py/runx.py</code>, <code>out/run_1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD.txt</code></p>

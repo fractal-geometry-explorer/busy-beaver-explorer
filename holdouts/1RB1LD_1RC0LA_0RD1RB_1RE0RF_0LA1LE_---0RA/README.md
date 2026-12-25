@@ -330,7 +330,8 @@ can write down. `lean/Siblings.lean` (written by `py/siblings.py`) uses it for
 started in state D) and [`1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE`](../1RB0LE_0RC1RA_1RD0RF_0LE1LD_1RA1LC_---0RE/README.md)
 (started in state B): each halts from blank tape if and only if the engine, started on the empty tape in that state,
 stops (`H42170Sib.halts_iff`, `H160345Sib.halts_iff`). `lean --run EngineRun.lean 300000 D` and `... B` run those
-starts: about 4.6·10^54 (2^181) and 5.9·10^32 (2^108) cells after 300,000 moves, no stop.
+starts: about 4.6·10^54 (2^181) and 5.9·10^32 (2^108) cells after 300,000 moves, no stop. Compiled (`lean/bigrun.sh`), 6,000,000
+moves take about 10 minutes and reach 2^676 cells from D and 2^616 from B, no stop (25 December 2026).
 
 **Where the engine could stop (23 December 2026, observed, not proved).** The engine stops only on a cell step,
 and the table halts only when C reads 0 with 1 then 0 next. With the full rule set, `py/rawcensus.py` logs every

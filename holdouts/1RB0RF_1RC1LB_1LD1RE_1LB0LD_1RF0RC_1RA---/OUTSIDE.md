@@ -105,4 +105,4 @@ cInc_aux
 - DeepMind's word-run map ran here for 100,000,000 macro steps (5 December), no halt.
 - DeepMind's map ran here for 16,777,215 macro steps (10 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
 - Deepest run in our ledger: 10^165.5 steps (trusted).
-- DeepMind states a deeper reach (10^998.7).
+- Our own model ran deeper, a run that the ledger does not count: 10^9,553 steps without a halt (`README.md`, computed; `tools/outside/our_depths.json`).

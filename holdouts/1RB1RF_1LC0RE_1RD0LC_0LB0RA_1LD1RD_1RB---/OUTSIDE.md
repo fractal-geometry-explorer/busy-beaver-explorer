@@ -69,4 +69,5 @@ step_accel
 
 - DeepMind's map ran here for 65,535 macro steps (10 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
 - Deepest run in our ledger: 10^124.1 steps (trusted).
+- Our own model ran deeper, a run that the ledger does not count: 10^292 bounces without a halt (`README.md`, computed; `tools/outside/our_depths.json`).
 - DeepMind states a deeper reach (10^1,081).

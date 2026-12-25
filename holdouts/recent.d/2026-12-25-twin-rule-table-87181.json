@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A holdout follows its mirror twin's rule table, and runs about 1.7·10^19 steps without a halt",
+ "text": "1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB is the table of 1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC in a mirror, started in another state. The twin's rule table for lists of numbers also describes this run, once a missing rule is added (a block of 4k ones inside the list). It equals the machine at the first 30,000 bounces wherever a rule applies. Alone, the table runs 2.1 billion bounces without a halt; the step count is an estimate. This run has two markers from bounce 1,991 on, which the twin has only after 1.4 billion bounces. Nothing is proved.",
+ "rests": "trusted",
+ "machines": [
+  "1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB",
+  "1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC"
+ ]
+}

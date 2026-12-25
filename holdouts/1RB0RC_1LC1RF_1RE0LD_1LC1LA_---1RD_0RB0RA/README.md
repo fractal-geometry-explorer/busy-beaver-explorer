@@ -37,6 +37,14 @@ Open. The only halt is E reading a 0, right after C read a 0 and moved right; in
   `native_decide`: 10^7 steps.
 - Computed: no halt in 10^10 steps (`tools/c/tmrun.c`); `bbtools.ctl` K = 2..7 allows a halt; n-gram CPS fails.
 
+## The short end is a list of numbers that shifts and doubles (25 December 2026)
+
+Away from its ends the tape is a list of numbers with fixed remainders mod 6, and a pass shifts it by one place and
+doubles the numbers. The run from this start follows the same pattern as the one of the machine with the same table:
+see "The left part is a list of numbers" in [`1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE`](../1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/README.md), whose programs `py/lists.py E` and
+`c/lists.c` cover both. No exception five or more places from the big block in this run past step 10^10,500 (82,803 visits, observed). Made-up lists
+with these remainders never halted, others sometimes do (heuristic). The rule at the big block is not known.
+
 ## Notes for later
 
 - Write the exact cycle map: X = 2Y + 2 on the d→a side (seen in most cycles; 61 → 120 and the cycles where the tail merges into the block differ),

@@ -10,21 +10,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The left side is a pile of segments x<sup>k</sup> (x = 10111110) that the head sweeps over; Lean proves the three shift rules of a sweep. The rule that moves the separators between segments, and the counter at the right end, are not decoded. No halt in 10<sup>9</sup> steps. An exact block macro run finds no halt in the first 7.58&middot;10<sup>15</sup> steps. The only door to the halt is B reading 0 after <code>1 0 1</code> (DeepMind's <code>Inv419</code>), never approached in 2&middot;10<sup>9</sup> steps."
+  "<b>The question is open, and the run is decoded.</b> At the growing end the tape is a list of numbers (blocks of 1s between single 0s), and one bounce of the head changes a few of them by a fixed rule table, the same as for the mirror twin <code>1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC</code> with one rule added. The table equals the machine at every bounce of the first 30,000 where it has a rule (all but 10, near the start). On its own it runs 2.1 billion bounces, about 1.7&middot;10<sup>19</sup> steps by estimate, without a halt. Nothing of the table is proved. A halt would need several markers close together; this run keeps two, far apart."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
+  "asof": "25 December 2026",
   "log10_p_ever": null,
   "p_ever": "no model yet",
   "p_hunt": "unknown",
   "outlook": "unknown",
   "route": "decode",
   "target": "unknown",
-  "model": "A bouncer over a pile of segments of 10111110 with a counter at the right end; the separator rule is not decoded. The one door to the halt (B on 0 with 1 0 1 to its left) is never approached: 1 1 0 52 times, 1 0 1 never in 2*10^9 steps.",
+  "model": "The rule table of the mirror twin on lists of numbers. Known halting walls have several markers close together; this run keeps two markers, at least 123 places apart, from bounce 1,991 to 892 million.",
   "proof": "No random model yet.",
-  "basis": "status claims 'The one door to the halt is never approached' and 'The pile of segments'; no halt to 7.58*10^15 steps",
+  "basis": "status claims 'The rule table' and 'Two markers, far apart'; no halt in about 1.7*10^19 steps (estimate)",
   "confidence": "low"
  },
  "claims": [
@@ -89,9 +89,27 @@
    "where": "<code>holdouts/1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "trusted",
+   "title": "The rule table",
+   "text": "At each visit of the growing end the tape is a list of numbers, and a bounce changes it by the rule table of <code>1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC</code> (merge, shift, push, marker step, end step, turn, flip, left bounce), with one rule added for a block of 4k ones inside the list. Compared with the machine on the whole tape at each of the first 30,000 bounces (about 3.3&middot;10<sup>9</sup> steps): equal wherever a rule applies; 10 bounces, all among the first 267, have no rule. The added rule also agrees on 4,000 random lists, 40 bounces each. Not proved.",
+   "where": "<code>c/runs.cpp</code> (mode 1), <code>py/table_test.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in 2,147,483,648 bounces of the table",
+   "text": "If the table is right on the lists it meets, this is about 1.7&middot;10<sup>19</sup> steps (estimated from the bounce count, not counted). Every bounce after the 267th had a rule.",
+   "where": "<code>c/runs.cpp</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "Two markers, far apart",
+   "text": "From bounce 1,991 to 892 million the list has exactly two irregular blocks at every visit of the marker (50,100 visits with at least 2,000 blocks on the tape), at least 123 places apart. The first stays near the left end of the list (place 5 to 11 at its flips).",
+   "where": "<code>c/runs.cpp</code> (mode 2)"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Open: the rule that moves the separators and the right-end counter are not decoded, so the question is not yet reduced to a map.",
+   "text": "Open: the run is decoded (rule table), but the table is not proved for every list, and nothing yet shows that markers never pile up, which a halt would need.",
    "where": ""
   },
   {
@@ -119,12 +137,12 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0RF_1LC0RD_1LA0LD_1LE0RA_0LB---_0LB1RB 1000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. This machine sweeps back and forth over a growing pile of segments made of one 8-cell word, while a small counter ticks at the right end. The sweeps are understood; what the separators between the segments do is not, yet.",
+  "lede": "Nobody knows. This machine sweeps back and forth over a growing list of numbers and changes a few of them at each bounce, by a rule table it shares with its mirror twin. Followed for about 10<sup>19</sup> steps, it has not halted.",
   "facts": [
    {
     "level": "trusted",
-    "value": "10<sup>9</sup> steps",
-    "text": "No halt in the C simulator."
+    "value": "&approx; 1.7&middot;10<sup>19</sup> steps",
+    "text": "No halt in 2.1 billion bounces of the rule table (steps estimated)."
    },
    {
     "level": "kernel",
@@ -132,9 +150,9 @@
     "text": "The shift rules of a sweep, proved for every length."
    },
    {
-    "level": "heuristic",
-    "value": "112 segments",
-    "text": "Segments of the word 10111110 at 2.3·10<sup>9</sup> steps."
+    "level": "trusted",
+    "value": "30,000 bounces",
+    "text": "Rule table and machine compared on the whole tape: equal wherever a rule applies."
    },
    {
     "level": "trusted",
@@ -177,15 +195,26 @@
     "heading": "Rewrite going right, rewrite back going left",
     "html": [
      "<p>The head runs right over the pile in state F turning every x into y = <code>10011001</code> (26 steps a word), then left in state B turning every y back into x (20 steps a word). At the far left the configuration <code>A&gt;0 1 x^k</code> becomes <code>A&gt;0 1 x^(k+1)</code> one sweep later: the leading segment gains one word per sweep. These shift rules are proved in Lean for every length.</p>",
-     "<p>What is not decoded is what happens at the separators: the markers change from sweep to sweep (a <code>(10)^4</code> becomes <code>1 0 1^9 0</code>, then <code>1 0 1^13 0</code>, …), which looks like digits being carried across the pile, and the far-left segment is cut off when it reaches about 218 words.</p>"
+     "<p>The separators change from sweep to sweep (a <code>(10)^4</code> becomes <code>1 0 1^9 0</code>, then <code>1 0 1^13 0</code>, …). The next section gives the rule.</p>"
+    ]
+   },
+   {
+    "id": "rule-table",
+    "eyebrow": "The rule",
+    "heading": "A list of numbers, changed a little at each bounce",
+    "html": [
+     "<p>Read the tape in a mirror at the moments when the head reaches a fresh cell at the growing end. It is a row of blocks of 1s with single 0s between them. Write a block of 4a+1 ones as the number a. Almost everywhere the list reads <code>0 1 0 1 0 1 …</code>. A block of 4S+2 ones is a marker, written <code>&lt;S&gt;</code>.</p>",
+     "<p>A bounce goes to the place nearest the growing end that breaks this pattern, changes a few numbers there, and appends <code>0 1</code>. Two of the rules:</p><ul><li><b>merge</b>: <code>a 0 0 c</code> becomes <code>a+c</code>;</li><li><b>shift</b>: <code>a 0 b c</code> becomes <code>a+1</code>, then 2b−1 zeros, then <code>c−1</code>.</li></ul>",
+     "<p>When the part right of the marker has no such place left, it is rewritten as a whole and the part left of the marker makes one bounce of its own. So the list works on several levels, each much slower than the one before.</p>",
+     "<p>The table was first written down for the mirror twin <a href=\"../1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC/explainer.html\">1RB0LE_0RC---_1RD0LA_1RE0RA_1LC0LF_0RC1LC</a>. It fits this run too, with one rule added. It is checked against the machine on 30,000 bounces, not proved.</p>"
     ]
    },
    {
     "id": "halt",
     "eyebrow": "Does it halt?",
-    "heading": "Not yet reduced",
+    "heading": "Reduced to a list, not decided",
     "html": [
-     "<p>The only halting transition is E reading 1. A small closed language (windows of 3–5 cells) still allows it, and the macro rule of the separators is not known, so the halting question has not been turned into a statement about a map. This machine is left with notes for later.</p>"
+     "<p>The only halting transition is E reading 1. In terms of the list, the walls known to halt have several markers close together. This run has two, and they were always at least 123 places apart where it was checked. To decide the machine one would have to prove the rule table for every list, and that markers never pile up.</p>"
     ]
    },
    {
@@ -210,7 +239,7 @@
    }
   ]
  },
- "summary": "A bouncer over a growing pile of segments of the word 10111110 (the head rewrites them to 10011001 going right and back going left), with a slowly growing counter at the right end; its macro rule is not found yet.",
- "family": "segmented bouncer + counter (unresolved)",
+ "summary": "A list of numbers changed by a fixed rule table at each bounce, the same table as its mirror twin's; two markers that stay far apart; no halt in 2.1 billion bounces (about 1.7*10^19 steps, estimated).",
+ "family": "segmented bouncer: list with markers (rule table, shared with the mirror twin)",
  "decision": "open"
 }

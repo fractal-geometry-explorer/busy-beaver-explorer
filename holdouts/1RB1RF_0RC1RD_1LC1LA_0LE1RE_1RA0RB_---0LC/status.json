@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state machine halts from blank tape. It is one of three G13 holdouts with the same behaviour (the others are <code>1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA</code> and <code>1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA</code>): a solid wall of 1s that grows to the right by 3 cells every time the head comes back to it, and in front of it a short list of blocks of 1s that the head rewrites on every pass, following a recursive rule found from the simulation and checked on more than a million passes. This page says what that rule is, what is checked, and what is still open."
  ],
- "asof": "Status as of 12 November 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The run is understood at the level of passes: between two visits of the head to the wall the list of blocks changes by a short recursive rule, and every one of the 1,901,400 wall visits in the first 10<sup>9</sup> steps follows it (C simulator plus <code>py/passmap.py</code>, not a proof). The rule itself never halts; what is not understood is the rare pass in which the list reaches the wall, where in the sibling machine <code>1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA</code> the whole structure collapses and restarts. Lean proves the bounded runs and that the machine halts if and only if the run reaches <code>E&gt;0 1 0</code>."
+  "<b>The question is open.</b> The run is understood at the level of passes: between two visits of the head to the wall the list of blocks changes by a short recursive rule, and every one of the 1,901,400 wall visits in the first 10<sup>9</sup> steps follows it (C simulator plus <code>py/passmap.py</code>, not a proof). The rule itself never halts; what is not understood is the rare pass in which the list reaches the wall, where in the sibling machine <code>1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA</code> the whole structure collapses and restarts. Lean proves the bounded runs and that the machine halts if and only if the run reaches <code>E&gt;0 1 0</code>, and that this needs <code>E&gt;0 1 1 1 0</code> first. An accelerated run past 10<sup>22</sup> cells (jumps tested, not proved) finds no halt; the counter restarts again and again and leaves marks behind."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -94,12 +94,24 @@
    "addon": true
   },
   {
+   "level": "kernel",
+   "title": "A halt needs three 1s first",
+   "text": "If the machine halts from blank tape, the run first reaches <code>E&gt;0 1 1 1 0</code>, state E on a 0 in front of exactly three 1s. Nothing else leaves a single 1 between two 0s to the right of the head.",
+   "where": "<code>halts_needs_three</code>, <code>lean/ThreeOnes.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "State E reads a 0 only 73 times in 10<sup>9</sup> steps",
    "text": "In the first 10<sup>9</sup> steps the head is in state E on a 0 exactly 73 times: 69 times with <code>0 0 0</code> to its right (last at step 459,739), once with <code>0 0 1</code> (step 2,506) and 3 times with <code>0 1 1</code> (last at step 241,338); a 1 never follows directly, so the critical <code>1 0</code> did not occur.",
    "where": "<code>c/crit.c</code>",
    "hand": true,
    "addon": true
+  },
+  {
+   "level": "heuristic",
+   "title": "No halt on a tape of 10<sup>22</sup> cells",
+   "text": "An accelerated run that jumps the base-4 counter in its three phases finds no halt in 5&middot;10<sup>7</sup> moves, past a wall of about 2<sup>73</sup> cells. The jumps are tested by replaying short ones, not proved.",
+   "where": "<code>c/jumpsim3.cpp</code>"
   },
   {
    "level": "open",

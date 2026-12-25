@@ -194,6 +194,77 @@ zigzag runs over.
 Files: `pds/trippds.cpp` (K as argument), `pds/rows.cpp`, `pds/fool.cpp`, `pds/cegar.cpp`, `pds/cross.c`,
 `pds/sim.py`, `pds/rx.py`, `pds/wr.py`; `out/pds.txt`.
 
+## The two-list machine of the T14 machines (25 December 2026)
+
+This covers `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`, `1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD`,
+`1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---` and `1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---`: one table, four start
+states. **Outcome: all four stay open.** The two lemmas that were wanted (a trip into a word of L1 never halts and
+comes back in L1; neither does the plain run after a failed tick) are not proved. Instead there is an exact and much
+smaller machine for the whole run, a set of states it cannot halt from until one list runs out, and no halt found
+beyond that. Everything here is computation, nothing is in Lean. State names are those of the mirror image of
+`1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`.
+
+**The machine.** Look at the moments when the head is in state D on a 0 with a 1 on its left. The tape on the left is
+a stack of frames `z:b` (z zeros, then b ones; the bottom frame has endless zeros), the tape from the head on is a
+list of runs of ones, each after a single 0. One move looks at the top frame `z:b` and the first run a of the list
+(n is the run after it, 0 if there is none):
+
+| first run | move |
+|---|---|
+| a >= 3 | a new frame `a-2 : 4+n` goes on the stack, both runs are used up |
+| a = 2 | b grows by 4+n, both runs are used up |
+| a = 1, b = 2m | the frame becomes `z-1 : 1`, and 1 (m-1 times), 4+n go to the front of the list (for m = 1 the frame is `z-1 : 1` and only 4+n goes there) |
+| a = 1, b = 2m+1 | the frame becomes `z-3 : 2`, and 1 (m times), 4+n go to the front |
+| none, b = 2m | the frame becomes `z-3 : 2`, the list 1 (m times), 2 |
+| none, b = 2m+1 | the frame becomes `z-1 : 1`, the list 1 (m times), 2 |
+
+When this uses up all the zeros of a frame, the move goes on into the frame below. `two-list/twolist.py` has every
+case. The only halt is the zigzag ending on a frame with one zero while the frame below it is `1:1`. The program
+agrees with the machine on 6,000 random stacks and lists, 12 moves each, 15 of which halt.
+
+**Tidy states.** Call a state tidy when every run of the list is 1 mod 4 except the last, which is 2 mod 4, every
+frame below the top has z = 3 mod 4 and b odd, and the top is `3 mod 4 : odd` (not `3 mod 4 : 1` in front of a run of
+1) or `0 mod 4 : 2` in front of a run of 1. In 300,000 random tidy states one move led to a tidy state again in every
+case but one: when it emptied the list (`twolist.py`; tested, not proved). So a halt needs the list to run out
+first. After that one irregular frame or run travels through the stack, and the list can run out again before it is
+gone.
+
+**No halt found after that.**
+
+- 26,000,000 random tidy starts (some with more irregularities, `two-list/randstart.cpp` modes 0, 1, 2), 150 to 200
+  moves each: no halt. With one frame of the stack spoiled at random, 610 of 3,000,000 starts halt, so the test can
+  see halts.
+- Every way out of the tidy states with the stack read lazily, up to 9 frames deep (`two-list/lazyleft.cpp`, frames
+  with z = 3 or 7 and small b): 51,000,000 cases, no halt.
+
+The left and right lists depend on each other. Replacing the end of the right list by another tidy end during the run
+gives halts (52 of 300,000 runs). When a dangerous frame `1:1` is on the stack, the list always starts in one of a few
+ways, most often with four runs of 1.
+
+**No finite certificate yet.** `two-list/closure.cpp` starts from all tidy states at once, keeps the stack exactly and
+gives the right list to a finite automaton that knows it exactly up to T runs and otherwise only its first F runs. If
+it closed without a halt, all four machines would be settled (after the check that each run reaches a tidy state).
+
+| runs of ones exact up to | T = F | result |
+|---|---|---|
+| 4 | 4 | possible halt after 2.2·10^6 configurations |
+| 4 | 5 | possible halt after 5.9·10^6 |
+| 4 | 6 | possible halt after 2.7·10^7 |
+| 8 | 6 | possible halt after 4.1·10^7 |
+| 12 | 8 | no halt in the first 4.5·10^8, stopped there by memory (12 GB) |
+
+The possible halts that were read by hand use two different numbers merged by the automaton (for example 12 read as 8,
+or a list with its end forgotten), so they are not runs of the machine. This does not show whether some larger
+automaton closes. The fooling sets of the section above, where only a halt counts as bad, are small, so nothing rules
+one out.
+
+In the last row 1.9·10^8 configurations were still waiting when the memory ran out, but the automaton (5,511 states) and
+the stack contexts (39,518) had almost stopped growing, so a run with more memory, or a leaner way to store the
+configurations, could finish. Then a certificate or a new possible halt would come out.
+
+Another way: a rule for what one emptying of the list leaves behind (its list is exactly 1, m times, then 2, with m read off
+the top frame), used in place of the forgetful automaton.
+
 ## Files
 
 - `c/texh.c`: every word of n cells, one trip each (returns, wrong returns, exits by state, halts).
@@ -204,4 +275,6 @@ Files: `pds/trippds.cpp` (K as argument), `pds/rows.cpp`, `pds/fool.cpp`, `pds/c
 - `py/trip.py`, `py/closeL1.py`, `py/iterP.py`, `py/collect.py`: trips in Python, the exhaustive and random tests,
   the words of the orbit.
 - `../far/farcheck.cpp` (`BLANK=1`), `../far/sweep.sh`, `../far/rundfa.py`, `../far/learn.cpp`: the bulk search.
+- `two-list/twolist.py`, `two-list/randstart.cpp`, `two-list/lazyleft.cpp`, `two-list/closure.cpp`: the two-list machine and
+  the searches on it.
 - `out/`: raw results.

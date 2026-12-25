@@ -3,7 +3,7 @@
  "prs": [],
  "kind": "computation",
  "title": "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE: random starts break the parity law at about 1% per factor of 10 in steps",
- "text": "From 3,447 random starts that obey the parity law, the token machine breaks it 157 times within 10^10 steps, at a rate that grows from 0.64% to 1.35% per factor of 10. All 149 breaks with the usual parities lead to the halting transition, and 15 smaller starts that break the law were confirmed to halt on the Turing machine itself. The run from blank tape looks like a typical start, so a proof that the law holds forever is not expected. One token rule that the run never uses had a gap 2 cells too long and is corrected.",
+ "text": "From 4,679 random starts that obey the parity law, the token machine breaks it 258 times within 10^10 or 10^11 steps, at a rate that grows from 0.56% to 1.91% per factor of 10. All 247 breaks with the usual parities lead to the halting transition, and 15 smaller starts that break the law were confirmed to halt on the Turing machine itself. The run from blank tape looks like a typical start, so a proof that the law holds forever is not expected. One token rule that the run never uses had a gap 2 cells too long and is corrected.",
  "rests": "heuristic (a rate from random starts; token rules checked against the tape)",
  "machines": [
   "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE"

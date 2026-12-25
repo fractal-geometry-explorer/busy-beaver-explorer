@@ -224,6 +224,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>../1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/py/clocktest2.py</code></p>
       </div>
       <div class="card">
+        <h3>An exact machine on two lists, and no halt found from its tidy states (25 December 2026)</h3>
+        <p>Seen at one kind of moment (up to renaming states and mirroring: state D on a 0 with a 1 on its left), the whole run is an exact machine on two lists of numbers: a stack of blocks (zeros, ones) on one side and a list of runs of 1s on the other. It covers the halt too, and is the same for the four holdouts of this table. Its <em>tidy</em> states (block and run lengths in fixed classes mod 4) led to tidy states again until the list of runs was used up, in all 300,000 random ones tried (not proved). After that no halt was found: 26,000,000 random starts and 51,000,000 cases listed systematically. A search for a finite automaton that covers every state reachable from the tidy ones ran out of memory after 450,000,000 configurations without a halt, so this is evidence and not a proof.</p>
+        <p class="where"><code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;The two-list machine&rdquo;), <code>two-list/twolist.py</code>, <code>randstart.cpp</code>, <code>lazyleft.cpp</code>, <code>closure.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>

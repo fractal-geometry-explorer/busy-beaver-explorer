@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 12 November 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The machine's moves are known (the travelling hole, the sweep, the merge, the left-end transfer), and the two local patterns that lead to the halting transition are proved in Lean: the head meets a block of exactly one 1 in state A, or of exactly two 1s in state F. An exact accelerated simulator finds no such meeting in the first 10<sup>2000</sup> steps from blank tape, but slightly different tapes do halt, and no invariant that excludes a halt is known.</p>
+      <p><b>The question is open.</b> The machine is an exact map on lists of block lengths, with ten cases, and it halts if and only if the orbit of the empty list ends (Lean). A halt also needs a round that starts with a first block of 1, 3 or 5 (Lean). In the real run the last such round among the first 499,245 is round 5, and by then the tape has about 10<sup>26,371</sup> cells. Other lists do come down to such a small block and halt, and nothing yet proves that the real run never does.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -126,6 +126,21 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>blank_runs_kernel</code>, <code>lean/Blank.lean</code></p>
       </div>
       <div class="card">
+        <h3>The machine is a map on lists of block lengths</h3>
+        <p>A frame is a state and the lists of block lengths on the two sides of the head (a gap <code>00</code> is an empty block). The map has ten cases plus two that halt, each proved for all lists. The machine halts from blank tape if and only if the orbit of the empty frame ends.</p>
+        <p class="where"><code>next_sound</code>, <code>halts_iff</code>, <code>lean/BlockMap.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs a round with a small first block</h3>
+        <p>From a round start with a first block of at least 7 and a regular list (non-empty blocks, gaps <code>00</code>, at most one single gap before a last block of six), the machine cannot halt before it has passed a round start with a first block of 1, 3 or 5. So if the machine halts, then a round after the 18th starts with a first block of 1, 3 or 5.</p>
+        <p class="where"><code>small_before</code>, <code>halts_small</code>, <code>halts_small_blank</code>, <code>lean/SmallStart.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>No halt in the first 2<sup>124</sup> steps</h3>
+        <p>The block map with two proved jumps, evaluated by Lean's kernel.</p>
+        <p class="where"><code>runs_kernel</code>, <code>lean/FastMap.lean</code></p>
+      </div>
+      <div class="card">
         <h3>The left-end transfer</h3>
         <p>State C at the left end of <code>1^(2k+4) 0 0 1^b</code> reaches state C at the left end of <code>1^(2k+2) 0 0 1^(b+3)</code>: two 1s of the left block become three of the right one.</p>
         <p class="where"><code>left</code>, <code>lean/Rules.lean</code></p>
@@ -145,6 +160,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>A&gt; 0 1 0</code> (state A on a 0 followed by an isolated 1) and <code>F&gt; 1 1 0</code> (state F on a block of exactly two 1s) reach the undefined transition D0 in two steps; a round start <code>A&gt; 0 0 0 1 0 0</code> does so in 8 steps. D is entered only from B reading a 1, and B only from A0 and F1, so these are the only ways to halt.</p>
         <p class="where"><code>halt_a</code>, <code>halt_f</code>, <code>halt_start</code>, <code>lean/Rules.lean</code>; the last sentence by inspection of the table</p>
       </div>
+      <div class="card">
+        <h3>The even-block merge and the leftward pass</h3>
+        <p>After crossing an even block the head returns onto a single 0, merges the block with its left neighbour (x + n &minus; 2) and, when the merged length is odd, runs to the left end turning single 0s into <code>00</code>. These moves are cases of the block map.</p>
+        <p class="where"><code>next_sound</code>, <code>lean/BlockMap.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -153,9 +173,19 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>No halt in the first 10<sup>8,000</sup> steps</h3>
+        <p>The same run, evaluated by compiled code (about 10 seconds).</p>
+        <p class="where"><code>runs_native</code>, <code>lean/FastRun.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
+      <div class="card">
+        <h3>No halt until the tape has about 10<sup>26,371</sup> cells</h3>
+        <p>The same map and jumps in Python: 499,245 rounds, at most 9 blocks at a round start, and the last round with a first block of at most 5 is round 5. Each move of the map was compared with a plain simulator on 6,000 random frames (94,912 moves, 1,667 halts).</p>
+        <p class="where"><code>py/blocks.py run 40</code>, <code>py/blocks.py check</code></p>
+      </div>
       <div class="card">
         <h3>No halt in the first 10<sup>9</sup> steps</h3>
         <p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 20,218 cells have been visited and 20,214 of them hold a 1.</p>
@@ -172,11 +202,6 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>python3 tools/py/bbtools/rleaccel_auto.py 1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB --replay '4b:c@0' --macro 7454000</code></p>
       </div>
       <div class="card">
-        <h3>The even-block merge and the leftward pass</h3>
-        <p>After crossing an even block the head returns onto a single 0, merges the block with its left neighbour (x + n &minus; 2) and, when the merged length is odd, runs to the left end turning single 0s into <code>00</code>. Read off the simulation; not yet in Lean.</p>
-        <p class="where"><code>README.md</code>, <code>py/accel.py --rec</code></p>
-      </div>
-      <div class="card">
         <h3>Nearby tapes halt</h3>
         <p>Started from the round start <code>A&gt; 0 0 0 1^n 0 0 1^m</code>, the machine halts for n = 1, n = 2 and for (n, m) = (17, 5), (18, 2) among the small cases tried, so a proof of non-halting must use properties of the real run.</p>
         <p class="where"><code>py/accel.py</code> (class <code>Sim</code> started on these tapes)</p>
@@ -184,6 +209,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
+      <div class="card">
+        <h3>Why the small first block is not excluded</h3>
+        <p>Lists whose later blocks are short can come down round by round, for example <code>[43, 2, 3, 8, 23]</code> to <code>[17, 26, 17, 23]</code>, <code>[15, 11, 53, 12]</code>, <code>[3, 5, 17, 59, 9]</code> and a halt. Random lists with a first block of 16 to 64 halt in 39 of 300,000 cases, with 64 or more in 0 of 600,000. More than 20 searches for a closed set of lists found none. Remainders do not separate the run from a halt: <code>[29, 5, 26, 5, 9]</code> halts and has the same block remainders mod 24 as real round 32,925. Size does not either: <code>[15, 11, b, 12]</code> halts for about three quarters of all b up to 200,000.</p>
+        <p class="where"><code>README.md</code></p>
+      </div>
       <div class="card">
         <h3>Growth shape: exp/sqrt</h3>
         <p>Left of the start, the visited part of the tape grows like the square root of the step count, the signature of a head sweeping back and forth across the whole tape and adding a cell or a few at the end of each sweep (a <em>bouncer</em>-like shape) (fitted exponent 0.534). Right of the start it grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.091).</p>
@@ -194,7 +224,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Open. A halt needs a block of length 1 or 2 to be met with the wrong parity. New blocks at the right end start as <code>111</code> and grow by threes, so small blocks keep appearing; whether one is ever met at the wrong size is not known.</p>
+        <p>Open. A halt needs a later round that starts with a first block of 1, 3 or 5. The real run has had none since round 5, but whether it can come down to one again is not known.</p>
       </div>
     </div>
   </section>
@@ -204,6 +234,8 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB 1000000000
 PYTHONPATH=tools/py python3 holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/py/gen_rules.py   # rewrites lean/Rules.lean
+python3 holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/py/blocks.py check
+python3 holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/py/blocks.py run 40
 python3 holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/py/accel.py 1e2000 --rounds | tail -3
 gcc -O2 -o rounds holdouts/1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/c/rounds.c &amp;&amp; ./rounds 1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB 3000000000   # compare with accel.py 3e9 --rounds</code></pre>
   </section>

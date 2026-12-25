@@ -191,6 +191,24 @@
    "where": "<code>lean/Inside.lean</code>; README section 'The left edge decides'"
   },
   {
+   "level": "kernel",
+   "title": "What a halt needs",
+   "text": "If the machine halts before it comes back to the left edge, then at the last visit there the tape had a 0 at an even distance from the edge with a 1 right of it (<code>halt_needs_01</code>). In state C at an even distance the head runs over any row of the pairs 01 and 11 without turning (<code>cross_grid</code>).",
+   "where": "<code>lean/Front.lean</code>; README section 'What a halt needs'"
+  },
+  {
+   "level": "kernel",
+   "title": "Any row on the grid is crossed after a collapse",
+   "text": "The counter that is rebuilt in a gap meets any untouched row whose zeros lie at even distances from the left edge in state C, and the head runs over all of it (<code>cross_any</code>). This holds for every length of the gap and every such row, as long as the left part answers the packets needed. With zeros at odd distances there is no halt before the next visit to the left edge (<code>halt_needs_01</code>). Open is what happens when the left part stops answering.",
+   "where": "<code>lean/AnyRow.lean</code>, <code>lean/Front.lean</code>; README section 'What a halt needs'"
+  },
+  {
+   "level": "heuristic",
+   "title": "After a collapse, rows off the grid can halt when the new counter collapses",
+   "text": "In all halting runs traced, the counter in the gap eats part of a row off the grid and collapses; the rest of the row is then on the grid, and the new sweep meets its first pair 01 in state E. For random rows and gaps of 20 to 90 cells about one in ten to one in five of the runs that end halts. For gaps of 120 cells or more none of 4,260 runs ended in 10<sup>6</sup> steps, so nothing is known about long gaps. With rows made of the real blocks and strings nearly all runs finish: 100 of 16,457 halt for gaps of 20 to 60 cells, none of 3,263 for 90 and 120. With the real left end, one block and then random strings, none of 15,292 rows halted (274 unfinished).",
+   "where": "<code>regular/gap_halts.cpp</code>, <code>regular/gap_real.cpp</code>, <code>regular/behind.cpp</code>; README section 'What a halt needs'"
+  },
+  {
    "level": "trusted",
    "title": "No proof by a small automaton that reads pairs",
    "text": "No finite automaton with up to 8 states that reads the tape left of the head as a single 1 and then pairs 10 and 11 proves that the machine never halts (exhaustive search). This says nothing about larger automata or other kinds of proof.",

@@ -84,6 +84,11 @@ def pretty(x):
     return f"10^{x:,.0f}" if x >= 1000 else f"10^{x:.1f}"
 
 
+def depth(x):
+    """The exponent of an entry of our_depths.json."""
+    return float(x["found"][3:].replace(",", ""))
+
+
 def page(m, D, src):
     ext = D["ext"]["machines"].get(m, {})
     S = D["sources"]
@@ -236,8 +241,14 @@ def use(m, D):
                  "No runnable outside map, so no simulation here uses one.")
     if ours:
         u.append(f"Deepest run in our ledger: {pretty(ours[0])} steps ({ours[1]}).")
+    x = D["depths"].get(m)
+    best = ours[0] if ours else 0
+    if x and depth(x) > best + 1:
+        best = depth(x)
+        u.append(f"Our own model ran deeper, a run that the ledger does not count: {x['found']} {x['unit']} without a halt (`{x['in']}`, "
+                 "computed; `tools/outside/our_depths.json`).")
     fr = D["frontier"].get(m, {}).get("log10_reach")
-    if fr and ours and fr > ours[0] + 1:
+    if fr and ours and fr > best + 1:
         u.append(f"DeepMind states a deeper reach ({pretty(fr)}).")
     if m in D["ownmap"]:
         x = D["ownmap"][m]
@@ -250,6 +261,7 @@ def data():
          "known": load(HOLD, "known.json"), "deep": load(HOLD, "dm_stepmaps_deep.json"),
          "ownmap": load(HOLD, "reductions.json")["maps"], "sources": load(HERE, "sources.json"),
          "counters": load(HERE, "counters", "runs.json"),
+         "depths": load(HERE, "our_depths.json")["machines"],
          "maps": load(HERE, "maps.json")["machines"], "runs": load(HERE, "runs.json")["machines"]}
     D["files"] = D["sources"]["deepmind"]
     D["wordrun"] = D["sources"]["wordrun_runs"]

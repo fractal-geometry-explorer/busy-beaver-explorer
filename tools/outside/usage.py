@@ -50,21 +50,24 @@ def rows(D):
         if not any("Accelerations" in f["path"] for f in D["files"].get(m, [])):
             continue
         ours = D["reach"].get(m, (0,))[0]
+        x = D["depths"].get(m)
+        model = folders.depth(x) if x and folders.depth(x) > ours else 0
         theirs = D["frontier"].get(m, {}).get("log10_reach") or 0
         deep = m in D["deep"].get("machines", D["deep"])
         run = D["runs"].get(m)
         ran = "deep" if deep or m in D["wordrun"] else "short" if run or m in D["counters"] else "no"
         yield {"m": m, "map": m in D["maps"] or m in D["counters"], "ran": ran, "own": m in D["ownmap"], "cites": cites(D["dir"][m]),
-               "ours": ours, "rounds": in_rounds(D["dir"][m]), "theirs": theirs, "gap": theirs - ours}
+               "ours": ours, "rounds": in_rounds(D["dir"][m]), "theirs": theirs,
+               "model": f"{x['found']} {x['unit']}" if model else "", "gap": theirs - max(ours, model)}
 
 
 def table(rs):
-    out = ["| Machine | Runnable copy | Run here | Own proved map | Our deepest run in steps | Our models, in rounds | DeepMind's stated reach |",
+    out = ["| Machine | Runnable copy | Run here | Own proved map | Our deepest run in steps | Our models, not in the ledger | DeepMind's stated reach |",
            "|---|---|---|---|---|---|---|"]
     for r in rs:
         own = f" (studied in [`{gen.STUDIED[r['m']]}`](../{gen.STUDIED[r['m']]}/README.md))" if r["m"] in gen.STUDIED else ""
         out.append(f"| `{r['m']}`{own} | {'yes' if r['map'] else 'no'} | {r['ran']} | {'yes' if r['own'] else 'no'} | "
-                   f"{folders.pretty(r['ours'])} | {r['rounds'] or '-'} | {folders.pretty(r['theirs']) if r['theirs'] else 'not given'} |")
+                   f"{folders.pretty(r['ours'])} | {r['model'] or r['rounds'] or '-'} | {folders.pretty(r['theirs']) if r['theirs'] else 'not given'} |")
     return out
 
 
@@ -89,15 +92,17 @@ def main():
            f"- On {len(behind)} machines DeepMind's stated reach is more than ten times ours. They do not say how it "
            "was reached.",
            "- A gap in steps does not always mean that DeepMind got further. Some of our models run far past the step count "
-           "in the table, but our notes count those runs in rounds, overflows and the like. The column \"in rounds\" gives the "
-           "largest such number found by a text search of the machine's page. Read the page before starting on a machine.",
+           "in the table, but our notes count those runs in rounds, overflows and the like, or mark them as heuristic. The column "
+           "\"not in the ledger\" gives such a run: from `tools/outside/our_depths.json`, checked by hand and counted in the "
+           "comparison, or else the largest number of rounds found by a text search of the machine's page, which is not "
+           "counted. Read the page before starting on a machine.",
            "- A machine that does not cite DeepMind is not a neglected one. The six marked \"studied in\" have a folder at the "
            "top level of the repository, and most of our work on them is there.", "",
            "\"Run here: deep\" means 900 seconds of the step map (`holdouts/dm_stepmaps_deep.json`) or a word-run run; "
            "\"short\" is `tools/outside/runs.json` or `tools/outside/counters/runs.json`.", "",
            "## Still ignored: not run, not cited, no map of our own", "",
            f"Ordered by how much further DeepMind says it got. On the first {sum(r['gap'] > 1 for r in ignored)} that is "
-           "more than ten times our depth in steps. Those without a number in rounds are the ones to start with.", ""] + table(ignored) + [
+           "more than ten times our depth in steps. Those without a run in the column \"not in the ledger\" are the ones to start with.", ""] + table(ignored) + [
            "", "## Cited but not run", ""] + table(read_only) + [
            "", "## DeepMind's stated reach is more than ten times ours", ""] + table(behind)
     with open(os.path.join(folders.HOLD, "OUTSIDE_USAGE.md"), "w") as f:

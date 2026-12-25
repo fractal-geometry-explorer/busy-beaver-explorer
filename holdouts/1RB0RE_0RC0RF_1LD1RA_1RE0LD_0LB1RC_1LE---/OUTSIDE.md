@@ -150,4 +150,4 @@ sweep_mB_L3
 
 - DeepMind's word-run map ran here for 50,800,000 macro steps (5 December), no halt.
 - Deepest run in our ledger: 10^5,425 steps (kernel).
-- DeepMind states a deeper reach (10^28,090).
+- Our own model ran deeper, a run that the ledger does not count: 10^292,970 steps without a halt (`README.md`, computed; `tools/outside/our_depths.json`).

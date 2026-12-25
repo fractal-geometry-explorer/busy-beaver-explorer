@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "computation",
+ "title": "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE: why the run cannot jump",
+ "text": "The token run hardly repeats itself: 16,777,216 stops cut into 65,228 longest repeats, against 46 for a binary counter, and the number of different jumps of n stops grows about like n^5. Loops and tables of remembered stretches therefore do not bring the run near the 10^28 to 10^50 steps where a halt is expected. An arithmetic law of the whole tape is not excluded. Still open.",
+ "rests": "computation and extrapolation (c/repeats.cpp)",
+ "machines": [
+  "1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE"
+ ]
+}

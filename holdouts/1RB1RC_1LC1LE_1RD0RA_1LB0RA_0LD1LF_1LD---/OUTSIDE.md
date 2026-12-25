@@ -171,4 +171,4 @@ Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
 
 - No runnable outside map, so no simulation here uses one.
 - Deepest run in our ledger: 10^16.4 steps (trusted).
-- DeepMind states a deeper reach (10^146.7).
+- Our own model ran deeper, a run that the ledger does not count: 10^1757 visits of the right end without a halt (`README.md`, computed; `tools/outside/our_depths.json`).

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: what a halt needs",
+ "text": "Proved: a halt needs a 0 at an even distance from the left edge with a 1 right of it, at the last visit to that edge. Also proved, for every gap length: when the counter rebuilt after a collapse reaches an untouched row whose zeros lie at even distances, the head runs over the whole row, and with zeros at odd distances there is no halt before the next visit to the edge. Both hold while the left part of the tape keeps answering. When it stops, random rows can halt. For long gaps nearly all test runs are unfinished, so that case is open, and so is the machine.",
+ "rests": "Lean (lean/Front.lean, lean/AnyRow.lean); sampling (regular/gap_halts.cpp)",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

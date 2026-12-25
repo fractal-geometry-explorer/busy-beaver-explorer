@@ -2,6 +2,7 @@
 
 usage: python3 holdouts/MACHINE/py/far.py run EXPONENT          the machine's own run, 10^EXPONENT trips
        python3 holdouts/MACHINE/py/far.py random SEED COUNT     `trip` against one trip of the machine
+       python3 holdouts/MACHINE/py/far.py tapes TRIPS EVERY     "step tape" lines of the run, for the direct run blank.c
        python3 holdouts/MACHINE/py/far.py starts SIZE EXPONENT  every start `4; s:a t:b` with a, b up to SIZE
 (from the repository root)
 
@@ -13,6 +14,10 @@ closed if it comes back on `0 0`, and each kind sends the head on in the other w
 The separators are a binary number V, separator j with weight 2^(j-1).  A drain step takes 1 from V and one copy from
 the counter at the lowest 1, so the number of drain steps up to the next other trip, or up to the next counter that
 runs out, is known in closed form.  All integers are exact.
+
+Steps.  A trip takes 6 steps for every copy the head crosses, that is every copy in front of the separator where it
+turns, and a constant (`cost`); a trip that comes back to a short wall crosses the old wall a second time.  `random`
+compares this with the machine too.
 """
 import os
 import random
@@ -20,6 +25,7 @@ import sys
 from collections import Counter
 from multiprocessing import Pool
 
+sys.set_int_max_str_digits(0)
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 
 
@@ -101,8 +107,32 @@ def trip(a0, L):
     return ("+".join(kind) or "overflow"), 2, trim([[1, a0 + wall + 1]] + L)
 
 
-def drains(L, cap):
-    """The number of drain steps before the next other trip or up to the next counter that runs out, applied to L."""
+def cost(a0, L):
+    """Steps of the trip from (a0, L), for every list `trip` covers."""
+    i, copies, gaps = 0, 0, []
+    while i < len(L) and L[i][0] == 0:
+        copies += L[i][1]
+        if L[i][1] == 0:
+            gaps.append(i)
+        i += 1
+    end = i == len(L)
+    if not gaps:
+        return 6 * (2 * a0 + copies) + 45 if end else 6 * (a0 + copies) + 16
+    back1 = not end and gaps[-1] != i - 1
+    refills, wall = 0, False                         # wall: the wall itself refills a counter
+    for e in reversed(gaps):
+        if back1:
+            refills += 1
+            wall = e == 0 or all(L[p][1] == 1 for p in range(e))
+        back1 = not back1
+    if back1:
+        return 6 * (a0 + copies) + 16 + 22 * refills + 10 * end
+    return 6 * (2 * a0 + copies) + 29 + 22 * refills + (0 if wall else 6) + 10 * end
+
+
+def drains(L, cap, a0=None):
+    """The number of drain steps before the next other trip or up to the next counter that runs out, applied to L.
+    With a0, the size of the wall: (that number, the steps they take)."""
     V = sum(1 << j for j, x in enumerate(L) if x[0])
     n = min(V, cap)
     for j, x in enumerate(L):
@@ -115,11 +145,61 @@ def drains(L, cap):
         elif v > 0:                                  # empty behind a separator 1
             n = min(n, V - v)
     W = V - n
+    if a0 is not None:
+        # the wall is crossed at every step and grows by 2; counter j at the steps where the separators up to its own
+        # are 0, that is at the multiples of 2^(j+1) in W+1..V, and it loses one copy between two of them
+        copies = n * a0 + n * (n - 1)
+        for j, x in enumerate(L):
+            m = (V >> (j + 1)) - (W >> (j + 1))
+            if m == 0:
+                break
+            first = x[1] - (V >> j & 1)
+            copies += m * first - m * (m - 1) // 2
+        steps = 6 * copies + 16 * n
     for j, x in enumerate(L):
         x[1] -= ((V + (1 << j)) >> (j + 1)) - ((W + (1 << j)) >> (j + 1))
         x[0] = W >> j & 1
         assert x[1] >= 0
-    return n
+    return n if a0 is None else (n, steps)
+
+
+def own_run(limit, show=None):
+    """The machine's own run up to trip `limit`, with steps: (reason, trips, steps, wall, list, events).
+    show(trips, steps, wall, list) is called before every trip that is not a drain step."""
+    a0, L, t, steps, events = 4, [], 0, 75, 0
+    while t < limit:
+        n, s = drains(L, limit - t, a0)
+        t, steps, a0 = t + n, steps + s, a0 + 2 * n
+        trim(L)
+        if t >= limit:
+            break
+        if show:
+            show(t, steps, a0, L)
+        kind, b0, M = trip(a0, L)
+        if b0 is None:
+            return kind, t, steps, a0, L, events
+        steps += cost(a0, L)
+        a0, L, t, events = b0, M, t + 1, events + 1
+    return "running", t, steps, a0, L, events
+
+
+def tapes(limit, every):
+    """Up to trip `limit`: the tape before every trip that is not a drain step, and at every `every`-th trip."""
+    from lists import render
+    a0, L, t, steps = 4, [], 0, 75
+    while t < limit:
+        if t % every == 0:
+            print(steps, render(a0, L))
+        n, s = drains(L, every - t % every, a0)
+        t, steps, a0 = t + n, steps + s, a0 + 2 * n
+        trim(L)
+        if t % every == 0 and n:
+            continue
+        if n:
+            print(steps, render(a0, L))
+        steps += cost(a0, L)
+        kind, a0, L = trip(a0, L)
+        t += 1
 
 
 def follow(a0, L, limit, near=None, most=10 ** 9):
@@ -162,7 +242,7 @@ def random_check(seed, count):
         if b0 is None:
             key = (kind, "raw " + (raw[0] if raw else "none"))
         else:
-            good = raw and raw[0] == "visit" and raw[2] == b0 and trim([list(x) for x in raw[3]]) == M
+            good = raw and raw[0] == "visit" and raw[2] == b0 and trim([list(x) for x in raw[3]]) == M and raw[1] == cost(a0, L)
             key = (kind if kind in ("drain", "overflow") else f"{kind.count('+') + 1} gaps", "agrees" if good else "MISMATCH")
         C[key] += 1
         ex.setdefault(key, (a0, L, (b0, M), raw))
@@ -189,6 +269,9 @@ def main():
         near = []
         kind, t, a0, L, kinds = follow(4, [], 10 ** int(sys.argv[2]), near)
         print(kind, "after", t if t < 10 ** 15 else f"10^{len(str(t)) - 1}", "trips;", len(L), "counters")
+        again = own_run(10 ** int(sys.argv[2]))
+        assert (kind, t, a0, L) == (again[0], again[1], again[3], again[4])
+        print(f"steps: {str(again[2])[:4]}e{len(str(again[2])) - 4}, mod 2^61-1 {again[2] % (2 ** 61 - 1)}")
         print({k: v for k, v in kinds.items() if k != "drain"})
         near = sorted(set(near))
         for e in (4, 6, 9, 20, 50):
@@ -200,6 +283,8 @@ def main():
             print("  ", x[0], "at trip", x[1] if x[1] < 10 ** 15 else f"~10^{len(str(x[1])) - 1}", "place", x[2], "of", x[3])
         if t <= 10 ** 9:
             print("END a0=%d" % a0, " ".join(f"{s}:{b}" for s, b in L))
+    elif cmd == "tapes":
+        tapes(int(float(sys.argv[2])), int(sys.argv[3]))
     else:
         size, limit = int(sys.argv[2]), 10 ** int(sys.argv[3])
         todo = [(a, b, s, t, limit) for a in range(1, size + 1) for b in range(1, size + 1) for s in (0, 1) for t in (0, 1)]

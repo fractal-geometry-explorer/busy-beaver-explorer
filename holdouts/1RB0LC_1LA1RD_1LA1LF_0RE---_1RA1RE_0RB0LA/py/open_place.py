@@ -46,6 +46,9 @@ def rule(walls, l):
         return '0 2 w u+1', 2, [3, 0, 0], (('N', l[2]), U), 4, [l[3] - 1]
     if second == 2 and l[2]:
         return '0 2 w+1 0 v', 2, [3, 0, 0], (('N', l[2]), ('N', l[4])), 5, []
+    if second % 2 and l[2] == 0:
+        k = second // 2
+        return ('0 2k+1 0 u+k+1, k > 0', 3, [second + 1, 1, 0, 0, 0], (U,) * k, 4, [l[3] - k - 1]) if l[3] > k else None
     if second % 2 == 0 and l[2]:
         return '0 2k+2 w+1, k > 0', 2, None, None, 3, []
     return None

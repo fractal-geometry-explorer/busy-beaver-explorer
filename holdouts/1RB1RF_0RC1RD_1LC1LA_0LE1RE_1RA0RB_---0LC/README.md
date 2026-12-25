@@ -56,10 +56,54 @@ In 10^9 steps E reads a 0 exactly 73 times: 69 times followed by 0 0 0 (last at 
 kept by every step from a non-critical configuration (`safe_step`).
 `c/crit.c` counts how often state E reads a 0 and what is right of it (numbers above).
 
+## Three phases, a run past 10^22 cells, and what a halt needs (25 December 2026)
+
+**What a halt needs (Lean, kernel).** `lean/ThreeOnes.lean`, `halts_needs_three`: before the halting pattern `E>0 1
+0`, the run must reach `E>0 1 1 1 0`, a 0 in front of exactly three 1s. The invariant (`Solid`) says that no single 1
+stands between two 0s to the right of the head; only that configuration breaks it.
+
+**Next to the machine that is proved.** Read by hand, this table makes the same moves as busycoq's proved
+`1RB0LA_1RC---_0LD1RD_1RA0RE_0RF1RC_1LF0LA`, with that machine's C, D, E, F for this one's D, E, B, C, except where E
+(its D) reads a 0. This is the place where the two open siblings differ from it too. `py/same_run.py` checks an
+equivalent table written in those names against the machine: head and whole tape agree at the first 30,000 arrivals in
+state D.
+
+**Three phases of one counter.** In front of the wall stands the siblings' base-4 counter (digits as pairs of blocks).
+It counts in three phases with the same digits and different right ends: the head turns with D on a 0 and two cells of
+blank are used per increment (the phase of busycoq's lemma `count_maxQ`); with B on a 0, also two cells; or with E on
+a 0, four cells. `c/jumpsim3.cpp` jumps all three to the word 2...21 of the digits that change. The second and third
+jump were found from the run and are not proved. Of the short ones, 155 were replayed step by step by `check 3e5 300`
+(1,000 in a longer run of an earlier version), none wrong.
+
+**The run.** Full counters come with 5, 6, 11 and 38 digits; at the last one the wall has about 2^73 cells. No halt in
+5·10^7 moves of the simulator, on a tape of more than 10^22 cells, so after more than 10^22 steps (by the jumps, not
+proved). Between full counters the machine restarts in front of the marks `1^6` and old counters that the last epoch
+left, as the sibling `1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA` does; they pile up on the right. busycoq's proof
+needs a clean tape there, so it does not carry over.
+
+**How close to a halt.** In the first 4·10^7 moves E reads a 0 directly in front of 1s only twice outside the jumps,
+both times six 1s. Inside a jump of the third phase it always has at least three more 0s ahead. On made-up tapes `1 1
+1 0 1 D>0` followed by gaps and runs of 2 to 13 ones, exactly three 1s do occur (600 of 6,000 tapes), and none of
+those 6,000 halts. But tapes that begin with `D>0 1 1 0 1 1 1` can halt (2 of 20,000 in a plain simulation, after 199
+steps), and `c/after_three.c` lists left sides for which the single 1 left behind is hit in state A, a halt: none with
+a wall of 50 and up to seven blocks of 2 to 4 ones, 59 of 9,330 with blocks of 1 to 6. So the shape of the tape alone
+does not exclude a halt.
+
+**What is left.** Show that in the real run E never stands on the 0 in front of exactly three 1s, or that the single 1
+this leaves is always absorbed there.
+
+```sh
+cd holdouts/1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/c
+g++ -O2 -o jumpsim3 jumpsim3.cpp && ./jumpsim3 run 2e7        # the full counters, about 1 min
+./jumpsim3 check 3e5 300; ./jumpsim3 random 3e4 6000 5 4      # jumps replayed; made-up tapes
+./jumpsim3 tape 1e6 0 2 1 3 23 7 8 5                          # a made-up tape that halts
+gcc -O2 -o after_three after_three.c && ./after_three 7 2 4 50; python3 ../py/same_run.py
+```
+
 ## Status
 
 Open. Lean (`lean/Blank.lean`): the halting configurations, no halt in 10^4 steps (kernel) and 10^7 steps
-(`native_decide`). Lean (`lean/HaltIff.lean`, kernel): the machine halts iff the run reaches E>0 1 0. C: no halt in 10^9 steps. The pass map: trusted computation for 10^9 steps, not proved.
+(`native_decide`). Lean (`lean/HaltIff.lean`, kernel): the machine halts iff the run reaches E>0 1 0. Lean (`lean/ThreeOnes.lean`, kernel): that needs E>0 1 1 1 0 first. C: no halt in 10^9 steps. The pass map: trusted computation for 10^9 steps, not proved.
 
 ## Later
 

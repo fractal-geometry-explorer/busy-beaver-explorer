@@ -113,6 +113,12 @@
    "where": "<code>H42170Sib.halts_iff</code>, <code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/Siblings.lean</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>203</sup> steps",
+   "text": "The macro engine that Lean proves to follow this machine, compiled to a native program, makes 6,000,000 moves from the empty tape in state D without stopping. Its tape is then about 2<sup>676</sup> cells long, and a tape of N cells takes at least N steps. The engine's rules are kernel-checked; the run itself is a computation (25 December 2026).",
+   "where": "<code>holdouts/1RB1LD_1RC0LA_0RD1RB_1RE0RF_0LA1LE_---0RA/lean/BigRun.lean</code>"
+  },
+  {
    "level": "heuristic",
    "title": "Draft rule table (batch decode pass, 2026-12-21): scattered",
    "text": "At 10^9 steps the 10107 visits to the tape ends show 257 different kinds of change (26 of them first seen in the second half); the 10 most common cover only 96%. A visit often changes the tape far from the end the head came from (86% of visits change a word in the far half; median 2 words changed, 90th percentile 9): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 7531 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 6b) reached about 10^7 steps; between its phase starts there are 22 kinds of change in 22 phases. Commonest kinds: L-end visits C→C (5112 times): x0 at N0 → x0 + 2; x1 at M → x1 − 3 | L-end visits C→C (1754 times): x0 at N0 → x0 + 2; x1 at M → x1 + 1; z0 → 2; z1 → y2 + 1, rewriting 0 d^* 0 d^* 0 a^* d^* to d^* 0 a^* at M | L-end visits C→C (1275 times): x0 at N0 → x0 + 2, rewriting d^* to nothing at M.",
