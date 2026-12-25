@@ -585,7 +585,7 @@ So 76% of the 61,738 visits show a row that is covered, against 21% before. This
 190 million states, and it is not known whether a real row can make that rhythm. Any two of the 384 groups in one row, and the right end behind a row with
 one group, did not finish.
 
-**What is left.** See the end of the seventeenth pass.
+**What is left.** See the end of the eighteenth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -684,7 +684,7 @@ through the gap. Rank 0 with the head outside on the left is the table. 313 of t
 
 **What this does not give.** The rule stops when two units come closer than 4 cells. It says nothing about what they make then, and that is where a halt could come from.
 
-**What is left.** See the end of the seventeenth pass.
+**What is left.** See the end of the eighteenth pass.
 
 ```sh
 python3 holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units/pairlean.py --check   # the generated Lean is up to date
@@ -737,7 +737,7 @@ runs them for 8 left-end visits and adds what is new. Gaps from 16 cells and mid
 Every halting row had a lone pair at the last left-end visit, often a lone `00` one cell behind a unit (`00100`). Pairs of neighbours nearly stop growing,
 but they are too coarse: rows made of them halt. Stretches of 4 did not halt, but their number still grows.
 
-**What is left.** See the end of the seventeenth pass.
+**What is left.** See the end of the eighteenth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -796,7 +796,7 @@ and none is at a dangerous place: the unit before always ends in `100` and has a
 
 **What this does not give.** Whole units with gaps from the table do not exclude a halt, and the larger gaps of the real run are only observed.
 
-**What is left.** See the end of the seventeenth pass.
+**What is left.** See the end of the eighteenth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -850,7 +850,7 @@ While such a stretch grows, visit after visit adds the same piece. Both growths 
 **What this does not give.** The search assumes that the units in front stay apart, and in the real run they collide too. After a collision in front the rhythm can leave the closed set for a moment.
 Two kinds of gaps show that this happens.
 
-**What is left.** See the end of the seventeenth pass.
+**What is left.** See the end of the eighteenth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -895,8 +895,7 @@ come again, each of them finite.
 **What this does not give.** The two searches let the units in front stay apart until the collision. After a collision the rhythm is not controlled. A growth kept alive for ever by an endless series of collisions in front is not excluded,
 but nothing like it was seen.
 
-**What is left.** (1) Every row of five or more units has a collision ahead, so the machine lives from collision to collision: find what a collision in front does to a long stretch behind it. (2) Groups of four or more units that collide at once.
-(3) Show that at least 4 cells stay free behind a lone piece. (4) Bound how often one visit crosses a place.
+**What is left.** See the end of the eighteenth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -904,6 +903,48 @@ python3 frontrows.py 6 8; python3 closedset.py 12 0 /tmp/R12_; python3 convoy.py
 g++ -O3 -march=native -std=c++17 -o /tmp/fastrows fastrows.cpp; /tmp/fastrows 4e12 print 480 > /tmp/rows.txt
 python3 growth.py predict /tmp/rows.txt 3.4e12 3.88e12; python3 growth.py rows /tmp/rows.txt 6 | tail
 python3 growth.py tails /tmp/rows.txt > /tmp/tails.txt; g++ -O2 -std=c++17 -o /tmp/rightgun rightgun.cpp; /tmp/rightgun /tmp/tails.txt 1200
+```
+
+## What a collision in front does to a long stretch (25 December 2026, eighteenth pass)
+
+The growth of a stretch ends with a collision in front, and then another rhythm arrives. `units/feedrow.cpp` takes a stretch alone, feeds it with a chosen rhythm and reads the row afterwards. A collision in front does very little to the stretch:
+the units behind the first few are kept, their gaps get larger with every round, and no case halted. Outputs: `units/stretch_out.txt`. All of this is trusted computation. Here u0 is `11100` and v6 is `111` (010101) `0000`.
+
+**Awake and asleep.** While the rhythm 0222 arrives, every unit is v6 at the moments when the head is at the left end. This is the stretch awake. When the rhythm breaks off, the units turn into u0 with 8 cells more in each gap. This is the stretch asleep.
+Then hardly any trip of the head comes through, and the stretch stands still.
+
+- **Falling asleep.** Feed a stretch of 20 or 40 units with three times 0222 and then any word of 12 letters 0 and 2, in both phases, 8,192 cases for each length. The stretch always ends asleep, in the same form. Only the first 3 to 8 units
+  are different, and their numbers are the same for 20 and 40 units. (The letters 1 and 3 do not fit the tape.)
+- **Waking.** The steady rhythm 0222 wakes the units one after the other, one for every 8 trips. A unit further back sees nothing before that.
+- **The gap rule.** Falling asleep adds 8 cells to every gap. Waking takes 4 cells from one gap and adds 12 to the next, in turn. So a full round adds 4 cells to one of two neighbouring gaps and 20 to the other.
+  Checked for 289 pairs of gaps from 26 to 90 cells, each with all words of 5 letters before the rhythm: no exception (`units/stretchlaw.py`).
+
+**So the stretch gets thinner with each round, and its units never come close.** The gaps start at 18 cells awake and 26 asleep. After that no awake gap is below 22 and no sleeping gap below 26. The run up to 10^14 steps shows just the forms that this rule gives:
+
+| round | awake | asleep |
+|---|---|---|
+| 1 | 18 | 26 |
+| 2 | 22 and 38 | 30 and 46 |
+| 3 | 26 and 58, or 42 | 34 and 66, or 50 |
+| 4, from 50 | 46 and 62 | 54 and 70 |
+
+**The front of the stretch is worn away.** Feed a sleeping stretch of 100 units with random rhythms that occur behind ordinary units (the closed set of the sixth pass). After 400 trips the first 14 to 24 units are no longer in the regular form, after 1,600 trips
+21 to 35, after 6,400 trips 27 to 48. The rest is still the same. Units are lost only in that front part, and none of the 600 runs halted. In the real run the number of units also falls slowly between two growths, for example from 588 to 542
+between 4·10^12 and 5·10^13 steps.
+
+**What this means.** For a halt the long stretches are harmless inside. What can halt is the front part of the row, where the units are ordinary, and the right end when the stretch wakes completely.
+
+**What this does not give.** The words before the rhythm have at most 12 letters, and the random runs are samples. That the result holds for every length of the stretch is seen from 20 and 40 units, not proved.
+
+**What is left.** (1) Turn the gap rule into a theorem for stretches of every length: each unit hands on the same word as the one before it, so one unit should be enough. (2) Groups of four or more units that collide at once, in the front part.
+(3) Show that at least 4 cells stay free behind a lone piece. (4) Bound how often one visit crosses a place.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+g++ -O3 -march=native -std=c++17 -o /tmp/feedrow feedrow.cpp; python3 closedset.py 12 0 /tmp/R12_
+/tmp/feedrow show "0u0 (26u0)39" 0 "(0222)100" 80                          # a sleeping stretch wakes up
+/tmp/feedrow words "0v6 (18v6)40" "(0222)3" 12                             # every word of 12 letters
+/tmp/feedrow random "0u0 (26u0)100" 1600 200 7 /tmp/R12_0.txt; python3 stretchlaw.py /tmp/feedrow
 ```
 
 ## Evidence and how to reproduce
