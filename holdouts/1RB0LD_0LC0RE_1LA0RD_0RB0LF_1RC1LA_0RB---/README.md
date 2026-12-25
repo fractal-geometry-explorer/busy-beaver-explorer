@@ -19,7 +19,10 @@ Open. Proved in Lean (kernel): the halting configurations and the first 10,000 s
 (`lean/MStage.lean`, `lean/MirrorStage.lean`) with the reduction **this machine never halts if every change of stage
 returns to the stage layout** (`not_halts_of_stage_changes`, `lean/StageReduction.lean`; 24 December: only the
 events where neither one of seven proved rules applies nor the left tape is free of 14 short words are left; none
-occurs in the first 5·10^9 steps, `not_halts_of_open_ends`, `lean/MSweep.lean`). Trusted: the middle is the
+occurs in the first 5·10^9 steps, `not_halts_of_open_ends`, `lean/MSweep.lean`; 25 December: one round of the run is one
+map `next` of the left side, so **the machine never halts if `next` can be repeated for ever from a word of 14 cells, and
+halts if `next` comes to a halt**, `lean/MRound.lean`; followed to round 2,500, which is more than 10^1100 steps, trusted).
+Trusted: the middle is the
 stage layout of the family, as in its relative 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---, and the run was followed
 through 365 stages, about 10^280 events (so at least that many steps), with no halt; inside a stage every event is
 now a case of the proved law, and the changes of stage were run cell by cell (section "The middle is the stage
@@ -387,7 +390,7 @@ more others (type x). In 480 rounds (`stagerun/mtop.txt`, trusted):
 The extra cell lasts long only if many digits 2 follow it directly, and in late rounds the words between long runs of s
 are mostly single digits. So a failure looks less and less likely, but this is no proof.
 
-**The law of one round (24 December 2026, tested, not proved).** Let V be one visit to the left side (the table above) and
+**The law of one round (24 December 2026; proved in Lean 25 December).** Let V be one visit to the left side (the table above) and
 let HEAD y be the left side at a type A event, HEAD = s^5 1 s 0 1. Then
 
 - the left side at the type B event of that round is V³(y): exactly three visits;
@@ -396,6 +399,18 @@ let HEAD y be the left side at a type A event, HEAD = s^5 1 s 0 1. Then
 So with z = V³(y) one round is just **z → V⁶(`10` z)**, and everything else in the cycle is fixed. The follower `py/mtop.py`
 does this in every round from 5 to 480 (475 times each half, `stagerun/mround.txt`, trusted). The run of s in front of z doubles
 the visits at each s, which is where the huge gaps come from.
+
+**Proof (`lean/MRound.lean`, kernel).** Count a visit to y as one move. Then a round is the same list of moves for every y: 1,253
+steps and three visits from type A to type B, then `10` joins y, and 1,147 steps and three visits to the next type A.
+The machine is run on the known cells only (`osteps`) between the visits. The rules for one visit are proved as well,
+for any tape behind the cells they read, and `visit` computes them on words. With `next` = `10` in front and six visits, and
+the left side `10011010100101` in the middle of round 5 (reached from blank tape):
+
+- `not_halts_of_orbit`: if `next` can be repeated for ever, this machine never halts from blank tape;
+- `halts_of_orbit`: if a round comes to `halt`, it halts.
+
+One case is left out: at `10 11111` the function `visit` gives no answer. It has not come up. So the whole question is now about `next`,
+a map on words of 0 and 1 with no head and no right side.
 
 What it says about halting:
 
@@ -412,8 +427,8 @@ What it says about halting:
   side of 46 cells halts (`py/mround.py free`; also run cell by cell; visits 613, 531, 74, 3 and then the halt). So no closed set of left sides can do
   without the count of visits.
 
-What is left is a proof of the law itself, and of reach(z) ≤ 6 for ever. The second needs a bound for the digits that come
-up from deep in the left side when a run of s is used up. They look random, as in a Collatz-like problem.
+What is left is a proof that `next` never halts, for instance of reach(z) ≤ 6 for ever (with the bound itself). That needs a
+bound for the digits that come up from deep in the left side when a run of s is used up. They look random, as in a Collatz-like problem.
 - Why D never reads 1 with a 1 to its left (millions of times per 10^8 steps): a local invariant that no CTL window
   up to 8 cells captures; it should follow from the decoded layout.
 
