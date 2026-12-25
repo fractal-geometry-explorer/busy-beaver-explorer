@@ -43,6 +43,7 @@ def NDv(V, n):
     if V % 4 == 3 and 6 * w == 4**n - 4: return False
     return True
 class Fail(Exception): pass
+GAPS = None        # a list here collects (n, I, c, blanks left) at every gap (halt_law_check.py)
 def req(c, msg):
     if not c: raise Fail(msg)
 
@@ -60,6 +61,7 @@ def derive(W):
     def zeros(I, zz):
         while True:
             v, n = st['v'], st['n']; c = M(n) - v
+            if GAPS is not None: GAPS.append((n, I, c, zz))
             if I <= c: inc(I); return None
             if zz >= 2 * c + Z2(n) + 8: return (c, zz - (2 * c + Z2(n) + 8))     # the round ends here
             req(n >= 2, 'overflow at n = 1')
