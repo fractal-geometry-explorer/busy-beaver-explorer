@@ -1,8 +1,8 @@
 {
  "generated": false,
  "group": "G09",
- "family": "queue of growing blocks (tag-system-like)",
- "summary": "A queue: the tape is a row of blocks of ones separated by 0 0 1 0 0; at each visit of the left end the first block is taken apart and paid out, every other block gains 6 ones, and new small blocks are made at the right end (69,068 checks, no exception), so blocks age through the queue like the words of a tag system.",
+ "family": "queue of growing blocks, decoded",
+ "summary": "A queue of growing blocks, now decoded: the machine is a short map on (k, word), proved in Lean, and halts from blank tape iff the map stops. In the queue of the real run a halt needs a front block of a single 1; it has 12,197 ones after 3.38·10^17 steps. A proof needs a lower bound on new blocks.",
  "decision": "open",
  "title": "What is known about 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC",
  "description": "Proof status of the six-state BB(6) holdout 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC.",
@@ -13,21 +13,21 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> The tape is a first-in first-out queue of blocks of ones; the law by which blocks move through the queue is checked in simulation at every visit of the first 3&middot;10<sup>9</sup> steps, and the sweep moves are proved in Lean (kernel). How the new blocks at the right end are formed from the removed one is not yet worked out."
+  "<b>The question is open.</b> The machine is now proved equal to a short map on a number and a word: it halts from blank tape if and only if that map stops (<code>halts_iff</code> in <code>lean/TripMap.lean</code>). The map stops only when the first run of ones is followed by exactly one 0. In the queue that the real run builds, this needs a front block of a single 1. After 3.38&middot;10<sup>17</sup> steps the front block has 12,197 ones and it grows like the square root of the number of visits. Other tapes do halt, so a proof has to use the sizes of the blocks."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A queue of blocks of ones aging like the words of a tag system; how the removed front block becomes the new blocks at the back is not known, so neither the halting route nor a random element is named.",
-  "proof": "No random model yet.",
-  "basis": "status claims 'The queue law' (69,068 checks) and 'Does it halt from blank tape?'",
+  "asof": "25 December 2026",
+  "log10_p_ever": -200,
+  "p_ever": "below about 10^-200",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "exact",
+  "model": "The machine is a proved map on (k, word). In the queue of the real run a halt needs a front block of a single 1; the front block follows a square-root law in the number of visits, with an error that did not grow in 4,194,304 visits.",
+  "proof": "A lower bound on the size of new blocks against the length of the queue is missing. The shape alone is not enough, because runs with replaced trip counts can halt.",
+  "basis": "F10-clusters/decode/README.md, section C4: T = (front block + 1)/2 is 6,099 at visit 4,194,304, a halt needs T = 1, and T stays within 36 of the square-root curve from visit 8,192 on. The number is the older random-walk estimate, which the later measurements only make smaller. It is not a bound.",
   "confidence": "low"
  },
  "claims": [
@@ -104,9 +104,27 @@
    "where": "<code>holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code>"
   },
   {
+   "level": "kernel",
+   "title": "The exact map",
+   "text": "The tape is <i>k</i> ones and a finite word R with the head between them. Every move of the map on (<i>k</i>, R) is proved for all <i>k</i> and R, and the machine halts from blank tape if and only if the map stops (<code>halts_iff</code>). The map stops only at a visit of the left end where the first run of ones is followed by exactly one 0 (<code>next_none_iff</code>).",
+   "where": "<code>lean/TripMap.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "Another tape halts",
+   "text": "From two ones and the word 00001 the machine halts, after 31 moves of the map (<code>some_tape_halts</code>). Nothing here says that blank tape reaches such a tape.",
+   "where": "<code>lean/TripMap.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 3.38·10<sup>17</sup> steps (run-length model)",
+   "text": "The run-length form of the map, with exact step counts, run for 4,194,304 visits of the left end (17,045,235,573 trips): no halt; at the end the tape has 12,403,081 cells and the front block 12,197 ones. The model agrees with a direct run, tape and step count, at all 7,083 visits compared up to step 39,987,820,256.",
+   "where": "<code>holdouts/F10-clusters/decode/c4/qsim2.cpp</code>, <code>run_4M.txt</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The queue law is measured; the rule that turns the removed front block into new blocks at the back, which is what a proof (or a halt) would hinge on, is not known yet. <b>Next step (5 December 2026).</b> Work out how the removed front block becomes the new blocks at the back: for each visit of the left end, record the front block's length and the new small blocks made at the right end, and fit the production as a function of the length (a tag-system rule would make it depend on the length mod some small number). DeepMind's one-sided word-stack reduction (PR 68) for this machine fails to build at the PR head; finding why, and drafting a short note the user can post upstream, would give a reduced system in Lean to state the queue law in.",
+   "text": "Not known. The machine is decoded: it is a proved map on a number and a word, and in the queue of the real run a halt needs a front block of a single 1. <b>Next step (25 December 2026).</b> Prove a lower bound for the size of new blocks against the length of the queue. Two measured statements would do: the number of ones on the tape grows at least linearly in the visits, and the lightest block in the queue stays within a constant of the average. Section C4 of <code>holdouts/F10-clusters/decode/README.md</code> has the measurements and the attempts so far.",
    "where": ""
   }
  ],
@@ -116,11 +134,22 @@
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC 1000000000",
   ". /etc/profile.d/lean.sh && holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/lean/check.sh   # Rules.lean",
   "python3 holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/py/queue.py 1e9   # the queue law",
-  "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC 2 1000000000000000 run.ck 300    # 30 minutes"
+  "g++ -O2 -o rleaccel tools/c/rleaccel.cpp && timeout 1800 ./rleaccel 1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC 2 1000000000000000 run.ck 300    # 30 minutes",
+  "python3 holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/py/trip_map.py random 3000 && python3 holdouts/1RB1RA_1RC---_1RD0LD_1LE1RF_0RA1LD_0RC0LC/py/trip_map.py run 2e7"
  ],
  "explainer": {
-  "lede": "Nobody knows yet. This machine's tape is a queue. Blocks of ones wait in line; at each visit of the left end the first one is taken apart, every other block grows by six, and new small blocks join at the back. It looks like a tag system, a kind of process that can be very hard to predict.",
+  "lede": "Nobody knows yet. This machine's tape is a queue. Blocks of ones wait in line; at each visit of the left end the first one is taken apart, every other block grows by six, and new small blocks join at the back. It looks like a tag system, a kind of process that can be very hard to predict. The whole machine is now a short map, proved in Lean, but whether that map ever stops is still open.",
   "facts": [
+   {
+    "level": "kernel",
+    "value": "halts iff the map stops",
+    "text": "The machine equals a short map on a number and a word (lean/TripMap.lean)."
+   },
+   {
+    "level": "trusted",
+    "value": "3.38&middot;10<sup>17</sup> steps",
+    "text": "No halt, by the run-length model with exact step counts."
+   },
    {
     "level": "trusted",
     "value": "69,068",
@@ -161,7 +190,7 @@
     "eyebrow": "Next",
     "heading": "What to try next",
     "html": [
-     "<p><b>Next step (5 December 2026).</b> Work out how the removed front block becomes the new blocks at the back: for each visit of the left end, record the front block's length and the new small blocks made at the right end, and fit the production as a function of the length (a tag-system rule would make it depend on the length mod some small number). DeepMind's one-sided word-stack reduction (PR 68) for this machine fails to build at the PR head; finding why, and drafting a short note the user can post upstream, would give a reduced system in Lean to state the queue law in.</p>"
+     "<p><b>Next step (25 December 2026).</b> The machine is decoded. What is missing is a lower bound for the size of new blocks against the length of the queue. The measurements suggest two statements that would be enough together: the number of ones on the tape grows at least linearly in the number of visits, and the lightest block in the queue stays within a constant of the average. Neither is proved.</p>"
     ]
    },
    {
@@ -186,6 +215,18 @@
      "<table><thead><tr><th>block</th><th>at the next visit</th></tr></thead><tbody><tr><td>n<sub>1</sub></td><td>gone (taken apart)</td></tr><tr><td>n<sub>2</sub></td><td>first block, n<sub>2</sub> + 8</td></tr><tr><td>n<sub>i</sub>, i &ge; 3</td><td>n<sub>i</sub> + 6, one place forward</td></tr><tr><td>tail</td><td>zero, one or two new small blocks</td></tr></tbody></table>",
      "<p>So every block keeps its place in line and grows by 6 per visit until it reaches the front: a block made with a few ones leaves the queue with about 6 &times; (queue length) ones. The ones of the removed block pay for the growth of all the others, and the leftover goes into the new blocks at the back; the tape grows by about one cell per visit, and the queue slowly gets longer (16 blocks at 8&middot;10<sup>6</sup> steps, 51 at 2.9&middot;10<sup>9</sup>).</p>",
      "<p>Patterns like <code>43 43 43</code> or <code>37 37 37</code> travel through the queue unchanged, since all blocks grow alike: the queue remembers what was appended, as in a tag system. Whether the machine halts depends on what the back of the queue is fed, which is decided by the size of the block taken apart at the front. The only halting transition is B on a 1, and B is entered only from A on a 0.</p>"
+    ]
+   },
+   {
+    "id": "map",
+    "eyebrow": "Decoded 25 December 2026",
+    "heading": "The machine as a short map",
+    "html": [
+     "<p>Look at the tape as <i>k</i> ones followed by a finite word, with the head between them. From there the machine makes <b>trips</b>. On a trip the head passes every <code>11</code> and every <code>100</code>. At the first place where neither fits it makes a change: <code>0</code> becomes <code>111</code>, and <code>101</code> becomes <code>10010</code>. Then it goes back, and <i>k</i> is 2 smaller.</p>",
+     "<p>When the <i>k</i> ones are used up, the head visits the left end and reads the first run of ones, say <i>n</i> of them:</p>",
+     "<ul><li>if <code>000</code> follows, <i>k</i> becomes <i>n</i> + 3;</li><li>if <code>001</code> follows, <i>k</i> becomes <i>n</i> + 1;</li><li>if <code>01</code> follows, the machine halts.</li></ul>",
+     "<p>Lean proves every move for all words, and that the machine halts from blank tape exactly when the map stops. The queue is the effect of many trips: the place of the change walks through the queue and leaves 6 ones in each block, and the trips that are left over when it gets past the last block write the new blocks at the back.</p>",
+     "<p>In a normal queue the blocks are separated by <code>00100</code>, so a halt needs a front block of a single 1. After 3.38&middot;10<sup>17</sup> steps the front block has 12,197 ones, and it grows like the square root of the number of visits. But other tapes do halt: of 768 small starts, 317 halt. So a proof has to show that new blocks are never too small.</p>"
     ]
    },
    {
