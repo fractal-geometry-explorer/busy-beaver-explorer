@@ -227,7 +227,7 @@ Numbers are copies of `13`, `|` is a wall `14`, `<..>` a front:
 
 The time to the next birth is set by the first run alone. If the first run has r copies and ends at a wall, the next
 birth comes exactly 4r + 5 trips later, in every such case from trip 23 on (r from 2 to 16,201). If a front stands
-there instead, it is 4r + 21 trips in most cases (4r + 13 once, 4r + 213 once). So births get rarer in proportion to the
+there instead, it is 4r + 21 trips in most cases (4r + 13 once, 4r + 213 once). "From birth to birth" below gives the exact rule for both cases. So births get rarer in proportion to the
 run lengths. No birth in this run led to a halt; that a birth can never do so is not proved.
 
 **What lies right of a cut depends only on what crosses the cut.** `pass_map` reads the word from left to right with
@@ -345,7 +345,40 @@ blank-tape run spaces its fronts. Trips that cross `1 0`, the start of every rou
 neighbouring arrivals and the gap between them is not preserved: mixtures of allowed neighbours give new ones at a steady rate, for every window
 size tried, and for the loosest rules those lead to a halt. The scripts for this are not included.
 
+## From birth to birth
+
+**A faster simulator (25 December 2026).** `oneway/jump.cpp` runs the same trip map on run lists and jumps over whole stretches of trips. Since a trip reads the word
+once from left to right, it sends many equal arrivals into a part of the word at once: it finds a cycle after which the part has the same shape with run lengths changed by
+constants, checks the cycle a second time, and repeats it as often as the shrinking runs allow. It gives the same word as `py/stack.py` on 8,303 random start words
+(399 of them halting, up to 1,500 trips) and as a plain simulation of the blank-tape run at 191 trips up to 45,000. No jump is made over a trip that crosses `1 0` or makes `6 2` or
+`2 2`, so all of these are listed. It is a trusted computation, not a proof.
+
+**300 million trips** of the blank-tape run (`jump run 300000000`, about six minutes): no halt, no `2 2`, no `6 2`. A trip crosses `1 0` inside the word only five times, near trips 11, 9,685, 15,759,
+23,892 and 6,700,025 (the program gives the start of the stretch, so these numbers can be a little low).
+
+**The birth rules.** A birth is a trip that starts with c = 5. Write the word there as `5 [r] 14 [a1] 14 [a2] ...` (`[r]` = r copies of `1 3`, `14` = a wall). `oneway/births.py`
+checks these rules on every birth:
+
+- The next birth comes 4r + 5 trips later. If a front stands in the way, `5 [r] 11 [g] 14 ...`, it comes **4r + 8g + 13** trips later. This covers 77 of 78 births; the one exception is the
+  first, in trip 4. The earlier odd cases (4r + 21, and once 4r + 213) are g = 1 and g = 25.
+- In between, one front travels through the list. Start with `left = r`. For each run `a`, let e = 1 if the run **before** it (r for the first) is even, else e = 0.
+  - If a + 1 + e is at most `left`, the front crosses the run and its wall. The run becomes **2a + 1 + e** and `left` drops by a + 1 + e.
+  - Otherwise it stops inside. It leaves `[2 left + 1 - e] 11 [a - left - 1 + e]`, and everything further right is untouched by it.
+
+  The old first run is used up. From trip 300 on, this is right for all 53 runs crossed and all 20 stops, to the last copy. It is not stated yet for lists where another front or a loose
+  `1` or `3` comes first (34 births).
+
+**What the rules say.** The new run at each place is even exactly when the old run at that place was, so parity is carried along and never mixes with the sizes. The map only compares,
+subtracts and doubles. That is unlike a Collatz map, where the remainder of a number decides what happens to it next. So this machine is not Collatz-like at this level. The open part is what
+happens to a second front in the list. It moves four times more slowly, so its base-4 phase matters, and remainders could still enter there.
+
+**Near-ties keep coming.** Whether a trip crosses `1 0` depends on fronts and walls meeting almost at the same time. The run lengths do not spread out evenly: many are a power of two
+minus a small number, fed in from the right end (at trip 249,295,648 the list starts 2^24 - 3,177,934, 2^23 - 4, 2^23 - 3). So near-ties do not
+simply get rarer as the numbers grow, and "it becomes ever less likely" is not a safe argument. An exact map of the list is needed.
+
 ## Next steps
+
+0. Complete the birth rules: what a second front, a loose `1` or a loose `3` in the list does. Then the run is a map on lists of numbers, and "never `2 2`" becomes a statement about near-ties in it.
 
 1. Lean: port the eleven rules (or cite the DeepMind file) and prove facts 1 and 2 on the list model; both are short
    inductions.
