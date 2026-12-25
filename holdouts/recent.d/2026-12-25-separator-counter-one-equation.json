@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A separator counter is reduced to one equation",
+ "text": "For 1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA the rule for overflows was missing. It is now proved in Lean for every size: the machine halts if and only if, at some overflow, the value Y of its bit string and the value C of its counter satisfy Y = 2C + 1. The map that gives the next Y and C is explicit. In 30,000,000 overflows, about 10^(3.2*10^9) steps, the equation never came up. The machine stays open.",
+ "rests": "Lean kernel for the reduction; the long run is trusted computation",
+ "machines": [
+  "1RB---_1LC1RE_0LD0LC_1RD0RB_1RF0RB_0LF1RA"
+ ]
+}
