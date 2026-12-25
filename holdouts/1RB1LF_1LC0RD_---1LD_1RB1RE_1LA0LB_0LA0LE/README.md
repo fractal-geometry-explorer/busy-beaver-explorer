@@ -57,6 +57,37 @@ Open. Lean, all by the kernel:
 
 Computed: C runs to 5·10^9 steps (no halt; the round starts above are from them). C (`tools/c/triage.c`): no halt in 10^9 steps.
 
+## The left part is a list of numbers that shifts and doubles (25 December 2026)
+
+This holds for this table from both starts, this machine and `1RB0RC_1LC1RF_1RE0LD_1LC1LA_---1RD_0RB0RA` (mirrored). At a visit to the
+left end write `1^k` for k single ones and `[m]` for m ones in a row, all set apart by one 0. The tape is then
+
+    1^k0 [m1] 1^k1 [m2] 1^k2 ... [mn] 1^kn [N] (short end)
+
+with N the long block. For example at step 547,364,700: `1^1 [19] 1^19 [13] 1^25 [13] 1^173 [29966]`.
+
+- **Remainders (observed).** Away from the two ends every m is 1 mod 6 and every k is 0 or 1 mod 6. The accelerated run
+  (`py/lists.py`, 7 minutes each) was read at 166,804 visits to the left end, to past step 10^10,500 from both starts:
+  five or more places from the big block, 0 of 21,004 numbers have another remainder. Next to the big block it is not a law: there
+  about one number in ten does (gaps 3 or 5 mod 6), and this is gone before the number is five places away.
+- **A pass shifts the list by one place (observed, read off by hand on 5 passes to step 1.7·10^10).** A run `[6b+1]` becomes a gap of
+  6b or 6b + 1, a gap of 6a or 6a + 1 becomes a run `[12a+1]`, and a new first run `[2k+3]` is made from the first gap.
+  So a number doubles every second pass. From the example the next list is
+  `1^1 [15] 1^19 [37] 1^13 [49] 1^353 [39758]`: 19 to 19, 19 to 37, 13 to 13, 25 to 49. The last run and gap are joined
+  (2·173 + 13 - 6 = 353), N grows by 4/3, and once N has eaten the last gap the list loses its end. Many changes between
+  two settled lists are not a single pass; the rule at the big block is not known.
+- **When it halts (heuristic).** `c/lists.c` starts the table on made-up lists. With free numbers 51 of 300,000 starts halt within 10^5 steps, and with
+  only the runs right (gaps free) 3 of 300,000. With only the gaps right (runs free) none of 300,000 did here, but 1 of
+  400,000 did in an earlier version of the test. With all remainders right none of 560,000 halts, and none of
+  600,000 with exceptions as seen next to the big block (10^5 to 10^6 steps each). So the remainders seem to be what keeps
+  the machine from halting. This is evidence for non-halting, not a proof.
+- **Not a finite description so far.** About 230 closed-language searches that remember the nearest few numbers with their
+  remainders (mod 1, 2, 3, 6, 12) all ran into a halting configuration or 10 to 40 million configurations. They let
+  a long number end early, and so make lists the real run never has.
+
+What is left: the rule at the big block (what it leaves in the last gap and run), and a proof that a pass turns a list
+with these remainders into another one.
+
 ## For later
 
 Where this stopped: the words (`10`, `100`, runs of ones), the transfer of a `c`-block into `a`s, and the round
