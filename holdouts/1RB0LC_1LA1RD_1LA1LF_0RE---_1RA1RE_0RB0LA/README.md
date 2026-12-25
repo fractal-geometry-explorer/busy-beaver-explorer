@@ -625,7 +625,25 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 
 - *One or two walls* over 57,120 regular rows leave at most 9 in a row, and never more when the row gets longer.
 - *Open.* Whether many walls, one after the other, can make a stretch grow again and again.
-- *Next.* How a stretch goes away again: what the next wall leaves of a stretch of 4 to 10 empty tokens.
+
+**How a stretch goes away** (`lean/StretchGone.lean`, proved in the kernel; `py/stretch_ends.py`, measured).
+
+- *The forms.* What a single wall in front of a stretch leaves before it is N0, and how many empty tokens it takes for that (`arrives`):
+
+| wall | leaves | takes |
+|---|---|---|
+| U | 0 1 | 4 |
+| N0 | nothing | 0 |
+| N w, w at least 1 | 0 w | 2 |
+| G0 | 0 0 | 0 |
+| G w, w at least 1 | 0 0 0 w | 2 |
+| J w | w 0 0 0 | 1 |
+
+- *Cutting* (`cuts`): N0 takes three empty tokens every two visits and leaves 1 0 0. So with each of these forms no four in a row are left (`stretch_gone`), for every length and every rest.
+- *The exception* (`H_dissolves`): H is gone after one visit and leaves 0 0 0. The stretch behind it is then three longer, and the rest has had no visit.
+- *In the runs*, first 40,000 tokens taken: a wall comes 321 (state A) and 399 (state B) times to four or more in a row. At most three in a row are left each time, but for one H in each run, which
+  makes 7 out of 4. Stretches at the right end are not counted. If more walls follow the first one closely, they are not covered by the theorem.
+- *Next.* So a stretch can only become very long if it is made so at once, or if walls H come to it one after the other. Whether a single wall can make a stretch longer than some bound out of short ones.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

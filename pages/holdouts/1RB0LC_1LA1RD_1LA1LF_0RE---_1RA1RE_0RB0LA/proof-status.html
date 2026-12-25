@@ -211,6 +211,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>clean_short</code>, <code>clean_short_end</code>, <code>long_bad</code>, <code>dissolves</code>, <code>lean/Stretch.lean</code></p>
       </div>
       <div class="card">
+        <h3>How a long stretch of empty tokens goes away</h3>
+        <p>A single wall in front of a stretch of empty tokens has one of five forms. With four of the five it soon becomes the wall N 0, which takes three empty tokens every two visits of the head and leaves 1 0 0. After that no four empty tokens stand in a row any more, whatever the length of the stretch and the rest of the tape. The fifth form, H, is gone after one visit and leaves three empty tokens more, without a visit to the rest of the tape.</p>
+        <p class="where"><code>stretch_gone</code>, <code>H_dissolves</code>, <code>lean/StretchGone.lean</code></p>
+      </div>
+      <div class="card">
         <h3>From blank tape into the steady regime; halting reduced to its exit</h3>
         <p>After 47,003 steps from blank tape the run is at X(21, M, 3) with M = t2<sup>3</sup> t8 t2<sup>3</sup> (list simulator, kernel). So the machine halts from blank tape if and only if it halts from X(0, M, 66), the configuration (step 215,402) where the left end has eaten all of the t<sub>5</sub> block and meets M.</p>
         <p class="where"><code>start_steady</code>, <code>halts_iff_steady_exit</code>, <code>lean/Entry.lean</code></p>
@@ -290,6 +295,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Up to ten empty tokens in a row in the runs from blank tape</h3>
         <p>Looked at after every visit of the head, for the first 60,000 tokens taken in both runs. Stretches of ten come up in both, at the right end at first, and none is longer. Between them there are long times with three or fewer. One or two walls sent over 57,120 regular rows leave at most nine in a row, and no more when the row gets longer. Whether the stretches in these runs stay bounded is not known.</p>
         <p class="where"><code>py/empty_stretches.py</code></p>
+      </div>
+      <div class="card">
+        <h3>In the runs one wall nearly always ends a stretch</h3>
+        <p>In the first 40,000 tokens taken from blank tape a wall comes 321 times in one run and 399 times in the other to four or more empty tokens in a row. Each time but one in each run at most three in a row are left. The one exception in each run is the form H, which makes seven out of four. Stretches at the right end of the tape are not counted here.</p>
+        <p class="where"><code>py/stretch_ends.py</code></p>
       </div>
       <div class="card">
         <h3>No round comes back to an earlier form</h3>
@@ -451,6 +461,7 @@ python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/groups.py   # abou
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/group_meetings.py 40000   # about 80 seconds
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/group_gaps.py 40000   # about 90 seconds
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/empty_stretches.py 60000   # about 3 minutes
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/stretch_ends.py 40000   # about 90 seconds
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family</code></pre>
   </section>
   <footer>

@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "How long stretches of empty tokens go away in two token queue machines",
+ "text": "In 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB one wall ends a stretch of empty tokens of any length and leaves pieces 1 0 0. Lean proves this for every form of wall but one, and that this one dissolves and makes the stretch three tokens longer. In the first 40,000 tokens the exception came up once in each run, against 320 and 398 other cases. Both machines stay open.",
+ "rests": "Lean kernel (StretchGone.lean); measured in the runs (stretch_ends.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}
