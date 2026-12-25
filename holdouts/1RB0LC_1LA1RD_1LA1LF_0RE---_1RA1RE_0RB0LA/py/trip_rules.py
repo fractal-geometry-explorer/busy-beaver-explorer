@@ -1,11 +1,11 @@
-"""trip_rules.py : what one visit of the head does to any row of tokens and walls (partly proved in lean/Touching.lean).
+"""trip_rules.py : what one visit of the head does to any row of tokens and walls (proved in lean/Trip.lean).
 
     python3 trip_rules.py               about 1 minute; the runs up to arrival 20000 at the left end
     python3 trip_rules.py FIRST LAST    arrivals FIRST to LAST; 1 171000 takes about 30 minutes
 
 A tape is a list of pieces.  A token t_(3j+2) is the number j; the walls are, with w the second entry,
     U = 010110,  N w = 0100 (10)^(3w),  G w = 01011010 (10)^(3w),  H = 010110110,  J w = 010110 (01)^(3w) 0.
-`trip` is one visit, `front` what a tape right behind a wall N w makes of itself in that visit.  They were found by experiment.
+`trip` is one visit, `front` what a tape right behind a wall N w makes of itself in that visit.  They are proved in lean/Trip.lean.
 1. The rules on random rows, against the machine; the rows where they do not apply are counted.
 2. The rules on the whole tape at each arrival in the runs of X(0, M, b), b = 41 and 66 (c/trip.cpp, the same rules); not compared
    are the first 16 pieces and the last token, on which the two ends act.

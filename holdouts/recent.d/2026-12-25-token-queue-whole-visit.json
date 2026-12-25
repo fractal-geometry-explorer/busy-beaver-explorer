@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "One visit of the head as one theorem, for two token queue machines",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB are one tape with 66 or 41 copies of a token. Walls of five kinds travel along it. The rules for the three rarer kinds, and for all irregular meetings, are now proved in Lean, and joined with the others: a small program works out what one visit of the head does to any row of tokens and walls, and a theorem says that it is right. One rare case, 42 times in 342,000 visits, and the right end are treated apart. Both machines stay open.",
+ "rests": "Lean kernel (Trip.lean)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}
