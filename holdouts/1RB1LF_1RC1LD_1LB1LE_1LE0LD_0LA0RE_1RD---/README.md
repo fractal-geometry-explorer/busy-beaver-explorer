@@ -40,8 +40,16 @@ a stack of blocks of `d`s separated by single `c`s, followed by a short tail suc
 **Halting.** The machine stops on F reading 1. F is entered only from A on a 1 (`1LF`, moving left), so a halt needs
 `1 A> 1`: the head in A on a 1 with a 1 on its left.
 
-The exact rule for the new top (it depends on the tail as well as on the old top) is not known, so the halting
-question has not been reduced to a map.
+The exact rule for the new top and the tail is the epoch map below.
+
+## The epoch map (25 December 2026)
+
+This is the table of `1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---` started in its state E. The map
+from one epoch to the next is now known for that table (observed, exact on every tape tried): the tail is a counter with
+Fibonacci levels, fed by the oldest stack entries. See "The epoch map" in
+[that folder's README](../1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/README.md) and `py/stackmap.py` there.
+A halt needs an exact coincidence between a stack entry and a Fibonacci number. Following the map through 12,000 stack
+entries of this machine's run finds none, and the chance that one ever comes is below 10^-5000 (heuristic). Open.
 
 ## Status
 
@@ -58,10 +66,7 @@ Computed: C run to 5·10^9 steps (no halt; the right-end events above are from i
 ## For later
 
 Where this stopped: the words `d` and `c`, the stack that gains one block per round, and the right-end events
-above. Next: find the exact rule taking (top block, tail) to (new top, new tail), which seems to be a Collatz-like map
-multiplying by about 6 or 4/3 according to the tail's parity; check it against the 17 events, prove the sweeps of one
-round with `symtm` for all block lengths, and iterate the map: the halting question is then whether the tail ever
-reaches a shape that puts `1 A> 1` on the tape.
+above. The exact rule was found later (the epoch map above). Next: prove its four rules for all sizes.
 
 ## Pages
 

@@ -33,12 +33,21 @@ step 10,278,686,777:
 
 `py/rounds.py` prints the rounds from the shared cycle accelerator (`bbtools.cycles`, blocks of 5 cells).
 
+## The epoch map (25 December 2026)
+
+This is the table of `1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---` started in its state C (in a mirror). The map
+from one epoch to the next is now known for that table (observed, exact on every tape tried): the tail is a counter with
+Fibonacci levels, fed by the oldest stack entries. See "The epoch map" in
+[that folder's README](../1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/README.md) and `py/stackmap.py` there.
+A halt needs an exact coincidence between a stack entry and a Fibonacci number. Following the map through 12,000 stack
+entries of this machine's run finds none, and the chance that one ever comes is below 10^-5000 (heuristic). Open.
+
 ## Status
 
 Open. The only halt is F reading a 1. F is entered after C reads a 1, about once per 50 steps; in the first 2·10^8
 steps (4,004,892 visits) it always had `0101` to its left and a 0 under the head. The block cycle never puts F on
-a 1; a halt could only come from the irregular moments (the turn at the left end, merging blocks), which are not
-understood. No probabilistic argument either way.
+a 1; a halt could only come from the irregular moments (the turn at the left end, merging blocks), which the
+epoch map above describes (observed). A halt by that map would be an exact coincidence of two huge numbers.
 
 - Lean, kernel: the halting configurations, 10^4 steps from blank (`lean/Blank.lean`); the block cycle for all
   counts (`lean/Rules.lean`). `native_decide`: 10^7 steps.
@@ -48,10 +57,8 @@ understood. No probabilistic argument either way.
 
 ## Notes for later
 
-- Find the exact round map, including the left-end gadget (it alternates between two shapes, `a 00 1 a 00 b^3 1 a
-  00 b^x` and `1 c 1 a 00 b 1 a 00 b^6 1 a 00 b^y`) and the rule for when the new block merges with the largest.
-- Then prove the round as a Lean rule (it is a composition of `sweep` and a few transitions) and look for an
-  invariant that keeps F off a 1.
+- The exact round map, including the left-end gadget (the levels E(k)) and the merging of blocks, is the epoch map above.
+- Next: prove its four rules for all sizes in Lean, from `sweep` and a few transitions, by induction on the level k.
 
 ## Round map for the whole block list (observed)
 

@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 3 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> One round of an epoch is proved in Lean for all sizes (<code>round</code> in <code>lean/Rules.lean</code>). The end of an epoch, which builds the next stack, is only described from simulation.</p>
+      <p><b>The question is open.</b> The map from one epoch to the next is known from simulation: a counter with Fibonacci levels, fed by a queue of growing blocks. On this map a halt needs a block to equal a Fibonacci number minus 1 or 2 at one exact moment, which is extremely unlikely but not excluded. The map is not proved.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -179,12 +179,22 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At 10^9 steps the 19998 visits to the tape ends show 49 different kinds of change (31 of them first seen in the second half); the 10 most common cover only 100%. Changes stay near the ends (only 0% of visits reach the far half; median 3 words changed). The accelerated run (rleaccel_rec, setting 5b) reached about 10^9 steps; between its phase starts there are 16 kinds of change in 16 phases. Commonest kinds: L-end visits F→D (4998 times): z0 → 2; z1 → 2, rewriting 01 to d^* 0 d^* at N0 | L-end visits C→D (4998 times): x0 at N0 → x0 − 3; z0 → 2; z1 → 2, rewriting nothing to d^* 0 d^* at N0 | L-end visits D→F (4996 times): x0 at N6 → x0 + 2, rewriting d^* 0 d^* c^* 10 d^* to 01 at N0.</p>
         <p class="where"><code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
+      <div class="card">
+        <h3>The epoch map: a counter with Fibonacci levels</h3>
+        <p>With q = <code>10000</code>, r = <code>1000</code>, S = <code>1011</code>, p = <code>10110</code>, F = 2, 3, 5, 8, 13, ... and E(k) = <code>S q^(F_k-2) r</code> E(k-2), an epoch starts at a top block q^N, a queue of blocks, a last block q^x and E(k). Four rules give the next start: pay (x &ge; F_k - 1: x loses F_k - 1, k goes up), pop (x = F_k - 2: the oldest block y is used up, x = y + F_k), refill (0 &lt; x &lt; F_k - 2: x gains F_(k-1) + 1, k goes down), touch (x = 0: y gains 1). The new top is the sum of the whole queue, or 3 times it, plus known terms. Observed, not proved: exact on 3,463 random tapes (k = 3 to 8, whole tape compared), on this machine's real epoch starts and on 300 further steps of its tail.</p>
+        <p class="where"><code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py</code> (<code>rules</code>, <code>real</code>, <code>tail</code>)</p>
+      </div>
+      <div class="card">
+        <h3>What a halt needs</h3>
+        <p>In simulations a halt comes only when x = 0 meets a large oldest block y: for y &ge; 2F_(k+2) - 4, or, when the block above it is large, for y = F_k - 1 or y = F_(k+2) - 2 exactly (every y tried for k = 3, 4, 5). A size bound on the map keeps y below about 3F_(k+1), under the first range. Following the map through 12,000 blocks of this run (about 2<sup>18000</sup> epochs), x = 0 met a large block 54 times, y/F_k was at most 3.643 (5.236 needed), and neither coincidence happened. The chance of a later one is below 10<sup>-5000</sup>.</p>
+        <p class="where"><code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py</code> (<code>large</code>, <code>far</code>)</p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. The halting transition is F1, and F is entered only from E reading a 1 (<code>1LF</code>), so a halt needs E on a 1 with a 1 to its left. A round never does that, so a halt could only come at the end of an epoch. The epoch map has not been extracted.</p>
+        <p>Not known. If the epoch map is right, the machine halts only if a block of the queue equals F_k - 1 or F_(k+2) - 2 at a moment when the tail counter is at 0. No such moment is known, and nothing excludes one.</p>
       </div>
     </div>
   </section>
@@ -195,7 +205,10 @@ holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/lean/check.sh
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- 1000000000
 PYTHONPATH=tools/py python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/gen_rules.py   # rewrites lean/Rules.lean
 gcc -O2 -o tok holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/c/tok.c &amp;&amp; ./tok 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- 300000000 at D L p=10110,q=10000,S=1011,r=1000 10000000 | grep -E &#x27;D&gt; 0 q 0 (S p\^3|p) S q&#x27;
-holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/lean/check_big.sh</code></pre>
+holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/lean/check_big.sh
+python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py rules 1 20
+python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py real
+python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/stackmap.py far 12000</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/status.json</code>; edit that file and rebuild rather than editing this page.</p>
