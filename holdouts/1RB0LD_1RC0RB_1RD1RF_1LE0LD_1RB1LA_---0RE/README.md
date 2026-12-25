@@ -121,6 +121,15 @@ program that keeps the whole tape and the exact number of steps. **No halt up to
 The forms it goes through are those of the reduced game (`c/game.cpp`): a second block of 1,334,399,889,591,204 words from width 54, and a shorter small counter from widths 116 and 247 (round j is width j + 7). By the exact step counts, round 8,899 of the game is near 10^5,360 steps.
 Its tapes and step counts were compared with the machine itself, on this run and on 6,200 random tapes, 2,485 of which halt.
 
+### When the long block fills up (25 December 2026)
+
+The long block (1,334,399,889,591,204 words) fills up near counter width 2.11·10^15, far beyond any run. A Lean proof shows that a full block of
+any length acts on the tape behind it like a short one ([`FullBlock.lean`](../../tools/trio/lean/FullBlock.lean)), so the
+filling was computed on short blocks whose power of 3 compares with a power of 2 in nearly the same way: all 729 states of the
+small counters with a block of 93 words, and 66 random variants. **None halts.** The full block stays, and a new, far longer
+block starts behind it with a new small counter, which is the old form one level up. Not a proof for the real tape, and it
+says nothing about the fillings that follow. Details: [`tools/trio/`](../../tools/trio/README.md#when-the-long-block-fills-up).
+
 ## Pages
 
 - [`pages/holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/explainer.html`](../../pages/holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/explainer.html)

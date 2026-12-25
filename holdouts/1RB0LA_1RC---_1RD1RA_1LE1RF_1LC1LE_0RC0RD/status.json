@@ -15,16 +15,16 @@
   "<b>The question is open.</b> Same table as 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF (renamed): a clock at the right end, block +4 per tick, 2^k trips of one word map P per tick; exact accelerated run past 6.30·10<sup>79</sup> steps, no halt. A halt can only come at a phase end."
  ],
  "halting_odds": {
-  "asof": "9 December 2026",
+  "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "small: no stack and no word front of up to 30 cells halts at a failed tick",
+  "p_ever": "unknown: no halt seen, but words of the language L1 that contain the real words can halt (shortest 47 cells), and nothing known keeps the run away from them",
   "p_hunt": "negligible",
   "outlook": "unknown",
   "route": "proof",
   "target": "word",
   "model": "Phase map proved in Lean (halts_iff, through the mirror). At failed ticks, re-drawn stacks (0 of 400) and random word fronts of 30 cells (0 of 200) never halt; no 8-cell front halts at any of the first 8 failed ticks.",
-  "proof": "Show that the plain runs after failed ticks and on stack zeros never reach the halting context.",
-  "basis": "holdouts/R02-clock-word/py/cwmodel.py deep (10^80, 12 failed ticks), cwfronts.py, cwodds.py; lean/PhaseMap.lean",
+  "proof": "A language smaller than L1 that holds the words of the run and is kept by trips and failed ticks. The two lemmas for the whole of L1 are false.",
+  "basis": "holdouts/R02-clock-word/py/cwmodel.py deep (10^80, 12 failed ticks), cwfronts.py, cwodds.py; lean/PhaseMap.lean; R02-clock-word/automata/README.md, 'Halting words in L1'",
   "confidence": "low"
  },
  "claims": [
@@ -115,14 +115,20 @@
   {
    "level": "heuristic",
    "title": "The words stay in one small regular language (21 December 2026)",
-   "text": "Every word that the P-steps see along the first 40 to 45 tick starts of the phase-map orbit lies in L1: runs of 1s of length 1 or 2 mod 4, separated by single 0s, the last run 2 mod 4 (in the orientation of the phase map). On every word of L1 with at most 40 cells (2,326,828 words) no trip halts and every returning trip leaves a word of L1 again. Trips on arbitrary words do halt, rarely (863 of the 2<sup>24</sup> words of 24 cells), so the language matters. A proof of this trip lemma for all lengths was attempted with automata (an explicit abstract search and two SAT encodings) and not found: the trips contain whole inner clocks.",
+   "text": "Every word that the P-steps see along the first 40 to 45 tick starts of the phase-map orbit lies in L1: runs of 1s of length 1 or 2 mod 4, separated by single 0s, the last run 2 mod 4 (in the orientation of the phase map). On every word of L1 with at most 40 cells (2,326,828 words) no trip halts and every returning trip leaves a word of L1 again. Trips on arbitrary words do halt, rarely (863 of the 2<sup>24</sup> words of 24 cells), so the language matters. A proof of this trip lemma for all lengths was attempted with automata and not found. It is in fact false: a word of 47 cells makes a trip halt (see &ldquo;The two lemmas for the word language L1 are false&rdquo;).",
    "where": "<code>holdouts/R02-clock-word/automata/README.md</code>, <code>py/closeL1.py</code>, <code>c/texh.c</code>"
   },
   {
    "level": "trusted",
    "title": "An exact machine on two lists, and no halt found from its tidy states (25 December 2026)",
-   "text": "Seen at one kind of moment (up to renaming states and mirroring: state D on a 0 with a 1 on its left), the whole run is an exact machine on two lists of numbers: a stack of blocks (zeros, ones) on one side and a list of runs of 1s on the other. It covers the halt too, and is the same for the four holdouts of this table. Its <em>tidy</em> states (block and run lengths in fixed classes mod 4) led to tidy states again until the list of runs was used up, in all 300,000 random ones tried (not proved). After that no halt was found: 26,000,000 random starts and 51,000,000 cases listed systematically. A search for a finite automaton that covers every state reachable from the tidy ones ran out of memory after 450,000,000 configurations without a halt, so this is evidence and not a proof.",
+   "text": "Seen at one kind of moment (up to renaming states and mirroring: state D on a 0 with a 1 on its left), the whole run is an exact machine on two lists of numbers: a stack of blocks (zeros, ones) on one side and a list of runs of 1s on the other. It covers the halt too, and is the same for the four holdouts of this table. Its <em>tidy</em> states (block and run lengths in fixed classes mod 4) led to tidy states again until the list of runs was used up, in all 300,000 random ones tried (not proved). After that no halt was found: 26,000,000 random starts and 51,000,000 cases listed systematically. A search for a finite automaton that covers every state reachable from the tidy ones ends in possible halts for every size tried, so this is evidence and not a proof.",
    "where": "<code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;The two-list machine&rdquo;), <code>two-list/twolist.py</code>, <code>randstart.cpp</code>, <code>lazyleft.cpp</code>, <code>closure.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The two lemmas for the word language L1 are false (25 December 2026)",
+   "text": "The hoped-for proof needed that a trip of the head into any word of L1 never halts, and that the run after a failed tick never halts either. Both fail. The trip into the word with runs 1, 22, 1, 1, 2, 5, 2, 1, 1, 2 (47 cells) halts after 937 steps, and the clock started on blank tape with block 1<sup>14</sup> and the word 10, 1, 10, 1, 1, 2, 9, 1, 6 fails its first trip and then halts after 1,800 steps. Earlier checks stopped at 40 cells, and 47 is the shortest for a trip. No word met so far on the four real runs halts, and about 60 million runs from similar random starts gave no halt either. Nothing known keeps it that way, so a proof needs a smaller language than L1, and a very late halt is possible.",
+   "where": "<code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;Halting words in L1&rdquo;), <code>two-list/l1halt.py</code>, <code>tripwords.cpp</code>, <code>evens.py</code>"
   },
   {
    "level": "open",

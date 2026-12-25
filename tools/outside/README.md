@@ -8,6 +8,7 @@ Everything other people have published about a holdout, next to the machine it i
 | `outside/dm_map.lean` | DeepMind's reduction as a plain Lean 4 program, without Mathlib. 290 machines. |
 | `counters/` (here) | 16 more reductions whose step rules are only inside the proofs, written out by hand as programs: two maps on pairs of binary counters (5 machines), one odometer (9 machines), and one odometer whose digits also multiply (2 machines, `multiplier.py`, with our own jump and exact step counts). |
 | `halt_shapes/` (here) | Tapes that DeepMind proves halting, as short shapes, for 321 machines, and how close each run comes to them. Compared with our near misses in [`holdouts/HALT_SHAPES.md`](../../holdouts/HALT_SHAPES.md). |
+| `jump/` (here) | A jump finder for the 290 programs: it finds blocks of moves that repeat, proves what they do, and applies them many times at once. How far each program gets: [`jump/RESULTS.md`](jump/RESULTS.md). |
 
 Which reductions are still not run or used: [`holdouts/OUTSIDE_USAGE.md`](../../holdouts/OUTSIDE_USAGE.md).
 
@@ -17,6 +18,7 @@ Which reductions are still not run or used: [`holdouts/OUTSIDE_USAGE.md`](../../
 lean holdouts/MACHINE/outside/dm_map.lean               # first 20 states, then the tapes they stand for (lines "C ...")
 python3 tools/outside/run_maps.py 200 -j 3 MACHINE...   # compile and run it for 200 seconds, record in runs.json
 python3 tools/outside/check_maps.py MACHINE...          # compare its tapes with the machine's own run
+python3 tools/outside/jump/run.py 60 MACHINE...         # the same program with jumps, usually much deeper
 ```
 
 A copy is **tested, not proved**: its tapes are compared, in order, with the direct run from blank tape. The proof is in

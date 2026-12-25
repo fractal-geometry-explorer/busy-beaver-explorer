@@ -139,5 +139,12 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 
 The whole run, halt included, is an exact machine on a stack of blocks and a list of runs of 1s, the same for the
 four holdouts of this table. From its tidy states it cannot halt until the list runs out (300,000 random states
-checked, not proved), and no halt was found after that. The largest
-search for a finite automaton that covers all reachable states ran out of memory, so the machine stays open. See `../R02-clock-word/automata/README.md`.
+checked, not proved), and no halt was found after that. No finite automaton
+that covers all reachable states was found, so the machine stays open. See `../R02-clock-word/automata/README.md`.
+
+## The two lemmas for L1 are false (25 December 2026)
+
+A trip into the word with runs 1, 22, 1, 1, 2, 5, 2, 1, 1, 2 of L1 (47 cells) halts, and so does a run after a failed
+tick on a word of L1. No word met so far on this run halts, but nothing known keeps it
+that way. A proof needs a smaller language, and a very late halt is possible. See "Halting words in L1" in
+`../R02-clock-word/automata/README.md`.

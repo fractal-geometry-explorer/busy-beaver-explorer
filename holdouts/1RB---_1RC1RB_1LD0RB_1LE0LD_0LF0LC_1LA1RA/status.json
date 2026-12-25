@@ -160,6 +160,12 @@
    "title": "Does it halt from blank tape?",
    "text": "Not known. Lean reduces it to one question: does the run ever reach the halting collision (a head moving left meeting <code>000</code> in state D)? <b>Next step (9 December 2026).</b> The question is now a phase question: show that a head moving left never reaches a <code>000</code> in state D (nor a <code>0000</code> in the other phase). A <code>000</code> is not one of the gas's own particles (the gas is single doubled cells and blocks of four): it appears when two defects merge, and the next head moving right normally destroys it. An invariant that ties the phase of the head (its state in the 4-step rhythm of the sweep) to the position of the merged pair would prove that it never halts; a counterexample to such an invariant would point at the halting run.",
    "where": ""
+  },
+  {
+   "level": "kernel",
+   "title": "One core in nine machines",
+   "text": "This table contains a core of seven transitions that eight other holdouts share. From any tape the machine follows the core, and it halts exactly when the core runs into <code>0001</code>, as long as it never runs into <code>0000</code>, the only place where the nine tables differ. From blank tape that place is met at the far end of the tape, so this does not decide the machine.",
+   "where": "<code>follow</code>, <code>halts_iff</code>, <code>holdouts/halving-cascade/lean/Core.lean</code>; the table in <code>Nine.lean</code>"
   }
  ],
  "check": [

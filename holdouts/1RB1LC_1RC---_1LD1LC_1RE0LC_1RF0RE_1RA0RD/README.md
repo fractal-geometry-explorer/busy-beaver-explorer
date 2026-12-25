@@ -164,6 +164,14 @@ built on them is exact), but the deep part of the counter is not described by a 
 would need an invariant showing that no zero run `000` is ever met in phase E (nor `0000` in phase D). The absence
 of turns on `1100` and the even distances are the leads.
 
+## One core in nine machines (25 December 2026)
+
+Seven transitions of this table, with what the machine does on `0 1` and `0 0 1`, are the same in nine holdouts up to the
+names of the states and left/right. Lean (kernel) proves that each follows that core from any tape and halts exactly when
+a sweep runs into `0 0 0 1`, as long as it never runs into `0 0 0 0`, the only place where the nine differ. The core, the
+list of the nine, and the rules for one doubled cell on alternating ground are in section 7 of
+[`../halving-cascade/README.md`](../halving-cascade/README.md).
+
 ## Reproduce
 
 ```sh

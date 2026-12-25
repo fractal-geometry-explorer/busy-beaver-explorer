@@ -12,18 +12,18 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> A queue of growing blocks feeds a counter with Fibonacci levels. Its rounds are proved in Lean for all sizes but three, and so is the halt when an oversized block meets a low counter. This run reads its first 12 oversized blocks without a halt, 5 of them near the bound. The next one is written only after 10<sup>8</sup> blocks are read."
+  "<b>The question is open, but a halt is computed.</b> A queue of growing blocks feeds a counter with Fibonacci levels. Its rounds are proved in Lean for all sizes but three, and so is the halt when an oversized block meets a low counter. This run reads its first 12 oversized blocks without a halt. The next four are written while blocks 272,334,763 to 272,334,783 are read, and by an exact computation the third of these halts the machine, if no earlier one does. Its number in the queue has 122,971,397 digits. That the run gets there is a computation, not a proof. The two other machines with this table are proved to halt in the same way."
  ],
  "halting_odds": {
   "asof": "25 December 2026",
-  "p_ever": "not quantified: 5 of the first 12 oversized blocks met a low counter, none halted",
-  "p_hunt": "none: the next oversized block is read far beyond 10^(10^7) blocks",
-  "outlook": "unknown",
+  "p_ever": "near 1 if the computation is right (a halt is computed)",
+  "p_hunt": "none: the number of the halting block has 122,971,397 digits",
+  "outlook": "probably-halts-unreachable",
   "route": "proof",
   "target": "exact",
-  "model": "On the epoch map a halt needs an oversized entry (28 times the sum of the queue, 7 times the sum of all earlier entries) to be read while the counter is low. The first 12 pass; for the two other start states of this table one of them halts the machine. Exact coincidences with Fibonacci numbers are the other way to halt, with negligible chance.",
-  "proof": "The state of the counter when an oversized entry is read, as arithmetic about the proved rounds.",
-  "basis": "py/oversized.py and py/epoch_map.py in the folder of 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- (computed from the map, proved except for three sizes; direct run of the map to 1.3*10^9 entries agrees)",
+  "model": "On the epoch map a halt needs an oversized entry (28 times the sum of the queue, 7 times the sum of all earlier entries) to be read while the counter is low. py/far_halt.py computes that this happens.",
+  "proof": "The Lean proof of the two other machines, with 410-million-bit constants and 272 million blocks read one by one.",
+  "basis": "py/far_halt.py (exact arithmetic on the proved round map; finds the two proved halts at the same places)",
   "confidence": "medium",
   "log10_p_ever": null
  },
@@ -131,9 +131,15 @@
    "where": "<code>py/oversized.py</code> (<code>run A 700</code>, <code>probe</code>), <code>c/far_map.cpp</code>"
   },
   {
+   "level": "trusted",
+   "title": "The map leads to a halt",
+   "text": "The oversized block written while block number 272,334,777 is read (level 588,414,685) is 1.41 times as large as the bound when its turn comes, so the machine halts there, if it has not halted at the oversized block written while number 272,334,763 is read, whose turn was not computed. The one between them does no harm. The number of this block has 122,971,397 digits. It is known exactly: the number of blocks written is a Fibonacci number minus the sum of the blocks read. The state of the counter then follows from the size of the block modulo six levels, which takes log 2 / log &phi; to 410 million bits, and from a parity. Both long numbers were computed in two ways. The same program finds the two halts that are proved in Lean, at the same places. Not a proof.",
+   "where": "<code>py/far_halt.py</code>, <code>c/far_phases.cpp</code>, <code>c/entry_sum.cpp</code>, <code>c/log_phi2.c</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not proved either way. The machine halts when an oversized block meets a low counter. The first 12 do not; whether a later one does is not known. The two other machines with this table, 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- and 1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---, are proved to halt at such a block.",
+   "text": "Not proved either way. By the computation above, yes. The two other machines with this table, 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- and 1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---, are proved to halt at such a block. The same Lean program would need numbers of 410 million bits here.",
    "where": ""
   },
   {
@@ -158,10 +164,11 @@
   "python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py check",
   "python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py hard",
   "python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py far",
-  "python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py run A 700"
+  "python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py run A 700",
+  "python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/far_halt.py A PHASES U.bin 410000000 272334777      # the halt; the README says how to make the three files, 12 minutes"
  ],
  "explainer": {
-  "lede": "Nobody knows. This machine keeps a queue of ever larger blocks on its tape and feeds the oldest ones, one at a time, to a small counter whose digits are Fibonacci numbers. It halts if a rare oversized block reaches the counter while the counter is low.",
+  "lede": "Probably yes, but not within any run that could ever be made. This machine keeps a queue of ever larger blocks on its tape and feeds the oldest ones, one at a time, to a small counter whose digits are Fibonacci numbers. It halts if a rare oversized block reaches the counter while the counter is low. A computation with numbers of 123 million digits says that this happens; it is not proved.",
   "facts": [
    {
     "level": "trusted",
@@ -220,8 +227,8 @@
     "heading": "A counter with Fibonacci levels",
     "html": [
      "<p>Write F = 2, 3, 5, 8, 13, 21, ... (k = 1, 2, 3, ...). At the start of an epoch the tape is a top block N, a queue of older blocks, and a small tail with two numbers, x and a level k. Let y be the oldest block. The next epoch is given by one of four rules:</p><div style=\"overflow-x:auto\"><table class=\"tbl\"><thead><tr><th>when</th><th>tail</th></tr></thead><tbody><tr><td>x &ge; F_k - 1</td><td>x loses F_k - 1, the level goes up by 1</td></tr><tr><td>x = F_k - 2</td><td>block y is used up, x becomes y + F_k</td></tr><tr><td>0 &lt; x &lt; F_k - 2</td><td>x gains F_(k-1) + 1, the level goes down by 1</td></tr><tr><td>x = 0</td><td>y gains 1, x becomes F_(k-1), the level goes down by 1</td></tr></tbody></table></div><p>Every step also pushes a new block at the other end of the queue, about as large as the sum of all the others or three times that. So the queue never runs out. Using up one block takes about F_k epochs, and each epoch about doubles the tape.</p>",
-     "<p>The last rule needs y to be smaller than F_k - 2. If y is larger, the outcome depends on its size. Very large ones, from 2F_(k+2) - 4 on, halt. Ordinary blocks are at most 3 times the sum of all earlier ones, and that keeps them just below this bound. But now and then the machine writes an oversized block, 7 times that sum. It is read much later. If the counter is then high above the blocks, nothing happens. If the blocks have caught up with the counter, the machine can halt.</p><p>This run reads its first 12 oversized blocks without a halt, 5 of them near the bound. The next one is written only after 10<sup>8</sup> blocks are read. The two other machines with this table do halt at such a block; that is a Lean theorem. For this one, nothing decides yet whether a later oversized block does the same.</p>",
-     "<p>The rules were read off simulations. They are now proved in Lean for every size, except for three exact sizes of the large block. The count of the 12 blocks is a computation, not a proof.</p>"
+     "<p>The last rule needs y to be smaller than F_k - 2. If y is larger, the outcome depends on its size. Very large ones, from 2F_(k+2) - 4 on, halt. Ordinary blocks are at most 3 times the sum of all earlier ones, and that keeps them just below this bound. But now and then the machine writes an oversized block, 7 times that sum. It is read much later. If the counter is then high above the blocks, nothing happens. If the blocks have caught up with the counter, the machine can halt.</p><p>This run reads its first 12 oversized blocks without a halt, 5 of them near the bound. The two other machines with this table do halt at such a block; that is a Lean theorem. For this one, the next oversized blocks come very late: four of them, written while blocks 272,334,763 to 272,334,783 are read. By an exact computation the third of these halts the machine, if no earlier one does. The number of that block in the queue has 122,971,397 digits.</p>",
+     "<p>The rules were read off simulations. They are now proved in Lean for every size, except for three exact sizes of the large block. The halt of this machine is a computation, not a proof.</p>"
     ]
    },
    {
@@ -266,6 +273,6 @@
    }
   ]
  },
- "summary": "A queue of growing blocks feeds a small counter with Fibonacci levels (its rounds and the halt at a very large block are proved in Lean, except for three exact sizes). A halt needs a rare oversized block to meet a low counter; the first 12 do not. Deepest run so far: no halt in 10<sup>78</sup> steps (proved in Lean, checked accelerated simulator).",
+ "summary": "A queue of growing blocks feeds a small counter with Fibonacci levels (its rounds and the halt at a very large block are proved in Lean, except for three exact sizes). By computation the machine halts, at a block whose number has 122,971,397 digits (not proved). Deepest run so far: no halt in 10<sup>78</sup> steps (proved in Lean, checked accelerated simulator).",
  "decision": "open"
 }

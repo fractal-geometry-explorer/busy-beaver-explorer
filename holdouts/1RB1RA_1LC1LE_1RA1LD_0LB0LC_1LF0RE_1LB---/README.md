@@ -163,7 +163,7 @@ One step of the map does all the ticks the zeros and the trips allow, then runs 
 The table is that of `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`, with the states renamed, started in its state D.
 The same map, from other start states, decides the other machines with this table: `1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF`, `1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD`, `1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---`.
 
-The two counters of this page are the clock seen from outside: the left counter L is the growing block with its stack of zeros, and each restructure after an overflow of W is a failed tick (the seven known ones all appear among them, and the next comes at about 10^38 steps). The map covers the restructures too, with no gap. The words of the clock lie in the small language L1 (runs of 1s of length 1 or 2 mod 4, single 0s between them, the last run 2 mod 4) on all four machines with this table: 8,109 words seen on this run, none outside. So the two lemmas that would finish the table (a trip into a word of L1 never halts and leaves a word of L1; the run after a failed tick ends with a word of L1) would settle all four. In the first 7 failed ticks, 140 redrawn stacks gave no halt (9 trials reached the step limit), and none of the 256 possible first 8 cells of the word halts at the first 6.
+The two counters of this page are the clock seen from outside: the left counter L is the growing block with its stack of zeros, and each restructure after an overflow of W is a failed tick (the seven known ones all appear among them, and the next comes at about 10^38 steps). The map covers the restructures too, with no gap. The words of the clock lie in the small language L1 (runs of 1s of length 1 or 2 mod 4, single 0s between them, the last run 2 mod 4) on all four machines with this table: 8,109 words seen on this run, none outside. The two lemmas for L1 that would have settled all four are false (last section). In the first 7 failed ticks, 140 redrawn stacks gave no halt (9 trials reached the step limit), and none of the 256 possible first 8 cells of the word halts at the first 6.
 
 Check: the map's tick starts, computed by `R02-clock-word/py/cwmodel.py`, all occur in order in the plain run: 65 map steps in the first 6·10^6 steps (`R02-clock-word/py/orbitcheck.py`). The accelerated simulator agrees with `tools/c/tmrun.c` at all 66 visits of the clock end in 2·10^9 steps, and the map runs past 10^38 steps (522 map steps, 11 failed ticks) without a halt.
 Whether the orbit reaches `halt` is open.
@@ -186,5 +186,12 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 
 The whole run, halt included, is an exact machine on a stack of blocks and a list of runs of 1s, the same for the
 four holdouts of this table. From its tidy states it cannot halt until the list runs out (300,000 random states
-checked, not proved), and no halt was found after that. The largest
-search for a finite automaton that covers all reachable states ran out of memory, so the machine stays open. See `../R02-clock-word/automata/README.md`.
+checked, not proved), and no halt was found after that. No finite automaton
+that covers all reachable states was found, so the machine stays open. See `../R02-clock-word/automata/README.md`.
+
+## The two lemmas for L1 are false (25 December 2026)
+
+A trip into the word with runs 1, 22, 1, 1, 2, 5, 2, 1, 1, 2 of L1 (47 cells) halts, and so does a run after a failed
+tick on a word of L1. No word met so far on this run halts, but nothing known keeps it
+that way. A proof needs a smaller language, and a very late halt is possible. See "Halting words in L1" in
+`../R02-clock-word/automata/README.md`.

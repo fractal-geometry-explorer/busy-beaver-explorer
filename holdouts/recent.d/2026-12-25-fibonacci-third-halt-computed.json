@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A halt computed at a block whose number has 122,971,397 digits",
+ "text": "By computation, 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC--- halts. It is the third machine with the table of two machines proved to halt today. Its first 12 oversized blocks do no harm. The next four are written while blocks 272,334,763 to 272,334,783 are read, and the third of them, read much later, is 1.41 times the size that halts the machine. The computation needs the logarithm of 2 to the base &phi; to 410 million bits. It is not a proof yet.",
+ "rests": "a computation on the round map, which is proved in Lean; the program also finds the two proved halts",
+ "machines": [
+  "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---"
+ ]
+}

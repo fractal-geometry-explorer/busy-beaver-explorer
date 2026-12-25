@@ -235,8 +235,8 @@ run-length and run-learned DFAs on both sides finds no invariant for any of the 
 Single trips do halt on some words (T45 often, T14 for 863 of the 2^24 words of 24 cells), so the word cannot be
 forgotten. For the T14 pair every word of the orbit lies in a small regular language L1 (runs of 1s of length 1
 or 2 mod 4, single 0s, the last run 2 mod 4), on which no trip halts and P stays in L1 for every word of up to
-40 cells. Proving that trip lemma for all lengths with automata has not worked yet, because
-the trips contain whole inner clocks.
+40 cells. For all lengths that trip lemma is false: a word of 47 cells makes a trip halt (25 December
+2026, `automata/README.md`, "Halting words in L1").
 
 ## Files
 

@@ -147,6 +147,12 @@
    "title": "Does it halt from blank tape?",
    "text": "Not known. The driver is exact (measured) and its parity rules are proved; halting is decided in the irregular end, which needs a rule of its own. <b>Next step (5 December 2026).</b> Find a rule for the irregular end that the exact driver feeds (3 of every 16 sweeps), aiming to prove that a rightward sweep never enters a wall of three or more 0s from its left, which Lean shows is the only way a halt can start. The driver is the same for all three machines of the trio (<code>holdouts/halving-cascade</code>).",
    "where": ""
+  },
+  {
+   "level": "kernel",
+   "title": "One core in nine machines",
+   "text": "This table contains a core of seven transitions that eight other holdouts share. From any tape the machine follows the core, and it halts exactly when the core runs into <code>0001</code>, as long as it never runs into <code>0000</code>, the only place where the nine tables differ. From blank tape that place is met at the far end of the tape, so this does not decide the machine.",
+   "where": "<code>follow</code>, <code>halts_iff</code>, <code>holdouts/halving-cascade/lean/Core.lean</code>; the table in <code>Nine.lean</code>"
   }
  ],
  "check": [

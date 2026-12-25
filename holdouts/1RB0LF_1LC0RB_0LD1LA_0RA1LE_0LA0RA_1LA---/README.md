@@ -149,6 +149,8 @@ Open.
   suspected causes were tested and are not it: inequalities false on some reachable tape (7 of 287 were; repaired,
   same level), the margin kept on the data, and missing facts about single groups (up to 360 facets of the
   observed hull added as free assumptions, same level).
+  The error sits on the first group of a window, not on what lies behind the window; giving the inequalities the
+  group on the left as well does not lower it either.
   What helped: starting from d >= 1.5 V instead of d >= V, minimising the largest error instead of the sum, and
   replacing the inequalities a critical check uses by their combination on the whole window.
 - **The run is the orbit of one integer under a first-return map** (24 December 2026, `py/return_map.py`; trusted,

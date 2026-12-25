@@ -85,6 +85,12 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 10<sup>924</sup> steps (nestwin)",
+   "text": "An exact run from blank tape with a memoised window that grows around the busiest cell. The program equals plain steps at 500 random stops up to 10<sup>10</sup> steps, and at step 2.2&middot;10<sup>178</sup> its tape, head and state are the same, cell by cell, as those of the separate engine chain2x. A second run with other windows gives the same tape at 10<sup>340</sup> steps.",
+   "where": "<code>tools/py/nestwin/nestwin 1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD --seconds 420</code>, <code>--check 500</code>, <code>--compare</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Near misses",
    "text": "In the first 10<sup>9</sup> steps B had <code>1 0 1</code> ahead 25 times and <code>1 1 0</code> 10 times (the last at step 740,088,686, just after a visit to the left end), and never <code>0 1 1</code>.",
    "where": "<code>c/ctxcount.c</code> and <code>c/forbid.c</code> of <code>holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA</code>"

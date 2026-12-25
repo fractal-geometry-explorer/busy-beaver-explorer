@@ -92,7 +92,8 @@ static void findrule(Rule &r, int s, int d, int w, int c, const char *ctx, int k
     while (p >= 0 && p < N && cost < 200000) {
       int b = t[p] - '0'; if (nx[q][b] < 0) return;
       if (last == 1) { char a[4]; for (int j = 0; j < 4; j++) a[j] = p + 1 + j < N ? t[p + 1 + j] : '?';
-        if (evt(q, b, a)) { for (int j = 0; j < 4; j++) if (p + 1 + j >= N) a[j] = u[(p + 1 + j - N) % L]; if (evt(q, b, a)) return; r.look = 1; } }
+        if (evt(q, b, a)) { if (d == 0 && p + 4 >= N) return;    // these cells lie behind the head: unknown
+          for (int j = 0; j < 4; j++) if (p + 1 + j >= N) a[j] = u[(p + 1 + j - N) % L]; if (evt(q, b, a)) return; r.look = 1; } }
       t[p] = '0' + wr[q][b]; last = mv[q][b]; p += last; q = nx[q][b]; cost++;
     }
     if (d == 1 ? p != N : p != -1) return;

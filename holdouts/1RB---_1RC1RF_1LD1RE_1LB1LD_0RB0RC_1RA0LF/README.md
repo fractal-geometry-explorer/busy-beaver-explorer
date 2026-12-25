@@ -126,7 +126,7 @@ either side.
 
 The tick of the second regime is proved (`tick2` in `lean/MirrorTick2.lean`; in the mirror the block has `1 1`
 beside it and four 0s beyond, and the `1 1` moves four cells out per tick). What is left is what a phase end does
-to the word, where the halting context `B> 1 0 1` would have to appear, and the trip lemma for the word language L1
+to the word, where the halting context `B> 1 0 1` would have to appear, and a language of words smaller than L1 (the trip lemma for L1 is false)
 (`../R02-clock-word/automata/README.md`).
 
 ## Pages
@@ -163,7 +163,7 @@ Tools and the four machines together: [`../R02-clock-word/README.md`](../R02-clo
 | `1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---` | D | `startD_halts_iff` |
 | `1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---` | B | `startB_halts_iff` |
 
-All four runs keep their words in L1 (`../R02-clock-word/automata/README.md`) as far as they were followed, so the two lemmas named there would settle all four.
+All four runs keep their words in L1 (`../R02-clock-word/automata/README.md`) as far as they were followed, but the two lemmas named there, which would have settled all four, are false (last section).
 
 <!-- related machines: written by holdouts/related.py -->
 
@@ -183,5 +183,12 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 
 The whole run, halt included, is an exact machine on a stack of blocks and a list of runs of 1s, the same for the
 four holdouts of this table. From its tidy states it cannot halt until the list runs out (300,000 random states
-checked, not proved), and no halt was found after that. The largest
-search for a finite automaton that covers all reachable states ran out of memory, so the machine stays open. See `../R02-clock-word/automata/README.md`.
+checked, not proved), and no halt was found after that. No finite automaton
+that covers all reachable states was found, so the machine stays open. See `../R02-clock-word/automata/README.md`.
+
+## The two lemmas for L1 are false (25 December 2026)
+
+A trip into the word with runs 1, 22, 1, 1, 2, 5, 2, 1, 1, 2 of L1 (47 cells) halts, and so does a run after a failed
+tick on a word of L1. No word met so far on this run halts, but nothing known keeps it
+that way. A proof needs a smaller language, and a very late halt is possible. See "Halting words in L1" in
+`../R02-clock-word/automata/README.md`.

@@ -85,6 +85,11 @@ list: at its flips (bounces 1,991, 665,026, 4,214,083, 27,636,974, 194,942,101) 
 16,431, 43,751. So there are three levels: a short front, a middle part, and the long part at the growing end. The levels are not independent: when the
 plain stretch of the middle part runs out, the front is changed too (bounces 1,731 to 1,991 and 12,803 to 14,604).
 
+**Crowded random lists do not halt either (tested).** `py/marker_test.py`: 24,000 random lists with 1 to 4 markers close together,
+3,000 bounces each, gave no halt. The number of irregular blocks can grow, but rarely and by little: lists with one marker reached 2 in 1,793 of
+6,000 cases, 3 in 719 and 4 in 46; lists with four reached 5 in 7 of 6,000. So "the number of markers never grows" is false for general lists, and a
+proof needs a bound or a spacing law instead.
+
 **What is left.** The walls known to halt have several markers close together (see the twin's README). A proof has to show that markers never pile up, for this
 start and for the twin's. This run is the better place to study two markers, since it has them from bounce 1,991.
 
@@ -94,6 +99,7 @@ g++ -O2 -o /tmp/runs c/runs.cpp
 /tmp/runs 30000 - "" 1              # every bounce compared with the machine, 25 s
 /tmp/runs 2147483648                # the table alone, about 7 minutes
 python3 py/table_test.py /tmp/runs  # the added rule on random walls, 6 s
+python3 py/marker_test.py /tmp/runs # do markers pile up? 2 minutes
 ```
 
 ## Pages

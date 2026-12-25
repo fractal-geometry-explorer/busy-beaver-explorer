@@ -343,6 +343,14 @@ python3 holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/py/cycle32.py    # re
 python3 holdouts/1RB1RA_1LC0RA_1LD0LC_0LE0LB_1LF1RF_1LA---/py/returns.py    # rewrites lean/ReturnData.lean
 ```
 
+## One core in nine machines (25 December 2026)
+
+Seven transitions of this table, with what the machine does on `0 1` and `0 0 1`, are the same in nine holdouts up to the
+names of the states and left/right. Lean (kernel) proves that each follows that core from any tape and halts exactly when
+a sweep runs into `0 0 0 1`, as long as it never runs into `0 0 0 0`, the only place where the nine differ. The core, the
+list of the nine, and the rules for one doubled cell on alternating ground are in section 7 of
+[`../halving-cascade/README.md`](../halving-cascade/README.md).
+
 ## For later
 
 Find why the outermost wall pattern is frozen: it suggests the left wall is a fixed gadget that is pushed out by one period when a defect arrives.

@@ -146,6 +146,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>From an event (E on cell 135) to the next: 8-step events such as <code>E&gt; 0 1 0 0 0 1</code> &rarr; <code>E&gt; 1 1 0 1 1 1</code>, and events that turn a run of <code>1110</code> words on the left into <code>1101</code> words (8a+28 steps), each proved for every value of its repeat counts.</p>
         <p class="where"><code>lean/Events.lean</code>, <code>py/mined.txt</code></p>
       </div>
+      <div class="card">
+        <h3>A full block of any length acts like a short one</h3>
+        <p>A block of <code>m</code> base-3 digits showing <code>v</code> shows <code>(v + K) mod 3<sup>m</sup></code> after <code>K</code> visits, and the tape behind it has then had exactly <code>floor((v + K) / 3<sup>m</sup>)</code> visits. For any <code>m</code>, in both alphabets, for the common table of the three machines; the renaming of the states is proved too.</p>
+        <p class="where"><code>nblock</code>, <code>pblock</code>, <code>nblock_scale</code>, <code>pblock_scale</code>, <code>tools/trio/lean/FullBlock.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -234,6 +239,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>Other starting numbers can halt</h3>
         <p>The same game with a first block of 16 digits and rounds of 1000&middot;2<sup>j</sup> signals halts in round 15. So the shape of the tape alone does not exclude a halt. For this machine the next change is expected near round 2&middot;10<sup>15</sup>, when the base-3 digits of 2<sup>j</sup> fill the second block; what happens there has not been computed.</p>
         <p class="where"><code>c/game.cpp</code> with a block length and a first number</p>
+      </div>
+      <div class="card">
+        <h3>Filling the long block does not halt the machine, as tested on short blocks</h3>
+        <p>The long block (1,334,399,889,591,204 words) fills up near width 2.11&middot;10<sup>15</sup>. On short blocks with nearly the same leading digits, none of 729 states of the small counters and none of 66 random variants halts: a new, far longer block forms behind the full one. This is no proof for the real tape, and it says nothing about later fillings.</p>
+        <p class="where"><code>tools/trio/fill.py</code>, <code>tools/trio/fills.txt</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

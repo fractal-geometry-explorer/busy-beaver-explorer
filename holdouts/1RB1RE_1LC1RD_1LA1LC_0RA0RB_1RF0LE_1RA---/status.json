@@ -17,15 +17,15 @@
  "halting_odds": {
   "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "small: no redrawn stack halts at a failed tick, and all words seen lie in a language on which no trip halts up to 40 cells",
+  "p_ever": "unknown: no halt seen, but words of the language L1 that contain the real words can halt (shortest 47 cells), and nothing known keeps the run away from them",
   "p_hunt": "negligible",
-  "outlook": "unlikely",
+  "outlook": "unknown",
   "route": "proof",
   "target": "regular",
-  "model": "The whole run is one map (Lean, no hypothesis). All 25,558 words seen on this run lie in L1 (runs of 1 or 2 mod 4), the language found for its two siblings, where no word of up to 40 cells makes a trip halt.",
-  "proof": "The trip lemma for L1 and the same statement after a failed tick would decide all four machines with this table.",
-  "basis": "status claims 'One phase map for the four machines with this table' (kernel) and 'The phase map on this run'; R02-clock-word/automata/README.md",
-  "confidence": "medium"
+  "model": "The whole run is one map (Lean, no hypothesis). All 25,558 words seen on this run lie in L1 (runs of 1 or 2 mod 4), the language found for its two siblings, where trips can halt from 47 cells on.",
+  "proof": "A language smaller than L1 that holds the words of the run and is kept by trips and failed ticks. The two lemmas for the whole of L1 are false.",
+  "basis": "status claims 'One phase map for the four machines with this table' (kernel) and 'The phase map on this run'; R02-clock-word/automata/README.md; R02-clock-word/automata/README.md, 'Halting words in L1'",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -97,14 +97,20 @@
   {
    "level": "trusted",
    "title": "The phase map on this run",
-   "text": "The words of the clock lie in the small language L1 (runs of 1s of length 1 or 2 mod 4, single 0s between them, the last run 2 mod 4) on all four machines with this table: 25,558 words seen on this run, none outside. So the two lemmas that would finish the table (a trip into a word of L1 never halts and leaves a word of L1; the run after a failed tick ends with a word of L1) would settle all four. In the first 6 failed ticks, 180 redrawn stacks gave no halt (33 trials reached the step limit). All 48 map steps in the first 6&middot;10<sup>6</sup> steps match the plain run.",
+   "text": "The words of the clock lie in the small language L1 (runs of 1s of length 1 or 2 mod 4, single 0s between them, the last run 2 mod 4) on all four machines with this table: 25,558 words seen on this run, none outside. The two lemmas for L1 that would have settled all four are false (claim &ldquo;The two lemmas for the word language L1 are false&rdquo;). In the first 6 failed ticks, 180 redrawn stacks gave no halt (33 trials reached the step limit). All 48 map steps in the first 6&middot;10<sup>6</sup> steps match the plain run.",
    "where": "<code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>orbitcheck.py</code>"
   },
   {
    "level": "trusted",
    "title": "An exact machine on two lists, and no halt found from its tidy states (25 December 2026)",
-   "text": "Seen at one kind of moment (up to renaming states and mirroring: state D on a 0 with a 1 on its left), the whole run is an exact machine on two lists of numbers: a stack of blocks (zeros, ones) on one side and a list of runs of 1s on the other. It covers the halt too, and is the same for the four holdouts of this table. Its <em>tidy</em> states (block and run lengths in fixed classes mod 4) led to tidy states again until the list of runs was used up, in all 300,000 random ones tried (not proved). After that no halt was found: 26,000,000 random starts and 51,000,000 cases listed systematically. A search for a finite automaton that covers every state reachable from the tidy ones ran out of memory after 450,000,000 configurations without a halt, so this is evidence and not a proof.",
+   "text": "Seen at one kind of moment (up to renaming states and mirroring: state D on a 0 with a 1 on its left), the whole run is an exact machine on two lists of numbers: a stack of blocks (zeros, ones) on one side and a list of runs of 1s on the other. It covers the halt too, and is the same for the four holdouts of this table. Its <em>tidy</em> states (block and run lengths in fixed classes mod 4) led to tidy states again until the list of runs was used up, in all 300,000 random ones tried (not proved). After that no halt was found: 26,000,000 random starts and 51,000,000 cases listed systematically. A search for a finite automaton that covers every state reachable from the tidy ones ends in possible halts for every size tried, so this is evidence and not a proof.",
    "where": "<code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;The two-list machine&rdquo;), <code>two-list/twolist.py</code>, <code>randstart.cpp</code>, <code>lazyleft.cpp</code>, <code>closure.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The two lemmas for the word language L1 are false (25 December 2026)",
+   "text": "The hoped-for proof needed that a trip of the head into any word of L1 never halts, and that the run after a failed tick never halts either. Both fail. The trip into the word with runs 1, 22, 1, 1, 2, 5, 2, 1, 1, 2 (47 cells) halts after 937 steps, and the clock started on blank tape with block 1<sup>14</sup> and the word 10, 1, 10, 1, 1, 2, 9, 1, 6 fails its first trip and then halts after 1,800 steps. Earlier checks stopped at 40 cells, and 47 is the shortest for a trip. No word met so far on the four real runs halts, and about 60 million runs from similar random starts gave no halt either. Nothing known keeps it that way, so a proof needs a smaller language than L1, and a very late halt is possible.",
+   "where": "<code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;Halting words in L1&rdquo;), <code>two-list/l1halt.py</code>, <code>tripwords.cpp</code>, <code>evens.py</code>"
   },
   {
    "level": "open",

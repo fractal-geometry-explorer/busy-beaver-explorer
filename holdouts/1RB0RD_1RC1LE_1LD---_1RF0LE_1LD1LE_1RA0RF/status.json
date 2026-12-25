@@ -137,6 +137,12 @@
    "where": ""
   },
   {
+   "level": "kernel",
+   "title": "One core in nine machines",
+   "text": "This table contains a core of seven transitions that eight other holdouts share. From any tape the machine follows the core, and it halts exactly when the core runs into <code>0001</code>, as long as it never runs into <code>0000</code>, the only place where the nine tables differ. From blank tape that place is met at the far end of the tape, so this does not decide the machine.",
+   "where": "<code>follow</code>, <code>halts_iff</code>, <code>holdouts/halving-cascade/lean/Core.lean</code>; the table in <code>Nine.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "Related holdouts",
    "text": "The same table as 1RB1LD_1LC---_1RE0LD_1LC1LD_1RF0RE_1RA0RC up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.",

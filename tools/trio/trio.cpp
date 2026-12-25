@@ -429,7 +429,7 @@ static Z drive(Tape &t, int st, const Z &count, Stats &S, bool nested, bool *hal
         for (size_t q = t.side[1].size(); q-- > 0 && !hit;) if (t.side[1][q].type == NUM) {
           key += " " + str(t.side[1][q].k) + ":" + str(t.side[1][q].v); hit = look(far, key);
         }
-        if (hit) { S.jumps++; S.nested++; near.clear(); far.clear(); held = 0; mask = 0; continue; }
+        if (hit) { S.jumps++; S.nested++; near.clear(); far.erase(key); held = 0; mask = 0; for (auto &f : far) held += f.second.size(); continue; }
       }
       if (held > 50000) {                             // a long period: from now on keep only one form in 8 of those kept so far
         mask = 8 * mask + 7; held = 0;
@@ -531,8 +531,28 @@ static int nestedTest(long tapes, long seed, long width) {
   return 0;
 }
 
+// Start from a given tape: L at the start of the A stretch of a width, or of its E stretch if the width is followed by
+// an E; the right part as show() prints it, without numbers.
+static int fromTape(const string &width, long epochs, const string &text) {
+  Tape t; vector<Item> v; size_t p = 0;
+  while (p < text.size()) {
+    size_t e = text.find(' ', p); if (e == string::npos) e = text.size();
+    string x = text.substr(p, e - p); p = e + 1; if (x.empty()) continue;
+    if (x[0] == '(') v.push_back(t.run(num4(x.c_str() + 1), Z(x.substr(7)))); else v.push_back(Tape::lit(string(x.rbegin(), x.rend())));
+  }
+  t.side[1].assign(v.rbegin(), v.rend());
+  Counter L; L.mode = width.back() == 'E'; L.phase = 0; L.w = atol(width.c_str()); L.u = 0; Stats S; bool halt = false; long sim = 0;
+  for (long i = 0; i < 2 * epochs; i++) {
+    int mode = L.mode; long at = L.w; Z did = drive(t, mode ? E : A, L.visitsLeft() + 1, S, true, &halt);
+    if (did < 0) die("the head enters L in a state other than B or D");
+    if (halt) { printf("HALT in w %ld %c: %s\n", at, "AE"[mode], t.show().c_str()); return 0; }
+    L.advance(did); printf("w %ld %c done: %ld visits simulated, right part %s\n", at, "AE"[mode], S.simulated - sim, t.show().c_str()); fflush(stdout); sim = S.simulated;
+  }
+  return 0;
+}
+
 int main(int argc, char **argv) {
-  if (argc < 3) { printf("usage: trio MACHINE WIDTH [check | cut WIDTH0 COPIES]      MACHINE is a name or 1, 2, 3\n       trio test TAPES SEED [STEPS]\n       trio nested TAPES SEED WIDTH\n"); return 1; }
+  if (argc < 3) { printf("usage: trio MACHINE WIDTH [check | cut WIDTH0 COPIES]      MACHINE is a name or 1, 2, 3\n       trio test TAPES SEED [STEPS]\n       trio nested TAPES SEED WIDTH\n       trio from WIDTH EPOCHS TAPE        TAPE as printed at the end of a stretch\n"); return 1; }
   for (int s = 0; s < 6; s++) for (int b = 0; b < 2; b++) { const char *x = TABLE + 7 * s + 3 * b; NX[s][b] = x[0] == '-' ? -1 : x[2] - 'A'; WR[s][b] = x[0] - '0'; MV[s][b] = x[1] == 'R' ? 1 : -1; }
   for (int w = 0; w < 16; w++) for (int d = 0; d < 2; d++) for (int s = 0; s < 6; s++) PASS[w][d][s] = passWord(w, d ? 1 : -1, s);
   memset(DIGIT, -1, sizeof DIGIT);
@@ -540,6 +560,7 @@ int main(int argc, char **argv) {
   checkCounting();
   if (!strcmp(argv[1], "test")) return selfTest(atol(argv[2]), argc > 3 ? atol(argv[3]) : 1, argc > 4 ? atol(argv[4]) : 20000000);
   if (!strcmp(argv[1], "nested") && argc > 4) return nestedTest(atol(argv[2]), atol(argv[3]), atol(argv[4]));
+  if (!strcmp(argv[1], "from") && argc > 4) return fromTape(argv[2], atol(argv[3]), argv[4]);
   const Machine *m = 0; for (int i = 0; i < 3; i++) if (!strcmp(argv[1], MACHINES[i].name) || argv[1] == std::to_string(i + 1)) m = &MACHINES[i];
   if (!m) die("unknown machine");
   long W = atol(argv[2]); bool check = argc > 3 && !strcmp(argv[3], "check");

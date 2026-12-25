@@ -76,6 +76,14 @@ visits of the rightward sweep to one place, arriving in B, A, B, A: `0 0 1 0 0` 
 `lean/Rules.lean`). In 10^13 steps the run got 46 times to visit 1, 18 times to visit 2 and never to visit 3. Not a
 proof either way; see section 5 of [`../halving-cascade/README.md`](../halving-cascade/README.md).
 
+## One core in nine machines (25 December 2026)
+
+Seven transitions of this table, with what the machine does on `0 1` and `0 0 1`, are the same in nine holdouts up to the
+names of the states and left/right. Lean (kernel) proves that each follows that core from any tape and halts exactly when
+a sweep runs into `0 0 0 1`, as long as it never runs into `0 0 0 0`, the only place where the nine differ. The core, the
+list of the nine, and the rules for one doubled cell on alternating ground are in section 7 of
+[`../halving-cascade/README.md`](../halving-cascade/README.md).
+
 ## Open
 
 Whether it halts. The cascade is measured; the irregular end, where a halt would have to happen, is not

@@ -18,17 +18,17 @@
   "<b>Why it is hard.</b> The restructure that follows an overflow of <code>W</code> (at steps 1,354,998, 1.509&middot;10<sup>11</sup>, 1.944&middot;10<sup>15</sup>, 3.362&middot;10<sup>23</sup>) is not decoded: it rebuilds the tape with nested inner counters. A halt needs the head in B on a 1 with <code>1 0</code> on its left; no tick can make it, and in the first 1.6·10<sup>11</sup> steps the head was never even in B on a 1 with a 0 on its left."
  ],
  "halting_odds": {
-  "asof": "9 December 2026",
+  "asof": "25 December 2026",
   "log10_p_ever": null,
-  "p_ever": "about 0 (structural, not proved): halting needs the word 1 0 B>1, which no tick can make (Lean); its weaker form 0 B>1 never occurred among 9,411,764,705 visits of B to a 1 in the first 1.6·10^11 steps, restructures included. A naive random model (each visit independently has a 0 on its left with probability q) only gives q < 3·10^-10, and the visits never end, so the estimate rests on structure, not on a sum of chances",
+  "p_ever": "unknown: no halt seen, but words of the language L1 that contain the real words can halt (shortest 47 cells), and nothing known keeps the run away from them",
   "p_hunt": "negligible: a hunt through the next restructures (at about 10^23 and beyond) has no near miss to aim at",
-  "outlook": "unlikely",
+  "outlook": "unknown",
   "route": "proof",
   "target": "word",
   "model": "Decoded (9 December 2026): two binary counters on one tick; the left one's period doubles and the long counter W gains 2^(j-1) per period (Lean: tick, tick_overflow, period). Halting is possible only outside regular ticks, i.e. in the restructure after W overflows (one per epoch; epochs end near steps 1.4·10^6, 1.5·10^11, 1.9·10^15, 3.4·10^23 with j up to 14, 32, 47, 73). A random model would give each restructure some chance of writing 1 0 B>1, but the run never comes near that word: B never stands on a 1 with a 0 on its left.",
-  "proof": "The near-miss count is zero, which points to a local invariant (B on a 1 always has a 1 on its left), not to luck; a closed tape language built around that invariant and the counter words, or a decoded restructure map plus the Lean tick theorems, would decide it.",
-  "basis": "status claims 'One tick of the two counters' and 'From one overflow to the next' (kernel), 'The restructures' and 'No near miss of the halting word' (computed)",
-  "confidence": "medium"
+  "proof": "A language smaller than L1 that holds the words of the run and is kept by trips and failed ticks. The two lemmas for the whole of L1 are false.",
+  "basis": "status claims 'One tick of the two counters' and 'From one overflow to the next' (kernel), 'The restructures' and 'No near miss of the halting word' (computed); R02-clock-word/automata/README.md, 'Halting words in L1'",
+  "confidence": "low"
  },
  "claims": [
   {
@@ -112,14 +112,20 @@
   {
    "level": "trusted",
    "title": "The phase map on this run",
-   "text": "The two counters of this page are the clock seen from outside: the left counter L is the growing block with its stack of zeros, and each restructure after an overflow of W is a failed tick (the seven known ones all appear among them, and the next comes at about 10^38 steps). The map covers the restructures too, with no gap. The words of the clock lie in the small language L1 (runs of 1s of length 1 or 2 mod 4, single 0s between them, the last run 2 mod 4) on all four machines with this table: 8,109 words seen on this run, none outside. So the two lemmas that would finish the table (a trip into a word of L1 never halts and leaves a word of L1; the run after a failed tick ends with a word of L1) would settle all four. In the first 7 failed ticks, 140 redrawn stacks gave no halt (9 trials reached the step limit), and none of the 256 possible first 8 cells of the word halts at the first 6. All 65 map steps in the first 6&middot;10<sup>6</sup> steps match the plain run.",
+   "text": "The two counters of this page are the clock seen from outside: the left counter L is the growing block with its stack of zeros, and each restructure after an overflow of W is a failed tick (the seven known ones all appear among them, and the next comes at about 10^38 steps). The map covers the restructures too, with no gap. The words of the clock lie in the small language L1 (runs of 1s of length 1 or 2 mod 4, single 0s between them, the last run 2 mod 4) on all four machines with this table: 8,109 words seen on this run, none outside. The two lemmas for L1 that would have settled all four are false (claim &ldquo;The two lemmas for the word language L1 are false&rdquo;). In the first 7 failed ticks, 140 redrawn stacks gave no halt (9 trials reached the step limit), and none of the 256 possible first 8 cells of the word halts at the first 6. All 65 map steps in the first 6&middot;10<sup>6</sup> steps match the plain run.",
    "where": "<code>holdouts/R02-clock-word/py/cwmodel.py</code>, <code>orbitcheck.py</code>"
   },
   {
    "level": "trusted",
    "title": "An exact machine on two lists, and no halt found from its tidy states (25 December 2026)",
-   "text": "Seen at one kind of moment (up to renaming states and mirroring: state D on a 0 with a 1 on its left), the whole run is an exact machine on two lists of numbers: a stack of blocks (zeros, ones) on one side and a list of runs of 1s on the other. It covers the halt too, and is the same for the four holdouts of this table. Its <em>tidy</em> states (block and run lengths in fixed classes mod 4) led to tidy states again until the list of runs was used up, in all 300,000 random ones tried (not proved). After that no halt was found: 26,000,000 random starts and 51,000,000 cases listed systematically. A search for a finite automaton that covers every state reachable from the tidy ones ran out of memory after 450,000,000 configurations without a halt, so this is evidence and not a proof.",
+   "text": "Seen at one kind of moment (up to renaming states and mirroring: state D on a 0 with a 1 on its left), the whole run is an exact machine on two lists of numbers: a stack of blocks (zeros, ones) on one side and a list of runs of 1s on the other. It covers the halt too, and is the same for the four holdouts of this table. Its <em>tidy</em> states (block and run lengths in fixed classes mod 4) led to tidy states again until the list of runs was used up, in all 300,000 random ones tried (not proved). After that no halt was found: 26,000,000 random starts and 51,000,000 cases listed systematically. A search for a finite automaton that covers every state reachable from the tidy ones ends in possible halts for every size tried, so this is evidence and not a proof.",
    "where": "<code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;The two-list machine&rdquo;), <code>two-list/twolist.py</code>, <code>randstart.cpp</code>, <code>lazyleft.cpp</code>, <code>closure.cpp</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The two lemmas for the word language L1 are false (25 December 2026)",
+   "text": "The hoped-for proof needed that a trip of the head into any word of L1 never halts, and that the run after a failed tick never halts either. Both fail. The trip into the word with runs 1, 22, 1, 1, 2, 5, 2, 1, 1, 2 (47 cells) halts after 937 steps, and the clock started on blank tape with block 1<sup>14</sup> and the word 10, 1, 10, 1, 1, 2, 9, 1, 6 fails its first trip and then halts after 1,800 steps. Earlier checks stopped at 40 cells, and 47 is the shortest for a trip. No word met so far on the four real runs halts, and about 60 million runs from similar random starts gave no halt either. Nothing known keeps it that way, so a proof needs a smaller language than L1, and a very late halt is possible.",
+   "where": "<code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;Halting words in L1&rdquo;), <code>two-list/l1halt.py</code>, <code>tripwords.cpp</code>, <code>evens.py</code>"
   },
   {
    "level": "open",

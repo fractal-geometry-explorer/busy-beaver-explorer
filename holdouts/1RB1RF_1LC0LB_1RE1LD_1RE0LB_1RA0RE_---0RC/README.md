@@ -592,6 +592,15 @@ program that keeps the whole tape and the exact number of steps. **No halt up to
 It meets the same changes of form as `py/rlmodel.py`, at the same widths (36, 74, 317), and none after 317. Its 16 flip steps up to 101,213,336,369,863,186 are those of `c/odo.c`.
 Its tapes and step counts were compared with the machine itself, on this run and on 6,200 random tapes, 2,485 of which halt.
 
+### When the long block fills up (25 December 2026)
+
+The long block (40,722,649,898 words) fills up near counter width 6.45·10^10, far beyond any run. A Lean proof shows that a full block of
+any length acts on the tape behind it like a short one ([`FullBlock.lean`](../../tools/trio/lean/FullBlock.lean)), so the
+filling was computed on short blocks whose power of 3 compares with a power of 2 in nearly the same way: all 162 states of the
+small counters with a block of 99 words, and 30 random variants. **None halts.** The full block stays, and a new, far longer
+block starts behind it with a new small counter, which is the old form one level up. Not a proof for the real tape, and it
+says nothing about the fillings that follow. Details: [`tools/trio/`](../../tools/trio/README.md#when-the-long-block-fills-up).
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/explainer.html`](../../pages/holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/explainer.html)

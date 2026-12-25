@@ -51,6 +51,9 @@ words.
 
 ## 3. The T14 word language L1
 
+> **Correction, 25 December 2026.** The trip lemma for L1 stated below is false: the first word of L1 on which a trip
+> halts has 47 cells, just beyond the 40 checked here. See "Halting words in L1".
+
 All 61,993 words the two T14 machines' P-steps see along the first 40 to 45 tick starts of the phase-map orbit
 (`py/collect.py`, from `../py/cwmodel.py`) lie in
 
@@ -87,7 +90,7 @@ every return leaves a word of L1. Three formulations, none closed yet:
 `1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---` (8,109 words): every word lies in L1 too. The phase map of `Starts.lean` is the
 same for all four, so the two lemmas below would settle all four.
 
-**What would finish T14.** Two lemmas, each a finite-state question once L1 is fixed: (a) the trip lemma above;
+**What would finish T14** (both lemmas are false for the whole of L1, see "Halting words in L1"). Two lemmas, each a finite-state question once L1 is fixed: (a) the trip lemma above;
 (b) after a failed tick, the plain run from any stack and any word of L1 on which P fails reaches the next tick start
 with its word again in L1 and never halts. (The machines' READMEs already report that no stack and no random front
 of 30 cells ever halts there.) With (a) and (b), `halts_iff` of `PhaseMap.lean` and the clock theorem would give
@@ -258,12 +261,52 @@ or a list with its end forgotten), so they are not runs of the machine. This doe
 automaton closes. The fooling sets of the section above, where only a halt counts as bad, are small, so nothing rules
 one out.
 
-In the last row 1.9·10^8 configurations were still waiting when the memory ran out, but the automaton (5,511 states) and
-the stack contexts (39,518) had almost stopped growing, so a run with more memory, or a leaner way to store the
-configurations, could finish. Then a certificate or a new possible halt would come out.
+The last row stopped for lack of memory. `two-list/shared.cpp` does the same search with the states of a frame stored
+once for all stacks below it (summaries by strongly connected components). It needs seconds where `closure.cpp` needs
+half an hour. The last row then ends in a possible halt too (5.8 million nodes), and so does exact counting up to 16
+with T = F = 10 (19 million nodes). Reading those paths showed why: a large block lets the clock run for a long time,
+which rewrites the right list again and again, so its far end can be almost any word of L1. That led to the next
+section.
 
-Another way: a rule for what one emptying of the list leaves behind (its list is exactly 1, m times, then 2, with m read off
-the top frame), used in place of the forgetful automaton.
+## Halting words in L1 (25 December 2026)
+
+**Both lemmas for L1 are false.** All words below lie in L1 (runs of 1s of length 1 or 2 mod 4, single 0s, the last run
+2 mod 4). `two-list/l1halt.py` runs the machine itself on them, cell by cell:
+
+| start | word (run lengths) | result |
+|---|---|---|
+| one trip, `0^6 F> 0 W`, head never left of the six zeros | 1 22 1 1 2 5 2 1 1 2 (47 cells) | halts after 937 steps |
+| one trip | 1 22 1 1 2 13 1 2 (50 cells) | halts after 1,873 steps |
+| tick start `E> 1^14 0 W` on blank tape, the first trip fails | 10 1 10 1 1 2 9 1 6 (49 cells) | halts after 1,800 steps |
+
+The first line refutes the trip lemma. The third refutes its companion about the run after a failed tick. So no proof
+can go through all of L1, and no larger automaton for "trips into L1 never halt" can exist.
+
+- **The 47-cell word is the shortest** (`two-list/tripwords.cpp`): no trip halts on a word of L1 with 40 to 46 cells
+  (21.5 million words, on the two-list machine), nor with up to 40 (section 3). With 47 cells exactly one word halts, with 48 again one.
+- **Inner runs of length 2 mod 4** (2, 6, 10, ... before the last run) make halting likely: no halt with one such run
+  in 16,000,000 random tick starts, 59 with two, 108 with three (up to 16,000,000 each). But one is enough: the tick
+  start `E> 1^6 0 W` with W = 5 22 1 13 13 21 1 5 1 6 halts after 6,261 steps (`l1halt.py`). For a single trip, every
+  word with at most one and at most 60 cells was tried: no halt.
+- **The real runs have at most one so far.** `two-list/evens.py` on the phase-map orbits of all four machines (60 to
+  150 map steps, trips included): about 131,000 words, never more than one inner run 2 mod 4. But this is not kept for
+  ever as a rule: a trip can turn a word with one such run into a word with two (189,759 of the words tried above).
+- **Longer test from tidy starts:** about 60 million random tidy states, each run for 3,000 or 20,000 moves of the two-list machine
+  (`two-list/randstart.cpp`, modes 0 and 1, 28 minutes on four cores; about 4·10^11 moves in all, a number worked out
+  from the measured speed): no halt. In a sample of 400 million such moves, 0.5% of the lists had two or three inner
+  runs 2 mod 4. So runs from tidy states do meet such lists, yet none halted.
+
+- **Neighbouring runs do not separate them** (`two-list/factors.cpp`). In lists that come from tidy states, neighbouring
+  runs follow local rules (after a run 2 mod 4 the pair `1 1 2` was not seen, for example), and the first halting words
+  break them. So the language of all lists whose K neighbouring runs are of a kind seen in such lists was tried, adding
+  new kinds as they appear. K = 3 and 4 still allow halts (479 and more than 70 in some 6,000,000 random lists), K = 5
+  allows one in 4,500,000 (the word with a single inner run above). K = 6 gave none in 3,750,000, but new kinds were
+  still appearing.
+
+**What this means.** Halting words are rare (about 4 in a million random words with two inner runs). The last test
+suggests that words that come from tidy states avoid them, but no reason is known. A proof would need a
+language that is smaller than L1, holds the real words, and is kept by trips and by failed ticks. If there is none,
+the machines may halt after a very long time.
 
 ## Files
 
@@ -275,6 +318,8 @@ the top frame), used in place of the forgetful automaton.
 - `py/trip.py`, `py/closeL1.py`, `py/iterP.py`, `py/collect.py`: trips in Python, the exhaustive and random tests,
   the words of the orbit.
 - `../far/farcheck.cpp` (`BLANK=1`), `../far/sweep.sh`, `../far/rundfa.py`, `../far/learn.cpp`: the bulk search.
-- `two-list/twolist.py`, `two-list/randstart.cpp`, `two-list/lazyleft.cpp`, `two-list/closure.cpp`: the two-list machine and
-  the searches on it.
+- `two-list/twolist.py`, `two-list/randstart.cpp`, `two-list/lazyleft.cpp`, `two-list/closure.cpp`,
+  `two-list/shared.cpp`: the two-list machine and the searches on it.
+- `two-list/l1halt.py`, `two-list/tripwords.cpp`, `two-list/evens.py`,
+  `two-list/factors.cpp`: halting words in L1.
 - `out/`: raw results.

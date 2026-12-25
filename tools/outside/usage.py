@@ -8,6 +8,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import folders  # noqa: E402
 import gen  # noqa: E402  (holdouts/gen.py, on the path through folders)
+sys.path.insert(0, os.path.join(HERE, "jump"))
+import run  # noqa: E402
 
 MENTION = re.compile(r"deepmind|cryptids", re.I)
 SKIP = {"OUTSIDE.md", "outside"}
@@ -49,7 +51,7 @@ def rows(D):
     for m in sorted(D["open"]):
         if not any("Accelerations" in f["path"] for f in D["files"].get(m, [])):
             continue
-        ours = D["reach"].get(m, (0,))[0]
+        ours = max(D["reach"].get(m, (0,))[0], D["jump"].get(m, 0))
         x = D["depths"].get(m)
         model = folders.depth(x) if x and folders.depth(x) > ours else 0
         theirs = D["frontier"].get(m, {}).get("log10_reach") or 0
@@ -73,6 +75,7 @@ def table(rs):
 
 def main():
     D = folders.data()
+    D["jump"] = {m: run.score(r) for m, r in folders.load(folders.HERE, "jump", "results.json").items()}
     R = list(rows(D))
     ignored = sorted((r for r in R if not (r["cites"] or r["own"] or r["ran"] != "no")), key=lambda r: -r["gap"])
     read_only = [r for r in R if r["ran"] == "no" and not r["own"] and r["cites"]]

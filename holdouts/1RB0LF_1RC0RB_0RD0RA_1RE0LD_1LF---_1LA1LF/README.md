@@ -338,6 +338,14 @@ python3 holdouts/1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF/py/cycle16.py    # re
 python3 holdouts/1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF/py/returns.py    # rewrites lean/ReturnData.lean
 ```
 
+## One core in nine machines (25 December 2026)
+
+Seven transitions of this table, with what the machine does on `0 1` and `0 0 1`, are the same in nine holdouts up to the
+names of the states and left/right. Lean (kernel) proves that each follows that core from any tape and halts exactly when
+a sweep runs into `0 0 0 1`, as long as it never runs into `0 0 0 0`, the only place where the nine differ. The core, the
+list of the nine, and the rules for one doubled cell on alternating ground are in section 7 of
+[`../halving-cascade/README.md`](../halving-cascade/README.md).
+
 ## For later
 
 Compare with the part03 twin (one transition differs): if their right-end defect sequences coincide, the defect mechanism is in the shared states.

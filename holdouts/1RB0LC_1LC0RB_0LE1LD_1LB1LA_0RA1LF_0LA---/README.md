@@ -149,3 +149,11 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 ## chain2x run (10 December 2026)
 
 The split-tape engine `tools/py/chain2/chain2x.cpp`, run exactly on its mirror image (`--mirror`) from blank tape, reaches 6.23·10^149 steps without a halt (110-minute run; the longest earlier run reached 2.515·10^57 steps (its own accelerated run)). Its event tapes equal plain C simulation up to about 10^10 steps. See `tools/py/chain2/screen_f08_so/README.md`.
+
+## nestwin run (25 December 2026)
+
+**No halt in the first 10^899 steps** (trusted computation, exact, from blank tape, 7 minutes of one core). The engine is
+[`tools/py/nestwin/`](../../tools/py/nestwin/README.md), a memoised window that grows around the busiest cell. It serves this
+machine and `1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD`. It equals plain steps at 500 random stops up to 10^10 steps, and at step 1.5·10^174 its tape, head and
+state are the same as those of the separate engine chain2x. A second run with other windows gives the same tape at 10^349 steps.
+A deeper run does not show that the machine never halts.

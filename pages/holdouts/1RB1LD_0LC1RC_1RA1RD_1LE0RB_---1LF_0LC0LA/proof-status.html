@@ -135,6 +135,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Lean checks each of the 33 rightward and 20 leftward transitions learned from the first 3&middot;10<sup>8</sup> steps against the table (<code>sweepR_ok</code>, <code>sweepL_ok</code>) and proves that every path of either transducer is the machine's run across the word it reads, in every tape around it: the head crosses the two ends of the word in the states the path's first and last crossing sequences list, and the word ends as the path's output (<code>sweepR_run</code>, <code>sweepL_run</code>). 13 cycles are stated as block rewrites <code>u<sup>k</sup></code> &rarr; <code>v<sup>k</sup></code> for every k, for example <code>111</code> &rarr; <code>110</code> (rightward, <code>rewriteR_1</code>); <code>1101</code> &rarr; <code>0111</code> (leftward, <code>rewriteL_1</code>). The turns are exact as well: 2 turn tiles for sweeps arriving rightwards and 2 for sweeps arriving leftwards cover all 27,330 turns between two long sweeps in that run (<code>turnR_ok</code>, <code>turnL_ok</code>), and a sweep, a turn tile and the sweep back are proved to be one run of the machine that never passes the turning cell (<code>excursionR_run</code>, <code>excursionL_run</code>). Not proved: that the run from blank tape only makes sweeps and turns of these tables. A proof of that would show the machine never halts, because no table entry contains the halting instruction.</p>
         <p class="where"><code>lean/Transducers.lean</code> (written by <code>tools/sweep-transducer/leangen.py</code>), <code>tools/lean/TM/Tiling.lean</code></p>
       </div>
+      <div class="card">
+        <h3>Two rolled-up fives become one block of eleven, whatever follows</h3>
+        <p>With F = 0 1<sup>5</sup> 0 1<sup>11</sup> 0 1<sup>9</sup> 0 1<sup>5</sup> 0 1<sup>9</sup> 0 1<sup>5</sup> 0 1<sup>4</sup>, for every left tape X and right tape Y the machine goes in 346 steps from X 110111010110 [A&gt;1] F Y to X [A&gt;1] F 111011111111 Y. The run stays inside the cells shown, so one run proves it. That the head always reaches this pattern is only tested (1,500 random runs).</p>
+        <p class="where"><code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/lean/Eleven.lean</code> (<code>eleven_one</code>, <code>eleven_many</code>), <code>py/eleven_rule.py</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -209,6 +214,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>At 10^9 steps the 19998 visits to the tape ends show 350 different kinds of change (83 of them first seen in the second half); the 10 most common cover only 80%. A visit often changes the tape far from the end the head came from (66% of visits change a word in the far half; median 14 words changed, 90th percentile 22): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (208 → 1615 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (rleaccel_rec, setting 5b) reached about 10^6 steps. Commonest kinds: L-end visits C→C (5454 times): no exponent moves, rewriting 0 d^* to nothing at F1 | L-end visits C→C (1622 times): x0 at N1 → x0 + 1; x1 at N3 → x1 + 6; z0 → 13, rewriting b^* to d^* 0 at N2 | L-end visits C→C (1620 times): x0 at N1 → x0 + 1; x1 at M → x1 − 2; z0 → 2, rewriting d^* 0 d^* 0 d^* 0 to b^* at N2.</p>
         <p class="where"><code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></p>
       </div>
+      <div class="card">
+        <h3>A set given by the start of the tape alone that seems closed</h3>
+        <p>Lists that start with at least 98 blocks of five (with a condition on the rest while there are fewer than 108), or with one of 77 fixed fronts, followed by any list: none of 52 million random moves left this set and none halted, and the real run is inside it at every visit to the left end after step 256,743 (up to step 6&middot;10<sup>7</sup>). With 90 fives instead of 98 it is not closed. A random test, not a proof.</p>
+        <p class="where"><code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/closed_set.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
@@ -227,7 +237,9 @@ PYTHONPATH=tools/py python3 holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/p
 gcc -O2 -o tok holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/tok.c &amp;&amp; ./tok 1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA 300000000 at C L &#x27;&#x27; 100000000 | python3 holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/py/blocks.py
 holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/lean/check_big.sh
 g++ -O2 -o lists holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/lists.cpp &amp;&amp; ./lists 72
-g++ -O2 -march=native -o phases holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/phases.cpp &amp;&amp; ./phases 10000000</code></pre>
+g++ -O2 -march=native -o phases holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/phases.cpp &amp;&amp; ./phases 10000000
+g++ -O2 -o closed_set holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/c/closed_set.cpp &amp;&amp; ./closed_set 60 1
+python3 holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/py/eleven_rule.py</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LD_0LC1RC_1RA1RD_1LE0RB_---1LF_0LC0LA/status.json</code>; edit that file and rebuild rather than editing this page.</p>

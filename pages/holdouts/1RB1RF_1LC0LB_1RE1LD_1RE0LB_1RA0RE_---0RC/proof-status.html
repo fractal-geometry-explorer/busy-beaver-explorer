@@ -170,6 +170,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p><code>lean/Gap.lean</code>: after the collision only the lowest nonzero digit of the tail number moves, at most one digit per trip (a bound v &lt; 2&middot;3<sup>L</sup> that rises one level per clean-up step or burst). So two arrivals of the travelling pattern at a row of m words are at least m &minus; 2 &minus; L0 &minus; b trips apart (L0: log<sub>3</sub> of a burst's carries, b: bursts in between). With m in the billions of words (of the order of an epoch's trips), that is far more than the 27 trips in which a second arrival would halt the machine at the up-counter shape; this still rests on the link between the number and the real tape at an arrival, which exact runs confirm.</p>
         <p class="where">README.md, collision/README.md ("Arrivals are a row apart")</p>
       </div>
+      <div class="card">
+        <h3>A full block of any length acts like a short one</h3>
+        <p>A block of <code>m</code> base-3 digits showing <code>v</code> shows <code>(v + K) mod 3<sup>m</sup></code> after <code>K</code> visits, and the tape behind it has then had exactly <code>floor((v + K) / 3<sup>m</sup>)</code> visits. For any <code>m</code>, in both alphabets, for the common table of the three machines; the renaming of the states is proved too.</p>
+        <p class="where"><code>nblock</code>, <code>pblock</code>, <code>nblock_scale</code>, <code>pblock_scale</code>, <code>tools/trio/lean/FullBlock.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -288,6 +293,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>After the collision: no halt in simulations with the true row end, no invariant yet</h3>
         <p>Once the number fills the zero run (near width 6.45&middot;10<sup>10</sup>), each epoch sends &lfloor;aE/3<sup>Z0</sup>&rfloor; carries into the end counter: 1, then 2 or 3, then doubling. For plain-digit tails every single send changes the end counter the same way whatever the tail holds. Exact simulations that keep the row's true end show a burst clearing to at most one walking defect, which reaches the row end; there a second structure forms (<code>2</code>, four digits, then growing zero words) and the row stops growing. 16 realistic runs and a 5,000-epoch run with a much harsher schedule (8.1&middot;10<sup>10</sup> steps) do not halt, but the tail can hold nested counters and no invariant is known. Halts exist only for orders of carries and visits that the real schedule does not produce.</p>
         <p class="where"><code>collision/</code> (<code>rowend/rle.c</code>, <code>rowend/indep3.py</code>, <code>real.py</code>, <code>epo.c</code>)</p>
+      </div>
+      <div class="card">
+        <h3>Filling the long block does not halt the machine, as tested on short blocks</h3>
+        <p>The long block (40,722,649,898 words) fills up near width 6.45&middot;10<sup>10</sup>. On short blocks with nearly the same leading digits, none of 162 states of the small counters and none of 30 random variants halts: a new, far longer block forms behind the full one. This is no proof for the real tape, and it says nothing about later fillings.</p>
+        <p class="where"><code>tools/trio/fill.py</code>, <code>tools/trio/fills.txt</code></p>
       </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>

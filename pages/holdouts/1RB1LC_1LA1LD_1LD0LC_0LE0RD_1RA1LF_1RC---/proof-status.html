@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> A queue of growing blocks feeds a counter with Fibonacci levels. Its rounds are proved in Lean for all sizes but three, and so is the halt when an oversized block meets a low counter. This run reads its first 12 oversized blocks without a halt, 5 of them near the bound. The next one is written only after 10<sup>8</sup> blocks are read.</p>
+      <p><b>The question is open, but a halt is computed.</b> A queue of growing blocks feeds a counter with Fibonacci levels. Its rounds are proved in Lean for all sizes but three, and so is the halt when an oversized block meets a low counter. This run reads its first 12 oversized blocks without a halt. The next four are written while blocks 272,334,763 to 272,334,783 are read, and by an exact computation the third of these halts the machine, if no earlier one does. Its number in the queue has 122,971,397 digits. That the run gets there is a computation, not a proof. The two other machines with this table are proved to halt in the same way.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -177,6 +177,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py far</code> (follows the rule proved in Lean on numbers; Python is trusted)</p>
       </div>
       <div class="card">
+        <h3>The map leads to a halt</h3>
+        <p>The oversized block written while block number 272,334,777 is read (level 588,414,685) is 1.41 times as large as the bound when its turn comes, so the machine halts there, if it has not halted at the oversized block written while number 272,334,763 is read, whose turn was not computed. The one between them does no harm. The number of this block has 122,971,397 digits. It is known exactly: the number of blocks written is a Fibonacci number minus the sum of the blocks read. The state of the counter then follows from the size of the block modulo six levels, which takes log 2 / log &phi; to 410 million bits, and from a parity. Both long numbers were computed in two ways. The same program finds the two halts that are proved in Lean, at the same places. Not a proof.</p>
+        <p class="where"><code>py/far_halt.py</code>, <code>c/far_phases.cpp</code>, <code>c/entry_sum.cpp</code>, <code>c/log_phi2.c</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD--- up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- up to renaming and mirroring, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -219,7 +224,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not proved either way. The machine halts when an oversized block meets a low counter. The first 12 do not; whether a later one does is not known. The two other machines with this table, 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- and 1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---, are proved to halt at such a block.</p>
+        <p>Not proved either way. By the computation above, yes. The two other machines with this table, 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA--- and 1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---, are proved to halt at such a block. The same Lean program would need numbers of 410 million bits here.</p>
       </div>
     </div>
   </section>
@@ -239,7 +244,8 @@ holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/lean/check_big.sh
 python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py check
 python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py hard
 python3 holdouts/1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/py/roundmap.py far
-python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py run A 700</code></pre>
+python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/oversized.py run A 700
+python3 holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/py/far_halt.py A PHASES U.bin 410000000 272334777      # the halt; the README says how to make the three files, 12 minutes</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---/status.json</code>; edit that file and rebuild rather than editing this page.</p>
