@@ -4,12 +4,12 @@
  "counts": {
   "total": 608,
   "list": 515,
-  "decided": 145,
-  "undecided": 463,
-  "undecided_on_list": 462,
-  "decided_here": 22,
+  "decided": 146,
+  "undecided": 462,
+  "undecided_on_list": 461,
+  "decided_here": 23,
   "decided_outside": 123,
-  "halts": 49,
+  "halts": 50,
   "nonhalting": 96
  },
  "groups": {
@@ -3192,6 +3192,25 @@
    "src": "Lean here",
    "also": [],
    "here_date": "2026-12-25",
+   "tech": "H",
+   "basis": "default",
+   "up": {
+    "merged": "",
+    "pr": null,
+    "off_list": false
+   }
+  },
+  {
+   "m": "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB",
+   "v": "halts",
+   "st": "here",
+   "p": "1RB0RF_1RC1RE_0LD---_1LE1LD_1RF0RF_0RA0LB/proof-status.html",
+   "date": "",
+   "who": "",
+   "group": "here",
+   "src": "",
+   "also": [],
+   "here_date": "",
    "tech": "H",
    "basis": "default",
    "up": {
