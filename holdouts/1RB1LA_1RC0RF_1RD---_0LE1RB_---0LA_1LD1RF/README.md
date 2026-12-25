@@ -1,6 +1,6 @@
 # 1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF
 
-bbchallenge id 118184. One of the six-state holdouts whose halting from blank tape is open (group G10). Family: **merging and splitting blocks of 1s (chaotic, potential Cryptid)**.
+bbchallenge id 118184. One of the six-state holdouts whose halting from blank tape is open (group G10). Family: **halving list of blocks, halts at a power of two (probably halts)**.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -23,9 +23,43 @@ step 184,076,659  F 1^433 a 1^1266 a 1^832 a 1^34
 step 245,968,753  F 1^313 a 1^308 a 1^620 a 1^653 a 1^809 a 1^125 a 1^10
 ```
 
+## The rule (25 December 2026, Lean: [`lean/BlockMap.lean`](lean/BlockMap.lean), kernel only)
+
+Look when the head is in D on a 0 between two lists of blocks; write a block of n ones as n − 1. A state is `(L, R)`, nearest block first; the
+machine reaches `([2], [])` after 3 steps. One move takes the first left number a, with q = ⌊a/2⌋, and adds q to the next number on each side
+(adding k to an empty list makes the number k − 1). Then
+
+| case | next state |
+|---|---|
+| a odd | left list +1, and a 0 in front of the right list |
+| a even, right list empty | left list +3 |
+| a even, right list `0` | left list +6, right list empty |
+| a even, right list `1 :: R` | left list +4, right list R with +1 |
+| a even, right list `(d+2) :: R` | left list +4, then d and all of R move to the left list one by one; right list `0` |
+| a even, right list `0 :: e :: R` | halt |
+
+For large numbers this is one list with a pointer: halve the number at the pointer, give half to its left neighbour, and then step left (odd) or jump to
+the right end (even).
+
+* `halts_iff_map`: the machine halts from blank tape iff the orbit of this map stops.
+* `halts_iff_mersenne`: it halts iff the orbit reaches `([2^(k+1) − 1], R)` with R not empty: **one block of length 2^(k+1) alone on the left**.
+
+The rules in smaller moves are DeepMind's (see [`OUTSIDE.md`](OUTSIDE.md)).
+
+## How likely is a halt?
+
+Heuristic, from `hunt/odds.cpp` and runs of the map to 10^9 moves. n moves make about n cells of tape and take about 0.005 n³ steps (at n = 10^9). About 1 move in 60 leaves a new single
+block on the left; its length has no preferred residue. Counting 2^−m for a number of m+1 binary digits, the expected halts per factor 10 of moves are
+0.201, 0.179, 0.154, 0.384, 0.119, 0.106 from n = 10^3 to 10^9 (the 0.384 holds one lone block of 5 cells, worth 0.25 by itself): about 0.95 divided by the number of digits of n.
+Random starts halt at 60 to 85% of that rate (3,112 of 20,000 against 3,739; 514 against 634; 48 of 3,000 against 81), so nothing protects the
+powers of two. The sum grows without bound, like the logarithm of the number of digits, so the machine probably halts, but maybe very late.
+
+**Run.** [`hunt/hunt.cpp`](hunt/hunt.cpp): 3·10^9 moves (about 10^26 steps) without a halt, same state as a slow program with the plain rules. The older
+run of 1.94·10^22 steps ends near 1.5·10^8 moves. A long job to 10^13 moves is running (`longrun`, about 15 hours, chance of a halt about 20%).
+
 ## Halting
 
-Two halting transitions, C1 and E0. Lean (`lean/LeftEdge.lean`, a closed tape language of windows of 6 cells from `bbtools.ctl`, closure by `native_decide`): every halt from blank tape has exactly `1 1 1 1 1` and then blank tape to the left of the head (`halt_left`), i.e. it happens within six cells of the left end. Deciding needs the block map.
+Two halting transitions, C1 and E0. Lean (`lean/LeftEdge.lean`, a closed tape language of windows of 6 cells from `bbtools.ctl`, closure by `native_decide`): every halt from blank tape has exactly `1 1 1 1 1` and then blank tape to the left of the head (`halt_left`), i.e. it happens within six cells of the left end. The block map is above.
 
 ## Status
 
@@ -35,8 +69,7 @@ with widths 2..6, plain and with `-H 2`, `-H 3`, `-U`.
 
 ## For later
 
-- Extract the block map: sample the block list at each right-end turn and find how a sweep changes it (which
-  blocks merge, which split), as an explicit map on the list of block lengths. If it is Collatz-like, say so.
+- Follow the long job; if it halts, compute the exact step count and certify the run.
 - `cert_closed` (3,984 abstract configurations) runs out of memory under `decide +kernel` here; a smaller
   language or a kernel-friendlier check would make the left-end result kernel-only.
 
