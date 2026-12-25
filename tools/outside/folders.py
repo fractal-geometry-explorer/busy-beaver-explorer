@@ -135,6 +135,11 @@ def page(m, D, src):
                                     "are left out)")
             out.append(f"- **Runnable copy:** [`outside/dm_map.lean`](outside/dm_map.lean), {what}. The first "
                        f"{dm['matched']} tapes it gives were found, in order, in this machine's own run from blank tape.")
+        elif m in D["counters"]:
+            f = D["counters"][m]["map"]
+            out.append(f"- **Program:** [`tools/outside/counters/{f}`](../../tools/outside/counters/{f}), written by hand from "
+                       "the rules inside their proof. Every rule was compared with direct runs from random states "
+                       "(`tools/outside/counters/run.py check`).")
         elif acc and m in D["open"]:
             out.append("- No runnable copy: the file proves its rules but has no step function we could extract. "
                        "The rules are quoted below.")
@@ -209,6 +214,10 @@ def use(m, D):
                  "(`holdouts/dm_stepmaps_deep.json`).")
     if m in D["wordrun"]:
         u.append(f"DeepMind's word-run map ran here for {D['wordrun'][m]:,} macro steps (5 December), no halt.")
+    if m in D["counters"]:
+        c = D["counters"][m]
+        u.append(f"DeepMind's map ran here for {c['macro']:,} macro steps ({c['seconds']} seconds, {DATE}), no halt. That is "
+                 f"more than {pretty(c['log10'])} machine steps (`tools/outside/counters/runs.json`).")
     if r:
         t = f"DeepMind's map ran here for {r['macro']:,} macro steps ({r['seconds']} seconds, {DATE}), no halt"
         if r["digits"] > 15:
@@ -232,6 +241,7 @@ def data():
     D = {"ext": load(HOLD, "external.json"), "frontier": load(HOLD, "dm_frontier.json")["machines"],
          "known": load(HOLD, "known.json"), "deep": load(HOLD, "dm_stepmaps_deep.json"),
          "ownmap": load(HOLD, "reductions.json")["maps"], "sources": load(HERE, "sources.json"),
+         "counters": load(HERE, "counters", "runs.json"),
          "maps": load(HERE, "maps.json")["machines"], "runs": load(HERE, "runs.json")["machines"]}
     D["files"] = D["sources"]["deepmind"]
     D["wordrun"] = D["sources"]["wordrun_runs"]

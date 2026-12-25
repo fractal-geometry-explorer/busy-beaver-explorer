@@ -168,6 +168,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tmrun 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA--- 20000000000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>1,682,018</sup> steps (accelerated run, DeepMind's reduction)</h3>
+        <p>The map in DeepMind's proof for this machine (google-deepmind/cryptids, Lean), written out by hand from the rules inside the proof (<code>tools/outside/counters/needle5.py</code>) and run by <code>tools/outside/counters/run.py</code>, makes 1,621,600 macro steps without a halt, in 400 seconds. That is more than 10<sup>1,682,018</sup> machine steps, counted only from the largest number that one round adds to a binary counter on the tape, one at a time. The program is tested, not proved: every one of its rules, from hundreds or thousands of random states, equals a direct run cell for cell. It says nothing about later steps.</p>
+        <p class="where"><code>python3 tools/outside/counters/run.py run 400 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---</code></p>
+      </div>
+      <div class="card">
         <h3>No halt before 6.03&middot;10<sup>14900</sup> steps</h3>
         <p>The round-2 accelerator <code>py/jump2.py</code> (with <code>c/ps.c</code>, in the folder of 1a), run with the gap encoding of this machine (<code>GB=4 GP=5</code>) and the step constants <code>K3=26,4,10 K5=56,4,10</code>, simulates directly from pass start to pass start until the tape is a counter configuration of <code>lean/Counter.lean</code>, then jumps a whole countdown at once. Each jump is an instance of <code>run3</code>/<code>run5</code>, so its end tape is proved; only the Python reading of the tape, the step count of a jump (the fitted formula) and the direct simulation between jumps are unproved. Every jump of at most 10<sup>8</sup> steps was re-run by direct simulation and matched token for token. In 45 minutes on one core it made 5,988 jumps and reached step 6.03&middot;10<sup>14900</sup> (E up to 49,495 bits) with no halt.</p>
         <p class="where"><code>GB=4 GP=5 K5=56,4,10 K3=26,4,10 MON=1 VAL=100000000 python3 holdouts/1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---/py/jump2.py 1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA--- 100000 12 log.txt</code></p>

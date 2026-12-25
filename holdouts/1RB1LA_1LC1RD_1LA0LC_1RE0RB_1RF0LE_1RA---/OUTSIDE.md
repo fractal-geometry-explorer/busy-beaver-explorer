@@ -6,7 +6,7 @@ Collected by `tools/outside/folders.py` on 25 December 2026. These are other peo
 
 - [M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RAHHH.lean](https://github.com/google-deepmind/cryptids/blob/b4d84c3/BusyBeaver/BB6/Accelerations/SegmentedReduction/M_1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RAHHH.lean) (main at `b4d84c3`): reduction to a list of tape segments.
 - Their family name: Segmented Multi-Region Half-Tape. Their stated simulation reach: 10^1,520,888 steps (7 December snapshot, method not stated).
-- No runnable copy: the file proves its rules but has no step function we could extract. The rules are quoted below.
+- **Program:** [`tools/outside/counters/needle5.py`](../../tools/outside/counters/needle5.py), written by hand from the rules inside their proof. Every rule was compared with direct runs from random states (`tools/outside/counters/run.py check`).
 
 ### Their description
 
@@ -107,6 +107,6 @@ segmented_system_closed
 
 ## Used here
 
+- DeepMind's map ran here for 1,611,800 macro steps (400 seconds, 25 December 2026), no halt. That is more than 10^1,680,064 machine steps (`tools/outside/counters/runs.json`).
 - No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^4,299 steps (trusted).
-- DeepMind states a deeper reach (10^1,520,888).
+- Deepest run in our ledger: 10^1,680,064 steps (trusted).

@@ -79,9 +79,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 1.24&middot;10<sup>264</sup> steps (accelerated run, blockjump)",
-   "text": "The block-cycle accelerator <code>tools/py/blockjump/run.py</code> (a hub window and two sides cut into blocks; each block's run under the periodic stream of visits it receives is computed once, every assumed return state is checked one level further out, and a jump stops before the first visit not checked; on the sweep of 6 December 2026 every tape it recorded up to 2&middot;10<sup>10</sup> steps, 9,209 tapes of 465 machines, equals plain C simulation cell for cell) makes 514 jumps from blank tape without a halt, in 6,019 seconds. That is more than 1.24&middot;10<sup>264</sup> machine steps. It proves nothing about the run after that, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/blockjump/run.py 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA 1244350782859926494538736924538595036144289026093753665109315184099014063556439019239580686240948493340083287648680388273720012585405127276365767520657882635028480821558378708900341730783991560060106936006690604968779883282053347857376155605850527609031251245042396 log.txt --wall 6019</code>"
+   "title": "No halt in the first 10<sup>1,482</sup> steps (accelerated run, DeepMind's reduction)",
+   "text": "The map in DeepMind's proof for this machine (google-deepmind/cryptids, Lean), written out by hand from the rules inside the proof (<code>tools/outside/counters/odometer.py</code>) and run by <code>tools/outside/counters/run.py</code>, makes 18,546,688 macro steps without a halt, in 280 seconds. That is more than 10<sup>1,482</sup> machine steps, counted only from the most visits that one round pays to one place of the odometer. The program is tested, not proved: every one of its rules, from hundreds or thousands of random states, equals a direct run cell for cell. It says nothing about later steps.",
+   "where": "<code>python3 tools/outside/counters/run.py run 280 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA</code>"
   },
   {
    "level": "trusted",
@@ -153,6 +153,11 @@
  "explainer": {
   "lede": "Nobody knows yet. The machine keeps one count in two bases: three times the count in binary on the left of a fixed working point, the count itself in base 3 on its right. Every rule it follows at the working point is proved; it can only stop during the rare reorganizations.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "10<sup>1,482</sup> steps",
+    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
+   },
    {
     "level": "trusted",
     "value": "1.24&middot;10<sup>264</sup> steps",
@@ -267,7 +272,7 @@
    }
   ]
  },
- "summary": "Base 2 and base 3: one engine (D on cell 75) adds 3 to a binary counter on its left and 1 to a base-3 counter on its right every 4 visits; 7 rules proved for all sizes cover 97.9% of 9.2·10^7 events (99.8% with 176 mined ones); C meets 11 only at left-end visits. Accelerated run: no halt in 1.24e264 steps.",
+ "summary": "Base 2 and base 3: one engine (D on cell 75) adds 3 to a binary counter on its left and 1 to a base-3 counter on its right every 4 visits; 7 rules proved for all sizes cover 97.9% of 9.2·10^7 events (99.8% with 176 mined ones); C meets 11 only at left-end visits. Accelerated run: no halt in 1.00e1482 steps.",
  "family": "two-ended counter, (10)^n left / 110 digits right",
  "decision": "open"
 }

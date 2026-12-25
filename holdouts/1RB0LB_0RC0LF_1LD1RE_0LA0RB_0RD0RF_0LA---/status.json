@@ -90,9 +90,9 @@
   },
   {
    "level": "trusted",
-   "title": "No halt in the first 2.07&middot;10<sup>19</sup> steps (accelerated run, blockjump)",
-   "text": "The block-cycle accelerator <code>tools/py/blockjump/run.py</code> (a hub window and two sides cut into blocks; each block's run under the periodic stream of visits it receives is computed once, every assumed return state is checked one level further out, and a jump stops before the first visit not checked; on the sweep of 6 December 2026 every tape it recorded up to 2&middot;10<sup>10</sup> steps, 9,209 tapes of 465 machines, equals plain C simulation cell for cell) makes 96 jumps from blank tape without a halt, in 901 seconds. That is more than 2.07&middot;10<sup>19</sup> machine steps. It proves nothing about the run after that, so it does not decide the machine.",
-   "where": "<code>python3 tools/py/blockjump/run.py 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA--- 20694681135458527254 log.txt --wall 901</code>"
+   "title": "No halt in the first 10<sup>717</sup> steps (accelerated run, DeepMind's reduction)",
+   "text": "The map in DeepMind's proof for this machine (google-deepmind/cryptids, Lean), written out by hand from the rules inside the proof (<code>tools/outside/counters/odometer.py</code>) and run by <code>tools/outside/counters/run.py</code>, makes 40,144,896 macro steps without a halt, in 280 seconds. That is more than 10<sup>717</sup> machine steps, counted only from the most visits that one round pays to one place of the odometer. The program is tested, not proved: every one of its rules, from hundreds or thousands of random states, equals a direct run cell for cell. It says nothing about later steps.",
+   "where": "<code>python3 tools/outside/counters/run.py run 280 1RB0LB_0RC0LF_1LD1RE_0LA0RB_0RD0RF_0LA---</code>"
   },
   {
    "level": "trusted",
@@ -234,6 +234,11 @@
  "explainer": {
   "lede": "Nobody knows. This machine is a small rewriting system: blocks <code>000</code>/<code>100</code> that act as binary digits and blocks <code>1010</code> that double the visits passing through. Three sister machines with the same four rules are proved to halt in round 161,211 on the block <code>1011</code>; this one rewrites that block and runs on.",
   "facts": [
+   {
+    "level": "trusted",
+    "value": "10<sup>717</sup> steps",
+    "text": "No halt in an accelerated run (DeepMind's reduction, run as a program)."
+   },
    {
     "level": "trusted",
     "value": "2.07&middot;10<sup>19</sup> steps",
@@ -488,7 +493,7 @@
    }
   ]
  },
- "summary": "A rewriting system on streams (visit law, proved in Lean): the first four rules are those of the PR59 machines that halt on 1011 in round 161,211; this one rewrites 1011 to 0001 and runs on (computed: no halt up to round 500,000); it halts only if a visit meets 111; open. Accelerated run: no halt in 2.07e19 steps.",
+ "summary": "A rewriting system on streams (visit law, proved in Lean): the first four rules are those of the PR59 machines that halt on 1011 in round 161,211; this one rewrites 1011 to 0001 and runs on (computed: no halt up to round 500,000); it halts only if a visit meets 111; open. Accelerated run: no halt in 1.00e717 steps.",
  "family": "PR59 visit law (0, 100, 110, 1010 shared with the machines proved to halt; 1011 -> 0001)",
  "decision": "open"
 }
