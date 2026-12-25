@@ -143,6 +143,24 @@ drain_BL_mod3_one_three_restores_evenPrefixRight35
     (L : List ℕ) (k : ℕ) : ∃ m' L' R', (m' = .CL ∨ m' = .B ∨ m' = .F) ∧ ((cfg_BL L [3 * k + 1, 3]) [target_tm]⊢⁺ (evalStackCfg1 m' L' R')) ∧ EvenPrefixRight35 R'
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `A> 1 0 0` | 2 | 1 of 2 cells wrong, 16,165 times | `rule_AR_nil`, `counterexample_validStack376_AR_nil_halts` |
+| `F> 0 1 1 0 0` | 4 | 1 of 4 cells wrong, 3,407 times | `preimage_F_one_nil_halts`, `counterexample_validStack376_F_one_nil_halts` |
+| `B> 1 0 1 1 0 0` | 5 | 1 of 5 cells wrong, 12,766 times | `preimage_BL_one_nil_halts` |
+| `F> 0 1 0 1 1 0 0` | 6 | 1 of 6 cells wrong, 6,335 times | `preimage_F_zero_one_nil_halts` |
+| `B> 1 0 1 0 1 1 0 0` | 7 | 1 of 7 cells wrong, 6,431 times | `preimage_BL_zero_one_nil_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "Event maps with a counter run-out": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+- This machine can only halt on untouched tape at the right end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 26180](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L26180): proved to halt together with `1RB1RC_1LC0RF_1LA1LD_0RE0LC_---1LB_1RB0RD`

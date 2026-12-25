@@ -135,6 +135,19 @@ step_mA0L_57
     (L : List (ℕ × Bool)) : (evalSegCfg .mA0L L []) [target_tm]⊢⁺ evalSegCfg .mBR (bump1L L) []
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `1 1 1 C> 0` | 3 | 1 of 3 cells wrong, 33,330,679 times | `step_mBR_9_halt`, `step_mB0R_20_halt` and others |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Other repositories
 
 - [thomasreus-bb/bb6-vampire-family-1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---: scan/m72](https://github.com/thomasreus-bb/bb6-vampire-family-1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/tree/17a0bf5/scan/m72) (2 files name this machine)

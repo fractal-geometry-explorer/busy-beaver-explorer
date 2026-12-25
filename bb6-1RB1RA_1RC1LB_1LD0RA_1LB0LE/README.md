@@ -50,6 +50,10 @@ residue classes of a down to mod 2^74, no excursion halts or meets a stop block 
 computation, whose `passmap` is tested against Lean's `next`); down to mod 2^62 it gives the 19,231 routes, k = 1
 to 11, of the Lean theorem above.
 
+**The depth in steps** (`py/stepcount.py`, `c/stepcount.c`; fitted and tested, not proved): the cost of a pass is an exact
+quadratic formula in the block lengths. The first 10⁹ passes take 979,079,091,658,169,152,505,944,987 ≈ 9.79·10²⁶ steps,
+without a halt, and the total settles at 0.97908·n³. By that rate the 1.4·10²² passes above are about 10⁶⁶ steps.
+
 **Computed, by plain iteration** (`c/passorbit.c`, the closed form in C, checked against `py/passmap.py`; resting on
 the Lean pass map): the first 10¹¹ passes from `[2, 2]` one by one, with no residue classes, never meet a stop block
 of 1, an independent check of the start of the return-map result; after pass 50 no sweep stops at a block below 59 or
@@ -232,6 +236,8 @@ of 1), and so the question itself.
 | `c/passorbit.c` | the closed form in C: the blank orbit with checkpoints (`orbit`), and searches over starts (`comps`, `grid`, `random`) split into parts for `tools/c/run_parts.sh`; the sentinel orbit (`loose`) |
 | `py/passorbit.py` | checks `passorbit` against `passmap` (checkpoints and hashes, counts), and runs the machine after the event (`after`) |
 | `runs/` | outputs of the long runs (`runs/README.md`) |
+| `py/stepcount.py`, `c/stepcount.c` | the exact number of machine steps in a pass, and the run from blank tape counted in steps |
+| `tests/test_stepcount.py` | the step cost against the machine on random lists and from blank tape; C against Python |
 | `tests/test_passorbit.py` | `passorbit` against `passmap` and the machine, and the two-pass family |
 | `tests/test_machine.py` | generated files current, the page current, C against Python, the closed form against the machine and the C run |
 | `status.json` | the source of the proof-status page (`tools/pages/build_status.py`) |

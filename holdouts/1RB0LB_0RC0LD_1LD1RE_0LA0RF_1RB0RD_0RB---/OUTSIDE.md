@@ -100,6 +100,19 @@ step_R_closed
     (l : List OdomTok) (w : tape) : ∃ cfg', ((cfg_R l w) [target_tm]⊢⁺ cfg') ∧ (IsInOdomSystem cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `C> 1 1 1 1` | 3 | 1 of 3 cells wrong, 163 times; always the cell 2 to the right | `step_R_1111_halt` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "No round's cascade halts at the word's right end": already in our reduction. The shapes 1 1 1 and 1 1 1 1 at C are the word our visit law already names. They give no reason why the cascade misses the end of the word.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 8370](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L8370): proved to halt together with `1RB0RD_0RC0LD_1LD1RA_0LE0RF_1RB0LB_0RB---`
@@ -113,5 +126,4 @@ step_R_closed
 ## Used here
 
 - DeepMind's map ran here for 42,471,424 macro steps (280 seconds, 25 December 2026), no halt. That is more than 10^737.0 machine steps (`tools/outside/counters/runs.json`).
-- No runnable outside map, so no simulation here uses one.
 - Deepest run in our ledger: 10^737.0 steps (trusted).

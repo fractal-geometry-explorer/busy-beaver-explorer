@@ -120,6 +120,22 @@ rule_DL_cons_zero_cons_append
     (L₀ L R : List ℕ) (b e : ℕ) : (cfg_DL (L₀ ++ (b :: L)) (0 :: e :: R)) [target_tm]⊢⁺ (cfg_DR (0 :: (L₀ ++ (b :: L))) (e :: R))
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `D> 0 0` | 1 | 1 of 1 cells wrong, 24,681,697 times | `rule_DL_nil_nil`, `rule_DR_nil` and others |
+| `0 A> 1 0 0` | 4 | 1 of 3 cells wrong, 16,640,775 times | `rule_AL_zero_nil` |
+| `D> 1 1 0 0` | 5 | 1 of 3 cells wrong, 16,636,723 times | `rule_DL_cons_zero_nil` |
+| `0 0 B> 1 1 1 0 0` | 10 | 1 of 6 cells wrong, 612,116 times | `counterexample_BL_0_sentinel_one_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- This machine can only halt on untouched tape at the right end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Unknown.

@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Three counters: the rule for the word 11, and one of them decoded completely",
+ "text": "DeepMind's rules for three holdouts stop at the word 11. The missing rules are found and checked against the machines, and all three run in the shared counter program. For 1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF they show the whole run: a binary counter through which each round sends one defect, as in the other two machines. Lean proves that this machine never halts if every defect dies in its own round. In 200,000 rounds, more than 10^91,869 steps, every one did. All three stay open.",
+ "rests": "Lean kernel for the reduction; the long run is trusted computation",
+ "machines": [
+  "1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF",
+  "1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF",
+  "1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---"
+ ]
+}

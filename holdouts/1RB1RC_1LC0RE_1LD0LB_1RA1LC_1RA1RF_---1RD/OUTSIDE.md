@@ -102,6 +102,21 @@ turnaround_A_nil_R_cons_L
     (a bL : ℕ) (L' : List (ℕ × ℕ)) : (cfg_A ((a, bL) :: L') []) [target_tm]⊢⁺ cfg_C ((a, bL) :: L') []
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `A> 0 1 1 0` | 3 | 1 of 3 cells wrong, 34,231 times | `mode_A_one_R_halt`, `counterexample_validStack639_modeA_one_halts` |
+| `0 0 0 1 1 C> 0 0` | 13 | 1 of 6 cells wrong, 7 times | `preimage_C_nil_L_nil_R_halt`, `counterexample_validStack639_modeC_nil_halts` |
+| `A> 0 1 1 1 0 1 1 0 1 1 0` | 12 | 1 of 10 cells wrong, 3 times; always the cell 7 to the right | `preimage_A_two_one_R_halt` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- This machine can only halt on untouched tape at the right end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Shift-overflow bouncer counter.

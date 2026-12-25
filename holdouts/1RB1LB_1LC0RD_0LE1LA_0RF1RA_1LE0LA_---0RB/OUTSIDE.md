@@ -105,6 +105,22 @@ validStack4_step_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : ValidStack4 cfg) : ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (ValidStack4 cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `A> 0 1 0 0` | 3 | 1 of 3 cells wrong, 8,314,992 times | `counterexample_validStack4_AL0_nil_00_halts`, `counterexample_validStack4_AL0_nil_01_halts` |
+| `1 A> 1 0 1 0 0` | 6 | 1 of 5 cells wrong, 4,168,693 times | `counterexample_validStack4_AL1_one_00_halts` |
+| `1 1 E> 1 1 0 0` | 7 | 2 of 5 cells wrong, 4,146,958 times | `counterexample_validStack4_EL_two_00_halts` |
+| `A> 0 1 0 1 1 0 0` | 6 | 1 of 6 cells wrong, 58 times | `counterexample_validStack4_AL0_nil_00_11_halts` |
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "No lone 1 is born in the rule-102 bulk": shows that form alone cannot prove it. These are DeepMind's own counterexamples: tapes inside the set of tapes they reason with that do halt. So the form of the tape alone cannot prove this condition; a proof has to use the sizes that occur in the run. Here all their shapes hold 1 0 0 at the head, the hole that our halts-iff names.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Chaotic 1dCA-like in bouncer.

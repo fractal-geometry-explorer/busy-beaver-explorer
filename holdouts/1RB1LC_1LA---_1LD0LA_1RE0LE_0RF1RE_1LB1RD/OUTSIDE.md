@@ -143,6 +143,28 @@ rule_D_nil_cons
     (R : List ℕ) (d : ℕ) : (cfg_D [] (d :: R)) [target_tm]⊢⁺ (cfg_E [d + 1] R)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 B> 0` | 2 | 1 of 1 cells wrong, 21,435,802 times | `rule_B_nil` |
+| `0 0 1 C> 0` | 6 | 1 of 3 cells wrong, 21,358,780 times | `c_zero_bottom_halts` |
+| `0 0 1 0 1 B> 0` | 8 | 1 of 5 cells wrong, 21,348,597 times | `b_even_zero_bottom_halts` |
+| `0 0 1 0 1 1 1 B> 0` | 10 | 1 of 7 cells wrong, 63 times | `b_even_zero_bottom_halts` |
+| `0 0 1 0 1 1 1 1 1 B> 0` | 12 | 1 of 9 cells wrong, 9,978 times | `b_even_zero_bottom_halts` |
+| `0 0 1 1 1 C> 0 1 0 1 1 0` | 42 | 2 of 10 cells wrong, 65 times | `counterexample_C_two_erodes_and_halts` |
+| `0 0 1 0 1 1 1 1 1 1 1 B> 0` | 14 | 1 of 11 cells wrong, 12 times; always the cell 11 to the left | `b_even_zero_bottom_halts` |
+| `0 0 1 0 1 1 1 1 1 1 1 1 1 B> 0` | 16 | 1 of 13 cells wrong, 82 times; always the cell 13 to the left | `b_even_zero_bottom_halts` |
+
+2 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Chaotic Ack-like Bell.

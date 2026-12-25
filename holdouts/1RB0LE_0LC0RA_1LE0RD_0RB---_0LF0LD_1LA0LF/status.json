@@ -209,7 +209,7 @@
   },
   {
    "level": "trusted",
-   "title": "Every defect followed for 500,000 rounds",
+   "title": "No halt in more than 10<sup>284,283</sup> steps: every defect followed for 500,000 rounds",
    "text": "A new engine runs the token rules with each carry kept as a run-length coded bit string, the digit end of the tape as one big number, and the carries left after the defect has died walked together; it gives the same tape as <code>py/tokz.py</code> after every round (compared token for token at rounds 3,000, 8,000 and 30,000) about a thousand times faster. In each of the 500,000 rounds the defect died at <code>1 I O</code> &rarr; <code>O L</code> inside the tape, long before the round ended (from round 13 on), and no two defects ever met. The largest carry of the last round has 944,371 bits, so the run covers more than 2<sup>944,371</sup> (about 10<sup>284,283</sup>) steps of the machine. The visit engine's earlier record was 100,000 rounds.",
    "where": "<code>c/toksim.cpp</code>: <code>toksim 500000 10000 -1 rec.bin</code>"
   },

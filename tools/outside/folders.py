@@ -4,7 +4,8 @@ usage: python3 tools/outside/folders.py SRC [MACHINE...]
 
 SRC holds google-deepmind/cryptids checkouts named in dm_extract.SOURCES (needed for the rule statements). Everything
 else comes from this repository: holdouts/external.json, dm_frontier.json, known.json, dm_stepmaps_deep.json,
-accel_runs.json and tools/outside/{sources,maps,runs}.json. The six studied machines get the file in their bb6-* folder.
+accel_runs.json, tools/outside/{sources,maps,runs}.json and tools/outside/halt_shapes. The six studied machines get the
+file in their bb6-* folder.
 Nothing is checked here except where the text says so.
 """
 import json
@@ -18,6 +19,7 @@ HOLD = os.path.join(REPO, "holdouts")
 sys.path[:0] = [HERE, HOLD]
 import build_pages  # noqa: E402
 import gen  # noqa: E402
+from halt_shapes import page as halt_page  # noqa: E402
 
 DATE = "25 December 2026"
 WIKI = "https://wiki.bbchallenge.org/wiki/"
@@ -155,6 +157,7 @@ def page(m, D, src):
                         "steps\", `⊢*` \"in any number of steps\"); the names are the theorems in the file above."
                         + (f" {left} longer or further statements are only in the file." if left else ""), "", "```text"]
                 out += rules + ["```", ""]
+        out += halt_page.section(m)
     # busycoq
     bc = {f: h for f, h in S["busycoq"].get(m, {}).items()}
     if bc:
@@ -204,6 +207,11 @@ def page(m, D, src):
     return "\n".join(out)
 
 
+# A studied machine without a status.json has no cards to read a depth from.  bb6-holdout follows the run to width 2^43
+# (bb6-holdout/blankrun/README.md), and its steps grow like 0.0224 width^3 (bb6-holdout/README.md, "The depth in steps").
+NO_CLAIMS_REACH = {"1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE": (37.2, "estimated from a tape width of 2^43")}
+
+
 def use(m, D):
     u = []
     ours = D["reach"].get(m)
@@ -223,7 +231,7 @@ def use(m, D):
         if r["digits"] > 15:
             t += f". The largest number in its state then had {r['digits']:,} digits"
         u.append(t + " (`tools/outside/runs.json`).")
-    if not (r or m in D["deep"]["machines"] or m in D["wordrun"]):
+    if not (r or m in D["deep"]["machines"] or m in D["wordrun"] or m in D["counters"]):
         u.append("No simulation here has used an outside map." if m in D["maps"] else
                  "No runnable outside map, so no simulation here uses one.")
     if ours:
@@ -255,6 +263,8 @@ def data():
         r = build_pages.deepest_run(spec)
         if r:
             D["reach"][m] = r
+    for m, r in NO_CLAIMS_REACH.items():
+        D["reach"].setdefault(m, r)
     for m, d in gen.STUDIED.items():        # studied machines without a claims file
         if m not in D["dir"]:
             D["dir"][m] = os.path.join(REPO, d)

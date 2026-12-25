@@ -143,6 +143,29 @@ one_sided_word_stack_halt_sound
     ∀ s, evalOneSidedValid guardSpec s = true → stepStack s = none → ∃ n_h c_h, n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} c_h) ∧ (step target_tm c_h).isNone = true
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `C> 0 0` | 1 | 1 of 1 cells wrong, 1,071,267 times | `guarded_list_counter_halt_sound` |
+| `F> 1 1 0 0` | 3 | 1 of 3 cells wrong, once; always the cell 1 to the right | `guarded_list_counter_halt_sound` |
+| `0 0 0 C> 0 1 1 1 1 1 0 0` | 23 | 3 of 10 cells wrong, 188,371 times | `guarded_list_counter_halt_sound` |
+| `0 0 F> 1 1 1 1 0 0 1 1 0 0` | 33 | 4 of 11 cells wrong, once | `guarded_list_counter_halt_sound` |
+| `0 1 1 1 F> 1 1 1 1 1 1 0 0` | 37 | 4 of 11 cells wrong, 28 times | `guarded_list_counter_halt_sound` |
+| `0 0 0 0 C> 0 1 1 1 1 1 1 1 1 1 0 0` | 65 | 5 of 15 cells wrong, 20 times | `guarded_list_counter_halt_sound` |
+| `0 0 0 0 0 0 F> 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0` | 195 | 10 of 23 cells wrong, once | `guarded_list_counter_halt_sound` |
+| `000000001 F> 11111111111111100` | 286 | 10 of 25 cells wrong, 7 times | `guarded_list_counter_halt_sound` |
+
+5 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- No tape obtained from: `one_sided_word_stack_halt_sound`. Read them in their file.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v): the same table started in another state.

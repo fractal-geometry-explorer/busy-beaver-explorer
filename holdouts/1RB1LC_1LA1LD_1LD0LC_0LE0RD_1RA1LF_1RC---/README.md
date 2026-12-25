@@ -89,7 +89,7 @@ most 3.71, and no coincidence. A later one has chance about 1/F_k at each meetin
 ## Oversized entries: by computation, two of the three machines halt (25 December 2026)
 
 This is a computation on top of the epoch map (`py/oversized.py`; its docstring gives the method). The rounds of the map
-are proved in Lean, except for five exact sizes, but how the counter moves over so many of them is not. So nothing here is
+are proved in Lean, except for three exact sizes, but how the counter moves over so many of them is not. So nothing here is
 a proof.
 
 | start | machine | oversized entries read | read near the bound | result |
@@ -136,9 +136,9 @@ entries; later ones are not known. Open.
 
 ## For later
 
-- The rules of the epoch map, the hard rounds and the halt for y >= 2F_(k+2) - 4 are proved (see below), except for five
+- The rules of the epoch map, the hard rounds and the halt for y >= 2F_(k+2) - 4 are proved (see below), except for three
   exact sizes. The halts from states C and E now need only arithmetic in Lean: the function T, and the distances to the
-  five exact sizes.
+  three exact sizes.
 - `bbtools.cycles` with block size 5 accelerates the run (3·10^9 steps in under 100 s). Its cycle rules are about
   120 KB of Lean each, so none are kept here.
 
@@ -158,7 +158,7 @@ used-up counter in front of a first block that is too large (`main2`, with `nati
 first round start). This run has no hard round in its first 20,000,000 rounds, by which time the last block has about
 6.2 million digits (`py/roundmap.py far` there, Python).
 
-The hard rounds and the halt are proved too, except for five exact sizes of the first block: see "The hard rounds and the
+The hard rounds and the halt are proved too, except for three exact sizes of the first block: see "The hard rounds and the
 halt are proved" there. So a run of rounds from the start to a block that is too large would be a proof of a halt from
 blank tape (`halt2` in `Reach.lean`). No such run is proved.
 

@@ -66,6 +66,29 @@ step_A_b1_asucc_aux
     (a c : ℕ) : ReachesPlus target (cfg_A (a + 1) 1 c) (cfg_A a (c + 4) 0)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 0 1 1 B> 0 0 0` | 22 | 1 of 7 cells wrong, 11 times | `step_A_b0_a0` |
+| `0 0 0 1 1 1 1 B> 0 0 0` | 30 | 2 of 9 cells wrong, 23 times | `step_A_b0_a0` |
+| `0 0 0 1 1 1 1 1 1 B> 0 0 0` | 38 | 1 of 11 cells wrong, 15 times | `step_A_b0_a0` |
+| `0 0 0 1 1 1 1 1 1 1 1 B> 0 0 0` | 46 | 1 of 13 cells wrong, 8 times; always the cell 10 to the left | `step_A_b0_a0` |
+| `0 0 0 1 1 1 1 1 1 1 1 1 1 B> 0 0 0` | 54 | 2 of 15 cells wrong, 22 times | `step_A_b0_a0` |
+| `0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 B> 0 0 0` | 62 | 1 of 17 cells wrong, 13 times | `step_A_b0_a0` |
+| `0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 B> 0 0 0` | 70 | 1 of 19 cells wrong, 8 times; always the cell 16 to the left | `step_A_b0_a0` |
+| `0 0 0 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 B> 0 0 0` | 78 | 2 of 21 cells wrong, 19 times | `step_A_b0_a0` |
+
+22 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "Small reductions to a two- or three-number orbit": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+- This machine can only halt on untouched tape at the right end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Other repositories
 
 - [int-y1/proofs: BusyLean/BusyLean.lean](https://github.com/int-y1/proofs/tree/a730c63/BusyLean/BusyLean.lean)

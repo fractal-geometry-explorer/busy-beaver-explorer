@@ -91,6 +91,13 @@ segmented_system_closed
     (s : SegState) (h : ValidSeg s) : ∃ cfg', ((evalCfg s) [target_tm]⊢⁺ cfg') ∧ ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+- No tape obtained from: `qa_1001_halts`, `pad3_rdata_halts`, `mode2_step_odd_nil_odd_m_halts`. Read them in their file.
+- Against our open condition "The up/down counters' rebuild walk always stops below the top": end of a case we reduce to. For the second machine the shape is the last 3 steps before the halt; the other one was not decoded. Our proof has one direction: no halt unless the orbit reaches the named case. The shape is the tape at the end of such a case. That it halts was never in doubt; what is open is whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_WordPairs.v, line 1279](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_WordPairs.v#L1279): `init:  c0 -[machine b]->* to_config (model b) (cfgL 1 1 1)`
@@ -107,6 +114,5 @@ segmented_system_closed
 ## Used here
 
 - DeepMind's map ran here for 1,654,400 macro steps (400 seconds, 25 December 2026), no halt. That is more than 10^1,725,922 machine steps (`tools/outside/counters/runs.json`).
-- No runnable outside map, so no simulation here uses one.
 - Deepest run in our ledger: 10^2,368 steps (trusted).
 - DeepMind states a deeper reach (10^1,125,544).

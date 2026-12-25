@@ -282,7 +282,7 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | decode first | [`1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB`](1RB0LD_1LC1RE_1LA1RC_1RA0LC_0RF---_0LD1RB/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC`](1RB0LD_1LC1RE_1LF0RA_1LA1LD_1RC0RE_---1LC/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB`](1RB0LD_1RC---_0RD0RE_1LE0RF_0LA0LD_1RD0RB/README.md) | no model yet | unknown | unknown | medium |
-| decode first | [`1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF`](1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/README.md) | no model yet | not estimated (no model) | unknown | medium |
+| a proof is the only route | [`1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF`](1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/README.md) | about 10^-27,000 | negligible | walk | medium |
 | decode first | [`1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE`](1RB0LD_1RC0RD_1LA0RC_1RE1LB_1LF0LA_---0LE/README.md) | no model yet | unknown | unknown | medium |
 | decode first | [`1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---`](1RB0LD_1RC0RF_0LD0LE_1RF1LC_0LB1LE_0RA---/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD`](1RB0LD_1RC0RF_1LA1RF_0LA0RE_1LD---_0RA0RD/README.md) | no model yet | negligible: the next forecast collapse is near 10^560 steps | unknown | low |

@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "progress",
+ "title": "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---: when the rebuilt counter collapses again",
+ "text": "After a stopped collapse this machine builds a new counter in the gap. A new jump follower finds when that counter collapses in turn: when its right end is 2,312,371,742,700,196,623 cells out. Until then the distance to the string stays even, so single blocks of 400 to about 3.85*10^17 words get a normal return. The real blocks have about 4^100 words or more, and what happens after this second collapse is not known. The machine stays open.",
+ "rests": "computation by jumps (py/follow.py), checked against plain runs; not proved",
+ "machines": [
+  "1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---"
+ ]
+}

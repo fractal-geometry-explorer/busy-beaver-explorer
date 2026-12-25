@@ -129,6 +129,23 @@ validStack62_step_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : ValidStack62 cfg) : ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (ValidStack62 cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `1 D> 1` | 1 | 1 of 1 cells wrong, 7,894,758 times | `counterexample_validStack62_DL_succ_halts` |
+| `1 1 1 0 B> 0` | 4 | 1 of 4 cells wrong, 10,173,249 times | `counterexample_validStack62_BR0_ge2_nil_halts` |
+| `1 1 1 C> 1 0` | 5 | 1 of 4 cells wrong, 609,731 times | `counterexample_validStack62_CL_ge3_nil_halts` |
+| `1 1 1 0 1 D> 0` | 5 | 1 of 5 cells wrong, 6,835,684 times | `counterexample_validStack62_DB_zero_ge2_halts` |
+| `1 1 1 1 1 D> 0` | 7 | 1 of 5 cells wrong, 609,727 times | `counterexample_validStack62_DB_ge4_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 2420](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L2420): proved to halt together with `1RB0LD_0RC---_1LD0RF_0LE0RC_1RC1LF_0LA1LB`
@@ -143,5 +160,5 @@ validStack62_step_closed
 ## Used here
 
 - No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^11.0 steps (trusted).
+- Deepest run in our ledger: 10^283.0 steps (trusted).
 - DeepMind states a deeper reach (10^1,068).

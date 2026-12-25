@@ -119,6 +119,19 @@ sweep_right_to_left
     (n : ℕ) (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD L (List.replicate (1 * (n + 1)) .Z3 ++ R)) [target_tm]⊢⁺ evalTransducerCfg .mD (List.replicate (2 * (n + 1)) .L2 ++ L) R
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `E> 1 1` | 1 | 1 of 1 cells wrong, 3 times | `step_mD1_Z0_Z0_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "F05 twin windows: ten pairs": already in our reduction. Already used: `lean/Twin.lean` of each pair counts a 1 left of D as a halt of both machines. The board's condition was written more strictly than the proof needs: a 1 left of D does not have to be excluded. The board text is corrected.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v3.v, line 1575](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v3.v#L1575): proved to halt together with `1LB0LC_1RC0LD_0RD0RC_1LE0RA_0LA1LF_1RB---`

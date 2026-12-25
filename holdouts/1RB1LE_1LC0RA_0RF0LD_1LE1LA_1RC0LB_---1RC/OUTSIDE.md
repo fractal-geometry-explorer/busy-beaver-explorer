@@ -152,6 +152,28 @@ step_A_all
     (a b : ℕ) : ∃ cfg', ReachesPlus target (cfg_A a b) cfg' ∧ (IsInPatternSet ps cfg' ∨ (step target cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 C> 0 1 1 0 0 0` | 19 | 1 of 7 cells wrong, once; always the cell 1 to the left | `rule_A_eq_halt` |
+| `0 0 C> 0 1 0 1 1 0 1 0 0 0` | 57 | 2 of 11 cells wrong, 353 times | `rule_A_eq_halt` |
+| `0 0 C> 0 1 0 1 0 1 1 0 1 0 1 0 0 0` | 115 | 1 of 15 cells wrong, 49 times | `rule_A_eq_halt` |
+| `0 0 C> 0 1 0 1 0 1 0 1 1 0 1 0 1 0 1 0 0 0` | 193 | 1 of 19 cells wrong, once; always the cell 1 to the left | `rule_A_eq_halt` |
+| `0 0 C> 0 1 0 1 0 1 0 1 0 1 1 0 1 0 1 0 1 0 1 0 0 0` | 291 | 2 of 23 cells wrong, 299 times | `rule_A_eq_halt` |
+| `00 C> 01010101010110101010101000` | 409 | 1 of 27 cells wrong, once; always the cell 1 to the left | `rule_A_eq_halt` |
+| `00 C> 010101010101011010101010101000` | 547 | 1 of 31 cells wrong, 46 times | `rule_A_eq_halt` |
+| `00 C> 0101010101010101101010101010101000` | 705 | 2 of 35 cells wrong, 250 times | `rule_A_eq_halt` |
+
+22 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "DeepMind's map reaches A(a, a)": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Wiki: pseudorandom spaces on the right, possibly fractal (N1vi; runs by Robin Rovenszky).

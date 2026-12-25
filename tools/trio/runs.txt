@@ -1,0 +1,27 @@
+# trio MACHINE 6000, 25 December 2026: some lines of the logs (the first run was stopped after 25 minutes)
+1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE
+w 20 E done: 10^11.59 steps, 174
+w 100 E done: 10^56.54 steps, 16356
+w 500 E done: 10^299.27 steps, 7599
+w 1000 E done: 10^600.30 steps, 14331
+w 2000 E done: 10^1202.36 steps, 27228
+w 3000 E done: 10^1804.42 steps, 40071
+w 3962 E done: 10^2383.60 steps, 52824
+1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD
+w 20 E done: 10^12.54 steps, 66
+w 100 E done: 10^61.66 steps, 57
+w 500 E done: 10^300.22 steps, 1038
+w 1000 E done: 10^602.21 steps, 1371
+w 2000 E done: 10^1204.27 steps, 2847
+w 3000 E done: 10^1806.33 steps, 4269
+w 3962 E done: 10^2385.51 steps, 5601
+w 6000 E done: 10^3612.51 steps, 8454
+1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC
+w 20 E done: 10^12.79 steps, 579
+w 100 E done: 10^58.69 steps, 561
+w 500 E done: 10^300.47 steps, 552
+w 1000 E done: 10^601.50 steps, 723
+w 2000 E done: 10^1203.56 steps, 741
+w 3000 E done: 10^1805.62 steps, 705
+w 3962 E done: 10^2384.80 steps, 579
+w 6000 E done: 10^3611.80 steps, 678

@@ -11,7 +11,7 @@
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.",
   "The head works at one place, cell 75, in state D (an <em>event</em>). A 2-bit phase next to it counts events mod 4; three of every four events add 1 to a binary counter on the left, and one adds 1 to a base-3 counter on the right. So the left side holds 3n and the right side n, for n the number of phase cycles. These rules are proved in Lean for every size. Overflows of the left counter send the head to the left end and change the layout."
  ],
- "asof": "Status as of 5 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>The question is open.</b> The events follow seven rules proved in Lean for every size (97.9% of the 92 million events of the first 3&middot;10<sup>9</sup> steps; 99.8% with 176 rarer rules, also proved); none halts (each ends at the next event). Halting needs C on <code>1 1 1</code> (from the table); C has even seen <code>1 1</code> only 9 times in 3&middot;10<sup>9</sup> steps, 7 before the first event and 2 during reorganizations (steps 2,425,727 and 153,303,845)."
  ],
@@ -144,9 +144,15 @@
    "where": "<code>not_halts_of_rounds</code>, <code>halts_of_round</code>, <code>lean/Push.lean</code>; the general theorem is <code>tools/lean/TM/Push.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "A halt needs a round that leaves a word that is not made of whole digits and separators",
+   "text": "Call the word of a round clean if it is made of the digits 010, 110, 100 and the separator 1010, with blank tape behind. A round that starts from a clean word always ends, so the machine cannot halt in it. If every round leaves a clean word, the machine never halts. A round can leave one cell out of step, and only a later round that runs into it can halt.",
+   "where": "<code>round_ends</code>, <code>not_halts_of_clean_rounds</code>, <code>lean/Front.lean</code>; the general theorem is <code>tools/lean/TM/Front.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "8,000 rounds, more than 10<sup>4758</sup> steps, no halt",
-   "text": "The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run.",
+   "text": "The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run. Every word on the way is made of whole digits and separators.",
    "where": "<code>cd tools/py &amp;&amp; python3 -m bbtools.push run 1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA 8000</code> (minutes), <code>python3 -m bbtools.push check</code> (seconds)"
   },
   {

@@ -140,6 +140,20 @@ loopIII_run
     (m na nb : ℕ) (R : tape) : ReachesIn target_tm (m * (30 * (na + 1 + (nb + 1) + 3 * m) + 17)) ⟨some 2, ⟨0, default, encodeRep [110] (na + 1) (encodeRep [1110] (nb + 1) (encodeRep [111010] (2 * m) R))⟩⟩ ⟨some 2, ⟨0, default, encodeRep [110] (na + 3 * m + 1) (encodeRep [1110] (nb + 3 * m + 1) R)⟩⟩
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `C> 0 0 0` | 2 | 1 of 2 cells wrong, 11,607 times | `sound_c0_fallback_none`, `sound_c0_sweep_none` and others |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- No tape obtained from: `sound_c0_blank_none`. Read them in their file.
+- Against our open condition "Event maps with a counter run-out": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Chaotic Bell Class 2.

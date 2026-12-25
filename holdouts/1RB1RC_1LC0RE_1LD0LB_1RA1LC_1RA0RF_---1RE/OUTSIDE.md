@@ -105,6 +105,21 @@ turnaround_A_nil_R_cons_L
     (a bL : ℕ) (L' : List (ℕ × ℕ)) : (cfg_A ((a, bL) :: L') []) [target_tm]⊢⁺ cfg_C ((a, bL) :: L') []
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `A> 0 1 1 0` | 3 | 1 of 3 cells wrong, 8,823 times | `mode_A_one_R_halt`, `counterexample_validStack260_modeA_one_halts` |
+| `A> 0 1 1 1 1 0` | 5 | 1 of 5 cells wrong, 6,934 times; always the cell 5 to the right | `mode_A_three_R_halt` |
+| `0 0 0 1 1 C> 0 0` | 13 | 1 of 6 cells wrong, 949 times | `preimage_C_nil_L_nil_R_halt`, `counterexample_validStack260_modeC_nil_halts` |
+
+- Not shown to be complete: there may be other ways to halt.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Shift-overflow bouncer counter.

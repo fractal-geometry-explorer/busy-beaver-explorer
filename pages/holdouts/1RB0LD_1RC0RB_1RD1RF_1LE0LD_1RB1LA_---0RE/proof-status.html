@@ -208,6 +208,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/game.cpp</code></p>
       </div>
       <div class="card">
+        <h3>No halt to counter width 3,962 (10<sup>2,383</sup> steps), whole tape</h3>
+        <p>One simulator for the three holdouts with this table keeps the whole tape and the exact step count, and leaps over repeating stretches. The forms it goes through are those of the reduced game: a second block of 1,334,399,889,591,204 words from width 54, a shorter small counter from widths 116 and 247 (round j is width j + 7). Compared with the machine itself on this run and on 6,200 random tapes, 2,485 of which halt: no difference. The leaps are checked and argued, not proved.</p>
+        <p class="where"><code>tools/trio/trio.cpp</code>, <code>tools/trio/README.md</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -246,7 +251,8 @@ holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/lean/check.sh
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 20000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c &amp;&amp; ./ctxcount 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 1e9 C 3
 python3 holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/py/route.py        # rewrites lean/Route.lean
-cd holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/c &amp;&amp; g++ -O2 -o game game.cpp &amp;&amp; ./game 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 600</code></pre>
+cd holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/c &amp;&amp; g++ -O2 -o game game.cpp &amp;&amp; ./game 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 600
+g++ -O2 -o trio tools/trio/trio.cpp -lgmpxx -lgmp &amp;&amp; ./trio 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE 500</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE/status.json</code>; edit that file and rebuild rather than editing this page.</p>

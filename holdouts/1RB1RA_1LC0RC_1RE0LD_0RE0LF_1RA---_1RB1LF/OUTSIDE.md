@@ -89,6 +89,20 @@ stack_system_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : IsInStackSystem1 cfg) : ∃ cfg', (cfg [target]⊢⁺ cfg') ∧ (IsInStackSystem1 cfg' ∨ (step target cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 B> 0` | 2 | 1 of 1 cells wrong, 233,140 times | `rule_BR_nil` |
+| `A> 0 1 0 1` | 3 | 1 of 3 cells wrong, 9,941 times | `rule_A_zero_cons` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "A carry of value 2^t - 1 or 2^t - 2 at the end": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_CarryWaveShort.v, line 9](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_CarryWaveShort.v#L9): `to_zig:  wave i (2+n) (put L y) R -[i]=> zig i (1+y) n 1 L R`

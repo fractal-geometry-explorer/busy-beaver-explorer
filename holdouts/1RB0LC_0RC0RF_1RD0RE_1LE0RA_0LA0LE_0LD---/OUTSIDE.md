@@ -127,6 +127,19 @@ step_mD_Z2_Z0_Z0_to_mD
     (L : List TokL) (R : List TokR) : (evalTransducerCfg .mD L (.Z2 :: .Z0 :: .Z0 :: R)) [target_tm]⊢⁺ evalTransducerCfg .mD (.L5 :: L) R
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `B> 1 1` | 1 | 1 of 1 cells wrong, 5 times | `step_mD1_Z0_Z0_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "RoundGood: six start-twin pairs": already in our reduction. The shape is where the machine started in A halts. Our pair theorem already treats it as the halting case; RoundGood is about earlier moments, where the two runs differ.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Other repositories
 
 - [thomasreus-bb/bb6-vampire-family-1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---: scan/m186](https://github.com/thomasreus-bb/bb6-vampire-family-1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/tree/17a0bf5/scan/m186) (2 files name this machine)

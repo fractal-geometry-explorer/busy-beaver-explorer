@@ -19,6 +19,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
+import multiplier  # noqa: E402
 import needle3  # noqa: E402
 import needle5  # noqa: E402
 import odometer  # noqa: E402
@@ -34,10 +35,12 @@ NEEDLES = {
     "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_1RC---": (needle3, (0, 0, 2, 1), 1, False),
     "1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RB0RF_0RB---": (needle3, (0, 0, 2, 1), 1, False),
 }
-MACHINES = list(NEEDLES) + list(odometer.MACHINES)
+MACHINES = list(NEEDLES) + list(odometer.MACHINES) + multiplier.MACHINES
 
 
 def file_of(m):
+    if m in multiplier.MACHINES:
+        return "multiplier.py"
     return NEEDLES[m][0].__name__ + ".py" if m in NEEDLES else "odometer.py"
 
 
@@ -84,15 +87,27 @@ class Needle:
 class Odo:
     def __init__(self, m):
         self.m, self.start = odometer.start(m)
-        self.step, self.tape, self.small = self.m.step, self.m.tape, lambda s: True
+        self.tape, self.small = self.m.tape, lambda s: True
+
+    def step(self, s):
+        """on to the next state whose mode has a tape"""
+        n = self.m.step(s)
+        while n and s[0] not in self.m.sides:
+            k = self.m.step(s)
+            n = k and n + k
+        return n
 
     def random(self, rnd):
-        mode = rnd.choice(list(self.m.rules) + ["L"])
+        mode = rnd.choice([q for q in self.m.sides if q != "right"])
         st = [rnd.randrange(len(self.m.words) if rnd.random() < .3 else 3) for _ in range(rnd.randint(mode == "A", 9))]
+        while st and st[-1] == self.m.never_top:
+            st.pop()
         return [mode, st, [rnd.randrange(2) for _ in range(rnd.randint(0, 8))]]
 
 
 def machine(m):
+    if m in multiplier.MACHINES:
+        return multiplier.Multiplier(m)
     return Needle(m) if m in NEEDLES else Odo(m)
 
 
@@ -113,13 +128,17 @@ def check(ms):
             while len(lines) < (400 if m in NEEDLES else 3000):
                 s = M.random(rnd)
                 a, t = M.tape(s), copy.deepcopy(s)
-                n = M.step(t)
+                try:
+                    n = M.step(t)
+                except ValueError:                  # a word that the map leaves out
+                    continue
                 halts += n == 0
                 lines.append(a + ";" + (M.tape(t) if n else "halt"))
                 bound.append(n)
             r = [int(x) for x in subprocess.run([reach, m, "3e8"], input="\n".join(lines) + "\n", text=True,
                                                 capture_output=True).stdout.split()]
-            bad = sum(x < n for x, n in zip(r, bound)) + len(lines) - len(r)
+            exact = m in multiplier.MACHINES        # its step counts are exact; a halt is counted as 0
+            bad = sum(x < n or exact and n > 0 and x != n for x, n in zip(r, bound)) + len(lines) - len(r)
             return m, f, len(T), len(lines), halts, bad
 
         failed = 0
@@ -138,7 +157,7 @@ def rules_text(m):
 
     def line(a, b, v):
         out.append(f"{a} {b} H . -" if v is None else "%s %s %s %s %s" % (
-            a, b, v[0], "." if v[1] is None else v[1], "".join(map(str, v[2][::-1])) or "-"))
+            a, b, v[0], "".join(map(str, v[1])) or ".", "".join(map(str, v[2][::-1])) or "-"))
     for q, r in M.rules.items():
         for k, v in r.items():
             line(q, "".join(map(str, k[::-1])), v)
@@ -148,6 +167,17 @@ def rules_text(m):
 
 
 def long_run(m, seconds, exe):
+    if m in multiplier.MACHINES:
+        M, s, steps, n, last, t0 = machine(m), None, 47, 0, 47, time.time()
+        s = M.start
+        while time.time() - t0 < seconds:
+            near, k = M.near, M.step(s)
+            n, steps = n + 1, steps + k
+            if M.near > near:
+                last = steps
+            if not k:
+                return {"macro": n, "log10": len(str(steps)) - 1, "end": "HALT"}
+        return {"macro": n, "log10": len(str(steps)) - 1, "end": "ran", "near": M.near, "near_last_log10": len(str(last)) - 1}
     if m not in NEEDLES:
         text, K = rules_text(m)
         o = subprocess.run([exe, str(seconds), str(K)], input=text, text=True, capture_output=True).stdout.split()

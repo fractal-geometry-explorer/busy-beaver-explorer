@@ -43,6 +43,13 @@ stack_system_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : IsInStackSystem cfg) : ∃ cfg', ReachesPlus target_tm cfg cfg' ∧ (IsInStackSystem cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+- No tape obtained from: `HaltsR.run`. Read them in their file.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 25580](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L25580): proved to halt together with `1LB0RA_1LC1LF_1LD0LA_1RE0LC_1LA0RD_0LD---`

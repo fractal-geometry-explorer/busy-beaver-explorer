@@ -70,6 +70,13 @@ rule_9
     (a b c : ℕ) : ReachesPlus target (cfg_B2 a (b + 1) (c + 2)) (cfg_B2 (a + 2) b c)
 ```
 
+### Tapes they prove halting
+
+- No tape obtained from: `rule_4`, `rule_5`. Read them in their file.
+- Against our open condition "The remainder m_j is 0": no tape obtained. No tape could be sampled. Their rules 4 and 5 are the stops of the map, which our halts-iff already covers.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Wiki: **BMO5, started in C**, the table of BMO5 (1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE) started in state C; its wiki page redirects there (mxdys, August 2024).

@@ -45,6 +45,13 @@ stack_system_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : IsInStackSystem cfg) : ∃ cfg', ReachesPlus target_tm cfg cfg' ∧ (IsInStackSystem cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+- No tape obtained from: `HaltsR.run`. Read them in their file.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 11540](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L11540): proved to halt together with `1RB0RD_1LC0RA_1RD0LB_1RE0LD_1RA1RF_0RB---`
@@ -59,5 +66,4 @@ stack_system_closed
 ## Used here
 
 - No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^13.5 steps (trusted).
-- DeepMind states a deeper reach (10^76.0).
+- Deepest run in our ledger: 10^1,830 steps (trusted).

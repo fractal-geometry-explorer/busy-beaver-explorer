@@ -198,6 +198,28 @@ accel_T10_mod0
     (k : ℕ) : ReachesPlus target (cfg_T10 0 (3 * k)) (cfg_T0 0 (4 * k + 6))
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `1 1 0 1 0 0 1 0 F> 1 0` | 10 | 1 of 9 cells wrong, once; always the cell 8 to the left | `halt_T0_11`, `accel_T0_mod1_halt` |
+| `1 1 0 1 0 1 0 0 1 0 F> 1 0` | 12 | 2 of 11 cells wrong, once | `halt_T10_23`, `accel_T10_mod1_halt` |
+| `1 1 0 1 0 0 1 0 1 0 F> 1 0` | 12 | 3 of 11 cells wrong, 25 times | `halt_T0_11` |
+| `1 1 0 1 0 0 1 0 0 1 0 F> 1 0` | 13 | 3 of 12 cells wrong, 25 times | `halt_T10_24`, `accel_T10_mod2_halt` |
+| `1 1 0 0 0 0 1 0 0 1 0 F> 1 0 0` | 33 | 2 of 13 cells wrong, 24 times | `accel_T0_mod1_halt` |
+| `1 1 0 1 0 1 0 0 1 0 1 0 F> 1 0` | 14 | 4 of 13 cells wrong, 26 times | `halt_T10_23` |
+| `1 1 0 1 0 0 1 0 1 0 1 0 F> 1 0` | 14 | 2 of 13 cells wrong, 26 times | `halt_T0_11` |
+| `1 1 0 1 0 0 1 0 0 1 0 1 0 F> 1 0` | 15 | 4 of 14 cells wrong, 23,417 times | `halt_T10_24` |
+
+169 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "The counter a runs out": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB.v, line 6](https://github.com/ccz181078/busycoq/blob/2e09779/verify/1RB0LB_1LC0RE_1LA1LD_0LC---_0RB0RF_1RE1RB.v#L6): `S3_Ov2_halt:  halts tm (S3 2 c)`

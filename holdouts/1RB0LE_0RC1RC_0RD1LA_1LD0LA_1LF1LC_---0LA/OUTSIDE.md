@@ -209,6 +209,28 @@ step_D_cfg_c0_d1_bsucc
     (a b' : Nat) : (D_cfg a (b' + 1) 0 1) [target]⊢⁺ (D_cfg (a + 2) b' 1 3)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 A> 1` | 2 | 1 of 2 cells wrong, 26,744 times | `step_A_rem_a0_k1` |
+| `0 0 1 0 1 B> 0 0 0` | 17 | 1 of 7 cells wrong, 7,901 times | `step_B_mid_a1_k1_b0` |
+| `0 0 1 1 1 1 0 D> 1 0 0` | 13 | 1 of 9 cells wrong, 11 times | `step_H_mid_a0_m1` |
+| `0 0 1 1 1 1 0 D> 1 1 1` | 15 | 1 of 9 cells wrong, once; always the cell 1 to the right | `step_H_mid_a0_m3` |
+| `0 0 1 1 1 1 1 1 1 0 D> 1 0 0` | 16 | 1 of 12 cells wrong, 5 times | `step_H_mid_a0_m1` |
+| `0 0 1 1 1 1 1 1 1 0 D> 1 1 1` | 18 | 1 of 12 cells wrong, 26 times | `step_H_mid_a0_m3` |
+| `0 0 1 1 1 1 1 1 1 1 1 1 0 D> 1 0 0` | 19 | 1 of 15 cells wrong, 4 times | `step_H_mid_a0_m1` |
+| `0 0 1 1 1 1 1 1 1 1 1 1 0 D> 1 1 1` | 21 | 1 of 15 cells wrong, once; always the cell 1 to the right | `step_H_mid_a0_m3` |
+
+54 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- This machine can only halt on untouched tape at the left end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_RegularPairs.v, line 375](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_RegularPairs.v#L375): `guarded:  c0 -[tm]->* (F,(l,1,r)) -> exists t,l=[0]*>t`

@@ -90,6 +90,28 @@ step_H
     (a b c : ℕ) : ∃ cfg', ReachesPlus target (cfg_H a b c) cfg' ∧ (IsInPatternSet ps cfg' ∨ (step target cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 A> 1 0 0` | 10 | 1 of 4 cells wrong, 4 times; always the cell 2 to the left | `rule_2_halt` |
+| `0 0 A> 1 1 1 0 0` | 18 | 1 of 6 cells wrong, 4 times; always the cell 2 to the left | `rule_2_halt` |
+| `0 0 A> 1 1 1 1 1 0 0` | 26 | 1 of 8 cells wrong, 4 times; always the cell 2 to the left | `rule_2_halt` |
+| `0 0 A> 1 1 1 1 1 1 1 0 0` | 34 | 1 of 10 cells wrong, 8 times | `rule_2_halt` |
+| `0 0 A> 1 1 1 1 1 1 1 1 1 0 0` | 42 | 1 of 12 cells wrong, 5 times | `rule_2_halt` |
+| `0 0 A> 1 1 1 1 1 1 1 1 1 1 1 0 0` | 50 | 1 of 14 cells wrong, 4 times | `rule_2_halt` |
+| `0 0 A> 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0` | 58 | 1 of 16 cells wrong, 3 times; always the cell 2 to the left | `rule_2_halt` |
+| `0 0 A> 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0 0` | 66 | 1 of 18 cells wrong, 3 times; always the cell 2 to the left | `rule_2_halt` |
+
+22 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "Three- and four-counter budgets": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Wiki: **probviously halting**, Cryptid (Racheline, July 2024).

@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. It has a twin, which differs only in what A does on a 1. This page lists what is established, sorted by what each result rests on; the counter at its left end is understood, the work zone that drives it is not."
  ],
- "asof": "Status as of 6 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> It halts only when F reads a 1, which has not happened in 5&middot;10<sup>11</sup> steps. The tape holds a binary counter at the left end, a second binary counter in the middle whose overflow increments it, and a tail at the right that the middle counter reads at every count. Lean proves the increment of the left counter, the reset, carry and settle rules of the middle one, and what one read does to the tail: the tail is a base-3 counter written in 3-cell digits, and a read adds one to it. Lean also proves that every read of a tail of digits and markers <code>0101</code> ends, and that a carry reaching a row of k markers passes on as 2^(k-1) increments of the digits beyond. Not proved: that every count makes exactly one such read, and, for the overflows that meet a one, what the read they start does to the tail (Lean has what an overflow does at the left end). A halt could only come from these."
+  "<b>The question is open.</b> It halts only when F reads a 1, which has not happened in 10<sup>100</sup> steps (5&middot;10<sup>11</sup> of them by direct simulation). The tape holds a binary counter at the left end, a second binary counter in the middle whose overflow increments it, and a tail at the right that the middle counter reads at every count. Lean proves the increment of the left counter, the reset, carry and settle rules of the middle one, and what one read does to the tail: the tail is a base-3 counter written in 3-cell digits, and a read adds one to it. Lean also proves that every read of a tail of digits and markers <code>0101</code> ends, and that a carry reaching a row of k markers passes on as 2^(k-1) increments of the digits beyond. Not proved: that every count makes exactly one such read, and, for the overflows that meet a one, what the read they start does to the tail (Lean has what an overflow does at the left end). A halt could only come from these."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -108,6 +108,18 @@
   },
   {
    "level": "trusted",
+   "title": "No halt in the first 10<sup>100</sup> steps",
+   "text": "DeepMind's proved step rules (a word that the head reads and a stack of tokens), with our own jump over many visits to the stack and exact step counts: 76,384 rules and jumps in 400 seconds. The jump: a block of m tokens 2 above a token 0 stays as it is and passes 2, 7, 24, 82, &hellip; visits on for each visit it gets (m = 1, 2, 3, 4), so the stack is a row of binary counters and multipliers. The jump is tested, not proved: 3,000 random configurations, and more than 690 whole tapes of the run up to 8.8&middot;10<sup>9</sup> steps, agree with the direct run in tape and step count.",
+   "where": "<code>tools/outside/counters/multiplier.py</code>, <code>tools/outside/counters/run.py run 400 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "What must happen before a halt",
+   "text": "A halt needs the word to begin <code>10111</code>, or <code>0111</code> in the second reading mode (state D). The word began <code>1011</code>, one cell from that, 846 times in the 10<sup>100</sup> steps, about 9 times for each factor of ten, the last time after 10<sup>99</sup> steps. The run could only get there after a visit that empties the whole stack while the word begins <code>011</code>: on every stack of up to 5 tokens and every word of up to 7 cells, no other step makes a <code>111</code> behind the front of the word (tested, not proved for longer ones). That has not happened so far as followed: in the first 10<sup>54</sup> steps, 109 visits ran the stack dry: 103 on a blank word, and 6 on a word that began 1101, 001, 0101 (three times) or 0000.",
+   "where": "<code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/dryvisits.py</code>"
+  },
+  {
+   "level": "trusted",
    "title": "Where the twins differ",
    "text": "In the first 10<sup>9</sup> steps A reads a 1 only 11 times, always with 0s on both sides; F reads only 0s, followed by a 0.",
    "where": "<code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/c/ctx.c</code>"
@@ -199,10 +211,13 @@
   "gcc -O2 -o a1 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/c/a1.c && ./a1 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 20000000000",
   "gcc -O2 -o zper holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/c/zper.c && ./zper 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 3000000000 0 16",
   "./tmrun 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 500000000000",
+  "python3 tools/outside/counters/run.py check 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
+  "python3 tools/outside/counters/run.py run 400 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---",
+  "python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/dryvisits.py",
   "gcc -O2 -o tailwin holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/c/tailwin.c && ./tailwin 1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 20000000000 250000000 150000 > win.txt && python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/tailcheck.py win.txt && python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/cyclecheck.py win.txt"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this Turing machine has run for 10<sup>9</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
+  "lede": "Nobody knows. Started on a blank tape, this Turing machine has been followed for 10<sup>100</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",
   "facts": [
    {
     "level": "native",
@@ -216,8 +231,8 @@
    },
    {
     "level": "trusted",
-    "value": "5&middot;10<sup>11</sup> steps",
-    "text": "No halt in direct simulation."
+    "value": "10<sup>100</sup> steps",
+    "text": "No halt, with jumps that are tested, not proved; 5&middot;10<sup>11</sup> steps by direct simulation."
    }
   ],
   "presets": [

@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "tool",
+ "title": "Two machines listed as unstudied were not",
+ "text": "A list of next steps named 1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE and 1RB1RA_1RC1LB_1LD0RA_1LB0LE_1LF1LD_---0LD as hardly studied. Both have large folders with Lean proofs; the table behind the list reads step counts, and that work counts passes and tape widths. In steps, the second machine's first 10^9 passes are 9.79·10^26 steps without a halt, from a new exact formula for the cost of a pass, and the first machine's run is followed to about 10^37 steps. The table now shows both. DeepMind's halting shapes for the second machine match ours.",
+ "rests": "computation. The step formula is fitted and tested against the machine, not proved; the 10^37 is estimated from the tape width.",
+ "machines": []
+}

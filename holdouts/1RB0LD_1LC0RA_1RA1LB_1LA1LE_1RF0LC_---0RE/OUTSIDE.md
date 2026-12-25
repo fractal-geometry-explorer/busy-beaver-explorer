@@ -70,6 +70,13 @@ rule_9
     (a b c : ℕ) : ReachesPlus target (cfg_A2 a (b + 1) (c + 2)) (cfg_A2 (a + 2) b c)
 ```
 
+### Tapes they prove halting
+
+- No tape obtained from: `rule_4`, `rule_5`. Read them in their file.
+- Against our open condition "The orbit of 4 lands on 5·2^k - k - 6": no tape obtained. No tape could be sampled. Their rules 4 and 5 are the two stops of the map, which our halts-iff already covers.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE.v, line 6](https://github.com/ccz181078/busycoq/blob/2e09779/verify/1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE.v#L6): `LOverflow1'':  halts tm (S3 0 n 0)`

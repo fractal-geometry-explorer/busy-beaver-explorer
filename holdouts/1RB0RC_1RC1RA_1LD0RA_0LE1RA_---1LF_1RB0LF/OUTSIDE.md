@@ -55,6 +55,28 @@ segmented_system_closed
     (s : SegState) (hv : ValidSeg s) : ∃ cfg', ((evalCfg s) [target_tm]⊢⁺ cfg') ∧ ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `B> 0 1 1 0` | 5 | 1 of 3 cells wrong, 4,104,437 times; always the cell 1 to the right | `step_B_halts` |
+| `B> 0 0 1 1 0` | 8 | 1 of 4 cells wrong, 4,273,013 times; always the cell 2 to the right | `step_B_halts` |
+| `B> 1 1 1 1 0` | 6 | 1 of 4 cells wrong, 4,129,562 times | `step_B_halts` |
+| `B> 0 1 1 1 1 0` | 7 | 1 of 5 cells wrong, 8,257,629 times; always the cell 2 to the right | `step_B_halts` |
+| `B> 1 0 0 1 1 0` | 7 | 1 of 5 cells wrong, 4,179,848 times | `step_B_halts` |
+| `B> 0 0 1 1 1 1 0` | 10 | 1 of 6 cells wrong, 2,528 times; always the cell 3 to the right | `step_B_halts` |
+| `B> 0 1 0 0 1 1 0` | 8 | 1 of 6 cells wrong, 75,410 times; always the cell 3 to the right | `step_B_halts` |
+| `B> 1 0 0 0 1 1 0` | 10 | 1 of 6 cells wrong, 20,321 times | `step_B_halts` |
+
+25 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 5360](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L5360): proved to halt together with `1RB0LA_1RC1RE_1LD0RE_0LF1RE_1RB0RC_---1LA`

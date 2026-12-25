@@ -119,6 +119,19 @@ sweep_right_to_left
     (n : ℕ) (L : List TokL) (R : List TokR) : (evalTransducerCfg .mAL L (List.replicate (2 * (n + 1)) .L2 ++ R)) [target_tm]⊢⁺ evalTransducerCfg .mAL (List.replicate (1 * (n + 1)) .Z3 ++ L) R
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `1 D> 1` | 1 | 1 of 1 cells wrong, 3 times | `step_mD1_Z0_Z0_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "RoundGood: six start-twin pairs": already in our reduction. The shape is where the machine started in A halts. Our pair theorem already treats it as the halting case; RoundGood is about earlier moments, where the two runs differ.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Skelet 1-like Class 1.

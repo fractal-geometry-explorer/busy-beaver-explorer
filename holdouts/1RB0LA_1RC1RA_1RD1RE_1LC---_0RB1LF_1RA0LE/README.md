@@ -13,7 +13,7 @@ bbchallenge id 124869. One of the six-state holdouts whose halting from blank ta
 
 ## Status
 
-Open. Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `C> 0 1`, four contexts that lead to it and 7 shift rules (`lean/Rules.lean`, kernel); the converse, every configuration that halts 1, 2 or 3 steps later (`lean/HaltPred.lean`, kernel). On the token machine (`lean/Tokens.lean`, kernel): the parity law can break only through one shape, a defect followed by a lone 1 and a finite gap; the irregular lengths move as conserved charges (section "The charge life cycle"), so the law is one race between charges and rare lone 1s. Scars planted at real defect events reach that shape about 1% of the time and then halt on the real machine, so the race is not won by structure (section "Planted scars"). No potential in two counters (visits a scar has left, distance of the nearest charge) is kept by the token rules, and at step 1,876,022,816,647 the run had three charges in one place, one chain length away from that shape (section "The race as two counters"). The token machine has now run to 5.89·10^14 steps with no halt and never in that shape (section "The long run"). From random starts that obey the same parity rules it does halt, at a rate that grows from 0.6% to 1.3% per factor of 10 in steps (section "How often random starts halt"), so the machine probably halts, far beyond any run. C: no halt in 20,000,000,000 steps; the gap-parity law (below) holds in 3·10^9 steps.
+Open. Lean: the halting configurations and bounded runs (`lean/Blank.lean`); the halting context `C> 0 1`, four contexts that lead to it and 7 shift rules (`lean/Rules.lean`, kernel); the converse, every configuration that halts 1, 2 or 3 steps later (`lean/HaltPred.lean`, kernel); a halt from blank tape is the same as reaching `B> 0 0 1` (`lean/OnlyWayIn.lean`, kernel). On the token machine (`lean/Tokens.lean`, kernel): the parity law can break only through one shape, a defect followed by a lone 1 and a finite gap; the irregular lengths move as conserved charges (section "The charge life cycle"), so the law is one race between charges and rare lone 1s. Scars planted at real defect events reach that shape about 1% of the time and then halt on the real machine, so the race is not won by structure (section "Planted scars"). No potential in two counters (visits a scar has left, distance of the nearest charge) is kept by the token rules, and at step 1,876,022,816,647 the run had three charges in one place, one chain length away from that shape (section "The race as two counters"). The token machine has now run to 5.89·10^14 steps with no halt and never in that shape (section "The long run"). From random starts that obey the same parity rules it does halt, at a rate that grows from 0.6% to 1.3% per factor of 10 in steps (section "How often random starts halt"), so the machine probably halts, far beyond any run. C: no halt in 20,000,000,000 steps; the gap-parity law (below) holds in 3·10^9 steps.
 
 ## What it does
 
@@ -27,8 +27,8 @@ of blocks `0 1^a` with a even (mostly 2 mod 4, sometimes 0 mod 4) and the tape r
 Halting: the halting transition is D reading a 1, reached only from `C> 0 1` (both directions in Lean: `halt_ctx`, `halt_iff_1`). Going back further (Lean,
 `lean/Rules.lean`): moving right, B on `0 0 1` or A on `0 0 0 1` halts, and so do `0 B> 1 1 1` and `0 F> 0 1 1`
 (A erases the two 1s and turns onto `0 0 1` in B). The only other configuration two steps before a halt is `0 D> 0`
-(`halt_pred_2`), which cannot occur since D is entered only from C writing a 1 and moving right (from the table, not
-in Lean).
+(`halt_pred_2`), which never occurs in the run, since the cell left of D is always 1 (`D_left`, `lean/OnlyWayIn.lean`). So
+the machine halts from blank tape **if and only if the run reaches `B> 0 0 1`** (`halts_blank_iff_B`, kernel).
 
 **The gap-parity law.** Each time the head moves right from a 1 onto a 0 (`c/gaps.c`, 3·10^9 steps): A finds a
 single 0 (290,346,873 times) or a run of even length (2 mod 4: 96,765,873; 0 mod 4: 1,283), never an odd run; B
@@ -50,6 +50,7 @@ Automata tried (none closes):
 
 - `lean/HaltPred.lean` (every configuration that halts after exactly k more steps, k = 1, 2, 3, both directions) is written by
   the batch's generator: `python3 ../1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/py/halt_pred.py 1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE 1 2 3 > lean/HaltPred.lean`.
+- `lean/OnlyWayIn.lean`: `B> 0 0 1` is the only way into the halt from blank tape (`halts_blank_iff_B`).
 - `lean/rules.py` writes `lean/Rules.lean` (the halting contexts and the shift rules, proved by `bbtools.symtm`):
   `cd lean && python3 rules.py > Rules.lean`.
 - `c/gaps.c`: the gap-parity counts, `./gaps M 3000000000` (about 30 s).

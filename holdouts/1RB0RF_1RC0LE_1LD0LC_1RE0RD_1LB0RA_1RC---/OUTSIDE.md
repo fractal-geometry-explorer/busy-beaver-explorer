@@ -47,6 +47,28 @@ segmented_system_closed
     (s : SegState) (hv : ValidSeg s) : ∃ cfg', ((evalCfg s) [target_tm]⊢⁺ cfg') ∧ ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `A> 1 1` | 1 | 1 of 1 cells wrong, 162,613 times | `step_EL0_halts`, `step_EL1_halts` |
+| `D> 1 0 1 1 1` | 4 | 1 of 4 cells wrong, 2,908,281 times | `step_DL_halts` |
+| `D> 1 1 0 1 1 1` | 5 | 1 of 5 cells wrong, 2,908,281 times | `step_DL_halts` |
+| `A> 1 0 0 0 1 1 1` | 8 | 2 of 6 cells wrong, 46,737 times | `step_EL0_halts`, `step_EL1_halts` |
+| `0 0 D> 1 1 0 0 0 1 1 1` | 21 | 1 of 9 cells wrong, 713,074 times | `step_DL_halts` |
+| `0 0 0 D> 1 0 0 0 1 1 1` | 20 | 1 of 9 cells wrong, 713,074 times | `step_DL_halts` |
+| `0 0 0 0 D> 0 0 0 1 1 1` | 19 | 1 of 9 cells wrong, 713,074 times | `step_DL_halts` |
+| `0 0 1 D> 1 1 0 0 1 0 0 0 1 1 1` | 28 | 3 of 13 cells wrong, 667,249 times | `step_DL_halts` |
+
+2 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "Every fork is safe": already in our reduction. Their shapes are the last steps before a halt. Our `halt_needs_fork` and `halt_needs_word` name a necessary shape further back.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/CTLv1.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/CTLv1.v): the same table started in another state.

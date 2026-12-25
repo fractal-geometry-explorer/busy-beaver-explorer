@@ -161,6 +161,28 @@ exp3_step_P
     (n b c : ℕ) : ReachesStar target (encode (.P (b + 1) 0 (c + (((2 * b + 5) * 3 ^ n - 2 * b - 10 * n - 5) / 2) + 2))) (encode (.P (((2 * b + 5) * 3 ^ n - 3) / 2) 0 (c + 2)))
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `E> 1` | 0 | never in this state on this cell | `runPStateFast_halt`, `checkHalt_sound` |
+| `1 D> 0` | 1 | 1 of 1 cells wrong, 37,500,403 times | `runPStateFast_halt`, `checkHalt_sound` |
+| `1 0 A> 1` | 2 | 1 of 2 cells wrong, 37,498,827 times | `runPStateFast_halt`, `checkHalt_sound` |
+| `1 C> 1 1` | 3 | 1 of 2 cells wrong, 168,804 times; always the cell 1 to the left | `runPStateFast_halt`, `checkHalt_sound` |
+| `1 0 1 F> 0` | 3 | 1 of 3 cells wrong, 897 times | `checkHalt_sound` |
+| `1 0 1 F> 1` | 3 | 1 of 3 cells wrong, 37,329,806 times | `runPStateFast_halt` |
+| `1 0 1 0 E> 0` | 4 | 1 of 4 cells wrong, 897 times | `checkHalt_sound` |
+| `1 0 A> 0 0 0 0` | 8 | 1 of 5 cells wrong, once; always the cell 2 to the left | `checkHalt_sound` |
+
+93 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/CPS_LRU_v3.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/CPS_LRU_v3.v): the same table started in another state.

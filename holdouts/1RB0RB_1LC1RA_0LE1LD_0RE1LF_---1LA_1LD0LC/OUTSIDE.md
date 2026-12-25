@@ -118,6 +118,28 @@ validStack718_closed
     (m : StackMode) (L R : List ℕ) (hv : ValidStack718 m L R) (h_not_cr_nil : m = .CR → L ≠ []) : ∃ m' L' R', ((evalStackCfg1 m L R) [target_tm]⊢⁺ (evalStackCfg1 m' L' R')) ∧ ValidStack718 m' L' R'
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 C> 0` | 1 | 1 of 1 cells wrong, 12,639 times | `rule_CR_nil`, `validStack718_halt_CR_nil` |
+| `0 0 B> 0` | 2 | 1 of 2 cells wrong, 3,148 times | `rule_B_nil` |
+| `0 0 1 1 F> 0` | 4 | 1 of 4 cells wrong, 9,462 times; always the cell 3 to the left | `validStack718_halt_F_singleton_mod1` |
+| `0 0 1 1 A> 0 0` | 6 | 1 of 5 cells wrong, 2,376 times | `validStack718_halt_A_one_nil` |
+| `0 0 1 1 1 B> 0` | 5 | 1 of 5 cells wrong, 2,374 times | `validStack718_halt_B_singleton_mod1` |
+| `0 0 1 1 1 1 1 F> 0` | 7 | 1 of 7 cells wrong, 7,909 times | `validStack718_halt_F_singleton_mod1` |
+| `0 0 1 1 1 1 1 1 B> 0` | 8 | 1 of 8 cells wrong, 1,194 times; always the cell 8 to the left | `validStack718_halt_B_singleton_mod1` |
+| `0 0 1 1 1 1 1 1 1 1 F> 0` | 10 | 1 of 10 cells wrong, 388 times | `validStack718_halt_F_singleton_mod1` |
+
+6 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- This machine can only halt on untouched tape at the left end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v3.v, line 7677](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v3.v#L7677): proved to halt together with `1LB1RF_1RC1LD_0RE1RA_1LB0LB_---1RD_1RA0RC`

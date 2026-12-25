@@ -105,6 +105,21 @@ segmented_system_closed
     (s : SegState) (_ : ValidSeg s) : ∃ cfg', ((evalCfg s) [target_tm]⊢⁺ cfg') ∧ ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `A> 0 1 1` | 2 | 1 of 2 cells wrong, 19,186 times | `step_mD_1_halts` |
+| `A> 0 1 0 1 1` | 4 | 1 of 4 cells wrong, 8 times; always the cell 1 to the right | `step_mD_1_halts` |
+| `A> 0 1 0 1 0 1 1` | 6 | 2 of 6 cells wrong, 16,017 times | `step_mD_1_halts` |
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "F05 twin windows: ten pairs": already in our reduction. Already used: `lean/Twin.lean` of each pair counts a 1 left of D as a halt of both machines. The board's condition was written more strictly than the proof needs: a 1 left of D does not have to be excluded. The board text is corrected.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 12760](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L12760): proved to halt together with `1RB---_0RC1RA_1RD0RE_1LE0RF_0LF0LE_1RB0LC`

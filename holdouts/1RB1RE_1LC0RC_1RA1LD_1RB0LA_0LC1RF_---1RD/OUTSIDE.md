@@ -47,6 +47,25 @@ Collected by `tools/outside/folders.py` on 25 December 2026. These are other peo
 > a single-stack transition system $B_{\mathrm{HL}}(E, c) := B([0], E, c)$ starting at
 > $B_{\mathrm{HL}}([], 1)$.
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `B> 1 0 1 1 0` | 4 | 1 of 4 cells wrong, 16,637,501 times | `halt_B_single_one` |
+| `B> 1 1 1 0 1 1 0` | 10 | 1 of 6 cells wrong, 19,918 times | `halt_B_single_one` |
+| `B> 1 1 1 1 1 0 1 1 0` | 16 | 1 of 8 cells wrong, 16 times | `halt_B_single_one` |
+| `B> 1 1 1 1 1 1 1 0 1 1 0` | 22 | 2 of 10 cells wrong, 25 times | `halt_B_single_one` |
+| `B> 1 1 1 1 1 1 1 1 1 0 1 1 0` | 28 | 3 of 12 cells wrong, 24,854 times | `halt_B_single_one` |
+| `B> 1 1 1 1 1 1 1 1 1 1 1 0 1 1 0` | 34 | 3 of 14 cells wrong, 22 times | `halt_B_single_one` |
+| `B> 1 1 1 1 1 1 1 1 1 1 1 1 1 0 1 1 0` | 40 | 4 of 16 cells wrong, 58 times | `halt_B_single_one` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 4330](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L4330): proved to halt together with `1RB0LD_1LC0RC_1RD1LA_1RB1RE_0LC1RF_---1RA`

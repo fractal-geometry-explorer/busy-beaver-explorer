@@ -91,6 +91,28 @@ tm_aux_to_main
     (L R : tape) : (((0 >> L) {{3}}> (1 >> R)) [target_tm]⊢^{2} (L <{{2}} (0 >> 1 >> R)))
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 1 0 A> 0 0` | 5 | 1 of 4 cells wrong, 5,775,145 times | `one_sided_word_stack_halt_sound` |
+| `0 1 0 0 1 1 A> 0 0 0 0 0` | 42 | 2 of 10 cells wrong, 607 times | `one_sided_word_stack_halt_sound` |
+| `0 1 0 0 0 A> 1 1 1 1 1 1 1 0 0` | 37 | 2 of 13 cells wrong, 123 times | `one_sided_word_stack_halt_sound` |
+| `0 1 0 0 0 1 1 0 0 0 A> 0 0 0 0` | 40 | 3 of 13 cells wrong, 685 times | `one_sided_word_stack_halt_sound` |
+| `0 0 0 A> 1 1 1 0 1 0 0 0 0 0 0 0 0 0` | 171 | 3 of 16 cells wrong, 1,214 times | `one_sided_word_stack_halt_sound` |
+| `0 0 0 1 0 0 0 0 A> 0 0 0 0 0 0 0 0 0` | 150 | 1 of 16 cells wrong, 607 times; always the cell 5 to the left | `one_sided_word_stack_halt_sound` |
+| `0 0 1 1 1 0 0 1 0 0 A> 0 0 0 0 0 0 0` | 126 | 4 of 16 cells wrong, 1,616 times | `one_sided_word_stack_halt_sound` |
+| `010000000000000000000 A> 00000000` | 335 | 1 of 28 cells wrong, 47 times; always the cell 20 to the left | `one_sided_word_stack_halt_sound` |
+
+11 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v): the same table started in another state.

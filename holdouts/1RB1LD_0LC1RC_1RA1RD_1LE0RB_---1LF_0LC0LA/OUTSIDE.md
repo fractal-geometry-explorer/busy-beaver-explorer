@@ -142,6 +142,29 @@ one_sided_word_stack_halt_sound
     ∀ s, evalOneSidedValid guardSpec s = true → stepStack s = none → ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 1 F> 1` | 3 | 1 of 3 cells wrong, 11,997,930 times | `halt_F_1100`, `guarded_list_counter_halt_sound` |
+| `0 0 1 1 C> 1 0` | 6 | 1 of 5 cells wrong, 11,997,928 times | `guarded_list_counter_halt_sound` |
+| `0 0 1 1 C> 1 1 1 0 0 0` | 16 | 2 of 9 cells wrong, 22 times | `guarded_list_counter_halt_sound` |
+| `0 0 1 1 C> 1 1 1 1 1 0 0 0` | 42 | 1 of 11 cells wrong, once; always the cell 3 to the left | `guarded_list_counter_halt_sound` |
+| `0 0 1 1 0 1 1 1 F> 1 1 1 0` | 32 | 2 of 11 cells wrong, 42 times | `guarded_list_counter_halt_sound` |
+| `0 0 1 1 0 1 1 0 1 1 1 F> 0` | 17 | 1 of 11 cells wrong, 5,926,845 times; always the cell 11 to the left | `guarded_list_counter_halt_sound` |
+| `0 0 1 1 1 1 F> 1 1 0 1 1 0` | 36 | 3 of 11 cells wrong, 5,959,223 times | `guarded_list_counter_halt_sound` |
+| `0 0 1 1 C> 1 1 1 1 1 0 1 1 0 0` | 42 | 2 of 13 cells wrong, 50 times | `guarded_list_counter_halt_sound` |
+
+13 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- No tape obtained from: `one_sided_word_stack_halt_sound`. Read them in their file.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Bell-like.

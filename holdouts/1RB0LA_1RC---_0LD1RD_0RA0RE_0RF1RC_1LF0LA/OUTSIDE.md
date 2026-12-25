@@ -71,6 +71,28 @@ segmented_system_closed
     (s : SegState) (hv : ValidSeg s) : ∃ cfg', ((evalCfg s) [target_tm]⊢⁺ cfg') ∧ ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `C> 1 0 0 1` | 3 | 1 of 3 cells wrong, 8,007,856 times | `tr_C_1001_halts`, `step_C_halts` |
+| `C> 1 0 1 1 0 0 1` | 8 | 2 of 6 cells wrong, 3,473,552 times | `step_C_halts` |
+| `C> 1 1 1 1 0 0 1` | 6 | 1 of 6 cells wrong, 3,473,538 times | `step_C_halts` |
+| `1 C> 0 1 1 0 0 1` | 9 | 1 of 6 cells wrong, 11,066 times; always the cell 3 to the right | `step_C_halts` |
+| `C> 1 1 0 1 1 0 0 1` | 9 | 1 of 7 cells wrong, 4,630,132 times | `step_C_halts` |
+| `C> 1 1 1 0 1 1 0 0 1` | 12 | 1 of 8 cells wrong, 11,073 times | `step_C_halts` |
+| `C> 1 0 1 1 1 1 1 0 0 1` | 11 | 2 of 9 cells wrong, 1,896,588 times | `step_C_halts` |
+| `C> 1 1 1 1 1 1 1 0 0 1` | 9 | 1 of 9 cells wrong, 1,896,586 times | `step_C_halts` |
+
+22 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "Translated counters: the higher level": shows that form alone cannot prove it. The first shapes, 1 0 0 1 at C with whole blocks before it, are the known halting word. Longer members show that a gap of exactly the wrong length halts, which fits our finding that no invariant may forget gap lengths.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Translated Counter.

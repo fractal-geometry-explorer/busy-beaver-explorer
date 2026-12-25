@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 10 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -252,6 +252,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>py/rlmodel.py</code> (<code>results/rlmodel-w13-2359.txt</code>)</p>
       </div>
       <div class="card">
+        <h3>No halt to counter width 6,000 (10<sup>3,611</sup> steps), whole tape</h3>
+        <p>One simulator for the three holdouts with this table keeps the whole tape and the exact step count, and leaps over repeating stretches. It meets the same changes of form as <code>py/rlmodel.py</code>, at the same widths (36, 74, 317), and none after 317. Its 16 flip steps up to 101,213,336,369,863,186 are those of <code>c/odo.c</code>. Compared with the machine itself on this run and on 6,200 random tapes, 2,485 of which halt: no difference. The leaps are checked and argued, not proved.</p>
+        <p class="where"><code>tools/trio/trio.cpp</code>, <code>tools/trio/README.md</code></p>
+      </div>
+      <div class="card">
         <h3>Related holdouts</h3>
         <p>The same table as 1RB0LD_1RC0RB_1RD1RF_1LE0LD_1RB1LA_---0RE up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each. The same table as 1RB0RA_1RC1RF_1LD0LC_1RA1LE_1RA0LC_---0RD up to renaming, started in another state; no common configuration in the first 10<sup>7</sup> steps of each.</p>
         <p class="where"><code>holdouts/related.json</code>, written by <code>holdouts/related.py compute</code> (<code>tools/c/cfgmatch.c</code>, <code>tools/c/lockstep.c</code>)</p>
@@ -306,7 +311,8 @@ python3 holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/py/glue.py transients
 python3 holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/py/route.py        # rewrites lean/Route.lean
 gcc -O2 -o odo holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/c/odo.c &amp;&amp; ./odo 110000000000000000      # exact accelerated run, 2 GB, about 12 minutes
 python3 holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/py/block.py halt
-gcc -O2 -o seam holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/c/seam.c &amp;&amp; ./seam 9 0 0 200 400000000 7 21 0000 0</code></pre>
+gcc -O2 -o seam holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/c/seam.c &amp;&amp; ./seam 9 0 0 200 400000000 7 21 0000 0
+g++ -O2 -o trio tools/trio/trio.cpp -lgmpxx -lgmp &amp;&amp; ./trio 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC 500</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/status.json</code>; edit that file and rebuild rather than editing this page.</p>

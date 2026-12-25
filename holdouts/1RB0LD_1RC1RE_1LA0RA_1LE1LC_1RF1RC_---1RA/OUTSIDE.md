@@ -121,6 +121,20 @@ e_zero_to_BR_cons
     (L R : List ℕ) (d : ℕ) : (cfg_E L (0 :: d :: R)) [target_tm]⊢⁺ (cfg_BR (bumpHead (bumpHead (bumpHead L))) (d :: R))
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `E> 0 0` | 1 | 1 of 1 cells wrong, 23,244 times | `rule_E_nil` |
+| `0 0 1 E> 0 1 1 0 1 0 0` | 40 | 1 of 9 cells wrong, 6 times; always the cell 2 to the left | `counterexample_E_0_10_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- This machine can only halt on untouched tape at the right end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v3.v, line 9279](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v3.v#L9279): proved to halt together with `1RB0LE_1LB1RC_1RF1RD_1LA0RA_1LC1LD_---1RA`

@@ -69,6 +69,24 @@ halt_sound_canon
     (s : GuardedStackState StackMode TokL TokR) (hs : evalOneSidedValid guardSpec s = true) (hnone : stepStack s = none) : ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg s) [tm735]⊢^{n_h} cfg_h) ∧ (step tm735 cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `E> 1 1` | 1 | 1 of 1 cells wrong, 148,852 times | `step_none_halts_of_validLR`, `halt_sound_canon` |
+| `B> 0 1 1 1` | 3 | 1 of 3 cells wrong, 297,022 times | `step_none_halts_of_validLR`, `halt_sound_canon` |
+| `0 C> 0 1 1` | 4 | 2 of 3 cells wrong, 451,408 times | `step_none_halts_of_validLR`, `halt_sound_canon` |
+| `0 0 1 1 C> 0 1 1` | 12 | 1 of 6 cells wrong, 318 times; always the cell 2 to the right | `step_none_halts_of_validLR`, `halt_sound_canon` |
+| `1 1 1 C> 0 0 0 1 1 1` | 15 | 1 of 8 cells wrong, 148,004 times; always the cell 5 to the right | `step_none_halts_of_validLR`, `halt_sound_canon` |
+| `0 0 0 0 0 0 0 0 0 0 0 0 0 0 C> 0 0 0 0 0 0 0 1` | 231 | 2 of 21 cells wrong, 478 times | `step_none_halts_of_validLR`, `halt_sound_canon` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "Nested counter: a closed set of round templates": does not touch the missing piece. Their shapes are single last stages of a halt, of the kind `wall_halts` already proves for all lengths. What is missing is a closed set of round templates.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Chaotic Bell Class 3.

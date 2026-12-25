@@ -92,6 +92,24 @@ validStack281_step_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : ValidStack281 cfg) : ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (ValidStack281 cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 D> 1` | 2 | 1 of 2 cells wrong, 49,983,909 times | `validStack281_halt_DL_zero_singleton` |
+| `0 0 1 E> 1` | 3 | 1 of 3 cells wrong, 15,288 times | `validStack281_halt_EL_one_singleton` |
+| `0 0 1 1 B> 0` | 4 | 1 of 4 cells wrong, 2,104 times | `validStack281_halt_BR_one_singleton_nil` |
+| `0 0 1 1 D> 0` | 4 | 1 of 4 cells wrong, 15,288 times | `validStack281_halt_D0_one_singleton` |
+| `0 0 1 1 0 E> 1` | 5 | 1 of 5 cells wrong, 15,275 times | `validStack281_halt_EL_zero_one` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "A push run starts at a + 3 = 2^m": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+- This machine can only halt on untouched tape at the left end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v3.v, line 9477](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v3.v#L9477): proved to halt together with `1LB0RB_0RC1LE_---1RD_1RE0RB_0LF0RD_1LD1LA`

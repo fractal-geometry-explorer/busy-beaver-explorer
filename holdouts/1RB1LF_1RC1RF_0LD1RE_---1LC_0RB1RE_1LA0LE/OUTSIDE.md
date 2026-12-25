@@ -303,6 +303,29 @@ reach_101_succ_b0_d0_k2
     (u c : ℕ) : ReachesPlus target (cfg_101 0 3 u 0 c 0) (cfg_C 0 4 (u + c + 5) 1)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 1 0 D> 1` | 4 | 1 of 4 cells wrong, 229,531 times | `step_51_halt`, `reach_51_b0_halt` |
+| `0 0 1 0 1 0 D> 1` | 6 | 1 of 6 cells wrong, 228,561 times | `reach_51_b0_halt` |
+| `0 0 1 0 1 0 1 0 D> 1` | 8 | 1 of 8 cells wrong, 227,592 times | `reach_51_b0_halt` |
+| `0 0 1 C> 1 1 0 1 0 0 0` | 29 | 1 of 9 cells wrong, 3 times | `reach_C_a0_b1_halt` |
+| `0 0 1 0 1 E> 0 1 1 0 0` | 15 | 1 of 9 cells wrong, 949 times | `reach_31_b0_halt` |
+| `0 0 1 0 1 0 1 0 1 0 D> 1` | 10 | 1 of 10 cells wrong, 226,644 times | `reach_51_b0_halt` |
+| `0 0 1 1 1 0 A> 1 1 1 1 0 0` | 30 | 1 of 11 cells wrong, once; always the cell 1 to the left | `reach_8_b2_halt`, `reach_8_b1_c0_halt` and others |
+| `0 0 1 0 1 C> 1 1 0 1 0 0 0` | 31 | 1 of 11 cells wrong, once; always the cell 2 to the left | `reach_C_a0_b1_halt` |
+
+609 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "A halting odd pool without a bracket": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+- This machine can only halt on untouched tape at the left end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Other repositories
 
 - [thomasreus-bb/bb6-vampire-family-1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---: scan/m16](https://github.com/thomasreus-bb/bb6-vampire-family-1RB0LA_0RC0RB_1LD1LA_1LC1RE_1RF0RD_1LC---/tree/17a0bf5/scan/m16) (5 files name this machine)

@@ -680,7 +680,65 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 
   Where two tokens could be seen in front of the wall, it was always the gap above; in 69 and 90 cases the next tokens were not made yet.
 - *Large groups.* The most walls in a group are 27, and 27 had been sent into it. So many walls come from walls that are sent together and from groups that meet, not from single walls.
-- *Next.* The same table of moves for two walls that are sent together, since these are the commonest groups with more than one wall.
+
+**Two walls sent together** (`lean/TwoWalls.lean`, proved in the kernel; `py/pairs_of_walls.py`, measured).
+
+- *Moves* (`Move2`, `Moves2.sound`), for tokens of every size and every rest:
+
+| walls | tokens in front | leaves | goes on as |
+|---|---|---|---|
+| U U | x y u+2 | x y+2 | U U in front of u |
+| U U | x y 1 d u+1 | x y+2 | N d+1 U in front of u |
+| U U | x y 1 d 0 v | x y+2 | N d+1 N v |
+| U U | x y 0 d u+1 | x y+2 | N d U in front of u |
+| U U | x y 0 d+1 0 v | x y+2 | N d+1 N v |
+| U U | x y 0 0 0 v | x y+2 0 0 | N v, one wall |
+| N w U | u+1 | 0 w | U U in front of u |
+| N w+1 U | 0 d u+1 | 0 w+1 | N d+1 U in front of u |
+| N w+1 U | 0 d 0 v | 0 w+1 | N d+1 N v |
+| N0 U | 0 0 u+1 | 2 | N0 in front of 0 u, one wall |
+| N w+1 N v | u+1 | 0 w+1 | N v U in front of u |
+| N w+1 N v+1 | 0 u | 0 w+1 | N v+1 N u |
+| N w+1 N0 | 0 u | 0 w+1 0 0 | N u, one wall |
+
+- *The one gap* (`only_trouble_two`): with six tokens in front of them two walls can always move, but for N0 U in front of 0, if the next two tokens are not 0 u+1.
+- *Bound* (`two_walls_short`, `then_one_wall`): with these moves at most 3 empty tokens in a row, and 3 do come up. If the two become one wall, at most 5, as long as that one stays one wall.
+- *In the runs*, first 40,000 tokens taken:
+
+| | state A | state B |
+|---|---|---|
+| pairs sent | 265 | 272 |
+| visits, all as the moves say | 3,512,756 | 3,460,331 |
+| met another group | 73 | 98 |
+| became one wall by a move / were one at once | 38 / 2 | 50 / 2 |
+| came to the gap | 21 | 23 |
+| came to the right end | 7 | 9 |
+| still two walls on the way | 124 | 90 |
+
+  At the gap the next tokens are most often 0 1 1 (16 and 18 times).
+
+**The gap: N0 in front of 0 and a token that is not empty** (`lean/OpenPlace.lean`, proved in the kernel; `py/open_place.py`, measured).
+
+- *One visit* (`crash_any`): N0 in front of 0 v+1 w leaves v+2, and the rest is `Front` done v+1 times to the mirrored wall G w.  `Front` makes N0 N w of G w and G w of N0 N w, so only v odd or even decides.
+- *Even second token* (`even_token`), for all k and w: N0 in front of 0 2k+2 w+1 leaves 2k+3 0 0 and goes on as N w+1 with k+1 more walls made from the rest.
+- *The cases that come up most*, for tokens of every size, and how often in the first 40,000 tokens taken:
+
+| walls | tokens in front | leaves | goes on as | state A | state B |
+|---|---|---|---|---|---|
+| N0 | 0 1 0 u+1 | 2 1 0 0 0 | no wall, in front of u (`gone`) | 115 | 152 |
+| N0 | 0 2 w u+1 | 3 0 0 | N w U in front of u | 50 | 68 |
+| N0 | 0 1 1 u+1 | 2 2 | N0 in front of 0 u | 29 | 42 |
+| N0 | 0 1 0 0 v | 2 0 0 0 0 | N v (`four_empty`) | 9 | 10 |
+| N0 | 0 2 w+1 0 v | 3 0 0 | N w+1 N v | 6 | 9 |
+| N0 | 0 1 2 u+1 | 2 3 0 0 | N u | 5 | 8 |
+| N0 | no rule | | | 28 | 38 |
+| N0 | another group or the end is too near | | | 25 | 33 |
+| N0 U | 0 1 u+1 | 3 0 0 | N u | 33 | 42 |
+| N0 U | no rule | | | 4 | 5 |
+
+  All groups are counted here, however they began.
+- *Bound* (`course_short`): one wall or two, with their moves and these but for `gone` and `four_empty`, leave at most 5 empty tokens in a row.  So 6 or more take one of those two, or a place without a rule.
+- *Next.* The commonest places without a rule have an odd second token, 3 or more, or a third token 0 behind an even one.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

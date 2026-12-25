@@ -157,6 +157,11 @@ Every endgame, any-phase and exit leaf also checks through the Lean-verified sym
 below 2^65 reaches the next clean tape without a halt: 205 billion settled classes and 662 billion direct runs, about
 6.7 × 10^55 machine steps (`dfs/merged64.txt`; to 60 digits, `dfs/merged60.txt`).
 
+**The depth in steps** (estimated): from blank tape the machine's steps grow like 0.0224 W³ in the tape width W (measured
+directly at every power of two from W = 128 to 8,192, where it takes 12,302,443,249 steps; the ratio stays between 0.0207
+and 0.0226). The run followed in the mark model to width 2⁴³ (`blankrun/`) is therefore about 10³⁷ steps, and the
+exhaustive check to width 2⁶⁵ reaches about 10⁵⁷.
+
 **Measured and heuristic** statements (how runs enter the loop, the odds of a halt beyond the exhaustive range) are
 marked as such in the notes and on the summary page; they are not proofs.
 

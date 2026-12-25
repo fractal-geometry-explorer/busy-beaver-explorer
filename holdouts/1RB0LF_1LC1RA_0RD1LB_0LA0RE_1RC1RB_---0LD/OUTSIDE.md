@@ -46,6 +46,25 @@ one_sided_word_stack_halt_sound
     (s : GuardedStackState StackMode TokL TokR) (hv : evalOneSidedValid guardSpec s = true) (hh : stepStack s = none) : ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 1 D> 0` | 2 | 1 of 2 cells wrong, 70,901 times | `raw_mDL_01_halt`, `guarded_list_counter_halt_sound` |
+| `0 1 1 1 A> 0 0 0 1` | 24 | 2 of 7 cells wrong, 600 times | `guarded_list_counter_halt_sound` |
+| `0 1 1 1 A> 0 0 0 0 0` | 28 | 1 of 8 cells wrong, 174 times | `guarded_list_counter_halt_sound` |
+| `00000100100100100100 E> 0000000001001001001000000` | 493 | 4 of 44 cells wrong, once | `guarded_list_counter_halt_sound` |
+| `0000100 E> 11111001001001100100100100100100100100100110` | 977 | 13 of 50 cells wrong, 31 times | `guarded_list_counter_halt_sound` |
+| `0000 D> 0001001110010010010011111111111111100100100100100100100000` | 1175 | 17 of 61 cells wrong, 241 times | `guarded_list_counter_halt_sound` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- No tape obtained from: `one_sided_word_stack_halt_sound`. Read them in their file.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v): the same table started in another state.

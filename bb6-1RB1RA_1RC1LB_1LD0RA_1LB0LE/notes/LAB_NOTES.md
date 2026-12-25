@@ -1135,3 +1135,21 @@ with a smaller a instead (a' = a mod 2^R, which `next_rel` also allows, since th
 nonnegative coefficients along a route) is the residue-class exploration of `Thin.lean` again. The first phase is
 the only place where the self-similarity gives something for free; what follows it is where the 2-adic mixing of
 31 October lives, and the verdict stands.
+
+## 25 December 2026: the run counted in steps, and DeepMind's halting shapes
+
+**Step cost of a pass** (`py/stepcount.py`, tested, not proved). With R(r, A) = r² + 2rA + 7r, a pass from `y_1 … y_k`
+costs R(y_k/2 + 2, y_(k−1)) − 1 steps when y_k is even. When y_k is odd and the sweep stops at y_j it costs
+R((y_j − 1)/2, y_(j−1)) − 1 plus g² + 7g + 6 for every crossed block (g = y_i/2 − 1, and g = (y_k + 3)/2 for the last).
+The coefficients came out as integers with no residue on 1,203 random lists. Summed along the closed form
+(`c/stepcount.c`, 14 seconds): 979,079,091,658,169,152,505,944,987 steps for the first 10⁹ passes, no halt; steps/n³ goes
+to 0.97908. The reason for doing this: comparison
+tables read step counts, and this folder counted passes, so the machine was listed at 10¹¹ steps.
+
+**DeepMind's reduction says the same as ours.** Reading their `mode0 [d_1, d_2, …]` (nearest first) as our pass start
+with blocks d_i + 1, their theorem `step_mode0_even_head_odd_tail_halts` is our halt condition (last block odd, all others
+even). On the real machine all their examples behave as stated: `[4,3]`, `[4,5,1]` and `[4,7,3]` halt. Of the 2,340 lists
+with an even first entry, up to 4 entries below 8, those with an odd tail all halt, and no others do. Not every state of theirs
+fits this reading: their map sends `[2,0]` to `[4,3]`, while the machine's next pass start from blocks 1, 3 reads
+`[3,4]`. The reading was guessed from the statements; their definitions were not checked. Their file has
+nothing that narrows our reduction (`halts_only_at_front`).

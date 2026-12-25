@@ -10,7 +10,7 @@
  "intro": [
   "This six-state machine is a holdout of the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 9 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>The question is open.</b> In its first regime the machine is exactly two counters fed by one engine: per pair of visits the left side gets 3 (binary) and the right side gets 1 (base 3); these event rules are proved in Lean for every size (kernel), and a simulator built on them reproduces the run step for step through the first regime (computed, <code>py/phase1.py</code>). Each overflow of the left counter changes the layout and writes junk into the base-3 side; halting needs one of the sweeps after an overflow to find three 1s, which has not happened in 3.02&middot;10<sup>119</sup> steps (an exact accelerator that jumps from overflow to overflow, checked against direct simulation; 704 close calls, every one <code>1 1 0</code>)."
  ],
@@ -245,9 +245,15 @@
    "where": "<code>not_halts_of_rounds</code>, <code>halts_of_round</code>, <code>lean/Push.lean</code>; the general theorem is <code>tools/lean/TM/Push.lean</code>"
   },
   {
+   "level": "kernel",
+   "title": "A halt needs a round that leaves a word that is not made of whole digits and separators",
+   "text": "Call the word of a round clean if it is made of the digits 010, 110, 100 and the separator 1010, with blank tape behind. A round that starts from a clean word always ends, so the machine cannot halt in it. If every round leaves a clean word, the machine never halts. A round can leave one cell out of step, and only a later round that runs into it can halt.",
+   "where": "<code>round_ends</code>, <code>not_halts_of_clean_rounds</code>, <code>lean/Front.lean</code>; the general theorem is <code>tools/lean/TM/Front.lean</code>"
+  },
+  {
    "level": "trusted",
    "title": "8,000 rounds, more than 10<sup>4769</sup> steps, no halt",
-   "text": "The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run.",
+   "text": "The rounds followed with many visits at once to the common digits and everything else cell by cell. The program agrees with the plain machine on 20,000 random words and on the first rounds of the run. Every word on the way is made of whole digits and separators.",
    "where": "<code>cd tools/py &amp;&amp; python3 -m bbtools.push run 1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA--- 8000</code> (minutes), <code>python3 -m bbtools.push check</code> (seconds)"
   },
   {

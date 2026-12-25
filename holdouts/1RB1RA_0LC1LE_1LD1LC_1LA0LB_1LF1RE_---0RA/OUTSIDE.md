@@ -78,6 +78,28 @@ step_P
     (a b c : ℕ) : ∃ cfg', ReachesPlus target (cfg_P a b c) cfg' ∧ (IsInPatternSet ps cfg' ∨ (step target cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 1 1 F> 1 0 0` | 8 | 1 of 6 cells wrong, once; always the cell 1 to the right | `step_P_b2_a0` |
+| `0 0 1 1 F> 1 1 0 0` | 10 | 1 of 7 cells wrong, 2 times | `step_P_b2_a0` |
+| `0 0 1 1 F> 1 1 1 0 0` | 12 | 2 of 8 cells wrong, once | `step_P_b2_a0` |
+| `0 0 1 1 F> 1 1 1 1 0 0` | 14 | 2 of 9 cells wrong, once | `step_P_b2_a0` |
+| `0 0 1 1 F> 1 1 1 1 1 0 0` | 16 | 1 of 10 cells wrong, once; always the cell 2 to the left | `step_P_b2_a0` |
+| `0 0 1 1 F> 1 1 1 1 1 1 0 0` | 18 | 2 of 11 cells wrong, once | `step_P_b2_a0` |
+| `0 0 1 1 F> 1 1 1 1 1 1 1 0 0` | 20 | 2 of 12 cells wrong, once | `step_P_b2_a0` |
+| `0 0 1 1 F> 1 1 1 1 1 1 1 1 0 0` | 22 | 1 of 13 cells wrong, once; always the cell 3 to the left | `step_P_b2_a0` |
+
+22 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "Antihydra": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/AntiHydra.v, line 8](https://github.com/ccz181078/busycoq/blob/2e09779/verify/AntiHydra.v#L8): `Rhalt:  halts tm (E (n*2 + 3) 0)`

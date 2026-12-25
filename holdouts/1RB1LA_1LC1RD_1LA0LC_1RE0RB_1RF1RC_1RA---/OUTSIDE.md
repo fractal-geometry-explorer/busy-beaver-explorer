@@ -89,6 +89,13 @@ segmented_system_closed
     (s : SegState) (h : ValidSeg s) : ∃ cfg', ((evalCfg s) [target_tm]⊢⁺ cfg') ∧ ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+- No tape obtained from: `qa_1001_halts`, `pad3_rdata_halts`, `mode2_step_odd_nil_odd_m_halts`. Read them in their file.
+- Against our open condition "The two binary counters reach a corner": no tape obtained. No tape could be sampled. By their text the statements say that the two overflow cases halt, which is the corner of our theorem.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_WordPairs.v, line 1490](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_WordPairs.v#L1490): `init:  c0 -[machine b]->* to_config (model b) (cfgL 1 1 2)`
@@ -102,5 +109,4 @@ segmented_system_closed
 ## Used here
 
 - DeepMind's map ran here for 1,621,600 macro steps (400 seconds, 25 December 2026), no halt. That is more than 10^1,682,018 machine steps (`tools/outside/counters/runs.json`).
-- No runnable outside map, so no simulation here uses one.
 - Deepest run in our ledger: 10^1,682,018 steps (trusted).

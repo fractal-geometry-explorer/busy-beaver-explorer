@@ -144,6 +144,21 @@ M0_three_eq3_cons
     (L : List (ℕ × ℕ)) (bR : ℕ) (hb : bR % 4 = 3) (d₂ b₂ : ℕ) (R'' : List (ℕ × ℕ)) : (cfg_M0 L ((3, bR) :: (d₂, b₂) :: R'')) [target_tm]⊢⁺ cfg_D 0 ((0, 0) :: tailAsRight L) ((0, 3) :: (d₂, b₂) :: R'')
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `1 D> 1` | 1 | 1 of 1 cells wrong, 74 times | `D_head_ge2_halts` |
+| `1 1 A> 0 0` | 4 | 1 of 3 cells wrong, 13,822,398 times | `counterexample_validStack223_M0_left_ge2_nil_halts`, `counterexample_validStack223_M0_left_ge2_zero_halts` |
+| `1 1 1 0 A> 0 1 1 1` | 14 | 1 of 7 cells wrong, 2 times; always the cell 3 to the right | `counterexample_validStack223_M0_three_eq3_cons_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "Every change of stage returns to the stage layout": shows that form alone cannot prove it. These are DeepMind's own counterexamples: tapes inside the set of tapes they reason with that do halt. So the form of the tape alone cannot prove this condition; a proof has to use the sizes that occur in the run. They confirm that a change of stage has to be followed on real tapes.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv.v, line 658](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv.v#L658): proved to halt together with `1LB0RE_1RC0LE_0LC0RD_1RA---_0RF0LA_0LA1RC`

@@ -136,6 +136,29 @@ raw_SEP_001
     (l r : tape) : multiStep target_tm ⟨some 0, ⟨0, 0 >> l, 0 >> 0 >> 1 >> r⟩⟩ 6 = some ⟨some 0, ⟨0, 0 >> 1 >> 0 >> l, 1 >> r⟩⟩
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 1 E> 1` | 3 | 1 of 3 cells wrong, 8,916,581 times | `raw_E1_100_halt`, `guarded_list_counter_halt_sound` |
+| `0 0 1 F> 0` | 3 | 1 of 3 cells wrong, 2,180 times | `raw_F1_100_halt`, `guarded_list_counter_halt_sound` |
+| `0 0 1 0 A> 0 1 0 0 0` | 14 | 1 of 8 cells wrong, 1,781,125 times | `guarded_list_counter_halt_sound` |
+| `0 0 1 1 1 1 1 F> 0 1` | 17 | 1 of 8 cells wrong, 12 times | `guarded_list_counter_halt_sound` |
+| `0 0 1 0 A> 0 1 0 1 0 0 0 0` | 20 | 1 of 11 cells wrong, 1,361 times; always the cell 3 to the left | `guarded_list_counter_halt_sound` |
+| `0 0 1 1 1 1 1 E> 1 0 0 0 0` | 25 | 2 of 11 cells wrong, 1,614,065 times | `guarded_list_counter_halt_sound` |
+| `0 0 1 1 1 1 1 E> 1 0 1 0 0 0` | 29 | 2 of 12 cells wrong, 171,068 times | `guarded_list_counter_halt_sound` |
+| `0 0 1 0 0 0 A> 0 0 0 0 0 0 1 0 0 0` | 42 | 2 of 15 cells wrong, once | `guarded_list_counter_halt_sound` |
+
+20 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- No tape obtained from: `one_sided_word_stack_halt_sound`. Read them in their file.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Unknown.

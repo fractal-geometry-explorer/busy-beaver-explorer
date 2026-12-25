@@ -10,9 +10,9 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. Its run is a bouncer that works in <em>phases</em>; within a phase it is completely regular, and that part is proved in Lean for every size. The open part is what happens between phases. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 22 November 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open; the machine is a probable cryptid.</b> Lean proves, by the kernel alone, the rule of the main regime for all sizes and that the run from blank tape enters it. Lean also proves (with <code>native_decide</code>, replaying a symbolic class search of 185 shapes) that the machine halts from blank tape if and only if its run reaches one of two shapes with block counts P and Q on an exact line: Q = 3P &minus; 16 in one shape, Q = 3P &minus; 24 in the other (P odd, at least 21). The run from blank tape has not hit either line in about 10<sup>111</sup> steps (accelerated, exact); whether it ever does is not known."
+  "<b>The question is open; the machine is a probable cryptid.</b> Lean proves, by the kernel alone, the rule of the main regime for all sizes and that the run from blank tape enters it. Lean also proves (with <code>native_decide</code>, replaying a symbolic class search of 185 shapes) that the machine halts from blank tape if and only if its run reaches one of two shapes with block counts P and Q on an exact line: Q = 3P &minus; 16 in one shape, Q = 3P &minus; 24 in the other (P odd, at least 21). The run from blank tape has not hit either line in more than 10<sup>25,144</sup> steps (accelerated, exact); whether it ever does is not known."
  ],
  "halting_odds": {
   "asof": "8 December 2026",
@@ -137,9 +137,15 @@
    "where": "<code>python3 tools/py/bbtools/rleaccel_auto.py 1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD --replay '4b2:c@0' --macro 3944000</code>"
   },
   {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>25,144</sup> steps (the node map with exact step counts)",
+   "text": "The node map of the class certificate, run in C++ with exact big integers from the node at step 20,791: 38,253,568 nodes, no halt, block counts of about 12,572 digits. The number of steps of each of the 3,768 pieces is a polynomial of degree at most 2 in its variables, fitted and tested on 9,429 plain step-by-step runs, each of which also ended on the predicted tape. The first 10 nodes (to step 2,309,287,360) agree with the run from blank tape cell for cell and step for step, and all 1,590 nodes that the older accelerated simulator shows (to 10<sup>149</sup> steps) are the same tapes at the same steps.",
+   "where": "<code>py/closure/stepcost.py</code>, <code>c/deep.cpp</code>, <code>c/blank.c</code>, <code>py/closure/crosscheck.py</code>"
+  },
+  {
    "level": "heuristic",
    "title": "How close the run comes to the two lines (observed)",
-   "text": "In that run A is visited 108 times; the closest to its line is |Q &minus; 3P + 16| = 749, and the residues of P and Q show no obstruction. In that sample B is always visited with Q even, but that is not a law: iterating the certificate&rsquo;s node map exactly (<code>py/closure/nodemap.py</code>) for 10<sup>6</sup> nodes, B is visited with Q odd from node 3,693 on (60 times), confirmed by the accelerated simulator. The closest approaches to the two lines in those 10<sup>6</sup> nodes (counts up to 2,031 digits) are still 749 and 2,999.",
+   "text": "In that run A is visited 108 times; the closest to its line is |Q &minus; 3P + 16| = 749, and the residues of P and Q show no obstruction. In that sample B is always visited with Q even, but that is not a law: iterating the certificate&rsquo;s node map exactly (<code>py/closure/nodemap.py</code>) for 10<sup>6</sup> nodes, B is visited with Q odd from node 3,693 on (60 times), confirmed by the accelerated simulator. The closest approaches to the two lines in those 10<sup>6</sup> nodes (counts up to 2,031 digits) are still 749 and 2,999. In the longer run of <code>c/deep.cpp</code> the lines are live at 8,077 visits (P and Q odd). The closest approach relative to the size of the counts is a factor 10<sup>&minus;4.3</sup>, about what that many random numbers of the same size would give.",
    "where": "<code>python3 py/closure/hline.py run 120 py/closure/classes_mod2.json.gz</code>; <code>python3 py/closure/nodemap.py py/closure/classes_mod2.json.gz 1000000</code>"
   },
   {
@@ -173,15 +179,17 @@
   "python3 $D/hline.py plain",
   "python3 $D/hline.py run 120 $D/classes_mod2.json.gz",
   "python3 $D/nodemap.py $D/classes_mod2.json.gz 1000000",
+  "python3 $D/stepcost.py $D/classes_mod2.json.gz /tmp/m1.txt",
+  "g++ -O2 -march=native -o /tmp/deep holdouts/1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD/c/deep.cpp -lgmpxx -lgmp && /tmp/deep /tmp/m1.txt 20791 35 300 1e10",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD 1000000000"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this machine bounces back and forth across a tape of 4-cell blocks, and its run comes in phases: inside a phase every round trip does the same thing (proved in Lean for every size), and at the end of a phase the tape is rebuilt about three times bigger. A symbolic search finds that it can only stop from one tape shape, reached when two block counts hit an exact line; in about 10<sup>111</sup> steps they have not.",
+  "lede": "Nobody knows. Started on a blank tape, this machine bounces back and forth across a tape of 4-cell blocks, and its run comes in phases: inside a phase every round trip does the same thing (proved in Lean for every size), and at the end of a phase the tape is rebuilt about three times bigger. A symbolic search finds that it can only stop from one tape shape, reached when two block counts hit an exact line; in more than 10<sup>25,144</sup> steps they have not.",
   "facts": [
    {
     "level": "trusted",
-    "value": "9.14&middot;10<sup>381</sup> steps",
-    "text": "No halt in the run-length accelerator (proved cycle jumps, best-mode driver: every block size, back window, motif tape and rule option tried, switched when the run stalls)."
+    "value": "10<sup>25,144</sup> steps",
+    "text": "No halt when the map on block counts is run with exact big numbers and exact step counts."
    },
    {
     "level": "kernel",
@@ -284,7 +292,7 @@
    }
   ]
  },
- "summary": "Two-sided bouncer on blocks 1000 | 0001: each round trip adds 1000s on the left and the right end eats a 0001 on two trips of three; when the 0001s run out the tape is rebuilt with about three times as many (main regime proved for all sizes). Lean proves (native_decide, replaying a symbolic class search) that it halts iff two block counts hit the exact line Q = 3P - 16 or Q = 3P - 24 at one of two left-end shapes; not hit in about 1e111 steps. Accelerated run: no halt in 9.14e381 steps.",
+ "summary": "Two-sided bouncer on blocks 1000 | 0001: each round trip adds 1000s on the left and the right end eats a 0001 on two trips of three; when the 0001s run out the tape is rebuilt with about three times as many (main regime proved for all sizes). Lean proves (native_decide, replaying a symbolic class search) that it halts iff two block counts hit the exact line Q = 3P - 16 or Q = 3P - 24 at one of two left-end shapes; not hit in more than 1e25144 steps.",
  "family": "two-sided bouncer, words 1000 | 0001, phases that roughly triple; probable cryptid (halting is whether one orbit of two block counts hits an exact line)",
  "decision": "open"
 }

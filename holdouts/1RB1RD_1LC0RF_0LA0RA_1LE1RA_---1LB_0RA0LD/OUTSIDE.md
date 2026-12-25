@@ -90,6 +90,27 @@ one_sided_word_stack_halt_sound
     (s : GuardedStackState StackMode TokL TokR) (hv : evalOneSidedValid guardSpec s = true) (hh : stepStack s = none) : ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 B> 1 1` | 3 | 1 of 2 cells wrong, 29,958,935 times; always the cell 1 to the left | `step_A_10_halt`, `glc_halt_sound_323` and others |
+| `0 1 1 B> 1 1` | 7 | 1 of 4 cells wrong, 29,466,321 times | `glc_halt_sound_323`, `guarded_list_counter_halt_sound` |
+| `0 1 1 1 1 B> 1 1` | 11 | 1 of 6 cells wrong, 14,786,498 times | `guarded_list_counter_halt_sound` |
+| `0 1 1 1 1 1 1 B> 1 1` | 15 | 1 of 8 cells wrong, 109,276 times | `glc_halt_sound_323`, `guarded_list_counter_halt_sound` |
+| `0 1 1 1 1 1 1 1 1 1 1 B> 1 1` | 23 | 1 of 12 cells wrong, 191 times | `guarded_list_counter_halt_sound` |
+| `0 1 1 1 1 0 0 0 0 0 1 1 0 1 B> 1 1` | 88 | 3 of 15 cells wrong, 97,996 times | `glc_halt_sound_323` |
+| `011111111111111111111111111111111 B> 11` | 67 | 5 of 34 cells wrong, 3 times | `guarded_list_counter_halt_sound` |
+| `0001111100111110011111001111100111110011111001 B> 111000000111110000` | 244 | 5 of 63 cells wrong, once | `glc_halt_sound_323` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- No tape obtained from: `one_sided_word_stack_halt_sound`. Read them in their file.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Skelet 1-like Class 1.
@@ -98,5 +119,4 @@ one_sided_word_stack_halt_sound
 ## Used here
 
 - DeepMind's map ran here for 603,979,775 macro steps (60 seconds, 25 December 2026), no halt (`tools/outside/runs.json`).
-- Deepest run in our ledger: 10^19.3 steps (trusted).
-- DeepMind states a deeper reach (10^60.5).
+- Deepest run in our ledger: 10^100.0 steps (native).

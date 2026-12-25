@@ -83,6 +83,19 @@ stepMacro_tm_none_halts
     ∀ s, ValidState s → stepMacro s = none → ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), 1 ≤ n_h ∧ n_h ≤ 32 ∧ ((evalCfg s) [tm]⊢^{n_h} cfg_h) ∧ (step tm cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 1 1 E> 0` | 3 | 1 of 3 cells wrong, 3,571,401 times | `stepEl_D011_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "The up/down counters' rebuild walk always stops below the top": end of a case we reduce to. For the second machine the shape is the last 3 steps before the halt; the other one was not decoded. Our proof has one direction: no halt unless the orbit reaches the named case. The shape is the tape at the end of such a case. That it halts was never in doubt; what is open is whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v3.v, line 7983](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v3.v#L7983): proved to halt together with `1RB1LE_1RC0RB_1RD0LF_1LA0LC_1LD0LA_---1RB`

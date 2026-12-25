@@ -10,7 +10,7 @@
  "intro": [
   "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on."
  ],
- "asof": "Status as of 10 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
   "<b>The question is open, and the route to a proof has changed.</b> The machine is a binary counter that gains 39 or 42 every 8 sweeps. Lean proves that a halt can only come out of a <em>B-overflow</em> transient (once every second doubling), and that the machine never halts if every such transient ends in a normal sweep again. On 7 December the transients were tabulated with the counter cut out of the tape: the digits a transient leaves are a closed form, 8&middot;&lfloor;(2<sup>w+1</sup> &minus; 7)/81&rfloor;, and the clean-up that follows fails for the first time at width 36 (around 10<sup>22</sup> steps). There a travelling digit pattern crosses the whole block and turns its far end into a small base-3 counter, and the machine never makes a normal sweep again. So the one-lemma route is closed. A model of the whole tape follows the run through this new regime to width 2,359 (beyond 10<sup>700</sup> steps) without a halt. Lean now proves that no halt happens before the flip of width 63,629,140,425 (more than 2<sup>6&middot;10<sup>10</sup></sup> steps); past that width the number the machine writes meets the far end, and what happens there is not known."
  ],
@@ -238,6 +238,12 @@
    "where": "README.md, collision/README.md (\"Arrivals are a row apart\")"
   },
   {
+   "level": "trusted",
+   "title": "No halt to counter width 6,000 (10<sup>3,611</sup> steps), whole tape",
+   "text": "One simulator for the three holdouts with this table keeps the whole tape and the exact step count, and leaps over repeating stretches. It meets the same changes of form as <code>py/rlmodel.py</code>, at the same widths (36, 74, 317), and none after 317. Its 16 flip steps up to 101,213,336,369,863,186 are those of <code>c/odo.c</code>. Compared with the machine itself on this run and on 6,200 random tapes, 2,485 of which halt: no difference. The leaps are checked and argued, not proved.",
+   "where": "<code>tools/trio/trio.cpp</code>, <code>tools/trio/README.md</code>"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "added": true,
@@ -262,7 +268,8 @@
   "python3 holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/py/route.py        # rewrites lean/Route.lean",
   "gcc -O2 -o odo holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/c/odo.c && ./odo 110000000000000000      # exact accelerated run, 2 GB, about 12 minutes",
   "python3 holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/py/block.py halt",
-  "gcc -O2 -o seam holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/c/seam.c && ./seam 9 0 0 200 400000000 7 21 0000 0"
+  "gcc -O2 -o seam holdouts/1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC/c/seam.c && ./seam 9 0 0 200 400000000 7 21 0000 0",
+  "g++ -O2 -o trio tools/trio/trio.cpp -lgmpxx -lgmp && ./trio 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC 500"
  ],
  "explainer": {
   "lede": "Nobody knows. Started on a blank tape, this Turing machine has been followed for 1.1&middot;10<sup>17</sup> steps without stopping. This page runs the real machine in your browser, shows the shape of its run, and lists what is known, each result marked by what it rests on.",

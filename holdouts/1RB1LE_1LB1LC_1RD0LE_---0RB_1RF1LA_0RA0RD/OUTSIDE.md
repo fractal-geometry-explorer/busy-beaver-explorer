@@ -193,6 +193,28 @@ stepsToClosed_F_d1
     (a b c : ℕ) : StepsToClosed target ps (cfg_F 1 a b c)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `F> 1 0` | 1 | 1 of 1 cells wrong, 19,813 times | `halt_F_a1` |
+| `0 0 E> 0 0 0 0 0` | 23 | 3 of 6 cells wrong, 6,784 times | `halt_E_q1_a0_b0_c0` |
+| `0 0 1 F> 1 1 1 1 1 0` | 28 | 1 of 8 cells wrong, 33 times | `halt_F_odd_d0` |
+| `0 0 1 F> 1 1 1 1 1 1 1 0` | 36 | 1 of 10 cells wrong, 31 times | `halt_F_odd_d0` |
+| `0 0 1 F> 1 1 1 1 1 1 1 1 1 0` | 44 | 1 of 12 cells wrong, 30 times | `halt_F_odd_d0` |
+| `0 0 1 F> 1 1 1 1 1 1 1 1 1 1 1 0` | 52 | 1 of 14 cells wrong, 29 times | `halt_F_odd_d0` |
+| `0 0 1 F> 1 1 1 1 1 1 1 1 1 1 1 1 1 0` | 60 | 1 of 16 cells wrong, 28 times | `halt_F_odd_d0` |
+| `0 0 1 F> 1 1 1 1 1 1 1 1 1 1 1 1 1 1 1 0` | 68 | 1 of 18 cells wrong, 27 times | `halt_F_odd_d0` |
+
+2 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "Epoch maps that halt when m runs out": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv.v, line 1684](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv.v#L1684): proved to halt together with `1LB1RE_1RB1RC_1LD0RE_---0LB_1LF1RA_1LF0LD`

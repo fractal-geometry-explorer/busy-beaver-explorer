@@ -48,7 +48,7 @@ def nxt(m, j, ns):
 
 def hard(m, a, r, n):
     """(kind, next start) of the hard round X(m, v(m) + 1, [a] + r + [n]): `HardNext`; ('halt', None): `Fatal`;
-    (None, None) for the sizes not covered: `Exact`"""
+    (None, None) for the sizes not covered: `Exact` (lean/RoundMap.lean)"""
     v, w, b, s = V[m], V[m + 1], V[m + 3], sum(r)
     n2, r2 = n + a + s, r + [n + 1]
     if a == w - 1:
@@ -63,6 +63,12 @@ def hard(m, a, r, n):
     if b + 1 <= a <= 2 * b - 2:
         n4, r4 = n3 + a - b + sum(r3), r3 + [n3 + 1]
         return 'upper', (m + 1, 1, [a + 1] + r4 + [2 * n4 + 1 + sum(r4) + 2 * b - a - 2])
+    if a == w:                                    # the first block merges with the next one
+        x, *rest = r + [n + 1]
+        return 'merge', (m, v + 2, [w + 1 + x] + rest + [n + w + s + w + v + 4])
+    if a == b - 1:
+        x, *rest = r3
+        return 'mergetop', (m + 1, 1, [a + 1 + x] + rest + [n3 + a + 3])
     return ('halt', None) if a >= 2 * b and m else (None, None)
 
 
@@ -124,10 +130,11 @@ def check_hard(count):
     while sum(kinds.values()) < count:
         m = rng.choice([1, 1, 2])
         w, b = V[m + 1], V[m + 3]
-        a = rng.choice([w - 1, rng.randint(w + 2, b - 3), b - 2, rng.randint(b + 1, 2 * b - 2), 2 * b + rng.randint(0, 9)])
+        a = rng.choice([w - 1, w, rng.randint(w + 2, b - 3), b - 2, b - 1, rng.randint(b + 1, 2 * b - 2),
+                        2 * b + rng.randint(0, 9)])
         r, n = [rng.randint(1, 5) for _ in range(rng.randint(0, 2))], rng.randint(3, 5)
         k, t = hard(m, a, r, n)
-        assert reaches((m, V[m] + 1, [a] + r + [n]), t, 10**8), (m, a, r, n, t)
+        assert reaches((m, V[m] + 1, [a] + r + [n]), t, 2 * 10**8), (m, a, r, n, t)
         kinds[k] = kinds.get(k, 0) + 1
     print('random hard rounds, each next round start or halt reached exactly:', kinds)
 

@@ -63,6 +63,21 @@ segmented_system_closed
     (s : SegState) (hv : ValidSeg s) : ∃ cfg', ((evalCfg s) [target_tm]⊢⁺ cfg') ∧ ((∃ s', ValidSeg s' ∧ cfg' = evalCfg s') ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `A> 0 1` | 1 | 1 of 1 cells wrong, 49,920,949 times | `step_AL_after_drain_halts`, `step_AL_halts` |
+| `F> 0 0 1` | 2 | 1 of 2 cells wrong, 676 times | `step_FR00_halts` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- No tape obtained from: `step_EL_halts`, `step_DL_halts`, `step_DR00_halts`, `step_ER000_halts`. Read them in their file.
+- Against our open condition "Hole-wandering blocks: the arithmetic machine stays in its domain": end of a case we reduce to. The shapes are the last two steps before the halt. Our proof needs three events in a row much earlier; no shape reaches back that far.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 7050](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L7050): proved to halt together with `1RB0RF_1RC0LB_0RD---_0RE0RA_1LE0LF_0LB1LF`

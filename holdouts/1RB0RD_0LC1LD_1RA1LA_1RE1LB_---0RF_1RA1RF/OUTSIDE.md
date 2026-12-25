@@ -144,6 +144,28 @@ sweep_AR_succ_odd
     (L R' : List ℕ) (k d : ℕ) : (cfg_AR ((2 * k + 1) :: L) ((d + 1) :: R')) [target_tm]⊢⁺ (cfg_BR (bumpHead (bumpHead L)) (List.replicate (k + 1) 0 ++ (d :: R')))
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `A> 1 0 0` | 2 | 1 of 2 cells wrong, 21,117,788 times | `rule_AR_zero_nil`, `counterexample_validStack41_AR_zero_nil_halts` |
+| `F> 1 1 0 1 0 0` | 5 | 1 of 5 cells wrong, 6,282,705 times | `counterexample_validStack41_FL_d_zero_halts` |
+| `A> 1 0 1 0 1 0 0` | 6 | 1 of 6 cells wrong, 1,656,110 times | `counterexample_validStack41_AR_odd_zeros_halts` |
+| `F> 1 1 1 0 1 0 0` | 6 | 1 of 6 cells wrong, 3,724,288 times | `counterexample_validStack41_FL_d_zero_halts` |
+| `0 1 1 B> 1 0 1 0 0` | 10 | 1 of 7 cells wrong, 1,604,360 times | `counterexample_validStack41_BR_one_d_zero_halts` |
+| `F> 1 1 1 1 0 1 0 0` | 7 | 1 of 7 cells wrong, 2,420,816 times | `counterexample_validStack41_FL_d_zero_halts` |
+| `0 1 1 B> 1 1 0 1 0 0` | 11 | 1 of 8 cells wrong, 21 times | `counterexample_validStack41_BR_one_d_zero_halts` |
+| `F> 1 1 1 1 1 0 1 0 0` | 8 | 1 of 8 cells wrong, 1,555,738 times; always the cell 8 to the right | `counterexample_validStack41_FL_d_zero_halts` |
+
+18 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- This machine can only halt on untouched tape at the right end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Spaghetti.

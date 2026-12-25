@@ -141,6 +141,10 @@ published for that machine (DeepMind, busycoq, the wiki, the tracker, other repo
 [`tools/outside/README.md`](../tools/outside/README.md). Which reductions nothing here uses yet:
 [`OUTSIDE_USAGE.md`](OUTSIDE_USAGE.md).
 
+[`HALT_SHAPES.md`](HALT_SHAPES.md) lists the short tape patterns that DeepMind proves halting, for 321 machines, and says for each
+entry of the "one lemma away" board what they give. **Before you hunt for a halt**, look at the machine's patterns in its
+`OUTSIDE.md`: for 267 machines every halt passes one of them.
+
 `external.json` holds, for every machine, what is known from outside its own ledger: Rocq proofs in open pull requests
 of ccz181078/busycoq and the ones merged into its BB6 branch (84 holdouts merged by 27 November 2026, BB6 head
 70a1ffc; most were compiled here from the pull requests), the class and the cryptid label the community tracker gives

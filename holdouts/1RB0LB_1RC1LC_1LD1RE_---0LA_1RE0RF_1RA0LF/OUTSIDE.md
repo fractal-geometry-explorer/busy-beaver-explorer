@@ -145,6 +145,25 @@ mode_AB_n_n_closed
     (L R : List (ℕ × ℕ)) : ∃ cfg', ((cfg_AB_n_n L R) [target_tm]⊢⁺ cfg') ∧ (IsInStackSystem cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 C> 0` | 1 | 1 of 1 cells wrong, 29,462,909 times | `validStack71_halt_CB_nil` |
+| `0 0 B> 1` | 2 | 1 of 2 cells wrong, 18,588,021 times | `validStack71_halt_BR_nil_cons` |
+| `0 0 1 A> 1` | 3 | 1 of 3 cells wrong, 18,593,712 times | `validStack71_halt_AR_zero_zero_nil`, `validStack71_halt_AR_two_sweep` |
+| `0 0 1 1 1 0 1 A> 1` | 7 | 1 of 7 cells wrong, 2,571,974 times | `validStack71_halt_AR_two_sweep` |
+| `0 0 1 1 1 0 1 1 1 0 1 A> 1` | 11 | 2 of 11 cells wrong, 24,849 times | `validStack71_halt_AR_two_sweep` |
+| `0 0 1 1 1 0 1 1 1 0 1 1 1 0 1 A> 1` | 15 | 2 of 15 cells wrong, 3,095 times | `validStack71_halt_AR_two_sweep` |
+| `0 0 1 1 1 0 1 1 1 0 1 1 1 0 1 1 1 0 1 A> 1` | 19 | 3 of 19 cells wrong, 3,843 times | `validStack71_halt_AR_two_sweep` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- This machine can only halt on untouched tape at the left end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Unknown.

@@ -143,6 +143,24 @@ tok_CL_0_cons
     (k1 : ℕ) (K2 : List ℕ) (L3 : List (ℕ × ℕ)) (R : List ℕ) : (tok_CL (0 :: k1 :: K2) L3 R) [target_tm]⊢⁺ tok_ER ((k1 + 1) :: K2) L3 R
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `C> 0 0` | 1 | 1 of 1 cells wrong, 38,574,978 times | `validStack558_halt_CL_nil_nil` |
+| `A> 1 0 0` | 2 | 1 of 2 cells wrong, 28,679,548 times | `validStack558_halt_AR_0_n_zero_nil` |
+| `E> 1 1 0 0` | 3 | 1 of 3 cells wrong, 28,686,465 times | `tok_ER_1_nil` |
+| `B> 1 0 1 0 0` | 6 | 1 of 4 cells wrong, 23,662,943 times | `validStack558_halt_BR_zero_zero` |
+| `1 0 1 D> 1 0` | 9 | 1 of 4 cells wrong, 233,362 times; always the cell 1 to the right | `validStack558_halt_DL_one_zero_nil` |
+| `A> 1 0 1 1 0 0` | 5 | 1 of 5 cells wrong, 5,023,522 times | `validStack558_halt_AR_0_n_zero_one` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- This machine can only halt on untouched tape at the right end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_RegularPairs.v, line 346](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_RegularPairs.v#L346): `guarded:  c0 -[tm]->* (F,(l,1,r)) -> exists t,l=[0;1]*>t`

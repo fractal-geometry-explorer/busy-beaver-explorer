@@ -67,6 +67,28 @@ step_none_halts_aux
     (s : GuardedStackState StackMode TokL TokR) (hv : evalOneSidedValid guardSpec s = true) (hnone : stepStack s = none) : ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg s) [target_tm]⊢^{n_h} cfg_h) ∧ (step target_tm cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `F> 0` | 0 | never in this state on this cell | `step_none_halts_aux` |
+| `0 0 B> 0` | 2 | 1 of 2 cells wrong, 76 times; always the cell 1 to the left | `step_none_halts_aux` |
+| `0 0 F> 1` | 2 | 2 of 2 cells wrong, 23 times | `step_none_halts_aux` |
+| `0 0 1 1 1 0 B> 0 1 1 1 1 1 1 1 1 0 0` | 27 | 5 of 16 cells wrong, once | `step_none_halts_aux` |
+| `00000011101110 B> 00000001111100` | 256 | 11 of 27 cells wrong, once | `step_none_halts_aux` |
+| `000011101110 B> 000111111111111100` | 114 | 11 of 29 cells wrong, once | `step_none_halts_aux` |
+| `000000111011101110 B> 00110101010111100` | 215 | 12 of 34 cells wrong, 3 times | `step_none_halts_aux` |
+| `000000001110111011101110 B> 000111111100` | 404 | 15 of 35 cells wrong, 3 times | `step_none_halts_aux` |
+
+1 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 21850](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L21850): proved to halt together with `1LB1LA_1RC0LA_1LE1RD_1RE0RD_1LF0RB_---1LE`

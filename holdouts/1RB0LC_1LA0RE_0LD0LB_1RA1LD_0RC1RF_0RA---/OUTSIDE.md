@@ -74,6 +74,24 @@ halt_sound_canon
     (s : GuardedStackState StackMode TokL TokR) (hs : evalOneSidedValid guardSpec s = true) (hnone : stepStack s = none) : ∃ (n_h : ℕ) (cfg_h : Cfg (Fin 2) (Fin 6)), n_h ≤ 64 ∧ ((evalStackCfg735 s) [tm735]⊢^{n_h} cfg_h) ∧ (step tm735 cfg_h).isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `E> 1 1` | 1 | 1 of 1 cells wrong, 134,749 times | `step_none_halts_of_validLR`, `halt_sound_canon` |
+| `A> 0 1 1 1` | 3 | 1 of 3 cells wrong, 268,844 times | `step_none_halts_of_validLR`, `halt_sound_canon` |
+| `0 B> 0 1 1` | 4 | 2 of 3 cells wrong, 410,173 times | `step_none_halts_of_validLR`, `halt_sound_canon` |
+| `0 0 1 1 B> 0 1 1` | 12 | 1 of 6 cells wrong, 328 times | `step_none_halts_of_validLR`, `halt_sound_canon` |
+| `1 1 1 B> 0 0 0 1 1 1` | 15 | 1 of 8 cells wrong, 133,923 times; always the cell 5 to the right | `step_none_halts_of_validLR`, `halt_sound_canon` |
+| `0 0 0 0 0 0 0 0 0 0 0 0 0 0 B> 0 0 0 0 0 0 0 1` | 231 | 2 of 21 cells wrong, 490 times | `step_none_halts_of_validLR`, `halt_sound_canon` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Chaotic Bell Class 3.

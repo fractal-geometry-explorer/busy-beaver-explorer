@@ -83,12 +83,12 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. It has a twin, which differs only in what A does on a 1. This page lists what is established, sorted by what each result rests on; the counter at its left end is understood, the work zone that drives it is not.</p>
-    <p class="asof">Status as of 6 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> It halts only when F reads a 1, which has not happened in 5&middot;10<sup>11</sup> steps. The tape holds a binary counter at the left end, a second binary counter in the middle whose overflow increments it, and a tail at the right that the middle counter reads at every count. Lean proves the increment of the left counter, the reset, carry and settle rules of the middle one, and what one read does to the tail: the tail is a base-3 counter written in 3-cell digits, and a read adds one to it. Lean also proves that every read of a tail of digits and markers <code>0101</code> ends, and that a carry reaching a row of k markers passes on as 2^(k-1) increments of the digits beyond. Not proved: that every count makes exactly one such read, and, for the overflows that meet a one, what the read they start does to the tail (Lean has what an overflow does at the left end). A halt could only come from these.</p>
+      <p><b>The question is open.</b> It halts only when F reads a 1, which has not happened in 10<sup>99</sup> steps (5&middot;10<sup>11</sup> of them by direct simulation). The tape holds a binary counter at the left end, a second binary counter in the middle whose overflow increments it, and a tail at the right that the middle counter reads at every count. Lean proves the increment of the left counter, the reset, carry and settle rules of the middle one, and what one read does to the tail: the tail is a base-3 counter written in 3-cell digits, and a read adds one to it. Lean also proves that every read of a tail of digits and markers <code>0101</code> ends, and that a carry reaching a row of k markers passes on as 2^(k-1) increments of the digits beyond. Not proved: that every count makes exactly one such read, and, for the overflows that meet a one, what the read they start does to the tail (Lean has what an overflow does at the left end). A halt could only come from these.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -192,6 +192,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>tmrun 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 500000000000</code></p>
       </div>
       <div class="card">
+        <h3>No halt in the first 10<sup>99</sup> steps</h3>
+        <p>DeepMind's proved step rules (a word that the head reads and a stack of tokens), with our own jump over many visits to the stack and exact step counts: 75,383 rules and jumps in 400 seconds. The jump: a block of m tokens 2 above a token 0 stays as it is and passes 2, 7, 24, 82, &hellip; visits on for each visit it gets (m = 1, 2, 3, 4), so the stack is a row of binary counters and multipliers. The jump is tested, not proved: 3,000 random configurations, and more than 690 whole tapes of the run up to 8.8&middot;10<sup>9</sup> steps, agree with the direct run in tape and step count.</p>
+        <p class="where"><code>tools/outside/counters/multiplier.py</code>, <code>tools/outside/counters/run.py run 400 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---</code></p>
+      </div>
+      <div class="card">
+        <h3>What must happen before a halt</h3>
+        <p>A halt needs the word to begin <code>10111</code>. The word began <code>1011</code>, one cell from that, 878 times in the 10<sup>99</sup> steps, about 9 times for each factor of ten, the last time after 10<sup>99</sup> steps. The run could only get there after a visit that empties the whole stack while the word begins <code>011</code>: on every stack of up to 5 tokens and every word of up to 7 cells, no other step makes a <code>111</code> behind the front of the word (tested, not proved for longer ones). That has not happened so far as followed: in the first 10<sup>61</sup> steps, 122 visits ran the stack dry: 116 on a blank word, and 6 on a word that began 1101, 001, 0001 (three times) or 0100.</p>
+        <p class="where"><code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/dryvisits.py</code></p>
+      </div>
+      <div class="card">
         <h3>Where the twins differ</h3>
         <p>In the first 10<sup>9</sup> steps A reads a 1 only 17 times, always with 0s on both sides; F reads only 0s, followed by a 0 except 16 times.</p>
         <p class="where"><code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/c/ctx.c</code></p>
@@ -266,6 +276,9 @@ python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/gen_overflow.py 1R
 gcc -O2 -o lcnt holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/c/lcnt.c &amp;&amp; ./lcnt 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 17000000000 1000000000 2
 gcc -O2 -o a1 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/c/a1.c &amp;&amp; ./a1 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 20000000000
 ./tmrun 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 500000000000
+python3 tools/outside/counters/run.py check 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---
+python3 tools/outside/counters/run.py run 400 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---
+python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/dryvisits.py
 gcc -O2 -o tailwin holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/c/tailwin.c &amp;&amp; ./tailwin 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 20000000000 250000000 150000 &gt; win.txt &amp;&amp; python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/tailcheck.py win.txt &amp;&amp; python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/cyclecheck.py win.txt</code></pre>
   </section>
   <footer>

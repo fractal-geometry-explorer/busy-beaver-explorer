@@ -48,12 +48,25 @@ running parity of what they receive. This is the structure that decided `1RB0RF_
 walks every level (`c/parity_levels.cpp`) agrees with the raw machine on 1,500 of 1,500 levels (`py/parity_check.py`, 1.5*10^9 raw steps), and the fast program agrees
 with the slower one on the tokens used and the next 64 bits of the signal at levels 655,360, 1,015,808 and 1,998,848.
 
-**No halt in the first 200,000,000 levels.** That is more than 6*10^17 steps: when the front leaves level M, each settled
+**No halt in the first 800,000,000 levels.** That is more than 9*10^18 steps: when the front leaves level M, each settled
 level m has passed at least 1.923 (M - m) tokens at 16 steps each, together 15.4 M^2 steps (the raw machine takes about 4.3
 times that, measured from 10^6 to 10^10 steps). The rule and the bound are computations, not Lean theorems.
-**Whether a halt is possible at all is open**: random signals in place of the machine's own also ran without a halt
-(three runs of 100 million levels each), and automata built from the front's behaviour (up to 47 classes) do not exclude
-one. If the machine halts, the Lean proof of the solved machine is the template.
+The machine's own signal looks like a random one to the front: three random signals of 100 million levels each used the same
+number of tokens a level (1.923) and reached the same depth of rollback, also without a halt.
+
+### Can the left half halt at all?
+
+Yes, for some signals. `c/halting_signal_search.cpp` feeds the left half random tokens and keeps the rarest tapes; it finds
+signals of about 100 to 250 tokens after which the start tape halts, with every earlier answer the normal one.
+`py/halting_signals.py` replays three of them on the plain machine table. So **no set of left halves that is closed under
+both tokens and contains the start tape can exclude the halt**: a proof that the machine never halts has to use the actual
+signal, 1/(1 + x)^L modulo 2, not just the shape of the left half.
+
+Such signals are rare: they have to build up words that the front hardly ever holds (two of the three pass through 8 ones
+in a row; runs of 5 and 6 ones are already about 20 and 45 times rarer than runs one shorter). A weighted sampling
+estimates the chance that a random signal halts within its first few hundred tokens; three runs gave 10^-20, 2*10^-17 and
+2*10^-16, and no rate for later tokens was obtained. Such a sampling tends to come out too low, so this is only a rough guide, but it says that following more levels (170,000 a second) is very unlikely to meet the halt. If the signal
+behaves like a random one forever, the machine does halt, far out of reach.
 
 ## What is established
 
@@ -98,8 +111,8 @@ is the unsettled front of 60 to 300 cells at the left end: a set of fronts close
 
 Open. Next: the D0 contexts are very lopsided (`0 1 0` in 79% of cases), which suggests a local invariant around
 D's rightward runs; try a CTL whose states remember the last few cells D has erased. Later: the tape itself looks
-chaotic. (Since 25 December: it is linear behind the front, see above. Next: show that the front never answers c with B on
-`11`, or follow the levels to a halt.)
+chaotic. (Since 25 December: it is linear behind the front, see above. A local or regular
+invariant of the left half cannot work, because some signals make it halt. What is left is an argument about the signal itself.)
 
 ## Files
 
@@ -110,6 +123,7 @@ chaotic. (Since 25 December: it is linear behind the front, see above. Next: sho
 | `lean/Rules.lean` | shift rules for any count (kernel, written by `tools/py/bbtools/symtm.py`) |
 | `c/parity_front.cpp` | follows the left end level by level, with jumps modulo 2; can save and resume |
 | `c/parity_levels.cpp`, `c/bond_letters.c`, `py/parity_check.py` | the slow reference without jumps, the raw letters, and their comparison (10 seconds) |
+| `c/halting_signal_search.cpp`, `py/halting_signals.py` | finds signals that make the left half halt; replays three of them |
 | `c/longrun.c` | the run from blank tape, with the tape's extent at powers of ten |
 | `c/runhist.c` | the run lengths of the tape at every moment the head reaches a new cell |
 | `c/trfreq.c` | how often each transition is used |

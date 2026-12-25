@@ -77,6 +77,20 @@ stack_system_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : IsInStackSystem1 cfg) : ∃ cfg', (cfg [target]⊢⁺ cfg') ∧ (IsInStackSystem1 cfg' ∨ (step target cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 D> 0` | 1 | 1 of 1 cells wrong, 338,665 times | `rule_D_nil` |
+| `0 1 D> 0 1 0 1` | 7 | 1 of 5 cells wrong, 2,526 times | `rule_D_zero_zero_cons` |
+
+- Not shown to be complete: there may be other ways to halt.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv.v, line 1828](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv.v#L1828): proved to halt together with `1RB0LE_1RC0RF_1RD---_0LA1RB_1RB1LE_1LD1RF`

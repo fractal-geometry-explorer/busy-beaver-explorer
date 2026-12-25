@@ -97,6 +97,19 @@ rule_B_cons
     (a d : ℕ) (L R : List ℕ) : (cfgB (a :: L) (d :: R)) [target]⊢⁺ (encode (.CR d a L (bump1 R).1 (bump1 R).2))
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 1 1 C> 0 1` | 7 | 1 of 4 cells wrong, 1,509 times | `halt_CR_one_succ` |
+
+- Not shown to be complete: there may be other ways to halt.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 460](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L460): proved to halt together with `1LB1RA_0RA0LC_0LD0LE_1RC1LD_1RE1RF_1RB---`

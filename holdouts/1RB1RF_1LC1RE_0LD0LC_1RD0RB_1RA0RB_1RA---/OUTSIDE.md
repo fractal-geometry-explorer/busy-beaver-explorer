@@ -81,6 +81,13 @@ sweepErW001
     (L : List (TokL × ℕ)) (d : ℕ) (rest : List (OldTokR × ℕ)) : (oldEvalCfg (mkOldSys .ER L ((.W001, d) :: rest))) [tm]⊢^{3 * (d + 1)} oldEvalCfg (mkOldSys .ER (pushO1 (3 * d + 2) L) rest)
 ```
 
+### Tapes they prove halting
+
+- No tape obtained from: `oldStepMacro_tm_none_halts`. Read them in their file.
+- Against our open condition "No anomaly with a gap 3q pending, and no word-end collision with too much fuel": no tape obtained. The statement speaks about their step function on an index we could not sample. By its text it only repeats that the machine halts where their map stops.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v3.v, line 7929](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v3.v#L7929): proved to halt together with `1LB1LF_1RC1LE_0RD0RC_1LD0LB_0RA0LB_1LA---`

@@ -144,6 +144,25 @@ validStack6_step_closed
     (m : StackMode) (L R : List ℕ) (hv : ValidStack6 m L R) : ((m = .BR ∨ m = .AR) ∧ R = [0]) ∨ ∃ m' L' R', ((evalStackCfg1 m L R) [target_tm]⊢⁺ (evalStackCfg1 m' L' R')) ∧ ValidStack6 m' L' R'
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `A> 1 0 0` | 2 | 1 of 2 cells wrong, 16,242,620 times; always the cell 2 to the right | `rule_AR_zero_halt`, `validStack6_halt_AR_zero` |
+| `B> 1 0 0` | 2 | 1 of 2 cells wrong, 12,979,915 times | `rule_BR_zero_halt`, `validStack6_halt_BR_zero` |
+| `B> 0 1 1 0 0` | 4 | 1 of 4 cells wrong, 6,514,762 times | `validStack6_halt_B_one` |
+| `A> 1 0 1 1 1 0 0` | 6 | 1 of 6 cells wrong, 9,594 times | `validStack6_halt_AR_zero_two` |
+| `B> 0 1 0 1 1 0 0` | 6 | 1 of 6 cells wrong, 3,117,826 times | `validStack6_halt_B_zero_one` |
+| `B> 1 0 1 1 1 0 0` | 6 | 1 of 6 cells wrong, 263,258 times; always the cell 6 to the right | `validStack6_halt_BR_zero_two` |
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- Against our open condition "The head never comes back to the right end": already in our reduction. All shapes stand at the right end of the tape, as our theorem says they must. How deep the trips go is not in them.
+- This machine can only halt on untouched tape at the right end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/RWL_mod_v5.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/RWL_mod_v5.v): the same table started in another state.

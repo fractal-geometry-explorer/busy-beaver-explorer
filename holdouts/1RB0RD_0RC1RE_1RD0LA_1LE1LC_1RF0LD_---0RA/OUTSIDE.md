@@ -105,6 +105,29 @@ step_C
     (c b a d : ℕ) : ∃ cfg', ReachesPlus target (cfg_C c b a d) cfg' ∧ (IsInPatternSet ps cfg' ∨ (step target cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 1 0 1 0 C> 0 0 0 0` | 17 | 1 of 9 cells wrong, 7,828 times | `step_pure_C_a0_even` |
+| `0 0 1 0 1 0 1 0 1 0 C> 0 0 0 0` | 25 | 1 of 13 cells wrong, 7,828 times | `step_pure_C_a0_even` |
+| `0 0 1 0 1 0 1 0 1 0 1 0 1 0 C> 0 0 0 0` | 33 | 1 of 17 cells wrong, 7,817 times; always the cell 14 to the left | `step_pure_C_a0_even` |
+| `0 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 1 0 C> 0 0 0 0` | 41 | 1 of 21 cells wrong, 7,817 times; always the cell 18 to the left | `step_pure_C_a0_even` |
+| `0010101010101010101010 C> 0000` | 49 | 1 of 25 cells wrong, 7,808 times | `step_pure_C_a0_even` |
+| `00101010101010101010101010 C> 0000` | 57 | 1 of 29 cells wrong, 7,807 times; always the cell 26 to the left | `step_pure_C_a0_even` |
+| `001010101010101010101010101010 C> 0000` | 65 | 1 of 33 cells wrong, 7,798 times; always the cell 30 to the left | `step_pure_C_a0_even` |
+| `0010101010101010101010101010101010 C> 0000` | 73 | 1 of 37 cells wrong, 7,798 times; always the cell 34 to the left | `step_pure_C_a0_even` |
+
+22 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "Small reductions to a two- or three-number orbit": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+- This machine can only halt on untouched tape at the right end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Other repositories
 
 - [rwst/bbchallenge: 1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA](https://github.com/rwst/bbchallenge/tree/a9581b9/1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA) (2 files name this machine)

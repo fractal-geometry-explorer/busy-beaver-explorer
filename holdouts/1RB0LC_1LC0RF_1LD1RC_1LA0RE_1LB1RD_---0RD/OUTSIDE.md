@@ -91,6 +91,28 @@ validStack776_step_closed
     (cfg : Cfg (Fin 2) (Fin 6)) (h : ValidStack776 cfg) : ∃ cfg', (cfg [target_tm]⊢⁺ cfg') ∧ (ValidStack776 cfg' ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 D> 0 0` | 3 | 1 of 2 cells wrong, 84,617 times | `mode_DR_n_n_nil_nil_halts`, `mode_D0_00_n_nil_R_halts` and others |
+| `0 0 C> 0 0 0` | 8 | 1 of 4 cells wrong, 39,482 times; always the cell 2 to the right | `counterexample_validStack_CR_nil_nil_halts` |
+| `0 D> 0 1 0 0` | 7 | 1 of 4 cells wrong, 58,083 times | `mode_D0_00_n_zero_run_halts` |
+| `0 D> 0 1 0 1 0 0` | 11 | 1 of 6 cells wrong, 12,948 times; always the cell 4 to the right | `mode_D0_00_n_zero_run_halts` |
+| `0 D> 0 1 0 1 0 1 0 0` | 15 | 2 of 8 cells wrong, 8,442 times | `mode_D0_00_n_zero_run_halts` |
+| `0 D> 0 1 0 1 0 1 0 1 0 0` | 19 | 2 of 10 cells wrong, 3 times | `mode_D0_00_n_zero_run_halts` |
+| `0 D> 0 1 0 1 0 1 0 1 0 1 0 0` | 23 | 3 of 12 cells wrong, 3,736 times | `mode_D0_00_n_zero_run_halts` |
+| `0 D> 0 1 0 1 0 1 0 1 0 1 0 1 0 0` | 27 | 3 of 14 cells wrong, once | `mode_D0_00_n_zero_run_halts` |
+
+1 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- This machine can only halt on untouched tape at the right end (`holdouts/HALT_SIDE.md`), so a shape matters only when it stands at that end. Every shape listed can stand there, so none is ruled out.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Chaotic 1dCA-like in bouncer.

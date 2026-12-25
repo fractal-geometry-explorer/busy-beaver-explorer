@@ -143,6 +143,28 @@ stack_transfer
     (∃ (m m' : StackMode) (x : ℕ) (g : ℕ → ℕ) (f : List ℕ → List ℕ), (∀ s, s.length ≤ (f s).length) ∧ ∀ z L R, ReachesPlus target_tm (evalStackCfg1 m (x :: z :: L) R) (evalStackCfg1 m' (g z :: L) (f R))) ∨ (∃ (m m' : StackMode) (x : ℕ) (g : ℕ → ℕ) (f : List ℕ → List ℕ), (∀ s, s.length ≤ (f s).length) ∧ ∀ z L R, ReachesPlus target_tm (evalStackCfg1 m L (x :: z :: R)) (evalStackCfg1 m' (f L) (g z :: R)))
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `E> 0 0` | 2 | 1 of 1 cells wrong, 21,434,070 times | `rule_E_nil` |
+| `A> 0 1 0 0` | 6 | 1 of 3 cells wrong, 21,366,780 times | `a_zero_bottom_halts` |
+| `E> 0 1 0 1 0 0` | 8 | 1 of 5 cells wrong, 21,356,015 times | `d_even_zero_bottom_halts`, `e_even_zero_bottom_halts` |
+| `E> 0 1 1 1 0 1 0 0` | 10 | 1 of 7 cells wrong, 28 times | `d_even_zero_bottom_halts`, `e_even_zero_bottom_halts` |
+| `E> 0 1 1 1 1 1 0 1 0 0` | 12 | 1 of 9 cells wrong, 10,506 times | `d_even_zero_bottom_halts`, `e_even_zero_bottom_halts` |
+| `0 1 1 0 1 A> 0 1 1 1 0 0` | 42 | 2 of 10 cells wrong, 30 times | `counterexample_A_two_erodes_and_halts` |
+| `E> 0 1 1 1 1 1 1 1 0 1 0 0` | 14 | 1 of 11 cells wrong, 14 times | `d_even_zero_bottom_halts`, `e_even_zero_bottom_halts` |
+| `E> 0 1 1 1 1 1 1 1 1 1 0 1 0 0` | 16 | 1 of 13 cells wrong, 193 times | `d_even_zero_bottom_halts`, `e_even_zero_bottom_halts` |
+
+2 longer shapes from the same statements are left out.
+
+- **Complete:** every halt passes one of these shapes (backward search from the undefined transition), so the machine halts exactly when it reaches one.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## Wiki and community tracker
 
 - Tracker class: Chaotic Ack-like Bell.

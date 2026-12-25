@@ -192,17 +192,16 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <div class="wrap">
 <header class="hero">
   <p class="crumb"><a href="../index.html">Busy Beaver Explorer</a> / holdouts / 1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF / explained</p>
-  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 5 December 2026.</span>
+  <span class="eyebrow">A 6-state Busy Beaver machine · Status as of 25 December 2026.</span>
   <h1>Does this machine ever halt?</h1>
   <p class="machine-id">1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF</p>
   <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
-  <div class="col"><p class="lede">Nobody knows. A binary counter next to a fixed cell gets 1 at each visit of the head, and each visit also travels far to the right to update a second, nested counter. The one way to stop needs state D to read two 1s in a row, which has never happened.</p></div>
+  <div class="col"><p class="lede">Nobody knows. The machine runs a binary counter, and each round it drops one flaw into it, which the counter pushes along the tape until it disappears. The machine can only stop if two flaws meet, and so far every flaw has disappeared in its own round.</p></div>
   <div class="facts">
-    <div class="fact"><span class="ev c">Computed</span><b>2.37&middot;10<sup>10</sup> steps</b><span class="small">No halt in the run-length accelerator (proved cycle jumps, blocks of 4, a back symbol).</span></div>
-    <div class="fact"><span class="ev k">Kernel</span><b>31 rules</b><span class="small">Event rules proved in Lean for every size.</span></div>
-    <div class="fact"><span class="ev c">Computed</span><b>44.7%</b><span class="small">Of the 13.8 million events of 3&middot;10<sup>9</sup> steps follow them.</span></div>
+    <div class="fact"><span class="ev c">Computed</span><b>10<sup>91,869</sup> steps</b><span class="small">No halt in 200,000 rounds; every flaw died in its round.</span></div>
+    <div class="fact"><span class="ev k">Kernel</span><b>2 flaws</b><span class="small">are needed for a halt. A tape with one cannot halt.</span></div>
+    <div class="fact"><span class="ev k">Kernel</span><b>1 statement</b><span class="small">is left: if every flaw dies in its round, the machine never halts.</span></div>
     <div class="fact"><span class="ev k">Kernel</span><b>D&gt; 1 1</b><span class="small">From it the machine halts (Lean <code>halt_ctx</code>); every halt passes through it (from the table).</span></div>
-    <div class="fact"><span class="ev c">Computed</span><b>0</b><span class="small">Times D had <code>1 1</code> ahead in 3&middot;10<sup>9</sup> steps.</span></div>
   </div>
   <div class="else" aria-label="Other proofs and outside reports">
     <div class="proof wide"><strong>An odometer reduction in DeepMind's Lean, compiled here (halting stays open)</strong><a href="https://github.com/google-deepmind/cryptids/blob/272ee41/BusyBeaver/BB6/Accelerations/OdometerReduction/M_1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RFHHH_0LC0LF.lean">M_1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RFHHH_0LC0LF.lean</a> in <a href="https://github.com/google-deepmind/cryptids/pull/85">google-deepmind/cryptids pull request 85</a> (Tom Zahavy, commit <code>272ee41</code>, 7 December 2026; merged into their main branch on 7 December 2026, merge commit <code>272ee41</code>) proves <code>HasOdometerReduction target</code>: from blank tape the run enters a closed system in which one half of the tape holds a mixed-radix odometer, a stack of short digit words whose value doubles, doubles and adds one, or is divided by a base of at least 2 as words are pushed, and counts down by one on each return, closed under the machine's steps up to halting. This turns the question into one about that system; it does not say whether the machine halts. We built it with Lean v4.35.0-rc4 on 8 December 2026 at their commit <code>272ee41</code>: the theorem <code>BusyBeaver.M_1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RFHHH_0LC0LF.is_odometer_cryptid</code> rests only on the axioms propext, Classical.choice, Quot.sound, and its transition table was checked against this machine. The file merged into their main branch is identical to the one built here. <details class="detail"><summary>Their description of the reduction</summary>
@@ -218,7 +217,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div><span class="ev h">Heuristic</span> evidence and estimates</div>
     <div><span class="ev o">Open</span> not known</div>
   </div>
-  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#shape">The shape of the run</a><a href="#engine">A counter and a long errand</a><a href="#coverage">What is proved</a><a href="#halt">The one way to stop</a><a href="#open">What remains open</a><a href="#next">What to try next</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
+  <nav class="toc" aria-label="Sections"><a href="#machine">The machine</a><a href="#run">Watch it run</a><a href="#glance">The run at a glance</a><a href="#defect">One flaw per round</a><a href="#shape">The shape of the run</a><a href="#engine">An earlier view: a counter and a long errand</a><a href="#coverage">What is proved</a><a href="#halt">The one way to stop</a><a href="#open">What remains open</a><a href="#draft-rules">Draft rule table</a><a href="#ledger">What is known</a><a href="#check">Check it</a></nav>
 </header>
 <section id="machine">
   <span class="eyebrow">The machine</span>
@@ -297,6 +296,66 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="log" id="recs"></div>
   </div>
 </section>
+<section id="defect">
+  <span class="eyebrow">New, 25 December 2026</span>
+  <h2>One flaw per round</h2>
+<p>Right of the head the tape can be cut into three words: <code>O = 000</code> and <code>I = 100</code> are the digits 0 and 1 of a binary number, and <code>L = 1010</code> doubles every carry that crosses it. A round adds 1 at the left. It also leaves a <code>10</code> there that fits none of the words. That is the flaw, or defect.</p>
+<p>The next carry pushes the defect to the right. It passes some words and rewrites others. When it is a single <code>1</code> in front of <code>I O</code>, the cells fit again (<code>1 100 000</code> becomes <code>000 1010</code> with two carries going on), and it is gone.</p>
+<p>Try it. Each press of <b>Next round</b> plays one whole round of the machine. <code>L</code> doubles a carry, <code>O</code> and <code>I</code> are binary digits, and the framed letter is the defect that the last round put in. The words that the round changed are underlined.</p>
+<div id="defdemo" style="border:1px solid var(--line);border-radius:8px;padding:12px;">
+<div style="display:flex;flex-wrap:wrap;gap:8px;align-items:center;"><button type="button" id="defnext">Next round</button><button type="button" id="deften">10 rounds</button><button type="button" id="defreset">Back to round 13</button><span id="definfo" style="color:var(--muted);" aria-live="polite"></span></div>
+<div id="deftape" style="font-family:var(--mono);font-size:14px;line-height:1.9;overflow-wrap:anywhere;margin-top:10px;"></div>
+</div>
+<script>
+(function(){
+  // one visit of A, the rules of py/defect.py; n is a BigInt
+  function visits(w,n){
+    var out=[],i=0;w=w.slice();
+    while(n>0n){
+      if(i===w.length)w.push("O");
+      if(i===w.length-1&&"x1z".indexOf(w[i])>=0)w[i]=w[i]==="z"?"O":"I";
+      var t=w[i];
+      if(t==="L"){out.push(t);n*=2n;i++;continue;}
+      if(t==="O"||t==="I"){var v=n+(t==="I"?1n:0n);out.push(v&1n?"I":"O");n=v>>1n;i++;continue;}
+      var u=i+1<w.length?w[i+1]:"O",rest=w.slice(i+2),head=w.slice(0,i);
+      if(t==="z")w[i]="1";
+      else if(u==="O")w=head.concat(["O",t],rest);
+      else if(t==="x")w=head.concat(["L"],visits([u==="I"?"1":"x"].concat(rest),u==="I"?1n:2n));
+      else if(u==="L")w=head.concat(["x","O"],rest);
+      else{var c=rest.length?rest[0]:"O",r=rest.slice(1);
+        w=head.concat(["O",c==="O"?"L":"I"],c==="O"?visits(r,2n):c==="I"?visits(["1"].concat(r),1n):visits(["x"].concat(r),2n));}
+      n-=1n;
+    }
+    return out.concat(w.slice(i));
+  }
+  var start="LLLLLLLLLLxOIILIIOIILLOOOIOL".split(""),w,k,old=null,el=document.getElementById("deftape"),info=document.getElementById("definfo");
+  function next(){
+    old=w;var a=visits(w,1n);
+    while(a[a.length-1]==="O")a.pop();
+    if(a.slice(-2).join("")==="xI")a.splice(-2,2,"L");
+    var m=0;while(a[m]==="L")m++;
+    w=a.slice(0,m).concat(["x"],a.slice(m));k++;
+  }
+  function show(){
+    el.textContent="";
+    w.forEach(function(t,i){var s=document.createElement("span");s.textContent=t;
+      if(t==="x"){s.style.cssText="border:1px solid var(--accent);border-radius:4px;padding:0 3px;margin:0 2px;font-weight:700;";}
+      else if(t==="L")s.style.color="var(--muted)";
+      if(old&&t!=="x"&&old[i]!==t)s.style.textDecoration="underline";
+      el.appendChild(s);});
+    info.textContent="Round "+k+": "+(w.length-1)+" words, the defect gets 2^"+w.indexOf("x")+" visits.";
+  }
+  function reset(){w=start.slice();k=13;old=null;show();}
+  document.getElementById("defnext").onclick=function(){if(k<400)next();show();};
+  document.getElementById("deften").onclick=function(){for(var j=0;j<10&&k<400;j++)next();show();};
+  document.getElementById("defreset").onclick=reset;
+  window.defDemo=function(){return k+" "+w.join("");};
+  reset();
+})();
+</script>
+<p>Lean proves that one defect alone can never stop the machine. It would take a defect that survives its round and meets the next one. From round 40 or so the defect usually needs 6 visits, and it gets 2<sup>m</sup>, where m is the number of <code>L</code> in front of it.</p>
+<p>A fast program followed 200,000 rounds. Nobody can yet prove that it goes on like this, because where a defect dies depends on digits that look random.</p>
+</section>
 <section id="shape">
   <span class="eyebrow">First look</span>
   <h2>The shape of the run</h2>
@@ -308,7 +367,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 </section>
 <section id="engine">
   <span class="eyebrow">The machine</span>
-  <h2>A counter and a long errand</h2>
+  <h2>An earlier view: a counter and a long errand</h2>
 <p>Watch the head on cell 22 in state A (an <em>event</em>). Left of it the tape is a binary counter, 4-cell digits <code>1100</code> = 0 and <code>1110</code> = 1, lowest digit next to a fixed <code>1110</code>; each event adds 1 (a carry over n ones costs 22n steps). Then the head runs right across the fixed word <code>1100 1010 (1001010)^a</code> (a = 5 at step 10<sup>9</sup>) and changes a counter of 3-cell digits beyond it: one digit after a plain increment, more after a long carry, so that the right part mirrors the left count in its own nested code. A plain event costs 40a + 86 steps.</p>
 <p>Example from the run (steps 1,000,000,220 to 1,000,012,872, events 1,490,258 to 1,490,287): the low left digits count 0110, 0111, 1000, &hellip;, and the events cost 286, 794, 286, 320, 286, 960, &hellip; steps: long when the carry was long.</p>
 </section>
@@ -329,12 +388,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="open">
   <span class="eyebrow">Next</span>
   <h2>What remains open</h2>
-<p>Decode the nested right counter (which digit changes after a carry of length n) and the left-end visits; a proof that D never reads <code>1 1</code> needs that structure, since the closed-language search at windows 3 to 5 finds halting contexts it cannot exclude.</p>
-</section>
-<section id="next">
-  <span class="eyebrow">Next</span>
-  <h2>What to try next</h2>
-<p><b>Next step (5 December 2026).</b> Raise the coverage of the proved event rules (31 rules, 44.7% of events) by generalising over the hierarchical right counter: prove the crossing of the fixed word <code>1100 1010 (1001010)<sup>a</sup></code> for every a, then the change of the right counter as a carry over any number of 3-cell digits. The random-tape screen finds that defects on a lattice mod 3 and 4 never halt, consistent with the digit widths 3 and 4, so a closed language over these digits is the natural certificate that D never meets 11.</p>
+<p>One statement: the defect of every round is gone when the round ends. The same statement, with slightly different rules for the defect, is what is open for <a href="../1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/explainer.html"><code>1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF</code></a>.</p>
 </section>
 <section id="draft-rules">
   <span class="eyebrow">Batch decode pass</span>
@@ -347,7 +401,7 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
 <section id="ledger">
   <span class="eyebrow">What is known</span>
   <h2>Every result, by what it rests on</h2>
-  <div class="col"><p>Status as of 5 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
+  <div class="col"><p>Status as of 25 December 2026. The same list as the <a href="proof-status.html">proof-status page</a>, built from the same file.</p></div>
   <div class="lfilter" role="group" aria-label="Filter by evidence level">
     <button type="button" data-f="all" aria-pressed="true">All</button>
     <button type="button" data-f="kernel" aria-pressed="false">Kernel</button>
@@ -362,6 +416,11 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/triage.json</code></div></div><div><b>No halt in the first 10<sup>9</sup> steps</b><p>The C simulator <code>tools/c/triage.c</code> runs 10<sup>9</sup> steps without a halt; at the end 288 cells have been visited and 128 of them hold a 1.</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>tools/py/bbtools/triage.py</code></div></div><div><b>Growth shape: exp/power</b><p>Left of the start, the visited part of the tape grows like the logarithm of the step count: each new cell costs a roughly constant factor more time, the signature of a <em>counter</em> or of a Collatz-like map whose values are written on the tape (fitted exponent 0.058). Right of the start it grows like a power of the step count other than 1/2 (fitted exponent 0.125).</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>halt_ctx</code>, <code>lean/Rules.lean</code></div></div><div><b>The halt from the halting context</b><p>From <code>D&gt; 1 1</code> the machine reaches its halting transition (proved step by step, then <code>step_none_iff</code>). The halting transition is E reading a 1. E is entered only from D reading a 1 (D writes 0 and moves right). Lean (<code>halt_ctx</code>) proves only that from this context the machine halts; that every halt passes through it is read off the table above, not proved in Lean.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>sound</code>, <code>round</code>, <code>lean/Defect.lean</code></div></div><div><b>The run is a counter with one travelling defect</b><p>In the words L = 1010, O = 000, I = 100 every visit adds 1 to a binary counter in which each L doubles a carry, and every round puts one defect <code>10</code> in front. All rules, also those for the defect, are runs of this machine's own table. DeepMind's published rules stop at the word <code>11</code>, which is where the defect turns.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>total</code>, <code>lean/Defect.lean</code></div></div><div><b>A tape with at most one defect cannot halt</b><p>Any number of visits return and leave at most one defect again. A halt needs two defects.</p></div></div>
+    <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>nonhalt_of_clean</code>, <code>nonhalt_of_need</code>, <code>lean/Defect.lean</code></div></div><div><b>It never halts if every defect dies in its round</b><p>Round 13 starts at step 133,679 with one defect. If every round from there on ends without a defect, the machine never halts. It is enough that a number read off the round's starting tape, <code>nx W</code>, is at most 1.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/c/toksim.cpp</code> with <code>-DTHIRD</code>; <code>py/defect.py</code></div></div><div><b>No halt in more than 10<sup>91,869</sup> steps: 200,000 rounds, every defect followed</b><p>The token engine keeps each carry as a run-length coded number. No two defects met, and from round 22 on every defect died inside the tape. The largest carry of the last round has 305,186 bits. The engine agrees with <code>py/defect.py</code> after rounds 60 and 300, and that agrees with the shared odometer map in rounds 13 to 300.</p></div></div>
+    <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>python3 py/defect.py random 3000</code>; <code>python3 tools/outside/counters/run.py check</code></div></div><div><b>Every rule checked on random tapes</b><p>3,000 random tapes with at most one defect: the machine makes of them what the rules say, and none halts. Separately 3,000 random states of the shared odometer map, 223 of them halting, all agree with the machine.</p></div></div>
     <div class="litem" data-level="kernel"><div><span class="ev k">Kernel</span><div class="w"><code>lean/Rules.lean</code> (generated by <code>lean/rules.py</code>)</div></div><div><b>Shift rules</b><p>11 shift rules over the words of the tape (for example <code>(10)^n A&gt; 1</code> becomes <code>A&gt; 1 (10)^n</code> in 4n steps and <code>B&gt; (1)^n</code> becomes <code>(0)^n B&gt;</code> in n steps), proved for every n.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>tools/c/tmrun.c</code></div></div><div><b>No halt in the first 20,000,000,000 steps</b><p><code>tools/c/tmrun.c</code> runs 20,000,000,000 steps without a halt; the visited tape is 358 cells wide and holds 157 ones.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>g++ -O2 -o rleaccel tools/c/rleaccel.cpp && ./rleaccel 1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF 4b 1956000000</code></div></div><div><b>No halt in the first 2.37&middot;10<sup>10</sup> steps (accelerated run, blocks of 4 and a back symbol)</b><p>The run-length simulator <code>tools/c/rleaccel.cpp</code> (blocks of 4 cells, with a back symbol: the head carries the block behind it, as in Quick_Sim, runs of a block crossed in one step, and cycle jumps, each used only after its one-cycle rule has been proved symbolically for all lengths above the minimums it needs; tested cell for cell against direct runs) runs 1,956,000,000 macro steps from blank tape without a halt, in 240 seconds. That is more than 2.37&middot;10<sup>10</sup> machine steps. It found no rule that repeats forever, so it does not decide the machine.</p></div></div>
@@ -372,13 +431,15 @@ footer.foot{border-top:1px solid var(--line);padding-top:18px;margin-top:40px;fo
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>c/evcov.c</code> of the batch</div></div><div><b>D never meets 1 1</b><p>The machine halts (by the table) exactly when D reads a 1 with a 1 after it (D1 = 0RE, E1 halts). In 3&middot;10<sup>9</sup> steps this never happens (<code>evcov ... D:11</code>, 0 hits); the words of the tape (<code>1100</code>, <code>1110</code>, <code>10</code>, <code>100</code>) put a 0 after every 1 that D reads.</p></div></div>
     <div class="litem" data-level="trusted"><div><span class="ev c">Computed</span><div class="w"><code>holdouts/recent-proofs/followup/</code> (sweeps of 3 and 4 December, read for this machine on 5 December 2026)</div></div><div><b>What the December screens found</b><p>The best-mode accelerator (<code>rleaccel_rec.py auto</code>, 120 s, every block size and back width raced) reached 1.1&middot;10<sup>8</sup> steps with no halt and no proved cycle (<code>auto-sweep.tsv</code>). No whole-tape translated cycle (<code>globcycle</code>, K = 1, K = 2). Quick_Sim's proof system leaves it undecided (stopped at its loop limit after 50,000 loops; <code>iqs-sweep.tsv</code>). The level screen does not pass (no counter with levels at a tape end; <code>holdouts/levgram.json</code>). Closed-language searches (token grammars, one-counter closed languages, weighted FAR) do not close. Random-tape screen: defects placed on a lattice mod 3, 4 never halt (off the lattice 82% halt) (<code>fuzzscreen-sweep.tsv</code>; a signal, not a proof).</p></div></div>
     <div class="litem" data-level="heuristic"><div><span class="ev h">Heuristic</span><div class="w"><code>holdouts/1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/DRAFT_RULES.md</code>, <code>tools/ruledraft/</code></div></div><div><b>Draft rule table (batch decode pass, 2026-12-21): open-ended</b><p>At 10^9 steps the 99 visits to the tape ends show 81 different kinds of change (35 of them first seen in the second half); the 10 most common cover only 28%. A visit often changes the tape far from the end the head came from (92% of visits change a word in the far half; median 12 words changed, 90th percentile 37): the interior is rewritten all the time, as in a gas of moving defects, not only at the ends. The number of words on the tape keeps growing (1 → 66 over the window), so a rule table needs list-level rules, not a fixed set of registers. The accelerated run (setting 4b, about 10^7 steps) gave too few end visits to compare. Commonest kinds: R-end visits C→C (9 times): x0 at N1 → x0 + 1; z0 → 2; z1 → 2; z2 → 3, rewriting 1 d^* to 10 g^* f^* g^* at F0 | R-end visits D→B (3 times): x0 at N1 → x0 + 2, rewriting 101 to 1 at N0 | R-end visits C→C (3 times): x0 at F1 → x0 − 1; x1 at N1 → x1 + 1; z0 → 3, rewriting nothing to 0 g^* at F4.</p></div></div>
-    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Not known. D reads a 1 only at the second 1 of a word like <code>110</code> or at a lone 1, so far always followed by a 0; whether that always holds depends on the counter in the middle, whose rule is not found. <b>Next step (5 December 2026).</b> Raise the coverage of the proved event rules (31 rules, 44.7% of events) by generalising over the hierarchical right counter: prove the crossing of the fixed word <code>1100 1010 (1001010)<sup>a</sup></code> for every a, then the change of the right counter as a carry over any number of 3-cell digits. The random-tape screen finds that defects on a lattice mod 3 and 4 never halt, consistent with the digit widths 3 and 4, so a closed language over these digits is the natural certificate that D never meets 11.</p></div></div>
+    <div class="litem" data-level="open"><div><span class="ev o">Open</span></div><div><b>Does it halt from blank tape?</b><p>Open. What is left is one statement: the defect of every round from 13 on is gone when its round ends (the hypothesis of <code>nonhalt_of_clean</code>). It is about the digits of a doubling counter.</p></div></div>
 </section>
 <section id="check">
   <span class="eyebrow">Check it yourself</span>
   <h2>Commands</h2>
   <pre><code>. /etc/profile.d/lean.sh      # after scripts/setup-lean.sh
 holdouts/1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/lean/check.sh
+python3 holdouts/1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/py/defect.py random 3000
+g++ -O2 -DTHIRD -o toksim holdouts/1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/c/toksim.cpp &amp;&amp; ./toksim 30000 10000   # 28 s
 gcc -O2 -o tmrun tools/c/tmrun.c &amp;&amp; ./tmrun 1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF 20000000000
 gcc -O2 -o ctxcount holdouts/1RB---_1LC1RF_0LE0RD_0RB0LC_1RD0LD_0RC0RA/c/ctxcount.c &amp;&amp; ./ctxcount 1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF 1e9 D 2</code></pre>
 </section>

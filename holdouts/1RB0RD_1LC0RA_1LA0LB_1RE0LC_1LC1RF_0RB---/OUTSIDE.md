@@ -53,5 +53,4 @@ stack_system_closed
 ## Used here
 
 - No runnable outside map, so no simulation here uses one.
-- Deepest run in our ledger: 10^15.9 steps (trusted).
-- DeepMind states a deeper reach (10^104.9).
+- Deepest run in our ledger: 10^2,450 steps (trusted).

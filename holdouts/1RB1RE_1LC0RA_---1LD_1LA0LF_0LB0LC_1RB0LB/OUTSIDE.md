@@ -81,6 +81,21 @@ counterexample_validStack346_D0_two_odd_cons_halts
     (a2 b2 : ℕ) (L'' R : List (ℕ × ℕ)) : ValidStack346 (evalStackCfg .D0 ((2, 1) :: (a2, b2) :: L'') R) ∧ ∃ cfg', ((evalStackCfg .D0 ((2, 1) :: (a2, b2) :: L'') R) [target_tm]⊢⁺ cfg') ∧ (step target_tm cfg').isNone
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `0 0 1 1 1 D> 0` | 7 | 1 of 5 cells wrong, 4,993,044 times | `counterexample_validStack346_D0_two_singleton_halts`, `counterexample_validStack346_D0_two_odd_cons_halts` |
+| `0 0 1 1 1 0 1 1 1 D> 0` | 11 | 1 of 9 cells wrong, once; always the cell 6 to the left | `counterexample_validStack346_D0_two_even_b00_halts` |
+| `0 0 1 1 1 1 1 1 1 D> 0` | 17 | 1 of 9 cells wrong, 212,016 times | `counterexample_validStack346_D0_six_singleton_halts` |
+
+- Not shown to be complete: there may be other ways to halt.
+- It is on neither of our two lists of near misses, so there was no stated condition to compare with.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/Eqv_v2.v, line 7830](https://github.com/ccz181078/busycoq/blob/2e09779/verify/Eqv_v2.v#L7830): proved to halt together with `1RB0LB_1LC0RE_---1LD_1LE0LA_1RB1RF_0LB0LC`

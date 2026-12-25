@@ -95,6 +95,28 @@ validStack451_step_closed
     (m : StackMode) (L R : List ℕ) (h : ValidStack451 m L R) : ∃ cfg', ((evalStackCfg1 m L R) [target_tm]⊢⁺ cfg') ∧ ((∃ m' L' R', cfg' = evalStackCfg1 m' L' R' ∧ ValidStack451 m' L' R') ∨ (step target_tm cfg').isNone)
 ```
 
+### Tapes they prove halting
+
+Shapes taken from their statements "this tape halts": the machine halts from every tape that holds one, whatever else is on it (each was run here). Read left to right; the head is on the cell after `>`. The last column is the closest that the first 3·10^8 steps from blank tape came.
+
+| shape | steps to the halt | closest approach | their statement |
+|---|---|---|---|
+| `1 B> 0 1 1 0 0 0 0 0 0 0 0` | 65 | 1 of 11 cells wrong, 2 times; always the cell 3 to the right | `b1_one_zeros_halts` |
+| `1 0 0 1 B> 0 1 0 0 0 0 0 0` | 58 | 2 of 11 cells wrong, 4 times | `rule_B0_cons_nil` |
+| `B> 0 1 1 0 0 1 0 0 0 0 0 0 0 0` | 72 | 1 of 13 cells wrong, 2 times; always the cell 6 to the right | `b1_one_zeros_halts`, `b1_one_zero_halts` and others |
+| `0 0 0 1 1 F> 0 1 0 0 0 0 0 0 0 0` | 78 | 1 of 14 cells wrong, 4 times | `counterexample_validStack451_F_1_0_halts` |
+| `B> 0 1 1 0 0 1 0 0 1 0 0 0 0 0 0 0 0` | 79 | 2 of 16 cells wrong, 5 times | `b1_one_zeros_halts` |
+| `B> 0 1 1 0 0 1 0 0 1 0 0 1 0 0 0 0 0 0 0 0` | 86 | 2 of 19 cells wrong, once | `b1_one_zeros_halts` |
+| `B> 0 1 1 1 1 1 1 0 0 1 0 0 0 0 0 0 0 0 0 0` | 122 | 1 of 19 cells wrong, 2 times | `b1_halvingBottom_zero_halts` |
+| `B> 0 1 1 0 0 1 0 0 1 0 0 1 0 0 1 0 0 0 0 0 0 0 0` | 93 | 2 of 22 cells wrong, once | `b1_one_zeros_halts` |
+
+2 longer shapes from the same statements are left out.
+
+- Not shown to be complete: there may be other ways to halt.
+- Against our open condition "Small reductions to a two- or three-number orbit": same as our halts-iff. Lean already proves that the machine halts exactly when the orbit reaches its halting case. The shape is the tape at that moment, so it repeats one direction of that theorem and says nothing about whether the orbit gets there.
+
+Method and limits: [`holdouts/HALT_SHAPES.md`](../HALT_SHAPES.md).
+
 ## busycoq (github.com/ccz181078/busycoq, BB6 at `2e09779`)
 
 - [verify/CSv2.v](https://github.com/ccz181078/busycoq/blob/2e09779/verify/CSv2.v): the same table started in another state.
