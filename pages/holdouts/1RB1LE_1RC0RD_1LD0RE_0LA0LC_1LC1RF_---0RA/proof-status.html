@@ -149,6 +149,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>It.sound</code>, <code>jump_it</code>, <code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/Jump.lean</code></p>
       </div>
       <div class="card">
+        <h3>The exact tape at the end of an epoch</h3>
+        <p>The right word at the start of an epoch splits into digits. For every such word, every register and every tape around it, Lean gives the tape at the moment the word is used up: how far the register has counted, and what each digit has become on the left. The reset that follows, which makes the next right word, is not covered.</p>
+        <p class="where"><code>epoch_end</code>, <code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/Epoch.lean</code></p>
+      </div>
+      <div class="card">
         <h3>Linked, and no halt, for 2<sup>112</sup> steps</h3>
         <p>The joint run of the two machines passes 14 arrivals at the right end, all good, and neither machine halts in its first 2<sup>112</sup> (about 5&middot;10<sup>33</sup>) steps.</p>
         <p class="where"><code>no_halt_kernel</code>, <code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/lean/Linked.lean</code></p>
@@ -238,6 +243,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/py/linkprog.py</code>, README, &ldquo;The link&rdquo;</p>
       </div>
       <div class="card">
+        <h3>The right end is damaged slowly and grows fast</h3>
+        <p>The ordered end of the right word (blocks 0<sup>3j</sup>1) is about a third of a word that grows by a quarter per epoch; at arrival 30 it holds 268 ones. In 11,927 epochs with random words in front of a short ordered end, all but 14 cost it at most two ones. A bad arrival needs all of them gone, but nothing proved here excludes a long unlucky streak. 33 arrivals were followed, all good.</p>
+        <p class="where"><code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/py/epochmap.py</code></p>
+      </div>
+      <div class="card">
         <h3>The next reset</h3>
         <p>The twin's epoch extrapolation, run on this machine, predicts the end of the epoch from step 81,579,887 at step 3,219,517,448,110, 87 steps before the twin's.</p>
         <p class="where"><code>holdouts/1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/py/epochs.py run 2 twin</code></p>
@@ -262,7 +272,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. What is missing: that no arrival at the right end is ever bad (this would also make the twin's question the same one), and a law from epoch to epoch.</p>
+        <p>Not known. What is missing: that no arrival at the right end is ever bad (this would also make the twin's question the same one), and the reset, the half of the epoch law that is still missing.</p>
       </div>
     </div>
   </section>

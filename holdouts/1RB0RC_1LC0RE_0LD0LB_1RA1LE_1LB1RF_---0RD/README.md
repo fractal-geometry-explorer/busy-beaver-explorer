@@ -28,9 +28,11 @@ Open. Proved in Lean:
   `1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA` halt together, unless the run ever reaches the right end in a *bad* way
   (`halts_iff_of_never_bad`, `lean/Link.lean`, kernel only); the **jump theorem** for the right word (`It.sound`,
   `lean/Jump.lean`, kernel only); and with it no bad arrival, and no halt of either machine, in the first 2^112 steps
-  (kernel only) and 2^1527 steps (`native_decide`), `lean/Linked.lean`.
+  (kernel only) and 2^1527 steps (`native_decide`), `lean/Linked.lean`;
+- the **end of an epoch** (`epoch_end`, `lean/Epoch.lean`, kernel only): the exact tape at the end of an epoch, for every right
+  word at its start.
 
-Not proved: that no arrival is ever bad, and any law from epoch to epoch.
+Not proved: that no arrival is ever bad, and the reset, the other half of a law from epoch to epoch.
 Observed: no halt in 4.83·10^11 steps of the token model (`c/toksim.c`, exact step counts), and the epoch laws below.
 
 ## What it does
@@ -98,6 +100,30 @@ runs part: the twin's tape halts after 2,394 steps while this one is still runni
 `lean/Linked.lean`; 300,000 in `py/linkprog.py words`). So the correspondence does not commute with the reset for every left word, and what is
 missing is a statement about the left words that do occur.
 
+**The end of an epoch, exactly** (`lean/Epoch.lean`, kernel only; `py/epochmap.py`). Every right word splits into digits
+`0 0 1^(k+1)`, `0 1 1^(k+1)`, `0 0 0 1^k` or `0 1 0 1^k` (forms 0 to 3). `epoch_end`: from the frame `V | 0 s` the run reaches the frame with
+`V + t` in the register, each digit but the last written behind it on the left, and only the ones of the last digit on the
+right. Going through the digits from the last one, t starts as form + 1 and becomes
+
+```
+k = 0:      4 (t - 1) + 1 + form                   written  1 X
+k = e + 1:  2 floor((t - 1) / 2^e) + 1 + form      written  1 c 0 X    (c: the e low binary digits of t - 1)
+```
+
+This holds for every right word, every register and every left word below it, and for the twin too. It is half of an epoch-to-epoch
+law; the other half, the reset that turns this left word into the next right word, is still run cell by cell. With both, an epoch
+needs one pass over the word: `epochmap.py check` finds the left words of `linkprog.py` at arrivals 8 to 22, and
+`epochmap.py run 33` passes 33 arrivals, all good.
+
+**Why "no bad arrival" is still open.** Call *ordered* the end of the right word made of blocks `0^(3j) 1` and a final `0 0 0`. Its digits have
+k = 0 and k = 1 only, and an epoch gives the same blocks back. In the run it is about a third of a word that grows by a quarter per epoch, and
+at arrival 30 it holds 268 ones. What stands left of it can damage it in two ways: a digit `0 1 0` just before it takes one of its 0s, and
+then the next 1 is lost and two blocks merge; or in the reset a carry runs back into it through blocks `0 0 0 1`. In random tests
+(`epochmap.py damage 3000 1`) most epochs cost no 1 or one, 1,074 of 11,927 cost two and 14 more than two (at most 7). So a long ordered end
+fails only after many unlucky epochs in a row, and in the run it grows far faster than it is damaged. But the damage depends on
+the middle of the word, which looks random, and no rule found here excludes such a streak. A proof needs a law for the middle, or
+a proof that the ordered end gains on average whatever the middle does.
+
 **The right word on its own.** Write the right word at a carry as `0 s`. While the top of the left word is a plain binary
 number, the machine adds 1 to it and replaces s by σ(s), whatever the left word is (d >= 2; u starts with 0):
 
@@ -144,7 +170,7 @@ a 1. Inside the token rules this cannot happen (they are proved); a halt could o
 
 - Prove that no arrival at the right end is bad: this links the two machines for good (`halts_iff_of_never_bad`). It cannot be done from the end
   of the tape alone (see "The link").
-- Prove the reset: for every left word L of the shape that occurs, the sweep from `L | 1 1 0` to the next frame. The
+- Prove the reset: for every left word L of the shape that occurs (now known exactly, `epoch_end`), the sweep from `L | 1 1 0` to the next frame. The
   sweep is not a finite transducer on the cell pairs (a carry runs back into the part already written: a search
   for a closed set of (state, buffer) pairs, buffers of 12 to 32 cells, did not close), so it needs a description of the left word at the end of an epoch (`(1 0)^i` and
   `(1 X)^i` blocks of length about n).
