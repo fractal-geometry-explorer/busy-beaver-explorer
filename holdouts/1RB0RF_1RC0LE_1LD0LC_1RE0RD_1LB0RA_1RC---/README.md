@@ -348,6 +348,36 @@ reaches further than 30 cells. This fits the earlier result that the last 8 runs
 
 This is a computation, not a Lean proof. Longer pieces (undecided from 31 cells on), or a description that counts something along the whole tape, are not excluded.
 
+## Why the word 1000010101000 stays away (25 December 2026)
+
+Most of the halting tapes found above contain `1000010101000`; the real tape does not. Everything here is measured, nothing is proved
+(`c/after.cpp` in the folder of `1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---`, letters and orientation of that machine).
+
+**On the real tape `10000` is always followed by `01000101` or `10110001`.** That holds at every visit in the first 2.5 * 10^11 steps of both
+machines (111,608 and 115,764 visits, tapes of about 370,000 and 382,000 cells). The word needs `10000` followed by `10101000`.
+
+**This depends on how well the text fits together from place to place.** Real tapes from three times were changed, then run for
+3 * 10^5 steps. The table counts the tapes in which some trip of the head leaves another text behind `10000`.
+
+| Change to the real tape | Tapes | Another text behind `10000` | The word itself |
+|---|---|---|---|
+| none | 10,000 | 0 | 0 |
+| right end cut at a random place | 10,000 | 3 | 1 |
+| new left end (header, `u u u`) attached at a random place | 10,000 | 761 | 27 |
+| the same, attached right behind a letter `u` | 10,000 | 0 | 0 |
+| that, and 6 joins to other real text where the last 6 cells agree | 10,000 | 27 | 22 |
+| 9 cells agree | 10,000 | 4 | 3 |
+| 14 cells agree | 10,000 | 0 | 0 |
+| 24 cells agree | 10,000 | 1 | 0 |
+
+So a break comes from a bad fit: an end attached in the middle of a letter, or a join that agrees in only a few cells. The order in which good
+pieces follow each other hardly matters. In 18 of 20 cases taken apart in the halting tapes, the word was made from `10000101101`, which is already a text that the
+real tape does not show.
+
+**What this does not give.** No exact rule was found. Even with 24 cells of agreement one tape in 10,000 broke, which fits the earlier result: no list of
+allowed pieces of up to 30 cells is closed. So the text of the real tape may be safe by a rule of longer reach, or the word may be very rare rather
+than impossible. The runs cannot tell these apart, and whether the machine halts stays open.
+
 ## Halting
 
 Proved (kernel, `lean/Halt.lean`): F1 is the halting transition and F is entered only by A1 (0RF), so one step before any

@@ -272,6 +272,12 @@
    "where": "<code>c/grow.cpp</code> in the folder of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code>; computed, not in Lean"
   },
   {
+   "level": "heuristic",
+   "title": "Only two texts follow 10000 on the real tape",
+   "text": "At every visit in the first 2.5 &middot; 10<sup>11</sup> steps, <code>10000</code> is followed by <code>01000101</code> or <code>10110001</code>. So the word <code>1000010101000</code>, which most halting test tapes contain, does not occur there. On changed tapes other texts appear mostly where pieces were joined badly. No rule that forbids them is known.",
+   "where": "<code>c/after.cpp</code> in the folder of <code>1RB0LE_1LC0RA_1RD0RC_1LA0LD_1LB0LF_1LC---</code>; measured"
+  },
+  {
    "level": "open",
    "title": "Does it halt from blank tape?",
    "where": "",
@@ -354,7 +360,8 @@
      "<p>We also tried to learn a finite description of the tape from the run itself. It does not work if the description only looks at the last 8 runs before the head: a halt can then always be reached in the description, however it is completed. What keeps the real run away from a halt must be stored further away.</p>",
      "<p>Where do the letters of a new zone come from? A short fixed word, a front, stands at the zone's edge. It takes the letters of the text behind it one by one and adds them to the zone unchanged. Lean proves this for texts of any length, as long as the part behind the text keeps sending the head back. In the largest zone we looked at, 3,843 of 3,847 letters came in this way.</p>",
      "<p>The changes to the text happen further inside. Two copying fronts never meet, because each lets as many trips of the head through as come in. But when a front reaches a single <code>101</code>, that <code>101</code> turns into two new letters <code>v</code> and one more front. Lean proves both rules, the second one for a run of <code>u</code> of any length between the two pieces. With letters <code>v</code> between them other things happen, and those rules are not known yet.</p>",
-     "<p>Could a list of allowed short pieces of tape prove that the machine never halts? Not with pieces of up to 30 cells. Starting from the pieces of the real tape and adding every piece that the run then forces, one reaches tapes that halt. Most of these tapes contain a word that the real tape did not show in its first 10<sup>8</sup> steps. So whatever protects the real tape reaches further than 30 cells. This was computed, not proved in Lean. Whether the machine halts stays open.</p>"
+     "<p>Could a list of allowed short pieces of tape prove that the machine never halts? Not with pieces of up to 30 cells. Starting from the pieces of the real tape and adding every piece that the run then forces, one reaches tapes that halt. Most of these tapes contain a word that the real tape did not show in its first 10<sup>8</sup> steps. So whatever protects the real tape reaches further than 30 cells. This was computed, not proved in Lean.</p>",
+     "<p>Most of the tapes that halt contain the word <code>1000010101000</code>. The real tape has not shown it in 2.5 &middot; 10<sup>11</sup> steps: there <code>10000</code> is always followed by one of two other texts. In experiments with changed tapes, other texts appear mostly where pieces were joined badly, for example in the middle of a letter. When the pieces fit well, they are very rare, but one still appeared in 10,000 tapes. So it is not known whether the word is impossible on the real tape or only very rare. Whether the machine halts stays open.</p>"
     ]
    },
    {
