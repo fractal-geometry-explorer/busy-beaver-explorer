@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Ordinary rounds of the Fibonacci counter proved for all sizes",
+ "text": "For the table shared by 1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---, 1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD--- and 1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---, five rules for one round of the counter are proved in Lean for every level, counter and list of blocks. Each of the three machines can halt only after a hard round, in which a used-up counter meets a block that is too large. Two of the runs have no hard round in their first 20 million rounds, so they make more than 10^6200000 steps. What a hard round does is not proved, and all three stay open.",
+ "rests": "Lean kernel; native_decide for the runs to the first round start; the 20 million rounds are a Python computation",
+ "machines": [
+  "1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---",
+  "1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---",
+  "1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---"
+ ]
+}

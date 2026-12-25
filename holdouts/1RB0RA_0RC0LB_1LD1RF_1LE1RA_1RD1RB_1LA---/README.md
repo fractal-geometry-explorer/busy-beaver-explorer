@@ -42,6 +42,41 @@ Fibonacci levels, fed by the oldest stack entries. See "The epoch map" in
 A halt needs an exact coincidence between a stack entry and a Fibonacci number. Following the map through 12,000 stack
 entries of this machine's run finds none, and the chance that one ever comes is below 10^-5000 (heuristic). Open.
 
+## The ordinary rounds are proved (25 December 2026)
+
+Lean, kernel (`lean/TripRules.lean`, `lean/Rounds.lean`, `lean/SameTable.lean`): v = 0, 1, 3, 6, 11, 19, .. (v(m+2) = v(m+1) +
+v(m) + 2). A round starts at X(m, j, [n1, .., nk, N]) =
+
+    chain(m) (00010)^v(m) 00011101 B> 0000101 (10100)^j 1000 (10100)^n1 1000 .. 1000 (10100)^N 1
+
+with chain(0) = 1101, chain(1) = 11011101, chain(m+2) = chain(m) (00010)^v(m) 00011101. With s = n1 + .. + nk, the
+machine goes from X to the next X as follows, for all m and k, j and all blocks at least 1, N at least 3 (`Next`,
+`Good.run`):
+
+| counter | next level | next counter | next blocks |
+|---|---|---|---|
+| j = v(m) + e + 2 | m + 1 | e + 1 | n1, .., nk, N + 1, N + s + e + 1 |
+| j = v(m) - q - 2 | m - 2 | v(m) + j + 2 | n1, .., nk, 2N + s + q + 1 |
+| j = v(m) - 1 | m - 1 | 2v(m) - v(m-2) | n1, .., nk, 2N + s + 1, 2N + 2s + 2v(m) - v(m-2) |
+| j = v(m) | m - 1 | v(m+1) + 1 + n1 | n2, .., nk, N + v(m+1) + 2 |
+| j = v(m) + 1, n1 <= v(m+1) - 2 | m - 1 | v(m+1) + 1 | n1 + 1, n2, .., nk, N + 1, 3N + 3s - 2 n1 + v(m+1) |
+
+The third line is the second and the first in one. The one round start left out is the hard one, j = v(m) + 1 with
+n1 > v(m+1) - 2. So the machine halts only after a hard round (`halts_hard`), and the same holds for the other two
+machines on this table (`SameTable.lean`). `Reach.lean` (`native_decide`, in `check_big.sh`) proves that the three runs
+from blank tape reach their round starts: X(1, 11, [4,12,26,49,287,387,779]) at step 40,585,669 for this machine,
+X(1, 9, [4,12,26,49,96,565]) at step 9,636,175 for `1RB1LF_1RC1LD_1LB1LE_1LE0LD_0LA0RE_1RD---` and
+X(1, 7, [4,6,12,28,53,309,417,832,4977]) at step 735,198,450 for `1RB1LC_1LA1LD_1LD0LC_0LE0RD_1RA1LF_1RC---`.
+
+How the proof goes: everything is put together from trips of the head over the right tape and back (`Trip W W'`: the
+trip turns W into W', whatever is on the left). One left word costs one trip; the pass over the finished levels is an
+induction over the level (`pass`), the conversions of the stack are inductions over the list of blocks (`conv`,
+`trip_V`).
+
+Following the rule on numbers (`py/roundmap.py far`, Python): the first hard round of this machine's run comes after
+1,423,529 rounds. The other two runs have none in 20,000,000 rounds, by which time the last block has about 6.2 million
+digits. Not proved: what happens in a hard round. That is where the coincidences of the epoch map live.
+
 ## Status
 
 Open. The only halt is F reading a 1. F is entered after C reads a 1, about once per 50 steps; in the first 2·10^8

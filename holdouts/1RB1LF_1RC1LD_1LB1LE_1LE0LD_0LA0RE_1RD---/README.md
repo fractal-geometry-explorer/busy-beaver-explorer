@@ -51,6 +51,14 @@ Fibonacci levels, fed by the oldest stack entries. See "The epoch map" in
 A halt needs an exact coincidence between a stack entry and a Fibonacci number. Following the map through 12,000 stack
 entries of this machine's run finds none, and the chance that one ever comes is below 10^-5000 (heuristic). Open.
 
+## The ordinary rounds are proved (25 December 2026)
+
+The five ordinary kinds of round are proved in Lean for every level, counter and list of blocks: see "The ordinary rounds
+are proved" in [`lean/` of `1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---`](../1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/README.md), whose table is this one in a mirror. From blank tape this machine can halt only after a hard round, a
+used-up counter in front of a first block that is too large (`main1`, with `native_decide` for the 9,636,175 steps to the
+first round start). This run has no hard round in its first 20,000,000 rounds, by which time the last block has about
+6.2 million digits (`py/roundmap.py far` there, Python). What a hard round does is observed, not proved.
+
 ## Status
 
 Open. Lean, all by the kernel:

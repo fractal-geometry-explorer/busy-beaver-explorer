@@ -106,6 +106,14 @@ map it needs an exact coincidence between a stack entry and a Fibonacci number. 
 - `c/tok.c`: prints the tape at events (here: state D at the left end), tokenized into the words p, q, S, r.
 - `c/epoch.cpp`, `py/stackmap.py`: one epoch by direct simulation, and the epoch map with its checks.
 
+## The ordinary rounds are proved (25 December 2026)
+
+The five ordinary kinds of round are proved in Lean for every level, counter and list of blocks: see "The ordinary rounds
+are proved" in [`lean/` of `1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---`](../1RB0RA_0RC0LB_1LD1RF_1LE1RA_1RD1RB_1LA---/README.md), whose table is this one in a mirror. From blank tape this machine can halt only after a hard round, a
+used-up counter in front of a first block that is too large (`main2`, with `native_decide` for the 735,198,450 steps to the
+first round start). This run has no hard round in its first 20,000,000 rounds, by which time the last block has about
+6.2 million digits (`py/roundmap.py far` there, Python). What a hard round does is observed, not proved.
+
 ## Status
 
 Open. Lean: `step_none_iff`, no halt in 10,000 steps by the kernel and in 10^7 by `native_decide` (`lean/Blank.lean`),
