@@ -65,6 +65,12 @@ closer than 81 blocks at a birth, 78,934 after the 100th. The gaps show no sign 
 The first 10^100 steps are proved in Lean without a halt: `H175040.no_halt_far` in `lean/JumpRun.lean` of the twin
 (`native_decide`). Every move of that simulator is proved, and it uses the true run lengths.
 
+## A halt needs four walls close together (25 December 2026)
+
+For the twin's table, the mirror image of this one: Lean proves that merging pairs of walls never halt while a third wall
+stays away, for sweeps without a birth (`lean/Groups.lean` of [`1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD`](../1RB0LF_0RC0LC_1LA1LD_1RE1LC_---1RA_0LC0RD/README.md)). A computer search with births
+finds no halt for up to three close walls. A halt needs four, or the end of the tape and three walls.
+
 ## Open
 
 Halting. A proof needs the merges and births as rules, and a lower bound on the gaps between walls along this run.
