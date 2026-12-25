@@ -83,7 +83,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <p class="machine">1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD</p>
     <p class="stand open"><b>Open</b><span>Nobody has proved whether this machine halts. Everything below is what is known so far.</span></p>
     <p>Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. This page lists what has been established about it, sorted by what each result rests on.</p>
-    <p class="asof">Status as of 4 December 2026.</p>
+    <p class="asof">Status as of 25 December 2026.</p>
   </header>
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
@@ -152,6 +152,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No halt in the first 10<sup>7</sup> steps</h3>
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>A halt needs the regular stretch at the right end to run out first</h3>
+        <p>If the machine halts from blank tape, then at some step from 300,000 on the head is at most 37 cells from the blank tape on the right, no listed regular stretch of 24 cells (period 3) lies between, and the situation is none of 194 listed turns, each of which has a regular stretch close by on the left. The proof is a closed set of 5,360 situations with exits, checked by compiled evaluation. A separate direct run finds no such situation up to step 1.5&middot;10<sup>10</sup> (trusted).</p>
+        <p class="where"><code>halts_needs_short_end</code>, <code>lean/ShieldProof.lean</code>, <code>tools/py/shield_exit.py</code></p>
       </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>

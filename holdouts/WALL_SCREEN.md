@@ -72,3 +72,83 @@ of them a limit that rests on short pieces of the tape cannot hold. The program 
 - **Closed sets.** Automata that remember the last 5, 9 or 12 cells and count the ones do not give a limit for the two open cases: their closed sets contain runs of 60 or
   more. With 16 cells, or with the last 3 to 5 runs, the sets passed 4 to 6 million situations without closing.
 
+
+## Second screen: the stretch may be replaced while an older one protects the end (25 December 2026)
+
+`tools/c/shield_screen.cpp` runs the closed set of `tools/py/shield_exit.py` on any machine. It is more general than the test above: the block at
+the end may be short as long as a regular stretch lies within 40 to 160 cells behind it. The screen went over all 453 open machines at both
+ends of the tape, with periods read off the run, up to 14 cells beside the head, and turns read off between steps 20,000 and 2·10^7. Machines whose run came to an exit were tried
+again with turns up to step 2·10^8. It finds both machines for which the method was made, and all seven machines of the first screen.
+
+**No machine is settled.** That would need a closed set without exits; the smallest number of exits is 51.
+
+**For 46 machines the set closes** and the run comes to no exit up to at least 3·10^8 steps. For these, a halt needs a situation near that end that
+the run has not shown (computed by the C++ screen; a theorem only where a Lean file is named).
+
+| machine | end | period | turns | situations | exits | turns read off at steps | KF, KN, CAP, J | Lean |
+|---|---|---|---|---|---|---|---|---|
+| `1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF` | left | 8 | 4,635 | 105,218 | 16,946 | 300000 to 3000000 | 8, 4, 16, 90 | [ShieldProof](1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF/lean/ShieldProof.lean) |
+| `1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF` | left | 8 | 5,105 | 103,458 | 10,211 | 20000 to 200000 | 8, 4, 16, 90 | [ShieldProof](1RB0LB_1RC1LC_1LD1RE_---0LA_1RE0RF_1RA0LF/lean/ShieldProof.lean) |
+| `1RB0LC_0LC1RF_1LE1RD_0RC1RC_0LA1LA_---1RA` | right | 1 | 2,919 | 8,445 | 2,476 | 20000 to 200000 | 4, 4, 16, 40 | not written |
+| `1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---` | left | 3 | 1,648 | 2,964 | 998 | 1000000 to 30000000 | 6, 6, 16, 40 | not written |
+| `1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE` | left | 2 | 3,248 | 8,895 | 2,236 | 20000 to 200000 | 4, 4, 16, 40 | not written |
+| `1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD` | right | 1 | 1,707 | 25,213 | 17,324 | 3000000 to 20000000 | 4, 4, 16, 40 | not written |
+| `1RB0LC_1LC0RE_1LD1LC_1LA1RD_1RF1RB_---0RB` | right | 2 | 4,428 | 19,207 | 11,569 | 20000 to 200000 | 4, 4, 16, 40 | not written |
+| `1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF` | left | 1 | 1,673 | 34,053 | 22,485 | 20000 to 200000 | 4, 4, 16, 40 | not written |
+| `1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE` | right | 2 | 681 | 1,549 | 259 | 20000 to 200000 | 4, 4, 16, 40 | not written |
+| `1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA` | right | 3 | 1,140 | 5,659 | 1,558 | 3000000 to 20000000 | 4, 4, 16, 40 | not written |
+| `1RB0LE_0RC0RD_1LC0RB_0RE1RD_1LF1LE_0LA---` | right | 1 | 2,059 | 77,418 | 24,365 | 30000000 to 200000000 | 8, 8, 16, 40 | not written |
+| `1RB0LE_0RC1RC_0RD1LA_1LD0LA_1LF1LC_---0LA` | left | 6 | 1,587 | 9,960 | 3,517 | 300000 to 3000000 | 6, 4, 16, 40 | not written |
+| `1RB0LE_1LB1RC_0RF0RD_1RE0LA_1LA1RE_---0RB` | right | 1 | 11,631 | 78,457 | 54,665 | 20000 to 200000 | 4, 4, 16, 40 | not written |
+| `1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA` | left | 3 | 588 | 4,996 | 281 | 20000 to 200000 | 4, 4, 16, 40 | [ShieldProof](1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA/lean/ShieldProof.lean) |
+| `1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC` | left | 1 | 1,175 | 4,205 | 2,255 | 20000 to 200000 | 4, 4, 16, 40 | not written |
+| `1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA` | left | 1 | 2,556 | 41,387 | 27,309 | 30000000 to 200000000 | 4, 4, 16, 40 | not written |
+| `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD` | right | 3 | 194 | 5,360 | 230 | 300000 to 3000000 | 4, 4, 16, 40 | [ShieldProof](1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/lean/ShieldProof.lean) |
+| `1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF` | right | 1 | 99 | 1,955 | 127 | 300000 to 3000000 | 4, 4, 16, 40 | [WallProof](1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/lean/WallProof.lean) |
+| `1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA` | right | 2 | 333 | 845 | 80 | 20000 to 200000 | 4, 4, 16, 40 | not written |
+| `1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC` | right | 6 | 1,919 | 13,381 | 3,676 | 20000 to 200000 | 6, 4, 16, 40 | not written |
+| `1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---` | right | 2 | 590 | 978 | 188 | 30000000 to 200000000 | 6, 6, 16, 40 | not written |
+| `1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---` | right | 2 | 724 | 1,203 | 248 | 30000000 to 200000000 | 6, 6, 16, 40 | not written |
+| `1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB` | right | 2 | 607 | 1,523 | 506 | 20000 to 200000 | 4, 4, 16, 40 | not written |
+| `1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA` | right | 8 | 50 | 3,150 | 118 | 20000 to 200000 | 8, 4, 16, 40 | [WallProof](1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/lean/WallProof.lean) |
+| `1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA` | right | 6 | 60 | 2,655 | 92 | 3000000 to 20000000 | 6, 4, 16, 40 | [ShieldProof](1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/lean/ShieldProof.lean) |
+| `1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB` | left | 1 | 1,175 | 4,205 | 2,255 | 20000 to 200000 | 4, 4, 16, 40 | not written |
+| `1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE` | left | 1 | 1,175 | 4,255 | 2,303 | 300000 to 3000000 | 4, 4, 16, 40 | not written |
+| `1RB1LA_1LC0RE_---0LD_1LA0LF_1RA1RE_1LA0LB` | left | 1 | 4,451 | 73,917 | 56,463 | 1000000 to 30000000 | 4, 4, 16, 90 | not written |
+| `1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA` | right | 5 | 110 | 12,698 | 176 | 20000 to 200000 | 6, 6, 16, 40 | [WallProof](1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/lean/WallProof.lean) |
+| `1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD` | left | 6 | 60 | 2,655 | 92 | 20000 to 200000 | 6, 4, 16, 40 | [WallProof](1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/lean/WallProof.lean) |
+| `1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---` | right | 3 | 1,648 | 2,964 | 998 | 1000000 to 30000000 | 6, 6, 16, 40 | not written |
+| `1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB` | left | 1 | 4,946 | 29,926 | 5,533 | 300000 to 3000000 | 8, 8, 16, 40 | not written |
+| `1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB` | left | 1 | 4,993 | 131,792 | 8,508 | 300000 to 3000000 | 11, 11, 16, 40 | not written |
+| `1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB` | right | 2 | 74 | 1,457 | 51 | 20000 to 200000 | 4, 4, 16, 40 | [WallProof](1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/lean/WallProof.lean) |
+| `1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD` | right | 2 | 1,142 | 4,056 | 1,884 | 20000 to 200000 | 6, 6, 16, 40 | not written |
+| `1RB1LE_1LB1LC_1RD0LE_---0RB_1RF1LA_0RA0RD` | left | 1 | 4,665 | 11,867 | 5,288 | 300000 to 3000000 | 4, 4, 16, 40 | not written |
+| `1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA` | left | 1 | 2,809 | 6,941 | 2,422 | 300000 to 3000000 | 4, 4, 16, 40 | not written |
+| `1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC` | left | 2 | 7,889 | 27,567 | 17,478 | 3000000 to 20000000 | 4, 4, 16, 40 | not written |
+| `1RB1RA_0LC0RF_1LD1LC_1RE1LB_---0RA_1RF0RD` | right | 1 | 50 | 1,674 | 99 | 300000 to 3000000 | 4, 4, 16, 40 | `Edge.lean` proves more |
+| `1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF` | left | 1 | 1,680 | 37,494 | 19,068 | 20000 to 200000 | 6, 6, 16, 40 | not written |
+| `1RB1RA_1LC1RE_---0LD_1LE1LD_0RA0LF_1LF0LB` | left | 1 | 50 | 1,674 | 99 | 300000 to 3000000 | 4, 4, 16, 40 | `Edge.lean` proves more |
+| `1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE` | left | 1 | 3,862 | 23,945 | 11,427 | 30000000 to 200000000 | 4, 4, 16, 40 | not written |
+| `1RB1RC_1LC0LE_1RD1RC_1LB0RA_---0LF_1RD1LF` | left | 1 | 1,622 | 29,364 | 19,236 | 20000 to 200000 | 4, 4, 16, 40 | not written |
+| `1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD` | right | 1 | 3,796 | 24,810 | 12,086 | 20000 to 200000 | 4, 4, 16, 40 | not written |
+| `1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE` | right | 2 | 2,950 | 10,120 | 4,128 | 20000 to 200000 | 4, 4, 16, 40 | not written |
+| `1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD` | left | 3 | 1,372 | 6,563 | 1,816 | 3000000 to 20000000 | 4, 4, 16, 40 | not written |
+
+Three of them were new and worth a Lean proof: `1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD`,
+`1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA` and `1RB0LE_1LC0RD_0RA1LD_0LC1RA_1LF1LA_---1LA`. A direct count to 1.5·10^10 steps
+confirms that their runs come to no exit. For most of the other machines the folder already has something stronger, such as
+an exact map whose orbit decides the halt, so no Lean file was written.
+
+**Other outcomes**, best one per machine and end (906 cases):
+
+| outcome | cases |
+|---|---|
+| the set reaches a halt that is not at an exit, for every setting | 311 |
+| more than 3·10^6 situations, or a word at the end longer than 150 cells | 224 |
+| no regular words near that end | 165 |
+| the head turns near the end without a regular stretch within 160 cells | 116 |
+| closed | 46 |
+| closed, but the run itself comes to an exit, also with the later steps | 43 |
+| fewer than 10 turns | 1 |
+
+These say only that this method fails, not that a halt is possible there.

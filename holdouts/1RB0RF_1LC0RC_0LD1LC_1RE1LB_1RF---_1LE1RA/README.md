@@ -82,3 +82,21 @@ Other holdouts of the list of 608 that are tied to this one. The comparison of t
 - [`1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD`](../1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/README.md): rename A→C, B→D, C→E, D→F, E→B, F→A and exchange left and right; it is this table started in state F, in a mirror
 
 <!-- end of related machines -->
+
+## A halt needs the regular stretch to run out (25 December 2026)
+
+`lean/Shield.lean` and `lean/ShieldProof.lean` (`native_decide`), found by the screen in [WALL_SCREEN.md](../WALL_SCREEN.md): `halts_needs_short_end`. If the
+machine halts from blank tape, then at some step from 1,000,000 on
+
+- the head is at most 24 cells from the blank tape on the right;
+- none of the listed regular stretches of 24 cells (period 6) lies between;
+- the situation is none of 60 listed turns. In each of these, 22 cells of period 6 lie on the left of the head, at most 1 cells away.
+
+The proof is a closed set of 2,655 situations, 92 of them exits. It is written by
+
+    python3 tools/py/shield_exit.py 1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA R 6 6 4 24 16 40 1e6 4e6 holdouts/1RB0RF_1LC0RC_0LD1LC_1RE1LB_1RF---_1LE1RA/lean
+
+A separate direct count (`c/shield_count.cpp` in the folder of `1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF`, with left and right exchanged) finds 7,560 situations near that end without
+a block from step 10^6 to 1.5·10^10, all of them listed turns. So the run has not come to an exit. The machine stays open.
+The same table started in another state is `1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD` (left and right exchanged), which has the same kind of theorem for its own run.
+Whether the stretch can run out is open.

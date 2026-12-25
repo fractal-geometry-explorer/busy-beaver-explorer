@@ -91,3 +91,21 @@ simulator it is the machine at block level. The exact run below uses the block m
 `lean/Untouched.lean` (kernel, written by `tools/haltside/lean_cert.py`): `halt_untouched`, if the run from blank tape halts, the
 head is then on a cell it has never visited, with untouched tape all the way to the right. How often the head reaches that end is in
 [HALT_SIDE.md](../HALT_SIDE.md).
+
+## A halt needs the regular stretch to run out (25 December 2026)
+
+`lean/Shield.lean` and `lean/ShieldProof.lean` (`native_decide`), found by the screen in [WALL_SCREEN.md](../WALL_SCREEN.md): `halts_needs_short_end`. If the
+machine halts from blank tape, then at some step from 300,000 on
+
+- the head is at most 37 cells from the blank tape on the right;
+- none of the listed regular stretches of 24 cells (period 3) lies between;
+- the situation is none of 194 listed turns. In each of these, 19 cells of period 3 lie on the left of the head, at most 18 cells away.
+
+The proof is a closed set of 5,360 situations, 230 of them exits. It is written by
+
+    python3 tools/py/shield_exit.py 1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD R 3 4 4 24 16 40 3e5 3e6 holdouts/1RB0RC_1LC0RB_1RE1LD_0LB0LF_---0RA_1LB1LD/lean
+
+A separate direct count (`c/shield_count.cpp` in the folder of `1RB0LB_1RC1LC_1LD1RE_---0LA_1LE0RF_1RA0LF`, with left and right exchanged) finds 8,558,016 situations near that end without
+a block from step 3·10^5 to 1.5·10^10, all of them listed turns. So the run has not come to an exit. The machine stays open.
+This adds to what was known: `halt_untouched` says that a halt can only happen at the blank right end, and the regular stretch of period 3 there protects it. The
+soup in the middle is still not decoded, so nothing here says whether the stretch can run out.

@@ -181,7 +181,17 @@ def main():
     stretches, nears = sorted({v for _, v in fars}), sorted({k[3][::-1] for k in turns})
     fi, ni = {w: i for i, w in enumerate(fars)}, {w: i for i, w in enumerate(nears)}
     listed = " ".join(f"{s} {b} {fi[c[p + cap:][::-1], c[:p + cap][::-1]]} {ni[w[::-1]]}" for (s, b, _, w), c in sorted(turns.items()))
-    blocks = sorted({(w * rmin)[:rmin][::-1] for w in a.near_words})
+    # blank cells before the first 1 do not count, so blocks that start with 0 may have to be left out
+    every = sorted({(w * rmin)[:rmin][::-1] for w in a.near_words})
+    for blocks in (every, [v for v in every if v[-1] == "1"]):
+        ends = {(i, v): i for i in range(len(rows_near)) for v in blocks}
+        for i, v in ends:
+            q = i
+            for b in v[::-1]:
+                q = rows_near[q][int(b)]
+            ends[i, v] = q
+        if all(rank[q] == big for q in ends.values()):
+            break
     side, other = ("left", "right") if end == "L" else ("right", "left")
     near_half, far_half = ("c.l", "tail c.r") if end == "L" else ("tail c.r", "c.l")
     left, right = ("nearAuto", "farAuto") if end == "L" else ("farAuto", "nearAuto")
