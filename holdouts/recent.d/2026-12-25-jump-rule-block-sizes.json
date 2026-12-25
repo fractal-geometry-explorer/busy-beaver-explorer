@@ -1,0 +1,13 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Jumps in a block machine do not depend on the block sizes",
+ "text": "In 1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD--- the turning wall jumps whenever a block is used up. Rerunning 12 jumps with longer blocks shows that the sizes do not matter: the same walls come out after the same number of trips. Only a run of 1s that is turned into a block matters, through its length mod 8. Lean proves three jumps of the real run for every block size, with a simulator checked for tapes with open sizes. Nearly all halts found inside the tape come from a special row of short groups; its first half came up once in about a million trips outside the steady stretches, the whole never. The machine stays open.",
+ "rests": "Lean (native_decide) for the three jumps; computation for the general rule and the halting walls",
+ "machines": [
+  "1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---",
+  "1RB0LF_1RC1RB_1LD0RA_1LA0LE_0LC1LC_1LE---",
+  "1RB---_0RC1RC_1RD0LE_1RE0RB_1LF0RA_1LC1LF"
+ ]
+}

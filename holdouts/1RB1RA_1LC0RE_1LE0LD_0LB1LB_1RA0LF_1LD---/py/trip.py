@@ -8,6 +8,7 @@ crossings, first one rightwards).
 
     trip.py table             what a trip does to each pair in front of which it turns
     trip.py list [n]          n trips of the real run, as pair lists
+    trip.py halts             short walls on which a trip halts (about a minute)
     trip.py edges FILE        collect the transducer and write it for c/trips.cpp
     trip.py start A|E|F FILE  the run from blank tape in that state after 10^4 steps,
                               as an input of c/trips.cpp
@@ -93,6 +94,26 @@ def print_table():
             print(f"2.1 4.1 4.1 6.1 {a}.{b} k.1 5.1 6.1   k=7: {row[0]}   k=8: {row[1]}")
 
 
+def print_halts():
+    """Walls of short groups between regular ones, each in 4 surroundings."""
+    fronts = [[(2, 1)] + [(4, 1)] * 4, [(2, 1)] + [(4, 1)] * 3 + [(5, 1)]]
+    backs = [[(4, 1)] * 4, [(5, 1)] * 4]
+
+    def count(wall):
+        return sum(trip(from_pairs(f + wall + e)) is None for f in fronts for e in backs)
+
+    groups = [(a, b) for a in range(10) for b in range(6)]
+    found = sum(count([g]) > 0 for g in groups)
+    found += sum(count([g, h]) > 0 for g in groups for h in groups)
+    print(f"walls of one or two groups that halt: {found}")
+    small = [(1, 0), (2, 1)]
+    for g in groups:
+        for h in groups:
+            n = sum(count([p, q, g, h]) for p in small for q in small)
+            if n:
+                print(f"two of 1.0, 2.1, then {g[0]}.{g[1]} {h[0]}.{h[1]}: {n} of 16 halt")
+
+
 def trip_edges(cells):
     r = trip(cells)
     if r is None:
@@ -152,6 +173,8 @@ def main():
     what = sys.argv[1] if len(sys.argv) > 1 else ""
     if what == "table":
         print_table()
+    elif what == "halts":
+        print_halts()
     elif what == "list":
         _, cells = start(0, 14000)
         for _ in range(int(sys.argv[2]) if len(sys.argv) > 2 else 30):

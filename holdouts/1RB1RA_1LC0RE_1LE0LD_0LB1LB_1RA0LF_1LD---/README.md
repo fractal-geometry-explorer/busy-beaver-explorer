@@ -59,6 +59,39 @@ cell border, at most 20) were seen on the run and on 4,000 random tapes, joined 
 this to take very many trips in one step, exactly: no halt in 10^70 trips from blank tape, nor in 10^47 and
 10^61 trips of the same table started in E and in F (the two related machines below). All needed edges were in the table.
 
+## The jump rule: only runs of 1s matter, and only mod 8
+
+A jump is everything between two steady phases: 35 to 402 trips in the last 12 jumps below step 2·10^10, counted from 24 trips before the
+block is used up. For each of them, every long block was made 1 to 16 words (or cells, for a run of ones) longer and the jump was run again:
+
+- **A block of 8-cell words** never changes the jump: the same number of trips, the same walls, and that block is longer by the
+  same amount at the end (60 blocks, 16 lengths each).
+- **A run of ones** either stays a run of ones and has no effect either, or it is turned into a block, one word for every 8 ones.
+  Then its length mod 8 decides the jump, and nothing else about it does. For the jump after the phase from step 4,734,741,325, `k + 0, 1, ..., 7` ones
+  give 49, 54, 58, 78, 50, 48, 74 and 62 trips and different walls; `k + 8` gives the first again with one word more
+  (as long as the new block is not itself used up in the jump).
+- **A short block** (less than about as many words as the trips that end at it) is used up inside the jump, and then it does matter.
+
+So a jump is a finite rule on the walls and the residues mod 8, and on the sizes it is `n + c` or `(k - c)/8`. In a phase a block of `n` words
+becomes `n` words at the left end and `3 n` ones. Three jumps of the real run are proved for **every** size of all their
+long blocks (`lean/Jump.lean`), with a simulator checked in Lean that runs on tapes with open block sizes (`lean/Sizes.lean`).
+
+There is no short list of jumps: the walls keep taking new forms, and trips that reach the right end carry its slow changes
+into every jump.
+
+## What a halt needs
+
+`python3 py/trip.py halts`: no wall of one or two groups (`a <= 9`, `b <= 5`) between regular groups halts a trip. Two of the small groups
+`1.0`, `2.1` side by side with one of 23 pairs behind them do, for example `2.1 2.1 5.0 2.0`; each of the 23 starts with `5.0`, `5.1` or `5.3`.
+More irregular groups behind the wall give a few further halts, such as `2.1 2.1 5.3 2.1 4.1 13.5 1.1`. A few random walls halt without two small groups;
+those have a `0.b` or a `1.0`, for example `5.1 0.2 1.0 5.0 2.0`, and the run has neither inside the tape.
+
+In 1.05 million trips outside steady phases (the three starts of the table, each to at least 10^27 trips) two such small groups
+stood side by side inside the tape once, with a harmless `7.1` behind them. A `1.0` inside the tape was never seen in 958,000 such trips of shorter runs. Nothing excludes the
+halting walls, though: of 1.5 million made-up tapes that obey the rule for neighbours seen in the run (a group `a.0`, or `a.b` with `b >= 3`, is followed by
+`1.1`, `2.1`, `2.2` or `3.2`, or by a last group `1.0`), three halt in the next trip, all three with `2.1 2.1 5.b`. Tapes put together at random from
+neighbouring groups of the run get two small groups more often (386 of 60,000 tapes within 100 trips), and none of them halted in that time.
+
 **Not found: a set of tapes that is closed under trips and has no halt.** Windows of 5 to 26 cells, and windows of 1 to 3 groups with
 `a`, `b` cut off at 6 to 10 and their residues, all reach a halt. The list of groups keeps making new triples.
 
@@ -79,6 +112,8 @@ this to take very many trips in one step, exactly: no halt in 10^70 trips from b
   `right_pass`, `left_pass` (crossing), `trip_wall` (one trip that turns at the wall), `phase` (`m` trips cost `m * tripCost`),
   `block_ends` (the jump), `trip_merge` (the turn at `1^a 0101 00`). With `native_decide` for the first 244,337 steps from blank tape:
   `reach₀`, and `phase₀`, a phase of 35 trips of the real run with 3,931 steps each.
+- Lean (`lean/Sizes.lean`, kernel): `trips_sound`, the simulator with open block sizes is right for every size. `lean/Jump.lean`
+  (`native_decide`): `jump1`, `jump2`, `jump3`, three whole jumps of the run (35, 49, 77 trips) for every size.
 - Lean (`lean/Blank.lean`, generated): the halting configurations, no halt in 10^4 / 10^7 steps.
 
 Everything under "What it does" is observation from simulation, not proof. So are the stretches, the slip and the
@@ -86,13 +121,13 @@ deep runs under "The block rule".
 
 ## Open
 
-Halting. The change made by one trip is known (above). What is not known is which lists of groups can come up at the turning place in
+Halting. The change made by one trip and by one jump is known (above). What is not known is which lists of groups can come up at the turning place in
 the long run: a halt needs a list there that makes F read 1, and no invariant that excludes it has been found.
 
 ## For later
 
-- Compose the trips of a whole jump: a run of `3 m + c` ones is turned into new blocks and walls. A rule from the
-  numbers (`m`, `c`) to the new list would replace the trips by jumps, and a halt question on lists by one on numbers.
+- Two small groups with a `5.b` behind them: find what makes them, and whether a jump of the run can do it. A rule for neighbouring
+  groups alone does not exclude them, and it is not closed under trips.
 - Any invariant has to use more than three neighbouring groups.
 
 ## Reproduce
