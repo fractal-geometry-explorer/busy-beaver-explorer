@@ -171,6 +171,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>not_halts_of_visits</code>, <code>lean/Jump.lean</code></p>
       </div>
       <div class="card">
+        <h3>The regular parts of a round</h3>
+        <p>Call the stretch from one stack that is emptied on blank tape to the next a round. For every length and any stack: a front <code>(1010)^m 100</code> of the word pushes m digits 0 and one <code>d</code> without a visit; and near its end the word is read in units of three cells, <code>000</code>, <code>100</code>, <code>110</code>, <code>010</code>, each of which pushes one <code>d</code> after 1, 0, 2 or 3 visits. From any stack, on any word of such units followed by blank tape, the machine never halts, or it empties the stack on a word that cannot lead to a halt there (the next letters are <code>100</code>, <code>000</code> or <code>110</code>, and a halt needs <code>111</code>).</p>
+        <p class="where"><code>front</code>, <code>read_unit</code>, <code>blank_or</code>, <code>lean/Units.lean</code>; <code>tools/lean/TM/MultiplierUnits.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>From some other stacks the machine does halt</h3>
+        <p>Started on blank tape with the stack <code>zooozo</code> (bottom first; z and o are the digits 0 and 1, d is <code>110</code>) instead of the one the run has, the machine halts after 1,203 steps. So a proof that it never halts from blank tape cannot hold for every stack; it has to use which stacks the run makes.</p>
+        <p class="where"><code>halts_from</code>, <code>lean/Units.lean</code></p>
+      </div>
+      <div class="card">
         <h3>One round of the run is one map on a word</h3>
         <p>Between rounds the tape is a word on the right of the head, the cells 0, 0, 1 in the direction away from it (the head on the second, in state B) and blank beyond. One round puts 10 in front of the word and visits it once: a visit starts in state A on the 0 next to the word and ends in state D when the head leaves that 0 on the other side. The run gets there at step 35 with the word 100101. If every round's visit ends, the machine never halts; if one halts, so does the machine. Every machine with the same six table entries (up to names and mirror) has this form, 13 open ones here.</p>
         <p class="where"><code>not_halts_of_rounds</code>, <code>halts_of_round</code>, <code>lean/Push.lean</code>; the general theorem is <code>tools/lean/TM/Push.lean</code></p>
@@ -210,6 +220,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>How close the run comes to a halt</h3>
         <p>In the first 10<sup>100</sup> steps 16,310 visits empty the stack (counting the visits inside a visit), 5,044 of them on a word that begins <code>010</code>, none on <code>011</code>. The word began <code>011</code> only 112 times, about once per factor of ten, and each time the stack had room for many more visits: after 10<sup>10</sup> steps for more than 2<sup>1.7 e</sup> at step 10<sup>e</sup>. That is not a proof: a row of tokens on top can use up a stack of any size in one visit, and among small stacks and words chosen freely some do lead to a halt.</p>
         <p class="where"><code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/lean/Watch.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The run, round by round</h3>
+        <p>To step 10<sup>100</sup> there are 183 rounds. The stack at the end of a round is <code>(od)^k</code>, then blocks of digits separated by single <code>d</code>, then a top of mostly <code>d</code>; it gains 3 tokens in most rounds and 4 in about one of eight. At the last one it has 568 tokens, 204 of them <code>d</code>, with k = 1 and a first block of 114 digits. The first block gains a digit every second round, and in the median the block lengths of the lower six tenths of the stack are the same again two rounds later; no rule was found for the upper part. From round 20 on the word began <code>011</code> in 105 of 163 rounds, once each time, and always before the last push other than a <code>d</code>, after which the word is read in units and cannot begin so. At those moments the stack had room for at least 2<sup>r</sup> visits, with r = 34, 107, 154, 201, 266 and 319 the least in rounds 30&ndash;59, 60&ndash;89, 90&ndash;119, 120&ndash;149, 150&ndash;179 and from 180 on.</p>
+        <p class="where"><code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/rounds.py</code>, <code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/lean/Rounds.lean</code></p>
       </div>
       <div class="card">
         <h3>Where the twins differ</h3>
@@ -263,6 +278,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>What looked like an irregular list of gaps between single 1s is the digit string of the counter above, read from the wrong end: for example <code>X.Xaba...babX</code> (X = 1, . = 0, b = 2, a = hole) is followed by <code>b.Xaba...babX</code>, <code>.XXaba...babX</code>, <code>XXXaba...babX</code>, <code>bXXaba...babX</code>, <code>abXaba...babX</code>, ... (2a near step 1.25&middot;10<sup>10</sup>). Increments that reach a hole are lost, so the value of the tail is not the number of reads, and holes are made only where a carry stops. A carry over every digit appends a digit <code>101</code>, so the right end grows by 3 cells each time the tail fills up. Over the run the stretch between the middle counter and the tail changes at overflows: besides the start of a cycle, one pair of places where F turns equally often at 3&middot;10<sup>8</sup> and 10<sup>9</sup> steps, three at 5&middot;10<sup>9</sup> and 1.25&middot;10<sup>10</sup> (2a); the tail rule is the same at each. In some stretches the tail is a few digits followed by a block <code>(01)^k</code>: a row of markers <code>0101</code> that a carry passes through into the digits beyond it (proved, see the marker claim above). Earlier observations: the configuration of tail and middle counter at an increment of the left counter never repeated in the first 3&middot;10<sup>9</sup> steps of 2a (996,093 increments, <code>c/zper.c</code>).</p>
         <p class="where"><code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/tailinc.py</code>, <code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/tailcheck.py</code></p>
       </div>
+      <div class="card">
+        <h3>A halt would have come early</h3>
+        <p>Of 288 random starting stacks of 6 to 16 tokens that take a visit, 7 lead to a halt within 60 rounds, most of them in the first ten and one after round 19. The run from blank tape has passed 183 rounds, and its margin at the only dangerous moments grows with the round. That makes a halt very unlikely, but it is not a proof.</p>
+        <p class="where"><code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/rounds.py</code>, <code>holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/lean/Rounds.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">
@@ -289,7 +309,8 @@ gcc -O2 -o a1 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/c/a1.c &amp;&am
 python3 tools/outside/counters/run.py check 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---
 python3 tools/outside/counters/run.py run 400 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---
 holdouts/1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/lean/check_deep.sh
-gcc -O2 -o tailwin holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/c/tailwin.c &amp;&amp; ./tailwin 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 20000000000 250000000 150000 &gt; win.txt &amp;&amp; python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/tailcheck.py win.txt &amp;&amp; python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/cyclecheck.py win.txt</code></pre>
+gcc -O2 -o tailwin holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/c/tailwin.c &amp;&amp; ./tailwin 1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC--- 20000000000 250000000 150000 &gt; win.txt &amp;&amp; python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/tailcheck.py win.txt &amp;&amp; python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/cyclecheck.py win.txt
+python3 holdouts/1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/py/rounds.py</code></pre>
   </section>
   <footer>
     <p>Built by <code>tools/pages/build_status.py</code> from <code>holdouts/1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/status.json</code>; edit that file and rebuild rather than editing this page.</p>

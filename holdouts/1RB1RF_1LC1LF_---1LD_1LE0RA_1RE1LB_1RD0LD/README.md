@@ -165,6 +165,13 @@ the epoch events and the sizes N, so there is no macro map yet.
 - Prove the collision rules with symtm as rules between visits of the left end, and a CTL certificate restricted
   to the digit language (digits 1-7, 10 separated by single 0s).
 
+## One table, two starts (25 December 2026)
+
+Started in state D (not A), the table of [`1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA`](../1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/README.md) follows this machine's run in the mirror, except for a few extra steps where the tables differ. This is proved in Lean (kernel, `../two-starts/lean/Marker.lean`).
+
+So rules proved for one run can be reused for the other. The two starts differ, and the runs did not meet in 5·10^8 steps, so this does not
+tie the two halting questions. All pairs of this kind: [`two-starts`](../two-starts/README.md).
+
 ## Pages
 
 - [`pages/holdouts/1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/explainer.html`](../../pages/holdouts/1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/explainer.html)

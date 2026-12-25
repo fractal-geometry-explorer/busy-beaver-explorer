@@ -759,7 +759,30 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 - *Where they come from.* `twice` = 010 110 110 10 (10)^(3w) is what a bad meeting right in front of G w leaves; a visit makes 0 0, long w of it (`next_twice`).
 - *Not harmless:* a token (01)^(3w+1) 0, one pair too short, is not taken in like this (computed for small tokens).
 - *A halt at once* (`four_halt`): U and any token in front of 010 (110)^4. The bad meeting puts one more 110 into the wall behind; the runs have come to (110)^3 once.
-- *Next.* Whether a bad meeting can come right in front of 010 (110)^3, and what makes a token that is too short; the 5 other rows with an odd piece in each run have no name yet.
+- *How the 110s pile up* (`pile`): N0 J0 in front of a wall 010 (110)^k leaves 010 (110)^(k+2) after one visit. So N0 J0 U gives (110)^3, and N0 J0 H would give (110)^4.
+  In 320,000 random rows N0 J0 U came up after 66 visits and N0 J0 H never (a count made once, not kept as a program).
+
+**Far out** (`py/far_walk.py`, `c/far_walk.cpp`, measured). Groups of walls as in `groups.py`, but on the cells and with the machine itself, about 100 times faster.
+
+- *Checked*: the same steps at the left end as `groups.py` for 12,000 tokens, and the same number of odd pieces as `odd_pieces.py` at 100,000 (19 in each run).
+- *One run with another gap in each round.* The steps (number, token) at the left end are the same in both runs from token 152 of A and 90 of B on, except that one long rest in each
+  round, 0 meeting 1 again and again, has another length. It is the gap of `same_tape.py`, and linear in b (66 for A, 41 for B):
+
+| round | rest of A at token | length | rest of B at token | length | none for b = |
+|---|---|---|---|---|---|
+| 1 | 449 | 423 | 387 | 173 | 23.700 |
+| 2 | 1,855 | 2,120 | 1,543 | 870 | 23.600 |
+| 3 | 8,507 | 10,579 | 6,945 | 4,329 | 23.684 |
+| 4 | 40,643 | 52,767 | 32,831 | 21,517 | 23.786 |
+| 5 | 198,943 | 263,547 | 159,881 | 107,297 | 23.832 |
+| 6 | 986,777 | 1,317,742 | 791,465 | 536,492 | 23.832 |
+
+  (2,450,000 steps of A and 1,450,000 of B compared.) For B each rest is five times the one before and +5, -21, -128, -288, +7. So what the rests lose does not grow like the rests, and the last column has all but stopped, far below 41.
+- *3,000,000 tokens taken*: 78 odd pieces for state A and 101 for state B away from the right end, the 78 of A the same as the first 78 of B; 19 different ones; no halt.
+  The longest word of one group had 1,084 cells, and the number at the left end is never above 7.
+- *One that lasts.* All but one are gone after at most 6 visits. In the other one (B, token 2,866,772) `twice` left a long token with no wall near it. It moved on alone through 0 2 0 2 ..., one token a visit as `next_long` says, for about 400 visits, until the next group of walls came up from behind and took it in.
+- *(110)^3* was there after 2 visits in each run, (110)^4 never.
+- *Next.* Prove that a round of this kind is always followed by another: that all that a round leaves behind the long rest does not depend on its length.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

@@ -103,6 +103,13 @@ Open.
 | no halt in 3.2·10^12 steps | trusted | `c/walker.c` |
 | a deep-event configuration that halts | trusted | `py/walker.py check` |
 
+## One table, two starts (25 December 2026)
+
+Started in state D (not A), this machine's table follows the run of [`1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD`](../1RB1RF_1LC1LF_---1LD_1LE0RA_1RE1LB_1RD0LD/README.md) in the mirror, except for a few extra steps where the tables differ. This is proved in Lean (kernel, `../two-starts/lean/Marker.lean`).
+
+So rules proved for one run can be reused for the other. The two starts differ, and the runs did not meet in 5·10^8 steps, so this does not
+tie the two halting questions. All pairs of this kind: [`two-starts`](../two-starts/README.md).
+
 ## Reproduce
 
 ```sh

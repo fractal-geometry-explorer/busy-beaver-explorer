@@ -727,3 +727,10 @@ from epoch to epoch, and neither halts if it can always be applied (`epoch_sound
 costs the second machine two extra steps before both have the same tape and state (Lean, kernel: `halts_iff_blank`,
 `1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/lean/Twin.lean`). The two runs have no sample tape in common in their first
 450,000 sweeps, so this is a shared set of rules and not a tie: the count of open questions stays the same.
+
+## Tables that differ but follow the same rules (25 December 2026)
+
+A screen of all pairs of the 608 holdouts, under every renaming and mirror, found 25 pairs whose tables differ in one or two moves while the machines
+still follow the same rules, from different starts. None had an exception in 10^8 steps, and six pairs are proved in Lean, four of them new. The runs of a
+pair did not meet in 5·10^8 steps, so no two open questions become one. No open machine is paired with a decided one. The
+list and the proofs are in [`two-starts`](two-starts/README.md).

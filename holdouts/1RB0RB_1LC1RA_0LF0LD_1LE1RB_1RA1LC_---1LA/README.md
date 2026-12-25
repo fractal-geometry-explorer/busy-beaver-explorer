@@ -4,7 +4,9 @@ bbchallenge id 157503. A six-state holdout of BB(6), third of the family of six 
 31–36). **Open.** The tape is a row of blocks of 1s separated by single 0s; every excursion sends a left-going pass
 from the right end that shifts blocks one cell right until it meets a block of length 1. The machine can halt only
 if a pass reaches the *leftmost* block while that block has length 1. The passes reach deeper and deeper like a
-counter, and the depth front has not reached the left end since step 29,281.
+counter. The blocks are digits and one excursion is a simple exact map on them, proved in Lean; it shows that the next
+new leftmost cell after step 29,281 comes only at about step 10^20, with no halt before it. The machine probably halts,
+but at a time far out of reach.
 
 | state | read 0 | read 1 |
 |---|---|---|
@@ -28,8 +30,8 @@ transition is F on 0. F is entered only from C on 0, and C from B on 0 or E on 1
 (`halt_a`) or `0 0 E> 1` (`halt_e`). The first never occurs after the start: A is entered from B or E moving
 right, which write a 1 behind it, or from F moving left, which writes a 1 in front of it. E is entered only from D
 on 0 moving left, so a halt is exactly `0 0 1 D> 0`: D on a separator with a block of length 1 left of it, and two
-0s left of that. Inside the tape the 0s are single (observed at every excursion start in the first 2·10^6 steps;
-not proved), so this means: **the leftmost block has length 1 and a pass
+0s left of that. Inside the tape the 0s are single (proved at every excursion start for as long as the digit
+map below applies, `next_run`), so this means: **the leftmost block has length 1 and a pass
 reaches it.**
 
 **The pass** (`lean/Rules.lean`, all values, any surrounding tape). From the right end the head runs left through
@@ -46,7 +48,7 @@ left:
 Then the head returns right flipping pairs (`sweep_d`, `sweep_b`) and the right end grows by about one cell per
 excursion (√steps growth).
 
-**The counter.** The last left record in sight is at step 29,281. At step 29,479 (`counter_start`,
+**The counter.** The last left record that a simulation has met is at step 29,281. At step 29,479 (`counter_start`,
 `lean/Start.lean`, `native_decide`) the tape is
 
     Q (110101)^26 1 1 A> 1,     Q = 1^4 0 1 0 1 0 1 0 1^3 0 1^3 0 1^3 0 1^3 0 1 0 1 0 1^3 0 1 0 1 0 1 (40 cells)
@@ -99,12 +101,51 @@ cells, counts exact below 2 or 3 and otherwise kept mod 1, 3 or 6, windows of 2 
 alignments; 288 settings) finds no closed set: every setting reaches a halt in the abstraction or its configuration
 limit.
 
+**The digit map** (25 December, `lean/Digits.lean`). This is the block-word macro step. When the head stands on the blank
+right of the tape in state B, the tape is `1^a 0 1^(2 d1+1) 0 … 0 1^(2 dn+1) 0 1 1`. Write it as the leftmost length `a`
+and the digits `d1 … dn`. One excursion looks for the rightmost digit 0; let `Y` be the digits right of it (none is 0).
+
+| word | next word |
+|---|---|
+| `… X 0 Y`, X ≥ 1 | `… X−1 0 G(Y)` |
+| `… P 0 0 Y` | `… P+1 G(Y)` |
+| `a`, `0 0 Y` | `a+2`, `G(Y)` |
+| `a`, `0 Y` | a ≥ 3: `a−2`, `0 G(Y)`; a = 2: `1`, `G(Y)`; a = 1: `2`, `G(Y)` |
+| `1`, `Y` | **halt** |
+| `a ≥ 2`, `Y` | a left record (below) |
+
+`G(Y)` reads `Y` from the left with an open digit c = 1. A digit 1 adds 2 to c. A digit b ≥ 2 writes c, then b − 2 zeros,
+and opens a new digit c = 2. The open digit is written at the end. So a row of 2s at the right end stays a row of 2s, one
+longer, and only the short part left of it matters.
+
+A left record with an odd leftmost block keeps the word short. With an even one (a and `Y` with last digit 2) the new
+word is `4`, `0^(a/2−1)` followed by `1 0^(b−1)` for each digit b of `Y` except the last, then `2 1 0`. The row `2^m`
+becomes `(1 0)^(m−1) 2 1 0`: everything that was short becomes long.
+
+The run from blank tape is in this form from step 29,520 on (`start`): `a = 4` and the word
+`0001111 (001)^2 (01)^24 0210`. The machine halts exactly from words with a = 1 and no digit 0 as far as the map goes
+(`halts_word`, `halts_of_word`). The map covers every word except a left record with an even leftmost block whose last
+digit is not 2.
+
+**How far the run goes** (`c/digits.cpp`, exact but not Lean). The next left record comes after 4,946,862,998 excursions,
+when the tape is 9,893,726,196 cells long, at about 10^20 steps (the step count is about the square of the length). There
+is no halt before it. At that moment a = 4 and the digits are 28 numbers from 1 to 15 followed by 1,648,954,332 digits 2.
+The word after it has about 3.3 billion digits. Clearing the earlier 65-digit word took 4.9 billion excursions, and the
+time grows exponentially with the length, so the next record is out of reach.
+
+**It probably halts** (sampling, not a proof). Call the time between two left records a round. The leftmost block then goes
+4 → 2 → 1 or back up, and the round ends with a halt if the last value is 1. `py/digit_map.py rounds` starts rounds from
+words of the right shape, cut to a few dozen digits: of 250 such rounds 105 ended in a halt, 143 in a left record, and 2 did not finish. The first digits of the real next word, cut in the same way,
+halted in 54 of 98 finished samples. If the real rounds behave like these, each has a fixed chance to halt and the machine
+halts sooner or later, but only after a number of steps that is exponential in 3 billion or far more. No rule we know
+forbids it: the word `0 (10)^4 210` with a = 4, of the same shape as the real one, halts after 326 excursions
+(`bad_halts`).
+
 ## Status
 
-Open. Proved: the pass and its four endings (kernel), the configuration at step 29,479 (native); the reduction of
-halting to "a pass reaches a leftmost block of length 1" is a hand argument plus the observation that interior
-separators are single 0s (not proved). The macro simulator `c/mrun.c` (a copy of the one of machine 31) runs 1.36·10^11
-steps without a halt.
+Open, probably halting. Proved: the pass and its four endings, and one excursion as a map on digit words (kernel); the
+start of the run as such a word (native). Computed with the map: no halt up to the next left record, about 10^20 steps.
+Not proved: whether a round ever ends with a leftmost block of length 1.
 
 ## What is proved
 
@@ -116,18 +157,24 @@ steps without a halt.
 | the pass and how it ends (shift, stop, halt, left record), all values, any context | kernel | `c_run`, `c_shift`, `c_stop`, `c_halt`, `c_lead`; generated by `py/gen_rules.py` |
 | the right sweeps | kernel | `sweep_d`, `sweep_b` |
 | step 29,479 is `Q (110101)^26 1 1 A> 1` | native | `counter_start`, `lean/Start.lean` |
+| one excursion as a map on digit words, for every word; any number of excursions | kernel | `next_run`, `iter_run`, `lean/Digits.lean` |
+| a word with a = 1 and no digit 0 halts; `0 (10)^4 210` reaches one | kernel | `halts_word`, `bad_halts` |
+| step 29,520 is the word `0001111 (001)^2 (01)^24 0210`, a = 4; it halts if the map leads to such a word | native | `start`, `halts_of_word` |
+| no halt before the next left record, about 10^20 steps | trusted | `c/digits.cpp` |
 | no halt in 1.36·10^11 steps; depth records above; small-counter epochs | trusted | `c/mrun.c` (`./mrun <M> 2 <steps> 1`) |
 
 ## For later
 
-* Find the block-word macro step (where the pass stops is proved; the right-end bookkeeping and the return sweep are
-  not yet summarised) and the counter it implements.
-* Decide whether the leftmost block can become a singleton: that is the whole question.
-* A law for the epoch length in m (the small-counter data above are irregular; maybe the right parameter is not m).
+* Predict the outcome of a round from the word `u (1 0)^m 2 1 0` without running it. For `0 (1 0)^k 2 1 0` with a = 4 the
+  round ends with an odd leftmost block for even k and an even one for odd k, for every k from 3 to 14. With other digits
+  in front the pattern is not this simple.
+* If such a rule exists, the next round (m = 1,648,954,331) could be settled even though it cannot be run.
 
 ## Check
 
 ```sh
+python3 holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/py/digit_map.py          # the map against the machine
+g++ -O3 -march=native -o digits holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/c/digits.cpp && ./digits      # about a minute
 . /etc/profile.d/lean.sh && holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/lean/check.sh
 gcc -O2 -o mrun holdouts/1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA/c/mrun.c && ./mrun 1RB0RB_1LC1RA_0LF0LD_1LE1RB_1RA1LC_---1LA 2 1e12 1
 ```

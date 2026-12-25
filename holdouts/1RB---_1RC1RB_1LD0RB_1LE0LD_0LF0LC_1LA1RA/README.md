@@ -368,6 +368,13 @@ start, 24,562 right), 18,163 ones.
 - right, step 970,704,591: `1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1^2 `
 - right, step 986,345,531: `1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1 0 1^2 0 1 0 1 0 1 0 1 0 1^2 `
 
+## One table, two starts (25 December 2026)
+
+Started in state C (not A), this machine's table follows the run of [`1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF`](../1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF/README.md) in the mirror, except for a few extra steps where the tables differ. This is proved in Lean (kernel, `../two-starts/lean/Gas.lean`).
+
+So rules proved for one run can be reused for the other. The two starts differ, and the runs did not meet in 5·10^8 steps, so this does not
+tie the two halting questions. All pairs of this kind: [`two-starts`](../two-starts/README.md).
+
 ## Pages
 
 - [`pages/holdouts/1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA/explainer.html`](../../pages/holdouts/1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA/explainer.html)

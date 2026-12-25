@@ -1,0 +1,9 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "page",
+ "title": "One-lemma board: 260 of 459 open machines, twelve new entries",
+ "text": "<a href=\"https://github.com/fractal-geometry-explorer/busy-beaver-explorer/blob/main/holdouts/ONE_LEMMA_AWAY.md\">ONE_LEMMA_AWAY.md</a> now has the results of merge trains 62 to 81 that bear on its entries. Twelve entries are new, and 14 more machines joined older entries, so 36 machines are on the board for the first time. The four machines on the counter-list map now have a proved halting condition, and the open statements for the four machines on one short game and for the 4/3 stack are smaller than before. Two hopes are gone: the two lemmas that would have settled four clock machines are false. No machine is decided by this update.",
+ "rests": "hand-curated from recent.d, the machines' folders and status.json; holdouts/one_lemma_board.py checks every name against the open list",
+ "machines": []
+}

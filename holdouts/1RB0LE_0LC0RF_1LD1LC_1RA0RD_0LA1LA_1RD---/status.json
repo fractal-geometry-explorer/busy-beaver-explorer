@@ -48,6 +48,12 @@
   },
   {
    "level": "kernel",
+   "title": "Everything reduces to the left half",
+   "text": "Lean (<code>Source.lean</code>) proves that the gate and the counter only ever send the bit 1 to the left half, and that the machine never halts if some property of left tapes holds at the start and survives every bit (<code>not_halts_of_good</code>). With <code>Level.lean</code>, only the front at the left end is left.",
+   "where": "lean/Source.lean"
+  },
+  {
+   "level": "kernel",
    "title": "Where a halt can come from",
    "text": "If the machine halts on its third step from a configuration, that configuration is one of: A with 0 under the head, 1 right, 1 two right. So a run can reach a halt only through one of these patterns, and a proof that the machine never halts only has to rule them out. The proof splits on the state and the five cells around the head.",
    "where": "<code>halt_route</code>, <code>lean/Route.lean</code> (written by <code>py/route.py</code>)"

@@ -71,6 +71,13 @@ frames, from which the machine halts within the window (`next_none_iff`, `none_h
 frame.** This is a reduction, not a decision. `frames_100000000` (native_decide): no critical frame in the first
 10^8 frames. `c/blockrun.c`: none in the first 10^10 frames (3.0·10^10 machine steps: blocks of 1s here are at most 3 long, so the map moves about three cells a frame).
 
+## One table, two starts (25 December 2026)
+
+Started in state C (not A), the table of `1RB0RE_1LC0RA_1LA1LD_1LA---_0RF0LB_0LD1RE` follows this machine's run in the mirror, except for a few extra steps where the tables differ. This is an observation: no exception in 10^8 steps, no proof.
+
+So rules proved for one run can be reused for the other. The two starts differ, and the runs did not meet in 5·10^8 steps, so this does not
+tie the two halting questions. All pairs of this kind: [`two-starts`](../two-starts/README.md).
+
 ## Pages
 
 - [`pages/holdouts/1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/explainer.html`](../../pages/holdouts/1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/explainer.html)

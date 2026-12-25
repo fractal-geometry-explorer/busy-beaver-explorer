@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two token queue machines followed thirty times as far: the same steps in both, round after round",
+ "text": "A faster program follows 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB from blank tape until 3,000,000 tokens are taken, with no halt. The two runs take the same steps through six rounds. Only one long rest in each round has another length, and it grows about fivefold each time. Odd pieces, which could lead to a halt, come up 78 times in one run and 101 times in the other, the first 78 the same. All but one are gone after at most 6 visits; one moved on alone for 403 visits until a wall took it in. Both machines stay open.",
+ "rests": "measured (far_walk.py)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

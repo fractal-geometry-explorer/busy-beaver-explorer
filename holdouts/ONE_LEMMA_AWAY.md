@@ -6,12 +6,12 @@ Every open holdout whose halting question is reduced to **one stated condition**
 
 | tier | what it means | entries | machines |
 |---|---|---|---|
-| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 15 | 38 |
+| [Structural lemmas](#structural-lemmas) | A structural lemma. Lean (or Coq) proves that the machine never halts if one statement about its run holds; the statement is an invariant of tapes or rounds, believed true, and no number theory is in the way. These are the cheapest wins. | 20 | 48 |
 | [Conditions that merge two questions](#conditions-that-merge-two-questions) | One condition makes two open questions one. Proving it does not decide either machine, but halves the work. | 3 | 24 |
-| [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 61 | 165 |
-| [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 11 | 19 |
+| [Halts-iff arithmetic orbits](#halts-iff-arithmetic-orbits) | A proved halts-iff for an explicit arithmetic orbit, or a condition that runs have shown to be a global question about the whole run (entries moved here from the other tiers say so in their note). The condition is one sentence, but it is a Collatz-like question: only a halt found by computation, or a new number-theoretic idea, settles it. | 68 | 190 |
+| [One named piece missing](#one-named-piece-missing) | One named missing piece, but not yet a precise statement with a proved reduction. Writing the statement down (and proving the reduction) would move the entry up to the lemma tier. | 11 | 20 |
 
-In all, 224 of the <!-- n:undecided -->459<!-- /n --> undecided holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
+In all, 260 of the <!-- n:undecided -->459<!-- /n --> undecided holdouts appear on the board. The cheapest wins are at the top of the first tier; orbit entries are listed for completeness, since one sentence there is a Collatz-like problem, not a lemma.
 
 **Lemma odds.** The class column says how close each condition comes to failing when the lemma's own model is perturbed ([LEMMA_ODDS.md](LEMMA_ODDS.md)); a dot means not measured.
 
@@ -55,6 +55,11 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 | [The long unit never runs out](#the-long-unit-never-runs-out) | 1 | · |
 | [The game on two lists never stops](#the-game-on-two-lists-never-stops) | 4 | · |
 | [No turn at the left end faces a dead word](#no-turn-at-the-left-end-faces-a-dead-word) | 2 | · |
+| [Every round of the two-word sweepers leaves a clean word](#every-round-of-the-two-word-sweepers-leaves-a-clean-word) | 1 | · |
+| [The stack is never emptied on a word that begins 011](#the-stack-is-never-emptied-on-a-word-that-begins-011) | 2 | · |
+| [The regular stretch is never used up](#the-regular-stretch-is-never-used-up) | 4 | · |
+| [The stack of the sweep never runs empty](#the-stack-of-the-sweep-never-runs-empty) | 1 | · |
+| [The token queue map never gets stuck](#the-token-queue-map-never-gets-stuck) | 2 | · |
 
 ### A long P2 never carries through every counter level
 
@@ -62,7 +67,7 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Machine.** [1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---](1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/)
 
-**Proved.** halt_iff_2 in lean/HaltPred.lean; halts_needs_long_p2 in lean/No111.lean; halts_needs_overflowing_long_p2 in lean/LongP2.lean (44 rules: every residue of low and of H); halts_needs_unabsorbed_long_p2 in lean/Chain.lean (region call rules of lean/ChainRules.lean composed over the whole chain: only a +3 that carries off the far end of the chain can lead to a halt) (kernel); new 7 December in lean/Overflow.lean (kernel): one call off the far end onto a blank end is harmless (long_p2_blank_end), and onto 1 0 it halts: 1 1 0 1, k digits 1010, 1 0 halts after 28 + 12k steps (halt_one_end). New 9 December, lean/Cascade.lean (kernel): an overflow sends a break back from the left end region by region, and the lemmas say how runs of digits pass it on. New 14 December (kernel): lean/Break.lean, lean/Ovf.lean, lean/Room.lean and lean/Reread.lean prove the overflow of a whole chain (ovf_long: for every chain of Q0 rows with t blocks 110 before a top run of k >= 4t + 2 ones, the chain takes the computed number of calls, then breaks or is absorbed, leaving the re-typed chain casc lists; 14 re-typing table entries), and lean/Reset.lean proves that every overflow resets the top run to k zero digits that absorb any number of calls below 2^k. New 23 December (lean/FarEnd.lean, kernel): when the chain at an overflow is a top run of k ones (k odd) followed by 0 T 1, the next chain has the same top run followed by 0 1 T; followed by 0 1 T, the next top run has k + 2 digits (413 of the 464 logged overflows meet the hypotheses, and the conclusion holds at all of them).
+**Proved.** halt_iff_2 in lean/HaltPred.lean; halts_needs_long_p2 in lean/No111.lean; halts_needs_overflowing_long_p2 in lean/LongP2.lean (44 rules: every residue of low and of H); halts_needs_unabsorbed_long_p2 in lean/Chain.lean (region call rules of lean/ChainRules.lean composed over the whole chain: only a +3 that carries off the far end of the chain can lead to a halt) (kernel); new 7 December in lean/Overflow.lean (kernel): one call off the far end onto a blank end is harmless (long_p2_blank_end), and onto 1 0 it halts: 1 1 0 1, k digits 1010, 1 0 halts after 28 + 12k steps (halt_one_end). New 9 December, lean/Cascade.lean (kernel): an overflow sends a break back from the left end region by region, and the lemmas say how runs of digits pass it on. New 14 December (kernel): lean/Break.lean, lean/Ovf.lean, lean/Room.lean and lean/Reread.lean prove the overflow of a whole chain (ovf_long: for every chain of Q0 rows with t blocks 110 before a top run of k >= 4t + 2 ones, the chain takes the computed number of calls, then breaks or is absorbed, leaving the re-typed chain casc lists; 14 re-typing table entries), and lean/Reset.lean proves that every overflow resets the top run to k zero digits that absorb any number of calls below 2^k. New 23 December (lean/FarEnd.lean, kernel): when the chain at an overflow is a top run of k ones (k odd) followed by 0 T 1, the next chain has the same top run followed by 0 1 T; followed by 0 1 T, the next top run has k + 2 digits (413 of the 464 logged overflows meet the hypotheses, and the conclusion holds at all of them). 25 December (evening): the machine also never halts if every round of the shared sweeper map leaves a clean word (see the entry on two-word sweepers).
 
 **Lemma odds.** class S (structural: perturbed runs of the lemma's own model never fail).
 
@@ -134,7 +139,7 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Lemma odds.** class H (hazard: perturbed runs fail at a measurable rate per event; the real run survives by its orbit).
 
-**Evidence.** 438 million right moves in 3·10^9 steps obey the law. Perturbed in the machine's own grammar: 0 of 800 residue-keeping changes (±4 or ±12 cells, ±2 or ±4 copies of 01) halt, but 14 of 200 changes by 60 copies do, all from blocks or gaps of length 2 mod 4. Charges are born only at the left end and die in pairs or at the right end: 58 in 2·10^10 steps (charge tracker; token rules checked against the tape for 3·10^8 steps). 14 December: a C token machine runs 2,014,990,151,678 steps with no halt and real scar births only at steps 137,524, 72,148,456 and 5,052,416,949; a scar planted at each of the 1,043 real defect events reaches the halting shape 11 times, and 10 of those configurations halt on the real machine. 23 December: a lone 1 is born when two charges cross a chain of 3 (not necessarily together, as the fourth birth showed), and a halt then needs a third charge; three charges met once in 2.0·10^12 steps (step 1,876,022,816,647, at the right end, where the next chain was 17 long). A two-counter linear bound fits all 984 recorded lives but is not kept by the token rules. 24 December: no halt in 5.89·10^14 token-machine steps, five lone 1s born in all. From 3,447 random starts that obey the law it breaks 157 times within 10^10 steps, at a rate that grows from 0.64% to 1.35% per factor of 10, and all 149 breaks with the usual parities lead to the halting transition.
+**Evidence.** 438 million right moves in 3·10^9 steps obey the law. Perturbed in the machine's own grammar: 0 of 800 residue-keeping changes (±4 or ±12 cells, ±2 or ±4 copies of 01) halt, but 14 of 200 changes by 60 copies do, all from blocks or gaps of length 2 mod 4. Charges are born only at the left end and die in pairs or at the right end: 58 in 2·10^10 steps (charge tracker; token rules checked against the tape for 3·10^8 steps). 14 December: a C token machine runs 2,014,990,151,678 steps with no halt and real scar births only at steps 137,524, 72,148,456 and 5,052,416,949; a scar planted at each of the 1,043 real defect events reaches the halting shape 11 times, and 10 of those configurations halt on the real machine. 23 December: a lone 1 is born when two charges cross a chain of 3 (not necessarily together, as the fourth birth showed), and a halt then needs a third charge; three charges met once in 2.0·10^12 steps (step 1,876,022,816,647, at the right end, where the next chain was 17 long). A two-counter linear bound fits all 984 recorded lives but is not kept by the token rules. 24 December: no halt in 5.89·10^14 token-machine steps, five lone 1s born in all. From 3,447 random starts that obey the law it breaks 157 times within 10^10 steps, at a rate that grows from 0.64% to 1.35% per factor of 10, and all 149 breaks with the usual parities lead to the halting transition. 25 December (evening): no halt and no break of the law in 10^15 token-machine steps, still five lone 1s. Random starts suggest a chance of about 2 to 3% for the next factor of 10, and the run hardly repeats itself, so jumps do not help.
 
 **Note.** Token n-gram closures (2 to 4 tokens) and token-level CTLs with irregular-token counters do not close. The life cycle of the irregular tokens is now known (9 December): what is left is the one race between a charge and the head at a lone 1. 14 December: the law is not structural. Reachable and halting configurations differ by a few deleted 0 1 pairs, and it holds because scar births are rare (target receding). Class H as measured in LEMMA_ODDS.md (the edition of 24 December wrongly said V). 24 December: the blank-tape run looks like a typical start, so a proof that the law holds for ever is not expected.
 
@@ -148,7 +153,7 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
-**Evidence.** The one odd arrival in the run (round 134,330) left a run of 3 after the 1110, which walked on. No 110 or 1110 has stood directly before a separator to 1.7·10^13 steps (accelerated, observed); no halt in 10^11 steps (C). A halt needs a 110 before a separator, an odd arrival there and a budget ending in one exact round (8 Dec). 14 December (py/hunt6.py, exact block lists): the six cursor-core tables run to 3.0·10^15 to 4.9·10^18 steps with no halt, no new 1111, and no 110 directly before a separator. 25 December: no halt in 10^2091 steps, by a simulator that crosses whole runs of the list at once.
+**Evidence.** The one odd arrival in the run (round 134,330) left a run of 3 after the 1110, which walked on. No 110 or 1110 has stood directly before a separator to 1.7·10^13 steps (accelerated, observed); no halt in 10^11 steps (C). A halt needs a 110 before a separator, an odd arrival there and a budget ending in one exact round (8 Dec). 14 December (py/hunt6.py, exact block lists): the six cursor-core tables run to 3.0·10^15 to 4.9·10^18 steps with no halt, no new 1111, and no 110 directly before a separator. 25 December: no halt in 10^2091 steps, by a simulator that crosses whole runs of the list at once. 25 December (evening): past 10^3745 rounds with no halt. The word that every known halt needs never appeared in 18 million rebuilds of random lists with large numbers, only when the numbers at the front are small.
 
 **Note.** Five R03 holdouts (1RB0LC_1RC0RA_1LA0LD_1LE0RB_1LC1LF_0LA---, 1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RD1LF_0LA---, 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RA1LF_0LC---, 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1LB1LF_0LC---, 1RB0RC_1LC0LD_1RA0LB_1LE0RA_1RD1LF_0LC---) are this cursor system with one rule changed, the birth of a new cursor (9 December, Core.lean and CoreSeps.lean in their folders); they are not listed because no reduction to this condition is proved for them. So no local no-stall lemma exists: closing the machines needs a size statement about the run from blank tape (no 110 before a separator, or no odd arrival with budget 2).
 
@@ -199,13 +204,13 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 - [1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---](1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE---/)
 - [1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA](1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA/)
 
-**Proved.** not_halts_of_stage_changes in each machine's lean/StageReduction.lean, from the stage law chain_event of its table (kernel). For 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- through lean/MStage.lean and the mirror lemmas of lean/MirrorStage.lean (7 December 2026); for the other eight in lean/Stage.lean (9 December 2026): the E1 = 0RE siblings share the file of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---, the E1 = 0RA siblings and the relabelled relative 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA use left rows in a normalized form (LInc), and 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- also gets the chain law (lean/Layers.lean). New 23 December: tools/lean/TM/Cover.lean, a generic coverage and closure checker, and lean/EventCover.lean for the six machines of the two-word sweeper family: every event (N and M of any size, M not all ones or R with room for + 3) matches one of the 54 event theorems and reaches the next event without halting. The change of era (M all ones and R full) stays outside, so it is still the open case. New 24 December: for 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- lean/MTail.lean and lean/MCell.lean (seven rules for the next event) and lean/MSweep.lean (another event follows whenever the left tape contains none of 14 short words) reduce non-halting to what the left end holds. For 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- and four siblings the next event is proved for changes of stage with words of any width and a first word Z of any length, up to a few cases with empty words (stage_short, stage_z, stage_narrow).
+**Proved.** not_halts_of_stage_changes in each machine's lean/StageReduction.lean, from the stage law chain_event of its table (kernel). For 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- through lean/MStage.lean and the mirror lemmas of lean/MirrorStage.lean (7 December 2026); for the other eight in lean/Stage.lean (9 December 2026): the E1 = 0RE siblings share the file of 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE---, the E1 = 0RA siblings and the relabelled relative 1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA use left rows in a normalized form (LInc), and 1RB0LE_1LC0RE_0RA0LD_1LA0LF_0LC0RA_0RE--- also gets the chain law (lean/Layers.lean). New 23 December: tools/lean/TM/Cover.lean, a generic coverage and closure checker, and lean/EventCover.lean for the six machines of the two-word sweeper family: every event (N and M of any size, M not all ones or R with room for + 3) matches one of the 54 event theorems and reaches the next event without halting. The change of era (M all ones and R full) stays outside, so it is still the open case. New 24 December: for 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- lean/MTail.lean and lean/MCell.lean (seven rules for the next event) and lean/MSweep.lean (another event follows whenever the left tape contains none of 14 short words) reduce non-halting to what the left end holds. For 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RE_1LE--- and four siblings the next event is proved for changes of stage with words of any width and a first word Z of any length, up to a few cases with empty words (stage_short, stage_z, stage_narrow). 25 December (evening): one round of every machine here is one map on words: put 1 0 in front of the left word and visit it once (six times for 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---, lean/MRound.lean). A round that starts from a word of whole base-3 digits and separators always ends, so each machine never halts if every round leaves such a word (kernel). stage_merged covers the changes of stage on chains where an empty word merges with an item.
 
 **Lemma odds.** class S (structural: perturbed runs of the lemma's own model never fail).
 
-**Evidence.** Each run followed far with no halt and no event outside the layout that did not come back to it: 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- 365 stages, about 10^280 events (py/mstagerun.py); the stage followers and era jumpers of the family reach 10^283 to 10^927 events on the others (their READMEs). The sibling's StageTrans.lean proves several kinds of change of stage on a wide chain (leads-50-20261207 item 20). 14 December, for 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---: the chain grammar is not closed under a change of era (49 of 32,000 random era-end chains halt, all with N's low base-3 digits 0^a 1 2^b 1), and every halt inside a change of era comes after the head runs past the chain's end a second time, while all 115 real changes of era from era 5 to 119 pass it once. 24 December: for 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- the proved rules leave no event open in the first 5·10^9 steps nor at the changes of stage in the first 60 stages, and one round of its cycle is a simple map of the left side, followed on its own to round 2,500. For the siblings the share of real changes of stage whose shape is covered by a theorem is now 224 and 233 of 400 (F0 = 0LE and 0LB), 87 of 100 (1LE), 48 of 100 (0LA) and 31 of 200 (1LA0LF).
+**Evidence.** Each run followed far with no halt and no event outside the layout that did not come back to it: 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- 365 stages, about 10^280 events (py/mstagerun.py); the stage followers and era jumpers of the family reach 10^283 to 10^927 events on the others (their READMEs). The sibling's StageTrans.lean proves several kinds of change of stage on a wide chain (leads-50-20261207 item 20). 14 December, for 1RB0LE_1LC0RE_0RA0LD_1LA1LF_0LC0RA_0LB---: the chain grammar is not closed under a change of era (49 of 32,000 random era-end chains halt, all with N's low base-3 digits 0^a 1 2^b 1), and every halt inside a change of era comes after the head runs past the chain's end a second time, while all 115 real changes of era from era 5 to 119 pass it once. 24 December: for 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- the proved rules leave no event open in the first 5·10^9 steps nor at the changes of stage in the first 60 stages, and one round of its cycle is a simple map of the left side, followed on its own to round 2,500. For the siblings the share of real changes of stage whose shape is covered by a theorem is now 224 and 233 of 400 (F0 = 0LE and 0LB), 87 of 100 (1LE), 48 of 100 (0LA) and 31 of 200 (1LA0LF). 25 December (evening): 8,000 rounds, more than 10^4700 steps, for all of them left clean words, with no halt. The changes of stage seen are now all covered by a theorem for the first 400 of the F0 = 0LE and 0LB siblings, and 94 of 100 for 1LE.
 
-**Note.** For the F0 = 0LB sibling a sharper candidate (14 December, not proved): every change of era passes the chain's end exactly once. 24 December: the candidate invariant published for 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- (two small automata, one per side of the tape) is false, one member halts at step 2,475; what is left there is a statement about time: an extra cell that a rare move leaves on the left has to be gone before the next rare move.
+**Note.** For the F0 = 0LB sibling a sharper candidate (14 December, not proved): every change of era passes the chain's end exactly once. 24 December: the candidate invariant published for 1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB--- (two small automata, one per side of the tape) is false, one member halts at step 2,475; what is left there is a statement about time: an extra cell that a rare move leaves on the left has to be gone before the next rare move. 25 December (evening): some small layouts of the same form do halt, so a proof must also show which layouts the run meets. The sharper statement to prove is now: every round leaves a clean word.
 
 ### The head never meets the dangerous block in the bouncing phase
 
@@ -218,9 +223,9 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 - [1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF](1RB0LF_1RC0RB_0RD0RA_1RE0LD_1LF---_1LA1LF/)
 - [1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB](1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/)
 
-**Proved.** halts_iff_collision in each folder's lean/Collision.lean, and the table of collisions of the head with single defects (18 to 21 rules, lean/Particles.lean) (9 December, kernel). lean/Seed.lean (first three): a 40-cell window made only of defects these runs produce halts within about 170 steps, so no rule about single defects can exclude a halt. New 14 December (lean/Retrace.lean in the first three folders, 118, 262 and 146 window rules, all rfl): the retrace law split into two one-word lemmas (a fast head that turns once at a word sends back a head in the slow head's state; a word crossed three times returns that state), checked for every word of the 10^10-step census. New 24 and 25 December: for the first three machines, the regular part of the tape goes round for ever whatever stands beyond it, unless the head is lost out there (kernel), so a halt can only come from the irregular defects near the slow end. For 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: 556 meetings of the head with a cluster of walls, all rfl, make up its first 10^12 steps; a lone unit never halts; and the distance mod 4 of two neighbouring far-apart units follows a small table (kernel).
+**Proved.** halts_iff_collision in each folder's lean/Collision.lean, and the table of collisions of the head with single defects (18 to 21 rules, lean/Particles.lean) (9 December, kernel). lean/Seed.lean (first three): a 40-cell window made only of defects these runs produce halts within about 170 steps, so no rule about single defects can exclude a halt. New 14 December (lean/Retrace.lean in the first three folders, 118, 262 and 146 window rules, all rfl): the retrace law split into two one-word lemmas (a fast head that turns once at a word sends back a head in the slow head's state; a word crossed three times returns that state), checked for every word of the 10^10-step census. New 24 and 25 December: for the first three machines, the regular part of the tape goes round for ever whatever stands beyond it, unless the head is lost out there (kernel), so a halt can only come from the irregular defects near the slow end. For 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: 556 meetings of the head with a cluster of walls, all rfl, make up its first 10^12 steps; a lone unit never halts; and the distance mod 4 of two neighbouring far-apart units follows a small table (kernel). 25 December (evening), 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB (Lean): a row of any number of units never halts while at most two of them are close at the same time, whatever the rhythm of the head; and long regular stretches sleep and wake by one rule for every length, each round making the gaps larger.
 
-**Evidence.** In 10^10 steps the dangerous block was met only in the safe phase (once, twice, once) or never (the fourth). Every 000 formed with the head on its slow side (always destroyed: 76, 258 and 131 blocks) or behind a turn at a merging pair (1, 1 and 2 blocks, all met in the safe phase) (tools/defectgas, trusted). 14 December: the merging-pair tables to 10^11 steps never repeat a neighbourhood, so no finite set of shapes closes; the configuration that can make a dangerous 000 appeared 26 times, always just after an off-rhythm turn. Retrace law: a head whose excursion turns round once, short of its origin, comes back in the incoming state (no exception in about 280,000 excursions per machine), which is the safe case at a merge; every synthetic halt needs an excursion back to the head's origin. The only census word that makes the second reflection dangerous is 111 placed 4 to 13 cells from a pre-primed 001111 cluster, which the real gas never has (no 111 within 64 cells of any of 26 off-rhythm turns). 24 and 25 December, 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: no halt in 10^16 steps. Complete searches (not Lean) find no halt for two units, for three units behind ordinary rows, for one close group in a row (the row at 76% of the left-end visits), nor for the right end up to 140 cells. Rows with several collisions and longer right ends are open.
+**Evidence.** In 10^10 steps the dangerous block was met only in the safe phase (once, twice, once) or never (the fourth). Every 000 formed with the head on its slow side (always destroyed: 76, 258 and 131 blocks) or behind a turn at a merging pair (1, 1 and 2 blocks, all met in the safe phase) (tools/defectgas, trusted). 14 December: the merging-pair tables to 10^11 steps never repeat a neighbourhood, so no finite set of shapes closes; the configuration that can make a dangerous 000 appeared 26 times, always just after an off-rhythm turn. Retrace law: a head whose excursion turns round once, short of its origin, comes back in the incoming state (no exception in about 280,000 excursions per machine), which is the safe case at a merge; every synthetic halt needs an excursion back to the head's origin. The only census word that makes the second reflection dangerous is 111 placed 4 to 13 cells from a pre-primed 001111 cluster, which the real gas never has (no 111 within 64 cells of any of 26 off-rhythm turns). 24 and 25 December, 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: no halt in 10^16 steps. Complete searches (not Lean) find no halt for two units, for three units behind ordinary rows, for one close group in a row (the row at 76% of the left-end visits), nor for the right end up to 140 cells. Rows with several collisions and longer right ends are open. 25 December (evening), 1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB: but a row of ten short units on a blank tape halts although every gap obeys the neighbour rule, and a row of 32 whole units halts in one visit, so units and gaps alone cannot prove it. Three close units need at least four colliding groups in front of them for a halt.
 
 **Note.** A phase invariant. Since 14 December the missing piece for the first three is narrower: an invariant that keeps a 111 away from a pre-primed cluster, plus the chaining of the retrace law along an excursion (argued in the READMEs for clusters from the census list at least 4 clean cells apart). Added 14 December.
 
@@ -232,9 +237,9 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Proved.** no_halt_of_any_left (lean/Moves.lean) and halts_iff (lean/HaltWord.lean), 25 December. The table is seven short moves plus one halting pattern.
 
-**Evidence.** No halt for any left tape before 25 of its cells are read, nor for about 368,000 random ones, nor in 6.4·10^10 steps from random left tapes. The blank-tape run has no halt in 10^13 steps.
+**Evidence.** No halt for any left tape before 25 of its cells are read, nor for about 368,000 random ones, nor in 6.4·10^10 steps from random left tapes. The blank-tape run has no halt in 10^13 steps. 25 December (evening): five rules about distances on the right held at all 99,667,772 moments checked; the main one asks for a gap divisible by 4 (or 10, 14, 18, ... and then 3) where the halting pattern has a gap of 2.
 
-**Note.** Added 25 December. A sharper candidate is the even-gap rule: after 1100 the gap to the next pair of equal cells is even (all 34,644 cases measured), while a halt needs a gap of 1. It does not follow from the nearest gaps: closed lists of forbidden patterns contain the blank start in all 8 settings tried. How often the statement fails for perturbed models has not been measured, so there is no class.
+**Note.** Added 25 December. A sharper candidate is the even-gap rule: after 1100 the gap to the next pair of equal cells is even (all 34,644 cases measured), while a halt needs a gap of 1. It does not follow from the nearest gaps: closed lists of forbidden patterns contain the blank start in all 8 settings tried. How often the statement fails for perturbed models has not been measured, so there is no class. 25 December (evening): the dangerous beginnings of the right side show no sign of following a finite automaton, and 26 more proof searches did not close.
 
 ### Every fork is safe
 
@@ -247,9 +252,9 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Proved.** never_halts_of_safe and halt_needs_fork (lean/Fork.lean in both folders), and halt_needs_word (lean/Gaps.lean): a halt also needs the word 11010010 stored right before the head. 25 December.
 
-**Evidence.** All 2,742,046 and 2,637,269 forks in 10^9 steps are safe. In samples from the same runs the word 11010010 is not stored when the head is about to move out.
+**Evidence.** All 2,742,046 and 2,637,269 forks in 10^9 steps are safe. In samples from the same runs the word 11010010 is not stored when the head is about to move out. 25 December (evening): most halting tapes contain 1000010101000, and in 2.5·10^11 steps only two texts ever follow 10000 on the real tape, neither of which makes that word.
 
-**Note.** Added 25 December. Why every fork is safe is not known. The last few runs of the tape are not enough to say it, and some dangerous stored words do halt. No class measured.
+**Note.** Added 25 December. Why every fork is safe is not known. The last few runs of the tape are not enough to say it, and some dangerous stored words do halt. No class measured. 25 December (evening): no closed set of tapes described by allowed pieces of up to 30 cells works.
 
 ### The long unit never runs out
 
@@ -265,7 +270,7 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 ### The game on two lists never stops
 
-**Condition.** A game with about a dozen rules on two lists of numbers never reaches one of its bad patterns (F at the gaps 1 3 or 1 4, or C at the gaps 4 4) from its four starting positions, one for each machine.
+**Condition.** A game with about a dozen rules on two lists of numbers, started from four positions (one for each machine), never lets a block 2 that stands on a certain block 4 grow twice, first to 6 and then to 10.
 
 **Machines (4).**
 
@@ -274,11 +279,11 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 - [1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---](1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---/)
 - [1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---](1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---/)
 
-**Proved.** The game covers every trip of the shared table, and if it never stops from all four positions then none of the four machines halts (lean/Trips.lean, folder of 1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---; lean/Twin.lean in the other three). 25 December.
+**Proved.** The game covers every trip of the shared table, and if it never stops from all four positions then none of the four machines halts (lean/Trips.lean, folder of 1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---; lean/Twin.lean in the other three). 25 December. 25 December (evening): the condition narrowed in three steps, each in Lean: the event 1 2 1 (lean/OneStop.lean), the crossing of two blocks 4 with a gap 1 beside them (lean/Gate.lean), and the second growth (not_halts_of_no_second, lean/Growth.lean).
 
-**Evidence.** 10^10 rules from each start without a stop.
+**Evidence.** 10^12 rules from each start: the block grew once 263 times, each time in a way that Lean proves harmless, and never twice.
 
-**Note.** Added 25 December. A complete search found no automaton with at most 6 states that proves it. No class measured.
+**Note.** Added 25 December. A complete search found no automaton with at most 6 states that proves it. No class measured. 25 December (evening): an ordinary-looking position does reach the crossing after 6,020 moves (Lean), so a proof must use which positions the machines reach from blank tape.
 
 ### No turn at the left end faces a dead word
 
@@ -291,9 +296,80 @@ A structural lemma. Lean (or Coq) proves that the machine never halts if one sta
 
 **Proved.** halts_iff and halts_iff_from_F (lean/HaltTurn.lean, folder of 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB): each machine halts exactly when such a turn occurs. 25 December.
 
-**Evidence.** 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB has made the turn 36 times between step 1,000 and step 4.35·10^27, each time with a 1 1 first.
+**Evidence.** 1RB0RF_1LC1LF_1RD1LC_---1RE_0RC1RF_1RA0LB has made the turn 36 times between step 1,000 and step 4.35·10^27, each time with a 1 1 first. 25 December (evening): 1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA has a family of tapes that looks closed and free of halts; it passed 394,683 aimed starts.
 
 **Note.** Added 25 December. No class measured.
+
+### Every round of the two-word sweepers leaves a clean word
+
+**Condition.** Every round of the shared sweeper map (put 1 0 in front of the word beside the head and visit it once) leaves a word made of whole base-3 digits and separators.
+
+**Machine.** [1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA](1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA/)
+
+**Proved.** One round is this map, and a round that starts from a clean word always ends, so the machine never halts if every round leaves one. Proved once for eleven machines that share six table entries; the other ten are in the entries on changes of stage and on the long P2. 25 December, kernel.
+
+**Evidence.** 8,000 rounds, more than 10^4700 steps, for all eleven machines: every word was clean, with no halt.
+
+**Note.** Added 25 December (evening). No class measured.
+
+### The stack is never emptied on a word that begins 011
+
+**Condition.** No visit empties the whole stack left of the head while the word next to the head begins 011.
+
+**Machines (2).**
+
+- [1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---](1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/)
+- [1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---](1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/)
+
+**Proved.** lean/Jump.lean in both folders, an instance of tools/lean/TM/Multiplier.lean: a halt needs such a visit. The jump over many visits is proved as well. 25 December.
+
+**Evidence.** No halt in 10^100 steps, by a program proved right. About 17,000 visits empty the stack, none of them on such a word.
+
+**Note.** Added 25 December (evening). Nothing found yet rules it out. No class measured.
+
+### The regular stretch is never used up
+
+**Condition.** After step 18,334 (first machine) or 300,000 (the others), the head never comes near the regular end of the tape without a regular stretch of the tape next to it.
+
+**Machines (4).**
+
+- [1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA](1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/)
+- [1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB](1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/)
+- [1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF](1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/)
+- [1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD](1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/)
+
+**Proved.** halts_needs_short_end (lean/WallProof.lean in each folder, native_decide): a halt needs this to fail. 25 December.
+
+**Evidence.** It holds to step 3·10^9 in all four runs.
+
+**Note.** Added 25 December (evening). Whether the irregular part can ever use up the stretch is open. For 1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB no finite list of forbidden patterns bounds the runs of 1s, and for 1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA counting local patterns cannot settle it. 1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA has the same theorem and its own entry in the orbit tier. No class measured.
+
+### The stack of the sweep never runs empty
+
+**Condition.** One full sweep is an exact map on the blocks of 1s, whose way back works like a stack that starts with the row of single 1s at the right end. That stack never runs empty.
+
+**Machine.** [1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC](1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC/)
+
+**Proved.** not_halts_of_iter (lean/Blocks.lean), for every tape. 25 December.
+
+**Evidence.** In the first 256,000 sweeps the row grows to 125,709 and is never drawn down by more than 11 within a sweep.
+
+**Note.** Added 25 December (evening). For every length of the row Lean also gives a tape that halts, so the size of the row alone cannot settle it. No class measured.
+
+### The token queue map never gets stuck
+
+**Condition.** A map on one number (or one special state) and a row of tokens and walls never gets stuck from its starting rows, 0 1 0 for the first machine and 0 0 for the second.
+
+**Machines (2).**
+
+- [1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA](1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/)
+- [1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB](1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB/)
+
+**Proved.** The whole machine is this map, and neither machine halts if it goes on for ever (lean/QueueMap.lean, folder of 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA). Away from the right end, a visit can halt only after a bad meeting right in front of what an earlier one has left. 25 December.
+
+**Evidence.** In the first 40,000 tokens of the two runs a bad meeting left an odd piece 10 and 13 times, and each was gone within 6 visits.
+
+**Note.** Added 25 December (evening). A row of 24 small tokens on which one wall halts the machine is known (Lean), so the question is which rows the machines make. Each machine is also the same tape with another number of copies of a token (EQUIVALENCES.md). No class measured.
 
 ## Conditions that merge two questions
 
@@ -351,11 +427,11 @@ One condition makes two open questions one. Proving it does not decide either ma
 - [1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD](1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/)
 - [1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA](1RB1LE_1RC0RD_1LD0RE_0LA0LC_1LC1RF_---0RA/)
 
-**Proved.** halts_iff_of_never_bad (lean/Link.lean, folder of 1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD): under this condition the two machines halt together. 25 December.
+**Proved.** halts_iff_of_never_bad (lean/Link.lean, folder of 1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD): under this condition the two machines halt together. 25 December. 25 December (evening): both machines follow the same explicit map from epoch to epoch, and neither halts if the map can be applied for ever (never_halts, lean/Reset.lean).
 
-**Evidence.** It holds the first 26 times, more than 10^459 steps, in which neither machine halts (Lean).
+**Evidence.** It holds the first 26 times, more than 10^459 steps, in which neither machine halts (Lean). 25 December (evening): the map can be applied 40 times from blank tape, which proves no halt in the first 2^26037 steps (2^857 by the kernel alone).
 
-**Note.** Added 25 December. For other left words the condition fails and the runs part.
+**Note.** Added 25 December. For other left words the condition fails and the runs part. 25 December (evening): what bounds the damage to the ordered end of the tape is not known; the largest block seen so far is more than ten times smaller than that end can absorb.
 
 ### The stage pair never meets 000 1 in state D
 
@@ -384,7 +460,7 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 | [No lone 1 is born in the rule-102 bulk](#no-lone-1-is-born-in-the-rule-102-bulk) | 1 | V |
 | [No inside 000 in the (1110)^n particle system](#no-inside-000-in-the-1110n-particle-system) | 3 | H |
 | [No block of zeros gets a halting size](#no-block-of-zeros-gets-a-halting-size) | 3 | F |
-| [Each round's defect dies within one visit](#each-rounds-defect-dies-within-one-visit) | 2 | V |
+| [Each round's defect dies within one visit](#each-rounds-defect-dies-within-one-visit) | 3 | V |
 | [No charge left by a front merge ever halts the counter](#no-charge-left-by-a-front-merge-ever-halts-the-counter) | 1 | H |
 | [The 3-adic phase orbit never reaches a halt](#the-3-adic-phase-orbit-never-reaches-a-halt) | 4 | V |
 | [The zone never reaches the right end](#the-zone-never-reaches-the-right-end) | 1 | V |
@@ -428,17 +504,24 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 | [A push run starts at a + 3 = 2^m](#a-push-run-starts-at-a--3--2m) | 1 | V |
 | [A first block reaches 1](#a-first-block-reaches-1) | 1 | V |
 | [DeepMind's map reaches A(a, a)](#deepminds-map-reaches-aa-a) | 1 | V |
-| [Base-5 wall counters: two mergers close together](#base-5-wall-counters-two-mergers-close-together) | 2 | H |
+| [Base-5 wall counters: two mergers close together](#base-5-wall-counters-two-mergers-close-together) | 3 | H |
 | [The stack map reaches a small uncovered case](#the-stack-map-reaches-a-small-uncovered-case) | 4 | V |
 | [A 4/3 round map reaches a halting tail](#a-43-round-map-reaches-a-halting-tail) | 1 | V |
-| [The clock-and-word phase map reaches a halt](#the-clock-and-word-phase-map-reaches-a-halt) | 4 | · |
+| [The clock-and-word phase map reaches a halt](#the-clock-and-word-phase-map-reaches-a-halt) | 12 | · |
 | [The token map stops at a parity defect](#the-token-map-stops-at-a-parity-defect) | 2 | · |
 | [The 33-rule chunk model never gets stuck](#the-33-rule-chunk-model-never-gets-stuck) | 1 | · |
 | [Hole-wandering blocks: the arithmetic machine stays in its domain](#hole-wandering-blocks-the-arithmetic-machine-stays-in-its-domain) | 3 | · |
 | [A jump leaves an unsafe remnant](#a-jump-leaves-an-unsafe-remnant) | 1 | V |
 | [The up/down counters' rebuild walk always stops below the top](#the-updown-counters-rebuild-walk-always-stops-below-the-top) | 3 | V |
-| [The 4/3 ladder keeps its main block long enough](#the-43-ladder-keeps-its-main-block-long-enough) | 3 | · |
-| [No overflow stream reads 10111 before the room runs out](#no-overflow-stream-reads-10111-before-the-room-runs-out) | 1 | · |
+| [The counter-list map never reaches its halting pattern](#the-counter-list-map-never-reaches-its-halting-pattern) | 4 | · |
+| [No level of the 4/3 stack runs out](#no-level-of-the-43-stack-runs-out) | 3 | · |
+| [No overflow stream reads 10111 before the room runs out](#no-overflow-stream-reads-10111-before-the-room-runs-out) | 2 | · |
+| [The last row of the train odometer is never 0, 2 or 4 long](#the-last-row-of-the-train-odometer-is-never-0-2-or-4-long) | 2 | · |
+| [No level of the 3/2 stack runs out](#no-level-of-the-32-stack-runs-out) | 3 | · |
+| [A single block whose length is a power of two is left](#a-single-block-whose-length-is-a-power-of-two-is-left) | 1 | · |
+| [The hole map on block lengths ends](#the-hole-map-on-block-lengths-ends) | 1 | · |
+| [A pass over an odd run meets a run of exactly two 1s](#a-pass-over-an-odd-run-meets-a-run-of-exactly-two-1s) | 2 | · |
+| [A deep carry finds a tail of one exact length](#a-deep-carry-finds-a-tail-of-one-exact-length) | 1 | · |
 
 ### The round map is total (potential below 2)
 
@@ -446,7 +529,7 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Machine.** [1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---](1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/)
 
-**Proved.** The clock and the round (Lean, every k and word): the machine never halts if the round map is defined on every round word. The Q-weight law W_Q(next u) = 1 - G(u) and the bound delta_end <= (W_Q + W_K + P)/2 (7 December, PR 855), so a round with W_K + P < 1 always has a next round.
+**Proved.** The clock and the round (Lean, every k and word): the machine never halts if the round map is defined on every round word. The Q-weight law W_Q(next u) = 1 - G(u) and the bound delta_end <= (W_Q + W_K + P)/2 (7 December, PR 855), so a round with W_K + P < 1 always has a next round. 25 December (evening): it also halts exactly when its explicit phase map reaches a halt (Lean, no hypothesis).
 
 **Lemma odds.** class M (mixed: huge margin in the run, but the model is not closed on generic inputs).
 
@@ -546,18 +629,19 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Condition.** From round 9 on, each round's defect needs at most one visit of A (a number given by a short recursion over the round's starting tape).
 
-**Machines (2).**
+**Machines (3).**
 
 - [1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF](1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/)
 - [1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---](1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---/)
+- [1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF](1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/)
 
-**Proved.** Round law and visit functions (Lean): from round 9 (step 5,848) the machine never halts if that holds. Eqv_Long45.v (busycoq BB6, maintainer's commit 1db1e73, 13 December): this machine and 1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC--- halt together (one stack machine, the second mirrored); the second's own Lean proves the same round law and the same reduction.
+**Proved.** Round law and visit functions (Lean): from round 9 (step 5,848) the machine never halts if that holds. Eqv_Long45.v (busycoq BB6, maintainer's commit 1db1e73, 13 December): this machine and 1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC--- halt together (one stack machine, the second mirrored); the second's own Lean proves the same round law and the same reduction. 25 December (evening): the same reduction for 1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF (nonhalt_of_need, lean/Defect.lean), from round 13 on.
 
 **Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
-**Evidence.** The defect needs 3 or 4 visits and gets 2^(k/2) in 500,000 rounds. But the floor induction has no bounded slack (7 Dec, py/adversary.py): an adversary that clears the digits above the exact layers in every round kills the margin within 19 rounds, in every second round it holds it exactly, so a proof needs the irregular digits never to let the defect through two rounds running.
+**Evidence.** The defect needs 3 or 4 visits and gets 2^(k/2) in 500,000 rounds. But the floor induction has no bounded slack (7 Dec, py/adversary.py): an adversary that clears the digits above the exact layers in every round kills the margin within 19 rounds, in every second round it holds it exactly, so a proof needs the irregular digits never to let the defect through two rounds running. 1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF: every defect died in its own round in 200,000 rounds, more than 10^91,869 steps.
 
-**Note.** The second machine joined on 14 December through busycoq's Eqv_Long45.
+**Note.** The second machine joined on 14 December through busycoq's Eqv_Long45. 1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF joined on 25 December; the class was measured on the first two machines only.
 
 ### No charge left by a front merge ever halts the counter
 
@@ -596,7 +680,7 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Machine.** [1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA](1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/)
 
-**Proved.** The 4-state pass automaton (Lean): halts iff the orbit of the word 001 stops.
+**Proved.** The 4-state pass automaton (Lean): halts iff the orbit of the word 001 stops. 25 December (evening): a halt needs the regular stretch at the end of the tape to be used up first (lean/WallProof.lean, native_decide).
 
 **Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
@@ -1007,7 +1091,7 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Lemma odds.** class V (vanishing hazard: failure needs a coincidence whose chance falls fast with size (a probabilistic non-halter)).
 
-**Evidence.** No hit in about 10^95 and 10^111 steps (accelerated, exact). Evaluated in Lean: no halt in the first 10^7 and 10^6 nodes.
+**Evidence.** No hit in about 10^95 and 10^111 steps (accelerated, exact). Evaluated in Lean: no halt in the first 10^7 and 10^6 nodes. 25 December (evening): no halt in more than 10^25,144 steps (1RB0LE_1RC---_0RD0RE_1LE0RB_0LA0LF_0RC0LD) and 10^25,469 steps (1RB0LD_0RC0RF_1LD0RB_1LE---_0LA0LB_0LE0RA).
 
 **Note.** One table, two starts: two questions.
 
@@ -1216,16 +1300,17 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Condition.** No two wall mergers ever happen close together (a single merger with its neighbouring gaps not small returns to the ordinary wall form without a halt); the F05 drift condition in wall language.
 
-**Machines (2).**
+**Machines (3).**
 
 - [1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA](1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA/)
 - [1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---](1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---/)
+- [1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA](1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/)
 
-**Proved.** The sweep for every carry chain and every edge event seen (Lean). For the sibling table 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD--- Lean proves ten of the twelve single-merger rules (6 December). No halts-iff onto the merger condition is proved yet. New 9 December, for 1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---: births and mergers give their new neighbour pairs a K and a drift by a fixed rule (Lean, abstract digit model); a halt needs a death after an S1 with drift 2, 6 or 10.
+**Proved.** The sweep for every carry chain and every edge event seen (Lean). For the sibling table 1RB0RC_1LC0RD_0LD0LC_1RE0LA_0RA0RF_0RD--- Lean proves ten of the twelve single-merger rules (6 December). No halts-iff onto the merger condition is proved yet. New 9 December, for 1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC---: births and mergers give their new neighbour pairs a K and a drift by a fixed rule (Lean, abstract digit model); a halt needs a death after an S1 with drift 2, 6 or 10. 25 December (evening): 1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA is 1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC--- started in another state; the 17 sweep rules are proved for it too (Lean).
 
 **Lemma odds.** class H (hazard: perturbed runs fail at a measurable rate per event; the real run survives by its orbit).
 
-**Evidence.** Symbolic runs of every merger of two walls (36 shape pairs) on the five 1RB0RC_1LC0RD_0LD0LC_1RE0LA_* wall counters: harmless when the next gap is at least 4 blocks and the left gap at least 12; below that mergers do halt, and random ordinary wall tapes halt too, always through two mergers close together. Following every dangerous pair of 1RB1LA_0LC0RE through an exact run to 1.49·10^90 steps, the closest approach was a drift of 74,718, near 10^15 steps, and the gaps grow with the run (9 Dec). 14 December, exact event engine: 1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC--- to 1.29·10^5723 steps past its next top digit (none of 939 mergers after an S1 comes near: smallest right-neighbour run about 10^43, against at most 2 needed); 1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA to 6.40·10^996 steps through its forecast top event, only the two catalogued merger kinds.
+**Evidence.** Symbolic runs of every merger of two walls (36 shape pairs) on the five 1RB0RC_1LC0RD_0LD0LC_1RE0LA_* wall counters: harmless when the next gap is at least 4 blocks and the left gap at least 12; below that mergers do halt, and random ordinary wall tapes halt too, always through two mergers close together. Following every dangerous pair of 1RB1LA_0LC0RE through an exact run to 1.49·10^90 steps, the closest approach was a drift of 74,718, near 10^15 steps, and the gaps grow with the run (9 Dec). 14 December, exact event engine: 1RB1LA_0LC0RE_1LD1LB_1RE1LF_1RC0RA_0RC--- to 1.29·10^5723 steps past its next top digit (none of 939 mergers after an S1 comes near: smallest right-neighbour run about 10^43, against at most 2 needed); 1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA to 6.40·10^996 steps through its forecast top event, only the two catalogued merger kinds. 1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA: no halt in 10^503 steps; its closest approach came early, at sweep 10,389.
 
 **Note.** Moved from 'one named piece missing' on 7 December: no table of single mergers can close, so the merger table is not the missing piece. The 6 December measurements are on the 1RB0RC_1LC0RD_0LD0LC_1RE0LA_* tables (three of them are F05 machines); the two machines listed here share the wall counter.
 
@@ -1268,18 +1353,26 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Condition.** The orbit of the map from one tick start to the next (every tick the zeros allow, then the stack of a failed tick and a checked plain run) never reaches a halt. Lean proves, with no hypothesis, that each machine halts exactly when it does.
 
-**Machines (4).**
+**Machines (12).**
 
 - [1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE](1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE/)
 - [1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---](1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/)
 - [1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF](1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF/)
 - [1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD](1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD/)
+- [1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---](1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/)
+- [1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---](1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---/)
+- [1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---](1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---/)
+- [1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---](1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---/)
+- [1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD](1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD/)
+- [1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---](1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---/)
+- [1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---](1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---/)
+- [1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---](1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---/)
 
-**Proved.** halts_iff in each machine's lean/PhaseMap.lean, from the generic tools/lean/TM/ClockPhase.lean (9 December, kernel). New 14 December, for 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE: lean/Letters.lean (kernel) reads the word as busycoq PR 48's call-passing letters 1 x 1^(2j-1) 0 and proves for every j and word that a call is absorbed in phase 1 and passes 2^(j-1) calls on in phase 0; the word is a mixed-radix counter whose capacity gives the number of left-end visits in each phase exactly (all 22 phases to 10^104 steps).
+**Proved.** halts_iff in each machine's lean/PhaseMap.lean, from the generic tools/lean/TM/ClockPhase.lean (9 December, kernel). New 14 December, for 1RB0RA_0LC0RE_1LE1LD_0LE---_1LF0LC_1RA1LE: lean/Letters.lean (kernel) reads the word as busycoq PR 48's call-passing letters 1 x 1^(2j-1) 0 and proves for every j and word that a call is absorbed in phase 1 and passes 2^(j-1) calls on in phase 0; the word is a mixed-radix counter whose capacity gives the number of left-end visits in each phase exactly (all 22 phases to 10^104 steps). 25 December (evening): the same halts-iff, with no hypothesis, for nine more machines, eight of them added here (the ninth, 1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---, has its own entry). The 13 machines on four shared tables need only four maps, each started in a different state per machine.
 
-**Evidence.** The same map in Python matches the accelerated runs and runs to 10^155, 10^245 and 10^80. At a failed tick the stack never matters (no halt in 3,400 re-drawn stacks); halting depends only on the word fronts that P leaves there, which repeat exactly.
+**Evidence.** The same map in Python matches the accelerated runs and runs to 10^155, 10^245 and 10^80. At a failed tick the stack never matters (no halt in 3,400 re-drawn stacks); halting depends only on the word fronts that P leaves there, which repeat exactly. 25 December (evening): the four machines on the table of 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF passed 10^278 to 10^346 steps, and 1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD and 1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA--- passed 10^899 steps, all with no halt.
 
-**Note.** Added 14 December.
+**Note.** Added 14 December. 25 December (evening): two lemmas about one language of words that would have settled the four machines on the table of 1RB---_1RC1RF_1LD1RE_1LB1LD_0RB0RC_1RA0LF are false: a word of 47 cells makes a single trip halt. A very late halt is possible.
 
 ### The token map stops at a parity defect
 
@@ -1356,9 +1449,26 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 
 **Note.** Added 24 December. The wall lottery (23 December, WALL.md of the first machine): whether a new sentinel has the parity of the one before is j mod 4 of a walk over the dense low digits, which runs like coin flips; the orbit stops only if the untouched sentinels all fall into one parity class (68,314 and 68,014 at the end of the run, about 10^-20,000 in a coin model). The same holds for the two relatives. Parked as r07wall in parked.json.
 
-### The 4/3 ladder keeps its main block long enough
+### The counter-list map never reaches its halting pattern
 
-**Condition.** A main block M goes to about 4M/3 at each stage, and a prefix climbs one rung of a fixed ladder when M is not 0 mod 3 and drops back when it is. The ladder goes on for ever (no visit of a rung halts), and M is always at least as long as the climb from the current rung needs.
+**Condition.** One map on lists of counters, started from a short first list for each machine, never reaches its halting pattern, which needs a counter of exactly 1 in one particular place (for 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB--- in block terms: a rebuild next to a block that has run out).
+
+**Machines (4).**
+
+- [1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---](1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/)
+- [1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---](1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/)
+- [1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---](1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---/)
+- [1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---](1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/)
+
+**Proved.** All eight trip rules for a list whose last block is odd, for any number of blocks (lean/Drain.lean, 24 December, kernel): the drains (plain and across a separator 1), overflow, the two rebuilds, unwall and merge. 25 December (evening): the rebuilds and the exact halting pattern are proved for every list, and each of the four machines halts exactly when the map does from its first list (twin_halts_iff, solid_halts_iff, sweep_halts_iff and drain_halts_iff, folder of 1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---).
+
+**Evidence.** The rules cover every trip of the raw run checked and run alone for 10^11 trips with no gap and no halt. None of the 69 rebuilds in them is next to an empty block (the closest had 6 copies), and 398 of 398 random lists reached the halting shape through such a rebuild. 24 December: the rules followed for 10^400 trips with no halt; none of the 879 rebuilds in the first 10^100 trips is next to an empty block. From other starts it does happen: 532 of 1,600 two-block starting lists reach the halting shape (526 reproduced on the machine itself). 25 December (evening): no halt in 10^1240 sweeps of the accelerated run, and the pattern did not come up in 10^368 sweeps.
+
+**Note.** Added 24 December. No parity or counting invariant keeps the halting shape away; the question is about sizes, not shapes. So a proof has to use the machine's own start: no invariant shared by all lists of this shape exists. Moved to the orbit tier and widened from one machine to four on 25 December: the reduction is now a proved halts-iff, and halting depends on the sizes of the counters from the machine's own start.
+
+### No level of the 4/3 stack runs out
+
+**Condition.** The tape is a stack of counters: a main block M goes to about 4M/3 at each stage, and the head treats each block next to it by the same rules. No level ever runs out of the triples 010 it uses.
 
 **Machines (3).**
 
@@ -1366,23 +1476,108 @@ A proved halts-iff for an explicit arithmetic orbit, or a condition that runs ha
 - [1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---](1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---/)
 - [1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---](1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---/)
 
-**Proved.** not_halts_of_safe (lean/Ladder.lean, folder of 1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---): the stage map for every prefix and every length of the main block, and non-halting of the three machines under this condition. One and the same condition covers the first two. 24 December (the starts of the last two use native_decide).
+**Proved.** not_halts_of_safe (lean/Ladder.lean, folder of 1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---): the stage map for every prefix and every length of the main block, and non-halting of the three machines under this condition. One and the same condition covers the first two. 24 December (the starts of the last two use native_decide). 25 December (evening): every rule at every depth is a theorem for all lengths, and nothing about the ladder of prefixes has to be assumed any more (not_halts_blank_rules and the two sister theorems, lean/Rungs.lean).
 
 **Evidence.** It holds at the 30,000 stages computed for each run; the map had no exception on 240,000 stages of each.
 
-**Note.** Added 25 December. Proving it for all stages is a question about a 4/3 map. No class measured. The three 3/2 relatives (1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA--- and two more) have a map of the same kind, measured but not in Lean, so they are not listed.
+**Note.** Added 25 December. Proving it for all stages is a question about a 4/3 map. No class measured.
 
 ### No overflow stream reads 10111 before the room runs out
 
 **Condition.** At no counter overflow does the number system, started with no room on the stream 10X that the overflow leaves, read 10111 before its room runs out.
 
-**Machine.** [1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB](1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/)
+**Machines (2).**
 
-**Proved.** halts_iff (lean/Overflow.lean, 24 December, kernel): the machine halts from blank tape exactly when this happens at some overflow.
+- [1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB](1RB0LD_0RC---_1LD0RF_0LE0RA_0RA1LF_0LA1LB/)
+- [1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---](1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/)
 
-**Evidence.** DeepMind's reduction run as a program: no halt in about 10^1,509 steps (25 December).
+**Proved.** halts_iff (lean/Overflow.lean, 24 December, kernel): the machine halts from blank tape exactly when this happens at some overflow. 25 December (evening): the same halts-iff for 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---, which has the same stack rules and other stream rules (its own lean/Overflow.lean). For both, the known way to halt inside the counting needs as many factors 3 as factors 2 in the digits to the right of it (Lean).
+
+**Evidence.** DeepMind's reduction run as a program: no halt in about 10^1,509 steps (25 December). 1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---: no halt in its first 240 overflows, about 10^133 steps on the token rules, and in 10^999 steps by a faster program.
 
 **Note.** Added 25 December. Between overflows only the room of the stack matters. No class measured.
+
+### The last row of the train odometer is never 0, 2 or 4 long
+
+**Condition.** In the odometer of trains the last row is never 0, 2 or 4 long when it is read, and the last marker that makes the head turn is never used up.
+
+**Machines (2).**
+
+- [1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC](1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/)
+- [1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB](1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/)
+
+**Proved.** not_halts_of_last and not_halts_sister_of_last (lean/Rows.lean, folder of 1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC): every other row is always long enough. 25 December.
+
+**Evidence.** 10 million reloads of each machine, more than 10^750,000 steps. Using up the markers would take an exponentially long series of odd last rows; the longest seen is 25.
+
+**Note.** Added 25 December (evening). The length of the last row looks like a pseudo-random number, so this is listed as an orbit question. No class measured.
+
+### No level of the 3/2 stack runs out
+
+**Condition.** The tape is a stack of counters that each grow by about 3/2 per stage. No level ever runs out of the blocks it uses.
+
+**Machines (3).**
+
+- [1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---](1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/)
+- [1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA](1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA/)
+- [1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---](1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---/)
+
+**Proved.** not_halts_blank_rules and the two sister theorems (lean/Rungs.lean, folder of 1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---): every rule at every depth, for all lengths. 25 December.
+
+**Evidence.** It holds at the 30,000 stages computed for each run.
+
+**Note.** Added 25 December (evening). The 3/2 relatives of the 4/3 stack. Proving it for all stages is a question about a 3/2 map. No class measured.
+
+### A single block whose length is a power of two is left
+
+**Condition.** The orbit of a halving rule on a short list of blocks of 1s reaches a state with a single block on the left, of length a power of two (at least 2), and something on the right.
+
+**Machine.** [1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF](1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF/)
+
+**Proved.** halts_iff_mersenne (lean/BlockMap.lean, 25 December): the machine halts from blank tape exactly when this happens.
+
+**Evidence.** No halt in 3·10^9 moves, about 10^26 steps.
+
+**Note.** Added 25 December (evening). Nothing seems to protect the lengths, so it probably halts, with a chance estimated at a few percent per factor 10 of moves: a halt hunt, not a non-halting lemma. No class measured.
+
+### The hole map on block lengths ends
+
+**Condition.** The orbit of an exact map with ten cases on lists of block lengths ends. That needs a round, after the 18th, that starts with a first block of 1, 3 or 5.
+
+**Machine.** [1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB](1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/)
+
+**Proved.** halts_iff (lean/BlockMap.lean, 25 December): the machine halts exactly when the map ends.
+
+**Evidence.** Followed to a tape of about 10^26371 cells; the last round with such a small first block is round 5.
+
+**Note.** Added 25 December (evening). No class measured.
+
+### A pass over an odd run meets a run of exactly two 1s
+
+**Condition.** A handful of rules on two lists of numbers runs out, which happens when a pass over an odd run meets a run of exactly two 1s. The machines share a table and start from different lists.
+
+**Machines (2).**
+
+- [1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE](1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/)
+- [1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA](1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA/)
+
+**Proved.** halts_blank_iff and halts_sister_iff (folder of 1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE, 25 December): each machine halts exactly when the rules run out from its own start.
+
+**Evidence.** No halt in more than 10^8,700 steps.
+
+**Note.** Added 25 December (evening). A pattern mod 3 keeps such a run away in both holdouts, but other starting numbers break it. No class measured.
+
+### A deep carry finds a tail of one exact length
+
+**Condition.** The orbit of a map on two lists of numbers ends, which needs a rare deep carry whose tail has one exact length.
+
+**Machine.** [1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA](1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/)
+
+**Proved.** halts_iff_map and halts_iff_end (Lean, 25 December): the machine halts exactly when the map ends, and the last state before a halt is described exactly.
+
+**Evidence.** The tail doubles between deep carries, so a halt is estimated to be extremely unlikely.
+
+**Note.** Added 25 December (evening). No class measured.
 
 ## One named piece missing
 
@@ -1398,9 +1593,9 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [Every overflow excursion returns to the between-overflow invariant](#every-overflow-excursion-returns-to-the-between-overflow-invariant) | 1 | · |
 | [No new kind of collision in the defect-list bouncer](#no-new-kind-of-collision-in-the-defect-list-bouncer) | 1 | · |
 | [No wall runs into a frozen 01 wall](#no-wall-runs-into-a-frozen-01-wall) | 1 | H |
-| [No rebuild next to an empty block](#no-rebuild-next-to-an-empty-block) | 1 | · |
 | [The odd token at the right end does no harm](#the-odd-token-at-the-right-end-does-no-harm) | 2 | · |
 | [The head never comes back to the right end](#the-head-never-comes-back-to-the-right-end) | 1 | · |
+| [Every collapse is survived](#every-collapse-is-survived) | 2 | · |
 
 ### The rule-102 end layer never makes its halting pattern
 
@@ -1435,11 +1630,11 @@ One named missing piece, but not yet a precise statement with a proved reduction
 - [1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA](1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/)
 - [1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC](1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC/)
 
-**Proved.** The halting configuration (Lean); the lower counter is Coq-proved upstream. New 14 December, for 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA: busycoq/parametric/LevelLaw.v proves the steady level law on Round.Run (u_1 = 10n+51, J_1 = 2n_B+17; no steady entry lands in the danger window, by a congruence mod 144), and OverSmall.v proves the overflow step for every I >= 5 when an even marker and a long gap follow.
+**Proved.** The halting configuration (Lean); the lower counter is Coq-proved upstream. New 14 December, for 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA: busycoq/parametric/LevelLaw.v proves the steady level law on Round.Run (u_1 = 10n+51, J_1 = 2n_B+17; no steady entry lands in the danger window, by a congruence mod 144), and OverSmall.v proves the overflow step for every I >= 5 when an even marker and a long gap follow. 25 December (evening): a halt of 1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC needs E on a 0 in front of exactly three 1s first (Lean).
 
 **Lemma odds.** class H (hazard: perturbed runs fail at a measurable rate per event; the real run survives by its orbit).
 
-**Evidence.** 23 December, for 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA: an exact round model with closed rules for merges, overflow chains and remains runs to cycle 357,514 (main counter 2,858,407 digits) with no halt condition; the main epochs are not n -> 2n + 8 after 238 digits; near-halt margins sit at the ruler levels 5, 13, 29, 61, ... with closed forms (smallest 2 and 4, at level 5); the overflow chain is a Coq rule (busycoq/merge/HoldChain.v).
+**Evidence.** 23 December, for 1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA: an exact round model with closed rules for merges, overflow chains and remains runs to cycle 357,514 (main counter 2,858,407 digits) with no halt condition; the main epochs are not n -> 2n + 8 after 238 digits; near-halt margins sit at the ruler levels 5, 13, 29, 61, ... with closed forms (smallest 2 and 4, at level 5); the overflow chain is a Coq rule (busycoq/merge/HoldChain.v). 25 December (evening): 1RB1RF_0RC1RD_1LC1LA_0LE1RE_1RA0RB_---0LC never meets that pattern outside its jumps on a tape of more than 10^22 cells, but changing one block of an early tape from 12 to 25, 29, 33, 37, 41, 45 or 49 makes the run reach it.
 
 **Note.** 14 December: for 1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA non-halting now reduces to one exact non-coincidence, no step value equal to 4^N' - 2 (the filling of new levels follows u' = 4e - 3w, exact on the round model through round 10,000; py/level_sim.py).
 
@@ -1503,7 +1698,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 
 **Proved.** lean/Kinds.lean (14 December, kernel): 34 collision lemmas for all values of their counts, none of which can halt. Every event of a transfer in the rebuild (15 December, kernel): copy of one gap (Copy.lean, all six transducer rows), drain ends (Drain.lean), nesting and un-nesting (Nest.lean, Unnest.lean) and the one-block moments (Bottom.lean). New 21 to 23 December (kernel): the eleven rare transfer starts (Boundary.lean), the fuel that ends with the gap (FuelGap.lean), the fuel/gap cases the run never meets (Cases.lean), and StartCover.lean with NextAny.lean: with a mover below the top gap, every transfer start is an instance of one of 40 theorems, for every gap, fuel, run on Q and right block.
 
-**Evidence.** Every collision of the accelerated stack run to 1.7·10^74 steps is one of the 34 kinds, and no new kind is needed after 1.5·10^20 steps; the one merge to 1.88·10^12 steps gives the predicted top gap. py/cover.py matches all 21,913 transfer starts to 1.88·10^12 steps against the theorems. Transfer starts over every bit string of up to 12 cells below the top gap: none halts up to 6 cells, and every halting one contains one of ten 7- or 8-cell patterns; a local grammar of start shapes does not close (23 December). 25 December: no halt in 10^2091 steps, by a simulator that crosses whole runs of the list at once.
+**Evidence.** Every collision of the accelerated stack run to 1.7·10^74 steps is one of the 34 kinds, and no new kind is needed after 1.5·10^20 steps; the one merge to 1.88·10^12 steps gives the predicted top gap. py/cover.py matches all 21,913 transfer starts to 1.88·10^12 steps against the theorems. Transfer starts over every bit string of up to 12 cells below the top gap: none halts up to 6 cells, and every halting one contains one of ten 7- or 8-cell patterns; a local grammar of start shapes does not close (23 December). 25 December: no halt in 10^2091 steps, by a simulator that crosses whole runs of the list at once. 25 December (evening): past 10^3745 rounds with no halt. The word that every known halt needs never appeared in 18 million rebuilds of random lists with large numbers, only when the numbers at the front are small.
 
 **Note.** Added 24 December. Every single start is now a theorem; what is open is the whole-tape invariant (a closed grammar of start shapes that avoids the ten halting patterns).
 
@@ -1521,32 +1716,20 @@ One named missing piece, but not yet a precise statement with a proved reduction
 
 **Note.** Added 21 December. Hazard: half structure, half luck (15 December).
 
-### No rebuild next to an empty block
-
-**Condition.** Missing: a lower bound on the block two places from a rebuild. The list of blocks (01)^b halts when the head stops at an even block behind a separator 1 whose left neighbour is an empty block behind another separator 1; on random lists that shape is only reached after a rebuild next to a block that has run out.
-
-**Machine.** [1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---](1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/)
-
-**Proved.** All eight trip rules for a list whose last block is odd, for any number of blocks (lean/Drain.lean, 24 December, kernel): the drains (plain and across a separator 1), overflow, the two rebuilds, unwall and merge. That a halt needs a bad rebuild is not proved.
-
-**Evidence.** The rules cover every trip of the raw run checked and run alone for 10^11 trips with no gap and no halt. None of the 69 rebuilds in them is next to an empty block (the closest had 6 copies), and 398 of 398 random lists reached the halting shape through such a rebuild. 24 December: the rules followed for 10^400 trips with no halt; none of the 879 rebuilds in the first 10^100 trips is next to an empty block. From other starts it does happen: 532 of 1,600 two-block starting lists reach the halting shape (526 reproduced on the machine itself).
-
-**Note.** Added 24 December. No parity or counting invariant keeps the halting shape away; the question is about sizes, not shapes. So a proof has to use the machine's own start: no invariant shared by all lists of this shape exists.
-
 ### The odd token at the right end does no harm
 
-**Condition.** Missing: a law for the odd token that is made each time the right end is used up. The first machine halts exactly when state E meets a gap 1 with a gap of at least 1 behind it, the second exactly when the head, moving left, meets two gaps 1 in a row.
+**Condition.** Missing: a proof that every list of gaps from some point on is regular (first machine) or safe (second machine, a condition checked by an automaton with nine states). The first machine halts exactly when state E meets a gap 1 with a gap of at least 1 behind it, the second exactly when the head, moving left, meets two gaps 1 in a row.
 
 **Machines (2).**
 
 - [1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA](1RB1LE_1LC0LF_1LA1RD_1LB0RD_0LC0LA_---1RA/)
 - [1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---](1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/)
 
-**Proved.** Token models that cover every tape, with exact halting conditions (lean/Tokens.lean in both folders). For the first machine also halt_needs_irregular (lean/Safety.lean): a halt needs an irregular list of gaps at a reset, later than step 2^83. 25 December.
+**Proved.** Token models that cover every tape, with exact halting conditions (lean/Tokens.lean in both folders). For the first machine also halt_needs_irregular (lean/Safety.lean): a halt needs an irregular list of gaps at a reset, later than step 2^83. 25 December. 25 December (evening): for 1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---, a safe list cannot lead to a halt before the next list (lean/Safe.lean), so a halt needs an unsafe list, later than step 2^1456 (native_decide).
 
-**Evidence.** No halt in 2^4211 and 2^2694 steps by the fast simulators.
+**Evidence.** No halt in 2^25036 and 2^1,746,030 steps by the fast simulators. The last unsafe list of the second machine is at 2^186 steps, and the 21,542 lists after it are all safe.
 
-**Note.** Added 25 December. The law that would keep the lists regular is only measured, and it fails for lists with a short right end.
+**Note.** Added 25 December. The law that would keep the lists regular is only measured, and it fails for lists with a short right end. 25 December (evening): for the first machine a long right end is not enough to make the next list regular (Lean counterexample), though the real run is far from that shape.
 
 ### The head never comes back to the right end
 
@@ -1560,17 +1743,31 @@ One named missing piece, but not yet a precise statement with a proved reduction
 
 **Note.** Added 25 December. Only a few unsettled numbers near the turning point are rewritten, in an order that looks random. No class measured.
 
+### Every collapse is survived
+
+**Condition.** Missing: a proof that the machine survives every collapse, when the head runs past the end opposite the growing one, and the way back from it. The two machines have one table (mirrored) and different starts.
+
+**Machines (2).**
+
+- [1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---](1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/)
+- [1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA](1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA/)
+
+**Proved.** Once the head stands on blank tape at the growing end, there is no halt before it next runs past the opposite end (Lean, for both), so no counter can halt by itself. A halt needs a 0 at an even distance from the left edge with a 1 right of it, at the last visit to that edge (first machine). 25 December.
+
+**Evidence.** Random rows can halt when the left part of the tape stops answering; for long gaps nearly all test runs are unfinished.
+
+**Note.** Added 25 December (evening). The case of long gaps after a collapse is the open one.
+
 ## Left out
 
 - Machines decided here or upstream (merged busycoq proofs, the 93 machines off the 515 list, the nine with pending busycoq pull requests): the board reads external.json and leaves them out.
 - The vampire orbit O4 pair (1RB---_0RC0RB_1LD1LE_1LC1RF_1RB0LE_1RA0RD with 1RB0RF_1LC---_1LF1LD_1RE0LD_0RC0RE_1LC1RA), parked on 5 December.
 - Machines whose only reduction is an opaque abstract machine (DeepMind's stack, segmented and one-sided reductions, Coq hybrid simulators) with no condition that fits in a sentence.
-- Proved equivalences between two open machines with no single condition yet (the R04 pair, the twins of 1RB0RC_1LC1LA, the ray pair 1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE with 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD, the token queue twins 1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA with 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB, the shadow pairs of 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF): see EQUIVALENCES.md.
-- The F06 inserted-word pair (1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA--- with 1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---): GoodPair is false for it (the coupling breaks at step 1.016·10^22 on the item model, and holds cell for cell to 10^17), and neither machine has another one-sentence condition yet.
+- Proved equivalences between two open machines with no single condition yet (the R04 pair, the ray pair 1RB0RA_1RC0RF_1RD1LE_1RE---_1LF1LE_1RA0LE with 1RB1LC_1RC---_1LD1LC_1RE0LC_1RF0RE_1RA0RD, the shadow pairs of 1RB1LE_1RC1LD_1RD0LF_0LA0RD_---1LB_0LD1LF): see EQUIVALENCES.md.
 - 1RB1RF_1LC0LB_1RE1LD_1RE0LB_1RA0RE_---0RC (was "Every B-overflow transient recovers"): removed on 8 December because the lemma is false as stated. The clean-up fails for the first time at width 36 (around 10^22 steps), where a travelling digit pattern turns the far end of the block into a small base-3 counter and the machine never makes a normal sweep again. A whole-tape model follows the run to width 2,359 (beyond 10^700 steps) without a halt, and Lean proves no halt before the flip of width 63,629,140,425, but no single condition is stated past that width. Since then (9-10 December) Lean proves the far end's shapes, the up-counter for every U and that arrivals at the far end are a row apart, and its radix-3 gears are in TernGears.v (13 December); halting is still open with no single condition.
 - The F11 inserted-word pair (1RB---_0RC0RF_0RD0RA_1RE0LB_1LF0LE_1RC0LE with 1RB0RA_1LC0RA_0LF0LD_1LE---_0LC0LB_1LA0RE): left on 9 December because no condition is left. Lean proves the two halt together (halts_iff_partner, lean/Shield.lean: the part of the tape holding the extra word is a finite shield), so they are one open question.
 - 1RB0RA_1LC0RA_0LD0LC_1RD1RE_1LF0LE_---0LB, the mirror twin of the halting 1RB0LF_0RC0RB_1LC1LD_1RE0RD_---0RA_1LA0LF (busycoq 159, Return436.v): GoodPair is false (19 December; the tapes split at return 1,995,189,120 after the seed and do not rejoin), so halt_together does not decide it; no halt to 10^6248 returns, and no one-sentence condition yet.
-- 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC, parked on 25 December: Lean proves that it never halts if no word of its run holds two neighbouring 2s, but whether that holds depends on the order of trips, for which no law is known.
+- 1RB1RA_1RC0RE_0RD1LE_0LE---_1LF0LC_0RA1LC, parked on 25 December: Lean proves that it never halts if no word of its run holds two neighbouring 2s, but whether that holds depends on the order of trips, for which no law is known. A tape of the right form with tuned distances between its fronts does halt, so the form of the word alone cannot prove it.
 
 ## Index
 
@@ -1580,8 +1777,11 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE](1RB---_0RC0LA_1LD0RB_1LE0LB_1LF0LC_1LB1RE/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
 | [1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE](1RB---_0RC0LA_1LD0RB_1LE1LD_1LF0LC_1LB1RE/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
 | [1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA](1RB---_0RC0RE_1RD1RF_1LE0LB_1RC0LD_1RC1RA/) | The 3-adic phase orbit never reaches a halt (orbit) | V |
+| [1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC](1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC/) | The stack of the sweep never runs empty (lemma) | · |
 | [1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD](1RB---_1LC0LD_0RF0LD_0LE0RA_0LC1RA_1RC1RD/) | Z_k with k odd and n = 12k + 9 (orbit) | V |
+| [1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC](1RB---_1LC0LD_1RD0LB_0RF1RE_1RF0RA_0LE0RC/) | The last row of the train odometer is never 0, 2 or 4 long (orbit) | · |
 | [1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA](1RB---_1LC0RF_0RA0LD_1LE1LA_1RF0LF_0LC0RA/) | Every change of stage returns to the stage layout (lemma); The stage pair never meets 000 1 in state D (pair) | S, · |
+| [1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA](1RB---_1RC0LE_0LD0RF_1LB0RE_0RC0LE_1RD1RA/) | Every round of the two-word sweepers leaves a clean word (lemma) | · |
 | [1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD](1RB---_1RC0RD_1RD1RA_1LE1RB_0LF0LE_1RF0RD/) | An overflow lands on (d, M, 2^(d+1) + 1) (orbit) | V |
 | [1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD](1RB---_1RC1LE_0RD0RF_0RE0LA_1LF0LB_1LA1LD/) | A near-power-of-2 chain (orbit) | V |
 | [1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA](1RB---_1RC1RB_1LD0RB_1LE0LD_0LF0LC_1LA1RA/) | The head never meets the dangerous block in the bouncing phase (lemma) | · |
@@ -1590,6 +1790,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA](1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_0RA0LA/) | Hole-wandering blocks: the arithmetic machine stays in its domain (orbit) | · |
 | [1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE](1RB0LA_0RC---_0RD0RF_1LD0LE_0LA1LE_1RA0RE/) | Hole-wandering blocks: the arithmetic machine stays in its domain (orbit) | · |
 | [1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB](1RB0LA_0RC0RF_0RD0RA_1LD0LE_0LA1LE_---1LB/) | Hole-wandering blocks: the arithmetic machine stays in its domain (orbit) | · |
+| [1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD](1RB0LA_0RC1RF_0LD1RE_1LA0RB_0RD---_1RA1RD/) | The clock-and-word phase map reaches a halt (orbit) | · |
 | [1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA](1RB0LA_1RC---_0LD1RD_0RA0RE_0RF1RC_1LF0LA/) | Translated counters: the higher level (nearly) | H |
 | [1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA](1RB0LA_1RC---_0LD1RD_0RB0RE_0RF0LD_1LF0LA/) | Translated counters: the higher level (nearly) | H |
 | [1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD](1RB0LA_1RC---_1RD1RA_1LE1RF_1LC1LE_0RC0RD/) | The clock-and-word phase map reaches a halt (orbit) | · |
@@ -1628,12 +1829,15 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---](1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1LD---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
 | [1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---](1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RB---/) | The F05 plan (base-5 marker counter) (orbit); F05 twin windows: ten pairs (pair) | F, H |
 | [1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---](1RB0LC_0RC1RF_1RD0RE_1LE0RA_0LA0LE_1RE---/) | The F05 plan (base-5 marker counter) (orbit); RoundGood: six start-twin pairs (orbit) | F, V |
+| [1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA](1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/) | The token queue map never gets stuck (lemma) | · |
+| [1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---](1RB0LC_1LA1RE_1LD1RE_1RE0LA_0RA1RF_0RB---/) | No level of the 3/2 stack runs out (orbit) | · |
 | [1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---](1RB0LC_1LA1RF_1LD0LE_1RE0RA_1LC0RD_0RE---/) | No new kind of collision in the defect-list bouncer (nearly) | · |
 | [1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---](1RB0LC_1LC0RB_0LE1LD_1LB1LA_0RA1LF_0LA---/) | The clock-and-word phase map reaches a halt (orbit) | · |
 | [1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE](1RB0LC_1LC0RD_1LF1LA_1LB1RE_1RB1LE_---0LE/) | Three- and four-counter budgets (orbit) | H |
 | [1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD](1RB0LC_1LC0RE_1LD1LC_1LA1RD_---0RF_0LB0RD/) | A carry of value 2^t - 1 or 2^t - 2 at the end (orbit) | V |
 | [1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---](1RB0LC_1RC0RA_1LA0LD_1LE0RB_1RB1LF_0LA---/) | No cursor stalls as a 1110 before a separator (lemma) | V |
 | [1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA](1RB0LC_1RC0RA_1LD1LA_1RE1LD_---1RF_0RD1RA/) | No turn at the left end faces a dead word (lemma) | · |
+| [1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA](1RB0LC_1RC1RA_0LD0LF_0LB0LE_1LA1LD_---0RA/) | A pass over an odd run meets a run of exactly two 1s (orbit) | · |
 | [1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---](1RB0LC_1RC1RE_1LA0LD_0RB0RA_1RB1RF_1RD---/) | The 3-adic phase orbit never reaches a halt (orbit) | V |
 | [1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---](1RB0LD_0LC0RE_1LA0RD_0RB0LD_1RC1RF_1RA---/) | A long P2 never carries through every counter level (lemma) | S |
 | [1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---](1RB0LD_0LC0RE_1LA0RD_0RB0LF_1RC1LA_0RB---/) | Every change of stage returns to the stage layout (lemma) | S |
@@ -1642,7 +1846,10 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---](1RB0LD_0RC1RA_1RD1RE_1LA0LE_0RA0RF_1RC---/) | The stack map reaches a small uncovered case (orbit) | V |
 | [1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE](1RB0LD_1LC0RA_1RA1LB_1LA1LE_1RF0LC_---0RE/) | The orbit of 4 lands on 5·2^k - k - 6 (orbit) | V |
 | [1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF](1RB0LD_1LC1RD_0LE1LA_0RB1RD_---0LF_1RA1LF/) | A power of two reaches the left end (orbit) | V |
+| [1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF](1RB0LD_1RC0RB_1LA0RD_1LA0RE_1RF---_0LC0LF/) | Each round's defect dies within one visit (orbit) | V |
 | [1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE](1RB0LD_1RC1RA_1LD0RB_1LE1LA_1RF0RC_---1RE/) | Small reductions to a two- or three-number orbit (orbit) | · |
+| [1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---](1RB0LD_1RC1RE_1LA0LD_1LB1LC_0RA1RF_1RA---/) | The counter-list map never reaches its halting pattern (orbit) | · |
+| [1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA](1RB0LD_1RC1RE_1LA0RA_1LE1LC_1RF1RC_---1RA/) | A deep carry finds a tail of one exact length (orbit) | · |
 | [1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---](1RB0LD_1RC1RF_1LA0RA_0LA0LE_1LD1LA_0RB---/) | The wall counter y returns to 0 off a multiple of 3 (orbit) | V |
 | [1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF](1RB0LE_0LC0RA_1LE0RD_0RB---_0LF0LD_1LA0LF/) | Each round's defect dies within one visit (orbit) | V |
 | [1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF](1RB0LE_0RC0RA_1RD1RB_0LA0RB_1LF---_1LD1LF/) | The long unit never runs out (lemma) | · |
@@ -1661,6 +1868,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---](1RB0LE_1RC0RE_1RD0RA_1RE1LC_0LA0RF_1LE---/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
 | [1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---](1RB0LE_1RC1RA_1RD0RF_1RE0RA_1LA1LD_1RA---/) | The game on two lists never stops (lemma) | · |
 | [1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---](1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/) | Every carry comes back with a good signature (lemma) | H |
+| [1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB](1RB0LF_0RC1RD_0LD0RA_1RC0RE_1RF---_1LA0LB/) | The last row of the train odometer is never 0, 2 or 4 long (orbit) | · |
 | [1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA](1RB0LF_1LC0RC_1RA1LD_0RB0LE_1LC0LB_---1LA/) | Base-5 wall counters: two mergers close together (orbit) | H |
 | [1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA](1RB0LF_1LC1RA_0RE0RD_---1LE_1LF1RC_1LC1LA/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---](1RB0LF_1LC1RC_0RA0LD_0LE1RE_0RF0LC_1RC---/) | Each round's defect dies within one visit (orbit) | V |
@@ -1671,6 +1879,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB](1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/) | The head never meets the dangerous block in the bouncing phase (lemma) | · |
 | [1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---](1RB0RA_1RC0RC_1LD0LE_1RA1LC_1LC0LF_0LC---/) | The round map is total (potential below 2) (orbit) | M |
 | [1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB](1RB0RB_1LB0LC_1RD1LC_1RE0RA_0RF1RA_---1LB/) | Small reductions to a two- or three-number orbit (orbit) | · |
+| [1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---](1RB0RB_1LC0LE_1RD1LB_1RA0RD_1LB0LF_0LB---/) | The clock-and-word phase map reaches a halt (orbit) | · |
 | [1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE](1RB0RB_1LC0LF_1RD0LB_1RE1RC_0RA---_1LA1RE/) | No block of zeros gets a halting size (orbit) | F |
 | [1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC](1RB0RB_1LC1RE_1LF0LD_1RA1LD_1RC1RB_---1LC/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA](1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/) | F10's halving map reaches a critical frame (orbit) | V |
@@ -1689,6 +1898,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD](1RB0RC_1LC0RE_0LD0LB_1RA1LE_1LB1RF_---0RD/) | The link of two token counters never breaks (pair) | · |
 | [1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---](1RB0RC_1LC1LA_1RD0LB_1RE1RC_1RA0RF_1RC---/) | The game on two lists never stops (lemma) | · |
 | [1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD](1RB0RC_1LC1RE_1RA1LD_0LC0LA_1RF1RD_---0RD/) | A zigzag starts on a halting row (orbit) | V |
+| [1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF](1RB0RD_0LC1LD_1RA1LA_1RE1LB_---0RF_1RA1RF/) | The regular stretch is never used up (lemma) | · |
 | [1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA](1RB0RD_0RC1RE_1RD0LA_1LE1LC_1RF0LD_---0RA/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC](1RB0RD_1LC0RA_1LF1LD_0RE0LC_---1LB_1RB1RC/) | Event maps with a counter run-out (orbit) | H |
 | [1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD](1RB0RD_1LC1LB_---1LD_1RA0RE_1RD0LF_1LE0LD/) | No left tape leads to a halt (lemma) | · |
@@ -1697,8 +1907,11 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE](1RB0RE_1LC---_0RA0LD_1LC1LD_1RF0LA_1RC1RE/) | No inside 000 in the (1110)^n particle system (orbit) | H |
 | [1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---](1RB0RE_1LC0RA_0LD1LB_1LA1LE_0LB0LF_1LD---/) | The stack map reaches a small uncovered case (orbit) | V |
 | [1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---](1RB0RE_1LC0RA_1LA1LD_1LC1LF_0LC0LB_1LE---/) | The 3-adic phase orbit never reaches a halt (orbit) | V |
-| [1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---](1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/) | No rebuild next to an empty block (nearly) | · |
+| [1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---](1RB0RE_1LC0RE_1LA1LD_0LB1LF_1RC1RA_1LB---/) | The counter-list map never reaches its halting pattern (orbit) | · |
 | [1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB](1RB0RE_1LC1LD_0RA0LD_1LB0LA_1RF1RA_---1LB/) | Small reductions to a two- or three-number orbit (orbit) | · |
+| [1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA](1RB0RE_1LC1LF_1RA1LD_0LB---_1RF1LE_0LB0RA/) | Base-5 wall counters: two mergers close together (orbit) | H |
+| [1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---](1RB0RE_1LC1RA_1LD0LC_0RE0LA_1RA1RF_0RA---/) | The clock-and-word phase map reaches a halt (orbit) | · |
+| [1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---](1RB0RE_1LC1RA_1LD0LC_1LA0LA_1RA0RF_0RA---/) | The clock-and-word phase map reaches a halt (orbit) | · |
 | [1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF](1RB0RE_1RC0RC_1LD---_0LB1LE_1RF0LD_1RA1RF/) | The Pascal list machine never fails (lemma) | H |
 | [1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC](1RB0RE_1RC0RE_1LD1RB_1LA0LA_1RF0LC_---0RC/) | The head never comes back to the right end (nearly) | · |
 | [1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA](1RB0RE_1RC1RE_1LD1LC_0RB0LC_1RF0RB_---1RA/) | The zone never reaches the right end (orbit) | V |
@@ -1709,6 +1922,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_0RB---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) | V |
 | [1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---](1RB0RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) | V |
 | [1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---](1RB0RF_1RC0LE_1LD0LC_1RE0RD_1LB0RA_1RC---/) | Every fork is safe (lemma) | · |
+| [1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---](1RB0RF_1RC0RA_1LD1RB_1LE0LD_1LB0LB_0RB---/) | The clock-and-word phase map reaches a halt (orbit) | · |
 | [1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---](1RB0RF_1RC0RD_1LD1LB_1RE0LC_1RA1RD_1RD---/) | The game on two lists never stops (lemma) | · |
 | [1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB](1RB0RF_1RC1RF_1LD0LE_---1LC_1RA1LE_1LC1RB/) | n + 2 a power of two (orbit) | V |
 | [1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE](1RB1LA_0LC0RC_1LE1RD_1RE1RC_1LF0LA_---1LE/) | p + 3 a power of two (orbit) | V |
@@ -1724,16 +1938,26 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF0LE_1RA---/) | The two binary counters reach a corner (orbit) | V |
 | [1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---](1RB1LA_1LC1RD_1LA0LC_1RE0RB_1RF1RC_1RA---/) | The two binary counters reach a corner (orbit) | V |
 | [1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---](1RB1LA_1RC0LD_1LB0RE_0LA0LC_0RD1RF_0RB---/) | Nested counter: a closed set of round templates (nearly) | · |
-| [1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---](1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---/) | The 4/3 ladder keeps its main block long enough (orbit) | · |
+| [1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF](1RB1LA_1RC0RF_1RD---_0LE1RB_---0LA_1LD1RF/) | A single block whose length is a power of two is left (orbit) | · |
+| [1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA](1RB1LA_1RC1RD_0LA0LD_1RE1LC_0RF0LF_---0RA/) | The regular stretch is never used up (lemma) | · |
+| [1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---](1RB1LA_1RC1RE_1RD0RD_1LA1RC_1RF0LE_1RA---/) | Every collapse is survived (nearly) | · |
+| [1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---](1RB1LB_0RC0LD_1LD1RE_1RC0LA_1RD1RF_0RD---/) | No level of the 4/3 stack runs out (orbit) | · |
 | [1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB](1RB1LB_1LC0RD_0LE1LA_0RF1RA_1LE0LA_---0RB/) | No lone 1 is born in the rule-102 bulk (orbit) | V |
 | [1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB](1RB1LC_0RC0RB_1LD0LA_1LE---_1LF0LA_1LA0LB/) | The up/down counters' rebuild walk always stops below the top (orbit) | V |
-| [1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---](1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---/) | The 4/3 ladder keeps its main block long enough (orbit) | · |
+| [1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD](1RB1LC_1LA---_1LD0LA_1RE0LE_0RF1RE_1LB1RD/) | The regular stretch is never used up (lemma) | · |
+| [1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---](1RB1LC_1LA0RD_0LB1LF_1RE1LC_1LC0RB_0LA---/) | No level of the 3/2 stack runs out (orbit) | · |
+| [1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---](1RB1LC_1LA0RD_1LB1LF_1LE1RE_0LA0RB_0LB---/) | No level of the 4/3 stack runs out (orbit) | · |
+| [1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB](1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB/) | The token queue map never gets stuck (lemma) | · |
+| [1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB](1RB1LC_1LC0RD_0LE1LA_---1RA_1RF0LA_0RF0RB/) | The hole map on block lengths ends (orbit) | · |
 | [1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB](1RB1LC_1LC0RD_0LE1LA_0RF1RA_1LA0LA_---0RB/) | The fold map reaches a halt (orbit) | V |
+| [1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA](1RB1LC_1LC0RF_0LF1LD_0LE---_1RF1LC_1LE0RA/) | No level of the 3/2 stack runs out (orbit) | · |
 | [1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE](1RB1LC_1RC0LD_1LA0RB_1LB1LE_1RF0LA_---0RE/) | The remainder m_j is 0 (orbit) | V |
 | [1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA](1RB1LC_1RC0RF_1RD0LB_1RE0LD_1LF---_0RA1LA/) | The base 31/10 walk runs out at the wrong place (orbit) | H |
+| [1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB](1RB1LD_0LC0RA_1RA1LC_1RE0LC_---1RF_0RD0RB/) | The regular stretch is never used up (lemma) | · |
 | [1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---](1RB1LD_0RC0LF_1LD1RE_0LA0RB_0RD1RB_0LD---/) | No round's cascade halts at the word's right end (lemma) | H |
 | [1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF](1RB1LD_0RC0RF_1LC0LA_0LE1LD_1LA---_0RB0LF/) | Event maps with a counter run-out (orbit) | H |
 | [1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB](1RB1LD_1LC0RC_0RF1RA_0LE1LA_1RC0LA_---0RB/) | The fold map reaches a halt (orbit) | V |
+| [1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---](1RB1LD_1LC0RD_0LA0RB_0LE1LF_1RF0LC_0RB---/) | No overflow stream reads 10111 before the room runs out (orbit) | · |
 | [1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD](1RB1LD_1RC0RA_1LA1RE_0LA0LB_0RB1RF_---1RD/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---](1RB1LD_1RC0RB_1LA1LE_1LC0LA_1LF0RD_0LB---/) | The odd token at the right end does no harm (nearly) | · |
 | [1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---](1RB1LD_1RC0RB_1LA1RC_1LE0LA_1LF---_1LC---/) | The up/down counters' rebuild walk always stops below the top (orbit) | V |
@@ -1751,6 +1975,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA](1RB1LF_0RC1RD_1LA1LD_1LE0RA_---1LC_0LA1LA/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD](1RB1LF_1LC0RD_---1LA_0LA0RE_1LA1RA_1LB0LD/) | A 4/3 round map reaches a halting tail (orbit) | V |
 | [1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---](1RB1LF_1LC0RD_0LD0LC_1RE0LA_0RA0RC_0RE---/) | The F05 plan (base-5 marker counter) (orbit) | F |
+| [1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA](1RB1LF_1LC1RB_1LF1LD_1LE0RD_1LB---_1LA0LA/) | Every collapse is survived (nearly) | · |
 | [1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE](1RB1LF_1RC1RF_0LD1RE_---1LC_0RB1RE_1LA0LE/) | A halting odd pool without a bracket (orbit) | V |
 | [1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---](1RB1RA_0LC0RA_1LF0LD_1LE0RC_1LB1LD_1RB---/) | No inside 000 in the (1110)^n particle system (orbit) | H |
 | [1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC](1RB1RA_0LC0RE_1LF1LD_1LA0LA_1LC1RB_---1LC/) | A reset with 2u = v (orbit) | V |
@@ -1762,6 +1987,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF](1RB1RA_1LC0RC_1RE0LD_0RE0LF_1RA---_1RB1LF/) | A carry of value 2^t - 1 or 2^t - 2 at the end (orbit) | V |
 | [1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB](1RB1RA_1LC0RF_1LD1LC_1LE0LB_0LF---_1RA1RB/) | The Pascal list machine never fails (lemma) | H |
 | [1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA](1RB1RA_1LC1LB_1RE0LD_1RA0LB_---0RF_1RC0RA/) | Unary blocks used up together (orbit) | V |
+| [1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---](1RB1RA_1LC1LE_1RA1LD_0LB0LC_1LF0RE_1LB---/) | The clock-and-word phase map reaches a halt (orbit) | · |
 | [1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---](1RB1RA_1RC0RE_1RD1LB_0LE0RF_1RA0LD_1LD---/) | The rule-102 end layer never makes its halting pattern (nearly) | S |
 | [1RB1RA_1RC1LB_1LD0RA_---0LE_1LC0LF_1RE0LB](../bb6-1RB1RA_1RC1LB/) | N is a power of two at a super step (orbit) | V |
 | [1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE](1RB1RB_1LC0RE_---1LD_0RA1LB_1RA1LF_0LE1LE/) | Small reductions to a two- or three-number orbit (orbit) | · |
@@ -1769,6 +1995,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE](1RB1RC_1LC0RC_0RA0LD_0LE---_0LF1LD_1LC1LE/) | No wall runs into a frozen 01 wall (nearly) | H |
 | [1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD](1RB1RC_1LC1LC_1RE0LD_1LB1RF_---1RA_0RD1RD/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA](1RB1RC_1LC1LE_1RA1RD_0RF0RE_1LA0LB_---1RA/) | Small reductions to a two- or three-number orbit (orbit) | · |
+| [1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---](1RB1RC_1LC1LE_1RD0RA_1LB0RA_0LD1LF_1LD---/) | The counter-list map never reaches its halting pattern (orbit) | · |
 | [1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE](1RB1RD_0LC1RA_0RA1LC_1RA1LE_1RF0LD_---0RE/) | E(x, 0) or E(x, 1) (orbit) | V |
 | [1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE](1RB1RD_0LC1RA_1LA1LC_1RA1LE_1RF0LD_---0RE/) | E(x, 0) or E(x, 1) (orbit) | V |
 | [1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE](1RB1RD_0LC1RA_1RA1LC_0RB1LE_1RF0LD_---0RE/) | E(x, 0) or E(x, 1) (orbit) | V |
@@ -1776,8 +2003,11 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC](1RB1RD_1LC0LC_0RD0LB_1RF0LE_0RD---_0RA1RC/) | The Pascal bulk never sends 303 copy bits in a row (lemma) | V |
 | [1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---](1RB1RD_1LC0LE_1RA0LB_1RA1RF_0RA0RC_1RE---/) | The 3-adic phase orbit never reaches a halt (orbit) | V |
 | [1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE](1RB1RD_1LC0LE_1RA0LB_1RB---_0LF0RC_0RA1LE/) | F10's halving map reaches a critical frame (orbit) | V |
+| [1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---](1RB1RD_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/) | The stack is never emptied on a word that begins 011 (lemma) | · |
 | [1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC](1RB1RD_1LC0RD_1RF1RB_1LE0RA_0LB0LE_---0RC/) | Event maps with a counter run-out (orbit) | H |
+| [1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE](1RB1RE_0LC0LF_0LA0LD_1LE1LC_1RA0LB_---0RE/) | A pass over an odd run meets a run of exactly two 1s (orbit) | · |
 | [1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB](1RB1RE_0RC---_1RD0RD_1LE0LF_1RA0LD_1LC1RB/) | No block of zeros gets a halting size (orbit) | F |
+| [1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---](1RB1RE_1LC0LD_1RA0LD_1LA1LB_0RC1RF_1RC---/) | The counter-list map never reaches its halting pattern (orbit) | · |
 | [1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---](1RB1RE_1LC0LE_1RD0LB_0RA1RC_0RC0RF_1RA---/) | The stack map reaches a small uncovered case (orbit) | V |
 | [1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE](1RB1RE_1LC0RA_0RD1LB_---1RC_1LF1RE_0LB0LE/) | Small reductions to a two- or three-number orbit (orbit) | · |
 | [1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---](1RB1RE_1LC0RA_1LD1LB_1LE0LF_1LA0LB_1LB---/) | The game on two lists never stops (lemma) | · |
@@ -1785,6 +2015,7 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---](1RB1RE_1LC0RF_1LA0LD_1LE1LC_0RA0LC_1RA---/) | The 33-rule chunk model never gets stuck (orbit) | · |
 | [1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC](1RB1RE_1LC1LA_1RA0LD_1LC0LE_0LF0RA_---1RC/) | Event maps with a counter run-out (orbit) | H |
 | [1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA](1RB1RE_1LC1LB_1LE0LD_1LE1LC_0RF1RA_---1RA/) | Every run even (orbit) | V |
+| [1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---](1RB1RE_1LC1RD_1LA1LC_0RA0RB_1RF0LE_1RA---/) | The clock-and-word phase map reaches a halt (orbit) | · |
 | [1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA](1RB1RE_1LC1RE_---1LD_1LE0LB_0RF0LD_1RD1RA/) | A first block reaches 1 (orbit) | V |
 | [1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC](1RB1RE_1RC0LD_1LB---_1RA1LD_1RA0RF_1RE0LC/) | Two global events (nearly) | S |
 | [1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE](1RB1RF_0LC0RF_1RD1LC_---0LE_0RC1LF_1RA0LE/) | Event maps with a counter run-out (orbit) | H |
@@ -1793,10 +2024,12 @@ One named missing piece, but not yet a precise statement with a proved reduction
 | [1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB](1RB1RF_1LC---_1LE1RD_1RA0RC_0LF0LA_0LD0RB/) | A doubling leaves exactly one pair (orbit) | V |
 | [1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA](1RB1RF_1LC0LF_1RD0LB_0RA1RE_1RD---_0RC0LA/) | Every overflow excursion returns to the between-overflow invariant (nearly) | · |
 | [1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE](1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE/) | A Long49-style counter behind doublers (nearly) | · |
+| [1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---](1RB1RF_1LC0RD_1RE0LD_0RE0LF_0LB0RA_0LC---/) | The stack is never emptied on a word that begins 011 (lemma) | · |
 | [1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---](1RB1RF_1LC0RE_1RD0LC_0LB0RA_1LD1RD_1RB---/) | No charge left by a front merge ever halts the counter (orbit) | H |
 | [1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC](1RB1RF_1LC1LB_1RD1LD_1RE0RA_---0LB_0LF0RC/) | Event maps with a counter run-out (orbit) | H |
 | [1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD](1RB1RF_1LC1LF_0RE1LD_0LB1LD_---1RC_1RA0RD/) | Event maps with a counter run-out (orbit) | H |
 | [1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---](1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RA---/) | No anomaly with a gap 3q pending, and no word-end collision with too much fuel (orbit) | V |
 | [1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---](1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RC---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) | V |
 | [1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---](1RB1RF_1LC1RE_0LD0LC_1RD0RB_1RA0RB_1RE---/) | The counter is never exactly 2^(B-1) at a one-block anomaly (orbit) | V |
-| [1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---](1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/) | The 4/3 ladder keeps its main block long enough (orbit) | · |
+| [1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---](1RB1RF_1RC0LD_1LB1RA_1RE1LE_0RC0LB_0RB---/) | No level of the 4/3 stack runs out (orbit) | · |
+| [1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---](1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---/) | The clock-and-word phase map reaches a halt (orbit) | · |

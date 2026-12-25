@@ -146,8 +146,9 @@ tape is a list of numbers, and the only thing that moves is the leftmost special
   The triples most clearly missing are `2 2 3` (262 expected) and `x 4 2` for most `x`. No linear rule mod 2, 3, 5 or 7 on the numbers and their places holds.
 - **Lists that halt.** Random plain lists, with no regard to the run, rarely halt: of 200,085 lists of up to 16 numbers from 2 to 7, without `2 2 2` and `2 2 3`, 27 did. The lists found contain `2 2` followed by small numbers, such as `2 2 3 4`,
   `2 2 6 3 6.0` and `2 2 6 6 5 1.0`, or a longer row of 2, 3 and 5, such as `2 3 2 5 2 5 4`.
-- **Where `2 2` comes from.** Usually in two trips: `a 2 s` with `a = 1 mod 4` and a special group `s` becomes `(..) 1.1 2 c`, and then `.. 2 2 c`. As `c` has just been made from a special group,
-  it is large: in the walls `2 2` is followed by a number from 6 on (one 4 in 640 cases).
+- **Where `2 2` comes from.** Usually in two trips: `a 2 s` with `a` odd, at least 5, and a special group `s` becomes `(..) 1.1 2 c`, and then `.. 2 2 c`. In the walls `2 2` is followed by a number from 6
+  on (one 4 in 640 cases). For 2 and 3 there is an exact reason: `py/before.py` goes back one trip through the whole table (trips that cross no border more than 20 times) and finds no cells behind `a 2`
+  that give `1.1 2 2` or `1.1 2 3`; for `c` = 4 there are 2 ways, for 5 there are 5, for 6 there are 11. With a 6 in between, `1.1 2 6 3` can be made (97 ways).
 - **Aimed joins.** 19 million trips on joins that prefer walls with `2 2` or `a 2 6` (`groups aim`) did not halt. `2 2 6` came up more than 10,000 times and was never followed by 3, 4 or 5,
   and 499 times `2 2 6 6 3` was always followed by a number from 8 on. At the right end of a tape, `2 2 6 5 1.0`, `2 2 6 6 3 6.0` and `2 2 6 6 3 5 5.0` do halt.
 
@@ -160,8 +161,18 @@ A rule behind this has not been found:
 - **Exact sets.** The tapes that halt within `n` trips form a regular set. Among tapes with the 20-cell windows of the run, its smallest automaton has 2,767, 13,204, 61,661 and 279,961 states for
   `n` = 1 to 4, so this set does not close either.
 
-So the real walls keep away from the halting lists more strictly than any rule tried here explains, but each rule fails a few rounds later than the one before. That leaves both possibilities open:
-an invariant with a longer memory, or a halt that is only very rare.
+**Memory only where a halt needs it** (`groups refine`). Allow all pairs of neighbours that have been seen. When that leads to a halt, cut the list to its shortest bad ending, forbid the rule to
+glue that ending together, and start again. This gives much smaller rules than the ones above (about 50 to 100 contexts), and it shows what the halts are:
+
+- After about eight minutes (four runs side by side) there are 50 bad endings of at most 13 groups. All reach to the right end of the tape. 48 contain `2 2`, then any number of 6s, then 2, 3 or 5; the other two
+  begin with `2 3 2 8`. In the turns with nothing bad the rule survived up to 2.7 million trips, but new endings kept coming, 17 in the last three minutes, so it has not closed.
+- **One 4 disarms them.** With a single `4` between `2 2`, `2 2 6`, `2 2 3` or `2 2 6 6 3` and a random ending, the halts drop from 6 to 30 in 1,000 to less than 1 in 1,000 (`groups tails`). So these halts need
+  the right end of the tape close behind the `2 2`; behind a long block they are gone. The few that remain have a second bad ending of their own.
+- **One form halts behind a block too:** `2 2 6 ... 6 3 2 x` with `x = 4 mod 8`, on about 5 of 100 ordinary tapes, whatever stands behind it. All other `x` from 2 to 17 gave no halt in about 1,500 tapes each.
+- **The walls come within one number of it.** Joined walls contain `2 2 6 6 6 3 2 3`, but `x` = 4 or 12 never came up, also not in 3.5 million more trips of joins aimed at exactly this form. `a 2 3 2 4` with `a = 1 mod 4` is
+  common in the walls; it led to no halt.
+
+So two separate things are left to show: that `2 2 6 ... 6 3 2 x` with `x = 4 mod 8` never arises, and that no bad ending arises at the right end. Neither is proved, and a rare halt is still possible.
 
 ## What is proved
 
@@ -201,8 +212,8 @@ Parked on 25 December 2026. Where to go on:
 - Prove that the crossing sequence `BBEDABEF` never enters `2.1 a.b` with `a <= 5`, or that `a >= 6` whenever `1.1 2.1 a.b` stands in the tape and the trip passes it. This would exclude
   nearly all known halting walls. It needs a statement about which of the two ways of crossing a long block can meet which wall.
 - The few halts without two small groups (with a `0.b` or `1.0`) and the right end need their own argument.
-- The walls that arise when two meet are lists of plain numbers ("When two walls meet"). What is missing is the rule for what can follow `2 2 6 ... 6`. A next step is to refine the memory
-  only where a false halt needs it (abstraction refinement), working backwards from `2 2 6 ... 6 5 1.0`.
+- The walls that arise when two meet are lists of plain numbers ("When two walls meet"). What is missing are the two statements at the end of
+  that section. The first is about a fixed form inside the tape, so going back trip by trip from it (`py/before.py` does one trip) is the natural next step.
 - The table of 125 crossing sequences holds what the run needs. Joined tapes need a few more. `py/trip.py edges20` gives all trips that cross no border more than 20 times
   (179 sequences, 279 edges); no trip of the experiments above that was run with it needed more.
 
@@ -219,6 +230,7 @@ g++ -O2 -std=c++17 -o /tmp/pieces c/pieces.cpp; python3 py/trip.py edges20 /tmp/
 python3 py/trip.py start A /tmp/state.txt; /tmp/pieces walls /tmp/edges20.txt /tmp/state.txt /tmp/walls.txt 300 1
 /tmp/pieces close /tmp/edges20.txt /tmp/walls.txt 24 60 1
 g++ -O3 -std=c++17 -o /tmp/groups c/groups.cpp; /tmp/groups close 3 -1 240 1; /tmp/groups close 3 2 240 3; /tmp/groups aim /tmp/walls.txt 240 4
+/tmp/groups refine 2 60 1 /tmp/bad.txt; /tmp/groups tails 60 1 "2 2" "2 2 3" "2 2 6 6 6 3 2" "2 2 6 3 2 3"; python3 py/before.py; python3 py/before.py 6 3
 cd ../..
 python3 holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/py/rules.py > holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/Rules.lean
 . /etc/profile.d/lean.sh && holdouts/1RB1RA_1LC0RE_1LE0LD_0LB1LB_1RA0LF_1LD---/lean/check.sh

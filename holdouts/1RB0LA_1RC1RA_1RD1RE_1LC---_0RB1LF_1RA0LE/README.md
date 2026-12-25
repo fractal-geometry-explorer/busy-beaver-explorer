@@ -375,6 +375,13 @@ A proof of non-halting is not the likely end any more. The halt hunt
 A faster run by jumps was tried and does not work (section "Why the run cannot jump"). A second check of the heuristic would be the rate at 10^12 to 10^13 steps from random starts. Thread notes and tools: project folders `parity-law/`,
 `lifecycle/`, `planted-scars/` and `two-counter-race/`.
 
+## One table, two starts (25 December 2026)
+
+Started in state F (not A), the table of [`1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF`](../1RB1RD_1LC---_1RF0LD_0RE1LC_1RA1RF_1RE0LF/README.md) follows this machine's run, except for a few extra steps where the tables differ. This is an observation: no exception in 10^8 steps, no proof.
+
+So rules proved for one run can be reused for the other. The two starts differ, and the runs did not meet in 5·10^8 steps, so this does not
+tie the two halting questions. All pairs of this kind: [`two-starts`](../two-starts/README.md).
+
 ## Pages
 
 - [`pages/holdouts/1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE/explainer.html`](../../pages/holdouts/1RB0LA_1RC1RA_1RD1RE_1LC---_0RB1LF_1RA0LE/explainer.html)

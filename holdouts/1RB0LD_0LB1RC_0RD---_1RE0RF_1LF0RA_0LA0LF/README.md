@@ -144,6 +144,13 @@ The family plan groups this machine with the nested block counter, 40 holdouts t
 
 <!-- end F05 -->
 
+## One table, two starts (25 December 2026)
+
+Started in state C (not A), the table of [`1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---`](../1RB0LC_0RC0RB_1LD0RE_0LE1LF_1LA0LB_0RE---/README.md) follows this machine's run in the mirror, except for a few extra steps where the tables differ. This is proved in Lean (kernel, `../two-starts/lean/WallsA.lean`).
+
+So rules proved for one run can be reused for the other. The two starts differ, and the runs did not meet in 5·10^8 steps, so this does not
+tie the two halting questions. All pairs of this kind: [`two-starts`](../two-starts/README.md).
+
 ## Reproduce
 
 ```sh

@@ -187,6 +187,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where">runs of 25 December 2026 with the exact trip rule (<code>py/trip.py</code>); the script is not in the repository</p>
       </div>
       <div class="card">
+        <h3>Why 2, 2 is not followed by 2 or 3</h3>
+        <p>The pair 2, 2 usually arises when a special group stands behind <i>a</i>, 2 with <i>a</i> odd. Going back one trip through the table of crossing sequences, no cells behind <i>a</i>, 2 lead to 2, 2, 2 or 2, 2, 3 in this way (<i>a</i> up to 17, with 3, 4, 6 or 7 in front). This covers all trips that cross no border more than 20 times.</p>
+        <p class="where"><code>py/before.py</code></p>
+      </div>
+      <div class="card">
         <h3>Short walls on which a trip halts</h3>
         <p>Among all walls of one or two groups <code>1<sup>a</sup>(01)<sup>b</sup></code> with <i>a</i> up to 9 and <i>b</i> up to 5, none halts a trip. With two of the small groups <code>1</code>, <code>1101</code> side by side in front, exactly 23 pairs do. Each of these pairs starts with <i>a</i> = 5. Halts at the right end and longer walls are not covered.</p>
         <p class="where"><code>python3 py/trip.py halts</code></p>
@@ -233,6 +238,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>When two walls meet, the result is a list of plain numbers</h3>
         <p>Groups <code>1<sup>a</sup> 01</code> with <i>a</i> at least 2 are inert, so a tape is a list of numbers in which only the leftmost other group moves; it uses up the numbers to its left and at the end becomes a number itself. In 756,896 different walls every pair of neighbouring numbers occurs. Lists that halt contain 2, 2 followed by small numbers, or a longer row of 2, 3 and 5. The walls avoid them: 19 million trips aimed at the walls closest to a halt gave none, and 2, 2, 6 was never followed by 3, 4 or 5. But every rule tried that remembers only a few neighbours reaches a halt after some rounds, also with a longer memory after 2, 2. So it is open whether a halt is impossible or only very rare.</p>
         <p class="where"><code>c/groups.cpp</code>; README, &ldquo;When two walls meet&rdquo;</p>
+      </div>
+      <div class="card">
+        <h3>Two things that would have to be excluded</h3>
+        <p>A search that adds memory to the rule only where a false halt needs it found 50 bad endings of at most 13 numbers, all at the right end of the tape; 48 of them contain 2, 2, then 6s, then 2, 3 or 5. A single 4 between the 2, 2 and the ending removes nearly all these halts. Only the form 2, 2, 6, &hellip;, 6, 3, 2, <i>x</i> with <i>x</i> = 4 mod 8 also halts behind a long block, on about 5 of 100 tapes. The walls come within one number of it (<i>x</i> = 3), but it did not come up in 3.5 million trips aimed at it. New bad endings were still being found when the search stopped, so nothing is proved.</p>
+        <p class="where"><code>groups refine</code>, <code>groups tails</code>, <code>c/groups.cpp</code>; README, &ldquo;When two walls meet&rdquo;</p>
       </div>
       <div class="card">
         <h3>The first half of a halting wall is rare, and no simple rule excludes the rest</h3>

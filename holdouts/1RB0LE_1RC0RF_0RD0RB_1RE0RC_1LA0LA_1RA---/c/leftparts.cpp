@@ -3,7 +3,8 @@
 // Starts with the word of cycle 13 of the machine's own run and tries both odd remainders (1 and 3 zeros left) of the gap behind the part.
 // The gap of B or more zeros is taken as the main gap with an inexhaustible block behind it.  All smaller gaps are exact.  If the list ends, it is
 // complete.  Counted are halts, second visits to the first word within one cycle, cycles in which state D meets an empty block on the way back
-// (then the head turns left for a moment), how deep it goes, and whether it ever crosses a whole gap there.
+// (then the head turns left for a moment), how deep it goes, and whether it ever crosses a whole gap there.  The last lines count the cycles by
+// the number of blocks that are exactly empty when the way back starts, and by the longest row of neighbouring ones among them.
 // build: g++ -O2 -pthread -o leftparts leftparts.cpp
 // usage: leftparts B       (1000: 1 second, 3000: 10 seconds, 10000: 1 minute and 1 GB)
 //        leftparts random  (300,000 random chains: halts and other ends by number of visits to the first word)
@@ -15,7 +16,7 @@ struct Res{int st;Z rem;int emp;int visits;}; // st 0 ok,1 halt,2 stuck ; rem = 
 static const Z MAINB=1LL<<61;static const int TH=13;
 static thread_local vector<Z> bs0; // blocks after the first visit (front last)
 static thread_local Z passed,depth;static thread_local int npass;static thread_local bool odd;static thread_local vector<pair<size_t,Z>> gs;
-Res cyc(W&l,int r){passed=0;npass=0;depth=0;gs.clear();
+Res cyc(W&l,int r){bs0.clear();passed=0;npass=0;depth=0;gs.clear();
   auto popc=[&]()->int{if(l.empty())return 0;Z&t=l.back();if(t==0){l.pop_back();return 1;}if(--t==0)l.pop_back();return 0;};
   auto push=[&](int c){if(c)l.push_back(0);else if(l.size()&&l.back()>0)l.back()++;else l.push_back(1);};
   auto pushz=[&](Z n){if(n<=0)return;if(l.size()&&l.back()>0)l.back()+=n;else l.push_back(n);};
@@ -64,10 +65,11 @@ int main(int c,char**v){
   return 0;}
  Z B=atoll(v[1]);W l=conv("110001110001110000011101110101111101110000011100000111"+string(89,'0')+"111");cut(l,B);
  const int NS=64;vector<unordered_set<string>> seen(NS);vector<mutex> mx(NS);vector<string> cur={pk(l)};seen[0].insert("");size_t total=1;hash<string> H;seen[H(cur[0])%NS].insert(cur[0]);
- long halts=0,vis=0,pass=0,emp=0;map<Z,long> D;map<Z,string> DE;mutex g;int lev=0;atomic<long> evn{0};
+ long halts=0,vis=0,pass=0,emp=0;map<Z,long> D;map<Z,string> DE;map<pair<int,int>,long> E;map<pair<int,int>,string> EE;mutex g;int lev=0;atomic<long> evn{0};
  while(cur.size()){vector<string> nx;vector<thread> th;atomic<size_t> ix{0};
-  for(int t=0;t<4;t++)th.emplace_back([&]{vector<string> my;map<Z,long> d;map<Z,string> de;long h=0,vi=0,pa=0,em=0;while(true){size_t a=ix.fetch_add(256);if(a>=cur.size())break;for(size_t i=a;i<min(cur.size(),a+256);i++)for(int r:{1,3}){W w=up(cur[i]);Res R=cyc(w,r);if(R.st){h++;continue;}if(R.visits>1)vi++;if(npass)pa++;if(R.emp){em++;if(!d[depth]++)de[depth]=sh(up(cur[i]));}cut(w,B);if(!odd)evn++;string s=pk(w);size_t k=H(s)%NS;bool nw;{lock_guard<mutex> q(mx[k]);nw=seen[k].insert(s).second;}if(nw)my.push_back(s);}}
-    lock_guard<mutex> q(g);halts+=h;vis+=vi;pass+=pa;emp+=em;for(auto&x:d){if(!D[x.first])DE[x.first]=de[x.first];D[x.first]+=x.second;}for(auto&s:my)nx.push_back(move(s));});
+  for(int t=0;t<4;t++)th.emplace_back([&]{vector<string> my;map<Z,long> d;map<Z,string> de;map<pair<int,int>,long> e;map<pair<int,int>,string> ee;long h=0,vi=0,pa=0,em=0;while(true){size_t a=ix.fetch_add(256);if(a>=cur.size())break;for(size_t i=a;i<min(cur.size(),a+256);i++)for(int r:{1,3}){W w=up(cur[i]);Res R=cyc(w,r);if(R.st){h++;continue;}if(R.visits>1)vi++;if(npass)pa++;{int k=0,run=0,best=0;for(Z b:bs0){run=b==0?run+1:0;k+=b==0;best=max(best,run);}if(k&&!e[{k,best}]++)ee[{k,best}]=sh(up(cur[i]))+" with "+to_string(r)+" left";}if(R.emp){em++;if(!d[depth]++)de[depth]=sh(up(cur[i]));}cut(w,B);if(!odd)evn++;string s=pk(w);size_t k=H(s)%NS;bool nw;{lock_guard<mutex> q(mx[k]);nw=seen[k].insert(s).second;}if(nw)my.push_back(s);}}
+    lock_guard<mutex> q(g);halts+=h;vis+=vi;pass+=pa;emp+=em;for(auto&x:d){if(!D[x.first])DE[x.first]=de[x.first];D[x.first]+=x.second;}for(auto&x:e){if(!E[x.first])EE[x.first]=ee[x.first];E[x.first]+=x.second;}for(auto&s:my)nx.push_back(move(s));});
   for(auto&t:th)t.join();total+=nx.size();cur.swap(nx);lev++;if(total>60000000){puts("TOO MANY");break;}}
  printf("B %lld: even gaps %ld, %zu words %s after %d levels, halts %ld, second visits %ld, with empty blocks %ld, a gap crossed on the way back %ld\n",B,(long)evn,total,cur.empty()?"CLOSED":"open",lev,halts,vis,emp,pass);
- for(auto&x:D)printf("  deepest bounce %lld zeros: %ld cases, e.g. %s\n",x.first,x.second,DE[x.first].c_str());}
+ for(auto&x:D)printf("  deepest bounce %lld zeros: %ld cases, e.g. %s\n",x.first,x.second,DE[x.first].c_str());
+ for(auto&x:E)printf("  %d empty blocks, %d in a row: %ld cases, e.g. %s\n",x.first.first,x.first.second,x.second,EE[x.first].c_str());}

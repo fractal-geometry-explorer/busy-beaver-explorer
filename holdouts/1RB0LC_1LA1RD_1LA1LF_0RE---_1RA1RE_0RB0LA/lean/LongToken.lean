@@ -136,6 +136,13 @@ theorem four_halt (x : Nat) (L R : Tape) :
   refine (halts_iff_of_steps' trans (wall_right x L _)).mpr ⟨89, ?_⟩
   exact ⟨_, rfl, rfl⟩
 
+/-- **Two more `110` in one visit**: `N0 J0` in front of a wall `010 (110)^k` leaves the token 1 and `010 (110)^(k+2)`; here `R` starts with
+`(110)^k`.  So `N0 J0 U` gives `010 (110)^3`, and `N0 J0 H` would give `010 (110)^4`. -/
+theorem pile (R : Tape) :
+    Next (ahead 0 (wallJ 0 (app [false, true, false] R))) (app (tk 1) (app wallH R)) :=
+  next_crash (Z := app [true, true, false] R) (reg_J R) (.zero _)
+
+#print axioms pile
 #print axioms next_long
 #print axioms heals
 #print axioms catches

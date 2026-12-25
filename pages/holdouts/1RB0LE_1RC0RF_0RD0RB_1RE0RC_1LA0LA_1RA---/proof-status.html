@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The run is a sequence of cycles. Cycle n starts at <code>P 1^3 0^K 1 E&gt;0</code> with a gap of K &asymp; 3&middot;2<sup>n</sup> zeros. Sweeps then fill the gap from the right, four 0s per sweep; one pass to the left end and one back rewrite the prefix P and open the next gap, K' = 2K &minus; c. Lean proves the fill sweep and any number of them at once (kernel), and that the run from blank tape follows them. A C simulator that jumps over the fill sweeps runs 28 cycles, 1.06&middot;10<sup>17</sup> steps, with no halt; it agrees exactly with direct simulation through cycle 12. A newer one that keeps the gaps as big numbers runs 125,000 cycles, more than 10<sup>75,000</sup> steps, with no halt. The prefix holds smaller gaps that grow by factors near 1.36 to 1.5 per cycle, an irregular hierarchy with no visible closed form. The next prefix depends only on the prefix and K mod 4 (proved in Lean for every prefix and every long gap). Large gaps inside the prefix act as walls: the part to the left of one goes through a cycle of its own (also proved, for islands <code>1^3</code> and gaps not too short for their left neighbours). In tests, the word before the first one takes only 209 values, none leading to a halt. This suggests that the machine never halts, but it is not proved.</p>
+      <p><b>The question is open.</b> The run is a sequence of cycles. Cycle n starts at <code>P 1^3 0^K 1 E&gt;0</code> with a gap of K &asymp; 3&middot;2<sup>n</sup> zeros. Sweeps then fill the gap from the right, four 0s per sweep; one pass to the left end and one back rewrite the prefix P and open the next gap, K' = 2K &minus; c. Lean proves the fill sweep and any number of them at once (kernel), and that the run from blank tape follows them. A C simulator that jumps over the fill sweeps runs 28 cycles, 1.06&middot;10<sup>17</sup> steps, with no halt; it agrees exactly with direct simulation through cycle 12. A newer one that keeps the gaps as big numbers runs 125,000 cycles, more than 10<sup>75,000</sup> steps, with no halt. The prefix holds smaller gaps that grow by factors near 1.36 to 1.5 per cycle, an irregular hierarchy with no visible closed form. The next prefix depends only on the prefix and K mod 4 (proved in Lean for every prefix and every long gap). Large gaps inside the prefix act as walls: the part to the left of one goes through a cycle of its own (also proved, for islands <code>1^3</code> and gaps not too short for their left neighbours). In tests, the word before the first one takes only 209 values, none leading to a halt. Lean also proves that the way back from the first word cannot halt, over any blocks, unless the head comes back to that word. This suggests that the machine never halts, but it is not proved.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -154,6 +154,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>The leftmost word has a closed table of 83 words</h3>
         <p>From each of 83 words, with 1 or 3 zeros left and at least 6 pairs, the head's trip into the word ends without a halt and leaves one of the 83 words again, followed by zeros only or by at least 13 zeros and a rest (<code>left_table</code>). This covers the word before the first long gap, not the words further right.</p>
         <p class="where"><code>lean/LeftTable.lean</code> (<code>lean/check_table.sh</code>, 3 minutes)</p>
+      </div>
+      <div class="card">
+        <h3>Only a trip into the first word can halt</h3>
+        <p>After its trip into the first word P the head runs back in state D over blocks <code>(10)^b 00 (10)^b' 00 &hellip;</code>. If it starts in front of at least 2 pairs and the machine halts later, then the head came back to P before that, whatever the blocks are (<code>after_trip</code>; <code>way_back</code> for any tape on the left and any pairs <code>10</code> and <code>00</code> on the right). With blank tape on the left it never halts (<code>never_halts</code>). The proof is a closed list of 374 cases, checked by the kernel.</p>
+        <p class="where"><code>lean/WayBack.lean</code>, <code>py/way_back.py</code></p>
       </div>
       <div class="card">
         <h3>No halt in the first 10,000 steps</h3>
@@ -232,6 +237,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p class="where"><code>c/leftparts.cpp</code></p>
       </div>
       <div class="card">
+        <h3>Three neighbouring blocks never run out together below 10,000 zeros</h3>
+        <p>In the complete lists for gaps below 10,000 zeros, 690,093 cycles have an empty block when the way back starts. Two in a row are empty in 10,003 of them, and three in a row never. Three empty blocks in all occur in 12 cycles, the same 12 as for gaps below 3,000 zeros.</p>
+        <p class="where"><code>c/leftparts.cpp</code></p>
+      </div>
+      <div class="card">
         <h3>The left end takes 209 words</h3>
         <p>In 5.9 million cycles in which every gap of 33 or more zeros got a new random odd length, there was no halt, and the word before the first such gap took 209 values. In the machine's own run (accelerated, 2,042 cycles, 10<sup>1,233</sup> steps) every cycle after the fifth has one of these words there. The claim 'The leftmost word has a closed table of 83 words' has since proved a sharper statement.</p>
         <p class="where"><code>c/freegaps.c</code>, <code>py/check_map.py far 60</code></p>
@@ -274,6 +284,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check.sh
 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/lean/check_table.sh      # the closed table of the leftmost word, 3 minutes
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/no_cut_works.py 65 67 5 3 5 1 5 3 3 1 7 1 7 7 3 5 3 1 5      # why parities are not enough, 15 seconds
+python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/way_back.py      # the closed list for the way back, 2 seconds
 g++ -O2 -pthread -o leftparts holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/leftparts.cpp &amp;&amp; ./leftparts test &amp;&amp; ./leftparts 3000      # complete list of left parts, 10 seconds
 python3 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/py/gen_gadgets.py      # rewrites lean/Gadgets.lean
 gcc -O2 -o cyc17 holdouts/1RB0LE_1RC0RF_0RD0RB_1RE0RC_1LA0LA_1RA---/c/cyc17.c &amp;&amp; ./cyc17 2000000 12 nojump &amp;&amp; ./cyc17 2000000 12
