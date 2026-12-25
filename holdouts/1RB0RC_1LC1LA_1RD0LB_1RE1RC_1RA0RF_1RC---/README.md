@@ -178,6 +178,45 @@ g++ -O2 -std=c++17 -o /tmp/trips c/trips.cpp && /tmp/trips A 1e10      # about 4
 python3 py/trips_check.py /tmp/trips
 ```
 
+## One event decides (25 December 2026)
+
+`lean/OneStop.lean` (kernel) reduces the three stopping patterns to one earlier event.
+
+**The event:** state C with an empty open block (`o = 0`) meets the gaps `1 2 1`.
+
+**Proved.** If the event never comes from the four starting positions, none of the four holdouts halts
+(`four_of_no_meet`; for one position `not_halts_of_no_meet`). The invariant (`Trip.Neat`) is short:
+
+- a gap 1 is made only by a block `3k + 1` with `k` at least 1, so a gap 2 always follows it; F never meets `1 3` or `1 4`;
+- neither that gap 2 nor a gap 4 is followed by a 3 or 4, so C never meets `4 4`;
+- this could fail only when the head comes back onto a block 4 with a gap 3 or 4 next to it, and that needs F to
+  meet a gap 1 with a block 4 right behind it, which in turn needs the event;
+- every block has 2 cells or more, and the farthest one 4 or more.
+
+The event does not by itself stop the game.
+
+**Observed** (`c/onestop.cpp`). In 10^10 rules from each start the event never came. The way towards it seems to be a chain
+of rare growths. Call a block 4 bare if it stands on something other than a 6 (or the end).
+
+| step | real runs, 4 x 10^10 rules | put by hand into real positions |
+|---|---|---|
+| a block 2 on a bare 4 grows to 6 | 42 times | |
+| that 6 grows to 10 before it is read | never | a block 4 on a block 4 followed in 76,029 and the event in 167 of 1.5 million positions; no stop within 60,000 rules |
+| a block 4 on a block 4 | never | 99 of 3,000 positions stopped within 300,000 rules |
+
+Positions made by hand need not be reachable, so this shows neither that the machines halt nor that they do not. It does
+show that a proof has to say why the chain breaks, or that it does not break and the halt is extremely late.
+
+An automaton on the block list, with the gap list exact, was tried as well: none with 3 states or fewer and blocks up to 26 (complete search);
+4 states undecided.
+
+```sh
+g++ -O3 -fopenmp -std=c++17 -o /tmp/onestop c/onestop.cpp
+/tmp/onestop run 1e10                     # about 50 seconds on 4 cores
+/tmp/onestop force 1500000 60000 4 10     # blocks 4 10 put under the head
+/tmp/onestop force 3000 300000 4 4
+```
+
 <!-- related machines: written by holdouts/related.py -->
 
 ## Related machines

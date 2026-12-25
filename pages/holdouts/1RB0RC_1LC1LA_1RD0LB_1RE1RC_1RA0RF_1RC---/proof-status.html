@@ -140,6 +140,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>About a dozen rules on two lists of numbers (blocks behind the head, gaps ahead) replace the table shared by four holdouts, state C included. Every rule is a run of the machine. The game stops only at three patterns of gaps: 1 3 or 1 4 read in F, and 4 4 read in C. If it never stops from its four starting positions, none of the four machines halts. The converse is not claimed.</p>
         <p class="where"><code>next_sound</code>, <code>good_next</code>, <code>not_halts_of_no_bad</code>, <code>four</code>, <code>c_read</code>, <code>lean/Trips.lean</code></p>
       </div>
+      <div class="card">
+        <h3>One event must come before any stop of the game</h3>
+        <p>An invariant on the two lists rules out all three stopping patterns unless state C first meets the gaps 1 2 1 with an empty open block. So if that one event never happens from the four starting positions, none of the four machines with this table halts. Whether it can happen is open.</p>
+        <p class="where"><code>neat_next</code>, <code>not_halts_of_no_meet</code>, <code>four_of_no_meet</code>, <code>lean/OneStop.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -185,6 +190,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <h3>No automaton with at most 6 states settles all four machines</h3>
         <p>A complete search over the deterministic automata with at most 6 states that read the gaps 1 to 4 from the far end towards the head: none gives a closed set of tapes that excludes a halt for the four start states of this table at once. Larger automata are not excluded.</p>
         <p class="where"><code>c/gapdfa.cpp</code></p>
+      </div>
+      <div class="card">
+        <h3>The event is absent, but no simple rule forbids it</h3>
+        <p>In 10^10 rules from each of the four starts the event never came, and no block 4 stood directly on a block 4. One growth that leads in that direction (a block 2 on a 4 that itself stands on something other than a 6, growing to 6) came 42 times; the next one (6 to 10) never. Put by hand into 1.5 million real positions, that next step gave a block 4 on a block 4 in 5 percent of them and the event in 167, with no stop within 60,000 rules. Two blocks 4 put there by hand stopped the game in 99 of 3,000 positions.</p>
+        <p class="where"><code>c/onestop.cpp</code></p>
       </div>
       <div class="card">
         <h3>The game ran 10<sup>10</sup> rules without a stop</h3>
