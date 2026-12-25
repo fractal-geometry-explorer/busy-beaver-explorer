@@ -145,11 +145,32 @@ machine, the twin is mirrored). A regime is a stretch of visits in which the 60 
 These are all the regimes; the other visits (2,355 and 3,389 at the left, 1,971 and 1,967 at the right) are irregular.
 
 **The same list for every b** (`end_table.py family`, 3&middot;10<sup>9</sup> steps from X(0, M, b), b = 31 to 36, 41, 66;
-measured, not proved). Cut the visits into regimes and the irregular stretches between them. The first 97 pieces at the
+measured; the first two rounds are proved, below). Cut the visits into regimes and the irregular stretches between them. The first 97 pieces at the
 left and 99 at the right (all that b = 66 completes) are the same for all eight values, except for six lengths, with
 j = b &minus; 31: 86 + 6j, 206 + 30j, 1095 + 150j visits at the left, 34 + j, 165 + 10j, 364 + 50j at the right. The factor
 of j grows by 5 from one to the next, except for 1 to 10 at the right. For small b the list differs (b = 22 leaves it after 14 pieces at the left),
 so the two machines may still part later.
+
+**Two rounds, for every b** (Lean, `native_decide`). The run from X(0, M, b) reaches
+
+| round | for | tape | t<sub>5</sub> block | visits to the left end since X | theorem |
+|---|---|---|---|---|---|
+| 1 | b &ge; 36 | F | 5b &minus; 175 | 6b + 95 | `first_round` |
+| 2 | b &ge; 41 | G | 25b &minus; 988 | 36b + 388 | `second_round` |
+
+F and G are two fixed tapes, each with one block whose count depends on b (`F`, `G` in `lean/Rounds.lean`). So for b &ge; 41
+X(0, M, b) halts if and only if G(25b &minus; 988) does (`halts_iff_G`): this machine halts from blank tape if and only if
+G(662) halts, the twin if and only if G(37) halts. That is about 1.07&middot;10<sup>8</sup> and 4.5&middot;10<sup>7</sup> steps after X.
+
+- *Method.* `lean/Sym.lean` is a simulator on tapes with blocks t<sub>3j+2</sub><sup>n</sup>, n = linear in unknowns, that crosses a
+  block in one move; `check_sound` proves it, with a loop rule (one symbolic period proves any number of them). For
+  b = b<sub>0</sub> + 3i each round is a run, a loop, a run, a loop and a run; the loops repeat 3 + i and 163 + 5i times in round 1,
+  2 + 5i and 823 + 25i in round 2 (first class mod 3). `py/rounds_lean.py` finds them and writes the Lean files.
+- *Small b.* Below b = 133 (round 1) and 142 (round 2) every b is run by itself. Round 1 fails for b = 34 and 35.
+- *Trust.* The simulator is proved in the kernel; its runs, about 1.5&middot;10<sup>9</sup> moves, use compiled code.
+  `lean/check.sh` checks round 1 for b &ge; 133, 66 and 41; `lean/check_big.sh` (about 5 minutes) all the rest.
+- *Limits.* The regime of 1095 + 150j visits and all that follows lie after G and are still measured only. G is not of the
+  form X or F, so this is no induction yet: both machines stay open.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch

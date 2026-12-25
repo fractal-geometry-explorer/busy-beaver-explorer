@@ -1,0 +1,12 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "Two rounds of the token queue, for every number of copies",
+ "text": "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA and 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB are one tape with 66 or 41 copies of a token. Lean now follows that tape for every number b of copies from 41 on: the ends go through two rounds and leave one fixed tape with 25b - 988 copies. So the two machines halt exactly when this tape halts with 662 or 37 copies. Both machines stay open.",
+ "rests": "Lean, runs of a proved simulator evaluated by compiled code (Sym.lean, Rounds.lean, RoundsBig.lean)",
+ "machines": [
+  "1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA",
+  "1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB"
+ ]
+}

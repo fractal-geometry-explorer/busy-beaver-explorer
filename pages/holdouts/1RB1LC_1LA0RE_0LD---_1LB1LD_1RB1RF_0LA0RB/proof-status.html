@@ -158,6 +158,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The same run, evaluated by compiled code.</p>
         <p class="where"><code>blank_runs_native</code>, <code>lean/Blank.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The first two rounds, for every number of copies</h3>
+        <p>For every b &ge; 36 the run from X(0, M, b) reaches one fixed tape F with a block of 5b &minus; 175 tokens t<sub>5</sub>, and for every b &ge; 41 it goes on to another fixed tape G with a block of 25b &minus; 988 tokens; everything else on the two tapes is the same for all b. So for every b &ge; 41, X(0, M, b) halts if and only if G(25b &minus; 988) halts. This machine halts from blank tape if and only if G(662) halts, the second machine if and only if G(37) halts. Large b (from 133 and 142) are followed all at once, with a symbolic count, in three classes mod 3; the smaller ones one by one. The simulator is proved correct in Lean's kernel; its runs (about 1.5&middot;10<sup>9</sup> moves in all) are evaluated by compiled code (<code>native_decide</code>).</p>
+        <p class="where"><code>first_round</code>, <code>second_round</code>, <code>halts_iff_G</code>, <code>halts_iff_G_A</code>, <code>H107251.halts_iff_G</code>, <code>holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/RoundsBig.lean</code> (about 5 minutes, <code>check_big.sh</code>); the first round for b &ge; 133, 66 and 41 is in <code>lean/Rounds.lean</code>; the simulator is <code>check_sound</code>, <code>lean/Sym.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-comp">trusted</span> Computed, not proved</h3>
     <div class="cards">
@@ -173,7 +178,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
       </div>
       <div class="card">
         <h3>The same list of regimes, with lengths linear in b</h3>
-        <p>In 3&middot;10<sup>9</sup> steps from X(0, M, b), for b = 31 to 36, 41 and 66, the regimes and the irregular stretches between them come in the same order at both ends (the first 97 and 99 pieces, all that b = 66 completes), and all lengths are equal except six: 86 + 6j, 206 + 30j, 1095 + 150j visits at the eating end and 34 + j, 165 + 10j, 364 + 50j at the appending end, j = b &minus; 31. Control: eight unrelated token tapes use mostly the same cycles, but share at most 7 consecutive pieces with either machine, against 73 of 74 at the eating end between the two machines (5&middot;10<sup>8</sup> steps). This is measured, not proved, and it fails for small b (b = 22 leaves the list after 14 pieces), so the two runs may still part later.</p>
+        <p>In 3&middot;10<sup>9</sup> steps from X(0, M, b), for b = 31 to 36, 41 and 66, the regimes and the irregular stretches between them come in the same order at both ends (the first 97 and 99 pieces, all that b = 66 completes), and all lengths are equal except six: 86 + 6j, 206 + 30j, 1095 + 150j visits at the eating end and 34 + j, 165 + 10j, 364 + 50j at the appending end, j = b &minus; 31. Control: eight unrelated token tapes use mostly the same cycles, but share at most 7 consecutive pieces with either machine, against 73 of 74 at the eating end between the two machines (5&middot;10<sup>8</sup> steps). The two shorter regimes at the eating end lie inside the two rounds that Lean proves for every b &ge; 41; what comes later is measured, not proved. It fails for small b (b = 22 leaves the list after 14 pieces), so the two runs may still part later.</p>
         <p class="where"><code>python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py family</code> and <code>control</code></p>
       </div>
       <div class="card">
@@ -219,7 +224,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Not known. In 10<sup>9</sup> steps B read a 0 with a 1 on its left about 4.2·10<sup>7</sup> times, and every time the cell before that 1 was a 0; nothing known rules out a second 1 there. The question is that of X(0, M, 41) in the family shared with <code>1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA</code>. <b>Next step (25 December 2026).</b> Work on the family there: prove the end regimes with a symbolic count, then look for a closed token grammar, which would settle both machines.</p>
+        <p>Not known. In 10<sup>9</sup> steps B read a 0 with a 1 on its left about 4.2·10<sup>7</sup> times, and every time the cell before that 1 was a 0; nothing known rules out a second 1 there. The question is that of X(0, M, 41) in the family shared with <code>1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA</code>. <b>Next step (25 December 2026).</b> Work on the family there: its first two rounds are proved for every count; look for a round that returns to an earlier form with a larger count, or for a closed token grammar.</p>
       </div>
     </div>
   </section>
@@ -232,6 +237,8 @@ python3 holdouts/1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB/py/rules.py       # r
 python3 holdouts/1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB/py/passes.py blocks 2   # how each state handles two cells
 gcc -O2 -o triage tools/c/triage.c &amp;&amp; ./triage 1RB1LC_1LA0RE_0LD---_1LB1LD_1RB1RF_0LA0RB 1000000000
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/family_lean.py   # regenerates lean/Family.lean; with &quot;check&quot;: direct simulation
+python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/rounds_lean.py   # regenerates lean/Rounds.lean and lean/RoundsBig.lean
+holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/lean/check_big.sh   # two rounds for every b, about 5 minutes
 python3 holdouts/1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/py/end_table.py table   # also: control, family</code></pre>
   </section>
   <footer>

@@ -75,7 +75,8 @@ along unchanged, exactly as decoded for the same-table machine
 [`1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA`](../1RB0LC_1LA1RD_1LA1LF_0RE---_1RA1RE_0RB0LA/README.md). The
 period-11 background is a row of t<sub>5</sub>. The two machines are one family (Lean): this one halts from blank tape if and
 only if `GL A> t2^6 t8 t2^3 t5^41 t2` halts in that table, the other one if and only if the same configuration with
-t5<sup>66</sup> does. The proofs (`H107251.halts_iff_family`, `H107251.halts_iff_after`), the table of the end states of both
+t5<sup>66</sup> does. The first two rounds of the ends are proved for every count b &ge; 41: this machine halts if and only if
+one fixed tape G with a block of 37 t<sub>5</sub> halts, the other one with 662 (`H107251.halts_iff_G`). The proofs (`H107251.halts_iff_family`, `H107251.halts_iff_after`), the table of the end states of both
 machines, the measurements for other token counts and a control are in that folder. This answers the question under
 "For later": inside the queue a round trip does nothing to k; only the ends and the walls change tokens.
 
