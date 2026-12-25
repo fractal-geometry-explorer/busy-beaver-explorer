@@ -305,9 +305,30 @@ and V<sub>k</sub> = `a b a b^(2k+1) a b a b a`.
   gap between a positive charge and an a behind it grows by one for each later `a b a`; these are the counters above. In a run (c a)<sup>k</sup>
   the next D cancels everything but the two ends. T<sub>k</sub> becomes V<sub>k</sub> in the same way. After many D a word has all its positive charges at the left and all
   its a at the right.
-- *What is missing* is the right end, where new pieces are written and three charges -1 often stand together. It remembers more than
-  the last few words, so no short table was found.
-- *Next.* Find what the right end writes, in terms of charges.
+- *What is missing* is the right end, where new pieces are written and three charges -1 often stand together. The next section
+  has a rule for it.
+
+**One wall at a time** (`py/one_wall.py`, measured). P<sub>j</sub> is two walls and D is four. A single wall is simpler than a group. Take the
+cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, second):
+
+  - first &ge; 0: (first, second) becomes (first - 1, second + 1);
+  - first = -1: nothing changes.
+
+- *Bad meetings.* This is right for 2,848 of 2,848 random words with charges -1 to 5, except when the wall meets three charges
+  -1 in a row, the first of them as the first of a pair (0 of 152). In plain b a wall leaves a c a c a c ... behind, and the
+  next wall turns that back into b. Two walls with opposite pairs give the rule for P<sub>j</sub> above.
+- *A finite automaton.* For words of charges -1, 0, 1 a wall is a finite automaton with 42 states, bad meetings included. It was
+  read off from the machine and is right for 1,500 of 1,500 random words of 27 to 52 places. With charges of 2 and more the search did not end.
+- *The right end.* Each wall that arrives writes `a a a`, and the end adds one b a visit in between. If d is the number of cells between
+  one wall and the next, the next `a a a` stands floor(d/11) + 2 places behind the one before, and its first a is the first of a pair for that wall.
+- *Whole images.* From the distances of the walls that the left end sends, these rules give the image of a random list of words
+  (a, ababa, cbcbc, T<sub>1</sub>, T<sub>2</sub>, 90 to 130 b apart) right to the last piece in all 54 of 120 lists without a bad meeting. The other 66 have one.
+- *`a b a` leads to one:* the third wall of D meets the `a a a` of the first. In 60 lists of words `a b a b a` and `a b a` there is a bad
+  meeting exactly when there is an `a b a`; the 14 others are right to the last piece.
+- *A bad meeting can halt the machine.* From S b<sup>60</sup> wall b<sup>11</sup> w b<sup>300</sup> R with w = `a^3 d^3 b a^3 d c a^3 d b a` the machine halts after 316,588 steps (plain step by step
+  run). With words of charges -1, 0, 1 only, the automaton has no halt. Whether such a word ever stands in front of a wall in the runs of the two machines
+  is not known.
+- *Next.* Describe the bad meetings for charges of 2 and more, and find out which of them occur in the two runs.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
