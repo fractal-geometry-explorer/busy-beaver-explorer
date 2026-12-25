@@ -219,6 +219,11 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>When all long numbers on the tape are redrawn again and again with the same remainders mod 6, 45 runs halt in 8.9*10<sup>10</sup> steps if numbers from about 6 up are redrawn, and none in 8.5*10<sup>10</sup> steps if only numbers from about 12 up are. About 130 closed-language searches reached a halting configuration or ran out of memory. Not evidence that the machine halts: the redrawn runs are not its run.</p>
         <p class="where"><code>holdouts/1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/c/redraw.cpp</code></p>
       </div>
+      <div class="card">
+        <h3>The numbers next to the big block come from a small table</h3>
+        <p>At 2,781 round ends of both runs of this table (to step 10<sup>1,630</sup>) the last two numbers before the big block show 25 patterns (exact below 12, mod 6 above). Starting made-up lists from every pattern found gives 40 patterns, new ones being rare at the end, and 0 halts in 114,205 round ends. This suggests that every way the 4/3 growth can turn out is safe; it is a random test, not a proof.</p>
+        <p class="where"><code>holdouts/1RB1LF_1LC0RD_---1LD_1RB1RE_1LA0LB_0LA0LE/c/endtable.cpp</code></p>
+      </div>
     </div>
     <h3><span class="tag t-open">open</span> Open</h3>
     <div class="cards">

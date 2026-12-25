@@ -100,9 +100,19 @@ with N the long block. For example at step 547,364,700: `1^1 [19] 1^19 [13] 1^25
   runs of `tools/c/ngramcps.c`) did no better: every search that finished reached a halting configuration, and those that keep numbers up to 12
   exactly, as the previous point asks for, outgrew 6 GB at 70 to 90 million configurations. Reason seen in traced cases: the
   description lets a piece from the far end of the list turn up in the middle.
+- **The numbers next to the big block come from a small table (observed; the table is heuristic).** Call a visit to the left
+  end a round end if the list ends in `1^k [N]` with a new N that is 2 mod 6. The runs from both starts (to step 10^1,630) have
+  2,781 round ends with a list of at least 6 gaps, and the last two numbers before N, read exactly below 12 and mod 6 from 12 up,
+  show only 25 patterns; the last three show 71, the last four 82. From one round end to the next N becomes `(4N + c)/3` with a small c that depends on the
+  list, or several such steps at once.
+- **The table nearly closes, and no start in it halts (heuristic).** `c/endtable.cpp` puts every pattern it finds behind made-up regular lists,
+  follows them for two round ends and adds the patterns it sees. With the last two numbers it finds 40 patterns in 39,601 round ends
+  (38 of them in the first 8,758), among them all 25 of the real runs. With three numbers 238, with four 368 and still
+  growing slowly. 114,205 round ends in all, 0 halts. So the remainder of N mod 9, which looks random, chooses between
+  a few continuations that all seem safe. A proof would have to show this for all sizes of the numbers.
 
-What is left: the rule at the big block (what it leaves in the last gap and run), the rule at the left end, and a proof of
-the rule for one visit.
+What is left: exact rules for the steps of this table (they depend on where in the list the marks are when the block is used
+up), the rule at the left end, and a proof of the rule for one visit.
 
 ## For later
 
