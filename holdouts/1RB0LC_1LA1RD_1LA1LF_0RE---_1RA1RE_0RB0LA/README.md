@@ -533,7 +533,21 @@ cut `<4>' <2> a` as one place. The wall runs over the places in pairs (first, se
 
   Each stretch of 40 steps or more with the same number has the number 0: there the left end eats a gap and sends nothing.
 - *Not covered:* bad meetings (`Clear` is assumed), three or more walls together at the right end, and two walls that come close on the way because one of them is held up.
-- *Next.* The same for one whole round: from the walk along a word to the word it leaves at the right end, first for words that only give the numbers 0 and 1.
+
+**A whole round** (`lean/Round.lean`, proved in the kernel; `py/round_walk.py`, tests and counts).
+
+- *The right end included.* `Ends n L S R` is `Shows` for a real tape: R shows the tokens S, L of them are there, and the end E makes one more at each visit. A wall sent into it
+  changes S to `passEnd L S`: `pass` on the first 2L places, then 0 0 0, then 1 for ever; and L grows by 1. `ends_row`: every row of tokens in front of E is such a tape.
+- *The walk as a program* (`Walk.step`): number j, count L, tokens. It takes z; if j = z = 0 the token behind it becomes the number and L stays; otherwise j walls are sent, the
+  number becomes j + z - 1 and L grows by j + 2. It stops when a wall has a bad meeting (`ClearEnd`: a pair 0 0 followed by 0, or a 0 in the last place before the end).
+- *Theorem.* `walk_sound`: the machine follows the walk, at least one step of the machine for each of the walk. `walk_forever`: if the walk from a row never stops, the machine never halts there.
+- *Where a wall writes.* A step moves the place where the next wall writes by 5 places and 2 more for each wall it sends, and a skipped pair by 2. So two walls sent one after the other write 7 places apart.
+- *Two walls together* (`two_meet`): the second meets the 0 0 0 of the first, always. So a walk that goes on has only the numbers 0 and 1.
+- *Test.* 1,503 rows, 12,695 tokens taken, the same as in the map in all rows.
+- *Rows that go on* (measured). 874 of 9,837 starts with up to 7 tokens 0, 1, 2 have no bad meeting in 2,000 steps, the smallest with walls is 1; 1 0. The word 2 1 0 gives words of 25,
+  103, 413 and 1,723 tokens, built from fixed blocks with stretches 1<sup>m</sup> and (02 ...) of m = 15, 65, 315 places in between, each 5m - 10 after the one before.
+- *Not the two machines.* From blank tape the walk stops after 9 steps (state A, row 0 1 0) and 7 (state B, row 0 0).
+- *Next.* Bad meetings as further steps of the program: `BadMeetings.lean` has their effect on the tape, and the walk needs to know by how much a wall falls back.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
