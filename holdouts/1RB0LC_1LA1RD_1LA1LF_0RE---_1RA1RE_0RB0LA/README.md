@@ -214,8 +214,35 @@ left end. With both ends at rest everything moves at a constant speed, in cells 
   word and all that lies behind it, not of the word alone.
 - *Not closed so far.* Cut at runs of 20 or more t<sub>5</sub>, the simplest tapes of rounds 3, 4 and 5 (b = 41) have 27, 48 and 98
   different words, of which only 1, 7 and 10 were on such a tape before. The longest word has 114, 125 and 125 runs.
-- *Next.* List the groups of walls and what crossing each word does to them. A proof needs a set of groups and words that
-  this leaves closed.
+
+**Walls and words** (`py/wall_table.py`, `c/crossing.cpp`, measured; tapes of b = 41 and 66 at 10 visits from 3,000 to 20,000).
+
+- *Kinds of walls.* Cut at runs b<sup>2</sup> or longer, 78% of the 887 wall groups are one of three: P2, P3 and D. P<sub>k</sub> is a
+  double wall `<4>' <2> b (a c)^k <4>' <2> a`: b before and behind it, k pairs a c inside. D is
+  `<4>' <2> b a c a c <4>' <2> <4>' <2> a^2 c a c a c <4>' <2> a`.
+- *One group through one word.* P0 to P4 and D were sent through 96 words of the tapes and 7 freshly written ones. The outcome
+  depends only on the parity of the run between them (one or two exceptions a kind):
+
+| group | nothing changes | only the word changes | the wall changes | no answer |
+|---|---|---|---|---|
+| P0 | 143 | 50 | 3 | 10 |
+| P1 | 143 | 50 | 6 | 7 |
+| P2 | 143 | 50 | 6 | 7 |
+| P3 | 143 | 50 | 6 | 7 |
+| P4 | 143 | 50 | 6 | 7 |
+| D | 100 | 91 | 11 | 4 |
+
+  Where the wall changes, P<sub>k</sub> can lose two pairs: P2 meets aaa c a c aaa at an odd distance and leaves as P0.
+- *Settled words.* 50 of the 96 words, 80% of all occurrences, are changed by none of these groups. A new word is changed
+  by the first walls that cross it: aaa c a c aaa can become aba b<sup>3</sup> ababa, the second commonest word in a longer sample.
+- *The table can be used twice.* Two groups through one word gave what the table says for one after the other in all 2,699
+  tests that had an answer (41 had none, 188 were left out because the first crossing was not simple). So the words behind a word matter
+  only because their walls cross the new word later.
+- *Parity.* The run between two groups on a tape is even in 247 of 260 cases.
+- *Not closed.* Take a word, its new word, let P2 cross at even distance until nothing changes, and repeat. From ababa
+  the longest word has 13, 49, 149 and 399 runs after rounds 1 to 4; in round 5 a wall changes and the count stops. This is a
+  simplified run (only P2, only even), but it shows no sign of a finite list of words.
+- *Next.* The long words contain the shorter ones, so look for a recursive description instead of a list.
 
 **Control** (`end_table.py control`, 5&middot;10<sup>8</sup> steps). Matching visits alone prove little: eight unrelated token
 tapes also spend most visits in these cycles (56% to 77% at the left, 73% to 85% at the right). But the longest stretch
