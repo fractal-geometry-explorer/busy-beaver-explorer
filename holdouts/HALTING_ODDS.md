@@ -9,18 +9,18 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | route | machines |
 |---|---:|
 | certify the halt found (`verify`) | 1 |
-| a halt hunt pays (`hunt`) | 1 |
+| a halt hunt pays (`hunt`) | 2 |
 | probably halts, out of reach (`neither`) | 26 |
 | a proof is the only route (`proof`) | 128 |
 | work out the model (`model`) | 44 |
-| decode first (`decode`) | 174 |
+| decode first (`decode`) | 173 |
 
 | target | machines |
 |---|---:|
-| `unknown` | 185 |
+| `unknown` | 184 |
 | `regular` | 59 |
 | `exact` | 31 |
-| `word` | 29 |
+| `word` | 30 |
 | `coin` | 21 |
 | `power` | 20 |
 | `blocked` | 17 |
@@ -39,6 +39,7 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 |---|---|---|---|---|---|
 | decode the fresh deep counter | [`1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---`](1RB0LC_1RC0RC_1LD0RB_1LA0LE_1LD1LF_1LD---/README.md) | unknown (the accelerated run that reached a halt is withdrawn: its stand-in step rests on an assumption the real run breaks at event 62,084) | unknown | exact | low |
 | a halt hunt pays | [`1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC`](1RB0LE_0RC0RA_1LD0LC_1LA0LB_1RA1LF_---0LC/README.md) | about 1 if each S event is an independent trial with a fixed chance; that chance is not measured | unknown per event (1 halt in 10 synthetic tests, with an even counter, which the run never has); a halt also needs a run of exactly two 1s, and away from the left end all runs seen are odd | coin | low |
+| a halt hunt pays | [`1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE`](1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE/README.md) | about 1 in the random model (about 1 halt per 2.5 million phases; 25 December) | about 0.6 up to 2.5 million phases | word | medium |
 | probably halts, out of reach | [`1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA`](1RB0RB_1RC0LE_1LD1LA_---0LC_1RF1LE_1RA0RA/README.md) | about 1 in the model, through a sum that diverges like log log (1.0/(n + 3) expected hits per doubling at 2^n records; no stop in 1.5*10^12 records) | about 0.06 for the next 7 times the compute; about 0.023 per further doubling | power | medium |
 | probably halts, out of reach | [`1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA`](1RB1LA_1LA0RC_1RD1RC_1LE0RC_---0LF_1LE0LA/README.md) | about 1 in the model, through a sum that diverges like log log (1.0/(n + 3) expected hits per doubling at 2^n records; no stop in 1.5*10^12 records) | about 0.06 for the next 7 times the compute; about 0.023 per further doubling | power | medium |
 | probably halts, out of reach | [`1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---`](1RB0LF_0LC0RE_0RA1LD_1LB0LD_0RA1RC_1LA---/README.md) | about 1 if the steered-run hazard (0.3 to 1% per reset) applies to the true orbit | about 10^-2 or less: a few more phases, each at well under 1% | coin | low |
@@ -404,7 +405,6 @@ Route `decode` (no random model yet) is the decode queue; target `regular` means
 | decode first | [`1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC`](1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1LC/README.md) | no model yet | unknown | unknown | medium |
 | decode first | [`1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF`](1RB1RE_1RC0RF_0LD---_1LE1LD_1RA0LB_0RE1RF/README.md) | no model yet | not estimated (no model) | unknown | medium |
 | decode first | [`1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD`](1RB1RE_1RC0RF_1LD1RA_1LB1LD_1RC0RC_---0LD/README.md) | no model yet | unknown | unknown | medium |
-| decode first | [`1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE`](1RB1RF_1LC0LA_---0LD_1LE1RB_0RA0LB_1RE0RE/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE`](1RB1RF_1LC0RB_1RD0LC_1LE1RA_0RC1LB_---1RE/README.md) | no model yet | unknown | unknown | low |
 | decode first | [`1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---`](1RB1RF_1LC0RE_1LE1LD_1RE0LC_1RA1RA_1RD---/README.md) | no model yet | not estimated (no model) | unknown | medium |
 | decode first | [`1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---`](1RB1RF_1RC0RA_1LD1RB_1LE0LD_0RA0LB_0RB---/README.md) | no model yet | unknown | unknown | low |
