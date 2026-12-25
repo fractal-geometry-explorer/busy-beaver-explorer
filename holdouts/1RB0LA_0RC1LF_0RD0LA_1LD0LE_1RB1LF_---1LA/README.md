@@ -130,6 +130,14 @@ the right end are crowded with h and those at the left end are not, so a proof n
 **Next step.** A proof needs something special about the list of this run, and none is known. One lead is left: the signal
 repeats, so the row after each block repeats too, with a period that can grow at each block.
 
+**Parked on 25 December 2026.** Tried without success, so that nobody has to repeat it:
+- A finite closed set of short situations (the last 4 to 10 moves in front of a block, lists cut into pieces of 4 to 6
+  blocks): every set tried reaches an end, also when it starts from a 5 next to the leftmost 3 and h at least two s apart.
+- A property of words that every usual block keeps and that protects the list 3 5: there is none for h only two s apart,
+  because such rows can end the run (`row_halt`). For the wide distances of the signal the question is open.
+- Going back from a row that ends the run to rows with wider distances, block by block: no such row found within the few
+  blocks that the search got through. This is not evidence that there is none.
+
 NGramCPS (n ≤ 10) and window CTL (K ≤ 7) leave the machine open.
 
 ## Deciders tried (F11, 13 November 2026)
