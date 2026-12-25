@@ -22,8 +22,9 @@ single 0s, and each sweep re-encodes the blocks it crosses:
   stretches back into solid 1s (`0 1 0 1 D>0` -> `D>0 1 1 1 1`);
 - where the two kinds meet the head zig-zags for a few cells, and the block lengths change there.
 
-The block lengths after a sweep are a fixed but complicated function of those before; they look random. At every
-sweep end in the run every interior block of 1s is odd and every interior run of 0s has length 1.
+The block lengths after a sweep are an exact function of those before, worked out in "One sweep as a map on blocks" below;
+the lengths themselves look random. At every sweep end in the run every interior block of 1s is odd and every interior
+run of 0s has length 1.
 
 ## How it would halt
 
@@ -45,10 +46,33 @@ left.
 
 ## Open, and next steps
 
-The question is open. The natural route is a closed tape language built on the odd-block shape; it must also describe
-the stretch between the pair of 0s that the leftward fill drags along and the head. Next: learn the language from the
-run (the sides of the tape at every step, as a DFA by state merging) and check it with `TM/CTL.lean`; or find the
-exact map on block lengths per sweep and look for a counter in it.
+The question is open. The exact map on block lengths is known and proved (next section). What is left is to show that its
+stack never runs empty on the real run. No bound of the form "a reserve of at least k is safe" can do it, because for every
+reserve there is a tape that halts; a proof has to bound how far the blocks inside the word can draw the stack down.
+
+## One sweep as a map on blocks (25 December 2026)
+
+Write a tape `A>0 1 1 0 w`, blank on its left, as the list `w` of its odd blocks of 1s (single 0s between them). The
+row of single 1s at the right end, `T` of them, is the **reserve**. One full sweep, right and back, is this map:
+
+1. **Right.** Reading `w` without the reserve from the left, a row of `n` single 1s before a block becomes one block
+   `2n + 3`, and a block `2m + 1` (`m >= 1`) becomes `m - 1` single 1s.
+2. **Left.** A stack starts with `T + 2` single 1s. The blocks of step 1 are read from the right. The first one, `2q + 1`,
+   takes the top `q + 1` stack entries `b` away and puts back one block `2q + 2 + sum (b + 1)`; the next one lowers the top
+   entry by 1 and puts `q + 1` single 1s on it; and so on in turn. If the last block read was a merging one, the top entry
+   gets 1 more. The stack, read from the top, is the next `w`.
+
+- **Kernel** (`lean/Blocks.lean`), for every word: `sweep_run` (if the stack does not run empty, the machine goes from `w` to
+  the next `w`); `init_w0` (the run from blank tape reaches the word `1 1 7 7 7 1` at step 603); `not_halts_of_iter`: **if
+  the stack never runs empty from that word, the machine never halts**; `bad_halts`: for every `T` the word
+  `3 1^(T+2) 3 1^T` halts within one sweep, so no size of reserve is safe by itself.
+- An empty stack need not halt. In `py/blocks.py`, 588 of 20,000 random words empty it: 112 halt, and 476 go on, often to a
+  tape outside the odd-block form. The other 19,412 agree with the machine cell by cell, as the theorem says.
+- **Trusted** (`c/blocks.cpp`): in the first 256,000 sweeps from that word the stack never runs empty. The reserve grows by about
+  one every two sweeps and is 125,709 at the end. Within a sweep the stack never goes more than 11 below its starting size.
+  Number of sweeps by greatest dip: 1: 138,982, 2: 106,425, 3: 8,738, 4: 1,296, 5: 363, 6: 143, 7: 43, 8: 7, 10: 1, 11: 2.
+- **Heuristic**: large dips are rare (10 of these sweeps dip by 8 or more), while the reserve keeps growing. If that
+  goes on, the chance of a halt later on is below 10^-1000. This is a model, not a proof.
 
 ## Files
 
@@ -57,6 +81,8 @@ exact map on block lengths per sweep and look for a counter in it.
 | `lean/Machine.lean`, `lean/Blank.lean` | generated: the machine, bounded runs |
 | `lean/Halt.lean` | how a halt comes about (kernel) |
 | `lean/Rules.lean` | the sweep rules (kernel, written by `bbtools.symtm.prove`) |
+| `lean/Blocks.lean` | one sweep as a map on blocks; never halts if its stack never empties; a halting family (kernel) |
+| `c/blocks.cpp`, `py/blocks.py` | the block map run fast; the map against the machine, random words, the halting family |
 | `c/longrun.c`, `c/runhist.c`, `c/trfreq.c` | long run, run-length histogram at sweep ends, transition counts |
 
 ## Deciders tried (F11, 13 November 2026)

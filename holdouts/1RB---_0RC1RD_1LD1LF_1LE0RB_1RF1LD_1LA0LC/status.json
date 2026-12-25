@@ -8,23 +8,23 @@
  "home": "../index.html",
  "source": "holdouts/1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC/status.json",
  "intro": [
-  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. The head sweeps across the whole tape and back, and each sweep rewrites the tape cell by cell, so the tape grows by a few cells at each end per sweep (square-root growth on both sides). What the sweeps do to the lengths of the blocks looks irregular. This page lists what has been established, sorted by what each result rests on."
+  "Nobody knows whether this six-state, two-symbol Turing machine halts when started on a blank tape: it is one of the holdouts left open by the bbchallenge project. The head sweeps across the whole tape and back, and each sweep rewrites the tape cell by cell, so the tape grows by a few cells at each end per sweep (square-root growth on both sides). What a sweep does to the lengths of the blocks is known exactly, but the lengths themselves look irregular. This page lists what has been established, sorted by what each result rests on."
  ],
- "asof": "Status as of 4 December 2026.",
+ "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves where and how a halt would have to happen (an isolated 0 in front of B, or two 0s in front of E) and the sweep rules for any length; the C simulator finds no halt in the first 10<sup>11</sup> steps, and at every sweep end so far every block of 1s has odd length and every 0 is isolated. No invariant that rules the halt out is known."
+  "<b>The question is open.</b> Lean proves the exact effect of one sweep on the lengths of the blocks of 1s, for every tape: the way back works like a stack, and if that stack never runs empty the machine never halts. In the first 256,000 sweeps it never comes close: the reserve grows by about one every two sweeps and is never drawn down by more than 11 within a sweep. But no size of reserve is safe by itself, because for every size there is a tape that halts. The simulator finds no halt in the first 10<sup>13</sup> steps."
  ],
  "halting_odds": {
-  "asof": "8 December 2026",
-  "log10_p_ever": null,
-  "p_ever": "no model yet",
-  "p_hunt": "unknown",
-  "outlook": "unknown",
-  "route": "decode",
-  "target": "unknown",
-  "model": "A halt needs B or E to meet the wrong kind of 0, which would break the observed shape (odd blocks of 1s, isolated 0s); the block lengths after a sweep look random, but the sweep map is not written down and no break of the shape has a measured chance.",
-  "proof": "No random model yet.",
-  "basis": "digest VERDICT and open question; no halt in 10^11 steps",
+  "asof": "25 December 2026",
+  "log10_p_ever": -1000,
+  "p_ever": "below 10^-1000 (heuristic)",
+  "p_hunt": "negligible",
+  "outlook": "negligible",
+  "route": "proof",
+  "target": "walk",
+  "model": "A halt needs the stack of the sweep map to run empty. The reserve is about n/2 after n sweeps (125,709 after 256,000), and within a sweep it is never drawn down by more than 11; only 10 of these sweeps draw it down by 8 or more.",
+  "proof": "Show that the blocks inside the word never draw the stack down by more than the reserve. For every reserve some tape halts (bad_halts), so the proof must use more than the reserve.",
+  "basis": "exact sweep map (lean/Blocks.lean), c/blocks.cpp for 256,000 sweeps",
   "confidence": "medium"
  },
  "claims": [
@@ -51,6 +51,36 @@
    "title": "The sweep rules",
    "text": "For every n and every surrounding tape: moving right, B turns <code>(1 1)^n</code> into <code>(1 0)^n</code> in 2n steps; moving left, F does the same to a solid block; D and E, moving left, fill an alternating stretch <code>(0 1)^n</code> or <code>(1 0)^n</code> back into solid 1s.",
    "where": "<code>bsweep</code>, <code>fsweep</code>, <code>dfill</code>, <code>efill</code>, <code>lean/Rules.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "One sweep as a map on blocks",
+   "text": "For every tape made of odd blocks of 1s with single 0s between them (head at the left end), one full sweep right and back is an explicit map on the list of block lengths. Going right, rows of single 1s and long blocks swap roles; going left, the blocks in turn merge entries of a stack and push single 1s on it. The stack starts with the row of single 1s at the right end, the reserve. The theorem holds as long as the stack does not run empty.",
+   "where": "<code>sweep_run</code>, <code>lean/Blocks.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No halt unless the stack runs empty",
+   "text": "The run from blank tape reaches the blocks 1 1 7 7 7 1 at step 603. If the sweep map, repeated from there, never empties its stack, the machine never halts.",
+   "where": "<code>init_w0</code>, <code>not_halts_of_iter</code>, <code>lean/Blocks.lean</code>"
+  },
+  {
+   "level": "kernel",
+   "title": "No reserve is safe by itself",
+   "text": "For every T, the tape with blocks 3, then T + 2 single 1s, then 3, then T single 1s (a reserve of T) halts within one sweep. So a proof that the machine never halts cannot rest on the size of the reserve alone.",
+   "where": "<code>bad_halts</code>, <code>lean/Blocks.lean</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "The stack never comes close to empty in 256,000 sweeps",
+   "text": "The block map, run from the blocks of step 603, never empties its stack. The reserve grows by about one every two sweeps and is 125,709 at the end; within a sweep the stack never drops more than 11 below its starting size.",
+   "where": "<code>c/blocks.cpp</code>; map against machine: <code>py/blocks.py</code>"
+  },
+  {
+   "level": "heuristic",
+   "title": "A halt is very unlikely",
+   "text": "Number of sweeps by greatest drop of the stack: 1: 138,982, 2: 106,425, 3: 8,738, 4: 1,296, 5: 363, 6: 143, 7: 43, 8: 7, 10: 1, 11: 2. Large drops are rare, while the reserve keeps growing. If that goes on, the chance of a halt after these sweeps is below 10<sup>-1000</sup>.",
+   "where": "<code>c/blocks.cpp</code>"
   },
   {
    "level": "kernel",
@@ -115,22 +145,24 @@
   {
    "level": "open",
    "title": "Does it halt from blank tape?",
-   "text": "Not known. The odd-block shape is the natural candidate for an invariant, but it is not closed under single steps as it stands: the leftward fill carries a pair of 0s along behind the head, so a proof needs a finer language (window CTL up to 7 cells and n-gram CPS (widths up to 9, see the README for the larger runs) fail).",
+   "text": "Not known. What is left is to show that the stack of the sweep map never runs empty on this run. A long enough row of single 1s inside the word, for one, would empty it. The search for a tape language by window CTL (up to 7 cells) and n-gram CPS (up to 24) failed.",
    "where": ""
   }
  ],
  "check": [
   ". /etc/profile.d/lean.sh      # after scripts/setup-lean.sh",
   "holdouts/1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC/lean/check.sh",
+  "python3 holdouts/1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC/py/blocks.py       # the sweep map against the machine",
+  "g++ -O2 -o blocks holdouts/1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC/c/blocks.cpp && ./blocks 64000 60",
   "gcc -O2 -o triage tools/c/triage.c && ./triage 1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC 1000000000",
   "python3 holdouts/1RB---_0RC1RD_1LD1LF_1LE0RB_1RF1LD_1LA0LC/py/route.py        # rewrites lean/Route.lean"
  ],
  "explainer": {
-  "lede": "Nobody knows. Started on a blank tape, this machine has run 10<sup>11</sup> steps without stopping. Its head sweeps the whole tape back and forth, and each sweep rewrites solid blocks of 1s as alternating 1 0 1 0 and back again. This page runs the real machine in your browser, explains the sweeps, and shows the one kind of tape that would make it stop.",
+  "lede": "Nobody knows. Started on a blank tape, this machine has run 10<sup>13</sup> steps without stopping. Its head sweeps the whole tape back and forth, and each sweep rewrites the blocks of 1s by an exact rule that works like a stack. If the stack ever ran empty, the machine could stop. This page runs the real machine in your browser and explains the rule.",
   "facts": [
    {
     "level": "trusted",
-    "value": "10<sup>11</sup> steps",
+    "value": "10<sup>13</sup> steps",
     "text": "No halt in the C simulator."
    },
    {
@@ -140,8 +172,8 @@
    },
    {
     "level": "kernel",
-    "value": "4 sweep rules",
-    "text": "Proved for blocks of any length."
+    "value": "1 exact rule",
+    "text": "What a sweep does to any list of blocks, proved in Lean."
    },
    {
     "level": "trusted",
@@ -168,7 +200,19 @@
      "<pre>B&gt; 1 1 1 1 1 1      →      1 0 1 0 1 0 B&gt;      (6 steps)</pre>",
      "<p><b>Moving left</b>, F and C do the same to the solid blocks they meet, while D and E do the opposite to alternating stretches and fill them back into solid 1s:</p>",
      "<pre>1 1 1 1 F&gt;1          →      F&gt;1 1 0 1 0         (4 steps)\n0 1 0 1 D&gt;0          →      D&gt;0 1 1 1 1         (4 steps)</pre>",
-     "<p>Lean proves these four rules for blocks of every length and any tape around them (<code>bsweep</code>, <code>fsweep</code>, <code>dfill</code>, <code>efill</code> in <code>lean/Rules.lean</code>). Where a solid block meets an alternating stretch the head zig-zags for a few cells, and that is where the lengths of the blocks change. Read as a list of block lengths, the tape after a sweep is a fixed but complicated function of the tape before it; no pattern in that function has been found, and the lengths look random (blocks of 1, 3, 7, 9, 13, ... up to a few hundred).</p>"
+     "<p>Lean proves these four rules for blocks of every length and any tape around them (<code>bsweep</code>, <code>fsweep</code>, <code>dfill</code>, <code>efill</code> in <code>lean/Rules.lean</code>). Where a solid block meets an alternating stretch the head zig-zags for a few cells, and that is where the lengths of the blocks change. Read as a list of block lengths, the tape after a sweep is an exact function of the tape before it, described in the next section.</p>"
+    ]
+   },
+   {
+    "id": "stack",
+    "eyebrow": "The exact rule",
+    "heading": "A sweep is a stack at work",
+    "html": [
+     "<p>Look at the tape when the head has just turned at the left end. It reads <code>A&gt;0 1 1 0</code> followed by odd blocks of 1s with single 0s between them. Write down only the block lengths, such as <code>1 1 7 7 7 1</code>. The single 1s at the right end are special: call them the <b>reserve</b>.</p>",
+     "<p><b>On the way right</b>, short and long swap roles. A row of <i>n</i> single 1s in front of a longer block becomes one block of length 2<i>n</i> + 3, and that longer block, of length 2<i>m</i> + 1, becomes <i>m</i> &minus; 1 single 1s.</p>",
+     "<p><b>On the way back</b> the machine works like a stack, which starts with the reserve and two more 1s. It reads the new blocks from right to left. The first block, of length 2<i>q</i> + 1, melts the top <i>q</i> + 1 stack entries into one large block. The next one puts <i>q</i> + 1 single 1s on top. Then a melting block again, and so on. What is on the stack at the left end is the new tape.</p>",
+     "<p>Lean proves this rule for every such tape, and that <b>the machine never halts if the stack never runs empty</b> (<code>sweep_run</code> and <code>not_halts_of_iter</code> in <code>lean/Blocks.lean</code>).</p>",
+     "<p>In the first 256,000 sweeps the stack is never in danger. The reserve grows by about one every two sweeps, to 125,709, and within a sweep it is never drawn down by more than 11. If that pattern goes on, a halt has a chance below 10<sup>-1000</sup>. It is still not a proof. For every size of reserve there is a tape that halts: a 3, then two more single 1s than the reserve holds, then a 3, then the reserve (<code>bad_halts</code>). A proof would have to show that the run never builds such a tape.</p>"
     ]
    },
    {
@@ -187,7 +231,7 @@
     "heading": "Odd blocks, single 0s",
     "html": [
      "<p>At every moment the head reaches a new cell, the tape so far has had only <b>odd</b> blocks of 1s and <b>single</b> 0s between them (the C program <code>c/runhist.c</code> checks every such moment). This is consistent with both encodings: an alternating stretch is a row of blocks of length 1. A tape of that shape cannot show B an isolated 0 between two solid blocks in the middle of a pass, which is why the halting pattern never comes up.</p>",
-     "<p>Turning this into a proof means finding a set of tapes, described by finite automata, that contains the run and is closed under every step. The obvious one (odd blocks, single 0s) is not closed on its own: during the leftward fill the head carries a pair of 0s along behind it for many cells, and the language has to describe what lies between that pair and the head. Small automata found automatically (windows of up to 7 cells, n-gram sets of up to 9) all fail, so the right language, if there is one, is larger.</p>"
+     "<p>The rule for a whole sweep explains the shape: as long as the stack does not run empty, a tape of odd blocks and single 0s goes to another such tape. A set of tapes that a small automaton can describe, and that is closed under every step, has not been found: windows of up to 7 cells and n-gram sets of up to 24 all fail.</p>"
     ]
    },
    {
@@ -215,7 +259,7 @@
    }
   ]
  },
- "summary": "Chaotic two-sided bouncer: every sweep re-encodes the tape between solid blocks of 1s and alternating 1 0 1 0 stretches; all blocks stay odd and every 0 stays isolated, and a halt needs B or E to meet the wrong kind of 0.",
+ "summary": "Two-sided bouncer on odd blocks of 1s. One sweep is an exact map on the block lengths (Lean): the way back is a stack that starts with the row of single 1s at the right end, and the machine never halts if that stack never runs empty. The row grows by about one every two sweeps and is hardly drawn down.",
  "family": "chaotic bouncer, odd blocks of 1s separated by single 0s",
  "decision": "open"
 }
