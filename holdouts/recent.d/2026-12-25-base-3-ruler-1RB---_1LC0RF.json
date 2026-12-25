@@ -1,0 +1,11 @@
+{
+ "date": "2026-12-25",
+ "prs": [],
+ "kind": "structure",
+ "title": "A base-3 ruler, and exact rules, for a holdout filed as having no structure",
+ "text": "The run of 1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA is one recursive map with seven rules, proved in Lean for all lengths: every border between two blocks of 1010... turns the head back twice and lets it through the third time. The number of blocks passed on the trips from the right end follows an exact base-3 ruler, with no exception at its first six levels between trips 5,202 and 439,794 (measured, not proved). A halt seems to need three tiny blocks side by side, which the rules do not exclude. The machine stays open.",
+ "rests": "lean",
+ "machines": [
+  "1RB---_1LC0RF_1RF0LD_0LE1LC_0RC0LC_1RB0RA"
+ ]
+}
