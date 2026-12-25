@@ -88,7 +88,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
   <section aria-labelledby="h-short">
     <h2 id="h-short">In short</h2>
     <div class="verdict">
-      <p><b>The question is open.</b> The tape is a row of digits (runs of <code>1 0^5</code>) separated by two kinds of separators; Lean proves (kernel) one phase of the run, the bounce <code>C (n+1) m &rarr; C n (m+2)</code> for all n and m, and that blank tape enters it. The C simulator finds no halt in the first 10<sup>10</sup> steps, and the run-length accelerator with proved cycle rules none in the first 2.37&middot;10<sup>611</sup>. DeepMind's one-sided word-stack reduction is compiled here but decides nothing. The full map on the list of run lengths is now found and checked by program (not proved): given it, the machine can halt only after one rare coincidence, which has not happened up to a tape of about 10<sup>448</sup> cells.</p>
+      <p><b>The question is open.</b> The tape is a row of digits (runs of <code>1 0^5</code>) separated by two kinds of separators; Lean proves (kernel) one phase of the run, the bounce <code>C (n+1) m &rarr; C n (m+2)</code> for all n and m, and that blank tape enters it. The C simulator finds no halt in the first 10<sup>10</sup> steps, and the run-length accelerator with proved cycle rules none in the first 2.37&middot;10<sup>611</sup>. DeepMind's one-sided word-stack reduction is compiled here but decides nothing. The full map on the list of run lengths is proved in Lean (kernel): the machine halts if and only if it first meets one rare coincidence and then halts from there. A small tape that halts after the coincidence is known. On the real run it has not happened up to a tape of about 10<sup>448</sup> cells.</p>
     </div>
   </section>
   <section aria-labelledby="h-else">
@@ -135,6 +135,16 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>Blank tape reaches <code>C 17 4</code> after 5467 steps and <code>C 0 38</code>, where the two markers meet, after 9768.</p>
         <p class="where"><code>init_C</code>, <code>init_meet</code>, <code>lean/Bounce.lean</code></p>
       </div>
+      <div class="card">
+        <h3>The map on lists, and what a halt needs</h3>
+        <p>At the moments the map looks at, the left of the tape is a list of numbers and the right a row of runs of <code>1 0^5</code>. The machine counts the last number down, stores a number, or takes one back and writes a new run half as long as the stretch just built. Each line is proved for all numbers and lists. The map keeps a normal form (every stored number is a multiple of 3), which blank tape reaches after 5,328 steps, and one rare case is left over: N = 0 with a single run of length 2, or 1 before the tail b. So the machine halts from blank tape if and only if it reaches the rare case and halts from there.</p>
+        <p class="where"><code>normal_next</code>, <code>blank_normal</code>, <code>halts_iff_rare</code>, <code>lean/NormalForm.lean</code>, <code>lean/ListMap.lean</code></p>
+      </div>
+      <div class="card">
+        <h3>The normal form does not exclude a halt</h3>
+        <p>One 97-cell tape in the normal form, at the rare case, halts after 26,981 steps. So a proof that the machine never halts cannot rest on the normal form or a larger set of tapes; it has to use the orbit of blank tape. Nothing suggests that blank tape reaches this tape.</p>
+        <p class="where"><code>rare_can_halt</code>, <code>lean/RareHalts.lean</code></p>
+      </div>
     </div>
     <h3><span class="tag t-native">native</span> Proved in Lean with native_decide</h3>
     <div class="cards">
@@ -161,13 +171,18 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
         <p>The compiled accelerator stops at 5.14&middot;10<sup>61</sup> steps because its counts overflow 128 bits. Its Python original <code>tools/py/bbtools/rleaccel.py</code> (same algorithm, same proved cycle rules, unbounded integers) gives exactly the same step count at macro step 4,060,327 and continues: in 25 minutes it reaches macro step 461,800,000 (22.5 million cycle jumps) with no halt, after 2.37&middot;10<sup>611</sup> steps (exact count of 612 digits in <code>py/bigrun_out.txt</code>). No rule repeats forever, so this does not decide the machine.</p>
         <p class="where"><code>python3 py/bigrun.py 1500</code>, <code>py/bigrun_out.txt</code></p>
       </div>
+      <div class="card">
+        <h3>The rare case has not come up to a tape of about 10<sup>448</sup> cells</h3>
+        <p>From step 5,328 the map was run for 96.5 million steps. The last run at N = 0 was looked at 9,379 times; the smallest was 14, early on, and it was always within a factor 2<sup>16</sup> of the tape length. The program's map agrees with the machine cell by cell on 17,246 random steps.</p>
+        <p class="where"><code>py/list_map.py</code>, <code>py/list_map_out.txt</code></p>
+      </div>
     </div>
     <h3><span class="tag t-heur">heuristic</span> Evidence only</h3>
     <div class="cards">
       <div class="card">
-        <h3>The map on lists, and what a halt needs</h3>
-        <p>Between two visits to its marker the machine counts down, pushes a number on a list to the left, or pops one and writes a new run whose length is half of an old number, with the separator given by a parity. The map agrees with the machine cell by cell on 17,246 random steps. It keeps a normal form of remainders mod 3 (994,200 random and 1,317,648 small states), and in that form only one case is left open: n = -1 with a single run of length 1 or 2 left on the right. So, given the map, a halt can only come after that case. The real run is in the normal form from step 5328 on; followed with the map to a tape of about 10<sup>448</sup> cells it never met the case. 300,000 random tapes in the normal form and 120,000 started at the rare case did not halt. The map is checked by program, not proved for all lengths.</p>
-        <p class="where"><code>py/list_map.py</code>, <code>py/list_map_out.txt</code>, <code>c/random_lists.cpp</code>, <code>c/rare_starts.c</code></p>
+        <h3>After the rare case a halt is uncommon</h3>
+        <p>Of the 234,372 smallest tapes at the rare case one halts within 30,000 steps; of 120,000 random ones none within 300,000 steps. 300,000 random tapes in the normal form did not halt within 30,000 steps.</p>
+        <p class="where"><code>c/rare_small.c</code>, <code>c/rare_small_out.txt</code>, <code>c/rare_starts.c</code>, <code>c/random_lists.cpp</code></p>
       </div>
       <div class="card">
         <h3>Draft rule table (batch decode pass, 2026-12-21): mostly</h3>
@@ -179,7 +194,7 @@ footer { font-size: 0.88rem; color: var(--muted); display: grid; gap: 6px; }
     <div class="cards">
       <div class="card open">
         <h3>Does it halt from blank tape?</h3>
-        <p>Open. It halts exactly when A reads a 1 with a 0 on its left (<code>0 A&gt;1</code>, then F reads 0). Given the checked map on lists this needs a rare coincidence first; that it never comes up is not proved.</p>
+        <p>Open. It halts if and only if its orbit under the proved map meets the rare case (the last run 1 or 2 long as N reaches 0) and halts from there. That it never does is not proved.</p>
       </div>
     </div>
   </section>
