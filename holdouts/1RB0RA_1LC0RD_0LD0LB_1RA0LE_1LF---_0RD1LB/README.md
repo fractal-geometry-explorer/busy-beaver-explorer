@@ -585,7 +585,7 @@ So 76% of the 61,738 visits show a row that is covered, against 21% before. This
 190 million states, and it is not known whether a real row can make that rhythm. Any two of the 384 groups in one row, and the right end behind a row with
 one group, did not finish.
 
-**What is left.** See the end of the fifteenth pass.
+**What is left.** See the end of the sixteenth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -684,7 +684,7 @@ through the gap. Rank 0 with the head outside on the left is the table. 313 of t
 
 **What this does not give.** The rule stops when two units come closer than 4 cells. It says nothing about what they make then, and that is where a halt could come from.
 
-**What is left.** See the end of the fifteenth pass.
+**What is left.** See the end of the sixteenth pass.
 
 ```sh
 python3 holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units/pairlean.py --check   # the generated Lean is up to date
@@ -737,7 +737,7 @@ runs them for 8 left-end visits and adds what is new. Gaps from 16 cells and mid
 Every halting row had a lone pair at the last left-end visit, often a lone `00` one cell behind a unit (`00100`). Pairs of neighbours nearly stop growing,
 but they are too coarse: rows made of them halt. Stretches of 4 did not halt, but their number still grows.
 
-**What is left.** See the end of the fifteenth pass.
+**What is left.** See the end of the sixteenth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -796,8 +796,7 @@ and none is at a dangerous place: the unit before always ends in `100` and has a
 
 **What this does not give.** Whole units with gaps from the table do not exclude a halt, and the larger gaps of the real run are only observed.
 
-**What is left.** (1) Find why the real run keeps larger gaps than two colliding units allow. If those smallest gaps last for ever, whole units
-do not halt within 34 crossings. (2) Show that at least 4 cells stay free behind a lone piece. (3) Bound how often one visit crosses a place, or find a method without that limit.
+**What is left.** See the end of the sixteenth pass.
 
 ```sh
 cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
@@ -808,6 +807,61 @@ GAPS=/tmp/gaps.txt /tmp/onevisit 34
 python3 pieces.py /tmp/onevisit 16                                                            # the places; limit 22 takes longer
 g++ -O2 -o /tmp/unitrows unitrows.cpp; WHERE=1 /tmp/unitrows lone 5 8 14 1000000 2
 gcc -O3 -o /tmp/crossings crossings.c; /tmp/crossings 1e10                                    # 1 minute
+```
+
+## Why the real run keeps larger gaps (25 December 2026, sixteenth pass)
+
+The table of the fourteenth pass lets two units collide in every rhythm of the head. But a unit deep in the row only meets the rhythms that the units in front let through,
+and those are few (sixth pass). That explains the larger gaps. Outputs: `units/realgaps_out.txt`.
+
+**Two units behind any number of ordinary units (trusted computation, complete).** `units/rhythmpairs.cpp` repeats the search of the fourteenth pass, but only with
+the closed set of rhythms of the sixth pass, given by 55 words of length 12. That set holds behind any number of units that stay apart, if none of them is a one-shot unit
+(`111` or `000`). It leaves 5,624 of the 41,475 configurations. The smallest gaps become:
+
+| left unit | right unit | gap mod 4 | every rhythm | rhythms that occur | real run to 10^14 |
+|---|---|---|---|---|---|
+| `11100` | `11100` | 2 | 2 | 10 | 10 |
+| `11100` | `111` (4 or more) `00` | 0 | 0 | 4 | 4 |
+| longer, ends in `100` | `11100` | 2 | 2 | 10 | 10 |
+| longer, ends in `100` | `1110100` | 0 | 0 | 8 | 4, once |
+| ends in `100` | `1110100` | 2 | 2 | 10 | 10 |
+| ends in `100` | `1110000` | 2 | 2 | 6 | 6 |
+| ends in `0000` | `11100` | 0 | 4 | 12 | 12 |
+| ends in `0000` | `1110000` | 0 | 0 | 8 | 8 |
+| `1110000` | `1110000` | 2 | 6 | 10 | 10 |
+
+The output has all kinds. The real run holds 29 kinds of neighbours. In 23 of them its smallest gap to 10^14 steps is exactly the smallest gap of this search, and in 4 its gap
+has always been 20 or more, also in agreement (two of these 4 need three units that collide). Only two kinds go lower, 4 instead of 8 and 18 instead of 22. Up to 10^10 steps each of them came from
+one single event at the right end, where four or more units or lone pieces stood within 20 cells of the next. Allowing up to two one-shot units in front does not change any of the gaps below 20,
+and neither do three units that collide. Four units that collide at once can reach the small gaps again.
+
+Check: a separate simulator put 0 to 8 random units and then a settled pair behind the left edge (`fastrows test`), 240,000 rows and 14,325,039 left-end visits. No gap was
+below the search.
+
+**So the halting row of the fifteenth pass is not ordinary.** It needs a gap of 0 between `11100` and `111` (8) `00`, where the rhythms that occur leave at least 4, and a gap of 2 between
+`111` (10) `00` and `11100`, where they leave at least 10. With the explained gaps the exact one-visit search finds no halt up to 34 crossings of a place (1,826,419 states).
+The same holds with the two smaller gaps of the real run added (1,890,888 states). In the fifteenth pass these gaps were only measured, now most of them have a reason.
+
+**A fast simulator, and long regular stretches in the row (observation).** `units/fastrows.cpp` crosses each alternating stretch in one move: 10^12 steps take 3 seconds, and up to 10^9 steps its
+rows are the same as those of the plain simulator. The run does not halt up to 10^14 steps. From about 2.5·10^12 steps on the row changes its look. The number of units jumps from about 90 to 588, stays
+above 540 until 5·10^13, and then jumps to 7,071 by 6.4·10^13. The new units are all alike and stand at equal distances, for example 6,528 times `11100` with gaps of 26 cells.
+While such a stretch grows, visit after visit adds the same piece. Both growths seen so far stopped.
+
+**What this does not give.** The search assumes that the units in front stay apart, and in the real run they collide too. After a collision in front the rhythm can leave the closed set for a moment.
+Two kinds of gaps show that this happens.
+
+**What is left.** (1) Find what starts and stops the regular growth. A growth that never stops would show that the machine does not halt.
+(2) Groups of four or more units that collide at once: how small do the gaps get with the rhythms that occur, and from where can a halt follow? (3) Show that at least 4 cells stay free behind a lone piece.
+(4) Bound how often one visit crosses a place.
+
+```sh
+cd holdouts/1RB0RA_1LC0RD_0LD0LB_1RA0LE_1LF---_0RD1LB/units
+python3 closedset.py 12 0 /tmp/R12_; g++ -O3 -march=native -fopenmp -o /tmp/rhythmpairs rhythmpairs.cpp
+/tmp/rhythmpairs left_units.txt 2 1e8; /tmp/rhythmpairs left_units.txt 2 1e8 /tmp/R12_0.txt      # every rhythm, then those that occur; seconds
+/tmp/rhythmpairs left_units.txt 4 1e8 /tmp/R12_0.txt                                          # four units at once, 1 minute
+g++ -O3 -march=native -std=c++17 -o /tmp/fastrows fastrows.cpp; /tmp/fastrows 1e12              # smallest gaps of the run
+/tmp/fastrows test left_units.txt 60000 1 60                                                  # random rows
+/tmp/fastrows 1e14 print 200000 > /tmp/rows14.txt                                             # the rows to 10^14 steps, 15 minutes
 ```
 
 ## Evidence and how to reproduce
