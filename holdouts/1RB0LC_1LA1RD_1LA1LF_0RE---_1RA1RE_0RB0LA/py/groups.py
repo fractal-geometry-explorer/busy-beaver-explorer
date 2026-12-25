@@ -59,7 +59,11 @@ class Group:
     def __init__(self, walls, tokens, owed=0, end=False):
         self.walls, self.tokens, self.owed, self.end = walls, tokens, owed, end
         self.bad = False                # it has had a bad meeting
+        self.ahead = self.behind = 0    # by how many tokens it has closed the distance to the group in front and to the one behind (group_gaps.py)
+        self.closed = 0, 0              # the same, at the last visit
+        self.shown = self.sent = 0      # tokens it was shown at the last visit; how many walls were sent together
         self.first = self.last = 0      # when its first and its last walls were sent, in visits of the head at the left end
+        self.made_first = self.made_last = 0    # the same, in tokens left there: two for each visit, less those that were taken
 
 
 def split(row):
@@ -77,7 +81,9 @@ class Tape:
     def __init__(self, tokens):
         self.groups = [Group([], list(tokens))]     # the first one is only the tokens at the left end
         self.count, self.visits = Counter(), 0
-        self.meetings = []              # visits between the two groups, the walls behind, the tokens between, the walls in front, tokens in front of these
+        self.made = 0
+        self.meetings = []              # visits between the two groups, the walls behind, the tokens between, the walls in front, tokens in front of these;
+                                        # tokens left at the left end between the two, tokens closed by the group behind and by the one in front, walls sent together in the one in front
 
     def more(self, i):
         """more tokens behind group i, or one group less; False if the group stands with the end already"""
@@ -104,8 +110,9 @@ class Tape:
         h = self.groups.pop(i + 1)
         self.count['meets the end while a group is still there' if h.end else 'meets another group on the way'] += 1
         if not h.end:
-            self.meetings.append((g.first - h.last, tuple(g.walls), tuple(g.tokens), tuple(h.walls), tuple(h.tokens)))
-        g.first = h.first
+            self.meetings.append((g.first - h.last, tuple(g.walls), tuple(g.tokens), tuple(h.walls), tuple(h.tokens),
+                                  g.made_first - h.made_last, g.ahead, h.behind, h.sent))
+        g.first, g.made_first, g.ahead = h.first, h.made_first, h.ahead
         g.walls += g.tokens + h.walls
         g.tokens, g.owed, g.end, g.bad = h.tokens, h.owed, h.end, g.bad or h.bad
         return True
@@ -118,6 +125,7 @@ class Tape:
                 for many in SHOWN:
                     got = shown(rule, tuple(g.walls + g.tokens[:many]))
                     if got:
+                        g.shown = min(many, len(g.tokens))
                         g.tokens = g.tokens[many:]
                         return got
             self.more(i)
@@ -143,11 +151,16 @@ class Tape:
             left, g.walls, behind = split(row)
             before.tokens += left
             g.tokens = behind + g.tokens
+            g.closed = g.shown - len(behind) - 2 * through, 2 - len(left)
+            g.ahead += g.closed[0]
+            g.behind += g.closed[1]
             g.bad = g.bad or any(not token(x) and x[0] in 'GHJ?' for x in g.walls)
             if not g.walls:
                 before.tokens += g.tokens
                 before.owed = g.owed + times
                 self.groups.pop(i)
+                if i < len(self.groups):        # the group in front takes over its part of the distance
+                    self.groups[i].behind += g.ahead + g.behind + 2 * g.sent + g.made_last - g.made_first
                 self.count['gone on the way'] += 1
                 return
 
@@ -155,6 +168,7 @@ class Tape:
         """the first token, by a visit"""
         first = self.groups[0]
         self.visits += 1
+        self.made += 1                  # two are left, one is taken
         first.owed += 1
         while not first.tokens:
             self.more(0)
@@ -167,7 +181,10 @@ class Tape:
         self.groups[0] = Group([], [])
         self.groups.insert(1, g)
         g.first = g.last = self.visits
+        g.made_first = g.made_last = self.made
+        g.sent = j
         self.visits += j
+        self.made += 2 * j
         self.count['one wall' if j == 1 else 'two walls' if j == 2 else 'three or more'] += 1
         for _ in range(j):
             row, through = self.seen(1, front)
@@ -192,6 +209,7 @@ class Tape:
             self.send(j)
         if j or z:
             self.visits += 2
+            self.made += 4
             self.groups[0].owed += 2
             return j + z - 1, z
         return self.take(), z
