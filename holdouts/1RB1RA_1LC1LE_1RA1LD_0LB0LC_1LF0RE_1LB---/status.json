@@ -13,7 +13,7 @@
  ],
  "asof": "Status as of 25 December 2026.",
  "verdict": [
-  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in the first 10<sup>11</sup> steps, and an exact accelerated simulator (checked against direct simulation to 1.58&middot;10<sup>11</sup>) runs to 3.36&middot;10<sup>23</sup> steps without a halt. Lean (kernel): it halts exactly when the phase map of this table, shared by four holdouts, reaches a halt from state D.",
+  "<b>The question is open.</b> Lean proves no halt in the first 10<sup>7</sup> steps (<code>native_decide</code>); the C simulator finds no halt in the first 10<sup>11</sup> steps, and an exact accelerated simulator (checked against direct simulation to 1.58&middot;10<sup>11</sup>) runs to 3.36&middot;10<sup>23</sup> steps without a halt. Lean (kernel): it halts exactly when the phase map of this table, shared by four holdouts, reaches a halt from state D. A later run on an exact machine of two lists goes past step 10<sup>346</sup> without a halt.",
   "<b>What it does.</b> Two binary counters on one tick (decoded 9 December 2026). Lean (kernel) proves one tick for any counter values with room, the overflow tick, and the macro step <code>period</code>: from one overflow to the next, <code>L</code> gains a digit and <code>W</code> gains exactly 2<sup>j&minus;1</sup>. The earlier &ldquo;change sweeping through the word&rdquo; is the highest digit of <code>W</code> a carry reaches.",
   "<b>Why it is hard.</b> The restructure that follows an overflow of <code>W</code> (at steps 1,354,998, 1.509&middot;10<sup>11</sup>, 1.944&middot;10<sup>15</sup>, 3.362&middot;10<sup>23</sup>) is not decoded: it rebuilds the tape with nested inner counters. A halt needs the head in B on a 1 with <code>1 0</code> on its left; no tick can make it, and in the first 1.6·10<sup>11</sup> steps the head was never even in B on a 1 with a 0 on its left."
  ],
@@ -126,6 +126,12 @@
    "title": "The two lemmas for the word language L1 are false (25 December 2026)",
    "text": "The hoped-for proof needed that a trip of the head into any word of L1 never halts, and that the run after a failed tick never halts either. Both fail. The trip into the word with runs 1, 22, 1, 1, 2, 5, 2, 1, 1, 2 (47 cells) halts after 937 steps, and the clock started on blank tape with block 1<sup>14</sup> and the word 10, 1, 10, 1, 1, 2, 9, 1, 6 fails its first trip and then halts after 1,800 steps. Earlier checks stopped at 40 cells, and 47 is the shortest for a trip. No word met so far on the four real runs halts, and about 60 million runs from similar random starts gave no halt either. Nothing known keeps it that way, so a proof needs a smaller language than L1, and a very late halt is possible.",
    "where": "<code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;Halting words in L1&rdquo;), <code>two-list/l1halt.py</code>, <code>tripwords.cpp</code>, <code>evens.py</code>"
+  },
+  {
+   "level": "trusted",
+   "title": "No halt in the first 10<sup>346</sup> steps (25 December 2026)",
+   "text": "<code>realrun.cpp</code> runs the machine from blank tape on the exact two-list machine and remembers what each block of the stack does to the list it reads, so repeated work is done once. It followed the run past step 10<sup>346</sup> without a halt (before: about 10<sup>38</sup>). Up to about 2 million steps its states and step counts equal those of the Turing machine itself, and on 400 other starts, 11 of them halting, it agrees with the plain two-list machine. This is a bounded run and says nothing about later steps.",
+   "where": "<code>holdouts/R02-clock-word/automata/two-list/realrun.cpp</code>, <code>realstart/D.txt</code>, <code>holdouts/R02-clock-word/automata/README.md</code> (&ldquo;Halt hunt&rdquo;)"
   },
   {
    "level": "open",
